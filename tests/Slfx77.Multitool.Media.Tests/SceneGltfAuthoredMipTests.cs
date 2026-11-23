@@ -38,7 +38,10 @@ public sealed class SceneGltfAuthoredMipTests
         Assert.DoesNotContain("MSFT_texture_dds", graph.ExtensionsRequired);
         Assert.Equal(2, graph.LogicalImages.Count);
         for (var index = 0; index < source.Images.Count; index++)
+        {
             Assert.Equal(source.Images[index].CopyContent(), graph.LogicalImages[index].Content.Content.ToArray());
+        }
+
         var color = graph.LogicalMaterials[0].FindChannel("BaseColor")!.Value;
         var emission = graph.LogicalMaterials[0].FindChannel("Emissive")!.Value;
         Assert.Same(graph.LogicalImages[1], color.Texture!.PrimaryImage);
@@ -105,7 +108,10 @@ public sealed class SceneGltfAuthoredMipTests
         Assert.DoesNotContain("MSFT_texture_dds", graph.ExtensionsUsed);
         Assert.Equal(2, graph.LogicalImages.Count);
         for (var index = 0; index < original.Images.Count; index++)
+        {
             Assert.Equal(original.Images[index].CopyContent(), graph.LogicalImages[index].Content.Content.ToArray());
+        }
+
         var restored =
             SceneGlbImporter.Read(encoded, "ordinary", cancellationToken: TestContext.Current.CancellationToken);
         Assert.All(restored.Images, image => Assert.Empty(image.MipLevels));
@@ -122,19 +128,31 @@ public sealed class SceneGltfAuthoredMipTests
         encoded = GlbImportFixture.Edit(encoded, root =>
         {
             if (wrongScope)
+            {
                 root["materials"]![0]!["extensions"] = new JsonObject
                     { ["MSFT_texture_dds"] = new JsonObject { ["source"] = 2 } };
+            }
             else
+            {
                 foreach (var texture in root["textures"]!.AsArray())
+                {
                     if (texture!["extensions"]?["MSFT_texture_dds"] is { } extension)
+                    {
                         extension["source"] = 0;
+                    }
+                }
+            }
         });
         if (wrongScope)
+        {
             Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(encoded, "scope",
                 cancellationToken: TestContext.Current.CancellationToken));
+        }
         else
+        {
             Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(encoded, "binding",
                 cancellationToken: TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Checks selected DDS pixels and their independent PNG emission binding after each import.</summary>
@@ -149,7 +167,11 @@ public sealed class SceneGltfAuthoredMipTests
         Assert.Equal(partial ? 1 : 2, image.MipLevels.Count);
         AssertPixels(image.CopyContent(), 4, [241, 13, 37, 127]);
         AssertPixels(image.MipLevels[0].CopyContent(), 2, [7, 211, 83, 61]);
-        if (!partial) AssertPixels(image.MipLevels[1].CopyContent(), 1, [19, 41, 229, 0]);
+        if (!partial)
+        {
+            AssertPixels(image.MipLevels[1].CopyContent(), 1, [19, 41, 229, 0]);
+        }
+
         Assert.Empty(scene.Images[emission.ImageIndex].MipLevels);
         AssertPixels(scene.Images[emission.ImageIndex].CopyContent(), 1, [83, 109, 157, 255]);
     }
@@ -165,7 +187,10 @@ public sealed class SceneGltfAuthoredMipTests
         Assert.Equal(size, image.Height);
         var pixels = new byte[size * size * 4];
         image.CopyPixelDataTo(pixels);
-        for (var index = 0; index < size * size; index++) Assert.Equal(expected, pixels.AsSpan(index * 4, 4).ToArray());
+        for (var index = 0; index < size * size; index++)
+        {
+            Assert.Equal(expected, pixels.AsSpan(index * 4, 4).ToArray());
+        }
     }
 
     /// <summary>Creates a PBR triangle with two distinct image identities and independent sampler/UV bindings.</summary>
@@ -175,7 +200,10 @@ public sealed class SceneGltfAuthoredMipTests
         if (includeMips)
         {
             mips.Add(new SceneImageMipLevel(2, 2, Png(2, [7, 211, 83, 61])));
-            if (!partial) mips.Add(new SceneImageMipLevel(1, 1, Png(1, [19, 41, 229, 0])));
+            if (!partial)
+            {
+                mips.Add(new SceneImageMipLevel(1, 1, Png(1, [19, 41, 229, 0])));
+            }
         }
 
         var material = new SceneMaterial("surface", Vector4.One,
@@ -215,7 +243,11 @@ public sealed class SceneGltfAuthoredMipTests
     private static byte[] Png(int size, byte[] pixel)
     {
         var pixels = new byte[size * size * 4];
-        for (var index = 0; index < size * size; index++) pixel.CopyTo(pixels, index * 4);
+        for (var index = 0; index < size * size; index++)
+        {
+            pixel.CopyTo(pixels, index * 4);
+        }
+
         return PngExporter.Encode(new DecodedImage(size, size, pixels), TestContext.Current.CancellationToken);
     }
 }

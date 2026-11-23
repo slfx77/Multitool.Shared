@@ -11,12 +11,12 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Bounds the pinned SharpGLTF sampler and .NET 10 affine construction against ideal stored TRS interpolation.</summary>
 /// <remarks>
-/// SamplerTraits uses Quaternion.Slerp and Vector3.Lerp; CurveSampler forms a binary32 fraction from stored seconds.
-/// AffineTransform conditionally normalizes at a 0.00769 length tolerance, constructs Scale * QuaternionMatrix, then
-/// assigns translation. Both normalization branches are enclosed. The existing Core SLERP certificate supplies its
-/// .NET 10 branch and four-ulp MathF.Sin premise. Correctly rounded binary32 arithmetic, gradual underflow and finite
-/// intermediates are required; arbitrary viewers, approximate reciprocal instructions and altered rounding modes are
-/// not covered. Each method uses constant work and storage; no interior source sample is used as a proof.
+///     SamplerTraits uses Quaternion.Slerp and Vector3.Lerp; CurveSampler forms a binary32 fraction from stored seconds.
+///     AffineTransform conditionally normalizes at a 0.00769 length tolerance, constructs Scale * QuaternionMatrix, then
+///     assigns translation. Both normalization branches are enclosed. The existing Core SLERP certificate supplies its
+///     .NET 10 branch and four-ulp MathF.Sin premise. Correctly rounded binary32 arithmetic, gradual underflow and finite
+///     intermediates are required; arbitrary viewers, approximate reciprocal instructions and altered rounding modes are
+///     not covered. Each method uses constant work and storage; no interior source sample is used as a proof.
 /// </remarks>
 internal static class ModelGltfTrsDestinationArithmetic
 {
@@ -24,32 +24,46 @@ internal static class ModelGltfTrsDestinationArithmetic
     internal const double UnitRoundoff = 1d / 16_777_216;
 
     /// <summary>Bounds the pinned sampler's fraction at finite Float32 playback seconds within the shared SLERP premise.</summary>
-    /// <param name="first">Stored first second.</param><param name="last">Stored later second.</param>
+    /// <param name="first">Stored first second.</param>
+    /// <param name="last">Stored later second.</param>
     /// <returns>Maximum absolute fraction error relative to exact stored-key seconds.</returns>
     internal static double FractionError(float first, float last)
-        => SceneTrsBoundArithmetic.FractionError(first, last);
+    {
+        return SceneTrsBoundArithmetic.FractionError(first, last);
+    }
 
     /// <summary>Bounds twelve local matrix components for one held point or complete STEP/LINEAR interval.</summary>
-    /// <param name="first">Exact first stored factor.</param><param name="last">Exact last stored factor.</param>
+    /// <param name="first">Exact first stored factor.</param>
+    /// <param name="last">Exact last stored factor.</param>
     /// <param name="linear">Whether the interval executes LINEAR interpolation.</param>
     /// <param name="fractionError">Admitted normalized-time error; zero for held factors.</param>
     /// <returns>Sixteen component errors; the exact affine border retains zero error.</returns>
     internal static double[] FactorErrors(SceneTrs first, SceneTrs last, bool linear, double fractionError)
     {
         if (!double.IsFinite(fractionError) || fractionError < 0 || fractionError > 4 * UnitRoundoff)
+        {
             throw new NotSupportedException("The supplied destination fraction error is outside the qualified domain.");
+        }
+
         if (!linear && ModelGltfHeldTrsDestinationArithmetic.TryErrors(first, last, out var heldErrors))
+        {
             return heldErrors;
+        }
+
         var quaternionError = QuaternionError(first.Rotation, last.Rotation, linear, fractionError);
         var qMagnitude = Add(1, quaternionError);
         // Each quadratic term changes by at most 2e + e². A quaternion matrix component contains at most
         // two such terms, multiplied by two. Eight rounded operations cover doubled-component and product-first
         // implementations, their additions/subtractions, and fused variants which remove a rounding.
-        var rotationInputError = Multiply(4, Add(Multiply(2, quaternionError), Multiply(quaternionError, quaternionError)));
+        var rotationInputError =
+            Multiply(4, Add(Multiply(2, quaternionError), Multiply(quaternionError, quaternionError)));
         var rotationMagnitude = Add(1, Multiply(4, Multiply(qMagnitude, qMagnitude)));
         double rotationArithmetic = 0;
         for (var operation = 0; operation < 8; operation++)
+        {
             rotationArithmetic = Add(rotationArithmetic, Round(Add(rotationMagnitude, rotationArithmetic)));
+        }
+
         var rotationError = Add(rotationInputError, rotationArithmetic);
         var result = new double[16];
         for (var row = 0; row < 3; row++)
@@ -63,15 +77,24 @@ internal static class ModelGltfTrsDestinationArithmetic
             // AffineTransform executes a matrix product. A diagonal scale leaves one nonzero product per
             // component; three further additions cover the actual dot reduction without assuming SIMD association.
             for (var operation = 0; operation < 4; operation++)
+            {
                 scaledError = Add(scaledError, Round(Add(scaledMagnitude, scaledError)));
-            for (var column = 0; column < 3; column++) result[row * 4 + column] = scaledError;
+            }
+
+            for (var column = 0; column < 3; column++)
+            {
+                result[row * 4 + column] = scaledError;
+            }
+
             result[12 + row] = linear ? Linear(first.Translation[row], last.Translation[row], fractionError) : 0;
         }
+
         return result;
     }
 
     /// <summary>Bounds the sampled, conditionally sanitized quaternion against ideal normalized endpoint SLERP.</summary>
-    /// <param name="first">Exact stored first quaternion.</param><param name="last">Exact stored last quaternion.</param>
+    /// <param name="first">Exact stored first quaternion.</param>
+    /// <param name="last">Exact stored last quaternion.</param>
     /// <param name="linear">Whether to enclose all intermediate samples instead of only held endpoints.</param>
     /// <param name="fractionError">Qualified stored-time fraction error, charged against changing aligned endpoints.</param>
     /// <returns>A Euclidean vector error covering either conditional normalization branch.</returns>
@@ -79,41 +102,73 @@ internal static class ModelGltfTrsDestinationArithmetic
     {
         Span<Bound> a = stackalloc Bound[4];
         Span<Bound> b = stackalloc Bound[4];
-        Raw(first, a); Raw(last, b);
+        Raw(first, a);
+        Raw(last, b);
         var aNorm = SceneQuaternionGeometry.Norm(a);
         var bNorm = SceneQuaternionGeometry.Norm(b);
         if (!(aNorm.Low >= .5 && aNorm.High <= 2 && bNorm.Low >= .5 && bNorm.High <= 2))
+        {
             throw new NotSupportedException("Stored destination quaternion norms leave the qualified finite domain.");
+        }
+
         var normError = Math.Max((aNorm - Bound.Exact(1)).Magnitude(), (bNorm - Bound.Exact(1)).Magnitude());
         double rawError = 0, idealChordError = 0, signError = 0;
         var weighted = linear && TryLinearBranchError(first, last, fractionError, out rawError);
-        if (linear && (!weighted || first != last && first != -last))
+        if (linear && (!weighted || (first != last && first != -last)))
         {
-            if (!weighted) rawError = SceneQuaternionComponentConversion.RawRuntimeChordError(first, last);
+            if (!weighted)
+            {
+                rawError = SceneQuaternionComponentConversion.RawRuntimeChordError(first, last);
+            }
+
             if (Quaternion.Dot(first, last) < 0)
-                for (var lane = 0; lane < 4; lane++) b[lane] = Bound.Exact(0) - b[lane];
+            {
+                for (var lane = 0; lane < 4; lane++)
+                {
+                    b[lane] = Bound.Exact(0) - b[lane];
+                }
+            }
+
             Span<Bound> reference = stackalloc Bound[4];
             Span<Bound> pair = stackalloc Bound[8];
             for (var lane = 0; lane < 4; lane++)
             {
                 reference[lane] = a[lane] + b[lane];
-                pair[lane] = a[lane]; pair[4 + lane] = b[lane];
+                pair[lane] = a[lane];
+                pair[4 + lane] = b[lane];
             }
+
             var normFloor = (Bound.Exact(SceneQuaternionGeometry.ProjectionMinimum(pair, reference)) -
                              Bound.Exact(rawError)).Low;
             if (!(normFloor >= 1d / 32))
-                throw new NotSupportedException("The destination quaternion normalization has no certified normal-length floor.");
+            {
+                throw new NotSupportedException(
+                    "The destination quaternion normalization has no certified normal-length floor.");
+            }
+
             SceneQuaternionGeometry.Normalize(a, a);
             SceneQuaternionGeometry.Normalize(b, b);
             var dot = Bound.Exact(0);
-            for (var lane = 0; lane < 4; lane++) dot += a[lane] * b[lane];
+            for (var lane = 0; lane < 4; lane++)
+            {
+                dot += a[lane] * b[lane];
+            }
+
             var angle = ModelGltfAnimatedAffineCertificate.Angle(first, last);
-            if (!double.IsFinite(angle)) angle = 2; // Every shortest quaternion arc is at most pi/2 < 2.
+            if (!double.IsFinite(angle))
+            {
+                angle = 2; // Every shortest quaternion arc is at most pi/2 < 2.
+            }
+
             idealChordError = Divide(Multiply(angle, angle), 8);
             // Float32 dot ties can select either orthogonal arc. Cover both instead of silently assigning the
             // normalized ideal's sign to the actual sampler. Ordinary adaptive leaves have a strict common hemisphere.
-            if (!(dot.Low > 0)) signError = 2;
+            if (!(dot.Low > 0))
+            {
+                signError = 2;
+            }
         }
+
         var deviation = Add(Add(rawError, normError), Add(idealChordError, signError));
         RequireFloat(Add(2, rawError));
         // For unit q, |normalize(r)-q| <= 2|r-q|. On the proved raw-length domain [1/32, 4], dot(r,r) has no
@@ -123,7 +178,10 @@ internal static class ModelGltfTrsDestinationArithmetic
         // their higher-order terms and subnormal component rounding. All dot/sqrt intermediates remain normal
         // and finite. Taking the larger branch avoids relying on the 0.00769 threshold comparison's rounding.
         if (Add(2, rawError) > 4)
+        {
             throw new NotSupportedException("The destination quaternion exceeds the qualified normalization domain.");
+        }
+
         return Add(Multiply(2, deviation), 64 * UnitRoundoff);
     }
 
@@ -138,7 +196,8 @@ internal static class ModelGltfTrsDestinationArithmetic
         error = 0;
         Span<Bound> a = stackalloc Bound[4];
         Span<Bound> b = stackalloc Bound[4];
-        Raw(first, a); Raw(last, b);
+        Raw(first, a);
+        Raw(last, b);
         var dot = Bound.Exact(0);
         double products = 0;
         for (var lane = 0; lane < 4; lane++)
@@ -147,17 +206,29 @@ internal static class ModelGltfTrsDestinationArithmetic
             dot += product;
             products = Add(products, product.Magnitude());
         }
+
         // Four products and three additions are bounded by the sum of absolute products, even when
         // components cancel or a SIMD reduction changes their association. A strict signed interval plus
         // this rounding radius proves both the antipodal choice and the actual branch; uncertainty falls back.
         double dotError = 0;
         for (var operation = 0; operation < 7; operation++)
+        {
             dotError = Add(dotError, Round(Add(products, dotError)));
+        }
+
         var positive = dot.Low > dotError;
         var negative = dot.High < -dotError;
-        if (!positive && !negative) return false;
+        if (!positive && !negative)
+        {
+            return false;
+        }
+
         var alignedDot = negative ? Bound.Exact(0) - dot : dot;
-        if (!((alignedDot - Bound.Exact(dotError)).Low > 1f - 1e-6f)) return false;
+        if (!((alignedDot - Bound.Exact(dotError)).Low > 1f - 1e-6f))
+        {
+            return false;
+        }
+
         if (negative)
         {
             // Negating finite Float32 components is exact, including the sampler's antipodal sign correction.
@@ -179,64 +250,97 @@ internal static class ModelGltfTrsDestinationArithmetic
                 componentErrors[lane] = Bound.Exact(0);
                 continue;
             }
+
             var weightContribution = Multiply(a[lane].Magnitude(), weightError);
             var productErrors = Add(Round(Add(a[lane].Magnitude(), weightContribution)), Round(b[lane].Magnitude()));
             var sumMagnitude = Add(Add(magnitude, weightContribution), productErrors);
             var timing = Multiply((b[lane] - a[lane]).Magnitude(), fractionError);
-            componentErrors[lane] = Bound.Exact(Add(timing, Add(Add(weightContribution, productErrors), Round(sumMagnitude))));
+            componentErrors[lane] =
+                Bound.Exact(Add(timing, Add(Add(weightContribution, productErrors), Round(sumMagnitude))));
         }
+
         error = SceneQuaternionGeometry.Norm(componentErrors).High;
         return true;
     }
 
     /// <summary>Bounds both ordinary Vector3.Lerp algebraic schedules with the pinned fraction and finite intermediates.</summary>
-    /// <param name="first">Stored left component.</param><param name="last">Stored right component.</param>
-    /// <param name="fractionError">Complete admitted absolute fraction error.</param><returns>Additional component error.</returns>
+    /// <param name="first">Stored left component.</param>
+    /// <param name="last">Stored right component.</param>
+    /// <param name="fractionError">Complete admitted absolute fraction error.</param>
+    /// <returns>Additional component error.</returns>
     private static double Linear(float first, float last, double fractionError)
     {
-        if (first == 0 && last == 0) return 0;
+        if (first == 0 && last == 0)
+        {
+            return 0;
+        }
+
         var sum = Add(Math.Abs((double)first), Math.Abs((double)last));
         var difference = (Bound.Exact(last) - Bound.Exact(first)).Magnitude();
         var magnitude = Multiply(sum, Add(1, fractionError));
         var error = Multiply(difference, fractionError);
-        for (var operation = 0; operation < 8; operation++) error = Add(error, Round(Add(magnitude, error)));
+        for (var operation = 0; operation < 8; operation++)
+        {
+            error = Add(error, Round(Add(magnitude, error)));
+        }
+
         return error;
     }
 
     /// <summary>Copies exact quaternion components without normalization or a source-sign rewrite.</summary>
-    /// <param name="value">Stored quaternion.</param><param name="result">Four destination lanes.</param>
+    /// <param name="value">Stored quaternion.</param>
+    /// <param name="result">Four destination lanes.</param>
     private static void Raw(Quaternion value, Span<Bound> result)
     {
-        result[0] = Bound.Exact(value.X); result[1] = Bound.Exact(value.Y);
-        result[2] = Bound.Exact(value.Z); result[3] = Bound.Exact(value.W);
+        result[0] = Bound.Exact(value.X);
+        result[1] = Bound.Exact(value.Y);
+        result[2] = Bound.Exact(value.Z);
+        result[3] = Bound.Exact(value.W);
     }
 
     /// <summary>Bounds one correctly rounded binary32 result with gradual underflow.</summary>
-    /// <param name="magnitude">Finite nonnegative bound on the operation result.</param><returns>Absolute rounding error.</returns>
+    /// <param name="magnitude">Finite nonnegative bound on the operation result.</param>
+    /// <returns>Absolute rounding error.</returns>
     internal static double Round(double magnitude)
-        => SceneTrsBoundArithmetic.Round(magnitude);
+    {
+        return SceneTrsBoundArithmetic.Round(magnitude);
+    }
 
     /// <summary>Adds nonnegative bounds outward, preserving exact zero.</summary>
-    /// <param name="first">First bound.</param><param name="last">Second bound.</param><returns>Outward sum.</returns>
+    /// <param name="first">First bound.</param>
+    /// <param name="last">Second bound.</param>
+    /// <returns>Outward sum.</returns>
     internal static double Add(double first, double last)
-        => SceneTrsBoundArithmetic.Add(first, last);
+    {
+        return SceneTrsBoundArithmetic.Add(first, last);
+    }
 
     /// <summary>Multiplies nonnegative bounds outward, preserving exact zero.</summary>
-    /// <param name="first">First bound.</param><param name="last">Second bound.</param><returns>Outward product.</returns>
+    /// <param name="first">First bound.</param>
+    /// <param name="last">Second bound.</param>
+    /// <returns>Outward product.</returns>
     internal static double Multiply(double first, double last)
-        => SceneTrsBoundArithmetic.Multiply(first, last);
+    {
+        return SceneTrsBoundArithmetic.Multiply(first, last);
+    }
 
     /// <summary>Divides by a proved positive bound.</summary>
-    /// <param name="value">Nonnegative numerator.</param><param name="divisor">Positive lower bound.</param><returns>Outward quotient.</returns>
-    private static double Divide(double value, double divisor) => value == 0 ? 0 :
-        (Bound.Exact(value) / Bound.Exact(divisor)).High;
+    /// <param name="value">Nonnegative numerator.</param>
+    /// <param name="divisor">Positive lower bound.</param>
+    /// <returns>Outward quotient.</returns>
+    private static double Divide(double value, double divisor)
+    {
+        return value == 0 ? 0 : (Bound.Exact(value) / Bound.Exact(divisor)).High;
+    }
 
     /// <summary>Refuses possible runtime overflow before returning a certificate.</summary>
     /// <param name="magnitude">Outward bound on an actual binary32 intermediate.</param>
     private static void RequireFloat(double magnitude)
     {
         if (!double.IsFinite(magnitude) || magnitude > float.MaxValue)
+        {
             throw new NotSupportedException("Destination TRS arithmetic may overflow binary32.");
+        }
     }
 }
 #pragma warning restore S1244

@@ -15,11 +15,11 @@ internal sealed class ImageFramePrefixStream : Stream
     private readonly bool _allowSeekPastEnd;
     private readonly CancellationToken _cancellation;
     private readonly bool _gifTrailer;
-    private readonly bool _pngTrailer;
     private readonly Stream _input;
     private readonly long _length;
     private readonly long? _mask;
     private readonly long _origin;
+    private readonly bool _pngTrailer;
     private readonly byte[]? _riffLength;
     private readonly long _sourceLength;
     private bool _disposed;
@@ -53,11 +53,21 @@ internal sealed class ImageFramePrefixStream : Stream
     {
         ArgumentNullException.ThrowIfNull(input);
         if (!input.CanRead || !input.CanSeek)
+        {
             throw new NotSupportedException("Image frames require a readable, seekable input.");
-        if (origin < 0 || origin > input.Length) throw new ArgumentOutOfRangeException(nameof(origin));
+        }
+
+        if (origin < 0 || origin > input.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(origin));
+        }
+
         var length = input.Length - origin;
         if (tiffNextPointerOffset is { } pointer && (pointer < 0 || length < 4 || pointer > length - 4))
+        {
             throw new ArgumentOutOfRangeException(nameof(tiffNextPointerOffset));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _input = input;
         _origin = origin;
@@ -107,7 +117,11 @@ internal sealed class ImageFramePrefixStream : Stream
     internal ImageFramePrefixStream(Stream input, long origin, long pngLength, bool appendPngTrailer,
         CancellationToken token) : this(input, origin, null, token)
     {
-        if (pngLength < 0 || pngLength > _length) throw new ArgumentOutOfRangeException(nameof(pngLength));
+        if (pngLength < 0 || pngLength > _length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pngLength));
+        }
+
         _sourceLength = pngLength;
         _pngTrailer = appendPngTrailer;
         _length = checked(pngLength + (appendPngTrailer ? 12 : 0));
@@ -144,7 +158,10 @@ internal sealed class ImageFramePrefixStream : Stream
         {
             ThrowIfDisposed();
             if (value < 0 || (!_allowSeekPastEnd && value > _length))
+            {
                 throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _input.Position = checked(_origin + (_pngTrailer ? Math.Min(value, _sourceLength) : value));
             _position = value;
         }
@@ -157,7 +174,11 @@ internal sealed class ImageFramePrefixStream : Stream
     {
         ThrowIfDisposed();
         _cancellation.ThrowIfCancellationRequested();
-        if (_position > _length) return 0;
+        if (_position > _length)
+        {
+            return 0;
+        }
+
         if (_position >= _sourceLength)
         {
             return ReadTrailer(buffer);
@@ -200,7 +221,11 @@ internal sealed class ImageFramePrefixStream : Stream
             ? CancellationTokenSource.CreateLinkedTokenSource(_cancellation, cancellationToken)
             : null;
         var token = linked?.Token ?? (_cancellation.CanBeCanceled ? _cancellation : cancellationToken);
-        if (_position > _length) return 0;
+        if (_position > _length)
+        {
+            return 0;
+        }
+
         if (_position >= _sourceLength)
         {
             return ReadTrailer(buffer.Span);
@@ -254,11 +279,17 @@ internal sealed class ImageFramePrefixStream : Stream
             }
         }
 
-        if (_mask is not { } pointer) return;
+        if (_mask is not { } pointer)
+        {
+            return;
+        }
+
         var overlapStart = Math.Max(start, pointer);
         var overlapEnd = Math.Min(start + bytes.Length, pointer + 4);
         if (overlapEnd > overlapStart)
+        {
             bytes.Slice((int)(overlapStart - start), (int)(overlapEnd - overlapStart)).Clear();
+        }
     }
 
     /// <summary>Supplies only an admitted synthetic PNG/GIF terminator, never an unselected source byte.</summary>

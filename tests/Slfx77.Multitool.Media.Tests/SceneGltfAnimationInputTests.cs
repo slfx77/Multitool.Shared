@@ -43,7 +43,10 @@ public sealed class SceneGltfAnimationInputTests
                 DeleteOwnedFolder(folder.FullName);
             }
         }
-        else bytes = GlbImportFixture.Encode(source);
+        else
+        {
+            bytes = GlbImportFixture.Encode(source);
+        }
 
         var graph = ModelRoot.ParseGLB(bytes);
         var json = Json(bytes);
@@ -53,7 +56,7 @@ public sealed class SceneGltfAnimationInputTests
         Assert.Equal(writer ? 6 : 4, inputs.Length);
         Assert.Equal(inputs.Length, inputs.Distinct().Count());
         Assert.Single(inputs.Select(input => json["accessors"]![input]!["bufferView"]!.GetValue<int>()).Distinct());
-        Assert.All(inputs, input => Assert.Equal(new float[] { 0, .5f, 1 }, graph.LogicalAccessors[input].AsScalarArray()));
+        Assert.All(inputs, input => Assert.Equal(new[] { 0, .5f, 1 }, graph.LogicalAccessors[input].AsScalarArray()));
         Assert.Equal(2, graph.LogicalAnimations.Count);
         Assert.All(graph.LogicalAnimations, clip => Assert.Equal("same name", clip.Name));
         var interpolations = json["animations"]!.AsArray()
@@ -69,8 +72,11 @@ public sealed class SceneGltfAnimationInputTests
             graph.LogicalAccessors[translationOutput].AsVector3Array());
         var secondSamplers = json["animations"]![1]!["samplers"]!;
         var cubicOutput = secondSamplers[1]!["output"]!.GetValue<int>();
-        Assert.Equal(new[] { Vector3.Zero, Vector3.One, Vector3.Zero,
-            Vector3.Zero, new Vector3(2), Vector3.Zero, Vector3.Zero, Vector3.One, Vector3.Zero },
+        Assert.Equal(new[]
+            {
+                Vector3.Zero, Vector3.One, Vector3.Zero,
+                Vector3.Zero, new Vector3(2), Vector3.Zero, Vector3.Zero, Vector3.One, Vector3.Zero
+            },
             graph.LogicalAccessors[cubicOutput].AsVector3Array());
     }
 
@@ -91,8 +97,11 @@ public sealed class SceneGltfAnimationInputTests
         Assert.Equal(3 * 3 * sizeof(float), BinBytes(original) - BinBytes(optimized));
         var restored = ModelRoot.ParseGLB(optimized);
         for (var index = 0; index < baseline.LogicalAccessors.Count; index++)
+        {
             Assert.Equal(baseline.LogicalAccessors[index].SourceBufferView.Content.ToArray(),
                 restored.LogicalAccessors[index].SourceBufferView.Content.ToArray());
+        }
+
         Assert.Null(shared.AnimationInputBufferFactory);
     }
 
@@ -103,11 +112,11 @@ public sealed class SceneGltfAnimationInputTests
         var model = ModelRoot.CreateModel();
         using var scope = new SceneGltfAnimationInputs(model, TestContext.Current.CancellationToken);
         var factory = model.AnimationInputBufferFactory!;
-        var original = factory(new float[] { 0, .5f, 1 });
-        Assert.Same(original, factory(new float[] { 0, .5f, 1 }));
-        Assert.NotSame(original, factory(new float[] { 0, MathF.BitIncrement(.5f), 1 }));
+        var original = factory(new[] { 0, .5f, 1 });
+        Assert.Same(original, factory(new[] { 0, .5f, 1 }));
+        Assert.NotSame(original, factory(new[] { 0, MathF.BitIncrement(.5f), 1 }));
         Assert.NotSame(original, factory(new float[] { 0, 1 }));
-        Assert.NotSame(original, factory(new float[] { BitConverter.Int32BitsToSingle(int.MinValue), .5f, 1 }));
+        Assert.NotSame(original, factory(new[] { BitConverter.Int32BitsToSingle(int.MinValue), .5f, 1 }));
         Assert.Equal(4, model.LogicalBufferViews.Count);
     }
 
@@ -121,15 +130,16 @@ public sealed class SceneGltfAnimationInputTests
         using var cancellation = new CancellationTokenSource();
         using (var scope = new SceneGltfAnimationInputs(model, cancellation.Token))
         {
-            var times = new float[] { 0, .5f, 1 };
+            var times = new[] { 0, .5f, 1 };
             var view = model.AnimationInputBufferFactory(times);
             times[1] = .25f;
             Assert.Equal(BitConverter.SingleToInt32Bits(.5f),
                 BinaryPrimitives.ReadInt32LittleEndian(view.Content.AsSpan()[4..]));
             cancellation.Cancel();
-            Assert.Throws<OperationCanceledException>(() => model.AnimationInputBufferFactory(new float[] { 0, .5f, 1 }));
+            Assert.Throws<OperationCanceledException>(() => model.AnimationInputBufferFactory(new[] { 0, .5f, 1 }));
             Assert.Single(model.LogicalBufferViews);
         }
+
         Assert.Same(previous, model.AnimationInputBufferFactory);
     }
 
@@ -148,7 +158,7 @@ public sealed class SceneGltfAnimationInputTests
         {
             "foreign" => ModelRoot.CreateModel().CreateBufferView(8),
             "length" => model.CreateBufferView(4),
-            "stride" => model.CreateBufferView(8, byteStride: 4),
+            "stride" => model.CreateBufferView(8, 4),
             "target" => model.CreateBufferView(8, target: BufferMode.ARRAY_BUFFER),
             _ => null
         };
@@ -170,8 +180,11 @@ public sealed class SceneGltfAnimationInputTests
         var scene = model.UseScene("scene");
         var animation = model.CreateAnimation("clip");
         for (var index = 0; index < 4; index++)
+        {
             animation.CreateTranslationChannel(scene.CreateNode("node"),
                 new Dictionary<float, Vector3> { [0] = new(index), [.5f] = new(index + 1), [1] = new(index + 2) });
+        }
+
         return model;
     }
 
@@ -180,46 +193,65 @@ public sealed class SceneGltfAnimationInputTests
     /// <returns>A valid triangle scene containing no lossy conversion requirement.</returns>
     private static ModelDocument Document(bool visibility)
     {
-        var times = new float[] { 0, .5f, 1 };
+        var times = new[] { 0, .5f, 1 };
         var visible = visibility
-            ? new[] { new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
-                new SceneCurve(1, times, [1, 0, 1], SceneInterpolation.Step)) }
+            ? new[]
+            {
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                    new SceneCurve(1, times, [1, 0, 1], SceneInterpolation.Step))
+            }
             : [];
         return new ModelDocument("fixture", "shared animation times", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [GlbImportFixture.Mesh(weights: [0, 0])], [new SceneMaterial("surface", Vector4.One)], animations:
             [
                 new SceneAnimation("same name", [new SceneMorphTrack(0, 2, times, [0, 0, 1, 0, 0, 1])],
-                    transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, times,
-                        [0, 0, 0, 1, 0, 0, 2, 0, 0])], propertyTracks: visible),
-                new SceneAnimation("same name", [new SceneMorphTrack(0, 2, times, [0, 0, .5f, .5f, 1, 1], SceneInterpolation.Step)],
-                    transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Scale, times,
-                        [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
-                        SceneInterpolation.CubicSpline)], propertyTracks: visible)
+                    transformTracks:
+                    [
+                        new SceneTransformTrack(0, SceneTransformProperty.Translation, times,
+                            [0, 0, 0, 1, 0, 0, 2, 0, 0])
+                    ], propertyTracks: visible),
+                new SceneAnimation("same name",
+                    [new SceneMorphTrack(0, 2, times, [0, 0, .5f, .5f, 1, 1], SceneInterpolation.Step)],
+                    transformTracks:
+                    [
+                        new SceneTransformTrack(0, SceneTransformProperty.Scale, times,
+                            [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
+                            SceneInterpolation.CubicSpline)
+                    ], propertyTracks: visible)
             ]);
     }
 
     /// <summary>Reads the actual encoded JSON chunk.</summary>
     /// <param name="bytes">A complete GLB emitted by the maintained writer.</param>
     /// <returns>The independent parsed metadata tree.</returns>
-    private static JsonObject Json(byte[] bytes) =>
-        JsonNode.Parse(bytes.AsSpan(20, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))))!.AsObject();
+    private static JsonObject Json(byte[] bytes)
+    {
+        return JsonNode.Parse(bytes.AsSpan(20, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))))!.AsObject();
+    }
 
     /// <summary>Reads the encoded binary chunk length independently of schema allocation counts.</summary>
     /// <param name="bytes">A GLB with JSON followed by BIN.</param>
     /// <returns>The complete binary payload length.</returns>
-    private static int BinBytes(byte[] bytes) =>
-        BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(20 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))));
+    private static int BinBytes(byte[] bytes)
+    {
+        return BinaryPrimitives.ReadInt32LittleEndian(
+            bytes.AsSpan(20 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))));
+    }
 
     /// <summary>Removes only the unique temporary directory created by this test.</summary>
     /// <param name="path">The owned test directory.</param>
     private static void DeleteOwnedFolder(string path)
     {
         var resolved = Path.GetFullPath(path);
-        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) +
+                   Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-time-sharing-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("Unexpected animation test directory.");
+        }
+
         Directory.Delete(resolved, true);
     }
 }

@@ -20,11 +20,27 @@ public sealed class AssetReferenceComparer : IEqualityComparer<AssetReference>, 
     /// <returns>A negative value, zero or a positive value for preceding, equal or following references.</returns>
     public int Compare(AssetReference? x, AssetReference? y)
     {
-        if (ReferenceEquals(x, y)) return 0;
-        if (x is null) return -1;
-        if (y is null) return 1;
+        if (ReferenceEquals(x, y))
+        {
+            return 0;
+        }
+
+        if (x is null)
+        {
+            return -1;
+        }
+
+        if (y is null)
+        {
+            return 1;
+        }
+
         var source = StringComparer.Ordinal.Compare(x.SourceId, y.SourceId);
-        if (source != 0) return source;
+        if (source != 0)
+        {
+            return source;
+        }
+
         var path = _pathComparer.Compare(x.Path, y.Path);
         return path != 0 ? path : StringComparer.Ordinal.Compare(x.OccurrenceId, y.OccurrenceId);
     }

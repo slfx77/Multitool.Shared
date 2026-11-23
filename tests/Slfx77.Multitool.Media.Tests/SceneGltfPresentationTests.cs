@@ -189,10 +189,13 @@ public sealed class SceneGltfPresentationTests
         var source = Document(null, extras);
         var nodes = new SceneNode[3];
         for (var index = 0; index < nodes.Length; index++)
+        {
             nodes[index] = new SceneNode("duplicate", AuthoredTransform, meshIndex: 0, extrasJson: extras,
                 presentation: new SceneNodePresentation(combinedEffects,
                     combinedEffects ? SceneBillboardMode.AxialY : SceneBillboardMode.None,
                     new SceneFlipbookFrame("source:group/37", index, nodes.Length, period)));
+        }
+
         return new ModelDocument("fixture", "flipbook", [new SceneDefinition("scene", [0, 1, 2])],
             nodes, source.Meshes);
     }

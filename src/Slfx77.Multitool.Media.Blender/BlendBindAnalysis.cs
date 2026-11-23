@@ -61,23 +61,37 @@ internal static class BlendBindAnalysis
 
             rigid = false;
             if (!SceneAffineTransform.TryInvert(inverseBind, out var bindPose))
+            {
                 return new BlendBindAnalysisResult(true, false, 0);
+            }
+
             differences[joint] = DecompositionDifference(bindPose);
         }
 
-        if (rigid) return new BlendBindAnalysisResult(false, true, 0);
+        if (rigid)
+        {
+            return new BlendBindAnalysisResult(false, true, 0);
+        }
 
         double residual = 0;
         foreach (var node in document.Nodes)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (node.SkinIndex != skinIndex || node.MeshIndex is not { } meshIndex) continue;
+            if (node.SkinIndex != skinIndex || node.MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             var primitives = document.Meshes[meshIndex].Primitives;
             for (var primitiveIndex = 0; primitiveIndex < primitives.Count; primitiveIndex++)
             {
                 var primitive = primitives[primitiveIndex];
                 if ((lanes.Emitted(meshIndex, primitiveIndex) ?? primitive.SkinInfluences) is not
-                    { } influences) continue;
+                    { } influences)
+                {
+                    continue;
+                }
+
                 residual = Math.Max(residual,
                     PrimitiveResidual(primitive, influences, inverseBinds, differences, cancellationToken));
             }
@@ -94,7 +108,11 @@ internal static class BlendBindAnalysis
         var stride = influences.InfluencesPerVertex;
         for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
         {
-            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((vertex & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var position = primitive.Vertices[vertex].Position;
             double dx = 0, dy = 0, dz = 0;
             for (var lane = 0; lane < stride; lane++)
@@ -102,7 +120,11 @@ internal static class BlendBindAnalysis
                 var offset = vertex * stride + lane;
                 double weight = influences.Weights[offset];
                 var joint = influences.JointIndices[offset];
-                if (weight == 0 || joint >= inverseBinds.Length) continue;
+                if (weight == 0 || joint >= inverseBinds.Length)
+                {
+                    continue;
+                }
+
                 var difference = differences[joint];
                 var local = Transform(position.X, position.Y, position.Z, inverseBinds[joint]);
                 var moved = Transform(local[0], local[1], local[2], difference, false);
@@ -127,7 +149,10 @@ internal static class BlendBindAnalysis
             {
                 var gram = m[row * 3] * m[column * 3] + m[row * 3 + 1] * m[column * 3 + 1] +
                            m[row * 3 + 2] * m[column * 3 + 2];
-                if (Math.Abs(gram - (row == column ? 1 : 0)) > RigidTolerance) return false;
+                if (Math.Abs(gram - (row == column ? 1 : 0)) > RigidTolerance)
+                {
+                    return false;
+                }
             }
         }
 
@@ -152,14 +177,20 @@ internal static class BlendBindAnalysis
             rows[1][0] - projection * u1[0], rows[1][1] - projection * u1[1], rows[1][2] - projection * u1[2]
         ]);
         var u3 = Cross(u1, u2);
-        if (Determinant(m) < 0) u3 = [-u3[0], -u3[1], -u3[2]];
+        if (Determinant(m) < 0)
+        {
+            u3 = [-u3[0], -u3[1], -u3[2]];
+        }
+
         var axes = new[] { u1, u2, u3 };
         var difference = new double[12];
         for (var row = 0; row < 3; row++)
         {
             var scale = Dot(rows[row], axes[row]);
             for (var column = 0; column < 3; column++)
+            {
                 difference[row * 3 + column] = scale * axes[row][column] - rows[row][column];
+            }
         }
 
         return difference;

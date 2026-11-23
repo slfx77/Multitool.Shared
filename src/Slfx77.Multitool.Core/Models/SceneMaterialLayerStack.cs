@@ -4,7 +4,10 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>A material made of complete surfaces mixed by masked blends, carried by <see cref="SceneMaterialSource.LayerStack" />.</summary>
+/// <summary>
+///     A material made of complete surfaces mixed by masked blends, carried by
+///     <see cref="SceneMaterialSource.LayerStack" />.
+/// </summary>
 /// <remarks>
 ///     <para>
 ///         Evaluation starts from layer 0's surface and applies the blends in list order; Shared never sorts them. A
@@ -59,7 +62,11 @@ public sealed class SceneMaterialLayerStack
         ArgumentNullException.ThrowIfNull(blends);
         ArgumentNullException.ThrowIfNull(evaluation);
         Layers = SceneMaterialLayerStackValidation.Copy(layers, MaximumLayers, nameof(layers));
-        if (Layers.Count == 0) throw new ArgumentException("A layer stack has at least one layer.", nameof(layers));
+        if (Layers.Count == 0)
+        {
+            throw new ArgumentException("A layer stack has at least one layer.", nameof(layers));
+        }
+
         Blends = SceneMaterialLayerStackValidation.Copy(blends, MaximumBlends, nameof(blends));
         Evaluation = evaluation;
         Opacity = opacity;

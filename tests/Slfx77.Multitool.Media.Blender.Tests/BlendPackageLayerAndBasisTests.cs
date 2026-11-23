@@ -66,8 +66,15 @@ public sealed class BlendPackageLayerAndBasisTests
         Assert.Equal(0, mappedUp.Y, 5);
         Assert.Equal(expectedScale, MathF.Abs(mappedUp.Z), 5);
         Assert.True(matrix.GetDeterminant() > 0, "The root must preserve handedness.");
-        if (basis == "z-up") Assert.Equal(Matrix4x4.CreateScale(expectedScale), matrix);
-        else Assert.NotEqual(Matrix4x4.CreateScale(expectedScale), matrix);
+        if (basis == "z-up")
+        {
+            Assert.Equal(Matrix4x4.CreateScale(expectedScale), matrix);
+        }
+        else
+        {
+            Assert.NotEqual(Matrix4x4.CreateScale(expectedScale), matrix);
+        }
+
         Assert.Equal(sourceBasis.Up.Value, ReadVector(package.Root.GetProperty("basis").GetProperty("up")));
         Assert.Equal(sourceBasis.Forward!.Value, ReadVector(package.Root.GetProperty("basis").GetProperty("forward")));
     }

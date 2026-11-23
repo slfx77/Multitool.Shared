@@ -95,7 +95,10 @@ public sealed class BlendDisplayApproximationTests
             (replace.Form, replace.M!.Value, replace.Tau!.Value, replace.Bound));
         Assert.Equal(BlendDisplayBoundKind.Exact, replace.BoundKind);
         foreach (var tabulated in new[] { over, additive, oneOne })
+        {
             Assert.Equal(BlendDisplayBoundKind.Pinned, tabulated.BoundKind);
+        }
+
         // no lit route: the source term vanishes (ZERO/*), is not the lit color times one factor (SRC_COLOR/*), or the
         // transmission reads the source color (SRC_ALPHA/SRC_COLOR)
         foreach (var pair in new[]
@@ -103,7 +106,9 @@ public sealed class BlendDisplayApproximationTests
                      "ZERO/SRC_COLOR", "SRC_COLOR/ONE", "ZERO/INV_SRC_ALPHA", "SRC_COLOR/SRC_COLOR",
                      "SRC_ALPHA/SRC_COLOR", "SRC_COLOR/ZERO", "ZERO/ZERO"
                  })
+        {
             Assert.Null(Display(pair).Lit);
+        }
     }
 
     /// <summary>
@@ -336,11 +341,16 @@ public sealed class BlendDisplayApproximationTests
         var recipe = Compile("SRC_ALPHA/INV_SRC_ALPHA");
         var worst = 0.0;
         foreach (var alpha in new[] { 0d, 1d })
+        {
             for (var i = 0; i <= 1020; i++)
             for (var k = 0; k <= 1020; k++)
+            {
                 worst = Math.Max(worst, BlendDisplayBound.FitError(recipe.Display!.Fit, recipe.Emission[0],
                     recipe.Transmission[0],
                     new BlendDisplayPoint(i / 1020d, alpha, k / 1020d)));
+            }
+        }
+
         Assert.True(worst * 255 <= 1e-6, FormattableString.Invariant($"worst {worst * 255:R}/255"));
     }
 

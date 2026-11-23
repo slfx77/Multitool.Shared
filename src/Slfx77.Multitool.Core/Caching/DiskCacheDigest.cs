@@ -40,7 +40,11 @@ internal readonly struct DiskCacheDigest : IEquatable<DiskCacheDigest>, ICompara
     /// <exception cref="ArgumentException">The span is not 32 bytes long.</exception>
     public static DiskCacheDigest FromBytes(ReadOnlySpan<byte> digest)
     {
-        if (digest.Length != Length) throw new ArgumentException("A disk cache digest has 32 bytes.", nameof(digest));
+        if (digest.Length != Length)
+        {
+            throw new ArgumentException("A disk cache digest has 32 bytes.", nameof(digest));
+        }
+
         return new DiskCacheDigest(BinaryPrimitives.ReadUInt64BigEndian(digest),
             BinaryPrimitives.ReadUInt64BigEndian(digest[8..]), BinaryPrimitives.ReadUInt64BigEndian(digest[16..]),
             BinaryPrimitives.ReadUInt64BigEndian(digest[24..]));
@@ -53,11 +57,18 @@ internal readonly struct DiskCacheDigest : IEquatable<DiskCacheDigest>, ICompara
     public static bool TryParse(ReadOnlySpan<char> text, out DiskCacheDigest digest)
     {
         digest = default;
-        if (text.Length != Length * 2 || text.IndexOfAnyExcept("0123456789abcdef".AsSpan()) >= 0) return false;
+        if (text.Length != Length * 2 || text.IndexOfAnyExcept("0123456789abcdef".AsSpan()) >= 0)
+        {
+            return false;
+        }
+
         Span<ulong> words = stackalloc ulong[4];
         for (var index = 0; index < 4; index++)
+        {
             words[index] = ulong.Parse(text.Slice(index * 16, 16), NumberStyles.AllowHexSpecifier,
                 CultureInfo.InvariantCulture);
+        }
+
         digest = new DiskCacheDigest(words[0], words[1], words[2], words[3]);
         return true;
     }
@@ -89,9 +100,17 @@ internal readonly struct DiskCacheDigest : IEquatable<DiskCacheDigest>, ICompara
     public int CompareTo(DiskCacheDigest other)
     {
         var result = _first.CompareTo(other._first);
-        if (result != 0) return result;
+        if (result != 0)
+        {
+            return result;
+        }
+
         result = _second.CompareTo(other._second);
-        if (result != 0) return result;
+        if (result != 0)
+        {
+            return result;
+        }
+
         result = _third.CompareTo(other._third);
         return result != 0 ? result : _fourth.CompareTo(other._fourth);
     }
@@ -113,20 +132,38 @@ internal readonly struct DiskCacheDigest : IEquatable<DiskCacheDigest>, ICompara
     }
 
     /// <summary>Compares two digests for equality.</summary>
-    public static bool operator ==(DiskCacheDigest left, DiskCacheDigest right) => left.Equals(right);
+    public static bool operator ==(DiskCacheDigest left, DiskCacheDigest right)
+    {
+        return left.Equals(right);
+    }
 
     /// <summary>Compares two digests for inequality.</summary>
-    public static bool operator !=(DiskCacheDigest left, DiskCacheDigest right) => !left.Equals(right);
+    public static bool operator !=(DiskCacheDigest left, DiskCacheDigest right)
+    {
+        return !left.Equals(right);
+    }
 
     /// <summary>Orders two digests.</summary>
-    public static bool operator <(DiskCacheDigest left, DiskCacheDigest right) => left.CompareTo(right) < 0;
+    public static bool operator <(DiskCacheDigest left, DiskCacheDigest right)
+    {
+        return left.CompareTo(right) < 0;
+    }
 
     /// <summary>Orders two digests.</summary>
-    public static bool operator >(DiskCacheDigest left, DiskCacheDigest right) => left.CompareTo(right) > 0;
+    public static bool operator >(DiskCacheDigest left, DiskCacheDigest right)
+    {
+        return left.CompareTo(right) > 0;
+    }
 
     /// <summary>Orders two digests.</summary>
-    public static bool operator <=(DiskCacheDigest left, DiskCacheDigest right) => left.CompareTo(right) <= 0;
+    public static bool operator <=(DiskCacheDigest left, DiskCacheDigest right)
+    {
+        return left.CompareTo(right) <= 0;
+    }
 
     /// <summary>Orders two digests.</summary>
-    public static bool operator >=(DiskCacheDigest left, DiskCacheDigest right) => left.CompareTo(right) >= 0;
+    public static bool operator >=(DiskCacheDigest left, DiskCacheDigest right)
+    {
+        return left.CompareTo(right) >= 0;
+    }
 }

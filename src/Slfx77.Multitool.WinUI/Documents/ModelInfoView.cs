@@ -72,7 +72,11 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     /// </summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         Clear();
         _disposed = true;
         _sections.SelectionChanged -= OnSectionChanged;
@@ -97,14 +101,21 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
         if (_localization is not null)
         {
             if (!ReferenceEquals(_localization, localization))
+            {
                 throw new InvalidOperationException("The model result view belongs to another window.");
+            }
+
             return;
         }
 
         _localization = localization;
         Localization.Localization.SetContext(this, localization);
         Localization.Localization.SetContext(_details, localization);
-        if (_details.IsLoaded) _details.RefreshLocalizationContext();
+        if (_details.IsLoaded)
+        {
+            _details.RefreshLocalizationContext();
+        }
+
         Bind(_sections, ComboBox.HeaderProperty, "SourceChecks.Section");
         Bind(_sections, AutomationProperties.NameProperty, "SourceChecks.Section");
         Bind(_previous, ToolTipService.ToolTipProperty, "SourceChecks.Previous");
@@ -146,7 +157,10 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
                 _sections.Items.Add(item);
             }
 
-            if (_sections.Items.Count > 0) _sections.SelectedIndex = 0;
+            if (_sections.Items.Count > 0)
+            {
+                _sections.SelectedIndex = 0;
+            }
         }
         finally
         {
@@ -156,14 +170,21 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
         PresentPage();
         _sourceRetirement = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_disposed && binding == _binding && sourceCancellation.IsCancellationRequested) Clear();
+            if (!_disposed && binding == _binding && sourceCancellation.IsCancellationRequested)
+            {
+                Clear();
+            }
         }));
     }
 
     /// <summary>Releases copied metadata and pending source callbacks without touching borrowed source or window owners.</summary>
     public void Clear()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         ++_binding;
         _sourceRetirement.Dispose();
         _sourceRetirement = default;
@@ -197,7 +218,11 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     /// <param name="args">The native selection event.</param>
     private void OnSectionChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_disposed || _updating) return;
+        if (_disposed || _updating)
+        {
+            return;
+        }
+
         _pageIndex = 0;
         PresentRequestedPage();
     }
@@ -207,7 +232,11 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     /// <param name="args">The native activation event.</param>
     private void OnPrevious(object sender, RoutedEventArgs args)
     {
-        if (_disposed || _pageIndex == 0) return;
+        if (_disposed || _pageIndex == 0)
+        {
+            return;
+        }
+
         _pageIndex--;
         PresentRequestedPage();
     }
@@ -217,7 +246,11 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     /// <param name="args">The native activation event.</param>
     private void OnNext(object sender, RoutedEventArgs args)
     {
-        if (_disposed || _pageIndex + 1 >= _pageCount) return;
+        if (_disposed || _pageIndex + 1 >= _pageCount)
+        {
+            return;
+        }
+
         _pageIndex++;
         PresentRequestedPage();
     }
@@ -238,7 +271,11 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     /// <summary>Builds one bounded native page and displays explicit item and page counts.</summary>
     private void PresentPage()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (_sourceToken.IsCancellationRequested)
         {
             Clear();
@@ -275,7 +312,9 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
         _previous.IsEnabled = _presentation is not null && _pageIndex > 0;
         _next.IsEnabled = _presentation is not null && _pageIndex + 1 < _pageCount;
         if (_presentation is null && _localization is not null)
+        {
             Bind(_page, TextBlock.TextProperty, "SourceChecks.Empty");
+        }
     }
 
     /// <summary>Binds common vocabulary through the existing window without retaining another language controller.</summary>

@@ -260,7 +260,11 @@ public sealed class ViewportCameraInputPolicyTests
     private static Vector3 Sum(params ReadOnlySpan<int> keys)
     {
         var sum = Vector3.Zero;
-        foreach (var key in keys) sum += ViewportCameraInputPolicy.MovementAxis(key);
+        foreach (var key in keys)
+        {
+            sum += ViewportCameraInputPolicy.MovementAxis(key);
+        }
+
         return sum;
     }
 }

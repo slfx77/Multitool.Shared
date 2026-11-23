@@ -52,7 +52,10 @@ internal static class SceneDisplayMipAdmission
     /// <param name="fitsDescriptors">An optional exact descriptor-cap check for that same prefix, including zero.</param>
     /// <returns>How many of the ordered chains are admitted, from zero to all of them.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
-    /// <exception cref="ArgumentException">The order does not cover the candidates, or the declared descriptor graph does not fit.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The order does not cover the candidates, or the declared descriptor graph does not
+    ///     fit.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">The declared total exceeds the budget.</exception>
     internal static int CountAdmitted(IReadOnlyList<Candidate> candidates, IReadOnlyList<int> order,
         ulong declaredTotal, ulong budget, Func<int, ulong> exactTotal, Func<int, bool>? fitsDescriptors = null)
@@ -68,9 +71,15 @@ internal static class SceneDisplayMipAdmission
 
         ArgumentOutOfRangeException.ThrowIfGreaterThan(declaredTotal, budget);
         if (fitsDescriptors is not null && !fitsDescriptors(0))
+        {
             throw new ArgumentException("The declared descriptor graph must fit before optional chain admission.",
                 nameof(fitsDescriptors));
-        if (order.Count == 0 || Fits(order.Count)) return order.Count;
+        }
+
+        if (order.Count == 0 || Fits(order.Count))
+        {
+            return order.Count;
+        }
 
         // Every retained bound is checked exactly. Packed-page cost need not be monotonic; this deliberately returns
         // a conservative fitting prefix, not a claim to find the globally largest subset or prefix.
@@ -98,7 +107,10 @@ internal static class SceneDisplayMipAdmission
         //     Short-circuits the allocation callback when descriptors do not fit. Callback failures, including
         //     cancellation, propagate; this predicate does not assume that packed allocation costs are monotonic.
         // </remarks>
-        bool Fits(int count) => (fitsDescriptors?.Invoke(count) ?? true) && exactTotal(count) <= budget;
+        bool Fits(int count)
+        {
+            return (fitsDescriptors?.Invoke(count) ?? true) && exactTotal(count) <= budget;
+        }
     }
 
     /// <summary>One image's allocation cost with and without its display chain.</summary>

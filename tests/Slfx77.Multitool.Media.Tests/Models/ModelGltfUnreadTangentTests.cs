@@ -58,7 +58,8 @@ public sealed class ModelGltfUnreadTangentTests
 
         var legacy = ModelGltfPrimitives.PlanDetailed(source, Target, 1, token);
         Assert.False(legacy.IsSupported);
-        Assert.Equal("geometry.tangent-basis-unsupported", Row(legacy.Fidelity, Target, "geometry/tangents").ReasonCode);
+        Assert.Equal("geometry.tangent-basis-unsupported",
+            Row(legacy.Fidelity, Target, "geometry/tangents").ReasonCode);
         Assert.Throws<InvalidDataException>(() => ModelGltfPrimitives.Apply(source, Target, 1, token));
     }
 
@@ -181,7 +182,7 @@ public sealed class ModelGltfUnreadTangentTests
         {
             NormalTexture = normalMapped ? new SceneTextureBinding(1, 0) : null
         };
-        SceneImage normal = unresolvedNormal
+        var normal = unresolvedNormal
             ? new SceneImage("normal", new SceneImageSource("dds", new SceneTextureDescriptor(), null,
                 origin: SceneImageOrigin.SourceReference, missingReason: "no companion matches 'normal.dds'"))
             : new SceneImage("normal", new byte[] { 1 });

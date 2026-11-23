@@ -39,7 +39,10 @@ public sealed class SceneTriangleInspectionTests
                 Assert.Equal((double)depth, hit.Distance);
                 Assert.Equal(new Vector3(0, 0, -depth), hit.Position);
             }
-            else Assert.Empty(results);
+            else
+            {
+                Assert.Empty(results);
+            }
         }
     }
 
@@ -72,8 +75,14 @@ public sealed class SceneTriangleInspectionTests
     {
         var (_, pose) = Rest(Scene([Triangle()]));
         var results = Query(Provider(pose), pose, Ray(x, y));
-        if (expected) Assert.Equal(new Vector3(x, y, -2), Assert.Single(results).Position);
-        else Assert.Empty(results);
+        if (expected)
+        {
+            Assert.Equal(new Vector3(x, y, -2), Assert.Single(results).Position);
+        }
+        else
+        {
+            Assert.Empty(results);
+        }
     }
 
     /// <summary>Parallel, coplanar and degenerate triangles do not fabricate a unique geometric hit.</summary>
@@ -265,7 +274,10 @@ public sealed class SceneTriangleInspectionTests
                      new SceneTriangleInspectionRequest(provider.Domain, otherDocument, otherDocument.Version, Ray(),
                          InspectionTriangleFaces.Both)
                  })
+        {
             Assert.Throws<ArgumentException>(() => provider.Query(request, TestContext.Current.CancellationToken));
+        }
+
         Assert.Throws<ArgumentException>(() => provider.GetNodeIndex(new InspectionTarget(secondProvider.Domain, 0)));
         Assert.Single(Query(provider, pose));
     }

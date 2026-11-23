@@ -35,15 +35,26 @@ internal static class DdsSceneImageDecoder
         using var input = new BorrowedMemoryReadStream(source);
         var chain = DdsImageDecoder.InspectMipChain(input, cancellationToken);
         if (chain.Compression == "none")
+        {
             return RgbaDdsMipChain.Decode(source, name, extrasJson, maximumPixels, reserveBytes, cancellationToken);
+        }
+
         if (chain.AlphaMode is not (SceneAlphaMeaning.Unknown or SceneAlphaMeaning.Straight))
+        {
             throw new NotSupportedException(
                 "DDS scene images require unknown or straight source alpha; other meanings need explicit lowering.");
+        }
+
         if ((long)chain.Width * chain.Height > maximumPixels)
+        {
             throw new InvalidDataException("The DDS level-zero image exceeds the decoded pixel limit.");
+        }
+
         var tail = chain.Levels[^1];
         if (tail.EncodedOffset + tail.EncodedLength != source.Length)
+        {
             throw new InvalidDataException("DDS mip payload contains unexpected trailing bytes.");
+        }
 
         long decodedBytes = 0;
         foreach (var level in chain.Levels)
@@ -51,7 +62,10 @@ internal static class DdsSceneImageDecoder
             cancellationToken.ThrowIfCancellationRequested();
             var pixels = (long)level.Width * level.Height;
             if (pixels > Array.MaxLength / 4)
+            {
                 throw new InvalidDataException("An authored DDS mip exceeds managed decoded-image limits.");
+            }
+
             decodedBytes = checked(decodedBytes + pixels * 4);
         }
 
@@ -66,8 +80,14 @@ internal static class DdsSceneImageDecoder
             var decoded = DdsImageDecoder.DecodeLevel(input, level.Level,
                 checked((long)level.Width * level.Height * 4), cancellationToken);
             var png = PngExporter.Encode(decoded, cancellationToken);
-            if (level.Level == 0) top = png;
-            else levels.Add(new SceneImageMipLevel(level.Width, level.Height, png));
+            if (level.Level == 0)
+            {
+                top = png;
+            }
+            else
+            {
+                levels.Add(new SceneImageMipLevel(level.Width, level.Height, png));
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();

@@ -107,8 +107,11 @@ public sealed class CameraMotionTests
         Assert.Equal(0, result.Motion.VerticalVelocity);
         Assert.True(result.Motion.IsAirborne);
         for (var sample = 0; sample < 3; sample++)
+        {
             result = CameraMotion.Advance(result.Camera, result.Motion, default, 0.1f, collision,
                 TestContext.Current.CancellationToken);
+        }
+
         Assert.Equal(2, result.Camera.Pose.Position.Y);
         Assert.False(result.Motion.IsAirborne);
         Assert.Equal(0, result.Motion.VerticalVelocity);
@@ -126,8 +129,11 @@ public sealed class CameraMotionTests
             0.1f, collision, TestContext.Current.CancellationToken);
         collision.Ground = null;
         for (var sample = 0; sample < 10 && result.Motion.IsAirborne; sample++)
+        {
             result = CameraMotion.Advance(result.Camera, result.Motion, held, 0.1f, collision,
                 TestContext.Current.CancellationToken);
+        }
+
         Assert.False(result.Motion.IsAirborne);
         Assert.True(result.Motion.JumpBlockedUntilRelease);
         Assert.Equal(camera.Pose.Position, result.Camera.Pose.Position);
@@ -158,8 +164,11 @@ public sealed class CameraMotionTests
         Assert.True(result.Motion.IsAirborne);
         collision.Ground = null;
         for (var sample = 0; sample < 3; sample++)
+        {
             result = CameraMotion.Advance(result.Camera, result.Motion, default, 0.1f, collision,
                 TestContext.Current.CancellationToken);
+        }
+
         Assert.False(result.Motion.IsAirborne);
         Assert.Equal(camera.Pose.Position, result.Camera.Pose.Position);
         var unknown = CameraMotion.Advance(camera,

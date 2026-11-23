@@ -43,7 +43,10 @@ public readonly ref struct Direct3D12PreparationContext
     private void VerifyActive()
     {
         if (_device is null)
+        {
             throw new InvalidOperationException("The native preparation context has not been initialized.");
+        }
+
         _device.VerifyExternalCallback(_callbackToken);
     }
 }

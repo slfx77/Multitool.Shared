@@ -72,7 +72,10 @@ public sealed class ImageFramePolicy
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         var pixelCount = (long)width * height;
         if (pixelCount > Array.MaxLength / 4)
+        {
             throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
+        }
+
         const int bytesPerMebibyte = 1024 * 1024;
         return Math.Max(128, (int)((pixelCount * 4 + bytesPerMebibyte - 1) / bytesPerMebibyte));
     }

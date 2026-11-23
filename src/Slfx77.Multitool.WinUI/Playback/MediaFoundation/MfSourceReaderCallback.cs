@@ -47,7 +47,10 @@ internal sealed class MfSourceReaderCallback : IDisposable
     public void Dispose()
     {
         var pointer = Interlocked.Exchange(ref _pointer, 0);
-        if (pointer != 0) MfNative.Release(pointer);
+        if (pointer != 0)
+        {
+            MfNative.Release(pointer);
+        }
     }
 
     /// <summary>Requests exactly one sample, disposing any canceled callback result after the native flush drains.</summary>
@@ -57,9 +60,16 @@ internal sealed class MfSourceReaderCallback : IDisposable
         TaskCompletionSource<MfReadSample> request;
         lock (_gate)
         {
-            if (_eventFailure is { } failure) ExceptionDispatchInfo.Capture(failure).Throw();
+            if (_eventFailure is { } failure)
+            {
+                ExceptionDispatchInfo.Capture(failure).Throw();
+            }
+
             if (_read is not null || _flush is not null)
+            {
                 throw new InvalidOperationException("A native request is already pending.");
+            }
+
             _read = request =
                 new TaskCompletionSource<MfReadSample>(TaskCreationOptions.RunContinuationsAsynchronously);
         }
@@ -69,7 +79,11 @@ internal sealed class MfSourceReaderCallback : IDisposable
         var issued = false;
         try
         {
-            using (new MfComApartment()) MfNative.RequestRead(reader, stream);
+            using (new MfComApartment())
+            {
+                MfNative.RequestRead(reader, stream);
+            }
+
             issued = HasRequested = true;
             var result = await request.Task.WaitAsync(token).ConfigureAwait(false);
             transferred = true;
@@ -79,7 +93,11 @@ internal sealed class MfSourceReaderCallback : IDisposable
         {
             try
             {
-                if (issued) await FlushAsync(reader, stream).ConfigureAwait(false);
+                if (issued)
+                {
+                    await FlushAsync(reader, stream).ConfigureAwait(false);
+                }
+
                 drained = true;
             }
             catch (Exception cleanup)
@@ -96,8 +114,13 @@ internal sealed class MfSourceReaderCallback : IDisposable
                 if ((transferred || drained) && ReferenceEquals(_read, request))
                 {
                     if (!transferred && request.Task.IsCompletedSuccessfully)
+                    {
                         using (new MfComApartment())
+                        {
                             request.Task.Result.Dispose();
+                        }
+                    }
+
                     _read = null;
                 }
             }
@@ -108,8 +131,15 @@ internal sealed class MfSourceReaderCallback : IDisposable
     internal void ThrowIfFailed()
     {
         Exception? failure;
-        lock (_gate) failure = _eventFailure;
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        lock (_gate)
+        {
+            failure = _eventFailure;
+        }
+
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 
     /// <summary>Discards a canceled request's eventual result only after the reader has flushed successfully.</summary>
@@ -117,7 +147,11 @@ internal sealed class MfSourceReaderCallback : IDisposable
     {
         lock (_gate)
         {
-            if (_read?.Task.IsCompletedSuccessfully == true) _read.Task.Result.Dispose();
+            if (_read?.Task.IsCompletedSuccessfully == true)
+            {
+                _read.Task.Result.Dispose();
+            }
+
             _read = null;
         }
     }
@@ -128,21 +162,33 @@ internal sealed class MfSourceReaderCallback : IDisposable
         TaskCompletionSource operation;
         lock (_gate)
         {
-            if (_flush is not null) throw new InvalidOperationException("A native flush is already pending.");
+            if (_flush is not null)
+            {
+                throw new InvalidOperationException("A native flush is already pending.");
+            }
+
             _flushStream = stream;
             _flush = operation = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         }
 
         try
         {
-            using (new MfComApartment()) MfNative.Flush(reader, stream);
+            using (new MfComApartment())
+            {
+                MfNative.Flush(reader, stream);
+            }
+
             await operation.Task.ConfigureAwait(false);
         }
         finally
         {
             lock (_gate)
+            {
                 if (ReferenceEquals(_flush, operation))
+                {
                     _flush = null;
+                }
+            }
         }
     }
 
@@ -158,7 +204,10 @@ internal sealed class MfSourceReaderCallback : IDisposable
             }
 
             var result = new MfReadSample(stream, flags, timestamp, sample);
-            if (_read is null || !_read.TrySetResult(result)) result.Dispose();
+            if (_read is null || !_read.TrySetResult(result))
+            {
+                result.Dispose();
+            }
         }
     }
 
@@ -177,7 +226,10 @@ internal sealed class MfSourceReaderCallback : IDisposable
     {
         lock (_gate)
         {
-            if (_flush is not null && _flushStream == stream) _flush.TrySetResult();
+            if (_flush is not null && _flushStream == stream)
+            {
+                _flush.TrySetResult();
+            }
         }
     }
 
@@ -206,11 +258,18 @@ internal sealed class MfSourceReaderCallback : IDisposable
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int QueryInterface(MfCallbackState* state, Guid* iid, nint* result)
     {
-        if (result == null) return unchecked((int)0x80004003);
+        if (result == null)
+        {
+            return unchecked((int)0x80004003);
+        }
+
         *result = 0;
         if (iid == null || (*iid != new Guid("00000000-0000-0000-c000-000000000046") &&
                             *iid != new Guid("deec8d99-fa1d-4d82-84c2-2c8969944867")))
+        {
             return unchecked((int)0x80004002);
+        }
+
         Interlocked.Increment(ref state->References);
         *result = (nint)state;
         return 0;
@@ -280,7 +339,10 @@ internal sealed class MfSourceReaderCallback : IDisposable
         try
         {
             var status = MfNative.EventStatus(mediaEvent);
-            if (status < 0) target.Failed(Marshal.GetExceptionForHR(status)!);
+            if (status < 0)
+            {
+                target.Failed(Marshal.GetExceptionForHR(status)!);
+            }
         }
         catch (Exception error)
         {

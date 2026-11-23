@@ -22,7 +22,10 @@ public sealed class MapViewRasterRequest
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelHeight);
         if ((long)pixelWidth * pixelHeight > MapLimits.MaximumRasterBytes / 4)
+        {
             throw new ArgumentOutOfRangeException(nameof(pixelHeight), "The view raster exceeds the map byte limit.");
+        }
+
         Area = area;
         PixelWidth = pixelWidth;
         PixelHeight = pixelHeight;

@@ -85,7 +85,11 @@ public sealed class AudioWaveformPreparedMediaCacheTests
                 "occurrence" => new AssetReference(source.SourceId, source.Path, "entry:4"),
                 _ => source
             };
-            if (field == "bytes") await File.WriteAllBytesAsync(path, [1, 2, 4], TestContext.Current.CancellationToken);
+            if (field == "bytes")
+            {
+                await File.WriteAllBytesAsync(path, [1, 2, 4], TestContext.Current.CancellationToken);
+            }
+
             var request = Request(folder.Root, path, changed, description,
                 field == "recipe" ? "decoder-v2" : "decoder-v1",
                 field == "dependency" ? new AudioWaveformCacheKey([9]) : dependency, changedSource);

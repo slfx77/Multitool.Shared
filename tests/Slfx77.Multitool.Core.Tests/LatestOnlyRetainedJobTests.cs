@@ -188,7 +188,8 @@ public sealed class LatestOnlyRetainedJobTests
                 .WaitAsync(Deadline, token);
             Assert.Equal(1, owner.Calls);
             var shutdown = CaptureRetirement(job);
-            Assert.Same(initialFailure, await Assert.ThrowsAsync<IOException>(() => shutdown.WaitAsync(Deadline, token)));
+            Assert.Same(initialFailure,
+                await Assert.ThrowsAsync<IOException>(() => shutdown.WaitAsync(Deadline, token)));
             Assert.Equal(1, owner.Calls);
             Assert.Same(retryFailure, await Assert.ThrowsAsync<IOException>(() =>
                 job.RetryRetainedInputCleanupAsync().WaitAsync(Deadline, token)));
@@ -199,7 +200,8 @@ public sealed class LatestOnlyRetainedJobTests
             Assert.Equal(1, actions);
             Assert.Same(initialFailure, await Assert.ThrowsAsync<IOException>(() => first.WaitAsync(Deadline, token)));
             Assert.Same(shutdown, CaptureRetirement(job));
-            Assert.Same(initialFailure, await Assert.ThrowsAsync<IOException>(() => shutdown.WaitAsync(Deadline, token)));
+            Assert.Same(initialFailure,
+                await Assert.ThrowsAsync<IOException>(() => shutdown.WaitAsync(Deadline, token)));
         }
         finally
         {
@@ -209,7 +211,10 @@ public sealed class LatestOnlyRetainedJobTests
     }
 
     /// <summary>Retained and ordinary requests replace one another under the same publication identity.</summary>
-    /// <returns>Completion after the stale ordinary result is suppressed and the retained successor is canceled by an ordinary one.</returns>
+    /// <returns>
+    ///     Completion after the stale ordinary result is suppressed and the retained successor is canceled by an ordinary
+    ///     one.
+    /// </returns>
     [Fact]
     public async Task OrdinaryAndRetainedRequestsShareReplacementAndDrainBoundaries()
     {
@@ -423,6 +428,7 @@ public sealed class LatestOnlyRetainedJobTests
             {
                 Assert.Same(failure, observed);
             }
+
             await ObserveAsync(run);
             Assert.Equal(1, owner.Calls);
         }
@@ -435,7 +441,10 @@ public sealed class LatestOnlyRetainedJobTests
         }
     }
 
-    /// <summary>Closed retained admission leaves ownership with its caller while ordinary requests retain their silent contract.</summary>
+    /// <summary>
+    ///     Closed retained admission leaves ownership with its caller while ordinary requests retain their silent
+    ///     contract.
+    /// </summary>
     /// <returns>Completion after rejecting new work and explicitly releasing the still-caller-owned input.</returns>
     [Fact]
     public async Task RejectedRetainedAdmissionDoesNotTakeItsInputOwner()
@@ -493,6 +502,7 @@ public sealed class LatestOnlyRetainedJobTests
             {
                 Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => run.WaitAsync(Deadline, token)));
             }
+
             await next.WaitAsync(Deadline, token);
             Assert.Equal(1, owner.Calls);
         }
@@ -522,7 +532,10 @@ public sealed class LatestOnlyRetainedJobTests
         Assert.Equal(1, owner.Calls);
     }
 
-    /// <summary>Obsolete action errors cannot hide cleanup failures, while current action and cleanup causes are both retained.</summary>
+    /// <summary>
+    ///     Obsolete action errors cannot hide cleanup failures, while current action and cleanup causes are both
+    ///     retained.
+    /// </summary>
     /// <param name="supersede">Whether another selection makes the action error obsolete before it is thrown.</param>
     /// <returns>Completion after the original run and drain report their exact causes and explicit cleanup succeeds.</returns>
     [Theory]
@@ -560,6 +573,7 @@ public sealed class LatestOnlyRetainedJobTests
                     error => Assert.Same(actionFailure, error),
                     error => Assert.Same(cleanupFailure, error));
             }
+
             await next.WaitAsync(Deadline, token);
             var drain = job.CancelAndDrainAsync();
             Assert.Same(cleanupFailure, await Assert.ThrowsAsync<IOException>(() => drain.WaitAsync(Deadline, token)));
@@ -629,7 +643,10 @@ public sealed class LatestOnlyRetainedJobTests
         }
     }
 
-    /// <summary>A still-owned input cannot transfer again, including after a failed release, and rejection leaves current selection intact.</summary>
+    /// <summary>
+    ///     A still-owned input cannot transfer again, including after a failed release, and rejection leaves current
+    ///     selection intact.
+    /// </summary>
     /// <param name="cleanupFailed">Whether the original action has finished but its first input release failed.</param>
     /// <returns>Completion after verifying synchronous rejection and explicitly releasing the original ownership.</returns>
     [Theory]
@@ -655,6 +672,7 @@ public sealed class LatestOnlyRetainedJobTests
             {
                 Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => run.WaitAsync(Deadline, token)));
             }
+
             var entered = false;
             var rejection = Assert.Throws<ArgumentException>(() =>
             {
@@ -701,7 +719,11 @@ public sealed class LatestOnlyRetainedJobTests
         var failure = new IOException("Initial release failed.");
         var owner = new MediaInputLeaseTestResource("input", new List<string>(), attempt =>
         {
-            if (attempt == 1) return ValueTask.FromException(failure);
+            if (attempt == 1)
+            {
+                return ValueTask.FromException(failure);
+            }
+
             retryEntered.TrySetResult();
             return new ValueTask(releaseRetry.Task);
         });
@@ -734,15 +756,23 @@ public sealed class LatestOnlyRetainedJobTests
     /// <summary>Captures one fresh disposal ValueTask as its underlying task without consuming the same ValueTask twice.</summary>
     /// <param name="job">The retained owner whose stable shutdown task is being observed.</param>
     /// <returns>The task for this newly requested disposal value, preserving the owner's shutdown task identity.</returns>
-    private static Task CaptureRetirement(LatestOnlyJob job) => job.DisposeAsync().AsTask();
+    private static Task CaptureRetirement(LatestOnlyJob job)
+    {
+        return job.DisposeAsync().AsTask();
+    }
 
     /// <summary>Creates a deterministic suspension point whose completion never runs another test stage inline.</summary>
     /// <returns>A fresh signal owned by the current test.</returns>
-    private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource Signal()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 
     /// <summary>Drains a released test operation without allowing a secondary failure to hide the original assertion.</summary>
     /// <param name="task">An already admitted operation whose controlled gates have been released.</param>
     /// <returns>Completion after observing its terminal state, with a bounded cleanup wait.</returns>
     private static async Task ObserveAsync(Task task)
-        => _ = await Record.ExceptionAsync(() => task.WaitAsync(Deadline, CancellationToken.None));
+    {
+        _ = await Record.ExceptionAsync(() => task.WaitAsync(Deadline, CancellationToken.None));
+    }
 }

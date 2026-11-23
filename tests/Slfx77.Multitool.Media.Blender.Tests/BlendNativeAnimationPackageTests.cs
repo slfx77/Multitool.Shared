@@ -33,7 +33,8 @@ public sealed class BlendNativeAnimationPackageTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal(0, clip.GetProperty("sourceIndex").GetInt32());
@@ -228,7 +229,8 @@ public sealed class BlendNativeAnimationPackageTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.CurrentPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.CurrentPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.True(!package.Root.TryGetProperty("animations", out var clips) || clips.GetArrayLength() == 0);
         Assert.DoesNotContain(package.Names, name => name.Contains("animation", StringComparison.Ordinal));
         var plan = await BlendTestWriter.PlanAsync(tree, source);
@@ -375,7 +377,11 @@ public sealed class BlendNativeAnimationPackageTests
         const int count = 400_000;
         var times = new float[count];
         var values = new float[count * 3];
-        for (var index = 0; index < count; index++) times[index] = index / 32f;
+        for (var index = 0; index < count; index++)
+        {
+            times[index] = index / 32f;
+        }
+
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, times, values);
         var clip = new SceneAnimation("bounded individually", [], transformTracks: [track]);
         var single =

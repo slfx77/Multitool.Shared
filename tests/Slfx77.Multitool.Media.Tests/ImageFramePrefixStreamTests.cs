@@ -27,7 +27,11 @@ public sealed class ImageFramePrefixStreamTests
             var buffer = new byte[readSize];
             using var output = new MemoryStream();
             int count;
-            while ((count = view.Read(buffer, 0, buffer.Length)) > 0) output.Write(buffer, 0, count);
+            while ((count = view.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                output.Write(buffer, 0, count);
+            }
+
             Assert.Equal(new byte[] { 1, 2, 0, 0, 0, 0, 7, 8, 9, 10 }, output.ToArray());
             Assert.Equal(10, view.Position);
             Assert.Equal(-1, view.ReadByte());

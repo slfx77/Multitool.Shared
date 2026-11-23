@@ -44,7 +44,11 @@ public static class WorldFocus
         focus = null;
         if (!map.Coordinates.HasSameFrame(sceneCoordinates) ||
             (selectedTarget is not null && !ReferenceEquals(selectedTarget.Domain, map.Domain)) ||
-            !sceneCoordinates.TryFromWorld(point, out var mapPoint)) return false;
+            !sceneCoordinates.TryFromWorld(point, out var mapPoint))
+        {
+            return false;
+        }
+
         focus = new MapFocus(map.Domain, map.Coordinates, mapPoint, selectedTarget);
         return true;
     }
@@ -70,8 +74,16 @@ public static class WorldFocus
         var point = Anchor(camera, anchor);
         next = camera;
         if (!focus.Coordinates.HasSameFrame(sceneCoordinates) ||
-            !sceneCoordinates.TryMoveInPlane(point, focus.Point, out var moved)) return false;
-        if (moved == point) return true;
+            !sceneCoordinates.TryMoveInPlane(point, focus.Point, out var moved))
+        {
+            return false;
+        }
+
+        if (moved == point)
+        {
+            return true;
+        }
+
         try
         {
             if (anchor == WorldFocusAnchor.Pivot)
@@ -84,7 +96,11 @@ public static class WorldFocus
             var pivot = new Vector3((float)(camera.Pivot.X + ((double)moved.X - eye.X)),
                 (float)(camera.Pivot.Y + ((double)moved.Y - eye.Y)),
                 (float)(camera.Pivot.Z + ((double)moved.Z - eye.Z)));
-            if (!float.IsFinite(pivot.X) || !float.IsFinite(pivot.Y) || !float.IsFinite(pivot.Z)) return false;
+            if (!float.IsFinite(pivot.X) || !float.IsFinite(pivot.Y) || !float.IsFinite(pivot.Z))
+            {
+                return false;
+            }
+
             next = new CameraNavigationState(camera, moved, pivot);
             return true;
         }

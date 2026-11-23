@@ -50,7 +50,13 @@ internal sealed record GltfValidatorFakeBehavior(
     /// <param name="text">Its content, or null to remove it.</param>
     private static void Write(string path, string? text)
     {
-        if (text is null) File.Delete(path);
-        else File.WriteAllText(path, text);
+        if (text is null)
+        {
+            File.Delete(path);
+        }
+        else
+        {
+            File.WriteAllText(path, text);
+        }
     }
 }

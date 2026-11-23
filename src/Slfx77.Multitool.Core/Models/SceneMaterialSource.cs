@@ -62,7 +62,11 @@ public sealed class SceneMaterialSource
         float? clearcoatFactor = null, float? clearcoatRoughnessFactor = null, float? clearcoatNormalScale = null)
     {
         SceneBlendTerm.ValidateColor(baseColor, nameof(baseColor));
-        if (!Enum.IsDefined(lightingModel)) throw new ArgumentOutOfRangeException(nameof(lightingModel));
+        if (!Enum.IsDefined(lightingModel))
+        {
+            throw new ArgumentOutOfRangeException(nameof(lightingModel));
+        }
+
         ValidateColor(ambientColor, nameof(ambientColor));
         ValidateColor(specularColor, nameof(specularColor));
         ValidateColor(emissiveColor, nameof(emissiveColor));
@@ -276,7 +280,9 @@ public sealed class SceneMaterialSource
     {
         if (value is { } color &&
             (!float.IsFinite(color.X) || !float.IsFinite(color.Y) || !float.IsFinite(color.Z)))
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Source color components must be finite.");
+        }
     }
 
     /// <summary>Rejects a nonfinite declared scalar without imposing a portable material range.</summary>
@@ -286,7 +292,9 @@ public sealed class SceneMaterialSource
     private static void ValidateScalar(float? value, string parameterName)
     {
         if (value is { } scalar && !float.IsFinite(scalar))
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Source material scalars must be finite.");
+        }
     }
 
     /// <summary>Copies layer occurrences in source order while bounding storage and enumeration.</summary>
@@ -297,14 +305,24 @@ public sealed class SceneMaterialSource
     private static ReadOnlyCollection<SceneTextureLayer> CopyLayers(IEnumerable<SceneTextureLayer>? layers)
     {
         var copy = new List<SceneTextureLayer>();
-        if (layers is null) return copy.AsReadOnly();
+        if (layers is null)
+        {
+            return copy.AsReadOnly();
+        }
+
         foreach (var layer in layers)
         {
             if (copy.Count == MaximumLayers)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layers),
                     "The source material has too many texture layers.");
+            }
+
             if (layer is null)
+            {
                 throw new ArgumentException("Source material layers cannot contain null entries.", nameof(layers));
+            }
+
             copy.Add(layer);
         }
 

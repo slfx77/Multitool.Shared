@@ -35,7 +35,10 @@ public sealed class ShaderPassBindings
     {
         ArgumentNullException.ThrowIfNull(resources);
         if (resources.Count != plan.ResourceCount)
+        {
             throw new ArgumentException("The physical binding count does not match the plan.", nameof(resources));
+        }
+
         _plan = plan;
         _resources = resources.ToArray();
         var identities = new HashSet<nint>();
@@ -44,17 +47,30 @@ public sealed class ShaderPassBindings
             ArgumentNullException.ThrowIfNull(resource);
             resource.Validate();
             if (!identities.Add(resource.ResourceIdentity))
+            {
                 throw new ArgumentException("Physical bindings cannot alias the same native resource.",
                     nameof(resources));
-            if (_deviceIdentity == 0) _deviceIdentity = resource.DeviceIdentity;
+            }
+
+            if (_deviceIdentity == 0)
+            {
+                _deviceIdentity = resource.DeviceIdentity;
+            }
             else if (_deviceIdentity != resource.DeviceIdentity)
+            {
                 throw new ArgumentException("Pass resources must belong to one device.", nameof(resources));
+            }
         }
 
         foreach (var declaration in declarations)
+        {
             if (declaration.Subresource >= _resources[declaration.ResourceIndex].SubresourceCount)
+            {
                 throw new ArgumentException("A declared native subresource is outside its bound resource.",
                     nameof(resources));
+            }
+        }
+
         plan.ValidateBindings(_resources);
     }
 
@@ -81,17 +97,32 @@ public sealed class ShaderPassBindings
         ArgumentNullException.ThrowIfNull(recordPass);
         ArgumentNullException.ThrowIfNull(restoreBindings);
         if (_thread != Environment.CurrentManagedThreadId || _recording)
+        {
             throw new InvalidOperationException(
                 "Pass bindings require their owning thread and nonreentrant recording.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(commands.NativePointer == 0, commands);
         if (commands.CommandListType != CommandListType.Direct)
+        {
             throw new InvalidOperationException("Pass sequences require a direct command list.");
+        }
+
         using (var device = commands.GetDevice<ID3D12Device>())
         using (var identity = device.QueryInterface<ComObject>())
+        {
             if (identity.NativePointer != _deviceIdentity)
+            {
                 throw new InvalidOperationException("The command list belongs to another device.");
-        foreach (var resource in _resources) resource.Validate();
+            }
+        }
+
+        foreach (var resource in _resources)
+        {
+            resource.Validate();
+        }
+
         _recording = true;
         try
         {

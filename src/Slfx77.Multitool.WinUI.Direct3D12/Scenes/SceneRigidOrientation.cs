@@ -34,8 +34,15 @@ internal static class SceneRigidOrientation
         var f = (double)matrix.M11 * matrix.M23 * matrix.M32;
         var determinant = a + b + c - d - e - f;
         var magnitude = Math.Abs(a) + Math.Abs(b) + Math.Abs(c) + Math.Abs(d) + Math.Abs(e) + Math.Abs(f);
-        if (magnitude == 0) return 0;
-        if (Math.Abs(determinant) > magnitude * ErrorFactor) return Math.Sign(determinant);
+        if (magnitude == 0)
+        {
+            return 0;
+        }
+
+        if (Math.Abs(determinant) > magnitude * ErrorFactor)
+        {
+            return Math.Sign(determinant);
+        }
 
         var m11 = ScaledInteger(matrix.M11);
         var m12 = ScaledInteger(matrix.M12);
@@ -58,7 +65,11 @@ internal static class SceneRigidOrientation
         var bits = BitConverter.SingleToUInt32Bits(value);
         var exponent = (int)((bits >> 23) & 255);
         var significand = bits & 0x7FFFFF;
-        if (exponent != 0) significand |= 0x800000;
+        if (exponent != 0)
+        {
+            significand |= 0x800000;
+        }
+
         var integer = new BigInteger(significand) << Math.Max(0, exponent - 1);
         return (bits & 0x80000000) != 0 ? -integer : integer;
     }

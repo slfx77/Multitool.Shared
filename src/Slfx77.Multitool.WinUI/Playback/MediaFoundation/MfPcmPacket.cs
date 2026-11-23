@@ -16,9 +16,11 @@ internal sealed class MfPcmPacket : IDisposable
 
     internal int Frames { get; private set; }
     internal int Offset { get; private set; }
+
     /// <summary>Gets the owned sample's original presentation timestamp in 100-nanosecond ticks, before any read offset.</summary>
     /// <remarks>Valid only while the packet still owns its sample; disposal clears that owner.</remarks>
     internal long Timestamp => _sample!.Timestamp;
+
     /// <summary>Reports the owned sample's end-of-stream flag; remaining packet frames still need to be consumed.</summary>
     /// <remarks>Valid only while the packet still owns its sample.</remarks>
     internal bool EndsStream => (_sample!.Flags & 2) != 0;
@@ -48,13 +50,19 @@ internal sealed class MfPcmPacket : IDisposable
     {
         var length = MfNative.SampleLength(_sample!.Sample);
         if (length == 0 || length > maximumBytes || length % checked(channels * sizeof(float)) != 0)
+        {
             throw new InvalidDataException(
                 "Native PCM sample size is empty, unaligned, or exceeds the retained-sample limit.");
+        }
+
         _buffer = MfNative.SampleBuffer(_sample.Sample);
         MfNative.Lock(_buffer, out _data, out var currentLength);
         _locked = true;
         if (currentLength != length || _data == 0)
+        {
             throw new InvalidDataException("Native PCM buffer length changed during sample preparation.");
+        }
+
         Frames = checked((int)length / (channels * sizeof(float)));
     }
 

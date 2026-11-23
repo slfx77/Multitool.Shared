@@ -56,6 +56,7 @@ internal sealed class WindowProgressTestHost
             {
                 throw new InvalidOperationException("The progress test did not reach a settled queue.");
             }
+
             callback();
         }
     }
@@ -69,10 +70,12 @@ internal sealed class WindowProgressTestHost
         {
             throw failure;
         }
+
         if (RejectEnqueue)
         {
             return false;
         }
+
         _queue.Enqueue(callback);
         return true;
     }
@@ -86,11 +89,13 @@ internal sealed class WindowProgressTestHost
         {
             ClearAttempts++;
         }
+
         BeforePresent?.Invoke(snapshot, isCurrent);
         if (PresentationFailure is { } failure)
         {
             throw failure;
         }
+
         if (isCurrent())
         {
             Published.Add(snapshot);

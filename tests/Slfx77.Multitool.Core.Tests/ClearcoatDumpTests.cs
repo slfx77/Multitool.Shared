@@ -15,8 +15,11 @@ public sealed class ClearcoatDumpTests
     [Fact]
     public void GeneratedMetadataRetainsSourceScalarsRolesAndBindings()
     {
-        var roles = new[] { SceneTextureLayerRole.Clearcoat, SceneTextureLayerRole.ClearcoatRoughness,
-            SceneTextureLayerRole.ClearcoatNormal };
+        var roles = new[]
+        {
+            SceneTextureLayerRole.Clearcoat, SceneTextureLayerRole.ClearcoatRoughness,
+            SceneTextureLayerRole.ClearcoatNormal
+        };
         var equation = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One,
             SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
         var layers = roles.Select((role, index) => new SceneTextureLayer(role,

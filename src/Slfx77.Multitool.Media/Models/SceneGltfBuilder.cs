@@ -46,10 +46,19 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Builds the existing viewer or interchange graph after certified lowering of retained Granny numeric channels.</summary>
-    /// <param name="document">The immutable source; all non-Granny scene resources, indices and sidecar channels remain intact.</param>
-    /// <param name="intent">The same strict interchange, viewer or explicit matrix-sidecar policy accepted by <see cref="Build"/>.</param>
+    /// <param name="document">
+    ///     The immutable source; all non-Granny scene resources, indices and sidecar channels remain
+    ///     intact.
+    /// </param>
+    /// <param name="intent">
+    ///     The same strict interchange, viewer or explicit matrix-sidecar policy accepted by
+    ///     <see cref="Build" />.
+    /// </param>
     /// <param name="cancellationToken">Cancels admission, curve lowering, metadata preparation and graph construction.</param>
-    /// <returns>An owned graph with exact source descriptors and scoped <see cref="GltfDocument.AnimationFidelity"/> evidence.</returns>
+    /// <returns>
+    ///     An owned graph with exact source descriptors and scoped <see cref="GltfDocument.AnimationFidelity" />
+    ///     evidence.
+    /// </returns>
     /// <remarks>
     ///     This reuses the model writer's Granny conversion and budgets without applying its independent material,
     ///     geometry, coordinate or selection profile. Source units define the translation certificate; an absent unit
@@ -101,7 +110,11 @@ public static class SceneGltfBuilder
         CancellationToken cancellationToken, bool includeAnimations = true)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
+        if (!Enum.IsDefined(intent))
+        {
+            throw new ArgumentOutOfRangeException(nameof(intent));
+        }
+
         ModelGltfGranny2Admission.RequireSupported(document, cancellationToken);
         SceneValidation.ValidateWithVertexAttributes(document, cancellationToken);
         foreach (var mesh in document.Meshes)
@@ -111,15 +124,22 @@ public static class SceneGltfBuilder
                 SceneGltfVertexAttributes.Validate(primitive, cancellationToken);
             }
         }
+
         ModelGltfAnimationMetadata.RequireLegacyAdmission(document, cancellationToken);
         if (intent == GltfExportIntent.Interchange &&
             document.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard))
+        {
             throw new NotSupportedException(
                 "Explicit native world-composition arithmetic requires Viewer or InterchangeWithMatrixSidecar intent; standard glTF has no declared rounding bound.");
+        }
+
         if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation =>
                 animation.MatrixTracks.Count > 0 || animation.TransformBases.Count > 0))
+        {
             throw new NotSupportedException(
                 "Full matrix animation and post-TRS transform bases require Viewer or explicit InterchangeWithMatrixSidecar intent; strict interchange has no declared fallback.");
+        }
+
         var model = CreateHierarchy(document, intent, cancellationToken);
         AddMaterials(model, document, pngOnly, cancellationToken);
         AddMeshes(model, document, cancellationToken);
@@ -127,7 +147,9 @@ public static class SceneGltfBuilder
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (document.Nodes[index].MeshIndex is { } mesh)
+            {
                 model.LogicalNodes[index].Mesh = model.LogicalMeshes[mesh];
+            }
         }
 
         SceneGltfSkinBuilder.AddSkins(model, document, cancellationToken);
@@ -165,8 +187,16 @@ public static class SceneGltfBuilder
             root["extensionsRequired"] = new JsonArray("KHR_texture_transform");
         }
 
-        if (document.Samplers.Count > 0) root["samplers"] = CreateSamplers(document, cancellationToken);
-        if (document.Cameras.Count > 0) root["cameras"] = SceneGltfCameraBuilder.Create(document, cancellationToken);
+        if (document.Samplers.Count > 0)
+        {
+            root["samplers"] = CreateSamplers(document, cancellationToken);
+        }
+
+        if (document.Cameras.Count > 0)
+        {
+            root["cameras"] = SceneGltfCameraBuilder.Create(document, cancellationToken);
+        }
+
         var extras = CloneExtras(document.ExtrasJson);
         AddReserved(extras, "multitoolSceneSource", new JsonObject
         {
@@ -195,12 +225,17 @@ public static class SceneGltfBuilder
             else if (node.LocalTransform != Matrix4x4.Identity)
             {
                 if (ModelGltfMatrixAdmission.IsValid(node.LocalTransform))
+                {
                     item["matrix"] = MatrixJson(node.LocalTransform);
+                }
                 else
                 {
                     if (intent != GltfExportIntent.Viewer)
+                    {
                         throw new NotSupportedException(
                             "This authored local matrix requires affine lowering or the explicit viewer extension; the pinned glTF graph and validator cannot both retain it as a standard matrix.");
+                    }
+
                     nativeTransform = new JsonObject
                         { ["node"] = nodeIndex, ["matrix"] = MatrixJson(node.LocalTransform) };
                 }
@@ -211,39 +246,84 @@ public static class SceneGltfBuilder
                 nativeTransform ??= new JsonObject { ["node"] = nodeIndex };
                 // A raw identity has no standard matrix field; preserve its matrix-only source representation.
                 if (node.LocalTrs is null && node.LocalTransform == Matrix4x4.Identity)
+                {
                     nativeTransform["matrix"] = MatrixJson(node.LocalTransform);
+                }
+
                 nativeTransform["worldComposition"] = "GRANNY1_PC53";
                 hasWorldPolicies = true;
             }
-            if (nativeTransform is not null) extendedMatrices.Add(nativeTransform);
 
-            if (node.SkinIndex is { } skin) item["skin"] = skin;
-            if (node.CameraIndex is { } camera) item["camera"] = camera;
+            if (nativeTransform is not null)
+            {
+                extendedMatrices.Add(nativeTransform);
+            }
+
+            if (node.SkinIndex is { } skin)
+            {
+                item["skin"] = skin;
+            }
+
+            if (node.CameraIndex is { } camera)
+            {
+                item["camera"] = camera;
+            }
+
             if (node.MorphWeights is { } weights)
             {
                 var values = new JsonArray();
-                foreach (var weight in weights) values.Add(JsonValue.Create(weight));
+                foreach (var weight in weights)
+                {
+                    values.Add(JsonValue.Create(weight));
+                }
+
                 item["weights"] = values;
             }
 
-            if (node.Children.Count > 0) item["children"] = IntArray(node.Children);
-            if (CreateNodeExtras(node) is { } nodeExtras) item["extras"] = nodeExtras;
+            if (node.Children.Count > 0)
+            {
+                item["children"] = IntArray(node.Children);
+            }
+
+            if (CreateNodeExtras(node) is { } nodeExtras)
+            {
+                item["extras"] = nodeExtras;
+            }
+
             nodes.Add(item);
         }
 
-        if (nodes.Count > 0) root["nodes"] = nodes;
+        if (nodes.Count > 0)
+        {
+            root["nodes"] = nodes;
+        }
+
         if (extendedMatrices.Count > 0)
+        {
             AddReserved(extras, "multitoolNodeMatrices",
                 new JsonObject { ["version"] = hasWorldPolicies ? 2 : 1, ["nodes"] = extendedMatrices });
+        }
+
         if (document.Skins.Count > 0)
+        {
             root["skins"] = SceneGltfSkinBuilder.CreatePaletteMetadata(document, cancellationToken);
+        }
+
         var scenes = new JsonArray();
         foreach (var scene in document.Scenes)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var item = new JsonObject { ["name"] = scene.Name };
-            if (scene.RootNodeIndices.Count > 0) item["nodes"] = IntArray(scene.RootNodeIndices);
-            if (scene.ExtrasJson is not null) item["extras"] = CloneExtras(scene.ExtrasJson);
+            if (scene.RootNodeIndices.Count > 0)
+            {
+                item["nodes"] = IntArray(scene.RootNodeIndices);
+            }
+
+            if (scene.ExtrasJson is not null)
+            {
+                item["extras"] = CloneExtras(scene.ExtrasJson);
+            }
+
             scenes.Add(item);
         }
 
@@ -255,12 +335,19 @@ public static class SceneGltfBuilder
         // Node skin and complete morph overrides precede their referenced mesh data here.
         // GltfExporter validates the completed graph during final encoding.
         if (document.Skins.Count > 0 || document.Nodes.Any(static node => node.MorphWeights is { Count: > 0 }))
+        {
             context.Validation = ValidationMode.Skip;
+        }
+
         var model = context.ReadTextSchema2(json);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (document.Nodes[index].Visible) continue;
+            if (document.Nodes[index].Visible)
+            {
+                continue;
+            }
+
             model.LogicalNodes[index].SetVisibility(false);
             model.UseExtension(ModelGltfVisibilityChannels.ExtensionName, false);
         }
@@ -285,9 +372,15 @@ public static class SceneGltfBuilder
             cancellationToken.ThrowIfCancellationRequested();
             var item = new JsonObject { ["wrapS"] = (int)Wrap(sampler.WrapU), ["wrapT"] = (int)Wrap(sampler.WrapV) };
             if (sampler.MinFilter != SceneTextureFilter.Automatic)
+            {
                 item["minFilter"] = (int)MinFilter(sampler.MinFilter);
+            }
+
             if (sampler.MagFilter != SceneTextureFilter.Automatic)
+            {
                 item["magFilter"] = (int)MagFilter(sampler.MagFilter);
+            }
+
             AddSamplerAnisotropy(item, sampler);
             samplers.Add(item);
         }
@@ -300,17 +393,28 @@ public static class SceneGltfBuilder
     /// <param name="sampler">The original declared request, not a renderer's effective cap.</param>
     private static void AddSamplerAnisotropy(JsonObject item, SceneSampler sampler)
     {
-        if (sampler.Anisotropy is not { } anisotropy) return;
+        if (sampler.Anisotropy is not { } anisotropy)
+        {
+            return;
+        }
+
         var extras = item["extras"] as JsonObject;
         if (extras is null)
         {
             if (item["extras"] is not null)
+            {
                 throw new InvalidDataException("Sampler extras must be an object before retaining anisotropy intent.");
+            }
+
             extras = new JsonObject();
             item["extras"] = extras;
         }
+
         if (extras.ContainsKey("multitoolAnisotropy"))
+        {
             throw new InvalidDataException("Sampler extras already contain the reserved multitoolAnisotropy member.");
+        }
+
         extras["multitoolAnisotropy"] = new JsonObject
         {
             ["maximum"] = anisotropy.Maximum is { } maximum ? JsonValue.Create(maximum) : null,
@@ -335,7 +439,10 @@ public static class SceneGltfBuilder
             cancellationToken.ThrowIfCancellationRequested();
             var image = model.CreateImage(source.Name);
             image.Content = new MemoryImage(payloads.CopyOrReuse(source, cancellationToken));
-            if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
+            if (source.ExtrasJson is not null)
+            {
+                image.Extras = CloneExtras(source.ExtrasJson);
+            }
         }
 
         // PNG image indices remain source ordered. DDS alternatives follow them and retain the original top PNG as fallback.
@@ -347,11 +454,16 @@ public static class SceneGltfBuilder
             cancellationToken.ThrowIfCancellationRequested();
 #pragma warning disable S1244 // Only the exact glTF default can be omitted without losing the authored scalar.
             if (source.ClearcoatNormalTexture is null && !source.ClearcoatNormalScale.Equals(1f))
+            {
                 throw new NotSupportedException(
                     "glTF cannot retain a nondefault clearcoat normal scale without its normal texture.");
+            }
 #pragma warning restore S1244
             var material = model.CreateMaterial(source.Name);
-            if (source.Unlit) material.InitializeUnlit();
+            if (source.Unlit)
+            {
+                material.InitializeUnlit();
+            }
             else
             {
                 // Preserve existing Lambert scalar-only export; explicit color always requires its extension.
@@ -361,22 +473,43 @@ public static class SceneGltfBuilder
                                    source.SpecularFactor != 1);
                 var hasTransmission = source.TransmissionFactor != 0 || source.TransmissionTexture is not null;
                 var features = new List<string>(3);
-                if (hasSpecular) features.Add("Specular");
-                if (hasTransmission) features.Add("Transmission");
-                if (source.HasClearcoat) features.Add("ClearCoat");
+                if (hasSpecular)
+                {
+                    features.Add("Specular");
+                }
+
+                if (hasTransmission)
+                {
+                    features.Add("Transmission");
+                }
+
+                if (source.HasClearcoat)
+                {
+                    features.Add("ClearCoat");
+                }
+
                 material.InitializePBRMetallicRoughness(features.ToArray());
-                if (source.IndexOfRefraction != 1.5f) material.IndexOfRefraction = source.IndexOfRefraction;
+                if (source.IndexOfRefraction != 1.5f)
+                {
+                    material.IndexOfRefraction = source.IndexOfRefraction;
+                }
+
                 var lighting = material.FindChannel("MetallicRoughness")!.Value;
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
                 lighting.SetFactor("RoughnessFactor", source.RoughnessFactor);
                 if (source.MetallicRoughnessTexture is { } lightingBinding)
+                {
                     Bind(model, authoredImages, lighting, lightingBinding);
+                }
+
                 if (hasTransmission)
                 {
                     var transmission = material.FindChannel("Transmission")!.Value;
                     transmission.SetFactor("TransmissionFactor", source.TransmissionFactor);
                     if (source.TransmissionTexture is { } transmissionBinding)
+                    {
                         Bind(model, authoredImages, transmission, transmissionBinding);
+                    }
                 }
 
                 if (source.NormalTexture is { } normalBinding)
@@ -390,11 +523,18 @@ public static class SceneGltfBuilder
                 {
                     var coat = material.FindChannel("ClearCoat")!.Value;
                     coat.SetFactor("ClearCoatFactor", source.ClearcoatFactor);
-                    if (source.ClearcoatTexture is { } coatBinding) Bind(model, authoredImages, coat, coatBinding);
+                    if (source.ClearcoatTexture is { } coatBinding)
+                    {
+                        Bind(model, authoredImages, coat, coatBinding);
+                    }
+
                     var coatRoughness = material.FindChannel("ClearCoatRoughness")!.Value;
                     coatRoughness.SetFactor("RoughnessFactor", source.ClearcoatRoughnessFactor);
                     if (source.ClearcoatRoughnessTexture is { } roughnessBinding)
+                    {
                         Bind(model, authoredImages, coatRoughness, roughnessBinding);
+                    }
+
                     if (source.ClearcoatNormalTexture is { } coatNormalBinding)
                     {
                         var coatNormal = material.FindChannel("ClearCoatNormal")!.Value;
@@ -415,11 +555,16 @@ public static class SceneGltfBuilder
                     var specular = material.FindChannel("SpecularFactor")!.Value;
                     specular.SetFactor("SpecularFactor", source.SpecularFactor);
                     if (source.SpecularTexture is { } specularBinding)
+                    {
                         Bind(model, authoredImages, specular, specularBinding);
+                    }
+
                     var specularColor = material.FindChannel("SpecularColor")!.Value;
                     specularColor.Color = new Vector4(source.SpecularColorFactor, 1);
                     if (source.SpecularColorTexture is { } colorBinding)
+                    {
                         Bind(model, authoredImages, specularColor, colorBinding);
+                    }
                 }
 
                 if (source.EmissiveTexture is not null || source.EmissiveFactor != Vector3.Zero ||
@@ -429,13 +574,19 @@ public static class SceneGltfBuilder
                     emissive.Color = new Vector4(source.EmissiveFactor, 1);
                     emissive.SetFactor("EmissiveStrength", source.EmissiveStrength);
                     if (source.EmissiveTexture is { } emissiveBinding)
+                    {
                         Bind(model, authoredImages, emissive, emissiveBinding);
+                    }
                 }
             }
 
             var color = material.FindChannel("BaseColor")!.Value;
             color.Color = source.BaseColor;
-            if (source.Texture is { } binding) Bind(model, authoredImages, color, binding);
+            if (source.Texture is { } binding)
+            {
+                Bind(model, authoredImages, color, binding);
+            }
+
             material.Alpha = source.AlphaMode switch
             {
                 SceneAlphaMode.Opaque => AlphaMode.OPAQUE,
@@ -445,7 +596,10 @@ public static class SceneGltfBuilder
             };
             material.AlphaCutoff = source.AlphaCutoff;
             material.DoubleSided = source.DoubleSided;
-            if (CreateMaterialExtras(source) is { } materialExtras) material.Extras = materialExtras;
+            if (CreateMaterialExtras(source) is { } materialExtras)
+            {
+                material.Extras = materialExtras;
+            }
         }
     }
 
@@ -456,7 +610,8 @@ public static class SceneGltfBuilder
     /// <param name="cancellationToken">Cancellation during decoding and bounded copies.</param>
     /// <returns>Source-indexed DDS alternatives, or null where the original PNG needs no alternative.</returns>
     /// <exception cref="InvalidDataException">Conversion exceeds its conservative working-payload ceiling.</exception>
-    private static Image?[] AddAuthoredMipImages(ModelRoot model, ModelDocument document, SceneGltfImagePayloads payloads,
+    private static Image?[] AddAuthoredMipImages(ModelRoot model, ModelDocument document,
+        SceneGltfImagePayloads payloads,
         CancellationToken cancellationToken)
     {
         var result = new Image?[document.Images.Count];
@@ -464,18 +619,29 @@ public static class SceneGltfBuilder
         Action<long> reserve = bytes =>
         {
             if (bytes < 0 || bytes > remaining)
+            {
                 throw new InvalidDataException("Authored DDS conversion exceeds its 512 MiB working-payload limit.");
+            }
+
             remaining -= bytes;
         };
         for (var index = 0; index < document.Images.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var source = document.Images[index];
-            if (source.MipLevels.Count == 0) continue;
+            if (source.MipLevels.Count == 0)
+            {
+                continue;
+            }
+
             var encoded = RgbaDdsMipChain.Encode(source, reserve, cancellationToken);
             var image = model.CreateImage(source.Name);
             image.Content = new MemoryImage(payloads.ReuseOwned(encoded, cancellationToken));
-            if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
+            if (source.ExtrasJson is not null)
+            {
+                image.Extras = CloneExtras(source.ExtrasJson);
+            }
+
             result[index] = image;
         }
 
@@ -497,8 +663,10 @@ public static class SceneGltfBuilder
             : model.UseTexture(fallback, gltfSampler);
         channel.SetTexture(binding.TextureCoordinateSet, texture);
         if (binding.Transform is { } transform)
+        {
             channel.SetTransform(transform.Offset, transform.Scale, transform.Rotation,
                 transform.TextureCoordinateOverride);
+        }
     }
 
     /// <summary>Requires transform-aware consumers whenever the encoded binding cannot use its untouched UVs alone.</summary>
@@ -536,21 +704,36 @@ public static class SceneGltfBuilder
         {
             cancellationToken.ThrowIfCancellationRequested();
             var mesh = model.CreateMesh(source.Name);
-            if (source.ExtrasJson is not null) mesh.Extras = CloneExtras(source.ExtrasJson);
+            if (source.ExtrasJson is not null)
+            {
+                mesh.Extras = CloneExtras(source.ExtrasJson);
+            }
+
             foreach (var primitive in source.Primitives)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (ModelGltfMaterials.ClearcoatBasisLimitation(document, primitive) is { } limitation)
+                {
                     throw new NotSupportedException(limitation);
+                }
+
                 var output = mesh.CreatePrimitive();
                 output.DrawPrimitiveType = PrimitiveType.TRIANGLES;
-                if (primitive.MaterialIndex is { } material) output.Material = model.LogicalMaterials[material];
+                if (primitive.MaterialIndex is { } material)
+                {
+                    output.Material = model.LogicalMaterials[material];
+                }
+
                 var extras = CloneExtras(primitive.ExtrasJson);
                 AddReserved(extras, "multitoolPrimitiveName", JsonValue.Create(primitive.Name)!);
                 if (primitive.MorphTargets.Count > 0)
                 {
                     var names = new JsonArray();
-                    foreach (var target in primitive.MorphTargets) names.Add((JsonNode)target.Name);
+                    foreach (var target in primitive.MorphTargets)
+                    {
+                        names.Add((JsonNode)target.Name);
+                    }
+
                     AddReserved(extras, "multitoolMorphTargetNames", names);
                 }
 
@@ -567,15 +750,23 @@ public static class SceneGltfBuilder
                         ["POSITION"] = CreateMorphAccessor(model, sourceTarget.PositionDeltas, cancellationToken)
                     };
                     if (sourceTarget.NormalDeltas is { } normalDeltas)
+                    {
                         accessors["NORMAL"] = CreateMorphAccessor(model, normalDeltas, cancellationToken);
+                    }
+
                     if (sourceTarget.TangentDeltas is { } tangentDeltas)
+                    {
                         accessors["TANGENT"] = CreateMorphAccessor(model, tangentDeltas, cancellationToken);
+                    }
+
                     output.SetMorphTargetAccessors(target, accessors);
                 }
             }
 
             if (source.Primitives[0].MorphTargets.Count > 0)
+            {
                 mesh.SetMorphWeights(source.MorphWeights ?? new float[source.Primitives[0].MorphTargets.Count]);
+            }
         }
     }
 
@@ -603,7 +794,11 @@ public static class SceneGltfBuilder
         var bytes = new byte[checked(primitive.Vertices.Count * stride)];
         for (var index = 0; index < primitive.Vertices.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var vertex = primitive.Vertices[index];
             var destination = bytes.AsSpan(index * stride, stride);
             WriteVector3(destination, vertex.Position);
@@ -611,7 +806,11 @@ public static class SceneGltfBuilder
             WriteColor(destination[24..], vertex.Color, primitive.ColorEncoding);
             BinaryPrimitives.WriteSingleLittleEndian(destination[(24 + colorSize)..], vertex.TexCoord.X);
             BinaryPrimitives.WriteSingleLittleEndian(destination[(28 + colorSize)..], vertex.TexCoord.Y);
-            if (tangents is null) continue;
+            if (tangents is null)
+            {
+                continue;
+            }
+
             var tangent = tangents.Values[index];
             var slot = destination[tangentOffset..];
             BinaryPrimitives.WriteSingleLittleEndian(slot, tangent.X);
@@ -624,8 +823,11 @@ public static class SceneGltfBuilder
         output.SetVertexAccessor("POSITION",
             VertexAccessor(model, view, 0, primitive.Vertices.Count, DimensionType.VEC3));
         if (primitive.NormalMode == SceneNormalMode.Vertex)
+        {
             output.SetVertexAccessor("NORMAL",
                 VertexAccessor(model, view, 12, primitive.Vertices.Count, DimensionType.VEC3));
+        }
+
         var encoding = primitive.ColorEncoding switch
         {
             SceneColorEncoding.UnsignedByteNormalized => EncodingType.UNSIGNED_BYTE,
@@ -637,8 +839,11 @@ public static class SceneGltfBuilder
         output.SetVertexAccessor("TEXCOORD_0", VertexAccessor(model, view, 24 + colorSize,
             primitive.Vertices.Count, DimensionType.VEC2));
         if (tangents is not null)
+        {
             output.SetVertexAccessor("TANGENT", VertexAccessor(model, view, tangentOffset,
                 primitive.Vertices.Count, DimensionType.VEC4));
+        }
+
         AddTextureCoordinates(model, output, primitive, cancellationToken);
     }
 
@@ -661,7 +866,11 @@ public static class SceneGltfBuilder
             var bytes = new byte[checked(values.Count * 8)];
             for (var index = 0; index < values.Count; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 8), values[index].X);
                 BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 8 + 4), values[index].Y);
             }
@@ -703,10 +912,19 @@ public static class SceneGltfBuilder
         var bytes = new byte[checked(primitive.Indices.Count * size)];
         for (var index = 0; index < primitive.Indices.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             if (shortIndices)
+            {
                 BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(index * size), (ushort)primitive.Indices[index]);
-            else BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(index * size), (uint)primitive.Indices[index]);
+            }
+            else
+            {
+                BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(index * size), (uint)primitive.Indices[index]);
+            }
         }
 
         var accessor = model.CreateAccessor();
@@ -724,8 +942,15 @@ public static class SceneGltfBuilder
     {
         for (var index = 0; index < indices.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-            if (indices[index] >= ushort.MaxValue) return false;
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            if (indices[index] >= ushort.MaxValue)
+            {
+                return false;
+            }
         }
 
         return true;
@@ -743,7 +968,11 @@ public static class SceneGltfBuilder
         var bytes = new byte[checked(deltas.Count * 12)];
         for (var index = 0; index < deltas.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             WriteVector3(bytes.AsSpan(index * 12), deltas[index]);
         }
 
@@ -813,7 +1042,10 @@ public static class SceneGltfBuilder
     private static JsonObject? CreateMaterialExtras(SceneMaterial material)
     {
         if (material.AlphaMode != SceneAlphaMode.Additive)
+        {
             return material.ExtrasJson is null ? null : CloneExtras(material.ExtrasJson);
+        }
+
         var extras = CloneExtras(material.ExtrasJson);
         AddReserved(extras, "multitoolMaterialPresentation", new JsonObject
         {
@@ -856,16 +1088,27 @@ public static class SceneGltfBuilder
             var source = document.Animations[index];
             if (source.MorphTracks.Count > 0 || source.TransformTracks.Count > 0 || source.MatrixTracks.Count > 0 ||
                 source.TransformBases.Count > 0)
+            {
                 continue;
+            }
+
             var duration = source.DurationSeconds ??
                            throw new InvalidDataException(
                                "A presentation animation requires an explicit playback interval.");
             var clip = new JsonObject { ["clip"] = index, ["name"] = source.Name, ["duration"] = duration };
-            if (source.ExtrasJson is not null) clip["extras"] = CloneExtras(source.ExtrasJson);
+            if (source.ExtrasJson is not null)
+            {
+                clip["extras"] = CloneExtras(source.ExtrasJson);
+            }
+
             (clips ??= new JsonArray()).Add(clip);
         }
 
-        if (clips is null) return;
+        if (clips is null)
+        {
+            return;
+        }
+
         var extras = model.Extras?.AsObject() ?? new JsonObject();
         AddReserved(extras, "multitoolPresentationAnimations", new JsonObject { ["version"] = 1, ["clips"] = clips });
         model.Extras = extras;
@@ -888,7 +1131,9 @@ public static class SceneGltfBuilder
     {
         if (node.Presentation is not { } presentation ||
             (!presentation.IsSky && presentation.Billboard == SceneBillboardMode.None && presentation.Flipbook is null))
+        {
             return node.ExtrasJson is null ? null : CloneExtras(node.ExtrasJson);
+        }
 
         var extras = CloneExtras(node.ExtrasJson);
         var rendering = new JsonObject
@@ -934,7 +1179,10 @@ public static class SceneGltfBuilder
     private static void AddReserved(JsonObject extras, string key, JsonNode value)
     {
         if (extras.ContainsKey(key))
+        {
             throw new InvalidDataException($"Source extras already contain reserved key '{key}'.");
+        }
+
         extras.Add(key, value);
     }
 
@@ -944,7 +1192,11 @@ public static class SceneGltfBuilder
     private static JsonArray IntArray(IEnumerable<int> values)
     {
         var array = new JsonArray();
-        foreach (var value in values) array.Add((JsonNode)value);
+        foreach (var value in values)
+        {
+            array.Add((JsonNode)value);
+        }
+
         return array;
     }
 

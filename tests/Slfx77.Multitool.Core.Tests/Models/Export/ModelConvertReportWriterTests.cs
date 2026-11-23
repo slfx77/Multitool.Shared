@@ -192,9 +192,12 @@ public sealed class ModelConvertReportWriterTests
         var plan = Plan([item]);
         var rows = new List<ModelFidelityRow>();
         for (var index = 0; index < 512; index++)
+        {
             rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "node",
                 ModelFidelityOutcome.Exact,
                 "exact-node", new string('x', 4096)));
+        }
+
         var fidelity = new ModelFidelityReport(rows, TestContext.Current.CancellationToken);
         var result = new ModelConversionItemResult(item, ModelItemOutcome.Converted, null, 100,
             fidelity: new ModelFidelitySummary(fidelity));

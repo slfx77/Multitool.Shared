@@ -10,7 +10,10 @@ public static class SourceFileRead
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     /// <summary>Decodes bounded UTF-8 text and hashes its original bytes without retaining a complete encoded copy.</summary>
-    /// <param name="input">Readable borrowed input, consumed from its current position through EOF and left open on every outcome.</param>
+    /// <param name="input">
+    ///     Readable borrowed input, consumed from its current position through EOF and left open on every
+    ///     outcome.
+    /// </param>
     /// <param name="maximumBytes">Maximum encoded byte count, including a UTF-8 BOM; zero permits only empty remaining input.</param>
     /// <param name="cancellationToken">Cancels around bounded reads, extent verification and result publication.</param>
     /// <returns>Owned text, the consumed encoded byte count and the lowercase SHA-256 of those exact bytes.</returns>
@@ -34,16 +37,27 @@ public static class SourceFileRead
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
+        if (!input.CanRead)
+        {
+            throw new ArgumentException("The source must be readable.", nameof(input));
+        }
+
         long? end = null;
         long? length = null;
         if (input.CanSeek)
         {
             end = input.Length;
             var start = input.Position;
-            if (start < 0 || end.Value < start) throw new IOException("The source cursor is outside its declared extent.");
+            if (start < 0 || end.Value < start)
+            {
+                throw new IOException("The source cursor is outside its declared extent.");
+            }
+
             length = end.Value - start;
-            if (length > maximumBytes) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+            if (length > maximumBytes)
+            {
+                throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+            }
         }
 
         using var stream = new SourceTextReadStream(input, null, length, maximumBytes, cancellationToken);
@@ -55,8 +69,11 @@ public static class SourceFileRead
             var extra = input.ReadByte();
             cancellationToken.ThrowIfCancellationRequested();
             if (extra != -1 || input.Length != capturedEnd)
+            {
                 throw new IOException("The encoded source changed length while reading.");
+            }
         }
+
         Span<byte> digest = stackalloc byte[32];
         stream.CompleteHash(digest);
         var result = new SourceTextReadResult(text, checked((int)stream.BytesRead), Convert.ToHexStringLower(digest));
@@ -87,7 +104,11 @@ public static class SourceFileRead
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
+        if (!input.CanRead)
+        {
+            throw new ArgumentException("The source must be readable.", nameof(input));
+        }
+
         return input.CanSeek
             ? ReadBoundedBytes(input, maximumBytes, null, cancellationToken)
             : ReadForwardBytes(input, maximumBytes, cancellationToken);
@@ -121,8 +142,16 @@ public static class SourceFileRead
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
-        if (!output.CanWrite) throw new ArgumentException("The destination must be writable.", nameof(output));
+        if (!input.CanRead)
+        {
+            throw new ArgumentException("The source must be readable.", nameof(input));
+        }
+
+        if (!output.CanWrite)
+        {
+            throw new ArgumentException("The destination must be writable.", nameof(output));
+        }
+
         long? capturedEnd = null;
         var limit = maximumBytes;
         if (input.CanSeek)
@@ -130,10 +159,16 @@ public static class SourceFileRead
             capturedEnd = input.Length;
             var start = input.Position;
             if (start < 0 || capturedEnd.Value < start)
+            {
                 throw new IOException("The source cursor is outside its declared extent.");
+            }
+
             var remaining = capturedEnd.Value - start;
             if (remaining > maximumBytes)
+            {
                 throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+            }
+
             limit = (int)remaining;
         }
 
@@ -147,11 +182,17 @@ public static class SourceFileRead
                 var requested = Math.Min(ReadChunkBytes, limit - copied);
                 var read = input.Read(buffer.AsSpan(0, requested));
                 if ((uint)read > (uint)requested)
+                {
                     throw new IOException("The source cursor returned an invalid read count.");
+                }
+
                 if (read == 0)
                 {
                     if (capturedEnd is not null)
+                    {
                         throw new EndOfStreamException("The encoded source was truncated while reading.");
+                    }
+
                     cancellationToken.ThrowIfCancellationRequested();
                     return copied;
                 }
@@ -167,20 +208,25 @@ public static class SourceFileRead
             if (capturedEnd is { } end)
             {
                 if (extra != -1 || input.Length != end)
+                {
                     throw new IOException("The encoded source changed length while reading.");
+                }
             }
             else
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (extra != -1)
+                {
                     throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+                }
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return copied;
         }
         finally
         {
-            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+            ArrayPool<byte>.Shared.Return(buffer, true);
         }
     }
 
@@ -210,18 +256,29 @@ public static class SourceFileRead
                     atEnd = true;
                     break;
                 }
+
                 filled += read;
             }
-            if (filled != 0) chunks.Add(chunk);
+
+            if (filled != 0)
+            {
+                chunks.Add(chunk);
+            }
+
             total += filled;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (!atEnd)
         {
             var extra = input.ReadByte();
             cancellationToken.ThrowIfCancellationRequested();
-            if (extra != -1) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+            if (extra != -1)
+            {
+                throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+            }
         }
+
         var bytes = GC.AllocateUninitializedArray<byte>(total);
         var offset = 0;
         foreach (var chunk in chunks)
@@ -231,6 +288,7 @@ public static class SourceFileRead
             chunk.AsSpan(0, count).CopyTo(bytes.AsSpan(offset));
             offset += count;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return bytes;
     }
@@ -307,26 +365,44 @@ public static class SourceFileRead
         cancellationToken.ThrowIfCancellationRequested();
         fingerprint?.ThrowIfCancellationRequested();
         if (!input.CanRead || !input.CanSeek)
+        {
             throw new ArgumentException("Bounded source reads require readable, seekable input.", nameof(input));
+        }
+
         var end = input.Length;
         var start = input.Position;
-        if (start < 0 || end < start) throw new IOException("The source cursor is outside its declared extent.");
+        if (start < 0 || end < start)
+        {
+            throw new IOException("The source cursor is outside its declared extent.");
+        }
+
         var length = end - start;
-        if (length > maximumBytes) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+        if (length > maximumBytes)
+        {
+            throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+        }
+
         var bytes = GC.AllocateUninitializedArray<byte>((int)length);
         for (var offset = 0; offset < bytes.Length;)
         {
             cancellationToken.ThrowIfCancellationRequested();
             fingerprint?.ThrowIfCancellationRequested();
             var read = input.Read(bytes.AsSpan(offset, Math.Min(ReadChunkBytes, bytes.Length - offset)));
-            if (read == 0) throw new EndOfStreamException("The encoded source was truncated while reading.");
+            if (read == 0)
+            {
+                throw new EndOfStreamException("The encoded source was truncated while reading.");
+            }
+
             offset += read;
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         fingerprint?.ThrowIfCancellationRequested();
         if (input.ReadByte() != -1 || input.Length != end)
+        {
             throw new IOException("The encoded source changed length while reading.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         fingerprint?.ThrowIfCancellationRequested();
         return bytes;
@@ -340,7 +416,11 @@ public static class SourceFileRead
     /// <remarks>File access failures propagate. Synchronous file IO is checked for cancellation around the read.</remarks>
     public static byte[] ReadAllBytes(string path, SourceReadFingerprint? fingerprint = null)
     {
-        if (fingerprint is null) return File.ReadAllBytes(path);
+        if (fingerprint is null)
+        {
+            return File.ReadAllBytes(path);
+        }
+
         fingerprint.ThrowIfCancellationRequested();
         var fullPath = Path.GetFullPath(path);
         var bytes = File.ReadAllBytes(fullPath);
@@ -358,43 +438,70 @@ public static class SourceFileRead
     /// </param>
     /// <returns>The decoded text, preserving the file reader's encoding detection and replacement behavior.</returns>
     /// <exception cref="OperationCanceledException">The fingerprint token is canceled around IO, hashing, or text decoding.</exception>
-    /// <remarks>File access failures propagate. The fingerprint includes the BOM and undecodable raw bytes.
-    /// Tracked reads hash bounded raw chunks while decoding, without retaining a complete encoded payload.
-    /// Positive file extents preserve the previous byte reader's captured length and truncation checks;
-    /// zero-length handles read through EOF. This does not freeze same-length external mutations.</remarks>
+    /// <remarks>
+    ///     File access failures propagate. The fingerprint includes the BOM and undecodable raw bytes.
+    ///     Tracked reads hash bounded raw chunks while decoding, without retaining a complete encoded payload.
+    ///     Positive file extents preserve the previous byte reader's captured length and truncation checks;
+    ///     zero-length handles read through EOF. This does not freeze same-length external mutations.
+    /// </remarks>
     public static string ReadAllText(string path, SourceReadFingerprint? fingerprint = null)
     {
-        if (fingerprint is null) return File.ReadAllText(path);
+        if (fingerprint is null)
+        {
+            return File.ReadAllText(path);
+        }
+
         fingerprint.ThrowIfCancellationRequested();
         var fullPath = Path.GetFullPath(path);
         using var input = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
             1, FileOptions.SequentialScan);
         var length = input.CanSeek ? input.Length : 0;
-        if (length > Array.MaxLength) throw new IOException("The encoded text file exceeds the supported byte length.");
+        if (length > Array.MaxLength)
+        {
+            throw new IOException("The encoded text file exceeds the supported byte length.");
+        }
+
         return ReadText(input, fullPath, fingerprint, length == 0 ? null : length);
     }
 
     /// <summary>Decodes a borrowed complete text input while retaining its ordinary exact-byte fingerprint.</summary>
-    /// <param name="input">Readable input consumed from its current position to the requested boundary and left open on every outcome.</param>
+    /// <param name="input">
+    ///     Readable input consumed from its current position to the requested boundary and left open on every
+    ///     outcome.
+    /// </param>
     /// <param name="identity">The original ordinal identity, already normalized by the owning file or source adapter.</param>
     /// <param name="fingerprint">Borrowed transcript whose cancellation applies between every raw read.</param>
-    /// <param name="length">Optional captured positive file extent; null reads through EOF, including zero-length file handles.</param>
+    /// <param name="length">
+    ///     Optional captured positive file extent; null reads through EOF, including zero-length file
+    ///     handles.
+    /// </param>
     /// <returns>Owned text with the existing UTF-8 default, BOM detection and replacement behavior.</returns>
     /// <exception cref="ArgumentNullException">An input, identity or transcript is null.</exception>
     /// <exception cref="ArgumentException">The input is not readable.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A supplied captured extent is not positive.</exception>
     /// <exception cref="EndOfStreamException">The input ends before the captured extent.</exception>
     /// <exception cref="OperationCanceledException">The transcript lifetime is canceled.</exception>
-    /// <remarks>Read failures publish no partial entry. The decoder retains its text result and fixed-size buffers,
-    /// while raw payload hashing retains no complete copy. Access and transcript publication are serialized by the caller.</remarks>
-    internal static string ReadText(Stream input, string identity, SourceReadFingerprint fingerprint, long? length = null)
+    /// <remarks>
+    ///     Read failures publish no partial entry. The decoder retains its text result and fixed-size buffers,
+    ///     while raw payload hashing retains no complete copy. Access and transcript publication are serialized by the caller.
+    /// </remarks>
+    internal static string ReadText(Stream input, string identity, SourceReadFingerprint fingerprint,
+        long? length = null)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(fingerprint);
         fingerprint.ThrowIfCancellationRequested();
-        if (length is <= 0) throw new ArgumentOutOfRangeException(nameof(length));
-        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
+        if (length is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(length));
+        }
+
+        if (!input.CanRead)
+        {
+            throw new ArgumentException("The source must be readable.", nameof(input));
+        }
+
         using var stream = new SourceTextReadStream(input, fingerprint, length);
         using var reader = new StreamReader(stream, Encoding.UTF8, true, ReadChunkBytes);
         var text = reader.ReadToEnd();

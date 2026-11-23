@@ -21,7 +21,10 @@ public sealed class StreamingMediaProcessOptions
         var validated = new MediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
         if (readTimeout is { } timeout &&
             (timeout <= TimeSpan.Zero || timeout.TotalMilliseconds > uint.MaxValue - 1d))
+        {
             throw new ArgumentOutOfRangeException(nameof(readTimeout));
+        }
+
         CompletionGrace = validated.CompletionGrace ?? TimeSpan.FromSeconds(30);
         ReadTimeout = readTimeout;
         DiagnosticName = validated.DiagnosticName;
@@ -37,7 +40,9 @@ public sealed class StreamingMediaProcessOptions
     public string DiagnosticName { get; }
 
     /// <summary>Optional bounded-conversion admission, whole-run deadline and memory observation.</summary>
-    /// <remarks>Null preserves existing untimed playback and quiet conversion. Explicit limits include deliberate
-    /// pauses; callers should select them only for bounded operations. The streaming owner retains its single job.</remarks>
+    /// <remarks>
+    ///     Null preserves existing untimed playback and quiet conversion. Explicit limits include deliberate
+    ///     pauses; callers should select them only for bounded operations. The streaming owner retains its single job.
+    /// </remarks>
     public MediaProcessExecutionLimits? ExecutionLimits { get; init; }
 }

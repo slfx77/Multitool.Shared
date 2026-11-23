@@ -24,7 +24,11 @@ public static class SceneAffineTransform
     public static bool TryInvert(Matrix4x4 matrix, out Matrix4x4 inverse)
     {
         inverse = default;
-        if (!IsFiniteAffine(matrix)) return false;
+        if (!IsFiniteAffine(matrix))
+        {
+            return false;
+        }
+
         double a = matrix.M11, b = matrix.M12, c = matrix.M13;
         double d = matrix.M21, e = matrix.M22, f = matrix.M23;
         double g = matrix.M31, h = matrix.M32, i = matrix.M33;
@@ -38,7 +42,11 @@ public static class SceneAffineTransform
         var c32 = b * g - a * h;
         var c33 = a * e - b * d;
         var determinant = a * c11 + b * c21 + c * c31;
-        if (determinant == 0) return false;
+        if (determinant == 0)
+        {
+            return false;
+        }
+
         var reciprocal = 1 / determinant;
         var r11 = c11 * reciprocal;
         var r12 = c12 * reciprocal;
@@ -57,7 +65,11 @@ public static class SceneAffineTransform
             (float)r21, (float)r22, (float)r23, 0,
             (float)r31, (float)r32, (float)r33, 0,
             (float)x, (float)y, (float)z, 1);
-        if (!IsFiniteAffine(result)) return false;
+        if (!IsFiniteAffine(result))
+        {
+            return false;
+        }
+
         inverse = result;
         return true;
     }

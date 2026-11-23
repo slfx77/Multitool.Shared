@@ -40,7 +40,11 @@ internal sealed class WaveLoopSourceTestStream(byte[] bytes) : MemoryStream(byte
         cancellationToken.ThrowIfCancellationRequested();
         ReadCalls++;
         MaximumRequestedBytes = Math.Max(MaximumRequestedBytes, buffer.Length);
-        if (ReadCalls == FailOnRead) throw new IOException("Synthetic PCM read failure.");
+        if (ReadCalls == FailOnRead)
+        {
+            throw new IOException("Synthetic PCM read failure.");
+        }
+
         var count = await base.ReadAsync(buffer[..Math.Min(buffer.Length, MaximumReadBytes)], cancellationToken);
         BytesRead += count;
         return count;

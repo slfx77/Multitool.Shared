@@ -67,15 +67,23 @@ public static class SceneBSplineSegments
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
         if (spanIndex < 0 || spanIndex >= curve.ControlPointCount - curve.Degree)
+        {
             throw new ArgumentOutOfRangeException(nameof(spanIndex));
+        }
+
         var width = curve.ComponentCount;
         if (controlPoints.Length < 4 * width)
+        {
             throw new ArgumentException("The destination must hold four complete Bézier controls.",
                 nameof(controlPoints));
+        }
+
         if (includeBounds && (absoluteErrors.Length < 4 * width ||
                               controlPoints[..(4 * width)].Overlaps(absoluteErrors[..(4 * width)])))
+        {
             throw new ArgumentException("Error bounds require separate storage for four complete component vectors.",
                 nameof(absoluteErrors));
+        }
 
         // Each of four local de Boor controls holds four power coefficients of at most four components.
         Span<double> polynomial = stackalloc double[64];
@@ -92,7 +100,10 @@ public static class SceneBSplineSegments
             {
                 var value = curve.ReadControl((spanIndex + local) * width + component);
                 polynomial[local * 16 + component] = value;
-                if (includeBounds) polynomialBounds[local * 16 + component] = SceneBSplineInterval.Exact(value);
+                if (includeBounds)
+                {
+                    polynomialBounds[local * 16 + component] = SceneBSplineInterval.Exact(value);
+                }
             }
         }
 
@@ -115,14 +126,21 @@ public static class SceneBSplineSegments
                         var at = local * 16 + power * 4 + component;
                         var previous = at - 16;
                         var value = polynomial[previous] + intercept * (polynomial[at] - polynomial[previous]);
-                        if (power > 0) value += slope * (polynomial[at - 4] - polynomial[previous - 4]);
+                        if (power > 0)
+                        {
+                            value += slope * (polynomial[at - 4] - polynomial[previous - 4]);
+                        }
+
                         polynomial[at] = value;
                         if (includeBounds)
                         {
                             var bounds = polynomialBounds[previous] +
                                          interceptBounds * (polynomialBounds[at] - polynomialBounds[previous]);
                             if (power > 0)
+                            {
                                 bounds += slopeBounds * (polynomialBounds[at - 4] - polynomialBounds[previous - 4]);
+                            }
+
                             polynomialBounds[at] = bounds;
                         }
                     }
@@ -158,11 +176,19 @@ public static class SceneBSplineSegments
         }
 
         if (includeBounds)
+        {
             for (var index = 0; index < 4 * width; index++)
+            {
                 errors[index] = resultBounds[index].AbsoluteError(result[index]);
+            }
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         result[..(4 * width)].CopyTo(controlPoints);
-        if (includeBounds) errors[..(4 * width)].CopyTo(absoluteErrors);
+        if (includeBounds)
+        {
+            errors[..(4 * width)].CopyTo(absoluteErrors);
+        }
     }
 
     /// <summary>Returns one implicit repeated-endpoint or interior integer knot without allocating the complete knot vector.</summary>
@@ -171,7 +197,11 @@ public static class SceneBSplineSegments
     /// <returns>The exact integer knot value represented as a double.</returns>
     private static double Knot(SceneBSplineCurve curve, int index)
     {
-        if (index <= curve.Degree) return 0;
+        if (index <= curve.Degree)
+        {
+            return 0;
+        }
+
         return index >= curve.ControlPointCount ? curve.ControlPointCount - curve.Degree : index - curve.Degree;
     }
 }

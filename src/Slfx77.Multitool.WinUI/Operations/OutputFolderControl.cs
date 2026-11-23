@@ -33,8 +33,8 @@ public sealed partial class OutputFolderControl : UserControl
     };
 
     private bool _initialized;
-    private bool _picking;
     private string _notifiedPath = string.Empty;
+    private bool _picking;
 
     /// <summary>Creates retained native inputs using the application's inherited styles.</summary>
     public OutputFolderControl()
@@ -72,10 +72,12 @@ public sealed partial class OutputFolderControl : UserControl
     public event RoutedEventHandler? BrowseRequested;
 
     /// <summary>Reports changes to the retained path so borrowing workflows can update destination admission.</summary>
-    /// <remarks>Native edits, programmatic assignments and accepted picker results use the same notification.
-    /// Programmatic assignments notify before returning; a later native notification for the same value is
-    /// suppressed. The borrowing workflow owns automatic-default and manual-override policy. Caption and
-    /// language changes do not change the path or raise this event.</remarks>
+    /// <remarks>
+    ///     Native edits, programmatic assignments and accepted picker results use the same notification.
+    ///     Programmatic assignments notify before returning; a later native notification for the same value is
+    ///     suppressed. The borrowing workflow owns automatic-default and manual-override policy. Caption and
+    ///     language changes do not change the path or raise this event.
+    /// </remarks>
     public event EventHandler? PathChanged;
 
     /// <summary>Captures the typed destination, using the window picker only when the field is blank.</summary>
@@ -90,7 +92,11 @@ public sealed partial class OutputFolderControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(pickFolder);
         ArgumentNullException.ThrowIfNull(canUse);
-        if (_picking || !canUse() || !TryCapturePath(out var path)) return null;
+        if (_picking || !canUse() || !TryCapturePath(out var path))
+        {
+            return null;
+        }
+
         return path ?? await PickAsync(pickFolder, canUse);
     }
 
@@ -107,15 +113,27 @@ public sealed partial class OutputFolderControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(pickFolder);
         ArgumentNullException.ThrowIfNull(canUse);
-        if (!_initialized) throw new InvalidOperationException("Initialize the output folder control before picking.");
-        if (_picking || !canUse()) return null;
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("Initialize the output folder control before picking.");
+        }
+
+        if (_picking || !canUse())
+        {
+            return null;
+        }
+
         _picking = true;
         try
         {
             _path.IsEnabled = false;
             _browse.IsEnabled = false;
             var folder = await pickFolder();
-            if (!canUse() || folder is null) return null;
+            if (!canUse() || folder is null)
+            {
+                return null;
+            }
+
             Path = folder;
             return TryCapturePath(out var path) ? path : null;
         }
@@ -142,7 +160,9 @@ public sealed partial class OutputFolderControl : UserControl
     /// <exception cref="ArgumentException">The automation prefix is blank.</exception>
     /// <exception cref="InvalidOperationException">This control has already been initialized.</exception>
     public void Initialize(LocalizationController localization, string automationPrefix)
-        => Initialize(localization, automationPrefix, null, null);
+    {
+        Initialize(localization, automationPrefix, null, null);
+    }
 
     /// <summary>Binds native captions while preserving any existing path and Browse automation identities.</summary>
     /// <param name="localization">The existing window-owned localization controller.</param>
@@ -157,9 +177,21 @@ public sealed partial class OutputFolderControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(localization);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
-        if (_initialized) throw new InvalidOperationException("The output folder control is already initialized.");
-        if (pathAutomationId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(pathAutomationId);
-        if (browseAutomationId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(browseAutomationId);
+        if (_initialized)
+        {
+            throw new InvalidOperationException("The output folder control is already initialized.");
+        }
+
+        if (pathAutomationId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(pathAutomationId);
+        }
+
+        if (browseAutomationId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(browseAutomationId);
+        }
+
         Bind(_path, TextBox.HeaderProperty, "OutputFolder.Label", localization);
         Bind(_path, TextBox.PlaceholderTextProperty, "OutputFolder.Placeholder", localization);
         Bind(_path, AutomationProperties.NameProperty, "OutputFolder.Label", localization);
@@ -181,7 +213,11 @@ public sealed partial class OutputFolderControl : UserControl
     /// <exception cref="InvalidOperationException">The control has not been initialized.</exception>
     public bool TryCapturePath(out string? path)
     {
-        if (!_initialized) throw new InvalidOperationException("Initialize the output folder control before capture.");
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("Initialize the output folder control before capture.");
+        }
+
         path = null;
         var candidate = _path.Text.Trim();
         if (candidate.Length == 0)
@@ -229,7 +265,11 @@ public sealed partial class OutputFolderControl : UserControl
     private void NotifyPathChanged()
     {
         var path = _path.Text;
-        if (string.Equals(path, _notifiedPath, StringComparison.Ordinal)) return;
+        if (string.Equals(path, _notifiedPath, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         _notifiedPath = path;
         PathChanged?.Invoke(this, EventArgs.Empty);
     }

@@ -40,7 +40,10 @@ public sealed class WindowsJobObjectTests
         Assert.Equal((nuint)0, uncapped.JobMemoryLimit);
         Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
-            if (OperatingSystem.IsWindows()) WindowsJobObject.CreateLimits(0);
+            if (OperatingSystem.IsWindows())
+            {
+                WindowsJobObject.CreateLimits(0);
+            }
         });
     }
 

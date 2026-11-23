@@ -53,8 +53,11 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
         if (selection.AudioTrackId is null || track is not { IsSupported: true, Audio: { } format } ||
             format.SampleRate <= 0 || format.Channels is < 1 or > AudioWaveformEnvelope.MaximumChannels ||
             session.Description.Duration < TimeSpan.Zero)
+        {
             throw new ArgumentException("A waveform requires selected supported audio with valid PCM metadata.",
                 nameof(session));
+        }
+
         SampleRate = format.SampleRate;
         Channels = format.Channels;
         AudioTrackId = selection.AudioTrackId;
@@ -62,7 +65,10 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
         if (session.Description.Duration is { } duration)
         {
             var frames = ProjectFrames(duration.Ticks);
-            if (frames <= long.MaxValue) FrameCount = (long)frames;
+            if (frames <= long.MaxValue)
+            {
+                FrameCount = (long)frames;
+            }
         }
 
         _session = session;
@@ -76,6 +82,16 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
 
     /// <summary>The source timestamp represented by PCM frame zero.</summary>
     public TimeSpan TimelineOrigin { get; }
+
+    /// <summary>The selected track's original PCM sample rate.</summary>
+    public int SampleRate { get; }
+
+    /// <summary>The unchanged interleaved channel count.</summary>
+    public int Channels { get; }
+
+    /// <summary>Declared presentation duration projected to frames, or null when absent or outside Int64 frame range.</summary>
+    /// <remarks>A known duration includes trailing silence after audio ends; unknown duration stops at actual EOF.</remarks>
+    public long? FrameCount { get; }
 
     /// <summary>Obtains optional decoder/dependency identity without advancing this independent PCM cursor.</summary>
     public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
@@ -107,16 +123,6 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
         }
     }
 
-    /// <summary>The selected track's original PCM sample rate.</summary>
-    public int SampleRate { get; }
-
-    /// <summary>The unchanged interleaved channel count.</summary>
-    public int Channels { get; }
-
-    /// <summary>Declared presentation duration projected to frames, or null when absent or outside Int64 frame range.</summary>
-    /// <remarks>A known duration includes trailing silence after audio ends; unknown duration stops at actual EOF.</remarks>
-    public long? FrameCount { get; }
-
     /// <summary>Returns complete frames, retaining at most one decoded sample and filling gaps in bounded chunks.</summary>
     /// <param name="samples">Caller-owned output with positive length divisible by Channels.</param>
     /// <param name="cancellationToken">Cancels admission, decoding and filling without releasing an active decoder.</param>
@@ -125,7 +131,10 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
     public async ValueTask<int> ReadAsync(Memory<float> samples, CancellationToken cancellationToken = default)
     {
         if (samples.Length == 0 || samples.Length % Channels != 0)
+        {
             throw new ArgumentException("Audio output requires a positive complete-frame buffer.", nameof(samples));
+        }
+
         CancellationTokenSource operation;
         lock (_state)
         {
@@ -140,9 +149,16 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
             try
             {
                 if (_readFailure is { } failure)
+                {
                     throw new InvalidOperationException("The failed audio cursor must be reopened.", failure);
+                }
+
                 var limit = Math.Min(samples.Length / Channels, _maximumReadFrames);
-                if (FrameCount is { } total) limit = (int)Math.Min(limit, total - _position);
+                if (FrameCount is { } total)
+                {
+                    limit = (int)Math.Min(limit, total - _position);
+                }
+
                 var written = 0;
                 while (written < limit)
                 {
@@ -151,13 +167,19 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
                     {
                         _sample = await _session.ReadAudioAsync(_maximumReadFrames, token).ConfigureAwait(false);
                         Validate(token);
-                        if (_sample is null) _ended = true;
+                        if (_sample is null)
+                        {
+                            _ended = true;
+                        }
                         else
                         {
                             if (_sample.Generation != _generation || _sample.Channels != Channels ||
                                 _sample.SampleRate != SampleRate || _sample.FrameCount > _maximumReadFrames)
+                            {
                                 throw new InvalidDataException(
                                     "Decoded audio changed its bounded PCM format or generation.");
+                            }
+
                             _samplePosition = ProjectFrames((Int128)_sample.Timestamp.Ticks - TimelineOrigin.Ticks);
                             _sampleOffset = 0;
                         }
@@ -165,7 +187,11 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
 
                     if (_sample is null)
                     {
-                        if (FrameCount is null) break;
+                        if (FrameCount is null)
+                        {
+                            break;
+                        }
+
                         FillSilence(samples, written, limit - written);
                         written = limit;
                         break;
@@ -198,7 +224,10 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
                     _position = checked(_position + frames);
                     _sampleOffset += frames;
                     written += frames;
-                    if (_sampleOffset == _sample.FrameCount) await ReleaseSampleAsync().ConfigureAwait(false);
+                    if (_sampleOffset == _sample.FrameCount)
+                    {
+                        await ReleaseSampleAsync().ConfigureAwait(false);
+                    }
                 }
 
                 Validate(token);
@@ -223,7 +252,11 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
         TaskCompletionSource completion;
         lock (_state)
         {
-            if (_shutdown is not null) return new ValueTask(_shutdown);
+            if (_shutdown is not null)
+            {
+                return new ValueTask(_shutdown);
+            }
+
             _disposed = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _shutdown = completion.Task;
@@ -278,7 +311,10 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
             DecodedMediaSourceEquivalence.RequireSameSource(source, actual);
             if (!actual.Tracks.Any(track =>
                     track.Id == audioTrackId && track.Kind == DecodedMediaKind.Audio && track.IsSupported))
+            {
                 throw new NotSupportedException("The requested waveform audio occurrence is unavailable.");
+            }
+
             var selected = session.Selection;
             var generation = session.Generation;
             DecodedMediaDescriptionValidation.Selection(actual, selected);
@@ -290,22 +326,33 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
                     .ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (aligned is null || aligned.Selection != selected)
+                {
                     throw new InvalidDataException("The waveform seek selected a different audio occurrence.");
+                }
+
                 if (aligned.Position > source.TimelineOrigin)
+                {
                     throw new NotSupportedException(
                         "The independent decoder cannot align a complete waveform at source origin.");
+                }
+
                 generation = aligned.Generation;
             }
             else if (selected.AudioTrackId != audioTrackId)
+            {
                 throw new NotSupportedException(
                     "A nonseekable waveform source can scan only its initially selected audio.");
+            }
 
             DecodedMediaSourceEquivalence.RequireSameSource(source,
                 DecodedMediaDescriptionValidation.Copy(session.Description, limits));
             cancellationToken.ThrowIfCancellationRequested();
             if (session.Generation != generation || session.Selection != selected)
+            {
                 throw new InvalidDataException(
                     "The independent waveform session changed selection or generation during opening.");
+            }
+
             return new DecodedMediaAudioSource(session);
         }
         catch (Exception failure)
@@ -342,7 +389,9 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
     {
         token.ThrowIfCancellationRequested();
         if (_session.Generation != _generation || _session.Selection != _selection)
+        {
             throw new InvalidDataException("An independent waveform session changed selection or generation.");
+        }
     }
 
     /// <summary>Writes only the requested complete frames; a long timeline gap never allocates its full extent.</summary>
@@ -355,7 +404,11 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
     /// <summary>Releases the current sample before requesting another or retiring its session prerequisite.</summary>
     private async ValueTask ReleaseSampleAsync()
     {
-        if (_sample is null) return;
+        if (_sample is null)
+        {
+            return;
+        }
+
         await _sample.DisposeAsync().ConfigureAwait(false);
         _sample = null;
     }
@@ -389,7 +442,13 @@ public sealed class DecodedMediaAudioSource : IAudioSource, IAudioAnalysisIdenti
             _reader.Release();
         }
 
-        if (failure is null) completion.TrySetResult();
-        else completion.TrySetException(failure);
+        if (failure is null)
+        {
+            completion.TrySetResult();
+        }
+        else
+        {
+            completion.TrySetException(failure);
+        }
     }
 }

@@ -15,7 +15,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="NormalProvenance">The common source-normal provenance of a primitive group's targets, or null.</param>
 /// <param name="DescriptionValues">
 ///     For an element group whose descriptions differ only in SHA-256 tokens: each target's tokens, in target order, that
-///     fill the <see cref="ModelGltfFidelitySummary.HashPlaceholder" /> slots of <see cref="Row" />'s description; else null.
+///     fill the <see cref="ModelGltfFidelitySummary.HashPlaceholder" /> slots of <see cref="Row" />'s description; else
+///     null.
 /// </param>
 internal sealed record ModelGltfFidelityGroup(
     ModelFidelityRow Row,

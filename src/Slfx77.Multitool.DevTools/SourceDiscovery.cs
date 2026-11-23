@@ -14,20 +14,27 @@ internal static class SourceDiscovery
         HashSet<string>? sourceFiles = null)
     {
         if (policy.SchemaVersion != 1 || policy.SourceRoots.Length == 0)
+        {
             throw new InvalidDataException("Source policy requires schemaVersion 1 and at least one source root.");
+        }
 
         foreach (var exclusion in policy.Exclusions)
         {
             ContainedPath(root, exclusion.Path);
             if (string.IsNullOrWhiteSpace(exclusion.Reason) || string.IsNullOrWhiteSpace(exclusion.Kind))
+            {
                 throw new InvalidDataException("Each source exclusion requires a kind and reason.");
+            }
         }
 
         var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var relative in policy.SourceRoots)
         {
             var path = ContainedPath(root, relative);
-            if (Directory.Exists(path)) Walk(root, path, policy, exclusions, result, sourceFiles);
+            if (Directory.Exists(path))
+            {
+                Walk(root, path, policy, exclusions, result, sourceFiles);
+            }
         }
 
         return result.Order(StringComparer.Ordinal).ToArray();
@@ -37,14 +44,18 @@ internal static class SourceDiscovery
     public static string ContainedPath(string root, string relative)
     {
         if (Path.IsPathRooted(relative))
+        {
             throw new InvalidDataException($"Expected a repository-relative path: {relative}");
+        }
 
         var fullRoot = Path.GetFullPath(root);
         var fullPath = Path.GetFullPath(Path.Combine(fullRoot, relative));
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         if (fullPath != fullRoot && !fullPath.StartsWith(fullRoot.TrimEnd(Path.DirectorySeparatorChar)
                                                          + Path.DirectorySeparatorChar, comparison))
+        {
             throw new InvalidDataException($"Path escapes repository: {relative}");
+        }
 
         return fullPath;
     }
@@ -98,16 +109,26 @@ internal static class SourceDiscovery
             var projectRelative = Normalize(Path.GetRelativePath(root, project));
             var excludedProject = Exclusion(projectRelative, policy);
             if (excludedProject is null)
+            {
                 projects.Add(project);
+            }
             else
+            {
                 exclusions.Add(new ExcludedSource(projectRelative, excludedProject.Kind, excludedProject.Reason));
+            }
         }
 
         if (sourceFiles is not null)
+        {
             foreach (var source in Directory.EnumerateFiles(directory, "*.cs"))
+            {
                 sourceFiles.Add(Path.GetFullPath(source));
+            }
+        }
 
         foreach (var child in Directory.EnumerateDirectories(directory).Order(StringComparer.Ordinal))
+        {
             Walk(root, child, policy, exclusions, projects, sourceFiles);
+        }
     }
 }

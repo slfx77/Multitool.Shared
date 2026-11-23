@@ -32,12 +32,12 @@ public sealed class RetainedWorkflowOperationTrackedTests
         Task? admitted = null;
         var reports = new List<Exception>();
         RetainedWorkflowOperation? workflow = null;
-        Func<MediaInputLease> rejectedFactory = () =>
+        var rejectedFactory = () =>
         {
             rejected++;
             return input.AcquireLease();
         };
-        Func<Task> rejectedAction = () =>
+        var rejectedAction = () =>
         {
             rejected++;
             return Task.CompletedTask;
@@ -100,7 +100,8 @@ public sealed class RetainedWorkflowOperationTrackedTests
         var secondAcquisitions = 0;
         var release = NewGate();
         var workflow = new RetainedWorkflowOperation(static _ => null, static () => { },
-            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), static () => { }, Messages);
+            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), static () => { },
+            Messages);
         var pending = workflow.RunTrackedAsync(() =>
         {
             firstAcquisitions++;
@@ -158,7 +159,10 @@ public sealed class RetainedWorkflowOperationTrackedTests
         }, task =>
         {
             admitted = task;
-            if (failAdmission) throw failure;
+            if (failAdmission)
+            {
+                throw failure;
+            }
         });
         Assert.Same(pending, admitted);
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => pending));
@@ -180,7 +184,8 @@ public sealed class RetainedWorkflowOperationTrackedTests
         using var cancellation = new CancellationTokenSource();
         var release = NewGate();
         var workflow = new RetainedWorkflowOperation(static _ => null, static () => { },
-            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), cancellation.Cancel, Messages);
+            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), cancellation.Cancel,
+            Messages);
         var pending = workflow.RunTrackedAsync(input.AcquireLease, async () =>
         {
             await release.Task.WaitAsync(TestContext.Current.CancellationToken);
@@ -252,7 +257,10 @@ public sealed class RetainedWorkflowOperationTrackedTests
         await workflow.DisposeAsync();
     }
 
-    /// <summary>Final source-lease cleanup failures propagate through tracked completion and retry only unfinished prerequisites.</summary>
+    /// <summary>
+    ///     Final source-lease cleanup failures propagate through tracked completion and retry only unfinished
+    ///     prerequisites.
+    /// </summary>
     /// <returns>Completion after the existing source lease resumes from its failed prerequisite without reacquisition.</returns>
     [Fact]
     public async Task FailedSourceLeaseRetryDoesNotRepeatSuccessfulPrerequisitesOrAction()
@@ -321,8 +329,14 @@ public sealed class RetainedWorkflowOperationTrackedTests
                     rejected++;
                     return Task.CompletedTask;
                 }, _ => rejected++);
-                if (pending is { IsCompleted: false }) Assert.Same(pending, rejectedTask);
-                else Assert.True(rejectedTask.IsCompletedSuccessfully);
+                if (pending is { IsCompleted: false })
+                {
+                    Assert.Same(pending, rejectedTask);
+                }
+                else
+                {
+                    Assert.True(rejectedTask.IsCompletedSuccessfully);
+                }
             }, Messages);
         pending = workflow.RunTrackedAsync(input.AcquireLease, () => release.Task);
         await input.DisposeAsync();
@@ -341,7 +355,10 @@ public sealed class RetainedWorkflowOperationTrackedTests
         await workflow.DisposeAsync();
     }
 
-    /// <summary>Factoryless owners reject legacy admission before callbacks and remain usable through explicit tracked factories.</summary>
+    /// <summary>
+    ///     Factoryless owners reject legacy admission before callbacks and remain usable through explicit tracked
+    ///     factories.
+    /// </summary>
     /// <returns>Completion after an explicit tracked action and ordinary shutdown.</returns>
     [Fact]
     public async Task FactorylessOwnerRejectsLegacyCallWithoutChangingTrackedAdmission()
@@ -349,7 +366,8 @@ public sealed class RetainedWorkflowOperationTrackedTests
         var refreshes = 0;
         var actions = 0;
         var workflow = new RetainedWorkflowOperation(static _ => null, () => refreshes++,
-            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), static () => { }, Messages);
+            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), static () => { },
+            Messages);
         Assert.Throws<InvalidOperationException>(() =>
         {
             _ = workflow.RunAsync(() =>
@@ -378,10 +396,10 @@ public sealed class RetainedWorkflowOperationTrackedTests
     {
         var projections = 0;
         var workflow = new RetainedWorkflowOperation(_ =>
-        {
-            projections++;
-            return null;
-        }, static () => { }, static _ => throw new InvalidOperationException("Unexpected legacy reporting."),
+            {
+                projections++;
+                return null;
+            }, static () => { }, static _ => throw new InvalidOperationException("Unexpected legacy reporting."),
             static () => { }, Messages);
         await using var first = new MediaInputOwner();
         await using var second = new MediaInputOwner();
@@ -403,7 +421,8 @@ public sealed class RetainedWorkflowOperationTrackedTests
         });
         Assert.NotNull(secondReceiver);
         Assert.Equal(Messages.Drained,
-            Assert.Throws<InvalidOperationException>(() => secondReceiver(new IOException("Another late input."))).Message);
+            Assert.Throws<InvalidOperationException>(() => secondReceiver(new IOException("Another late input.")))
+                .Message);
         Assert.Equal(0, projections);
         await workflow.DisposeAsync();
     }
@@ -419,7 +438,8 @@ public sealed class RetainedWorkflowOperationTrackedTests
         var release = NewGate();
         var rejected = 0;
         var workflow = new RetainedWorkflowOperation(static _ => null, static () => { },
-            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), static () => { }, Messages);
+            static _ => throw new InvalidOperationException("Unexpected legacy reporting."), static () => { },
+            Messages);
         var pending = workflow.RunTrackedAsync(input.AcquireLease, () => release.Task);
         await input.DisposeAsync();
         var drain = workflow.CancelAndDrainAsync();
@@ -444,7 +464,10 @@ public sealed class RetainedWorkflowOperationTrackedTests
         Assert.Same(disposal, BeginDisposal(workflow));
     }
 
-    /// <summary>A synchronously completed tracked fault reaches the first later drain exactly once without poisoning successors.</summary>
+    /// <summary>
+    ///     A synchronously completed tracked fault reaches the first later drain exactly once without poisoning
+    ///     successors.
+    /// </summary>
     /// <returns>Completion after the remembered original failure, an empty drain and a separately admitted successful action.</returns>
     [Fact]
     public async Task CompletedTrackedFailureIsObservedByFirstLaterDrainOnly()
@@ -458,7 +481,7 @@ public sealed class RetainedWorkflowOperationTrackedTests
         var reports = new List<Exception>();
         var workflow = new RetainedWorkflowOperation(static _ => null, static () => { }, reports.Add,
             static () => { }, Messages);
-        Func<MediaInputLease> acquire = () =>
+        var acquire = () =>
         {
             acquisitions++;
             return input.AcquireLease();
@@ -514,7 +537,11 @@ public sealed class RetainedWorkflowOperationTrackedTests
         RetainedWorkflowOperation? workflow = null;
         workflow = new RetainedWorkflowOperation(static _ => null, () =>
         {
-            if (!draining || workflow!.IsBusy) return;
+            if (!draining || workflow!.IsBusy)
+            {
+                return;
+            }
+
             finalIdleRefreshes++;
             Assert.True(cleanupFinished);
             Assert.Equal(1, source.Calls);
@@ -529,7 +556,10 @@ public sealed class RetainedWorkflowOperationTrackedTests
             }, _ => rejected++);
             Assert.True(reentrant.IsCompletedSuccessfully);
             Assert.False(workflow.IsBusy);
-            if (failFinalRefresh) throw refreshFailure;
+            if (failFinalRefresh)
+            {
+                throw refreshFailure;
+            }
         }, static _ => throw new InvalidOperationException("Unexpected legacy reporting."), static () => { }, Messages);
         var pending = workflow.RunTrackedAsync(input.AcquireLease, () => releaseAction.Task);
         await input.DisposeAsync();
@@ -552,8 +582,14 @@ public sealed class RetainedWorkflowOperationTrackedTests
 
         await pending.WaitAsync(TestContext.Current.CancellationToken);
         if (failFinalRefresh)
+        {
             Assert.Same(refreshFailure, await Assert.ThrowsAsync<IOException>(() => drain));
-        else await drain.WaitAsync(TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            await drain.WaitAsync(TestContext.Current.CancellationToken);
+        }
+
         Assert.Equal(1, finalIdleRefreshes);
         Assert.Equal(0, rejected);
         Assert.False(workflow.IsBusy);
@@ -571,13 +607,17 @@ public sealed class RetainedWorkflowOperationTrackedTests
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
         var actionFailure = new OperationCanceledException("The action was canceled.", cancellation.Token);
-        var dispatchFailure = new OperationCanceledException("Cancellation dispatch failed separately.", cancellation.Token);
+        var dispatchFailure =
+            new OperationCanceledException("Cancellation dispatch failed separately.", cancellation.Token);
         var cancellationCalls = 0;
         var actions = 0;
         var workflow = new RetainedWorkflowOperation(static _ => null, static () => { },
             static _ => throw new InvalidOperationException("Unexpected legacy reporting."), () =>
             {
-                if (++cancellationCalls == 1) throw dispatchFailure;
+                if (++cancellationCalls == 1)
+                {
+                    throw dispatchFailure;
+                }
             }, Messages);
         await using var input = new MediaInputOwner();
         var pending = workflow.RunTrackedAsync(input.AcquireLease, () =>
@@ -612,5 +652,8 @@ public sealed class RetainedWorkflowOperationTrackedTests
 
     /// <summary>Creates a release marker whose continuations cannot run inside its setter.</summary>
     /// <returns>An independently controlled asynchronous test boundary.</returns>
-    private static TaskCompletionSource NewGate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource NewGate()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 }

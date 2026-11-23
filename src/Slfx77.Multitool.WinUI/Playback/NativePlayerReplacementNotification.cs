@@ -19,7 +19,11 @@ internal static class NativePlayerReplacementNotification
         ArgumentNullException.ThrowIfNull(reportFailure);
         foreach (EventHandler observer in observers?.GetInvocationList() ?? [])
         {
-            if (!isCurrent()) return;
+            if (!isCurrent())
+            {
+                return;
+            }
+
             try
             {
                 observer(sender, EventArgs.Empty);

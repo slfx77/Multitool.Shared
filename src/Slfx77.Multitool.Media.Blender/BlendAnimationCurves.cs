@@ -48,14 +48,19 @@ internal static class BlendAnimationCurves
         if (curve.MatrixTrack?.Granny2Srt is not null)
         {
             var candidate = (preparation?.GetGranny2(curve, token) ??
-                BlendGranny2AnimationPreparation.Prepare(curve, cancellationToken: token)).Destination;
-            return (candidate.Times, candidate.Values, SceneInterpolation.Linear, candidate.SegmentInterpolations, default);
+                             BlendGranny2AnimationPreparation.Prepare(curve, cancellationToken: token)).Destination;
+            return (candidate.Times, candidate.Values, SceneInterpolation.Linear, candidate.SegmentInterpolations,
+                default);
         }
+
         if (curve.MatrixTrack?.GrannySrt is not null)
         {
-            var certified = preparation?.Get(curve, token) ?? BlendGrannySrtDestinationCertificate.Analyze(curve, token);
-            return (certified.Times, certified.Values, SceneInterpolation.Linear, certified.SegmentInterpolations, default);
+            var certified = preparation?.Get(curve, token) ??
+                            BlendGrannySrtDestinationCertificate.Analyze(curve, token);
+            return (certified.Times, certified.Values, SceneInterpolation.Linear, certified.SegmentInterpolations,
+                default);
         }
+
         var lowered = LowerBridged(curve, token);
         var values = BlendAnimationQuaternionSigns.Applies(curve)
             ? BlendAnimationQuaternionSigns.Continue(lowered.Times, lowered.Values, lowered.Interpolation,
@@ -109,12 +114,17 @@ internal static class BlendAnimationCurves
             CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (curve.Spline is not null) return LowerSpline(curve, token);
+        if (curve.Spline is not null)
+        {
+            return LowerSpline(curve, token);
+        }
+
         if (curve.TransformTrack?.GrannyCurve is not null)
         {
             var lowered = BlendAnimationGrannyCurves.Source(curve, token);
             return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.SegmentInterpolations);
         }
+
         if (curve.MatrixTrack is { } matrix)
         {
             if (matrix.GrannySrt is not null)
@@ -123,6 +133,7 @@ internal static class BlendAnimationCurves
                 return (source.Times, source.Values, SceneInterpolation.Linear,
                     BlendAnimationGrannySrtCurves.Segments(source, token));
             }
+
             var lowered = SceneMatrixComponentConversion.Lower(matrix, curve.PlaybackDurationSeconds, token);
             return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.SegmentInterpolations);
         }
@@ -130,11 +141,20 @@ internal static class BlendAnimationCurves
         if (curve.Property == "Rotation")
         {
             if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+            {
                 return BlendAnimationGamebryoSquadCurves.Lower(curve, token);
+            }
+
             if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
+            {
                 return BlendAnimationGamebryoCurves.Lower(curve, token);
+            }
+
             if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
+            {
                 return BlendAnimationQuaternionCurves.Lower(curve, token);
+            }
+
             var rotation = SceneQuaternionComponentConversion.Lower(
                 curve.State == SceneAnimationChannelState.Constant ? [0] : curve.Times,
                 curve.State == SceneAnimationChannelState.Constant ? curve.StaticValue! : curve.Values,
@@ -144,9 +164,15 @@ internal static class BlendAnimationCurves
         }
 
         if (curve.State == SceneAnimationChannelState.Constant)
+        {
             return ([0], curve.StaticValue!, SceneInterpolation.Step, null);
+        }
+
         if (curve.Interpolation is not (SceneInterpolation.Hermite or SceneInterpolation.Tbc))
+        {
             return (curve.Times, curve.Values, curve.Interpolation, null);
+        }
+
         var derived = SceneSourceCurveConversion.Lower(curve.Times, curve.Values, curve.Width,
             curve.Interpolation, curve.TbcParameters, curve.TbcEndpoints, token);
         return (curve.Times, derived.Values, derived.Interpolation, null);
@@ -158,13 +184,19 @@ internal static class BlendAnimationCurves
     internal static IEnumerable<BlendAnimationCurve> Enumerate(SceneAnimation clip)
     {
         var duration = BlendAnimationAdmission.Duration(clip);
-        foreach (var curve in EnumerateSource(clip, duration)) yield return curve;
+        foreach (var curve in EnumerateSource(clip, duration))
+        {
+            yield return curve;
+        }
     }
 
     /// <summary>Enumerates original declarations without deriving a playback extent or evaluating unsupported clocks.</summary>
     /// <param name="clip">The unchanged original clip, including metadata-only or unadmitted playback.</param>
     /// <returns>Source views whose unused playback extent is zero; these are for source metadata only.</returns>
-    internal static IEnumerable<BlendAnimationCurve> EnumerateMetadata(SceneAnimation clip) => EnumerateSource(clip, 0);
+    internal static IEnumerable<BlendAnimationCurve> EnumerateMetadata(SceneAnimation clip)
+    {
+        return EnumerateSource(clip, 0);
+    }
 
     /// <summary>Shares original channel ordering while keeping executable duration derivation outside metadata traversal.</summary>
     private static IEnumerable<BlendAnimationCurve> EnumerateSource(SceneAnimation clip, float duration)
@@ -271,18 +303,25 @@ internal static class BlendAnimationCurves
         var numericBytes = (long)analysis.KeyCount * (1 + curve.Width * (spline.Degree >= 2 ? 3 : 1)) * sizeof(float);
         var nativeBytes = (long)analysis.KeyCount * curve.Width * 80;
         if (analysis.KeyCount > 1_048_576 || numericBytes + nativeBytes > 128L * 1024 * 1024)
+        {
             throw new NotSupportedException("A Blender spline exceeds the bounded numeric/native key allowance.");
+        }
+
         if (curve.Property == "Rotation")
         {
             var rotation = SceneQuaternionBSplineAdmission.Analyze(spline, analysis.Error, token);
             if (Math.BitDecrement(rotation.MinimumNorm - analysis.Error) < .125 ||
                 Math.BitIncrement(rotation.MaximumNorm + analysis.Error) > 8)
+            {
                 throw new NotSupportedException(
                     "A Blender quaternion spline exceeds the native raw-component amplitude domain [1/8,8].");
+            }
         }
         else if (Math.BitIncrement(analysis.Error / analysis.Magnitude) > 0.000001)
+        {
             throw new NotSupportedException(
                 "A Blender numeric spline exceeds the normalized component storage-error bound of 1e-6.");
+        }
 
         var lowered = SceneBSplineComponentConversion.Lower(spline, token);
         return (lowered.Times, lowered.Values, lowered.Interpolation, null);

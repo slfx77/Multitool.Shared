@@ -22,10 +22,21 @@ public static class ImageChannelConverter
     public static byte[] ToPremultipliedBgra(ReadOnlySpan<byte> rgba, ImageChannel channel,
         CancellationToken cancellationToken = default)
     {
-        if (!Enum.IsDefined(channel)) throw new ArgumentOutOfRangeException(nameof(channel));
+        if (!Enum.IsDefined(channel))
+        {
+            throw new ArgumentOutOfRangeException(nameof(channel));
+        }
+
         if ((rgba.Length & 3) != 0)
+        {
             throw new ArgumentException("Channel display requires complete RGBA pixels.", nameof(rgba));
-        if (channel == ImageChannel.Rgba) return PixelBuffers.PremultiplyRgba(rgba, cancellationToken);
+        }
+
+        if (channel == ImageChannel.Rgba)
+        {
+            return PixelBuffers.PremultiplyRgba(rgba, cancellationToken);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var result = new byte[rgba.Length];
         var component = channel switch
@@ -38,7 +49,11 @@ public static class ImageChannelConverter
         };
         for (var offset = 0; offset < rgba.Length; offset += 4)
         {
-            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             if (component < 0)
             {
                 result[offset] = rgba[offset + 2];

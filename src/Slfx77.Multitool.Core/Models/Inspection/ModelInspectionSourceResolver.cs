@@ -38,7 +38,9 @@ public static class ModelInspectionSourceResolver
             !ReferenceEquals(domain.SourceIdentity, expectedSourceIdentity) ||
             domain.SourceGeneration != expectedGeneration ||
             selectedNodeIndex is not { } selected || (uint)selected >= (uint)document.Nodes.Count)
+        {
             return false;
+        }
 
         if (composition is null)
         {
@@ -46,19 +48,33 @@ public static class ModelInspectionSourceResolver
             return true;
         }
 
-        if (!ReferenceEquals(composition.Document, document)) return false;
+        if (!ReferenceEquals(composition.Document, document))
+        {
+            return false;
+        }
 
         ModelCompositionMap? owner = null;
         foreach (var placement in composition.Placements)
         {
             if (selected < placement.NodeOffset ||
                 (long)selected - placement.NodeOffset >= placement.Placement.Model.Nodes.Count)
+            {
                 continue;
-            if (owner is not null) return false;
+            }
+
+            if (owner is not null)
+            {
+                return false;
+            }
+
             owner = placement;
         }
 
-        if (owner is null) return false;
+        if (owner is null)
+        {
+            return false;
+        }
+
         source = new ModelInspectionSource(owner.Placement.Model, selected - owner.NodeOffset,
             owner.Placement.Identity, selected);
         return true;

@@ -84,11 +84,21 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(document);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(requestIdentity);
-        if ((uint)sceneIndex >= (uint)document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        if ((uint)sceneIndex >= (uint)document.Scenes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        }
+
         if (clip is not null && (uint)clip.ClipIndex >= (uint)document.Animations.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(clip));
+        }
+
         if (timeline is not null && !ReferenceEquals(timeline.Document, document))
+        {
             throw new ArgumentException("The timeline belongs to another scene document.", nameof(timeline));
+        }
+
         _view = view;
         _sourceCancellation = sourceCancellation;
         RequestIdentity = requestIdentity;
@@ -102,8 +112,11 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
         sourceCancellation.ThrowIfCancellationRequested();
         var current = view.Snapshot;
         if (!MatchesDomain(current) || !IsUsable(current))
+        {
             throw new InvalidOperationException(
                 "The exact selected scene animation policy is not available for this session.");
+        }
+
         _snapshot = ConvertSnapshot(current);
         _view.StateChanged += OnViewStateChanged;
     }
@@ -141,21 +154,25 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
                                 throw new InvalidOperationException(
                                     "Concurrent scene playback has no aggregate duration.");
 
+    /// <summary>Gets the latest immutable observation without reading WinUI or native state.</summary>
+    public PlaybackSnapshot Snapshot => _sourceCancellation.IsCancellationRequested
+        ? PlaybackSnapshot.Empty
+        : Volatile.Read(ref _snapshot);
+
     /// <summary>Detaches this observer without stopping, clearing, disposing or otherwise mutating the borrowed view/source.</summary>
     public void Dispose()
     {
         VerifyAccess();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _view.StateChanged -= OnViewStateChanged;
         Volatile.Write(ref _snapshot, PlaybackSnapshot.Empty);
         NotifyChanged();
     }
-
-    /// <summary>Gets the latest immutable observation without reading WinUI or native state.</summary>
-    public PlaybackSnapshot Snapshot => _sourceCancellation.IsCancellationRequested
-        ? PlaybackSnapshot.Empty
-        : Volatile.Read(ref _snapshot);
 
     /// <summary>Reports cached observations on the UI thread; independent observer exceptions are contained.</summary>
     public event EventHandler? Changed;
@@ -192,7 +209,7 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
         {
             var current = _view.Snapshot;
             var position = Timeline is null ? current.Position : current.PresentationTimeSeconds;
-            return !current.IsPlaying && position == 0 && current.Failure is null ||
+            return (!current.IsPlaying && position == 0 && current.Failure is null) ||
                    _view.Stop();
         }, cancellationToken);
     }
@@ -239,9 +256,16 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     private ValueTask Execute(Func<bool> command, CancellationToken cancellationToken, bool requirePlay = false)
     {
         var current = RequireCurrent(cancellationToken);
-        if (_executing) throw new InvalidOperationException("A native scene transport command is already executing.");
+        if (_executing)
+        {
+            throw new InvalidOperationException("A native scene transport command is already executing.");
+        }
+
         if (requirePlay && !current.CanPlay)
+        {
             throw new InvalidOperationException("The native scene presentation cannot currently play.");
+        }
+
         _executing = true;
         try
         {
@@ -249,7 +273,11 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
             current = RequireCurrent(cancellationToken);
             if (!succeeded)
             {
-                if (current.Failure is { } failure) ExceptionDispatchInfo.Capture(failure).Throw();
+                if (current.Failure is { } failure)
+                {
+                    ExceptionDispatchInfo.Capture(failure).Throw();
+                }
+
                 throw new InvalidOperationException("The current native scene command was not accepted.");
             }
         }
@@ -280,7 +308,10 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
         }
 
         if (!IsUsable(current))
+        {
             throw new InvalidOperationException("The native scene source is no longer usable.", current.Failure);
+        }
+
         return current;
     }
 
@@ -290,11 +321,18 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     private bool MatchesDomain(NativeSceneViewSnapshot current)
     {
         if (!current.IsSourceCurrent || current.RequestIdentity != RequestIdentity ||
-            !ReferenceEquals(current.Document, Document) || current.SceneIndex != SceneIndex) return false;
+            !ReferenceEquals(current.Document, Document) || current.SceneIndex != SceneIndex)
+        {
+            return false;
+        }
+
         if (Timeline is { } timeline)
+        {
             return ReferenceEquals(current.AnimationTimeline, timeline) && current.ClipIndex is null &&
                    double.IsFinite(current.PresentationTimeSeconds) && current.PresentationTimeSeconds >= 0 &&
                    current.PlaybackIntervalEndSeconds is null && current.PlaybackLoop is null;
+        }
+
         return current.AnimationTimeline is null && current.ClipIndex == Clip.ClipIndex &&
                float.IsFinite(current.Position) && current.Position >= 0 &&
                current.Position <= Clip.IntervalEndSeconds!.Value &&
@@ -318,11 +356,25 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
         var position = ReadPosition(current);
         var seconds = Timeline is null ? current.Position : current.PresentationTimeSeconds;
         var state = PlaybackState.Paused;
-        if (current.IsPlaying) state = PlaybackState.Playing;
-        else if (seconds == 0) state = PlaybackState.Stopped;
-        else if (_clip is not null && current.Position == _clip.IntervalEndSeconds) state = PlaybackState.Ended;
+        if (current.IsPlaying)
+        {
+            state = PlaybackState.Playing;
+        }
+        else if (seconds == 0)
+        {
+            state = PlaybackState.Stopped;
+        }
+        else if (_clip is not null && current.Position == _clip.IntervalEndSeconds)
+        {
+            state = PlaybackState.Ended;
+        }
+
         var capabilities = PlaybackCapabilities.Pause | PlaybackCapabilities.Stop | PlaybackCapabilities.Seek;
-        if (current.CanPlay) capabilities |= PlaybackCapabilities.Play;
+        if (current.CanPlay)
+        {
+            capabilities |= PlaybackCapabilities.Play;
+        }
+
         return new PlaybackSnapshot(state, capabilities, position, _duration, ErrorMessage: current.Failure?.Message);
     }
 
@@ -331,7 +383,11 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     /// <returns>The original bounded clip position or a timeline position saturated at TimeSpan.MaxValue.</returns>
     private TimeSpan ReadPosition(NativeSceneViewSnapshot current)
     {
-        if (_clip is { } clip) return clip.ToPosition(current.Position, Duration);
+        if (_clip is { } clip)
+        {
+            return clip.ToPosition(current.Position, Duration);
+        }
+
         var ticks = Math.Round(current.PresentationTimeSeconds * TimeSpan.TicksPerSecond, MidpointRounding.ToEven);
         return ticks >= 9223372036854775808d ? TimeSpan.MaxValue : TimeSpan.FromTicks((long)ticks);
     }
@@ -339,7 +395,11 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     /// <summary>Refreshes only on the owning UI thread, invalidating an observed changed source or interval permanently.</summary>
     private void Refresh()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         var current = _view.Snapshot;
         PlaybackSnapshot next;
         if (_sourceCancellation.IsCancellationRequested || _invalidated || !MatchesDomain(current))
@@ -348,11 +408,20 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
             next = PlaybackSnapshot.Empty;
         }
         else if (!IsUsable(current))
+        {
             next = new PlaybackSnapshot(PlaybackState.Failed, PlaybackCapabilities.None,
                 ReadPosition(current), _duration, ErrorMessage: current.Failure?.Message);
-        else next = ConvertSnapshot(current);
+        }
+        else
+        {
+            next = ConvertSnapshot(current);
+        }
 
-        if (next == Volatile.Read(ref _snapshot)) return;
+        if (next == Volatile.Read(ref _snapshot))
+        {
+            return;
+        }
+
         Volatile.Write(ref _snapshot, next);
         NotifyChanged();
     }
@@ -362,13 +431,20 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     /// <param name="args">Queued current-state notification.</param>
     private void OnViewStateChanged(object? sender, EventArgs args)
     {
-        if (ReferenceEquals(sender, _view)) Refresh();
+        if (ReferenceEquals(sender, _view))
+        {
+            Refresh();
+        }
     }
 
     /// <summary>Contains independent observer failures after the immutable observation has been published.</summary>
     private void NotifyChanged()
     {
-        if (Changed is not { } handlers) return;
+        if (Changed is not { } handlers)
+        {
+            return;
+        }
+
         foreach (EventHandler handler in handlers.GetInvocationList())
         {
             try
@@ -386,6 +462,8 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     private void VerifyAccess()
     {
         if (!_view.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Native scene playback commands require the view's owning UI thread.");
+        }
     }
 }

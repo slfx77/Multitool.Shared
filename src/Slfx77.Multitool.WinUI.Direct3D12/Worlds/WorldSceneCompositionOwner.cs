@@ -13,11 +13,33 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 /// </remarks>
 internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
 {
-    private readonly LatestOnlyJob _operations = new(maximumConcurrency: 1);
-    private readonly object _gate = new();
-    private readonly HashSet<Task> _pending = [];
     private readonly HashSet<Task> _clears = [];
+    private readonly object _gate = new();
+    private readonly LatestOnlyJob _operations = new(1);
+    private readonly HashSet<Task> _pending = [];
     private Task? _disposal;
+
+    /// <summary>Closes admission, cancels every retained token and drains every admitted operation.</summary>
+    /// <returns>The coordinator's retained shutdown outcome; callback failures remain fail-closed on retry.</returns>
+    public ValueTask DisposeAsync()
+    {
+        TaskCompletionSource completion;
+        Task[] pending;
+        lock (_gate)
+        {
+            if (_disposal is { } current)
+            {
+                return new ValueTask(current);
+            }
+
+            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _disposal = completion.Task;
+            pending = [.. _pending];
+        }
+
+        _ = DisposeCoreAsync(pending, completion);
+        return new ValueTask(completion.Task);
+    }
 
     /// <summary>Supersedes earlier work and runs a whole presentation, including layout and native adoption.</summary>
     /// <param name="present">The presentation on the calling context, supplied an owned linked token.</param>
@@ -29,7 +51,7 @@ internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
         CancellationToken sourceLifetime)
     {
         ArgumentNullException.ThrowIfNull(present);
-        var (completion, clears) = Register(clear: false);
+        var (completion, clears) = Register(false);
         try
         {
             var result = false;
@@ -43,14 +65,17 @@ internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
             }, sourceLifetime: sourceLifetime);
             return result;
         }
-        finally { Complete(completion); }
+        finally
+        {
+            Complete(completion);
+        }
     }
 
     /// <summary>Supersedes earlier work and serializes native clear with all presentations.</summary>
     /// <param name="clear">The current-only context-bound clear action; obsolete actions may be skipped.</param>
     /// <param name="beginRetirement">
-    /// Optional synchronous capture/detachment of the entry-time native graph, returning its asynchronous retirement.
-    /// It runs after ownership admission and before the clear callback; it must not defer graph selection until later.
+    ///     Optional synchronous capture/detachment of the entry-time native graph, returning its asynchronous retirement.
+    ///     It runs after ownership admission and before the clear callback; it must not defer graph selection until later.
     /// </param>
     /// <returns>Completion after prior work and captured native retirement drain, even if the clear callback is skipped.</returns>
     /// <exception cref="ArgumentNullException">The callback is null.</exception>
@@ -58,7 +83,7 @@ internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
     internal async Task ClearAsync(Func<CancellationToken, Task> clear, Func<Task>? beginRetirement = null)
     {
         ArgumentNullException.ThrowIfNull(clear);
-        var (completion, predecessors) = Register(clear: true);
+        var (completion, predecessors) = Register(true);
         var admitted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
@@ -73,36 +98,34 @@ internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
                     await clear(token);
                 });
             }
-            catch (Exception failure) { action = Task.FromException(failure); }
+            catch (Exception failure)
+            {
+                action = Task.FromException(failure);
+            }
 
             Task retirement;
             try
             {
-                retirement = beginRetirement is null ? Task.CompletedTask : beginRetirement() ??
-                    Task.FromException(new InvalidOperationException("Native retirement returned no completion."));
+                retirement = beginRetirement is null
+                    ? Task.CompletedTask
+                    : beginRetirement() ??
+                      Task.FromException(new InvalidOperationException("Native retirement returned no completion."));
             }
-            catch (Exception failure) { retirement = Task.FromException(failure); }
-            finally { admitted.TrySetResult(); }
+            catch (Exception failure)
+            {
+                retirement = Task.FromException(failure);
+            }
+            finally
+            {
+                admitted.TrySetResult();
+            }
+
             await AwaitAllAsync([.. predecessors, action, retirement]);
         }
-        finally { Complete(completion); }
-    }
-
-    /// <summary>Closes admission, cancels every retained token and drains every admitted operation.</summary>
-    /// <returns>The coordinator's retained shutdown outcome; callback failures remain fail-closed on retry.</returns>
-    public ValueTask DisposeAsync()
-    {
-        TaskCompletionSource completion;
-        Task[] pending;
-        lock (_gate)
+        finally
         {
-            if (_disposal is { } current) return new ValueTask(current);
-            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            _disposal = completion.Task;
-            pending = [.. _pending];
+            Complete(completion);
         }
-        _ = DisposeCoreAsync(pending, completion);
-        return new ValueTask(completion.Task);
     }
 
     /// <summary>Registers a completion-only drain marker before any callback can reenter admission or shutdown.</summary>
@@ -116,7 +139,11 @@ internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
             Task[] predecessors = clear ? [.. _pending] : [.. _clears];
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _pending.Add(completion.Task);
-            if (clear) _clears.Add(completion.Task);
+            if (clear)
+            {
+                _clears.Add(completion.Task);
+            }
+
             return (completion, predecessors);
         }
     }
@@ -141,12 +168,22 @@ internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
         try
         {
             Task shutdown;
-            try { shutdown = _operations.DisposeAsync().AsTask(); }
-            catch (Exception failure) { shutdown = Task.FromException(failure); }
+            try
+            {
+                shutdown = _operations.DisposeAsync().AsTask();
+            }
+            catch (Exception failure)
+            {
+                shutdown = Task.FromException(failure);
+            }
+
             await AwaitAllAsync([.. pending, shutdown]);
             completion.SetResult();
         }
-        catch (Exception failure) { completion.SetException(failure); }
+        catch (Exception failure)
+        {
+            completion.SetException(failure);
+        }
     }
 
     /// <summary>Waits every independent drain before propagating one failure or aggregating independent failures.</summary>
@@ -154,11 +191,17 @@ internal sealed class WorldSceneCompositionOwner : IAsyncDisposable
     private static async Task AwaitAllAsync(Task[] tasks)
     {
         var all = Task.WhenAll(tasks);
-        try { await all; }
+        try
+        {
+            await all;
+        }
         catch when (all.Exception is { } failure)
         {
             if (failure.InnerExceptions.Count == 1)
+            {
                 ExceptionDispatchInfo.Capture(failure.InnerExceptions[0]).Throw();
+            }
+
             throw failure;
         }
     }

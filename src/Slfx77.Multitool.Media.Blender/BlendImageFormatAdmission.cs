@@ -28,20 +28,36 @@ internal static class BlendImageFormatAdmission
         CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (source.Original is not { } original || !IsContainer(original.Container, "dds")) return null;
+        if (source.Original is not { } original || !IsContainer(original.Container, "dds"))
+        {
+            return null;
+        }
+
         var bytes = original.Content;
         if (bytes.Length < 128 || U32(bytes, 0) != 0x20534444)
+        {
             return Refused(
                 "The declared DDS has no complete DDS header; packed bytes do not establish a usable native image.");
+        }
+
         if (U32(bytes, 4) != 124 || U32(bytes, 76) != 32)
+        {
             return Refused("The DDS header or pixel-format record has an inconsistent size.");
+        }
+
         var fourCc = (U32(bytes, 80) & 4) != 0 ? U32(bytes, 84) : 0;
         if (fourCc == Dx10 && bytes.Length < 148)
+        {
             return Refused("The DDS declares DX10 but its format header is truncated.");
+        }
+
         var code = fourCc == Dx10 ? U32(bytes, 128) : 0;
         if (!HasMatchingDdsIdentity(source.Descriptor, fourCc, code))
+        {
             return Refused(
                 "The DDS descriptor's format identity contradicts the retained header; unrelated-format routing cannot qualify it.");
+        }
+
         var format = fourCc switch
         {
             0x53354342 => Format.Bc5Snorm,
@@ -55,7 +71,11 @@ internal static class BlendImageFormatAdmission
             },
             _ => Format.Other
         };
-        if (format == Format.Other) return null;
+        if (format == Format.Other)
+        {
+            return null;
+        }
+
         try
         {
             if (format == Format.Bc5Snorm)
@@ -64,13 +84,20 @@ internal static class BlendImageFormatAdmission
                 return (BlenderPackageImagePacking.Derivation,
                     "Source-bound BC5 SNORM level zero is lowered to signed Float32 RG in FLOAT EXR. Comparing every stored component to the original block equations establishes the rational-decoder component bound of 2^-25; hardware decoding, image filtering, normal reconstruction and rendered direction are not covered. Original DDS bytes and all authored mip levels remain in the source snapshot; Blender uses its own sampling/mip behavior.");
             }
+
             var (width, height) = RequireSourceHeader(bytes, source.Descriptor, format, token);
             if (format is Format.Bc5Snorm or Format.Rgba8Snorm)
+            {
                 return Refused(
                     "The measured SNORM DDS loader failed. No source-bound precision contract admits a signed-to-EXR fallback; the original numeric domain remains retained and unsupported.");
+            }
+
             if (source.StandardPayload is not { } standard || !IsContainer(standard.Payload.Container, "exr"))
+            {
                 return Refused(
                     "The measured half-float DDS loader failed and no explicitly supplied HALF EXR standard payload is eligible.");
+            }
+
             RequireSelectedAlpha(bytes, source.Descriptor, standard.Descriptor, format);
             RequireHalfExr(standard.Payload.Content, standard.Descriptor, width, height, token);
             return (BlenderPackageImagePacking.StandardPayload,
@@ -91,7 +118,11 @@ internal static class BlendImageFormatAdmission
     /// <summary>Checks known DXGI and FourCC identities before an unrelated-format branch can hide a contradiction.</summary>
     private static bool HasMatchingDdsIdentity(SceneTextureDescriptor descriptor, uint fourCc, uint code)
     {
-        if (descriptor.PixelFormatNamespace is null) return true;
+        if (descriptor.PixelFormatNamespace is null)
+        {
+            return true;
+        }
+
         if (fourCc == Dx10 || descriptor.PixelFormatNamespace.Equals("DXGI", StringComparison.OrdinalIgnoreCase))
         {
             return fourCc == Dx10 &&
@@ -99,11 +130,19 @@ internal static class BlendImageFormatAdmission
                    descriptor.PixelFormatCode == code.ToString(CultureInfo.InvariantCulture);
         }
 
-        if (!descriptor.PixelFormatNamespace.Equals("FourCC", StringComparison.OrdinalIgnoreCase)) return true;
+        if (!descriptor.PixelFormatNamespace.Equals("FourCC", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
         Span<byte> literal = stackalloc byte[4];
         BinaryPrimitives.WriteUInt32LittleEndian(literal, fourCc);
         var printable = fourCc != 0;
-        foreach (var value in literal) printable &= value is >= 32 and <= 126;
+        foreach (var value in literal)
+        {
+            printable &= value is >= 32 and <= 126;
+        }
+
         var identity = printable ? Encoding.ASCII.GetString(literal) : fourCc.ToString(CultureInfo.InvariantCulture);
         return fourCc != 0 && descriptor.PixelFormatCode == identity;
     }
@@ -219,7 +258,11 @@ internal static class BlendImageFormatAdmission
             Require(offset < Math.Min(bytes.Length, MaximumHeaderBytes),
                 "The EXR header is truncated or exceeds its allowance.");
             var name = Name(bytes, ref offset);
-            if (name.Length == 0) break;
+            if (name.Length == 0)
+            {
+                break;
+            }
+
             Require(names.Count < 64 && names.Add(name),
                 "The EXR header repeats an attribute or exceeds its attribute allowance.");
             var type = Name(bytes, ref offset);
@@ -378,7 +421,10 @@ internal static class BlendImageFormatAdmission
     /// <summary>Reports an unsupported candidate while preserving all immutable source declarations.</summary>
     private static void Require(bool condition, string message)
     {
-        if (!condition) throw new InvalidDataException(message);
+        if (!condition)
+        {
+            throw new InvalidDataException(message);
+        }
     }
 
     private enum Format

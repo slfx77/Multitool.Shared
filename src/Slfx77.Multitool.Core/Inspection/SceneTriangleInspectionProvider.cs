@@ -43,7 +43,10 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
         ArgumentNullException.ThrowIfNull(limits);
         cancellationToken.ThrowIfCancellationRequested();
         if (layout.Instances.Count > limits.MaximumInstances)
+        {
             throw new InvalidOperationException("Inspection instance budget exceeded.");
+        }
+
         Document = layout.Document;
         SceneIndex = layout.SceneIndex;
         _limits = limits;
@@ -63,7 +66,9 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
                                 Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices.Count /
                                 3);
             if (targets > limits.MaximumTargets || triangles > limits.MaximumTriangles)
+            {
                 throw new InvalidOperationException("Inspection target or triangle budget exceeded.");
+            }
         }
 
         _instances = new ScenePoseInstance[layout.Instances.Count];
@@ -123,7 +128,10 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
     {
         ArgumentNullException.ThrowIfNull(context);
         if (!ReferenceEquals(context.Domain, Domain))
+        {
             throw new ArgumentException("Inspection request belongs to another domain.", nameof(context));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         RequirePose(context, cancellationToken);
         RequireRay(context.Ray);
@@ -157,10 +165,17 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
                 var positions = (context.Presentation?.GetWorldPositions(instanceIndex) ??
                                  context.Pose.GetWorldPositions(instanceIndex)).Span;
                 if (positions.Length != primitive.Vertices.Count)
+                {
                     throw new ArgumentException("Inspection position domain differs from its source.", nameof(context));
+                }
+
                 for (var offset = 0; offset < primitive.Indices.Count; offset += 3)
                 {
-                    if (((offset / 3) & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    if (((offset / 3) & 255) == 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                    }
+
                     var a = positions[primitive.Indices[offset]];
                     var b = positions[primitive.Indices[offset + 1]];
                     var c = positions[primitive.Indices[offset + 2]];
@@ -179,7 +194,11 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
                     }
 
                     if (!SceneTriangleIntersection.TryIntersect(context.Ray, a, b, c, context.Faces,
-                            out var distance, out var position) || distance >= bestDistance) continue;
+                            out var distance, out var position) || distance >= bestDistance)
+                    {
+                        continue;
+                    }
+
                     bestDistance = distance;
                     bestPosition = position;
                     bestPrimitive = instance.PrimitiveIndex;
@@ -189,27 +208,48 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
                 instanceIndex++;
             }
 
-            if (bestPrimitive < 0) continue;
+            if (bestPrimitive < 0)
+            {
+                continue;
+            }
+
             if (results.Count == _limits.MaximumResults)
+            {
                 throw new InvalidOperationException("Inspection result budget exceeded; results are not truncated.");
+            }
+
             if (context.PreferExternalHits && bounds.TryBuild(out var placedBounds) &&
                 placedBounds.ContainsWorldPoint(context.Ray.Origin))
+            {
                 (enclosingTargets ??= []).Add(target);
+            }
+
             if (results.Count == results.Capacity)
+            {
                 results.Capacity = (int)Math.Min(_limits.MaximumResults, Math.Max(4L, 2L * results.Capacity));
+            }
+
             results.Add(new InspectionResult(new InspectionTarget(Domain, target), InspectionHitKind.PosedTriangle,
                 bestDistance, bestPosition, bestPrimitive, bestTriangle));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         if (enclosingTargets is { } enclosing)
+        {
             results.Sort((left, right) => CompareResults(left, right, enclosing));
+        }
         else
+        {
             results.Sort(CompareResults);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var owned = Array.AsReadOnly(results.ToArray());
         if (context.Pose.Version != context.ExpectedPoseVersion)
+        {
             throw new InvalidOperationException("Inspection pose changed during the query.");
+        }
+
         RequirePresentation(context);
         cancellationToken.ThrowIfCancellationRequested();
         return owned;
@@ -224,7 +264,10 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
     {
         ArgumentNullException.ThrowIfNull(target);
         if (!ReferenceEquals(target.Domain, Domain))
+        {
             throw new ArgumentException("Inspection target belongs to another provider domain.", nameof(target));
+        }
+
         return NodeIndices[target.OccurrenceIndex];
     }
 
@@ -238,16 +281,24 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
         var pose = context.Pose;
         if (!ReferenceEquals(pose.Document, Document) || pose.SceneIndex != SceneIndex ||
             pose.Instances.Count != _instances.Length)
+        {
             throw new ArgumentException("Inspection pose belongs to another document or scene layout.",
                 nameof(context));
+        }
+
         if (!pose.HasPose || pose.Version != context.ExpectedPoseVersion)
+        {
             throw new InvalidOperationException("Inspection requires the expected complete pose.");
+        }
+
         RequirePresentation(context);
         for (var index = 0; index < _instances.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (pose.Instances[index] != _instances[index])
+            {
                 throw new ArgumentException("Inspection instance identity differs.", nameof(context));
+            }
         }
     }
 
@@ -256,13 +307,19 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
     /// <exception cref="InvalidOperationException">The presentation changed, is unpublished or belongs to another pose.</exception>
     private static void RequirePresentation(SceneTriangleInspectionRequest context)
     {
-        if (context.Presentation is not { } presentation) return;
+        if (context.Presentation is not { } presentation)
+        {
+            return;
+        }
+
         presentation.RequireCurrent();
         if (!ReferenceEquals(presentation.Pose, context.Pose) ||
             presentation.PoseVersion != context.ExpectedPoseVersion ||
             presentation.Version != context.ExpectedPresentationVersion)
+        {
             throw new InvalidOperationException(
                 "Inspection requires the exact pose and camera presentation captured by its request.");
+        }
     }
 
     /// <summary>Defends the existing camera-ray contract without changing its direction or clipping interval.</summary>
@@ -275,8 +332,10 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
             ray.Direction == Vector3.Zero || !double.IsFinite(ray.MinimumDistance) ||
             double.IsNaN(ray.MaximumDistance) ||
             ray.MinimumDistance < 0 || ray.MaximumDistance < ray.MinimumDistance)
+        {
             throw new ArithmeticException(
                 "Inspection requires a finite directed camera ray and nonnegative clip interval, optionally without a far limit.");
+        }
     }
 
     /// <summary>

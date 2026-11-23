@@ -10,5 +10,8 @@ public sealed record WindowProgressSnapshot(string Label, double Fraction, bool 
 {
     /// <summary>Formats the original label and truncated percentage using the calling display culture.</summary>
     /// <returns>The label alone when indeterminate; otherwise the label, em dash and integer percentage.</returns>
-    public string FormatCaption() => Indeterminate ? Label : $"{Label} — {(int)(Fraction * 100)}%";
+    public string FormatCaption()
+    {
+        return Indeterminate ? Label : $"{Label} — {(int)(Fraction * 100)}%";
+    }
 }

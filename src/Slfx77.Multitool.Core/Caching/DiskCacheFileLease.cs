@@ -15,7 +15,10 @@ internal static class DiskCacheFileLease
     {
         var file = new FileInfo(path);
         if (file.LinkTarget is not null || (file.Exists && (file.Attributes & FileAttributes.ReparsePoint) != 0))
+        {
             throw new IOException("Disk cache lease files cannot be filesystem links.");
+        }
+
         var started = Stopwatch.GetTimestamp();
         while (true)
         {
@@ -23,13 +26,20 @@ internal static class DiskCacheFileLease
             try
             {
                 var lease = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-                if (lease.Length == 0) return lease;
+                if (lease.Length == 0)
+                {
+                    return lease;
+                }
+
                 lease.Dispose();
                 throw new InvalidDataException("Disk cache lease files must be empty.");
             }
             catch (IOException) when (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(2))
             {
-                if (cancellationToken.WaitHandle.WaitOne(10)) cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.WaitHandle.WaitOne(10))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
             }
         }
     }

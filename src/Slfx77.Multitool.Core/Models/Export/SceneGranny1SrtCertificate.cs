@@ -4,17 +4,23 @@ using Node = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Encloses the complete qualified Granny 1 local-matrix source analytically, independently of either output writer.</summary>
+/// <summary>
+///     Encloses the complete qualified Granny 1 local-matrix source analytically, independently of either output
+///     writer.
+/// </summary>
 /// <remarks>
-/// The reference follows the original operation graph with exact-real variable arithmetic and the actual prepared
-/// Float32 mapping and padded binary64 divisor constants. First and second derivatives use unrounded source seconds.
-/// A separate error propagates every binary64 arithmetic rounding (2^-53 plus binary64 underflow allowance), the caller's
-/// Float32 time store, and each explicit Float32 intermediate/output store. It does not differentiate rounded execution,
-/// infer unit quaternions, fit sampled values, qualify other runtime revisions or claim every x87 exponent/subnormal case.
-/// Stable selector intervals are closed; a source knot and its next representable Float32 time delimit a separate
-/// possible selector bridge. Such a crossing is refused rather than assigned a smooth derivative certificate.
-/// The caller must separately bound bridge/time displacement, destination storage and interpolation error.
-/// No parent hierarchy, matrix layer blending, vertex motion or affine factorization is certified here.
+///     The reference follows the original operation graph with exact-real variable arithmetic and the actual prepared
+///     Float32 mapping and padded binary64 divisor constants. First and second derivatives use unrounded source seconds.
+///     A separate error propagates every binary64 arithmetic rounding (2^-53 plus binary64 underflow allowance), the
+///     caller's
+///     Float32 time store, and each explicit Float32 intermediate/output store. It does not differentiate rounded
+///     execution,
+///     infer unit quaternions, fit sampled values, qualify other runtime revisions or claim every x87 exponent/subnormal
+///     case.
+///     Stable selector intervals are closed; a source knot and its next representable Float32 time delimit a separate
+///     possible selector bridge. Such a crossing is refused rather than assigned a smooth derivative certificate.
+///     The caller must separately bound bridge/time displacement, destination storage and interpolation error.
+///     No parent hierarchy, matrix layer blending, vertex motion or affine factorization is certified here.
 /// </remarks>
 public static class SceneGranny1SrtCertificate
 {
@@ -40,14 +46,22 @@ public static class SceneGranny1SrtCertificate
         Include(source.Translation, boundaries, startSeconds, stopSeconds, cancellationToken);
         Include(source.Rotation, boundaries, startSeconds, stopSeconds, cancellationToken);
         if (source.ScaleRows.Count != 0)
+        {
             Include(source.ScaleRows[0], boundaries, startSeconds, stopSeconds, cancellationToken);
+        }
+
         var result = new float[boundaries.Count];
         var index = 0;
         foreach (var value in boundaries)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             result[index++] = value;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
@@ -63,8 +77,9 @@ public static class SceneGranny1SrtCertificate
     /// <exception cref="NotSupportedException">Selectors cross, a required divisor is zero, or any enclosure is nonfinite.</exception>
     /// <exception cref="OperationCanceledException">Certification was canceled; no partial certificate is returned.</exception>
     /// <remarks>
-    /// Costs O(log(P) + log(Q) + log(S)) time and fixed-size stack/16-lane output storage. A finite but overly broad
-    /// interval can be refused; an adaptive caller may subdivide within its own work limit. No numeric tolerance is relaxed.
+    ///     Costs O(log(P) + log(Q) + log(S)) time and fixed-size stack/16-lane output storage. A finite but overly broad
+    ///     interval can be refused; an adaptive caller may subdivide within its own work limit. No numeric tolerance is
+    ///     relaxed.
     /// </remarks>
     public static SceneGranny1SrtCertificateInterval Enclose(SceneGranny1SrtCurve source, float startSeconds,
         float stopSeconds, CancellationToken cancellationToken = default)
@@ -78,6 +93,7 @@ public static class SceneGranny1SrtCertificate
             cancellationToken.ThrowIfCancellationRequested();
             components[index] = new SceneGranny1SrtCertificateComponent(lanes[index]);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneGranny1SrtCertificateInterval(startSeconds, stopSeconds, components);
     }
@@ -91,8 +107,15 @@ public static class SceneGranny1SrtCertificate
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
-        if (!float.IsFinite(start)) throw new ArgumentOutOfRangeException(nameof(start));
-        if (!float.IsFinite(stop) || stop < start) throw new ArgumentOutOfRangeException(nameof(stop));
+        if (!float.IsFinite(start))
+        {
+            throw new ArgumentOutOfRangeException(nameof(start));
+        }
+
+        if (!float.IsFinite(stop) || stop < start)
+        {
+            throw new ArgumentOutOfRangeException(nameof(stop));
+        }
     }
 
     /// <summary>Adds relevant distinct knot boundaries using logarithmic jumps over repeated runs.</summary>
@@ -104,7 +127,11 @@ public static class SceneGranny1SrtCertificate
     private static void Include(SceneGrannyCurve? curve, SortedSet<float> boundaries, float start, float stop,
         CancellationToken token)
     {
-        if (curve is null) return;
+        if (curve is null)
+        {
+            return;
+        }
+
         var index = SceneGranny1SrtCertificateCurve.Select(curve.Times, start);
         while (index < curve.Times.Count && curve.Times[index] <= stop)
         {
@@ -127,9 +154,16 @@ public static class SceneGranny1SrtCertificate
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (times[middle] <= value) lower = middle + 1;
-            else upper = middle;
+            if (times[middle] <= value)
+            {
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
+            }
         }
+
         return lower;
     }
 
@@ -140,9 +174,17 @@ public static class SceneGranny1SrtCertificate
     /// <param name="stop">Requested inclusive upper bound.</param>
     private static void AddBoundary(SortedSet<float> boundaries, float value, float start, float stop)
     {
-        if (!float.IsFinite(value) || value < start || value > stop || boundaries.Contains(value)) return;
+        if (!float.IsFinite(value) || value < start || value > stop || boundaries.Contains(value))
+        {
+            return;
+        }
+
         if (boundaries.Count >= MaximumBoundaries)
-            throw new NotSupportedException("The complete Granny SRT selector-boundary set exceeds its bounded key budget.");
+        {
+            throw new NotSupportedException(
+                "The complete Granny SRT selector-boundary set exceeds its bounded key budget.");
+        }
+
         boundaries.Add(value);
     }
 }

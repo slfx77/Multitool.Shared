@@ -73,7 +73,10 @@ public sealed class ModelInfoTextTrimmedHostTests : IDisposable
                 : ModelProbeResult.NotAModel;
         }
 
-        /// <summary>Consumes four input bytes and creates a metadata fixture with a Windows texture path, BC5 descriptor and one typed coverage row.</summary>
+        /// <summary>
+        ///     Consumes four input bytes and creates a metadata fixture with a Windows texture path, BC5 descriptor and one
+        ///     typed coverage row.
+        /// </summary>
         /// <param name="item">The source occurrence supplying document identity and coverage provenance.</param>
         /// <param name="context">The borrowed read context; its input is consumed without closing it.</param>
         /// <param name="cancellationToken">Passed to coverage construction; the preceding synchronous ReadExactly has no token.</param>

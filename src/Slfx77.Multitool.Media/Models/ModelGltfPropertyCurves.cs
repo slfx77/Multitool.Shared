@@ -28,7 +28,10 @@ internal static class ModelGltfPropertyCurves
             var values = new float[count * curve.ComponentCount];
             for (var key = 0; key < count; key++)
             for (var component = 0; component < curve.ComponentCount; component++)
+            {
                 values[key * curve.ComponentCount + component] = curve.StaticValue![component];
+            }
+
             return new ModelGltfNumericCurve(count == 2 ? [0, duration!.Value] : [0], values, curve.ComponentCount,
                 SceneInterpolation.Step);
         }
@@ -37,11 +40,17 @@ internal static class ModelGltfPropertyCurves
             ? checked(spline.ControlPointCount - spline.Degree + 1)
             : curve.Times.Count;
         if (keys > MaximumKeys)
+        {
             throw new NotSupportedException("A property curve exceeds the 65,536-key preparation limit.");
+        }
+
         var precision = ModelGltfClockPrecision.Property(curve, token);
         if (precision.RequireExact || !precision.Admits(0))
+        {
             throw new NotSupportedException(
                 "Property curve conversion exceeds its reserved absolute component allowance.");
+        }
+
         if (curve.Spline is { } sourceSpline)
         {
             var lowered = ModelGltfBSpline.LowerNumeric(sourceSpline, token);

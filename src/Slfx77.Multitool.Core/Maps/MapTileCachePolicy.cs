@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Core.Maps;
 ///         to <see cref="PlannedShrink" /> times, the most a covering level is shrunk between level switches: the visible
 ///         tiles plus a <see cref="MarginTiles" /> ring, counted at the worst alignment
 ///         (<see cref="GetMaximumTilesAcross" />), clamped to <see cref="MinimumCapBytes" /> and
-///         <see cref="MaximumCapBytes" />. It depends on the viewport's device pixels and the source's tile sizes, never on
+///         <see cref="MaximumCapBytes" />. It depends on the viewport's device pixels and the source's tile sizes, never
+///         on
 ///         the zoom. A 1920 x 1080 viewport needs at most 54 tiles of 512 pixels visible and 88 with the margin, so 132
 ///         MiB; 3840 x 2160 needs 160 and 216, 324 MiB clamped to 256. A zoom-out therefore keeps the previous level's
 ///         on-screen tiles as stand-ins beside the new level's visible ones (54 + 20 = 74 MiB at 1080p), which a cap

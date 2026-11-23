@@ -2,19 +2,27 @@ using System.Buffers.Binary;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Builds independent ASF fixtures and reuses the existing sparse cursor's read, geometry and ownership observations.</summary>
+/// <summary>
+///     Builds independent ASF fixtures and reuses the existing sparse cursor's read, geometry and ownership
+///     observations.
+/// </summary>
 internal sealed class AsfAudioContainerTestStream : Stream
 {
     private static readonly byte[] HeaderGuid =
         [0x30, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9, 0x00, 0xAA, 0x00, 0x62, 0xCE, 0x6C];
+
     private static readonly byte[] DataGuid =
         [0x36, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9, 0x00, 0xAA, 0x00, 0x62, 0xCE, 0x6C];
+
     private static readonly byte[] FileGuid =
         [0xA1, 0xDC, 0xAB, 0x8C, 0x47, 0xA9, 0xCF, 0x11, 0x8E, 0xE4, 0x00, 0xC0, 0x0C, 0x20, 0x53, 0x65];
+
     private static readonly byte[] StreamGuid =
         [0x91, 0x07, 0xDC, 0xB7, 0xB7, 0xA9, 0xCF, 0x11, 0x8E, 0xE6, 0x00, 0xC0, 0x0C, 0x20, 0x53, 0x65];
+
     private static readonly byte[] AudioGuid =
         [0x40, 0x9E, 0x69, 0xF8, 0x4D, 0x5B, 0xCF, 0x11, 0xA8, 0xFD, 0x00, 0x80, 0x5F, 0x5C, 0x44, 0x2B];
+
     private static readonly byte[] VideoGuid =
         [0xC0, 0xEF, 0x19, 0xBC, 0x4D, 0x5B, 0xCF, 0x11, 0xA8, 0xFD, 0x00, 0x80, 0x5F, 0x5C, 0x44, 0x2B];
 
@@ -68,34 +76,51 @@ internal sealed class AsfAudioContainerTestStream : Stream
     /// <param name="buffer">The caller's working slice.</param>
     /// <param name="cancellationToken">The original operation token.</param>
     /// <returns>The exact observed fragment or EOF result.</returns>
-    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
-        Observations.ReadAsync(buffer, cancellationToken);
+    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+    {
+        return Observations.ReadAsync(buffer, cancellationToken);
+    }
 
     /// <summary>Retains the existing fixture's rejection of accidental synchronous reads.</summary>
     /// <param name="buffer">The unsupported destination.</param>
     /// <param name="offset">The unsupported destination origin.</param>
     /// <param name="count">The unsupported byte count.</param>
     /// <returns>Never returns a successful read.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => Observations.Read(buffer, offset, count);
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Observations.Read(buffer, offset, count);
+    }
 
     /// <summary>Delegates explicit positioning to the same observed source cursor.</summary>
     /// <param name="offset">The requested displacement.</param>
     /// <param name="origin">The requested origin.</param>
     /// <returns>The resulting observed cursor.</returns>
-    public override long Seek(long offset, SeekOrigin origin) => Observations.Seek(offset, origin);
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        return Observations.Seek(offset, origin);
+    }
 
     /// <summary>Rejects flushing through the existing input-only cursor.</summary>
-    public override void Flush() => Observations.Flush();
+    public override void Flush()
+    {
+        Observations.Flush();
+    }
 
     /// <summary>Rejects mutation of the borrowed fixture length.</summary>
     /// <param name="value">The unsupported size.</param>
-    public override void SetLength(long value) => Observations.SetLength(value);
+    public override void SetLength(long value)
+    {
+        Observations.SetLength(value);
+    }
 
     /// <summary>Rejects writes through the existing input-only cursor.</summary>
     /// <param name="buffer">The unsupported bytes.</param>
     /// <param name="offset">The unsupported source start.</param>
     /// <param name="count">The unsupported count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => Observations.Write(buffer, offset, count);
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        Observations.Write(buffer, offset, count);
+    }
 
     /// <summary>Releases this fixture-owned cursor without modifying its borrowed original bytes.</summary>
     /// <param name="disposing">Whether managed disposal is requested.</param>
@@ -105,6 +130,7 @@ internal sealed class AsfAudioContainerTestStream : Stream
         {
             Observations.Dispose();
         }
+
         base.Dispose(disposing);
     }
 
@@ -150,6 +176,7 @@ internal sealed class AsfAudioContainerTestStream : Stream
         {
             result[headerSize + 50 + index] = unchecked((byte)(index * 7 + 130));
         }
+
         tail.CopyTo(result, headerSize + 50 + payloadBytes);
         return result;
     }
@@ -170,6 +197,7 @@ internal sealed class AsfAudioContainerTestStream : Stream
         {
             result[24 + index] = unchecked((byte)(identitySeed + index));
         }
+
         BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(56), packets);
         BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(64), playTicks);
         BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(80), prerollMilliseconds);
@@ -208,6 +236,7 @@ internal sealed class AsfAudioContainerTestStream : Stream
         {
             result[index] = unchecked((byte)(index * 11 + 3));
         }
+
         return result;
     }
 
@@ -224,12 +253,14 @@ internal sealed class AsfAudioContainerTestStream : Stream
             case "header-guid": result[0] ^= 1; break;
             case "header-reserved": result[28] = 0; break;
             case "header-small": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(16), 29); break;
-            case "header-large": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(16), (ulong)int.MaxValue + 1); break;
+            case "header-large":
+                BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(16), (ulong)int.MaxValue + 1); break;
             case "count-zero": BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(24), 0); break;
             case "count-underfill": BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(24), 1); break;
             case "count-excess": BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(24), uint.MaxValue); break;
             case "object-small": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(46), 23); break;
-            case "object-large": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(46), (ulong)int.MaxValue + 1); break;
+            case "object-large":
+                BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(46), (ulong)int.MaxValue + 1); break;
             case "object-overrun": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(46), 231); break;
             case "file-small": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(46), 103); break;
             case "missing-file": result[30] ^= 1; break;
@@ -246,7 +277,8 @@ internal sealed class AsfAudioContainerTestStream : Stream
             case "data-guid": result[data] ^= 1; break;
             case "data-small": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(data + 16), 49); break;
             case "data-truncated": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(data + 16), 55); break;
-            case "data-impossible-extent": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(data + 16), long.MaxValue); break;
+            case "data-impossible-extent":
+                BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(data + 16), long.MaxValue); break;
             case "declared-count-zero": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(86), 0); break;
             case "data-count": BinaryPrimitives.WriteUInt64LittleEndian(result.AsSpan(data + 40), 2); break;
             case "data-id": result[data + 24] ^= 1; break;

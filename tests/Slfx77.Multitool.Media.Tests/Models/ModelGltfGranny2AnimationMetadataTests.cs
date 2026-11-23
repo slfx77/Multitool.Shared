@@ -29,7 +29,8 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
         var graph = Graph(source);
         var oldExtras = graph.Extras;
         var accessors = graph.LogicalAccessors.Count;
-        ModelGltfGranny2StaticMetadata.Apply(graph, source, Draw(source), new Dictionary<int, ModelGltfAffineNode>(), token, Map());
+        ModelGltfGranny2StaticMetadata.Apply(graph, source, Draw(source), new Dictionary<int, ModelGltfAffineNode>(),
+            token, Map());
         Assert.NotSame(oldExtras, graph.Extras);
         Assert.Null(oldExtras[ModelGltfGranny2StaticMetadata.ExtrasName]);
         Assert.Equal(accessors, graph.LogicalAccessors.Count);
@@ -49,6 +50,7 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
             Assert.Equal(Map().PreparedIndex(index), clips[index]!["preparedAnimation"]?.GetValue<int>());
             Assert.Equal(Map().OutputIndex(index), clips[index]!["outputAnimation"]?.GetValue<int>());
         }
+
         var metadataOnly = clips[0]!;
         Assert.Empty(metadataOnly["tracks"]!.AsArray());
         Assert.Equal(int.MinValue, ReadBits(bytes, metadataOnly["durationByteOffset"]!.GetValue<int>()));
@@ -80,7 +82,11 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
         AssertBind(bytes, track["bindFrameByteOffset"]!.GetValue<int>(), raw.BindFrame);
         AssertCurve(bytes, track["translation"]!, raw.Translation!);
         AssertCurve(bytes, track["rotation"]!, raw.Rotation!);
-        for (var row = 0; row < 3; row++) AssertCurve(bytes, track["scaleRows"]![row]!, raw.ScaleRows[row]);
+        for (var row = 0; row < 3; row++)
+        {
+            AssertCurve(bytes, track["scaleRows"]![row]!, raw.ScaleRows[row]);
+        }
+
         AssertClock(bytes, clips[1]!["clock"]!, source.Animations[1].Clock!);
         AssertClock(bytes, track["clock"]!, original.Clock!);
         Assert.Equal(-7, track["sourcePolicy"]!["priority"]!.GetValue<int>());
@@ -97,7 +103,8 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
         Assert.Empty(empty["scaleRows"]!.AsArray());
         Assert.Null(empty["clock"]);
         Assert.Null(clips[2]!["durationByteOffset"]);
-        AssertBind(bytes, empty["bindFrameByteOffset"]!.GetValue<int>(), source.Animations[2].MatrixTracks[0].Granny2Srt!.BindFrame);
+        AssertBind(bytes, empty["bindFrameByteOffset"]!.GetValue<int>(),
+            source.Animations[2].MatrixTracks[0].Granny2Srt!.BindFrame);
 
         var palettes = carrier["palettes"]!.AsArray();
         Assert.Equal(2, palettes.Count);
@@ -127,13 +134,16 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
         var counts = (graph.LogicalBuffers.Count, graph.LogicalBufferViews.Count, graph.LogicalAccessors.Count);
         var draw = Draw(source);
         var recipes = new Dictionary<int, ModelGltfAffineNode>();
-        Assert.Throws<NotSupportedException>(() => ModelGltfGranny2StaticMetadata.Apply(graph, source, draw, recipes, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGranny2StaticMetadata.Apply(graph, source, draw, recipes, token));
         AssertUnchanged(graph, extras, counts);
         var wrongSource = ModelGltfAnimationMap.Create(2, WrongPreparedSources, [], token);
-        Assert.Throws<InvalidDataException>(() => ModelGltfGranny2StaticMetadata.Apply(graph, source, draw, recipes, token, wrongSource));
+        Assert.Throws<InvalidDataException>(() =>
+            ModelGltfGranny2StaticMetadata.Apply(graph, source, draw, recipes, token, wrongSource));
         AssertUnchanged(graph, extras, counts);
         var wrongOutput = ModelGltfAnimationMap.Create(3, WrongPreparedSources, [], token);
-        Assert.Throws<InvalidDataException>(() => ModelGltfGranny2StaticMetadata.Apply(graph, source, draw, recipes, token, wrongOutput));
+        Assert.Throws<InvalidDataException>(() =>
+            ModelGltfGranny2StaticMetadata.Apply(graph, source, draw, recipes, token, wrongOutput));
         AssertUnchanged(graph, extras, counts);
     }
 
@@ -149,14 +159,17 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
             var graph = Graph(source);
             var extras = graph.Extras;
             var counts = (graph.LogicalBuffers.Count, graph.LogicalBufferViews.Count, graph.LogicalAccessors.Count);
-            Assert.Throws<NotSupportedException>(() => ModelGltfGranny2StaticMetadata.Apply(graph, source, Draw(source), recipes, token, Map()));
+            Assert.Throws<NotSupportedException>(() =>
+                ModelGltfGranny2StaticMetadata.Apply(graph, source, Draw(source), recipes, token, Map()));
             AssertUnchanged(graph, extras, counts);
         }
+
         var invalid = Source(SceneGranny2Precision.Pc53, invalidTarget: true);
         var output = Graph(invalid);
         var previous = output.Extras;
         var before = (output.LogicalBuffers.Count, output.LogicalBufferViews.Count, output.LogicalAccessors.Count);
-        Assert.Throws<InvalidDataException>(() => ModelGltfGranny2StaticMetadata.Apply(output, invalid, Draw(invalid), recipes, token, Map()));
+        Assert.Throws<InvalidDataException>(() =>
+            ModelGltfGranny2StaticMetadata.Apply(output, invalid, Draw(invalid), recipes, token, Map()));
         AssertUnchanged(output, previous, before);
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
@@ -167,7 +180,8 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
     }
 
     /// <summary>Creates independent original clips, signed raw values, nested clocks and an unused empty-bind palette.</summary>
-    private static ModelDocument Source(SceneGranny2Precision precision, string evidence = " track evidence ", bool invalidTarget = false)
+    private static ModelDocument Source(SceneGranny2Precision precision, string evidence = " track evidence ",
+        bool invalidTarget = false)
     {
         var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
         var bind = new SceneGrannySrt(new Vector3(negativeZero, 2, -3), new Quaternion(negativeZero, .25f, -.5f, .75f),
@@ -175,32 +189,55 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
         var translation = new SceneGrannyCurve(0, 3, [negativeZero, 1, 1, 2],
             [negativeZero, 2, 3, 1, 4, 5, 2, 6, 7, 3, 8, 9], knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
         var rotation = new SceneGrannyCurve(2, 4, [-9], [negativeZero, .25f, -.5f, .75f], 7);
-        SceneGrannyCurve[] rows = [new(1, 3, [0, 2], [1, negativeZero, .25f, 2, 0, -.25f]),
-            new(1, 3, [0, 2], [0, 3, 0, 0, 4, 0]), new(1, 3, [0, 2], [0, 0, -1, 0, 0, -2])];
-        var sampling = precision == SceneGranny2Precision.Pc24 ? SceneGranny2Precision.Pc53 : SceneGranny2Precision.Pc24;
-        var raw = new SceneGranny2SrtCurve(bind, translation, rotation, rows, precision, sampling, TestContext.Current.CancellationToken);
-        var empty = new SceneGranny2SrtCurve(bind, null, null, null, precision, sampling, TestContext.Current.CancellationToken);
+        SceneGrannyCurve[] rows =
+        [
+            new(1, 3, [0, 2], [1, negativeZero, .25f, 2, 0, -.25f]),
+            new(1, 3, [0, 2], [0, 3, 0, 0, 4, 0]), new(1, 3, [0, 2], [0, 0, -1, 0, 0, -2])
+        ];
+        var sampling = precision == SceneGranny2Precision.Pc24
+            ? SceneGranny2Precision.Pc53
+            : SceneGranny2Precision.Pc24;
+        var raw = new SceneGranny2SrtCurve(bind, translation, rotation, rows, precision, sampling,
+            TestContext.Current.CancellationToken);
+        var empty = new SceneGranny2SrtCurve(bind, null, null, null, precision, sampling,
+            TestContext.Current.CancellationToken);
         var track = new SceneMatrixTrack(invalidTarget ? 9 : 0, raw,
             new SceneAnimationClock(negativeZero, negativeZero, negativeZero, 2, SceneAnimationCycle.Clamp),
             new SceneAnimationTrackSourcePolicy(-7, SceneValueProvenance.Authored, evidence));
-        SceneAnimation[] clips = [new("duplicate", [], durationSeconds: negativeZero,
-            timing: new SceneAnimationTiming(30000d / 1001, 29.97, " fps ", SceneValueProvenance.Authored, "timing"),
-            events: [new SceneAnimationEvent(negativeZero, " first\r\n"), new SceneAnimationEvent(negativeZero, " first\r\n")]),
-            new("duplicate", [], extrasJson: "{\"source\":true}", matrixTracks: [track], durationSeconds: 2,
+        SceneAnimation[] clips =
+        [
+            new("duplicate", [], durationSeconds: negativeZero,
+                timing: new SceneAnimationTiming(30000d / 1001, 29.97, " fps ", SceneValueProvenance.Authored,
+                    "timing"),
+                events:
+                [
+                    new SceneAnimationEvent(negativeZero, " first\r\n"),
+                    new SceneAnimationEvent(negativeZero, " first\r\n")
+                ]),
+            new("duplicate", [], "{\"source\":true}", matrixTracks: [track], durationSeconds: 2,
                 clock: new SceneAnimationClock(-1, negativeZero, -2, 4, SceneAnimationCycle.Reverse),
                 sourcePolicy: new SceneAnimationSourcePolicy(negativeZero,
-                    new SceneAnimationAccumulationRoot(1, " unresolved duplicate ", SceneValueProvenance.Authored, "root"),
+                    new SceneAnimationAccumulationRoot(1, " unresolved duplicate ", SceneValueProvenance.Authored,
+                        "root"),
                     SceneValueProvenance.ReverseEngineered, "clip")),
-            new("duplicate", [], matrixTracks: [new SceneMatrixTrack(0, empty)])];
+            new("duplicate", [], matrixTracks: [new SceneMatrixTrack(0, empty)])
+        ];
         var inverse = Matrix4x4.Identity;
         inverse.M21 = negativeZero;
-        var primitive = new ScenePrimitive("raw", [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [],
+        var primitive = new ScenePrimitive("raw",
+            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [],
             skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse([0, 1, 0, 1], [32, 64, 159, 0]));
         return new ModelDocument("gr2", "metadata", [new SceneDefinition("scene", [0])],
-            [new SceneNode("raw", new SceneGranny2Frame(bind, raw.Components, precision), [1], meshIndex: 0, skinIndex: 0),
-                new SceneNode("joint", Matrix4x4.Identity)], [new SceneMesh("mesh", [primitive])], animations: clips,
-            skins: [new SceneSkin("bound", [0, 1], [inverse, Matrix4x4.Identity], 0),
-                new SceneSkin("unused", [1], [], extrasJson: "{\"unused\":true}") { BindMode = SceneSkinBindMode.JointLocalIdentity }]);
+            [
+                new SceneNode("raw", new SceneGranny2Frame(bind, raw.Components, precision), [1], 0, skinIndex: 0),
+                new SceneNode("joint", Matrix4x4.Identity)
+            ], [new SceneMesh("mesh", [primitive])], animations: clips,
+            skins:
+            [
+                new SceneSkin("bound", [0, 1], [inverse, Matrix4x4.Identity], 0),
+                new SceneSkin("unused", [1], [], extrasJson: "{\"unused\":true}")
+                    { BindMode = SceneSkinBindMode.JointLocalIdentity }
+            ]);
     }
 
     /// <summary>Creates only the actual output identity domains needed by the carrier, with no renderer or file output.</summary>
@@ -225,11 +262,15 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
     private static ModelGltfDrawPlan Draw(ModelDocument source)
     {
         var token = TestContext.Current.CancellationToken;
-        return ModelGltfDrawSelection.Plan(source, ModelGltfLayers.Plan(source, new ModelConvertOptions().Layers, token), token);
+        return ModelGltfDrawSelection.Plan(source,
+            ModelGltfLayers.Plan(source, new ModelConvertOptions().Layers, token), token);
     }
 
     /// <summary>Maps both retained raw clips after one source-only metadata clip, independently of duplicate names.</summary>
-    private static ModelGltfAnimationMap Map() => ModelGltfAnimationMap.Create(3, PreparedSources, [], TestContext.Current.CancellationToken);
+    private static ModelGltfAnimationMap Map()
+    {
+        return ModelGltfAnimationMap.Create(3, PreparedSources, [], TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Checks all original curve scalars and generic metadata independently of native sample output.</summary>
     private static void AssertCurve(ReadOnlySpan<byte> bytes, JsonNode encoded, SceneGrannyCurve curve)
@@ -241,21 +282,36 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
         var knots = encoded["knotsByteOffset"]!.GetValue<int>();
         var controls = encoded["controlsByteOffset"]!.GetValue<int>();
         for (var index = 0; index < curve.Times.Count; index++)
-            Assert.Equal(BitConverter.SingleToInt32Bits(curve.Times[index]), ReadBits(bytes, knots + index * sizeof(float)));
+        {
+            Assert.Equal(BitConverter.SingleToInt32Bits(curve.Times[index]),
+                ReadBits(bytes, knots + index * sizeof(float)));
+        }
+
         for (var index = 0; index < curve.ControlPoints.Count; index++)
-            Assert.Equal(BitConverter.SingleToInt32Bits(curve.ControlPoints[index]), ReadBits(bytes, controls + index * sizeof(float)));
-        Assert.Equal(BitConverter.SingleToInt32Bits(curve.CurveDurationSeconds), ReadBits(bytes, encoded["durationByteOffset"]!.GetValue<int>()));
+        {
+            Assert.Equal(BitConverter.SingleToInt32Bits(curve.ControlPoints[index]),
+                ReadBits(bytes, controls + index * sizeof(float)));
+        }
+
+        Assert.Equal(BitConverter.SingleToInt32Bits(curve.CurveDurationSeconds),
+            ReadBits(bytes, encoded["durationByteOffset"]!.GetValue<int>()));
     }
 
     /// <summary>Checks all sixteen retained bind-frame scalars without invoking a transform constructor or normalizer.</summary>
     private static void AssertBind(ReadOnlySpan<byte> bytes, int offset, SceneGrannySrt bind)
     {
         var scale = bind.ScaleShear;
-        ReadOnlySpan<float> expected = [bind.Translation.X, bind.Translation.Y, bind.Translation.Z,
+        ReadOnlySpan<float> expected =
+        [
+            bind.Translation.X, bind.Translation.Y, bind.Translation.Z,
             bind.Rotation.X, bind.Rotation.Y, bind.Rotation.Z, bind.Rotation.W,
-            scale.M11, scale.M12, scale.M13, scale.M21, scale.M22, scale.M23, scale.M31, scale.M32, scale.M33];
+            scale.M11, scale.M12, scale.M13, scale.M21, scale.M22, scale.M23, scale.M31, scale.M32, scale.M33
+        ];
         for (var index = 0; index < expected.Length; index++)
-            Assert.Equal(BitConverter.SingleToInt32Bits(expected[index]), ReadBits(bytes, offset + index * sizeof(float)));
+        {
+            Assert.Equal(BitConverter.SingleToInt32Bits(expected[index]),
+                ReadBits(bytes, offset + index * sizeof(float)));
+        }
     }
 
     /// <summary>Checks every original clock operand and its separate traversal declaration.</summary>
@@ -265,14 +321,21 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
         ReadOnlySpan<float> values = [clock.Frequency, clock.PhaseSeconds, clock.StartSeconds, clock.StopSeconds];
         var offset = encoded["valuesByteOffset"]!.GetValue<int>();
         for (var index = 0; index < values.Length; index++)
-            Assert.Equal(BitConverter.SingleToInt32Bits(values[index]), ReadBits(bytes, offset + index * sizeof(float)));
+        {
+            Assert.Equal(BitConverter.SingleToInt32Bits(values[index]),
+                ReadBits(bytes, offset + index * sizeof(float)));
+        }
     }
 
     /// <summary>Reads retained little-endian Float32 bits without decimal conversion.</summary>
-    private static int ReadBits(ReadOnlySpan<byte> bytes, int offset) => BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]);
+    private static int ReadBits(ReadOnlySpan<byte> bytes, int offset)
+    {
+        return BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]);
+    }
 
     /// <summary>Requires failure to retain existing extras and every graph binary ownership count.</summary>
-    private static void AssertUnchanged(ModelRoot graph, JsonNode extras, (int Buffers, int Views, int Accessors) counts)
+    private static void AssertUnchanged(ModelRoot graph, JsonNode extras,
+        (int Buffers, int Views, int Accessors) counts)
     {
         Assert.Same(extras, graph.Extras);
         Assert.Equal(counts.Buffers, graph.LogicalBuffers.Count);

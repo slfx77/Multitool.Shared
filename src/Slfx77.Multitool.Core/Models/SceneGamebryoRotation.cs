@@ -32,7 +32,7 @@ internal static class SceneGamebryoRotation
         // RE-17's interpolation dot order is W, X, Y, Z, distinct from its reader sign-chain dot order.
         var dot = first.W * second.W + first.X * second.X + first.Y * second.Y + first.Z * second.Z;
         var attenuation = 1f - 0.8227969f * dot;
-        return 0.5854922f * (attenuation * attenuation);
+        return 0.5854922f * attenuation * attenuation;
     }
 
     /// <summary>Evaluates the first half of the symmetric counter-warp with the verified Float32 operation grouping.</summary>

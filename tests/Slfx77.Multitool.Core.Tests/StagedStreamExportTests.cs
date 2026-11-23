@@ -45,7 +45,10 @@ public sealed class StagedStreamExportTests
         while ((count = await file.ReadAsync(actual.AsMemory(), token)) != 0)
         {
             for (var index = 0; index < count; index++)
+            {
                 expected[index] = unchecked((byte)((position + index) * 31 + 17));
+            }
+
             Assert.True(actual.AsSpan(0, count).SequenceEqual(expected.AsSpan(0, count)));
             position += count;
         }
@@ -99,9 +102,19 @@ public sealed class StagedStreamExportTests
                 expectedLength, true, cancellationToken: TestContext.Current.CancellationToken);
         }
 
-        if (failureKind == "short") await Assert.ThrowsAsync<EndOfStreamException>(Write);
-        else if (failureKind == "excess") await Assert.ThrowsAsync<InvalidDataException>(Write);
-        else Assert.Equal("Synthetic source failure.", (await Assert.ThrowsAsync<IOException>(Write)).Message);
+        if (failureKind == "short")
+        {
+            await Assert.ThrowsAsync<EndOfStreamException>(Write);
+        }
+        else if (failureKind == "excess")
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(Write);
+        }
+        else
+        {
+            Assert.Equal("Synthetic source failure.", (await Assert.ThrowsAsync<IOException>(Write)).Message);
+        }
+
         Assert.Equal("keep", File.ReadAllText(destination));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(0, source.Disposals);
@@ -155,11 +168,24 @@ public sealed class StagedStreamExportTests
                 using var exclusive = File.Open(temporary, FileMode.Open, FileAccess.Read, FileShare.None);
                 Assert.Equal(3, exclusive.Length);
                 Assert.Equal("keep", File.ReadAllText(destination));
-                if (cancel) cancellation.Cancel();
-                else throw failure;
+                if (cancel)
+                {
+                    cancellation.Cancel();
+                }
+                else
+                {
+                    throw failure;
+                }
             }, cancellationToken: cancellation.Token);
-        if (cancel) await Assert.ThrowsAnyAsync<OperationCanceledException>(() => execution);
-        else Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => execution));
+        if (cancel)
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => execution);
+        }
+        else
+        {
+            Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => execution));
+        }
+
         Assert.True(visited);
         Assert.Equal("keep", File.ReadAllText(destination));
         Assert.Single(Directory.GetFiles(folder.Output));
@@ -191,10 +217,10 @@ public sealed class StagedStreamExportTests
         var produced = false;
         var failure = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
             StagedStreamExport.WriteGeneratedAsync(Path.Combine(folder.Output, "invalid.bin"), (_, _) =>
-            {
-                produced = true;
-                return Task.CompletedTask;
-            }, (StagedStreamPublicationPolicy)int.MaxValue,
+                {
+                    produced = true;
+                    return Task.CompletedTask;
+                }, (StagedStreamPublicationPolicy)int.MaxValue,
                 cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal("publicationPolicy", failure.ParamName);
@@ -219,10 +245,10 @@ public sealed class StagedStreamExportTests
         var validated = false;
         var execution = StagedStreamExport.WriteGeneratedAsync(destination, async (output, currentToken) =>
         {
-            ownedSource = new OriginalExportTestStream(PublicationBytes, maximumRead: 2);
+            ownedSource = new OriginalExportTestStream(PublicationBytes, 2);
             await using var retiredSource = ownedSource;
             await retiredSource.CopyToAsync(output, 81920, currentToken);
-        }, StagedStreamPublicationPolicy.Move, overwrite, validateBeforePublish: () =>
+        }, StagedStreamPublicationPolicy.Move, overwrite, () =>
         {
             validated = true;
             Assert.NotNull(ownedSource);
@@ -232,7 +258,7 @@ public sealed class StagedStreamExportTests
             Assert.Equal(PublicationBytes.Length, closedOutput.Length);
             using var previousOutput = File.OpenRead(destination);
             Assert.Equal(ExistingPublicationBytes.Length, previousOutput.Length);
-        }, cancellationToken: token);
+        }, token);
 
         if (overwrite)
         {
@@ -244,6 +270,7 @@ public sealed class StagedStreamExportTests
         {
             await Assert.ThrowsAsync<IOException>(() => execution);
         }
+
         Assert.True(validated);
         Assert.NotNull(ownedSource);
         Assert.Equal(1, ownedSource.Disposals);
@@ -269,7 +296,7 @@ public sealed class StagedStreamExportTests
             {
                 await output.WriteAsync(PublicationBytes, currentToken);
                 await cancellation.CancelAsync();
-            }, StagedStreamPublicationPolicy.Move, overwrite: true, cancellationToken: cancellation.Token));
+            }, StagedStreamPublicationPolicy.Move, true, cancellationToken: cancellation.Token));
 
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(ExistingPublicationBytes, await File.ReadAllBytesAsync(destination, token));
@@ -281,7 +308,8 @@ public sealed class StagedStreamExportTests
     [Fact]
     public async Task ExplicitMoveRetainsPrimaryAndTemporaryDeletionFailures()
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows delete sharing is required to deny temporary deletion.");
+        Assert.SkipUnless(OperatingSystem.IsWindows(),
+            "Windows delete sharing is required to deny temporary deletion.");
         var token = TestContext.Current.CancellationToken;
         using var folder = new OriginalExportTestDirectory();
         Directory.CreateDirectory(folder.Output);
@@ -294,12 +322,12 @@ public sealed class StagedStreamExportTests
             var failure = await Assert.ThrowsAsync<AggregateException>(() =>
                 StagedStreamExport.WriteGeneratedAsync(destination,
                     async (output, currentToken) => await output.WriteAsync(PublicationBytes, currentToken),
-                    StagedStreamPublicationPolicy.Move, overwrite: true, validateBeforePublish: () =>
+                    StagedStreamPublicationPolicy.Move, true, () =>
                     {
                         var temporary = Assert.Single(Directory.GetFiles(folder.Output, "*.tmp"));
                         heldTemporary = File.Open(temporary, FileMode.Open, FileAccess.Read, FileShare.Read);
                         throw original;
-                    }, cancellationToken: token));
+                    }, token));
 
             Assert.Collection(failure.InnerExceptions,
                 primary => Assert.Same(original, primary),
@@ -316,16 +344,21 @@ public sealed class StagedStreamExportTests
         }
     }
 
-    /// <summary>Windows creation metadata matches the requested native move or replacement, including the original default overload.</summary>
+    /// <summary>
+    ///     Windows creation metadata matches the requested native move or replacement, including the original default
+    ///     overload.
+    /// </summary>
     /// <param name="publicationPolicy">Null selects the original overload; other values select the explicit policy.</param>
     /// <returns>Completion after installed identity metadata and exact bytes are checked.</returns>
     [Theory]
     [InlineData(null)]
     [InlineData(StagedStreamPublicationPolicy.PreserveDestinationMetadata)]
     [InlineData(StagedStreamPublicationPolicy.Move)]
-    public async Task GeneratedPublicationPolicyKeepsItsDocumentedFileMetadata(StagedStreamPublicationPolicy? publicationPolicy)
+    public async Task GeneratedPublicationPolicyKeepsItsDocumentedFileMetadata(
+        StagedStreamPublicationPolicy? publicationPolicy)
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows creation metadata is required for the native publication oracle.");
+        Assert.SkipUnless(OperatingSystem.IsWindows(),
+            "Windows creation metadata is required for the native publication oracle.");
         var token = TestContext.Current.CancellationToken;
         using var folder = new OriginalExportTestDirectory();
         Directory.CreateDirectory(folder.Output);
@@ -342,26 +375,27 @@ public sealed class StagedStreamExportTests
         File.SetCreationTimeUtc(expectedTemporary, temporaryCreation);
         if (publicationPolicy == StagedStreamPublicationPolicy.Move)
         {
-            File.Move(expectedTemporary, expectedDestination, overwrite: true);
+            File.Move(expectedTemporary, expectedDestination, true);
         }
         else
         {
             File.Replace(expectedTemporary, expectedDestination, null);
         }
+
         var expectedCreation = File.GetCreationTimeUtc(expectedDestination);
         Func<Stream, CancellationToken, Task> write = async (output, currentToken) =>
             await output.WriteAsync(PublicationBytes, currentToken);
-        Action validate = () =>
+        var validate = () =>
         {
             var temporary = Assert.Single(Directory.GetFiles(folder.Output, "*.tmp"));
             File.SetCreationTimeUtc(temporary, temporaryCreation);
         };
 
         var result = publicationPolicy is { } explicitPolicy
-            ? await StagedStreamExport.WriteGeneratedAsync(destination, write, explicitPolicy, overwrite: true,
-                validateBeforePublish: validate, cancellationToken: token)
-            : await StagedStreamExport.WriteGeneratedAsync(destination, write, overwrite: true,
-                validateBeforePublish: validate, cancellationToken: token);
+            ? await StagedStreamExport.WriteGeneratedAsync(destination, write, explicitPolicy, true,
+                validate, token)
+            : await StagedStreamExport.WriteGeneratedAsync(destination, write, true,
+                validate, token);
 
         Assert.Equal(expectedCreation, File.GetCreationTimeUtc(destination));
         Assert.Equal(PublicationBytes.Length, result.BytesWritten);
@@ -404,10 +438,12 @@ public sealed class StagedStreamExportTests
                 {
                     await cancellation.CancelAsync();
                 }
+
                 if (primary is not null)
                 {
                     throw primary;
                 }
+
                 return PublicationBytes.LongLength;
             }, () => validated = true, cancellation.Token, storage: storage));
         Assert.Same(primary ?? closeFailure, failure);
@@ -416,10 +452,12 @@ public sealed class StagedStreamExportTests
         {
             Assert.Same(closeFailure, failure.Data[StagedStreamExport.OutputCleanupFailureDataKey]);
         }
+
         if (failure is OperationCanceledException canceled)
         {
             Assert.Equal(failureKind == 2 ? foreign.Token : cancellation.Token, canceled.CancellationToken);
         }
+
         Assert.False(validated);
         Assert.Equal(1, storage.CloseAttempts);
         Assert.Equal(0, storage.DeleteAttempts);
@@ -492,6 +530,7 @@ public sealed class StagedStreamExportTests
             release.TrySetResult();
             await execution.WaitAsync(TimeSpan.FromSeconds(10), token);
         }
+
         Assert.True(validated);
         Assert.Equal(1, storage.CloseAttempts);
         Assert.Equal(0, storage.DeleteAttempts);
@@ -568,6 +607,7 @@ public sealed class StagedStreamExportTests
                     Assert.Equal(1, inner.DeleteAttempts);
                     Assert.False(File.Exists(inner.Temporary));
                 }
+
                 return ValueTask.CompletedTask;
             }
         };

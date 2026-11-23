@@ -23,7 +23,7 @@ public sealed class SceneSkinDotImageTests
         var proof = new Scalar(reference.Value, reference.First, reference.Second, error);
         var exact = (double).1f * .1f;
         var stored = .1f * .1f;
-        Assert.NotEqual(exact, (double)stored);
+        Assert.NotEqual(exact, stored);
         AssertEnclosed(exact, proof);
         AssertEnclosed(stored, proof);
         Assert.True(error >= Math.Abs(stored - exact));
@@ -96,28 +96,42 @@ public sealed class SceneSkinDotImageTests
         var palette = SceneSkinPositionCertificate.Prepare(hierarchy, binds, output, token);
         int[] indices = [0, 1, 0, 1, 1, 0];
         float[] original = [.4f, -.125f, .2f, 0, .35f, .125f];
-        float[] written = changeWeights ? [.45f, 0, .2f, 0, .3f, .05f] : original.ToArray();
+        var written = changeWeights ? [.45f, 0, .2f, 0, .3f, .05f] : original.ToArray();
         var savedIndices = indices.ToArray();
         var savedOriginal = original.ToArray();
         var savedWritten = written.ToArray();
         var influences = new SceneSkinInfluences(indices.Length, indices, original);
         Matrix4x4[] sourcePalette = [binds[0] * worlds[0], binds[1] * worlds[1]];
         Matrix4x4[] destinationPalette = [binds[0] * (worlds[0] * root), binds[1] * (worlds[1] * root)];
-        Vector3[] points = [new(-127.25f, 63.5f, .03125f), new(.1f, -.2f, .3f), new(32 * float.Epsilon, -16 * float.Epsilon, 1)];
+        Vector3[] points =
+            [new(-127.25f, 63.5f, .03125f), new(.1f, -.2f, .3f), new(32 * float.Epsilon, -16 * float.Epsilon, 1)];
         foreach (var point in points)
         {
             var proof = SceneSkinPositionCertificate.Enclose(palette, indices, original, written, point, token);
             var source = ScenePositionDeformation.Skin(point, influences, 0, sourcePalette, token);
-            double[] converted = [(double)source.X * root.M11, (double)source.Y * root.M22, (double)source.Z * root.M33];
+            double[] converted =
+                [(double)source.X * root.M11, (double)source.Y * root.M22, (double)source.Z * root.M33];
             for (var profile = 0; profile < 4; profile++)
+            {
                 foreach (var fused in new[] { false, true })
                 {
-                    AssertContained(proof, converted, WeightedPoints(point, destinationPalette, indices, written, profile, fused));
-                    AssertContained(proof, converted, WeightedMatrix(point, destinationPalette, indices, written, profile, fused));
+                    AssertContained(proof, converted,
+                        WeightedPoints(point, destinationPalette, indices, written, profile, fused));
+                    AssertContained(proof, converted,
+                        WeightedMatrix(point, destinationPalette, indices, written, profile, fused));
                 }
-            if (changeWeights) Assert.Contains(proof.WeightConversionAxisErrors, static value => value > 0);
-            else Assert.All(proof.WeightConversionAxisErrors, static value => Assert.Equal(0, value));
+            }
+
+            if (changeWeights)
+            {
+                Assert.Contains(proof.WeightConversionAxisErrors, static value => value > 0);
+            }
+            else
+            {
+                Assert.All(proof.WeightConversionAxisErrors, static value => Assert.Equal(0, value));
+            }
         }
+
         Assert.Equal(savedIndices, indices);
         Assert.Equal(savedOriginal, original);
         Assert.Equal(savedWritten, written);
@@ -131,7 +145,8 @@ public sealed class SceneSkinDotImageTests
     [Fact]
     public void OriginalFiniteAdmissionAndOptionalFallbackRemainIntact()
     {
-        Scalar[] point = [Scalar.Constant(float.MaxValue), Scalar.Constant(-float.MaxValue), Scalar.Constant(0), Scalar.Constant(1)];
+        Scalar[] point =
+            [Scalar.Constant(float.MaxValue), Scalar.Constant(-float.MaxValue), Scalar.Constant(0), Scalar.Constant(1)];
         var palette = new Scalar[16];
         palette[0] = palette[4] = Scalar.Constant(2);
         Assert.Throws<NotSupportedException>(() => SceneSkinPositionArithmetic.DestinationDot(point, palette, 0));
@@ -141,34 +156,49 @@ public sealed class SceneSkinDotImageTests
     }
 
     /// <summary>Evaluates full Float32 point terms, optionally fusing the weight multiplication with its outer accumulation.</summary>
-    private static Vector3 WeightedPoints(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights, int profile, bool fused)
+    private static Vector3 WeightedPoints(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights,
+        int profile, bool fused)
     {
         var result = Vector3.Zero;
         for (var slot = 0; slot < indices.Length; slot++)
-            for (var axis = 0; axis < 3; axis++)
-            {
-                var transformed = Dot(point, palette[indices[slot]], axis, profile, fused);
-                result[axis] = Accumulate(weights[slot], transformed, result[axis], profile, fused);
-            }
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var transformed = Dot(point, palette[indices[slot]], axis, profile, fused);
+            result[axis] = Accumulate(weights[slot], transformed, result[axis], profile, fused);
+        }
+
         return result;
     }
 
-    /// <summary>Evaluates the other admitted grouping, including fused weighted-matrix accumulation before the final point dot.</summary>
-    private static Vector3 WeightedMatrix(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights, int profile, bool fused)
+    /// <summary>
+    ///     Evaluates the other admitted grouping, including fused weighted-matrix accumulation before the final point
+    ///     dot.
+    /// </summary>
+    private static Vector3 WeightedMatrix(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights,
+        int profile, bool fused)
     {
         var blended = new Matrix4x4();
         for (var slot = 0; slot < indices.Length; slot++)
-            for (var row = 0; row < 4; row++)
-                for (var axis = 0; axis < 3; axis++)
-                    blended[row, axis] = Accumulate(weights[slot], palette[indices[slot]][row, axis], blended[row, axis], profile, fused);
-        return new Vector3(Dot(point, blended, 0, profile, fused), Dot(point, blended, 1, profile, fused), Dot(point, blended, 2, profile, fused));
+        for (var row = 0; row < 4; row++)
+        for (var axis = 0; axis < 3; axis++)
+        {
+            blended[row, axis] = Accumulate(weights[slot], palette[indices[slot]][row, axis], blended[row, axis],
+                profile, fused);
+        }
+
+        return new Vector3(Dot(point, blended, 0, profile, fused), Dot(point, blended, 1, profile, fused),
+            Dot(point, blended, 2, profile, fused));
     }
 
     /// <summary>Executes a separately rounded or fused dot without borrowing any certificate arithmetic.</summary>
     private static float Dot(Vector3 point, Matrix4x4 matrix, int axis, int profile, bool fused)
     {
         var result = Flush(matrix[3, axis], (profile & 1) != 0);
-        for (var row = 2; row >= 0; row--) result = Accumulate(point[row], matrix[row, axis], result, profile, fused);
+        for (var row = 2; row >= 0; row--)
+        {
+            result = Accumulate(point[row], matrix[row, axis], result, profile, fused);
+        }
+
         return result;
     }
 
@@ -180,17 +210,28 @@ public sealed class SceneSkinDotImageTests
         left = Flush(left, daz);
         right = Flush(right, daz);
         sum = Flush(sum, daz);
-        if (fused) return Flush(MathF.FusedMultiplyAdd(left, right, sum), ftz);
+        if (fused)
+        {
+            return Flush(MathF.FusedMultiplyAdd(left, right, sum), ftz);
+        }
+
         var product = Flush(left * right, ftz);
         return Flush(Flush(product, daz) + sum, ftz);
     }
 
     /// <summary>Includes signed subnormal flushing without changing process floating-point settings.</summary>
-    private static float Flush(float value, bool enabled) => enabled && MathF.Abs(value) < MathF.ScaleB(1, -126)
-        ? MathF.CopySign(0, value) : value;
+    private static float Flush(float value, bool enabled)
+    {
+        return enabled && MathF.Abs(value) < MathF.ScaleB(1, -126)
+            ? MathF.CopySign(0, value)
+            : value;
+    }
 
     /// <summary>Checks a real or stored intermediate against its unchanged reference and independently certified error.</summary>
-    private static void AssertEnclosed(double value, Scalar proof) => Assert.InRange(value, proof.LowInclusive, proof.HighInclusive);
+    private static void AssertEnclosed(double value, Scalar proof)
+    {
+        Assert.InRange(value, proof.LowInclusive, proof.HighInclusive);
+    }
 
     /// <summary>Checks both executions separately against the common reference and their combined displacement bound.</summary>
     private static void AssertContained(SceneSkinPositionError result, double[] source, Vector3 destination)
@@ -202,12 +243,13 @@ public sealed class SceneSkinDotImageTests
             var reference = proof.ReferencePosition[axis];
             Assert.InRange(source[axis], Math.BitDecrement(reference.Low - proof.SourceArithmeticErrors[axis]),
                 Math.BitIncrement(reference.High + proof.SourceArithmeticErrors[axis]));
-            Assert.InRange((double)destination[axis], Math.BitDecrement(reference.Low - proof.DestinationErrors[axis]),
+            Assert.InRange(destination[axis], Math.BitDecrement(reference.Low - proof.DestinationErrors[axis]),
                 Math.BitIncrement(reference.High + proof.DestinationErrors[axis]));
             var error = source[axis] - destination[axis];
             Assert.InRange(Math.Abs(error), 0, proof.MaximumAbsoluteAxisErrors[axis]);
             squared += error * error;
         }
+
         Assert.InRange(Math.Sqrt(squared), 0, result.MaximumEuclideanDisplacement);
     }
 }

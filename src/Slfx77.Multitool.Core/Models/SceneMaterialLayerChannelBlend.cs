@@ -23,23 +23,39 @@ public sealed record SceneMaterialLayerChannelBlend
     public SceneMaterialLayerChannelBlend(SceneMaterialLayerChannel channel,
         SceneMaterialLayerBlendOperation operation, float scale = 1f, bool clampResult = false)
     {
-        if (!Enum.IsDefined(channel)) throw new ArgumentOutOfRangeException(nameof(channel));
-        if (!Enum.IsDefined(operation)) throw new ArgumentOutOfRangeException(nameof(operation));
+        if (!Enum.IsDefined(channel))
+        {
+            throw new ArgumentOutOfRangeException(nameof(channel));
+        }
+
+        if (!Enum.IsDefined(operation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(operation));
+        }
+
         SceneMaterialLayerStackValidation.RequireFinite(scale, nameof(scale));
         if (operation == SceneMaterialLayerBlendOperation.NormalReoriented)
         {
             if (channel != SceneMaterialLayerChannel.Normal)
+            {
                 throw new ArgumentException("Reoriented normal blending applies only to the Normal channel.",
                     nameof(operation));
+            }
+
             if (clampResult)
+            {
                 throw new ArgumentException("Reoriented normal blending defines no result clamp.",
                     nameof(clampResult));
+            }
         }
 
         if (operation != SceneMaterialLayerBlendOperation.Multiply &&
             BitConverter.SingleToInt32Bits(scale) != BitConverter.SingleToInt32Bits(1f))
+        {
             throw new ArgumentException("A channel scale other than one is defined only for Multiply.",
                 nameof(scale));
+        }
+
         Channel = channel;
         Operation = operation;
         Scale = scale;

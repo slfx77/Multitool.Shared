@@ -74,38 +74,6 @@ public sealed class ScenePresentationWorkspace
     {
     }
 
-    /// <summary>Prepares presentation in the coordinate interpretation explicitly admitted by the pose's evaluator.</summary>
-    /// <param name="pose">The validated pose layout; a published sample is not required.</param>
-    /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
-    /// <returns>A presentation retaining the exact pose document and selected scene.</returns>
-    /// <remarks>
-    ///     Source coordinates stay unchanged, including their metadata. Explicit material and auxiliary-geometry retention
-    ///     carry forward without establishing rendering support. Ordinary skin and effect admission still applies, and broader
-    ///     numerical source evaluation alone does not grant material retention for presentation.
-    /// </remarks>
-    public static ScenePresentationWorkspace CreateForPose(ScenePoseWorkspace pose,
-        CancellationToken cancellationToken = default)
-    {
-        return CreateForPose(pose, DefaultMaximumBytes, cancellationToken);
-    }
-
-    /// <summary>Prepares bounded presentation using the validated pose's explicit coordinate interpretation.</summary>
-    /// <param name="pose">The exact validated source layout, retained without copying or transforming its document.</param>
-    /// <param name="maximumBytes">The unchanged conservative presentation storage budget.</param>
-    /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
-    /// <returns>A presentation with the same source, scene and explicit coordinate/material/geometry policies as the pose.</returns>
-    /// <exception cref="ArgumentNullException">The pose is null.</exception>
-    /// <exception cref="InvalidDataException">The source fails ordinary non-coordinate presentation admission.</exception>
-    /// <exception cref="NotSupportedException">A selected effect is unsupported.</exception>
-    public static ScenePresentationWorkspace CreateForPose(ScenePoseWorkspace pose, long maximumBytes,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(pose);
-        return new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, maximumBytes,
-            pose.Owner.UsesSourceCoordinates, pose.Owner.RetainsSourceMaterials, pose.Owner.RetainsSourceGeometry,
-            cancellationToken);
-    }
-
     /// <summary>Shares presentation preparation while retaining the exact evaluator's coordinate contract.</summary>
     /// <param name="document">The exact source document.</param>
     /// <param name="sceneIndex">The selected source scene.</param>
@@ -115,17 +83,25 @@ public sealed class ScenePresentationWorkspace
     /// <param name="retainSourceGeometry">Whether the pose explicitly retains structurally checked auxiliary geometry.</param>
     /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
     private ScenePresentationWorkspace(ModelDocument document, int sceneIndex, long maximumBytes,
-        bool useSourceCoordinates, bool retainSourceMaterials, bool retainSourceGeometry, CancellationToken cancellationToken)
+        bool useSourceCoordinates, bool retainSourceMaterials, bool retainSourceGeometry,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
-        if ((uint)sceneIndex >= (uint)document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        if ((uint)sceneIndex >= (uint)document.Scenes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         // Four matrix banks, traversal and visibility masks, plus bounded group/index/DFS scratch.
         // Reserve conservatively per node; no frame-count-sized allocation occurs before membership is checked.
         BufferByteCount = checked(384L * document.Nodes.Count);
         if (BufferByteCount > maximumBytes)
+        {
             throw new InvalidOperationException("Scene presentation storage budget exceeded.");
+        }
+
         if (retainSourceGeometry)
         {
             SceneValidation.ValidatePoseRetainingSourceGeometry(document, useSourceCoordinates, cancellationToken);
@@ -213,6 +189,38 @@ public sealed class ScenePresentationWorkspace
 
     /// <summary>Successful presentation updates, including camera changes without pose changes.</summary>
     public long Version { get; private set; }
+
+    /// <summary>Prepares presentation in the coordinate interpretation explicitly admitted by the pose's evaluator.</summary>
+    /// <param name="pose">The validated pose layout; a published sample is not required.</param>
+    /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
+    /// <returns>A presentation retaining the exact pose document and selected scene.</returns>
+    /// <remarks>
+    ///     Source coordinates stay unchanged, including their metadata. Explicit material and auxiliary-geometry retention
+    ///     carry forward without establishing rendering support. Ordinary skin and effect admission still applies, and broader
+    ///     numerical source evaluation alone does not grant material retention for presentation.
+    /// </remarks>
+    public static ScenePresentationWorkspace CreateForPose(ScenePoseWorkspace pose,
+        CancellationToken cancellationToken = default)
+    {
+        return CreateForPose(pose, DefaultMaximumBytes, cancellationToken);
+    }
+
+    /// <summary>Prepares bounded presentation using the validated pose's explicit coordinate interpretation.</summary>
+    /// <param name="pose">The exact validated source layout, retained without copying or transforming its document.</param>
+    /// <param name="maximumBytes">The unchanged conservative presentation storage budget.</param>
+    /// <param name="cancellationToken">Cancels validation, traversal and allocation.</param>
+    /// <returns>A presentation with the same source, scene and explicit coordinate/material/geometry policies as the pose.</returns>
+    /// <exception cref="ArgumentNullException">The pose is null.</exception>
+    /// <exception cref="InvalidDataException">The source fails ordinary non-coordinate presentation admission.</exception>
+    /// <exception cref="NotSupportedException">A selected effect is unsupported.</exception>
+    public static ScenePresentationWorkspace CreateForPose(ScenePoseWorkspace pose, long maximumBytes,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pose);
+        return new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, maximumBytes,
+            pose.Owner.UsesSourceCoordinates, pose.Owner.RetainsSourceMaterials, pose.Owner.RetainsSourceGeometry,
+            cancellationToken);
+    }
 
     /// <summary>Detects source effects needing an explicit presentation owner, including rest and animated visibility.</summary>
     /// <param name="document">The immutable source document; this query does not establish renderer support.</param>
@@ -323,11 +331,18 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="OperationCanceledException">Update was canceled; the preceding publication remains intact.</exception>
     public void Update(ScenePoseWorkspace pose, CameraFrame? camera, CancellationToken cancellationToken = default)
     {
-        if (RequiresCamera) ArgumentNullException.ThrowIfNull(camera);
+        if (RequiresCamera)
+        {
+            ArgumentNullException.ThrowIfNull(camera);
+        }
+
         RequirePose(pose);
         cancellationToken.ThrowIfCancellationRequested();
         if (Interlocked.CompareExchange(ref _updating, 1, 0) != 0)
+        {
             throw new InvalidOperationException("Scene presentation cannot update concurrently or reentrantly.");
+        }
+
         try
         {
             var poseVersion = pose.Version;
@@ -344,7 +359,10 @@ public sealed class ScenePresentationWorkspace
                                          (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
                 var correction = parent >= 0 ? _workingCorrections[parent] : Matrix4x4.Identity;
                 if (_sky[index] && (parent < 0 || !_sky[parent]))
+                {
                     correction *= Matrix4x4.CreateTranslation(camera!.Pose.Position);
+                }
+
                 var world = sourceWorld * correction;
                 var node = Document.Nodes[index];
                 var mode = _selected[index]
@@ -372,7 +390,10 @@ public sealed class ScenePresentationWorkspace
                 }
 
                 if (!SceneAffineTransform.IsFiniteAffine(world) || !SceneAffineTransform.IsFiniteAffine(correction))
+                {
                     throw new ArithmeticException("Scene presentation produced a nonfinite world transform.");
+                }
+
                 _workingWorld[index] = world;
                 _workingCorrections[index] = correction;
             }
@@ -380,7 +401,10 @@ public sealed class ScenePresentationWorkspace
             _skins?.Update(pose, _workingWorld, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (pose.Version != poseVersion)
+            {
                 throw new InvalidOperationException("The pose changed during presentation update.");
+            }
+
             (_world, _workingWorld) = (_workingWorld, _world);
             (_corrections, _workingCorrections) = (_workingCorrections, _corrections);
             (_visible, _workingVisible) = (_workingVisible, _visible);
@@ -407,7 +431,10 @@ public sealed class ScenePresentationWorkspace
         var version = pose.Version;
         var bounds = ScenePoseBounds.Measure(pose, IncludeBoundsNode, cancellationToken);
         if (pose.Version != version)
+        {
             throw new InvalidOperationException("The pose changed during presentation bounds measurement.");
+        }
+
         return bounds;
     }
 
@@ -416,7 +443,10 @@ public sealed class ScenePresentationWorkspace
     ///     Nonnegative numeric pose-payload limit, separate from this presentation's storage. Evaluator storage,
     ///     managed headers, validation scratch and the borrowed source document are not included.
     /// </param>
-    /// <param name="cancellationToken">Cancellation checked during evaluator preparation, pose allocation, sampling and measurement.</param>
+    /// <param name="cancellationToken">
+    ///     Cancellation checked during evaluator preparation, pose allocation, sampling and
+    ///     measurement.
+    /// </param>
     /// <returns>Owned finite bounds, or null when the selected scene has no indexed non-sky geometry.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The pose budget is negative.</exception>
     /// <exception cref="InvalidDataException">The retained document fails pose validation.</exception>
@@ -428,7 +458,8 @@ public sealed class ScenePresentationWorkspace
     ///     Uses an independent pose workspace without changing this presentation's published pose, camera or version.
     ///     The new evaluator retains this presentation's explicit coordinate, material and auxiliary-geometry policies.
     ///     Ordinary geometry, camera-affected skins, billboards and flipbooks follow <see cref="MeasurePreviewBounds" />.
-    ///     The result frames the authored rest state, not the full animation envelope, and does not establish renderer support.
+    ///     The result frames the authored rest state, not the full animation envelope, and does not establish renderer
+    ///     support.
     /// </remarks>
     public Bounds3? MeasureRestPreviewBounds(long maximumPoseBytes, CancellationToken cancellationToken = default)
     {
@@ -437,14 +468,23 @@ public sealed class ScenePresentationWorkspace
         ScenePoseEvaluator evaluator;
         if (_retainSourceGeometry)
         {
-            evaluator = ScenePoseEvaluator.CreateRetainingSourceGeometry(Document, _useSourceCoordinates, cancellationToken);
+            evaluator = ScenePoseEvaluator.CreateRetainingSourceGeometry(Document, _useSourceCoordinates,
+                cancellationToken);
         }
         else if (_useSourceCoordinates)
-            evaluator = ScenePoseEvaluator.CreateInSourceCoordinates(Document, _retainSourceMaterials, cancellationToken);
+        {
+            evaluator = ScenePoseEvaluator.CreateInSourceCoordinates(Document, _retainSourceMaterials,
+                cancellationToken);
+        }
         else if (_retainSourceMaterials)
+        {
             evaluator = ScenePoseEvaluator.CreateRetainingSourceMaterials(Document, cancellationToken);
+        }
         else
+        {
             evaluator = new ScenePoseEvaluator(Document, cancellationToken);
+        }
+
         var pose = evaluator.CreateWorkspace(SceneIndex, maximumPoseBytes, cancellationToken);
         evaluator.EvaluateRest(pose, cancellationToken);
         return MeasurePreviewBounds(pose, cancellationToken);
@@ -475,7 +515,11 @@ public sealed class ScenePresentationWorkspace
     {
         RequirePose(pose);
         cancellationToken.ThrowIfCancellationRequested();
-        if (HasFrameableGeometry && !HasCameraAffectedSkins) return MeasureBounds(pose, cancellationToken);
+        if (HasFrameableGeometry && !HasCameraAffectedSkins)
+        {
+            return MeasureBounds(pose, cancellationToken);
+        }
+
         var version = pose.Version;
         var minimum = new Vector3(float.PositiveInfinity);
         var maximum = new Vector3(float.NegativeInfinity);
@@ -491,9 +535,17 @@ public sealed class ScenePresentationWorkspace
         {
             cancellationToken.ThrowIfCancellationRequested();
             var instance = pose.Instances[instanceIndex];
-            if (!_selected[instance.NodeIndex] || _sky[instance.NodeIndex]) continue;
+            if (!_selected[instance.NodeIndex] || _sky[instance.NodeIndex])
+            {
+                continue;
+            }
+
             var indices = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
-            if (indices.Count == 0) continue;
+            if (indices.Count == 0)
+            {
+                continue;
+            }
+
             if (_cameraSkins[instance.NodeIndex])
             {
                 MeasureSkinReach(pose, instance, ref minimum, ref maximum, cancellationToken);
@@ -501,17 +553,27 @@ public sealed class ScenePresentationWorkspace
                 continue;
             }
 
-            if (HasFrameableGeometry) continue;
+            if (HasFrameableGeometry)
+            {
+                continue;
+            }
+
             var positions = pose.GetWorldPositions(instanceIndex).Span;
             var billboard = _billboard[instance.NodeIndex];
             var pivots = billboard ? MeasureBillboardPivots(pose, instance.NodeIndex, cancellationToken) : default;
             var radius = 0d;
             for (var index = 0; index < indices.Count; index++)
             {
-                if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 4095) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var position = positions[indices[index]];
                 if (billboard)
+                {
                     radius = Math.Max(radius, PivotDistance(position, pivots.Nearest) + pivots.Distance);
+                }
                 else
                 {
                     minimum = Vector3.Min(minimum, position);
@@ -533,7 +595,10 @@ public sealed class ScenePresentationWorkspace
 
         cancellationToken.ThrowIfCancellationRequested();
         if (pose.Version != version)
+        {
             throw new InvalidOperationException("The pose changed during preview bounds measurement.");
+        }
+
         return found ? new Bounds3(minimum, maximum) : null;
     }
 
@@ -562,7 +627,11 @@ public sealed class ScenePresentationWorkspace
             {
                 token.ThrowIfCancellationRequested();
                 var weight = influences.Weights[offset + slot];
-                if (weight == 0) continue;
+                if (weight == 0)
+                {
+                    continue;
+                }
+
                 var paletteIndex = influences.JointIndices[offset + slot];
                 var joint = skin.JointNodeIndices[paletteIndex];
                 var matrix = skin.InverseBindMatrices[paletteIndex] * worlds[joint];
@@ -618,23 +687,43 @@ public sealed class ScenePresentationWorkspace
             cancellationToken.ThrowIfCancellationRequested();
             var node = Document.Nodes[index];
             if (!_selected[index] || (node.Billboard is null && node.Presentation?.Billboard is not
-                    (SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane))) continue;
+                    (SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)))
+            {
+                continue;
+            }
+
             var typed = node.Billboard;
             var origin = worlds[index].Translation;
             var offset = typed?.Anchor ?? Vector3.Zero;
             var pivot = typed is null ? origin : Vector3.Transform(typed.Pivot, worlds[index]);
             if (!float.IsFinite(pivot.X) || !float.IsFinite(pivot.Y) || !float.IsFinite(pivot.Z))
+            {
                 throw new ArithmeticException("A billboard preview pivot exceeds finite Float32 coordinates.");
+            }
+
             // An inner offset stays in document coordinates while its parent turns. Its magnitude bounds
             // every relative direction without pretending that the offset rotates with the parent.
-            if (found) distance += PivotDistance(previousOrigin, pivot) + PivotDistance(previousOffset, Vector3.Zero);
-            else nearest = pivot;
+            if (found)
+            {
+                distance += PivotDistance(previousOrigin, pivot) + PivotDistance(previousOffset, Vector3.Zero);
+            }
+            else
+            {
+                nearest = pivot;
+            }
+
             outermost = origin + offset;
             if (!float.IsFinite(outermost.X) || !float.IsFinite(outermost.Y) || !float.IsFinite(outermost.Z))
+            {
                 throw new ArithmeticException("A billboard preview anchor exceeds finite Float32 coordinates.");
+            }
+
             // The near-camera branch retains the unfaced origin/pivot relation. Include both outcomes.
             if (typed?.UnfacedDistanceSquared is > 0)
+            {
                 distance += PivotDistance(pivot, origin) + PivotDistance(offset, Vector3.Zero);
+            }
+
             previousOrigin = origin;
             previousOffset = offset;
             found = true;
@@ -663,10 +752,20 @@ public sealed class ScenePresentationWorkspace
     private static float PreviewEndpoint(double value, bool upper)
     {
         if (!double.IsFinite(value) || value < -float.MaxValue || value > float.MaxValue)
+        {
             throw new ArithmeticException("The preview effect envelope exceeds finite Float32 coordinates.");
+        }
+
         var result = (float)value;
-        if (upper && result < value) result = MathF.BitIncrement(result);
-        else if (!upper && result > value) result = MathF.BitDecrement(result);
+        if (upper && result < value)
+        {
+            result = MathF.BitIncrement(result);
+        }
+        else if (!upper && result > value)
+        {
+            result = MathF.BitDecrement(result);
+        }
+
         return result;
     }
 
@@ -675,7 +774,9 @@ public sealed class ScenePresentationWorkspace
     internal void RequireCurrent()
     {
         if (Volatile.Read(ref _updating) != 0 || Pose is null || !Pose.HasPose || Pose.Version != PoseVersion)
+        {
             throw new InvalidOperationException("Scene presentation requires its exact current pose publication.");
+        }
     }
 
     /// <summary>Creates parent-first traversal and inherited masks without recursive call-stack growth.</summary>
@@ -685,21 +786,37 @@ public sealed class ScenePresentationWorkspace
         for (var index = 0; index < Document.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            foreach (var child in Document.Nodes[index].Children) _parents[child] = index;
+            foreach (var child in Document.Nodes[index].Children)
+            {
+                _parents[child] = index;
+            }
         }
 
-        foreach (var root in Document.Scenes[SceneIndex].RootNodeIndices) _selected[root] = true;
+        foreach (var root in Document.Scenes[SceneIndex].RootNodeIndices)
+        {
+            _selected[root] = true;
+        }
+
         var pending = new Queue<int>();
         for (var index = 0; index < _parents.Length; index++)
+        {
             if (_parents[index] < 0)
+            {
                 pending.Enqueue(index);
+            }
+        }
+
         var cursor = 0;
         while (pending.TryDequeue(out var index))
         {
             token.ThrowIfCancellationRequested();
             _order[cursor++] = index;
             var parent = _parents[index];
-            if (parent >= 0) _selected[index] = _selected[parent];
+            if (parent >= 0)
+            {
+                _selected[index] = _selected[parent];
+            }
+
             var presentation = Document.Nodes[index].Presentation;
             _sky[index] = _selected[index] && (presentation?.IsSky == true || (parent >= 0 && _sky[parent]));
             _billboard[index] = _selected[index] && (Document.Nodes[index].Billboard is not null ||
@@ -709,7 +826,10 @@ public sealed class ScenePresentationWorkspace
             RequiresCamera |= _sky[index] || _billboard[index];
             _flipbook[index] = _selected[index] &&
                                (presentation?.Flipbook is not null || (parent >= 0 && _flipbook[parent]));
-            foreach (var child in Document.Nodes[index].Children) pending.Enqueue(child);
+            foreach (var child in Document.Nodes[index].Children)
+            {
+                pending.Enqueue(child);
+            }
         }
     }
 
@@ -728,7 +848,11 @@ public sealed class ScenePresentationWorkspace
             foreach (var track in clip.TransformTracks)
             {
                 token.ThrowIfCancellationRequested();
-                if (track.State == SceneAnimationChannelState.NotDriven) continue;
+                if (track.State == SceneAnimationChannelState.NotDriven)
+                {
+                    continue;
+                }
+
                 changesBasis[track.NodeIndex] |= track.Property != SceneTransformProperty.Translation;
             }
 
@@ -757,7 +881,11 @@ public sealed class ScenePresentationWorkspace
             token.ThrowIfCancellationRequested();
             var node = Document.Nodes[index];
             var parent = _parents[index];
-            if (parent >= 0) changesBasis[index] |= changesBasis[parent];
+            if (parent >= 0)
+            {
+                changesBasis[index] |= changesBasis[parent];
+            }
+
             // A stored component scale (authored TRS or linear-slot) declares its sign explicitly; a reflection carried
             // by a matrix or a stored slot is left to the facing orientation check below.
             signedScale[index] = (parent >= 0 && signedScale[parent]) ||
@@ -773,45 +901,76 @@ public sealed class ScenePresentationWorkspace
                     Document.Nodes[joint].Granny2Transform, token);
             }
             else if (node.Granny2Transform is { } granny2)
-                _workingWorld[index] = granny2.ComposeWorld(parent < 0 ? Matrix4x4.Identity : _workingWorld[parent], token);
+            {
+                _workingWorld[index] =
+                    granny2.ComposeWorld(parent < 0 ? Matrix4x4.Identity : _workingWorld[parent], token);
+            }
             else
+            {
                 _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];
-            if (!_selected[index]) continue;
+            }
+
+            if (!_selected[index])
+            {
+                continue;
+            }
+
             if (!_sky[index] && node.MeshIndex is { } mesh)
+            {
                 foreach (var primitive in Document.Meshes[mesh].Primitives)
                 {
                     token.ThrowIfCancellationRequested();
                     HasPreviewGeometry |= primitive.Indices.Count > 0;
                 }
+            }
 
             if (node.Presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)
             {
                 if (changesBasis[index])
+                {
                     throw new NotSupportedException(
                         $"Billboard node {index} has basis-changing or unsupported transform-animated ancestry.");
+                }
+
                 if (signedScale[index])
+                {
                     throw new NotSupportedException($"Billboard node {index} has explicitly signed scale ancestry.");
+                }
+
                 SceneBillboardFacing.Orientation(_workingWorld[index], index);
             }
             else if (node.Billboard is { } typed)
             {
                 SceneBillboardEvaluator.RequireSupported(typed);
                 if (typed.SourceScale is not null && sourceScaleAnimation![index])
+                {
                     throw new NotSupportedException(
                         $"Billboard node {index} declares only a rest source scalar; its animated scale ancestry requires separated sampled source-scale data.");
+                }
+
                 SceneBillboardEvaluator.RequireTransform(_workingWorld[index]);
             }
 
-            if (node.SkinIndex is not { } skin) continue;
+            if (node.SkinIndex is not { } skin)
+            {
+                continue;
+            }
+
             if (_sky[index] || _billboard[index])
+            {
                 throw new NotSupportedException($"Skinned node {index} inherits camera presentation.");
+            }
+
             foreach (var joint in Document.Skins[skin].JointNodeIndices)
             {
                 token.ThrowIfCancellationRequested();
                 RequireSelectedJointCameraAncestry(index, joint, token);
                 if (_sky[joint])
+                {
                     throw new NotSupportedException(
                         $"Skin at node {index} references sky-presented joint {joint}; camera-independent framing is unbounded.");
+                }
+
                 _cameraSkins[index] |= _billboard[joint];
             }
 
@@ -822,7 +981,11 @@ public sealed class ScenePresentationWorkspace
         {
             token.ThrowIfCancellationRequested();
             if (!_selected[index] || !IncludeBoundsNode(index) ||
-                Document.Nodes[index].MeshIndex is not { } mesh) continue;
+                Document.Nodes[index].MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
             foreach (var primitive in Document.Meshes[mesh].Primitives)
             {
                 token.ThrowIfCancellationRequested();
@@ -845,8 +1008,10 @@ public sealed class ScenePresentationWorkspace
             if (!_selected[index] && (node.Billboard is not null || (node.Presentation is { } effect &&
                                                                      (effect.IsSky || effect.Billboard !=
                                                                          SceneBillboardMode.None))))
+            {
                 throw new NotSupportedException(
                     $"Skin at node {meshNode} references joint {joint} with camera-presented ancestry outside the selected scene.");
+            }
         }
     }
 
@@ -856,8 +1021,14 @@ public sealed class ScenePresentationWorkspace
     {
         ArgumentNullException.ThrowIfNull(pose);
         if (!ReferenceEquals(pose.Document, Document) || pose.SceneIndex != SceneIndex)
+        {
             throw new ArgumentException("Presentation pose belongs to another document or scene.", nameof(pose));
-        if (!pose.HasPose) throw new InvalidOperationException("Presentation requires a complete scene pose.");
+        }
+
+        if (!pose.HasPose)
+        {
+            throw new InvalidOperationException("Presentation requires a complete scene pose.");
+        }
     }
 
     /// <summary>Checks exact node indices before indexing retained masks or matrices.</summary>
@@ -865,7 +1036,11 @@ public sealed class ScenePresentationWorkspace
     /// <returns>The unchanged admitted index.</returns>
     private int RequireIndex(int nodeIndex)
     {
-        if ((uint)nodeIndex >= (uint)Document.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        if ((uint)nodeIndex >= (uint)Document.Nodes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        }
+
         return nodeIndex;
     }
 
@@ -889,11 +1064,18 @@ public sealed class ScenePresentationWorkspace
         for (var index = 0; index < Document.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (!_selected[index] || Document.Nodes[index].Presentation?.Flipbook is not { } frame) continue;
+            if (!_selected[index] || Document.Nodes[index].Presentation?.Flipbook is not { } frame)
+            {
+                continue;
+            }
+
             var nativePeriod = (float)frame.PeriodSeconds;
             if (!float.IsFinite(nativePeriod) || nativePeriod <= 0)
+            {
                 throw new NotSupportedException(
                     $"Flipbook group '{frame.GroupIdentity}' has no positive finite Float32 clock period.");
+            }
+
             if (!groups.TryGetValue(frame.GroupIdentity, out var members))
             {
                 members = [];
@@ -903,8 +1085,10 @@ public sealed class ScenePresentationWorkspace
             {
                 var first = Document.Nodes[members[0]].Presentation!.Flipbook!;
                 if (frame.FrameCount != first.FrameCount || !frame.PeriodSeconds.Equals(first.PeriodSeconds))
+                {
                     throw new NotSupportedException(
                         $"Flipbook group '{frame.GroupIdentity}' has inconsistent counts or authored periods.");
+                }
             }
 
             members.Add(index);
@@ -915,23 +1099,37 @@ public sealed class ScenePresentationWorkspace
             token.ThrowIfCancellationRequested();
             var count = Document.Nodes[members[0]].Presentation!.Flipbook!.FrameCount;
             if (members.Count != count)
+            {
                 throw new NotSupportedException(
                     $"Flipbook group '{identity}' requires {count} unique frames but has {members.Count} members.");
+            }
+
             var seen = new bool[count];
             foreach (var index in members)
             {
                 token.ThrowIfCancellationRequested();
                 var frame = Document.Nodes[index].Presentation!.Flipbook!;
                 if (seen[frame.FrameIndex])
+                {
                     throw new NotSupportedException($"Flipbook group '{identity}' repeats frame {frame.FrameIndex}.");
+                }
+
                 seen[frame.FrameIndex] = true;
             }
         }
 
-        if (groups.Count == 0) return;
+        if (groups.Count == 0)
+        {
+            return;
+        }
+
         var active = new HashSet<string>(StringComparer.Ordinal);
         var pending = new Stack<(int Node, bool Exit)>();
-        foreach (var root in Document.Scenes[SceneIndex].RootNodeIndices) pending.Push((root, false));
+        foreach (var root in Document.Scenes[SceneIndex].RootNodeIndices)
+        {
+            pending.Push((root, false));
+        }
+
         while (pending.TryPop(out var item))
         {
             token.ThrowIfCancellationRequested();
@@ -945,12 +1143,18 @@ public sealed class ScenePresentationWorkspace
                 }
 
                 if (!active.Add(frame.GroupIdentity))
+                {
                     throw new NotSupportedException(
                         $"Flipbook group '{frame.GroupIdentity}' contains nested members that cannot be visible together.");
+                }
+
                 pending.Push((item.Node, true));
             }
 
-            foreach (var child in node.Children) pending.Push((child, false));
+            foreach (var child in node.Children)
+            {
+                pending.Push((child, false));
+            }
         }
     }
 }

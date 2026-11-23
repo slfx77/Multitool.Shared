@@ -24,15 +24,18 @@ internal sealed class ScenePresentationNormals
     ///     Total numeric payload budget for both owned workspaces, excluding borrowed inputs and
     ///     headers.
     /// </param>
-    /// <param name="sourcePrimitives">Optional exact primitive ordinals whose normals an application shader consumes
-    /// even when their retained materials are unlit. The evaluator snapshots and validates this list.</param>
+    /// <param name="sourcePrimitives">
+    ///     Optional exact primitive ordinals whose normals an application shader consumes
+    ///     even when their retained materials are unlit. The evaluator snapshots and validates this list.
+    /// </param>
     internal ScenePresentationNormals(ScenePoseWorkspace pose, double minimumReciprocalCondition,
         long maximumBytes = SceneNormalEvaluator.DefaultMaxBufferBytes,
         IReadOnlyList<(int MeshIndex, int PrimitiveIndex)>? sourcePrimitives = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
         _evaluator = sourcePrimitives is { Count: > 0 }
-            ? SceneNormalEvaluator.CreateForSourcePrimitives(pose.Document, sourcePrimitives, minimumReciprocalCondition)
+            ? SceneNormalEvaluator.CreateForSourcePrimitives(pose.Document, sourcePrimitives,
+                minimumReciprocalCondition)
             : new SceneNormalEvaluator(pose.Document, minimumReciprocalCondition);
         _workspaceBudget = maximumBytes / 2;
         _firstPose = pose;
@@ -49,20 +52,36 @@ internal sealed class ScenePresentationNormals
         CancellationToken cancellationToken)
     {
         SceneNormalWorkspace normals;
-        if (ReferenceEquals(pose, _firstPose)) normals = _firstNormals;
-        else if (ReferenceEquals(pose, _secondPose)) normals = _secondNormals!;
+        if (ReferenceEquals(pose, _firstPose))
+        {
+            normals = _firstNormals;
+        }
+        else if (ReferenceEquals(pose, _secondPose))
+        {
+            normals = _secondNormals!;
+        }
         else
         {
             if (_secondPose is not null)
+            {
                 throw new InvalidOperationException(
                     "Presented normals require the renderer's two fixed pose identities.");
+            }
+
             normals = _evaluator.CreateWorkspace(pose, _workspaceBudget, cancellationToken);
             _secondPose = pose;
             _secondNormals = normals;
         }
 
-        if (presentation is null) _evaluator.Evaluate(pose, normals, cancellationToken);
-        else _evaluator.EvaluatePresentation(pose, normals, presentation, cancellationToken);
+        if (presentation is null)
+        {
+            _evaluator.Evaluate(pose, normals, cancellationToken);
+        }
+        else
+        {
+            _evaluator.EvaluatePresentation(pose, normals, presentation, cancellationToken);
+        }
+
         return normals;
     }
 }

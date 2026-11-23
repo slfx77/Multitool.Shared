@@ -23,7 +23,10 @@ public sealed class WorldCatalogGroup
         MapValidation.OptionalIdentifier(parentId, nameof(parentId));
         MapValidation.OptionalIdentifier(labelResourceKey, nameof(labelResourceKey));
         if (string.Equals(id, parentId, StringComparison.Ordinal))
+        {
             throw new ArgumentException("A world catalog group cannot contain itself.", nameof(parentId));
+        }
+
         Id = id;
         Label = label;
         ParentId = parentId;

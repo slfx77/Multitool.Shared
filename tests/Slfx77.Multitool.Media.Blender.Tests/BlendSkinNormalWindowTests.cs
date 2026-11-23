@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -20,7 +22,10 @@ public sealed class BlendSkinNormalWindowTests
     private static readonly float[] Times = [0, 1];
     private static readonly float[] Scales = [1, 1, 1, 2, 1, 1];
     private static readonly Matrix4x4[] Binds = [Matrix4x4.Identity];
-    private static readonly SceneAffineMatrixEnvelope[] Identity = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+
+    private static readonly SceneAffineMatrixEnvelope[] Identity =
+        [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+
     private static readonly int?[] Phases = [null, 0, 1];
 
     /// <summary>Varying scale forces subdivision while both nonunit source amplitude and zero-normal behavior remain explicit.</summary>
@@ -56,6 +61,7 @@ public sealed class BlendSkinNormalWindowTests
                 rejected++;
                 return false;
             }
+
             accepted.Add(phase);
             return true;
         }, token);
@@ -95,7 +101,10 @@ public sealed class BlendSkinNormalWindowTests
         Assert.InRange(binding.EncloseNormal(first, palette, 2, 0, 0, token).MaximumErrorDegrees, 0, .01);
     }
 
-    /// <summary>Complete primitive comparison includes a later partial-weight point and preserves raw normal amplitudes and zeros.</summary>
+    /// <summary>
+    ///     Complete primitive comparison includes a later partial-weight point and preserves raw normal amplitudes and
+    ///     zeros.
+    /// </summary>
     [Fact]
     public void GeometryWindowIncludesEveryOriginalPositionAndNormal()
     {
@@ -143,7 +152,7 @@ public sealed class BlendSkinNormalWindowTests
     public void GeometryAdmissionStopsBeforeTailAfterFirstExcessiveBound(bool rejectNormal)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Source(partialFirst: !rejectNormal);
+        var source = Source(!rejectNormal);
         var layout = BlendNativeHierarchyLayout.Create(source, Mesh, token);
         var factors = BlendArmatureStaticBounds.Create(source, 0, 1, Identity, Identity, token);
         var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token);
@@ -155,7 +164,10 @@ public sealed class BlendSkinNormalWindowTests
         var geometry = BlendNativeSkinGeometry.Prepare(binding, 2, 0, lanes, token, count =>
         {
             charged += count;
-            if (rejectTail && charged > 1) throw tailFailure;
+            if (rejectTail && charged > 1)
+            {
+                throw tailFailure;
+            }
         });
         var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
             layout, null, new BlendGrannySrtPreparation(), 1, token);
@@ -163,7 +175,11 @@ public sealed class BlendSkinNormalWindowTests
         var palette = binding.Enclose(window, token);
         var normal = binding.EncloseNormal(window, palette, 2, 0, 0, token);
         var angleLimit = rejectNormal ? normal.MaximumErrorDegrees / 2 : 180;
-        if (rejectNormal) Assert.True(normal.MaximumErrorDegrees > 0);
+        if (rejectNormal)
+        {
+            Assert.True(normal.MaximumErrorDegrees > 0);
+        }
+
         charged = 0;
         rejectTail = true;
 
@@ -218,7 +234,8 @@ public sealed class BlendSkinNormalWindowTests
         var (geometry, binding, phase) = PrepareHintGeometry(count => charged += count);
         var window = phase.Enclose(0, 0, token);
         var palette = binding.Enclose(window, token);
-        var expected = Assert.IsType<BlendNativeSkinGeometryWindow>(geometry.EncloseWithinBounds(window, palette, .3, 180, token));
+        var expected =
+            Assert.IsType<BlendNativeSkinGeometryWindow>(geometry.EncloseWithinBounds(window, palette, .3, 180, token));
         Assert.Null(geometry.EncloseWithinBounds(window, palette, .1, 180, token));
 
         charged = 0;
@@ -289,7 +306,7 @@ public sealed class BlendSkinNormalWindowTests
     [InlineData(-2)]
     [InlineData(3)]
     [InlineData(int.MaxValue)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S3011", Justification =
+    [SuppressMessage("Sonar", "S3011", Justification =
         "Corrupts only the private scheduling hint to exercise defensive admission without adding a production mutation API.")]
     public void InvalidHintFallsBackToCompleteOriginalOrder(int hint)
     {
@@ -300,7 +317,7 @@ public sealed class BlendSkinNormalWindowTests
         var palette = binding.Enclose(window, token);
         // Source counts are immutable, so this is corruption defense rather than a reachable source replacement.
         var field = typeof(BlendNativeSkinGeometry).GetField("_rejectedVertex",
-            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.NotNull(field);
         field.SetValue(geometry, hint);
         charged = 0;
@@ -313,7 +330,8 @@ public sealed class BlendSkinNormalWindowTests
     /// <summary>Prepares the existing three-vertex fixture with isolated direct-vertex accounting and its animated phase.</summary>
     /// <param name="chargeWork">Counts the geometry owner's visits independently of the binding's normal queries.</param>
     /// <returns>The source-bound geometry, binding, and first clip used to produce current palettes.</returns>
-    private static (BlendNativeSkinGeometry Geometry, BlendArmatureSceneBinding Binding, BlendNativeHierarchyPhase Phase)
+    private static (BlendNativeSkinGeometry Geometry, BlendArmatureSceneBinding Binding, BlendNativeHierarchyPhase Phase
+        )
         PrepareHintGeometry(Action<int> chargeWork)
     {
         var token = TestContext.Current.CancellationToken;
@@ -329,7 +347,10 @@ public sealed class BlendSkinNormalWindowTests
         return (geometry, binding, phase);
     }
 
-    /// <summary>Prepared primitive comparisons retain exact source lanes and reject foreign or stale palette ownership and cancellation.</summary>
+    /// <summary>
+    ///     Prepared primitive comparisons retain exact source lanes and reject foreign or stale palette ownership and
+    ///     cancellation.
+    /// </summary>
     [Fact]
     public void GeometryPreparationAndQueriesRequireExactOwners()
     {
@@ -367,22 +388,33 @@ public sealed class BlendSkinNormalWindowTests
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         SceneVertex[] vertices =
-        [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
+        [
+            new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.Zero, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
-        if (partialFirst) vertices = [vertices[2], vertices[0], vertices[1]];
-        byte[] weights = partialFirst ? [100, 100, 0, 0, 64, 64, 64, 63, 255, 0, 0, 0] : Bytes;
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
+        if (partialFirst)
+        {
+            vertices = [vertices[2], vertices[0], vertices[1]];
+        }
+
+        var weights = partialFirst ? [100, 100, 0, 0, 64, 64, 64, 63, 255, 0, 0, 0] : Bytes;
         var primitive = new ScenePrimitive("raw normals", vertices, Triangle,
             skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, weights));
         return new ModelDocument("fixture", "normal windows", [new SceneDefinition("scene", Roots)],
-            [new SceneNode("root", identity, Joint), new SceneNode("joint", identity),
+            [
+                new SceneNode("root", identity, Joint), new SceneNode("joint", identity),
                 new SceneNode("mesh", new SceneTrs(new Vector3(100, 0, 0), Quaternion.Identity, Vector3.One),
-                    meshIndex: 0, skinIndex: 0)], [new SceneMesh("mesh", [primitive])],
+                    meshIndex: 0, skinIndex: 0)
+            ], [new SceneMesh("mesh", [primitive])],
             skins: [new SceneSkin("skin", Joint, Binds)],
-            animations: [new SceneAnimation("same", [], transformTracks:
+            animations:
+            [
+                new SceneAnimation("same", [], transformTracks:
                     [new SceneTransformTrack(1, SceneTransformProperty.Scale, Times, Scales)], durationSeconds: 1),
                 new SceneAnimation("same", [], durationSeconds: 1,
-                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))],
+                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 }

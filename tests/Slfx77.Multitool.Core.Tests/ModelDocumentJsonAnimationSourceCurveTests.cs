@@ -66,7 +66,9 @@ public sealed class ModelDocumentJsonAnimationSourceCurveTests
         ModelDumpJsonTestHelper.Singles(source.Animations[0].TransformTracks[2].Values.ToArray(),
             tracks[2].GetProperty("values"));
         foreach (var track in tracks.EnumerateArray())
+        {
             Assert.Equal(JsonValueKind.Null, track.GetProperty("spline").ValueKind);
+        }
     }
 
     /// <summary>Checks absence independently from every Float32 bit of a retained quantization scalar.</summary>
@@ -75,7 +77,12 @@ public sealed class ModelDocumentJsonAnimationSourceCurveTests
     private static void QuantizationScalar(float? expected, JsonElement actual)
     {
         if (expected is { } value)
+        {
             Assert.Equal(BitConverter.SingleToInt32Bits(value), BitConverter.SingleToInt32Bits(actual.GetSingle()));
-        else Assert.Equal(JsonValueKind.Null, actual.ValueKind);
+        }
+        else
+        {
+            Assert.Equal(JsonValueKind.Null, actual.ValueKind);
+        }
     }
 }

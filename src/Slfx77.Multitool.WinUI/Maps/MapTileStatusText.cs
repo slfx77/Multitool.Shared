@@ -18,19 +18,6 @@ internal static class MapTileStatusText
     /// <summary>The separator between parts of the map's status line.</summary>
     internal const string Separator = "  ·  ";
 
-    /// <summary>A tiled layer's build status, as its source reports it.</summary>
-    internal enum LayerStatus
-    {
-        /// <summary>The content exists; nothing is shown.</summary>
-        Ready,
-
-        /// <summary>The content is being built.</summary>
-        Building,
-
-        /// <summary>The content could not be built.</summary>
-        Failed
-    }
-
     /// <summary>Composes the prefix from the tiled layers that report a status.</summary>
     /// <param name="layers">The tiled layers that report a status, in document order.</param>
     /// <param name="buildingFormat">The composite format for a building layer; {0} is the label.</param>
@@ -83,6 +70,19 @@ internal static class MapTileStatusText
         }
 
         return text.Length == 0 ? prefix : prefix + Separator + text;
+    }
+
+    /// <summary>A tiled layer's build status, as its source reports it.</summary>
+    internal enum LayerStatus
+    {
+        /// <summary>The content exists; nothing is shown.</summary>
+        Ready,
+
+        /// <summary>The content is being built.</summary>
+        Building,
+
+        /// <summary>The content could not be built.</summary>
+        Failed
     }
 
     /// <summary>One tiled layer that reports a build status.</summary>

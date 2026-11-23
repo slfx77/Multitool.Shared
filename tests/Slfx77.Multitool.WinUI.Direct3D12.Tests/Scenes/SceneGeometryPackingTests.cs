@@ -21,8 +21,10 @@ public sealed class SceneGeometryPackingTests
 
         var layout = SceneUploadPacking.Pack(lengths, 4096, 256, TestContext.Current.CancellationToken);
 
-        Assert.Equal([new PackedRange(0, 0, 100), new PackedRange(0, 256, 300), new PackedRange(0, 768, 1),
-            new PackedRange(0, 1024, 256)], layout.Ranges);
+        Assert.Equal([
+            new PackedRange(0, 0, 100), new PackedRange(0, 256, 300), new PackedRange(0, 768, 1),
+            new PackedRange(0, 1024, 256)
+        ], layout.Ranges);
         Assert.Equal([1280], layout.PageLengths);
     }
 

@@ -19,7 +19,7 @@ public sealed class ExclusiveWorkflowOperationTrackedTests
         var completed = 0;
         var reports = new List<Exception>();
         ExclusiveWorkflowOperation? operation = null;
-        Func<Task> rejectedAction = () =>
+        var rejectedAction = () =>
         {
             rejected++;
             return Task.CompletedTask;
@@ -73,21 +73,34 @@ public sealed class ExclusiveWorkflowOperationTrackedTests
         var reports = new List<Exception>();
         var operation = new ExclusiveWorkflowOperation(() =>
         {
-            if (failurePoint == "starting") throw failure;
+            if (failurePoint == "starting")
+            {
+                throw failure;
+            }
         }, () =>
         {
-            if (failurePoint == "completed") throw failure;
+            if (failurePoint == "completed")
+            {
+                throw failure;
+            }
         }, reports.Add);
         Task? admitted = null;
         var pending = operation.RunTrackedAsync(() =>
         {
             actionCalls++;
-            if (failurePoint == "action") throw failure;
+            if (failurePoint == "action")
+            {
+                throw failure;
+            }
+
             return Task.CompletedTask;
         }, task =>
         {
             admitted = task;
-            if (failurePoint == "admitted") throw failure;
+            if (failurePoint == "admitted")
+            {
+                throw failure;
+            }
         });
 
         Assert.Same(pending, admitted);
@@ -277,8 +290,15 @@ public sealed class ExclusiveWorkflowOperationTrackedTests
             disposal.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         var retained = Assert.Single(aggregate.Flatten().InnerExceptions);
         if (cancelAction)
-            Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(retained).CancellationToken);
-        else Assert.Same(failure, retained);
+        {
+            Assert.Equal(cancellation.Token,
+                Assert.IsAssignableFrom<OperationCanceledException>(retained).CancellationToken);
+        }
+        else
+        {
+            Assert.Same(failure, retained);
+        }
+
         Assert.Same(disposal, BeginDisposal(operation));
     }
 
@@ -293,5 +313,8 @@ public sealed class ExclusiveWorkflowOperationTrackedTests
 
     /// <summary>Creates a release marker whose continuations cannot run inside its setter.</summary>
     /// <returns>An independently controlled asynchronous test boundary.</returns>
-    private static TaskCompletionSource NewGate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource NewGate()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 }

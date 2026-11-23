@@ -46,7 +46,10 @@ public sealed class ScenePaletteLightShaderCompileTests
         {
             var path = Path.Combine(directory.FullName, "src", "Slfx77.Multitool.WinUI.Direct3D12", "Scenes", "Shaders",
                 "ScenePaletteLight.hlsl");
-            if (File.Exists(path)) return File.ReadAllText(path);
+            if (File.Exists(path))
+            {
+                return File.ReadAllText(path);
+            }
         }
 
         throw new FileNotFoundException("The palette light tests require the checkout's production program.");

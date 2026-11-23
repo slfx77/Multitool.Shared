@@ -9,14 +9,20 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Exercises actual independent-waveform routing, catalog alignment and existing source-last owners without native activation.</summary>
+/// <summary>
+///     Exercises actual independent-waveform routing, catalog alignment and existing source-last owners without
+///     native activation.
+/// </summary>
 public sealed class NativeWaveformDecoderFallbackTests
 {
     private static readonly float[] FrenchSamples = [.25f, .5f];
     private static readonly float[] EnglishSamples = [-.25f, -.5f];
     private static readonly float[] ExpectedTimeline = [0, 0, .25f, .5f];
     private static readonly string[] ExpectedOpenHistory = ["native", "ffmpeg", "application"];
-    private static readonly string[] ExpectedRetirementHistory = ["native", "ffmpeg", "application", "decoder", "source"];
+
+    private static readonly string[] ExpectedRetirementHistory =
+        ["native", "ffmpeg", "application", "decoder", "source"];
+
     private static readonly string[] ExpectedNativeRetryHistory = ["native", "native", "source"];
     private static readonly string[] ExpectedDecoderRetirementHistory = ["decoder", "source"];
 
@@ -27,12 +33,14 @@ public sealed class NativeWaveformDecoderFallbackTests
         List<string> history = [];
         var source = new MediaInputLeaseTestResource("source", history);
         await using var owner = new MediaInputOwner(source);
-        var provider = new TestProvider("must-not-open", (_, _) => throw new InvalidOperationException("Unexpected fallback."));
+        var provider = new TestProvider("must-not-open",
+            (_, _) => throw new InvalidOperationException("Unexpected fallback."));
         var pcm = new SyntheticWaveformSource(4, (_, _) => .5f, declaredFrames: 4);
         IAudioSource? native = null;
         var track = Audio("native");
 
-        var actual = await NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([provider]), track, [track],
+        var actual = await NativeWaveformDecoderFallback.OpenAsync(Input(), owner,
+            new DecodedMediaProviderChain([provider]), track, [track],
             (lease, _) =>
             {
                 native = OwnNativePcm(pcm, lease);
@@ -48,7 +56,10 @@ public sealed class NativeWaveformDecoderFallbackTests
         Assert.Equal(1, source.Calls);
     }
 
-    /// <summary>Fallback waits for clean native retirement and maps reordered alternate audio at actual source origin without touching playback.</summary>
+    /// <summary>
+    ///     Fallback waits for clean native retirement and maps reordered alternate audio at actual source origin without
+    ///     touching playback.
+    /// </summary>
     /// <param name="nativeCodec">The codec identity reported by the native catalog.</param>
     /// <param name="decodedCodec">The corresponding codec identity reported by the fallback catalog.</param>
     [Theory]
@@ -86,7 +97,8 @@ public sealed class NativeWaveformDecoderFallbackTests
         });
         List<DecodedMediaTrack> nativeTracks =
             [Audio("native-en", "en", nativeCodec), Audio("native-fr", "fr", nativeCodec)];
-        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([ffmpeg, app]), nativeTracks[1],
+        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner,
+            new DecodedMediaProviderChain([ffmpeg, app]), nativeTracks[1],
             nativeTracks, async (lease, _) =>
             {
                 var nativeOwner = new MediaInputOwner(nativeStage, lease);
@@ -105,6 +117,7 @@ public sealed class NativeWaveformDecoderFallbackTests
         {
             release.TrySetResult();
         }
+
         var waveform = await pending.WaitAsync(TimeSpan.FromSeconds(10), token);
         try
         {
@@ -122,11 +135,15 @@ public sealed class NativeWaveformDecoderFallbackTests
         {
             await waveform.DisposeAsync();
         }
+
         Assert.Equal(ExpectedRetirementHistory, history);
         Assert.Equal(1, decoder.DisposeCalls);
     }
 
-    /// <summary>The single source occurrence survives native output-format reporting without changing bytes, origin or ownership.</summary>
+    /// <summary>
+    ///     The single source occurrence survives native output-format reporting without changing bytes, origin or
+    ///     ownership.
+    /// </summary>
     /// <param name="nativeLanguage">The original language reported by Windows.</param>
     /// <param name="decodedLanguage">The equivalent source language reported by the fallback.</param>
     [Theory]
@@ -224,7 +241,10 @@ public sealed class NativeWaveformDecoderFallbackTests
             case "zero-rate": native = native with { Audio = new DecodedAudioFormat(0, 1) }; break;
             case "zero-channels": native = native with { Audio = new DecodedAudioFormat(1000, 0) }; break;
             case "excess-channels":
-                native = native with { Audio = new DecodedAudioFormat(1000, AudioWaveformEnvelope.MaximumChannels + 1) };
+                native = native with
+                {
+                    Audio = new DecodedAudioFormat(1000, AudioWaveformEnvelope.MaximumChannels + 1)
+                };
                 decoded = decoded with { Audio = native.Audio };
                 break;
             case "different-rate": decoded = decoded with { Audio = new DecodedAudioFormat(2000, 1) }; break;
@@ -247,6 +267,7 @@ public sealed class NativeWaveformDecoderFallbackTests
             var target = difference == "native-extra-audio" ? nativeCatalog : decodedCatalog;
             target.Add(Audio("extra", "fr", target[0].Codec));
         }
+
         if (difference is "native-extra-video" or "decoded-extra-video")
         {
             var target = difference == "native-extra-video" ? nativeCatalog : decodedCatalog;
@@ -262,21 +283,33 @@ public sealed class NativeWaveformDecoderFallbackTests
             (lease, _) => FailNativeAsync(lease, MissingCodec()), TestContext.Current.CancellationToken).AsTask());
 
         if (difference is "unsupported" or "decoded-no-geometry")
+        {
             Assert.IsType<ArgumentException>(failure);
+        }
         else
+        {
             Assert.IsType<NotSupportedException>(failure);
+        }
+
         Assert.Null(decoder.LastSeek);
         Assert.Equal(difference == "stale-selection" ? 0 : 1, provider.OpenCalls);
         Assert.Equal(difference == "stale-selection" ? 0 : 1, decoder.DisposeCalls);
         Assert.Equal(0, resource.Calls);
         await owner.DisposeAsync();
         if (difference == "stale-selection")
+        {
             Assert.Equal("source", Assert.Single(history));
+        }
         else
+        {
             Assert.Equal(ExpectedDecoderRetirementHistory, history);
+        }
     }
 
-    /// <summary>Ordinary native I/O, corrupt input, ambiguous identity and cancellation preserve the original failure and never open providers.</summary>
+    /// <summary>
+    ///     Ordinary native I/O, corrupt input, ambiguous identity and cancellation preserve the original failure and
+    ///     never open providers.
+    /// </summary>
     /// <param name="kind">The actual failure category, separate from structured unsupported capability.</param>
     [Theory]
     [InlineData("io")]
@@ -294,9 +327,11 @@ public sealed class NativeWaveformDecoderFallbackTests
             _ => new OperationCanceledException(token)
         };
         await using var owner = new MediaInputOwner(new NativeMediaRetirementTestResource());
-        var provider = new TestProvider("must-not-open", (_, _) => throw new InvalidOperationException("Unexpected fallback."));
+        var provider = new TestProvider("must-not-open",
+            (_, _) => throw new InvalidOperationException("Unexpected fallback."));
         var track = Audio("native");
-        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([provider]), track, [track],
+        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new DecodedMediaProviderChain([provider]),
+            track, [track],
             (lease, _) => FailNativeAsync(lease, original), token).AsTask();
 
         var failure = await Record.ExceptionAsync(() => pending);
@@ -309,7 +344,10 @@ public sealed class NativeWaveformDecoderFallbackTests
         }
     }
 
-    /// <summary>A marked native close failure prevents fallback and retains the exact unfinished native stage ahead of source release.</summary>
+    /// <summary>
+    ///     A marked native close failure prevents fallback and retains the exact unfinished native stage ahead of source
+    ///     release.
+    /// </summary>
     [Fact]
     public async Task FailedNativeRetirementBlocksFallbackAndAllowsExplicitSourceLastRetry()
     {
@@ -321,9 +359,11 @@ public sealed class NativeWaveformDecoderFallbackTests
         await using var owner = new MediaInputOwner(source);
         var original = MissingCodec();
         MediaInputOwner? nativeOwner = null;
-        var provider = new TestProvider("must-not-open", (_, _) => throw new InvalidOperationException("Unsafe fallback."));
+        var provider = new TestProvider("must-not-open",
+            (_, _) => throw new InvalidOperationException("Unsafe fallback."));
         var track = Audio("native");
-        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([provider]), track, [track],
+        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new DecodedMediaProviderChain([provider]),
+            track, [track],
             async (lease, _) =>
             {
                 nativeOwner = new MediaInputOwner(stage, lease);
@@ -336,6 +376,7 @@ public sealed class NativeWaveformDecoderFallbackTests
                     original.Data["NativeFilePcmSource.Retirement"] = nativeOwner;
                     original.Data["NativeFilePcmSource.CleanupFailure"] = failure;
                 }
+
                 throw original;
             }, TestContext.Current.CancellationToken).AsTask();
         var observed = await Assert.ThrowsAsync<NativeMediaUnsupportedException>(() => pending);
@@ -361,7 +402,8 @@ public sealed class NativeWaveformDecoderFallbackTests
             () => history.Add("decoder"));
         var provider = new TestProvider("application", (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(decoder));
         var native = Audio("native-a");
-        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([provider]), native,
+        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new DecodedMediaProviderChain([provider]),
+            native,
             [native, Audio("native-b")], (lease, _) => FailNativeAsync(lease, MissingCodec()),
             TestContext.Current.CancellationToken).AsTask();
 
@@ -379,9 +421,11 @@ public sealed class NativeWaveformDecoderFallbackTests
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await using var owner = new MediaInputOwner(new NativeMediaRetirementTestResource());
-        var provider = new TestProvider("must-not-open", (_, _) => throw new InvalidOperationException("Canceled fallback."));
+        var provider = new TestProvider("must-not-open",
+            (_, _) => throw new InvalidOperationException("Canceled fallback."));
         var native = Audio("native");
-        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([provider]), native, [native],
+        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new DecodedMediaProviderChain([provider]),
+            native, [native],
             async (lease, _) =>
             {
                 await lease.DisposeAsync();
@@ -400,10 +444,12 @@ public sealed class NativeWaveformDecoderFallbackTests
     public async Task FallbackMustReachItsActualSourceOrigin()
     {
         await using var owner = new MediaInputOwner(new NativeMediaRetirementTestResource());
-        var decoder = Decoder([Audio("decoded")], "decoded", TimeSpan.FromSeconds(7), seekOffset: TimeSpan.FromMilliseconds(1));
+        var decoder = Decoder([Audio("decoded")], "decoded", TimeSpan.FromSeconds(7),
+            seekOffset: TimeSpan.FromMilliseconds(1));
         var provider = new TestProvider("application", (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(decoder));
         var native = Audio("native");
-        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([provider]), native, [native],
+        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new DecodedMediaProviderChain([provider]),
+            native, [native],
             (lease, _) => FailNativeAsync(lease, MissingCodec()), TestContext.Current.CancellationToken).AsTask();
 
         await Assert.ThrowsAsync<NotSupportedException>(() => pending);
@@ -412,16 +458,21 @@ public sealed class NativeWaveformDecoderFallbackTests
         Assert.Equal(1, decoder.DisposeCalls);
     }
 
-    /// <summary>An admitted provider's malformed-input error is terminal rather than silently trying another application codec.</summary>
+    /// <summary>
+    ///     An admitted provider's malformed-input error is terminal rather than silently trying another application
+    ///     codec.
+    /// </summary>
     [Fact]
     public async Task ProviderCorruptionRetainsOriginalFailureAndStopsChain()
     {
         var original = new InvalidDataException("Recognized fallback media is corrupt.");
         await using var owner = new MediaInputOwner(new NativeMediaRetirementTestResource());
         var first = new TestProvider("ffmpeg", (_, _) => throw original);
-        var next = new TestProvider("application", (_, _) => throw new InvalidOperationException("Unexpected next provider."));
+        var next = new TestProvider("application",
+            (_, _) => throw new InvalidOperationException("Unexpected next provider."));
         var native = Audio("native");
-        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([first, next]), native, [native],
+        var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner,
+            new DecodedMediaProviderChain([first, next]), native, [native],
             (lease, _) => FailNativeAsync(lease, MissingCodec()), TestContext.Current.CancellationToken).AsTask();
 
         Assert.Same(original, await Assert.ThrowsAsync<InvalidDataException>(() => pending));
@@ -429,14 +480,97 @@ public sealed class NativeWaveformDecoderFallbackTests
         Assert.Equal(0, next.OpenCalls);
     }
 
+    /// <summary>Returns stable prepared-file identity without opening an external process or requiring a fixture file.</summary>
+    private static MediaDecoderInput Input()
+    {
+        return new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "waveform-source.bin"), "original.mp3");
+    }
+
+    /// <summary>Creates an independently specified positive mono source occurrence whose names differ between backends.</summary>
+    private static DecodedMediaTrack Audio(string id, string? language = null, string codec = "AAC")
+    {
+        return new DecodedMediaTrack(id, DecodedMediaKind.Audio,
+            codec, true, Language: language, NativeId: id, Audio: new DecodedAudioFormat(1000, 1));
+    }
+
+    /// <summary>Creates one real shared decoder fixture at a nonzero origin with literal alternate-track samples.</summary>
+    private static NativeWaveformDecoderFallbackTestDecoder Decoder(IReadOnlyList<DecodedMediaTrack> tracks,
+        string initial, TimeSpan origin, Action? dispose = null, TimeSpan seekOffset = default)
+    {
+        var samples = tracks.ToDictionary(track => track.Id,
+            track => track.Id.Contains("fr", StringComparison.Ordinal) ? FrenchSamples : EnglishSamples);
+        return new NativeWaveformDecoderFallbackTestDecoder(new DecodedMediaDescription(tracks, origin,
+            TimeSpan.FromMilliseconds(4), DecodedMediaSeekKind.Indexed), initial, samples, dispose)
+        {
+            SeekOffset = seekOffset
+        };
+    }
+
+    /// <summary>
+    ///     Uses actual shared PCM/session/ordered decoder ownership to represent native success without a fake owner
+    ///     implementation.
+    /// </summary>
+    private static DecodedMediaAudioSource OwnNativePcm(IAudioSource pcm, IAsyncDisposable lease)
+    {
+        return new DecodedMediaAudioSource(new DecodedMediaSession(new OwnedMediaDecoder(
+            new PcmDecodedMediaDecoder(pcm, "native", "AAC"), lease)));
+    }
+
+#pragma warning disable CA2201 // The classifier must observe an actual COMException carrying the native missing-codec HRESULT.
+    /// <summary>Uses the actual structured codec classifier with an original Media Foundation missing-codec error.</summary>
+    private static NativeMediaUnsupportedException MissingCodec()
+    {
+        return Assert.IsType<NativeMediaUnsupportedException>(
+            NativeMediaUnsupportedException.TryCreate(4,
+                new COMException("Original codec is unavailable.", unchecked((int)0xC00D5212)), "Native refused."));
+    }
+
+#pragma warning restore CA2201
+
+    /// <summary>
+    ///     Models the native opener's existing ownership contract by retiring its transferred lease before failure
+    ///     returns.
+    /// </summary>
+    private static async ValueTask<IAudioSource> FailNativeAsync(IAsyncDisposable lease, Exception failure)
+    {
+        await lease.DisposeAsync();
+        throw failure;
+    }
+
+    /// <summary>Exposes a reusable provider result while all input ownership remains in the actual shared provider chain.</summary>
+    /// <param name="id">Stable existing fallback-order identity.</param>
+    /// <param name="open">The controlled actual decoder result or original failure.</param>
+    private sealed class TestProvider(
+        string id,
+        Func<MediaDecoderInput, CancellationToken, ValueTask<IDecodedMediaDecoder?>> open) : IMediaDecoderProvider
+    {
+        /// <summary>Gets the number of real chain admission requests.</summary>
+        internal int OpenCalls { get; private set; }
+
+        /// <summary>Gets the invariant registration identity.</summary>
+        public string Id => id;
+
+        /// <summary>Records one actual chain invocation before applying the controlled result.</summary>
+        public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
+            CancellationToken cancellationToken = default)
+        {
+            OpenCalls++;
+            return open(input, cancellationToken);
+        }
+    }
+
 #pragma warning disable CA2201 // Exact native HRESULT and operational exception fixtures exercise classifier identity.
-    /// <summary>Established PCM profile refusal preserves its contextual inner/HRESULT without fabricating a native status or missing codec.</summary>
+    /// <summary>
+    ///     Established PCM profile refusal preserves its contextual inner/HRESULT without fabricating a native status or
+    ///     missing codec.
+    /// </summary>
     [Fact]
     public void ProfileRefusalRetainsOriginalContextAndLegacyFactory()
     {
         var original = new COMException("Original PCM negotiation refused.", unchecked((int)0xC00D36B4));
 
-        var profile = NativeMediaUnsupportedException.FromProfileConstraint("float-original", "Profile refused.", original);
+        var profile =
+            NativeMediaUnsupportedException.FromProfileConstraint("float-original", "Profile refused.", original);
 
         Assert.NotNull(profile);
         Assert.Same(original, profile.InnerException);
@@ -472,65 +606,4 @@ public sealed class NativeWaveformDecoderFallbackTests
     }
 
 #pragma warning restore CA2201
-
-    /// <summary>Returns stable prepared-file identity without opening an external process or requiring a fixture file.</summary>
-    private static MediaDecoderInput Input() => new(Path.Combine(Path.GetTempPath(), "waveform-source.bin"), "original.mp3");
-
-    /// <summary>Creates an independently specified positive mono source occurrence whose names differ between backends.</summary>
-    private static DecodedMediaTrack Audio(string id, string? language = null, string codec = "AAC") => new(id, DecodedMediaKind.Audio,
-        codec, true, Language: language, NativeId: id, Audio: new DecodedAudioFormat(1000, 1));
-
-    /// <summary>Creates one real shared decoder fixture at a nonzero origin with literal alternate-track samples.</summary>
-    private static NativeWaveformDecoderFallbackTestDecoder Decoder(IReadOnlyList<DecodedMediaTrack> tracks,
-        string initial, TimeSpan origin, Action? dispose = null, TimeSpan seekOffset = default)
-    {
-        var samples = tracks.ToDictionary(track => track.Id,
-            track => track.Id.Contains("fr", StringComparison.Ordinal) ? FrenchSamples : EnglishSamples);
-        return new NativeWaveformDecoderFallbackTestDecoder(new DecodedMediaDescription(tracks, origin,
-            TimeSpan.FromMilliseconds(4), DecodedMediaSeekKind.Indexed), initial, samples, dispose)
-        {
-            SeekOffset = seekOffset
-        };
-    }
-
-    /// <summary>Uses actual shared PCM/session/ordered decoder ownership to represent native success without a fake owner implementation.</summary>
-    private static DecodedMediaAudioSource OwnNativePcm(IAudioSource pcm, IAsyncDisposable lease) =>
-        new DecodedMediaAudioSource(new DecodedMediaSession(new OwnedMediaDecoder(
-            new PcmDecodedMediaDecoder(pcm, "native", "AAC"), lease)));
-
-#pragma warning disable CA2201 // The classifier must observe an actual COMException carrying the native missing-codec HRESULT.
-    /// <summary>Uses the actual structured codec classifier with an original Media Foundation missing-codec error.</summary>
-    private static NativeMediaUnsupportedException MissingCodec() => Assert.IsType<NativeMediaUnsupportedException>(
-        NativeMediaUnsupportedException.TryCreate(4,
-            new COMException("Original codec is unavailable.", unchecked((int)0xC00D5212)), "Native refused."));
-
-#pragma warning restore CA2201
-
-    /// <summary>Models the native opener's existing ownership contract by retiring its transferred lease before failure returns.</summary>
-    private static async ValueTask<IAudioSource> FailNativeAsync(IAsyncDisposable lease, Exception failure)
-    {
-        await lease.DisposeAsync();
-        throw failure;
-    }
-
-    /// <summary>Exposes a reusable provider result while all input ownership remains in the actual shared provider chain.</summary>
-    /// <param name="id">Stable existing fallback-order identity.</param>
-    /// <param name="open">The controlled actual decoder result or original failure.</param>
-    private sealed class TestProvider(string id,
-        Func<MediaDecoderInput, CancellationToken, ValueTask<IDecodedMediaDecoder?>> open) : IMediaDecoderProvider
-    {
-        /// <summary>Gets the invariant registration identity.</summary>
-        public string Id => id;
-
-        /// <summary>Gets the number of real chain admission requests.</summary>
-        internal int OpenCalls { get; private set; }
-
-        /// <summary>Records one actual chain invocation before applying the controlled result.</summary>
-        public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
-            CancellationToken cancellationToken = default)
-        {
-            OpenCalls++;
-            return open(input, cancellationToken);
-        }
-    }
 }

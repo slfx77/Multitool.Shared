@@ -31,10 +31,20 @@ public sealed record SceneMaterialSourceParameter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (name.Length > MaximumNameCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(name), "A source parameter name exceeds its character limit.");
+        }
+
         if (!double.IsFinite(value))
+        {
             throw new ArgumentOutOfRangeException(nameof(value), "Source parameters must be finite.");
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         Name = name;
         Value = value;
         Provenance = provenance;

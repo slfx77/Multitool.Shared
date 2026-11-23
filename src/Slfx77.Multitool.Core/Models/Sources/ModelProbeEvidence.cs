@@ -13,7 +13,10 @@ public sealed class ModelProbeEvidence
         ArgumentOutOfRangeException.ThrowIfNegative(byteOffset);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(byteLength);
         if ((long)byteOffset + byteLength > ModelSourceCandidate.MaximumProbeBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(byteLength), "Evidence exceeds the bounded probe.");
+        }
+
         ModelSourceGuard.Text(description, nameof(description), 4096);
         ByteOffset = byteOffset;
         ByteLength = byteLength;

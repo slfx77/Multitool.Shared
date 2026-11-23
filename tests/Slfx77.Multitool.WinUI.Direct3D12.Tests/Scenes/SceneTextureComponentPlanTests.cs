@@ -23,7 +23,8 @@ public sealed class SceneTextureComponentPlanTests
     public void LevelZeroAliasesRespectSeparateAndSharedRoleChains(int colorMips, int dataMips, int expected)
     {
         var color = Allocation(Level(17), 256, 65536) with { Mips = new SceneTextureMipAllocation[colorMips] };
-        SceneTextureAllocation? data = dataMips == 0 ? null
+        SceneTextureAllocation? data = dataMips == 0
+            ? null
             : Allocation(Level(29), 256, 65536) with { Mips = new SceneTextureMipAllocation[dataMips] };
         Assert.Equal(expected, new SceneTexturePlan(color, data).LevelZeroViewCount);
     }
@@ -75,7 +76,8 @@ public sealed class SceneTextureComponentPlanTests
         Assert.Equal(new byte[] { 17, 0, 0, 255 }, component.Levels[0].Pixels.ToArray());
         Assert.Equal(new[] { primary, data, component }, plan.Allocations);
         Assert.Equal(262144UL, plan.Allocations.Aggregate(0UL, (sum, item) => checked(sum + item.AllocationBytes)));
-        var packed = SceneUploadPacking.PackTextureFootprints(plan.Allocations.Select(item => item.UploadBytes).ToArray(),
+        var packed = SceneUploadPacking.PackTextureFootprints(
+            plan.Allocations.Select(item => item.UploadBytes).ToArray(),
             TestContext.Current.CancellationToken);
         Assert.Equal(3, packed.Ranges.Count);
         Assert.Equal(ExpectedPackedLengths, packed.Ranges.Select(range => range.Length));
@@ -146,13 +148,20 @@ public sealed class SceneTextureComponentPlanTests
     }
 
     /// <summary>Builds immutable literal pixels independent of the display generator.</summary>
-    private static SceneTextureLevel Level(byte red) => new(new DecodedImage(1, 1, new byte[] { red, 0, 0, 255 }));
+    private static SceneTextureLevel Level(byte red)
+    {
+        return new SceneTextureLevel(new DecodedImage(1, 1, new byte[] { red, 0, 0, 255 }));
+    }
 
     /// <summary>Supplies explicit planning-only charges without querying an adapter.</summary>
-    private static SceneTextureAllocation Allocation(SceneTextureLevel level, int upload, ulong allocation) =>
-        new(7, [level], default, [], upload, 0, allocation);
+    private static SceneTextureAllocation Allocation(SceneTextureLevel level, int upload, ulong allocation)
+    {
+        return new SceneTextureAllocation(7, [level], default, [], upload, 0, allocation);
+    }
 
     /// <summary>Fails the test if a resource-sharing path requests an extra allocation.</summary>
-    private static SceneTextureAllocation NeverPreflight(SceneTextureLevel _) =>
+    private static SceneTextureAllocation NeverPreflight(SceneTextureLevel _)
+    {
         throw new InvalidOperationException("An unchanged component source must be shared.");
+    }
 }

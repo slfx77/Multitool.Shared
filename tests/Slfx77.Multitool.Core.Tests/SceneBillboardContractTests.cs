@@ -189,9 +189,12 @@ public sealed class SceneBillboardContractTests
     {
         foreach (var invalid in new[]
                      { Vector3.Zero, new Vector3(float.NaN, 0, 0), new Vector3(0, float.PositiveInfinity, 0) })
+        {
             Assert.Equal("reflection", Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBillboard(
                 SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ,
                 Vector3.UnitY, SceneBillboardRoll.Camera, null, invalid)).ParamName);
+        }
+
         Assert.Equal("lockedAxisFrame", Assert.Throws<ArgumentOutOfRangeException>(() =>
             WithFrame((SceneBillboardAxisFrame)99, Vector3.UnitY, true, Vector3.UnitZ, Vector3.UnitY)).ParamName);
         Assert.Equal("facingProvenance", Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBillboard(
@@ -218,7 +221,10 @@ public sealed class SceneBillboardContractTests
                      WithThresholds(1, edge: 0),
                      WithFrame(SceneBillboardAxisFrame.Node, Vector3.UnitY, false, Vector3.UnitZ, Vector3.UnitY)
                  })
+        {
             Assert.Throws<NotSupportedException>(() => SceneNodePresentation.FromSourceBillboard(source, Basis()));
+        }
+
         var evidenceOnly = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
             null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null,
             facingProvenance: SceneValueProvenance.Authored, facingEvidence: "source declaration",

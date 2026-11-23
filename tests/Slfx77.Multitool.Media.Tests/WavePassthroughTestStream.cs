@@ -6,7 +6,6 @@ internal sealed class WavePassthroughTestStream : Stream
     private readonly byte[] _bytes;
     private readonly int _fragment;
     private bool _disposed;
-    private int _offset;
 
     /// <summary>Borrows fixture bytes without providing length, position or seeking.</summary>
     /// <param name="bytes">The independent original fixture payload.</param>
@@ -22,7 +21,7 @@ internal sealed class WavePassthroughTestStream : Stream
     internal int MaximumRequested { get; private set; }
 
     /// <summary>Gets the total source bytes consumed exactly once.</summary>
-    internal int BytesRead => _offset;
+    internal int BytesRead { get; private set; }
 
     /// <summary>Gets the number of actual EOF observations.</summary>
     internal int EofReads { get; private set; }
@@ -63,7 +62,10 @@ internal sealed class WavePassthroughTestStream : Stream
     /// <param name="offset">The first writable position.</param>
     /// <param name="count">Maximum requested bytes.</param>
     /// <returns>Actual source bytes returned.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Read(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Returns one independent fragment or the original injected failure without seeking or copying the source.</summary>
     /// <param name="buffer">The caller's bounded output span.</param>
@@ -72,11 +74,19 @@ internal sealed class WavePassthroughTestStream : Stream
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         MaximumRequested = Math.Max(MaximumRequested, buffer.Length);
-        if (_offset >= FailureAfterBytes && ReadFailure is { } failure) throw failure;
-        var count = Math.Min(Math.Min(buffer.Length, _fragment), _bytes.Length - _offset);
-        _bytes.AsSpan(_offset, count).CopyTo(buffer);
-        _offset += count;
-        if (count == 0) EofReads++;
+        if (BytesRead >= FailureAfterBytes && ReadFailure is { } failure)
+        {
+            throw failure;
+        }
+
+        var count = Math.Min(Math.Min(buffer.Length, _fragment), _bytes.Length - BytesRead);
+        _bytes.AsSpan(BytesRead, count).CopyTo(buffer);
+        BytesRead += count;
+        if (count == 0)
+        {
+            EofReads++;
+        }
+
         AfterRead?.Invoke();
         return count;
     }
@@ -92,23 +102,35 @@ internal sealed class WavePassthroughTestStream : Stream
     }
 
     /// <summary>Rejects flushing because this is an input-only fixture.</summary>
-    public override void Flush() => throw new NotSupportedException();
+    public override void Flush()
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects seeking to keep bounded forward-only behavior observable.</summary>
     /// <param name="offset">The unsupported requested offset.</param>
     /// <param name="origin">The unsupported requested origin.</param>
     /// <returns>Never returns a cursor.</returns>
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects source resizing.</summary>
     /// <param name="value">The unsupported requested length.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects source writes.</summary>
     /// <param name="buffer">The unsupported input bytes.</param>
     /// <param name="offset">The unsupported start offset.</param>
     /// <param name="count">The unsupported write count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Records source release once without modifying the independent fixture bytes.</summary>
     /// <param name="disposing">Whether managed disposal was requested.</param>

@@ -21,7 +21,8 @@ public sealed class SceneGranny1SrtCallerTimeTests
         var last = MathF.BitIncrement(.5f);
         Span<Node> original = stackalloc Node[3];
         Span<Node> refined = stackalloc Node[3];
-        Span<SceneGranny1SrtCertificateCoefficientLane> before = stackalloc SceneGranny1SrtCertificateCoefficientLane[3];
+        Span<SceneGranny1SrtCertificateCoefficientLane>
+            before = stackalloc SceneGranny1SrtCertificateCoefficientLane[3];
         Span<SceneGranny1SrtCertificateCoefficientLane> after = stackalloc SceneGranny1SrtCertificateCoefficientLane[3];
         SceneGranny1SrtCertificateCurve.Enclose(curve, first, last,
             SceneGranny1SrtCertificateTime.Enclose(first, last), original, before);
@@ -34,6 +35,7 @@ public sealed class SceneGranny1SrtCallerTimeTests
             Assert.Equal(before[lane], after[lane]);
             Assert.InRange(refined[lane].Error, double.Epsilon, original[lane].Error);
         }
+
         Assert.True(refined[0].Error < original[0].Error);
         CheckSamples(curve, first, last, refined);
     }
@@ -131,6 +133,7 @@ public sealed class SceneGranny1SrtCallerTimeTests
             Assert.Equal(expected[lane].Second, recorded[lane].Taylor.Second);
             Assert.Equal(expected[lane].Error, recorded[lane].Taylor.Error);
         }
+
         var proof = SceneGranny1SrtCertificate.Enclose(source, first, last, token);
         for (var sample = 0; sample <= 32; sample++)
         {
@@ -140,16 +143,21 @@ public sealed class SceneGranny1SrtCallerTimeTests
             Assert.InRange(actual.Y, proof.Components[13].RuntimeValue.Low, proof.Components[13].RuntimeValue.High);
             Assert.InRange(actual.Z, proof.Components[14].RuntimeValue.Low, proof.Components[14].RuntimeValue.High);
         }
+
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneGranny1SrtCertificate.Enclose(source, first, last, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGranny1SrtCertificate.Enclose(source, first, last, canceled.Token));
     }
 
     /// <summary>Retains unequal signed controls whose quadratic coefficient slopes oppose each other.</summary>
     /// <param name="degree">The unchanged numeric degree.</param>
     /// <returns>A shared three-lane raw source fixture with dyadic controls.</returns>
-    private static SceneGrannyCurve Curve(int degree) => new(degree, 3, [-1, 0, 1, 2],
-        [3.25f, -1.5f, .75f, -2.5f, 2.75f, -.5f, 3.25f, -.75f, 1.25f, -1.75f, .5f, -2], degree == 2 ? 3 : 0);
+    private static SceneGrannyCurve Curve(int degree)
+    {
+        return new SceneGrannyCurve(degree, 3, [-1, 0, 1, 2],
+            [3.25f, -1.5f, .75f, -2.5f, 2.75f, -.5f, 3.25f, -.75f, 1.25f, -1.75f, .5f, -2], degree == 2 ? 3 : 0);
+    }
 
     /// <summary>Checks actual source arithmetic at interior times and both sides of a rounding midpoint.</summary>
     /// <param name="curve">The retained source.</param>
@@ -179,20 +187,28 @@ public sealed class SceneGranny1SrtCallerTimeTests
     private static double Ideal(SceneGrannyCurve curve, double seconds, int lane)
     {
         var selected = 0;
-        while (selected < curve.Times.Count - 1 && curve.Times[selected] < seconds) selected++;
-        decimal t0 = (decimal)curve.Times[selected];
-        decimal t1 = (decimal)(selected > 0 ? curve.Times[selected - 1] : curve.Times[0] - 1);
-        decimal time = (decimal)seconds;
-        decimal b = (decimal)curve.ControlPoints[Math.Max(0, selected - 1) * 3 + lane];
-        decimal c = (decimal)curve.ControlPoints[selected * 3 + lane];
+        while (selected < curve.Times.Count - 1 && curve.Times[selected] < seconds)
+        {
+            selected++;
+        }
+
+        var t0 = (decimal)curve.Times[selected];
+        var t1 = (decimal)(selected > 0 ? curve.Times[selected - 1] : curve.Times[0] - 1);
+        var time = (decimal)seconds;
+        var b = (decimal)curve.ControlPoints[Math.Max(0, selected - 1) * 3 + lane];
+        var c = (decimal)curve.ControlPoints[selected * 3 + lane];
         var u = (time - t1) / (t0 - t1);
-        if (curve.Degree == 1) return (double)((1 - u) * b + u * c);
-        decimal t2 = (decimal)(selected > 1 ? curve.Times[selected - 2] : curve.Times[0] + selected - 2);
-        decimal next = (decimal)curve.Times[Math.Min(selected + 1, curve.Times.Count - 1)];
+        if (curve.Degree == 1)
+        {
+            return (double)((1 - u) * b + u * c);
+        }
+
+        var t2 = (decimal)(selected > 1 ? curve.Times[selected - 2] : curve.Times[0] + selected - 2);
+        var next = (decimal)curve.Times[Math.Min(selected + 1, curve.Times.Count - 1)];
         var v = (time - t2) / (t0 - t2);
-        var mix = (u + v) - v * u;
+        var mix = u + v - v * u;
         var current = (time - t1) / (next - t1) * u;
-        decimal a = (decimal)curve.ControlPoints[Math.Max(0, selected - 2) * 3 + lane];
-        return (double)(((1 - mix) * a + (mix - current) * b) + current * c);
+        var a = (decimal)curve.ControlPoints[Math.Max(0, selected - 2) * 3 + lane];
+        return (double)((1 - mix) * a + (mix - current) * b + current * c);
     }
 }

@@ -24,12 +24,20 @@ internal static class ModelGltfRecoveryDiagnostics
         token.ThrowIfCancellationRequested();
         const string prefix = "Uses reader-produced recovery pixels without an established source-equivalence bound. " +
                               "Numeric and Boolean diagnostics are provenance only: ";
-        if (derivation.DetailsJson is null) return prefix + "not supplied.";
+        if (derivation.DetailsJson is null)
+        {
+            return prefix + "not supplied.";
+        }
+
         using var json = JsonDocument.Parse(derivation.DetailsJson);
         var result = new StringBuilder(prefix);
         var count = 0;
         Append(json.RootElement, "", result, ref count, token);
-        if (count == 0) result.Append("none supplied.");
+        if (count == 0)
+        {
+            result.Append("none supplied.");
+        }
+
         result.Append(" Other recipe details remain in the original source document.");
         return result.ToString();
     }
@@ -45,19 +53,28 @@ internal static class ModelGltfRecoveryDiagnostics
     {
         token.ThrowIfCancellationRequested();
         if (path.Length > MaximumCharacters)
+        {
             throw new NotSupportedException("Recovery diagnostic paths exceed the bounded GLB report capacity.");
+        }
+
         switch (value.ValueKind)
         {
             case JsonValueKind.Object:
                 foreach (var property in value.EnumerateObject())
+                {
                     Append(property.Value, path + "/" + property.Name.Replace("~", "~0", StringComparison.Ordinal)
                         .Replace("/", "~1", StringComparison.Ordinal), result, ref count, token);
+                }
+
                 break;
             case JsonValueKind.Array:
                 var index = 0;
                 foreach (var element in value.EnumerateArray())
+                {
                     Append(element, path + "/" + (index++).ToString(CultureInfo.InvariantCulture), result, ref count,
                         token);
+                }
+
                 break;
             case JsonValueKind.Number:
             case JsonValueKind.True:
@@ -65,9 +82,16 @@ internal static class ModelGltfRecoveryDiagnostics
                 var name = "\"" + JsonEncodedText.Encode(path) + "\"";
                 var scalar = value.GetRawText();
                 if (count == MaximumCounters || result.Length + name.Length + scalar.Length + 3 > MaximumCharacters)
+                {
                     throw new NotSupportedException(
                         "Recovery diagnostics exceed the bounded GLB report capacity; no counters were truncated.");
-                if (count++ != 0) result.Append("; ");
+                }
+
+                if (count++ != 0)
+                {
+                    result.Append("; ");
+                }
+
                 result.Append(name).Append('=').Append(scalar);
                 break;
         }

@@ -22,7 +22,9 @@ public sealed class SceneGranny2DefinedSkinPositionTests
     private static readonly float[] OneWrittenWeight = [1, 0, 0, 0];
     private static readonly float[] ShortWeights = [1, 0, 0];
     private static readonly float[] InvalidZeroWeight = [1, 0, 0, float.NaN];
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
 
     /// <summary>Defined and successful-output comparisons retain exactly the same valid source and destination bounds.</summary>
     /// <param name="varying">Whether the prepared source is a real interval rather than a stored singleton.</param>
@@ -49,21 +51,30 @@ public sealed class SceneGranny2DefinedSkinPositionTests
 
         AssertSameBounds(original, completed);
         var sourceRange = new B[3];
-        SceneGranny2SkinBounds.TransformPositionDefined(Vector3.UnitX, SameJoint, RawWeights, sources, sourceRange, token);
+        SceneGranny2SkinBounds.TransformPositionDefined(Vector3.UnitX, SameJoint, RawWeights, sources, sourceRange,
+            token);
         Assert.InRange(completed.ReferencePosition[0].Low, 0, .1); // Original byte sum ten is never normalized to one.
         for (var sample = 0; sample <= 16; sample++)
         {
             var fraction = varying ? sample / 16f : 0;
             var matrix = Matrix4x4.Identity with { M11 = 1 + fraction, M41 = -.25f + .75f * fraction };
             var source = SceneGranny2SkinMath.TransformPosition(Vector3.UnitX, SameJoint, RawWeights, [matrix], token);
-            for (var axis = 0; axis < 3; axis++) Assert.InRange((double)source[axis], sourceRange[axis].Low, sourceRange[axis].High);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                Assert.InRange(source[axis], sourceRange[axis].Low, sourceRange[axis].High);
+            }
+
             var expectedSource = Vector3.Transform(source, root);
             var expectedDestination = Vector3.Transform(Vector3.UnitX, root);
-            Assert.InRange(Vector3.Distance(expectedSource, expectedDestination), 0, completed.MaximumEuclideanDisplacement);
+            Assert.InRange(Vector3.Distance(expectedSource, expectedDestination), 0,
+                completed.MaximumEuclideanDisplacement);
         }
+
         if (!varying)
+        {
             AssertSameBounds(SceneSkinPositionCertificate.EncloseGranny2Stored(palette, SameJoint, RawWeights,
                 WrittenWeights, Vector3.UnitX, token), completed);
+        }
     }
 
     /// <summary>An unsafe native intermediate refuses before a completed result, including a slot whose byte is zero.</summary>
@@ -133,8 +144,10 @@ public sealed class SceneGranny2DefinedSkinPositionTests
     }
 
     /// <summary>Prepares exact source envelope identities against independent identity destination worlds and binds.</summary>
-    /// <param name="sources">Original source palette boxes.</param><param name="output">Optional ideal and executed output root.</param>
-    /// <param name="token">Cancellation for production preparation.</param><returns>The unchanged production palette owner.</returns>
+    /// <param name="sources">Original source palette boxes.</param>
+    /// <param name="output">Optional ideal and executed output root.</param>
+    /// <param name="token">Cancellation for production preparation.</param>
+    /// <returns>The unchanged production palette owner.</returns>
     private static SceneSkinPositionPalette Prepare(SceneAffineMatrixEnvelope[] sources,
         SceneHierarchyOutputTransform? output, CancellationToken token)
     {
@@ -145,7 +158,8 @@ public sealed class SceneGranny2DefinedSkinPositionTests
     }
 
     /// <summary>Checks every published source and destination allowance, not only the final norm.</summary>
-    /// <param name="expected">The existing successful-output or stored-source comparison.</param><param name="actual">The defined comparison.</param>
+    /// <param name="expected">The existing successful-output or stored-source comparison.</param>
+    /// <param name="actual">The defined comparison.</param>
     private static void AssertSameBounds(SceneHierarchyPositionError expected, SceneHierarchyPositionError actual)
     {
         Assert.Equal(expected.ReferencePosition, actual.ReferencePosition);

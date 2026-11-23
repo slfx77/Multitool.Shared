@@ -24,7 +24,10 @@ public sealed class BlendNodeVisibilityTests
         Assert.Contains(plan.Fidelity.Rows,
             row => row.ReasonCode == "node.hidden-rest" && row.Outcome == ModelFidelityOutcome.Converted);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Equal(animated ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion : BlenderPackageManifest.NodeVisibilityPackageVersion,
+        Assert.Equal(
+            animated
+                ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion
+                : BlenderPackageManifest.NodeVisibilityPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(animated ? 4 : 2, package.Root.GetProperty("evaluationVersion").GetInt32());
         var nodes = package.Root.GetProperty("nodes");

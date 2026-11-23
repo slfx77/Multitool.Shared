@@ -67,7 +67,10 @@ public sealed partial class SourceToolbar : UserControl
         ArgumentException.ThrowIfNullOrWhiteSpace(emptySourceKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(pathAutomationId);
         if (_localization is not null && !ReferenceEquals(_localization, localization))
+        {
             throw new InvalidOperationException("A source toolbar belongs to one window's localization controller.");
+        }
+
         _localization = localization;
         Localization.Localization.SetContext(this, localization);
         AutomationProperties.SetAutomationId(SourcePathText, pathAutomationId);
@@ -103,7 +106,11 @@ public sealed partial class SourceToolbar : UserControl
         localization.Bind(command, AppBarButton.LabelProperty, key);
         localization.Bind(command, AutomationProperties.NameProperty, key);
         localization.Bind(command, ToolTipService.ToolTipProperty, key);
-        if (handler is not null) command.Click += handler;
+        if (handler is not null)
+        {
+            command.Click += handler;
+        }
+
         (secondary ? SourceCommands.SecondaryCommands : SourceCommands.PrimaryCommands).Add(command);
         return command;
     }

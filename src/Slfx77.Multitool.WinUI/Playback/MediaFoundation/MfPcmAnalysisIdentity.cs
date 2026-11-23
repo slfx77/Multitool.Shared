@@ -50,8 +50,12 @@ internal static class MfPcmAnalysisIdentity
 
             var modules = new List<(string Role, string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)>();
             using (new MfComApartment())
+            {
                 if (!Capture(source, reader, track, modules))
+                {
                     return null;
+                }
+            }
 
             // All transient native references have retired before asynchronous I/O. The caller retains its reader.
             var hashes = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -59,7 +63,11 @@ internal static class MfPcmAnalysisIdentity
             foreach (var module in modules)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (hashes.ContainsKey(module.Path)) continue;
+                if (hashes.ContainsKey(module.Path))
+                {
+                    continue;
+                }
+
                 await using var file = new FileStream(module.Path, FileMode.Open, FileAccess.Read, FileShare.Read,
                     64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 var length = file.Length;
@@ -124,18 +132,38 @@ internal static class MfPcmAnalysisIdentity
     /// </remarks>
     private static bool HeadersCorrespond(ReadOnlySpan<byte> file, ReadOnlySpan<byte> loaded, ulong loadedBase)
     {
-        if (file.Length != loaded.Length || file.Length is < 64 or > 4096) return false;
-        if (file.SequenceEqual(loaded)) return true;
+        if (file.Length != loaded.Length || file.Length is < 64 or > 4096)
+        {
+            return false;
+        }
+
+        if (file.SequenceEqual(loaded))
+        {
+            return true;
+        }
+
         var peOffset = BinaryPrimitives.ReadInt32LittleEndian(file[0x3c..]);
         if (peOffset is < 64 or > 1024 || peOffset > file.Length - 96 ||
             BinaryPrimitives.ReadInt32LittleEndian(loaded[0x3c..]) != peOffset ||
-            BinaryPrimitives.ReadUInt32LittleEndian(file[peOffset..]) != 0x4550) return false;
+            BinaryPrimitives.ReadUInt32LittleEndian(file[peOffset..]) != 0x4550)
+        {
+            return false;
+        }
+
         var optional = peOffset + 24;
         var optionalSize = BinaryPrimitives.ReadUInt16LittleEndian(file[(peOffset + 20)..]);
-        if (optionalSize < 72 || optionalSize > file.Length - optional) return false;
+        if (optionalSize < 72 || optionalSize > file.Length - optional)
+        {
+            return false;
+        }
+
         var magic = BinaryPrimitives.ReadUInt16LittleEndian(file[optional..]);
         if (magic is not (0x10b or 0x20b) ||
-            (BinaryPrimitives.ReadUInt16LittleEndian(file[(optional + 70)..]) & 0x40) == 0) return false;
+            (BinaryPrimitives.ReadUInt16LittleEndian(file[(optional + 70)..]) & 0x40) == 0)
+        {
+            return false;
+        }
+
         var addressOffset = optional + (magic == 0x20b ? 24 : 28);
         var addressLength = magic == 0x20b ? 8 : 4;
         var preferred = magic == 0x20b
@@ -145,7 +173,11 @@ internal static class MfPcmAnalysisIdentity
             ? BinaryPrimitives.ReadUInt64LittleEndian(loaded[addressOffset..])
             : BinaryPrimitives.ReadUInt32LittleEndian(loaded[addressOffset..]);
         if ((preferred & 0xffff) != 0 || loadedBase == 0 || (loadedBase & 0xffff) != 0 ||
-            actual != loadedBase) return false;
+            actual != loadedBase)
+        {
+            return false;
+        }
+
         return file[..addressOffset].SequenceEqual(loaded[..addressOffset]) &&
                file[(addressOffset + addressLength)..].SequenceEqual(loaded[(addressOffset + addressLength)..]);
     }
@@ -158,22 +190,52 @@ internal static class MfPcmAnalysisIdentity
     private static bool IsSelfContained(FileStream input, Guid subtype)
     {
         Span<byte> header = stackalloc byte[12];
-        if (RandomAccess.Read(input.SafeFileHandle, header, 0) != header.Length) return false;
-        if (header[..4].SequenceEqual("RIFF"u8) && header[8..].SequenceEqual("WAVE"u8))
-            return subtype == Pcm || subtype == MfNative.FloatSubtype || subtype == Mp3 || subtype == Aac;
-        if (subtype == Pcm || subtype == MfNative.FloatSubtype) return false;
-        if (header[..3].SequenceEqual("ID3"u8))
+        if (RandomAccess.Read(input.SafeFileHandle, header, 0) != header.Length)
         {
-            if (header[3] is < 2 or > 4 || ((header[6] | header[7] | header[8] | header[9]) & 0x80) != 0) return false;
-            var length = (header[6] << 21) | (header[7] << 14) | (header[8] << 7) | header[9];
-            if (length > MaximumModuleBytes) return false;
-            var offset = 10L + length + (header[3] == 4 && (header[5] & 0x10) != 0 ? 10 : 0);
-            if (offset > input.Length - header.Length ||
-                RandomAccess.Read(input.SafeFileHandle, header, offset) != header.Length) return false;
+            return false;
         }
 
-        if (header[0] != 0xff) return false;
-        if (subtype == Aac) return (header[1] & 0xf6) == 0xf0 && ((header[2] >> 2) & 15) < 13;
+        if (header[..4].SequenceEqual("RIFF"u8) && header[8..].SequenceEqual("WAVE"u8))
+        {
+            return subtype == Pcm || subtype == MfNative.FloatSubtype || subtype == Mp3 || subtype == Aac;
+        }
+
+        if (subtype == Pcm || subtype == MfNative.FloatSubtype)
+        {
+            return false;
+        }
+
+        if (header[..3].SequenceEqual("ID3"u8))
+        {
+            if (header[3] is < 2 or > 4 || ((header[6] | header[7] | header[8] | header[9]) & 0x80) != 0)
+            {
+                return false;
+            }
+
+            var length = (header[6] << 21) | (header[7] << 14) | (header[8] << 7) | header[9];
+            if (length > MaximumModuleBytes)
+            {
+                return false;
+            }
+
+            var offset = 10L + length + (header[3] == 4 && (header[5] & 0x10) != 0 ? 10 : 0);
+            if (offset > input.Length - header.Length ||
+                RandomAccess.Read(input.SafeFileHandle, header, offset) != header.Length)
+            {
+                return false;
+            }
+        }
+
+        if (header[0] != 0xff)
+        {
+            return false;
+        }
+
+        if (subtype == Aac)
+        {
+            return (header[1] & 0xf6) == 0xf0 && ((header[2] >> 2) & 15) < 13;
+        }
+
         return subtype == Mp3 && (header[1] & 0xe0) == 0xe0 && (header[1] & 0x18) != 0x08 &&
                (header[1] & 6) == 2 && header[2] >> 4 is > 0 and < 15 && (header[2] & 12) != 12;
     }
@@ -184,13 +246,22 @@ internal static class MfPcmAnalysisIdentity
     {
         if (track.CodecSubtype != Pcm && track.CodecSubtype != MfNative.FloatSubtype &&
             track.CodecSubtype != Aac &&
-            track.CodecSubtype != Mp3) return Decline($"codec subtype not admitted; subtype={track.CodecSubtype:D}");
+            track.CodecSubtype != Mp3)
+        {
+            return Decline($"codec subtype not admitted; subtype={track.CodecSubtype:D}");
+        }
+
         if (!AddPair(source, 9, 10, "source-start-stop", modules, out var sourceName) ||
             sourceName is not ("mf.dll" or "mfsrcsnk.dll" or "mfmp4srcsnk.dll" or "mfmpeg2srcsnk.dll"))
+        {
             return Decline("source module not admitted");
+        }
+
         if (!AddPair(reader, 9, 10, "reader-read-flush", modules, out var readerName) ||
             readerName != "mfreadwrite.dll")
+        {
             return Decline("reader module not admitted");
+        }
 
         var extended = MfNative.ExtendedSourceReader(reader);
         try
@@ -202,7 +273,10 @@ internal static class MfPcmAnalysisIdentity
                 if (transform == 0)
                 {
                     if (index == 0 && (track.CodecSubtype == Aac || track.CodecSubtype == Mp3))
+                    {
                         return Decline("compressed source has no identified decoder transform");
+                    }
+
                     return AddPipelineModules(modules);
                 }
 
@@ -210,22 +284,31 @@ internal static class MfPcmAnalysisIdentity
                 {
                     if (index == MaximumTransforms || !AddPair(transform, 24, 25,
                             FormattableString.Invariant($"transform:{index}:{category:D}"), modules, out var name))
+                    {
                         return Decline(
                             FormattableString.Invariant(
                                 $"transform bound or direct-module evidence failed; index={index}"));
+                    }
+
                     if (index == 0 && track.CodecSubtype == Aac)
                     {
                         if (category != AudioDecoder || name != "msauddecmft.dll")
+                        {
                             return Decline("AAC decoder category/module not admitted");
+                        }
                     }
                     else if (index == 0 && track.CodecSubtype == Mp3)
                     {
                         if (category != AudioDecoder || name != "mp3dmod.dll")
+                        {
                             return Decline("MP3 decoder category/module not admitted");
+                        }
                     }
                     else if ((category != AudioEffect && category != AudioDecoder) ||
                              name is not ("resampledmo.dll" or "mfaudiocnv.dll"))
+                    {
                         return Decline("PCM converter category/module not admitted");
+                    }
                 }
                 finally
                 {
@@ -252,7 +335,10 @@ internal static class MfPcmAnalysisIdentity
         ObserveModule(role + ":1", second);
         if (first is not { } a || second is not { } b || !IsSystemPath(a.Path) ||
             !StringComparer.OrdinalIgnoreCase.Equals(a.Path, b.Path) || !a.Headers.AsSpan().SequenceEqual(b.Headers))
+        {
             return Decline("direct system-module pair unavailable or inconsistent; role=" + role);
+        }
+
         modules.Add((role + ":0", a.Path, a.Headers, a.MethodOffset, a.LoadedBase));
         modules.Add((role + ":1", b.Path, b.Headers, b.MethodOffset, b.LoadedBase));
         name = Path.GetFileName(a.Path).ToLowerInvariant();
@@ -271,12 +357,18 @@ internal static class MfPcmAnalysisIdentity
             if (loaded is not { } module)
             {
                 if (name is "mfplat.dll" or "mfreadwrite.dll")
+                {
                     return Decline("required pipeline module unavailable; module=" + name);
+                }
+
                 continue;
             }
 
             if (!IsSystemPath(module.Path))
+            {
                 return Decline("pipeline module is outside the system directory; module=" + name);
+            }
+
             modules.Add(("pipeline:" + name, module.Path, module.Headers, 0, module.LoadedBase));
         }
 

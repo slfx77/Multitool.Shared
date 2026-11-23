@@ -69,19 +69,26 @@ internal sealed class Direct3D12TargetReadback(Direct3D12Device device) : IDispo
         ObjectDisposedException.ThrowIf(_stopping, this);
         ArgumentNullException.ThrowIfNull(source);
         if (_initializationAttempted)
+        {
             throw new InvalidOperationException("Target readback initialization is one-shot.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxReadbackBytes);
         device.PrepareResourceUpdates();
         var description = source.Description;
         // Typed views and their typeless BGRA8 backing share one layout; this copy preserves encoded bytes.
         if (description.Dimension != ResourceDimension.Texture2D ||
-            description.Format is not (Format.B8G8R8A8_UNorm or Format.B8G8R8A8_UNorm_SRgb or Format.B8G8R8A8_Typeless) ||
+            description.Format is not (Format.B8G8R8A8_UNorm or Format.B8G8R8A8_UNorm_SRgb
+                or Format.B8G8R8A8_Typeless) ||
             description.DepthOrArraySize != 1 || description.MipLevels != 1 ||
             description.SampleDescription.Count != 1 ||
             description.SampleDescription.Quality != 0 || description.Width is 0 or > 16384 ||
             description.Height is 0 or > 16384)
+        {
             throw new ArgumentOutOfRangeException(nameof(source),
                 "Readback requires a bounded single-sample BGRA8 2D target.");
+        }
+
         _initializationAttempted = true;
         PlacedSubresourceFootPrint footprint = default;
         uint rows = 0;
@@ -95,16 +102,25 @@ internal sealed class Direct3D12TargetReadback(Direct3D12Device device) : IDispo
             footprint.Footprint.RowPitch < rowBytes || footprint.Footprint.RowPitch % 256 != 0 ||
             footprint.Offset % 512 != 0 || total == 0 || total > int.MaxValue || pixels > int.MaxValue ||
             checked(footprint.Offset + (rows - 1UL) * footprint.Footprint.RowPitch + rowBytes) > total)
+        {
             throw new InvalidOperationException("The adapter returned an invalid or unrepresentable target footprint.");
+        }
+
         var bufferDescription = ResourceDescription.Buffer(total);
         var allocation = device.Device.GetResourceAllocationInfo(0, bufferDescription);
         if (allocation.SizeInBytes == 0 || allocation.SizeInBytes == ulong.MaxValue || allocation.Alignment == 0 ||
             allocation.SizeInBytes < total || allocation.SizeInBytes % allocation.Alignment != 0)
+        {
             throw new InvalidOperationException("The adapter rejected the target readback allocation.");
+        }
+
         var boundedBytes = checked(allocation.SizeInBytes + pixels);
         if (boundedBytes > (ulong)maxReadbackBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maxReadbackBytes),
                 "The readback and output pixels exceed their allocation budget.");
+        }
+
         _source = source;
         _footprint = footprint;
         _mappedLength = checked((int)total);
@@ -132,19 +148,35 @@ internal sealed class Direct3D12TargetReadback(Direct3D12Device device) : IDispo
         VerifyReady();
         device.VerifyRecording(commands);
         if (!ReferenceEquals(source, _source))
+        {
             throw new ArgumentException("Readback requires its exact initialized source.", nameof(source));
+        }
+
         if (currentState is not ResourceStates.Common and not ResourceStates.RenderTarget
             and not ResourceStates.CopySource)
+        {
             throw new ArgumentException("Unsupported tracked readback source state.", nameof(currentState));
-        if (_recordingAttempted) throw new InvalidOperationException("A target readback copy is one-shot.");
+        }
+
+        if (_recordingAttempted)
+        {
+            throw new InvalidOperationException("A target readback copy is one-shot.");
+        }
+
         _recordingAttempted = true;
         _recordingFence = device.LastSignaledFence;
         if (currentState != ResourceStates.CopySource)
+        {
             commands.ResourceBarrierTransition(source, currentState, ResourceStates.CopySource);
+        }
+
         commands.CopyTextureRegion(new TextureCopyLocation(_resource!, _footprint), 0, 0, 0,
             new TextureCopyLocation(source));
         if (currentState != ResourceStates.CopySource)
+        {
             commands.ResourceBarrierTransition(source, ResourceStates.CopySource, currentState);
+        }
+
         _recorded = true;
     }
 
@@ -163,12 +195,18 @@ internal sealed class Direct3D12TargetReadback(Direct3D12Device device) : IDispo
     {
         VerifyReady();
         if (!_recorded || _readAttempted)
+        {
             throw new InvalidOperationException(
                 "Target readback requires one completed recording and one read attempt.");
+        }
+
         device.PrepareResourceUpdates();
         if (device.LastSignaledFence <= _recordingFence || device.LastCompletedFence < device.LastSignaledFence ||
             device.LastCompletedFence == ulong.MaxValue || device.Device.DeviceRemovedReason.Failure)
+        {
             throw new InvalidOperationException("The target copy lacks a fresh healthy completed GPU fence.");
+        }
+
         _readAttempted = true;
         cancellationToken.ThrowIfCancellationRequested();
         var pixels = new byte[_pixelBytes];
@@ -200,6 +238,9 @@ internal sealed class Direct3D12TargetReadback(Direct3D12Device device) : IDispo
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_ready || !device.IsInitialized) throw new InvalidOperationException("The target readback is not ready.");
+        if (!_ready || !device.IsInitialized)
+        {
+            throw new InvalidOperationException("The target readback is not ready.");
+        }
     }
 }

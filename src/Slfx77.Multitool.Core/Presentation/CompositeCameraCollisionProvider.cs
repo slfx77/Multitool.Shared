@@ -12,10 +12,12 @@ namespace Slfx77.Multitool.Core.Presentation;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         <b>Ground.</b> The ground source's height counts at any height: it is a floor without an upper bound, so a walker
+///         <b>Ground.</b> The ground source's height counts at any height: it is a floor without an upper bound, so a
+///         walker
 ///         below it (one that fell behind a steep rise) is lifted onto it, as Redguard's RG.EXE lifts Cyrus onto its
 ///         terrain. The full provider's support counts only within the body's step window, at most
-///         <see cref="SceneWalkBody.MaximumStepHeight" /> above the feet (the eye minus <see cref="SceneWalkBody.EyeHeight" />),
+///         <see cref="SceneWalkBody.MaximumStepHeight" /> above the feet (the eye minus
+///         <see cref="SceneWalkBody.EyeHeight" />),
 ///         which is where a geometry provider's floor probe starts: a surface it reports above the window (its recovery
 ///         ray's hit overhead, such as a bridge deck the walker passes under) is set aside while the ground source has
 ///         ground. The window allows only a relative Float32 rounding margin, never a fixed unit length. Where the ground
@@ -48,10 +50,17 @@ public sealed class CompositeCameraCollisionProvider : ICameraCollisionProvider
         ArgumentNullException.ThrowIfNull(ground);
         ArgumentNullException.ThrowIfNull(geometry);
         ArgumentNullException.ThrowIfNull(body);
-        if (!ground.CanSampleGround) throw new ArgumentException("A ground source must sample ground.", nameof(ground));
+        if (!ground.CanSampleGround)
+        {
+            throw new ArgumentException("A ground source must sample ground.", nameof(ground));
+        }
+
         if (ReferenceEquals(ground, geometry))
+        {
             throw new ArgumentException("The ground source and the full provider must be different providers.",
                 nameof(geometry));
+        }
+
         Ground = ground;
         Geometry = geometry;
         Body = body;
@@ -98,8 +107,16 @@ public sealed class CompositeCameraCollisionProvider : ICameraCollisionProvider
         var support = Geometry.CanSampleGround
             ? Finite(Geometry.SampleGround(eye, worldUp, cancellationToken), "full provider")
             : null;
-        if (floor is not { } ground) return support;
-        if (support is not { } surface) return ground;
+        if (floor is not { } ground)
+        {
+            return support;
+        }
+
+        if (support is not { } surface)
+        {
+            return ground;
+        }
+
         // The step window ends where a geometry floor probe starts: the step above the feet.
         var window = CameraMath.Dot(eye, up) - Body.EyeHeight + Body.MaximumStepHeight;
         var margin = (Math.Abs((double)eye.X) + Math.Abs((double)eye.Y) + Math.Abs((double)eye.Z) + Body.EyeHeight) *

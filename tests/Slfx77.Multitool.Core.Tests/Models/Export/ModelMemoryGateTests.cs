@@ -41,7 +41,7 @@ public sealed class ModelMemoryGateTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemoryUsage(Estimate(), 0, 0, -1, TimeSpan.Zero));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new ModelMemoryUsage(Estimate(), 0, 0, 0, TimeSpan.FromTicks(-1)));
-        Assert.Throws<ArgumentNullException>(() => new ModelMemorySample((SystemMemoryCapacity)null!));
+        Assert.Throws<ArgumentNullException>(() => new ModelMemorySample(null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ModelMemorySample(new SystemMemoryCapacity(GiB), -1));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new ModelMemoryUsage(Estimate(), 0, 0, 0, TimeSpan.Zero, null, -1));
@@ -69,7 +69,8 @@ public sealed class ModelMemoryGateTests
         var estimate = new ModelMemoryEstimate(sourceBytes, 0, "Measured synthetic source.");
         var capacity = new SystemMemoryCapacity(0L, 8 * GiB, 8 * GiB + estimate.RequiredAvailableBytes);
         var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity, 100, 200));
-        var result = await gate.RunAsync(estimate, _ => Task.FromResult("converted"), TestContext.Current.CancellationToken);
+        var result = await gate.RunAsync(estimate, _ => Task.FromResult("converted"),
+            TestContext.Current.CancellationToken);
         Assert.True(result.Admitted);
         Assert.False(result.MemoryPressure);
         Assert.Null(result.Failure);
@@ -93,7 +94,8 @@ public sealed class ModelMemoryGateTests
         var clock = new ModelMemoryTimeProvider();
         var capacity = new SystemMemoryCapacity(physicalBytes, 8 * GiB, 12 * GiB - 1);
         var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity), clock);
-        var run = gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must stay unopened."),
+        var run = gate.RunAsync<string>(Estimate(),
+            _ => throw new InvalidOperationException("Input must stay unopened."),
             TestContext.Current.CancellationToken);
         for (var index = 0; index < 12; index++)
         {
@@ -178,7 +180,8 @@ public sealed class ModelMemoryGateTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var capacity = new SystemMemoryCapacity(8 * GiB, 10 * GiB, 12 * GiB);
         var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity), clock);
-        var run = gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must stay unopened."),
+        var run = gate.RunAsync<string>(Estimate(),
+            _ => throw new InvalidOperationException("Input must stay unopened."),
             cancellation.Token);
         await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
         await cancellation.CancelAsync();
@@ -219,7 +222,11 @@ public sealed class ModelMemoryGateTests
             await Task.Delay(Timeout.InfiniteTimeSpan, token);
             return "unreachable";
         }, TestContext.Current.CancellationToken);
-        if (admitted) await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        if (admitted)
+        {
+            await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        }
+
         await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
         Volatile.Write(ref sample, new ModelMemorySample(changed, 300, 400));
         clock.Advance(TimeSpan.FromSeconds(5));
@@ -232,8 +239,15 @@ public sealed class ModelMemoryGateTests
         Assert.False(result.Canceled);
         Assert.Null(result.Result);
         Assert.Same(original, result.Usage.LastCapacity);
-        if (admitted) Assert.Same(original, result.Usage.AdmissionCapacity);
-        else Assert.Null(result.Usage.AdmissionCapacity);
+        if (admitted)
+        {
+            Assert.Same(original, result.Usage.AdmissionCapacity);
+        }
+        else
+        {
+            Assert.Null(result.Usage.AdmissionCapacity);
+        }
+
         Assert.Equal(original.PolicyId, result.Usage.PolicyId);
         Assert.Equal(original.AvailablePhysicalBytes, result.Usage.MinimumAvailableBytes);
         Assert.Equal(original.AvailableCommitBytes, result.Usage.MinimumAvailableCommitBytes);
@@ -246,7 +260,8 @@ public sealed class ModelMemoryGateTests
     public async Task UnknownCapacityFailsBeforeExecution()
     {
         var gate = new ModelMemoryGate(() => null!);
-        var result = await gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must stay unopened."),
+        var result = await gate.RunAsync<string>(Estimate(),
+            _ => throw new InvalidOperationException("Input must stay unopened."),
             TestContext.Current.CancellationToken);
         Assert.False(result.Admitted);
         Assert.False(result.MemoryPressure);

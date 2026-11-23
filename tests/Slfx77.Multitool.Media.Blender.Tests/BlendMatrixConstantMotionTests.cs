@@ -31,7 +31,10 @@ public sealed class BlendMatrixConstantMotionTests
         Assert.NotNull(matrix.TryCreateMotion(first, last, static _ => { }, token));
         // The original nominal-chord path cannot cross this key. The new witness is the native load itself.
         Assert.Null(matrix.TryEncloseMotionErrors(first, last, static _ => { }, token, out _));
-        if (interpolation == SceneInterpolation.Linear) Assert.True(matrix.NativeErrors[12] > 0);
+        if (interpolation == SceneInterpolation.Linear)
+        {
+            Assert.True(matrix.NativeErrors[12] > 0);
+        }
     }
 
     /// <summary>All reachable keys participate, including a differing off-diagonal lane and mixed STEP boundaries.</summary>
@@ -43,17 +46,21 @@ public sealed class BlendMatrixConstantMotionTests
     {
         var token = TestContext.Current.CancellationToken;
         SceneInterpolation[]? segments = mixedStep
-            ? [SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.Linear,
-                SceneInterpolation.Step, SceneInterpolation.Linear, SceneInterpolation.Step]
+            ?
+            [
+                SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.Linear,
+                SceneInterpolation.Step, SceneInterpolation.Linear, SceneInterpolation.Step
+            ]
             : null;
         var matrix = Prepare(DenseTimes, [10000000, -30, 11, 9, 20, -10, -10000000],
-            SceneInterpolation.Linear, lane: 1, segments: segments);
+            SceneInterpolation.Linear, 1, segments);
         const float first = .9999995f;
         const float last = 1.0000005f;
         var runtime = matrix.Enclose(first, last, token);
         Assert.Equal(-30d, runtime.Components[1].Low);
         Assert.Equal(20d, runtime.Components[1].High);
-        Assert.Null(BlendNumericDestinationWindow.TryEncloseConstantAffine(matrix, first, last, static _ => { }, token));
+        Assert.Null(
+            BlendNumericDestinationWindow.TryEncloseConstantAffine(matrix, first, last, static _ => { }, token));
         Assert.Null(matrix.TryCreateMotion(first, last, static _ => { }, token));
     }
 
@@ -88,7 +95,8 @@ public sealed class BlendMatrixConstantMotionTests
         var runtime = matrix.Enclose(first, last, token).Components[12];
         Assert.Equal(Math.Min(0d, value), runtime.Low);
         Assert.Equal(Math.Max(0d, value), runtime.High);
-        Assert.Null(BlendNumericDestinationWindow.TryEncloseConstantAffine(matrix, first, last, static _ => { }, token));
+        Assert.Null(
+            BlendNumericDestinationWindow.TryEncloseConstantAffine(matrix, first, last, static _ => { }, token));
         Assert.Null(matrix.TryCreateMotion(first, last, static _ => { }, token));
     }
 
@@ -103,7 +111,8 @@ public sealed class BlendMatrixConstantMotionTests
         var matrix = Prepare(Times, [0, 10, -20], interpolation);
         const float first = .999996f;
         var last = MathF.BitDecrement(1);
-        Assert.Null(BlendNumericDestinationWindow.TryEncloseConstantAffine(matrix, first, last, static _ => { }, token));
+        Assert.Null(
+            BlendNumericDestinationWindow.TryEncloseConstantAffine(matrix, first, last, static _ => { }, token));
         var original = matrix.TryEncloseMotionErrors(first, last, static _ => { }, token, out _);
         var motion = matrix.TryCreateMotion(first, last, static _ => { }, token);
         Assert.Equal(interpolation == SceneInterpolation.Step, original is null);
@@ -148,17 +157,31 @@ public sealed class BlendMatrixConstantMotionTests
             {
                 if (visits++ == stop)
                 {
-                    if (cancel) cancellation.Cancel();
-                    else throw refusal;
+                    if (cancel)
+                    {
+                        cancellation.Cancel();
+                    }
+                    else
+                    {
+                        throw refusal;
+                    }
                 }
+
                 spent += count;
             }, cancellation.Token));
             Assert.Null(published);
             Assert.Equal(stop + 1, visits);
             Assert.Equal(charges.Take(stop + (cancel ? 1 : 0)).Sum(), spent);
-            if (cancel) Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(failure).CancellationToken);
-            else Assert.Same(refusal, failure);
+            if (cancel)
+            {
+                Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(failure).CancellationToken);
+            }
+            else
+            {
+                Assert.Same(refusal, failure);
+            }
         }
+
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         canceled.Cancel();
         var preCanceledWork = 0;
@@ -167,7 +190,10 @@ public sealed class BlendMatrixConstantMotionTests
         Assert.Equal(0, preCanceledWork);
     }
 
-    /// <summary>Actual native refinement can change a nominal chord without changing an already proved constant key-load window.</summary>
+    /// <summary>
+    ///     Actual native refinement can change a nominal chord without changing an already proved constant key-load
+    ///     window.
+    /// </summary>
     [Fact]
     public void NativeKeyInsertionPreservesTheConstantLoadWitness()
     {
@@ -175,7 +201,8 @@ public sealed class BlendMatrixConstantMotionTests
         var native = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
             new SceneGrannyCurve(1, 4, [0, 2], [0, 0, 0, 1, 0, 0, 1, 0]), null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
-        var clip = new SceneAnimation("native refinement", [], matrixTracks: [new SceneMatrixTrack(0, native)], durationSeconds: 1);
+        var clip = new SceneAnimation("native refinement", [], matrixTracks: [new SceneMatrixTrack(0, native)],
+            durationSeconds: 1);
         var curve = Assert.Single(BlendAnimationCurves.Enumerate(clip));
         var preparation = new BlendGrannySrtPreparation();
         var previous = preparation.GetGranny2(curve, token);
@@ -202,8 +229,10 @@ public sealed class BlendMatrixConstantMotionTests
             var newKey = Array.IndexOf(replacementTimes, previous.Destination.Times[key]);
             Assert.True(newKey >= 0);
             for (var lane = 0; lane < 16; lane++)
+            {
                 Assert.Equal(BitConverter.SingleToInt32Bits(previous.Destination.Values[key * 16 + lane]),
                     BitConverter.SingleToInt32Bits(replacement.Destination.Values[newKey * 16 + lane]));
+            }
         }
     }
 
@@ -217,6 +246,8 @@ public sealed class BlendMatrixConstantMotionTests
             values[key * 16] = values[key * 16 + 5] = values[key * 16 + 10] = values[key * 16 + 15] = 1;
             values[key * 16 + lane] = controls[key];
         }
-        return BlendMatrixDestinationCertificate.Prepare(times, values, interpolation, segments, TestContext.Current.CancellationToken);
+
+        return BlendMatrixDestinationCertificate.Prepare(times, values, interpolation, segments,
+            TestContext.Current.CancellationToken);
     }
 }

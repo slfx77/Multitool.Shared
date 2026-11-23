@@ -25,7 +25,9 @@ public sealed class MapLegend
         for (var index = 0; index < Categories.Count; index++)
         {
             if (!indices.TryAdd(Categories[index].Id, index))
+            {
                 throw new ArgumentException("Map category identities must be unique.", nameof(categories));
+            }
         }
 
         _indices = indices.ToFrozenDictionary(StringComparer.Ordinal);
@@ -49,7 +51,11 @@ public sealed class MapLegend
     public bool TryGetIndex(string id, out int index)
     {
         ArgumentNullException.ThrowIfNull(id);
-        if (_indices.TryGetValue(id, out index)) return true;
+        if (_indices.TryGetValue(id, out index))
+        {
+            return true;
+        }
+
         index = -1;
         return false;
     }

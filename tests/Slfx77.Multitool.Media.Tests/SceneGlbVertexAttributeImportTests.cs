@@ -36,7 +36,11 @@ public sealed class SceneGlbVertexAttributeImportTests
             Assert.False(accessor.Normalized);
             var raw = accessor.SourceBufferView.Content.AsSpan();
             for (var vertex = 0; vertex < expected.Length; vertex++)
-                Assert.Equal(expected[vertex], raw[accessor.ByteOffset + vertex * accessor.SourceBufferView.ByteStride]);
+            {
+                Assert.Equal(expected[vertex],
+                    raw[accessor.ByteOffset + vertex * accessor.SourceBufferView.ByteStride]);
+            }
+
             var restored = Primitive(saved).Attributes[0];
             Assert.Equal(expected, restored.CopyContent());
             Assert.Equal(SceneAttributeComponentType.UInt8, restored.ComponentType);
@@ -45,12 +49,16 @@ public sealed class SceneGlbVertexAttributeImportTests
         }
         finally
         {
-            if (File.Exists(path)) File.Delete(path);
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
         }
     }
 
     /// <summary>Independent GLB binary samples preserve every admitted encoding and integer normalization declaration.</summary>
-    /// <param name="type">The exact scalar representation.</param><param name="normalized">The original interpretation flag.</param>
+    /// <param name="type">The exact scalar representation.</param>
+    /// <param name="normalized">The original interpretation flag.</param>
     [Theory]
     [InlineData(SceneAttributeComponentType.Int8, false)]
     [InlineData(SceneAttributeComponentType.Int8, true)]
@@ -143,7 +151,8 @@ public sealed class SceneGlbVertexAttributeImportTests
             declarations[0]!["ordinal"] = 7;
             declarations[1]!["ordinal"] = 2;
         });
-        var imported = SceneGlbImporter.Read(bytes, "identity", cancellationToken: TestContext.Current.CancellationToken);
+        var imported =
+            SceneGlbImporter.Read(bytes, "identity", cancellationToken: TestContext.Current.CancellationToken);
         var primitive = imported.Meshes[0].Primitives[0];
         Assert.Equal(new[] { "same", "same" }, primitive.Attributes.Select(value => value.Name));
         Assert.Equal(first.CopyContent(), primitive.Attributes[0].CopyContent());
@@ -170,11 +179,16 @@ public sealed class SceneGlbVertexAttributeImportTests
     public void RetainsStandardChannelsAndOwnedBytes()
     {
         byte[] expected = [0, 1, 255];
-        var bytes = GlbImportFixture.Encode(Source(new SceneAttributeStream("switch", "custom", SceneAttributeDomain.Vertex,
+        var bytes = GlbImportFixture.Encode(Source(new SceneAttributeStream("switch", "custom",
+            SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.UInt8, 1, 3, expected)));
         ModelDocument document;
         using (var owner = new GlbImportTestMemory(bytes))
-            document = SceneGlbImporter.Read(owner.Memory, "owned", cancellationToken: TestContext.Current.CancellationToken);
+        {
+            document = SceneGlbImporter.Read(owner.Memory, "owned",
+                cancellationToken: TestContext.Current.CancellationToken);
+        }
+
         Assert.All(bytes, value => Assert.Equal(0, value));
         var primitive = document.Meshes[0].Primitives[0];
         Assert.Equal(expected, primitive.Attributes[0].CopyContent());
@@ -281,8 +295,10 @@ public sealed class SceneGlbVertexAttributeImportTests
                 case "normalization": accessor["normalized"] = true; break;
                 case "stride": break; // The independent fixture already stores valid eight-byte rows.
                 case "sparse":
-                    root["bufferViews"]!.AsArray().Add(new JsonObject { ["buffer"] = 0, ["byteOffset"] = 0, ["byteLength"] = 1 });
-                    root["bufferViews"]!.AsArray().Add(new JsonObject { ["buffer"] = 0, ["byteOffset"] = 36, ["byteLength"] = 1 });
+                    root["bufferViews"]!.AsArray().Add(new JsonObject
+                        { ["buffer"] = 0, ["byteOffset"] = 0, ["byteLength"] = 1 });
+                    root["bufferViews"]!.AsArray().Add(new JsonObject
+                        { ["buffer"] = 0, ["byteOffset"] = 36, ["byteLength"] = 1 });
                     accessor["sparse"] = new JsonObject
                     {
                         ["count"] = 1,
@@ -290,8 +306,14 @@ public sealed class SceneGlbVertexAttributeImportTests
                         ["values"] = new JsonObject { ["bufferView"] = 3 }
                     };
                     break;
-                case "missing-view": accessor.Remove("bufferView"); accessor.Remove("byteOffset"); break;
-                case "index-view": view["target"] = 34963; view.Remove("byteStride"); break;
+                case "missing-view":
+                    accessor.Remove("bufferView");
+                    accessor.Remove("byteOffset");
+                    break;
+                case "index-view":
+                    view["target"] = 34963;
+                    view.Remove("byteStride");
+                    break;
                 case "short-view": view["byteLength"] = 8; break;
                 case "last-padding": view["byteLength"] = 9; break;
                 default: throw new ArgumentOutOfRangeException(nameof(problem));
@@ -309,8 +331,14 @@ public sealed class SceneGlbVertexAttributeImportTests
     {
         var bytes = GlbImportFixture.Edit(Raw(), root =>
         {
-            if (removeDeclarations) RootPrimitive(root).Remove("extras");
-            else RootPrimitive(root)["attributes"]!["_UNDECLARED"] = 1;
+            if (removeDeclarations)
+            {
+                RootPrimitive(root).Remove("extras");
+            }
+            else
+            {
+                RootPrimitive(root)["attributes"]!["_UNDECLARED"] = 1;
+            }
         });
         Assert.Throws<NotSupportedException>(() => Primitive(bytes));
     }
@@ -330,7 +358,8 @@ public sealed class SceneGlbVertexAttributeImportTests
         {
             "map" => json.Replace("\"version\":1,", "\"version\":1,\"version\":1,", StringComparison.Ordinal),
             "descriptor" => json.Replace("\"ordinal\":0,", "\"ordinal\":0,\"ordinal\":7,", StringComparison.Ordinal),
-            "extras" => json.Replace("\"multitoolVertexAttributes\":", "\"multitoolVertexAttributes\":null,\"multitoolVertexAttributes\":", StringComparison.Ordinal),
+            "extras" => json.Replace("\"multitoolVertexAttributes\":",
+                "\"multitoolVertexAttributes\":null,\"multitoolVertexAttributes\":", StringComparison.Ordinal),
             _ => throw new ArgumentOutOfRangeException(nameof(field))
         };
         Assert.Throws<InvalidDataException>(() => Primitive(GlbImportFixture.ReplaceJson(original, json)));
@@ -380,7 +409,8 @@ public sealed class SceneGlbVertexAttributeImportTests
                 context.Root.GetProperty("meshes")[0].GetProperty("primitives")[0].GetProperty("extras")
                     .GetProperty(SceneGltfVertexAttributes.MetadataKey), context.CancellationToken);
             Assert.Equal(Samples(SceneAttributeComponentType.UInt8, 1, 3),
-                GlbVertexAttributeReader.Read(context.Model.LogicalMeshes[0].Primitives[0], descriptors, 3, context)[0].CopyContent());
+                GlbVertexAttributeReader.Read(context.Model.LogicalMeshes[0].Primitives[0], descriptors, 3, context)[0]
+                    .CopyContent());
         });
     }
 
@@ -389,7 +419,8 @@ public sealed class SceneGlbVertexAttributeImportTests
     public void ChargesMetadataBeforeDescriptorAllocation()
     {
         WithContext(Raw(), 1, context => Assert.Throws<InvalidDataException>(() =>
-            GlbVertexAttributeReader.ReadDescriptors(context.Root.GetProperty("meshes")[0].GetProperty("primitives")[0], context)));
+            GlbVertexAttributeReader.ReadDescriptors(context.Root.GetProperty("meshes")[0].GetProperty("primitives")[0],
+                context)));
     }
 
     /// <summary>Both entry and prepared-accessor boundaries observe the supplied token before returning owned streams.</summary>
@@ -399,7 +430,8 @@ public sealed class SceneGlbVertexAttributeImportTests
         var bytes = Raw();
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
         WithContext(bytes, 4096, context =>
         {
             var descriptors = SceneGltfVertexAttributes.ReadMetadata(
@@ -413,49 +445,77 @@ public sealed class SceneGlbVertexAttributeImportTests
     }
 
     /// <summary>Reads one actual GLB through the public importer and returns its sole owned primitive.</summary>
-    /// <param name="bytes">Complete source GLB bytes.</param><returns>The imported geometry.</returns>
-    private static ScenePrimitive Primitive(byte[] bytes) =>
-        SceneGlbImporter.Read(bytes, "attributes", cancellationToken: TestContext.Current.CancellationToken).Meshes[0].Primitives[0];
+    /// <param name="bytes">Complete source GLB bytes.</param>
+    /// <returns>The imported geometry.</returns>
+    private static ScenePrimitive Primitive(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "attributes", cancellationToken: TestContext.Current.CancellationToken)
+            .Meshes[0].Primitives[0];
+    }
 
     /// <summary>Creates one skinned triangle carrying standard channels alongside the caller's auxiliary streams.</summary>
-    /// <param name="attributes">Ordered immutable streams whose names may repeat.</param><returns>A strict ordinary source scene.</returns>
+    /// <param name="attributes">Ordered immutable streams whose names may repeat.</param>
+    /// <returns>A strict ordinary source scene.</returns>
     private static ModelDocument Source(params SceneAttributeStream[] attributes)
     {
         var primitive = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0,
-            morphTargets: [new SceneMorphTarget("idle", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY])],
-            skinInfluences: new SceneSkinInfluences(4, new int[12], new float[] { 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 }),
-            tangents: new SceneTangents([new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1)]),
-            additionalTextureCoordinates: [new SceneTextureCoordinates([Vector2.Zero, Vector2.UnitX, Vector2.One])])
+                [
+                    new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                    new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                    new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                ], [0, 1, 2], 0,
+                morphTargets: [new SceneMorphTarget("idle", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY])],
+                skinInfluences: new SceneSkinInfluences(4, new int[12],
+                    new float[] { 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 }),
+                tangents: new SceneTangents([
+                    new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, 1)
+                ]),
+                additionalTextureCoordinates: [new SceneTextureCoordinates([Vector2.Zero, Vector2.UnitX, Vector2.One])])
             { Attributes = attributes };
         return new ModelDocument("fixture", "custom", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0), new SceneNode("joint", Matrix4x4.Identity)],
+            [
+                new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
+                new SceneNode("joint", Matrix4x4.Identity)
+            ],
             [new SceneMesh("mesh", [primitive])], [new SceneMaterial("surface", Vector4.One)],
             skins: [new SceneSkin("skin", [1], [Matrix4x4.Identity], 1)]);
     }
 
     /// <summary>Returns the sole mutable primitive in the caller's JSON fixture.</summary>
-    /// <param name="root">The fixture root.</param><returns>The original primitive object.</returns>
-    private static JsonObject RootPrimitive(JsonObject root) => root["meshes"]![0]!["primitives"]![0]!.AsObject();
+    /// <param name="root">The fixture root.</param>
+    /// <returns>The original primitive object.</returns>
+    private static JsonObject RootPrimitive(JsonObject root)
+    {
+        return root["meshes"]![0]!["primitives"]![0]!.AsObject();
+    }
 
     /// <summary>Returns the direct versioned metadata object for independent mutation.</summary>
-    /// <param name="root">The fixture root.</param><returns>The metadata object.</returns>
-    private static JsonObject Metadata(JsonObject root) => RootPrimitive(root)["extras"]![SceneGltfVertexAttributes.MetadataKey]!.AsObject();
+    /// <param name="root">The fixture root.</param>
+    /// <returns>The metadata object.</returns>
+    private static JsonObject Metadata(JsonObject root)
+    {
+        return RootPrimitive(root)["extras"]![SceneGltfVertexAttributes.MetadataKey]!.AsObject();
+    }
 
     /// <summary>Returns original descriptor-array order without sorting source ordinals.</summary>
-    /// <param name="root">The fixture root.</param><returns>The mutable descriptor array.</returns>
-    private static JsonArray Descriptors(JsonObject root) => Metadata(root)["attributes"]!.AsArray();
+    /// <param name="root">The fixture root.</param>
+    /// <returns>The mutable descriptor array.</returns>
+    private static JsonArray Descriptors(JsonObject root)
+    {
+        return Metadata(root)["attributes"]!.AsArray();
+    }
 
     /// <summary>Authors a complete GLB independently of the production exporter, including exact aligned raw custom rows.</summary>
-    /// <param name="type">Supported scalar representation.</param><param name="components">Scalar or vector width.</param>
-    /// <param name="sourceStride">The complete original tuple prefix including padding.</param><param name="normalized">Integer interpretation only.</param>
+    /// <param name="type">Supported scalar representation.</param>
+    /// <param name="components">Scalar or vector width.</param>
+    /// <param name="sourceStride">The complete original tuple prefix including padding.</param>
+    /// <param name="normalized">Integer interpretation only.</param>
     /// <param name="storageStride">Optional actual row spacing, independent of the declaration for mismatch cases.</param>
     /// <param name="accessorOffset">An aligned view prefix preceding actual attribute rows.</param>
     /// <returns>A triangle with independently encoded POSITION and one declared custom accessor.</returns>
     private static byte[] Raw(SceneAttributeComponentType type = SceneAttributeComponentType.UInt8,
-        int components = 1, int sourceStride = 1, bool normalized = false, int? storageStride = null, int accessorOffset = 0)
+        int components = 1, int sourceStride = 1, bool normalized = false, int? storageStride = null,
+        int accessorOffset = 0)
     {
         var stride = (sourceStride + 3) & ~3;
         var storedStride = storageStride ?? stride;
@@ -464,7 +524,11 @@ public sealed class SceneGlbVertexAttributeImportTests
         BinaryPrimitives.WriteSingleLittleEndian(binary.AsSpan(12), 1);
         BinaryPrimitives.WriteSingleLittleEndian(binary.AsSpan(28), 1);
         for (var vertex = 0; vertex < 3; vertex++)
-            source.AsSpan(vertex * sourceStride, sourceStride).CopyTo(binary.AsSpan(36 + accessorOffset + vertex * storedStride));
+        {
+            source.AsSpan(vertex * sourceStride, sourceStride)
+                .CopyTo(binary.AsSpan(36 + accessorOffset + vertex * storedStride));
+        }
+
         var encoding = type switch
         {
             SceneAttributeComponentType.Int8 => 5120, SceneAttributeComponentType.UInt8 => 5121,
@@ -472,18 +536,21 @@ public sealed class SceneGlbVertexAttributeImportTests
             SceneAttributeComponentType.Float32 => 5126, _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
         var root = JsonNode.Parse("""
-            {"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],
-             "meshes":[{"primitives":[{"attributes":{"POSITION":0,"_MULTITOOL_ATTRIBUTE_0":1},"mode":4}]}],
-             "accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,0],"max":[1,1,0]},{}],
-             "bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36,"byteStride":12,"target":34962},{}],"buffers":[{}]}
-            """)!.AsObject();
+                                  {"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],
+                                   "meshes":[{"primitives":[{"attributes":{"POSITION":0,"_MULTITOOL_ATTRIBUTE_0":1},"mode":4}]}],
+                                   "accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,0],"max":[1,1,0]},{}],
+                                   "bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36,"byteStride":12,"target":34962},{}],"buffers":[{}]}
+                                  """)!.AsObject();
         root["accessors"]![1] = new JsonObject
         {
             ["bufferView"] = 1, ["byteOffset"] = accessorOffset, ["componentType"] = encoding, ["count"] = 3,
             ["type"] = components == 1 ? "SCALAR" : "VEC" + components, ["normalized"] = normalized
         };
         root["bufferViews"]![1] = new JsonObject
-            { ["buffer"] = 0, ["byteOffset"] = 36, ["byteLength"] = accessorOffset + 3 * storedStride, ["byteStride"] = storedStride, ["target"] = 34962 };
+        {
+            ["buffer"] = 0, ["byteOffset"] = 36, ["byteLength"] = accessorOffset + 3 * storedStride,
+            ["byteStride"] = storedStride, ["target"] = 34962
+        };
         root["buffers"]![0]!["byteLength"] = binary.Length;
         RootPrimitive(root)["extras"] = new JsonObject
         {
@@ -494,7 +561,8 @@ public sealed class SceneGlbVertexAttributeImportTests
                     ["attribute"] = Attribute, ["ordinal"] = 0, ["name"] = "source", ["semantic"] = "uninterpreted",
                     ["componentType"] = type.ToString(), ["components"] = components, ["count"] = 3,
                     ["normalized"] = normalized, ["sourceByteStride"] = sourceStride, ["byteStride"] = stride,
-                    ["colorSpace"] = "Srgb", ["colorSpaceProvenance"] = "Authored", ["colorSpaceEvidence"] = "independent fixture"
+                    ["colorSpace"] = "Srgb", ["colorSpaceProvenance"] = "Authored",
+                    ["colorSpaceEvidence"] = "independent fixture"
                 })
             }
         };
@@ -515,8 +583,10 @@ public sealed class SceneGlbVertexAttributeImportTests
     }
 
     /// <summary>Creates independent component bits and recognizable original padding for three tuples.</summary>
-    /// <param name="type">Supported scalar encoding.</param><param name="components">Components per tuple.</param>
-    /// <param name="stride">Original complete tuple width.</param><returns>Little-endian raw rows with no normalized conversion.</returns>
+    /// <param name="type">Supported scalar encoding.</param>
+    /// <param name="components">Components per tuple.</param>
+    /// <param name="stride">Original complete tuple width.</param>
+    /// <returns>Little-endian raw rows with no normalized conversion.</returns>
     private static byte[] Samples(SceneAttributeComponentType type, int components, int stride)
     {
         var bytes = new byte[3 * stride];
@@ -529,35 +599,52 @@ public sealed class SceneGlbVertexAttributeImportTests
                 var sample = bytes.AsSpan(vertex * stride + component * width, width);
                 switch (type)
                 {
-                    case SceneAttributeComponentType.UInt8: sample[0] = vertex switch { 0 => 0, 1 => 1, _ => 255 }; break;
-                    case SceneAttributeComponentType.Int8: sample[0] = vertex switch { 0 => 128, 1 => 255, _ => 1 }; break;
-                    case SceneAttributeComponentType.UInt16: BinaryPrimitives.WriteUInt16LittleEndian(sample, vertex switch { 0 => 0, 1 => 1, _ => ushort.MaxValue }); break;
-                    case SceneAttributeComponentType.Int16: BinaryPrimitives.WriteInt16LittleEndian(sample, vertex switch { 0 => short.MinValue, 1 => -1, _ => 1 }); break;
-                    case SceneAttributeComponentType.Float32: BinaryPrimitives.WriteSingleLittleEndian(sample, vertex switch { 0 => .25f, 1 => -1.5f, _ => 2f }); break;
+                    case SceneAttributeComponentType.UInt8:
+                        sample[0] = vertex switch { 0 => 0, 1 => 1, _ => 255 }; break;
+                    case SceneAttributeComponentType.Int8:
+                        sample[0] = vertex switch { 0 => 128, 1 => 255, _ => 1 }; break;
+                    case SceneAttributeComponentType.UInt16:
+                        BinaryPrimitives.WriteUInt16LittleEndian(sample,
+                            vertex switch { 0 => 0, 1 => 1, _ => ushort.MaxValue }); break;
+                    case SceneAttributeComponentType.Int16:
+                        BinaryPrimitives.WriteInt16LittleEndian(sample,
+                            vertex switch { 0 => short.MinValue, 1 => -1, _ => 1 }); break;
+                    case SceneAttributeComponentType.Float32:
+                        BinaryPrimitives.WriteSingleLittleEndian(sample,
+                            vertex switch { 0 => .25f, 1 => -1.5f, _ => 2f }); break;
                     default: throw new ArgumentOutOfRangeException(nameof(type));
                 }
             }
         }
+
         return bytes;
     }
 
     /// <summary>Maps only the five independent fixture encodings to their exact scalar byte widths.</summary>
-    /// <param name="type">The supported scalar representation.</param><returns>One, two or four bytes.</returns>
-    private static int Width(SceneAttributeComponentType type) => type switch
+    /// <param name="type">The supported scalar representation.</param>
+    /// <returns>One, two or four bytes.</returns>
+    private static int Width(SceneAttributeComponentType type)
     {
-        SceneAttributeComponentType.Int8 or SceneAttributeComponentType.UInt8 => 1,
-        SceneAttributeComponentType.Int16 or SceneAttributeComponentType.UInt16 => 2,
-        SceneAttributeComponentType.Float32 => 4, _ => throw new ArgumentOutOfRangeException(nameof(type))
-    };
+        return type switch
+        {
+            SceneAttributeComponentType.Int8 or SceneAttributeComponentType.UInt8 => 1,
+            SceneAttributeComponentType.Int16 or SceneAttributeComponentType.UInt16 => 2,
+            SceneAttributeComponentType.Float32 => 4, _ => throw new ArgumentOutOfRangeException(nameof(type))
+        };
+    }
 
     /// <summary>Exercises the actual production raw-reader boundary with a caller-selected budget and token.</summary>
-    /// <param name="bytes">Complete independently authored GLB bytes.</param><param name="budget">Decoded bytes admitted to this boundary.</param>
-    /// <param name="assertion">Focused assertions while the borrowed JSON remains alive.</param><param name="token">Optional cancellation state.</param>
-    private static void WithContext(byte[] bytes, long budget, Action<GlbImportContext> assertion, CancellationToken token = default)
+    /// <param name="bytes">Complete independently authored GLB bytes.</param>
+    /// <param name="budget">Decoded bytes admitted to this boundary.</param>
+    /// <param name="assertion">Focused assertions while the borrowed JSON remains alive.</param>
+    /// <param name="token">Optional cancellation state.</param>
+    private static void WithContext(byte[] bytes, long budget, Action<GlbImportContext> assertion,
+        CancellationToken token = default)
     {
         var length = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12));
         using var json = JsonDocument.Parse(bytes.AsMemory(20, length));
         var model = ModelRoot.ParseGLB(bytes);
-        assertion(new GlbImportContext(model, json.RootElement, new SceneGlbImportLimits(), new GlbImportBudget(budget), token));
+        assertion(new GlbImportContext(model, json.RootElement, new SceneGlbImportLimits(), new GlbImportBudget(budget),
+            token));
     }
 }

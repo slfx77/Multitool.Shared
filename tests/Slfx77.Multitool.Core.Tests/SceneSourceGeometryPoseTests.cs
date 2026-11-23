@@ -61,6 +61,7 @@ public sealed class SceneSourceGeometryPoseTests
             Assert.Same(original.Attributes[index], pose.Document.Meshes[0].Primitives[0].Attributes[index]);
             Assert.Equal(bytes[index], original.Attributes[index].CopyContent());
         }
+
         Assert.Equal(new byte[] { 11, 241, 22, 242, 33, 243 }, original.Attributes[0].CopyContent());
         Assert.Equal(ExpectedFaceCorners, original.Faces!.CornerIndices);
         Assert.Equal(ExpectedTriangleIndices, original.Indices);
@@ -114,7 +115,8 @@ public sealed class SceneSourceGeometryPoseTests
 
         var ordinaryMaterial = Document(Primitive(), sourceCoordinates, false);
         Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(ordinaryMaterial, token));
-        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(ordinaryMaterial, token));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePoseEvaluator.CreateInSourceCoordinates(ordinaryMaterial, token));
         Assert.Throws<InvalidDataException>(() => new ScenePresentationWorkspace(ordinaryMaterial, 0, token));
     }
 
@@ -146,7 +148,8 @@ public sealed class SceneSourceGeometryPoseTests
         var presentationVersion = presentation.Version;
         Assert.Throws<OperationCanceledException>(() => presentation.Update(pose, null, canceled.Token));
         Assert.Throws<OperationCanceledException>(() => presentation.MeasurePreviewBounds(pose, canceled.Token));
-        Assert.Throws<OperationCanceledException>(() => presentation.MeasureRestPreviewBounds(pose.BufferByteCount, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            presentation.MeasureRestPreviewBounds(pose.BufferByteCount, canceled.Token));
         Assert.Throws<InvalidOperationException>(() => presentation.MeasureRestPreviewBounds(0, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => presentation.MeasureRestPreviewBounds(-1, token));
         Assert.Same(pose, presentation.Pose);
@@ -164,8 +167,11 @@ public sealed class SceneSourceGeometryPoseTests
         [
             new("count", Vertices(), [0, 1, 2])
             {
-                Attributes = [new SceneAttributeStream("raw", "source.raw", SceneAttributeDomain.Vertex,
-                    SceneAttributeComponentType.UInt8, 1, 2, new byte[2])]
+                Attributes =
+                [
+                    new SceneAttributeStream("raw", "source.raw", SceneAttributeDomain.Vertex,
+                        SceneAttributeComponentType.UInt8, 1, 2, new byte[2])
+                ]
             },
             new("mapping", Vertices(), [0, 1, 2]) { PointIndices = new ScenePointIndices(3, [0, 1]) },
             new("alias", Vertices(), [0, 1, 2]) { PointIndices = new ScenePointIndices(3, [0, 0, 1]) },
@@ -173,8 +179,11 @@ public sealed class SceneSourceGeometryPoseTests
             new("triangle", Vertices(), [0, 1, 3]) { Faces = new SceneFaceList([3], [0, 1, 2]) },
             new("missing-point-domain", Vertices(), [0, 1, 2])
             {
-                Attributes = [new SceneAttributeStream("raw", "source.raw", SceneAttributeDomain.Point,
-                    SceneAttributeComponentType.UInt8, 1, 3, new byte[3])]
+                Attributes =
+                [
+                    new SceneAttributeStream("raw", "source.raw", SceneAttributeDomain.Point,
+                        SceneAttributeComponentType.UInt8, 1, 3, new byte[3])
+                ]
             }
         ];
         foreach (var primitive in invalid)
@@ -207,6 +216,7 @@ public sealed class SceneSourceGeometryPoseTests
             Assert.Throws<InvalidDataException>(() =>
                 ScenePoseEvaluator.CreateRetainingSourceGeometry(source, cancellationToken: token));
         }
+
         var jointLocal = SkinDocument(SceneSkinBindMode.JointLocalIdentity);
         SceneValidation.ValidateStructure(jointLocal, token);
         Assert.Throws<InvalidDataException>(() =>
@@ -272,9 +282,11 @@ public sealed class SceneSourceGeometryPoseTests
             Faces = auxiliary ? new SceneFaceList([3], [2, 1, 0]) : null,
             PointIndices = auxiliary ? new ScenePointIndices(5, [4, 1, 3]) : null,
             Attributes = auxiliary
-                ? [
+                ?
+                [
                     new SceneAttributeStream("same", "raw.vertex", SceneAttributeDomain.Vertex,
-                        SceneAttributeComponentType.UInt8, 1, 3, new byte[] { 11, 241, 22, 242, 33, 243 }, byteStride: 2),
+                        SceneAttributeComponentType.UInt8, 1, 3, new byte[] { 11, 241, 22, 242, 33, 243 },
+                        byteStride: 2),
                     new SceneAttributeStream("same", "raw.point", SceneAttributeDomain.Point,
                         SceneAttributeComponentType.UInt8, 1, 5, new byte[5]),
                     new SceneAttributeStream("same", "raw.face", SceneAttributeDomain.Face,
@@ -291,22 +303,35 @@ public sealed class SceneSourceGeometryPoseTests
     /// <param name="sourceCoordinates">Whether source coordinate metadata remains uninterpreted.</param>
     /// <param name="sourceMaterial">Whether the material retains an explicitly unresolved source preparation requirement.</param>
     /// <returns>A tiny animated source with known rest and endpoint coordinates.</returns>
-    private static ModelDocument Document(ScenePrimitive primitive, bool sourceCoordinates = false, bool sourceMaterial = true)
+    private static ModelDocument Document(ScenePrimitive primitive, bool sourceCoordinates = false,
+        bool sourceMaterial = true)
     {
         return new ModelDocument("fixture", "auxiliary", [new SceneDefinition("same", [0])],
-            [new SceneNode("same", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity, new Vector3(2, 3, 4)),
-                meshIndex: 0)],
+            [
+                new SceneNode("same", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity, new Vector3(2, 3, 4)),
+                    meshIndex: 0)
+            ],
             [new SceneMesh("same", [primitive], morphWeights: primitive.MorphTargets.Count == 0 ? null : [.25f])],
-            [sourceMaterial
-                ? SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
-                    requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture", "Decode source.")))
-                : new SceneMaterial("ordinary", Vector4.One)],
-            animations: [new SceneAnimation("same", primitive.MorphTargets.Count == 0
-                    ? [] : [new SceneMorphTrack(0, 1, [0, 2], [0, 1])], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 2], [2, 3, 4, 4, 3, 4])])],
+            [
+                sourceMaterial
+                    ? SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, true,
+                        SceneLightingModel.Lambert,
+                        requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture",
+                            "Decode source.")))
+                    : new SceneMaterial("ordinary", Vector4.One)
+            ],
+            animations:
+            [
+                new SceneAnimation("same", primitive.MorphTargets.Count == 0
+                        ? []
+                        : [new SceneMorphTrack(0, 1, [0, 2], [0, 1])], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 2], [2, 3, 4, 4, 3, 4])])
+            ],
             units: sourceCoordinates ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
-            sourceBasis: sourceCoordinates ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ,
-                SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX) : null);
+            sourceBasis: sourceCoordinates
+                ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ,
+                    SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX)
+                : null);
     }
 
     /// <summary>Compares independently authored exact bounds after presentation or independent rest sampling.</summary>
@@ -327,18 +352,26 @@ public sealed class SceneSourceGeometryPoseTests
     {
         var primitive = Primitive(influences: Influences([0, 1, 2, 3, 4], [.125f, .25f, .125f, .25f, .25f]));
         return new ModelDocument("fixture", "skin", [new SceneDefinition("same", [0, 6])],
-            [new SceneNode("same", Matrix4x4.Identity, [1, 2, 3, 4, 5]),
+            [
+                new SceneNode("same", Matrix4x4.Identity, [1, 2, 3, 4, 5]),
                 new SceneNode("same", Matrix4x4.CreateTranslation(2, 0, 0)),
                 new SceneNode("same", Matrix4x4.CreateTranslation(6, 0, 0)),
                 new SceneNode("same", Matrix4x4.CreateTranslation(2, 0, 0)),
                 new SceneNode("same", Matrix4x4.CreateTranslation(6, 0, 0)),
                 new SceneNode("same", Matrix4x4.CreateTranslation(2, 0, 0)),
-                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
             [new SceneMesh("same", [primitive], morphWeights: [.25f])],
             [new SceneMaterial("same", Vector4.One)],
             animations: [new SceneAnimation("same", [new SceneMorphTrack(6, 1, [0, 2], [0, 1])])],
-            skins: [new SceneSkin("same", [1, 2, 3, 4, 5],
-                [Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity], 0)
-                { BindMode = bindMode }]);
+            skins:
+            [
+                new SceneSkin("same", [1, 2, 3, 4, 5],
+                    [
+                        Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity,
+                        Matrix4x4.Identity
+                    ], 0)
+                    { BindMode = bindMode }
+            ]);
     }
 }

@@ -20,14 +20,19 @@ public static class AsfAudioContainerReader
     private const int StreamPropertiesBytes = 78;
     private const int DataHeaderBytes = 50;
     private const int DrainBufferBytes = 64 * 1024;
+
     private static readonly byte[] HeaderGuid =
         [0x30, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9, 0x00, 0xAA, 0x00, 0x62, 0xCE, 0x6C];
+
     private static readonly byte[] DataGuid =
         [0x36, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9, 0x00, 0xAA, 0x00, 0x62, 0xCE, 0x6C];
+
     private static readonly byte[] FilePropertiesGuid =
         [0xA1, 0xDC, 0xAB, 0x8C, 0x47, 0xA9, 0xCF, 0x11, 0x8E, 0xE4, 0x00, 0xC0, 0x0C, 0x20, 0x53, 0x65];
+
     private static readonly byte[] StreamPropertiesGuid =
         [0x91, 0x07, 0xDC, 0xB7, 0xB7, 0xA9, 0xCF, 0x11, 0x8E, 0xE6, 0x00, 0xC0, 0x0C, 0x20, 0x53, 0x65];
+
     private static readonly byte[] AudioMediaGuid =
         [0x40, 0x9E, 0x69, 0xF8, 0x4D, 0x5B, 0xCF, 0x11, 0xA8, 0xFD, 0x00, 0x80, 0x5F, 0x5C, 0x44, 0x2B];
 
@@ -35,7 +40,10 @@ public static class AsfAudioContainerReader
     /// <param name="borrowedSource">Readable source at its ASF header; it is never closed here.</param>
     /// <param name="expectedLength">Optional captured bytes from the current ASF origin through EOF.</param>
     /// <param name="cancellationToken">Cancels headers, bounded draining, skips and final EOF admission.</param>
-    /// <returns>Immutable duration, total extent and first audio format, or null for an ordinary malformed or non-audio container.</returns>
+    /// <returns>
+    ///     Immutable duration, total extent and first audio format, or null for an ordinary malformed or non-audio
+    ///     container.
+    /// </returns>
     /// <exception cref="ArgumentNullException">The input is null.</exception>
     /// <exception cref="ArgumentException">The input is unreadable.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Expected length is negative.</exception>
@@ -58,10 +66,12 @@ public static class AsfAudioContainerReader
         {
             throw new ArgumentException("ASF input must be readable.", nameof(borrowedSource));
         }
+
         if (expectedLength is < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(expectedLength));
         }
+
         long? start = borrowedSource.CanSeek ? borrowedSource.Position : null;
         try
         {
@@ -87,10 +97,12 @@ public static class AsfAudioContainerReader
         {
             return null;
         }
+
         if (origin < 0)
         {
             throw new IOException("The ASF source reports a negative cursor.");
         }
+
         long length;
         try
         {
@@ -105,6 +117,7 @@ public static class AsfAudioContainerReader
         {
             throw new IOException("The ASF source cursor exceeds its reported length.");
         }
+
         return (origin, length);
     }
 
@@ -123,20 +136,24 @@ public static class AsfAudioContainerReader
         {
             return null;
         }
+
         if (!buffer.AsSpan(0, 16).SequenceEqual(HeaderGuid) || buffer[28] != 1 || buffer[29] != 2)
         {
             return null;
         }
+
         var headerSize64 = BinaryPrimitives.ReadUInt64LittleEndian(buffer.AsSpan(16, 8));
         if (headerSize64 < HeaderBytes || headerSize64 > int.MaxValue)
         {
             return null;
         }
+
         var headerSize = (int)headerSize64;
         if (bounds is { } available && headerSize > available.Length - available.Start)
         {
             return null;
         }
+
         var objectCount = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(24, 4));
         if (objectCount == 0 || objectCount > (headerSize - HeaderBytes) / ObjectHeaderBytes)
         {
@@ -150,17 +167,20 @@ public static class AsfAudioContainerReader
         {
             return null;
         }
+
         total = properties.Total;
         if (await ReadRequiredAsync(source, buffer.AsMemory(0, DataHeaderBytes), total, expectedLength, token)
                 .ConfigureAwait(false) is not { } dataTotal)
         {
             return null;
         }
+
         if (!buffer.AsSpan(0, 16).SequenceEqual(DataGuid) || !buffer.AsSpan(24, 16).SequenceEqual(fileId)
-            || buffer[48] != 1 || buffer[49] != 1)
+                                                          || buffer[48] != 1 || buffer[49] != 1)
         {
             return null;
         }
+
         var dataSize = BinaryPrimitives.ReadUInt64LittleEndian(buffer.AsSpan(16, 8));
         var packetCount = BinaryPrimitives.ReadUInt64LittleEndian(buffer.AsSpan(40, 8));
         if (dataSize < DataHeaderBytes || dataSize > long.MaxValue || properties.PacketCount == 0
@@ -168,16 +188,19 @@ public static class AsfAudioContainerReader
         {
             return null;
         }
+
         if (await MoveRequiredAsync(source, buffer, ((long)dataSize - DataHeaderBytes, dataTotal), expectedLength,
                 bounds, token).ConfigureAwait(false) is not { } payloadEnd)
         {
             return null;
         }
+
         if (await CompleteSourceAsync(source, buffer, payloadEnd, expectedLength, bounds, token)
                 .ConfigureAwait(false) is not { } actualLength)
         {
             return null;
         }
+
         token.ThrowIfCancellationRequested();
         return new AsfAudioContainerInfo(properties.Duration, actualLength, properties.FirstAudioStream);
     }
@@ -191,9 +214,10 @@ public static class AsfAudioContainerReader
     /// <param name="bounds">Verified seekable geometry when available.</param>
     /// <param name="token">Cancels headers and body traversal.</param>
     /// <returns>Exact header endpoint, latest packet count, retained positive duration and first audio format, or null.</returns>
-    private static async Task<(long Total, ulong PacketCount, double? Duration, AsfAudioStreamFormat FirstAudioStream)?> ReadHeaderObjectsAsync(Stream source,
-        byte[] buffer, byte[] fileId, (int Size, uint Count) header, long? expectedLength,
-        (long Start, long Length)? bounds, CancellationToken token)
+    private static async Task<(long Total, ulong PacketCount, double? Duration, AsfAudioStreamFormat FirstAudioStream)?>
+        ReadHeaderObjectsAsync(Stream source,
+            byte[] buffer, byte[] fileId, (int Size, uint Count) header, long? expectedLength,
+            (long Start, long Length)? bounds, CancellationToken token)
     {
         long total = HeaderBytes;
         ulong packets = 0;
@@ -208,17 +232,20 @@ public static class AsfAudioContainerReader
             {
                 return null;
             }
+
             if (await ReadRequiredAsync(source, buffer.AsMemory(0, ObjectHeaderBytes), total, expectedLength, token)
                     .ConfigureAwait(false) is not { } headerEnd)
             {
                 return null;
             }
+
             total = headerEnd;
             var size64 = BinaryPrimitives.ReadUInt64LittleEndian(buffer.AsSpan(16, 8));
             if (size64 < ObjectHeaderBytes || size64 > int.MaxValue || size64 > (ulong)(header.Size - offset))
             {
                 return null;
             }
+
             var size = (int)size64;
             var isFile = buffer.AsSpan(0, 16).SequenceEqual(FilePropertiesGuid);
             var isStream = buffer.AsSpan(0, 16).SequenceEqual(StreamPropertiesGuid);
@@ -228,12 +255,14 @@ public static class AsfAudioContainerReader
                 {
                     return null;
                 }
+
                 if (await ReadRequiredAsync(source, buffer.AsMemory(ObjectHeaderBytes,
-                        FilePropertiesBytes - ObjectHeaderBytes), total, expectedLength, token)
+                            FilePropertiesBytes - ObjectHeaderBytes), total, expectedLength, token)
                         .ConfigureAwait(false) is not { } fieldsEnd)
                 {
                     return null;
                 }
+
                 total = fieldsEnd;
                 buffer.AsSpan(24, 16).CopyTo(fileId);
                 packets = BinaryPrimitives.ReadUInt64LittleEndian(buffer.AsSpan(56, 8));
@@ -248,6 +277,7 @@ public static class AsfAudioContainerReader
                 {
                     return null;
                 }
+
                 total = fields.Total;
                 firstAudioStream ??= fields.Audio;
             }
@@ -257,11 +287,13 @@ public static class AsfAudioContainerReader
             {
                 return null;
             }
+
             total = objectEnd;
         }
 
         return total == header.Size && hasFile && firstAudioStream.HasValue
-            ? (total, packets, duration, firstAudioStream.Value) : null;
+            ? (total, packets, duration, firstAudioStream.Value)
+            : null;
     }
 
     /// <summary>Bounds-checks stream properties and validates only the legacy positive audio fields.</summary>
@@ -272,7 +304,8 @@ public static class AsfAudioContainerReader
     /// <param name="bounds">Verified seekable geometry when available.</param>
     /// <param name="token">Cancels fixed-field reads.</param>
     /// <returns>The updated cursor and literal audio fields (null for a non-audio stream), or null for an invalid object.</returns>
-    private static async Task<(long Total, AsfAudioStreamFormat? Audio)?> ReadStreamObjectAsync(Stream source, byte[] buffer,
+    private static async Task<(long Total, AsfAudioStreamFormat? Audio)?> ReadStreamObjectAsync(Stream source,
+        byte[] buffer,
         (long Offset, int Size, long Total) objectRange, long? expectedLength,
         (long Start, long Length)? bounds, CancellationToken token)
     {
@@ -280,18 +313,21 @@ public static class AsfAudioContainerReader
         {
             return null;
         }
+
         if (await ReadRequiredAsync(source, buffer.AsMemory(ObjectHeaderBytes,
-                StreamPropertiesBytes - ObjectHeaderBytes), objectRange.Total, expectedLength, token)
+                    StreamPropertiesBytes - ObjectHeaderBytes), objectRange.Total, expectedLength, token)
                 .ConfigureAwait(false) is not { } total)
         {
             return null;
         }
+
         var typeBytes = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(64, 4));
         var errorBytes = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(68, 4));
         if ((long)StreamPropertiesBytes + typeBytes + errorBytes > objectRange.Size)
         {
             return null;
         }
+
         var isAudio = buffer.AsSpan(24, 16).SequenceEqual(AudioMediaGuid);
         AsfAudioStreamFormat? audio = null;
         if (isAudio)
@@ -300,16 +336,20 @@ public static class AsfAudioContainerReader
             {
                 return null;
             }
-            if (await ReadRequiredAsync(source, buffer.AsMemory(StreamPropertiesBytes, 16), total, expectedLength, token)
+
+            if (await ReadRequiredAsync(source, buffer.AsMemory(StreamPropertiesBytes, 16), total, expectedLength,
+                        token)
                     .ConfigureAwait(false) is not { } waveEnd)
             {
                 return null;
             }
+
             total = waveEnd;
             if (!HasPositiveAudioFields(buffer))
             {
                 return null;
             }
+
             audio = new AsfAudioStreamFormat(
                 BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(72)),
                 BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(78)),
@@ -324,18 +364,21 @@ public static class AsfAudioContainerReader
         {
             CheckStableBounds(source, known, expectedLength);
         }
+
         return (total, audio);
     }
 
     /// <summary>Checks the original audio-admission fields without inferring a codec or PCM frame shape.</summary>
     /// <param name="buffer">The stream-properties prefix including sixteen WAVEFORMATEX bytes.</param>
     /// <returns>Whether tag, channels, unsigned sample rate, alignment and masked stream number are positive.</returns>
-    private static bool HasPositiveAudioFields(ReadOnlySpan<byte> buffer) =>
-        BinaryPrimitives.ReadUInt16LittleEndian(buffer[78..]) > 0
-        && BinaryPrimitives.ReadUInt16LittleEndian(buffer[80..]) > 0
-        && BinaryPrimitives.ReadUInt32LittleEndian(buffer[82..]) > 0
-        && BinaryPrimitives.ReadUInt16LittleEndian(buffer[90..]) > 0
-        && (BinaryPrimitives.ReadUInt16LittleEndian(buffer[72..]) & 0x7F) > 0;
+    private static bool HasPositiveAudioFields(ReadOnlySpan<byte> buffer)
+    {
+        return BinaryPrimitives.ReadUInt16LittleEndian(buffer[78..]) > 0
+               && BinaryPrimitives.ReadUInt16LittleEndian(buffer[80..]) > 0
+               && BinaryPrimitives.ReadUInt32LittleEndian(buffer[82..]) > 0
+               && BinaryPrimitives.ReadUInt16LittleEndian(buffer[90..]) > 0
+               && (BinaryPrimitives.ReadUInt16LittleEndian(buffer[72..]) & 0x7F) > 0;
+    }
 
     /// <summary>Updates timing only when the current file-properties duration minus preroll is positive and finite.</summary>
     /// <param name="buffer">The fixed file-properties prefix.</param>
@@ -398,6 +441,7 @@ public static class AsfAudioContainerReader
         {
             return total;
         }
+
         if (bounds is { } known)
         {
             CheckStableBounds(source, known, expectedLength);
@@ -426,6 +470,7 @@ public static class AsfAudioContainerReader
             {
                 return null;
             }
+
             total = updated;
             count -= block;
         }
@@ -459,6 +504,7 @@ public static class AsfAudioContainerReader
             {
                 return null;
             }
+
             CheckPosition(source, known.Length);
             CheckStableBounds(source, known, expectedLength);
             var read = await source.ReadAsync(buffer.AsMemory(0, 1), token).ConfigureAwait(false);
@@ -504,6 +550,7 @@ public static class AsfAudioContainerReader
         {
             return;
         }
+
         CheckCapturedLength(Math.Max(0, length - bounds.Start), expectedLength, true);
         throw new IOException("The ASF source length changed during inspection.");
     }
@@ -540,10 +587,12 @@ public static class AsfAudioContainerReader
         {
             return;
         }
+
         if (total > expected)
         {
             throw new InvalidDataException("ASF input exceeds its captured length.");
         }
+
         if (atEnd && total < expected)
         {
             throw new EndOfStreamException("ASF input ends before its captured length.");

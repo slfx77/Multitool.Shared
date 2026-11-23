@@ -94,8 +94,10 @@ public static class LinearRgbaMipChain
         cancellationToken.ThrowIfCancellationRequested();
         var additionalBytes = GetAdditionalByteCount(source.Width, source.Height);
         if (additionalBytes > maximumAdditionalBytes)
+        {
             throw new InvalidOperationException(
                 "The complete linear RGBA mip chain exceeds the additional pixel budget.");
+        }
 
         var levels = new List<LinearRgbaImage> { source };
         var previous = source;
@@ -137,17 +139,26 @@ public static class LinearRgbaMipChain
         cancellationToken.ThrowIfCancellationRequested();
         var pixelCount = checked((long)width * height);
         if (checked(pixelCount * 4 * channelBytes) != rgba.Length)
+        {
             throw new ArgumentException("The integer RGBA buffer does not match the image dimensions.", nameof(rgba));
+        }
+
         var outputBytes = checked(pixelCount * 16);
         if (outputBytes > maximumPixelBytes || outputBytes > Array.MaxLength)
+        {
             throw new InvalidOperationException(
                 "The linear RGBA image exceeds the pixel budget or managed array limit.");
+        }
 
         var pixels = new byte[(int)outputBytes];
         var divisor = channelBytes == 2 ? 65535.0 : 255.0;
         for (var pixel = 0; pixel < pixelCount; pixel++)
         {
-            if ((pixel & 127) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((pixel & 127) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             for (var channel = 0; channel < 4; channel++)
             {
                 var inputOffset = (pixel * 4 + channel) * channelBytes;
@@ -156,7 +167,10 @@ public static class LinearRgbaMipChain
                     : rgba[inputOffset];
                 var value = integer / divisor;
                 if (srgb && channel != 3)
+                {
                     value = value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+                }
+
                 BinaryPrimitives.WriteSingleLittleEndian(pixels.AsSpan(pixel * 16 + channel * 4, 4), (float)value);
             }
         }
@@ -186,7 +200,11 @@ public static class LinearRgbaMipChain
             var lastY = (int)((bottom + height - 1) / height);
             for (var x = 0; x < width; x++)
             {
-                if ((x & 127) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((x & 127) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var left = (long)x * source.Width;
                 var right = (long)(x + 1) * source.Width;
                 var firstX = (int)(left / width);

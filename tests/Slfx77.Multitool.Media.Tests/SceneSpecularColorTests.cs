@@ -25,7 +25,11 @@ public sealed class SceneSpecularColorTests
     public void AbsentColorUsesNeutralDefaultsWithoutInventingMaps(bool emptyExtension)
     {
         var bytes = GlbImportFixture.Encode(Document(Material(Vector3.One)));
-        if (emptyExtension) bytes = EditSpecular(bytes, extension => extension.Clear());
+        if (emptyExtension)
+        {
+            bytes = EditSpecular(bytes, extension => extension.Clear());
+        }
+
         var restored =
             SceneGlbImporter.Read(bytes, "defaults", cancellationToken: TestContext.Current.CancellationToken);
         var material = restored.Materials[0];
@@ -155,7 +159,10 @@ public sealed class SceneSpecularColorTests
         {
             var attributes = root["meshes"]![0]!["primitives"]![0]!["attributes"]!.AsObject();
             attributes.Remove("TEXCOORD_" + coordinates);
-            if (coordinates == 0) attributes.Remove("TEXCOORD_1");
+            if (coordinates == 0)
+            {
+                attributes.Remove("TEXCOORD_1");
+            }
         });
         var error = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "missing-color-uv",
             cancellationToken: TestContext.Current.CancellationToken));

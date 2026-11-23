@@ -25,10 +25,17 @@ internal static class SceneSourceGeometryValidation
         long bytes = 0;
         foreach (var stream in attributes)
         {
-            if (stream is null) throw new ArgumentException("A source attribute cannot be null.", nameof(attributes));
+            if (stream is null)
+            {
+                throw new ArgumentException("A source attribute cannot be null.", nameof(attributes));
+            }
+
             if (copy.Count == MaximumAttributeStreams || (bytes += stream.ByteLength) > MaximumAttributeBytes)
+            {
                 throw new ArgumentOutOfRangeException(nameof(attributes),
                     "Source attributes exceed the primitive budget.");
+            }
+
             copy.Add(stream);
         }
 
@@ -50,17 +57,31 @@ internal static class SceneSourceGeometryValidation
         foreach (var primitive in mesh.Primitives)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (primitive.PointIndices is not { SourceDomainId: { } domain } points) continue;
+            if (primitive.PointIndices is not { SourceDomainId: { } domain } points)
+            {
+                continue;
+            }
+
             if (counts.TryGetValue(domain, out var count) && count != points.PointCount)
+            {
                 Fail("Primitives sharing a source point domain must declare the same point count.");
+            }
+
             counts.TryAdd(domain, points.PointCount);
             for (var index = 0; index < points.Values.Count; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var key = (domain, points.Values[index]);
                 var position = primitive.Vertices[index].Position;
                 if (positions.TryGetValue(key, out var previous) && previous != position)
+                {
                     Fail("Vertices sharing a source point domain and index must retain the same position.");
+                }
+
                 positions.TryAdd(key, position);
             }
         }
@@ -76,15 +97,26 @@ internal static class SceneSourceGeometryValidation
         CancellationToken cancellationToken, bool retainVertexAttributes = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Enum.IsDefined(primitive.Purpose)) Fail("Unknown source primitive purpose.");
+        if (!Enum.IsDefined(primitive.Purpose))
+        {
+            Fail("Unknown source primitive purpose.");
+        }
+
         if (primitive.NormalProvenance is { } provenance &&
             provenance.Kind == SceneNormalProvenanceKind.Flat != (primitive.NormalMode == SceneNormalMode.Flat))
+        {
             Fail("Normal provenance and the primitive normal mode must agree.");
+        }
+
         if (primitive.Faces is { } faces)
         {
             for (var index = 0; index < faces.CornerCount; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 RequireIndex(faces.CornerIndices[index], primitive.Vertices.Count, "source face corner vertex");
             }
         }
@@ -92,15 +124,25 @@ internal static class SceneSourceGeometryValidation
         if (primitive.PointIndices is { } points)
         {
             if (points.Values.Count != primitive.Vertices.Count)
+            {
                 Fail("Source point indices must match the complete primitive vertex domain.");
+            }
+
             var positions = new Dictionary<int, Vector3>();
             for (var index = 0; index < points.Values.Count; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var point = points.Values[index];
                 var position = primitive.Vertices[index].Position;
                 if (positions.TryGetValue(point, out var previous) && previous != position)
+                {
                     Fail("Vertices with the same source point identity must retain the same position.");
+                }
+
                 positions.TryAdd(point, position);
             }
         }
@@ -109,7 +151,10 @@ internal static class SceneSourceGeometryValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (retainVertexAttributes && stream.Domain != SceneAttributeDomain.Vertex)
+            {
                 Fail("Auxiliary vertex-channel admission requires an explicit vertex domain.");
+            }
+
             stream.ValidateFiniteValues(cancellationToken);
             var expected = stream.Domain switch
             {
@@ -120,8 +165,10 @@ internal static class SceneSourceGeometryValidation
                 _ => null
             };
             if (expected is null || stream.Count != expected.Value)
+            {
                 Fail(
                     "Source attribute counts must match an explicitly declared vertex, point, face or face-corner domain.");
+            }
         }
 
         if (primitive.PrimaryColorAttributeIndex is { } primaryColor)
@@ -129,12 +176,20 @@ internal static class SceneSourceGeometryValidation
             RequireIndex(primaryColor, primitive.Attributes.Count, "primary color attribute");
             var color = primitive.Attributes[primaryColor];
             if (color.Domain is not (SceneAttributeDomain.Vertex or SceneAttributeDomain.Point))
+            {
                 Fail("A primary color attribute requires a vertex or explicitly mapped point domain.");
+            }
+
             if (color.Components is not (3 or 4))
+            {
                 Fail("A primary color attribute requires RGB or RGBA components.");
+            }
+
             if (color.ComponentType != SceneAttributeComponentType.Float32 &&
                 (color.ComponentType == SceneAttributeComponentType.Float64 || !color.Normalized))
+            {
                 Fail("A primary color attribute requires Float32 or normalized integer storage.");
+            }
         }
 
         if (requireLegacyInterpretation && (primitive.Faces is not null || primitive.PointIndices is not null ||
@@ -142,6 +197,8 @@ internal static class SceneSourceGeometryValidation
                                             primitive.PrimaryColorAttributeIndex is not null ||
                                             primitive.Purpose != ScenePrimitivePurpose.Render ||
                                             primitive.NormalProvenance is not null))
+        {
             Fail("Source geometry requires explicit lowering before legacy scene validation or pose evaluation.");
+        }
     }
 }

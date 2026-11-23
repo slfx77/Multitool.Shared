@@ -31,7 +31,7 @@ public sealed class SceneGranny1SrtTraceTests
         Assert.Equal(original.Second, proof.Second);
         Assert.InRange(proof.Error, double.Epsilon, original.Error / 2);
         var expected = (float)reference;
-        Assert.InRange(Math.Abs((double)expected - reference), 0, proof.Error);
+        Assert.InRange(Math.Abs(expected - reference), 0, proof.Error);
         for (var sample = 0; sample <= 16; sample++)
         {
             var actual = (float)(reference + inputError * (sample / 8d - 1));
@@ -48,7 +48,7 @@ public sealed class SceneGranny1SrtTraceTests
     public void MultipleStoreImagesRetainEveryRoundingOutcome(bool subnormal)
     {
         var reference = subnormal ? 0 : (1d + MathF.BitIncrement(1)) / 2;
-        var inputError = subnormal ? (double)float.Epsilon : 1e-10;
+        var inputError = subnormal ? float.Epsilon : 1e-10;
         var input = new Node(Bound.Exact(reference), Bound.Exact(1), Bound.Exact(0), inputError);
         var original = Arithmetic.Store(input);
         var proof = Stored(input);
@@ -60,7 +60,7 @@ public sealed class SceneGranny1SrtTraceTests
         Assert.Equal(original.Second, proof.Second);
         foreach (var actual in new[] { first, last })
         {
-            Assert.InRange(Math.Abs((double)actual - reference), 0, proof.Error);
+            Assert.InRange(Math.Abs(actual - reference), 0, proof.Error);
             Assert.InRange(actual, proof.LowInclusive, proof.HighInclusive);
         }
     }
@@ -89,7 +89,7 @@ public sealed class SceneGranny1SrtTraceTests
         {
             var actual = (float)(reference + original.Error * (sample / 8d - 1));
             Assert.Equal(.25f, actual);
-            Assert.InRange(Math.Abs((double)actual - reference), 0, proof.Error);
+            Assert.InRange(Math.Abs(actual - reference), 0, proof.Error);
         }
     }
 
@@ -196,7 +196,10 @@ public sealed class SceneGranny1SrtTraceTests
         Span<Bound> adjoints = stackalloc Bound[80];
         var trace = new SceneGranny1SrtCertificateTrace(steps);
         for (var index = 0; index < unreachableCount; index++)
+        {
             trace.Source(new Node(Bound.Exact(index), Bound.Exact(0), Bound.Exact(0), .25));
+        }
+
         var source = trace.Source(Node.Parameter(Node.Enclose(.25, .5), .0001));
         var product = trace.Product(source, source, Arithmetic.Multiply(source.Taylor, source.Taylor));
         var difference = trace.Sum(product, product, Arithmetic.Subtract(product.Taylor, product.Taylor), true);

@@ -68,8 +68,11 @@ public sealed class AudioWaveformBuilderTests
             .Select(index => (index * 17 % 257 - 128) / 128f).ToArray();
         var builder = new AudioWaveformBuilder(100, channels, options: new AudioWaveformOptions(6));
         for (var offset = 0; offset < samples.Length; offset += 21)
+        {
             builder.Append(samples.AsSpan(offset, Math.Min(21, samples.Length - offset)),
                 TestContext.Current.CancellationToken);
+        }
+
         var result = builder.Complete();
         Assert.True(builder.Compactions > 1);
         Assert.InRange(result.BinCount, 1, 6);

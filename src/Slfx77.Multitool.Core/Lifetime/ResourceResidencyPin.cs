@@ -49,7 +49,11 @@ public sealed class ResourceResidencyPin<TResource> : IDisposable where TResourc
     public void Dispose()
     {
         _verifyAccess();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _release();
         _disposed = true;
     }

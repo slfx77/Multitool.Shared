@@ -18,11 +18,17 @@ public sealed class ModelWriterRegistry
         foreach (var writer in writers)
         {
             if (writer is null || copy.Count == MaximumWriters)
+            {
                 throw new ArgumentException("Writer registrations must be non-null and bounded.", nameof(writers));
+            }
+
             var format = writer.Format;
             ValidateFormat(format);
             if (!_byFormat.TryAdd(format, writer))
+            {
                 throw new ArgumentException("A model writer format is registered more than once.", nameof(writers));
+            }
+
             copy.Add(writer);
         }
 
@@ -41,9 +47,15 @@ public sealed class ModelWriterRegistry
     {
         ArgumentNullException.ThrowIfNull(format);
         if (!_byFormat.TryGetValue(format, out var writer))
+        {
             throw new NotSupportedException($"No model writer is registered for '{format}'.");
+        }
+
         if (!StringComparer.Ordinal.Equals(writer.Format, format))
+        {
             throw new InvalidDataException("A registered model writer changed its format identity.");
+        }
+
         return writer;
     }
 
@@ -61,7 +73,10 @@ public sealed class ModelWriterRegistry
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (environment is null || !StringComparer.Ordinal.Equals(environment.Format, options.Format))
+        {
             throw new InvalidDataException("The writer returned an environment for a different format.");
+        }
+
         return environment;
     }
 
@@ -80,14 +95,20 @@ public sealed class ModelWriterRegistry
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(options);
         if (!StringComparer.Ordinal.Equals(environment.Format, options.Format))
+        {
             throw new ArgumentException("The environment selects a different model writer.", nameof(environment));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var plan = GetRequired(options.Format).Plan(document, environment, options, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (plan is null || !ReferenceEquals(plan.Document, document) ||
             !ReferenceEquals(plan.Environment, environment) || !ReferenceEquals(plan.Options, options))
+        {
             throw new InvalidDataException(
                 "The writer plan does not retain its exact analyzed document, environment and options.");
+        }
+
         return plan;
     }
 
@@ -106,15 +127,24 @@ public sealed class ModelWriterRegistry
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (!StringComparer.Ordinal.Equals(plan.Environment.Format, plan.Options.Format))
+        {
             throw new ArgumentException("The environment selects a different model writer.", nameof(plan));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (GetRequired(plan.Options.Format) is not IModelFidelityResolver resolver)
+        {
             throw new NotSupportedException(
                 $"The model writer '{plan.Options.Format}' does not support fidelity resolution.");
+        }
+
         var report = resolver.ResolveFidelity(plan, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (report is null || report.PendingCount != 0)
+        {
             throw new InvalidDataException("The model writer returned no complete resolved fidelity report.");
+        }
+
         ValidateFeatureIdentities(plan.Fidelity, report, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return report;
@@ -137,7 +167,10 @@ public sealed class ModelWriterRegistry
         var result = await GetRequired(request.Plan.Options.Format).WriteAsync(request, cancellationToken)
             .ConfigureAwait(false);
         if (result is null || !StringComparer.Ordinal.Equals(result.OutputPath, request.OutputPath))
+        {
             throw new InvalidDataException("The model writer returned a result for a different destination.");
+        }
+
         ValidateFeatureIdentities(request.Plan.Fidelity, result.Fidelity, CancellationToken.None);
         return result;
     }
@@ -152,8 +185,11 @@ public sealed class ModelWriterRegistry
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (resolved.Rows.Count != planned.Rows.Count)
+        {
             throw new InvalidDataException(
                 "The model writer's final report does not account for every planned feature.");
+        }
+
         var identities = new HashSet<(SceneElementRef, string)>();
         foreach (var row in planned.Rows)
         {
@@ -165,7 +201,9 @@ public sealed class ModelWriterRegistry
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!identities.Remove((row.Target, row.FeatureId)))
+            {
                 throw new InvalidDataException("The model writer's final report changes a planned feature identity.");
+            }
         }
     }
 
@@ -176,10 +214,17 @@ public sealed class ModelWriterRegistry
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(format);
         if (format.Length > 32 || format[0] is < 'a' or > 'z')
+        {
             throw new ArgumentException("A model writer format must start with a lowercase ASCII letter.",
                 nameof(format));
+        }
+
         foreach (var value in format)
+        {
             if (!(value is >= 'a' and <= 'z' or >= '0' and <= '9'))
+            {
                 throw new ArgumentException("A model writer format contains an unsupported character.", nameof(format));
+            }
+        }
     }
 }

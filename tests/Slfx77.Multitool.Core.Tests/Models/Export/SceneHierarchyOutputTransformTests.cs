@@ -11,7 +11,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks ideal source output conversion against an independently evaluated destination root and hierarchy.</summary>
 public sealed class SceneHierarchyOutputTransformTests
 {
-    /// <summary>Omitting output conversion preserves every original reference and error bit, including forward-parent traversal.</summary>
+    /// <summary>
+    ///     Omitting output conversion preserves every original reference and error bit, including forward-parent
+    ///     traversal.
+    /// </summary>
     [Fact]
     public void NullOutputPreservesTheOriginalCertificateExactly()
     {
@@ -34,13 +37,17 @@ public sealed class SceneHierarchyOutputTransformTests
             Assert.Equal(original[node].ReferenceWorld.Components, explicitNull[node].ReferenceWorld.Components);
             Assert.Equal(original[node].SourceArithmeticErrors, explicitNull[node].SourceArithmeticErrors);
             Assert.Equal(original[node].DestinationErrors, explicitNull[node].DestinationErrors);
-            Assert.Equal(original[node].MaximumAbsoluteComponentError, explicitNull[node].MaximumAbsoluteComponentError);
+            Assert.Equal(original[node].MaximumAbsoluteComponentError,
+                explicitNull[node].MaximumAbsoluteComponentError);
             Assert.Equal(original[node].ReferenceWorld.Components, original[node].SourceDocumentWorld.Components);
             Assert.Same(original[node].SourceArithmeticErrors, original[node].SourceDocumentArithmeticErrors);
         }
     }
 
-    /// <summary>An explicit identity target object still executes a matrix product; source ideal postconversion adds no runtime store.</summary>
+    /// <summary>
+    ///     An explicit identity target object still executes a matrix product; source ideal postconversion adds no
+    ///     runtime store.
+    /// </summary>
     [Fact]
     public void ExplicitIdentityChargesTheActualDestinationRootEdge()
     {
@@ -79,9 +86,10 @@ public sealed class SceneHierarchyOutputTransformTests
         var document = SceneHierarchyArithmeticCertificate.Enclose(nodes, token);
         var converted = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, token);
         var nativeDocument = SceneGrannySrtMath.ComposeWorld(child, parent);
-        var incorrectlyRegrouped = SceneGrannySrtMath.ComposeWorld(child, SceneGrannySrtMath.ComposeWorld(parent, basis));
+        var incorrectlyRegrouped =
+            SceneGrannySrtMath.ComposeWorld(child, SceneGrannySrtMath.ComposeWorld(parent, basis));
         var sourceOutput = (double)nativeDocument.M41 * basis.M11;
-        var targetOutput = child * (parent * basis);
+        var targetOutput = child * parent * basis;
         Assert.Equal(8f, nativeDocument.M41);
         Assert.True(Math.Abs(sourceOutput - incorrectlyRegrouped.M41) > .1);
         for (var index = 0; index < nodes.Length; index++)
@@ -89,11 +97,15 @@ public sealed class SceneHierarchyOutputTransformTests
             Assert.Equal(document[index].ReferenceWorld.Components, converted[index].SourceDocumentWorld.Components);
             Assert.Equal(document[index].SourceArithmeticErrors, converted[index].SourceDocumentArithmeticErrors);
         }
-        AssertContained(sourceOutput, converted[1].ReferenceWorld.Components[12], converted[1].SourceArithmeticErrors[12]);
+
+        AssertContained(sourceOutput, converted[1].ReferenceWorld.Components[12],
+            converted[1].SourceArithmeticErrors[12]);
         Assert.True(converted[1].SourceArithmeticErrors[12] > 0);
-        AssertContained(targetOutput.M41, converted[1].ReferenceWorld.Components[12], converted[1].DestinationErrors[12]);
+        AssertContained(targetOutput.M41, converted[1].ReferenceWorld.Components[12],
+            converted[1].DestinationErrors[12]);
         Assert.InRange(Math.Abs(sourceOutput - targetOutput.M41), 0, converted[1].MaximumAbsoluteComponentError);
-        Assert.InRange(8d, converted[1].SourceDocumentWorld.Components[12].Low, converted[1].SourceDocumentWorld.Components[12].High);
+        Assert.InRange(8d, converted[1].SourceDocumentWorld.Components[12].Low,
+            converted[1].SourceDocumentWorld.Components[12].High);
     }
 
     /// <summary>A root scale reconstruction loss is amplified through the actual descendant translations in output space.</summary>
@@ -118,7 +130,7 @@ public sealed class SceneHierarchyOutputTransformTests
         ];
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, TestContext.Current.CancellationToken);
         var source = SceneGrannySrtMath.ComposeWorld(child, root);
-        var target = child * (root * actual);
+        var target = child * root * actual;
         var sourceOutput = (double)source.M41 * ideal.M11;
         Assert.Equal(.125, output.MaximumRootComponentErrors[0]);
         Assert.Equal(48d, sourceOutput);
@@ -129,11 +141,16 @@ public sealed class SceneHierarchyOutputTransformTests
         Assert.True(proof[1].MaximumAbsoluteComponentError >= 3);
         AssertContained(sourceOutput, proof[1].ReferenceWorld.Components[12], proof[1].SourceArithmeticErrors[12]);
         AssertContained(target.M41, proof[1].ReferenceWorld.Components[12], proof[1].DestinationErrors[12]);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(output.MaximumRootComponentErrors)[0] = 9);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(proof[1].SourceDocumentArithmeticErrors)[0] = 9);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(output.MaximumRootComponentErrors)[0] = 9);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(proof[1].SourceDocumentArithmeticErrors)[0] = 9);
     }
 
-    /// <summary>A root contract requires all finite affine component errors and cannot infer reconstruction error from serialized bits.</summary>
+    /// <summary>
+    ///     A root contract requires all finite affine component errors and cannot infer reconstruction error from
+    ///     serialized bits.
+    /// </summary>
     [Fact]
     public void InvalidRootContractsAreRejectedBeforeCertification()
     {
@@ -146,8 +163,10 @@ public sealed class SceneHierarchyOutputTransformTests
         foreach (var invalid in new[] { -1d, double.NaN, double.PositiveInfinity })
         {
             errors[0] = invalid;
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneHierarchyOutputTransform(identity, identity, errors));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneHierarchyOutputTransform(identity, identity, errors));
         }
+
         errors[0] = 0;
         foreach (var index in new[] { 3, 7, 11, 15 })
         {
@@ -155,6 +174,7 @@ public sealed class SceneHierarchyOutputTransformTests
             Assert.Throws<ArgumentException>(() => new SceneHierarchyOutputTransform(identity, identity, errors));
             errors[index] = 0;
         }
+
         var components = identity.Components.ToArray();
         components[0] = Bound.Exact((double)float.MaxValue * 2);
         var outOfFloatRange = new SceneAffineMatrixEnvelope(components);

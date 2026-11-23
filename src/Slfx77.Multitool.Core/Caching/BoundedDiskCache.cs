@@ -64,7 +64,10 @@ internal sealed class BoundedDiskCache<T> where T : class
         _quota = _defaultQuota;
         EnsureDirectory(StoragePath, cancellationToken);
         using (DiskCacheFileLease.Acquire(Path.Combine(StoragePath, ".lease"), cancellationToken))
+        {
             VerifyConfiguration(cancellationToken);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _shards = CreateShards(StoragePath);
     }
@@ -132,12 +135,18 @@ internal sealed class BoundedDiskCache<T> where T : class
             recorded = DiskCacheConfiguration.Read(root, codec.ConfigurationMagic, codec.ConfigurationPayloadLimit)
                        ?? defaults;
             if (ReferenceEquals(recorded, defaults))
+            {
                 DiskCacheConfiguration.Write(root, codec.ConfigurationMagic, codec.ConfigurationPayloadLimit, defaults,
                     cancellationToken);
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        if (recorded.IsOff) return null;
+        if (recorded.IsOff)
+        {
+            return null;
+        }
+
         RequireUsable(recorded, codec);
         return new BoundedDiskCache<T>(root, codec, recorded, defaults, policy);
     }
@@ -198,15 +207,23 @@ internal sealed class BoundedDiskCache<T> where T : class
 
             leavingOff = current?.IsOff == true && !target.IsOff;
             if (!leavingOff)
+            {
                 DiskCacheConfiguration.Write(root, codec.ConfigurationMagic, codec.ConfigurationPayloadLimit, target,
                     cancellationToken);
+            }
         }
 
         RemoveToFit(CreateShards(root), codec, leavingOff ? DiskCacheQuota.Off : target, removed, cancellationToken);
-        if (!leavingOff) return;
+        if (!leavingOff)
+        {
+            return;
+        }
+
         using (DiskCacheFileLease.Acquire(Path.Combine(root, ".lease"), cancellationToken))
+        {
             DiskCacheConfiguration.Write(root, codec.ConfigurationMagic, codec.ConfigurationPayloadLimit, target,
                 cancellationToken);
+        }
     }
 
     /// <summary>Clears a folder's entries without an instance, for example while it records Off.</summary>
@@ -221,7 +238,11 @@ internal sealed class BoundedDiskCache<T> where T : class
     {
         var root = Path.GetFullPath(directory);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Directory.Exists(root)) return;
+        if (!Directory.Exists(root))
+        {
+            return;
+        }
+
         ClearShards(CreateShards(root), codec, removed, cancellationToken);
     }
 
@@ -250,13 +271,25 @@ internal sealed class BoundedDiskCache<T> where T : class
     {
         var root = Path.GetFullPath(directory);
         long bytes = 0, count = 0;
-        if (!Directory.Exists(root)) return (bytes, count);
+        if (!Directory.Exists(root))
+        {
+            return (bytes, count);
+        }
+
         foreach (var shard in CreateShards(root))
         {
-            if (!Directory.Exists(shard.Directory)) continue;
+            if (!Directory.Exists(shard.Directory))
+            {
+                continue;
+            }
+
             foreach (var file in new DirectoryInfo(shard.Directory).EnumerateFiles())
             {
-                if (!TryParseEntryName(file.Name, codec, out _)) continue;
+                if (!TryParseEntryName(file.Name, codec, out _))
+                {
+                    continue;
+                }
+
                 bytes += file.Length;
                 count++;
             }
@@ -288,17 +321,33 @@ internal sealed class BoundedDiskCache<T> where T : class
         FileStream? lease = null;
         try
         {
-            if (ObserveConfiguration(cancellationToken).IsOff) return null;
+            if (ObserveConfiguration(cancellationToken).IsOff)
+            {
+                return null;
+            }
+
             EnsureDirectory(shard.Directory, cancellationToken);
             lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             // The second read is ordered after the lease: an Off published before this point is always seen.
             var quota = ObserveConfiguration(cancellationToken);
-            if (quota.IsOff) return null;
+            if (quota.IsOff)
+            {
+                return null;
+            }
+
             EnsureCatalog(shard, quota, cancellationToken);
             TrimOverQuota(shard, quota, cancellationToken);
             var value = ReadEntry(shard, key, quota, cancellationToken);
-            if (value is null) return null;
-            if (!NeedsTouch(shard, key.Value)) return value;
+            if (value is null)
+            {
+                return null;
+            }
+
+            if (!NeedsTouch(shard, key.Value))
+            {
+                return value;
+            }
+
             var epoch = BeginMutation(shard);
             Touch(shard, key.Value);
             CommitMutation(shard, epoch);
@@ -306,7 +355,11 @@ internal sealed class BoundedDiskCache<T> where T : class
         }
         catch (Exception error) when (IsStorageFailure(error))
         {
-            if (lease is not null) shard.Epoch = Guid.Empty;
+            if (lease is not null)
+            {
+                shard.Epoch = Guid.Empty;
+            }
+
             Volatile.Write(ref _lastError, error.Message);
             return null;
         }
@@ -324,7 +377,8 @@ internal sealed class BoundedDiskCache<T> where T : class
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
     public bool TryStore(DiskCacheKey key, T value, CancellationToken cancellationToken = default)
     {
-        return Store(key, value, cancellationToken) is DiskCacheStoreResult.Stored or DiskCacheStoreResult.AlreadyStored;
+        return Store(key, value, cancellationToken) is DiskCacheStoreResult.Stored
+            or DiskCacheStoreResult.AlreadyStored;
     }
 
     /// <summary>Stores a positive result and says why it was or was not saved.</summary>
@@ -343,31 +397,61 @@ internal sealed class BoundedDiskCache<T> where T : class
         ArgumentNullException.ThrowIfNull(value);
         cancellationToken.ThrowIfCancellationRequested();
         var length = _codec.GetLength(value);
-        if (length < _codec.MinimumLength || length > _codec.MaximumLength) return DiskCacheStoreResult.TooLarge;
+        if (length < _codec.MinimumLength || length > _codec.MaximumLength)
+        {
+            return DiskCacheStoreResult.TooLarge;
+        }
+
         var shard = GetShard(key);
         string? pending = null;
         FileStream? lease = null;
         try
         {
             var observed = ObserveConfiguration(cancellationToken);
-            if (observed.IsOff) return DiskCacheStoreResult.Off;
-            if (length > observed.ShardBytes) return DiskCacheStoreResult.TooLarge;
+            if (observed.IsOff)
+            {
+                return DiskCacheStoreResult.Off;
+            }
+
+            if (length > observed.ShardBytes)
+            {
+                return DiskCacheStoreResult.TooLarge;
+            }
+
             EnsureDirectory(shard.Directory, cancellationToken);
             lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             var quota = ObserveConfiguration(cancellationToken);
-            if (quota.IsOff) return DiskCacheStoreResult.Off;
-            if (length > quota.ShardBytes) return DiskCacheStoreResult.TooLarge;
+            if (quota.IsOff)
+            {
+                return DiskCacheStoreResult.Off;
+            }
+
+            if (length > quota.ShardBytes)
+            {
+                return DiskCacheStoreResult.TooLarge;
+            }
+
             EnsureCatalog(shard, quota, cancellationToken);
             TrimOverQuota(shard, quota, cancellationToken);
-            if (ReadEntry(shard, key, quota, cancellationToken) is not null) return DiskCacheStoreResult.AlreadyStored;
+            if (ReadEntry(shard, key, quota, cancellationToken) is not null)
+            {
+                return DiskCacheStoreResult.AlreadyStored;
+            }
+
             if (_policy.RefuseWhenFull &&
                 (shard.Bytes + length > quota.ShardBytes || shard.Count >= quota.ShardEntries))
+            {
                 return DiskCacheStoreResult.Full;
+            }
+
             var snapshot = _codec.Snapshot(value);
             cancellationToken.ThrowIfCancellationRequested();
             var epoch = BeginMutation(shard);
             if (!_policy.RefuseWhenFull)
+            {
                 Trim(shard, _codec, quota.ShardBytes - length, quota.ShardEntries - 1, null, cancellationToken);
+            }
+
             pending = Path.Combine(shard.Directory, ".pending-" + Guid.NewGuid().ToString("N") + ".tmp");
             _codec.Write(pending, key, snapshot, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
@@ -381,7 +465,11 @@ internal sealed class BoundedDiskCache<T> where T : class
         }
         catch (Exception error) when (IsStorageFailure(error))
         {
-            if (lease is not null) shard.Epoch = Guid.Empty;
+            if (lease is not null)
+            {
+                shard.Epoch = Guid.Empty;
+            }
+
             Volatile.Write(ref _lastError, error.Message);
             return DiskCacheStoreResult.Unavailable;
         }
@@ -433,12 +521,20 @@ internal sealed class BoundedDiskCache<T> where T : class
         var quota = ObserveConfiguration(cancellationToken);
         foreach (var shard in _shards)
         {
-            if (quota.IsOff) break;
+            if (quota.IsOff)
+            {
+                break;
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             EnsureDirectory(shard.Directory, cancellationToken);
             using var lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             quota = ObserveConfiguration(cancellationToken);
-            if (quota.IsOff) break;
+            if (quota.IsOff)
+            {
+                break;
+            }
+
             try
             {
                 EnsureCatalog(shard, quota, cancellationToken);
@@ -452,10 +548,17 @@ internal sealed class BoundedDiskCache<T> where T : class
 
             bytes += shard.Bytes;
             count += shard.Count;
-            if (IsFull(shard, quota)) full++;
+            if (IsFull(shard, quota))
+            {
+                full++;
+            }
         }
 
-        if (!quota.IsOff) return new DiskCacheUsage(quota, bytes, count, full);
+        if (!quota.IsOff)
+        {
+            return new DiskCacheUsage(quota, bytes, count, full);
+        }
+
         var listed = ListEntries(StoragePath, _codec);
         return new DiskCacheUsage(DiskCacheQuota.Off, listed.Bytes, listed.Count, 0);
     }
@@ -466,7 +569,11 @@ internal sealed class BoundedDiskCache<T> where T : class
     /// <returns>The display estimate used for Full and Nearly full.</returns>
     private static bool IsFull(DiskCacheShard shard, DiskCacheQuota quota)
     {
-        if (shard.Count >= quota.ShardEntries) return true;
+        if (shard.Count >= quota.ShardEntries)
+        {
+            return true;
+        }
+
         return shard.Count > 0 && quota.ShardBytes - shard.Bytes < shard.LargestEntry();
     }
 
@@ -513,7 +620,10 @@ internal sealed class BoundedDiskCache<T> where T : class
             cancellationToken.ThrowIfCancellationRequested();
             current = Path.Combine(current, segment);
             if (Directory.Exists(current) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+            {
                 throw new IOException("Disk cache directories cannot be filesystem links.");
+            }
+
             Directory.CreateDirectory(current);
         }
     }
@@ -533,16 +643,25 @@ internal sealed class BoundedDiskCache<T> where T : class
         if (File.Exists(path))
         {
             if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            {
                 throw new IOException("Disk cache configuration cannot be a filesystem link.");
+            }
+
             using var existing = new FileStream(path, FileMode.Open, FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete);
             cancellationToken.ThrowIfCancellationRequested();
             Span<byte> actual = stackalloc byte[DiskCacheConfiguration.Length];
             if (existing.Length != actual.Length)
+            {
                 throw new InvalidDataException("Disk cache configuration is invalid.");
+            }
+
             existing.ReadExactly(actual);
             if (!actual.SequenceEqual(expected))
+            {
                 throw new InvalidDataException("Disk cache configuration does not match its recorded quotas.");
+            }
+
             return;
         }
 
@@ -583,9 +702,17 @@ internal sealed class BoundedDiskCache<T> where T : class
             }
         }
 
-        if (!recorded.IsOff) RequireUsable(recorded, _codec);
+        if (!recorded.IsOff)
+        {
+            RequireUsable(recorded, _codec);
+        }
+
         var previous = Volatile.Read(ref _quota);
-        if (previous != recorded) Volatile.Write(ref _quota, recorded);
+        if (previous != recorded)
+        {
+            Volatile.Write(ref _quota, recorded);
+        }
+
         return recorded;
     }
 
@@ -594,14 +721,20 @@ internal sealed class BoundedDiskCache<T> where T : class
     private static void RequireUsable(DiskCacheQuota quota, IDiskCacheCodec<T> codec)
     {
         if (quota.Bytes < MetadataReserve + ShardCount * (long)codec.MinimumLength || quota.Entries < ShardCount)
+        {
             throw new InvalidDataException("Disk cache configuration records an unusable quota.");
+        }
     }
 
     /// <summary>Reuses clean metadata or recovers one bounded shard after an unobserved mutation.</summary>
     private void EnsureCatalog(DiskCacheShard shard, DiskCacheQuota quota, CancellationToken cancellationToken)
     {
         var (epoch, dirty) = ReadState(shard);
-        if (!dirty && epoch != Guid.Empty && shard.Epoch == epoch) return;
+        if (!dirty && epoch != Guid.Empty && shard.Epoch == epoch)
+        {
+            return;
+        }
+
         var next = BeginMutation(shard);
         Interlocked.Increment(ref _recoveryScans);
         ScanShard(shard, _codec, quota, null, cancellationToken);
@@ -635,7 +768,11 @@ internal sealed class BoundedDiskCache<T> where T : class
                 continue;
             }
 
-            if (!TryParseEntryName(name, codec, out var digest)) continue;
+            if (!TryParseEntryName(name, codec, out var digest))
+            {
+                continue;
+            }
+
             // Under Off every entry is removed by the ordered trim below, so a cancellation lands between files in use order.
             if ((file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length < codec.MinimumLength ||
                 (!quota.IsOff && file.Length > quota.ShardBytes) || file.Length > codec.MaximumLength)
@@ -647,7 +784,9 @@ internal sealed class BoundedDiskCache<T> where T : class
 
             shard.Set(digest, new DiskCacheEntry(file.Length, file.LastWriteTimeUtc.Ticks));
             if (shard.Count >= entryLimit || shard.Bytes >= byteLimit)
+            {
                 Trim(shard, codec, quota.ShardBytes, quota.ShardEntries, removed, cancellationToken);
+            }
         }
 
         Trim(shard, codec, quota.ShardBytes, quota.ShardEntries, removed, cancellationToken);
@@ -656,7 +795,11 @@ internal sealed class BoundedDiskCache<T> where T : class
     /// <summary>Trims a current catalog that a lowered record left over its quota.</summary>
     private void TrimOverQuota(DiskCacheShard shard, DiskCacheQuota quota, CancellationToken cancellationToken)
     {
-        if (shard.Bytes <= quota.ShardBytes && shard.Count <= quota.ShardEntries) return;
+        if (shard.Bytes <= quota.ShardBytes && shard.Count <= quota.ShardEntries)
+        {
+            return;
+        }
+
         var epoch = BeginMutation(shard);
         Trim(shard, _codec, quota.ShardBytes, quota.ShardEntries, null, cancellationToken);
         CommitMutation(shard, epoch);
@@ -690,7 +833,11 @@ internal sealed class BoundedDiskCache<T> where T : class
         {
             cancellationToken.ThrowIfCancellationRequested();
             var shard = shards[index];
-            if (planned[index] == 0 || !Directory.Exists(shard.Directory)) continue;
+            if (planned[index] == 0 || !Directory.Exists(shard.Directory))
+            {
+                continue;
+            }
+
             EnsureDirectory(shard.Directory, cancellationToken);
             using var lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             var epoch = BeginMutation(shard);
@@ -709,12 +856,21 @@ internal sealed class BoundedDiskCache<T> where T : class
         {
             cancellationToken.ThrowIfCancellationRequested();
             var shard = shards[index];
-            if (!Directory.Exists(shard.Directory)) continue;
+            if (!Directory.Exists(shard.Directory))
+            {
+                continue;
+            }
+
             EnsureDirectory(shard.Directory, cancellationToken);
             var entries = new List<(long Length, long LastUse, DiskCacheDigest Digest)>();
             foreach (var file in new DirectoryInfo(shard.Directory).EnumerateFiles())
+            {
                 if (TryParseEntryName(file.Name, codec, out var digest))
+                {
                     entries.Add((file.Length, file.LastWriteTimeUtc.Ticks, digest));
+                }
+            }
+
             entries.Sort(static (x, y) =>
             {
                 var time = x.LastUse.CompareTo(y.LastUse);
@@ -724,7 +880,11 @@ internal sealed class BoundedDiskCache<T> where T : class
             var remaining = entries.Count;
             foreach (var entry in entries)
             {
-                if (bytes <= quota.ShardBytes && remaining <= quota.ShardEntries) break;
+                if (bytes <= quota.ShardBytes && remaining <= quota.ShardEntries)
+                {
+                    break;
+                }
+
                 bytes -= entry.Length;
                 remaining--;
                 planned[index]++;
@@ -740,19 +900,30 @@ internal sealed class BoundedDiskCache<T> where T : class
     {
         long total = 0;
         if (removed is not null)
+        {
             foreach (var shard in shards)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (!Directory.Exists(shard.Directory)) continue;
+                if (!Directory.Exists(shard.Directory))
+                {
+                    continue;
+                }
+
                 EnsureDirectory(shard.Directory, cancellationToken);
                 total += new DirectoryInfo(shard.Directory).EnumerateFiles()
                     .Count(file => TryParseEntryName(file.Name, codec, out _));
             }
+        }
+
         long done = 0;
         foreach (var shard in shards)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!Directory.Exists(shard.Directory)) continue;
+            if (!Directory.Exists(shard.Directory))
+            {
+                continue;
+            }
+
             EnsureDirectory(shard.Directory, cancellationToken);
             using var lease = DiskCacheFileLease.Acquire(Path.Combine(shard.Directory, ".lease"), cancellationToken);
             var epoch = BeginMutation(shard);
@@ -766,7 +937,11 @@ internal sealed class BoundedDiskCache<T> where T : class
                     continue;
                 }
 
-                if (!TryParseEntryName(name, codec, out _)) continue;
+                if (!TryParseEntryName(name, codec, out _))
+                {
+                    continue;
+                }
+
                 File.Delete(path);
                 done++;
                 removed?.Invoke(done, Math.Max(total, done));
@@ -781,7 +956,11 @@ internal sealed class BoundedDiskCache<T> where T : class
     private T? ReadEntry(DiskCacheShard shard, DiskCacheKey key, DiskCacheQuota quota,
         CancellationToken cancellationToken)
     {
-        if (!shard.Entries.ContainsKey(key.Value)) return null;
+        if (!shard.Entries.ContainsKey(key.Value))
+        {
+            return null;
+        }
+
         var path = EntryPath(shard, key.Value);
         try
         {
@@ -807,13 +986,21 @@ internal sealed class BoundedDiskCache<T> where T : class
     private static void Trim(DiskCacheShard shard, IDiskCacheCodec<T> codec, long bytes, int entries, Action? removed,
         CancellationToken cancellationToken)
     {
-        if (shard.Bytes <= bytes && shard.Count <= entries) return;
+        if (shard.Bytes <= bytes && shard.Count <= entries)
+        {
+            return;
+        }
+
         var ordered = shard.OrderedByUse();
         var index = 0;
         while (shard.Bytes > bytes || shard.Count > entries)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (index >= ordered.Length) throw new InvalidDataException("Disk cache accounting is inconsistent.");
+            if (index >= ordered.Length)
+            {
+                throw new InvalidDataException("Disk cache accounting is inconsistent.");
+            }
+
             var oldest = ordered[index++].Key;
             File.Delete(EntryPath(shard, oldest, codec));
             shard.Remove(oldest);
@@ -824,7 +1011,11 @@ internal sealed class BoundedDiskCache<T> where T : class
     /// <summary>Whether a hit must rewrite its persisted use time under this format's recency resolution.</summary>
     private bool NeedsTouch(DiskCacheShard shard, DiskCacheDigest digest)
     {
-        if (_policy.RecencyResolution <= TimeSpan.Zero) return true;
+        if (_policy.RecencyResolution <= TimeSpan.Zero)
+        {
+            return true;
+        }
+
         return DateTime.UtcNow.Ticks - shard.Entries[digest].LastUse >= _policy.RecencyResolution.Ticks;
     }
 
@@ -859,10 +1050,17 @@ internal sealed class BoundedDiskCache<T> where T : class
     {
         var path = Path.Combine(shard.Directory, ".state");
         if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+        {
             return (Guid.Empty, true);
+        }
+
         using var stream = File.OpenRead(path);
         Span<byte> bytes = stackalloc byte[25];
-        if (stream.Length != bytes.Length) return (Guid.Empty, true);
+        if (stream.Length != bytes.Length)
+        {
+            return (Guid.Empty, true);
+        }
+
         stream.ReadExactly(bytes);
         return bytes[..8].SequenceEqual("MTSTATE1"u8) && bytes[24] <= 1
             ? (new Guid(bytes.Slice(8, 16)), bytes[24] != 0)

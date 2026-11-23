@@ -55,7 +55,8 @@ public sealed class BlendBillboardAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, document);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(6, clip.GetProperty("channels").GetArrayLength());
     }
@@ -241,7 +242,11 @@ public sealed class BlendBillboardAnimationTests
             ModelFidelityOutcome.Converted);
         var rows = EffectRows(plan);
         Assert.Equal(expectRow ? 1 : 0, rows.Count);
-        if (!expectRow) return;
+        if (!expectRow)
+        {
+            return;
+        }
+
         var row = rows[0];
         Assert.Equal("animation/camera-facing/1", row.FeatureId);
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardAnimatedBasis);
@@ -312,7 +317,11 @@ public sealed class BlendBillboardAnimationTests
     public void CompleteMatrixOnACameraFacingNodeIsAdmittedOnlyWhenItKeepsTheRestBasis(bool legacy, bool sheared)
     {
         var rest = Matrix4x4.CreateScale(2) * Matrix4x4.CreateRotationY(.25f) * Matrix4x4.CreateTranslation(1, 2, 3);
-        if (sheared) rest.M21 += .5f;
+        if (sheared)
+        {
+            rest.M21 += .5f;
+        }
+
         var matrixNode = legacy
             ? new SceneNode("facing", rest, meshIndex: 0,
                 presentation: new SceneNodePresentation(billboard: SceneBillboardMode.CameraPlane))
@@ -442,9 +451,11 @@ public sealed class BlendBillboardAnimationTests
                 lanes[8], lanes[9], lanes[10], lanes[11], lanes[12], lanes[13], lanes[14], lanes[15]);
             SceneNode node;
             if (vector.TryGetProperty("legacy", out var legacy))
+            {
                 node = new SceneNode(name!, Rest(),
                     presentation: new SceneNodePresentation(
                         billboard: Enum.Parse<SceneBillboardMode>(legacy.GetString()!)));
+            }
             else
             {
                 var billboard = Billboard(vector.GetProperty("billboard"));
@@ -537,11 +548,13 @@ public sealed class BlendBillboardAnimationTests
         Assert.Equal(0, pinned.Count % 16);
         for (var key = 0; key < pinned.Count / 16; key++)
         for (var component = 0; component < 16; component++)
+        {
             Assert.Equal(
                 BitConverter.SingleToInt32Bits(component is 12 or 13 or 14
                     ? perturbed[key * 16 + component]
                     : lanes[component]),
                 BitConverter.SingleToInt32Bits(pinned[key * 16 + component]));
+        }
 
         var free = Document([new SceneNode("free", rest, meshIndex: 0)], [clip]);
         Assert.Same(perturbed,
@@ -565,9 +578,13 @@ public sealed class BlendBillboardAnimationTests
         Assert.True(written.Length >= 32, "the window adds an interior sample");
         for (var key = 0; key < written.Length / 16; key++)
         for (var component = 0; component < 16; component++)
+        {
             if (component is not (12 or 13 or 14))
+            {
                 Assert.Equal(BitConverter.SingleToInt32Bits(lanes[component]),
                     BitConverter.SingleToInt32Bits(written[key * 16 + component]));
+            }
+        }
     }
 
     /// <summary>Plans a structurally validated document without a located Blender.</summary>

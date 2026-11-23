@@ -29,7 +29,10 @@ public sealed class ModelGltfIgnoredVertexColorTests
                      ModelGltfMaterials.PlanForWriter(document, 0, token),
                      ModelGltfMaterials.PlanForWriter(document, 0, false, token)
                  })
+        {
             Assert.Contains(plan.Limitations, row => row.ReasonCode == "material.vertex-color-routing-unavailable");
+        }
+
         Assert.True(ModelGltfMaterials.WritesUnitVertexColor(document, 0));
         Assert.False(ModelGltfMaterials.WritesUnitVertexColor(document, null));
     }
@@ -106,12 +109,15 @@ public sealed class ModelGltfIgnoredVertexColorTests
             Assert.All(colors, color => Assert.Equal(Vector4.One, color));
             Assert.Equal(BaseColor, Assert.Single(graph.LogicalMaterials).FindChannel("BaseColor")!.Value.Color);
             Assert.Contains(result.Fidelity.Rows, row => row.Target == Target &&
-                row.FeatureId == ModelGltfPrimitives.IgnoredColorFeatureId &&
-                row.Outcome == ModelFidelityOutcome.Dropped);
+                                                         row.FeatureId == ModelGltfPrimitives.IgnoredColorFeatureId &&
+                                                         row.Outcome == ModelFidelityOutcome.Dropped);
             if (primary)
+            {
                 Assert.Contains(result.Fidelity.Rows, row => row.Target == Target &&
-                    row.FeatureId == ModelGltfVertexColors.ShadingFeatureId &&
-                    row.ReasonCode == "colors.shading-ignored" && row.Outcome == ModelFidelityOutcome.Exact);
+                                                             row.FeatureId == ModelGltfVertexColors.ShadingFeatureId &&
+                                                             row.ReasonCode == "colors.shading-ignored" &&
+                                                             row.Outcome == ModelFidelityOutcome.Exact);
+            }
         }
         finally
         {
@@ -119,7 +125,11 @@ public sealed class ModelGltfIgnoredVertexColorTests
         }
 
         Assert.Equal(verticesBefore, primitive.Vertices);
-        if (primary) Assert.Equal(bytesBefore, primitive.Attributes[0].CopyContent());
+        if (primary)
+        {
+            Assert.Equal(bytesBefore, primitive.Attributes[0].CopyContent());
+        }
+
         Assert.Equal(SceneVertexColorSource.Ignore, document.Materials[0].RenderState!.VertexColorUse!.Source);
         var unaware = ModelGltfPrimitives.Apply(primitive, Target, 1, token);
         Assert.Contains(unaware.Primitive.Vertices, vertex => vertex.Color != Vector4.One);
@@ -130,7 +140,8 @@ public sealed class ModelGltfIgnoredVertexColorTests
     public void AlreadyNeutralColorsRemainExact()
     {
         var source = Primitive(false, SceneColorSpace.Linear);
-        var neutral = new ScenePrimitive("neutral", source.Vertices.Select(vertex => vertex with { Color = Vector4.One }),
+        var neutral = new ScenePrimitive("neutral",
+            source.Vertices.Select(vertex => vertex with { Color = Vector4.One }),
             source.Indices, 0);
         var result = ModelGltfPrimitives.Apply(Document(Ignore(), neutral), neutral, Target, 1, false, null,
             TestContext.Current.CancellationToken);
@@ -156,8 +167,11 @@ public sealed class ModelGltfIgnoredVertexColorTests
 
     /// <summary>Creates precisely the ignored-RGBA routing admitted for coordinated output.</summary>
     /// <returns>Unit scale and ordinary lighting with no vertex alpha contribution.</returns>
-    private static SceneVertexColorUse Ignore() => new(SceneVertexColorSource.Ignore,
-        SceneVertexLightingMode.EmissiveAmbientDiffuse, Vector4.One, false);
+    private static SceneVertexColorUse Ignore()
+    {
+        return new(SceneVertexColorSource.Ignore,
+            SceneVertexLightingMode.EmissiveAmbientDiffuse, Vector4.One, false);
+    }
 
     /// <summary>Creates one triangle, with primary colors or nonwhite legacy colors.</summary>
     /// <param name="primary">Whether the retained byte stream is explicitly selected.</param>
@@ -171,11 +185,18 @@ public sealed class ModelGltfIgnoredVertexColorTests
             new(Vector3.UnitX, Vector3.UnitZ, new Vector4(.1f, .2f, .3f, .4f), Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, new Vector4(1, .5f, .25f, 1), Vector2.UnitY)
         ];
-        if (!primary) return new ScenePrimitive("ignored", vertices, [0, 1, 2], 0);
+        if (!primary)
+        {
+            return new ScenePrimitive("ignored", vertices, [0, 1, 2], 0);
+        }
+
         return new ScenePrimitive("ignored", vertices, [0, 1, 2], 0)
         {
-            Attributes = [new SceneAttributeStream("colors", "fixture.vertex-color", SceneAttributeDomain.Vertex,
-                SceneAttributeComponentType.UInt8, 4, 3, Rgba, true, space, SceneValueProvenance.Authored)],
+            Attributes =
+            [
+                new SceneAttributeStream("colors", "fixture.vertex-color", SceneAttributeDomain.Vertex,
+                    SceneAttributeComponentType.UInt8, 4, 3, Rgba, true, space, SceneValueProvenance.Authored)
+            ],
             PrimaryColorAttributeIndex = 0
         };
     }

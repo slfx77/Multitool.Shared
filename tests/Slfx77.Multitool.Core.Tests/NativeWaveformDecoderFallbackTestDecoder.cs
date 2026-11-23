@@ -4,11 +4,14 @@ using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Supplies independently authored track samples and observable alignment/retirement to the actual decoded session.</summary>
+/// <summary>
+///     Supplies independently authored track samples and observable alignment/retirement to the actual decoded
+///     session.
+/// </summary>
 internal sealed class NativeWaveformDecoderFallbackTestDecoder : IDecodedMediaDecoder
 {
-    private readonly IReadOnlyDictionary<string, float[]> _samples;
     private readonly Action? _dispose;
+    private readonly IReadOnlyDictionary<string, float[]> _samples;
     private int _position;
 
     /// <summary>Retains fixed source metadata, initial occurrence and literal samples without source/player ownership.</summary>
@@ -25,12 +28,6 @@ internal sealed class NativeWaveformDecoderFallbackTestDecoder : IDecodedMediaDe
         _dispose = dispose;
     }
 
-    /// <summary>Gets the complete source metadata without inferring identifiers from native indexes.</summary>
-    public DecodedMediaDescription Description { get; }
-
-    /// <summary>Gets the current actual decoder occurrence after successful alignment.</summary>
-    public DecodedMediaTrackSelection Selection { get; private set; }
-
     /// <summary>Gets or sets a deliberate late alignment used to prove complete-origin refusal.</summary>
     internal TimeSpan SeekOffset { get; init; }
 
@@ -39,6 +36,12 @@ internal sealed class NativeWaveformDecoderFallbackTestDecoder : IDecodedMediaDe
 
     /// <summary>Gets the number of real decoder retirements.</summary>
     internal int DisposeCalls { get; private set; }
+
+    /// <summary>Gets the complete source metadata without inferring identifiers from native indexes.</summary>
+    public DecodedMediaDescription Description { get; }
+
+    /// <summary>Gets the current actual decoder occurrence after successful alignment.</summary>
+    public DecodedMediaTrackSelection Selection { get; private set; }
 
     /// <summary>Reports the absence of video without changing audio.</summary>
     /// <param name="cancellationToken">Cancels before reporting no frame.</param>

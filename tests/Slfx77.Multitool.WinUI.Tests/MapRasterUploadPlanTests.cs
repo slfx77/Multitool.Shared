@@ -6,7 +6,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Tests;
 
-/// <summary>Pins how each declared alpha mode reaches the GPU: converted, uploaded from the producer's array, or copied once.</summary>
+/// <summary>
+///     Pins how each declared alpha mode reaches the GPU: converted, uploaded from the producer's array, or copied
+///     once.
+/// </summary>
 /// <remarks>
 ///     The premultiplied value of the near miss is worked by hand with the conversion the native image controls share
 ///     (each color byte times alpha over 255, truncated): (200, 100, 50, 128) becomes (100, 50, 25, 128).

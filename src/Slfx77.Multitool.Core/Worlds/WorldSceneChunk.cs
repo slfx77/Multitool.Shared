@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 /// <remarks>
 ///     A chunk is built by the adapter when a view first needs it and may be cached by the adapter for the session, as
 ///     a renderer caches its per-cell placement lists. Collections are copied and bounded by <see cref="WorldLimits" />;
-///     the owning document checks legend ordinals and water planes through <see cref="WorldSceneDocument.ValidateChunk" />.
+///     the owning document checks legend ordinals and water planes through <see cref="WorldSceneDocument.ValidateChunk" />
+///     .
 /// </remarks>
 public sealed class WorldSceneChunk
 {

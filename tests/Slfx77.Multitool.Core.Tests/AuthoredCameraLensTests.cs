@@ -89,7 +89,10 @@ public sealed class AuthoredCameraLensTests
         }
     }
 
-    /// <summary>A missing perspective far plane remains infinite, while finite depth samples still recover actual rendered positions.</summary>
+    /// <summary>
+    ///     A missing perspective far plane remains infinite, while finite depth samples still recover actual rendered
+    ///     positions.
+    /// </summary>
     [Fact]
     public void InfinitePerspectiveDoesNotInventAFarPlane()
     {
@@ -111,7 +114,10 @@ public sealed class AuthoredCameraLensTests
         AssertClose(-2 * (float)near, recovered.Z);
     }
 
-    /// <summary>Authored fields retain the exact supplied doubles independently of compatibility rounding and viewport cropping.</summary>
+    /// <summary>
+    ///     Authored fields retain the exact supplied doubles independently of compatibility rounding and viewport
+    ///     cropping.
+    /// </summary>
     [Fact]
     public void SourceValuesRemainExact()
     {
@@ -130,7 +136,7 @@ public sealed class AuthoredCameraLensTests
         Assert.Equal((float)fieldOfView, perspective.VerticalExtent);
         Assert.Equal((float)near, perspective.Near);
         Assert.Equal((float)far, perspective.Far);
-        Assert.NotEqual(near, (double)perspective.Near);
+        Assert.NotEqual(near, perspective.Near);
         Assert.Null(perspective.AuthoredHorizontalHalfExtent);
         Assert.Null(perspective.AuthoredVerticalHalfExtent);
 

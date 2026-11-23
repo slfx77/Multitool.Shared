@@ -20,7 +20,9 @@ internal static class RawPngEncoder
     private const int CancellationBlockBytes = 16384;
     private static readonly byte[] Signature = [137, 80, 78, 71, 13, 10, 26, 10];
     private static readonly byte[] Ihdr = "IHDR"u8.ToArray();
+
     private static readonly byte[] Phys = "pHYs"u8.ToArray();
+
     // Preserve the former raw ImageSharp wrapper's default 96-dpi physical density, rounded to pixels/metre.
     // Exact ancillary parity is a differential qualification gate, not inferred from pixel equality.
     private static readonly byte[] PhysicalDensity = [0, 0, 14, 196, 0, 0, 14, 196, 1];
@@ -58,6 +60,7 @@ internal static class RawPngEncoder
         {
             throw new ArgumentException("The RGB buffer does not match the image dimensions.", nameof(pixels));
         }
+
         return EncodeCoreAsync(width, height, pixels, 3, destination, cancellationToken);
     }
 
@@ -75,6 +78,7 @@ internal static class RawPngEncoder
         {
             throw new ArgumentException("The RGBA16 array slice does not match the image description.", nameof(pixels));
         }
+
         return EncodeCoreAsync(image.Width, image.Height, pixels.AsMemory(), 8, destination, cancellationToken);
     }
 
@@ -100,15 +104,19 @@ internal static class RawPngEncoder
         {
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         }
+
         if (colorType is not (0 or 2 or 4 or 6) || bitDepth is not (8 or 16))
         {
-            throw new ArgumentOutOfRangeException(nameof(colorType), "Only direct eight/sixteen-bit PNG samples are admitted.");
+            throw new ArgumentOutOfRangeException(nameof(colorType),
+                "Only direct eight/sixteen-bit PNG samples are admitted.");
         }
+
         if (image.Width <= 0 || image.Height <= 0 || image.Frames.Count == 0 || image.BitsPerSample is not (8 or 16) ||
             (!image.HasAnimation && image.Frames.Count != 1))
         {
             throw new ArgumentException("The complete PNG sequence has no valid canvas.", nameof(image));
         }
+
         var expected = checked(image.Width * image.Height * 4 * (image.BitsPerSample / 8));
         foreach (var frame in image.Frames)
         {
@@ -117,11 +125,13 @@ internal static class RawPngEncoder
                 throw new ArgumentException("A frame does not cover the complete PNG canvas.", nameof(image));
             }
         }
+
         var animationFrames = image.Frames.Count - (image.AnimateRootFrame ? 0 : 1);
         if (image.HasAnimation && animationFrames == 0)
         {
             throw new ArgumentException("The animation has no animation frames.", nameof(image));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header, image.Width);
@@ -136,6 +146,7 @@ internal static class RawPngEncoder
         {
             await WriteChunkAsync(destination, Phys, PhysicalDensity, cancellationToken).ConfigureAwait(false);
         }
+
         var sequence = new ChunkSequence();
         if (image.HasAnimation)
         {
@@ -144,6 +155,7 @@ internal static class RawPngEncoder
             BinaryPrimitives.WriteUInt32BigEndian(control.AsSpan(4), image.RepeatCount);
             await WriteChunkAsync(destination, Actl, control, cancellationToken).ConfigureAwait(false);
         }
+
         for (var index = 0; index < image.Frames.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -160,6 +172,7 @@ internal static class RawPngEncoder
                 // intact and avoids changing later canvases when only root pixels were edited after decoding.
                 await WriteChunkAsync(destination, Fctl, control, cancellationToken).ConfigureAwait(false);
             }
+
             var channels = colorType switch { 0 => 1, 2 => 3, 4 => 2, _ => 4 };
             var bytesPerPixel = channels * (bitDepth / 8);
             var packed = new byte[checked(image.Width * bytesPerPixel)];
@@ -170,6 +183,7 @@ internal static class RawPngEncoder
                     return packed;
                 }, cancellationToken).ConfigureAwait(false);
         }
+
         await PngTransformMetadata.WriteAsync(image, colorType, bitDepth, destination, true, cancellationToken)
             .ConfigureAwait(false);
         await WriteChunkAsync(destination, Iend, ReadOnlyMemory<byte>.Empty, cancellationToken).ConfigureAwait(false);
@@ -189,14 +203,17 @@ internal static class RawPngEncoder
             {
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             for (var channel = 0; channel < 4; channel++)
             {
-                if (((colorType is 0 or 4) && (channel is 1 or 2)) || (channel == 3 && (colorType is 0 or 2)))
+                if ((colorType is 0 or 4 && channel is 1 or 2) || (channel == 3 && colorType is 0 or 2))
                 {
                     continue;
                 }
+
                 var index = checked(offset + (x * 4 + channel) * sourceBytes);
-                var sample = sourceBytes == 1 ? (ushort)(frame.Pixels[index] * 257)
+                var sample = sourceBytes == 1
+                    ? (ushort)(frame.Pixels[index] * 257)
                     : BinaryPrimitives.ReadUInt16LittleEndian(frame.Pixels.AsSpan(index, 2));
                 if (bitDepth == 16)
                 {
@@ -209,6 +226,7 @@ internal static class RawPngEncoder
                 }
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -218,7 +236,10 @@ internal static class RawPngEncoder
     {
         ArgumentNullException.ThrowIfNull(destination);
         if (!destination.CanWrite)
+        {
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header, width);
@@ -257,7 +278,7 @@ internal static class RawPngEncoder
         ZLibStream? compressor = null;
         try
         {
-            compressor = new ZLibStream(chunks, CompressionLevel.Optimal, leaveOpen: true);
+            compressor = new ZLibStream(chunks, CompressionLevel.Optimal, true);
             for (var row = 0; row < height; row++)
             {
                 var source = rowSource is null ? pixels.Slice(checked(row * rowBytes), rowBytes) : rowSource(row);
@@ -269,6 +290,7 @@ internal static class RawPngEncoder
                 {
                     PrepareRow(source, previous, filtered, bytesPerPixel, cancellationToken);
                 }
+
                 await compressor.WriteAsync(filtered, cancellationToken).ConfigureAwait(false);
             }
 
@@ -286,7 +308,10 @@ internal static class RawPngEncoder
             chunks.Abort();
             if (compressor is not null)
             {
-                try { await compressor.DisposeAsync().ConfigureAwait(false); }
+                try
+                {
+                    await compressor.DisposeAsync().ConfigureAwait(false);
+                }
                 catch (Exception cleanup)
                 {
                     throw new AggregateException("PNG encoding and compressor cleanup failed.", primary, cleanup);
@@ -297,7 +322,10 @@ internal static class RawPngEncoder
         }
     }
 
-    /// <summary>Applies PNG Paeth with the declared three- or four-byte pixel stride, retaining the previous row until filtering finishes.</summary>
+    /// <summary>
+    ///     Applies PNG Paeth with the declared three- or four-byte pixel stride, retaining the previous row until
+    ///     filtering finishes.
+    /// </summary>
     private static void PrepareRow(ReadOnlyMemory<byte> source, byte[] previous, byte[] filtered, int bytesPerPixel,
         CancellationToken cancellationToken)
     {
@@ -305,7 +333,11 @@ internal static class RawPngEncoder
         filtered[0] = 4;
         for (var offset = 0; offset < pixels.Length; offset++)
         {
-            if ((offset & (CancellationBlockBytes - 1)) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & (CancellationBlockBytes - 1)) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var left = offset < bytesPerPixel ? 0 : pixels[offset - bytesPerPixel];
             var above = previous[offset];
             var upperLeft = offset < bytesPerPixel ? 0 : previous[offset - bytesPerPixel];
@@ -337,6 +369,7 @@ internal static class RawPngEncoder
             {
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             var sample = pixels[offset ^ 1];
             var left = offset < 8 ? 0 : pixels[(offset - 8) ^ 1];
             var above = previous[offset];
@@ -351,9 +384,11 @@ internal static class RawPngEncoder
             {
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             previous[offset] = pixels[offset + 1];
             previous[offset + 1] = pixels[offset];
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -364,7 +399,11 @@ internal static class RawPngEncoder
         var leftDistance = Math.Abs(estimate - left);
         var aboveDistance = Math.Abs(estimate - above);
         var upperLeftDistance = Math.Abs(estimate - upperLeft);
-        if (leftDistance <= aboveDistance && leftDistance <= upperLeftDistance) return left;
+        if (leftDistance <= aboveDistance && leftDistance <= upperLeftDistance)
+        {
+            return left;
+        }
+
         return aboveDistance <= upperLeftDistance ? above : upperLeft;
     }
 
@@ -383,7 +422,11 @@ internal static class RawPngEncoder
     {
         var (header, trailer) = FrameChunk(type, data.Span, cancellationToken);
         await WriteOutputAsync(output, header, cancellationToken).ConfigureAwait(false);
-        if (!data.IsEmpty) await WriteOutputAsync(output, data, cancellationToken).ConfigureAwait(false);
+        if (!data.IsEmpty)
+        {
+            await WriteOutputAsync(output, data, cancellationToken).ConfigureAwait(false);
+        }
+
         await WriteOutputAsync(output, trailer, cancellationToken).ConfigureAwait(false);
     }
 
@@ -405,22 +448,11 @@ internal static class RawPngEncoder
         {
             return null;
         }
+
         var payload = new byte[checked(data.Length + 4)];
         BinaryPrimitives.WriteUInt32BigEndian(payload, sequence.Next());
         data.CopyTo(payload.AsSpan(4));
         return payload;
-    }
-
-    /// <summary>Owns only the checked fcTL/fdAT ordinal for one encoder invocation, with no external resource.</summary>
-    private sealed class ChunkSequence
-    {
-        private ulong _value;
-
-        /// <summary>Returns the next sequence number, rejecting an unrepresentable additional animation chunk.</summary>
-        internal uint Next()
-        {
-            return checked((uint)_value++);
-        }
     }
 
     /// <summary>Frames a PNG length/type and CRC using the existing reflected ISO3309 checksum polynomial.</summary>
@@ -443,7 +475,11 @@ internal static class RawPngEncoder
     {
         for (var offset = 0; offset < bytes.Length; offset++)
         {
-            if ((offset & (CancellationBlockBytes - 1)) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & (CancellationBlockBytes - 1)) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             crc = CrcTable[(crc ^ bytes[offset]) & 255] ^ (crc >> 8);
         }
 
@@ -459,43 +495,78 @@ internal static class RawPngEncoder
         {
             var crc = index;
             for (var bit = 0; bit < 8; bit++)
+            {
                 crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
+            }
+
             table[index] = crc;
         }
 
         return table;
     }
 
+    /// <summary>Owns only the checked fcTL/fdAT ordinal for one encoder invocation, with no external resource.</summary>
+    private sealed class ChunkSequence
+    {
+        private ulong _value;
+
+        /// <summary>Returns the next sequence number, rejecting an unrepresentable additional animation chunk.</summary>
+        internal uint Next()
+        {
+            return checked((uint)_value++);
+        }
+    }
+
     /// <summary>Segments one continuous zlib stream into bounded IDAT chunks, never owning the caller's stream.</summary>
-    private sealed class IdatStream(Stream output, int chunkBytes, CancellationToken operationCancellationToken,
+    private sealed class IdatStream(
+        Stream output,
+        int chunkBytes,
+        CancellationToken operationCancellationToken,
         ChunkSequence? animationSequence = null) : Stream
     {
         private readonly byte[] _buffer = new byte[chunkBytes];
-        private int _count;
         private bool _aborted;
+        private int _count;
 
         /// <summary>Reports that this compressed-chunk sink does not support reads.</summary>
         public override bool CanRead => false;
+
         /// <summary>Reports that PNG chunk output cannot be repositioned.</summary>
         public override bool CanSeek => false;
+
         /// <summary>Reports the write-only contract, including after abort when writes are discarded.</summary>
         public override bool CanWrite => true;
+
         /// <summary>Rejects length queries because this sink does not expose a seekable byte sequence.</summary>
         /// <exception cref="NotSupportedException">Always thrown.</exception>
         public override long Length => throw new NotSupportedException();
+
         /// <summary>Rejects both position queries and changes on the sequential chunk sink.</summary>
         /// <exception cref="NotSupportedException">Always thrown by either accessor.</exception>
-        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
 
         /// <summary>Discards compressor finalization after failure; it does not touch or close borrowed output.</summary>
-        internal void Abort() { _aborted = true; _count = 0; }
+        internal void Abort()
+        {
+            _aborted = true;
+            _count = 0;
+        }
 
         /// <summary>Writes only the final retained compressed bytes after successful compressor finalization.</summary>
         internal async ValueTask CompleteAsync()
         {
             operationCancellationToken.ThrowIfCancellationRequested();
-            if (_count == 0) return;
-            await WriteDataChunkAsync(output, _buffer.AsMemory(0, _count), animationSequence, operationCancellationToken).ConfigureAwait(false);
+            if (_count == 0)
+            {
+                return;
+            }
+
+            await WriteDataChunkAsync(output, _buffer.AsMemory(0, _count), animationSequence,
+                operationCancellationToken).ConfigureAwait(false);
             _count = 0;
         }
 
@@ -503,11 +574,17 @@ internal static class RawPngEncoder
         /// <param name="buffer">Compressed bytes, borrowed until this call returns.</param>
         /// <param name="offset">Start of the requested slice.</param>
         /// <param name="count">Number of compressed bytes to consume.</param>
-        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            Write(buffer.AsSpan(offset, count));
+        }
 
         /// <summary>Buffers compressed bytes and writes each full chunk synchronously; aborted output is discarded.</summary>
         /// <param name="buffer">Borrowed compressed bytes copied only into the fixed chunk buffer.</param>
-        /// <remarks>Observes operation cancellation before each copy and between physical chunk writes. Partial output is possible on failure.</remarks>
+        /// <remarks>
+        ///     Observes operation cancellation before each copy and between physical chunk writes. Partial output is possible
+        ///     on failure.
+        /// </remarks>
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             while (!_aborted && !buffer.IsEmpty)
@@ -517,7 +594,11 @@ internal static class RawPngEncoder
                 buffer[..count].CopyTo(_buffer.AsSpan(_count));
                 _count += count;
                 buffer = buffer[count..];
-                if (_count != _buffer.Length) continue;
+                if (_count != _buffer.Length)
+                {
+                    continue;
+                }
+
                 WriteDataChunk(output, _buffer, animationSequence, operationCancellationToken);
                 _count = 0;
             }
@@ -529,14 +610,20 @@ internal static class RawPngEncoder
         /// <param name="count">Number of compressed bytes to consume.</param>
         /// <param name="cancellationToken">Cancellation checked before each copy into the chunk buffer.</param>
         /// <returns>Completion after the slice is buffered or emitted, or discarded after abort.</returns>
-        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-            WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            return WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+        }
 
         /// <summary>Buffers compressed bytes and asynchronously emits full chunks without closing borrowed output.</summary>
         /// <param name="buffer">Compressed bytes that must remain stable until completion.</param>
-        /// <param name="cancellationToken">Checked with operation cancellation before each copy; physical output uses operation cancellation.</param>
+        /// <param name="cancellationToken">
+        ///     Checked with operation cancellation before each copy; physical output uses operation
+        ///     cancellation.
+        /// </param>
         /// <returns>Completion after all supplied bytes are buffered or emitted, or discarded after abort.</returns>
-        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer,
+            CancellationToken cancellationToken = default)
         {
             while (!_aborted && !buffer.IsEmpty)
             {
@@ -546,8 +633,13 @@ internal static class RawPngEncoder
                 buffer[..count].CopyTo(_buffer.AsMemory(_count));
                 _count += count;
                 buffer = buffer[count..];
-                if (_count != _buffer.Length) continue;
-                await WriteDataChunkAsync(output, _buffer, animationSequence, operationCancellationToken).ConfigureAwait(false);
+                if (_count != _buffer.Length)
+                {
+                    continue;
+                }
+
+                await WriteDataChunkAsync(output, _buffer, animationSequence, operationCancellationToken)
+                    .ConfigureAwait(false);
                 _count = 0;
             }
         }
@@ -557,7 +649,7 @@ internal static class RawPngEncoder
             CancellationToken cancellationToken)
         {
             var framed = FrameData(sequence, data, cancellationToken);
-            ReadOnlySpan<byte> payload = framed is null ? data : framed;
+            var payload = framed is null ? data : framed;
             var (header, trailer) = FrameChunk(sequence is null ? Idat : Fdat, payload, cancellationToken);
             output.Write(header);
             cancellationToken.ThrowIfCancellationRequested();
@@ -568,30 +660,54 @@ internal static class RawPngEncoder
         }
 
         /// <summary>Leaves pending bytes buffered; chunk boundaries are determined by capacity and explicit completion.</summary>
-        public override void Flush() { /* IDAT boundaries are size/finalization boundaries, not zlib flushes. */ }
+        public override void Flush()
+        {
+            /* IDAT boundaries are size/finalization boundaries, not zlib flushes. */
+        }
+
         /// <summary>Completes immediately without emitting a chunk or forwarding a flush.</summary>
         /// <param name="cancellationToken">Ignored because this operation performs no work.</param>
         /// <returns>An already completed task.</returns>
-        public override Task FlushAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public override Task FlushAsync(CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         /// <summary>Rejects reads from the write-only compressed-chunk sink.</summary>
         /// <param name="buffer">Unused destination.</param>
         /// <param name="offset">Unused destination offset.</param>
         /// <param name="count">Unused requested byte count.</param>
         /// <returns>No value; this operation always throws.</returns>
         /// <exception cref="NotSupportedException">Always thrown.</exception>
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Rejects repositioning of sequential PNG chunk output.</summary>
         /// <param name="offset">Unused seek offset.</param>
         /// <param name="origin">Unused seek origin.</param>
         /// <returns>No value; this operation always throws.</returns>
         /// <exception cref="NotSupportedException">Always thrown.</exception>
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Rejects resizing of the write-only compressed-chunk sink.</summary>
         /// <param name="value">Unused requested length.</param>
         /// <exception cref="NotSupportedException">Always thrown.</exception>
-        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Aborts pending compressed bytes and disposes this wrapper while leaving borrowed output open.</summary>
         /// <param name="disposing">Forwarded to the base stream disposal implementation.</param>
-        protected override void Dispose(bool disposing) { Abort(); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing)
+        {
+            Abort();
+            base.Dispose(disposing);
+        }
     }
 }

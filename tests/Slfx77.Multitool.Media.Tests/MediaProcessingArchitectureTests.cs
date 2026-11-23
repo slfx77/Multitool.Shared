@@ -33,6 +33,8 @@ public sealed class MediaProcessingArchitectureTests
         var forwarded = media.GetForwardedTypes();
         Assert.All(ProcessTypes, type => Assert.Contains(type, forwarded));
         foreach (var type in ProcessTypes)
+        {
             Assert.Same(type, Type.GetType($"{type.FullName}, {media.FullName}", true));
+        }
     }
 }

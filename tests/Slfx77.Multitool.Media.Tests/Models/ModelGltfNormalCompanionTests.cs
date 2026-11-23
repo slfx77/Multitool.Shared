@@ -57,7 +57,7 @@ public sealed class ModelGltfNormalCompanionTests
             Assert.NotSame(normal.Texture!.PrimaryImage, scalar.Texture.PrimaryImage);
             Assert.Equal(new Rgba32(11, 233, 33, 44), Pixel(normal.Texture.PrimaryImage.Content.Content.ToArray()));
             Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "material/source/specular-factor" &&
-                                                        row.Outcome == ModelFidelityOutcome.Degraded);
+                                                         row.Outcome == ModelFidelityOutcome.Degraded);
             Assert.Equal(0, result.Fidelity.PendingCount);
             Assert.Same(original, source.Materials[0]);
             Assert.Equal(3f, original.Source!.SpecularFactor);
@@ -125,7 +125,9 @@ public sealed class ModelGltfNormalCompanionTests
         Assert.Equal(source.SourceIdentity, result.Document.SourceIdentity);
         Assert.Equal(source.SourceProvenance, result.Document.SourceProvenance);
         for (var index = 0; index < originalImages.Length; index++)
+        {
             Assert.Equal(originalImages[index], source.Images[index].CopyContent());
+        }
     }
 
     /// <summary>
@@ -273,7 +275,8 @@ public sealed class ModelGltfNormalCompanionTests
         var scalarBytes = result.Document.Images[material.SpecularTexture!.Value.ImageIndex].CopyContent();
         Assert.Equal(16, scalarBytes[24]);
         using var scalar = Image.Load<Rgba64>(scalarBytes);
-        using var color = Image.Load<Rgba64>(result.Document.Images[material.SpecularColorTexture!.Value.ImageIndex].CopyContent());
+        using var color =
+            Image.Load<Rgba64>(result.Document.Images[material.SpecularColorTexture!.Value.ImageIndex].CopyContent());
         Assert.Equal((2, 1), (scalar.Width, scalar.Height));
         Assert.Equal(new Rgba64(19, 4097, 60003, 4097), scalar[0, 0]);
         Assert.Equal(new Rgba64(71, 8195, 40001, 8195), scalar[1, 0]);
@@ -298,7 +301,8 @@ public sealed class ModelGltfNormalCompanionTests
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<InvalidDataException>(() => ModelGltfScalarAlpha.Apply(plan, source, 7, token));
         Assert.Throws<InvalidDataException>(() => ModelGltfScalarAlpha.Apply(plan, source16, 15, token));
-        Assert.Equal(new byte[] { 19, 53, 107, 53 }, ModelGltfScalarAlpha.Apply(plan, source, 8, token).Pixels.ToArray());
+        Assert.Equal(new byte[] { 19, 53, 107, 53 },
+            ModelGltfScalarAlpha.Apply(plan, source, 8, token).Pixels.ToArray());
         var result16 = ModelGltfScalarAlpha.Apply(plan, source16, 16, token);
         Assert.Equal((ushort)4097, BinaryPrimitives.ReadUInt16LittleEndian(result16.Pixels.Span[6..]));
         Assert.Equal(wide.AsSpan(0, 6).ToArray(), result16.Pixels.Span[..6].ToArray());
@@ -337,8 +341,11 @@ public sealed class ModelGltfNormalCompanionTests
                 clampSpecular)
         };
         if (includeSpecularColor)
+        {
             layers.Add(Layer(SceneTextureLayerRole.SpecularColor, new SceneTextureBinding(1, 0),
                 SceneTextureChannel.Alpha));
+        }
+
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
         var state = new SceneRenderState(new SceneBlendState(replace, replace, false),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));

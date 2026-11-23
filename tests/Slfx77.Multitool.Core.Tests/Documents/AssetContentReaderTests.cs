@@ -273,7 +273,10 @@ public sealed class AssetContentReaderTests
         Assert.Equal(new byte[] { 1, 2 }, owned.Bytes.ToArray());
     }
 
-    /// <summary>An exact nested opener retains the existing dependency graph without opening the root source or losing occurrence identity.</summary>
+    /// <summary>
+    ///     An exact nested opener retains the existing dependency graph without opening the root source or losing
+    ///     occurrence identity.
+    /// </summary>
     [Fact]
     public async Task ExactOpenerReadsNestedOccurrenceUnderExistingInputLease()
     {
@@ -310,7 +313,10 @@ public sealed class AssetContentReaderTests
         Assert.Equal(1, rootSource.Disposals);
     }
 
-    /// <summary>Captured source cancellation rejects queued reads while retirement drains an admitted read before releasing its existing lease.</summary>
+    /// <summary>
+    ///     Captured source cancellation rejects queued reads while retirement drains an admitted read before releasing
+    ///     its existing lease.
+    /// </summary>
     [Fact]
     public async Task ExactOpenerSourceCancellationDrainsReadBeforeInputRetirement()
     {
@@ -319,7 +325,8 @@ public sealed class AssetContentReaderTests
         var source = new AssetContentReadTestSource(reference, token =>
             new AssetContentReadTestStream(32, ByteAt, false, token)
                 { ReadGate = gate.Task, DrainGateAfterCancellation = true });
-        using var sourceCancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        using var sourceCancellation =
+            CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await using var owner = new MediaInputOwner(source);
         await using var reader = new AssetContentReader(token => source.OpenReadAsync(reference, token),
             owner.AcquireLease(), reference, 32, sourceCancellation.Token);
@@ -351,7 +358,10 @@ public sealed class AssetContentReaderTests
         }
     }
 
-    /// <summary>Invalid exact-opener construction neither opens the input nor takes ownership of the caller's dependency lease.</summary>
+    /// <summary>
+    ///     Invalid exact-opener construction neither opens the input nor takes ownership of the caller's dependency
+    ///     lease.
+    /// </summary>
     [Fact]
     public async Task ExactOpenerConstructorRejectionLeavesLeaseWithCaller()
     {
@@ -366,7 +376,8 @@ public sealed class AssetContentReaderTests
         Assert.Throws<ArgumentNullException>(() => new AssetContentReader(null!, lease, reference, 32, sourceToken));
         Assert.Throws<ArgumentNullException>(() => new AssetContentReader(openRead, null!, reference, 32, sourceToken));
         Assert.Throws<ArgumentNullException>(() => new AssetContentReader(openRead, lease, null!, 32, sourceToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new AssetContentReader(openRead, lease, reference, -1, sourceToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new AssetContentReader(openRead, lease, reference, -1, sourceToken));
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(sourceToken);
         await canceled.CancelAsync();
         var failure = Assert.Throws<OperationCanceledException>(() =>
@@ -378,7 +389,10 @@ public sealed class AssetContentReaderTests
         Assert.Equal(1, source.Disposals);
     }
 
-    /// <summary>Failed final dependency retirement preserves the original error and retries that same lease without re-closing its drained stream.</summary>
+    /// <summary>
+    ///     Failed final dependency retirement preserves the original error and retries that same lease without re-closing
+    ///     its drained stream.
+    /// </summary>
     [Fact]
     public async Task FailedExactOpenerLeaseRetirementRemainsRetryable()
     {

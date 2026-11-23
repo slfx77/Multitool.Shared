@@ -22,7 +22,11 @@ public sealed class SceneQuaternionRuntimeChordTests
     {
         var first = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -.15f);
         var last = Quaternion.CreateFromAxisAngle(Vector3.UnitX, angle) * magnitude;
-        if (negate) last = -last;
+        if (negate)
+        {
+            last = -last;
+        }
+
         var original = last;
         var bound = SceneQuaternionComponentConversion.RawRuntimeChordError(first, last);
         var aligned = Quaternion.Dot(first, last) < 0 ? -last : last;
@@ -38,8 +42,10 @@ public sealed class SceneQuaternionRuntimeChordTests
                 var error = actual[lane] - reference;
                 squared += error * error;
             }
+
             Assert.InRange(Math.Sqrt(squared), 0, bound);
         }
+
         Assert.Equal(original, last);
     }
 
@@ -50,7 +56,8 @@ public sealed class SceneQuaternionRuntimeChordTests
         Assert.Throws<ArgumentException>(() =>
             SceneQuaternionComponentConversion.RawRuntimeChordError(default, Quaternion.Identity));
         Assert.Throws<ArgumentException>(() =>
-            SceneQuaternionComponentConversion.RawRuntimeChordError(new Quaternion(float.NaN, 0, 0, 1), Quaternion.Identity));
+            SceneQuaternionComponentConversion.RawRuntimeChordError(new Quaternion(float.NaN, 0, 0, 1),
+                Quaternion.Identity));
         Assert.Throws<NotSupportedException>(() =>
             SceneQuaternionComponentConversion.RawRuntimeChordError(Quaternion.Identity, Quaternion.Identity * 3));
     }

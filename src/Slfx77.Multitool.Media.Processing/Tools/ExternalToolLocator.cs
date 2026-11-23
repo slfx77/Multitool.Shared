@@ -35,18 +35,29 @@ public sealed class ExternalToolLocator
     {
         ArgumentNullException.ThrowIfNull(descriptor);
         if (!Enum.IsDefined(descriptor.VersionReaderProfile))
+        {
             throw new ArgumentException("The metadata reader profile is invalid.", nameof(descriptor));
+        }
+
         if (descriptor.MinimumVersion is not null &&
             descriptor.VersionReaderProfile == ExternalToolVersionReaderProfile.None)
+        {
             throw new ArgumentException("A minimum version requires a version metadata reader.", nameof(descriptor));
+        }
+
         ArgumentNullException.ThrowIfNull(descriptor.KnownInstallDirectories);
         options ??= new ExternalToolSearchOptions();
         var knownDirectories = options.KnownInstallDirectories ?? descriptor.KnownInstallDirectories;
         if (knownDirectories.Count > 256)
+        {
             throw new ArgumentException("Provide at most 256 known installation directories.", nameof(options));
+        }
+
         List<string> probed = [];
         if (options.ExplicitPath is { } selected)
+        {
             return ProbeSelection(descriptor, selected, ExternalToolSource.Explicit, probed);
+        }
 
         string? saved;
         try
@@ -60,7 +71,11 @@ public sealed class ExternalToolLocator
                 $"The shared {descriptor.DisplayName} setting could not be read: {error.Message}", probed);
         }
 
-        if (saved is not null) return ProbeSelection(descriptor, saved, ExternalToolSource.SavedSetting, probed);
+        if (saved is not null)
+        {
+            return ProbeSelection(descriptor, saved, ExternalToolSource.SavedSetting, probed);
+        }
+
         RecordProbe(probed, $"SavedSetting {descriptor.ToolId}: unset");
 
         ExternalToolLookup? rejected = null;
@@ -70,7 +85,11 @@ public sealed class ExternalToolLocator
             foreach (var directory in path.Split(Path.PathSeparator))
             {
                 var lookup = ProbeDirectory(descriptor, directory, ExternalToolSource.Path, probed);
-                if (lookup?.Status == ExternalToolLookupStatus.Found) return lookup;
+                if (lookup?.Status == ExternalToolLookupStatus.Found)
+                {
+                    return lookup;
+                }
+
                 rejected ??= lookup;
             }
         }
@@ -78,7 +97,11 @@ public sealed class ExternalToolLocator
         foreach (var directory in knownDirectories)
         {
             var lookup = ProbeDirectory(descriptor, directory, ExternalToolSource.KnownInstall, probed);
-            if (lookup?.Status == ExternalToolLookupStatus.Found) return lookup;
+            if (lookup?.Status == ExternalToolLookupStatus.Found)
+            {
+                return lookup;
+            }
+
             rejected ??= lookup;
         }
 
@@ -137,7 +160,11 @@ public sealed class ExternalToolLocator
             }
 
             var lookup = ProbeExecutable(descriptor, candidate, source, probed);
-            if (lookup.Status == ExternalToolLookupStatus.Found) return lookup;
+            if (lookup.Status == ExternalToolLookupStatus.Found)
+            {
+                return lookup;
+            }
+
             rejected ??= lookup;
         }
 
@@ -183,12 +210,18 @@ public sealed class ExternalToolLocator
 
         var location = new ExternalToolLocation(path, source, version);
         if (version is { Version: null })
+        {
             return Result(ExternalToolLookupStatus.VersionUnknown, location,
                 $"The {descriptor.DisplayName} version is unknown: {version.Detail}", probed);
+        }
+
         if (descriptor.MinimumVersion is { } minimum && CompareVersions(version!.Version!, minimum) < 0)
+        {
             return Result(ExternalToolLookupStatus.VersionTooOld, location,
                 $"{descriptor.DisplayName} {minimum} or newer is required; metadata reports {version.Version} at {path}.",
                 probed);
+        }
+
         RecordProbe(probed, $"{source} {path}: found (executable and configured metadata requirements only)");
         return Result(ExternalToolLookupStatus.Found, location, null, probed);
     }
@@ -198,7 +231,11 @@ public sealed class ExternalToolLocator
     {
         normalized = null;
         problem = "path must be nonempty and fully qualified";
-        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)) return false;
+        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
+        {
+            return false;
+        }
+
         try
         {
             normalized = Path.GetFullPath(path);
@@ -223,7 +260,11 @@ public sealed class ExternalToolLocator
     /// <summary>Bounds retained diagnostic text while preserving an explicit notice when evidence is truncated.</summary>
     private static void RecordProbe(List<string> probed, string entry)
     {
-        if (probed.Count > MaximumProbeEntries) return;
+        if (probed.Count > MaximumProbeEntries)
+        {
+            return;
+        }
+
         if (probed.Count == MaximumProbeEntries)
         {
             probed.Add("Further search evidence omitted after 4096 entries.");

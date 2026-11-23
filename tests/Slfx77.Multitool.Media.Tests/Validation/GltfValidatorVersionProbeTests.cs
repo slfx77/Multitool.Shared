@@ -113,7 +113,10 @@ public sealed class GltfValidatorVersionProbeTests
         Assert.Contains("did not exit within 2 s", lookup.Problem!, StringComparison.Ordinal);
         Assert.Equal($"Environment {fake}: probe failed", lookup.Probed[^1]);
         var processId = await GltfValidatorTestTree.WaitForProcessIdAsync(fake, TimeSpan.FromMilliseconds(500));
-        if (processId is { } id) GltfValidatorTestTree.AssertProcessEnded(id);
+        if (processId is { } id)
+        {
+            GltfValidatorTestTree.AssertProcessEnded(id);
+        }
     }
 
     /// <summary>Caller cancellation during a probe surfaces the caller's own token and ends the candidate.</summary>

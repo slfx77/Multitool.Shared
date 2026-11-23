@@ -45,38 +45,58 @@ public sealed class SceneHierarchyRuntimeContractionTests
                     AssertReferenceBits(before[lane], after[lane]);
                     Assert.InRange(after[lane].Error, 0, before[lane].Error);
                     var actual = pose.WorldMatrices.Span[node][lane / 4, lane % 4];
-                    Assert.InRange((double)actual, after[lane].LowInclusive, after[lane].HighInclusive);
+                    Assert.InRange(actual, after[lane].LowInclusive, after[lane].HighInclusive);
                 }
             }
         }
+
         // Rest has no clock or sampled channels, so the stored native matrices are constant over this entire window.
         Assert.Same(child, loose.Source.WorldMatrices[1]);
         Assert.Same(child, tight.Source.WorldMatrices[1]);
         Assert.Equal(admitted.NativeFrames.ToArray(), tight.Source.NativeFrames);
     }
 
-    /// <summary>Actual written factor images tighten the final skin comparison while retaining a deliberate destination displacement.</summary>
+    /// <summary>
+    ///     Actual written factor images tighten the final skin comparison while retaining a deliberate destination
+    ///     displacement.
+    /// </summary>
     [Fact]
     public void WrittenFactorContractionImprovesSkinBoundWithoutMutatingBorrowedMotion()
     {
         var token = TestContext.Current.CancellationToken;
         var evaluator = CreateSource(SceneGranny2Precision.Pc24, false);
         var source = SceneSourcePoseBounds.Enclose(evaluator, null, .25f, .375f, cancellationToken: token);
-        var factors = new[] { CreateFactor(new Vector3(1024, -512, 256)),
-            CreateFactor(new Vector3(16, 8, -4)), CreateFactor(new Vector3(48.125f, 24, -12)) };
-        var before = factors.Select(factor => Enumerable.Range(0, 3).Select(phase => factor.Motion.Phase(phase).ToArray()).ToArray()).ToArray();
+        var factors = new[]
+        {
+            CreateFactor(new Vector3(1024, -512, 256)),
+            CreateFactor(new Vector3(16, 8, -4)), CreateFactor(new Vector3(48.125f, 24, -12))
+        };
+        var before = factors.Select(factor =>
+            Enumerable.Range(0, 3).Select(phase => factor.Motion.Phase(phase).ToArray()).ToArray()).ToArray();
+
         // Keeps the same parent/child factor chain and borrowed graphs, changing only admitted runtime-image tightness.
         // <summary>Builds the same two-node parent/child factor chain while selecting original or widened runtime images and retaining the captured motion graphs.</summary>
         // <param name="wide">Whether to widen each factor image for the loose comparison.</param>
         // <returns>The destination nodes with unchanged factor order and parent relationship.</returns>
-        SceneHierarchyDestinationNode[] Destination(bool wide) =>
-        [
-            new(null, [wide ? Widen(factors[0].Image) : factors[0].Image], [factors[0].Motion]),
-            new(0, [wide ? Widen(factors[1].Image) : factors[1].Image, wide ? Widen(factors[2].Image) : factors[2].Image],
-                [factors[1].Motion, factors[2].Motion])
-        ];
-        var loose = SceneGranny2MotionComparison.TryCreate(source, [0, 1], Destination(true), null, 1000, _ => { }, token);
-        var tight = SceneGranny2MotionComparison.TryCreate(source, [0, 1], Destination(false), null, 1000, _ => { }, token);
+        SceneHierarchyDestinationNode[] Destination(bool wide)
+        {
+            return
+            [
+                new SceneHierarchyDestinationNode(null, [wide ? Widen(factors[0].Image) : factors[0].Image],
+                    [factors[0].Motion]),
+                new SceneHierarchyDestinationNode(0,
+                    [
+                        wide ? Widen(factors[1].Image) : factors[1].Image,
+                        wide ? Widen(factors[2].Image) : factors[2].Image
+                    ],
+                    [factors[1].Motion, factors[2].Motion])
+            ];
+        }
+
+        var loose = SceneGranny2MotionComparison.TryCreate(source, [0, 1], Destination(true), null, 1000, _ => { },
+            token);
+        var tight = SceneGranny2MotionComparison.TryCreate(source, [0, 1], Destination(false), null, 1000, _ => { },
+            token);
         Assert.NotNull(loose);
         Assert.NotNull(tight);
         var previous = loose.TryPrepareSkin(0, [1], [Matrix4x4.Identity], token);
@@ -93,13 +113,18 @@ public sealed class SceneHierarchyRuntimeContractionTests
         var actualSource = SceneGranny2SkinMath.TransformPosition(point, [0, 0, 0, 0], [255, 0, 0, 0],
             pose.GetSkinMatrices(0).ToArray(), token);
         var actualDestination = Vector3.Transform(point, Matrix4x4.CreateTranslation(1088.125f, -480, 240));
-        Assert.InRange((double)Vector3.Distance(actualSource, actualDestination), 0, newBound);
+        Assert.InRange(Vector3.Distance(actualSource, actualDestination), 0, newBound);
         for (var factor = 0; factor < factors.Length; factor++)
-            for (var phase = 0; phase < 3; phase++)
-                Assert.Equal(before[factor][phase], factors[factor].Motion.Phase(phase).ToArray());
+        for (var phase = 0; phase < 3; phase++)
+        {
+            Assert.Equal(before[factor][phase], factors[factor].Motion.Phase(phase).ToArray());
+        }
     }
 
-    /// <summary>Additional contraction work remains charged, and its exhaustion or cancellation never publishes a partial owner.</summary>
+    /// <summary>
+    ///     Additional contraction work remains charged, and its exhaustion or cancellation never publishes a partial
+    ///     owner.
+    /// </summary>
     [Fact]
     public void ThreePhaseContractionChargesAndCancellationRemainAtomic()
     {
@@ -119,8 +144,16 @@ public sealed class SceneHierarchyRuntimeContractionTests
         Assert.Equal(24, charged);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         charged = 0;
-        var canceled = Assert.Throws<OperationCanceledException>(() => published = SceneSourcePoseTaylor.TryCreate(source,
-            25, count => { charged += count; if (charged >= 10) cancellation.Cancel(); }, cancellation.Token));
+        var canceled = Assert.Throws<OperationCanceledException>(() => published = SceneSourcePoseTaylor.TryCreate(
+            source,
+            25, count =>
+            {
+                charged += count;
+                if (charged >= 10)
+                {
+                    cancellation.Cancel();
+                }
+            }, cancellation.Token));
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
         Assert.Null(published);
         Assert.Equal(10, charged);
@@ -153,9 +186,13 @@ public sealed class SceneHierarchyRuntimeContractionTests
         var actual = SceneGranny2SkinMath.TransformPosition(point, [0, 0, 0, 0], [255, 0, 0, 0],
             pose.GetSkinMatrices(0).ToArray(), token);
         Assert.Equal(new Vector3(1090, -476, 246), actual);
-        if (withOutput) actual *= new Vector3(2, 3, 4);
+        if (withOutput)
+        {
+            actual *= new Vector3(2, 3, 4);
+        }
+
         var expected = withOutput ? new Vector3(2180, -1428, 984) : new Vector3(1090, -476, 246);
-        Assert.InRange((double)Vector3.Distance(expected, actual), 0, bound);
+        Assert.InRange(Vector3.Distance(expected, actual), 0, bound);
     }
 
     /// <summary>Every executed product-image pass is charged before publication, including the optional root edge.</summary>
@@ -181,15 +218,23 @@ public sealed class SceneHierarchyRuntimeContractionTests
         Assert.Equal(required - 1, charged);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         charged = 0;
-        var canceled = Assert.Throws<OperationCanceledException>(() => published = SceneGranny2MotionComparison.TryCreate(
-            source, [1, 0], destination, output, required,
-            count => { charged += count; cancellation.Cancel(); }, cancellation.Token));
+        var canceled = Assert.Throws<OperationCanceledException>(() => published =
+            SceneGranny2MotionComparison.TryCreate(
+                source, [1, 0], destination, output, required,
+                count =>
+                {
+                    charged += count;
+                    cancellation.Cancel();
+                }, cancellation.Token));
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
         Assert.Null(published);
         Assert.Equal(withOutput ? 33 : 30, charged);
     }
 
-    /// <summary>Builds a native parent and scaled child, splitting the written child into ordered scale and translation factors.</summary>
+    /// <summary>
+    ///     Builds a native parent and scaled child, splitting the written child into ordered scale and translation
+    ///     factors.
+    /// </summary>
     /// <param name="withOutput">Whether to include a separate exact output scale.</param>
     /// <returns>The completed source, child-first compact destination and unchanged output context.</returns>
     private static (SceneSourcePoseEnclosure Source, SceneHierarchyDestinationNode[] Destination,
@@ -197,7 +242,8 @@ public sealed class SceneHierarchyRuntimeContractionTests
     {
         var token = TestContext.Current.CancellationToken;
         var parent = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(1024, -512, 256),
-            Quaternion.Identity, Matrix4x4.Identity), SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc24);
+                Quaternion.Identity, Matrix4x4.Identity), SceneGranny2TransformComponents.Translation,
+            SceneGranny2Precision.Pc24);
         var child = Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(64, 32, -16);
         var document = new ModelDocument("fixture", "runtime product order", [new SceneDefinition("scene", [0])],
             [new SceneNode("parent", parent, [1]), new SceneNode("child", child)], [],
@@ -214,20 +260,23 @@ public sealed class SceneHierarchyRuntimeContractionTests
             new(null, [root.Image], [root.Motion])
         ];
         var outputImage = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2, 3, 4));
-        return (source, destination, withOutput ? new SceneHierarchyOutputTransform(outputImage, outputImage, new double[16]) : null);
+        return (source, destination,
+            withOutput ? new SceneHierarchyOutputTransform(outputImage, outputImage, new double[16]) : null);
     }
 
     /// <summary>Builds a static native parent, ordinary child and identity-bound child palette with actual source dispatch.</summary>
-    /// <param name="precision">Native parent precision.</param><param name="rotated">Whether to amplify a nontrivial parent rotation.</param>
+    /// <param name="precision">Native parent precision.</param>
+    /// <param name="rotated">Whether to amplify a nontrivial parent rotation.</param>
     /// <returns>The validated native source evaluator.</returns>
     private static ScenePoseEvaluator CreateSource(SceneGranny2Precision precision, bool rotated)
     {
         var transform = new SceneGrannySrt(new Vector3(1024, -512, 256),
             rotated ? new Quaternion(.11f, -.23f, .37f, .89f) : Quaternion.Identity, Matrix4x4.Identity);
         var components = SceneGranny2TransformComponents.Translation |
-            (rotated ? SceneGranny2TransformComponents.Rotation : SceneGranny2TransformComponents.None);
+                         (rotated ? SceneGranny2TransformComponents.Rotation : SceneGranny2TransformComponents.None);
         var parent = new SceneGranny2Frame(transform, components, precision);
-        var child = rotated ? Matrix4x4.CreateScale(128, 64, 32) * Matrix4x4.CreateTranslation(64, 32, -16)
+        var child = rotated
+            ? Matrix4x4.CreateScale(128, 64, 32) * Matrix4x4.CreateTranslation(64, 32, -16)
             : Matrix4x4.CreateTranslation(64, 32, -16);
         var document = new ModelDocument("fixture", "early runtime images", [new SceneDefinition("scene", [0])],
             [new SceneNode("native parent", parent, [1]), new SceneNode("child", child)], [],
@@ -236,16 +285,23 @@ public sealed class SceneHierarchyRuntimeContractionTests
     }
 
     /// <summary>Provides independently known constant-world images while preserving all completed native source evidence.</summary>
-    /// <param name="source">The completed original rest owner.</param><param name="parent">Complete parent image.</param>
-    /// <param name="child">Complete child image, shared unchanged between both comparisons.</param><returns>A distinct immutable test owner.</returns>
+    /// <param name="source">The completed original rest owner.</param>
+    /// <param name="parent">Complete parent image.</param>
+    /// <param name="child">Complete child image, shared unchanged between both comparisons.</param>
+    /// <returns>A distinct immutable test owner.</returns>
     private static SceneSourcePoseEnclosure WithWorlds(SceneSourcePoseEnclosure source,
-        SceneAffineMatrixEnvelope parent, SceneAffineMatrixEnvelope child) =>
-        new(source.Document, source.AnimationIndex, source.StartSeconds, source.StopSeconds,
-            source.LocalMatrices.ToArray(), [parent, child], source.SkinMatrices.ToArray(), source.NativeFrames.ToArray(),
+        SceneAffineMatrixEnvelope parent, SceneAffineMatrixEnvelope child)
+    {
+        return new SceneSourcePoseEnclosure(source.Document, source.AnimationIndex, source.StartSeconds,
+            source.StopSeconds,
+            source.LocalMatrices.ToArray(), [parent, child], source.SkinMatrices.ToArray(),
+            source.NativeFrames.ToArray(),
             Enumerable.Range(0, source.Document.Nodes.Count).Select(source.GetParentIndex).ToArray());
+    }
 
     /// <summary>Creates a repeated-key written translation and obtains its complete native-profile factor image.</summary>
-    /// <param name="translation">The same stored value at both original keys.</param><returns>Independent admitted image and borrowed motion.</returns>
+    /// <param name="translation">The same stored value at both original keys.</param>
+    /// <returns>Independent admitted image and borrowed motion.</returns>
     private static (SceneAffineMatrixEnvelope Image, SceneTrsLocalMotion Motion) CreateFactor(Vector3 translation)
     {
         var token = TestContext.Current.CancellationToken;
@@ -261,19 +317,27 @@ public sealed class SceneHierarchyRuntimeContractionTests
                 (translation[axis], translation[axis]), false, out var image));
             lanes[12 + axis] = image;
         }
+
         return (new SceneAffineMatrixEnvelope(lanes), motion);
     }
 
     /// <summary>Widens a valid stored image without changing the exact affine border or its represented execution.</summary>
-    /// <param name="image">An independently completed finite image.</param><returns>A deliberately looser valid envelope.</returns>
-    private static SceneAffineMatrixEnvelope Widen(SceneAffineMatrixEnvelope image) =>
-        new(image.Components.Select((lane, index) => (index & 3) == 3 ? lane : Bound.FromBounds(lane.Low - 1, lane.High + 1)).ToArray());
+    /// <param name="image">An independently completed finite image.</param>
+    /// <returns>A deliberately looser valid envelope.</returns>
+    private static SceneAffineMatrixEnvelope Widen(SceneAffineMatrixEnvelope image)
+    {
+        return new SceneAffineMatrixEnvelope(image.Components
+            .Select((lane, index) => (index & 3) == 3 ? lane : Bound.FromBounds(lane.Low - 1, lane.High + 1))
+            .ToArray());
+    }
 
     /// <summary>Requires unchanged ideal-reference and derivative endpoint bits through the inherited error contraction.</summary>
-    /// <param name="before">The wider-runtime graph.</param><param name="after">The independently contracted graph.</param>
+    /// <param name="before">The wider-runtime graph.</param>
+    /// <param name="after">The independently contracted graph.</param>
     private static void AssertReferenceBits(Node before, Node after)
     {
-        foreach (var (original, actual) in new[] { (before.Value, after.Value), (before.First, after.First), (before.Second, after.Second) })
+        foreach (var (original, actual) in new[]
+                     { (before.Value, after.Value), (before.First, after.First), (before.Second, after.Second) })
         {
             Assert.Equal(BitConverter.DoubleToInt64Bits(original.Low), BitConverter.DoubleToInt64Bits(actual.Low));
             Assert.Equal(BitConverter.DoubleToInt64Bits(original.High), BitConverter.DoubleToInt64Bits(actual.High));

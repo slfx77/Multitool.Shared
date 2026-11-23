@@ -319,7 +319,7 @@ public sealed class ModelInfoOperationTests
     {
         await using var source = new ModelOutputTestSource();
         var input = Input(source);
-        var first = new ModelWriterContractTestWriter()
+        var first = new ModelWriterContractTestWriter
         {
             OnPlan = (_, _, _, _) => throw new NotSupportedException("Unsupported fixture material.")
         };

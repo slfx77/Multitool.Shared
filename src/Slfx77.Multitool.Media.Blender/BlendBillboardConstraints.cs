@@ -37,13 +37,19 @@ internal static class BlendBillboardConstraints
         if (billboard.Aim is not { } aim || billboard.Rigid is not { } rigid ||
             billboard.Front is not { } declaredFront || AxisOf(declaredFront) is not { } front ||
             (billboard.Reflection is { } reflection && AxisOf(reflection) is null))
+        {
             return BlendTypedBillboardKind.None;
+        }
+
         if (billboard.LockedAxis is { } locked)
         {
             if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Node)
+            {
                 return AxisOf(locked) is { } axis && axis.Axis != front.Axis
                     ? BlendTypedBillboardKind.NodeLocked
                     : BlendTypedBillboardKind.None;
+            }
+
             return billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document &&
                    billboard.Up is { } lockedUp && AxisOf(lockedUp) is { } upAxis && upAxis.Axis != front.Axis
                 ? BlendTypedBillboardKind.DocumentLocked
@@ -51,11 +57,17 @@ internal static class BlendBillboardConstraints
         }
 
         if (!rigid)
+        {
             return aim == SceneBillboardAim.CameraPlane
                 ? BlendTypedBillboardKind.PlaneMinimumArc
                 : BlendTypedBillboardKind.PositionMinimumArc;
+        }
+
         if (billboard.Up is not { } declaredUp || AxisOf(declaredUp) is not { } up || up.Axis == front.Axis)
+        {
             return BlendTypedBillboardKind.None;
+        }
+
         return (aim, billboard.Roll) switch
         {
             (SceneBillboardAim.CameraPlane, SceneBillboardRoll.NodeUp) => BlendTypedBillboardKind.PlaneNodeUp,
@@ -107,11 +119,17 @@ internal static class BlendBillboardConstraints
     internal static bool ReplacesRotation(SceneNode node, Matrix4x4 world)
     {
         if (node.Billboard is not { } billboard)
+        {
             return node.Presentation is { Billboard: not SceneBillboardMode.None };
+        }
+
         var kind = ExtendedKind(billboard);
         if (kind == BlendTypedBillboardKind.None)
+        {
             return Typed(billboard, world) is BlendBillboardConstraintKind.CopyRotation
                 or BlendBillboardConstraintKind.TrackTo;
+        }
+
         return !(billboard.UnfacedDistanceSquared > 0) && kind is
             BlendTypedBillboardKind.DocumentLocked or BlendTypedBillboardKind.PlaneCamera or
             BlendTypedBillboardKind.PositionCameraSwung or BlendTypedBillboardKind.PlaneFixedUp
@@ -129,15 +147,33 @@ internal static class BlendBillboardConstraints
     /// </returns>
     internal static BlendBillboardConstraintKind Typed(SceneBillboard billboard, Matrix4x4 world)
     {
-        if (RequiresFacingLowering(billboard)) return BlendBillboardConstraintKind.None;
-        if (billboard.Aim is not { } aim || billboard.Rigid is not { } rigid) return BlendBillboardConstraintKind.None;
+        if (RequiresFacingLowering(billboard))
+        {
+            return BlendBillboardConstraintKind.None;
+        }
+
+        if (billboard.Aim is not { } aim || billboard.Rigid is not { } rigid)
+        {
+            return BlendBillboardConstraintKind.None;
+        }
+
         if (billboard.Front is not { } declaredFront || billboard.Up is not { } declaredUp)
+        {
             return BlendBillboardConstraintKind.None;
+        }
+
         if (AxisOf(declaredFront) is not { } front || AxisOf(declaredUp) is not { } up)
+        {
             return BlendBillboardConstraintKind.None;
+        }
+
         if (billboard.LockedAxis is { } locked)
         {
-            if (!Matrix4x4.Invert(world, out var inverse)) return BlendBillboardConstraintKind.Undetermined;
+            if (!Matrix4x4.Invert(world, out var inverse))
+            {
+                return BlendBillboardConstraintKind.Undetermined;
+            }
+
             return AxisOf(Vector3.TransformNormal(locked, inverse)) is { } lockedAxis && lockedAxis.Axis != front.Axis
                 ? BlendBillboardConstraintKind.LockedTrack
                 : BlendBillboardConstraintKind.None;
@@ -145,7 +181,11 @@ internal static class BlendBillboardConstraints
 
         if (aim == SceneBillboardAim.CameraPosition && rigid)
         {
-            if (billboard.Roll is null) return BlendBillboardConstraintKind.None;
+            if (billboard.Roll is null)
+            {
+                return BlendBillboardConstraintKind.None;
+            }
+
             return up.Sign < 0 || up.Axis == front.Axis
                 ? BlendBillboardConstraintKind.DampedTrack
                 : BlendBillboardConstraintKind.TrackTo;
@@ -167,9 +207,9 @@ internal static class BlendBillboardConstraints
     internal static bool MayLockTrack(SceneBillboard billboard, Matrix4x4 world)
     {
         return ExtendedKind(billboard) == BlendTypedBillboardKind.NodeLocked ||
-               ExtendedKind(billboard) == BlendTypedBillboardKind.None &&
-               Typed(billboard, world) is BlendBillboardConstraintKind.LockedTrack
-                   or BlendBillboardConstraintKind.Undetermined;
+               (ExtendedKind(billboard) == BlendTypedBillboardKind.None &&
+                Typed(billboard, world) is BlendBillboardConstraintKind.LockedTrack
+                    or BlendBillboardConstraintKind.Undetermined);
     }
 
     /// <summary>
@@ -181,13 +221,20 @@ internal static class BlendBillboardConstraints
     internal static (int Axis, int Sign)? AxisOf(Vector3 direction)
     {
         var length = direction.Length();
-        if (!(length > 0) || !float.IsFinite(length)) return null;
+        if (!(length > 0) || !float.IsFinite(length))
+        {
+            return null;
+        }
+
         var unit = direction / length;
         var components = new[] { unit.X, unit.Y, unit.Z };
         for (var axis = 0; axis < 3; axis++)
         {
             var others = Enumerable.Range(0, 3).Where(other => other != axis).Max(other => Math.Abs(components[other]));
-            if (others <= 1e-6f) return (axis, components[axis] > 0 ? 1 : -1);
+            if (others <= 1e-6f)
+            {
+                return (axis, components[axis] > 0 ? 1 : -1);
+            }
         }
 
         return null;

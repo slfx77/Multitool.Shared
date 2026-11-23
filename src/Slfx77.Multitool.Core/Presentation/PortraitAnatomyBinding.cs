@@ -49,24 +49,39 @@ public sealed class PortraitAnatomyBinding
         RequireNode(upperLipNodeIndex, document.Nodes.Count, nameof(upperLipNodeIndex));
         RequireNode(lowerLipNodeIndex, document.Nodes.Count, nameof(lowerLipNodeIndex));
         if (regionNodeIndices.Count == 0)
+        {
             throw new ArgumentException("A portrait region requires explicit source nodes.", nameof(regionNodeIndices));
+        }
+
         if ((uint)regionNodeIndices.Count > (uint)document.Nodes.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(regionNodeIndices),
                 "The portrait region exceeds the document's node count.");
+        }
+
         var selected = new HashSet<int>();
         var region = new List<int>();
         var visited = 0;
         foreach (var node in regionNodeIndices)
         {
             if (visited++ == document.Nodes.Count)
+            {
                 throw new ArgumentOutOfRangeException(nameof(regionNodeIndices),
                     "The portrait region exceeds the document's node count.");
+            }
+
             RequireNode(node, document.Nodes.Count, nameof(regionNodeIndices));
-            if (selected.Add(node)) region.Add(node);
+            if (selected.Add(node))
+            {
+                region.Add(node);
+            }
         }
 
         if (region.Count == 0)
+        {
             throw new ArgumentException("A portrait region requires explicit source nodes.", nameof(regionNodeIndices));
+        }
+
         _document = document;
         _headNodeIndex = headNodeIndex;
         _leftEyeNodeIndex = leftEyeNodeIndex;
@@ -137,8 +152,15 @@ public sealed class PortraitAnatomyBinding
         ArgumentNullException.ThrowIfNull(pose);
         cancellationToken.ThrowIfCancellationRequested();
         if (!ReferenceEquals(pose.Document, _document))
+        {
             throw new ArgumentException("The portrait binding belongs to another source document.", nameof(pose));
-        if (!pose.HasPose) throw new InvalidOperationException("Portrait measurement requires a published pose.");
+        }
+
+        if (!pose.HasPose)
+        {
+            throw new InvalidOperationException("Portrait measurement requires a published pose.");
+        }
+
         var world = pose.WorldMatrices.Span;
         var left = world[_leftEyeNodeIndex].Translation;
         var right = world[_rightEyeNodeIndex].Translation;
@@ -150,7 +172,10 @@ public sealed class PortraitAnatomyBinding
         var facing = Unit(Vector3.Cross(Unit(left - right), up));
         var headToFace = Unit(anchor - world[_headNodeIndex].Translation);
         if (Vector3.Dot(facing, headToFace) <= 0)
+        {
             throw new InvalidDataException("The authored portrait face axes point inward from the head.");
+        }
+
         return (PortraitRegion.FromPose(pose, anchor, RegionNodeIndices, facing, up, cancellationToken), facing, up);
     }
 
@@ -161,7 +186,10 @@ public sealed class PortraitAnatomyBinding
     /// <exception cref="ArgumentOutOfRangeException">The index is negative or at least the document's node count.</exception>
     private static void RequireNode(int nodeIndex, int nodeCount, string parameterName)
     {
-        if ((uint)nodeIndex >= (uint)nodeCount) throw new ArgumentOutOfRangeException(parameterName);
+        if ((uint)nodeIndex >= (uint)nodeCount)
+        {
+            throw new ArgumentOutOfRangeException(parameterName);
+        }
     }
 
     /// <summary>Normalizes finite nonzero landmark directions without overflowing intermediate float lengths.</summary>
@@ -172,8 +200,11 @@ public sealed class PortraitAnatomyBinding
     {
         var length = Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y + (double)value.Z * value.Z);
         if (!double.IsFinite(length) || length <= 1e-8)
+        {
             throw new InvalidDataException(
                 "The authored portrait anchors do not define a finite anatomical direction.");
+        }
+
         return new Vector3((float)(value.X / length), (float)(value.Y / length), (float)(value.Z / length));
     }
 }

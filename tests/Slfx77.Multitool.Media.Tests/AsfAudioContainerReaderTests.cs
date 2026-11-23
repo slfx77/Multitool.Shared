@@ -19,7 +19,8 @@ public sealed class AsfAudioContainerReaderTests
             [AsfAudioContainerTestStream.FileProperties(), AsfAudioContainerTestStream.StreamProperties(audio)]);
         using var source = new AsfAudioContainerTestStream(bytes);
 
-        var info = await AsfAudioContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await AsfAudioContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         if (audio)
         {
@@ -31,6 +32,7 @@ public sealed class AsfAudioContainerReaderTests
         {
             Assert.Null(info);
         }
+
         Assert.Equal(0, source.Observations.Cursor);
         Assert.Equal(0, source.Observations.Disposals);
     }
@@ -61,7 +63,7 @@ public sealed class AsfAudioContainerReaderTests
         const long payload = (long)int.MaxValue + 12345;
         const long suffix = 65541;
         var total = prefix.LongLength + payload + suffix;
-        BinaryPrimitives.WriteUInt64LittleEndian(prefix.AsSpan(246), (ulong)(50 + payload));
+        BinaryPrimitives.WriteUInt64LittleEndian(prefix.AsSpan(246), 50 + payload);
         using var source = new AsfAudioContainerTestStream(total, (0, prefix), (total - 1, [0x81]));
 
         var info = await AsfAudioContainerReader.ReadAsync(source, total, TestContext.Current.CancellationToken);
@@ -86,11 +88,14 @@ public sealed class AsfAudioContainerReaderTests
     public async Task ForwardOnlySourcesDrainAllAdmittedBytes(int fragment)
     {
         var bytes = AsfAudioContainerTestStream.Build(
-            [AsfAudioContainerTestStream.UnknownObject(70003), AsfAudioContainerTestStream.FileProperties(),
-                AsfAudioContainerTestStream.StreamProperties()], 131073, new byte[65541]);
-        using var source = new AsfAudioContainerTestStream(bytes, seekable: false, fragment: fragment);
+        [
+            AsfAudioContainerTestStream.UnknownObject(70003), AsfAudioContainerTestStream.FileProperties(),
+            AsfAudioContainerTestStream.StreamProperties()
+        ], 131073, new byte[65541]);
+        using var source = new AsfAudioContainerTestStream(bytes, false, fragment);
 
-        var info = await AsfAudioContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await AsfAudioContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(info);
         Assert.Equal(2d, info.DurationSeconds);
@@ -142,13 +147,14 @@ public sealed class AsfAudioContainerReaderTests
         var bytes = AsfAudioContainerTestStream.Malformed(kind);
         foreach (var seekable in new[] { false, true })
         {
-            using var source = new AsfAudioContainerTestStream(bytes, seekable, fragment: 3);
+            using var source = new AsfAudioContainerTestStream(bytes, seekable, 3);
             Assert.Null(await AsfAudioContainerReader.ReadAsync(source,
                 cancellationToken: TestContext.Current.CancellationToken));
             if (seekable)
             {
                 Assert.Equal(0, source.Observations.Cursor);
             }
+
             Assert.Equal(0, source.Observations.Disposals);
         }
     }
@@ -197,6 +203,7 @@ public sealed class AsfAudioContainerReaderTests
             Assert.Null(await AsfAudioContainerReader.ReadAsync(source,
                 cancellationToken: TestContext.Current.CancellationToken));
         }
+
         Assert.Equal(0, source.Observations.Cursor);
         Assert.Equal(0, source.Observations.Disposals);
     }
@@ -210,7 +217,8 @@ public sealed class AsfAudioContainerReaderTests
             [AsfAudioContainerTestStream.FileProperties(playTicks: 0), AsfAudioContainerTestStream.StreamProperties()]);
         using var source = new AsfAudioContainerTestStream(bytes);
 
-        var info = await AsfAudioContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await AsfAudioContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(info);
         Assert.Null(info.DurationSeconds);
@@ -229,12 +237,15 @@ public sealed class AsfAudioContainerReaderTests
         double expected)
     {
         var bytes = AsfAudioContainerTestStream.Build(
-            [AsfAudioContainerTestStream.FileProperties(packets: 0),
-                AsfAudioContainerTestStream.FileProperties(3, laterPlay, laterPreroll, 42),
-                AsfAudioContainerTestStream.StreamProperties()]);
+        [
+            AsfAudioContainerTestStream.FileProperties(0),
+            AsfAudioContainerTestStream.FileProperties(3, laterPlay, laterPreroll, 42),
+            AsfAudioContainerTestStream.StreamProperties()
+        ]);
         using var source = new AsfAudioContainerTestStream(bytes);
 
-        var info = await AsfAudioContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await AsfAudioContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(info);
         Assert.Equal(expected, info.DurationSeconds);
@@ -250,8 +261,10 @@ public sealed class AsfAudioContainerReaderTests
     {
         var first = AsfAudioContainerTestStream.FileProperties();
         var bytes = AsfAudioContainerTestStream.Build(
-            [first, AsfAudioContainerTestStream.FileProperties(packets: 3, identitySeed: 42),
-                AsfAudioContainerTestStream.StreamProperties()]);
+        [
+            first, AsfAudioContainerTestStream.FileProperties(3, identitySeed: 42),
+            AsfAudioContainerTestStream.StreamProperties()
+        ]);
         const int data = 334;
         if (identity)
         {
@@ -261,6 +274,7 @@ public sealed class AsfAudioContainerReaderTests
         {
             BinaryPrimitives.WriteUInt64LittleEndian(bytes.AsSpan(data + 40), 1);
         }
+
         using var source = new AsfAudioContainerTestStream(bytes);
 
         Assert.Null(await AsfAudioContainerReader.ReadAsync(source,
@@ -278,7 +292,8 @@ public sealed class AsfAudioContainerReaderTests
             [file, AsfAudioContainerTestStream.StreamProperties()], suffix: [255, 0, 1, 2, 3]);
         using var source = new AsfAudioContainerTestStream(bytes);
 
-        var info = await AsfAudioContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await AsfAudioContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(info);
         Assert.Equal(bytes.Length, info.TotalLength);
@@ -292,18 +307,22 @@ public sealed class AsfAudioContainerReaderTests
     [InlineData(true)]
     public async Task EmbeddedCursorsAreRestored(bool malformed)
     {
-        var original = malformed ? AsfAudioContainerTestStream.Malformed("header-guid") : AsfAudioContainerTestStream.Build();
+        var original = malformed
+            ? AsfAudioContainerTestStream.Malformed("header-guid")
+            : AsfAudioContainerTestStream.Build();
         var bytes = new byte[original.Length + 3];
         original.CopyTo(bytes, 3);
         using var source = new AsfAudioContainerTestStream(bytes) { Position = 3 };
 
-        var info = await AsfAudioContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await AsfAudioContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(malformed, info == null);
         if (info != null)
         {
             Assert.Equal(original.Length, info.TotalLength);
         }
+
         Assert.Equal(3, source.Observations.Cursor);
         Assert.Equal(0, source.Observations.Disposals);
     }
@@ -352,7 +371,7 @@ public sealed class AsfAudioContainerReaderTests
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var bytes = AsfAudioContainerTestStream.Build(payloadBytes: 500, suffix: new byte[100]);
-        using var source = new AsfAudioContainerTestStream(bytes, seekable: false, fragment: 3);
+        using var source = new AsfAudioContainerTestStream(bytes, false, 3);
         source.Observations.AfterRead = () =>
         {
             if (atEof ? source.Observations.EofReads > 0 : source.Observations.BytesRead > 280)
@@ -370,7 +389,10 @@ public sealed class AsfAudioContainerReaderTests
         Assert.Equal(0, source.Observations.Disposals);
     }
 
-    /// <summary>Geometry changes during headers, skips, final-byte reads or EOF are transport failures rather than admitted metadata.</summary>
+    /// <summary>
+    ///     Geometry changes during headers, skips, final-byte reads or EOF are transport failures rather than admitted
+    ///     metadata.
+    /// </summary>
     /// <param name="phase">The source operation that changes reported geometry.</param>
     /// <returns>Completion after original-cursor restoration and input-change rejection.</returns>
     [Theory]
@@ -385,9 +407,9 @@ public sealed class AsfAudioContainerReaderTests
         var changed = false;
         observations.AfterRead = () =>
         {
-            if (!changed && (phase == "header" && observations.BytesRead >= 30
-                             || phase == "endpoint" && observations.BytesRead >= 279
-                             || phase == "eof" && observations.EofReads > 0))
+            if (!changed && ((phase == "header" && observations.BytesRead >= 30)
+                             || (phase == "endpoint" && observations.BytesRead >= 279)
+                             || (phase == "eof" && observations.EofReads > 0)))
             {
                 changed = true;
                 observations.ReportedLength++;
@@ -432,10 +454,12 @@ public sealed class AsfAudioContainerReaderTests
                 await Assert.ThrowsAsync<InvalidDataException>(() => AsfAudioContainerReader.ReadAsync(
                     source, bytes.Length + delta, TestContext.Current.CancellationToken));
             }
+
             if (seekable)
             {
                 Assert.Equal(0, source.Observations.Cursor);
             }
+
             Assert.Equal(0, source.Observations.Disposals);
         }
     }
@@ -448,7 +472,8 @@ public sealed class AsfAudioContainerReaderTests
         var bytes = AsfAudioContainerTestStream.Build(payloadBytes: 70001, suffix: new byte[100]);
         using var source = new AsfAudioContainerTestStream(bytes, fragment: 127, supportsLength: false);
 
-        var info = await AsfAudioContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await AsfAudioContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(info);
         Assert.Equal(bytes.Length, source.Observations.BytesRead);
@@ -477,6 +502,7 @@ public sealed class AsfAudioContainerReaderTests
         {
             Assert.Equal(0, source.Observations.Cursor);
         }
+
         Assert.Equal(0, source.Observations.Disposals);
     }
 }

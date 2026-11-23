@@ -11,9 +11,16 @@ public sealed class ModelSourceClassification
     public ModelSourceClassification(string elementIdentity, ModelSourceCoverageKind kind, string? reason = null)
     {
         ModelSourceGuard.Text(elementIdentity, nameof(elementIdentity), 4096);
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(kind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         if (reason is not null || kind != ModelSourceCoverageKind.Typed)
+        {
             ModelSourceGuard.Text(reason, nameof(reason), 4096);
+        }
+
         ElementIdentity = elementIdentity;
         Kind = kind;
         Reason = reason;

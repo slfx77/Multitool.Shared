@@ -47,7 +47,10 @@ internal static class ModelGltfWinding
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (indices.Count % 3 != 0)
+        {
             throw new InvalidDataException("Winding conversion requires complete triangle triples.");
+        }
+
         for (var offset = 0; offset < indices.Count; offset += 3)
         {
             cancellationToken.ThrowIfCancellationRequested();

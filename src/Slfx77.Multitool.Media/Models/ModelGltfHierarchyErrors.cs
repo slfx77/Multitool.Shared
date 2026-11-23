@@ -28,8 +28,10 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     /// <param name="output">The unchanged source and destination output context.</param>
     /// <param name="token">Cancels hierarchy and geometry traversal.</param>
     internal void Accumulate(ModelGltfHierarchyGeometry geometry, SceneHierarchyConversionNode[] nodes,
-        SceneHierarchyOutputTransform output, CancellationToken token) =>
+        SceneHierarchyOutputTransform output, CancellationToken token)
+    {
         AccumulateChecked(geometry, nodes, output, null, token);
+    }
 
     /// <summary>Propagates hierarchy and geometry while allowing an already excessive node bound to end the attempt early.</summary>
     /// <param name="geometry">Prepared selected geometry, retaining its existing traversal order.</param>
@@ -37,7 +39,10 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     /// <param name="output">The unchanged source and destination output context.</param>
     /// <param name="token">Cancels hierarchy and geometry traversal.</param>
     /// <param name="validateNode">Optional synchronous admission check after geometry updates the indicated compact node.</param>
-    /// <remarks>A callback failure leaves partial scratch evidence for the caller to discard; no admitted result is merged here.</remarks>
+    /// <remarks>
+    ///     A callback failure leaves partial scratch evidence for the caller to discard; no admitted result is merged
+    ///     here.
+    /// </remarks>
     internal void AccumulateChecked(ModelGltfHierarchyGeometry geometry, SceneHierarchyConversionNode[] nodes,
         SceneHierarchyOutputTransform output, Action<int>? validateNode, CancellationToken token)
     {
@@ -47,6 +52,7 @@ internal sealed class ModelGltfHierarchyErrors(int count)
             token.ThrowIfCancellationRequested();
             Matrices[index] = proof[index].MaximumAbsoluteComponentError;
         }
+
         geometry.AccumulateChecked(proof, output, Rigid, Skin, Directions, validateNode, token);
     }
 
@@ -56,12 +62,17 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     /// <param name="token">Cancels between node checks.</param>
     /// <param name="animationIndex">The original clip index, or minus one for the independently checked rest pose.</param>
     /// <param name="window">The retained source-time window, or null for the complete phase.</param>
-    /// <exception cref="NotSupportedException">A bound is nonfinite or exceeds its allowance; the message identifies the phase.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A bound is nonfinite or exceeds its allowance; the message identifies the
+    ///     phase.
+    /// </exception>
     internal void RequireWithinLimit(int[] indices, ModelConvertOptions options, CancellationToken token,
         int animationIndex = -1, (float First, float Last)? window = null)
     {
         for (var index = 0; index < indices.Length; index++)
+        {
             RequireNodeWithinLimit(index, indices[index], options, token, animationIndex, window);
+        }
     }
 
     /// <summary>Rejects one node as soon as its accumulated monotone bound exceeds an unchanged phase allowance.</summary>
@@ -97,8 +108,10 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     }
 
     /// <summary>Refuses a nonfinite or excessive result without changing its fixed allowance.</summary>
-    /// <param name="node">Original source node index.</param><param name="error">Complete computed error bound.</param>
-    /// <param name="limit">Unchanged admission threshold.</param><param name="label">The failed bound's description and units.</param>
+    /// <param name="node">Original source node index.</param>
+    /// <param name="error">Complete computed error bound.</param>
+    /// <param name="limit">Unchanged admission threshold.</param>
+    /// <param name="label">The failed bound's description and units.</param>
     /// <param name="animationIndex">The original clip index, or minus one for rest.</param>
     /// <param name="window">Optional retained source-time interval.</param>
     private static void Require(int node, double error, double limit, string label, int animationIndex,
@@ -108,9 +121,13 @@ internal sealed class ModelGltfHierarchyErrors(int count)
         {
             var phase = "rest pose";
             if (animationIndex >= 0)
+            {
                 phase = window is { } span
-                    ? string.Create(CultureInfo.InvariantCulture, $"animation {animationIndex}, source interval=[{span.First:R}, {span.Last:R}]")
+                    ? string.Create(CultureInfo.InvariantCulture,
+                        $"animation {animationIndex}, source interval=[{span.First:R}, {span.Last:R}]")
                     : string.Create(CultureInfo.InvariantCulture, $"animation {animationIndex}, complete clip");
+            }
+
             throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                 $"Node {node} exceeds the complete {label}: {error:R} > {limit:R}. Phase: {phase}."));
         }

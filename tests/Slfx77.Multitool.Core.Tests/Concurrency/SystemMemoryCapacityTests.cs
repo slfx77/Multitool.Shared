@@ -74,7 +74,8 @@ public sealed class SystemMemoryCapacityTests
     }
 
     /// <summary>Missing or inconsistent Windows byte counters cannot create a usable observation.</summary>
-    /// <param name="physical">Observed available physical bytes.</param><param name="committed">Observed system commitment.</param>
+    /// <param name="physical">Observed available physical bytes.</param>
+    /// <param name="committed">Observed system commitment.</param>
     /// <param name="limit">Observed current system commit limit.</param>
     [Theory]
     [InlineData(-1L, 0L, 1L)]
@@ -93,11 +94,11 @@ public sealed class SystemMemoryCapacityTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SystemMemoryCapacity(-1));
         foreach (var capacity in new[] { new SystemMemoryCapacity(0), new SystemMemoryCapacity(0, 1, 1) })
-            foreach (var required in new[] { 0L, -1L })
-            {
-                Assert.Throws<ArgumentOutOfRangeException>(() => capacity.MeetsRequirement(required));
-                Assert.Throws<ArgumentOutOfRangeException>(() => capacity.GetRequiredPhysicalBytes(required));
-            }
+        foreach (var required in new[] { 0L, -1L })
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => capacity.MeetsRequirement(required));
+            Assert.Throws<ArgumentOutOfRangeException>(() => capacity.GetRequiredPhysicalBytes(required));
+        }
     }
 
     /// <summary>Extreme valid counters subtract safely without adding physical availability to commit headroom.</summary>

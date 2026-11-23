@@ -61,7 +61,10 @@ public sealed class CompositeCameraCollisionProviderTests
     }
 
     /// <summary>The ground source counts above the step window, lifting a walker that fell below it.</summary>
-    /// <remarks>Control: a ground source bounded by the window like the mesh support would leave the walker on the mesh at 0.2.</remarks>
+    /// <remarks>
+    ///     Control: a ground source bounded by the window like the mesh support would leave the walker on the mesh at
+    ///     0.2.
+    /// </remarks>
     [Fact]
     public void TerrainAboveTheFeetLiftsTheWalker()
     {
@@ -69,7 +72,10 @@ public sealed class CompositeCameraCollisionProviderTests
         Assert.Equal(2.5f, composite.SampleGround(Eye, Vector3.UnitY, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Where the ground source has no ground, the full provider's answer is returned unchanged, even above the window.</summary>
+    /// <summary>
+    ///     Where the ground source has no ground, the full provider's answer is returned unchanged, even above the
+    ///     window.
+    /// </summary>
     /// <param name="support">The full provider's support, or null.</param>
     [Theory]
     [InlineData(null)]
@@ -91,7 +97,8 @@ public sealed class CompositeCameraCollisionProviderTests
         var token = TestContext.Current.CancellationToken;
         var ground = new CameraMotionTestCollision
         {
-            Ground = Terrain, Ceiling = .5f, CanSampleCeiling = true, CanResolveHorizontal = true, HorizontalFraction = 0
+            Ground = Terrain, Ceiling = .5f, CanSampleCeiling = true, CanResolveHorizontal = true,
+            HorizontalFraction = 0
         };
         var geometry = new CameraMotionTestCollision
         {
@@ -139,7 +146,10 @@ public sealed class CompositeCameraCollisionProviderTests
         Assert.Equal(-scale, above.SampleGround(eye, Vector3.UnitZ * 3, token));
     }
 
-    /// <summary>Construction refuses missing providers, a ground source that cannot sample ground and one provider in both roles.</summary>
+    /// <summary>
+    ///     Construction refuses missing providers, a ground source that cannot sample ground and one provider in both
+    ///     roles.
+    /// </summary>
     [Fact]
     public void ConstructionRefusesInvalidProviders()
     {

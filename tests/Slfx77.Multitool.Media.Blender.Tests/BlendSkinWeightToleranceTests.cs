@@ -39,7 +39,8 @@ public sealed class BlendSkinWeightToleranceTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.Equal([0, 1],
             package.Root.GetProperty("animations").EnumerateArray()
                 .Select(clip => clip.GetProperty("sourceIndex").GetInt32()));

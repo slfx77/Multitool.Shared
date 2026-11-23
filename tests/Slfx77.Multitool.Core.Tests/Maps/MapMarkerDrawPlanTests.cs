@@ -128,7 +128,10 @@ public sealed class MapMarkerDrawPlanTests
             var expected = includeDisabled ? new ulong[] { 2, 3, 4 } : new ulong[] { 2, 3 };
             Assert.Equal(expected, drawn.Select(static item => item.Marker.Id));
             Assert.Equal(expected, hit.Select(static item => item.Marker.Id).Order());
-            if (includeDisabled) Assert.Equal(.4, drawn[^1].Opacity);
+            if (includeDisabled)
+            {
+                Assert.Equal(.4, drawn[^1].Opacity);
+            }
         }
 
         Assert.Equal(3, Build(document, 1).Count);

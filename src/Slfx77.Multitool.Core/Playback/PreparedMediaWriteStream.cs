@@ -37,7 +37,10 @@ internal sealed class PreparedMediaWriteStream : Stream
     {
         get
         {
-            lock (_sync) return !_closed && _failure is null;
+            lock (_sync)
+            {
+                return !_closed && _failure is null;
+            }
         }
     }
 
@@ -46,7 +49,10 @@ internal sealed class PreparedMediaWriteStream : Stream
     {
         get
         {
-            lock (_sync) return _written;
+            lock (_sync)
+            {
+                return _written;
+            }
         }
     }
 
@@ -137,7 +143,11 @@ internal sealed class PreparedMediaWriteStream : Stream
     /// <param name="disposing">Whether disposal was explicitly requested.</param>
     protected override void Dispose(bool disposing)
     {
-        lock (_sync) _closed = true;
+        lock (_sync)
+        {
+            _closed = true;
+        }
+
         base.Dispose(disposing);
     }
 
@@ -148,7 +158,11 @@ internal sealed class PreparedMediaWriteStream : Stream
         lock (_sync)
         {
             _closed = true;
-            if (!_active) return Task.CompletedTask;
+            if (!_active)
+            {
+                return Task.CompletedTask;
+            }
+
             _drained ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             return _drained.Task;
         }
@@ -162,7 +176,9 @@ internal sealed class PreparedMediaWriteStream : Stream
         {
             _failure?.Throw();
             if (_written != _expectedLength)
+            {
                 throw new EndOfStreamException("The producer ended before its expected encoded length.");
+            }
         }
     }
 
@@ -178,9 +194,15 @@ internal sealed class PreparedMediaWriteStream : Stream
             _cancellationToken.ThrowIfCancellationRequested();
             _failure?.Throw();
             if (_active)
+            {
                 throw new InvalidOperationException("Prepared media producers must await each output operation.");
+            }
+
             if (count > _expectedLength - _written)
+            {
                 throw new InvalidDataException("The producer exceeded its expected encoded length.");
+            }
+
             _active = true;
         }
     }
@@ -192,8 +214,15 @@ internal sealed class PreparedMediaWriteStream : Stream
     {
         lock (_sync)
         {
-            if (failure is null) _written += count;
-            else _failure = ExceptionDispatchInfo.Capture(failure);
+            if (failure is null)
+            {
+                _written += count;
+            }
+            else
+            {
+                _failure = ExceptionDispatchInfo.Capture(failure);
+            }
+
             _active = false;
             _drained?.TrySetResult();
         }
@@ -208,8 +237,14 @@ internal sealed class PreparedMediaWriteStream : Stream
         Exception? failure = null;
         try
         {
-            if (flush) _output.Flush();
-            else _output.Write(buffer);
+            if (flush)
+            {
+                _output.Flush();
+            }
+            else
+            {
+                _output.Write(buffer);
+            }
         }
         catch (Exception error)
         {
@@ -238,8 +273,14 @@ internal sealed class PreparedMediaWriteStream : Stream
                 ? CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, cancellationToken)
                 : null;
             var token = linked?.Token ?? _cancellationToken;
-            if (flush) await _output.FlushAsync(token).ConfigureAwait(false);
-            else await _output.WriteAsync(buffer, token).ConfigureAwait(false);
+            if (flush)
+            {
+                await _output.FlushAsync(token).ConfigureAwait(false);
+            }
+            else
+            {
+                await _output.WriteAsync(buffer, token).ConfigureAwait(false);
+            }
         }
         catch (Exception error)
         {

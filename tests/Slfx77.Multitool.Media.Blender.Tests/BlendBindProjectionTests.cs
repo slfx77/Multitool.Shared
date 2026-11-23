@@ -41,13 +41,27 @@ public sealed class BlendBindProjectionTests
     public void MeasuresHierarchyAmplificationInsteadOfAssumingRigidWorlds(bool shear)
     {
         var parent = Matrix4x4.Identity;
-        if (shear) parent.M12 = 1000;
-        else parent.M11 = 1000;
+        if (shear)
+        {
+            parent.M12 = 1000;
+        }
+        else
+        {
+            parent.M11 = 1000;
+        }
+
         Assert.NotNull(BlendBindProjectionAnalysis.TryCreate(Fixture(), 0, 1, TestContext.Current.CancellationToken));
         Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(parent: parent), 0, 1,
             TestContext.Current.CancellationToken));
-        if (shear) parent.M12 = 2;
-        else parent.M11 = 2;
+        if (shear)
+        {
+            parent.M12 = 2;
+        }
+        else
+        {
+            parent.M11 = 2;
+        }
+
         var actual = Assert.IsType<BlendBindProjection>(BlendBindProjectionAnalysis.TryCreate(Fixture(parent: parent),
             0, 1, TestContext.Current.CancellationToken));
         Assert.Equal(parent.M11, actual.JointWorldMatrices[0][0]);
@@ -139,8 +153,11 @@ public sealed class BlendBindProjectionTests
             Matrix4x4.CreateScale(1.001f), Matrix4x4.CreateScale(0)
         ];
         foreach (var bind in rejected)
+        {
             Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture([bind]), 0, 1,
                 TestContext.Current.CancellationToken));
+        }
+
         var projective = Matrix4x4.Identity;
         projective.M14 = 0.001f;
         Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture([projective]), 0, 1,
@@ -163,8 +180,11 @@ public sealed class BlendBindProjectionTests
             new(2, [0, 0, 0, 0, 0, 0], [0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f])
         ];
         foreach (var influences in rejected)
+        {
             Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(influences: influences), 0, 1,
                 TestContext.Current.CancellationToken));
+        }
+
         Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(omitInfluences: true), 0, 1,
             TestContext.Current.CancellationToken));
     }
@@ -206,8 +226,11 @@ public sealed class BlendBindProjectionTests
         const int depth = 2048;
         var nodes = new List<SceneNode>();
         for (var index = 0; index < depth; index++)
+        {
             nodes.Add(new SceneNode("joint", Matrix4x4.CreateTranslation(0, 0.125f, 0),
                 index + 1 < depth ? [index + 1] : []));
+        }
+
         nodes.Add(new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0));
         var document = new ModelDocument("synthetic", "chain", [new SceneDefinition("main", [0, depth])], nodes,
             template.Meshes, skins: [new SceneSkin("skin", [depth - 1], template.Skins[0].InverseBindMatrices)]);
@@ -267,7 +290,10 @@ public sealed class BlendBindProjectionTests
             new("parent", parent ?? Matrix4x4.Identity, Enumerable.Range(1, binds.Length), presentation: presentation)
         };
         for (var index = 0; index < binds.Length; index++)
+        {
             nodes.Add(new SceneNode("joint", Matrix4x4.CreateTranslation(index * 10, 0, 0)));
+        }
+
         var meshNode = nodes.Count;
         nodes.Add(new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0));
         SceneVertex[] vertices =

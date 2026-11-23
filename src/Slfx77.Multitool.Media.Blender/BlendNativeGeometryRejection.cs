@@ -8,5 +8,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="Limit">The applicable unchanged admission limit in the same units.</param>
 /// <param name="Position">The same vertex's already computed position diagnostic, including its original vertex index.</param>
 /// <remarks>This fixed-size diagnostic retains no source, palette or array and performs no additional geometry evaluation.</remarks>
-internal readonly record struct BlendNativeGeometryRejection(bool IsNormal, double Bound, double Limit,
+internal readonly record struct BlendNativeGeometryRejection(
+    bool IsNormal,
+    double Bound,
+    double Limit,
     BlendNativePositionDiagnostic Position);

@@ -75,20 +75,24 @@ public sealed class SceneGlbNativeAnimationTests
                     [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [4, 5, 6, 7, 8, 9])]),
                 new SceneAnimation("same", [], matrixTracks:
                 [
-                    new SceneMatrixTrack(0, [0, 1], [authored.ToMatrix(), Shear(1)], SceneMatrixInterpolation.LinearClamped),
-                    new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Shear(2)], SceneMatrixInterpolation.LinearClamped)
+                    new SceneMatrixTrack(0, [0, 1], [authored.ToMatrix(), Shear(1)],
+                        SceneMatrixInterpolation.LinearClamped),
+                    new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Shear(2)],
+                        SceneMatrixInterpolation.LinearClamped)
                 ])
             ]);
         var bytes = Encode(source);
         var graph = ModelRoot.ParseGLB(bytes);
         Assert.Equal(1, graph.Extras!["multitoolMatrixAnimations"]!["version"]!.GetValue<int>());
-        var imported = SceneGlbImporter.Read(bytes, "cross-clip", cancellationToken: TestContext.Current.CancellationToken);
+        var imported =
+            SceneGlbImporter.Read(bytes, "cross-clip", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(authored, imported.Nodes[0].LocalTrs);
         Assert.Equal(source.Nodes[0].LocalTransform, imported.Nodes[0].LocalTransform);
         Assert.Null(imported.Nodes[1].LocalTrs);
         Assert.Equal(Matrix4x4.Identity, imported.Nodes[1].LocalTransform);
         AssertPoses(source, imported);
-        var second = SceneGlbImporter.Read(Encode(imported), "again", cancellationToken: TestContext.Current.CancellationToken);
+        var second = SceneGlbImporter.Read(Encode(imported), "again",
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(authored, second.Nodes[0].LocalTrs);
         Assert.Null(second.Nodes[1].LocalTrs);
         AssertPoses(source, second);
@@ -112,8 +116,10 @@ public sealed class SceneGlbNativeAnimationTests
                     transformBases: [new SceneTransformBasis(0, Shear(3))]),
                 new SceneAnimation("same", [], matrixTracks:
                 [
-                    new SceneMatrixTrack(0, [0, 1], [authored.ToMatrix(), Shear(1)], SceneMatrixInterpolation.LinearClamped),
-                    new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Shear(2)], SceneMatrixInterpolation.LinearClamped)
+                    new SceneMatrixTrack(0, [0, 1], [authored.ToMatrix(), Shear(1)],
+                        SceneMatrixInterpolation.LinearClamped),
+                    new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Shear(2)],
+                        SceneMatrixInterpolation.LinearClamped)
                 ])
             ]);
         var bytes = Encode(source);
@@ -127,12 +133,15 @@ public sealed class SceneGlbNativeAnimationTests
                 Assert.False(node.TryGetProperty("scale", out _));
             }
         }
-        var imported = SceneGlbImporter.Read(bytes, "basis cross-clip", cancellationToken: TestContext.Current.CancellationToken);
+
+        var imported = SceneGlbImporter.Read(bytes, "basis cross-clip",
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(authored, imported.Nodes[0].LocalTrs);
         Assert.Equal(Shear(3), Assert.Single(imported.Animations[0].TransformBases).PostTransform);
         Assert.Null(imported.Nodes[1].LocalTrs);
         AssertPoses(source, imported);
-        var again = SceneGlbImporter.Read(Encode(imported), "again", cancellationToken: TestContext.Current.CancellationToken);
+        var again = SceneGlbImporter.Read(Encode(imported), "again",
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(authored, again.Nodes[0].LocalTrs);
         Assert.Null(again.Nodes[1].LocalTrs);
         AssertPoses(source, again);
@@ -402,6 +411,7 @@ public sealed class SceneGlbNativeAnimationTests
         actual.EvaluateRest(second, TestContext.Current.CancellationToken);
         Assert.Equal(first.WorldMatrices.ToArray(), second.WorldMatrices.ToArray());
         for (var clip = 0; clip < source.Animations.Count; clip++)
+        {
             foreach (var time in new[] { 0f, .5f, 1f, 1.25f, 2f, 3f, 5f })
             {
                 expected.EvaluateClip(first, clip, time, TestContext.Current.CancellationToken);
@@ -413,5 +423,6 @@ public sealed class SceneGlbNativeAnimationTests
                     Assert.Equal(first.GetWorldPositions(node).ToArray(), second.GetWorldPositions(node).ToArray());
                 }
             }
+        }
     }
 }

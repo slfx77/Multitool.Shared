@@ -16,9 +16,12 @@ public sealed class WorldSceneTextureFilteringTests
 {
     private static readonly byte[] RedPng =
     [
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
-        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41,
-        0x54, 0x78, 0xDA, 0x63, 0xF8, 0xCF, 0xC0, 0xF0, 0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x56, 0xC7, 0x2F, 0x0D, 0x00, 0x00,
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+        0x00, 0x01,
+        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49,
+        0x44, 0x41,
+        0x54, 0x78, 0xDA, 0x63, 0xF8, 0xCF, 0xC0, 0xF0, 0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x56, 0xC7, 0x2F, 0x0D,
+        0x00, 0x00,
         0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
     ];
 
@@ -44,9 +47,9 @@ public sealed class WorldSceneTextureFilteringTests
             new(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge, SceneTextureFilter.LinearMipmapLinear,
                 SceneTextureFilter.Linear),
             new(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.Repeat),
-            new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest),
-            new(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.NearestMipmapNearest,
-                SceneTextureFilter.Automatic)
+            new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest,
+                SceneTextureFilter.Nearest),
+            new(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.NearestMipmapNearest)
         ];
         var source = Textured(samplers);
 
@@ -66,7 +69,10 @@ public sealed class WorldSceneTextureFilteringTests
         Assert.False(WorldSceneTextureFiltering.IsPointSampled(samplers[0]));
         Assert.True(source.Samplers[0].UsesMipmaps);
         for (var material = 0; material < source.Materials.Count; material++)
+        {
             Assert.Same(source.Materials[material], shown.Materials[material]);
+        }
+
         Assert.Same(source.Images[0], shown.Images[0]);
         Assert.Same(source.Meshes[0], shown.Meshes[0]);
         Assert.Same(source.Nodes[0], shown.Nodes[0]);
@@ -124,8 +130,12 @@ public sealed class WorldSceneTextureFilteringTests
         int[] indices = [0, 1, 2];
         SceneMaterial[] materials = samplers.Length == 0
             ? [new SceneMaterial("plain", Vector4.One)]
-            : [.. Enumerable.Range(0, samplers.Length)
-                .Select(static index => new SceneMaterial("m" + index, Vector4.One, new SceneTextureBinding(0, index)))];
+            :
+            [
+                .. Enumerable.Range(0, samplers.Length)
+                    .Select(static index =>
+                        new SceneMaterial("m" + index, Vector4.One, new SceneTextureBinding(0, index)))
+            ];
         return new ModelDocument("fixture", "filtering", [new SceneDefinition("main", [0])],
             [new SceneNode("only", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, indices, 0)])], materials,

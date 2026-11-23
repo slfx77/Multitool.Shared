@@ -93,16 +93,34 @@ public sealed class MediaBlenderArchitectureTests
             var root = tree.GetRoot(TestContext.Current.CancellationToken);
             violations.AddRange(NativeKindComparisons(root, model));
             foreach (var binary in root.DescendantNodes().OfType<BinaryExpressionSyntax>())
+            {
                 if (binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression))
+                {
                     foreach (var side in new[] { binary.Left, binary.Right })
+                    {
                         if (IsKindLiteral(side))
+                        {
                             violations.Add(Location(binary) + ": compares a namespaced kind literal");
+                        }
+                    }
+                }
+            }
+
             foreach (var pattern in root.DescendantNodes().OfType<ConstantPatternSyntax>())
+            {
                 if (IsKindLiteral(pattern.Expression))
+                {
                     violations.Add(Location(pattern) + ": matches a namespaced kind literal");
+                }
+            }
+
             foreach (var label in root.DescendantNodes().OfType<CaseSwitchLabelSyntax>())
+            {
                 if (IsKindLiteral(label.Value))
+                {
                     violations.Add(Location(label) + ": switches on a namespaced kind literal");
+                }
+            }
         }
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
@@ -146,10 +164,22 @@ public sealed class MediaBlenderArchitectureTests
     {
         foreach (var access in root.DescendantNodes().OfType<MemberAccessExpressionSyntax>())
         {
-            if (access.Name.Identifier.ValueText != "Kind") continue;
-            if (model.GetTypeInfo(access.Expression).Type?.Name != nameof(SceneNativeState)) continue;
+            if (access.Name.Identifier.ValueText != "Kind")
+            {
+                continue;
+            }
+
+            if (model.GetTypeInfo(access.Expression).Type?.Name != nameof(SceneNativeState))
+            {
+                continue;
+            }
+
             SyntaxNode node = access;
-            while (node.Parent is ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax) node = node.Parent;
+            while (node.Parent is ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax)
+            {
+                node = node.Parent;
+            }
+
             var compares = node.Parent switch
             {
                 BinaryExpressionSyntax binary => binary.IsKind(SyntaxKind.EqualsExpression) ||
@@ -167,7 +197,10 @@ public sealed class MediaBlenderArchitectureTests
                     },
                 _ => false
             };
-            if (compares) yield return Location(access) + ": compares SceneNativeState.Kind";
+            if (compares)
+            {
+                yield return Location(access) + ": compares SceneNativeState.Kind";
+            }
         }
     }
 
@@ -227,12 +260,20 @@ public sealed class MediaBlenderArchitectureTests
     /// <param name="forbidden">Whether a native/unproved kind comparison must remain visible to the detector.</param>
     [Theory]
     [InlineData("target = row.get('target') or {}\nif target.get('kind') == 'Node':\n    pass", false)]
-    [InlineData("element = row.get('target')\nindex = element.get('index')\nreturn element.get('kind') != 'Skin'", false)]
-    [InlineData("target = row.get('target') or {}\nif not isinstance(target, dict):\n    raise ValueError()\nif target.get('kind') == 'Document':\n    pass", false)]
-    [InlineData("def check(row):\n    target = row.get('target') or {}\n    return target.get('kind') == 'Animation'", false)]
-    [InlineData("if flag:\n    target = row.get('target')\n    if target.get('kind') == 'Primitive':\n        pass", false)]
-    [InlineData("target = row.get('target')\nif (target.get('kind') == 'Node'\n        or target.get('kind') == 'Skin'):\n    pass", false)]
-    [InlineData("target = row.get('target')\ntarget = other.get('target')\nif target.get('kind') == 'Node':\n    pass", false)]
+    [InlineData("element = row.get('target')\nindex = element.get('index')\nreturn element.get('kind') != 'Skin'",
+        false)]
+    [InlineData(
+        "target = row.get('target') or {}\nif not isinstance(target, dict):\n    raise ValueError()\nif target.get('kind') == 'Document':\n    pass",
+        false)]
+    [InlineData("def check(row):\n    target = row.get('target') or {}\n    return target.get('kind') == 'Animation'",
+        false)]
+    [InlineData("if flag:\n    target = row.get('target')\n    if target.get('kind') == 'Primitive':\n        pass",
+        false)]
+    [InlineData(
+        "target = row.get('target')\nif (target.get('kind') == 'Node'\n        or target.get('kind') == 'Skin'):\n    pass",
+        false)]
+    [InlineData("target = row.get('target')\ntarget = other.get('target')\nif target.get('kind') == 'Node':\n    pass",
+        false)]
     [InlineData("target = row.get('target')\nlabel = row['description']\nreturn target.get('kind') == 'Node'", false)]
     [InlineData("if target.get('kind') == 'Node':\n    pass", true)]
     [InlineData("target = row.get('native')\nif target.get('kind') == 'Node':\n    pass", true)]
@@ -241,23 +282,37 @@ public sealed class MediaBlenderArchitectureTests
     [InlineData("target = row.get('target')\ntarget, other = pair\nif target.get('kind') == 'Node':\n    pass", true)]
     [InlineData("target = row.get('target')\nrow = other\nif target.get('kind') == 'Node':\n    pass", true)]
     [InlineData("if flag:\n    target = row.get('target')\nif target.get('kind') == 'Node':\n    pass", true)]
-    [InlineData("target = row.get('target')\nif flag:\n    target = native\nif target.get('kind') == 'Node':\n    pass", true)]
-    [InlineData("if flag:\n    target = row.get('target')\nelse:\n    if target.get('kind') == 'Node':\n        pass", true)]
+    [InlineData("target = row.get('target')\nif flag:\n    target = native\nif target.get('kind') == 'Node':\n    pass",
+        true)]
+    [InlineData("if flag:\n    target = row.get('target')\nelse:\n    if target.get('kind') == 'Node':\n        pass",
+        true)]
     [InlineData("target = row.get('target')\ndef nested(target):\n    return target.get('kind') == 'Node'", true)]
     [InlineData("target = row.get('target')\ndef nested():\n    return target.get('kind') == 'Node'", true)]
-    [InlineData("def first(row):\n    target = row.get('target')\ndef second(target):\n    return target.get('kind') == 'Node'", true)]
-    [InlineData("target = row.get('target')\ntarget['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData(
+        "def first(row):\n    target = row.get('target')\ndef second(target):\n    return target.get('kind') == 'Node'",
+        true)]
+    [InlineData("target = row.get('target')\ntarget['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass",
+        true)]
     [InlineData("target = row.get('target')\ntarget.update(native)\nif target.get('kind') == 'Node':\n    pass", true)]
     [InlineData("target = row.get('target')\ndel target['kind']\nif target.get('kind') == 'Node':\n    pass", true)]
-    [InlineData("target = row.get('target')\nother = target\nother['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData(
+        "target = row.get('target')\nother = target\nother['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass",
+        true)]
     [InlineData("target = row.get('target')\nmutate(target)\nif target.get('kind') == 'Node':\n    pass", true)]
     [InlineData("target = row.get('target')\nmutate(row)\nif target.get('kind') == 'Node':\n    pass", true)]
-    [InlineData("target = row.get('target')\nrow['target']['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass", true)]
-    [InlineData("target = row.get('target')\nother = row.get('target')\nother.clear()\nif target.get('kind') == 'Node':\n    pass", true)]
+    [InlineData(
+        "target = row.get('target')\nrow['target']['kind'] = 'bmt.native'\nif target.get('kind') == 'Node':\n    pass",
+        true)]
+    [InlineData(
+        "target = row.get('target')\nother = row.get('target')\nother.clear()\nif target.get('kind') == 'Node':\n    pass",
+        true)]
     [InlineData("target = row.get('target')\nif target.get('kind') == 'bmt.native':\n    pass", true)]
     [InlineData("target = row.get('target')\nif target.get('kind') == 'NotAnElement':\n    pass", true)]
-    [InlineData("target = row.get('target')\nif target.get('kind') == 'Node' and row.get('kind') == 'bmt.native':\n    pass", true)]
-    [InlineData("target = row.get('target')\nif target.get('kind') == 'Node' and target.update(native):\n    pass", true)]
+    [InlineData(
+        "target = row.get('target')\nif target.get('kind') == 'Node' and row.get('kind') == 'bmt.native':\n    pass",
+        true)]
+    [InlineData("target = row.get('target')\nif target.get('kind') == 'Node' and target.update(native):\n    pass",
+        true)]
     [InlineData("target = row.get('target')\nif self.target.get('kind') == 'Node':\n    pass", true)]
     [InlineData("target = row.get('target')\nvalues = [target.get('kind') == 'Node' for target in native]", true)]
     [InlineData("target = row.get('target')\ncheck = lambda target: target.get('kind') == 'Node'", true)]
@@ -295,50 +350,66 @@ public sealed class MediaBlenderArchitectureTests
             {
                 return true;
             }
-            foreach (var alias in aliases.Where(pair => pair.Value.Indent > statement.Indent).Select(pair => pair.Key).ToArray())
+
+            foreach (var alias in aliases.Where(pair => pair.Value.Indent > statement.Indent).Select(pair => pair.Key)
+                         .ToArray())
             {
                 aliases.Remove(alias);
             }
+
             // No closure, function-parameter, class, lambda or one-line-suite inference is attempted.
-            if (Regex.IsMatch(statement.Code, @"^\s*(?:async\s+def|def|class)\b|\blambda\b|;", RegexOptions.CultureInvariant))
+            if (Regex.IsMatch(statement.Code, @"^\s*(?:async\s+def|def|class)\b|\blambda\b|;",
+                    RegexOptions.CultureInvariant))
             {
                 aliases.Clear();
             }
+
             foreach (var alias in aliases.ToArray())
             {
-                if (!PythonNameIsOnlyRead(statement.Text, statement.Code, alias.Key, owner: false) ||
-                    !PythonNameIsOnlyRead(statement.Text, statement.Code, alias.Value.Owner, owner: true))
+                if (!PythonNameIsOnlyRead(statement.Text, statement.Code, alias.Key, false) ||
+                    !PythonNameIsOnlyRead(statement.Text, statement.Code, alias.Value.Owner, true))
                 {
                     // A dict passed elsewhere, mutated or rebound can invalidate every alias of that source owner.
-                    foreach (var related in aliases.Where(pair => pair.Value.Owner == alias.Value.Owner).Select(pair => pair.Key).ToArray())
+                    foreach (var related in aliases.Where(pair => pair.Value.Owner == alias.Value.Owner)
+                                 .Select(pair => pair.Key).ToArray())
                     {
                         aliases.Remove(related);
                     }
                 }
             }
+
             var nativeText = ElementTargetKindComparison.Replace(statement.Text, match =>
                 PythonComparisonHasCode(statement.Code, match) && IsElementDomain(match.Groups["domain"].Value)
-                    ? new string(' ', match.Length) : match.Value);
+                    ? new string(' ', match.Length)
+                    : match.Value);
             nativeText = PythonAliasKindComparison.Replace(nativeText, match =>
                 aliases.ContainsKey(match.Groups["alias"].Value) && PythonComparisonHasCode(statement.Code, match) &&
-                IsElementDomain(match.Groups["domain"].Value) ? new string(' ', match.Length) : match.Value);
-            if (PythonKindComparisons.Any(pattern => pattern.Matches(nativeText).Any(match => PythonComparisonHasCode(statement.Code, match))))
+                IsElementDomain(match.Groups["domain"].Value)
+                    ? new string(' ', match.Length)
+                    : match.Value);
+            if (PythonKindComparisons.Any(pattern =>
+                    pattern.Matches(nativeText).Any(match => PythonComparisonHasCode(statement.Code, match))))
             {
                 return true;
             }
+
             // Only this whole-statement direct getter form establishes provenance, and only for later statements.
             var assignment = PythonTargetAssignment.Match(statement.Text.Trim());
-            if (assignment.Success && statement.Code.TrimStart().StartsWith(assignment.Groups["alias"].Value, StringComparison.Ordinal))
+            if (assignment.Success && statement.Code.TrimStart()
+                    .StartsWith(assignment.Groups["alias"].Value, StringComparison.Ordinal))
             {
                 aliases[assignment.Groups["alias"].Value] = (assignment.Groups["owner"].Value, statement.Indent);
             }
         }
+
         return false;
     }
 
     /// <summary>Retains the actual finite element-reference domain, never native kind strings or enum-like inventions.</summary>
-    private static bool IsElementDomain(string value) =>
-        Enum.TryParse<SceneElementKind>(value, out var kind) && Enum.IsDefined(kind);
+    private static bool IsElementDomain(string value)
+    {
+        return Enum.TryParse<SceneElementKind>(value, out var kind) && Enum.IsDefined(kind);
+    }
 
     /// <summary>Rejects matches inside strings/comments while preserving original offsets for literal-domain matching.</summary>
     private static bool PythonComparisonHasCode(string code, Match match)
@@ -356,21 +427,28 @@ public sealed class MediaBlenderArchitectureTests
         {
             return false;
         }
+
         var members = PythonReadMember.Matches(text).Where(match => match.Groups["name"].Value == name &&
-            (owner ? match.Groups["member"].Value != "target" :
-                match.Groups["member"].Value is "kind" or "index" or "primitiveIndex" or "morphTargetIndex"))
-            .Where(match => !Regex.IsMatch(code[(match.Index + match.Length)..], @"^\s*(?:=(?!=)|:=|[+*/%&|^-]=|[.\[])", RegexOptions.CultureInvariant))
+                                                                    (owner
+                                                                        ? match.Groups["member"].Value != "target"
+                                                                        : match.Groups["member"].Value is "kind"
+                                                                            or "index" or "primitiveIndex"
+                                                                            or "morphTargetIndex"))
+            .Where(match => !Regex.IsMatch(code[(match.Index + match.Length)..], @"^\s*(?:=(?!=)|:=|[+*/%&|^-]=|[.\[])",
+                RegexOptions.CultureInvariant))
             .ToArray();
         var typeChecks = Regex.Matches(text, @"(?<![\w.])isinstance\(\s*" + Regex.Escape(name) + @"\s*,\s*dict\s*\)",
             RegexOptions.CultureInvariant);
         foreach (Match reference in references)
         {
             if (!members.Any(match => reference.Index == match.Index) &&
-                !typeChecks.Any(match => reference.Index >= match.Index && reference.Index < match.Index + match.Length))
+                !typeChecks.Any(match =>
+                    reference.Index >= match.Index && reference.Index < match.Index + match.Length))
             {
                 return false;
             }
         }
+
         return true;
     }
 
@@ -394,12 +472,14 @@ public sealed class MediaBlenderArchitectureTests
                 {
                     continue;
                 }
+
                 indent = 0;
                 foreach (var character in line.TakeWhile(character => character is ' ' or '\t'))
                 {
                     indent += character == '\t' ? 8 - indent % 8 : 1;
                 }
             }
+
             source.Append(visible).Append('\n');
             code.Append(masked).Append('\n');
             foreach (var character in masked)
@@ -413,15 +493,18 @@ public sealed class MediaBlenderArchitectureTests
                     depth--;
                 }
             }
+
             if (depth != 0 || quote != '\0' || masked.TrimEnd().EndsWith('\\'))
             {
                 continue;
             }
+
             yield return (indent, source.ToString(), code.ToString(), formatted);
             source.Clear();
             code.Clear();
             formatted = false;
         }
+
         if (source.Length != 0)
         {
             yield return (indent, source.ToString(), code.ToString(), formatted);
@@ -429,7 +512,8 @@ public sealed class MediaBlenderArchitectureTests
     }
 
     /// <summary>Masks quotes and comments without executing/importing Python or treating text as an alias declaration.</summary>
-    private static string PythonLineCode(string line, ref char quote, ref bool triple, out string visible, out bool formatted)
+    private static string PythonLineCode(string line, ref char quote, ref bool triple, out string visible,
+        out bool formatted)
     {
         var original = line.ToCharArray();
         var code = line.ToCharArray();
@@ -445,13 +529,16 @@ public sealed class MediaBlenderArchitectureTests
                 {
                     code[++index] = ' ';
                 }
-                else if (character == quote && (!triple || index + 2 < line.Length && line[index + 1] == quote && line[index + 2] == quote))
+                else if (character == quote && (!triple ||
+                                                (index + 2 < line.Length && line[index + 1] == quote &&
+                                                 line[index + 2] == quote)))
                 {
                     if (triple)
                     {
                         code[++index] = ' ';
                         code[++index] = ' ';
                     }
+
                     quote = '\0';
                     triple = false;
                 }
@@ -464,7 +551,8 @@ public sealed class MediaBlenderArchitectureTests
             }
             else if (character is '\'' or '"')
             {
-                formatted |= Regex.IsMatch(line[..index], @"(?<![\w.])(?:[rR]?[fF]|[fF][rR])$", RegexOptions.CultureInvariant);
+                formatted |= Regex.IsMatch(line[..index], @"(?<![\w.])(?:[rR]?[fF]|[fF][rR])$",
+                    RegexOptions.CultureInvariant);
                 quote = character;
                 triple = index + 2 < line.Length && line[index + 1] == quote && line[index + 2] == quote;
                 code[index] = ' ';
@@ -474,18 +562,31 @@ public sealed class MediaBlenderArchitectureTests
                     code[++index] = ' ';
                 }
             }
+
             index++;
         }
+
         visible = new string(original);
         return new string(code);
     }
 
-    /// <summary>Recognizes dotted string literals with more than two segments or a known application prefix as possible kind identifiers.</summary>
+    /// <summary>
+    ///     Recognizes dotted string literals with more than two segments or a known application prefix as possible kind
+    ///     identifiers.
+    /// </summary>
     /// <param name="expression">Syntax expression inspected without semantic evaluation.</param>
     private static bool IsKindLiteral(ExpressionSyntax expression)
     {
-        if (expression is not LiteralExpressionSyntax { Token.Value: string value }) return false;
-        if (!KindLiteral.IsMatch(value)) return false;
+        if (expression is not LiteralExpressionSyntax { Token.Value: string value })
+        {
+            return false;
+        }
+
+        if (!KindLiteral.IsMatch(value))
+        {
+            return false;
+        }
+
         var segments = value.Split('.');
         return segments.Length > 2 || ApplicationPrefixes.Contains(segments[0], StringComparer.OrdinalIgnoreCase);
     }

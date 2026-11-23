@@ -14,8 +14,8 @@ internal sealed class ModelDumpJsonSession : IDisposable
     private const int SegmentSize = 4096;
     private static readonly ConditionalWeakTable<JsonSerializerOptions, ModelDumpJsonSession> Sessions = new();
     private readonly CancellationToken _cancellationToken;
-    private readonly Action<SceneImagePayload, long>? _payloadPlaceholder;
     private readonly Action? _drain;
+    private readonly Action<SceneImagePayload, long>? _payloadPlaceholder;
 
     /// <summary>Creates private serializer metadata and converter state for one independent write.</summary>
     internal ModelDumpJsonSession(CancellationToken cancellationToken,
@@ -51,13 +51,20 @@ internal sealed class ModelDumpJsonSession : IDisposable
     internal void Check(Utf8JsonWriter writer)
     {
         _cancellationToken.ThrowIfCancellationRequested();
-        if (writer.BytesPending >= FlushBytes) writer.Flush();
+        if (writer.BytesPending >= FlushBytes)
+        {
+            writer.Flush();
+        }
     }
 
     /// <summary>Substitutes only a known null token, preserving all JSON writer context and exact surrounding punctuation.</summary>
     internal bool WriteImagePayloadPlaceholder(Utf8JsonWriter writer, SceneImagePayload payload)
     {
-        if (_payloadPlaceholder is null) return false;
+        if (_payloadPlaceholder is null)
+        {
+            return false;
+        }
+
         _cancellationToken.ThrowIfCancellationRequested();
         writer.WriteNullValue();
         writer.Flush();
@@ -117,7 +124,11 @@ internal sealed class ModelDumpJsonSession : IDisposable
         {
             Check(writer);
             var count = Math.Min(SegmentSize, value.Length - offset);
-            if (offset + count < value.Length && char.IsHighSurrogate(value[offset + count - 1])) count--;
+            if (offset + count < value.Length && char.IsHighSurrogate(value[offset + count - 1]))
+            {
+                count--;
+            }
+
             writer.WriteStringValueSegment(value.AsSpan(offset, count), offset + count == value.Length);
             offset += count;
         }
@@ -130,13 +141,23 @@ internal sealed class ModelDumpJsonSession : IDisposable
     {
         for (var index = 0; index < value.Length; index++)
         {
-            if (index % SegmentSize == 0) _cancellationToken.ThrowIfCancellationRequested();
+            if (index % SegmentSize == 0)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var current = value[index];
             if (char.IsHighSurrogate(current))
             {
-                if (++index == value.Length || !char.IsLowSurrogate(value[index])) return false;
+                if (++index == value.Length || !char.IsLowSurrogate(value[index]))
+                {
+                    return false;
+                }
             }
-            else if (char.IsLowSurrogate(current)) return false;
+            else if (char.IsLowSurrogate(current))
+            {
+                return false;
+            }
         }
 
         return true;
@@ -154,7 +175,10 @@ internal sealed class ModelDumpJsonSession : IDisposable
             Check(writer);
             var count = Math.Min(SegmentSize, value.Length - offset);
             for (var index = 0; index < count; index++)
+            {
                 BinaryPrimitives.WriteUInt16LittleEndian(bytes.Slice(index * 2, 2), value[offset + index]);
+            }
+
             writer.WriteBase64StringSegment(bytes[..(count * 2)], offset + count == value.Length);
             offset += count;
         }

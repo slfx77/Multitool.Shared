@@ -18,10 +18,10 @@ internal static class BlendRootPrecision
     /// <param name="evaluatedRoot">Optional exact native storage, rechecked by the final importer for this source and scale.</param>
     /// <returns>A hierarchy output context; the importer must verify its component allowance before saving.</returns>
     /// <remarks>
-    /// The ideal comparison here is the stored output matrix in the package. Precision of that matrix against requested
-    /// real units/basis is separate. Blender decomposes this static matrix through object TRS; its evaluated result is
-    /// checked component by component, rather than assuming an unverified decomposition error formula. This is a full
-    /// static-value check, not a sampling certificate for animation. Later user edits are outside the saved-output claim.
+    ///     The ideal comparison here is the stored output matrix in the package. Precision of that matrix against requested
+    ///     real units/basis is separate. Blender decomposes this static matrix through object TRS; its evaluated result is
+    ///     checked component by component, rather than assuming an unverified decomposition error formula. This is a full
+    ///     static-value check, not a sampling certificate for animation. Later user edits are outside the saved-output claim.
     /// </remarks>
     internal static SceneHierarchyOutputTransform Context(ModelDocument document, double optionScale,
         SceneAffineMatrixEnvelope? evaluatedRoot = null)
@@ -35,12 +35,16 @@ internal static class BlendRootPrecision
         for (var index = 0; index < 16; index++)
         {
             var value = root.Matrix[index];
-            if (!float.IsFinite(value)) throw new NotSupportedException("The Blender output root is not finite.");
+            if (!float.IsFinite(value))
+            {
+                throw new NotSupportedException("The Blender output root is not finite.");
+            }
 #pragma warning disable S1244 // Identity is an exact structural matrix; approximate comparison would omit a real conversion error.
             identity &= value.Equals(index % 5 == 0 ? 1f : 0f);
 #pragma warning restore S1244
             magnitude = Math.Max(magnitude, Math.Abs((double)value));
         }
+
         var allowance = identity ? 0 : Math.BitIncrement(magnitude * MaximumNormalizedError);
         for (var index = 0; index < 16; index++)
         {
@@ -52,14 +56,20 @@ internal static class BlendRootPrecision
             {
                 var stored = evaluatedRoot.Components[index];
                 if (BitConverter.DoubleToInt64Bits(stored.Low) != BitConverter.DoubleToInt64Bits(stored.High) ||
-                    BitConverter.DoubleToInt64Bits(stored.Low) != BitConverter.DoubleToInt64Bits((double)(float)stored.Low) ||
+                    BitConverter.DoubleToInt64Bits(stored.Low) != BitConverter.DoubleToInt64Bits((float)stored.Low) ||
                     stored.Low < actual[index].Low || stored.High > actual[index].High)
-                    throw new ArgumentException("A measured output root must retain exact Float32 storage inside the original root allowance.", nameof(evaluatedRoot));
+                {
+                    throw new ArgumentException(
+                        "A measured output root must retain exact Float32 storage inside the original root allowance.",
+                        nameof(evaluatedRoot));
+                }
+
                 actual[index] = stored;
                 var difference = Math.Abs(stored.Low - value);
                 errors[index] = difference > 0 ? Math.BitIncrement(difference) : 0;
             }
         }
+
         return new SceneHierarchyOutputTransform(new SceneAffineMatrixEnvelope(ideal),
             new SceneAffineMatrixEnvelope(actual), errors);
     }
@@ -67,12 +77,26 @@ internal static class BlendRootPrecision
     /// <summary>Requires identical complete measured root bits without allowing a different static execution condition.</summary>
     internal static void RequireSame(SceneAffineMatrixEnvelope? expected, SceneAffineMatrixEnvelope? actual)
     {
-        if (ReferenceEquals(expected, actual)) return;
+        if (ReferenceEquals(expected, actual))
+        {
+            return;
+        }
+
         if (expected is null || actual is null)
-            throw new ArgumentException("Measured output-root evidence must cover every original skin and match the completed hierarchy.");
+        {
+            throw new ArgumentException(
+                "Measured output-root evidence must cover every original skin and match the completed hierarchy.");
+        }
+
         for (var lane = 0; lane < 16; lane++)
-            if (BitConverter.DoubleToInt64Bits(expected.Components[lane].Low) != BitConverter.DoubleToInt64Bits(actual.Components[lane].Low) ||
-                BitConverter.DoubleToInt64Bits(expected.Components[lane].High) != BitConverter.DoubleToInt64Bits(actual.Components[lane].High))
+        {
+            if (BitConverter.DoubleToInt64Bits(expected.Components[lane].Low) !=
+                BitConverter.DoubleToInt64Bits(actual.Components[lane].Low) ||
+                BitConverter.DoubleToInt64Bits(expected.Components[lane].High) !=
+                BitConverter.DoubleToInt64Bits(actual.Components[lane].High))
+            {
                 throw new ArgumentException("Measured output-root evidence names a different stored static root.");
+            }
+        }
     }
 }

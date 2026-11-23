@@ -74,7 +74,10 @@ public static class WindowsFirstMediaThumbnail
         catch (Exception failure)
         {
             if (retained is not null)
+            {
                 await WindowsFirstMediaInput.RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            }
+
             throw;
         }
     }
@@ -86,8 +89,11 @@ public static class WindowsFirstMediaThumbnail
         var metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken)
             .ConfigureAwait(false);
         if (metadata.VideoTrackCount == 0)
+        {
             return await ReadAudioArtworkAsync(input, metadata, null, cellPixels, cache, cancellationToken)
                 .ConfigureAwait(false);
+        }
+
         try
         {
             var poster = await ReadCachedAsync(input, cellPixels, cache, NativePolicy,
@@ -116,8 +122,11 @@ public static class WindowsFirstMediaThumbnail
             description.Tracks.Count(track => track.Kind == DecodedMediaKind.Video),
             video?.Video?.StoredWidth, video?.Video?.StoredHeight);
         if (video is null)
+        {
             return await ReadAudioArtworkAsync(input, metadata, description, cellPixels, cache, cancellationToken)
                 .ConfigureAwait(false);
+        }
+
         try
         {
             VideoPosterCachePolicy? policy = null;
@@ -127,10 +136,12 @@ public static class WindowsFirstMediaThumbnail
                 {
                     var identity = await session.GetVideoAnalysisIdentityAsync(cancellationToken).ConfigureAwait(false);
                     if (identity is not null)
+                    {
                         policy = DecodedVideoPosterCachePolicy.Create(identity, description, video);
+                    }
                 }
                 catch (Exception failure) when (!WindowsFirstMediaInput.HasPendingRetirement(failure) &&
-                                               failure is ArgumentException or IOException or InvalidDataException
+                                                failure is ArgumentException or IOException or InvalidDataException
                                                     or NotSupportedException or
                                                     TimeoutException or COMException)
                 {
@@ -163,7 +174,10 @@ public static class WindowsFirstMediaThumbnail
         ApplicationThumbnailCache? cache, CancellationToken cancellationToken)
     {
         if (metadata.AudioTrackCount == 0 || metadata.VideoTrackCount != 0)
+        {
             return new MediaThumbnailResult(metadata, null, DecodedDescription: description);
+        }
+
         try
         {
             var artwork = await NativeFileAudioArtwork.ReadCachedAsync(input, cellPixels, cache, cancellationToken)
@@ -171,8 +185,8 @@ public static class WindowsFirstMediaThumbnail
             return new MediaThumbnailResult(metadata, artwork, DecodedDescription: description);
         }
         catch (Exception failure) when (!WindowsFirstMediaInput.HasPendingRetirement(failure) &&
-                                       (IsPosterFailure(failure) ||
-                                        failure is IOException or UnauthorizedAccessException))
+                                        (IsPosterFailure(failure) ||
+                                         failure is IOException or UnauthorizedAccessException))
         {
             cancellationToken.ThrowIfCancellationRequested();
             return new MediaThumbnailResult(metadata, null, failure, description);
@@ -185,7 +199,10 @@ public static class WindowsFirstMediaThumbnail
         Func<int, CancellationToken, ValueTask<DecodedImage?>> decode, CancellationToken cancellationToken)
     {
         if (cache is null || policy is null || input.AssetReference is not { } reference)
+        {
             return decode(cellPixels, cancellationToken);
+        }
+
         return CachedVideoPoster.ReadPreparedFileAsync(input.PreparedPath, reference, input.OriginalFileName,
             cellPixels, policy, cache, static (_, token) =>
             {

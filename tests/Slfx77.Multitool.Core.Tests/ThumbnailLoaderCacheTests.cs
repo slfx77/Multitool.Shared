@@ -60,7 +60,10 @@ public sealed class ThumbnailLoaderCacheTests
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
         loader.BeginSession((_, _, _) => null, TestContext.Current.CancellationToken);
         for (var reference = 0; reference <= 1024; reference++)
+        {
             await RequestAsync(loader, dispatcher, reference);
+        }
+
         Assert.Equal(new CacheStatistics(1024, 1024, 0, 1025, 1), loader.CacheStatistics);
         await RequestAsync(loader, dispatcher, 1024);
         Assert.Equal(1, loader.CacheStatistics.Hits);
@@ -114,7 +117,9 @@ public sealed class ThumbnailLoaderCacheTests
             {
                 entered.TrySetResult(token);
                 if (!release.Wait(TimeSpan.FromSeconds(10), token))
+                {
                     throw new TimeoutException("Test decoder was not released.");
+                }
             }
 
             return reference == 1 ? Image(2) : diagnostic;
@@ -159,7 +164,9 @@ public sealed class ThumbnailLoaderCacheTests
                 entered.TrySetResult();
                 // Source cancellation must leave this callback blocked until the test explicitly releases it.
                 if (!release.Wait(TimeSpan.FromSeconds(10), CancellationToken.None))
+                {
                     throw new TimeoutException("Test decoder was not released.");
+                }
             }
 
             return diagnostic;
@@ -184,7 +191,11 @@ public sealed class ThumbnailLoaderCacheTests
         {
             release.Set();
             // Cleanup must finish even when the test's cancellation caused the assertion path to exit.
-            if (clear is not null) await clear.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+            if (clear is not null)
+            {
+                await clear.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+            }
+
             await loader.DisposeAsync();
         }
 
@@ -231,7 +242,11 @@ public sealed class ThumbnailLoaderCacheTests
         var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
         loader.BeginContentSession((reference, _, _) =>
         {
-            if (reference == 2) failure.TrySetResult(loader.ClearSessionAsync().AsTask());
+            if (reference == 2)
+            {
+                failure.TrySetResult(loader.ClearSessionAsync().AsTask());
+            }
+
             return diagnostic;
         }, TestContext.Current.CancellationToken);
         await RequestAsync(loader, dispatcher, 1);

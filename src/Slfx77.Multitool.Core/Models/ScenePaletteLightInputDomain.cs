@@ -5,7 +5,10 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>Where a palette light input's values come from.</summary>
 public enum ScenePaletteLightInputDomain
 {
-    /// <summary>A Vertex-domain attribute stream of the primitive, read per vertex (or interpolated for Float32 in Pixel evaluation).</summary>
+    /// <summary>
+    ///     A Vertex-domain attribute stream of the primitive, read per vertex (or interpolated for Float32 in Pixel
+    ///     evaluation).
+    /// </summary>
     Vertex,
 
     /// <summary>A Face-domain attribute stream of the primitive whose face list is its triangle list: one tuple per triangle.</summary>

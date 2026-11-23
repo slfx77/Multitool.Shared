@@ -17,9 +17,16 @@ internal static class BlendNativeAdmission
     {
         ArgumentNullException.ThrowIfNull(document);
         token.ThrowIfCancellationRequested();
-        if (!HasRawSource(document, token)) return null;
+        if (!HasRawSource(document, token))
+        {
+            return null;
+        }
+
         if (document.Nodes.Count is 0 or > SceneHierarchyArithmeticCertificate.MaximumNodes)
+        {
             throw SceneBoundResourceFailure.Create("Native Blender planning requires 1 through 65,536 original nodes.");
+        }
+
         var direct = new bool[document.Nodes.Count];
         var components = new bool[document.Nodes.Count];
         var remaining = SceneSourcePoseBounds.MaximumWorkItems;
@@ -28,35 +35,67 @@ internal static class BlendNativeAdmission
             Spend(ref remaining, 1, token);
             var source = document.Nodes[node];
             if (source.Presentation is not null)
+            {
                 throw new NotSupportedException("Complete native geometry does not yet include presentation helpers.");
+            }
+
             direct[node] = source.LocalTrs is null || source.Granny2Transform is not null ||
                            source.WorldComposition != SceneWorldComposition.Standard;
         }
+
         foreach (var clip in document.Animations)
         {
             Spend(ref remaining, 1L + clip.MatrixTracks.Count + clip.TransformTracks.Count +
-                clip.EulerRotationTracks.Count + clip.TransformBases.Count, token);
+                                 clip.EulerRotationTracks.Count + clip.TransformBases.Count, token);
             if (clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+            {
                 throw new NotSupportedException("Complete native geometry does not yet include morph animation.");
-            foreach (var track in clip.MatrixTracks) direct[track.NodeIndex] = true;
-            foreach (var track in clip.TransformTracks) components[track.NodeIndex] = true;
-            foreach (var track in clip.EulerRotationTracks) components[track.NodeIndex] = true;
-            foreach (var basis in clip.TransformBases) components[basis.NodeIndex] = true;
+            }
+
+            foreach (var track in clip.MatrixTracks)
+            {
+                direct[track.NodeIndex] = true;
+            }
+
+            foreach (var track in clip.TransformTracks)
+            {
+                components[track.NodeIndex] = true;
+            }
+
+            foreach (var track in clip.EulerRotationTracks)
+            {
+                components[track.NodeIndex] = true;
+            }
+
+            foreach (var basis in clip.TransformBases)
+            {
+                components[basis.NodeIndex] = true;
+            }
         }
+
         RequireGeometry(document, ref remaining, token);
         if (!direct.Contains(true))
         {
             var anchor = Array.IndexOf(components, false);
             if (anchor < 0)
-                throw new NotSupportedException("The native hierarchy requires a direct matrix anchor without component animation.");
+            {
+                throw new NotSupportedException(
+                    "The native hierarchy requires a direct matrix anchor without component animation.");
+            }
+
             direct[anchor] = true;
         }
+
         var selected = new List<int>();
         for (var node = 0; node < direct.Length; node++)
         {
             token.ThrowIfCancellationRequested();
-            if (direct[node]) selected.Add(node);
+            if (direct[node])
+            {
+                selected.Add(node);
+            }
         }
+
         return BlendNativeHierarchyLayout.Create(document, selected, token);
     }
 
@@ -66,25 +105,37 @@ internal static class BlendNativeAdmission
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.Granny2Transform is not null || node.RigidSkinBinding is not null) return true;
+            if (node.Granny2Transform is not null || node.RigidSkinBinding is not null)
+            {
+                return true;
+            }
         }
+
         foreach (var clip in document.Animations)
         {
             token.ThrowIfCancellationRequested();
             foreach (var track in clip.MatrixTracks)
             {
                 token.ThrowIfCancellationRequested();
-                if (track.Granny2Srt is not null || track.Interpolation == SceneMatrixInterpolation.Granny2Srt) return true;
+                if (track.Granny2Srt is not null || track.Interpolation == SceneMatrixInterpolation.Granny2Srt)
+                {
+                    return true;
+                }
             }
         }
+
         foreach (var primitives in document.Meshes.Select(static mesh => mesh.Primitives))
         {
             foreach (var primitive in primitives)
             {
                 token.ThrowIfCancellationRequested();
-                if (primitive.SkinInfluences?.Granny2FourWeightBytes is not null) return true;
+                if (primitive.SkinInfluences?.Granny2FourWeightBytes is not null)
+                {
+                    return true;
+                }
             }
         }
+
         return false;
     }
 
@@ -100,10 +151,17 @@ internal static class BlendNativeAdmission
                 token.ThrowIfCancellationRequested();
                 if (primitive.NormalMode != SceneNormalMode.Vertex || primitive.MorphTargets.Count != 0 ||
                     primitive.PointIndices is not null)
-                    throw new NotSupportedException("Complete native geometry requires original Vertex normals without morphs or point remapping.");
+                {
+                    throw new NotSupportedException(
+                        "Complete native geometry requires original Vertex normals without morphs or point remapping.");
+                }
+
                 if (primitive.SkinInfluences is { } influences &&
                     (influences.InfluencesPerVertex != 4 || influences.Granny2FourWeightBytes is null))
-                    throw new NotSupportedException("Complete native geometry requires original four-byte skin inputs; ordinary skins remain unsupported.");
+                {
+                    throw new NotSupportedException(
+                        "Complete native geometry requires original four-byte skin inputs; ordinary skins remain unsupported.");
+                }
             }
         }
     }
@@ -120,7 +178,11 @@ internal static class BlendNativeAdmission
     {
         token.ThrowIfCancellationRequested();
         if (count > remaining)
-            throw SceneBoundResourceFailure.Create("Native Blender planning exceeds its complete source traversal allowance.");
+        {
+            throw SceneBoundResourceFailure.Create(
+                "Native Blender planning exceeds its complete source traversal allowance.");
+        }
+
         remaining -= (int)count;
     }
 }

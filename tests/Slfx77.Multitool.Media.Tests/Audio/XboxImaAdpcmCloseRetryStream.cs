@@ -7,11 +7,18 @@ internal sealed class XboxImaAdpcmCloseRetryStream(byte[] bytes) : MemoryStream(
 {
     internal int CloseAttempts { get; private set; }
 
-    /// <summary>Counts each close attempt, returns a failed task on the first attempt and delegates later attempts to the backing memory stream.</summary>
+    /// <summary>
+    ///     Counts each close attempt, returns a failed task on the first attempt and delegates later attempts to the
+    ///     backing memory stream.
+    /// </summary>
     public override ValueTask DisposeAsync()
     {
         CloseAttempts++;
-        if (CloseAttempts == 1) return ValueTask.FromException(new IOException("synthetic close failure"));
+        if (CloseAttempts == 1)
+        {
+            return ValueTask.FromException(new IOException("synthetic close failure"));
+        }
+
         return base.DisposeAsync();
     }
 }

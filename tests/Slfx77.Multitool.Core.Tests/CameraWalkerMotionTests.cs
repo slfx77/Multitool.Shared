@@ -21,8 +21,10 @@ public sealed class CameraWalkerMotionTests
     private const string NotOwned = "The camera collision provider returned a walker state it does not own.";
     private static readonly CameraMotionInput Forward = new(Vector3.UnitZ, default);
     private static readonly CameraMotionInput Jump = new(default, default, jump: true);
+
     private static readonly string[] FourMovingSamples =
         ["move", "ground", "move", "ground", "move", "ground", "move", "ground"];
+
     private static readonly int[] ThreadedSerials = [0, 1, 2, 3, 4, 5, 4, 5];
     private static readonly int[] ProviderCounts = [0, 1, 2, 3, 4, 5, 6, 7];
     private static readonly int[] FreshSerials = [0, 1];

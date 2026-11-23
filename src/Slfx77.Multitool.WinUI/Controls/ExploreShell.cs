@@ -144,7 +144,11 @@ public sealed partial class ExploreShell : UserControl
         set
         {
             VerifyMutation();
-            if (!_presenters.ContainsKey(value)) throw new ArgumentException("Unknown Explore view.", nameof(value));
+            if (!_presenters.ContainsKey(value))
+            {
+                throw new ArgumentException("Unknown Explore view.", nameof(value));
+            }
+
             if (_selectedView == value)
             {
                 ReconcilePresentation();
@@ -216,7 +220,11 @@ public sealed partial class ExploreShell : UserControl
     {
         if (item is not NavigationViewItem { Tag: string view, Visibility: Visibility.Visible } navigationItem ||
             !_navigation.TryGetValue(view, out var registered) || !ReferenceEquals(navigationItem, registered) ||
-            !IsViewAvailable(view)) return false;
+            !IsViewAvailable(view))
+        {
+            return false;
+        }
+
         SelectedView = view;
         return true;
     }
@@ -260,13 +268,19 @@ public sealed partial class ExploreShell : UserControl
     {
         VerifyMutation();
         if (_reconciling || _policyDepth != 0)
+        {
             throw new InvalidOperationException(
                 "Explore registration must finish before presentation callbacks or policy publication.");
+        }
+
         ArgumentNullException.ThrowIfNull(registration);
         ArgumentException.ThrowIfNullOrWhiteSpace(registration.Id);
         ArgumentNullException.ThrowIfNull(registration.Factory);
         if (_panes.ContainsKey(registration.Id))
+        {
             throw new ArgumentException("The Explore pane is already registered.", nameof(registration));
+        }
+
         FrameworkElement content;
         _registering = true;
         try
@@ -280,8 +294,11 @@ public sealed partial class ExploreShell : UserControl
         }
 
         if (_panes.Values.Any(pane => ReferenceEquals(pane.Content, content)))
+        {
             throw new ArgumentException("The native pane is already registered under another identity.",
                 nameof(registration));
+        }
+
         _panes.Add(registration.Id, new ExplorePaneState(registration, content));
     }
 
@@ -303,17 +320,26 @@ public sealed partial class ExploreShell : UserControl
     {
         VerifyMutation();
         if (_reconciling || _policyDepth != 0)
+        {
             throw new InvalidOperationException(
                 "Explore registration must finish before presentation callbacks or policy publication.");
+        }
+
         ArgumentNullException.ThrowIfNull(registration);
         ArgumentException.ThrowIfNullOrWhiteSpace(registration.Id);
         ValidateView(registration.View);
         ValidatePresentation(registration.Presentation);
         if (_routes.ContainsKey(registration.Id))
+        {
             throw new ArgumentException("The Explore route is already registered.", nameof(registration));
+        }
+
         if (registration.IsDefault && _defaultRoutes.ContainsKey(registration.View))
+        {
             throw new ArgumentException("The Explore parent already has an explicit default route.",
                 nameof(registration));
+        }
+
         NavigationViewItem? item = null;
         if (registration.LabelKey is { } key)
         {
@@ -322,20 +348,32 @@ public sealed partial class ExploreShell : UserControl
             ArgumentNullException.ThrowIfNull(localization);
             if (_routeItems.Values.Concat(_navigation.Values).Any(existing =>
                     AutomationProperties.GetAutomationId(existing) == registration.AutomationId))
+            {
                 throw new ArgumentException("The Explore automation identity is already registered.",
                     nameof(registration));
+            }
+
             item = new NavigationViewItem { Tag = registration.Id };
             localization.Bind(item, ContentControl.ContentProperty, key);
             AutomationProperties.SetAutomationId(item, registration.AutomationId);
             _navigation[registration.View].MenuItems.Add(item);
         }
         else if (registration.AutomationId is not null)
+        {
             throw new ArgumentException("A parent-only route cannot supply a child automation identity.",
                 nameof(registration));
+        }
 
         _routes.Add(registration.Id, registration);
-        if (item is not null) _routeItems.Add(registration.Id, item);
-        if (registration.IsDefault) _defaultRoutes.Add(registration.View, registration.Id);
+        if (item is not null)
+        {
+            _routeItems.Add(registration.Id, item);
+        }
+
+        if (registration.IsDefault)
+        {
+            _defaultRoutes.Add(registration.View, registration.Id);
+        }
     }
 
     /// <summary>Selects an available registered workflow while retaining its parent and all pane instances.</summary>
@@ -350,7 +388,10 @@ public sealed partial class ExploreShell : UserControl
         VerifyMutation();
         if (!_routes.TryGetValue(routeId, out var route) || !IsRouteAvailable(route) ||
             _viewOverrides.ContainsKey(route.View))
+        {
             throw new ArgumentException("The Explore route is unknown or unavailable.", nameof(routeId));
+        }
+
         var oldView = _selectedView;
         var changed = oldView != route.View || !_selectedRoutes.TryGetValue(route.View, out var prior) ||
                       prior != route.Id;
@@ -416,11 +457,20 @@ public sealed partial class ExploreShell : UserControl
         ArgumentNullException.ThrowIfNull(availability.UnavailableRoutes);
         ArgumentNullException.ThrowIfNull(availability.ViewOverrides);
         var views = new HashSet<string>(availability.UnavailableViews, StringComparer.Ordinal);
-        foreach (var view in views) ValidateView(view);
+        foreach (var view in views)
+        {
+            ValidateView(view);
+        }
+
         var routes = new HashSet<string>(availability.UnavailableRoutes, StringComparer.Ordinal);
         foreach (var route in routes)
+        {
             if (route is null || !_routes.ContainsKey(route))
+            {
                 throw new ArgumentException("Unknown Explore route in availability.", nameof(availability));
+            }
+        }
+
         var overrides = new Dictionary<string, ExplorePresentation>(StringComparer.Ordinal);
         foreach (var (view, presentation) in availability.ViewOverrides)
         {
@@ -429,7 +479,11 @@ public sealed partial class ExploreShell : UserControl
             overrides.Add(view, presentation);
         }
 
-        if (_policyDepth++ == 0) _policyPreviousView = _selectedView;
+        if (_policyDepth++ == 0)
+        {
+            _policyPreviousView = _selectedView;
+        }
+
         try
         {
             var revision = ++_policyRevision;
@@ -439,13 +493,21 @@ public sealed partial class ExploreShell : UserControl
             SelectAvailableParent();
             foreach (var (view, item) in _navigation)
             {
-                if (revision != _policyRevision) break;
+                if (revision != _policyRevision)
+                {
+                    break;
+                }
+
                 item.Visibility = IsViewAvailable(view) ? Visibility.Visible : Visibility.Collapsed;
             }
 
             foreach (var (id, item) in _routeItems)
             {
-                if (revision != _policyRevision) break;
+                if (revision != _policyRevision)
+                {
+                    break;
+                }
+
                 item.Visibility = IsRouteAvailable(_routes[id]) && !_viewOverrides.ContainsKey(_routes[id].View)
                     ? Visibility.Visible
                     : Visibility.Collapsed;
@@ -471,8 +533,15 @@ public sealed partial class ExploreShell : UserControl
         VerifyMutation();
         ValidateView(view);
         var views = new HashSet<string>(_unavailableViews, StringComparer.Ordinal);
-        if (available) views.Remove(view);
-        else views.Add(view);
+        if (available)
+        {
+            views.Remove(view);
+        }
+        else
+        {
+            views.Add(view);
+        }
+
         ApplyAvailability(new ExploreAvailability(views, _unavailableRoutes, _viewOverrides));
     }
 
@@ -481,17 +550,35 @@ public sealed partial class ExploreShell : UserControl
     /// <param name="changed">Whether navigation requires synchronization.</param>
     private void NotifyNavigationChanged(string previousView, bool changed)
     {
-        if (_policyDepth != 0) return;
-        if (previousView != _selectedView) SelectedViewChanged?.Invoke(this, _selectedView);
-        if (changed) NavigationSelectionChanged?.Invoke(this, EventArgs.Empty);
+        if (_policyDepth != 0)
+        {
+            return;
+        }
+
+        if (previousView != _selectedView)
+        {
+            SelectedViewChanged?.Invoke(this, _selectedView);
+        }
+
+        if (changed)
+        {
+            NavigationSelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Chooses a visible parent when the current one becomes unavailable, without overwriting remembered children.</summary>
     private void SelectAvailableParent()
     {
-        if (IsViewAvailable(_selectedView)) return;
+        if (IsViewAvailable(_selectedView))
+        {
+            return;
+        }
+
         var fallback = _navigation.FirstOrDefault(pair => IsViewAvailable(pair.Key));
-        if (fallback.Key is not null) _selectedView = fallback.Key;
+        if (fallback.Key is not null)
+        {
+            _selectedView = fallback.Key;
+        }
     }
 
     /// <summary>Resolves the remembered child, explicit default or first available route for one parent.</summary>
@@ -500,9 +587,15 @@ public sealed partial class ExploreShell : UserControl
     private ExploreRouteRegistration? ResolveRoute(string view)
     {
         if (_selectedRoutes.TryGetValue(view, out var selected) && IsRouteAvailable(_routes[selected]))
+        {
             return _routes[selected];
+        }
+
         if (_defaultRoutes.TryGetValue(view, out var fallback) && IsRouteAvailable(_routes[fallback]))
+        {
             return _routes[fallback];
+        }
+
         return _routes.Values.FirstOrDefault(route => route.View == view && IsRouteAvailable(route));
     }
 
@@ -510,7 +603,11 @@ public sealed partial class ExploreShell : UserControl
     /// <returns>The effective pane and variant, or null for an unavailable or unregistered parent.</returns>
     private ExplorePresentation? ResolvePresentation()
     {
-        if (!IsViewAvailable(_selectedView)) return null;
+        if (!IsViewAvailable(_selectedView))
+        {
+            return null;
+        }
+
         return _viewOverrides.TryGetValue(_selectedView, out var presentation)
             ? presentation
             : ResolveRoute(_selectedView)?.Presentation;
@@ -542,7 +639,11 @@ public sealed partial class ExploreShell : UserControl
     private void ReconcilePresentation()
     {
         _reconcilePending = true;
-        if (_reconciling || _policyDepth != 0) return;
+        if (_reconciling || _policyDepth != 0)
+        {
+            return;
+        }
+
         _reconciling = true;
         List<Exception> failures = new();
         try
@@ -555,16 +656,35 @@ public sealed partial class ExploreShell : UserControl
                 var failureStart = failures.Count;
                 foreach (var pane in _panes.Values)
                 {
-                    if (!ReferenceEquals(pane, target)) ApplyActivity(pane, false, failures);
-                    if (_reconcilePending) break;
+                    if (!ReferenceEquals(pane, target))
+                    {
+                        ApplyActivity(pane, false, failures);
+                    }
+
+                    if (_reconcilePending)
+                    {
+                        break;
+                    }
                 }
 
-                if (_reconcilePending) continue;
+                if (_reconcilePending)
+                {
+                    continue;
+                }
+
                 var ready = failures.Count == failureStart;
                 if (ready && target is not null && (!target.HasVariant || target.Variant != presentation!.Variant))
                 {
-                    if (target.Active != false) ApplyActivity(target, false, failures);
-                    if (_reconcilePending) continue;
+                    if (target.Active != false)
+                    {
+                        ApplyActivity(target, false, failures);
+                    }
+
+                    if (_reconcilePending)
+                    {
+                        continue;
+                    }
+
                     ready = failures.Count == failureStart;
                     try
                     {
@@ -583,18 +703,40 @@ public sealed partial class ExploreShell : UserControl
                     }
                 }
 
-                if (_reconcilePending) continue;
+                if (_reconcilePending)
+                {
+                    continue;
+                }
+
                 foreach (var pane in _panes.Values)
                 {
                     var visibility = ready && ReferenceEquals(pane, target) ? Visibility.Visible : Visibility.Collapsed;
-                    if (pane.Content.Visibility != visibility) pane.Content.Visibility = visibility;
-                    if (_reconcilePending) break;
+                    if (pane.Content.Visibility != visibility)
+                    {
+                        pane.Content.Visibility = visibility;
+                    }
+
+                    if (_reconcilePending)
+                    {
+                        break;
+                    }
                 }
 
-                if (_reconcilePending) continue;
+                if (_reconcilePending)
+                {
+                    continue;
+                }
+
                 UpdateVisibility();
-                if (_reconcilePending) continue;
-                if (target is not null && ready) ApplyActivity(target, true, failures);
+                if (_reconcilePending)
+                {
+                    continue;
+                }
+
+                if (target is not null && ready)
+                {
+                    ApplyActivity(target, true, failures);
+                }
             }
         }
         catch (Exception exception)
@@ -617,7 +759,10 @@ public sealed partial class ExploreShell : UserControl
         }
 
         NotifyEffectivePresentationChanged(failures);
-        if (failures.Count > 0) throw new AggregateException("Explore presentation or notification failed.", failures);
+        if (failures.Count > 0)
+        {
+            throw new AggregateException("Explore presentation or notification failed.", failures);
+        }
     }
 
     /// <summary>Observes successful activity, applied variants and native visibility without consulting the requested route.</summary>
@@ -625,18 +770,34 @@ public sealed partial class ExploreShell : UserControl
     private ExplorePresentation? ReadEffectivePresentation()
     {
         if (!IsHostActive || _reconcilePending || _workspace.Content is null ||
-            _workspace.Visibility != Visibility.Visible) return null;
+            _workspace.Visibility != Visibility.Visible)
+        {
+            return null;
+        }
+
         ExplorePaneState? active = null;
         foreach (var pane in _panes.Values)
         {
-            if (pane.Active is null) return null;
+            if (pane.Active is null)
+            {
+                return null;
+            }
+
             if (pane.Active == false)
             {
-                if (pane.Content.Visibility != Visibility.Collapsed) return null;
+                if (pane.Content.Visibility != Visibility.Collapsed)
+                {
+                    return null;
+                }
+
                 continue;
             }
 
-            if (active is not null || !pane.HasVariant || pane.Content.Visibility != Visibility.Visible) return null;
+            if (active is not null || !pane.HasVariant || pane.Content.Visibility != Visibility.Visible)
+            {
+                return null;
+            }
+
             active = pane;
         }
 
@@ -647,7 +808,11 @@ public sealed partial class ExploreShell : UserControl
     /// <param name="failures">Receives subscriber failures and a bounded-dispatch failure without undoing applied pane state.</param>
     private void NotifyEffectivePresentationChanged(List<Exception> failures)
     {
-        if (_notifyingPresentation) return;
+        if (_notifyingPresentation)
+        {
+            return;
+        }
+
         _notifyingPresentation = true;
         try
         {
@@ -665,7 +830,11 @@ public sealed partial class ExploreShell : UserControl
                 var notified = _effectivePresentation;
                 _notifiedPresentation = notified;
                 var observers = EffectivePresentationChanged?.GetInvocationList();
-                if (observers is null) continue;
+                if (observers is null)
+                {
+                    continue;
+                }
+
                 foreach (EventHandler observer in observers)
                 {
                     try
@@ -677,7 +846,10 @@ public sealed partial class ExploreShell : UserControl
                         failures.Add(exception);
                     }
 
-                    if (notified != _effectivePresentation) break;
+                    if (notified != _effectivePresentation)
+                    {
+                        break;
+                    }
                 }
             }
         }
@@ -693,7 +865,11 @@ public sealed partial class ExploreShell : UserControl
     /// <param name="failures">Receives callback failures so independent pane deactivations still run.</param>
     private static void ApplyActivity(ExplorePaneState pane, bool active, List<Exception> failures)
     {
-        if (pane.Active == active) return;
+        if (pane.Active == active)
+        {
+            return;
+        }
+
         try
         {
             pane.Registration.SetPresentationActive?.Invoke(active);
@@ -711,7 +887,9 @@ public sealed partial class ExploreShell : UserControl
     private void ValidateView(string view)
     {
         if (view is null || !_navigation.ContainsKey(view))
+        {
             throw new ArgumentException("Unknown Explore view.", nameof(view));
+        }
     }
 
     /// <summary>Rejects a missing pane before publishing a route or source override.</summary>
@@ -720,16 +898,23 @@ public sealed partial class ExploreShell : UserControl
     {
         ArgumentNullException.ThrowIfNull(presentation);
         if (presentation.PaneId is null || !_panes.ContainsKey(presentation.PaneId))
+        {
             throw new ArgumentException("Unknown Explore pane.", nameof(presentation));
+        }
     }
 
     /// <summary>Rejects cross-thread use and factory-time mutation before touching retained native state.</summary>
     private void VerifyMutation()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Explore mutations require the owning UI thread.");
+        }
+
         if (_registering)
+        {
             throw new InvalidOperationException("Explore factories cannot mutate their registering shell.");
+        }
     }
 
     /// <summary>Toggles parent containers while retaining every content instance in the visual tree.</summary>

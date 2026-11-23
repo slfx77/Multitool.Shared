@@ -38,14 +38,21 @@ public static class ModelTextureInspector
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if ((uint)index >= (uint)document.Images.Count) throw new ArgumentOutOfRangeException(nameof(index));
+        if ((uint)index >= (uint)document.Images.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var image = document.Images[index];
         string? palette = null;
         if (image.Source?.PaletteIndex is { } paletteIndex)
         {
             if ((uint)paletteIndex >= (uint)document.Palettes.Count)
+            {
                 throw new InvalidDataException("An image refers outside the model palette domain.");
+            }
+
             palette = document.Palettes[paletteIndex].Name;
         }
 
@@ -93,7 +100,9 @@ public static class ModelTextureInspector
         }
 
         if (content[26] != 0 || content[27] != 0 || content[28] > 1)
+        {
             return null;
+        }
 
         var depth = content[24];
         var colorType = content[25];
@@ -106,7 +115,10 @@ public static class ModelTextureInspector
             6 when depth is 8 or 16 => (SceneTextureChannels.Rgba, 4),
             _ => (SceneTextureChannels.Unknown, 0)
         };
-        if (componentCount == 0) return null;
+        if (componentCount == 0)
+        {
+            return null;
+        }
 
         var levels = new List<SceneTextureMip>(image.MipLevels.Count + 1)
         {
@@ -117,7 +129,11 @@ public static class ModelTextureInspector
         for (var index = 0; index < image.MipLevels.Count; index++)
         {
             var mip = image.MipLevels[index];
-            if (mip.Width > previousWidth || mip.Height > previousHeight) return null;
+            if (mip.Width > previousWidth || mip.Height > previousHeight)
+            {
+                return null;
+            }
+
             levels.Add(new SceneTextureMip(index + 1, SceneTextureMipPresence.Authored, mip.Width, mip.Height));
             previousWidth = mip.Width;
             previousHeight = mip.Height;

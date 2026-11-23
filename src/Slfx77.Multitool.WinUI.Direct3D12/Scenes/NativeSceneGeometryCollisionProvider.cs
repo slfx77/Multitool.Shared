@@ -33,11 +33,21 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         float eyeHeight, float maximumStepHeight, float maximumRayDistance, int maximumTriangles,
         SceneWalkBody? body, Func<int, bool>? includeNode, CancellationToken cancellationToken)
     {
-        if (!float.IsFinite(eyeHeight) || eyeHeight <= 0) throw new ArgumentOutOfRangeException(nameof(eyeHeight));
+        if (!float.IsFinite(eyeHeight) || eyeHeight <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(eyeHeight));
+        }
+
         if (!float.IsFinite(maximumStepHeight) || maximumStepHeight < 0 || maximumStepHeight > eyeHeight)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumStepHeight));
+        }
+
         if (!float.IsFinite(maximumRayDistance) || maximumRayDistance <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumRayDistance));
+        }
+
         _owner = owner;
         _request = request;
         _eyeHeight = eyeHeight;
@@ -54,7 +64,10 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
                         (includeNode is null || includeNode(node)),
                 cancellationToken);
         }
-        else _query = new SceneSurfaceQuery(pose, maximumTriangles, includeNode, cancellationToken);
+        else
+        {
+            _query = new SceneSurfaceQuery(pose, maximumTriangles, includeNode, cancellationToken);
+        }
     }
 
     /// <summary>Actual posed triangles can supply ground heights; an individual query may have no floor.</summary>
@@ -97,11 +110,17 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         CancellationToken cancellationToken)
     {
         if (_body is null)
+        {
             throw new NotSupportedException("This scene provider supplies ground and ceiling rays only.");
+        }
+
         var pose = _owner.GetCollisionPose(_request, cancellationToken);
         var result = _query.ResolveHorizontal(pose, eye, requestedDisplacement, worldUp, _body, cancellationToken);
         if (!ReferenceEquals(pose, _owner.GetCollisionPose(_request, cancellationToken)))
+        {
             throw new OperationCanceledException("The walk surface pose was replaced.", cancellationToken);
+        }
+
         return result;
     }
 
@@ -113,7 +132,10 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
             ? _query.NearestGround(pose, origin, up, distance, token)
             : _query.Nearest(pose, origin, direction, distance, token);
         if (!ReferenceEquals(pose, _owner.GetCollisionPose(_request, token)))
+        {
             throw new OperationCanceledException("The walk surface pose was replaced.", token);
+        }
+
         return result;
     }
 
@@ -121,7 +143,11 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
     private static Vector3 NormalizeUp(Vector3 up)
     {
         var length = up.Length();
-        if (!float.IsFinite(length) || length <= 0) throw new ArgumentOutOfRangeException(nameof(up));
+        if (!float.IsFinite(length) || length <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(up));
+        }
+
         return up / length;
     }
 }

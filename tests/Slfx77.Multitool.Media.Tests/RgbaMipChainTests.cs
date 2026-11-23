@@ -43,8 +43,13 @@ public sealed class RgbaMipChainTests
         var pixels = new byte[3 * 3 * 4];
         for (var y = 0; y < 3; y++)
         for (var x = 0; x < 3; x++)
+        {
             if (x == 2 || y == 2)
+            {
                 pixels.AsSpan((y * 3 + x) * 4, 4).Fill(255);
+            }
+        }
+
         var levels = RgbaMipChain.Create(new DecodedImage(3, 3, pixels), false, 4,
             TestContext.Current.CancellationToken);
         Assert.Equal(new byte[] { 142, 142, 142, 142 }, levels[1].Pixels.ToArray());

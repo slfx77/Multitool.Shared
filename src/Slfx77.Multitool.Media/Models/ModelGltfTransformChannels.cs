@@ -32,7 +32,10 @@ internal static class ModelGltfTransformChannels
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (HasMetadata(track)) return true;
+            if (HasMetadata(track))
+            {
+                return true;
+            }
         }
 
         return false;
@@ -51,12 +54,20 @@ internal static class ModelGltfTransformChannels
     internal static bool HasStandardPlayback(SceneAnimation clip, CancellationToken token)
     {
         if (clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0 ||
-            clip.EulerRotationTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null || track.Granny2Srt is not null ||
-                ModelGltfSingletonMatrix.IsSupported(track))) return true;
+            clip.EulerRotationTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null ||
+                track.Granny2Srt is not null ||
+                ModelGltfSingletonMatrix.IsSupported(track)))
+        {
+            return true;
+        }
+
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.State != SceneAnimationChannelState.NotDriven) return true;
+            if (track.State != SceneAnimationChannelState.NotDriven)
+            {
+                return true;
+            }
         }
 
         return false;
@@ -68,30 +79,47 @@ internal static class ModelGltfTransformChannels
     /// <returns>Whether morph or keyed transform data defines a timeline.</returns>
     internal static bool HasKeyedPlayback(SceneAnimation clip, CancellationToken token)
     {
-        if (clip.MorphTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null || track.Granny2Srt is not null ||
-                ModelGltfSingletonMatrix.IsSupported(track))) return true;
+        if (clip.MorphTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null ||
+                track.Granny2Srt is not null ||
+                ModelGltfSingletonMatrix.IsSupported(track)))
+        {
+            return true;
+        }
+
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.State == SceneAnimationChannelState.Keyed) return true;
+            if (track.State == SceneAnimationChannelState.Keyed)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.MorphTargetTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Weight.State == SceneAnimationChannelState.Keyed) return true;
+            if (track.Weight.State == SceneAnimationChannelState.Keyed)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.PropertyTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Curve.State == SceneAnimationChannelState.Keyed) return true;
+            if (track.Curve.State == SceneAnimationChannelState.Keyed)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.EulerRotationTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (ModelGltfEulerChannels.HasKeyedAxis(track)) return true;
+            if (ModelGltfEulerChannels.HasKeyedAxis(track))
+            {
+                return true;
+            }
         }
 
         return false;
@@ -117,26 +145,42 @@ internal static class ModelGltfTransformChannels
         var prefix = "animation/transform-tracks/" + trackIndex.ToString(CultureInfo.InvariantCulture);
         track = ModelGltfClockLowering.WithoutClock(track);
         if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
+        {
             yield return ModelGltfGamebryoRotation.Plan(track, clipIndex, trackIndex, splineBudget, limitations, token);
+        }
         else if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+        {
             yield return ModelGltfGamebryoSquadRotation.Plan(track, clipIndex, trackIndex, splineBudget, limitations,
                 token);
+        }
+
         if (track.State == SceneAnimationChannelState.NotDriven)
+        {
             yield return new ModelFidelityRow(target, prefix + "/state", ModelFidelityOutcome.Metadata,
                 "animation.not-driven-metadata",
                 "The explicit NotDriven state, original interpolation and target/property remain in root metadata. No playback channel is emitted, so the authored base component remains active.");
+        }
         else if (track.State == SceneAnimationChannelState.Constant)
+        {
             yield return new ModelFidelityRow(target, prefix + "/state", ModelFidelityOutcome.Converted,
                 "animation.constant-channel",
                 "The exact static component becomes STEP keys at zero and a positive authored clip duration, or one key at zero when no positive duration exists. Constant rotations are normalized in the derived keys only. Original Constant state, interpolation and static values remain in metadata; these are derived output keys, not source keys.");
+        }
+
         if (track.State == SceneAnimationChannelState.Keyed && track.StaticValue is not null)
+        {
             yield return new ModelFidelityRow(target, prefix + "/fallback", ModelFidelityOutcome.Metadata,
                 "animation.fallback-metadata",
                 "The exact authored keyed fallback is retained in root metadata. Ordinary GLB playback retains the original keys and endpoint holds without substituting that fallback.");
+        }
+
         if (track.State == SceneAnimationChannelState.Keyed && ModelGltfSourceCurves.IsSource(track.Interpolation))
+        {
             yield return ModelGltfSourceCurves.Plan(track.Times, track.Values,
                 track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Interpolation,
                 track.TbcParameters, track.TbcEndpoints, clipIndex, trackIndex, "transform-tracks", limitations, token);
+        }
+
         if (track.Spline is { StartSeconds: < 0 } && !clocked)
         {
             // Validation admits a signed spline domain; only a clock can move it into nonnegative GLB time.
@@ -147,8 +191,10 @@ internal static class ModelGltfTransformChannels
                 "animation.bspline-unrepresentable", reason);
         }
         else if (track.Spline is not null)
+        {
             yield return ModelGltfBSpline.Plan(track, clipIndex, trackIndex, outputFactor, splineBudget, limitations,
                 token);
+        }
     }
 
     /// <summary>Emits only admitted playback channels, preserving old payloads when no new declaration requires stripping.</summary>
@@ -170,7 +216,11 @@ internal static class ModelGltfTransformChannels
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.State == SceneAnimationChannelState.NotDriven) continue;
+            if (track.State == SceneAnimationChannelState.NotDriven)
+            {
+                continue;
+            }
+
             if (track.State == SceneAnimationChannelState.Constant)
             {
                 yield return Constant(track, clip.DurationSeconds);
@@ -202,14 +252,30 @@ internal static class ModelGltfTransformChannels
     {
         token.ThrowIfCancellationRequested();
         if (track.Clock is not null)
+        {
             throw new NotSupportedException("Declared transform clocks require explicit GLB timeline lowering.");
+        }
+
         if (track.GrannyCurve is not null)
+        {
             throw new NotSupportedException("Granny component lowering requires the complete clip interval.");
+        }
+
         if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
+        {
             return ModelGltfGamebryoRotation.Lower(track, token);
+        }
+
         if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+        {
             return ModelGltfGamebryoSquadRotation.Lower(track, token);
-        if (track.Spline is not null) return ModelGltfBSpline.Lower(track, token);
+        }
+
+        if (track.Spline is not null)
+        {
+            return ModelGltfBSpline.Lower(track, token);
+        }
+
         if (ModelGltfSourceCurves.IsSource(track.Interpolation))
         {
             var result = ModelGltfSourceCurves.Lower(track.Times, track.Values,
@@ -220,8 +286,11 @@ internal static class ModelGltfTransformChannels
         }
 
         if (track.StaticValue is not null)
+        {
             return new SceneTransformTrack(track.NodeIndex, track.Property, track.Times, track.Values,
                 track.Interpolation);
+        }
+
         return track;
     }
 
@@ -238,13 +307,20 @@ internal static class ModelGltfTransformChannels
         if (track.Property == SceneTransformProperty.Rotation)
         {
             double squared = 0;
-            foreach (var component in value) squared += (double)component * component;
+            foreach (var component in value)
+            {
+                squared += (double)component * component;
+            }
+
             divisor = Math.Sqrt(squared);
         }
 
         for (var key = 0; key < times.Length; key++)
         for (var component = 0; component < value.Count; component++)
+        {
             values[key * value.Count + component] = (float)(value[component] / divisor);
+        }
+
         return new SceneTransformTrack(track.NodeIndex, track.Property, times, values, SceneInterpolation.Step);
     }
 
@@ -260,15 +336,20 @@ internal static class ModelGltfTransformChannels
         {
             token.ThrowIfCancellationRequested();
             if (HasMetadata(track))
+            {
                 bytes += 512 + (long)(track.StaticValue?.Count ?? 0) * 32 +
                          ModelGltfSourceCurves.Reservation(track.TbcParameters, track.TbcEndpoints) +
                          (track.Spline is null ? 0 : 512) +
                          (track.GrannyCurve is { } granny
                              ? 512 + 32L * (granny.Times.Count + (long)granny.ControlPoints.Count)
                              : 0);
+            }
+
             if (bytes > ModelGltfCarriers.MaximumMetadataBytes)
+            {
                 throw new NotSupportedException(
                     "The GLB transform-channel metadata exceeds the four MiB carrier budget.");
+            }
         }
 
         return bytes;
@@ -285,7 +366,11 @@ internal static class ModelGltfTransformChannels
         {
             token.ThrowIfCancellationRequested();
             var track = clip.TransformTracks[index];
-            if (!HasMetadata(track)) continue;
+            if (!HasMetadata(track))
+            {
+                continue;
+            }
+
             var row = new JsonObject
             {
                 ["sourceTrack"] = index, ["sourceNode"] = track.NodeIndex,
@@ -305,10 +390,26 @@ internal static class ModelGltfTransformChannels
             }
 
             ModelGltfSourceCurves.AppendMetadata(row, track.TbcParameters, track.TbcEndpoints, token);
-            if (track.GamebryoSquadPolicy is { } policy) row["gamebryoSquadPolicy"] = policy.ToString();
-            if (track.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
-            if (track.GrannyCurve is { } granny) row["grannyCurve"] = ModelGltfGrannyNumeric.Descriptor(granny, token);
-            if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            if (track.GamebryoSquadPolicy is { } policy)
+            {
+                row["gamebryoSquadPolicy"] = policy.ToString();
+            }
+
+            if (track.Spline is { } spline)
+            {
+                row["spline"] = ModelGltfBSpline.Descriptor(spline);
+            }
+
+            if (track.GrannyCurve is { } granny)
+            {
+                row["grannyCurve"] = ModelGltfGrannyNumeric.Descriptor(granny, token);
+            }
+
+            if (track.Clock is { } clock)
+            {
+                row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            }
+
             result.Add(row);
         }
 

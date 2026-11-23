@@ -51,16 +51,25 @@ internal static class BlendAnimationQuaternionCurves
                            sizeof(float);
         var nativeBytes = count * 4L * 80;
         if (count > SceneQuaternionPolynomialAdmission.MaximumKeys || numericBytes + nativeBytes > 128L * 1024 * 1024)
+        {
             throw new NotSupportedException(
                 "A Blender quaternion polynomial exceeds the bounded native payload before conversion.");
+        }
+
         var analysis =
             SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation, token);
         if (Math.BitDecrement(analysis.MinimumNorm - analysis.MaximumComponentError) < .125 ||
             Math.BitIncrement(analysis.MaximumNorm + analysis.MaximumComponentError) > 8)
+        {
             throw new NotSupportedException(
                 "A Blender quaternion polynomial exceeds the native raw-component amplitude domain [1/8,8].");
+        }
+
         if (curve.Interpolation == SceneInterpolation.CubicSpline)
+        {
             return (curve.Times, curve.Values, SceneInterpolation.CubicSpline, null);
+        }
+
         var lowered = SceneSourceCurveConversion.Lower(curve.Times, curve.Values, 4, curve.Interpolation,
             curve.TbcParameters, curve.TbcEndpoints, token);
         return (curve.Times, lowered.Values, lowered.Interpolation, null);

@@ -34,7 +34,8 @@ public sealed class SceneGranny2SkinInfluenceTests
         Assert.Throws<ArgumentNullException>(() => SceneSkinInfluences.FromGranny2FourWeightSse([], null!));
         Assert.Throws<ArgumentException>(() => SceneSkinInfluences.FromGranny2FourWeightSse([0], [255]));
         Assert.Throws<ArgumentException>(() => SceneSkinInfluences.FromGranny2FourWeightSse([0, 0, 0, 0], []));
-        Assert.Throws<ArgumentException>(() => SceneSkinInfluences.FromGranny2FourWeightSse([0, 0, 0, -1], [255, 0, 0, 0]));
+        Assert.Throws<ArgumentException>(() =>
+            SceneSkinInfluences.FromGranny2FourWeightSse([0, 0, 0, -1], [255, 0, 0, 0]));
     }
 
     /// <summary>Pose admission accepts the declared ordered policy while ordinary writers must explicitly lower it.</summary>
@@ -45,14 +46,18 @@ public sealed class SceneGranny2SkinInfluenceTests
         var source = Document([128, 64, 0, 0]);
         SceneValidation.ValidateStructure(source, token);
         SceneValidation.ValidatePose(source, token);
-        Assert.Contains("Granny 2", Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, token)).Message,
+        Assert.Contains("Granny 2",
+            Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, token)).Message,
             StringComparison.Ordinal);
         // An ordinary unnormalized skin remains unsupported by the existing pose policy.
         var generic = Document([128, 64, 0, 0], false);
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidatePose(generic, token));
     }
 
-    /// <summary>The production evaluator uses translation-first Float32 stores and keeps publication coherent across cancellation.</summary>
+    /// <summary>
+    ///     The production evaluator uses translation-first Float32 stores and keeps publication coherent across
+    ///     cancellation.
+    /// </summary>
     [Fact]
     public void PoseUsesQualifiedArithmeticWithoutDoubleAccumulation()
     {
@@ -95,13 +100,17 @@ public sealed class SceneGranny2SkinInfluenceTests
     {
         int[] indices = [0, 0, 0, lastJoint, 0, 0, 0, lastJoint, 0, 0, 0, lastJoint];
         var allWeights = Enumerable.Repeat(weights, 3).SelectMany(static row => row).ToArray();
-        var influences = raw ? SceneSkinInfluences.FromGranny2FourWeightSse(indices, allWeights) :
-            new SceneSkinInfluences(4, indices, allWeights.Select(static weight => weight / 255f));
+        var influences =
+            raw
+                ? SceneSkinInfluences.FromGranny2FourWeightSse(indices, allWeights)
+                : new SceneSkinInfluences(4, indices, allWeights.Select(static weight => weight / 255f));
         var matrix = new Matrix4x4(16777216, 0, 0, 0, 1, 1, 0, 0, -16777216, 0, 1, 0, 1, 0, 0, 1);
         var primitive = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.One, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            [
+                new SceneVertex(Vector3.One, Vector3.UnitZ, Vector4.One, Vector2.Zero),
                 new SceneVertex(new Vector3(0, 1, 1), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero)],
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+            ],
             [0, 1, 2], skinInfluences: influences);
         return new ModelDocument("fixture", "raw skin", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("joint", matrix), new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],

@@ -44,7 +44,9 @@ public enum SceneInterpolation
     GamebryoSquad,
 
     /// <summary>Uses explicit nonuniform Granny controls for translation or scale, retaining degree and knot selection.</summary>
-    /// <remarks>Quaternion channels require separate source composition and matrix-amplitude policies and are not
-    /// admitted by this numeric transform policy. Controls are never replaced by sampled keys.</remarks>
+    /// <remarks>
+    ///     Quaternion channels require separate source composition and matrix-amplitude policies and are not
+    ///     admitted by this numeric transform policy. Controls are never replaced by sampled keys.
+    /// </remarks>
     Granny
 }

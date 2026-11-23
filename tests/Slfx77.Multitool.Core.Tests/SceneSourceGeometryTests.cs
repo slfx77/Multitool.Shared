@@ -104,8 +104,10 @@ public sealed class SceneSourceGeometryTests
                 { NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Flat) }
         ];
         foreach (var primitive in invalid)
+        {
             Assert.Throws<InvalidDataException>(() =>
                 SceneValidation.ValidateStructure(Document(primitive), TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Point storage owns caller values and retains sparse identities without allocating the point domain.</summary>

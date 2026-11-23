@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 
 namespace Slfx77.Multitool.Core.Tests;
@@ -7,7 +8,10 @@ namespace Slfx77.Multitool.Core.Tests;
 internal sealed class ModelWriteTextTestWriter : StringWriter
 {
     /// <summary>Uses invariant output and a fixed newline without acquiring files or other external resources.</summary>
-    internal ModelWriteTextTestWriter() : base(CultureInfo.InvariantCulture) => NewLine = "\n";
+    internal ModelWriteTextTestWriter() : base(CultureInfo.InvariantCulture)
+    {
+        NewLine = "\n";
+    }
 
     /// <summary>The number of explicit flush requests made before caller cleanup.</summary>
     internal int FlushCount { get; private set; }
@@ -25,19 +29,30 @@ internal sealed class ModelWriteTextTestWriter : StringWriter
     /// <param name="value">The current output character, not retained outside the writer buffer.</param>
     public override void Write(char value)
     {
-        if (WriteFailure is { } failure) throw failure;
+        if (WriteFailure is { } failure)
+        {
+            throw failure;
+        }
+
         base.Write(value);
         OnCharacter?.Invoke(value);
     }
 
     /// <summary>Counts an explicit flush without changing the inherited memory buffer.</summary>
-    public override void Flush() => FlushCount++;
+    public override void Flush()
+    {
+        FlushCount++;
+    }
 
     /// <summary>Counts caller retirement and preserves StringWriter's rejection of later writes.</summary>
     /// <param name="disposing">Whether managed resources are being explicitly retired.</param>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) DisposeCount++;
+        if (disposing)
+        {
+            DisposeCount++;
+        }
+
         base.Dispose(disposing);
     }
 }

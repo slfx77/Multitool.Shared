@@ -30,15 +30,41 @@ public sealed class SceneViewAngleOpacity
         bool absoluteDot = true, bool enabled = true, double degenerateSpanTolerance = 0, double degenerateWeight = .5,
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
-        if (!double.IsFinite(startCosine)) throw new ArgumentOutOfRangeException(nameof(startCosine));
-        if (!double.IsFinite(stopCosine)) throw new ArgumentOutOfRangeException(nameof(stopCosine));
-        if (!double.IsFinite(startOpacity)) throw new ArgumentOutOfRangeException(nameof(startOpacity));
-        if (!double.IsFinite(stopOpacity)) throw new ArgumentOutOfRangeException(nameof(stopOpacity));
+        if (!double.IsFinite(startCosine))
+        {
+            throw new ArgumentOutOfRangeException(nameof(startCosine));
+        }
+
+        if (!double.IsFinite(stopCosine))
+        {
+            throw new ArgumentOutOfRangeException(nameof(stopCosine));
+        }
+
+        if (!double.IsFinite(startOpacity))
+        {
+            throw new ArgumentOutOfRangeException(nameof(startOpacity));
+        }
+
+        if (!double.IsFinite(stopOpacity))
+        {
+            throw new ArgumentOutOfRangeException(nameof(stopOpacity));
+        }
+
         if (!double.IsFinite(degenerateSpanTolerance) || degenerateSpanTolerance < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(degenerateSpanTolerance));
+        }
+
         if (!double.IsFinite(degenerateWeight) || degenerateWeight is < 0 or > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(degenerateWeight));
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         StartCosine = startCosine;
         StopCosine = stopCosine;
         StartOpacity = startOpacity;

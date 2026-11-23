@@ -26,8 +26,11 @@ public sealed class SceneTbcEndpointTangents
         var start = SceneCollections.Copy(startOutgoing);
         var end = SceneCollections.Copy(endIncoming);
         if (start.Count == 0 || start.Count != end.Count)
+        {
             throw new ArgumentException("TBC boundary tangents must have the same nonzero component count.",
                 nameof(endIncoming));
+        }
+
         ValidateFinite(start, nameof(startOutgoing));
         ValidateFinite(end, nameof(endIncoming));
         StartOutgoing = start;
@@ -46,7 +49,11 @@ public sealed class SceneTbcEndpointTangents
     private static void ValidateFinite(ReadOnlyCollection<float> values, string name)
     {
         for (var i = 0; i < values.Count; i++)
+        {
             if (!float.IsFinite(values[i]))
+            {
                 throw new ArgumentException("TBC boundary tangents must be finite.", name);
+            }
+        }
     }
 }

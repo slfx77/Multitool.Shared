@@ -86,7 +86,11 @@ internal readonly record struct MapRasterPlacement
         var deviceTop = SnapEdge(top, devicePixelsPerDip);
         var deviceRight = SnapEdge(right, devicePixelsPerDip);
         var deviceBottom = SnapEdge(bottom, devicePixelsPerDip);
-        if (deviceRight <= deviceLeft || deviceBottom <= deviceTop) return null;
+        if (deviceRight <= deviceLeft || deviceBottom <= deviceTop)
+        {
+            return null;
+        }
+
         return new MapRasterPlacement
         {
             DevicePixelsPerDip = devicePixelsPerDip, DeviceLeft = deviceLeft, DeviceTop = deviceTop,
@@ -111,7 +115,11 @@ internal readonly record struct MapRasterPlacement
         var top = Math.Max(DeviceTop, 0);
         var right = Math.Min(DeviceRight, Math.Ceiling(viewportWidth * DevicePixelsPerDip));
         var bottom = Math.Min(DeviceBottom, Math.Ceiling(viewportHeight * DevicePixelsPerDip));
-        if (right <= left || bottom <= top) return null;
+        if (right <= left || bottom <= top)
+        {
+            return null;
+        }
+
         var sourcePerDeviceX = (SourceRight - SourceLeft) / (DeviceRight - DeviceLeft);
         var sourcePerDeviceY = (SourceBottom - SourceTop) / (DeviceBottom - DeviceTop);
         return new MapRasterPlacement
@@ -142,7 +150,10 @@ internal readonly record struct MapRasterPlacement
     /// <param name="parameter">The argument name.</param>
     private static void Finite(double value, string parameter)
     {
-        if (!double.IsFinite(value)) throw new ArgumentOutOfRangeException(parameter);
+        if (!double.IsFinite(value))
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Rejects a scale or size that is not positive and finite.</summary>
@@ -150,6 +161,9 @@ internal readonly record struct MapRasterPlacement
     /// <param name="parameter">The argument name.</param>
     private static void Positive(double value, string parameter)
     {
-        if (!double.IsFinite(value) || value <= 0) throw new ArgumentOutOfRangeException(parameter);
+        if (!double.IsFinite(value) || value <= 0)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 }

@@ -19,10 +19,16 @@ public sealed class FfmpegDecoderProvider : IMediaDecoderProvider
     public FfmpegDecoderProvider(string? ffmpegPath = null, string? ffprobePath = null)
     {
         if (ffmpegPath is null != ffprobePath is null)
+        {
             throw new ArgumentException("Provide both FFmpeg executable paths or neither.");
+        }
+
         if (ffmpegPath is not null &&
             (!Path.IsPathFullyQualified(ffmpegPath) || !Path.IsPathFullyQualified(ffprobePath!)))
+        {
             throw new ArgumentException("FFmpeg executable paths must be fully qualified.");
+        }
+
         _ffmpeg = ffmpegPath;
         _ffprobe = ffprobePath;
     }
@@ -36,7 +42,10 @@ public sealed class FfmpegDecoderProvider : IMediaDecoderProvider
     /// <param name="input">The immutable prepared source borrowed until the returned decoder finishes retirement.</param>
     /// <param name="cancellationToken">Cancels dependency admission, probing and decoder preparation.</param>
     /// <returns>An owned decoder, or null for absent tools, unrecognized media or unavailable required decoding support.</returns>
-    /// <remarks>Ordinary I/O and malformed-media errors propagate; this provider neither installs tools nor owns the prepared input.</remarks>
+    /// <remarks>
+    ///     Ordinary I/O and malformed-media errors propagate; this provider neither installs tools nor owns the prepared
+    ///     input.
+    /// </remarks>
     public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
         CancellationToken cancellationToken = default)
     {
@@ -77,20 +86,37 @@ public sealed class FfmpegDecoderProvider : IMediaDecoderProvider
         ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
         var paths = _ffmpeg is null ? FindInstalledTools() : (_ffmpeg, _ffprobe!);
-        if (paths is not { } available) return null;
+        if (paths is not { } available)
+        {
+            return null;
+        }
+
         // A configured missing tool is unavailable; an existing tool's launch/access failure remains an error.
-        if (!File.Exists(available.Item1) || !File.Exists(available.Item2)) return null;
+        if (!File.Exists(available.Item1) || !File.Exists(available.Item2))
+        {
+            return null;
+        }
+
         var probe = await FfmpegMediaProbe.TryReadAsync(available.Item2, input.PreparedPath, cancellationToken)
             .ConfigureAwait(false);
-        if (probe is null) return null;
+        if (probe is null)
+        {
+            return null;
+        }
+
         if (mediaKind is not null)
         {
             var componentTracks = probe.Tracks.Where(track => track.Kind == mediaKind).ToArray();
-            if (componentTracks.Length == 0) return null;
+            if (componentTracks.Length == 0)
+            {
+                return null;
+            }
+
             // A complete container span can include an omitted soundtrack or video tail. Exact retained-track
             // endpoints may still establish this component's duration; the container fallback cannot do so.
             var duration = probe.Tracks.Any(track => track.Kind is not null && track.Kind != mediaKind)
-                ? null : probe.Duration;
+                ? null
+                : probe.Duration;
             probe = new FfmpegMediaProbeResult(componentTracks, probe.StartTime, duration, probe.FormatName);
         }
 
@@ -106,10 +132,17 @@ public sealed class FfmpegDecoderProvider : IMediaDecoderProvider
         foreach (var entry in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator))
         {
             var directory = entry.Trim().Trim('"');
-            if (!Path.IsPathFullyQualified(directory)) continue;
+            if (!Path.IsPathFullyQualified(directory))
+            {
+                continue;
+            }
+
             var ffmpeg = Path.Combine(directory, "ffmpeg" + suffix);
             var ffprobe = Path.Combine(directory, "ffprobe" + suffix);
-            if (File.Exists(ffmpeg) && File.Exists(ffprobe)) return (ffmpeg, ffprobe);
+            if (File.Exists(ffmpeg) && File.Exists(ffprobe))
+            {
+                return (ffmpeg, ffprobe);
+            }
         }
 
         return null;

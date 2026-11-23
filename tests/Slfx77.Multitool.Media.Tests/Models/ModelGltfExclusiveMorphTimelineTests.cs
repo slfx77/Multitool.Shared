@@ -120,7 +120,9 @@ public sealed class ModelGltfExclusiveMorphTimelineTests
             var keys = sampler.GetCubicKeys().ToArray();
             Assert.Equal(new float[] { 0, 2, 5 }, keys.Select(key => key.Key));
             foreach (var time in new[] { 0, .5f, 1, 1.5f, 2, 3, 5 })
+            {
                 Assert.InRange(Math.Abs(SampleAlpha(keys, time) - (time >= 2 ? .6 : Hermite(time / 2d))), 0, 0.000002);
+            }
         }
 
         Assert.Equal(new float[] { 0, 2 }, property.Curve.Times);
@@ -179,10 +181,18 @@ public sealed class ModelGltfExclusiveMorphTimelineTests
     private static double SampleAlpha((float Key, (Vector4 TangentIn, Vector4 Value, Vector4 TangentOut) Value)[] keys,
         float time)
     {
-        if (time <= keys[0].Key) return keys[0].Value.Value.W;
+        if (time <= keys[0].Key)
+        {
+            return keys[0].Value.Value.W;
+        }
+
         for (var index = 1; index < keys.Length; index++)
         {
-            if (time > keys[index].Key) continue;
+            if (time > keys[index].Key)
+            {
+                continue;
+            }
+
             var left = keys[index - 1];
             var right = keys[index];
             var duration = (double)right.Key - left.Key;

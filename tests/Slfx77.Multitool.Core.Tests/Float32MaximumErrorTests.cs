@@ -47,7 +47,8 @@ public sealed class Float32MaximumErrorTests
     [InlineData(3, 5, 1)]
     [InlineData(1, 3, 2)]
     [InlineData(-4, 4, 2)]
-    public void LiteralSubnormalCellsHaveTheirDeclaredAttainedMaximum(int lowQuarters, int highQuarters, int errorQuarters)
+    public void LiteralSubnormalCellsHaveTheirDeclaredAttainedMaximum(int lowQuarters, int highQuarters,
+        int errorQuarters)
     {
         var quarter = Math.ScaleB(1d, -151);
         AssertMaximum(lowQuarters * quarter, highQuarters * quarter, errorQuarters * quarter);
@@ -62,11 +63,12 @@ public sealed class Float32MaximumErrorTests
         foreach (var value in new[]
                  {
                      negativeZero, 0d, 1d, -1d, Math.ScaleB(1d, -149), -Math.ScaleB(1d, -149),
-                     Math.ScaleB(1d, -126), -Math.ScaleB(1d, -126), (double)float.MaxValue, -(double)float.MaxValue
+                     Math.ScaleB(1d, -126), -Math.ScaleB(1d, -126), float.MaxValue, -(double)float.MaxValue
                  })
         {
             AssertMaximum(value, value, 0);
         }
+
         AssertMaximum(negativeZero, 0, 0);
         Assert.Equal(Math.ScaleB(1d, -150), Float32RoundingBound.MaximumRoundoff(negativeZero, 0));
         Assert.Equal(Math.ScaleB(1d, -25), Float32RoundingBound.MaximumRoundoff(1, 1));
@@ -86,7 +88,10 @@ public sealed class Float32MaximumErrorTests
             Float32RoundingBound.MaximumRoundoff(normal - subnormal / 4, normal + subnormal / 4));
     }
 
-    /// <summary>The finite overflow cell is tight below its excluded tie, and an interior finite midpoint can attain the full radius.</summary>
+    /// <summary>
+    ///     The finite overflow cell is tight below its excluded tie, and an interior finite midpoint can attain the full
+    ///     radius.
+    /// </summary>
     [Fact]
     public void FiniteOverflowBoundaryAndItsTieRemainDistinct()
     {
@@ -145,6 +150,7 @@ public sealed class Float32MaximumErrorTests
                 // Consecutive encodings independently enumerate all float values near the center.
                 lattice[index] = sign * (double)BitConverter.Int32BitsToSingle(centerBits + index - 8);
             }
+
             Array.Sort(lattice);
             AssertGridIntervals(sign * center, quantum, lattice);
         }
@@ -160,6 +166,7 @@ public sealed class Float32MaximumErrorTests
         {
             lattice[index] = (index - 8) * minimum;
         }
+
         AssertGridIntervals(0, minimum / 4, lattice);
     }
 
@@ -213,6 +220,7 @@ public sealed class Float32MaximumErrorTests
                     expected = highError;
                     witness = high;
                 }
+
                 // Nearest-lattice distance is piecewise linear. Its only interior maxima are adjacent-value midpoints.
                 for (var index = 1; index < lattice.Length; index++)
                 {
@@ -221,6 +229,7 @@ public sealed class Float32MaximumErrorTests
                     {
                         continue;
                     }
+
                     var error = DistanceToLattice(midpoint, lattice);
                     if (error > expected)
                     {
@@ -228,14 +237,15 @@ public sealed class Float32MaximumErrorTests
                         witness = midpoint;
                     }
                 }
+
                 AssertMaximum(low, high, expected);
                 var maximum = Float32RoundingBound.MaximumError(low, high);
                 Assert.InRange(witness, low, high);
-                Assert.Equal(maximum, Math.Abs((double)(float)witness - witness));
+                Assert.Equal(maximum, Math.Abs((float)witness - witness));
                 for (var sampleIndex = lowIndex; sampleIndex <= highIndex; sampleIndex++)
                 {
                     var sample = center + sampleIndex * quantum;
-                    var error = Math.Abs((double)(float)sample - sample);
+                    var error = Math.Abs((float)sample - sample);
                     Assert.Equal(DistanceToLattice(sample, lattice), error);
                     Assert.InRange(error, 0, maximum);
                 }
@@ -254,6 +264,7 @@ public sealed class Float32MaximumErrorTests
         {
             nearest = Math.Min(nearest, Math.Abs(value - candidate));
         }
+
         return nearest;
     }
 }

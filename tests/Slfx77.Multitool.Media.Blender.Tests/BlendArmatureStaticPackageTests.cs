@@ -20,11 +20,16 @@ public sealed class BlendArmatureStaticPackageTests
     private static readonly float[] Translation = [3, 0, 0, 4, 0, 0];
     private static readonly Matrix4x4[] ChildInverseBind = [Matrix4x4.CreateTranslation(-3, 0, 0)];
     private static readonly Matrix4x4[] RootInverseBind = [Matrix4x4.Identity];
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private static readonly SceneAffineMatrixEnvelope[] Identities = [Identity];
     private static readonly float[] ProjectedRest = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 0, 0, 1];
     private static readonly double[] ProjectedWorld = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 0, 0, 1];
-    private static readonly SceneAnimationEvent[] Events = [new(BitConverter.Int32BitsToSingle(int.MinValue), "kept\r\n")];
+
+    private static readonly SceneAnimationEvent[] Events =
+        [new(BitConverter.Int32BitsToSingle(int.MinValue), "kept\r\n")];
 
     /// <summary>Measured channels require version seventeen, exact serialized lanes and complete same-layout skin coverage.</summary>
     [Fact]
@@ -42,7 +47,8 @@ public sealed class BlendArmatureStaticPackageTests
         var manifest = BlenderPackageWriter.BuildManifest(Request(source, layout, measured), token);
         Assert.Equal(BlenderPackageManifest.MeasuredRestChannelsPackageVersion, manifest.PackageVersion);
         Assert.Equal(17, manifest.PackageVersion);
-        var json = JsonSerializer.SerializeToElement(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var json = JsonSerializer.SerializeToElement(manifest,
+            BlenderPackageJsonContext.Default.BlenderPackageManifest);
         var stored = json.GetProperty("skins")[0].GetProperty("staticBounds").GetProperty("restChannels");
         Assert.Equal(16, stored[0].GetArrayLength());
         Assert.Equal(1, stored[0][15].GetDouble());
@@ -66,7 +72,8 @@ public sealed class BlendArmatureStaticPackageTests
         var manifest = BlenderPackageWriter.BuildManifest(Request(source, layout, measured), token);
         Assert.Equal(BlenderPackageManifest.MeasuredRootPackageVersion, manifest.PackageVersion);
         Assert.Equal(16, manifest.PackageVersion);
-        var json = JsonSerializer.SerializeToElement(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var json = JsonSerializer.SerializeToElement(manifest,
+            BlenderPackageJsonContext.Default.BlenderPackageManifest);
         var stored = json.GetProperty("skins")[0].GetProperty("staticBounds").GetProperty("evaluatedRoot");
         Assert.Equal(16, stored.GetArrayLength());
         Assert.Equal(Scale, stored[0].GetDouble());
@@ -81,7 +88,10 @@ public sealed class BlendArmatureStaticPackageTests
         Assert.Equal(14, BlenderPackageWriter.BuildManifest(Request(source, layout, historical), token).PackageVersion);
     }
 
-    /// <summary>Only complete recipes select version fourteen, preserving exact endpoints, source identities and legacy version thirteen.</summary>
+    /// <summary>
+    ///     Only complete recipes select version fourteen, preserving exact endpoints, source identities and legacy
+    ///     version thirteen.
+    /// </summary>
     /// <param name="animated">Whether duplicate-named source clips include an executable and a clock-only original.</param>
     [Theory]
     [InlineData(false)]
@@ -121,8 +131,10 @@ public sealed class BlendArmatureStaticPackageTests
         Assert.Equal(ChildNode, manifest.Skins[0].Joints);
         Assert.Equal(RootNode, manifest.Skins[1].Joints);
 
-        var json = JsonSerializer.SerializeToElement(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
-        var legacyJson = JsonSerializer.SerializeToElement(legacy, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var json = JsonSerializer.SerializeToElement(manifest,
+            BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var legacyJson =
+            JsonSerializer.SerializeToElement(legacy, BlenderPackageJsonContext.Default.BlenderPackageManifest);
         var carried = json.GetProperty("skins")[0].GetProperty("staticBounds");
         Assert.Equal(14, json.GetProperty("packageVersion").GetInt32());
         Assert.Equal(4, json.GetProperty("evaluationVersion").GetInt32());
@@ -155,7 +167,8 @@ public sealed class BlendArmatureStaticPackageTests
             var sourceEvent = sources[0].GetProperty("metadata").GetProperty("events")[0];
             Assert.Equal(int.MinValue, sourceEvent.GetProperty("timeBits").GetInt32());
             Assert.Equal("kept\r\n", sourceEvent.GetProperty("text").GetString());
-            Assert.Equal("Clamp", sources[1].GetProperty("metadata").GetProperty("clock").GetProperty("cycle").GetString());
+            Assert.Equal("Clamp",
+                sources[1].GetProperty("metadata").GetProperty("clock").GetProperty("cycle").GetString());
             Assert.Equal(Translation, source.Animations[0].TransformTracks[0].Values);
             Assert.Same(Events[0], source.Animations[0].Events[0]);
         }
@@ -168,7 +181,10 @@ public sealed class BlendArmatureStaticPackageTests
         }
     }
 
-    /// <summary>Request ownership rejects absent layouts, incomplete palettes and any change to original source, index or exact scale.</summary>
+    /// <summary>
+    ///     Request ownership rejects absent layouts, incomplete palettes and any change to original source, index or
+    ///     exact scale.
+    /// </summary>
     [Fact]
     public void IncompleteOrForeignRecipesCannotSelectTheGuardedProtocol()
     {
@@ -222,35 +238,53 @@ public sealed class BlendArmatureStaticPackageTests
         Assert.Null(published);
         var incomplete = new BlenderPackageRequest(source, BlendTestWriter.Options(Scale), Report(1), [], null, null,
             nativeHierarchyLayout: layout, staticArmatureBounds: recipes);
-        Assert.Throws<ArgumentException>(() => published = BlenderPackageWriter.BuildManifest(incomplete, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            published = BlenderPackageWriter.BuildManifest(incomplete, TestContext.Current.CancellationToken));
         Assert.Null(published);
         Assert.Same(source, request.Document);
         Assert.Same(recipes[0], request.StaticArmatureBounds![0]);
         Assert.Same(recipes[1], request.StaticArmatureBounds[1]);
-        Assert.Same(recipes[0], BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken).Skins[0].StaticBounds);
+        Assert.Same(recipes[0],
+            BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken).Skins[0].StaticBounds);
     }
 
     /// <summary>Constructs a request using complete test hierarchy evidence and the exact optional static owners.</summary>
     private static BlenderPackageRequest Request(ModelDocument source, BlendNativeHierarchyLayout? layout,
-        IReadOnlyList<BlendArmatureStaticBounds>? bounds, double scale = Scale) =>
-        new(source, BlendTestWriter.Options(scale), Report(source.Nodes.Count), [], null, null,
+        IReadOnlyList<BlendArmatureStaticBounds>? bounds, double scale = Scale)
+    {
+        return new BlenderPackageRequest(source, BlendTestWriter.Options(scale), Report(source.Nodes.Count), [], null,
+            null,
             nativeHierarchyLayout: layout, staticArmatureBounds: bounds);
+    }
 
     /// <summary>Provides a static direct root and ordinary authored child, with two distinct original skin identities.</summary>
-    private static ModelDocument Document(bool animated = false, bool skins = true) =>
-        new("fixture", "guarded package", [new SceneDefinition("same", RootNode)],
-            [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), ChildNode),
-                new SceneNode("same", new SceneTrs(new Vector3(3, 0, 0), Quaternion.Identity, Vector3.One))], [],
-            skins: skins ? [new SceneSkin("same", ChildNode, ChildInverseBind), new SceneSkin("same", RootNode, RootInverseBind)] : [],
-            animations: animated ? [new SceneAnimation("same", [], extrasJson: "{\"original\":0}",
-                    transformTracks: [new SceneTransformTrack(1, SceneTransformProperty.Translation, Times, Translation)],
-                    durationSeconds: 1, events: Events),
-                new SceneAnimation("same", [], extrasJson: "{\"original\":1}", durationSeconds: 1,
-                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : []);
+    private static ModelDocument Document(bool animated = false, bool skins = true)
+    {
+        return new ModelDocument("fixture", "guarded package", [new SceneDefinition("same", RootNode)],
+            [
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), ChildNode),
+                new SceneNode("same", new SceneTrs(new Vector3(3, 0, 0), Quaternion.Identity, Vector3.One))
+            ], [],
+            skins: skins
+                ? [new SceneSkin("same", ChildNode, ChildInverseBind), new SceneSkin("same", RootNode, RootInverseBind)]
+                : [],
+            animations: animated
+                ?
+                [
+                    new SceneAnimation("same", [], "{\"original\":0}",
+                        [new SceneTransformTrack(1, SceneTransformProperty.Translation, Times, Translation)],
+                        durationSeconds: 1, events: Events),
+                    new SceneAnimation("same", [], "{\"original\":1}", durationSeconds: 1,
+                        clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))
+                ]
+                : []);
+    }
 
     /// <summary>Selects only the unchanged root for complete native matrix storage.</summary>
-    private static BlendNativeHierarchyLayout Layout(ModelDocument source) =>
-        BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken);
+    private static BlendNativeHierarchyLayout Layout(ModelDocument source)
+    {
+        return BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates complete conditional static domains whose endpoint doubles must survive JSON without Float32 rounding.</summary>
     private static BlendArmatureStaticBounds[] Recipes(ModelDocument source)
@@ -260,21 +294,31 @@ public sealed class BlendArmatureStaticPackageTests
         rest[12] = SceneClockInterval.FromBounds(Math.BitDecrement(3d), Math.BitIncrement(3d));
         var helper = Identity.Components.ToArray();
         helper[1] = SceneClockInterval.FromBounds(Math.BitDecrement(.25), Math.BitIncrement(.25));
-        return [BlendArmatureStaticBounds.Create(source, 0, Scale, [new SceneAffineMatrixEnvelope(rest)], Identities, token),
-            BlendArmatureStaticBounds.Create(source, 1, Scale, Identities, [new SceneAffineMatrixEnvelope(helper)], token)];
+        return
+        [
+            BlendArmatureStaticBounds.Create(source, 0, Scale, [new SceneAffineMatrixEnvelope(rest)], Identities,
+                token),
+            BlendArmatureStaticBounds.Create(source, 1, Scale, Identities, [new SceneAffineMatrixEnvelope(helper)],
+                token)
+        ];
     }
 
     /// <summary>Supplies complete test hierarchy evidence, optionally accompanied by a coherent historical projection row.</summary>
     private static ModelFidelityReport Report(int nodeCount, BlendBindProjection? projection = null)
     {
         var rows = Enumerable.Range(0, nodeCount).Select(static index => new ModelFidelityRow(
-            new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition", ModelFidelityOutcome.Approximated,
+            new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
+            ModelFidelityOutcome.Approximated,
             BlendReasonCodes.NodeWorldCompositionBounded, "Conditional package fixture evidence.",
             new ModelFidelityBounds("output world", "matrix-component", .001, .001)));
         if (projection is not null)
+        {
             rows = rows.Append(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, 0), "bind",
                 ModelFidelityOutcome.Approximated, BlendReasonCodes.BindProjected, "Historical projection fixture.",
-                new ModelFidelityBounds("output position", "meters", projection.MaximumAllowedErrorMeters, projection.MaximumErrorMeters)));
+                new ModelFidelityBounds("output position", "meters", projection.MaximumAllowedErrorMeters,
+                    projection.MaximumErrorMeters)));
+        }
+
         return new ModelFidelityReport(rows);
     }
 }

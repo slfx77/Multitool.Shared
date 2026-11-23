@@ -129,7 +129,10 @@ public sealed class PresentationActivity : IDisposable
 
         _wasActive = IsActive;
         _reportedActive = _wasActive;
-        if (_reportedActive) _onActivated?.Invoke();
+        if (_reportedActive)
+        {
+            _onActivated?.Invoke();
+        }
     }
 
     /// <summary>Retires a detached presentation, or reconciles a delayed notification after it has remounted.</summary>

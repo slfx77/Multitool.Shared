@@ -26,10 +26,17 @@ internal static class NativeSceneCapturePixels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         if (checked((long)width * height * 4) != bgra.Length)
+        {
             throw new ArgumentException("The pixel buffer does not match the image dimensions.", nameof(bgra));
+        }
+
         for (var offset = 0; offset < bgra.Length; offset += 4)
         {
-            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             (bgra[offset], bgra[offset + 2]) = (bgra[offset + 2], bgra[offset]);
             bgra[offset + 3] = 255;
         }
@@ -50,12 +57,19 @@ internal static class NativeSceneCapturePixels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         if (checked((long)width * height * 4) != bgra.Length)
+        {
             throw new ArgumentException("The pixel buffer does not match the image dimensions.", nameof(bgra));
+        }
+
         var rgba = new byte[bgra.Length];
         for (var offset = 0; offset < bgra.Length; offset += 4)
         {
             var alpha = bgra[offset + 3];
-            if (alpha == 0) continue;
+            if (alpha == 0)
+            {
+                continue;
+            }
+
             if (alpha == 255)
             {
                 rgba[offset] = bgra[offset + 2];

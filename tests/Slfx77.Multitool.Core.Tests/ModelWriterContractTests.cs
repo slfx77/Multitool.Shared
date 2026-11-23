@@ -218,7 +218,10 @@ public sealed class ModelWriterContractTests
             }
         };
         var registry = new ModelWriterRegistry([writer]);
-        if (!cancelInWriter) cancellation.Cancel();
+        if (!cancelInWriter)
+        {
+            cancellation.Cancel();
+        }
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             registry.PreflightAsync(new ModelConvertOptions(), cancellation.Token).AsTask());
@@ -245,7 +248,10 @@ public sealed class ModelWriterContractTests
             }
         };
         var registry = new ModelWriterRegistry([writer]);
-        if (!cancelInWriter) cancellation.Cancel();
+        if (!cancelInWriter)
+        {
+            cancellation.Cancel();
+        }
 
         var error = Assert.ThrowsAny<OperationCanceledException>(() => registry.Plan(Document(),
             new ModelWriterContractTestEnvironment(), new ModelConvertOptions(), cancellation.Token));

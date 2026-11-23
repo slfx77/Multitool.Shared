@@ -18,7 +18,8 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-hierarchy-window-").FullName;
 
     /// <summary>Deletes only this instance's uniquely named temporary output directory.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Cleanup must reject a directory outside this test's ownership boundary.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Cleanup must reject a directory outside this test's ownership boundary.")]
     public void Dispose()
     {
         var path = Path.GetFullPath(_directory);
@@ -26,7 +27,10 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
             Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(path).StartsWith("mt-glb-hierarchy-window-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The hierarchy-window test does not own this directory.");
+        }
+
         Directory.Delete(path, true);
     }
 
@@ -81,6 +85,7 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
             evaluator.EvaluateClip(workspace, 0, seconds, token);
             CheckPose(source, workspace, graph.LogicalNodes[0], animation, seconds, (position, direction));
         }
+
         // A timing-only clip reverts to true rest, then the first clip still produces its original motion.
         evaluator.EvaluateClip(workspace, 1, .5f, token);
         CheckPose(source, workspace, graph.LogicalNodes[0], null, .5f, (position, direction));
@@ -90,7 +95,10 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
             graph.LogicalNodes[0].GetWorldMatrix(animation, 1));
         Assert.Equal(originalTimes, rotation.Times);
         Assert.Equal(originalControls, rotation.ControlPoints);
-        for (var clip = 0; clip < clips.Length; clip++) Assert.Same(clips[clip], source.Animations[clip]);
+        for (var clip = 0; clip < clips.Length; clip++)
+        {
+            Assert.Same(clips[clip], source.Animations[clip]);
+        }
     }
 
     /// <summary>Constant animation and absent-track clips retain the broad fast path, including rest as one successful window.</summary>
@@ -129,10 +137,12 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         Assert.Equal(keys, actual.Select(static window => window.First).Append(actual[^1].Last));
         Assert.Same(first.Destination.Factors, first.Factors);
         var shorter = TranslationTrack([0, .5f], [0, 0, 0, .01f, 0, 0], token);
-        Assert.Throws<NotSupportedException>(() => ModelGltfHierarchyWindows.Partition([first, shorter], token).ToArray());
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfHierarchyWindows.Partition([first, shorter], token).ToArray());
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfHierarchyWindows.Partition([first, second], canceled.Token).ToArray());
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfHierarchyWindows.Partition([first, second], canceled.Token).ToArray());
 
         var point = TranslationTrack([0], [0, 0, 0], token);
         Assert.Equal([(0f, 0f)], ModelGltfHierarchyWindows.Partition([point], token));
@@ -162,7 +172,10 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         Assert.Equal(0, overflow.Attempts);
     }
 
-    /// <summary>Builds a small authored lit triangle, a native parent, one raw rotation clip and one explicit timing-only clip.</summary>
+    /// <summary>
+    ///     Builds a small authored lit triangle, a native parent, one raw rotation clip and one explicit timing-only
+    ///     clip.
+    /// </summary>
     private static ModelDocument Fixture(bool rotating, CancellationToken token)
     {
         var times = rotating ? Enumerable.Range(0, 17).Select(static index => index / 16f).ToArray() : [0f];
@@ -173,23 +186,34 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
             controls[key * 4 + 2] = (float)Math.Sin(halfAngle);
             controls[key * 4 + 3] = (float)Math.Cos(halfAngle);
         }
+
         var rotation = new SceneGrannyCurve(rotating ? 1 : 0, 4, times, controls);
         var curve = new SceneGranny1SrtCurve(SceneGrannySrt.Identity, null, rotation, cancellationToken: token);
         var normal = new Vector3(2, .5f, .25f);
         var tangent = new Vector4(0, 2, .125f, -1);
         var primitive = new ScenePrimitive("lit triangle",
-            [new(new Vector3(.005f, 0, 0), normal, Vector4.One, Vector2.Zero),
-             new(new Vector3(.01f, .005f, 0), normal, Vector4.One, Vector2.UnitX),
-             new(new Vector3(.005f, .01f, 0), normal, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0,
+            [
+                new SceneVertex(new Vector3(.005f, 0, 0), normal, Vector4.One, Vector2.Zero),
+                new SceneVertex(new Vector3(.01f, .005f, 0), normal, Vector4.One, Vector2.UnitX),
+                new SceneVertex(new Vector3(.005f, .01f, 0), normal, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], 0,
             tangents: new SceneTangents([tangent, tangent, tangent]), normalMode: SceneNormalMode.Vertex);
         return new ModelDocument("fixture", "synchronized proof windows", [new SceneDefinition("scene", [1])],
-            [new SceneNode("child", Matrix4x4.Identity, meshIndex: 0) { WorldComposition = SceneWorldComposition.Granny1Pc53 },
-             new SceneNode("native parent", Matrix4x4.CreateScale(1.03125f, .96875f, 1) *
-                 Matrix4x4.CreateTranslation(.03125f, 0, 0), [0]) { WorldComposition = SceneWorldComposition.Granny1Pc53 }],
+            [
+                new SceneNode("child", Matrix4x4.Identity, meshIndex: 0)
+                    { WorldComposition = SceneWorldComposition.Granny1Pc53 },
+                new SceneNode("native parent", Matrix4x4.CreateScale(1.03125f, .96875f, 1) *
+                                               Matrix4x4.CreateTranslation(.03125f, 0, 0), [0])
+                    { WorldComposition = SceneWorldComposition.Granny1Pc53 }
+            ],
             [new SceneMesh("triangle", [primitive])], [new SceneMaterial("lit", Vector4.One, unlit: false)],
-            animations: [new SceneAnimation("retained rotation", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1),
+            animations:
+            [
+                new SceneAnimation("retained rotation", [], matrixTracks: [new SceneMatrixTrack(0, curve)],
+                    durationSeconds: 1),
                 new SceneAnimation("rest with clock", [], durationSeconds: 1,
-                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))]);
+                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))
+            ]);
     }
 
     /// <summary>Prepares real numeric input and certified output factors for a bounded partition test.</summary>
@@ -209,7 +233,7 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
     {
         var local = track.Destination;
         var output = ModelGltfHierarchyLocals.Output(plan.Coordinates, token);
-        var nodes = new SceneHierarchyConversionNode[]
+        var nodes = new[]
         {
             new(1, local.SourceRuntimeLocalEnvelope, local.CompleteAbsoluteLocalError,
                 [local.ChildRuntimeEnvelope, local.ParentRuntimeEnvelope], SceneWorldComposition.Granny1Pc53),
@@ -222,9 +246,12 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
     }
 
     /// <summary>Retains transform semantics in a geometry-free pose view without changing the source passed to the writer.</summary>
-    private static ModelDocument PoseOnly(ModelDocument source) => new(source.SourceFormat, source.Name, source.Scenes,
-        source.Nodes.Select(static node => new SceneNode(node.Name, node.LocalTransform, node.Children)
-            { WorldComposition = node.WorldComposition }), [], [], animations: source.Animations);
+    private static ModelDocument PoseOnly(ModelDocument source)
+    {
+        return new ModelDocument(source.SourceFormat, source.Name, source.Scenes,
+            source.Nodes.Select(static node => new SceneNode(node.Name, node.LocalTransform, node.Children)
+                { WorldComposition = node.WorldComposition }), [], [], animations: source.Animations);
+    }
 
     /// <summary>Visits every emitted boundary and every representable interval midpoint without reducing the test sample set.</summary>
     private static IEnumerable<float> BoundaryAndInteriorTimes(IReadOnlyList<float> keys)
@@ -232,9 +259,16 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         for (var key = 0; key < keys.Count; key++)
         {
             yield return keys[key];
-            if (key + 1 == keys.Count) continue;
-            var midpoint = (float)((double)keys[key] + ((double)keys[key + 1] - keys[key]) / 2);
-            if (midpoint > keys[key] && midpoint < keys[key + 1]) yield return midpoint;
+            if (key + 1 == keys.Count)
+            {
+                continue;
+            }
+
+            var midpoint = (float)(keys[key] + ((double)keys[key + 1] - keys[key]) / 2);
+            if (midpoint > keys[key] && midpoint < keys[key + 1])
+            {
+                yield return midpoint;
+            }
         }
     }
 
@@ -266,8 +300,10 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
             var dz = (double)actual.Z - expected.Z;
             var error = Math.Sqrt(dx * dx + dy * dy + dz * dz);
             Assert.True(error <= bounds.Position.ObservedError,
-                string.Create(CultureInfo.InvariantCulture, $"Position at {seconds:R}: {error:R} > {bounds.Position.ObservedError:R}."));
+                string.Create(CultureInfo.InvariantCulture,
+                    $"Position at {seconds:R}: {error:R} > {bounds.Position.ObservedError:R}."));
         }
+
         Span<double> linear = stackalloc double[9];
         SceneNormalTransform.SetRigid(sourceMap, linear);
         var rawNormal = authored.Vertices[0].Normal;
@@ -282,7 +318,9 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         var angular = Assert.IsType<double>(bounds.Direction.ObservedError);
         CheckAngle(sourceNormal, FloatNormal(destinationMap, normal), angular, seconds);
         CheckAngle(sourceTangent, Vector3.TransformNormal(tangentVector, destinationMap), angular, seconds);
-        CheckAngle(sourceBitangent, Vector3.TransformNormal(Vector3.Cross(normal, tangentVector) * tangent.W, destinationMap), angular, seconds);
+        CheckAngle(sourceBitangent,
+            Vector3.TransformNormal(Vector3.Cross(normal, tangentVector) * tangent.W, destinationMap), angular,
+            seconds);
     }
 
     /// <summary>Executes the explicitly qualified Float32 scaled-cofactor normal path on the actual saved matrix.</summary>
@@ -291,14 +329,30 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         float scale = 0;
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) scale = MathF.Max(scale, MathF.Abs(map[row, column]));
+            for (var column = 0; column < 3; column++)
+            {
+                scale = MathF.Max(scale, MathF.Abs(map[row, column]));
+            }
         }
-        var a = map.M11 / scale; var b = map.M12 / scale; var c = map.M13 / scale;
-        var d = map.M21 / scale; var e = map.M22 / scale; var f = map.M23 / scale;
-        var g = map.M31 / scale; var h = map.M32 / scale; var i = map.M33 / scale;
-        var c11 = e * i - f * h; var c12 = f * g - d * i; var c13 = d * h - e * g;
-        var c21 = c * h - b * i; var c22 = a * i - c * g; var c23 = b * g - a * h;
-        var c31 = b * f - c * e; var c32 = c * d - a * f; var c33 = a * e - b * d;
+
+        var a = map.M11 / scale;
+        var b = map.M12 / scale;
+        var c = map.M13 / scale;
+        var d = map.M21 / scale;
+        var e = map.M22 / scale;
+        var f = map.M23 / scale;
+        var g = map.M31 / scale;
+        var h = map.M32 / scale;
+        var i = map.M33 / scale;
+        var c11 = e * i - f * h;
+        var c12 = f * g - d * i;
+        var c13 = d * h - e * g;
+        var c21 = c * h - b * i;
+        var c22 = a * i - c * g;
+        var c23 = b * g - a * h;
+        var c31 = b * f - c * e;
+        var c32 = c * d - a * f;
+        var c33 = a * e - b * d;
         var sign = a * c11 + b * c12 + c * c13 < 0 ? -1f : 1f;
         var result = sign * new Vector3(normal.X * c11 + normal.Y * c21 + normal.Z * c31,
             normal.X * c12 + normal.Y * c22 + normal.Z * c32, normal.X * c13 + normal.Y * c23 + normal.Z * c33);
@@ -312,7 +366,8 @@ public sealed class ModelGltfHierarchyWindowTests : IDisposable
         var x = (double)source.Y * destination.Z - (double)source.Z * destination.Y;
         var y = (double)source.Z * destination.X - (double)source.X * destination.Z;
         var z = (double)source.X * destination.Y - (double)source.Y * destination.X;
-        var dot = (double)source.X * destination.X + (double)source.Y * destination.Y + (double)source.Z * destination.Z;
+        var dot = (double)source.X * destination.X + (double)source.Y * destination.Y +
+                  (double)source.Z * destination.Z;
         Assert.True(dot > 0);
         var angle = Math.Atan2(Math.Sqrt(x * x + y * y + z * z), dot) * 180 / Math.PI;
         Assert.True(double.IsFinite(angle) && angle <= bound,

@@ -5,8 +5,10 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <summary>Retains normal returns and the original awaited execution failure after every parallel worker drains.</summary>
 /// <typeparam name="TInput">The original borrowed input and output plan.</typeparam>
 /// <typeparam name="TResult">The adapter's unchanged returned value.</typeparam>
-/// <remarks>This receipt owns neither sources nor results. Inputs, values and exceptions are not deep-copied.
-/// Results use original occurrence indices, so equal names and repeated input references remain distinct.</remarks>
+/// <remarks>
+///     This receipt owns neither sources nor results. Inputs, values and exceptions are not deep-copied.
+///     Results use original occurrence indices, so equal names and repeated input references remain distinct.
+/// </remarks>
 public sealed class ParallelOperationResult<TInput, TResult>
 {
     /// <summary>Freezes returned occurrences and accounting after execution and observers have stopped.</summary>

@@ -67,7 +67,11 @@ public sealed class ScenePaletteLightLevel
         ArgumentNullException.ThrowIfNull(baseOffset);
         ArgumentNullException.ThrowIfNull(bytesPerUnit);
         ArgumentNullException.ThrowIfNull(start);
-        if (!Enum.IsDefined(alignment)) throw new ArgumentOutOfRangeException(nameof(alignment));
+        if (!Enum.IsDefined(alignment))
+        {
+            throw new ArgumentOutOfRangeException(nameof(alignment));
+        }
+
         return new ScenePaletteLightLevel(ScenePaletteLightPostKind.IndexRemapByPointer)
         {
             BaseOffset = baseOffset, BytesPerUnit = bytesPerUnit, Start = start, Alignment = alignment
@@ -122,10 +126,14 @@ public sealed class ScenePaletteLightLevel
     /// <returns>The values, excluding null members.</returns>
     public IEnumerable<ScenePaletteLightValue> Values()
     {
-        ScenePaletteLightValue?[] values = [BaseOffset, BytesPerUnit, Start, Far, Bias, Mask, LevelShift, LevelMaximum, Scale];
+        ScenePaletteLightValue?[] values =
+            [BaseOffset, BytesPerUnit, Start, Far, Bias, Mask, LevelShift, LevelMaximum, Scale];
         foreach (var value in values)
         {
-            if (value is not null) yield return value;
+            if (value is not null)
+            {
+                yield return value;
+            }
         }
     }
 
@@ -136,11 +144,18 @@ public sealed class ScenePaletteLightLevel
         writer.Section("level");
         writer.WriteInt32((int)Kind);
         writer.WriteInt32((int)Alignment);
-        ScenePaletteLightValue?[] values = [BaseOffset, BytesPerUnit, Start, Far, Bias, Mask, LevelShift, LevelMaximum, Scale];
+        ScenePaletteLightValue?[] values =
+            [BaseOffset, BytesPerUnit, Start, Far, Bias, Mask, LevelShift, LevelMaximum, Scale];
         foreach (var value in values)
         {
-            if (value is null) writer.WriteString(null);
-            else value.Write(writer);
+            if (value is null)
+            {
+                writer.WriteString(null);
+            }
+            else
+            {
+                value.Write(writer);
+            }
         }
     }
 }

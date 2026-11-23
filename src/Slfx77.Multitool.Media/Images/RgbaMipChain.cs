@@ -54,10 +54,15 @@ public static class RgbaMipChain
         ArgumentOutOfRangeException.ThrowIfNegative(maximumAdditionalBytes);
         cancellationToken.ThrowIfCancellationRequested();
         if (checked((long)source.Width * source.Height * 4) != source.Pixels.Length)
+        {
             throw new ArgumentException("The RGBA buffer does not match the image dimensions.", nameof(source));
+        }
+
         var additionalBytes = GetAdditionalByteCount(source.Width, source.Height);
         if (additionalBytes > maximumAdditionalBytes)
+        {
             throw new InvalidOperationException("The complete RGBA mip chain exceeds the additional pixel budget.");
+        }
 
         var levels = new List<DecodedImage> { source };
         var colorLookup = srgb && additionalBytes != 0 ? CreateColorLookup() : null;
@@ -98,7 +103,11 @@ public static class RgbaMipChain
             var lastY = (int)((bottom + height - 1) / height);
             for (var x = 0; x < width; x++)
             {
-                if ((x & 127) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((x & 127) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var left = (long)x * source.Width;
                 var right = (long)(x + 1) * source.Width;
                 var firstX = (int)(left / width);
@@ -157,7 +166,11 @@ public static class RgbaMipChain
     /// <returns>The nearest nonnegative byte; exact half-byte values round upward.</returns>
     private static byte Encode(double value, bool srgb)
     {
-        if (srgb) value = value <= 0.0031308 ? value * 12.92 : 1.055 * Math.Pow(value, 1 / 2.4) - 0.055;
+        if (srgb)
+        {
+            value = value <= 0.0031308 ? value * 12.92 : 1.055 * Math.Pow(value, 1 / 2.4) - 0.055;
+        }
+
         return (byte)Math.Clamp((int)Math.Floor(value * 255 + 0.5), 0, 255);
     }
 }

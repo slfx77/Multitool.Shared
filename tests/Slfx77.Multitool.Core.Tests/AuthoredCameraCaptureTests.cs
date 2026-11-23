@@ -91,6 +91,6 @@ public sealed class AuthoredCameraCaptureTests
     {
         return new SceneCaptureState(0, 640, 320, new CameraPose(new Vector3(0, 0, 8), -Vector3.UnitZ, Vector3.UnitY),
             lens, Vector3.Zero, Vector3.UnitY, Vector3.One, 1, false, null, 0, .5,
-            layered ? [new SceneAnimationLayer(0, .25f, 1)] : null);
+            layered ? [new SceneAnimationLayer(0, .25f)] : null);
     }
 }

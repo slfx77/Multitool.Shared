@@ -26,16 +26,25 @@ public sealed record SceneSourceProvenance
         ArgumentException.ThrowIfNullOrWhiteSpace(sha256);
         if (relativePath.Length > MaximumPathCharacters || relativePath[0] is '/' or '\\' ||
             (relativePath.Length > 1 && relativePath[1] == ':') || relativePath.Any(char.IsControl))
+        {
             throw new ArgumentException(
                 "Source provenance requires a bounded relative path without root or control characters.",
                 nameof(relativePath));
+        }
+
         var normalized = relativePath.Replace('\\', '/');
         if (normalized.Split('/').Any(static part => part.Length == 0 || part is "." or ".."))
+        {
             throw new ArgumentException("Source provenance cannot contain empty or traversal path components.",
                 nameof(relativePath));
+        }
+
         if (sha256.Length != 64 || sha256.Any(static value => !Uri.IsHexDigit(value)))
+        {
             throw new ArgumentException("Source provenance requires exactly 64 hexadecimal SHA-256 digits.",
                 nameof(sha256));
+        }
+
         RelativePath = normalized;
         Sha256 = sha256.ToLowerInvariant();
     }

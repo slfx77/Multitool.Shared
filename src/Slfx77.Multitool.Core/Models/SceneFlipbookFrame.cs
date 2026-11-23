@@ -20,9 +20,16 @@ public sealed class SceneFlipbookFrame
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(groupIdentity);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(frameCount);
-        if ((uint)frameIndex >= (uint)frameCount) throw new ArgumentOutOfRangeException(nameof(frameIndex));
+        if ((uint)frameIndex >= (uint)frameCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(frameIndex));
+        }
+
         if (!double.IsFinite(periodSeconds) || periodSeconds <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(periodSeconds));
+        }
+
         GroupIdentity = groupIdentity;
         FrameIndex = frameIndex;
         FrameCount = frameCount;

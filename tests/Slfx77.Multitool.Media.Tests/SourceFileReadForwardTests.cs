@@ -15,7 +15,11 @@ public sealed class SourceFileReadForwardTests
     public void ForwardOnlyShortReadsPreserveBytes(int maximumRead)
     {
         var payload = new byte[2 * 64 * 1024 + 7];
-        for (var index = 0; index < payload.Length; index++) payload[index] = (byte)(index % 251);
+        for (var index = 0; index < payload.Length; index++)
+        {
+            payload[index] = (byte)(index % 251);
+        }
+
         using var input = new SourceReadForwardTestStream(payload, maximumRead);
 
         var result = SourceFileRead.ReadToEndBytes(input, payload.Length + 1024,
@@ -44,10 +48,14 @@ public sealed class SourceFileReadForwardTests
         var payload = new byte[length];
         using var input = new SourceReadForwardTestStream(payload);
         if (length <= budget)
+        {
             Assert.Equal(payload, SourceFileRead.ReadToEndBytes(input, budget, TestContext.Current.CancellationToken));
+        }
         else
+        {
             Assert.Throws<NotSupportedException>(() =>
                 SourceFileRead.ReadToEndBytes(input, budget, TestContext.Current.CancellationToken));
+        }
 
         Assert.Equal(Math.Min(length, budget + 1), input.BytesRead);
         Assert.False(input.IsDisposed);
@@ -65,7 +73,10 @@ public sealed class SourceFileReadForwardTests
         var reads = 0;
         using var input = new SourceReadForwardTestStream([1, 2, 3, 4], 2, () =>
         {
-            if (++reads == cancelOnRead) cancellation.Cancel();
+            if (++reads == cancelOnRead)
+            {
+                cancellation.Cancel();
+            }
         });
         Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadToEndBytes(input, 4, cancellation.Token));
         Assert.Equal(cancelOnRead, reads);
@@ -124,9 +135,15 @@ public sealed class SourceFileReadForwardTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         using (var warmup = new SourceReadForwardTestStream([1]))
+        {
             SourceFileRead.ReadToEndBytes(warmup, 1, cancellationToken);
+        }
+
         using (var warmup = new MemoryStream([1]))
+        {
             SourceFileRead.ReadToEndBytes(warmup, 1, cancellationToken);
+        }
+
         var payload = new byte[4 * 1024 * 1024 + 1];
         using Stream input = seekable ? new MemoryStream(payload, false) : new SourceReadForwardTestStream(payload);
         var before = GC.GetAllocatedBytesForCurrentThread();

@@ -95,14 +95,26 @@ public sealed class PortraitFramingTests
         Assert.InRange(Math.Abs(projectedAnchor.X), 0, .00001f);
         Assert.InRange(Math.Abs(projectedAnchor.Y), 0, .00001f);
         if (orientation == PortraitFramingOrientation.CharacterFacingRight)
+        {
             Assert.True(delta.X > 0, "The character's authored facing must project rightward.");
+        }
         else
+        {
             Assert.True(delta.X < 0, "The object's authored front must project leftward.");
+        }
+
         Assert.True(delta.Y < 0, "Negative clip Y projects downward in the rendered image.");
         AssertContained(frame, actor, !hasRegion);
-        if (hasRegion) AssertContained(frame, region.HeadAndShouldersBounds, true);
+        if (hasRegion)
+        {
+            AssertContained(frame, region.HeadAndShouldersBounds, true);
+        }
 
-        if (orientation != PortraitFramingOrientation.CharacterFacingRight) return;
+        if (orientation != PortraitFramingOrientation.CharacterFacingRight)
+        {
+            return;
+        }
+
         var defaultFrame = PortraitFraming.Create(actor, facing, up, .75f, .1, hasRegion ? region : null);
         Assert.Equal(frame.ViewProjection, defaultFrame.ViewProjection);
     }
@@ -240,7 +252,11 @@ public sealed class PortraitFramingTests
                 (index & 4) == 0 ? bounds.Minimum.Z : bounds.Maximum.Z);
             var projected = Project(frame, point);
             Assert.InRange(projected.Z, 0, 1);
-            if (!includeImage) continue;
+            if (!includeImage)
+            {
+                continue;
+            }
+
             Assert.InRange(projected.X, -1, 1);
             Assert.InRange(projected.Y, -1, 1);
         }

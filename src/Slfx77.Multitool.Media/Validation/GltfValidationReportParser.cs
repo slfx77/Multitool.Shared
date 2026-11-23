@@ -53,7 +53,10 @@ internal static class GltfValidationReportParser
         var root = GltfValidatorJson.Object(document.RootElement, ReportContext);
         var validatorVersion = GltfValidatorJson.RequiredString(root, "validatorVersion", ReportContext);
         if (string.IsNullOrWhiteSpace(validatorVersion))
+        {
             throw new InvalidDataException("The glTF Validator report has a blank validatorVersion.");
+        }
+
         var issues = GltfValidatorJson.Object(
             GltfValidatorJson.Required(root, "issues", JsonValueKind.Object, ReportContext), IssuesContext);
         var numErrors = Counter(issues, "numErrors");
@@ -80,9 +83,15 @@ internal static class GltfValidationReportParser
         }
 
         if (exitCode == 0 && numErrors > 0)
+        {
             throw new InvalidDataException($"The glTF Validator exited with code 0 but reported {numErrors} error(s).");
+        }
+
         if (exitCode != 0 && numErrors == 0)
+        {
             throw new InvalidDataException($"The glTF Validator exited with code {exitCode} but reported no errors.");
+        }
+
         return new GltfValidationReport(exitCode, numErrors, numWarnings, numInfos, numHints, truncated,
             messages.AsReadOnly(), validatorVersion, standardError);
     }
@@ -96,7 +105,10 @@ internal static class GltfValidationReportParser
     {
         var value = GltfValidatorJson.RequiredInteger(issues, name, IssuesContext);
         if (value is < 0 or > int.MaxValue)
+        {
             throw new InvalidDataException($"{IssuesContext} field '{name}' is out of range: {value}.");
+        }
+
         return (int)value;
     }
 
@@ -113,19 +125,32 @@ internal static class GltfValidationReportParser
         var context = $"glTF Validator report message {index}";
         var properties = GltfValidatorJson.Object(element, context);
         var code = GltfValidatorJson.RequiredString(properties, "code", context);
-        if (string.IsNullOrWhiteSpace(code)) throw new InvalidDataException($"{context} has a blank code.");
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            throw new InvalidDataException($"{context} has a blank code.");
+        }
+
         var severity = GltfValidatorJson.RequiredInteger(properties, "severity", context);
         if (severity is < 0 or > 3)
+        {
             throw new InvalidDataException($"{context} has severity {severity}; the report schema defines 0 to 3.");
+        }
+
         var text = GltfValidatorJson.RequiredString(properties, "message", context);
         string? pointer = null;
         if (properties.TryGetValue("pointer", out var pointerElement))
+        {
             pointer = GltfValidatorJson.StringValue(pointerElement, "pointer", context);
+        }
+
         long? offset = null;
         if (properties.TryGetValue("offset", out var offsetElement))
         {
             offset = GltfValidatorJson.Integer(offsetElement, "offset", context);
-            if (offset < 0) throw new InvalidDataException($"{context} has a negative offset.");
+            if (offset < 0)
+            {
+                throw new InvalidDataException($"{context} has a negative offset.");
+            }
         }
 
         return new GltfValidationMessage(code, (GltfValidationSeverity)severity, text, pointer, offset);
@@ -137,8 +162,16 @@ internal static class GltfValidationReportParser
     private static string Diagnostic(string standardError)
     {
         var text = standardError.Trim();
-        if (text.Length == 0) return string.Empty;
-        if (text.Length > MaximumDiagnosticCharacters) text = text[..MaximumDiagnosticCharacters] + " [truncated]";
+        if (text.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        if (text.Length > MaximumDiagnosticCharacters)
+        {
+            text = text[..MaximumDiagnosticCharacters] + " [truncated]";
+        }
+
         return " Validator stderr: " + text;
     }
 }

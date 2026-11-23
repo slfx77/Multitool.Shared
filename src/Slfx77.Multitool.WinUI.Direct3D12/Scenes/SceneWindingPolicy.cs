@@ -35,12 +35,19 @@ internal static class SceneWindingPolicy
     internal static bool CompensatesReflection(SceneReflectedFaces? source, bool skinned, int geometricSign,
         bool doubleSided = false)
     {
-        if (source?.Rule == SceneReflectedFaceRule.DrawnWinding) return false;
+        if (source?.Rule == SceneReflectedFaceRule.DrawnWinding)
+        {
+            return false;
+        }
+
         if (skinned)
         {
             if (!doubleSided && source?.Rule == SceneReflectedFaceRule.AuthoredFront)
+            {
                 throw new NotSupportedException(
                     "Authored-front culling through skin deformation requires per-triangle orientation support.");
+            }
+
             return false;
         }
 
@@ -59,8 +66,15 @@ internal static class SceneWindingPolicy
         bool compensatesReflection)
     {
         if (geometricFaces is < InspectionTriangleFaces.Both or > InspectionTriangleFaces.Back)
+        {
             throw new ArgumentOutOfRangeException(nameof(geometricFaces));
-        if (!compensatesReflection || geometricFaces == InspectionTriangleFaces.Both) return geometricFaces;
+        }
+
+        if (!compensatesReflection || geometricFaces == InspectionTriangleFaces.Both)
+        {
+            return geometricFaces;
+        }
+
         return geometricFaces == InspectionTriangleFaces.Front
             ? InspectionTriangleFaces.Back
             : InspectionTriangleFaces.Front;

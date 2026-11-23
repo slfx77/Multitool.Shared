@@ -29,7 +29,8 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
         Assert.Equal(SceneTransformProperty.Scale, tracks[2].Property);
         Assert.Equal(SceneTransformProperty.Translation, tracks[3].Property);
         Assert.All(tracks.Skip(1), channel => Assert.Equal(1, channel.NodeIndex));
-        Assert.Equal(4, tracks.Select(static track => track.Values).Distinct(ReferenceEqualityComparer.Instance).Count());
+        Assert.Equal(4,
+            tracks.Select(static track => track.Values).Distinct(ReferenceEqualityComparer.Instance).Count());
         Assert.Equal(factors.Parents[0].Translation.X, tracks[3].Values[0]);
         Assert.Equal(factors.Parents[^1].Translation.Z, tracks[3].Values[^1]);
 
@@ -68,7 +69,8 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
             count => visits += count, token);
         var expanded = new SceneTransformTrack(0, SceneTransformProperty.Rotation, factors.Times,
             factors.Children.SelectMany(static child => new[]
-                { child.Rotation.X, child.Rotation.Y, child.Rotation.Z, child.Rotation.W }).ToArray(), tracks[0].Interpolation);
+                { child.Rotation.X, child.Rotation.Y, child.Rotation.Z, child.Rotation.W }).ToArray(),
+            tracks[0].Interpolation);
         var priorPartition = ModelGltfGranny2AnimationPartition.Prepare(new SceneAnimation("expanded", [],
             transformTracks: new[] { expanded }.Concat(tracks.Skip(1)), durationSeconds: 1), 1, _ => { }, token);
         Assert.Equal(1 + factors.Times.Count, visits);
@@ -84,6 +86,7 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
             evaluator.EvaluateClip(pose, 0, seconds, token);
             Assert.Equal(Matrix4x4.Identity, pose.LocalMatrices.Span[0]);
         }
+
         evaluator.EvaluateRest(pose, token);
         Assert.Equal(rest, pose.LocalMatrices.Span[0]);
     }
@@ -110,9 +113,12 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
             var actual = Assert.Single(clip.TransformTracks, track =>
                 track.NodeIndex == expected.NodeIndex && track.Property == expected.Property);
             Assert.Equal(expected.Interpolation, actual.Interpolation);
-            Assert.Equal(expected.Times.Select(BitConverter.SingleToInt32Bits), actual.Times.Select(BitConverter.SingleToInt32Bits));
-            Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits), actual.Values.Select(BitConverter.SingleToInt32Bits));
+            Assert.Equal(expected.Times.Select(BitConverter.SingleToInt32Bits),
+                actual.Times.Select(BitConverter.SingleToInt32Bits));
+            Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits),
+                actual.Values.Select(BitConverter.SingleToInt32Bits));
         }
+
         var child = Assert.Single(clip.TransformTracks, static track => track.NodeIndex == 0);
         Assert.Equal(shear ? factors.Times.Count : 1, child.Times.Count);
         Assert.All(clip.TransformTracks.Where(static track => track.NodeIndex == 1),
@@ -123,13 +129,17 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
         {
             var expandedRotation = new SceneTransformTrack(tracks[0].NodeIndex, tracks[0].Property, factors.Times,
                 factors.Children.SelectMany(static value => new[]
-                    { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W }).ToArray(), tracks[0].Interpolation);
+                    { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W }).ToArray(),
+                tracks[0].Interpolation);
             var originalClip = document.Animations[0];
             var expandedDocument = new ModelDocument(document.SourceFormat, document.Name, document.Scenes,
                 document.Nodes, document.Meshes,
-                animations: [new SceneAnimation(originalClip.Name, [], originalClip.ExtrasJson,
-                    transformTracks: new[] { expandedRotation }.Concat(tracks.Skip(1)),
-                    durationSeconds: originalClip.DurationSeconds)]);
+                animations:
+                [
+                    new SceneAnimation(originalClip.Name, [], originalClip.ExtrasJson,
+                        new[] { expandedRotation }.Concat(tracks.Skip(1)),
+                        durationSeconds: originalClip.DurationSeconds)
+                ]);
             var expandedBytes = GltfExporter.Encode(
                 SceneGltfBuilder.Build(expandedDocument, GltfExportIntent.Interchange, token), token);
             TestContext.Current.TestOutputHelper!.WriteLine(
@@ -137,15 +147,22 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
             // At two keys, differing accessor reuse can cost more than the removed payload. The longer
             // fixture must demonstrate an actual file reduction, rather than inferred vector savings.
             if (keyCount > 2)
+            {
                 Assert.True(bytes.Length < expandedBytes.Length,
                     $"Compacting {factors.Times.Count} identity keys must reduce the encoded GLB: {bytes.Length} versus {expandedBytes.Length} bytes.");
-            var expandedClip = Assert.Single(SceneGlbImporter.Read(expandedBytes, "expanded-readback", cancellationToken: token).Animations);
+            }
+
+            var expandedClip = Assert.Single(SceneGlbImporter
+                .Read(expandedBytes, "expanded-readback", cancellationToken: token).Animations);
             Assert.Equal(factors.Times.Count,
                 Assert.Single(expandedClip.TransformTracks, static track => track.NodeIndex == 0).Times.Count);
             var graph = ModelRoot.ParseGLB(bytes);
             var animation = Assert.Single(graph.LogicalAnimations);
             foreach (var seconds in new[] { 0, float.Epsilon, .25f, .5f, 1, 2 })
+            {
                 Assert.Equal(Matrix4x4.Identity, graph.LogicalNodes[0].GetLocalTransform(animation, seconds).Matrix);
+            }
+
             Assert.NotEqual(Matrix4x4.Identity, graph.LogicalNodes[0].LocalMatrix);
         }
     }
@@ -162,9 +179,12 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
         scaleShear.M12 = .25f;
         var bind = new SceneGrannySrt(Vector3.Zero, Quaternion.Identity, shear ? scaleShear : Matrix4x4.Identity);
         SceneGrannyCurve[]? scaleRows = shear
-            ? [new SceneGrannyCurve(0, 3, [0], [1, .25f, 0]),
+            ?
+            [
+                new SceneGrannyCurve(0, 3, [0], [1, .25f, 0]),
                 new SceneGrannyCurve(0, 3, [0], [0, 1, 0]),
-                new SceneGrannyCurve(0, 3, [0], [0, 0, 1])]
+                new SceneGrannyCurve(0, 3, [0], [0, 0, 1])
+            ]
             : null;
         var rotation = keyCount > 2
             ? new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, 0, 0, .6f, .8f])
@@ -174,23 +194,34 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var source = new ModelDocument("granny2", "shared times", [new SceneDefinition("scene", [0])],
             [new SceneNode("original", scaleShear * Matrix4x4.CreateTranslation(1, 2, 3))], [],
-            animations: [new SceneAnimation("motion", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1)]);
+            animations:
+            [
+                new SceneAnimation("motion", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1)
+            ]);
         var limitations = new List<string>();
-        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), limitations, token);
+        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), limitations,
+            token);
         Assert.Empty(limitations);
         if (keyCount > 2)
+        {
             plan = ModelGltfGrannySrtAnimation.Refine(plan, source, 0,
                 Enumerable.Range(1, keyCount - 2).Select(index => (float)index / (keyCount - 1)).ToArray(), token);
+        }
+
         var factors = Assert.Single(plan.Tracks).Factors;
         var tracks = ModelGltfGrannySrtAnimation.Channels(source, 0, plan, [], token).ToArray();
         var recipe = plan.Recipes[0];
         var primitive = new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ], [0, 1, 2]);
         var document = new ModelDocument("fixture", "shared times", [new SceneDefinition("scene", [1])],
-            [new SceneNode("original", recipe.Child, meshIndex: 0),
-                new SceneNode("helper", recipe.Parent, [0])], [new SceneMesh("mesh", [primitive])],
+            [
+                new SceneNode("original", recipe.Child, meshIndex: 0),
+                new SceneNode("helper", recipe.Parent, [0])
+            ], [new SceneMesh("mesh", [primitive])],
             animations: [new SceneAnimation("motion", [], transformTracks: tracks, durationSeconds: 1)]);
         return (document, factors, tracks);
     }

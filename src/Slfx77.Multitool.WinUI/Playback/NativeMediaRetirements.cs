@@ -1,7 +1,10 @@
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Retains native input cleanup and its owners until success; failed cleanup cannot disappear from shutdown.</summary>
-/// <remarks>Access on the owning dispatcher. Failed disposal is reported again unless an explicit cleanup-only retry was registered.</remarks>
+/// <remarks>
+///     Access on the owning dispatcher. Failed disposal is reported again unless an explicit cleanup-only retry was
+///     registered.
+/// </remarks>
 internal sealed class NativeMediaRetirements
 {
     private readonly List<(Task Completion, object Owners, Func<Task>? RetryInputCleanup)> _pending = new();
@@ -38,7 +41,9 @@ internal sealed class NativeMediaRetirements
     internal void RemoveSuccessful(Task completion)
     {
         if (completion.IsCompletedSuccessfully)
+        {
             _pending.RemoveAll(entry => ReferenceEquals(entry.Completion, completion));
+        }
     }
 
     /// <summary>Joins an active explicit retry, preserving every record without a safe prerequisite-only retry.</summary>
@@ -87,8 +92,9 @@ internal sealed class NativeMediaRetirements
                 }
 
                 var index = _pending.FindIndex(current => ReferenceEquals(current.Completion, entry.Completion) &&
-                    ReferenceEquals(current.Owners, entry.Owners) &&
-                    ReferenceEquals(current.RetryInputCleanup, entry.RetryInputCleanup));
+                                                          ReferenceEquals(current.Owners, entry.Owners) &&
+                                                          ReferenceEquals(current.RetryInputCleanup,
+                                                              entry.RetryInputCleanup));
                 if (index >= 0)
                 {
                     _pending[index] = (retry, entry.Owners, entry.RetryInputCleanup);

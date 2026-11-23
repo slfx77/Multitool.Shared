@@ -41,7 +41,10 @@ public sealed class MapViewOptionsTests
         Assert.False(options.ShowLegendOverlay);
         Assert.Equal(6, options.HitTolerance);
         foreach (var delta in new[] { 120, 240, 60, -120, -360, 0 })
+        {
             Assert.Equal(Math.Pow(1.2, delta / 120.0), options.ResolveWheelFactor(delta));
+        }
+
         Assert.Equal(1.44, options.ResolveWheelFactor(240), 12);
         Assert.Equal(MapViewportState.MaxScale, options.ClampScale(1e9));
         Assert.Equal(MapViewportState.MinScale, options.ClampScale(1e-9));

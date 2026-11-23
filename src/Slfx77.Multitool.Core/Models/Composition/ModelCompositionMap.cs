@@ -78,15 +78,28 @@ public sealed class ModelCompositionMap
         ArgumentNullException.ThrowIfNull(source);
         var model = Placement.Model;
         var (offset, count) = Domain(source.Kind);
-        if (source.Index is not { } index) return source;
-        if ((uint)index >= (uint)count) throw new ArgumentOutOfRangeException(nameof(source));
+        if (source.Index is not { } index)
+        {
+            return source;
+        }
+
+        if ((uint)index >= (uint)count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(source));
+        }
+
         if (source.PrimitiveIndex is { } primitive)
         {
             if ((uint)primitive >= (uint)model.Meshes[index].Primitives.Count)
+            {
                 throw new ArgumentOutOfRangeException(nameof(source));
+            }
+
             if (source.MorphTargetIndex is { } morph &&
                 (uint)morph >= (uint)model.Meshes[index].Primitives[primitive].MorphTargets.Count)
+            {
                 throw new ArgumentOutOfRangeException(nameof(source));
+            }
         }
 
         return new SceneElementRef(source.Kind, checked(offset + index), source.PrimitiveIndex,
@@ -112,7 +125,11 @@ public sealed class ModelCompositionMap
             return true;
         }
 
-        if (index < offset || (long)index - offset >= count) return false;
+        if (index < offset || (long)index - offset >= count)
+        {
+            return false;
+        }
+
         var candidate = new SceneElementRef(composed.Kind, index - offset, composed.PrimitiveIndex,
             composed.MorphTargetIndex);
         try

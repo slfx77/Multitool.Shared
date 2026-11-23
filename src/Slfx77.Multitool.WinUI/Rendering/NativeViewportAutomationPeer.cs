@@ -39,7 +39,10 @@ internal sealed class NativeViewportAutomationPeer : FrameworkElementAutomationP
         for (DependencyObject? element = _viewport; element is not null; element = VisualTreeHelper.GetParent(element))
         {
             var name = AutomationProperties.GetName(element);
-            if (!string.IsNullOrEmpty(name)) return name;
+            if (!string.IsNullOrEmpty(name))
+            {
+                return name;
+            }
         }
 
         return base.GetNameCore();
@@ -67,6 +70,8 @@ internal sealed class NativeViewportAutomationPeer : FrameworkElementAutomationP
     protected override void SetFocusCore()
     {
         if (!IsKeyboardFocusableCore() || !_viewport.Focus(FocusState.Programmatic))
+        {
             throw new InvalidOperationException("The native viewport cannot receive keyboard focus.");
+        }
     }
 }

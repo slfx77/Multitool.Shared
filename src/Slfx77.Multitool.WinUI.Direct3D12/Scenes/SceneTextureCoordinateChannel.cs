@@ -22,18 +22,34 @@ internal readonly struct SceneTextureCoordinateChannel
         _transform = default;
         if (sampledTransform is { } sampled &&
             sampled.TextureCoordinateOverride != binding?.Transform?.TextureCoordinateOverride)
+        {
             throw new InvalidDataException(
                 "A sampled native texture transform cannot change its source coordinate override.");
+        }
+
         var effectiveTransform = sampledTransform ?? binding?.Transform;
         _hasTransform = effectiveTransform is not null;
-        if (effectiveTransform is { } transform) _transform = transform.ToMatrix();
+        if (effectiveTransform is { } transform)
+        {
+            _transform = transform.ToMatrix();
+        }
+
         var index = binding?.EffectiveTextureCoordinateSet ?? 0;
         if (binding?.TextureCoordinateSet is < 0 || index < 0 || index > primitive.AdditionalTextureCoordinates.Count)
+        {
             throw new InvalidDataException("A native material binding selects an absent texture-coordinate set.");
-        if (index == 0) return;
+        }
+
+        if (index == 0)
+        {
+            return;
+        }
+
         _coordinates = primitive.AdditionalTextureCoordinates[index - 1].Values;
         if (_coordinates.Count != primitive.Vertices.Count)
+        {
             throw new InvalidDataException("Texture coordinates differ from the original vertex domain.");
+        }
     }
 
     /// <summary>Transforms a single original vertex coordinate without quantizing or applying sampler wrapping.</summary>
@@ -48,12 +64,19 @@ internal readonly struct SceneTextureCoordinateChannel
     internal Vector2 Read(int vertexIndex, Vector2 primary)
     {
         var value = _coordinates?[vertexIndex] ?? primary;
-        if (!_hasTransform) return value;
+        if (!_hasTransform)
+        {
+            return value;
+        }
+
         var mapped = new Vector2(
             (float)((double)value.X * _transform.M11 + (double)value.Y * _transform.M21 + _transform.M31),
             (float)((double)value.X * _transform.M12 + (double)value.Y * _transform.M22 + _transform.M32));
         if (!float.IsFinite(mapped.X) || !float.IsFinite(mapped.Y))
+        {
             throw new InvalidDataException("Transformed texture coordinates exceed the native finite float domain.");
+        }
+
         return mapped;
     }
 }

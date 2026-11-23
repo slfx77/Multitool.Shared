@@ -9,15 +9,6 @@ internal sealed class WaveQuantizationTestSource(float[] values, int channels = 
 {
     private int _offset;
 
-    /// <summary>Gets the fixture's fixed sample rate.</summary>
-    public int SampleRate => 44100;
-
-    /// <summary>Gets the requested fixture channel count.</summary>
-    public int Channels { get; } = channels;
-
-    /// <summary>Gets the independent source extent.</summary>
-    public long? FrameCount => values.LongLength / Channels;
-
     /// <summary>Gets each requested frame count, including an EOF probe if one occurs.</summary>
     internal List<int> RequestedFrames { get; } = [];
 
@@ -26,6 +17,15 @@ internal sealed class WaveQuantizationTestSource(float[] values, int channels = 
 
     /// <summary>Gets whether a caller has disposed this fixture.</summary>
     internal bool Disposed { get; private set; }
+
+    /// <summary>Gets the fixture's fixed sample rate.</summary>
+    public int SampleRate => 44100;
+
+    /// <summary>Gets the requested fixture channel count.</summary>
+    public int Channels { get; } = channels;
+
+    /// <summary>Gets the independent source extent.</summary>
+    public long? FrameCount => values.LongLength / Channels;
 
     /// <summary>Copies complete fixture frames and records the caller's exact request without allocating a payload.</summary>
     /// <param name="samples">The borrowed destination memory.</param>

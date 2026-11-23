@@ -114,7 +114,10 @@ public sealed class BlendMatrixAnimationIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender matrix animation readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -248,8 +251,14 @@ public sealed class BlendMatrixAnimationIntegrationTests
             var u = Math.Clamp(time / 2, 0, 1);
             var value = Vector3.Lerp(new Vector3(values[0], values[1], values[2]),
                 new Vector3(values[3], values[4], values[5]), u);
-            if (track.Property == SceneTransformProperty.Translation) translation = value;
-            else scale = value;
+            if (track.Property == SceneTransformProperty.Translation)
+            {
+                translation = value;
+            }
+            else
+            {
+                scale = value;
+            }
         }
 
         return new SceneTrs(translation, rest.Rotation, scale).ToMatrix();
@@ -260,7 +269,9 @@ public sealed class BlendMatrixAnimationIntegrationTests
     {
         Assert.Equal(expected.Length, actual.GetArrayLength());
         for (var component = 0; component < expected.Length; component++)
+        {
             Assert.InRange(actual[component].GetSingle(), expected[component] - tolerance,
                 expected[component] + tolerance);
+        }
     }
 }

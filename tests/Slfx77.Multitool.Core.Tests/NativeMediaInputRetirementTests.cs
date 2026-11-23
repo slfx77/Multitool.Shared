@@ -106,7 +106,7 @@ public sealed class NativeMediaInputRetirementTests
         var failure =
             await Assert.ThrowsAsync<AggregateException>(() =>
                 NativeMediaInputRetirement.ReleaseAsync(input, waveform, native));
-        Assert.Equal(new Exception[] { native, decoder }, failure.InnerExceptions);
+        Assert.Equal(new[] { native, decoder }, failure.InnerExceptions);
         Assert.Equal(0, input.DisposeCalls);
     }
 
@@ -141,7 +141,7 @@ public sealed class NativeMediaInputRetirementTests
         var failure =
             await Assert.ThrowsAsync<AggregateException>(() =>
                 cleanup.WaitAsync(TestContext.Current.CancellationToken));
-        Assert.Equal(new Exception[] { nativeFailure, waveformFailure }, failure.Flatten().InnerExceptions);
+        Assert.Equal(new[] { nativeFailure, waveformFailure }, failure.Flatten().InnerExceptions);
         Assert.True(timeline.Completion.IsCompletedSuccessfully);
         Assert.Equal(0, input.DisposeCalls);
     }

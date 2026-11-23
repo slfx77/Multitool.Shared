@@ -55,7 +55,10 @@ public sealed class ScenePaletteLightGpuTests
                 new ScenePaletteLightOutput(ScenePaletteLightOutputKind.PaletteEntries, "gray"));
             var environment = FixtureEnvironment([], [image], palette: Palette(entries));
             var frame = Draw(warpOnly, png, program, environment, 256, 1, 1);
-            for (var x = 0; x < 256; x++) Assert.Equal(entries[x] with { A = 255 }, frame.Pixel(x, 0));
+            for (var x = 0; x < 256; x++)
+            {
+                Assert.Equal(entries[x] with { A = 255 }, frame.Pixel(x, 0));
+            }
         }
 
         Assert.Contains(Enumerable.Range(0, 256), static value =>
@@ -96,8 +99,10 @@ public sealed class ScenePaletteLightGpuTests
         var light = new ScenePaletteLight(new Vector3(30, 20, 0), 80, intensity: 15, slope: 15.0 / 6400);
         var environment = new ScenePaletteLightEnvironment(EnvironmentId, Matrix4x4.CreateScale(100),
             [new ScenePaletteLightState("default")], [ShiftTable("shift", 16)],
-            [new ScenePaletteLightPalette("gray", Palette(Enumerable.Range(0, 256)
-                .Select(static i => new ScenePaletteEntry((byte)i, (byte)(255 - i), (byte)(i * 7), 255))))],
+            [
+                new ScenePaletteLightPalette("gray", Palette(Enumerable.Range(0, 256)
+                    .Select(static i => new ScenePaletteEntry((byte)i, (byte)(255 - i), (byte)(i * 7), 255))))
+            ],
             [new ScenePaletteLightSet("lights", [light])], images: [image]);
         var frame = Draw(true, png, program, environment, 64, 64, (uint)samples);
         var evaluator = new ScenePaletteLightEvaluator(environment);
@@ -112,7 +117,10 @@ public sealed class ScenePaletteLightGpuTests
                     ? evaluator.RowOfInterpolated(program.Row, capture.Light, point, 0)
                     : evaluator.RowOf(program.Row, evaluator.Light(program.Row, point, 0), point, 0);
                 var expected = evaluator.Decode(program, evaluator.Code(program, (int)capture.Texel, row, 0), 0);
-                if (row != capture.Row || (samples == 1 && expected != frame.Pixel(x, y))) mismatches++;
+                if (row != capture.Row || (samples == 1 && expected != frame.Pixel(x, y)))
+                {
+                    mismatches++;
+                }
             }
         }
 
@@ -137,7 +145,10 @@ public sealed class ScenePaletteLightGpuTests
         var rows = new byte[8 * 256];
         for (var row = 0; row < 8; row++)
         {
-            for (var index = 0; index < 256; index++) rows[row * 256 + index] = (byte)(row < 4 ? row + 10 : 200);
+            for (var index = 0; index < 256; index++)
+            {
+                rows[row * 256 + index] = (byte)(row < 4 ? row + 10 : 200);
+            }
         }
 
         var table = new ScenePaletteLightTable("rows", ScenePaletteLightTableLayout.IndexRemap,
@@ -146,7 +157,10 @@ public sealed class ScenePaletteLightGpuTests
         var frame = Draw(true, png, program, environment, 37, 23, 4, [0, 0x3FF, 0x3FF, 0]);
         for (var y = 0; y < 23; y++)
         {
-            for (var x = 0; x < 37; x++) Assert.NotEqual(new ScenePaletteEntry(200, 200, 200, 255), frame.Pixel(x, y));
+            for (var x = 0; x < 37; x++)
+            {
+                Assert.NotEqual(new ScenePaletteEntry(200, 200, 200, 255), frame.Pixel(x, y));
+            }
         }
     }
 
@@ -171,7 +185,10 @@ public sealed class ScenePaletteLightGpuTests
                 [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)], [term]),
             new ScenePaletteLightOutput(ScenePaletteLightOutputKind.PaletteEntries, "gray"), "shift");
         var environment = FixtureEnvironment([ShiftTable("shift", 16)], [image],
-            [new ScenePaletteLightSet("player", [new ScenePaletteLight(Vector3.Zero, 320, attachment: ScenePaletteLightAttachment.Eye)])]);
+        [
+            new ScenePaletteLightSet("player",
+                [new ScenePaletteLight(Vector3.Zero, 320, attachment: ScenePaletteLightAttachment.Eye)])
+        ]);
         var evaluator = new ScenePaletteLightEvaluator(environment);
         var bearing = 340 / MathF.Sqrt(2);
         var point = ScenePaletteLightPoint.ForInstance(environment, Matrix4x4.Identity, Vector3.Zero,
@@ -259,13 +276,21 @@ public sealed class ScenePaletteLightGpuTests
         var vertices = Upload(fixture, posed);
         var indices = new byte[24];
         int[] order = [0, 1, 2, 0, 2, 3];
-        for (var index = 0; index < 6; index++) BinaryPrimitives.WriteInt32LittleEndian(indices.AsSpan(index * 4), order[index]);
+        for (var index = 0; index < 6; index++)
+        {
+            BinaryPrimitives.WriteInt32LittleEndian(indices.AsSpan(index * 4), order[index]);
+        }
+
         var indexBuffer = Upload(fixture, indices);
         ID3D12Resource? lights = null;
         if (vertexLight is not null)
         {
             var bytes = new byte[16];
-            for (var index = 0; index < 4; index++) BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(index * 4), vertexLight[index]);
+            for (var index = 0; index < 4; index++)
+            {
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(index * 4), vertexLight[index]);
+            }
+
             lights = Upload(fixture, bytes);
         }
 
@@ -286,7 +311,9 @@ public sealed class ScenePaletteLightGpuTests
         device.CreateRenderTargetView(color, new RenderTargetViewDescription
         {
             Format = ColorFormat,
-            ViewDimension = samples > 1 ? RenderTargetViewDimension.Texture2DMultisampled : RenderTargetViewDimension.Texture2D
+            ViewDimension = samples > 1
+                ? RenderTargetViewDimension.Texture2DMultisampled
+                : RenderTargetViewDimension.Texture2D
         }, colorView.Cpu());
         var depthViews = fixture.Own(new ShaderDescriptorHeap(device, DescriptorHeapType.DepthStencilView, 1, false));
         depthViews.Initialize(token);
@@ -294,7 +321,9 @@ public sealed class ScenePaletteLightGpuTests
         device.CreateDepthStencilView(depth, new DepthStencilViewDescription
         {
             Format = Format.D32_Float,
-            ViewDimension = samples > 1 ? DepthStencilViewDimension.Texture2DMultisampled : DepthStencilViewDimension.Texture2D
+            ViewDimension = samples > 1
+                ? DepthStencilViewDimension.Texture2DMultisampled
+                : DepthStencilViewDimension.Texture2D
         }, depthView.Cpu());
 
         commands.RSSetViewport(new Viewport(0, 0, width, height, 0, 1));
@@ -312,17 +341,24 @@ public sealed class ScenePaletteLightGpuTests
         commands.SetGraphicsRootSignature(pipelines.RootSignature);
         commands.SetPipelineState(pipeline);
         for (var index = 0; index < words.Length; index++)
+        {
             commands.SetGraphicsRoot32BitConstant(ScenePaletteLightPipelines.ConstantsRootParameter, words[index],
                 (uint)index);
-        commands.SetGraphicsRootShaderResourceView(ScenePaletteLightPipelines.ArenaRootParameter, arena.GPUVirtualAddress);
+        }
+
+        commands.SetGraphicsRootShaderResourceView(ScenePaletteLightPipelines.ArenaRootParameter,
+            arena.GPUVirtualAddress);
         commands.SetGraphicsRootUnorderedAccessView(ScenePaletteLightPipelines.CaptureRootParameter,
             capture.GPUVirtualAddress);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         commands.IASetVertexBuffers(0, new VertexBufferView(vertices.GPUVirtualAddress, (uint)posed.Length,
             (uint)NativeSceneVertexLayout.Stride));
         if (lights is not null)
+        {
             commands.IASetVertexBuffers((uint)ScenePaletteLightInputLayout.IntegerSlot,
                 new VertexBufferView(lights.GPUVirtualAddress, 16, 4));
+        }
+
         commands.IASetIndexBuffer(new IndexBufferView(indexBuffer.GPUVirtualAddress, 24, Format.R32_UInt));
         commands.DrawIndexedInstanced(6, 1, 0, 0, 0);
         return ReadBack(fixture, color, colorDescription, samples, capture, captureBytes, width, height);
@@ -332,7 +368,8 @@ public sealed class ScenePaletteLightGpuTests
     private static ID3D12Resource Upload(ShaderPipelineGpuFixture fixture, byte[] bytes)
     {
         var resource = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
-            HeapProperties.UploadHeapProperties, HeapFlags.None, ResourceDescription.Buffer((ulong)Math.Max(bytes.Length, 16)),
+            HeapProperties.UploadHeapProperties, HeapFlags.None,
+            ResourceDescription.Buffer((ulong)Math.Max(bytes.Length, 16)),
             ResourceStates.GenericRead));
         var mapped = resource.Map<byte>(0, bytes.Length);
         try
@@ -409,9 +446,12 @@ public sealed class ScenePaletteLightGpuTests
         {
             var at = (y * width + x) * 32;
             var words = capture.AsSpan(at, 32);
-            return (new Vector3(BinaryPrimitives.ReadSingleLittleEndian(words), BinaryPrimitives.ReadSingleLittleEndian(words[4..]),
-                    BinaryPrimitives.ReadSingleLittleEndian(words[8..])), BinaryPrimitives.ReadSingleLittleEndian(words[12..]),
-                BinaryPrimitives.ReadSingleLittleEndian(words[16..]), BinaryPrimitives.ReadUInt32LittleEndian(words[20..]),
+            return (new Vector3(BinaryPrimitives.ReadSingleLittleEndian(words),
+                    BinaryPrimitives.ReadSingleLittleEndian(words[4..]),
+                    BinaryPrimitives.ReadSingleLittleEndian(words[8..])),
+                BinaryPrimitives.ReadSingleLittleEndian(words[12..]),
+                BinaryPrimitives.ReadSingleLittleEndian(words[16..]),
+                BinaryPrimitives.ReadUInt32LittleEndian(words[20..]),
                 BinaryPrimitives.ReadInt32LittleEndian(words[24..]));
         }
     }

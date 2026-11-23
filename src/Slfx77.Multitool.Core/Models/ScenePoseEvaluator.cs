@@ -50,107 +50,12 @@ public sealed class ScenePoseEvaluator
     {
     }
 
-    /// <summary>Prepares ordinary geometry while retaining structurally valid source materials by identity.</summary>
-    /// <param name="document">The immutable source, including material values and render-state declarations.</param>
-    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
-    /// <returns>An ordinary pose evaluator that defers material interpretation to a separate consumer.</returns>
-    /// <exception cref="ArgumentNullException">The document is null.</exception>
-    /// <exception cref="InvalidDataException">Material structure or an ordinary pose domain is invalid.</exception>
-    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    /// <remarks>
-    ///     No property-animation track is required. This factory does not establish material preparation or renderer
-    ///     support; the caller must admit both separately. Unit, basis, skin and relative-morph guards remain unchanged.
-    /// </remarks>
-    public static ScenePoseEvaluator CreateRetainingSourceMaterials(ModelDocument document,
-        CancellationToken cancellationToken = default) => new(document, false, false, true, cancellationToken);
-
-    /// <summary>Prepares ordinary poses while retaining structurally valid auxiliary geometry and source materials.</summary>
-    /// <param name="document">The exact immutable source, including its ordered attribute, point and face declarations.</param>
-    /// <param name="useSourceCoordinates">Whether unit and basis interpretation is deferred without changing coordinates.</param>
-    /// <param name="cancellationToken">Cancels source validation and traversal preparation.</param>
-    /// <returns>An evaluator retaining the source document and its auxiliary declarations by identity.</returns>
-    /// <exception cref="ArgumentNullException">The document is null.</exception>
-    /// <exception cref="InvalidDataException">A source declaration or ordinary numerical pose domain is invalid.</exception>
-    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    /// <remarks>
-    ///     Attribute bits and topology remain uninterpreted; this factory does not map authored face corners to
-    ///     rendering triangles or establish material preparation, shader, renderer or export support. Vertex color,
-    ///     normal, index, relative-morph, skin and joint-bind guards remain unchanged. The caller separately admits
-    ///     every consumed source declaration and supplies camera/query values in the selected coordinate domain.
-    /// </remarks>
-    public static ScenePoseEvaluator CreateRetainingSourceGeometry(ModelDocument document,
-        bool useSourceCoordinates = false, CancellationToken cancellationToken = default) =>
-        new(document, false, useSourceCoordinates, true, cancellationToken, true);
-
-    /// <summary>Prepares numerical pose evaluation in the exact document's uninterpreted source coordinate domain.</summary>
-    /// <param name="source">The original immutable document, retained by identity without cloning or coordinate changes.</param>
-    /// <param name="cancellationToken">Cancels complete pose validation and traversal preparation.</param>
-    /// <returns>An evaluator whose frames, worlds, palettes and positions use the original document-space numbers.</returns>
-    /// <exception cref="ArgumentNullException">The source document is null.</exception>
-    /// <exception cref="InvalidDataException">A non-coordinate pose domain is invalid or requires unsupported interpretation.</exception>
-    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    /// <remarks>
-    /// Declared units and basis remain attached to the same source object but are not applied, normalized or replaced.
-    /// The caller must perform any output unit/basis conversion explicitly after evaluation. Declared joint-local
-    /// identity skins use the exact stored joint world directly, retaining empty or authored identity bind storage
-    /// without manufacturing an inverse-bind multiplication. Source materials are structurally validated and retained,
-    /// including unresolved reader preparation; numerical poses do not establish material readiness for rendering or export.
-    /// All other pose validation,
-    /// relative-morph requirements, native frame/skin arithmetic, index identities, budgets and publication rules are
-    /// identical to the ordinary constructor. This factory does not establish renderer or interchange-format support.
-    /// </remarks>
-    public static ScenePoseEvaluator CreateSourceSpace(ModelDocument source, CancellationToken cancellationToken = default) =>
-        new(source, true, true, false, cancellationToken);
-
-    /// <summary>Prepares ordinary pose evaluation using the document's exact source coordinate numbers.</summary>
-    /// <param name="source">The immutable source retained by identity, including its units and basis metadata.</param>
-    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
-    /// <returns>An evaluator that defers only unit and basis interpretation.</returns>
-    /// <exception cref="ArgumentNullException">The source is null.</exception>
-    /// <exception cref="InvalidDataException">A domain other than unit or basis interpretation fails ordinary pose admission.</exception>
-    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    /// <remarks>
-    ///     No coordinates or declarations are changed. The caller supplies camera and query values in the same
-    ///     source coordinates. Unlike <see cref="CreateSourceSpace" />, ordinary material and skin admission remain
-    ///     intact, including rejection of joint-local identity binds. Renderer capability checks remain separate.
-    /// </remarks>
-    public static ScenePoseEvaluator CreateInSourceCoordinates(ModelDocument source,
-        CancellationToken cancellationToken = default)
-    {
-        return CreateInSourceCoordinates(source, false, cancellationToken);
-    }
-
-    /// <summary>Prepares ordinary source-coordinate geometry with explicit source-material retention.</summary>
-    /// <param name="source">The immutable source retained by identity without coordinate conversion.</param>
-    /// <param name="retainSourceMaterials">Whether materials require structural validation while interpretation remains caller-owned.</param>
-    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
-    /// <returns>An evaluator deferring coordinate interpretation and, when requested, material interpretation.</returns>
-    /// <exception cref="ArgumentNullException">The source is null.</exception>
-    /// <exception cref="InvalidDataException">Material structure or another ordinary pose domain is invalid.</exception>
-    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    /// <remarks>
-    ///     Retention does not require property-animation tracks or establish material preparation or rendering support.
-    ///     The caller must admit rendering separately. Ordinary skin and relative-morph guards remain unchanged,
-    ///     including rejection of joint-local identity binds.
-    /// </remarks>
-    public static ScenePoseEvaluator CreateInSourceCoordinates(ModelDocument source, bool retainSourceMaterials,
-        CancellationToken cancellationToken = default)
-    {
-        return new ScenePoseEvaluator(source, false, true, retainSourceMaterials, cancellationToken);
-    }
-
-    /// <summary>Whether explicit evaluation retains source coordinates for subsequent pose-based presentation.</summary>
-    internal bool UsesSourceCoordinates { get; }
-
-    /// <summary>Whether material retention was explicitly selected for subsequent ordinary pose-based presentation.</summary>
-    internal bool RetainsSourceMaterials { get; }
-
-    /// <summary>Whether structurally checked auxiliary geometry was explicitly retained for subsequent pose-based presentation.</summary>
-    internal bool RetainsSourceGeometry { get; }
-
     /// <summary>Shares pose validation and traversal while selecting explicit source coordinate and bind interpretation.</summary>
     /// <param name="document">The exact immutable source retained by this evaluator.</param>
-    /// <param name="sourceSpaceEvaluation">Whether units/basis remain uninterpreted and declared joint-local identity binds are admitted.</param>
+    /// <param name="sourceSpaceEvaluation">
+    ///     Whether units/basis remain uninterpreted and declared joint-local identity binds
+    ///     are admitted.
+    /// </param>
     /// <param name="retainSourceCoordinates">Whether coordinate interpretation alone is deferred.</param>
     /// <param name="retainSourceMaterials">Whether material interpretation alone is deferred to a separate consumer.</param>
     /// <param name="cancellationToken">Cancels validation and preparation before publication.</param>
@@ -180,21 +85,36 @@ public sealed class ScenePoseEvaluator
         for (var node = 0; node < document.Nodes.Count; node++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (document.Nodes[node].Granny2Transform is not null) HasGranny2Frames = true;
-            foreach (var child in document.Nodes[node].Children) _parents[child] = node;
+            if (document.Nodes[node].Granny2Transform is not null)
+            {
+                HasGranny2Frames = true;
+            }
+
+            foreach (var child in document.Nodes[node].Children)
+            {
+                _parents[child] = node;
+            }
         }
 
         _order = new int[document.Nodes.Count];
         var pending = new Queue<int>();
         for (var node = 0; node < _parents.Length; node++)
+        {
             if (_parents[node] < 0)
+            {
                 pending.Enqueue(node);
+            }
+        }
+
         var cursor = 0;
         while (pending.TryDequeue(out var node))
         {
             cancellationToken.ThrowIfCancellationRequested();
             _order[cursor++] = node;
-            foreach (var child in document.Nodes[node].Children) pending.Enqueue(child);
+            foreach (var child in document.Nodes[node].Children)
+            {
+                pending.Enqueue(child);
+            }
         }
 
         _matrixCurves = new SceneMatrixCurve[document.Animations.Count][];
@@ -202,20 +122,48 @@ public sealed class ScenePoseEvaluator
         for (var clip = 0; clip < document.Animations.Count; clip++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (document.Animations[clip].TransformBases.Count != 0) HasTransformBases = true;
-            if (document.Animations[clip].MorphTargetTracks.Count != 0) HasMorphTargetTracks = true;
-            if (document.Animations[clip].PropertyTracks.Count != 0) HasPropertyTracks = true;
+            if (document.Animations[clip].TransformBases.Count != 0)
+            {
+                HasTransformBases = true;
+            }
+
+            if (document.Animations[clip].MorphTargetTracks.Count != 0)
+            {
+                HasMorphTargetTracks = true;
+            }
+
+            if (document.Animations[clip].PropertyTracks.Count != 0)
+            {
+                HasPropertyTracks = true;
+            }
+
             _replacedSlots[clip] = ReplacedSlots(document, document.Animations[clip], cancellationToken);
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
             {
-                if (tracks[track].GrannySrt is not null) HasGrannySrtTracks = true;
+                if (tracks[track].GrannySrt is not null)
+                {
+                    HasGrannySrtTracks = true;
+                }
+
                 _matrixCurves[clip][track] = new SceneMatrixCurve(tracks[track],
                     document.Animations[clip].Clock is not null, cancellationToken);
             }
         }
     }
+
+    /// <summary>Whether explicit evaluation retains source coordinates for subsequent pose-based presentation.</summary>
+    internal bool UsesSourceCoordinates { get; }
+
+    /// <summary>Whether material retention was explicitly selected for subsequent ordinary pose-based presentation.</summary>
+    internal bool RetainsSourceMaterials { get; }
+
+    /// <summary>
+    ///     Whether structurally checked auxiliary geometry was explicitly retained for subsequent pose-based
+    ///     presentation.
+    /// </summary>
+    internal bool RetainsSourceGeometry { get; }
 
     /// <summary>The validated immutable source, with unchanged identities and authored data.</summary>
     public ModelDocument Document { get; }
@@ -235,6 +183,110 @@ public sealed class ScenePoseEvaluator
     /// <summary>Whether both banks retain complete Granny 2 rest and sampled frames for exact world dispatch.</summary>
     internal bool HasGranny2Frames { get; }
 
+    /// <summary>Shares the immutable validated parent buffer with source enclosures without retaining curve preparations.</summary>
+    internal ReadOnlyMemory<int> ParentIndices => _parents;
+
+    /// <summary>Prepares ordinary geometry while retaining structurally valid source materials by identity.</summary>
+    /// <param name="document">The immutable source, including material values and render-state declarations.</param>
+    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
+    /// <returns>An ordinary pose evaluator that defers material interpretation to a separate consumer.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">Material structure or an ordinary pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     No property-animation track is required. This factory does not establish material preparation or renderer
+    ///     support; the caller must admit both separately. Unit, basis, skin and relative-morph guards remain unchanged.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateRetainingSourceMaterials(ModelDocument document,
+        CancellationToken cancellationToken = default)
+    {
+        return new ScenePoseEvaluator(document, false, false, true, cancellationToken);
+    }
+
+    /// <summary>Prepares ordinary poses while retaining structurally valid auxiliary geometry and source materials.</summary>
+    /// <param name="document">The exact immutable source, including its ordered attribute, point and face declarations.</param>
+    /// <param name="useSourceCoordinates">Whether unit and basis interpretation is deferred without changing coordinates.</param>
+    /// <param name="cancellationToken">Cancels source validation and traversal preparation.</param>
+    /// <returns>An evaluator retaining the source document and its auxiliary declarations by identity.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">A source declaration or ordinary numerical pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     Attribute bits and topology remain uninterpreted; this factory does not map authored face corners to
+    ///     rendering triangles or establish material preparation, shader, renderer or export support. Vertex color,
+    ///     normal, index, relative-morph, skin and joint-bind guards remain unchanged. The caller separately admits
+    ///     every consumed source declaration and supplies camera/query values in the selected coordinate domain.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateRetainingSourceGeometry(ModelDocument document,
+        bool useSourceCoordinates = false, CancellationToken cancellationToken = default)
+    {
+        return new ScenePoseEvaluator(document, false, useSourceCoordinates, true, cancellationToken, true);
+    }
+
+    /// <summary>Prepares numerical pose evaluation in the exact document's uninterpreted source coordinate domain.</summary>
+    /// <param name="source">The original immutable document, retained by identity without cloning or coordinate changes.</param>
+    /// <param name="cancellationToken">Cancels complete pose validation and traversal preparation.</param>
+    /// <returns>An evaluator whose frames, worlds, palettes and positions use the original document-space numbers.</returns>
+    /// <exception cref="ArgumentNullException">The source document is null.</exception>
+    /// <exception cref="InvalidDataException">A non-coordinate pose domain is invalid or requires unsupported interpretation.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     Declared units and basis remain attached to the same source object but are not applied, normalized or replaced.
+    ///     The caller must perform any output unit/basis conversion explicitly after evaluation. Declared joint-local
+    ///     identity skins use the exact stored joint world directly, retaining empty or authored identity bind storage
+    ///     without manufacturing an inverse-bind multiplication. Source materials are structurally validated and retained,
+    ///     including unresolved reader preparation; numerical poses do not establish material readiness for rendering or
+    ///     export.
+    ///     All other pose validation,
+    ///     relative-morph requirements, native frame/skin arithmetic, index identities, budgets and publication rules are
+    ///     identical to the ordinary constructor. This factory does not establish renderer or interchange-format support.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateSourceSpace(ModelDocument source,
+        CancellationToken cancellationToken = default)
+    {
+        return new ScenePoseEvaluator(source, true, true, false, cancellationToken);
+    }
+
+    /// <summary>Prepares ordinary pose evaluation using the document's exact source coordinate numbers.</summary>
+    /// <param name="source">The immutable source retained by identity, including its units and basis metadata.</param>
+    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
+    /// <returns>An evaluator that defers only unit and basis interpretation.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="InvalidDataException">A domain other than unit or basis interpretation fails ordinary pose admission.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     No coordinates or declarations are changed. The caller supplies camera and query values in the same
+    ///     source coordinates. Unlike <see cref="CreateSourceSpace" />, ordinary material and skin admission remain
+    ///     intact, including rejection of joint-local identity binds. Renderer capability checks remain separate.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateInSourceCoordinates(ModelDocument source,
+        CancellationToken cancellationToken = default)
+    {
+        return CreateInSourceCoordinates(source, false, cancellationToken);
+    }
+
+    /// <summary>Prepares ordinary source-coordinate geometry with explicit source-material retention.</summary>
+    /// <param name="source">The immutable source retained by identity without coordinate conversion.</param>
+    /// <param name="retainSourceMaterials">
+    ///     Whether materials require structural validation while interpretation remains
+    ///     caller-owned.
+    /// </param>
+    /// <param name="cancellationToken">Cancels validation and traversal preparation.</param>
+    /// <returns>An evaluator deferring coordinate interpretation and, when requested, material interpretation.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="InvalidDataException">Material structure or another ordinary pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     Retention does not require property-animation tracks or establish material preparation or rendering support.
+    ///     The caller must admit rendering separately. Ordinary skin and relative-morph guards remain unchanged,
+    ///     including rejection of joint-local identity binds.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateInSourceCoordinates(ModelDocument source, bool retainSourceMaterials,
+        CancellationToken cancellationToken = default)
+    {
+        return new ScenePoseEvaluator(source, false, true, retainSourceMaterials, cancellationToken);
+    }
+
     /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
     /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
     /// <returns>The original parent index, or minus one for a root.</returns>
@@ -242,9 +294,6 @@ public sealed class ScenePoseEvaluator
     {
         return _parents[nodeIndex];
     }
-
-    /// <summary>Shares the immutable validated parent buffer with source enclosures without retaining curve preparations.</summary>
-    internal ReadOnlyMemory<int> ParentIndices => _parents;
 
     /// <summary>Creates unpopulated double buffers using the default numeric payload budget.</summary>
     /// <param name="sceneIndex">Exact source scene selecting reachable draw instances.</param>
@@ -278,32 +327,53 @@ public sealed class ScenePoseEvaluator
         CancellationToken cancellationToken = default,
         int? maximumAnimationLayers = null)
     {
-        if ((uint)sceneIndex >= (uint)Document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        if ((uint)sceneIndex >= (uint)Document.Scenes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegative(maxBufferBytes);
         var layerCapacity = maximumAnimationLayers ?? Document.Animations.Count;
         ArgumentOutOfRangeException.ThrowIfNegative(layerCapacity, nameof(maximumAnimationLayers));
         if (layerCapacity == 0 && Document.Animations.Count != 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumAnimationLayers),
                 "Animated documents require at least one layer slot.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var bytes = BaseBufferBytes(layerCapacity, cancellationToken);
         RequireBudget(bytes, maxBufferBytes);
         var selected = new bool[Document.Nodes.Count];
-        foreach (var root in Document.Scenes[sceneIndex].RootNodeIndices) selected[root] = true;
+        foreach (var root in Document.Scenes[sceneIndex].RootNodeIndices)
+        {
+            selected[root] = true;
+        }
+
         foreach (var node in _order)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (_parents[node] >= 0) selected[node] = selected[_parents[node]];
+            if (_parents[node] >= 0)
+            {
+                selected[node] = selected[_parents[node]];
+            }
         }
 
         var count = 0;
         for (var node = 0; node < Document.Nodes.Count; node++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!selected[node] || Document.Nodes[node].MeshIndex is not { } mesh) continue;
+            if (!selected[node] || Document.Nodes[node].MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
             count = checked(count + Document.Meshes[mesh].Primitives.Count);
             foreach (var primitive in Document.Meshes[mesh].Primitives)
+            {
                 bytes = checked(bytes + 2L * Unsafe.SizeOf<Vector3>() * primitive.Vertices.Count);
+            }
+
             RequireBudget(bytes, maxBufferBytes);
         }
 
@@ -312,9 +382,15 @@ public sealed class ScenePoseEvaluator
         for (var node = 0; node < Document.Nodes.Count; node++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!selected[node] || Document.Nodes[node].MeshIndex is not { } mesh) continue;
+            if (!selected[node] || Document.Nodes[node].MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
             for (var primitive = 0; primitive < Document.Meshes[mesh].Primitives.Count; primitive++)
+            {
                 instances[cursor++] = new ScenePoseInstance(node, mesh, primitive, Document.Nodes[node].SkinIndex);
+            }
         }
 
         return new ScenePoseWorkspace(this, sceneIndex, instances, bytes, layerCapacity, cancellationToken);
@@ -369,11 +445,20 @@ public sealed class ScenePoseEvaluator
         double presentationSeconds, CancellationToken cancellationToken = default)
     {
         if ((uint)clipIndex >= (uint)Document.Animations.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(clipIndex));
+        }
+
         if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
+        }
+
         if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        }
+
         Evaluate(workspace, clipIndex, absoluteSeconds, presentationSeconds, cancellationToken);
     }
 
@@ -389,7 +474,10 @@ public sealed class ScenePoseEvaluator
     /// <param name="cancellationToken">Cancellation checked during layer and track traversal.</param>
     /// <exception cref="ArgumentNullException">The document or layers are null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A clip index, time or weight is invalid.</exception>
-    /// <exception cref="NotSupportedException">Positive layers conflict on transform ownership or request unsupported Granny 2 blending.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     Positive layers conflict on transform ownership or request unsupported Granny 2
+    ///     blending.
+    /// </exception>
     /// <remarks>Uses one temporary ownership byte per source node; does not sample channels or mutate the source.</remarks>
     public static void ValidateLayers(ModelDocument document, IReadOnlyList<SceneAnimationLayer> layers,
         CancellationToken cancellationToken = default)
@@ -407,7 +495,10 @@ public sealed class ScenePoseEvaluator
     /// <param name="cancellationToken">Cancellation checked while copying, sampling, deforming and before publication.</param>
     /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The capacity, clip identity, time or weight is invalid.</exception>
-    /// <exception cref="NotSupportedException">Positive layers conflict on transform ownership or request unsupported Granny 2 blending.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     Positive layers conflict on transform ownership or request unsupported Granny 2
+    ///     blending.
+    /// </exception>
     /// <exception cref="ArithmeticException">A channel, transform or deformation is not finite and representable.</exception>
     /// <exception cref="OperationCanceledException">Evaluation was canceled; the previous published pose remains unchanged.</exception>
     /// <remarks>
@@ -433,12 +524,21 @@ public sealed class ScenePoseEvaluator
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(layers);
         if (!ReferenceEquals(workspace.Owner, this))
+        {
             throw new ArgumentException("The pose workspace belongs to another evaluator.", nameof(workspace));
+        }
+
         if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        }
+
         if (layers.Count > workspace.MaxAnimationLayers)
+        {
             throw new ArgumentOutOfRangeException(nameof(layers),
                 $"Pose workspace admits at most {workspace.MaxAnimationLayers} animation layers.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var state = workspace.BeginEvaluation();
         try
@@ -454,7 +554,10 @@ public sealed class ScenePoseEvaluator
             ScenePoseLayerValidation.Validate(Document, state.AnimationLayers, state.LayerTargets, cancellationToken);
             Reset(state, cancellationToken);
             if (Document.Animations.Count != 0)
+            {
                 ScenePoseLayerMixer.Apply(Document, _matrixCurves, state, cancellationToken);
+            }
+
             ComposeWorlds(state, cancellationToken);
             Deform(state, workspace.Instances, cancellationToken);
             state.ClipIndex = null;
@@ -479,14 +582,26 @@ public sealed class ScenePoseEvaluator
     {
         var bytes = checked(2L * Document.Nodes.Count * (2 * Unsafe.SizeOf<Matrix4x4>() + Unsafe.SizeOf<SceneTrs>()));
         if (HasPropertyTracks)
+        {
             bytes = checked(bytes + 2 * ScenePropertyPoseState.BufferBytes(Document, cancellationToken));
+        }
+
         bytes = checked(bytes + 2L * layerCapacity * Unsafe.SizeOf<SceneAnimationLayer>());
         if (HasTransformBases)
+        {
             bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneTrs>());
+        }
+
         if (HasGrannySrtTracks)
+        {
             bytes = checked(bytes + 2L * Document.Nodes.Count * sizeof(byte));
+        }
+
         if (HasGranny2Frames)
+        {
             bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneGranny2Frame?>());
+        }
+
         var maximumMorphTargets = 0;
         foreach (var node in Document.Nodes)
         {
@@ -495,16 +610,22 @@ public sealed class ScenePoseEvaluator
             {
                 bytes = checked(bytes + 2L * sizeof(float) * Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
                 if (HasMorphTargetTracks)
+                {
                     bytes =
                         checked(bytes + 2L * sizeof(double) * Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
+                }
+
                 maximumMorphTargets = Math.Max(maximumMorphTargets,
                     Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
             }
         }
 
         if (Document.Animations.Count != 0)
+        {
             bytes = checked(bytes + 2L * Document.Nodes.Count * (Unsafe.SizeOf<ScenePoseBlendWeights>() + sizeof(byte))
                                   + 2L * sizeof(float) * maximumMorphTargets);
+        }
+
         foreach (var skin in Document.Skins)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -520,8 +641,10 @@ public sealed class ScenePoseEvaluator
     private static void RequireBudget(long bytes, long limit)
     {
         if (bytes > limit)
+        {
             throw new InvalidOperationException(
                 $"Pose workspace requires {bytes} numeric buffer bytes, exceeding the {limit} byte limit.");
+        }
     }
 
     /// <summary>Fills an unpublished bank and swaps it only after all work and the final cancellation check succeed.</summary>
@@ -535,13 +658,20 @@ public sealed class ScenePoseEvaluator
     {
         ArgumentNullException.ThrowIfNull(workspace);
         if (!ReferenceEquals(workspace.Owner, this))
+        {
             throw new ArgumentException("The pose workspace belongs to another evaluator.", nameof(workspace));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var state = workspace.BeginEvaluation();
         try
         {
             Reset(state, cancellationToken);
-            if (clipIndex is { } clip) ApplyClip(state, clip, seconds, cancellationToken);
+            if (clipIndex is { } clip)
+            {
+                ApplyClip(state, clip, seconds, cancellationToken);
+            }
+
             ComposeWorlds(state, cancellationToken);
             Deform(state, workspace.Instances, cancellationToken);
             state.ClipIndex = clipIndex;
@@ -550,7 +680,11 @@ public sealed class ScenePoseEvaluator
             state.AuthoredDurationSeconds = clipIndex is { } index ? Document.Animations[index].DurationSeconds : null;
             state.IsLayeredPose = false;
             state.AnimationLayers.Count = clipIndex.HasValue ? 1 : 0;
-            if (clipIndex is { } layerClip) state.AnimationLayers.Set(0, new SceneAnimationLayer(layerClip, seconds));
+            if (clipIndex is { } layerClip)
+            {
+                state.AnimationLayers.Set(0, new SceneAnimationLayer(layerClip, seconds));
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             workspace.Publish();
         }
@@ -575,17 +709,34 @@ public sealed class ScenePoseEvaluator
         {
             cancellationToken.ThrowIfCancellationRequested();
             state.LocalMatrices[node] = Document.Nodes[node].LocalTransform;
-            if (state.GrannyWorldComposition.Length != 0) state.GrannyWorldComposition[node] = 0;
-            if (state.Granny2Frames.Length != 0) state.Granny2Frames[node] = Document.Nodes[node].Granny2Transform;
+            if (state.GrannyWorldComposition.Length != 0)
+            {
+                state.GrannyWorldComposition[node] = 0;
+            }
+
+            if (state.Granny2Frames.Length != 0)
+            {
+                state.Granny2Frames[node] = Document.Nodes[node].Granny2Transform;
+            }
+
             state.Components[node] = SceneComponentBase.Seed(Document.Nodes[node]);
             var destination = state.MorphWeights[node];
-            if (SceneMorphDefaults.Get(Document, node) is not { } defaults) Array.Clear(destination);
+            if (SceneMorphDefaults.Get(Document, node) is not { } defaults)
+            {
+                Array.Clear(destination);
+            }
             else
+            {
                 for (var target = 0; target < destination.Length; target++)
                 {
-                    if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    if ((target & 1023) == 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                    }
+
                     destination[target] = defaults[target];
                 }
+            }
         }
     }
 
@@ -607,14 +758,20 @@ public sealed class ScenePoseEvaluator
         foreach (var track in clip.TransformTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (track.State == SceneAnimationChannelState.NotDriven) continue;
+            if (track.State == SceneAnimationChannelState.NotDriven)
+            {
+                continue;
+            }
+
             var components = state.Components[track.NodeIndex];
             var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
             if (track.Property == SceneTransformProperty.Rotation)
+            {
                 components = components with
                 {
                     Rotation = ScenePoseChannel.SampleRotation(track, trackSeconds, cancellationToken)
                 };
+            }
             else
             {
                 ScenePoseChannel.SampleTransform(track, trackSeconds, vector, cancellationToken);
@@ -661,9 +818,15 @@ public sealed class ScenePoseEvaluator
                 state.LocalMatrices[channel.NodeIndex] = frame.ToLocalMatrix(cancellationToken);
             }
             else
+            {
                 state.LocalMatrices[channel.NodeIndex] =
                     _matrixCurves[clipIndex][track].Sample(trackSeconds, cancellationToken);
-            if (channel.GrannySrt is not null) state.GrannyWorldComposition[channel.NodeIndex] = 1;
+            }
+
+            if (channel.GrannySrt is not null)
+            {
+                state.GrannyWorldComposition[channel.NodeIndex] = 1;
+            }
         }
 
         foreach (var track in clip.MorphTracks)
@@ -701,13 +864,18 @@ public sealed class ScenePoseEvaluator
             if (track.Property == SceneTransformProperty.Rotation &&
                 track.State != SceneAnimationChannelState.NotDriven &&
                 document.Nodes[track.NodeIndex].LocalLinearTrs is not null)
+            {
                 nodes.Add(track.NodeIndex);
+            }
         }
 
         foreach (var node in clip.EulerRotationTracks.Select(static track => track.NodeIndex))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (document.Nodes[node].LocalLinearTrs is not null) nodes.Add(node);
+            if (document.Nodes[node].LocalLinearTrs is not null)
+            {
+                nodes.Add(node);
+            }
         }
 
         return nodes.Count == 0 ? null : nodes.ToFrozenSet();
@@ -717,7 +885,10 @@ public sealed class ScenePoseEvaluator
     /// <param name="clipIndex">A validated source clip index.</param>
     /// <param name="node">A validated source node index.</param>
     /// <returns>True only for a linear-slot node that the clip drives with a rotation sample.</returns>
-    private bool ReplacesSlot(int clipIndex, int node) => _replacedSlots[clipIndex]?.Contains(node) == true;
+    private bool ReplacesSlot(int clipIndex, int node)
+    {
+        return _replacedSlots[clipIndex]?.Contains(node) == true;
+    }
 
     /// <summary>Composes the complete source forest, then forms every palette using its declared bind interpretation.</summary>
     /// <param name="state">Unpublished bank with sampled local matrices.</param>
@@ -740,13 +911,18 @@ public sealed class ScenePoseEvaluator
             else if (_parents[node] >= 0)
             {
                 var useNativeComposition = Document.Nodes[node].WorldComposition == SceneWorldComposition.Granny1Pc53 ||
-                    (state.GrannyWorldComposition.Length != 0 && state.GrannyWorldComposition[node] != 0);
+                                           (state.GrannyWorldComposition.Length != 0 &&
+                                            state.GrannyWorldComposition[node] != 0);
                 world = useNativeComposition
                     ? SceneGrannySrtMath.ComposeWorld(state.LocalMatrices[node], state.WorldMatrices[_parents[node]])
                     : state.LocalMatrices[node] * state.WorldMatrices[_parents[node]];
             }
+
             if (!SceneValidation.IsFiniteAffine(world))
+            {
                 throw new ArithmeticException("Pose composition produced a non-finite affine transform.");
+            }
+
             state.WorldMatrices[node] = world;
         }
 
@@ -790,14 +966,21 @@ public sealed class ScenePoseEvaluator
             var weights = state.MorphWeights[identity.NodeIndex];
             for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
             {
-                if ((vertex & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((vertex & 255) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var position = ScenePositionDeformation.Morph(primitive, vertex, weights, cancellationToken);
                 position = identity.SkinIndex is { } skin
                     ? ScenePositionDeformation.Skin(position, primitive.SkinInfluences!, vertex,
                         state.SkinMatrices[skin], cancellationToken)
                     : Vector3.Transform(position, state.WorldMatrices[identity.NodeIndex]);
                 if (!SceneValidation.IsFinite(position))
+                {
                     throw new ArithmeticException("Position deformation produced a non-finite result.");
+                }
+
                 state.Positions[instance][vertex] = position;
             }
         }

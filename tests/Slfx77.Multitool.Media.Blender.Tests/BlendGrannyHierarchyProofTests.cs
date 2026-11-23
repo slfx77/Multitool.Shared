@@ -18,16 +18,17 @@ public sealed class BlendGrannyHierarchyProofTests
         using var tree = new BlendTestTree();
         var token = TestContext.Current.CancellationToken;
         var document = new ModelDocument("granny1", "static native", [new SceneDefinition("scene", [0])],
-            [
-                new SceneNode("parent", Matrix4x4.CreateScale(2, 3, 4), [1])
-                    { WorldComposition = SceneWorldComposition.Granny1Pc53 },
-                new SceneNode("child", Matrix4x4.Identity with { M12 = .125f, M41 = 17 })
-                    { WorldComposition = SceneWorldComposition.Granny1Pc53 }
-            ], [], units: new SceneUnits(.1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
-        var plan = await BlendTestWriter.PlanAsync(tree, document, BlendTestWriter.Options(scale: 2));
+        [
+            new SceneNode("parent", Matrix4x4.CreateScale(2, 3, 4), [1])
+                { WorldComposition = SceneWorldComposition.Granny1Pc53 },
+            new SceneNode("child", Matrix4x4.Identity with { M12 = .125f, M41 = 17 })
+                { WorldComposition = SceneWorldComposition.Granny1Pc53 }
+        ], [], units: new SceneUnits(.1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
+        var plan = await BlendTestWriter.PlanAsync(tree, document, BlendTestWriter.Options(2));
         var manifest = BlenderPackageWriter.BuildManifest(
             new BlenderPackageRequest(document, plan.Options, plan.Fidelity, []), token);
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.EvaluationVersion ?? manifest.PackageVersion);
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            manifest.EvaluationVersion ?? manifest.PackageVersion);
         Assert.Null(manifest.Animations);
         Assert.Equal(0, manifest.AnimationCount);
         Assert.All(manifest.Nodes, static node => Assert.Null(node.Trs));
@@ -35,7 +36,8 @@ public sealed class BlendGrannyHierarchyProofTests
         Assert.Equal(.125f, manifest.Nodes[1].LocalMatrix[1]);
         Assert.Equal(17f, manifest.Nodes[1].LocalMatrix[12]);
         Assert.Equal(0, manifest.Nodes[1].Parent);
-        Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             var bound = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(index), "transform/world-composition");
@@ -47,21 +49,25 @@ public sealed class BlendGrannyHierarchyProofTests
             Assert.Equal(BlendReasonCodes.NodeMatrix, transform.ReasonCode);
             Assert.Contains("parent-inverse", transform.Description, StringComparison.Ordinal);
         }
+
         Assert.Empty(document.Animations);
         Assert.Equal(SceneWorldComposition.Granny1Pc53, document.Nodes[1].WorldComposition);
     }
 
-    /// <summary>An absent child track restores its large true-rest translation rather than inheriting the previous clip's zero.</summary>
+    /// <summary>
+    ///     An absent child track restores its large true-rest translation rather than inheriting the previous clip's
+    ///     zero.
+    /// </summary>
     [Fact]
     public async Task EveryClipStartsFromTrueRestAndKeepsDuplicateNames()
     {
         var token = TestContext.Current.CancellationToken;
         var scale = new SceneGranny1SrtCurve(SceneGrannySrt.Identity, null, null,
-            [
-                new SceneGrannyCurve(0, 3, [-1], [1024, 0, 0]),
-                new SceneGrannyCurve(0, 3, [-1], [0, 1, 0]),
-                new SceneGrannyCurve(0, 3, [-1], [0, 0, 1])
-            ], token);
+        [
+            new SceneGrannyCurve(0, 3, [-1], [1024, 0, 0]),
+            new SceneGrannyCurve(0, 3, [-1], [0, 1, 0]),
+            new SceneGrannyCurve(0, 3, [-1], [0, 0, 1])
+        ], token);
         var zero = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(0, 3, [-1], [0, 0, 0]), null, cancellationToken: token);
         var parentTrack = new SceneMatrixTrack(0, scale);
@@ -84,7 +90,8 @@ public sealed class BlendGrannyHierarchyProofTests
         Assert.True(both.MaximumAbsoluteComponentErrors[1] > single.MaximumAbsoluteComponentErrors[1] * 100);
         var reverse = BlendWorldComposition.Analyze(Document(nodes, [second, first]), 1, token).Proof!;
         Assert.Equal(both.MaximumAbsoluteComponentErrors, reverse.MaximumAbsoluteComponentErrors);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(both.MaximumAbsoluteComponentErrors)[0] = 0);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(both.MaximumAbsoluteComponentErrors)[0] = 0);
 
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, complete);
@@ -102,7 +109,10 @@ public sealed class BlendGrannyHierarchyProofTests
         Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.Outcome == ModelFidelityOutcome.Dropped);
     }
 
-    /// <summary>Visibility-only clips preserve transform rest while unsupported component animation retains an explicit limitation.</summary>
+    /// <summary>
+    ///     Visibility-only clips preserve transform rest while unsupported component animation retains an explicit
+    ///     limitation.
+    /// </summary>
     [Fact]
     public async Task PropertyClipIsPreservedButUnprovedComponentClipStillRefuses()
     {
@@ -118,15 +128,18 @@ public sealed class BlendGrannyHierarchyProofTests
         var manifest = BlenderPackageWriter.BuildManifest(
             new BlenderPackageRequest(document, plan.Options, plan.Fidelity, []), token);
         Assert.Equal("NodeVisibility", Assert.Single(Assert.Single(manifest.Animations!).Channels).Property);
-        Assert.True(BlendFidelityRows.Single(plan, BlendFidelityRows.Node(0), "transform/world-composition").Bounds!.IsWithinLimit);
+        Assert.True(BlendFidelityRows.Single(plan, BlendFidelityRows.Node(), "transform/world-composition").Bounds!
+            .IsWithinLimit);
 
         var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0]);
-        var unsupported = Document([node], [new SceneAnimation("motion", [], transformTracks: [translation], durationSeconds: 1)]);
+        var unsupported = Document([node],
+            [new SceneAnimation("motion", [], transformTracks: [translation], durationSeconds: 1)]);
         var result = BlendWorldComposition.Analyze(unsupported, 1, token);
         Assert.Null(result.Proof);
         Assert.Contains("component", Assert.Single(result.Limitations).Value, StringComparison.Ordinal);
         var unsupportedPlan = await BlendTestWriter.PlanAsync(tree, unsupported);
-        Assert.Contains(unsupportedPlan.Fidelity.Rows, static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
+        Assert.Contains(unsupportedPlan.Fidelity.Rows,
+            static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
         Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(
             new BlenderPackageRequest(unsupported, unsupportedPlan.Options, unsupportedPlan.Fidelity, []), token));
         Assert.Same(translation, unsupported.Animations[0].TransformTracks[0]);
@@ -153,9 +166,13 @@ public sealed class BlendGrannyHierarchyProofTests
     }
 
     /// <summary>Retains exact original nodes and clips in a simple authored one-unit, source-Z-up scene.</summary>
-    /// <param name="nodes">The immutable source hierarchy.</param><param name="clips">Original clip identities.</param>
+    /// <param name="nodes">The immutable source hierarchy.</param>
+    /// <param name="clips">Original clip identities.</param>
     /// <returns>A source document with no geometry or skin conversion that could hide the hierarchy contract.</returns>
-    private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<SceneAnimation> clips) =>
-        new("granny1", "hierarchy", [new SceneDefinition("scene", [0])], nodes, [], animations: clips,
+    private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<SceneAnimation> clips)
+    {
+        return new ModelDocument("granny1", "hierarchy", [new SceneDefinition("scene", [0])], nodes, [],
+            animations: clips,
             units: new SceneUnits(1, SceneValueProvenance.Authored));
+    }
 }

@@ -41,13 +41,17 @@ public sealed class SceneStoredNormalCertificateTests
         var proof = SceneDirectionTransportCertificate.EncloseStoredNormal(source,
             SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), new double[16],
             new Vector3(MathF.Sign(amplitude), 0, 0), cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Equal(BitConverter.SingleToInt32Bits(amplitude), BitConverter.SingleToInt32Bits(proof.SourceDocumentNormal.X));
+        Assert.Equal(BitConverter.SingleToInt32Bits(amplitude),
+            BitConverter.SingleToInt32Bits(proof.SourceDocumentNormal.X));
         Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(proof.SourceDocumentNormal.Y));
         Assert.InRange(Math.Abs((double)amplitude), proof.SourceDocumentLength.Low, proof.SourceDocumentLength.High);
         Assert.InRange(proof.MaximumErrorDegrees, 0, .01);
     }
 
-    /// <summary>Actual raw forward source arithmetic and perturbed destination normal playback fit separate ideal and arithmetic bounds.</summary>
+    /// <summary>
+    ///     Actual raw forward source arithmetic and perturbed destination normal playback fit separate ideal and
+    ///     arithmetic bounds.
+    /// </summary>
     [Fact]
     public void NonuniformShearBoundsActualForwardVersusInverseTransposeNormals()
     {
@@ -118,7 +122,10 @@ public sealed class SceneStoredNormalCertificateTests
         Assert.Equal(180, reversed.MaximumErrorDegrees);
     }
 
-    /// <summary>Destination determinant, conditioning and finite-arithmetic refusals remain independent of valid stored source data.</summary>
+    /// <summary>
+    ///     Destination determinant, conditioning and finite-arithmetic refusals remain independent of valid stored source
+    ///     data.
+    /// </summary>
     [Fact]
     public void DestinationAndOutputProofFailuresRemainExplicit()
     {
@@ -151,19 +158,25 @@ public sealed class SceneStoredNormalCertificateTests
             null!, new double[16], Vector3.UnitZ, cancellationToken: token));
         Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(Vector3.UnitZ,
             identity, new double[15], Vector3.UnitZ, cancellationToken: token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(Vector3.Zero,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(
+            Vector3.Zero,
             identity, new double[16], Vector3.UnitZ, cancellationToken: token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(new Vector3(float.NaN, 0, 1),
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(
+            new Vector3(float.NaN, 0, 1),
             identity, new double[16], Vector3.UnitZ, cancellationToken: token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(Vector3.UnitZ,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(
+            Vector3.UnitZ,
             identity, new double[16], new Vector3(0, float.PositiveInfinity, 1), cancellationToken: token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(Vector3.UnitZ,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(
+            Vector3.UnitZ,
             identity, new double[16], Vector3.Zero, cancellationToken: token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(Vector3.UnitZ,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(
+            Vector3.UnitZ,
             identity, new double[16], Vector3.UnitZ, minimumReciprocalCondition: double.NaN, cancellationToken: token));
         var errors = new double[16];
         errors[0] = double.PositiveInfinity;
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(Vector3.UnitZ,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(
+            Vector3.UnitZ,
             identity, errors, Vector3.UnitZ, cancellationToken: token));
     }
 
@@ -173,53 +186,84 @@ public sealed class SceneStoredNormalCertificateTests
     {
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(Vector3.UnitZ,
+        Assert.Throws<OperationCanceledException>(() => SceneDirectionTransportCertificate.EncloseStoredNormal(
+            Vector3.UnitZ,
             SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), new double[16], Vector3.UnitZ,
             cancellationToken: canceled.Token));
     }
 
     /// <summary>Independently solves the normal's inverse-transpose relation by pivoted binary64 elimination.</summary>
-    /// <param name="map">Invertible row-vector destination matrix.</param><param name="normal">Actual local normal.</param>
+    /// <param name="map">Invertible row-vector destination matrix.</param>
+    /// <param name="normal">Actual local normal.</param>
     /// <returns>A normalized direction obtained without reproducing the certificate's cofactor polynomial.</returns>
     private static Vector3 SolveNormal(Matrix4x4 map, Vector3 normal)
     {
         var values = new double[3, 4];
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) values[row, column] = map[row, column];
+            for (var column = 0; column < 3; column++)
+            {
+                values[row, column] = map[row, column];
+            }
+
             values[row, 3] = normal[row];
         }
+
         for (var column = 0; column < 3; column++)
         {
             var pivot = column;
             for (var row = column + 1; row < 3; row++)
             {
-                if (Math.Abs(values[row, column]) > Math.Abs(values[pivot, column])) pivot = row;
+                if (Math.Abs(values[row, column]) > Math.Abs(values[pivot, column]))
+                {
+                    pivot = row;
+                }
             }
+
             for (var entry = column; entry < 4; entry++)
+            {
                 (values[column, entry], values[pivot, entry]) = (values[pivot, entry], values[column, entry]);
+            }
+
             var divisor = values[column, column];
-            for (var entry = column; entry < 4; entry++) values[column, entry] /= divisor;
+            for (var entry = column; entry < 4; entry++)
+            {
+                values[column, entry] /= divisor;
+            }
+
             for (var row = 0; row < 3; row++)
             {
-                if (row == column) continue;
+                if (row == column)
+                {
+                    continue;
+                }
+
                 var factor = values[row, column];
-                for (var entry = column; entry < 4; entry++) values[row, entry] -= factor * values[column, entry];
+                for (var entry = column; entry < 4; entry++)
+                {
+                    values[row, entry] -= factor * values[column, entry];
+                }
             }
         }
+
         return Vector3.Normalize(new Vector3((float)values[0, 3], (float)values[1, 3], (float)values[2, 3]));
     }
 
     /// <summary>Observes the declared destination Float32 cofactor/sign/normalization profile using vector cross products.</summary>
-    /// <param name="map">Actual finite invertible destination map.</param><param name="normal">Actually written local normal.</param>
+    /// <param name="map">Actual finite invertible destination map.</param>
+    /// <param name="normal">Actually written local normal.</param>
     /// <returns>The executed normalized destination direction.</returns>
     private static Vector3 TargetNormal(Matrix4x4 map, Vector3 normal)
     {
         float maximum = 0;
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) maximum = Math.Max(maximum, Math.Abs(map[row, column]));
+            for (var column = 0; column < 3; column++)
+            {
+                maximum = Math.Max(maximum, Math.Abs(map[row, column]));
+            }
         }
+
         var a = new Vector3(map.M11, map.M12, map.M13) / maximum;
         var b = new Vector3(map.M21, map.M22, map.M23) / maximum;
         var c = new Vector3(map.M31, map.M32, map.M33) / maximum;
@@ -232,7 +276,8 @@ public sealed class SceneStoredNormalCertificateTests
     }
 
     /// <summary>Measures angular separation with a double atan2 so rounded unit lengths do not bias small angles.</summary>
-    /// <param name="first">First finite nonzero vector.</param><param name="last">Second finite nonzero vector.</param>
+    /// <param name="first">First finite nonzero vector.</param>
+    /// <param name="last">Second finite nonzero vector.</param>
     /// <returns>The observed angle in degrees.</returns>
     private static double Angle(Vector3 first, Vector3 last)
     {

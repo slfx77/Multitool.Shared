@@ -73,7 +73,11 @@ public sealed class ModelGltfClockSamplingTests
         for (var index = 0; index < ranges.Length; index++)
         {
             var range = ranges[index];
-            if (index > 0) Assert.Equal(MathF.BitIncrement(ranges[index - 1].Last), range.First);
+            if (index > 0)
+            {
+                Assert.Equal(MathF.BitIncrement(ranges[index - 1].Last), range.First);
+            }
+
             var firstValue = ModelGltfClockSampling.Map(clip, track, range.First);
             var lastValue = ModelGltfClockSampling.Map(clip, track, range.Last);
             var firstBits = BitConverter.SingleToInt32Bits(range.First);

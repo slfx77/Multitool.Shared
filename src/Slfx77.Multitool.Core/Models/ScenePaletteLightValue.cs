@@ -60,7 +60,10 @@ public sealed class ScenePaletteLightValue
     {
         ArgumentNullException.ThrowIfNull(input);
         if (input.ComponentCount != 1)
+        {
             throw new ArgumentException("A value reads exactly one input component.", nameof(input));
+        }
+
         return new ScenePaletteLightValue(null, null, input);
     }
 
@@ -71,7 +74,13 @@ public sealed class ScenePaletteLightValue
         writer.Section("value");
         writer.WriteNullableInt64(Literal);
         writer.WriteString(Scalar);
-        if (Input is null) writer.WriteString(null);
-        else Input.Write(writer);
+        if (Input is null)
+        {
+            writer.WriteString(null);
+        }
+        else
+        {
+            Input.Write(writer);
+        }
     }
 }

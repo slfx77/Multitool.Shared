@@ -270,7 +270,8 @@ public sealed class PngNativeColorTransformTests
         Assert.Equal(5906u, BinaryPrimitives.ReadUInt32BigEndian(density.AsSpan(4)));
         Assert.Equal((byte)1, density[8]);
         var provenance = Assert.Single(Chunks(actual), chunk => chunk.Type == "iTXt" &&
-            chunk.Data.AsSpan().StartsWith("Multitool source pages\0"u8)).Data;
+                                                                chunk.Data.AsSpan()
+                                                                    .StartsWith("Multitool source pages\0"u8)).Data;
         using var document = JsonDocument.Parse(provenance.AsMemory("Multitool source pages".Length + 5));
         var pages = document.RootElement.GetProperty("pages").EnumerateArray().ToArray();
         Assert.Equal(2, pages.Length);
@@ -525,7 +526,11 @@ public sealed class PngNativeColorTransformTests
             Entry(339, 3, 1);
             Number(frame + 1 < samples.Length ? next : 0, 8);
             Pad(pixels);
-            foreach (var sample in samples[frame]) Number(sample, 2);
+            foreach (var sample in samples[frame])
+            {
+                Number(sample, 2);
+            }
+
             Pad(next);
         }
 
@@ -538,8 +543,17 @@ public sealed class PngNativeColorTransformTests
             Number(1, 8);
             var length = type == 3 ? 2 : type is 4 or 5 ? 4 : 8;
             Number(value, length);
-            if (type == 5) Number(1, 4);
-            else for (var index = length; index < 8; index++) output.WriteByte(0);
+            if (type == 5)
+            {
+                Number(1, 4);
+            }
+            else
+            {
+                for (var index = length; index < 8; index++)
+                {
+                    output.WriteByte(0);
+                }
+            }
         }
 
         void Number(ulong value, int length)
@@ -553,7 +567,10 @@ public sealed class PngNativeColorTransformTests
 
         void Pad(ulong end)
         {
-            while ((ulong)output.Position < end) output.WriteByte(0);
+            while ((ulong)output.Position < end)
+            {
+                output.WriteByte(0);
+            }
         }
     }
 

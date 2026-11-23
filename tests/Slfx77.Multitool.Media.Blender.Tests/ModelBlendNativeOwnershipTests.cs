@@ -31,20 +31,28 @@ public sealed class ModelBlendNativeOwnershipTests
         Assert.Same(plan.Recipe.GrannySrtPreparation, request.GrannySrtPreparation);
         Assert.Null(request.StaticArmatureBounds);
         var otherSource = BlendTestScenes.Minimal();
-        var foreign = new BlendWritePlan(otherSource, plan.BlendEnvironment, plan.Options, plan.Fidelity, plan.Recipe, token);
+        var foreign = new BlendWritePlan(otherSource, plan.BlendEnvironment, plan.Options, plan.Fidelity, plan.Recipe,
+            token);
         Assert.Throws<ArgumentException>(() => BlenderPackageRequest.FromPlan(foreign, plan.Recipe.ImagePacking));
-        var rescaled = new BlendWritePlan(plan.Document, plan.BlendEnvironment, BlendTestWriter.Options(2), plan.Fidelity, plan.Recipe, token);
+        var rescaled = new BlendWritePlan(plan.Document, plan.BlendEnvironment, BlendTestWriter.Options(2),
+            plan.Fidelity, plan.Recipe, token);
         Assert.Throws<ArgumentException>(() => BlenderPackageRequest.FromPlan(rescaled, plan.Recipe.ImagePacking));
         var original = plan.Recipe;
-        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale, original.RootRotationAxis,
+        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale,
+            original.RootRotationAxis,
             original.RootRotationRadians, original.ImagePacking, original.Materials,
             nativeHierarchyLayout: original.NativeHierarchyLayout));
-        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale * 2, original.RootRotationAxis,
-            original.RootRotationRadians, original.ImagePacking, original.Materials, grannySrtPreparation: original.GrannySrtPreparation,
-            nativeHierarchyLayout: original.NativeHierarchyLayout, nativeHierarchyResult: original.NativeHierarchyResult));
-        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale, original.RootRotationAxis,
+        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale * 2,
+            original.RootRotationAxis,
             original.RootRotationRadians, original.ImagePacking, original.Materials,
-            nativeHierarchyLayout: original.NativeHierarchyLayout, nativeHierarchyResult: original.NativeHierarchyResult));
+            grannySrtPreparation: original.GrannySrtPreparation,
+            nativeHierarchyLayout: original.NativeHierarchyLayout,
+            nativeHierarchyResult: original.NativeHierarchyResult));
+        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale,
+            original.RootRotationAxis,
+            original.RootRotationRadians, original.ImagePacking, original.Materials,
+            nativeHierarchyLayout: original.NativeHierarchyLayout,
+            nativeHierarchyResult: original.NativeHierarchyResult));
     }
 
     /// <summary>The writer carries exact transform evidence through packaging, receipt resolution and final publication.</summary>
@@ -75,7 +83,10 @@ public sealed class ModelBlendNativeOwnershipTests
         Assert.Equal(path, Assert.Single(Directory.EnumerateFiles(tree.OutputDirectory)));
     }
 
-    /// <summary>A changed candidate after packaging cannot overwrite an existing final output, including from the last progress callback.</summary>
+    /// <summary>
+    ///     A changed candidate after packaging cannot overwrite an existing final output, including from the last
+    ///     progress callback.
+    /// </summary>
     /// <param name="duringProgress">Whether replacement occurs after the process returns, during its final memory observation.</param>
     [Theory]
     [InlineData(false)]
@@ -85,18 +96,20 @@ public sealed class ModelBlendNativeOwnershipTests
         var token = TestContext.Current.CancellationToken;
         using var tree = new BlendTestTree();
         var executable = tree.CreateExecutable("stub");
-        var plan = Prepare(BlendTestDocuments.LocatedEnvironment(executable), overwrite: true);
+        var plan = Prepare(BlendTestDocuments.LocatedEnvironment(executable), true);
         var path = Path.Combine(tree.OutputDirectory, "existing.blend");
         await File.WriteAllBytesAsync(path, ExistingBytes, token);
         string? packagePath = null;
         string? stagedPath = null;
         var changed = false;
+
         // <summary>Refines the captured plan with the additional Granny key and records that late candidate replacement occurred.</summary>
         void Refine()
         {
             plan.Recipe.GrannySrtPreparation.RefineGranny2(Raw(), AddedKey, token);
             changed = true;
         }
+
         var writer = new ModelBlendWriter(tree.Settings)
         {
             RunOverride = (_, package, staged, _) =>
@@ -104,15 +117,23 @@ public sealed class ModelBlendNativeOwnershipTests
                 packagePath = package;
                 stagedPath = staged;
                 File.WriteAllBytes(staged, BlenderBytes);
-                if (!duringProgress) Refine();
+                if (!duringProgress)
+                {
+                    Refine();
+                }
+
                 return Task.FromResult(new BlenderRunResult("", "", new MediaProcessMemoryUsage(null, 2, 3, 4)));
             }
         };
         var progress = new BlendTestProgress(update =>
         {
-            if (duringProgress && update.Phase == "blender") Refine();
+            if (duringProgress && update.Phase == "blender")
+            {
+                Refine();
+            }
         });
-        await Assert.ThrowsAsync<InvalidOperationException>(() => writer.WriteAsync(new ModelWriteRequest(plan, path, progress), token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, path, progress), token));
         Assert.True(changed);
         Assert.Equal(ExistingBytes, await File.ReadAllBytesAsync(path, token));
         Assert.False(File.Exists(packagePath));
@@ -126,15 +147,20 @@ public sealed class ModelBlendNativeOwnershipTests
     {
         var token = TestContext.Current.CancellationToken;
         var source = BlendTestScenes.Skinned(Matrix4x4.Identity);
-        var original = BlendAdmission.Plan(source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(), token).Recipe;
-        var layout = BlendNativeHierarchyLayout.Create(source, Enumerable.Range(0, source.Nodes.Count).ToArray(), token);
+        var original = BlendAdmission
+            .Plan(source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(), token).Recipe;
+        var layout =
+            BlendNativeHierarchyLayout.Create(source, Enumerable.Range(0, source.Nodes.Count).ToArray(), token);
         var preparation = original.GrannySrtPreparation;
-        var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout, preparation, 1, token);
+        var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout,
+            preparation, 1, token);
         var hierarchy = owner.Analyze(static (_, _, _, _) => true, token);
-        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale, original.RootRotationAxis,
+        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale,
+            original.RootRotationAxis,
             original.RootRotationRadians, original.ImagePacking, original.Materials, grannySrtPreparation: preparation,
             nativeHierarchyLayout: layout, nativeHierarchyResult: hierarchy));
-        var matrices = source.Skins[0].JointNodeIndices.Select(static _ => SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)).ToArray();
+        var matrices = source.Skins[0].JointNodeIndices
+            .Select(static _ => SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)).ToArray();
         var receipt = BlendArmatureStaticBounds.Create(source, 0, 1, matrices, matrices, token);
         BlendArmatureStaticBounds[] receipts = [receipt];
         var recipe = new BlendRecipe(original.RootMatrix, original.RootScale, original.RootRotationAxis,
@@ -144,7 +170,8 @@ public sealed class ModelBlendNativeOwnershipTests
         Assert.Null(Assert.Single(recipe.BindProjections));
         receipts[0] = BlendArmatureStaticBounds.Create(source, 0, 2, matrices, matrices, token);
         Assert.Same(receipt, Assert.Single(recipe.StaticArmatureBounds!));
-        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale, original.RootRotationAxis,
+        Assert.Throws<ArgumentException>(() => new BlendRecipe(original.RootMatrix, original.RootScale,
+            original.RootRotationAxis,
             original.RootRotationRadians, original.ImagePacking, original.Materials, grannySrtPreparation: preparation,
             nativeHierarchyLayout: layout, staticArmatureBounds: receipts, nativeHierarchyResult: hierarchy));
     }
@@ -162,21 +189,25 @@ public sealed class ModelBlendNativeOwnershipTests
         var hierarchy = owner.Analyze(static (_, _, _, _) => true, token);
         var rows = plan.Fidelity.Rows.Where(static row => row.FeatureId != "transform/world-composition").ToList();
         rows.AddRange(hierarchy.MaximumAbsoluteComponentErrors.Select((error, node) => new ModelFidelityRow(
-            new SceneElementRef(SceneElementKind.Node, node), "transform/world-composition", ModelFidelityOutcome.Approximated,
+            new SceneElementRef(SceneElementKind.Node, node), "transform/world-composition",
+            ModelFidelityOutcome.Approximated,
             BlendReasonCodes.NodeWorldCompositionBounded, "Complete transform-only fixture evidence.",
             new ModelFidelityBounds("output world", "matrix-component", Math.Max(1, error), error))));
         var recipe = new BlendRecipe(original.RootMatrix, original.RootScale, original.RootRotationAxis,
             original.RootRotationRadians, original.ImagePacking, original.Materials, original.BindProjections,
             original.GrannySrtPreparation, layout, nativeHierarchyResult: hierarchy);
-        return new BlendWritePlan(source, environment, plan.Options, new ModelFidelityReport(rows, token), recipe, token);
+        return new BlendWritePlan(source, environment, plan.Options, new ModelFidelityReport(rows, token), recipe,
+            token);
     }
 
     /// <summary>Creates native source ownership used only to exercise revision invalidation after package completion.</summary>
     private static BlendAnimationCurve Raw()
     {
-        var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Values), null, null,
+        var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Values), null,
+            null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
-        var clip = new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(0, source)], durationSeconds: 1);
+        var clip = new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(0, source)],
+            durationSeconds: 1);
         return Assert.Single(BlendAnimationCurves.Enumerate(clip));
     }
 }

@@ -6,22 +6,71 @@ namespace Slfx77.Multitool.WinUI.Maps;
 /// <remarks>Dispatcher closures capture only a Request identity, never its completion or pixels.</remarks>
 internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull where TArrival : class, IDisposable
 {
-    private readonly object _gate = new();
     private readonly Dictionary<Request, State> _entries = [];
-    private int _workers;
-    private long _releaseFailures;
+    private readonly object _gate = new();
     private long _cancellationFailures;
+    private long _releaseFailures;
+    private int _workers;
 
     /// <summary>Gets scheduled/running workers, across retired epochs.</summary>
-    internal int Workers { get { lock (_gate) return _workers; } }
+    internal int Workers
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _workers;
+            }
+        }
+    }
+
     /// <summary>Gets reservations, including completed but undelivered arrivals.</summary>
-    internal int Reservations { get { lock (_gate) return _entries.Count; } }
+    internal int Reservations
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _entries.Count;
+            }
+        }
+    }
+
     /// <summary>Gets pending owned completion count.</summary>
-    internal int Pending { get { lock (_gate) return _entries.Values.Count(s => s.Completion is not null); } }
+    internal int Pending
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _entries.Values.Count(s => s.Completion is not null);
+            }
+        }
+    }
+
     /// <summary>Gets persistent failed external owner-release attempts.</summary>
-    internal long ReleaseFailures { get { lock (_gate) return _releaseFailures; } }
+    internal long ReleaseFailures
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _releaseFailures;
+            }
+        }
+    }
+
     /// <summary>Gets persistent failed external cancellation callbacks.</summary>
-    internal long CancellationFailures { get { lock (_gate) return _cancellationFailures; } }
+    internal long CancellationFailures
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _cancellationFailures;
+            }
+        }
+    }
 
     /// <summary>Reserves both actual work and completion admission before dispatch.</summary>
     internal bool TryStart(object context, TKey key, long ticket, int maximum, out Request? request)
@@ -37,6 +86,7 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
                 request = null;
                 return false;
             }
+
             request = new Request(context, key, ticket);
             _entries.Add(request, new State());
             _workers++;
@@ -51,7 +101,11 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
         lock (_gate)
         {
             if (!_entries.TryGetValue(request, out var state) || state.Retired || state.Terminal ||
-                state.Registered) return false;
+                state.Registered)
+            {
+                return false;
+            }
+
             state.Completion = new Completion(arrival, error, canceled);
             state.Registered = true;
             return true;
@@ -69,6 +123,7 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
                 completion = null;
                 return false;
             }
+
             completion = state.Completion;
             state.Completion = null;
             state.Claimed = true;
@@ -81,7 +136,11 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
     {
         lock (_gate)
         {
-            if (!_entries.TryGetValue(request, out var state)) return;
+            if (!_entries.TryGetValue(request, out var state))
+            {
+                return;
+            }
+
             state.Terminal = true;
             Settle(request, state);
         }
@@ -93,23 +152,37 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
         bool dispose;
         lock (_gate)
         {
-            if (!_entries.TryGetValue(request, out var state) || !state.WorkerActive) return;
+            if (!_entries.TryGetValue(request, out var state) || !state.WorkerActive)
+            {
+                return;
+            }
+
             state.WorkerActive = false;
             _workers--;
             dispose = TakeCancellationForDisposal(state);
             Settle(request, state);
         }
-        if (dispose) request.Cancellation.Dispose();
+
+        if (dispose)
+        {
+            request.Cancellation.Dispose();
+        }
     }
 
     /// <summary>Rejects late registration atomically; releases a detached completion outside locks.</summary>
-    internal void Retire(Request request) => RetireRequests([request]);
+    internal void Retire(Request request)
+    {
+        RetireRequests([request]);
+    }
 
     /// <summary>Retires the supplied tickets before releasing their unclaimed completions and requesting cancellation.</summary>
     /// <param name="requests">Borrowed request identities; absent or already-retired tickets are ignored.</param>
-    /// <remarks>All payloads are detached under the lock before external release or cancellation callbacks run outside it.
-    /// Claimed arrivals remain with their claiming callbacks. Cancellation failures are counted, and running workers retain
-    /// their reservations until cleanup finishes; this method does not wait for them.</remarks>
+    /// <remarks>
+    ///     All payloads are detached under the lock before external release or cancellation callbacks run outside it.
+    ///     Claimed arrivals remain with their claiming callbacks. Cancellation failures are counted, and running workers
+    ///     retain
+    ///     their reservations until cleanup finishes; this method does not wait for them.
+    /// </remarks>
     private void RetireRequests(Request[] requests)
     {
         var detached = new List<(Request Request, TArrival? Arrival, bool Complete, bool Cancel)>(requests.Length);
@@ -117,21 +190,35 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
         {
             foreach (var request in requests)
             {
-                if (!_entries.TryGetValue(request, out var state) || state.Retired) continue;
+                if (!_entries.TryGetValue(request, out var state) || state.Retired)
+                {
+                    continue;
+                }
+
                 state.Retired = true;
                 state.Canceling = state.WorkerActive;
                 detached.Add((request, state.Completion?.Arrival, !state.Claimed, state.Canceling));
                 state.Completion = null;
             }
         }
+
         // Every ticket is retired and every payload detached before any callback can reenter.
         foreach (var item in detached)
         {
             Release(item.Arrival);
             if (item.Cancel)
             {
-                try { item.Request.Cancellation.Cancel(); }
-                catch (Exception) { lock (_gate) _cancellationFailures++; }
+                try
+                {
+                    item.Request.Cancellation.Cancel();
+                }
+                catch (Exception)
+                {
+                    lock (_gate)
+                    {
+                        _cancellationFailures++;
+                    }
+                }
                 finally
                 {
                     bool dispose;
@@ -142,10 +229,18 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
                         dispose = TakeCancellationForDisposal(state);
                         Settle(item.Request, state);
                     }
-                    if (dispose) item.Request.Cancellation.Dispose();
+
+                    if (dispose)
+                    {
+                        item.Request.Cancellation.Dispose();
+                    }
                 }
             }
-            if (item.Complete) Complete(item.Request);
+
+            if (item.Complete)
+            {
+                Complete(item.Request);
+            }
         }
     }
 
@@ -153,15 +248,28 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
     internal void RetireAll()
     {
         Request[] requests;
-        lock (_gate) requests = [.. _entries.Keys];
+        lock (_gate)
+        {
+            requests = [.. _entries.Keys];
+        }
+
         RetireRequests(requests);
     }
 
     /// <summary>Releases outside locks; a failed release remains visible after queues empty.</summary>
     internal void Release(TArrival? arrival)
     {
-        try { arrival?.Dispose(); }
-        catch (Exception) { lock (_gate) _releaseFailures++; }
+        try
+        {
+            arrival?.Dispose();
+        }
+        catch (Exception)
+        {
+            lock (_gate)
+            {
+                _releaseFailures++;
+            }
+        }
     }
 
     /// <summary>Removes a reservation only after UI ownership, worker execution and cancellation callbacks have ended.</summary>
@@ -171,7 +279,10 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
     private void Settle(Request request, State state)
     {
         // Both sides must finish. In particular an early UI callback cannot release R while W is still held.
-        if (state.Terminal && !state.WorkerActive && !state.Canceling) _entries.Remove(request);
+        if (state.Terminal && !state.WorkerActive && !state.Canceling)
+        {
+            _entries.Remove(request);
+        }
     }
 
     /// <summary>Claims the single cancellation-source disposal after its worker and cancellation callbacks have finished.</summary>
@@ -179,7 +290,11 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
     /// <returns>True when the caller must dispose the source outside the lock; false while active or already claimed.</returns>
     private static bool TakeCancellationForDisposal(State state)
     {
-        if (state.WorkerActive || state.Canceling || state.CancellationDisposed) return false;
+        if (state.WorkerActive || state.Canceling || state.CancellationDisposed)
+        {
+            return false;
+        }
+
         state.CancellationDisposed = true;
         return true;
     }
@@ -197,10 +312,12 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
             Key = key;
             Ticket = ticket;
         }
+
         internal object Context { get; }
         internal TKey Key { get; }
         internal long Ticket { get; }
         internal CancellationTokenSource Cancellation { get; } = new();
+
         /// <summary>Gets the worker's cancellation token while the mailbox-owned source remains undisposed.</summary>
         /// <exception cref="ObjectDisposedException">The request's cancellation source has already been disposed.</exception>
         internal CancellationToken Token => Cancellation.Token;

@@ -32,6 +32,7 @@ public sealed class SceneTextureLayerGeneratorTests
     {
         var binding = new SceneTextureBinding(0, 0);
         var plain = BaseLayer(binding);
+
         // <summary>Derives an opaque material summary from a single supplied texture layer and unit base-color factor.</summary>
         // <param name="layer">The ordinary or generated/factored/clamped layer to compare.</param>
         // <returns>The ordinary material projection and any feature-loss explanation.</returns>
@@ -142,6 +143,7 @@ public sealed class SceneTextureLayerGeneratorTests
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
         var binding = new SceneTextureBinding(0, 0);
         var constant = new Vector4(1.5f, 1.5f, -1, 1.25f);
+
         // <summary>Builds the captured base-color replacement layer with doubled result scale while varying only sample clamping.</summary>
         // <param name="clampSample">Whether to clamp the sampled value after its constant multiplier.</param>
         // <returns>The layer declaration used for both evaluation and equality checks.</returns>
@@ -228,7 +230,8 @@ public sealed class SceneTextureLayerGeneratorTests
             [BaseLayer(new SceneTextureBinding(0, 0)), EnvironmentLayer(BosPs2Generator(), Cf)]));
         SceneValidation.ValidateStructure(Document(material,
             attributes: [FloatStreamOf(NormalStream, 3), FloatStreamOf(FactorStream, 3)]), token);
-        const string vector = "Primitive 'triangle' lacks attribute 'bos.env.normal' (components 0..2) required by material 0.";
+        const string vector =
+            "Primitive 'triangle' lacks attribute 'bos.env.normal' (components 0..2) required by material 0.";
         Assert.Equal(vector, Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
             Document(material, attributes: [FloatStreamOf(FactorStream, 3)]), token)).Message);
         Assert.Equal(vector, Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
@@ -291,6 +294,7 @@ public sealed class SceneTextureLayerGeneratorTests
         var (x, y, z) = View(Position - Eye, right, down, forward);
         var nU = Dot(Normal, right);
         var nV = Dot(Normal, down);
+
         // <summary>Evaluates the independent scalar screen-coordinate formula using the fixture offsets, normal weight and texture extent.</summary>
         // <param name="normalTerm">The normal projected onto the selected view axis.</param>
         // <param name="scale">The game viewport scale for that axis.</param>
@@ -386,6 +390,7 @@ public sealed class SceneTextureLayerGeneratorTests
     public void StaticAverageNeedsItsRule()
     {
         var token = TestContext.Current.CancellationToken;
+
         // <summary>Builds a material with an ordinary base layer and the supplied environment-coordinate generator.</summary>
         // <param name="generator">The generator whose static-average sample and rule pairing will be validated.</param>
         // <returns>The material containing both layers.</returns>
@@ -418,10 +423,11 @@ public sealed class SceneTextureLayerGeneratorTests
     {
         var token = TestContext.Current.CancellationToken;
         var material = Material(new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness,
+            [BaseLayer(new SceneTextureBinding(0, 0)), EnvironmentLayer(BosPs2Generator(), null)]));
+
         // <summary>Creates a two-key animation moving the selected layer of material zero by half a unit in U.</summary>
         // <param name="layer">The ordinary or generated layer index to target.</param>
         // <returns>The texture-offset animation used to test generated-coordinate restrictions.</returns>
-            [BaseLayer(new SceneTextureBinding(0, 0)), EnvironmentLayer(BosPs2Generator(), null)]));
         SceneAnimation Scroll(int layer)
         {
             return new SceneAnimation("scroll", [], propertyTracks:

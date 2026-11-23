@@ -21,8 +21,9 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     /// <summary>Two disjoint ranges share one aligned allocation without doubling its physical footprint.</summary>
     internal const int AllocationByteLength = 2 * ByteLength;
 
-    private readonly SceneUploadBuffer _vertices = new(device);
     private readonly SceneBufferUse[] _uses = [new(device), new(device)];
+
+    private readonly SceneUploadBuffer _vertices = new(device);
     private int _publishedSlot;
     private bool _visible;
 
@@ -51,7 +52,10 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     {
         _visible = false;
         if (nodeIndex is not { } node || !SceneSelectionGeometry.TryGetBounds(pose, node, presentation, out var bounds))
+        {
             return;
+        }
+
         Span<Vector3> vertices = stackalloc Vector3[SceneSelectionGeometry.EdgeVertexCount];
         SceneSelectionGeometry.WriteEdges(bounds, vertices);
         var next = 1 - _publishedSlot;
@@ -68,7 +72,11 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     internal unsafe void Draw(ID3D12GraphicsCommandList commands, ScenePipelineResources pipeline,
         Matrix4x4 viewProjection, NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
-        if (!_visible) return;
+        if (!_visible)
+        {
+            return;
+        }
+
         device.VerifyRecording(commands);
         _uses[_publishedSlot].EnlistRead();
         var color = NativeSceneColorPolicy.TargetColor(new Vector3(1, 0.6f, 0.1f), colorDomain);

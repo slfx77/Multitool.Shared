@@ -115,7 +115,7 @@ public sealed class NativeSceneDrawRouteAdmissionTests
         Assert.Throws<ArgumentNullException>(() =>
             NativeSceneInput.CreateInSourceCoordinates(Fixture(true), null!, 0));
         // The original nullable-owner call remains unambiguous and retains its existing signature.
-        await using var legacy = NativeSceneInput.CreateInSourceCoordinates(Fixture(false), 0, null);
+        await using var legacy = NativeSceneInput.CreateInSourceCoordinates(Fixture(false), 0);
         Assert.Null(legacy.DrawRouteFactory);
     }
 
@@ -160,7 +160,8 @@ public sealed class NativeSceneDrawRouteAdmissionTests
         Assert.Throws<ArgumentException>(() => new NativeScenePrimitiveDrawRoute(0, 0, [null!]));
         Assert.Throws<ArgumentException>(() => new NativeScenePrimitiveDrawRoute(0, 0,
             [new NativeSceneVertexAttributeBinding(0, 1), new NativeSceneVertexAttributeBinding(1, 1)]));
-        var excess = Enumerable.Range(0, 32).Select(index => new NativeSceneVertexAttributeBinding(index, index % 31 + 1))
+        var excess = Enumerable.Range(0, 32)
+            .Select(index => new NativeSceneVertexAttributeBinding(index, index % 31 + 1))
             .ToArray();
         Assert.Throws<ArgumentOutOfRangeException>(() => new NativeScenePrimitiveDrawRoute(0, 0, excess));
     }
@@ -183,18 +184,34 @@ public sealed class NativeSceneDrawRouteAdmissionTests
         {
             Faces = auxiliary ? new SceneFaceList([3], [2, 1, 0]) : null,
             PointIndices = auxiliary ? new ScenePointIndices(5, [4, 0, 2]) : null,
-            Attributes = auxiliary ? [new SceneAttributeStream("raw", "source.byte", SceneAttributeDomain.Vertex,
-                SceneAttributeComponentType.UInt8, 1, attributeCount, attributeBytes, byteStride: 2)] : []
+            Attributes = auxiliary
+                ?
+                [
+                    new SceneAttributeStream("raw", "source.byte", SceneAttributeDomain.Vertex,
+                        SceneAttributeComponentType.UInt8, 1, attributeCount, attributeBytes, byteStride: 2)
+                ]
+                : []
         };
         return new ModelDocument("fixture", "route", [new SceneDefinition("same", [0])],
-            [new SceneNode("same", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity, Vector3.One), meshIndex: 0)],
+            [
+                new SceneNode("same", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity, Vector3.One),
+                    meshIndex: 0)
+            ],
             [new SceneMesh("same", [primitive])],
-            [SceneMaterial.FromSource("source", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert))],
-            animations: [new SceneAnimation("same", [], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [10, 20, 30, 12, 20, 30])])],
+            [
+                SceneMaterial.FromSource("source",
+                    new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert))
+            ],
+            animations:
+            [
+                new SceneAnimation("same", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [10, 20, 30, 12, 20, 30])])
+            ],
             units: sourceCoordinates ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
-            sourceBasis: sourceCoordinates ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ,
-                SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX) : null);
+            sourceBasis: sourceCoordinates
+                ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ,
+                    SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX)
+                : null);
     }
 
     /// <summary>Observes actual snapshot retention while rejecting unrelated enumeration and payload work.</summary>
@@ -217,14 +234,20 @@ public sealed class NativeSceneDrawRouteAdmissionTests
         /// <param name="cancellationToken">Unused token; enumeration is always unsupported.</param>
         /// <exception cref="NotSupportedException">Enumeration is outside this fixture's supported operations.</exception>
         public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
 
         /// <summary>Rejects payload reads because this fixture only observes source retention.</summary>
         /// <param name="reference">Unused asset reference.</param>
         /// <param name="cancellationToken">Unused token; payload reads are always unsupported.</param>
         /// <exception cref="NotSupportedException">Payload access is outside this fixture's supported operations.</exception>
         public ValueTask<Stream> OpenReadAsync(AssetReference reference,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
 
         /// <summary>Counts each source release and completes synchronously without allocating native route resources.</summary>
         public ValueTask DisposeAsync()

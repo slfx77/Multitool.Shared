@@ -46,16 +46,27 @@ public static class PackedPixelDecoder
 
         var pixelCount = (long)width * height;
         if (pixelCount > Array.MaxLength / ComponentCount)
+        {
             throw new InvalidDataException("The decoded packed image exceeds managed array limits.");
+        }
+
         var decodedLength = checked((int)(pixelCount * ComponentCount));
         if (decodedLength > maximumDecodedBytes)
+        {
             throw new InvalidDataException("The decoded packed image exceeds the decoded-pixel budget.");
+        }
+
         var minimumStride = (long)width * bytesPerPixel;
         if (stride < minimumStride)
+        {
             throw new InvalidDataException($"The packed row stride {stride} is smaller than {minimumStride}.");
+        }
+
         var encodedLength = (long)stride * height;
         if (pixels.Length != encodedLength)
+        {
             throw new InvalidDataException($"The packed image has {pixels.Length} bytes, expected {encodedLength}.");
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = new byte[decodedLength];
@@ -65,15 +76,24 @@ public static class PackedPixelDecoder
             var sourceRow = y * stride;
             for (var x = 0; x < width; x++)
             {
-                if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((x & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var source = sourceRow + x * bytesPerPixel;
                 ulong packed = 0;
                 for (var index = 0; index < bytesPerPixel; index++)
+                {
                     packed |= (ulong)pixels[source + index] << (index * 8);
+                }
+
                 var target = (y * width + x) * ComponentCount;
                 for (var component = 0; component < ComponentCount; component++)
+                {
                     rgba[target + component] = DecodeComponent(packed, shifts[component], bits[component],
                         component == 3 ? byte.MaxValue : (byte)0);
+                }
             }
         }
 
@@ -90,16 +110,24 @@ public static class PackedPixelDecoder
     private static void ValidateLayout(int bytesPerPixel, ReadOnlySpan<int> shifts, ReadOnlySpan<int> bits)
     {
         if (bytesPerPixel is <= 0 or > sizeof(ulong))
+        {
             throw new InvalidDataException($"The packed layout has unsupported {bytesPerPixel}-byte pixels.");
+        }
+
         if (shifts.Length < ComponentCount || bits.Length < ComponentCount)
+        {
             throw new ArgumentException("A packed pixel layout needs four shifts and four bit widths.");
+        }
+
         var packedBits = bytesPerPixel * 8;
         for (var component = 0; component < ComponentCount; component++)
         {
             if (shifts[component] < 0 || bits[component] < 0 || bits[component] > 32 ||
                 shifts[component] > packedBits || bits[component] > packedBits - shifts[component])
+            {
                 throw new InvalidDataException(
                     $"Packed component {component} occupies invalid bits {shifts[component]}+{bits[component]} of {packedBits}.");
+            }
         }
     }
 
@@ -111,7 +139,11 @@ public static class PackedPixelDecoder
     /// <returns>The straight component value without premultiplication.</returns>
     private static byte DecodeComponent(ulong packed, int shift, int bits, byte missing)
     {
-        if (bits == 0) return missing;
+        if (bits == 0)
+        {
+            return missing;
+        }
+
         var maximum = (1UL << bits) - 1;
         var value = (packed >> shift) & maximum;
         return (byte)((value * byte.MaxValue + maximum / 2) / maximum);

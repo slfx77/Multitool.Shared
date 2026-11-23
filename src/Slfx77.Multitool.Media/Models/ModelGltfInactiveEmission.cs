@@ -24,7 +24,11 @@ internal static class ModelGltfInactiveEmission
         ModelGltfLoweringResult prepared, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (plan.Document.Animations.Count != 0 || prepared.PropertyChannels.Count != 0) return [];
+        if (plan.Document.Animations.Count != 0 || prepared.PropertyChannels.Count != 0)
+        {
+            return [];
+        }
+
         var exactFields = new HashSet<int>();
         foreach (var row in prepared.Fidelity.Rows)
         {
@@ -32,34 +36,55 @@ internal static class ModelGltfInactiveEmission
             if (row.Target.Kind == SceneElementKind.Material && row.Target.Index is { } index &&
                 row.FeatureId == "material/ordinary-fields" && row.Outcome == ModelFidelityOutcome.Exact &&
                 row.ReasonCode == "material.fields-retained" && row.Bounds is null)
+            {
                 exactFields.Add(index);
+            }
         }
+
         var result = new List<(int SourceMaterial, int OutputMaterial, float Strength)>();
         foreach (var originalIndex in plan.Draw.UsedMaterialIndices)
         {
             token.ThrowIfCancellationRequested();
-            if (!exactFields.Contains(originalIndex)) continue;
+            if (!exactFields.Contains(originalIndex))
+            {
+                continue;
+            }
+
             var outputIndex = plan.Draw.MaterialMap[originalIndex];
             var original = plan.Document.Materials[originalIndex];
             var output = prepared.Document.Materials[outputIndex];
             if (output.Unlit || output.EmissiveFactor != Vector3.Zero || output.EmissiveStrength.Equals(1f) ||
                 original.EmissiveFactor != Vector3.Zero || !original.EmissiveStrength.Equals(output.EmissiveStrength))
+            {
                 continue;
+            }
+
             result.Add((originalIndex, outputIndex, original.EmissiveStrength));
         }
+
         return result;
     }
 
-    /// <summary>Replaces exact ordinary-field transport with the explicit inactive-scalar conversion at the same feature identity.</summary>
+    /// <summary>
+    ///     Replaces exact ordinary-field transport with the explicit inactive-scalar conversion at the same feature
+    ///     identity.
+    /// </summary>
     /// <param name="report">The completed lowering report, including each selected material's ordinary-field row.</param>
-    /// <param name="entries">Static black material occurrences selected by <see cref="Find"/>.</param>
+    /// <param name="entries">Static black material occurrences selected by <see cref="Find" />.</param>
     /// <param name="token">Cancels bounded report copying and row replacement.</param>
-    /// <returns>The original report when unchanged, otherwise the same feature set with exact source scalars retained as metadata.</returns>
+    /// <returns>
+    ///     The original report when unchanged, otherwise the same feature set with exact source scalars retained as
+    ///     metadata.
+    /// </returns>
     internal static ModelFidelityReport ResolveFidelity(ModelFidelityReport report,
         IReadOnlyList<(int SourceMaterial, int OutputMaterial, float Strength)> entries, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (entries.Count == 0) return report;
+        if (entries.Count == 0)
+        {
+            return report;
+        }
+
         var resolved = new ModelGltfFidelityResolution(report, token);
         foreach (var entry in entries)
         {
@@ -73,6 +98,7 @@ internal static class ModelGltfInactiveEmission
                 "and uses its default 1; zero emitted light is unchanged. Other ordinary factors and sampling identities " +
                 "are retained. Scalar round-trip through ordinary glTF and rendered game fidelity are not claimed."));
         }
+
         return resolved.Complete(token);
     }
 
@@ -88,10 +114,14 @@ internal static class ModelGltfInactiveEmission
         {
             token.ThrowIfCancellationRequested();
             var channel = graph.LogicalMaterials[entry.OutputMaterial].FindChannel("Emissive") ??
-                throw new InvalidDataException("The inactive emissive channel is missing from the encoded material.");
+                          throw new InvalidDataException(
+                              "The inactive emissive channel is missing from the encoded material.");
             if (channel.Color != new Vector4(0, 0, 0, 1) ||
                 !channel.GetFactor("EmissiveStrength").Equals(entry.Strength))
+            {
                 throw new InvalidDataException("The encoded emission differs from its static source-bound admission.");
+            }
+
             channel.SetFactor("EmissiveStrength", 1f);
         }
     }

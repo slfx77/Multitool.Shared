@@ -42,7 +42,10 @@ public static class ModelInspectionSourcePresentation
         ArgumentNullException.ThrowIfNull(domain);
         ArgumentNullException.ThrowIfNull(target);
         if (!ReferenceEquals(target.Domain, domain))
+        {
             throw new ArgumentException("The picked target belongs to another inspection domain.", nameof(target));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var model = source.Document;
         var node = Referenced(model.Nodes, source.SourceNodeIndex, "source node");
@@ -90,7 +93,10 @@ public static class ModelInspectionSourcePresentation
                 token.ThrowIfCancellationRequested();
                 var primitive = mesh.Primitives[index];
                 if (primitive.Indices.Count % 3 != 0)
+                {
                     throw new InvalidDataException("The primitive contains an incomplete triangle index triple.");
+                }
+
                 var material = primitive.MaterialIndex is { } materialIndex
                     ? Referenced(model.Materials, materialIndex, "material")
                     : null;
@@ -104,13 +110,17 @@ public static class ModelInspectionSourcePresentation
                     OptionalRow("MaterialName", material?.Name)
                 ]);
                 if (primitive.ExtrasJson is { } primitiveExtras)
+                {
                     yield return Metadata(DocumentText.Resource(Prefix + "PrimitiveMetadata", Number(index)),
                         primitiveExtras, ref metadataRemaining, token);
+                }
             }
 
             if (mesh.ExtrasJson is { } meshExtras)
+            {
                 yield return Metadata(DocumentText.Resource(Prefix + "MeshMetadata"), meshExtras, ref metadataRemaining,
                     token);
+            }
         }
 
         if (node.SkinIndex is { } skinIndex)
@@ -119,8 +129,10 @@ public static class ModelInspectionSourcePresentation
             yield return new DocumentSection(DocumentText.Resource(Prefix + "Skin"),
                 SkinRows(model, skinIndex, skin, token));
             if (skin.ExtrasJson is { } skinExtras)
+            {
                 yield return Metadata(DocumentText.Resource(Prefix + "SkinMetadata"), skinExtras, ref metadataRemaining,
                     token);
+            }
         }
 
         if (node.CameraIndex is { } cameraIndex)
@@ -128,22 +140,35 @@ public static class ModelInspectionSourcePresentation
             var camera = Referenced(model.Cameras, cameraIndex, "camera");
             yield return new DocumentSection(DocumentText.Resource(Prefix + "Camera"), CameraRows(cameraIndex, camera));
             if (camera.ExtrasJson is { } cameraExtras)
+            {
                 yield return Metadata(DocumentText.Resource(Prefix + "CameraMetadata"), cameraExtras,
                     ref metadataRemaining, token);
+            }
+
             if ((camera.Perspective?.ExtrasJson ?? camera.Orthographic?.ExtrasJson) is { } lensExtras)
+            {
                 yield return Metadata(DocumentText.Resource(Prefix + "LensMetadata"), lensExtras, ref metadataRemaining,
                     token);
+            }
         }
 
         if (node.ExtrasJson is { } nodeExtras)
+        {
             yield return Metadata(DocumentText.Resource(Prefix + "NodeMetadata"), nodeExtras, ref metadataRemaining,
                 token);
+        }
+
         if (model.ExtrasJson is { } modelExtras)
+        {
             yield return Metadata(DocumentText.Resource(Prefix + "ModelMetadata"), modelExtras, ref metadataRemaining,
                 token);
+        }
+
         if (model.Diagnostics.Count != 0)
+        {
             yield return new DocumentSection(DocumentText.Resource(Prefix + "Diagnostics"),
                 DiagnosticRows(model, token));
+        }
     }
 
     /// <summary>Validates displayed node references and preserves each child ordinal even when labels repeat.</summary>
@@ -154,12 +179,28 @@ public static class ModelInspectionSourcePresentation
     private static IEnumerable<DocumentProperty> NodeReferences(ModelDocument model, SceneNode node,
         CancellationToken token)
     {
-        if (node.MeshIndex is { } mesh) _ = Referenced(model.Meshes, mesh, "mesh");
-        if (node.SkinIndex is { } skin) _ = Referenced(model.Skins, skin, "skin");
-        if (node.CameraIndex is { } camera) _ = Referenced(model.Cameras, camera, "camera");
+        if (node.MeshIndex is { } mesh)
+        {
+            _ = Referenced(model.Meshes, mesh, "mesh");
+        }
+
+        if (node.SkinIndex is { } skin)
+        {
+            _ = Referenced(model.Skins, skin, "skin");
+        }
+
+        if (node.CameraIndex is { } camera)
+        {
+            _ = Referenced(model.Cameras, camera, "camera");
+        }
+
         yield return OptionalRow("MeshIndex", node.MeshIndex is { } meshIndex ? Number(meshIndex) : null);
         yield return OptionalRow("SkinIndex", node.SkinIndex is { } skinIndex ? Number(skinIndex) : null);
-        if (node.CameraIndex is { } cameraIndex) yield return OptionalRow("CameraIndex", Number(cameraIndex));
+        if (node.CameraIndex is { } cameraIndex)
+        {
+            yield return OptionalRow("CameraIndex", Number(cameraIndex));
+        }
+
         for (var ordinal = 0; ordinal < node.Children.Count; ordinal++)
         {
             token.ThrowIfCancellationRequested();
@@ -178,7 +219,10 @@ public static class ModelInspectionSourcePresentation
     private static IEnumerable<DocumentProperty> CameraRows(int index, SceneCamera camera)
     {
         if (camera.Perspective is null == camera.Orthographic is null)
+        {
             throw new InvalidDataException("An inspected camera requires exactly one declared projection.");
+        }
+
         yield return Row("Index", Number(index));
         yield return Row("Name", camera.Name);
         if (camera.Perspective is { } perspective)
@@ -221,7 +265,11 @@ public static class ModelInspectionSourcePresentation
         yield return Row("Index", Number(index));
         yield return Row("Name", skin.Name);
         yield return Row("BindMode", skin.BindMode.ToString());
-        if (skin.SkeletonRootNodeIndex is { } root) _ = Referenced(model.Nodes, root, "skeleton root");
+        if (skin.SkeletonRootNodeIndex is { } root)
+        {
+            _ = Referenced(model.Nodes, root, "skeleton root");
+        }
+
         yield return OptionalRow("SkeletonRoot",
             skin.SkeletonRootNodeIndex is { } rootIndex ? Number(rootIndex) : null);
         for (var ordinal = 0; ordinal < skin.JointNodeIndices.Count; ordinal++)
@@ -255,7 +303,10 @@ public static class ModelInspectionSourcePresentation
     private static DocumentProperty MatrixRow(int index, float x, float y, float z, float w)
     {
         if (!float.IsFinite(x) || !float.IsFinite(y) || !float.IsFinite(z) || !float.IsFinite(w))
+        {
             throw new InvalidDataException("The source node transform contains a nonfinite component.");
+        }
+
         return new DocumentProperty(DocumentText.Resource(Prefix + "MatrixRow", Number(index)),
             DocumentText.Raw(FormattableString.Invariant($"{x:R}, {y:R}, {z:R}, {w:R}")));
     }
@@ -272,10 +323,13 @@ public static class ModelInspectionSourcePresentation
         token.ThrowIfCancellationRequested();
         var limit = Math.Min(MaximumMetadataCharacters, remainingCharacters);
         if (json.Length > limit)
+        {
             return new DocumentSection(title, [
                 new DocumentProperty(DocumentText.Resource(Prefix + "MetadataSize"),
                     DocumentText.Resource(Prefix + "MetadataOmitted", Number(json.Length), Number(limit)))
             ]);
+        }
+
         remainingCharacters -= json.Length;
         return new DocumentSection(title, MetadataRows(json, token));
     }

@@ -244,13 +244,20 @@ public static class SceneGamebryoSquadCertificate
         CancellationToken cancellationToken = default)
     {
         var analysis = Analyze(track, cancellationToken);
-        if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+        if (!analysis.IsSupported)
+        {
+            throw new NotSupportedException(analysis.Reason);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var times = new float[analysis.KeyCount];
         var values = new float[checked(analysis.KeyCount * 4)];
         var output = Traverse(track, times, values, null, cancellationToken);
         if (output.Count != analysis.KeyCount)
+        {
             throw new InvalidDataException("Gamebryo Squad admission and emission produced different key counts.");
+        }
+
         return (track.Times.Count == 1 ? SceneInterpolation.Step : SceneInterpolation.Linear, times, values);
     }
 
@@ -294,9 +301,16 @@ public static class SceneGamebryoSquadCertificate
         double roundingUnit, CancellationToken token)
     {
         Require(track);
-        if (segment < 0 || segment >= track.Times.Count - 1) throw new ArgumentOutOfRangeException(nameof(segment));
+        if (segment < 0 || segment >= track.Times.Count - 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(segment));
+        }
+
         if (!(parameterLow >= 0) || !(parameterHigh <= 1) || !(parameterLow <= parameterHigh))
+        {
             throw new ArgumentOutOfRangeException(nameof(parameterLow));
+        }
+
         Span<Node> nodes = stackalloc Node[4];
         SceneGamebryoSquadCurve.Evaluate(track, segment, Node.Enclose(parameterLow, parameterHigh), roundingUnit, nodes,
             token);
@@ -325,13 +339,26 @@ public static class SceneGamebryoSquadCertificate
     {
         Require(track);
         if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.Xbox360Estimate)
+        {
             throw new ArgumentException("The hardware-estimate term applies to the Xbox 360 estimate policy only.",
                 nameof(track));
-        if (segment < 0 || segment >= track.Times.Count - 1) throw new ArgumentOutOfRangeException(nameof(segment));
+        }
+
+        if (segment < 0 || segment >= track.Times.Count - 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(segment));
+        }
+
         if (!(start >= track.Times[segment]) || !(stop <= track.Times[segment + 1]) || !(start < stop))
+        {
             throw new ArgumentOutOfRangeException(nameof(start));
+        }
+
         if (!(relativeError >= 0) || !(relativeError <= 0.5))
+        {
             throw new ArgumentOutOfRangeException(nameof(relativeError));
+        }
+
         _ = SceneGamebryoSquadCurve.RequireDuration(track, segment, Node.Float32RoundingUnit);
         var domain = LeafDomain(track, segment, start, stop);
         Span<Node> nodes = stackalloc Node[4];
@@ -363,7 +390,10 @@ public static class SceneGamebryoSquadCertificate
         }
 
         if (count - 1 >= MaximumKeys)
+        {
             throw new NotSupportedException("Gamebryo Squad segments exceed the supported key-count domain.");
+        }
+
         // Pre-pass: every segment's duration and source scale, so a refusal precedes any counted key.
         for (var segment = 0; segment < count - 1; segment++)
         {
@@ -446,13 +476,19 @@ public static class SceneGamebryoSquadCertificate
             ? ""
             : " On the last sub-interval the Xbox 360 hardware-estimate term alone was not within the bound.";
         if (!(middle > start) || !(middle < stop))
+        {
             throw new NotSupportedException(
                 "Gamebryo Squad conversion cannot prove the 0.1-degree bound within Float32 time resolution." +
                 (conditioned ? "" : " On the last sub-interval its normalization was not provably nonzero.") +
                 estimateNote);
+        }
+
         if (depth >= MaximumDepth)
+        {
             throw new NotSupportedException(
                 "Gamebryo Squad conversion cannot prove the 0.1-degree bound within 32 subdivisions." + estimateNote);
+        }
+
         var middleKey = Certify(track, segment, start, middle, startKey, floor, depth + 1, output, leaves,
             ref certificateNodes, token);
         return Certify(track, segment, middle, stop, middleKey, floor, depth + 1, output, leaves, ref certificateNodes,
@@ -505,19 +541,34 @@ public static class SceneGamebryoSquadCertificate
         // At an internal key on a settled leaf the raw start key can lie up to D_a outside the widened box (its
         // Float32 path was the previous segment's), so every point of the chord from it has projection at least
         // p - D_a; the floor is lowered by D_a before it divides the terms.
-        if (startDeviation > 0) projection = (Bound.Exact(projection) - Bound.Exact(startDeviation)).Low;
-        if (!(projection > floor)) return double.PositiveInfinity;
+        if (startDeviation > 0)
+        {
+            projection = (Bound.Exact(projection) - Bound.Exact(startDeviation)).Low;
+        }
+
+        if (!(projection > floor))
+        {
+            return double.PositiveInfinity;
+        }
+
         conditioned = true;
         var two = Bound.Exact(2);
         var p = Bound.Exact(projection);
 
         // 1. Curve to chord: interval Taylor remainder on a settled leaf, the widened value box across a threshold jump.
         Bound deviation;
-        if (discontinuous) deviation = Bound.Exact(boxDiameter);
+        if (discontinuous)
+        {
+            deviation = Bound.Exact(boxDiameter);
+        }
         else
         {
             var sum = Bound.Exact(0);
-            for (var c = 0; c < 4; c++) sum += Bound.Exact(nodes[c].Second.Magnitude()).Square();
+            for (var c = 0; c < 4; c++)
+            {
+                sum += Bound.Exact(nodes[c].Second.Magnitude()).Square();
+            }
+
             var width = Bound.Exact(domain.High) - Bound.Exact(domain.Low);
             deviation = width.Square() / Bound.Exact(8) * sum.Sqrt();
         }
@@ -544,7 +595,11 @@ public static class SceneGamebryoSquadCertificate
         QuaternionIntervals(startKey.Key, rounded[..4]);
         QuaternionIntervals(stopKey.Key, rounded[4..]);
         var tangent = HalfAngleTangent(rounded[..4], rounded[4..]);
-        if (!double.IsFinite(tangent)) return double.PositiveInfinity;
+        if (!double.IsFinite(tangent))
+        {
+            return double.PositiveInfinity;
+        }
+
         var magnitudeDifference = Bound.Exact((n1 - n0).Magnitude());
         var chordWeight = Bound.Exact(tangent) * magnitudeDifference / Bound.Exact(Math.Min(n0.Low, n1.Low));
 
@@ -552,7 +607,11 @@ public static class SceneGamebryoSquadCertificate
         var directionError = Math.Max(DifferenceNorm(unit[..4], rounded[..4]).High,
             DifferenceNorm(unit[4..], rounded[4..]).High);
         var unitMinimum = Math.Min(ProjectionMinimum(unit, reference), ProjectionMinimum(rounded, reference));
-        if (!(unitMinimum > 0)) return double.PositiveInfinity;
+        if (!(unitMinimum > 0))
+        {
+            return double.PositiveInfinity;
+        }
+
         var keyRounding = two * Bound.Exact(directionError) / Bound.Exact(unitMinimum);
 
         // 5. Normalized lerp against slerp between the emitted keys (the glTF player's slerp; Blender plays the nlerp itself).
@@ -560,7 +619,11 @@ public static class SceneGamebryoSquadCertificate
         var nlerpToSlerp = two * t * t * t;
 
         // 6. The Xbox 360 hardware estimate's reach from the unit-normalization center; zero for the PC policy.
-        if (!(estimate <= double.MaxValue)) return double.PositiveInfinity;
+        if (!(estimate <= double.MaxValue))
+        {
+            return double.PositiveInfinity;
+        }
+
         return LeafTotal(curveToChord + samplerRounding + chordWeight + keyRounding + nlerpToSlerp, estimate);
     }
 
@@ -604,7 +667,11 @@ public static class SceneGamebryoSquadCertificate
         // The exact parameter of a leaf lies in [0, 1]; the outward enclosure may exceed it by rounding only.
         var low = Math.Max(0, domain.Low);
         var high = Math.Min(1, domain.High);
-        if (!(low <= high)) return double.PositiveInfinity;
+        if (!(low <= high))
+        {
+            return double.PositiveInfinity;
+        }
+
         var middle = low + (high - low) / 2;
         Span<Node> pointResult = stackalloc Node[4];
         Span<Node> point = stackalloc Node[SceneGamebryoSquadCurve.BlendNodeCount];
@@ -630,7 +697,11 @@ public static class SceneGamebryoSquadCertificate
         var one = Bound.Exact(1);
         var cosineLow = Math.Max(-1, Larger(dot.Low, (one - Bound.Exact(chord).Square() * Bound.Exact(0.5)).Low));
         var cosineHigh = Math.Min(1, dot.High);
-        if (!(cosineLow > -1 + EstimateDotMargin) || !(cosineLow <= cosineHigh)) return double.PositiveInfinity;
+        if (!(cosineLow > -1 + EstimateDotMargin) || !(cosineLow <= cosineHigh))
+        {
+            return double.PositiveInfinity;
+        }
+
         var cosineMagnitude = Math.Max(Math.Abs(cosineLow), Math.Abs(cosineHigh));
 
         // tan(theta/2) from the lower dot bound, or from the chord (sin(theta/2) = |A - B| / 2), whichever is smaller.
@@ -647,7 +718,10 @@ public static class SceneGamebryoSquadCertificate
         var weightHigh = low <= 0.5 && high >= 0.5 ? 0.5 : Math.Min(0.5, Math.Max(Weight(low).High, Weight(high).High));
         var coefficient = Math.Max(Coefficient(weightLow).High, Coefficient(weightHigh).High);
         if (weightLow <= StationaryWeightHigh && weightHigh >= StationaryWeightLow)
+        {
             coefficient = Math.Max(coefficient, CoefficientMaximum);
+        }
+
         var e = Bound.Exact(relativeError);
         var scale = Node.Enclose((one - e).Square().Low, (one + e).Square().High);
         var perturbed = Node.Enclose(cosineLow, cosineHigh) * scale;
@@ -662,7 +736,11 @@ public static class SceneGamebryoSquadCertificate
         var warpHigh = Math.Min(0.5, (Bound.Exact(Warp(weightHigh, cosineLow).High) + warpShift).High);
         var spread = Math.Min(0.25, (Bound.Exact(warpHigh) * (one - Bound.Exact(warpHigh))).High);
         var radius = (one - Bound.Exact(2) * Bound.Exact(spread) * (one - Bound.Exact(cosineLow))).Low;
-        if (!(radius > 0)) return double.PositiveInfinity;
+        if (!(radius > 0))
+        {
+            return double.PositiveInfinity;
+        }
+
         var turnRate = Bound.Exact(sine) / Bound.Exact(radius);
 
         // ln((1 + E)/(1 - E)) = 2 atanh(E) <= 2E + E^3 for E <= 1/2.
@@ -751,11 +829,18 @@ public static class SceneGamebryoSquadCertificate
         Span<Bound> rounded = stackalloc Bound[4];
         QuaternionIntervals(key, rounded);
         var minimum = Math.Min(ProjectionMinimum(unit, reference), ProjectionMinimum(rounded, reference));
-        if (!(minimum > 0)) throw new NotSupportedException("Gamebryo Squad normalization is not provably nonzero.");
+        if (!(minimum > 0))
+        {
+            throw new NotSupportedException("Gamebryo Squad normalization is not provably nonzero.");
+        }
+
         var error = (Bound.Exact(2) * DifferenceNorm(unit, rounded) / Bound.Exact(minimum)).High;
         if (!double.IsFinite(error) || error > AllowedRadians)
+        {
             throw new NotSupportedException(
                 "Gamebryo Squad Float32 normalization exceeds the certified 0.1-degree bound.");
+        }
+
         return error;
     }
 
@@ -770,12 +855,19 @@ public static class SceneGamebryoSquadCertificate
         var scale = 0d;
         for (var quaternion = 0; quaternion < 6; quaternion++)
         {
-            for (var c = 0; c < 4; c++) vector[c] = Bound.Exact(track.Values[segment * 12 + quaternion * 4 + c]);
+            for (var c = 0; c < 4; c++)
+            {
+                vector[c] = Bound.Exact(track.Values[segment * 12 + quaternion * 4 + c]);
+            }
+
             scale = Math.Max(scale, Norm(vector).High);
         }
 
         if (!(scale > 0) || !double.IsFinite(scale))
+        {
             throw new NotSupportedException("A Gamebryo Squad segment has no finite nonzero source-quaternion scale.");
+        }
+
         return (Bound.Exact(scale) * Bound.Exact(RelativeNormFloor)).High;
     }
 
@@ -785,7 +877,11 @@ public static class SceneGamebryoSquadCertificate
     private static double EuclideanError(ReadOnlySpan<Node> nodes)
     {
         var sum = Bound.Exact(0);
-        for (var c = 0; c < 4; c++) sum += Bound.Exact(nodes[c].Error).Square();
+        for (var c = 0; c < 4; c++)
+        {
+            sum += Bound.Exact(nodes[c].Error).Square();
+        }
+
         return sum.Sqrt().High;
     }
 
@@ -801,8 +897,11 @@ public static class SceneGamebryoSquadCertificate
         var two = Bound.Exact(2);
         var sum = Bound.Exact(0);
         for (var c = 0; c < 4; c++)
+        {
             sum += (Bound.Exact(nodes[c].Value.High) - Bound.Exact(nodes[c].Value.Low) +
                     two * Bound.Exact(nodes[c].Error)).Square();
+        }
+
         return sum.Sqrt().High;
     }
 
@@ -842,17 +941,25 @@ public static class SceneGamebryoSquadCertificate
             track.Property != SceneTransformProperty.Rotation ||
             track.Interpolation != SceneInterpolation.GamebryoSquad ||
             track.Times.Count < 1 || (long)track.Times.Count * 12 != track.Values.Count)
+        {
             throw new NotSupportedException(
                 "Gamebryo Squad GLB conversion requires a clock-free keyed rotation with complete quaternion triples.");
+        }
+
         if (track.GamebryoSquadPolicy is not (SceneGamebryoSquadPolicy.PcFloat32
             or SceneGamebryoSquadPolicy.Xbox360Estimate))
+        {
             throw new NotSupportedException(
                 "Gamebryo Squad conversion requires an explicit known nested normalization policy.");
+        }
+
         for (var key = 0; key < track.Times.Count; key++)
         {
             if (!float.IsFinite(track.Times[key]) || (key > 0 && !(track.Times[key] > track.Times[key - 1])))
+            {
                 throw new NotSupportedException(
                     "Gamebryo Squad GLB conversion requires finite strictly increasing Float32 key times.");
+            }
         }
     }
 
@@ -862,7 +969,9 @@ public static class SceneGamebryoSquadCertificate
     private static void AdmitNode(ref int count)
     {
         if (++count > MaximumCertificateNodes)
+        {
             throw new NotSupportedException("Gamebryo Squad certification exceeds 4,194,304 subdivision nodes.");
+        }
     }
 
     /// <summary>Reads one X, Y, Z or W component by ordinal.</summary>

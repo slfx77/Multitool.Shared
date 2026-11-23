@@ -13,11 +13,15 @@ internal static class SceneSkinValidation
     ///     nonzero joint contributions are required by the consuming writer or renderer.
     /// </param>
     /// <param name="retainSourceSkinArithmetic">Whether pose evaluation implements explicitly declared source skin arithmetic.</param>
-    /// <param name="allowJointLocalIdentity">Whether the consumer implements direct stored joint-world palettes; influence rules are unchanged.</param>
+    /// <param name="allowJointLocalIdentity">
+    ///     Whether the consumer implements direct stored joint-world palettes; influence
+    ///     rules are unchanged.
+    /// </param>
     /// <exception cref="InvalidDataException">A palette, influence domain or requested legacy interpretation is invalid.</exception>
     /// <exception cref="OperationCanceledException">Validation was canceled.</exception>
     internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
-        bool requireLegacyInterpretation = true, bool retainSourceSkinArithmetic = false, bool allowJointLocalIdentity = false)
+        bool requireLegacyInterpretation = true, bool retainSourceSkinArithmetic = false,
+        bool allowJointLocalIdentity = false)
     {
         var hierarchy = new SceneHierarchyIndex(document.Nodes, cancellationToken);
         var commonRoots = new int[document.Skins.Count];
@@ -45,9 +49,14 @@ internal static class SceneSkinValidation
 
                 var sourceArithmetic = influences.Granny2FourWeightBytes is not null;
                 if (sourceArithmetic && requireLegacyInterpretation && !retainSourceSkinArithmetic)
-                    Fail("Granny 2 four-weight SSE skin arithmetic requires explicit lowering before legacy consumption.");
+                {
+                    Fail(
+                        "Granny 2 four-weight SSE skin arithmetic requires explicit lowering before legacy consumption.");
+                }
+
                 maximumJoints[mesh] = Math.Max(maximumJoints[mesh],
-                    ValidateInfluences(influences, primitive.Vertices.Count, requireLegacyInterpretation && !sourceArithmetic,
+                    ValidateInfluences(influences, primitive.Vertices.Count,
+                        requireLegacyInterpretation && !sourceArithmetic,
                         cancellationToken));
             }
         }
@@ -57,17 +66,32 @@ internal static class SceneSkinValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[nodeIndex];
-            if (node.SkinIndex is not { } skin) continue;
+            if (node.SkinIndex is not { } skin)
+            {
+                continue;
+            }
+
             RequireIndex(skin, document.Skins.Count, "node skin");
-            if (node.MeshIndex is not { } mesh) Fail("A skin instance must reference a mesh.");
+            if (node.MeshIndex is not { } mesh)
+            {
+                Fail("A skin instance must reference a mesh.");
+            }
             else
             {
-                if (!fullySkinned[mesh]) Fail("Every primitive of a skin instance must provide vertex influences.");
+                if (!fullySkinned[mesh])
+                {
+                    Fail("Every primitive of a skin instance must provide vertex influences.");
+                }
+
                 RequireIndex(maximumJoints[mesh], document.Skins[skin].JointNodeIndices.Count, "vertex skin joint");
             }
 
             var root = hierarchy.Roots[nodeIndex];
-            if (!rootBindings.TryGetValue(root, out var used)) rootBindings[root] = used = [];
+            if (!rootBindings.TryGetValue(root, out var used))
+            {
+                rootBindings[root] = used = [];
+            }
+
             used.Add(skin);
         }
 
@@ -77,12 +101,18 @@ internal static class SceneSkinValidation
             var roots = new HashSet<int>(scene.RootNodeIndices);
             foreach (var root in roots)
             {
-                if (!rootBindings.TryGetValue(root, out var used)) continue;
+                if (!rootBindings.TryGetValue(root, out var used))
+                {
+                    continue;
+                }
+
                 foreach (var skin in used)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     if (!roots.Contains(commonRoots[skin]))
+                    {
                         Fail("A skin instance and its joints must belong to the same scene.");
+                    }
                 }
             }
         }
@@ -98,17 +128,31 @@ internal static class SceneSkinValidation
     private static int ValidatePalette(SceneSkin skin, SceneHierarchyIndex hierarchy, int nodeCount,
         bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
-        if (!Enum.IsDefined(skin.BindMode)) Fail("A skin's bind mode must be defined.");
+        if (!Enum.IsDefined(skin.BindMode))
+        {
+            Fail("A skin's bind mode must be defined.");
+        }
+
         var jointLocal = skin.BindMode == SceneSkinBindMode.JointLocalIdentity;
         if (requireLegacyInterpretation && jointLocal)
+        {
             Fail("Joint-local identity skins require explicit lowering before legacy consumption.");
+        }
+
         if (skin.JointNodeIndices.Count == 0 ||
             (skin.JointNodeIndices.Count != skin.InverseBindMatrices.Count &&
              !(jointLocal && skin.InverseBindMatrices.Count == 0)))
+        {
             Fail(jointLocal
                 ? "A joint-local skin requires a nonempty joint palette and either no inverse binds or one identity per joint."
                 : "A skin requires a nonempty joint palette and one inverse bind matrix per joint.");
-        if (skin.SkeletonRootNodeIndex is { } skeleton) RequireIndex(skeleton, nodeCount, "skeleton root");
+        }
+
+        if (skin.SkeletonRootNodeIndex is { } skeleton)
+        {
+            RequireIndex(skeleton, nodeCount, "skeleton root");
+        }
+
         var identities = new HashSet<int>();
         var commonRoot = -1;
         for (var index = 0; index < skin.JointNodeIndices.Count; index++)
@@ -116,19 +160,38 @@ internal static class SceneSkinValidation
             cancellationToken.ThrowIfCancellationRequested();
             var joint = skin.JointNodeIndices[index];
             RequireIndex(joint, nodeCount, "skin joint node");
-            if (!identities.Add(joint)) Fail("A skin cannot repeat a joint node.");
+            if (!identities.Add(joint))
+            {
+                Fail("A skin cannot repeat a joint node.");
+            }
+
             if (skin.InverseBindMatrices.Count != 0)
             {
                 var matrix = skin.InverseBindMatrices[index];
-                if (!IsFiniteAffine(matrix)) Fail("Inverse bind matrices must be finite and affine.");
+                if (!IsFiniteAffine(matrix))
+                {
+                    Fail("Inverse bind matrices must be finite and affine.");
+                }
+
                 if (jointLocal && !matrix.IsIdentity)
+                {
                     Fail("Joint-local identity skins cannot contain a nonidentity inverse bind matrix.");
+                }
             }
 
-            if (commonRoot < 0) commonRoot = hierarchy.Roots[joint];
-            else if (commonRoot != hierarchy.Roots[joint]) Fail("A skin's joints must share a common ancestor.");
+            if (commonRoot < 0)
+            {
+                commonRoot = hierarchy.Roots[joint];
+            }
+            else if (commonRoot != hierarchy.Roots[joint])
+            {
+                Fail("A skin's joints must share a common ancestor.");
+            }
+
             if (skin.SkeletonRootNodeIndex is { } root && !hierarchy.Contains(root, joint))
+            {
                 Fail("The authored skeleton root must contain every joint.");
+            }
         }
 
         return commonRoot;
@@ -146,7 +209,10 @@ internal static class SceneSkinValidation
         var stride = influences.InfluencesPerVertex;
         if (stride <= 0 || (long)stride * vertexCount != influences.JointIndices.Count ||
             influences.JointIndices.Count != influences.Weights.Count)
+        {
             Fail("Skin buffers must contain one complete influence vector per vertex.");
+        }
+
         var used = requireLegacyInterpretation ? new HashSet<int>() : null;
         var maximum = -1;
         for (var vertex = 0; vertex < vertexCount; vertex++)
@@ -156,22 +222,37 @@ internal static class SceneSkinValidation
             double sum = 0;
             for (var influence = 0; influence < stride; influence++)
             {
-                if ((influence & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((influence & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var offset = vertex * stride + influence;
                 var joint = influences.JointIndices[offset];
                 var weight = influences.Weights[offset];
                 if (joint < 0 || !float.IsFinite(weight) || (requireLegacyInterpretation && weight < 0))
+                {
                     Fail(requireLegacyInterpretation
                         ? "Skin influences require nonnegative indices and finite nonnegative weights."
                         : "Skin influences require nonnegative indices and finite weights.");
+                }
+
                 if (weight > 0 && used is not null && !used.Add(joint))
+                {
                     Fail("A vertex cannot contain repeated nonzero weights for one joint.");
+                }
+
                 maximum = Math.Max(maximum, joint);
-                if (requireLegacyInterpretation) sum += weight;
+                if (requireLegacyInterpretation)
+                {
+                    sum += weight;
+                }
             }
 
             if (requireLegacyInterpretation && Math.Abs(sum - 1) > 0.0001)
+            {
                 Fail("Each vertex's skin weights must sum to one within 0.0001 tolerance.");
+            }
         }
 
         return maximum;

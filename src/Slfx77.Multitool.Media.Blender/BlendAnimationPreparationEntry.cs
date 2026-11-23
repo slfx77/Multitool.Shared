@@ -8,6 +8,7 @@ namespace Slfx77.Multitool.Media.Blender;
 internal abstract record BlendAnimationPreparationEntry(BlendAnimationCurve Curve, long Bytes)
 {
     /// <summary>Checks all source and playback identities required by this native preparation family.</summary>
-    /// <param name="curve">The requested channel context.</param><returns>Whether this completed entry can be reused.</returns>
+    /// <param name="curve">The requested channel context.</param>
+    /// <returns>Whether this completed entry can be reused.</returns>
     internal abstract bool Matches(BlendAnimationCurve curve);
 }

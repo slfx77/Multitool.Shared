@@ -97,7 +97,10 @@ public sealed class ModelGltfNativeTrsCandidateTests
     {
         var token = TestContext.Current.CancellationToken;
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null,
-            [new(0, 3, [0], [2, .125f, 0]), new(0, 3, [0], [0, 3, 0]), new(0, 3, [0], [0, 0, 4])],
+            [
+                new SceneGrannyCurve(0, 3, [0], [2, .125f, 0]), new SceneGrannyCurve(0, 3, [0], [0, 3, 0]),
+                new SceneGrannyCurve(0, 3, [0], [0, 0, 4])
+            ],
             SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24, token);
         var input = SampleInput(new SceneMatrixTrack(0, curve), [0, 1], token);
         var expected = ModelGltfAnimatedAffineConversion.Lower(input, token);
@@ -141,12 +144,16 @@ public sealed class ModelGltfNativeTrsCandidateTests
         var failure = new NotSupportedException("The caller's native candidate work allowance is exhausted.");
         var charged = 0;
         var calls = 0;
+
         // <summary>Records admitted work and refuses with the caller-owned exception identity.</summary>
         // <param name="count">New work charged before the candidate stage executes.</param>
         void Refuse(int count)
         {
             charged += count;
-            if (++calls == throwOnCall) throw failure;
+            if (++calls == throwOnCall)
+            {
+                throw failure;
+            }
         }
 
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() =>
@@ -163,6 +170,7 @@ public sealed class ModelGltfNativeTrsCandidateTests
         var input = SampleInput(RotationTrack(token), [0, 1], token);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var charged = 0;
+
         // <summary>Cancels after work admission so subsequent numeric preparation must preserve the original token.</summary>
         // <param name="count">New work charged before the candidate stage executes.</param>
         void Cancel(int count)
@@ -184,23 +192,32 @@ public sealed class ModelGltfNativeTrsCandidateTests
     /// <summary>Creates a unit-endpoint oblique rotation with native normalized interpolation between the controls.</summary>
     /// <param name="token">Cancels native binding preparation.</param>
     /// <returns>The exact original rotation-only native track targeting node zero.</returns>
-    private static SceneMatrixTrack RotationTrack(CancellationToken token) => new(0,
-        new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
-            new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, .5f, .5f, .5f, .5f]), null,
-            SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24, token));
+    private static SceneMatrixTrack RotationTrack(CancellationToken token)
+    {
+        return new SceneMatrixTrack(0,
+            new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
+                new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, .5f, .5f, .5f, .5f]), null,
+                SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24, token));
+    }
 
     /// <summary>Retains direct native samples without claiming that their matrix chord follows native interpolation.</summary>
-    /// <param name="track">Original native track.</param><param name="times">Exact requested sample seconds.</param>
+    /// <param name="track">Original native track.</param>
+    /// <param name="times">Exact requested sample seconds.</param>
     /// <param name="token">Cancels native sampling and immutable input preparation.</param>
     /// <returns>Owned endpoint matrices and their unchanged native source.</returns>
-    private static ModelGltfAnimatedAffineInput SampleInput(SceneMatrixTrack track, float[] times, CancellationToken token)
+    private static ModelGltfAnimatedAffineInput SampleInput(SceneMatrixTrack track, float[] times,
+        CancellationToken token)
     {
         var values = new float[times.Length * 16];
         for (var key = 0; key < times.Length; key++)
         {
             var matrix = track.Granny2Srt!.SampleFrame(times[key], token).ComposeWorld(Matrix4x4.Identity, token);
-            for (var lane = 0; lane < 16; lane++) values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+            for (var lane = 0; lane < 16; lane++)
+            {
+                values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+            }
         }
+
         return new ModelGltfAnimatedAffineInput(track, times, values, token);
     }
 
@@ -211,11 +228,14 @@ public sealed class ModelGltfNativeTrsCandidateTests
         for (var key = 0; key < result.Input.Times.Count; key++)
         {
             var factor = Enumerable.Range(0, result.Times.Count).Single(index =>
-                BitConverter.SingleToInt32Bits(result.Times[index]) == BitConverter.SingleToInt32Bits(result.Input.Times[key]));
+                BitConverter.SingleToInt32Bits(result.Times[index]) ==
+                BitConverter.SingleToInt32Bits(result.Input.Times[key]));
             var reference = Enumerable.Range(0, 16).Select(lane =>
                 SceneClockInterval.Exact(result.Input.Values[key * 16 + lane])).ToArray();
-            var error = ModelGltfAnimatedAffineCertificate.EndpointError(result.Children[factor], result.Parents[factor], reference);
-            Assert.InRange(error, 0, ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * result.Input.Magnitude);
+            var error = ModelGltfAnimatedAffineCertificate.EndpointError(result.Children[factor],
+                result.Parents[factor], reference);
+            Assert.InRange(error, 0,
+                ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * result.Input.Magnitude);
         }
     }
 
@@ -228,9 +248,11 @@ public sealed class ModelGltfNativeTrsCandidateTests
         var track = RotationTrack(token);
         var normal = Vector3.Normalize(Vector3.One);
         var primitive = new ScenePrimitive("oblique triangle",
-            [new SceneVertex(Vector3.UnitX, normal, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitY, normal, Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitZ, normal, Vector4.One, Vector2.UnitY)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.UnitX, normal, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitY, normal, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitZ, normal, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2]);
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.Rotation, SceneGranny2Precision.Pc24);
         var source = new ModelDocument("granny2", "native rotation candidate", [new SceneDefinition("scene", [0])],
@@ -247,11 +269,15 @@ public sealed class ModelGltfNativeTrsCandidateTests
         var rest = Assert.IsType<ModelDocument>(plan.Granny2StaticDestination);
         var channels = ModelGltfGrannySrtAnimation.Channels(source, 0, plan.GrannySrt, [], token);
         var preparedPrimitive = new ScenePrimitive(primitive.Name, primitive.Vertices.Select(vertex =>
-            new SceneVertex(vertex.Position, ModelGltfDirectionStorage.Normal(vertex.Normal), vertex.Color, vertex.TexCoord)),
+                new SceneVertex(vertex.Position, ModelGltfDirectionStorage.Normal(vertex.Normal), vertex.Color,
+                    vertex.TexCoord)),
             primitive.Indices);
         var ordinary = new ModelDocument(rest.SourceFormat, rest.Name, rest.Scenes, rest.Nodes,
             [new SceneMesh("triangle", [preparedPrimitive])],
-            animations: [new SceneAnimation(source.Animations[0].Name, [], transformTracks: channels, durationSeconds: 1)],
+            animations:
+            [
+                new SceneAnimation(source.Animations[0].Name, [], transformTracks: channels, durationSeconds: 1)
+            ],
             units: rest.Units, sourceBasis: rest.SourceBasis);
         var written = ModelGltfCoordinates.Apply(ModelGltfAffineLowering.Apply(ordinary, plan.AffineNodes, token),
             plan.Coordinates, token);
@@ -262,9 +288,14 @@ public sealed class ModelGltfNativeTrsCandidateTests
     /// <summary>Measures row nonorthogonality without normalizing away an actual matrix shear residual.</summary>
     /// <param name="matrix">Stored matrix in the fixture's row-vector convention.</param>
     /// <returns>The binary64 dot product of the first two linear rows.</returns>
-    private static double RowDot(Matrix4x4 matrix) =>
-        (double)matrix.M11 * matrix.M21 + (double)matrix.M12 * matrix.M22 + (double)matrix.M13 * matrix.M23;
+    private static double RowDot(Matrix4x4 matrix)
+    {
+        return (double)matrix.M11 * matrix.M21 + (double)matrix.M12 * matrix.M22 + (double)matrix.M13 * matrix.M23;
+    }
 
     /// <summary>Returns the exact identity child used by the native single-TRS representation.</summary>
-    private static SceneTrs Identity() => new(Vector3.Zero, Quaternion.Identity, Vector3.One);
+    private static SceneTrs Identity()
+    {
+        return new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+    }
 }

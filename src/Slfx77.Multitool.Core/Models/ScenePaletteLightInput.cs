@@ -26,20 +26,33 @@ public sealed class ScenePaletteLightInput
         SceneAttributeComponentType componentType, int firstComponent = 0, int componentCount = 1)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (!Enum.IsDefined(domain)) throw new ArgumentOutOfRangeException(nameof(domain));
+        if (!Enum.IsDefined(domain))
+        {
+            throw new ArgumentOutOfRangeException(nameof(domain));
+        }
+
         if (componentType is not (SceneAttributeComponentType.Int32 or SceneAttributeComponentType.Float32))
+        {
             throw new ArgumentOutOfRangeException(nameof(componentType),
                 "A palette light input reads Int32 or Float32 components.");
+        }
+
         if (domain == ScenePaletteLightInputDomain.PlacementFace && componentType != SceneAttributeComponentType.Int32)
+        {
             throw new ArgumentOutOfRangeException(nameof(componentType),
                 "A placement-face input reads Int32 components.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegative(firstComponent);
         var limit = domain == ScenePaletteLightInputDomain.Vertex
             ? MaximumVertexComponents
             : SceneAttributeStream.MaximumComponents;
         if (componentCount < 1 || firstComponent + componentCount > limit)
+        {
             throw new ArgumentOutOfRangeException(nameof(componentCount),
                 "The selected components exceed the input domain's component limit.");
+        }
+
         Name = name;
         Domain = domain;
         ComponentType = componentType;

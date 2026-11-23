@@ -12,7 +12,7 @@ public sealed class PcmDecodedMediaDecoderTests
     public async Task OriginalAudioOccurrenceMetadataAndTimingArePreserved()
     {
         using var stream = new PcmWaveTestStream(new byte[] { 0, 255, 128, 64 });
-        var source = new PcmStreamAudioSource(stream, 22050, 2, PcmSampleEncoding.Unsigned8, 4, leaveOpen: true);
+        var source = new PcmStreamAudioSource(stream, 22050, 2, PcmSampleEncoding.Unsigned8, 4, true);
         var coverage = new List<string> { "ADS revision 1 / PS2" };
         var labels = new List<string> { "left", "right" };
         var track = new DecodedMediaTrack("private-stream:A0", DecodedMediaKind.Audio, "ps2-adpcm", true,
@@ -210,8 +210,11 @@ public sealed class PcmDecodedMediaDecoderTests
                      new DecodedMediaTrackSelection("video", "pcm"),
                      new DecodedMediaTrackSelection(null, null)
                  })
+        {
             await Assert.ThrowsAsync<NotSupportedException>(() => decoder.SeekAsync(
                 new DecodedMediaSeekRequest(TimeSpan.Zero, selection), TestContext.Current.CancellationToken).AsTask());
+        }
+
         Assert.Equal(0, source.FramePosition);
         Assert.Equal(0, stream.ReadCalls);
         var sample = new float[1];
@@ -328,7 +331,8 @@ public sealed class PcmDecodedMediaDecoderTests
         await Assert.ThrowsAsync<ObjectDisposedException>(() =>
             decoder.ReadAudioAsync(new float[1], TestContext.Current.CancellationToken).AsTask());
         await Assert.ThrowsAsync<ObjectDisposedException>(() => decoder.SeekAsync(
-            new DecodedMediaSeekRequest(TimeSpan.Zero, decoder.Selection), TestContext.Current.CancellationToken).AsTask());
+                new DecodedMediaSeekRequest(TimeSpan.Zero, decoder.Selection), TestContext.Current.CancellationToken)
+            .AsTask());
 
         await decoder.DisposeAsync();
         await decoder.DisposeAsync();
@@ -391,7 +395,10 @@ public sealed class PcmDecodedMediaDecoderTests
         {
             events.Add("source");
             if (++attempts != 1)
+            {
                 return ValueTask.FromException(new InvalidOperationException("Source retirement was reentered."));
+            }
+
             reentrant = decoder!.DisposeAsync().AsTask();
             entered.SetResult();
             return new ValueTask(drain.Task);
@@ -453,6 +460,9 @@ public sealed class PcmDecodedMediaDecoderTests
     /// <param name="retire">The test-owned fault, drain or synchronous callback.</param>
     private sealed class RetirementAudioSource(Func<ValueTask> retire) : IAudioSource
     {
+        /// <summary>Counts any accidentally admitted read after retirement begins.</summary>
+        public int ReadCalls { get; private set; }
+
         /// <summary>The valid fixed sample rate used without reading any payload.</summary>
         public int SampleRate => 8000;
 
@@ -461,9 +471,6 @@ public sealed class PcmDecodedMediaDecoderTests
 
         /// <summary>The source advertises an empty sample sequence.</summary>
         public long? FrameCount => 0;
-
-        /// <summary>Counts any accidentally admitted read after retirement begins.</summary>
-        public int ReadCalls { get; private set; }
 
         /// <summary>Observes decoder admission without allocating or touching any external input.</summary>
         /// <param name="samples">The caller-owned bounded sample destination.</param>
@@ -477,7 +484,10 @@ public sealed class PcmDecodedMediaDecoderTests
 
         /// <summary>Lets each test independently observe source-retirement ordering and failures.</summary>
         /// <returns>The test-owned drain or fault.</returns>
-        public ValueTask DisposeAsync() => retire();
+        public ValueTask DisposeAsync()
+        {
+            return retire();
+        }
     }
 
     /// <summary>Lets a later prerequisite fail independently of source and earlier owner retirement.</summary>
@@ -486,6 +496,9 @@ public sealed class PcmDecodedMediaDecoderTests
     {
         /// <summary>Records or fails the requested explicit prerequisite retirement.</summary>
         /// <returns>The test-owned completion or failure.</returns>
-        public ValueTask DisposeAsync() => retire();
+        public ValueTask DisposeAsync()
+        {
+            return retire();
+        }
     }
 }

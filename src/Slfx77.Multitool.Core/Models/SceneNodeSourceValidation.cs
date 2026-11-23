@@ -26,25 +26,47 @@ internal static class SceneNodeSourceValidation
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
             if (!Enum.IsDefined(node.WorldComposition))
+            {
                 throw new InvalidDataException($"Node {index} has an undefined world-composition policy.");
+            }
+
             if (node.Granny2Transform is not null && node.WorldComposition != SceneWorldComposition.Standard)
-                throw new InvalidDataException($"Node {index} mixes Granny 2 frame arithmetic with another world-composition policy.");
+            {
+                throw new InvalidDataException(
+                    $"Node {index} mixes Granny 2 frame arithmetic with another world-composition policy.");
+            }
+
             if (node.LocalLinearTrs is not null && node.WorldComposition != SceneWorldComposition.Standard)
-                throw new InvalidDataException($"Node {index} mixes linear-slot components with another world-composition policy.");
+            {
+                throw new InvalidDataException(
+                    $"Node {index} mixes linear-slot components with another world-composition policy.");
+            }
+
             if (node.Role is { } role && !Enum.IsDefined(role))
+            {
                 throw new InvalidDataException($"Node {index} has an undefined source role.");
+            }
+
             if (requireLegacyInterpretation &&
                 (node.Role is not null and not SceneNodeRole.Transform ||
                  (!retainSourcePresentation && node.Billboard is not null)))
+            {
                 throw new InvalidDataException(
                     $"Node {index} requires explicit source-role or billboard lowering before legacy interpretation.");
+            }
+
             if (node.Billboard is not { } source ||
                 node.Presentation is not { Billboard: not SceneBillboardMode.None } presentation)
+            {
                 continue;
+            }
+
             if (!SceneNodePresentation.TryDeriveBillboard(source, document.SourceBasis, out var derived) ||
                 presentation.Billboard != derived)
+            {
                 throw new InvalidDataException(
                     $"Node {index} has a legacy billboard that does not agree with its exact source state.");
+            }
         }
     }
 }

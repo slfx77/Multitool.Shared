@@ -147,7 +147,11 @@ public sealed class ScenePngAdmissionTests
     {
         // One row of each standard filter exercises the full sample width without reconstructing any pixels.
         var filtered = new byte[5 * (rowBytes + 1)];
-        for (var row = 0; row < 5; row++) filtered[row * (rowBytes + 1)] = (byte)row;
+        for (var row = 0; row < 5; row++)
+        {
+            filtered[row * (rowBytes + 1)] = (byte)row;
+        }
+
         var valid = SixteenBitImage(2, 5, color, filtered);
         Assert.Equal(80L, ScenePngAdmission.Validate(valid, Budget, CancellationToken.None).Bytes);
 
@@ -188,10 +192,15 @@ public sealed class ScenePngAdmissionTests
             0 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new ArgumentOutOfRangeException(nameof(color))
         };
         var encoded = SixteenBitImage(1, 1, color, new byte[1 + channels * 2], new byte[keyBytes]);
-        if (valid) Assert.Equal(8L, ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None).Bytes);
+        if (valid)
+        {
+            Assert.Equal(8L, ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None).Bytes);
+        }
         else
+        {
             Assert.Throws<InvalidDataException>(() =>
                 ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None));
+        }
     }
 
     /// <summary>Checks the nonempty Adam7 passes at sixteen-bit precision and rejects a truncated final pass.</summary>
@@ -279,7 +288,11 @@ public sealed class ScenePngAdmissionTests
         header[9] = (byte)color;
         header[12] = interlace ? (byte)1 : (byte)0;
         ScenePngBuilder.Chunk(output, "IHDR", header);
-        if (transparency is not null) ScenePngBuilder.Chunk(output, "tRNS", transparency);
+        if (transparency is not null)
+        {
+            ScenePngBuilder.Chunk(output, "tRNS", transparency);
+        }
+
         ScenePngBuilder.Chunk(output, "IDAT", ScenePngBuilder.Deflate(filtered));
         ScenePngBuilder.Chunk(output, "IEND", []);
         return [.. output];

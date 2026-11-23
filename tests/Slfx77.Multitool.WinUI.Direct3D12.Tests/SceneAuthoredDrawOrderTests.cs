@@ -190,10 +190,7 @@ public sealed class SceneAuthoredDrawOrderTests
         }
         else
         {
-            Assert.Throws<InvalidOperationException>(() =>
-            {
-                order.GetInspectionIndices(0, pose.Instances.Count);
-            });
+            Assert.Throws<InvalidOperationException>(() => { order.GetInspectionIndices(0, pose.Instances.Count); });
         }
     }
 
@@ -251,7 +248,7 @@ public sealed class SceneAuthoredDrawOrderTests
 
         foreach (var reversed in new[] { false, true, false })
         {
-            var increasing = (sort == SceneDrawSort.FrontToBack) != reversed;
+            var increasing = sort == SceneDrawSort.FrontToBack != reversed;
             int[] visible = increasing ? [0, 1] : [1, 0];
             int[] candidates = increasing ? [0, 1, 2] : [2, 1, 0];
             AssertOrder(order, reversed, visible);
@@ -273,21 +270,9 @@ public sealed class SceneAuthoredDrawOrderTests
 
         foreach (var (first, count) in invalidRanges)
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() =>
-            {
-                order.GetInspectionIndices(first, count);
-            });
+            Assert.Throws<ArgumentOutOfRangeException>(() => { order.GetInspectionIndices(first, count); });
         }
     }
-
-    /// <summary>Retains independent source placement, material, alpha and optional presentation declarations.</summary>
-    /// <param name="Z">Source translation along the camera axis.</param>
-    /// <param name="Alpha">Portable alpha category.</param>
-    /// <param name="Order">Optional authored world ordering.</param>
-    /// <param name="Sky">Whether the node belongs to the background.</param>
-    /// <param name="Transmission">Portable PBR transmission fraction.</param>
-    private readonly record struct Draw(float Z, SceneAlphaMode Alpha = SceneAlphaMode.Opaque,
-        SourceDrawOrder? Order = null, bool Sky = false, float Transmission = 0);
 
     /// <summary>Creates separate meshes and materials with repeated labels so only source indices identify placements.</summary>
     /// <param name="draws">Declarations in original traversal order.</param>
@@ -309,7 +294,8 @@ public sealed class SceneAuthoredDrawOrderTests
             nodes.Add(new SceneNode("placement", Matrix4x4.CreateTranslation(0, 0, draw.Z), meshIndex: index,
                 presentation: draw.Sky ? new SceneNodePresentation(true) : null));
             meshes.Add(new SceneMesh("mesh", [new ScenePrimitive("surface", vertices, [0, 1, 2], index)]));
-            materials.Add(new SceneMaterial("surface", Vector4.One, alphaMode: draw.Alpha, unlit: draw.Transmission <= 0)
+            materials.Add(new SceneMaterial("surface", Vector4.One, alphaMode: draw.Alpha,
+                unlit: draw.Transmission <= 0)
             {
                 LightingModel = SceneLightingModel.MetallicRoughness,
                 TransmissionFactor = draw.Transmission,
@@ -352,7 +338,10 @@ public sealed class SceneAuthoredDrawOrderTests
         }
     }
 
-    /// <summary>Places a coherent camera on either side of ordinary fixtures; the deliberate far-out candidate remains clipped.</summary>
+    /// <summary>
+    ///     Places a coherent camera on either side of ordinary fixtures; the deliberate far-out candidate remains
+    ///     clipped.
+    /// </summary>
     /// <param name="reversed">Whether the eye and forward direction observe from positive Z.</param>
     /// <returns>A real orthographic camera with finite clipping planes.</returns>
     private static CameraFrame Camera(bool reversed)
@@ -369,4 +358,17 @@ public sealed class SceneAuthoredDrawOrderTests
     {
         return new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero);
     }
+
+    /// <summary>Retains independent source placement, material, alpha and optional presentation declarations.</summary>
+    /// <param name="Z">Source translation along the camera axis.</param>
+    /// <param name="Alpha">Portable alpha category.</param>
+    /// <param name="Order">Optional authored world ordering.</param>
+    /// <param name="Sky">Whether the node belongs to the background.</param>
+    /// <param name="Transmission">Portable PBR transmission fraction.</param>
+    private readonly record struct Draw(
+        float Z,
+        SceneAlphaMode Alpha = SceneAlphaMode.Opaque,
+        SourceDrawOrder? Order = null,
+        bool Sky = false,
+        float Transmission = 0);
 }

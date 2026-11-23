@@ -61,7 +61,11 @@ public sealed record SceneMaterialLayerSample
     public static SceneMaterialLayerSample Constant(Vector4 value, SceneColorSpace space)
     {
         SceneBlendTerm.ValidateColor(value, nameof(value));
-        if (!Enum.IsDefined(space)) throw new ArgumentOutOfRangeException(nameof(space));
+        if (!Enum.IsDefined(space))
+        {
+            throw new ArgumentOutOfRangeException(nameof(space));
+        }
+
         return new SceneMaterialLayerSample(null, null, value, space);
     }
 
@@ -71,7 +75,11 @@ public sealed record SceneMaterialLayerSample
     /// <exception cref="ArgumentOutOfRangeException">The mapped binding is intrinsically invalid.</exception>
     internal SceneMaterialLayerSample MapBinding(Func<SceneTextureBinding, SceneTextureBinding> map)
     {
-        if (Binding is not { } binding) return this;
+        if (Binding is not { } binding)
+        {
+            return this;
+        }
+
         var mapped = map(binding);
         SceneMaterialLayerStackValidation.RequireBinding(mapped, nameof(map));
         return this with { Binding = mapped };

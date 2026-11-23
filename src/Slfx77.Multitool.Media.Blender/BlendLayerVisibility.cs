@@ -44,15 +44,23 @@ internal static class BlendLayerVisibility
         var shown = new bool[count];
         Array.Fill(shown, true);
         var sets = document.LayerSets;
-        if (sets.Count == 0) return shown;
+        if (sets.Count == 0)
+        {
+            return shown;
+        }
+
         var parents = new int[count];
         Array.Fill(parents, -1);
         for (var index = 0; index < count; index++)
         {
             token.ThrowIfCancellationRequested();
             foreach (var child in document.Nodes[index].Children)
+            {
                 if ((uint)child < (uint)count && parents[child] < 0)
+                {
                     parents[child] = index;
+                }
+            }
         }
 
         var membership = new List<int>?[count];
@@ -61,15 +69,26 @@ internal static class BlendLayerVisibility
             token.ThrowIfCancellationRequested();
             foreach (var member in sets[set].Members)
             {
-                if ((uint)member >= (uint)count) continue;
+                if ((uint)member >= (uint)count)
+                {
+                    continue;
+                }
+
                 var owners = membership[member] ??= new List<int>();
-                if (!owners.Contains(set)) owners.Add(set);
+                if (!owners.Contains(set))
+                {
+                    owners.Add(set);
+                }
             }
         }
 
         var enclosing = Enclosing(sets, parents, membership);
         var linked = new int[sets.Count];
-        for (var set = 0; set < sets.Count; set++) linked[set] = LinkedUnder(set, enclosing, token);
+        for (var set = 0; set < sets.Count; set++)
+        {
+            linked[set] = LinkedUnder(set, enclosing, token);
+        }
+
         var effective = new bool[sets.Count];
         for (var set = 0; set < sets.Count; set++)
         {
@@ -77,16 +96,27 @@ internal static class BlendLayerVisibility
             var visible = true;
             var steps = 0;
             for (var current = set; current >= 0 && visible && steps <= sets.Count; current = linked[current], steps++)
+            {
                 visible = Selected(sets[current], selection);
+            }
+
             effective[set] = visible;
         }
 
         for (var node = 0; node < count; node++)
         {
             token.ThrowIfCancellationRequested();
-            if (Nearest(node, parents, membership) is not { } owners) continue;
+            if (Nearest(node, parents, membership) is not { } owners)
+            {
+                continue;
+            }
+
             var any = false;
-            foreach (var owner in owners) any |= effective[owner];
+            foreach (var owner in owners)
+            {
+                any |= effective[owner];
+            }
+
             shown[node] = any;
         }
 
@@ -99,10 +129,19 @@ internal static class BlendLayerVisibility
     /// <returns>For Explicit, whether its identity is selected; otherwise its default choice.</returns>
     private static bool Selected(SceneLayerSet set, ModelLayerSelection selection)
     {
-        if (selection.Mode != ModelLayerSelectionMode.Explicit) return set.DefaultOn;
+        if (selection.Mode != ModelLayerSelectionMode.Explicit)
+        {
+            return set.DefaultOn;
+        }
+
         foreach (var id in selection.Ids)
+        {
             if (string.Equals(id, set.Id, StringComparison.Ordinal))
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 
@@ -118,17 +157,27 @@ internal static class BlendLayerVisibility
         {
             enclosing[set] = -1;
             var members = sets[set].Members;
-            if (members.Count == 0 || (uint)members[0] >= (uint)parents.Length) continue;
+            if (members.Count == 0 || (uint)members[0] >= (uint)parents.Length)
+            {
+                continue;
+            }
+
             var parent = parents[members[0]];
             for (var steps = 0; parent >= 0 && steps <= parents.Length && enclosing[set] < 0; steps++)
             {
                 if (membership[parent] is { } owners)
+                {
                     foreach (var owner in owners)
                     {
-                        if (owner == set) continue;
+                        if (owner == set)
+                        {
+                            continue;
+                        }
+
                         enclosing[set] = owner;
                         break;
                     }
+                }
 
                 parent = parents[parent];
             }
@@ -171,7 +220,11 @@ internal static class BlendLayerVisibility
         var index = node;
         for (var steps = 0; index >= 0 && steps <= parents.Length; steps++)
         {
-            if (membership[index] is { } owners) return owners;
+            if (membership[index] is { } owners)
+            {
+                return owners;
+            }
+
             index = parents[index];
         }
 

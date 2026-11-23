@@ -36,7 +36,10 @@ internal static class BlenderRun
     {
         var path = Path.Combine(AppContext.BaseDirectory, "blender", "import_model.py");
         if (!File.Exists(path))
+        {
             throw new FileNotFoundException("The Blender import script was not found beside the application.", path);
+        }
+
         return path;
     }
 
@@ -73,8 +76,11 @@ internal static class BlenderRun
         ArgumentException.ThrowIfNullOrWhiteSpace(packagePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(stagedOutputPath);
         if (environment.ExecutablePath is not { } executable)
+        {
             throw new InvalidOperationException(
                 "Blender was not located; run with --blender or save its path in the shared external-tools settings.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var script = ResolveScriptPath();
         var startInfo = new ProcessStartInfo(executable)
@@ -85,13 +91,19 @@ internal static class BlenderRun
             RedirectStandardOutput = true
         };
         foreach (var argument in BuildArguments(script, packagePath, stagedOutputPath))
+        {
             startInfo.ArgumentList.Add(argument);
+        }
+
         var result = await MediaProcessRunner.RunOwnedDiagnosticsAsync(startInfo,
             executionLimits: environment.ExecutionLimits, diagnosticName: DiagnosticName,
             cancellationToken: cancellationToken).ConfigureAwait(false);
         if (result.ExitCode != 0)
+        {
             throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture,
                 $"Blender exited with code {result.ExitCode}. {Tail(result.StandardError)}"));
+        }
+
         return new BlenderRunResult(result.StandardError, result.StandardOutputText,
             result.MemoryUsage);
     }

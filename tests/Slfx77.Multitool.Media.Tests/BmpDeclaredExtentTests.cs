@@ -30,8 +30,15 @@ public sealed class BmpDeclaredExtentTests
         Assert.InRange(source.BytesRead, bitmap.Length, 64 * 1024);
         Assert.True(source.CanRead);
         Assert.Equal(original, bytes);
-        if (operation == "decode") Assert.Equal(3, source.Position);
-        if (operation == "alpha") Assert.Equal(bytes.Length, source.Position);
+        if (operation == "decode")
+        {
+            Assert.Equal(3, source.Position);
+        }
+
+        if (operation == "alpha")
+        {
+            Assert.Equal(bytes.Length, source.Position);
+        }
 
         // Also make any tail read fail, instead of allowing the codec to treat it as harmless zero padding.
         using var bounded = new ImageFrameBoundaryTestStream([.. bytes, 0xA5, 0xA5, 0xA5], bytes.Length);
@@ -73,7 +80,8 @@ public sealed class BmpDeclaredExtentTests
             Read(source, operation, TestContext.Current.CancellationToken);
             Assert.True(source.CanRead);
             using var truncated = new MemoryStream(bitmap[..^4], false);
-            Assert.Throws<InvalidDataException>(() => Read(truncated, operation, TestContext.Current.CancellationToken));
+            Assert.Throws<InvalidDataException>(() =>
+                Read(truncated, operation, TestContext.Current.CancellationToken));
             Assert.True(truncated.CanRead);
         }
     }
@@ -98,7 +106,8 @@ public sealed class BmpDeclaredExtentTests
     {
         foreach (var operation in new[] { "normalize", "decode", "alpha" })
         {
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            using var cancellation =
+                CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
             using var source = new ImageFrameBoundaryTestStream(Bitmap(), afterRead: cancellation.Cancel);
             var error = Assert.ThrowsAny<OperationCanceledException>(() => Read(source, operation, cancellation.Token));
             Assert.Equal(cancellation.Token, error.CancellationToken);
@@ -116,6 +125,7 @@ public sealed class BmpDeclaredExtentTests
             Assert.False(facts.HasSoftAlpha);
             return;
         }
+
         if (operation == "decode")
         {
             var image = ImageFrameDecoder.DecodeFirstFrame(source, "BMP", true, false, token);
@@ -124,6 +134,7 @@ public sealed class BmpDeclaredExtentTests
             Assert.Equal(new byte[] { 203, 29, 47, 255, 31, 71, 193, 255 }, image.Pixels.ToArray());
             return;
         }
+
         using var normalized = Image.Load<Rgba32>(PngExporter.EnsurePng(source, token));
         Assert.Equal(2, normalized.Width);
         Assert.Equal(1, normalized.Height);

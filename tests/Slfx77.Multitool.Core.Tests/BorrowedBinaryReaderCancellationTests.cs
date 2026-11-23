@@ -101,7 +101,13 @@ public sealed class BorrowedBinaryReaderCancellationTests
     {
         var reader = new BorrowedBinaryReader(source, cancellation.Token).Slice(6, 7).Slice(2, 3);
         cancellation.Cancel();
-        if (slice) reader.Slice(0, 1);
-        else reader.Read(0, destination);
+        if (slice)
+        {
+            reader.Slice(0, 1);
+        }
+        else
+        {
+            reader.Read(0, destination);
+        }
     }
 }

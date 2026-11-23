@@ -34,20 +34,38 @@ public static class WorldScenePlacementName
     {
         instanceId = 0;
         ordinal = 0;
-        if (name is null || name.Length < 18 || name[16] != '#') return false;
+        if (name is null || name.Length < 18 || name[16] != '#')
+        {
+            return false;
+        }
+
         for (var index = 0; index < 16; index++)
         {
-            if (name[index] is not (>= '0' and <= '9' or >= 'A' and <= 'F')) return false;
+            if (name[index] is not (>= '0' and <= '9' or >= 'A' and <= 'F'))
+            {
+                return false;
+            }
         }
 
         var digits = name.AsSpan(17);
-        if (digits.Length is 0 or > 10 || (digits.Length > 1 && digits[0] == '0')) return false;
-        foreach (var digit in digits)
+        if (digits.Length is 0 or > 10 || (digits.Length > 1 && digits[0] == '0'))
         {
-            if (digit is < '0' or > '9') return false;
+            return false;
         }
 
-        if (!int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out ordinal)) return false;
+        foreach (var digit in digits)
+        {
+            if (digit is < '0' or > '9')
+            {
+                return false;
+            }
+        }
+
+        if (!int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out ordinal))
+        {
+            return false;
+        }
+
         instanceId = ulong.Parse(name.AsSpan(0, 16), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
         return true;
     }

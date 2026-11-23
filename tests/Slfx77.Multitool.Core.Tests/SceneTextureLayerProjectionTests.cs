@@ -41,7 +41,9 @@ public sealed class SceneTextureLayerProjectionTests
             SceneBlendTerm.Zero, clamp: false);
         Assert.True(SceneTextureLayerProjection.TryCreate(Layer(color, alpha), 15, out var projection));
         for (var component = 0; component < 4; component++)
+        {
             Assert.Equal(new SceneTextureLayerComponentProjection(true, 1), projection.GetComponent(component));
+        }
     }
 
     /// <summary>Products preserve tiny and large Float32 coefficients in binary64 before curve conversion.</summary>

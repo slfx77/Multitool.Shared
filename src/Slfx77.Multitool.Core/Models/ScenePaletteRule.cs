@@ -20,9 +20,16 @@ public sealed class ScenePaletteRule
     public ScenePaletteRule(string id, SceneValueProvenance provenance, string? evidence = null)
     {
         var characters = ScenePaletteValidation.Text(id, nameof(id), MaximumIdCharacters);
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         if (evidence is not null)
+        {
             characters += ScenePaletteValidation.Text(evidence, nameof(evidence), MaximumEvidenceCharacters);
+        }
+
         Id = id;
         Provenance = provenance;
         Evidence = evidence;

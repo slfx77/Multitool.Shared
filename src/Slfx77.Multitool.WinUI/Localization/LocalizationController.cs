@@ -12,6 +12,7 @@ public sealed class LocalizationController : IDisposable
 {
     private static readonly DependencyProperty BindingsProperty = DependencyProperty.RegisterAttached(
         "DisplayBindings", typeof(object), typeof(Localization), new PropertyMetadata(null));
+
     private readonly List<WeakReference<DisplayBinding>> _bindings = [];
     private readonly string[] _resourcePropertyKeys;
 
@@ -34,12 +35,21 @@ public sealed class LocalizationController : IDisposable
     /// <summary>Detaches all surviving observers after the window has drained its source and settings work.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         Language.Changed -= OnLanguageChanged;
         foreach (var weak in _bindings)
+        {
             if (weak.TryGetTarget(out var binding))
+            {
                 binding.Detach();
+            }
+        }
+
         _bindings.Clear();
     }
 
@@ -117,7 +127,10 @@ public sealed class LocalizationController : IDisposable
         ArgumentNullException.ThrowIfNull(property);
         Localization.ClearPending(target, property);
         if (GetTargetBindings(target, false) is { } properties && properties.TryGetValue(property, out var binding))
+        {
             binding.Clear();
+        }
+
         target.SetValue(property, value);
     }
 
@@ -147,12 +160,20 @@ public sealed class LocalizationController : IDisposable
             as ConditionalWeakTable<LocalizationController, Dictionary<DependencyProperty, DisplayBinding>>;
         if (owners is null)
         {
-            if (!create) return null;
+            if (!create)
+            {
+                return null;
+            }
+
             owners = new ConditionalWeakTable<LocalizationController, Dictionary<DependencyProperty, DisplayBinding>>();
             target.SetValue(BindingsProperty, owners);
         }
 
-        if (create) return owners.GetOrCreateValue(this);
+        if (create)
+        {
+            return owners.GetOrCreateValue(this);
+        }
+
         return owners.TryGetValue(this, out var properties) ? properties : null;
     }
 
@@ -200,7 +221,10 @@ public sealed class LocalizationController : IDisposable
         {
             var separator = pair.IndexOf('=');
             if (separator <= 0 || separator == pair.Length - 1)
+            {
                 throw new ArgumentException("A display binding requires Property=Resource.", nameof(declarations));
+            }
+
             bind(DisplayProperty.Resolve(target, pair[..separator]), pair[(separator + 1)..]);
         }
     }
@@ -212,8 +236,12 @@ public sealed class LocalizationController : IDisposable
     {
         var prefix = uid + ".";
         foreach (var key in _resourcePropertyKeys)
+        {
             if (key.StartsWith(prefix, StringComparison.Ordinal))
+            {
                 Bind(target, DisplayProperty.Resolve(target, key[prefix.Length..]), key);
+            }
+        }
     }
 
     /// <summary>Refreshes live properties from one immutable catalog snapshot and prunes collected controls.</summary>
@@ -223,7 +251,11 @@ public sealed class LocalizationController : IDisposable
     {
         var catalog = Language.Catalog;
         for (var index = _bindings.Count - 1; index >= 0; index--)
+        {
             if (!_bindings[index].TryGetTarget(out var binding) || !binding.Apply(catalog))
+            {
                 _bindings.RemoveAt(index);
+            }
+        }
     }
 }

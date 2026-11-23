@@ -174,7 +174,10 @@ public sealed class ModelGltfCarrierTests
             var plan = ModelGltfLayers.Plan(source, selection, TestContext.Current.CancellationToken);
             Assert.True(plan.IsSupported);
             var graph = Graph();
-            for (var index = 0; index < plan.Scenes.Count; index++) graph.UseScene(index);
+            for (var index = 0; index < plan.Scenes.Count; index++)
+            {
+                graph.UseScene(index);
+            }
 
             ModelGltfCarriers.Apply(graph, source, plan.Fidelity, plan, TestContext.Current.CancellationToken);
 

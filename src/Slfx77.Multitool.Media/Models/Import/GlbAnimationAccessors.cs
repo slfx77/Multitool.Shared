@@ -18,7 +18,10 @@ internal static class GlbAnimationAccessors
     {
         if (!sampler.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Number ||
             !value.TryGetInt32(out var index) || (uint)index >= (uint)context.Model.LogicalAccessors.Count)
+        {
             throw new InvalidDataException($"The glTF animation {name} accessor is invalid.");
+        }
+
         return context.Model.LogicalAccessors[index];
     }
 
@@ -31,8 +34,11 @@ internal static class GlbAnimationAccessors
     {
         if (accessor.Dimensions != DimensionType.SCALAR || accessor.Encoding != EncodingType.FLOAT ||
             accessor.Normalized || accessor.Count == 0)
+        {
             throw new InvalidDataException(
                 "glTF animation inputs require nonempty, non-normalized FLOAT SCALAR accessors.");
+        }
+
         context.Budget.Add(checked(accessor.Count * 8L));
         var source = accessor.AsScalarArray();
         var result = new float[source.Count];
@@ -41,8 +47,11 @@ internal static class GlbAnimationAccessors
             context.Check(index);
             var value = source[index];
             if (!float.IsFinite(value) || value < 0 || (index > 0 && value <= result[index - 1]))
+            {
                 throw new InvalidDataException(
                     "glTF animation input times must be finite, nonnegative and strictly increasing.");
+            }
+
             result[index] = value;
         }
 
@@ -67,8 +76,11 @@ internal static class GlbAnimationAccessors
             accessor.Encoding is not (EncodingType.FLOAT or EncodingType.BYTE or EncodingType.UNSIGNED_BYTE or
                 EncodingType.SHORT or EncodingType.UNSIGNED_SHORT or EncodingType.UNSIGNED_INT) ||
             (accessor.Normalized && accessor.Encoding is EncodingType.FLOAT or EncodingType.UNSIGNED_INT))
+        {
             throw new InvalidDataException(
                 "The glTF property output accessor has an incompatible shape, count or component encoding.");
+        }
+
         context.Budget.Add(checked(count * (long)width * 8));
         var result = new float[checked(count * width)];
         var scalar = width == 1 ? accessor.AsScalarArray() : null;
@@ -79,7 +91,10 @@ internal static class GlbAnimationAccessors
         {
             context.Check(index);
             var offset = index * width;
-            if (scalar is not null) result[offset] = scalar[index];
+            if (scalar is not null)
+            {
+                result[offset] = scalar[index];
+            }
             else if (vector2 is not null)
             {
                 var value = vector2[index];
@@ -103,8 +118,12 @@ internal static class GlbAnimationAccessors
             }
 
             for (var component = 0; component < width; component++)
+            {
                 if (!float.IsFinite(result[offset + component]))
+                {
                     throw new InvalidDataException("glTF property animation values and tangents must be finite.");
+                }
+            }
         }
 
         return result;

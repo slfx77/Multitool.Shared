@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>Validates and borrows the complete channel prefix before DFF geometry morph data.</summary>
 /// <remarks>
-/// The prefix contains a sixteen-byte header, optional twelve-byte surface properties, optional
-/// RGBA colors, complete UV arrays, and eight-byte triangles. The suffix remains uninterpreted.
+///     The prefix contains a sixteen-byte header, optional twelve-byte surface properties, optional
+///     RGBA colors, complete UV arrays, and eight-byte triangles. The suffix remains uninterpreted.
 /// </remarks>
 public static class RenderWareGeometryPrefixReader
 {
@@ -22,10 +22,10 @@ public static class RenderWareGeometryPrefixReader
     /// <returns>Whether the complete selected prefix fits and its vertex and triangle counts fit signed integers.</returns>
     /// <exception cref="OperationCanceledException">Cancellation was requested before publication.</exception>
     /// <remarks>
-    /// Validation takes constant time and auxiliary space and allocates nothing. Zero counts are
-    /// valid. Flags, morph counts, float values, references and suffix bytes receive no semantic
-    /// validation. Version selection and native-format admission remain caller policies. The caller
-    /// owns the bytes and must keep them unchanged during validation and subsequent view access.
+    ///     Validation takes constant time and auxiliary space and allocates nothing. Zero counts are
+    ///     valid. Flags, morph counts, float values, references and suffix bytes receive no semantic
+    ///     validation. Version selection and native-format admission remain caller policies. The caller
+    ///     owns the bytes and must keep them unchanged during validation and subsequent view access.
     /// </remarks>
     public static bool TryRead(ReadOnlySpan<byte> availableBody, RenderWareGeometryPrefixLayout layout,
         out RenderWareGeometryPrefixView view, CancellationToken cancellationToken = default)
@@ -53,6 +53,7 @@ public static class RenderWareGeometryPrefixReader
             {
                 return false;
             }
+
             remaining -= 12;
         }
 
@@ -62,6 +63,7 @@ public static class RenderWareGeometryPrefixReader
             {
                 return false;
             }
+
             remaining -= vertexCount * 4;
         }
 
@@ -71,11 +73,13 @@ public static class RenderWareGeometryPrefixReader
         {
             return false;
         }
+
         remaining -= (int)(uvBytesPerSet * layout.UvSetCount);
         if (triangleCount > remaining / 8)
         {
             return false;
         }
+
         remaining -= triangleCount * 8;
 
         cancellationToken.ThrowIfCancellationRequested();

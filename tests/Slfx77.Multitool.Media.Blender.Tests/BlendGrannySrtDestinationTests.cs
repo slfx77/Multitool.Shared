@@ -6,7 +6,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Checks actual emitted matrix controls and analytic destination certificates without a native sample-fit oracle.</summary>
+/// <summary>
+///     Checks actual emitted matrix controls and analytic destination certificates without a native sample-fit
+///     oracle.
+/// </summary>
 public sealed class BlendGrannySrtDestinationTests
 {
     /// <summary>Production lowering and its certificate expose identical buffers, finite runtime hulls and separate losses.</summary>
@@ -33,13 +36,15 @@ public sealed class BlendGrannySrtDestinationTests
             Assert.Equal(expected, result.RuntimeLocalEnvelope.Components[lane].Low);
             Assert.Equal(expected, result.RuntimeLocalEnvelope.Components[lane].High);
         }
+
         foreach (var time in new[] { 0f, .125f, .5f, .875f, 1f })
         {
             var original = curve.MatrixTrack!.GrannySrt!.Sample(time, token).M41;
             Assert.InRange(original, result.SourceRuntimeLocalEnvelope.Components[12].Low,
                 result.SourceRuntimeLocalEnvelope.Components[12].High);
             var value = NativeValue(result, time, 12);
-            Assert.InRange(value, result.RuntimeLocalEnvelope.Components[12].Low, result.RuntimeLocalEnvelope.Components[12].High);
+            Assert.InRange(value, result.RuntimeLocalEnvelope.Components[12].Low,
+                result.RuntimeLocalEnvelope.Components[12].High);
             Assert.InRange(Math.Abs(original - (double)value), 0, result.CompleteAbsoluteLocalError);
         }
     }
@@ -62,7 +67,10 @@ public sealed class BlendGrannySrtDestinationTests
         Assert.InRange(Math.Abs(NativeValue(result, .375f, 12) - .375), 0, result.EvaluationAbsoluteError);
     }
 
-    /// <summary>A bowed cubic outside the destination allowance refuses without changing source controls or relaxing the source budget.</summary>
+    /// <summary>
+    ///     A bowed cubic outside the destination allowance refuses without changing source controls or relaxing the
+    ///     source budget.
+    /// </summary>
     [Fact]
     public void NonlinearCubicOutsideSeparateAllowanceRefusesAtomically()
     {
@@ -92,7 +100,8 @@ public sealed class BlendGrannySrtDestinationTests
     }
 
     /// <summary>Declared arithmetic bounds cover both allowed Float32 schedules at cancellation-sensitive magnitudes.</summary>
-    /// <param name="left">Left stored value.</param><param name="right">Right stored value.</param>
+    /// <param name="left">Left stored value.</param>
+    /// <param name="right">Right stored value.</param>
     /// <param name="duration">Exactly represented frame duration.</param>
     [Theory]
     [InlineData(-100000000f, 100000000f, 32f)]
@@ -117,8 +126,10 @@ public sealed class BlendGrannySrtDestinationTests
     [Fact]
     public void UnsafeArithmeticAndCanceledPreparationRefuse()
     {
-        Assert.Throws<NotSupportedException>(() => BlendGrannySrtDestinationArithmetic.Linear(0, 1, 32d * float.Epsilon));
-        Assert.Throws<NotSupportedException>(() => BlendGrannySrtDestinationArithmetic.Linear(1, 1, 32d * float.Epsilon));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendGrannySrtDestinationArithmetic.Linear(0, 1, 32d * float.Epsilon));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendGrannySrtDestinationArithmetic.Linear(1, 1, 32d * float.Epsilon));
         Assert.Throws<NotSupportedException>(() => BlendGrannySrtDestinationArithmetic.Linear(-float.MaxValue,
             float.MaxValue, 32));
         Assert.Throws<OperationCanceledException>(() => BlendGrannySrtDestinationCertificate.Prepare(Source(),
@@ -151,11 +162,13 @@ public sealed class BlendGrannySrtDestinationTests
     [Fact]
     public void SubnormalStepValueRetainsExplicitFlushBound()
     {
-        var result = BlendGrannySrtDestinationCertificate.Prepare(Source(), [0, 1], Matrices([float.Epsilon, float.Epsilon]),
+        var result = BlendGrannySrtDestinationCertificate.Prepare(Source(), [0, 1],
+            Matrices([float.Epsilon, float.Epsilon]),
             SceneInterpolation.Step, null, 0, TestContext.Current.CancellationToken);
         Assert.Equal(BlendGrannySrtDestinationArithmetic.MinimumNormal, result.EvaluationAbsoluteError);
         Assert.Equal(float.Epsilon, result.Values[12]);
-        Assert.InRange(0d, result.RuntimeLocalEnvelope.Components[12].Low, result.RuntimeLocalEnvelope.Components[12].High);
+        Assert.InRange(0d, result.RuntimeLocalEnvelope.Components[12].Low,
+            result.RuntimeLocalEnvelope.Components[12].High);
         Assert.Equal(1, result.RuntimeLocalEnvelope.Components[15].Low);
         Assert.Equal(1, result.RuntimeLocalEnvelope.Components[15].High);
     }
@@ -229,9 +242,11 @@ public sealed class BlendGrannySrtDestinationTests
     }
 
     /// <summary>Obtains an independent source certificate for focused post-clock arithmetic fixtures.</summary>
-    private static SceneGranny1SrtComponentConversionResult Source() =>
-        BlendAnimationGrannySrtCurves.Source(Curve(new SceneGrannyCurve(0, 3, [0], [0, 0, 0])),
+    private static SceneGranny1SrtComponentConversionResult Source()
+    {
+        return BlendAnimationGrannySrtCurves.Source(Curve(new SceneGrannyCurve(0, 3, [0], [0, 0, 0])),
             TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Builds complete affine keys without relying on the production curve packing routine.</summary>
     private static float[] Matrices(IReadOnlyList<float> translations)
@@ -242,6 +257,7 @@ public sealed class BlendGrannySrtDestinationTests
             result[key * 16] = result[key * 16 + 5] = result[key * 16 + 10] = result[key * 16 + 15] = 1;
             result[key * 16 + 12] = translations[key];
         }
+
         return result;
     }
 
@@ -261,9 +277,17 @@ public sealed class BlendGrannySrtDestinationTests
     private static float NativeValue(BlendGrannySrtDestinationResult result, float seconds, int lane)
     {
         var key = 0;
-        while (key + 1 < result.Times.Count && seconds >= result.Times[key + 1]) key++;
+        while (key + 1 < result.Times.Count && seconds >= result.Times[key + 1])
+        {
+            key++;
+        }
+
         var left = result.Values[key * 16 + lane];
-        if (key + 1 == result.Times.Count || result.SegmentInterpolations[key] == SceneInterpolation.Step) return left;
+        if (key + 1 == result.Times.Count || result.SegmentInterpolations[key] == SceneInterpolation.Step)
+        {
+            return left;
+        }
+
         var frame = seconds * 32;
         var time = frame - result.Times[key] * 32;
         var duration = result.Times[key + 1] * 32 - result.Times[key] * 32;

@@ -18,21 +18,33 @@ internal static class SceneImageSourceValidation
             if (image.Source is { } source)
             {
                 if (source.PaletteIndex is { } palette && (uint)palette >= (uint)document.Palettes.Count)
+                {
                     throw new InvalidDataException("An image refers outside the model palette domain.");
+                }
+
                 if (requireLegacyInterpretation)
+                {
                     throw new InvalidDataException(
                         "Source images require explicit model-writer lowering before legacy scene interpretation.");
+                }
+
                 hasDerivations |= source.Derivation is not null;
             }
             else
             {
                 if (!image.HasPngSignature())
+                {
                     throw new InvalidDataException("This scene increment requires encoded PNG images.");
+                }
+
                 image.ValidateMipLevels(cancellationToken);
             }
         }
 
-        if (hasDerivations) ValidateDerivations(document.Images, cancellationToken);
+        if (hasDerivations)
+        {
+            ValidateDerivations(document.Images, cancellationToken);
+        }
     }
 
     /// <summary>Walks exact input occurrences with bounded stack depth and no recursive call chain or copied edge graph.</summary>
@@ -46,7 +58,11 @@ internal static class SceneImageSourceValidation
         for (var root = 0; root < images.Count; root++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (states[root] != 0) continue;
+            if (states[root] != 0)
+            {
+                continue;
+            }
+
             states[root] = 1;
             frames.Push((root, 0));
             while (frames.TryPop(out var frame))
@@ -61,10 +77,16 @@ internal static class SceneImageSourceValidation
 
                 var target = inputs[frame.Input];
                 if ((uint)target >= (uint)images.Count)
+                {
                     throw new InvalidDataException("An image derivation refers outside the model image domain.");
+                }
+
                 frames.Push((frame.Image, frame.Input + 1));
                 if (states[target] == 1)
+                {
                     throw new InvalidDataException("The image derivation graph contains a cycle.");
+                }
+
                 if (states[target] == 0)
                 {
                     states[target] = 1;

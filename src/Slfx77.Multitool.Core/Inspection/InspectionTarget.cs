@@ -18,7 +18,10 @@ public sealed class InspectionTarget : IEquatable<InspectionTarget>
     {
         ArgumentNullException.ThrowIfNull(domain);
         if ((uint)occurrenceIndex >= (uint)domain.TargetCount)
+        {
             throw new ArgumentOutOfRangeException(nameof(occurrenceIndex));
+        }
+
         Domain = domain;
         OccurrenceIndex = occurrenceIndex;
     }

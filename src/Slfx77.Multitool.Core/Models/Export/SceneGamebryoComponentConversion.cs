@@ -78,12 +78,17 @@ public static class SceneGamebryoComponentConversion
             {
                 for (var point = 0; point < 4; point++)
                 for (var component = 0; component < 4; component++)
+                {
                     controls[point * 4 + component] = Bounds.Exact(track.Values[component]);
+                }
             }
             else
             {
                 SceneGamebryoSegments.GetCubicBezierSpan(track, span, centers, errors, cancellationToken);
-                for (var index = 0; index < 16; index++) controls[index] = Bounds.Around(centers[index], errors[index]);
+                for (var index = 0; index < 16; index++)
+                {
+                    controls[index] = Bounds.Around(centers[index], errors[index]);
+                }
             }
 
             var result = Visit(controls, combinedError, 0, ref nodes, cancellationToken);
@@ -94,8 +99,11 @@ public static class SceneGamebryoComponentConversion
         var normalizedDegrees = Up(Up(SceneGamebryoSegments.NormalizedRoundingErrorRadians * 180) / Down(Math.PI));
         var degrees = Up(AngularDegrees(combinedError, minimum) + normalizedDegrees);
         if (!double.IsFinite(degrees) || degrees > MaximumAngularErrorDegrees)
+        {
             throw new NotSupportedException(
                 "Gamebryo source and component conversion exceed the 0.1-degree angular allowance.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return (track.Times.Count, minimum, maximum, coefficientError, degrees);
     }
@@ -124,7 +132,9 @@ public static class SceneGamebryoComponentConversion
             cancellationToken.ThrowIfCancellationRequested();
             times[key] = track.Times[key];
             for (var component = 0; component < 4; component++)
+            {
                 values[singleton ? component : key * 12 + 4 + component] = track.Values[key * 4 + component];
+            }
         }
 
         Span<double> centers = stackalloc double[16];
@@ -151,38 +161,60 @@ public static class SceneGamebryoComponentConversion
     {
         ArgumentNullException.ThrowIfNull(track);
         if (track.Clock is not null || track.Interpolation != SceneInterpolation.GamebryoCounterWarpedNlerp)
+        {
             throw new NotSupportedException(
                 "Gamebryo component conversion requires an unclocked counter-warped rotation policy.");
+        }
+
         if (track.Times.Count > MaximumKeys)
+        {
             throw new NotSupportedException("Gamebryo component conversion exceeds its source-key bound.");
+        }
+
         if (track.NodeIndex < 0 || track.Property != SceneTransformProperty.Rotation ||
             track.State != SceneAnimationChannelState.Keyed || track.Times.Count == 0 || track.Spline is not null ||
             track.TbcParameters is not null || track.TbcEndpoints is not null ||
             track.GamebryoSquadPolicy is not null ||
             (long)track.Times.Count * 4 != track.Values.Count)
+        {
             throw new InvalidDataException(
                 "Gamebryo component conversion requires complete ordinary keyed quaternion components.");
+        }
+
         for (var key = 0; key < track.Times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
             if (!float.IsFinite(track.Times[key]) || (key > 0 && track.Times[key] <= track.Times[key - 1]))
+            {
                 throw new InvalidDataException("Gamebryo source times must be finite and strictly increasing.");
+            }
+
             ValidateKey(track.Values, key * 4);
         }
 
         if (track.StaticValue is not null)
         {
             if (track.StaticValue.Count != 4)
+            {
                 throw new InvalidDataException("A keyed rotation fallback requires four components.");
+            }
+
             var squared = 0d;
             for (var component = 0; component < 4; component++)
             {
                 var value = track.StaticValue[component];
-                if (!float.IsFinite(value)) throw new InvalidDataException("A keyed rotation fallback must be finite.");
+                if (!float.IsFinite(value))
+                {
+                    throw new InvalidDataException("A keyed rotation fallback must be finite.");
+                }
+
                 squared += (double)value * value;
             }
 
-            if (squared == 0) throw new InvalidDataException("A keyed rotation fallback must be nonzero.");
+            if (squared == 0)
+            {
+                throw new InvalidDataException("A keyed rotation fallback must be nonzero.");
+            }
         }
 
         token.ThrowIfCancellationRequested();
@@ -193,7 +225,9 @@ public static class SceneGamebryoComponentConversion
     {
         var value = new Quaternion(values[offset], values[offset + 1], values[offset + 2], values[offset + 3]);
         if (!SceneAnimationValidation.IsUnitRotation(value))
+        {
             throw new InvalidDataException("Gamebryo component conversion requires finite unit source keys.");
+        }
     }
 
     /// <summary>
@@ -238,8 +272,10 @@ public static class SceneGamebryoComponentConversion
         var derivative = (float)(tangent / duration);
 #pragma warning disable S1244 // Exact zero detects nonzero underflow without discarding valid small derivatives.
         if (!float.IsFinite(derivative) || (tangent != 0 && derivative == 0))
+        {
             throw new NotSupportedException(
                 "An analytic Gamebryo tangent cannot be represented in Float32 per-second units.");
+        }
 #pragma warning restore S1244
         return derivative;
     }

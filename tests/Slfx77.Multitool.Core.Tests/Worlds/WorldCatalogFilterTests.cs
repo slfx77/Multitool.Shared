@@ -11,7 +11,10 @@ namespace Slfx77.Multitool.Core.Tests.Worlds;
 public sealed class WorldCatalogFilterTests
 {
     private const long Generation = 9;
-    private static readonly string[] AllEntries = ["town", "plain", "keep", "keep-l1", "keep-l2", "crypt", "nowhere", "spire"];
+
+    private static readonly string[] AllEntries =
+        ["town", "plain", "keep", "keep-l1", "keep-l2", "crypt", "nowhere", "spire"];
+
     private static readonly string[] RootGroups = ["worlds", "dungeons"];
     private static readonly string[] KeepOnly = ["keep"];
     private static readonly string[] SecondLevel = ["keep-l2"];
@@ -138,7 +141,8 @@ public sealed class WorldCatalogFilterTests
     {
         var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
         var catalog = Catalog();
-        Assert.Equal("Daggerfall City (DFCITY), 4,096", WorldCatalogFilter.FormatEntryLabel(Entry(catalog, "town"), strings));
+        Assert.Equal("Daggerfall City (DFCITY), 4,096",
+            WorldCatalogFilter.FormatEntryLabel(Entry(catalog, "town"), strings));
         Assert.Equal("Iliac Bay", WorldCatalogFilter.FormatEntryLabel(Entry(catalog, "plain"), strings));
         Assert.Equal("Privateer's Hold (DUNGEON_01)",
             WorldCatalogFilter.FormatEntryLabel(Entry(catalog, "keep"), strings));
@@ -183,7 +187,7 @@ public sealed class WorldCatalogFilterTests
     public void EntryCaptionsFallBackToIdentity(string name)
     {
         var entry = new WorldEntry("id:7", name, WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
-        { Detail = "Source filename and generation information" };
+            { Detail = "Source filename and generation information" };
         Assert.Equal("id:7", WorldCatalogFilter.FormatEntryCaption(entry, SharedStrings.Create()));
     }
 
@@ -194,7 +198,7 @@ public sealed class WorldCatalogFilterTests
     public void EntryCaptionCountsUseTheDisplayCulture(string culture, string expected)
     {
         var entry = new WorldEntry("id:8", "Place", WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
-        { ContentCount = 4096 };
+            { ContentCount = 4096 };
         Assert.Equal(expected, WorldCatalogFilter.FormatEntryCaption(entry,
             SharedStrings.Create(CultureInfo.GetCultureInfo(culture))));
     }
@@ -205,7 +209,7 @@ public sealed class WorldCatalogFilterTests
     {
         const string reason = "The source file could not be read because its header is incomplete.";
         var entry = new WorldEntry("id:9", "Place", WorldEntryKind.Other, "g", WorldCapabilities.None, 0)
-        { UnavailableReason = reason };
+            { UnavailableReason = reason };
         var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
         Assert.Equal("Place: no map linked", WorldCatalogFilter.FormatEntryCaption(entry, strings));
         Assert.Equal(reason, entry.UnavailableReason);
@@ -229,28 +233,29 @@ public sealed class WorldCatalogFilterTests
     {
         const WorldCapabilities both = WorldCapabilities.Map2D | WorldCapabilities.Scene3D;
         return new WorldCatalog(Generation,
-        [
-            new WorldCatalogGroup("worlds", "Worlds"), new WorldCatalogGroup("dungeons", "Dungeons"),
-            new WorldCatalogGroup("dungeons.deep", "Deep", "dungeons"), new WorldCatalogGroup("empty", "Empty", "worlds")
-        ],
-        [
-            new WorldEntry("town", "Daggerfall City", WorldEntryKind.Exterior, "worlds", both, Generation)
-                { Detail = "DFCITY", ContentCount = 4096 },
-            new WorldEntry("plain", "Iliac Bay", WorldEntryKind.Wilderness, "worlds", WorldCapabilities.Map2D,
-                Generation),
-            new WorldEntry("keep", "Privateer's Hold", WorldEntryKind.Interior, "dungeons", both, Generation)
-                { Detail = "DUNGEON_01" },
-            new WorldEntry("keep-l1", "Level 1", WorldEntryKind.Level, "dungeons", WorldCapabilities.Map2D,
-                Generation) { ParentId = "keep" },
-            new WorldEntry("keep-l2", "Level 2", WorldEntryKind.Level, "dungeons", WorldCapabilities.Map2D,
-                Generation) { ParentId = "keep" },
-            new WorldEntry("crypt", "Crypt of Hearts", WorldEntryKind.Interior, "dungeons.deep",
-                WorldCapabilities.Map2D, Generation),
-            new WorldEntry("nowhere", "Unlinked place", WorldEntryKind.Other, "worlds", WorldCapabilities.None,
-                Generation),
-            new WorldEntry("spire", "ÉLAN Spire", WorldEntryKind.Exterior, "worlds", WorldCapabilities.Map2D,
-                Generation)
-        ]);
+            [
+                new WorldCatalogGroup("worlds", "Worlds"), new WorldCatalogGroup("dungeons", "Dungeons"),
+                new WorldCatalogGroup("dungeons.deep", "Deep", "dungeons"),
+                new WorldCatalogGroup("empty", "Empty", "worlds")
+            ],
+            [
+                new WorldEntry("town", "Daggerfall City", WorldEntryKind.Exterior, "worlds", both, Generation)
+                    { Detail = "DFCITY", ContentCount = 4096 },
+                new WorldEntry("plain", "Iliac Bay", WorldEntryKind.Wilderness, "worlds", WorldCapabilities.Map2D,
+                    Generation),
+                new WorldEntry("keep", "Privateer's Hold", WorldEntryKind.Interior, "dungeons", both, Generation)
+                    { Detail = "DUNGEON_01" },
+                new WorldEntry("keep-l1", "Level 1", WorldEntryKind.Level, "dungeons", WorldCapabilities.Map2D,
+                    Generation) { ParentId = "keep" },
+                new WorldEntry("keep-l2", "Level 2", WorldEntryKind.Level, "dungeons", WorldCapabilities.Map2D,
+                    Generation) { ParentId = "keep" },
+                new WorldEntry("crypt", "Crypt of Hearts", WorldEntryKind.Interior, "dungeons.deep",
+                    WorldCapabilities.Map2D, Generation),
+                new WorldEntry("nowhere", "Unlinked place", WorldEntryKind.Other, "worlds", WorldCapabilities.None,
+                    Generation),
+                new WorldEntry("spire", "ÉLAN Spire", WorldEntryKind.Exterior, "worlds", WorldCapabilities.Map2D,
+                    Generation)
+            ]);
     }
 
     /// <summary>Finds an entry the fixture is known to contain.</summary>

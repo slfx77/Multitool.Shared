@@ -12,9 +12,9 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 /// <remarks>Owns only the wrapper and its clip. The host owns admission and lifetime; the application owns the cover.</remarks>
 internal sealed class WorldSceneCoverPanel : Panel
 {
-    private readonly FrameworkElement _scene;
     private readonly RectangleGeometry _clip = new();
     private readonly Border _coverHost = new() { Visibility = Visibility.Collapsed };
+    private readonly FrameworkElement _scene;
 
     /// <summary>Retains the existing scene slot beneath a separately clipped cover slot.</summary>
     /// <param name="scene">The existing scene slot, whose desired size alone determines this panel's desired size.</param>

@@ -128,11 +128,19 @@ public static class SceneClockExactness
             case SceneAnimationCycle.Loop:
             {
                 var cell = FloorDivide(productFirst + phase - start, length);
-                if (cell != FloorDivide(productLast + phase - start, length)) return false;
+                if (cell != FloorDivide(productLast + phase - start, length))
+                {
+                    return false;
+                }
+
                 intermediates.Add(phase);
                 intermediates.Add(phase - start);
                 // A negative remainder is corrected by adding the length, an addition that can itself round.
-                if (cell.Sign < 0) intermediates.Add(phase - start - cell * length);
+                if (cell.Sign < 0)
+                {
+                    intermediates.Add(phase - start - cell * length);
+                }
+
                 offset = phase - cell * length;
                 break;
             }
@@ -140,15 +148,30 @@ public static class SceneClockExactness
             {
                 var period = length << 1;
                 var cycle = FloorDivide(productFirst + phase - start, period);
-                if (cycle != FloorDivide(productLast + phase - start, period)) return false;
+                if (cycle != FloorDivide(productLast + phase - start, period))
+                {
+                    return false;
+                }
+
                 var unwrapped = phase - start - cycle * period;
                 // Map rises while the remainder is at most the length and falls past it; both ends must agree.
                 var rising = productFirst + unwrapped <= length;
-                if (rising != productLast + unwrapped <= length) return false;
+                if (rising != productLast + unwrapped <= length)
+                {
+                    return false;
+                }
+
                 intermediates.Add(phase);
                 intermediates.Add(phase - start);
-                if (cycle.Sign < 0) intermediates.Add(unwrapped);
-                if (rising) offset = phase - cycle * period;
+                if (cycle.Sign < 0)
+                {
+                    intermediates.Add(unwrapped);
+                }
+
+                if (rising)
+                {
+                    offset = phase - cycle * period;
+                }
                 else
                 {
                     // stop - (offset - length): the inner subtraction is a binary64 intermediate. The falling constant
@@ -169,16 +192,26 @@ public static class SceneClockExactness
         var valueFirst = sign * productFirst + offset;
         var valueLast = sign * productLast + offset;
         var upperOpen = clock.Cycle == SceneAnimationCycle.Loop;
-        if (!Inside(valueFirst, start, stop, upperOpen) || !Inside(valueLast, start, stop, upperOpen)) return false;
+        if (!Inside(valueFirst, start, stop, upperOpen) || !Inside(valueLast, start, stop, upperOpen))
+        {
+            return false;
+        }
 
         var frequencyBit = basis.FrequencyBit;
         var intermediateBits = new long[intermediates.Count];
         for (var index = 0; index < intermediates.Count; index++)
+        {
             intermediateBits[index] = LowestBit(intermediates[index]);
+        }
+
         var offsetBit = LowestBit(offset);
 
         // Negative and nonnegative inputs are walked separately, binade by binade in magnitude.
-        if (first < 0 && !Walk(first, Math.Min(last, -float.Epsilon))) return false;
+        if (first < 0 && !Walk(first, Math.Min(last, -float.Epsilon)))
+        {
+            return false;
+        }
+
         return !(last >= 0) || Walk(Math.Max(first, 0), last);
 
         // <summary>Proves the captured clock arithmetic over every magnitude binade of one same-sign input range.</summary>
@@ -195,10 +228,19 @@ public static class SceneClockExactness
             var highest = Binade(large);
             // The lowest binade has the finest input lattice and the highest the largest magnitudes, so one of them
             // usually decides; the binades between follow.
-            if (!Representable(lowest) || (highest != lowest && !Representable(highest))) return false;
+            if (!Representable(lowest) || (highest != lowest && !Representable(highest)))
+            {
+                return false;
+            }
+
             for (var binade = lowest + 1; binade < highest; binade++)
+            {
                 if (!Representable(binade))
+                {
                     return false;
+                }
+            }
+
             return true;
 
             // <summary>Checks binary64 intermediates and the Float32 result on the reached portion of one input binade.</summary>
@@ -215,7 +257,10 @@ public static class SceneClockExactness
                 {
                     var magnitude = BigInteger.Max(BigInteger.Abs(productFrom + intermediates[index]),
                         BigInteger.Abs(productTo + intermediates[index]));
-                    if (!FitsDouble(magnitude, Math.Min(lattice, intermediateBits[index]))) return false;
+                    if (!FitsDouble(magnitude, Math.Min(lattice, intermediateBits[index])))
+                    {
+                        return false;
+                    }
                 }
 
                 var result = BigInteger.Max(BigInteger.Abs(sign * productFrom + offset),
@@ -235,7 +280,10 @@ public static class SceneClockExactness
     private static bool IsUnitOrigin(SceneAnimationClock clock, float first, float last)
     {
         if (!clock.Frequency.Equals(1) || !clock.PhaseSeconds.Equals(0) || !clock.StartSeconds.Equals(0) || first < 0)
+        {
             return false;
+        }
+
         return clock.Cycle switch
         {
             SceneAnimationCycle.Loop => SceneClockSampling.Cell(first, clock.StopSeconds) ==
@@ -261,9 +309,17 @@ public static class SceneClockExactness
     {
         var (significand, exponent) = SceneClockSampling.Dyadic(value);
         var shift = exponent + Scale;
-        if (shift >= 0) return significand << shift;
+        if (shift >= 0)
+        {
+            return significand << shift;
+        }
+
         var quotient = BigInteger.DivRem(significand, BigInteger.One << -shift, out var remainder);
-        if (!remainder.IsZero) throw new UnreachableException("A clock quantity is finer than the exactness scale.");
+        if (!remainder.IsZero)
+        {
+            throw new UnreachableException("A clock quantity is finer than the exactness scale.");
+        }
+
         return quotient;
     }
 
@@ -299,7 +355,11 @@ public static class SceneClockExactness
     /// </remarks>
     private static bool FitsSingle(BigInteger magnitude, long lattice)
     {
-        if (magnitude.IsZero) return true;
+        if (magnitude.IsZero)
+        {
+            return true;
+        }
+
         var exponent = magnitude.GetBitLength() - 1 - Scale;
         return exponent < 128 && lattice >= Math.Max(exponent, -126) - 23;
     }

@@ -27,11 +27,18 @@ public static class SceneBillboardAnimationAdmission
         ArgumentNullException.ThrowIfNull(track);
         cancellationToken.ThrowIfCancellationRequested();
         if (track.Interpolation is not (SceneMatrixInterpolation.PreviousKey or SceneMatrixInterpolation.NextKey or
-            SceneMatrixInterpolation.LinearClamped)) return false;
+            SceneMatrixInterpolation.LinearClamped))
+        {
+            return false;
+        }
+
         foreach (var matrix in track.Matrices)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!SameBasis(matrix, rest)) return false;
+            if (!SameBasis(matrix, rest))
+            {
+                return false;
+            }
         }
 
         return true;

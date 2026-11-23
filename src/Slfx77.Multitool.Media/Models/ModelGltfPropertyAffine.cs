@@ -43,8 +43,11 @@ internal static class ModelGltfPropertyAffine
     {
         token.ThrowIfCancellationRequested();
         if (source.Width != proof.Width || !double.IsFinite(sourceError) || sourceError < 0)
+        {
             throw new InvalidDataException(
                 "Property projection requires matching component widths and a finite nonnegative source error.");
+        }
+
         var identity = true;
         amplification = 0;
         storageError = 0;
@@ -57,9 +60,16 @@ internal static class ModelGltfPropertyAffine
 
         maximumError = Project(sourceError, amplification, 0);
         if (!double.IsFinite(maximumError) || maximumError > ModelGltfPropertyCurves.StageAllowance)
+        {
             throw new NotSupportedException(
                 "Projected source error exceeds the shared curve/clock/affine component allowance.");
-        if (identity) return source;
+        }
+
+        if (identity)
+        {
+            return source;
+        }
+
         var cubic = source.Interpolation == SceneInterpolation.CubicSpline;
         var stride = cubic ? 3 : 1;
         var output = new float[source.Values.Count];
@@ -77,10 +87,16 @@ internal static class ModelGltfPropertyAffine
                     var value = Map(Interval.Exact(source.Values[offset]), map.SourceMultiplier, constant);
                     var rounded = (float)value.Center();
                     if (!float.IsFinite(rounded))
+                    {
                         throw new NotSupportedException(
                             "A projected material value or derivative exceeds finite Float32 storage.");
+                    }
+
                     output[offset] = rounded;
-                    if (!cubic || part == 1) rounding = Math.Max(rounding, Difference(value, rounded));
+                    if (!cubic || part == 1)
+                    {
+                        rounding = Math.Max(rounding, Difference(value, rounded));
+                    }
                 }
             }
         }
@@ -116,8 +132,11 @@ internal static class ModelGltfPropertyAffine
         storageError = rounding;
         maximumError = Project(sourceError, amplification, rounding);
         if (!double.IsFinite(maximumError) || maximumError > ModelGltfPropertyCurves.StageAllowance)
+        {
             throw new NotSupportedException(
                 "Projected property curves exceed their shared curve/clock/affine component allowance.");
+        }
+
         return new ModelGltfNumericCurve(source.Times, output, source.Width, source.Interpolation);
     }
 
@@ -136,7 +155,11 @@ internal static class ModelGltfPropertyAffine
     /// <summary>Encloses the exact affine expression, retaining exact identity and replacement cases.</summary>
     private static Interval Map(Interval source, double multiplier, double constant)
     {
-        if (multiplier == 0) return Interval.Exact(constant);
+        if (multiplier == 0)
+        {
+            return Interval.Exact(constant);
+        }
+
         var product = multiplier == 1 ? source : source * Interval.Exact(multiplier);
         return constant == 0 ? product : product + Interval.Exact(constant);
     }

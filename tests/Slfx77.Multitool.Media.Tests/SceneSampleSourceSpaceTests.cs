@@ -147,7 +147,10 @@ public sealed class SceneSampleSourceSpaceTests
         Assert.Equal("minimumReciprocalCondition", error.ParamName);
     }
 
-    /// <summary>Deferring coordinates alone does not admit source materials when no property track enables their interpretation.</summary>
+    /// <summary>
+    ///     Deferring coordinates alone does not admit source materials when no property track enables their
+    ///     interpretation.
+    /// </summary>
     [Fact]
     public void SourceMaterialWithoutPropertyTracksStillRequiresLowering()
     {
@@ -169,10 +172,10 @@ public sealed class SceneSampleSourceSpaceTests
         var token = TestContext.Current.CancellationToken;
         var material = SceneMaterial.FromSource("source", new SceneMaterialSource(Vector4.One, false,
             SceneLightingModel.Lambert));
-        var source = Fixture(true, true, material, visibilityTrack: true);
+        var source = Fixture(true, true, material, true);
         SceneValidation.ValidateStructure(source, token);
         // The unchanged default constructor already accepts this material when coordinates need no interpretation.
-        _ = new SceneSampleEvaluator(Fixture(false, false, material, visibilityTrack: true),
+        _ = new SceneSampleEvaluator(Fixture(false, false, material, true),
             cancellationToken: token);
 
         var evaluator = SceneSampleEvaluator.CreateInSourceCoordinates(source, cancellationToken: token);
@@ -196,8 +199,8 @@ public sealed class SceneSampleSourceSpaceTests
     private static void AssertSample(SceneSampleWorkspace sample, bool animated)
     {
         Vector3[] expectedPositions = animated
-            ? [new(12, 28, 6), new(14, 28, 6), new(12, 32, 6)]
-            : [new(12, 28, 54), new(14, 28, 54), new(12, 32, 54)];
+            ? [new Vector3(12, 28, 6), new Vector3(14, 28, 6), new Vector3(12, 32, 6)]
+            : [new Vector3(12, 28, 54), new Vector3(14, 28, 54), new Vector3(12, 32, 54)];
         var expectedNormal = animated ? -Vector3.UnitZ : Vector3.UnitZ;
         Assert.Equal(expectedPositions, sample.Pose.GetWorldPositions(0).ToArray());
         Assert.Equal(new[] { expectedNormal, expectedNormal, expectedNormal },
@@ -216,26 +219,37 @@ public sealed class SceneSampleSourceSpaceTests
         bool visibilityTrack = false)
     {
         return new ModelDocument("fixture", "source-coordinate-samples", [new SceneDefinition("scene", [0])],
-            [new SceneNode("mesh", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity,
-                new Vector3(2, 4, 8)), meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
             [
-                new SceneVertex(new Vector3(1, 2, 3), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(new Vector3(2, 2, 3), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new SceneVertex(new Vector3(1, 3, 3), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
-            ], [0, 1, 2], 0)])],
+                new SceneNode("mesh", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity,
+                    new Vector3(2, 4, 8)), meshIndex: 0)
+            ],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(new Vector3(1, 2, 3), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(new Vector3(2, 2, 3), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(new Vector3(1, 3, 3), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2], 0)
+                ])
+            ],
             [material ?? new SceneMaterial("lit", Vector4.One, unlit: false)],
             animations:
             [
                 new SceneAnimation("scale", [], transformTracks:
                     [new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 2], [2, 4, 8, 2, 4, -8])],
                     propertyTracks: visibilityTrack
-                        ? [new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
-                            new SceneCurve(1, [0, 2], [1, 0], SceneInterpolation.Step))]
+                        ?
+                        [
+                            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                                new SceneCurve(1, [0, 2], [1, 0], SceneInterpolation.Step))
+                        ]
                         : null)
             ],
             units: units ? new SceneUnits(0.01, SceneValueProvenance.Authored) : null,
-            sourceBasis: basis ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
-                provenance: SceneValueProvenance.Authored, right: Vector3.UnitX) : null);
+            sourceBasis: basis
+                ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
+                    provenance: SceneValueProvenance.Authored, right: Vector3.UnitX)
+                : null);
     }
 }

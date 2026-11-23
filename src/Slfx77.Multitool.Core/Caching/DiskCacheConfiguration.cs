@@ -35,15 +35,27 @@ internal static class DiskCacheConfiguration
         var path = PathFor(root);
         Span<byte> actual = stackalloc byte[Length];
         for (var attempt = 0;; attempt++)
+        {
             try
             {
-                if (!File.Exists(path)) return null;
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
                 if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                {
                     throw new IOException("Disk cache configuration cannot be a filesystem link.");
+                }
+
                 // Delete sharing lets a writer replace the record while this short read is open.
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
                     FileShare.ReadWrite | FileShare.Delete);
-                if (stream.Length != Length) throw new InvalidDataException("Disk cache configuration is invalid.");
+                if (stream.Length != Length)
+                {
+                    throw new InvalidDataException("Disk cache configuration is invalid.");
+                }
+
                 stream.ReadExactly(actual);
                 break;
             }
@@ -55,15 +67,31 @@ internal static class DiskCacheConfiguration
             {
                 Thread.Sleep(5);
             }
+        }
 
-        if (!actual[..8].SequenceEqual(magic)) throw new InvalidDataException("Disk cache configuration is invalid.");
+        if (!actual[..8].SequenceEqual(magic))
+        {
+            throw new InvalidDataException("Disk cache configuration is invalid.");
+        }
+
         if (BinaryPrimitives.ReadInt32LittleEndian(actual.Slice(20, 4)) != DiskCacheQuota.ShardCount ||
             BinaryPrimitives.ReadInt32LittleEndian(actual.Slice(24, 4)) != payloadLimit)
+        {
             throw new InvalidDataException("Disk cache configuration does not match its recorded quotas.");
+        }
+
         var bytes = BinaryPrimitives.ReadInt64LittleEndian(actual.Slice(8, 8));
         var entries = BinaryPrimitives.ReadInt32LittleEndian(actual.Slice(16, 4));
-        if (bytes == 0 && entries == 0) return DiskCacheQuota.Off;
-        if (bytes <= 0 || entries <= 0) throw new InvalidDataException("Disk cache configuration is invalid.");
+        if (bytes == 0 && entries == 0)
+        {
+            return DiskCacheQuota.Off;
+        }
+
+        if (bytes <= 0 || entries <= 0)
+        {
+            throw new InvalidDataException("Disk cache configuration is invalid.");
+        }
+
         return new DiskCacheQuota(bytes, entries);
     }
 
@@ -108,6 +136,7 @@ internal static class DiskCacheConfiguration
         cancellationToken.ThrowIfCancellationRequested();
         var started = Stopwatch.GetTimestamp();
         while (true)
+        {
             try
             {
                 File.Move(pending, path, true);
@@ -117,7 +146,11 @@ internal static class DiskCacheConfiguration
                                           Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(2))
             {
                 // A reader may hold the record for a few microseconds without delete sharing on some file systems.
-                if (cancellationToken.WaitHandle.WaitOne(10)) cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.WaitHandle.WaitOne(10))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
             }
+        }
     }
 }

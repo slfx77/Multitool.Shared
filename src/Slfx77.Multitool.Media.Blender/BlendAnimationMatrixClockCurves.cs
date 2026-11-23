@@ -40,11 +40,14 @@ internal static class BlendAnimationMatrixClockCurves
             out var nativeError);
         var tier = output.TimeTier;
         if (tier.Used && nativeError > 0)
+        {
             tier = tier with
             {
                 ValueError = Math.BitIncrement(tier.ValueError + nativeError),
                 ValueBound = Math.BitIncrement(tier.ValueBound + nativeError)
             };
+        }
+
         return (output.Times, output.Values, output.Interpolation, output.KeyErrorUlp,
             valueError, precision, output.SegmentInterpolations, tier);
     }

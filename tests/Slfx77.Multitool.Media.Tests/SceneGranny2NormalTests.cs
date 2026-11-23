@@ -54,7 +54,7 @@ public sealed class SceneGranny2NormalTests
         Assert.Equal(SceneNormalStatus.Defined, raw.Normals.GetStatus(0));
         Exact(new Vector3(2, scale.Y, 0), raw.Normals.GetWorldNormals(0).Span[0]);
         var ordinary = SceneNormalTestScenes.Evaluate(Create([matrix], [0, 0, 0, 0], [255, 0, 0, 0],
-            Vector3.Normalize(new Vector3(1, 1, 0)), generic: true));
+            Vector3.Normalize(new Vector3(1, 1, 0)), true));
         Assert.Equal(singular ? SceneNormalStatus.SingularMap : SceneNormalStatus.IllConditionedMap,
             ordinary.Normals.GetStatus(0));
     }
@@ -102,7 +102,8 @@ public sealed class SceneGranny2NormalTests
         Assert.Equal(expected, diagnostic.Status);
         Assert.Equal(3, diagnostic.ReferencedVertexCount);
         Assert.Equal(expected == SceneNormalStatus.UnsupportedSourceTangents ? 3 : 0, diagnostic.AffectedVertexCount);
-        Assert.Equal(expected == SceneNormalStatus.UnsupportedSourceTangents ? 0 : -1, diagnostic.FirstAffectedVertexIndex);
+        Assert.Equal(expected == SceneNormalStatus.UnsupportedSourceTangents ? 0 : -1,
+            diagnostic.FirstAffectedVertexIndex);
         Assert.Equal(0, diagnostic.UndefinedVectorVertexCount);
         Assert.All(result.Normals.GetWorldNormals(0).ToArray(), value => Exact(Vector3.Zero, value));
         Assert.All(result.Normals.GetWorldTangents(0).ToArray(), value => Exact(Vector3.Zero, value));
@@ -144,7 +145,8 @@ public sealed class SceneGranny2NormalTests
             normals.GetStatus(0));
         Assert.Equal(billboard ? 3 : 0, normals.GetDiagnostic(0).AffectedVertexCount);
         Assert.Equal(0, normals.GetDiagnostic(0).UndefinedVectorVertexCount);
-        Assert.All(normals.GetWorldNormals(0).ToArray(), value => Exact(billboard ? Vector3.Zero : new Vector3(0, 6, 0), value));
+        Assert.All(normals.GetWorldNormals(0).ToArray(),
+            value => Exact(billboard ? Vector3.Zero : new Vector3(0, 6, 0), value));
         evaluator.Evaluate(pose, normals, token);
         Assert.Equal(SceneNormalStatus.Defined, normals.GetStatus(0));
         Assert.Null(normals.Presentation);
@@ -186,18 +188,27 @@ public sealed class SceneGranny2NormalTests
                 SceneGranny2Precision.Pc24);
             nodes.Add(new SceneNode("joint", frame));
         }
+
         nodes.Add(new SceneNode("mesh", Matrix4x4.CreateScale(7, 11, 13), meshIndex: 0, skinIndex: 0));
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(
             Enumerable.Range(0, 3).SelectMany(_ => slots), Enumerable.Range(0, 3).SelectMany(_ => bytes));
-        if (generic) influences = new SceneSkinInfluences(4, influences.JointIndices, influences.Weights);
+        if (generic)
+        {
+            influences = new SceneSkinInfluences(4, influences.JointIndices, influences.Weights);
+        }
+
         var primitive = new ScenePrimitive("triangle", vertices ?? SceneNormalTestScenes.Vertices(normal), [0, 1, 2], 0,
             skinInfluences: influences,
             tangents: tangents ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)) : null,
             normalMode: flat ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
-        return new ModelDocument("fixture", "raw-gr2-normals", [new SceneDefinition("scene", [0, nodes.Count - 1])], nodes,
+        return new ModelDocument("fixture", "raw-gr2-normals", [new SceneDefinition("scene", [0, nodes.Count - 1])],
+            nodes,
             [new SceneMesh("mesh", [primitive])], [new SceneMaterial("material", Vector4.One, unlit: unlit)],
-            skins: [new SceneSkin("skin", Enumerable.Range(1, matrices.Length),
-                Enumerable.Repeat(Matrix4x4.Identity, matrices.Length))]);
+            skins:
+            [
+                new SceneSkin("skin", Enumerable.Range(1, matrices.Length),
+                    Enumerable.Repeat(Matrix4x4.Identity, matrices.Length))
+            ]);
     }
 
     /// <summary>Compares raw Float32 lanes without accepting normalization, amplitude changes or signed-zero changes.</summary>

@@ -9,4 +9,7 @@ namespace Slfx77.Multitool.Media.RenderWare;
 /// <param name="PositionsPresence">The unchanged signed positions-presence word; any nonzero value selects positions.</param>
 /// <param name="NormalsPresence">The unchanged signed normals-presence word; any nonzero value selects normals.</param>
 /// <remarks>This value retains no borrowed storage and does not infer global geometry flags or target-count policy.</remarks>
-public readonly record struct RenderWareGeometryMorphHeader(Vector4 BoundingSphere, int PositionsPresence, int NormalsPresence);
+public readonly record struct RenderWareGeometryMorphHeader(
+    Vector4 BoundingSphere,
+    int PositionsPresence,
+    int NormalsPresence);

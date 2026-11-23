@@ -19,7 +19,9 @@ internal static class SceneGltfAnimationBuilder
         var matrixClips = new JsonArray();
         var basisClips = new JsonArray();
         var matrixVersion = document.Animations.Any(static clip =>
-            clip.MatrixTracks.Any(static track => track.GrannySrt is not null)) ? 2 : 1;
+            clip.MatrixTracks.Any(static track => track.GrannySrt is not null))
+            ? 2
+            : 1;
         for (var clipIndex = 0; clipIndex < document.Animations.Count; clipIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -34,29 +36,48 @@ internal static class SceneGltfAnimationBuilder
                 if (source.DurationSeconds is { } duration)
                 {
                     if (extras.ContainsKey("multitoolDurationSeconds"))
+                    {
                         throw new InvalidDataException(
                             "Source clip extras contain reserved playback duration metadata.");
+                    }
+
                     extras["multitoolDurationSeconds"] = duration;
                 }
 
-                if (extras.Count > 0) animation.Extras = extras;
+                if (extras.Count > 0)
+                {
+                    animation.Extras = extras;
+                }
+
                 AddStandardChannels(animation, model, source, cancellationToken, instances);
             }
 
             if (source.MatrixTracks.Count > 0)
+            {
                 matrixClips.Add(SceneGltfMatrixAnimationBuilder.CreateClip(model, source, clipIndex,
                     animation?.LogicalIndex, cancellationToken, matrixVersion));
+            }
+
             if (source.TransformBases.Count > 0)
+            {
                 basisClips.Add(SceneGltfTransformBasisBuilder.CreateClip(source, clipIndex, animation?.LogicalIndex,
                     cancellationToken));
+            }
         }
 
-        if (matrixClips.Count == 0 && basisClips.Count == 0) return;
+        if (matrixClips.Count == 0 && basisClips.Count == 0)
+        {
+            return;
+        }
+
         var rootExtras = model.Extras?.AsObject() ?? new JsonObject();
         if (matrixClips.Count > 0)
         {
             if (rootExtras.ContainsKey(SceneGltfMatrixAnimationBuilder.ExtrasName))
+            {
                 throw new InvalidDataException("Source extras contain reserved matrix animation metadata.");
+            }
+
             rootExtras[SceneGltfMatrixAnimationBuilder.ExtrasName] =
                 new JsonObject { ["version"] = matrixVersion, ["clips"] = matrixClips };
         }
@@ -64,7 +85,10 @@ internal static class SceneGltfAnimationBuilder
         if (basisClips.Count > 0)
         {
             if (rootExtras.ContainsKey(SceneGltfTransformBasisBuilder.ExtrasName))
+            {
                 throw new InvalidDataException("Source extras contain reserved transform basis metadata.");
+            }
+
             rootExtras[SceneGltfTransformBasisBuilder.ExtrasName] =
                 new JsonObject { ["version"] = 1, ["clips"] = basisClips };
         }
@@ -89,7 +113,7 @@ internal static class SceneGltfAnimationBuilder
                 continue;
             }
 
-            foreach (var target in instances.Targets(track.NodeIndex, requireMesh: true))
+            foreach (var target in instances.Targets(track.NodeIndex, true))
             {
                 token.ThrowIfCancellationRequested();
                 AddMorph(animation, model.LogicalNodes[target], track, token);
@@ -145,33 +169,52 @@ internal static class SceneGltfAnimationBuilder
     {
         if (track.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step
             or SceneInterpolation.CubicSpline))
+        {
             throw new NotSupportedException(
                 "Source transform interpolation must be lowered explicitly before creating a glTF channel.");
+        }
+
         var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
         if (track.Property == SceneTransformProperty.Rotation)
         {
             if (cubic)
+            {
                 animation.CreateRotationChannel(node,
                     CubicKeys(track.Times, 4, offset => Rotation(track.Values, offset), cancellationToken));
+            }
             else
+            {
                 animation.CreateRotationChannel(node,
                     Keys(track.Times, 4, offset => Rotation(track.Values, offset), cancellationToken),
                     track.Interpolation == SceneInterpolation.Linear);
+            }
+
             return;
         }
 
         if (cubic)
         {
             var keys = CubicKeys(track.Times, 3, offset => Vector(track.Values, offset), cancellationToken);
-            if (track.Property == SceneTransformProperty.Translation) animation.CreateTranslationChannel(node, keys);
-            else animation.CreateScaleChannel(node, keys);
+            if (track.Property == SceneTransformProperty.Translation)
+            {
+                animation.CreateTranslationChannel(node, keys);
+            }
+            else
+            {
+                animation.CreateScaleChannel(node, keys);
+            }
         }
         else
         {
             var keys = Keys(track.Times, 3, offset => Vector(track.Values, offset), cancellationToken);
             if (track.Property == SceneTransformProperty.Translation)
+            {
                 animation.CreateTranslationChannel(node, keys, track.Interpolation == SceneInterpolation.Linear);
-            else animation.CreateScaleChannel(node, keys, track.Interpolation == SceneInterpolation.Linear);
+            }
+            else
+            {
+                animation.CreateScaleChannel(node, keys, track.Interpolation == SceneInterpolation.Linear);
+            }
         }
     }
 
@@ -228,7 +271,11 @@ internal static class SceneGltfAnimationBuilder
         var result = new float[count];
         for (var index = 0; index < count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             result[index] = source[offset + index];
         }
 

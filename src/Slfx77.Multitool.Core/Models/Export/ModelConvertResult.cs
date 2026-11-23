@@ -52,17 +52,34 @@ public sealed class ModelConvertResult
     /// <summary>Applies cancellation, global planning and per-item compatibility rules to the completed run.</summary>
     private int ResolveExitCode()
     {
-        if (Canceled || Items.Any(result => result.Outcome == ModelItemOutcome.Canceled)) return 130;
-        if (!Plan.CanExecute) return 2;
-        if (MemoryStopped || ReportFailure is not null || ObserverFailure is not null) return 1;
+        if (Canceled || Items.Any(result => result.Outcome == ModelItemOutcome.Canceled))
+        {
+            return 130;
+        }
+
+        if (!Plan.CanExecute)
+        {
+            return 2;
+        }
+
+        if (MemoryStopped || ReportFailure is not null || ObserverFailure is not null)
+        {
+            return 1;
+        }
+
         foreach (var result in Items)
         {
             if (result.Outcome is ModelItemOutcome.Failed or ModelItemOutcome.NotAttempted ||
                 result.CleanupFailure is not null)
+            {
                 return 1;
+            }
+
             if (result.Item.Input.ExplicitlyNamed &&
                 result.Outcome is ModelItemOutcome.NotAModel or ModelItemOutcome.Unsupported)
+            {
                 return 1;
+            }
         }
 
         return 0;

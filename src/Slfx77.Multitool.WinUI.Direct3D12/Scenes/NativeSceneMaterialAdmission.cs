@@ -30,14 +30,18 @@ public static class NativeSceneMaterialAdmission
     ///     This is material admission only. Success does not establish source lowering, pose compatibility,
     ///     image decodability or GPU readiness. Unreferenced materials do not enter the selected capability check.
     ///     After structural validation, traversal takes linear time in reachable nodes, edges and primitives;
-    ///     auxiliary space is linear in document nodes and selected draw priorities. No pixels, poses or native resources are allocated.
+    ///     auxiliary space is linear in document nodes and selected draw priorities. No pixels, poses or native resources are
+    ///     allocated.
     /// </remarks>
     public static void Validate(ModelDocument document, int sceneIndex, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
         if ((uint)sceneIndex >= (uint)document.Scenes.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        }
+
         SceneValidation.ValidateStructure(document, cancellationToken);
         ValidateSkyTransmission(document, sceneIndex, cancellationToken);
         NativeSceneDrawOrderAdmission.Validate(document, sceneIndex, cancellationToken);
@@ -46,10 +50,15 @@ public static class NativeSceneMaterialAdmission
         while (pending.TryPop(out var nodeIndex))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (visited[nodeIndex]) continue;
+            if (visited[nodeIndex])
+            {
+                continue;
+            }
+
             visited[nodeIndex] = true;
             var node = document.Nodes[nodeIndex];
             if (node.MeshIndex is { } meshIndex)
+            {
                 foreach (var primitive in document.Meshes[meshIndex].Primitives)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -60,8 +69,12 @@ public static class NativeSceneMaterialAdmission
                         ValidateClearcoatNormal(document.Materials[materialIndex], primitive, materialIndex);
                     }
                 }
+            }
 
-            foreach (var child in node.Children) pending.Push(child);
+            foreach (var child in node.Children)
+            {
+                pending.Push(child);
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -94,7 +107,11 @@ public static class NativeSceneMaterialAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             ValidateReflectionCulling(document, instance.SkinIndex is not null, primitive, instance.NodeIndex);
-            if (primitive.MaterialIndex is not { } materialIndex) continue;
+            if (primitive.MaterialIndex is not { } materialIndex)
+            {
+                continue;
+            }
+
             ValidateMaterial(document.Materials[materialIndex], materialIndex);
             ValidateClearcoatNormal(document.Materials[materialIndex], primitive, materialIndex);
         }
@@ -110,20 +127,38 @@ public static class NativeSceneMaterialAdmission
         CancellationToken cancellationToken)
     {
         if (!document.Nodes.Any(static node => node.Presentation?.IsSky == true) ||
-            !document.Materials.Any(static material => material.TransmissionFactor > 0)) return;
+            !document.Materials.Any(static material => material.TransmissionFactor > 0))
+        {
+            return;
+        }
+
         var pending = new Stack<(int Node, bool Sky)>();
-        foreach (var root in document.Scenes[sceneIndex].RootNodeIndices) pending.Push((root, false));
+        foreach (var root in document.Scenes[sceneIndex].RootNodeIndices)
+        {
+            pending.Push((root, false));
+        }
+
         while (pending.TryPop(out var item))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[item.Node];
             var sky = item.Sky || node.Presentation?.IsSky == true;
             if (sky && node.MeshIndex is { } mesh)
+            {
                 foreach (var primitive in document.Meshes[mesh].Primitives)
+                {
                     if (primitive.MaterialIndex is { } material && document.Materials[material].TransmissionFactor > 0)
+                    {
                         throw new NotSupportedException(
                             $"Native sky node {item.Node} requires an opaque scene before surface transmission.");
-            foreach (var child in node.Children) pending.Push((child, sky));
+                    }
+                }
+            }
+
+            foreach (var child in node.Children)
+            {
+                pending.Push((child, sky));
+            }
         }
     }
 
@@ -142,9 +177,11 @@ public static class NativeSceneMaterialAdmission
         var doubleSided = primitive.MaterialIndex is { } materialIndex && document.Materials[materialIndex].DoubleSided;
         if (primitive.Indices.Count != 0 && skinned && !doubleSided &&
             document.ReflectedFaces?.Rule == SceneReflectedFaceRule.AuthoredFront)
+        {
             throw new NotSupportedException(
                 $"Native scene node {nodeIndex} declares authored-front reflection culling for skinned geometry. " +
                 "Per-triangle orientation through joint deformation is not implemented.");
+        }
     }
 
     /// <summary>Rejects incomplete interpretation before checking the ordinary material summary's shader needs.</summary>
@@ -154,14 +191,19 @@ public static class NativeSceneMaterialAdmission
     private static void ValidateMaterial(SceneMaterial material, int materialIndex)
     {
         if (material.Source?.RequiredPreparation is { } preparation)
+        {
             throw new NotSupportedException(
                 $"Native scene material {materialIndex} ('{material.Name}') requires source preparation " +
                 $"[{preparation.Code}]: {preparation.Reason}");
+        }
+
         SceneAnimatedMaterialSource.Validate(material, materialIndex);
         if (UnsupportedFeature(material) is { } feature)
+        {
             throw new NotSupportedException(
                 $"Native scene material {materialIndex} ('{material.Name}') requires {feature}. " +
                 "Native materials support unlit, Lambert and explicit metallic-roughness lighting with normal maps.");
+        }
     }
 
     /// <summary>Identifies the first unsupported active material feature without simplifying the source.</summary>
@@ -170,32 +212,71 @@ public static class NativeSceneMaterialAdmission
     private static string? UnsupportedFeature(SceneMaterial material)
     {
         if (material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
+        {
             return "source lighting-model lowering";
+        }
+
         if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
                                material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
                                material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0 ||
                                material.HasClearcoat))
+        {
             return "lighting inputs that the unlit shader cannot consume";
+        }
+
         if (material.LightingModel == SceneLightingModel.Lambert)
         {
-            if (material.HasClearcoat) return "clearcoat in the Lambert profile";
+            if (material.HasClearcoat)
+            {
+                return "clearcoat in the Lambert profile";
+            }
+
             if (material.TransmissionFactor != 0 || material.TransmissionTexture is not null)
+            {
                 return "surface transmission in the Lambert profile";
+            }
+
             if (material.MetallicRoughnessTexture is not null)
+            {
                 return "metallic-roughness texture mapping in the Lambert profile";
-            if (material.SpecularTexture is not null) return "specular texture mapping in the Lambert profile";
+            }
+
+            if (material.SpecularTexture is not null)
+            {
+                return "specular texture mapping in the Lambert profile";
+            }
+
             if (material.SpecularColorTexture is not null)
+            {
                 return "specular color texture mapping in the Lambert profile";
+            }
+
             if (!material.Unlit)
             {
                 if (material.IndexOfRefraction != 1.5f)
+                {
                     return "index of refraction lighting (IndexOfRefraction) in the Lambert profile";
-                if (material.MetallicFactor != 0f) return "metallic lighting (MetallicFactor) in the Lambert profile";
+                }
+
+                if (material.MetallicFactor != 0f)
+                {
+                    return "metallic lighting (MetallicFactor) in the Lambert profile";
+                }
+
                 if (material.RoughnessFactor != 1f)
+                {
                     return "roughness-dependent lighting (RoughnessFactor) in the Lambert profile";
-                if (material.SpecularFactor != 1f) return "specular lighting (SpecularFactor) in the Lambert profile";
+                }
+
+                if (material.SpecularFactor != 1f)
+                {
+                    return "specular lighting (SpecularFactor) in the Lambert profile";
+                }
+
                 if (material.SpecularColorFactor != Vector3.One)
+                {
                     return "specular color lighting (SpecularColorFactor) in the Lambert profile";
+                }
             }
         }
 
@@ -211,8 +292,10 @@ public static class NativeSceneMaterialAdmission
     {
         if (material.ClearcoatNormalTexture is not null && material.NormalTexture is null &&
             (primitive.Tangents is null || primitive.NormalMode != SceneNormalMode.Vertex))
+        {
             throw new NotSupportedException(
                 $"Native scene material {materialIndex} ('{material.Name}') requires authored normals and tangents " +
                 "or a base normal map to define the clearcoat normal's tangent space.");
+        }
     }
 }

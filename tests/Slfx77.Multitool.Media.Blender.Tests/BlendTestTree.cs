@@ -34,7 +34,10 @@ internal sealed class BlendTestTree : IDisposable
         Assert.StartsWith(Prefix, relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(Root)) Directory.Delete(Root, true);
+        if (Directory.Exists(Root))
+        {
+            Directory.Delete(Root, true);
+        }
     }
 
     /// <summary>Writes an inert candidate and grants Unix execute permission so discovery can inspect it.</summary>
@@ -47,7 +50,10 @@ internal sealed class BlendTestTree : IDisposable
         var path = Path.Combine(parent, name);
         File.WriteAllText(path, "Inert test fixture, deliberately not a valid executable.");
         if (!OperatingSystem.IsWindows())
+        {
             File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
         return path;
     }
 
@@ -83,9 +89,17 @@ internal sealed class BlendTestTree : IDisposable
         foreach (var candidate in new[] { "where.exe", "cmd.exe", "notepad.exe" })
         {
             var source = Path.Combine(system, candidate);
-            if (!File.Exists(source)) continue;
+            if (!File.Exists(source))
+            {
+                continue;
+            }
+
             var information = FileVersionInfo.GetVersionInfo(source);
-            if (string.IsNullOrWhiteSpace(information.FileVersion) || information.FileMajorPart < 5) continue;
+            if (string.IsNullOrWhiteSpace(information.FileVersion) || information.FileMajorPart < 5)
+            {
+                continue;
+            }
+
             var parent = Directory.CreateDirectory(Path.Combine(Root, "versioned")).FullName;
             var path = Path.Combine(parent, "blender.exe");
             File.Copy(source, path);

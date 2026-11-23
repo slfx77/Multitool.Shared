@@ -118,18 +118,33 @@ public sealed class BlendGranny2IncrementalPreparationTests
                 charged += count;
                 // Source admission charges the two tracks; searches and merged keys charge one each.
                 // The complete destination owner charges every replacement key together.
-                if (count != expectedCount) return;
+                if (count != expectedCount)
+                {
+                    return;
+                }
+
                 reachedDestination = true;
-                if (cancel) cancellation.Cancel();
-                else throw refusal;
+                if (cancel)
+                {
+                    cancellation.Cancel();
+                }
+                else
+                {
+                    throw refusal;
+                }
             }));
 
         Assert.True(reachedDestination);
         Assert.True(charged > expectedCount);
         if (cancel)
+        {
             Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(failure).CancellationToken);
+        }
         else
+        {
             Assert.Same(refusal, failure);
+        }
+
         Assert.Null(published);
         Assert.Equal(1, owner.NativeRevision);
         Assert.Equal(1, owner.Count);
@@ -151,7 +166,8 @@ public sealed class BlendGranny2IncrementalPreparationTests
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
             new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, 0, 0, 0, -1]), null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, token);
-        var clip = new SceneAnimation("undefined interior", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1);
+        var clip = new SceneAnimation("undefined interior", [], matrixTracks: [new SceneMatrixTrack(0, raw)],
+            durationSeconds: 1);
         var curve = Assert.Single(BlendAnimationCurves.Enumerate(clip));
         var owner = new BlendGrannySrtPreparation();
         var previous = owner.GetGranny2(curve, token);
@@ -185,21 +201,25 @@ public sealed class BlendGranny2IncrementalPreparationTests
             positions[key * 3 + 1] = -key * .0625f;
             positions[key * 3 + 2] = key % 3 * .1875f;
         }
+
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, times, positions),
             new SceneGrannyCurve(0, 4, [0], [.125f, -.25f, .375f, .875f]),
-            [new SceneGrannyCurve(0, 3, [0], [1.125f, .125f, 0]),
+            [
+                new SceneGrannyCurve(0, 3, [0], [1.125f, .125f, 0]),
                 new SceneGrannyCurve(0, 3, [0], [-.0625f, .875f, .25f]),
-                new SceneGrannyCurve(0, 3, [0], [.125f, 0, 1.25f])],
+                new SceneGrannyCurve(0, 3, [0], [.125f, 0, 1.25f])
+            ],
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var trackClock = new SceneAnimationClock(1, .125f, 0, 1, SceneAnimationCycle.Clamp);
         var clip = new SceneAnimation("incremental", [],
-            matrixTracks: [new SceneMatrixTrack(0, raw, clock: trackClock), new SceneMatrixTrack(1, raw, clock: trackClock)],
+            matrixTracks: [new SceneMatrixTrack(0, raw, trackClock), new SceneMatrixTrack(1, raw, trackClock)],
             durationSeconds: 1, clock: new SceneAnimationClock(.5f, .25f, 0, 1, SceneAnimationCycle.Clamp));
         return BlendAnimationCurves.Enumerate(clip).ToArray();
     }
 
     /// <summary>Compares every stored native/emitted bit and the complete independent destination evidence.</summary>
-    private static void AssertCandidateEqual(BlendGranny2AnimationCandidate expected, BlendGranny2AnimationCandidate actual)
+    private static void AssertCandidateEqual(BlendGranny2AnimationCandidate expected,
+        BlendGranny2AnimationCandidate actual)
     {
         Assert.Same(expected.Samples.Clip, actual.Samples.Clip);
         Assert.Same(expected.Samples.Track, actual.Samples.Track);
@@ -212,12 +232,20 @@ public sealed class BlendGranny2IncrementalPreparationTests
         Assert.Equal(Bits(first.Times), Bits(second.Times));
         Assert.Equal(Bits(first.Values), Bits(second.Values));
         Assert.Equal(first.SegmentInterpolations, second.SegmentInterpolations);
-        Assert.Equal(first.NativeErrors.Select(BitConverter.DoubleToInt64Bits), second.NativeErrors.Select(BitConverter.DoubleToInt64Bits));
-        double[] firstMetrics = [first.ChordAbsoluteError, first.EvaluationAbsoluteError, first.SnapAbsoluteError,
-            first.MaximumPlaybackTimeErrorSeconds, first.Magnitude, first.PlaybackDurationSeconds];
-        double[] secondMetrics = [second.ChordAbsoluteError, second.EvaluationAbsoluteError, second.SnapAbsoluteError,
-            second.MaximumPlaybackTimeErrorSeconds, second.Magnitude, second.PlaybackDurationSeconds];
-        Assert.Equal(firstMetrics.Select(BitConverter.DoubleToInt64Bits), secondMetrics.Select(BitConverter.DoubleToInt64Bits));
+        Assert.Equal(first.NativeErrors.Select(BitConverter.DoubleToInt64Bits),
+            second.NativeErrors.Select(BitConverter.DoubleToInt64Bits));
+        double[] firstMetrics =
+        [
+            first.ChordAbsoluteError, first.EvaluationAbsoluteError, first.SnapAbsoluteError,
+            first.MaximumPlaybackTimeErrorSeconds, first.Magnitude, first.PlaybackDurationSeconds
+        ];
+        double[] secondMetrics =
+        [
+            second.ChordAbsoluteError, second.EvaluationAbsoluteError, second.SnapAbsoluteError,
+            second.MaximumPlaybackTimeErrorSeconds, second.Magnitude, second.PlaybackDurationSeconds
+        ];
+        Assert.Equal(firstMetrics.Select(BitConverter.DoubleToInt64Bits),
+            secondMetrics.Select(BitConverter.DoubleToInt64Bits));
         for (var lane = 0; lane < 16; lane++)
         {
             Assert.Equal(BitConverter.DoubleToInt64Bits(first.RuntimeLocalEnvelope.Components[lane].Low),
@@ -228,5 +256,8 @@ public sealed class BlendGranny2IncrementalPreparationTests
     }
 
     /// <summary>Preserves signed zero and every stored Float32 bit in immutable sample/control comparisons.</summary>
-    private static int[] Bits(IReadOnlyList<float> values) => values.Select(BitConverter.SingleToInt32Bits).ToArray();
+    private static int[] Bits(IReadOnlyList<float> values)
+    {
+        return values.Select(BitConverter.SingleToInt32Bits).ToArray();
+    }
 }

@@ -27,15 +27,25 @@ internal static class ModelGltfPropertyRange
                 var offset = (key * stride + (cubic ? 1 : 0)) * curve.Width + component;
                 var value = curve.Values[offset];
                 Check(Interval.Exact(value), minimum, maximum);
-                if (!cubic || key + 1 == curve.Times.Count) continue;
+                if (!cubic || key + 1 == curve.Times.Count)
+                {
+                    continue;
+                }
+
                 var next = offset + 3 * curve.Width;
                 var duration = (Interval.Exact(curve.Times[key + 1]) - Interval.Exact(curve.Times[key])) /
                                Interval.Exact(3);
                 var outgoing = curve.Values[offset + curve.Width];
                 var incoming = curve.Values[next - curve.Width];
-                if (outgoing != 0) Check(Interval.Exact(value) + duration * Interval.Exact(outgoing), minimum, maximum);
+                if (outgoing != 0)
+                {
+                    Check(Interval.Exact(value) + duration * Interval.Exact(outgoing), minimum, maximum);
+                }
+
                 if (incoming != 0)
+                {
                     Check(Interval.Exact(curve.Values[next]) - duration * Interval.Exact(incoming), minimum, maximum);
+                }
             }
         }
     }
@@ -46,7 +56,9 @@ internal static class ModelGltfPropertyRange
         if (value.Low < minimum || value.High > maximum || !double.IsFinite(value.Low) ||
             !double.IsFinite(value.High) ||
             value.Low < -float.MaxValue || value.High > float.MaxValue)
+        {
             throw new NotSupportedException(
                 "The complete animated property cannot be certified within its finite target domain.");
+        }
     }
 }

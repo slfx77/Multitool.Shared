@@ -26,7 +26,11 @@ internal static class ModelGltfGamebryoRotation
         try
         {
             var analysis = Analyze(track, token);
-            if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+            if (!analysis.IsSupported)
+            {
+                throw new NotSupportedException(analysis.Reason);
+            }
+
             budget.Reserve(analysis.KeyCount);
             return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Approximated,
                 "animation.gamebryo-rotation-converted",
@@ -71,7 +75,11 @@ internal static class ModelGltfGamebryoRotation
     private static ModelGltfQuaternionSplineAnalysis Analyze(SceneTransformTrack track, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (track.Times.Count != 1) return ModelGltfQuaternionSpline.Analyze(new ModelGltfGamebryoCurve(track), token);
+        if (track.Times.Count != 1)
+        {
+            return ModelGltfQuaternionSpline.Analyze(new ModelGltfGamebryoCurve(track), token);
+        }
+
         _ = SingleValue(track, token);
         // Both the normalized source and interpretation of the emitted Float32 quaternion are
         // within this allowance of the exact direction; sum them without claiming bit identity.
@@ -95,11 +103,21 @@ internal static class ModelGltfGamebryoRotation
             track.Interpolation != SceneInterpolation.GamebryoCounterWarpedNlerp || track.Times.Count != 1 ||
             track.Values.Count != 4 ||
             !float.IsFinite(track.Times[0]))
+        {
             throw new NotSupportedException("A held Gamebryo rotation requires one clock-free finite source key.");
+        }
+
         double squared = 0;
-        foreach (var value in track.Values) squared += (double)value * value;
+        foreach (var value in track.Values)
+        {
+            squared += (double)value * value;
+        }
+
         if (!double.IsFinite(squared) || Math.Abs(squared - 1) > 0.0001)
+        {
             throw new NotSupportedException("A held Gamebryo rotation requires a finite unit source key.");
+        }
+
         var length = Math.Sqrt(squared);
         return
         [

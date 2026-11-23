@@ -29,7 +29,10 @@ public static class ModelDocumentJsonWriter
     /// <summary>Writes the exact dump with known four-byte null spans in place of image payload values.</summary>
     /// <param name="output">Borrowed structure stream, left open on all outcomes.</param>
     /// <param name="document">The complete immutable source document.</param>
-    /// <param name="payloadPlaceholder">Receives each original payload and its exact null-token byte offset, relative to this dump's start (not the destination's initial position), after a complete drain.</param>
+    /// <param name="payloadPlaceholder">
+    ///     Receives each original payload and its exact null-token byte offset, relative to this
+    ///     dump's start (not the destination's initial position), after a complete drain.
+    /// </param>
     /// <param name="cancellationToken">Cancels bounded serialization work.</param>
     /// <remarks>
     ///     Only payload values change; surrounding punctuation and every other value retain the ordinary dump encoding.
@@ -55,11 +58,16 @@ public static class ModelDocumentJsonWriter
     /// <exception cref="ArgumentNullException">The destination or payload is null.</exception>
     /// <exception cref="ArgumentException">The destination is not writable.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels before or during the write.</exception>
-    public static void WriteImagePayload(Stream output, SceneImagePayload payload, CancellationToken cancellationToken = default)
+    public static void WriteImagePayload(Stream output, SceneImagePayload payload,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(payload);
-        if (!output.CanWrite) throw new ArgumentException("The payload destination must be writable.", nameof(output));
+        if (!output.CanWrite)
+        {
+            throw new ArgumentException("The payload destination must be writable.", nameof(output));
+        }
+
         using var session = new ModelDumpJsonSession(cancellationToken);
         using var buffered = new ModelDumpBufferedStream(output, cancellationToken);
         using var writer = new Utf8JsonWriter(buffered, new JsonWriterOptions { MaxDepth = 128 });
@@ -74,7 +82,10 @@ public static class ModelDocumentJsonWriter
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(document);
         if (!output.CanWrite)
+        {
             throw new ArgumentException("The model dump destination must be writable.", nameof(output));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         using var buffered = new ModelDumpBufferedStream(output, cancellationToken);
         using var session = new ModelDumpJsonSession(cancellationToken, payloadPlaceholder, buffered.Complete);

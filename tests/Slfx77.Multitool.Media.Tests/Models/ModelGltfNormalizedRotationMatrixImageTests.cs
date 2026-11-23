@@ -32,7 +32,10 @@ public sealed class ModelGltfNormalizedRotationMatrixImageTests
     }
 
     /// <summary>Held nonunit inputs undergo source normalization before matrix conversion.</summary>
-    /// <param name="amplitude">A stored amplitude that differs from a unit quaternion and crosses destination sanitation regimes.</param>
+    /// <param name="amplitude">
+    ///     A stored amplitude that differs from a unit quaternion and crosses destination sanitation
+    ///     regimes.
+    /// </param>
     [Theory]
     [InlineData(.5f)]
     [InlineData(1.005f)]
@@ -122,6 +125,7 @@ public sealed class ModelGltfNormalizedRotationMatrixImageTests
             Assert.InRange(refined[lane].Low, original[lane].Low, original[lane].High);
             Assert.InRange(refined[lane].High, original[lane].Low, original[lane].High);
         }
+
         // The retained measurement gives more than a threefold width reduction in these two lanes.
         // A twofold requirement leaves room for conservative arithmetic while detecting lost correlation.
         Assert.True(Width(refined[2]) < Width(original[2]) / 2);
@@ -151,12 +155,17 @@ public sealed class ModelGltfNormalizedRotationMatrixImageTests
             Assert.InRange(refined[lane].Low, original[lane].Low, original[lane].High);
             Assert.InRange(refined[lane].High, original[lane].Low, original[lane].High);
         }
+
         Assert.True(Width(refined[2]) < Width(original[2]));
-        for (var axis = 0; axis < 3; axis++) Assert.Equal(translations[axis], refined[12 + axis]);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.Equal(translations[axis], refined[12 + axis]);
+        }
 
         // Earlier scale/translation rows have already been processed when this final operand is rejected.
         translations[2] = B.Exact(double.NaN);
-        Assert.Same(original, ModelGltfHierarchyTrsImages.RefineNormalizedSource(original, raw, translations, scales, token));
+        Assert.Same(original,
+            ModelGltfHierarchyTrsImages.RefineNormalizedSource(original, raw, translations, scales, token));
         Assert.Equal(retained, original);
     }
 
@@ -214,44 +223,62 @@ public sealed class ModelGltfNormalizedRotationMatrixImageTests
 
     /// <summary>Retains the compact measured raw box from node 32 without requiring or asserting full-corpus parity.</summary>
     /// <returns>The exact 3-by-2-by-3-by-2 stored component domains.</returns>
-    private static float[][] MeasuredNode32Samples() =>
-    [
-        // ReporterLocalMatrixCorrelation02/result.json, node 32 open interior:
-        // [4.4703494e-8, 4.5200192e-8] seconds. These are raw intervals, not sampled playback keys.
-        [.6953662633895874f, .6953663229942322f, .695366382598877f],
-        [.1283186823129654f, .1283186972141266f],
-        [-.6952640414237976f, -.6952639818191528f, -.6952639222145081f],
-        [-.12887237966060638f, -.1288723647594452f]
-    ];
+    private static float[][] MeasuredNode32Samples()
+    {
+        return
+        [
+            // ReporterLocalMatrixCorrelation02/result.json, node 32 open interior:
+            // [4.4703494e-8, 4.5200192e-8] seconds. These are raw intervals, not sampled playback keys.
+            [.6953662633895874f, .6953663229942322f, .695366382598877f],
+            [.1283186823129654f, .1283186972141266f],
+            [-.6952640414237976f, -.6952639818191528f, -.6952639222145081f],
+            [-.12887237966060638f, -.1288723647594452f]
+        ];
+    }
 
     /// <summary>Builds a small explicit test domain by advancing through neighboring stored values.</summary>
-    /// <param name="first">The first finite nonzero stored value.</param><param name="count">The fixed small domain size.</param>
+    /// <param name="first">The first finite nonzero stored value.</param>
+    /// <param name="count">The fixed small domain size.</param>
     /// <returns>All consecutive Float32 samples in ascending order.</returns>
     private static float[] Consecutive(float first, int count)
     {
         var result = new float[count];
         result[0] = first;
-        for (var index = 1; index < count; index++) result[index] = MathF.BitIncrement(result[index - 1]);
+        for (var index = 1; index < count; index++)
+        {
+            result[index] = MathF.BitIncrement(result[index - 1]);
+        }
+
         return result;
     }
 
     /// <summary>Encloses the endpoints of four explicit ordered test domains.</summary>
-    /// <param name="samples">Four finite ascending component sample arrays.</param><returns>Their four raw boxes.</returns>
+    /// <param name="samples">Four finite ascending component sample arrays.</param>
+    /// <returns>Their four raw boxes.</returns>
     private static B[] Bounds(float[][] samples)
     {
         var result = new B[4];
         for (var lane = 0; lane < result.Length; lane++)
+        {
             result[lane] = B.FromBounds(samples[lane][0], samples[lane][^1]);
+        }
+
         return result;
     }
 
     /// <summary>Copies a held stored quaternion without changing its normalization policy.</summary>
-    /// <param name="value">The raw XYZW quaternion.</param><returns>Four singleton component intervals.</returns>
-    private static B[] Values(Quaternion value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+    /// <param name="value">The raw XYZW quaternion.</param>
+    /// <returns>Four singleton component intervals.</returns>
+    private static B[] Values(Quaternion value)
+    {
+        return [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+    }
 
     /// <summary>Executes every explicitly listed Cartesian tuple independently of the proof's enumeration machinery.</summary>
-    /// <param name="samples">Four complete bounded sample domains.</param><param name="images">The matrix enclosure to verify.</param>
-    /// <param name="translation">The exact local translation.</param><param name="scale">The exact local scale.</param>
+    /// <param name="samples">Four complete bounded sample domains.</param>
+    /// <param name="images">The matrix enclosure to verify.</param>
+    /// <param name="translation">The exact local translation.</param>
+    /// <param name="scale">The exact local scale.</param>
     /// <returns>The number of independently executed source matrices.</returns>
     private static int CheckAll(float[][] samples, B[] images, Vector3 translation, Vector3 scale)
     {
@@ -270,12 +297,15 @@ public sealed class ModelGltfNormalizedRotationMatrixImageTests
                 }
             }
         }
+
         return checkedCount;
     }
 
     /// <summary>Executes the source's ordered binary64 norm, Float32 component stores, and actual TRS matrix construction.</summary>
-    /// <param name="raw">One actual stored quaternion.</param><param name="translation">Exact local translation.</param>
-    /// <param name="scale">Exact local scale.</param><returns>The independently executed source matrix.</returns>
+    /// <param name="raw">One actual stored quaternion.</param>
+    /// <param name="translation">Exact local translation.</param>
+    /// <param name="scale">Exact local scale.</param>
+    /// <returns>The independently executed source matrix.</returns>
     private static Matrix4x4 SourceMatrix(Quaternion raw, Vector3 translation, Vector3 scale)
     {
         var length = Math.Sqrt((double)raw.X * raw.X + (double)raw.Y * raw.Y +
@@ -287,7 +317,8 @@ public sealed class ModelGltfNormalizedRotationMatrixImageTests
     }
 
     /// <summary>Checks every affine lane of an actual source matrix against its complete optional enclosure.</summary>
-    /// <param name="actual">The independently executed matrix.</param><param name="images">Sixteen row-major intervals.</param>
+    /// <param name="actual">The independently executed matrix.</param>
+    /// <param name="images">Sixteen row-major intervals.</param>
     private static void Check(Matrix4x4 actual, B[] images)
     {
         Assert.Equal(16, images.Length);
@@ -296,12 +327,16 @@ public sealed class ModelGltfNormalizedRotationMatrixImageTests
             for (var column = 0; column < 4; column++)
             {
                 var bound = images[row * 4 + column];
-                Assert.InRange((double)actual[row, column], bound.Low, bound.High);
+                Assert.InRange(actual[row, column], bound.Low, bound.High);
             }
         }
     }
 
     /// <summary>Measures one retained interval without re-centering or changing its endpoints.</summary>
-    /// <param name="value">A finite matrix image.</param><returns>The nonnegative image width.</returns>
-    private static double Width(B value) => value.High - value.Low;
+    /// <param name="value">A finite matrix image.</param>
+    /// <returns>The nonnegative image width.</returns>
+    private static double Width(B value)
+    {
+        return value.High - value.Low;
+    }
 }

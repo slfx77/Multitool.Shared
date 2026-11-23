@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: 0BSD
 
+#pragma warning disable S1244 // Exact affine constants and zero border derivatives are structural conditions.
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-
-#pragma warning disable S1244 // Exact affine constants and zero border derivatives are structural conditions.
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Validates affine matrix controls around the shared numeric native F-curve certificate.</summary>
-/// <remarks>All frame rounding, fuzzy lookup, chord loss and native evaluation arithmetic have one implementation
-/// in BlendNumericDestinationCertificate. This wrapper preserves the exact structural affine lanes.</remarks>
+/// <remarks>
+///     All frame rounding, fuzzy lookup, chord loss and native evaluation arithmetic have one implementation
+///     in BlendNumericDestinationCertificate. This wrapper preserves the exact structural affine lanes.
+/// </remarks>
 internal static class BlendMatrixDestinationCertificate
 {
     private const int Width = 16;
@@ -43,20 +45,28 @@ internal static class BlendMatrixDestinationCertificate
     /// <param name="errors">Sixteen finite nonnegative errors; structural border errors do not apply.</param>
     /// <param name="token">Cancels each key visit and publication.</param>
     /// <returns>The shared midpoint-radius enclosure with exact affine border.</returns>
-    internal static SceneAffineMatrixEnvelope Envelope(IReadOnlyList<float> values, double[] errors, CancellationToken token)
+    internal static SceneAffineMatrixEnvelope Envelope(IReadOnlyList<float> values, double[] errors,
+        CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var componentErrors = new double[Width];
         for (var lane = 0; lane < Width; lane++)
+        {
             componentErrors[lane] = (lane & 3) == 3 ? 0 : errors[lane];
+        }
+
         return Affine(BlendNumericDestinationCertificate.Envelope(values, componentErrors, Width, token), token);
     }
 
-    /// <summary>Restores exact structural lanes after shared independent scalar arithmetic on already validated affine controls.</summary>
+    /// <summary>
+    ///     Restores exact structural lanes after shared independent scalar arithmetic on already validated affine
+    ///     controls.
+    /// </summary>
     /// <param name="components">Sixteen component bounds from the shared numeric certificate.</param>
     /// <param name="token">Cancels fixed-size copying before publication.</param>
     /// <returns>An owned affine envelope without another evaluation or changed nonstructural bounds.</returns>
-    internal static SceneAffineMatrixEnvelope Affine(IReadOnlyList<SceneClockInterval> components, CancellationToken token)
+    internal static SceneAffineMatrixEnvelope Affine(IReadOnlyList<SceneClockInterval> components,
+        CancellationToken token)
     {
         var lanes = new SceneClockInterval[Width];
         for (var lane = 0; lane < Width; lane++)
@@ -65,6 +75,7 @@ internal static class BlendMatrixDestinationCertificate
             var structural = SceneClockInterval.Exact(lane == 15 ? 1 : 0);
             lanes[lane] = (lane & 3) == 3 ? structural : components[lane];
         }
+
         token.ThrowIfCancellationRequested();
         return new SceneAffineMatrixEnvelope(lanes);
     }
@@ -77,13 +88,28 @@ internal static class BlendMatrixDestinationCertificate
         {
             token.ThrowIfCancellationRequested();
             for (var lane = 3; lane < Width; lane += 4)
+            {
                 if (numeric.Values[key * Width + lane] != (lane == 15 ? 1 : 0))
-                    throw new NotSupportedException("A Blender matrix destination requires finite affine matrix components.");
+                {
+                    throw new NotSupportedException(
+                        "A Blender matrix destination requires finite affine matrix components.");
+                }
+            }
+
             if (key == numeric.Times.Count - 1 || interpolation != SceneInterpolation.CubicSpline ||
-                (segments is not null && segments[key] != SceneInterpolation.CubicSpline)) continue;
+                (segments is not null && segments[key] != SceneInterpolation.CubicSpline))
+            {
+                continue;
+            }
+
             for (var lane = 3; lane < Width; lane += 4)
+            {
                 if (values[(key * 3 + 2) * Width + lane] != 0 || values[(key + 1) * 3 * Width + lane] != 0)
-                    throw new NotSupportedException("A Blender matrix cubic has a nonfinite derivative or nonaffine border.");
+                {
+                    throw new NotSupportedException(
+                        "A Blender matrix cubic has a nonfinite derivative or nonaffine border.");
+                }
+            }
         }
     }
 }

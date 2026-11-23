@@ -26,9 +26,17 @@ public sealed class ModelGltfHierarchyTrsComponentErrorTests
         var local = ModelGltfHierarchyTrsLocals.Enclose(node, [track], [track], null, 0, 1, token);
         Assert.True(local.MaximumLocalComponentError > 0);
         Assert.Equal(local.MaximumLocalComponentErrors.Max(), local.MaximumLocalComponentError);
-        for (var lane = 12; lane < 16; lane++) Assert.Equal(0d, local.MaximumLocalComponentErrors[lane]);
+        for (var lane = 12; lane < 16; lane++)
+        {
+            Assert.Equal(0d, local.MaximumLocalComponentErrors[lane]);
+        }
+
         var proof = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([local], token));
-        for (var lane = 12; lane < 16; lane++) Assert.Equal(0d, proof.DestinationErrors[lane]);
+        for (var lane = 12; lane < 16; lane++)
+        {
+            Assert.Equal(0d, proof.DestinationErrors[lane]);
+        }
+
         for (var sample = 0; sample <= 16; sample++)
         {
             var amount = sample / 16f;
@@ -36,8 +44,10 @@ public sealed class ModelGltfHierarchyTrsComponentErrorTests
             var source = new SceneTrs(rest.Translation, Quaternion.Normalize(raw), rest.Scale).ToMatrix();
             var destination = new AffineTransform(rest.Scale, raw, rest.Translation).Matrix;
             for (var lane = 0; lane < 16; lane++)
+            {
                 Assert.InRange(Math.Abs((double)source[lane / 4, lane % 4] - destination[lane / 4, lane % 4]),
                     0, local.MaximumLocalComponentErrors[lane]);
+            }
         }
     }
 
@@ -49,7 +59,8 @@ public sealed class ModelGltfHierarchyTrsComponentErrorTests
         var rest = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1],
             [1, 0, 0, 100, 0, 0]);
-        var local = ModelGltfHierarchyTrsLocals.Enclose(new SceneNode("moving", rest), [track], [track], null, 0, 1, token);
+        var local = ModelGltfHierarchyTrsLocals.Enclose(new SceneNode("moving", rest), [track], [track], null, 0, 1,
+            token);
         Assert.True(local.MaximumLocalComponentErrors[12] > local.MaximumLocalComponentErrors[13]);
         Assert.True(local.MaximumLocalComponentErrors[12] > local.MaximumLocalComponentErrors[14]);
         Assert.InRange(local.MaximumLocalComponentErrors[13], 0, 2 * (double)float.Epsilon);

@@ -28,7 +28,11 @@ public sealed class ApplicationThumbnailCache
     public ApplicationThumbnailCache(string applicationId, string? directory = null)
     {
         ApplicationCacheLocation.ValidateApplicationId(applicationId);
-        if (directory is not null) ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        if (directory is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        }
+
         _explicitDirectory = directory is null ? null : Path.GetFullPath(directory);
         ApplicationId = applicationId;
     }
@@ -43,7 +47,11 @@ public sealed class ApplicationThumbnailCache
     /// <returns>The folder, or null when the platform supplies no per-user cache directory.</returns>
     public string? TryGetStoragePath()
     {
-        if (_explicitDirectory is not null) return _explicitDirectory;
+        if (_explicitDirectory is not null)
+        {
+            return _explicitDirectory;
+        }
+
         try
         {
             return ApplicationCacheLocation.GetDirectory(ApplicationId, "Thumbnails");
@@ -63,7 +71,10 @@ public sealed class ApplicationThumbnailCache
         ArgumentNullException.ThrowIfNull(companion);
         lock (_companions)
         {
-            if (!_companions.Contains(companion)) _companions.Add(companion);
+            if (!_companions.Contains(companion))
+            {
+                _companions.Add(companion);
+            }
         }
     }
 
@@ -94,7 +105,10 @@ public sealed class ApplicationThumbnailCache
     {
         cancellationToken.ThrowIfCancellationRequested();
         var published = Volatile.Read(ref _cache);
-        if (published is not null) return Current(published, cancellationToken);
+        if (published is not null)
+        {
+            return Current(published, cancellationToken);
+        }
 
         using var cancellation = cancellationToken.UnsafeRegister(
             static state => WakeInitializationWaiters(state!), _initializationGate);
@@ -107,18 +121,34 @@ public sealed class ApplicationThumbnailCache
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            if (_cache is not null) return Current(_cache, cancellationToken);
-            if (_initializationFailed) return null;
+            if (_cache is not null)
+            {
+                return Current(_cache, cancellationToken);
+            }
+
+            if (_initializationFailed)
+            {
+                return null;
+            }
+
             _initializing = true;
         }
 
         try
         {
             var path = _explicitDirectory ?? ApplicationCacheLocation.GetDirectory(ApplicationId, "Thumbnails");
-            if (ThumbnailDiskCache.ReadRecordedLimit(path) is { Bytes: 0, Entries: 0 }) return null;
+            if (ThumbnailDiskCache.ReadRecordedLimit(path) is { Bytes: 0, Entries: 0 })
+            {
+                return null;
+            }
+
             var created = ThumbnailDiskCacheRegistry.Open(path, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            if (created is null) return null;
+            if (created is null)
+            {
+                return null;
+            }
+
             Volatile.Write(ref _cache, created);
             return Current(created, cancellationToken);
         }
@@ -126,7 +156,11 @@ public sealed class ApplicationThumbnailCache
         {
             cancellationToken.ThrowIfCancellationRequested();
             Volatile.Write(ref _lastError, error.Message);
-            lock (_initializationGate) _initializationFailed = true;
+            lock (_initializationGate)
+            {
+                _initializationFailed = true;
+            }
+
             return null;
         }
         finally
@@ -251,18 +285,36 @@ public sealed class ApplicationThumbnailCache
         cancellationToken.ThrowIfCancellationRequested();
         var path = TryGetStoragePath();
         if (path is null)
+        {
             return new ThumbnailCacheUsage(null, ThumbnailDiskCache.DefaultMaximumBytes,
                 ThumbnailDiskCache.DefaultMaximumEntries, 0, 0, 0, ThumbnailCacheState.Unavailable,
                 "No per-user application cache directory is available.");
+        }
+
         try
         {
             var recorded = ThumbnailDiskCache.ReadRecordedLimit(path);
             if (recorded is null)
+            {
                 return new ThumbnailCacheUsage(path, ThumbnailDiskCache.DefaultMaximumBytes,
                     ThumbnailDiskCache.DefaultMaximumEntries, 0, 0, 0, ThumbnailCacheState.Ready, null);
-            if (recorded is { Bytes: 0, Entries: 0 }) return OffUsage(path);
-            if (TryOpen(cancellationToken) is { } cache) return cache.MeasureUsage(cancellationToken);
-            if (ThumbnailDiskCache.ReadRecordedLimit(path) is { Bytes: 0, Entries: 0 }) return OffUsage(path);
+            }
+
+            if (recorded is { Bytes: 0, Entries: 0 })
+            {
+                return OffUsage(path);
+            }
+
+            if (TryOpen(cancellationToken) is { } cache)
+            {
+                return cache.MeasureUsage(cancellationToken);
+            }
+
+            if (ThumbnailDiskCache.ReadRecordedLimit(path) is { Bytes: 0, Entries: 0 })
+            {
+                return OffUsage(path);
+            }
+
             return Unavailable(path, recorded.Value.Bytes, recorded.Value.Entries,
                 LastError ?? "The thumbnail cache could not be opened.");
         }
@@ -293,7 +345,10 @@ public sealed class ApplicationThumbnailCache
     /// <summary>Lets a user action retry storage after a retained initialization failure.</summary>
     private void ResetRetainedFailure()
     {
-        lock (_initializationGate) _initializationFailed = false;
+        lock (_initializationGate)
+        {
+            _initializationFailed = false;
+        }
     }
 
     /// <summary>Clears every registered companion, reporting the first failure without stopping the others.</summary>
@@ -302,17 +357,26 @@ public sealed class ApplicationThumbnailCache
     private string? ClearCompanions(CancellationToken cancellationToken)
     {
         IThumbnailCacheCompanion[] companions;
-        lock (_companions) companions = _companions.ToArray();
+        lock (_companions)
+        {
+            companions = _companions.ToArray();
+        }
+
         string? first = null;
         foreach (var companion in companions)
+        {
             try
             {
-                if (!companion.Clear(cancellationToken)) first ??= "A thumbnail companion store could not be cleared.";
+                if (!companion.Clear(cancellationToken))
+                {
+                    first ??= "A thumbnail companion store could not be cleared.";
+                }
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
                 first ??= error.Message;
             }
+        }
 
         return first;
     }
@@ -345,7 +409,10 @@ public sealed class ApplicationThumbnailCache
     /// <param name="gate">The owner's short-lived initialization state lock.</param>
     private static void WakeInitializationWaiters(object gate)
     {
-        lock (gate) Monitor.PulseAll(gate);
+        lock (gate)
+        {
+            Monitor.PulseAll(gate);
+        }
     }
 
     /// <summary>Distinguishes optional storage failures from cancellation and unrelated programming failures.</summary>

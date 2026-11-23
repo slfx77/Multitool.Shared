@@ -73,7 +73,8 @@ public sealed class PngSequenceEncodingTests
             RepeatCount = 1
         };
         sequence.Frames.Add(new PngImageFrame { Pixels = [255, 0, 0, 255] });
-        sequence.Frames.Add(new PngImageFrame { Pixels = [0, 0, 255, 255], DelayNumerator = 11, DelayDenominator = 100 });
+        sequence.Frames.Add(
+            new PngImageFrame { Pixels = [0, 0, 255, 255], DelayNumerator = 11, DelayDenominator = 100 });
         using var output = new MemoryStream();
 
         await RawPngEncoder.EncodeSequenceAsync(sequence, 6, 8, output, TestContext.Current.CancellationToken);
@@ -81,7 +82,8 @@ public sealed class PngSequenceEncodingTests
         var bytes = output.ToArray();
         var chunks = Chunks(bytes);
         Assert.True(chunks.FindIndex(chunk => chunk.Type == "IDAT") < chunks.FindIndex(chunk => chunk.Type == "fcTL"));
-        Assert.Equal(1u, BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks, chunk => chunk.Type == "acTL").Data));
+        Assert.Equal(1u,
+            BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks, chunk => chunk.Type == "acTL").Data));
         using var decoded = Image.Load<Rgba32>(bytes);
         Assert.False(decoded.Metadata.GetPngMetadata().AnimateRootFrame);
         Assert.Equal(2, decoded.Frames.Count);
@@ -105,7 +107,7 @@ public sealed class PngSequenceEncodingTests
         sequence.Frames.Add(new PngImageFrame { Pixels = [0x34, 0x12, 0x34, 0x12, 0x34, 0x12, 255, 255] });
         byte[] gamma = [0, 0, 0xb1, 0x8f];
         byte[] density = [0, 0, 0x2e, 0x23, 0, 0, 0x17, 0x12, 1];
-        byte[] text = Encoding.UTF8.GetBytes("Comment\0authored text");
+        var text = Encoding.UTF8.GetBytes("Comment\0authored text");
         sequence.Metadata.Add(("gAMA", gamma));
         sequence.Metadata.Add(("pHYs", density));
         sequence.Metadata.Add(("tEXt", text));
@@ -123,7 +125,8 @@ public sealed class PngSequenceEncodingTests
         Assert.Equal(gamma, Assert.Single(chunks, chunk => chunk.Type == "gAMA").Data);
         Assert.Equal(density, Assert.Single(chunks, chunk => chunk.Type == "pHYs").Data);
         Assert.Equal(text, Assert.Single(chunks, chunk => chunk.Type == "tEXt").Data);
-        Assert.True(chunks.FindIndex(chunk => chunk.Type == "tEXt") > chunks.FindLastIndex(chunk => chunk.Type == "IDAT"));
+        Assert.True(chunks.FindIndex(chunk => chunk.Type == "tEXt") >
+                    chunks.FindLastIndex(chunk => chunk.Type == "IDAT"));
     }
 
     /// <summary>Deliberate eight-bit processing expands back into sixteen-bit storage without inventing low-order precision.</summary>
@@ -181,6 +184,7 @@ public sealed class PngSequenceEncodingTests
             chunks.Add((Encoding.ASCII.GetString(png, offset + 4, 4), png.AsSpan(offset + 8, count).ToArray()));
             offset = checked(offset + count + 12);
         }
+
         Assert.Equal(png.Length, offset);
         return chunks;
     }

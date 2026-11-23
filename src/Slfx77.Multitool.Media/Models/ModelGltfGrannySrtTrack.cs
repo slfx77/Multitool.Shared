@@ -4,7 +4,10 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Keeps exact source clip/track identities and helper factors separately from optional qualified destination evidence.</summary>
+/// <summary>
+///     Keeps exact source clip/track identities and helper factors separately from optional qualified destination
+///     evidence.
+/// </summary>
 internal sealed record ModelGltfGrannySrtTrack
 {
     private readonly ModelGltfTrsDestinationResult? _destination;
@@ -21,7 +24,11 @@ internal sealed record ModelGltfGrannySrtTrack
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
         if (!destination.Factors.Input.HasSourceEvidence)
-            throw new NotSupportedException("Candidate helper factors cannot carry a source-qualified destination certificate.");
+        {
+            throw new NotSupportedException(
+                "Candidate helper factors cannot carry a source-qualified destination certificate.");
+        }
+
         AnimationIndex = animationIndex;
         TrackIndex = trackIndex;
         Source = source;
@@ -42,7 +49,11 @@ internal sealed record ModelGltfGrannySrtTrack
         ArgumentNullException.ThrowIfNull(factors);
         if (factors.Input.Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate ||
             factors.Input.HasSourceEvidence || !ReferenceEquals(factors.Input.CandidateSource, source))
-            throw new ArgumentException("Raw candidate factors must retain their exact Granny 2 source channel.", nameof(factors));
+        {
+            throw new ArgumentException("Raw candidate factors must retain their exact Granny 2 source channel.",
+                nameof(factors));
+        }
+
         AnimationIndex = animationIndex;
         TrackIndex = trackIndex;
         Source = source;
@@ -51,16 +62,22 @@ internal sealed record ModelGltfGrannySrtTrack
 
     /// <summary>Original source clip ordinal, independent of prepared and final output animation indices.</summary>
     internal int AnimationIndex { get; }
+
     /// <summary>Original matrix track ordinal within the unchanged source clip.</summary>
     internal int TrackIndex { get; }
+
     /// <summary>The exact original matrix channel retained beside its helper factors.</summary>
     internal SceneMatrixTrack Source { get; }
+
     /// <summary>The exact helper buffers, which may be unqualified raw candidates rather than source conversion evidence.</summary>
     internal ModelGltfAnimatedAffineResult Factors { get; }
+
     /// <summary>Whether a completed source-qualified destination certificate is available for these factors.</summary>
     internal bool HasSourceEvidence => _destination is not null && Factors.Input.HasSourceEvidence;
+
     /// <summary>The qualified local destination evidence; raw candidate factors cannot supply it.</summary>
     /// <exception cref="NotSupportedException">This track retains only unqualified raw candidate factors.</exception>
     internal ModelGltfTrsDestinationResult Destination => _destination ??
-        throw new NotSupportedException("Raw Granny 2 candidate factors have no source-qualified destination certificate.");
+                                                          throw new NotSupportedException(
+                                                              "Raw Granny 2 candidate factors have no source-qualified destination certificate.");
 }

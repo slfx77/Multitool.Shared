@@ -51,6 +51,7 @@ public sealed class SceneBlenderPaletteImageTests
             {
                 Assert.NotEqual(previous, source);
             }
+
             previousSource = source;
         }
     }
@@ -96,6 +97,7 @@ public sealed class SceneBlenderPaletteImageTests
             {
                 throw failure;
             }
+
             charged += count;
         });
         var before = charged;
@@ -147,16 +149,22 @@ public sealed class SceneBlenderPaletteImageTests
     }
 
     /// <summary>Runs the unchanged original four-slot source and actual one-group Blender position comparison.</summary>
-    private static double Position(Fixture fixture, SceneGranny2SkinMotion motion) =>
-        motion.RefineBlender(fixture.Source, 0, [0, 0, 0, 0], [255, 0, 0, 0], [0], [1],
+    private static double Position(Fixture fixture, SceneGranny2SkinMotion motion)
+    {
+        return motion.RefineBlender(fixture.Source, 0, [0, 0, 0, 0], [255, 0, 0, 0], [0], [1],
             Vector3.Zero, Vector3.Zero, 10, TestContext.Current.CancellationToken);
+    }
 
-    /// <summary>Creates native motion and independently admitted channel images; the moving case crosses a stored cancellation.</summary>
+    /// <summary>
+    ///     Creates native motion and independently admitted channel images; the moving case crosses a stored
+    ///     cancellation.
+    /// </summary>
     private static Fixture Create(bool scaled, Action<int>? charge = null, bool moving = false)
     {
         var token = TestContext.Current.CancellationToken;
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-            moving ? new SceneGrannyCurve(1, 3, [0, 2], [0, 0, 0, 4, 0, 0])
+            moving
+                ? new SceneGrannyCurve(1, 3, [0, 2], [0, 0, 0, 4, 0, 0])
                 : new SceneGrannyCurve(1, 3, [0, 2], [128, -64, 32, 128, -64, 32]), null, null,
             SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53, token);
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
@@ -169,7 +177,8 @@ public sealed class SceneBlenderPaletteImageTests
             moving ? .25f : .2f, moving ? .250125f : .3f,
             cancellationToken: token);
         var channel = SceneAffineMatrixEnvelope.FromMatrix(moving
-            ? Matrix4x4.CreateTranslation(.5f, 0, 0) : Matrix4x4.CreateTranslation(128, -64, 32));
+            ? Matrix4x4.CreateTranslation(.5f, 0, 0)
+            : Matrix4x4.CreateTranslation(128, -64, 32));
         var local = channel;
         var localMotion = SceneTrsLocalMotion.CreateConstant(local, source.StartSeconds, source.StopSeconds, token);
         if (moving)
@@ -190,6 +199,7 @@ public sealed class SceneBlenderPaletteImageTests
             Assert.Equal(8192.5f, (float)(8192 + components[12].Low));
             Assert.Equal(8192.5f, (float)(8192 + components[12].High));
         }
+
         var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(scaled ? 2 : 1));
         var inverse = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(scaled ? .5f : 1));
         var output = new SceneHierarchyOutputTransform(root, root, new double[16]);
@@ -204,8 +214,13 @@ public sealed class SceneBlenderPaletteImageTests
     }
 
     /// <summary>Retains the matching original source, output root, motion graph and completed exact channels.</summary>
-    private sealed record Fixture(SceneSourcePoseEnclosure Source, SceneHierarchyOutputTransform Output,
-        SceneGranny2MotionComparison Motion, IReadOnlyList<Bound> Root, IReadOnlyList<Bound> InverseRoot,
-        IReadOnlyList<Bound> Helper, IReadOnlyList<Bound> InverseRest,
+    private sealed record Fixture(
+        SceneSourcePoseEnclosure Source,
+        SceneHierarchyOutputTransform Output,
+        SceneGranny2MotionComparison Motion,
+        IReadOnlyList<Bound> Root,
+        IReadOnlyList<Bound> InverseRoot,
+        IReadOnlyList<Bound> Helper,
+        IReadOnlyList<Bound> InverseRest,
         IReadOnlyList<IReadOnlyList<Bound>> Channels);
 }

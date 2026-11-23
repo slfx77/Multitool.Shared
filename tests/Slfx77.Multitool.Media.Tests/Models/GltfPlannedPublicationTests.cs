@@ -314,7 +314,13 @@ public sealed class GltfPlannedPublicationTests
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         if (!string.Equals(Path.GetDirectoryName(full), root, comparison) ||
             !Guid.TryParseExact(Path.GetFileName(full), "N", out _))
+        {
             throw new InvalidOperationException("Fixture deletion escaped its owned temporary root.");
-        if (Directory.Exists(full)) Directory.Delete(full, true);
+        }
+
+        if (Directory.Exists(full))
+        {
+            Directory.Delete(full, true);
+        }
     }
 }

@@ -54,6 +54,7 @@ public sealed class SceneSourcePoseSelectionTests
                 Assert.InRange((double)actual.Z, ranges[2].Low, ranges[2].High);
             }
         }
+
         Assert.True(work > before);
         Assert.Equal(1, callbacks); // No unselected ordinary source is reevaluated by any cell.
         Assert.Equal(0, original.StartSeconds);
@@ -89,7 +90,8 @@ public sealed class SceneSourcePoseSelectionTests
             static (_, _, _) => TranslationRange(0, 2), cancellationToken: token);
         Assert.Throws<ArgumentException>(() => SceneSourcePoseSelection.TryCreate(Create(SceneGranny2Precision.Pc24),
             original, 0, Slots, [], static _ => { }, token));
-        Assert.Null(SceneSourcePoseSelection.TryCreate(evaluator, original, 1, [0, 0, 0, 0], [], static _ => { }, token));
+        Assert.Null(
+            SceneSourcePoseSelection.TryCreate(evaluator, original, 1, [0, 0, 0, 0], [], static _ => { }, token));
         var selection = Assert.IsType<SceneSourcePoseSelection>(SceneSourcePoseSelection.TryCreate(evaluator,
             original, 0, Slots, [], static _ => { }, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => selection.Enclose(-0f, 1, 1000, token));
@@ -116,6 +118,7 @@ public sealed class SceneSourcePoseSelectionTests
                 {
                     throw failure;
                 }
+
                 charged += count;
             }, token));
         limit = charged + 1 + selection.NodeIndices.Count * 3 + 4;
@@ -197,18 +200,30 @@ public sealed class SceneSourcePoseSelectionTests
         var token = TestContext.Current.CancellationToken;
         var native = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, precision);
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-            new SceneGrannyCurve(1, 3, [0, 1, 2], [0, 0, 0, 2, 4, 6, -1, 1, 2]), null, null, precision, precision, token);
+            new SceneGrannyCurve(1, 3, [0, 1, 2], [0, 0, 0, 2, 4, 6, -1, 1, 2]), null, null, precision, precision,
+            token);
         var source = new ModelDocument("fixture", "selected source chains", [new SceneDefinition("scene", [0, 4])],
-            [new SceneNode("root", Matrix4x4.CreateTranslation(5, 7, 11), [1, 3]),
+            [
+                new SceneNode("root", Matrix4x4.CreateTranslation(5, 7, 11), [1, 3]),
                 new SceneNode("moving ancestor", native, [2]), new SceneNode("joint", native),
-                new SceneNode("inactive joint", native), new SceneNode("unrelated", Matrix4x4.Identity)], [],
-            skins: [new SceneSkin("skin", [2, 3], [Matrix4x4.Identity, Matrix4x4.Identity]),
-                new SceneSkin("unsupported", [4], [Matrix4x4.Identity])],
-            animations: [new SceneAnimation("clocked", [], matrixTracks:
-                [new SceneMatrixTrack(1, curve, new SceneAnimationClock(-1, 2, 0, 2, SceneAnimationCycle.Reverse)),
-                    new SceneMatrixTrack(4, [0, 2], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(2, 0, 0)],
-                        SceneMatrixInterpolation.LinearClamped)],
-                clock: new SceneAnimationClock(2, .25f, 0, 2, SceneAnimationCycle.Loop))]);
+                new SceneNode("inactive joint", native), new SceneNode("unrelated", Matrix4x4.Identity)
+            ], [],
+            skins:
+            [
+                new SceneSkin("skin", [2, 3], [Matrix4x4.Identity, Matrix4x4.Identity]),
+                new SceneSkin("unsupported", [4], [Matrix4x4.Identity])
+            ],
+            animations:
+            [
+                new SceneAnimation("clocked", [], matrixTracks:
+                    [
+                        new SceneMatrixTrack(1, curve,
+                            new SceneAnimationClock(-1, 2, 0, 2, SceneAnimationCycle.Reverse)),
+                        new SceneMatrixTrack(4, [0, 2], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(2, 0, 0)],
+                            SceneMatrixInterpolation.LinearClamped)
+                    ],
+                    clock: new SceneAnimationClock(2, .25f, 0, 2, SceneAnimationCycle.Loop))
+            ]);
         return ScenePoseEvaluator.CreateSourceSpace(source, token);
     }
 

@@ -27,25 +27,34 @@ public sealed class ModelGltfWrittenLocalDestinationTests
         var token = TestContext.Current.CancellationToken;
         var times = new float[count];
         times[0] = first;
-        for (var index = 1; index < count; index++) times[index] = MathF.BitIncrement(times[index - 1]);
+        for (var index = 1; index < count; index++)
+        {
+            times[index] = MathF.BitIncrement(times[index - 1]);
+        }
+
         var rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .9f);
         var node = new SceneNode("written", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
         SceneTransformTrack[] tracks =
-        [new(0, SceneTransformProperty.Rotation, [0, 1], [0, 0, 0, 1, rotation.X, rotation.Y, rotation.Z, rotation.W])];
+        [
+            new(0, SceneTransformProperty.Rotation, [0, 1],
+                [0, 0, 0, 1, rotation.X, rotation.Y, rotation.Z, rotation.W])
+        ];
         var document = new ModelDocument("fixture", "stored times", [new SceneDefinition("scene", [0])],
             [node], [], animations: [new SceneAnimation("rotation", [], transformTracks: tracks, durationSeconds: 1)]);
         var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
         using var stream = new MemoryStream(bytes, false);
         var encoded = ModelRoot.ReadGLB(stream);
         var range = ModelGltfHierarchyTrsLocals.EncloseDestination(node, tracks, first, times[^1], token);
-        var points = times.Select(time => ModelGltfHierarchyTrsLocals.EncloseDestination(node, tracks, time, time, token)).ToArray();
+        var points = times
+            .Select(time => ModelGltfHierarchyTrsLocals.EncloseDestination(node, tracks, time, time, token)).ToArray();
         for (var lane = 0; lane < 16; lane++)
         {
             foreach (var time in times)
             {
                 var actual = encoded.LogicalNodes[0].GetLocalTransform(encoded.LogicalAnimations[0], time).Matrix;
-                Assert.InRange((double)actual[lane / 4, lane % 4], range.Components[lane].Low, range.Components[lane].High);
+                Assert.InRange(actual[lane / 4, lane % 4], range.Components[lane].Low, range.Components[lane].High);
             }
+
             if (count <= 8)
             {
                 Assert.Equal(points.Min(point => point.Components[lane].Low), range.Components[lane].Low);
@@ -101,8 +110,10 @@ public sealed class ModelGltfWrittenLocalDestinationTests
                 var time = (float)(window.First + ((double)window.Last - window.First) * sample / 16);
                 var actual = encoded.LogicalNodes[0].GetLocalTransform(encoded.LogicalAnimations[0], time).Matrix;
                 for (var lane = 0; lane < 16; lane++)
-                    Assert.InRange((double)actual[lane / 4, lane % 4],
+                {
+                    Assert.InRange(actual[lane / 4, lane % 4],
                         destination.Components[lane].Low, destination.Components[lane].High);
+                }
             }
         }
     }
@@ -114,8 +125,10 @@ public sealed class ModelGltfWrittenLocalDestinationTests
         var token = TestContext.Current.CancellationToken;
         var node = new SceneNode("overflow", new SceneTrs(Vector3.Zero, new Quaternion(0, 0, 1, 1),
             new Vector3(float.MaxValue, 1, 1)));
-        Assert.Throws<NotSupportedException>(() => ModelGltfHierarchyTrsLocals.Enclose(node, [], [], null, 0, 0, token));
-        Assert.Throws<NotSupportedException>(() => ModelGltfHierarchyTrsLocals.EncloseDestination(node, [], 0, 0, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfHierarchyTrsLocals.Enclose(node, [], [], null, 0, 0, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfHierarchyTrsLocals.EncloseDestination(node, [], 0, 0, token));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         cancellation.Cancel();
         var failure = Assert.Throws<OperationCanceledException>(() =>

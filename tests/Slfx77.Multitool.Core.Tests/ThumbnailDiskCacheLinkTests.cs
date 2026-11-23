@@ -103,14 +103,18 @@ public sealed class ThumbnailDiskCacheLinkTests
         File.WriteAllText(pending, "Unrelated pending contents.");
         var before = Directory.GetFiles(external).Order().ToArray();
         var shard = Path.Combine(directory, "00");
-        CreateLink(shard, external, directory: true);
+        CreateLink(shard, external, true);
         try
         {
             if (disable)
+            {
                 Assert.Throws<IOException>(() => ThumbnailDiskCache.ApplyLimit(directory, ThumbnailCacheLimit.Off,
                     null, TestContext.Current.CancellationToken));
+            }
             else
+            {
                 Assert.Throws<IOException>(() => cache.Clear(TestContext.Current.CancellationToken));
+            }
 
             Assert.Equal(before, Directory.GetFiles(external).Order().ToArray());
             Assert.Equal(bytes, File.ReadAllBytes(entry));
@@ -130,8 +134,14 @@ public sealed class ThumbnailDiskCacheLinkTests
     {
         try
         {
-            if (directory) Directory.CreateSymbolicLink(path, target);
-            else File.CreateSymbolicLink(path, target);
+            if (directory)
+            {
+                Directory.CreateSymbolicLink(path, target);
+            }
+            else
+            {
+                File.CreateSymbolicLink(path, target);
+            }
         }
         catch (UnauthorizedAccessException)
         {

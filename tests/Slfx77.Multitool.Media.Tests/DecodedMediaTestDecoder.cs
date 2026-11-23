@@ -60,7 +60,11 @@ internal sealed class DecodedMediaTestDecoder : IDecodedMediaDecoder
         try
         {
             VideoReads++;
-            if (VideoRead is not null) return await VideoRead(cancellationToken);
+            if (VideoRead is not null)
+            {
+                return await VideoRead(cancellationToken);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             _pixels[0] = checked((byte)VideoReads);
             return new VideoFrame(new DecodedImage(1, 1, _pixels),
@@ -80,7 +84,11 @@ internal sealed class DecodedMediaTestDecoder : IDecodedMediaDecoder
         try
         {
             AudioReads++;
-            if (AudioRead is not null) return await AudioRead(samples, cancellationToken);
+            if (AudioRead is not null)
+            {
+                return await AudioRead(samples, cancellationToken);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             samples.Span.Fill(AudioReads / 10f);
             var start = _audioFrame;

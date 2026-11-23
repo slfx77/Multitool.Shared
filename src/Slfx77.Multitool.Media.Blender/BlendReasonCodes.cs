@@ -23,27 +23,37 @@ internal static class BlendReasonCodes
 
     /// <summary>Qualified local Granny SRT expressions become bounded full matrix channels.</summary>
     public const string AnimationGrannySrtComponents = "animation-granny-srt-components";
+
     /// <summary>Qualified source arithmetic is bounded against its continuous reference.</summary>
     public const string AnimationGrannySrtRuntime = "animation-granny-srt-runtime";
+
     /// <summary>Analytic endpoint values have bounded Float32 storage loss.</summary>
     public const string AnimationGrannySrtStorage = "animation-granny-srt-storage";
+
     /// <summary>Analytic second derivatives bound each ordinary linear matrix span.</summary>
     public const string AnimationGrannySrtApproximation = "animation-granny-srt-approximation";
+
     /// <summary>Selector bridges carry a separate source-time displacement bound.</summary>
     public const string AnimationGrannySrtBoundaryTime = "animation-granny-srt-boundary-time";
+
     /// <summary>Selector bridges carry a complete value bound independent of the ordinary component allowance.</summary>
     public const string AnimationGrannySrtBoundaryValue = "animation-granny-srt-boundary-value";
 
     /// <summary>Retimed matrix cubics are replaced by analytically certified native LINEAR chords.</summary>
     public const string AnimationGrannySrtDestinationChord = "animation-granny-srt-destination-chord";
+
     /// <summary>Native Float32 scalar matrix interpolation has a separately bounded evaluation error.</summary>
     public const string AnimationGrannySrtDestinationEvaluation = "animation-granny-srt-destination-evaluation";
+
     /// <summary>Native frame rounding and fuzzy key selection displace evaluation time.</summary>
     public const string AnimationGrannySrtDestinationTime = "animation-granny-srt-destination-time";
+
     /// <summary>Smooth variation and all nearby STEP jumps bound fuzzy key-selection value loss.</summary>
     public const string AnimationGrannySrtDestinationSnap = "animation-granny-srt-destination-snap";
+
     /// <summary>Clock input STEP bridges are made LINEAR with their full endpoint variation disclosed.</summary>
     public const string AnimationGrannySrtClockPreparation = "animation-granny-srt-clock-preparation";
+
     /// <summary>The complete local runtime error combines source, clock, chord, evaluation and key-selection charges.</summary>
     public const string AnimationGrannySrtCompleteLocal = "animation-granny-srt-complete-local";
 
@@ -505,7 +515,10 @@ internal static class BlendReasonCodes
     /// <summary>The node's native parent-composition arithmetic has no implemented bounded Blender conversion.</summary>
     public const string NodeWorldCompositionUnsupported = "node-world-composition-unsupported";
 
-    /// <summary>Complete rest and clip output-space matrix errors include source/native hierarchy and destination-root arithmetic.</summary>
+    /// <summary>
+    ///     Complete rest and clip output-space matrix errors include source/native hierarchy and destination-root
+    ///     arithmetic.
+    /// </summary>
     public const string NodeWorldCompositionBounded = "node-world-composition-bounded";
 
     /// <summary>A reflection is carried as negative scale.</summary>

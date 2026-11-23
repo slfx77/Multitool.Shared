@@ -29,19 +29,19 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private NativeDecodedPresentation? _decoded;
     private bool _disposed;
     private PreparedMediaInput? _input;
+    private Task? _inputCleanupRetry;
     private NativeMediaFallbackSelection? _nativeFallbackSelection;
     private Task _nativeRetirement = Task.CompletedTask;
     private bool _nativeTracksReady;
     private long _nativeWaveformRequest;
+    private Task _preparationRetirement = Task.CompletedTask;
     private bool _presentationObserved;
     private NativeMediaRecoveryState? _recoveryState;
     private bool _replanOnArrange;
-    private bool _representing;
     private DispatcherQueueTimer? _representTimer;
+    private bool _representing;
     private NativeDecodedSeekCoordinator? _seekCommands;
     private Task? _shutdown;
-    private Task _preparationRetirement = Task.CompletedTask;
-    private Task? _inputCleanupRetry;
     private CancellationToken _sourceLifetime;
     private CancellationTokenRegistration _sourceRetirement;
     private NativeTimelinePreparation? _timeline;
@@ -110,7 +110,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         VerifyAccess();
-        if (_shutdown is not null) return new ValueTask(_shutdown);
+        if (_shutdown is not null)
+        {
+            return new ValueTask(_shutdown);
+        }
+
         _disposed = true;
         _preview.TrackSelectionRequested -= OnTrackSelectionRequested;
         _version++;
@@ -158,7 +162,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         try
         {
             await shutdown.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext |
-                                            ConfigureAwaitOptions.SuppressThrowing);
+                                          ConfigureAwaitOptions.SuppressThrowing);
             await Task.WhenAll(_preparation.DisposeAsync().AsTask(), _retired.RetryInputCleanupAsync());
             completion.TrySetResult();
         }
@@ -189,39 +193,69 @@ public sealed class NativeMediaSession : IAsyncDisposable
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_representing || Player is null)
+        {
             throw new InvalidOperationException("No idle playback presentation is available.");
+        }
+
         if (_trackCatalog is not null && !_nativeTracksReady)
+        {
             throw new InvalidOperationException("The native media source has not finished opening.");
+        }
+
         ValidateTrackSelection(selection);
-        if (selection == TrackSelection) return;
+        if (selection == TrackSelection)
+        {
+            return;
+        }
+
         if (_trackCatalog is not null && TrackSelection.VideoTrackId is not null && selection.VideoTrackId is null)
+        {
             throw new NotSupportedException(
                 "Disabling a selected native video track is not supported by this playback path.");
+        }
+
         if (_decoded is { } decoded)
         {
             if (_input?.DecodedStream?.CanSeek != true)
+            {
                 throw new NotSupportedException(
                     "Changing decoded tracks requires native seeking and an established presentation duration.");
+            }
+
             await RebuildDecodedAsync(decoded, selection, null);
             return;
         }
 
         if (_trackCatalog is not { } catalog)
+        {
             throw new NotSupportedException("This borrowed decoded input cannot change tracks.");
+        }
+
         var version = _version;
         var audio = TrackSelection.AudioTrackId;
         _representing = true;
         PublishTracks();
         try
         {
-            if (audio != selection.AudioTrackId) await StopWaveformAsync();
-            if (_disposed || version != _version || !ReferenceEquals(catalog, _trackCatalog)) return;
+            if (audio != selection.AudioTrackId)
+            {
+                await StopWaveformAsync();
+            }
+
+            if (_disposed || version != _version || !ReferenceEquals(catalog, _trackCatalog))
+            {
+                return;
+            }
+
             ApplyTrackSnapshot(catalog.ApplySelection(selection));
         }
         finally
         {
             _representing = false;
-            if (!_disposed) PublishTracks();
+            if (!_disposed)
+            {
+                PublishTracks();
+            }
         }
     }
 
@@ -229,14 +263,21 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private void ValidateTrackSelection(DecodedMediaTrackSelection selection)
     {
         if (selection.VideoTrackId is null && selection.AudioTrackId is null)
+        {
             throw new ArgumentException("At least one supported media track must remain selected.", nameof(selection));
+        }
+
         foreach (var (id, kind) in new[]
                  {
                      (selection.VideoTrackId, DecodedMediaKind.Video), (selection.AudioTrackId, DecodedMediaKind.Audio)
                  })
+        {
             if (id is not null && !Tracks.Any(track => track.Id == id && track.Kind == kind && track.IsSupported))
+            {
                 throw new ArgumentException("The selected track is stale, unsupported, or has the wrong media kind.",
                     nameof(selection));
+            }
+        }
     }
 
     /// <summary>Executes a shared control request without letting an asynchronous error escape the UI event.</summary>
@@ -248,7 +289,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
         catch (Exception error)
         {
-            if (!_disposed) ReportFailure(error);
+            if (!_disposed)
+            {
+                ReportFailure(error);
+            }
         }
     }
 
@@ -259,20 +303,33 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _preview.SetTracks(Tracks, selection, CanSelectTracks, _representing,
             _trackCatalog is null);
         if (selection.VideoTrackId is not null || selection.AudioTrackId is not null)
+        {
             _preview.IsAudioOnly = selection.VideoTrackId is null;
+        }
     }
 
     /// <summary>Rejects stale native item observations and retains monotonically newer actual selections.</summary>
     private void ApplyTrackSnapshot(NativeMediaTrackCatalogSnapshot snapshot)
     {
         if (_disposed || _trackCatalog?.Snapshot.ItemIdentity != snapshot.ItemIdentity ||
-            (_trackSnapshot is { } previous && previous.Revision >= snapshot.Revision)) return;
+            (_trackSnapshot is { } previous && previous.Revision >= snapshot.Revision))
+        {
+            return;
+        }
+
         var audioChanged = _trackSnapshot is { Selection.AudioTrackId: not null } prior &&
                            prior.Selection.AudioTrackId != snapshot.Selection.AudioTrackId;
         _trackSnapshot = snapshot;
         RememberNativeSelection(snapshot);
-        if (_input?.HasNativeWaveformSource == true) _ = RefreshNativeWaveformAsync();
-        else if (audioChanged && _waveform is not null) _ = StopWaveformAsync();
+        if (_input?.HasNativeWaveformSource == true)
+        {
+            _ = RefreshNativeWaveformAsync();
+        }
+        else if (audioChanged && _waveform is not null)
+        {
+            _ = StopWaveformAsync();
+        }
+
         PublishTracks();
     }
 
@@ -282,7 +339,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         if (snapshot.Error is null &&
             (snapshot.Selection.AudioTrackId is not null || snapshot.Selection.VideoTrackId is not null))
+        {
             _nativeFallbackSelection = new NativeMediaFallbackSelection(snapshot.Tracks, snapshot.Selection);
+        }
     }
 
     /// <summary>Retires optional audio scanning before changing its track, retaining failures for source shutdown.</summary>
@@ -291,17 +350,27 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _waveformEpoch++;
         var waveform = _waveform;
         _preview.AudioWaveform.SetSession(Player?.PlaybackSession);
-        if (waveform is null) return;
+        if (waveform is null)
+        {
+            return;
+        }
+
         var retirement = waveform.DisposeAsync().AsTask();
         _retired.Add(retirement, waveform);
         try
         {
             await retirement;
-            if (ReferenceEquals(_waveform, waveform)) _waveform = null;
+            if (ReferenceEquals(_waveform, waveform))
+            {
+                _waveform = null;
+            }
         }
         catch (Exception failure)
         {
-            if (!_disposed) ReportFailure(failure);
+            if (!_disposed)
+            {
+                ReportFailure(failure);
+            }
         }
         finally
         {
@@ -312,15 +381,27 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Reopens only the actual selected native audio cursor and rejects superseded asynchronous retirement.</summary>
     private async Task RefreshNativeWaveformAsync()
     {
-        if (_disposed || _input is not { HasNativeWaveformSource: true } input || Player is null) return;
+        if (_disposed || _input is not { HasNativeWaveformSource: true } input || Player is null)
+        {
+            return;
+        }
+
         var audioId = _trackSnapshot?.Selection.AudioTrackId;
-        if (_waveformTrackId == audioId && (audioId is null || _waveform is not null)) return;
+        if (_waveformTrackId == audioId && (audioId is null || _waveform is not null))
+        {
+            return;
+        }
+
         var request = ++_nativeWaveformRequest;
         var version = _version;
         await StopWaveformAsync();
         if (_disposed || version != _version || request != _nativeWaveformRequest ||
             !ReferenceEquals(input, _input) || _trackSnapshot?.Selection.AudioTrackId != audioId ||
-            _waveform is not null) return;
+            _waveform is not null)
+        {
+            return;
+        }
+
         try
         {
             var selected = _trackSnapshot?.Tracks.SingleOrDefault(track => track.Id == audioId);
@@ -358,8 +439,15 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (!_preview.IsPresentationActive) return;
-        if (_seekCommands is { } commands) commands.Play();
+        if (!_preview.IsPresentationActive)
+        {
+            return;
+        }
+
+        if (_seekCommands is { } commands)
+        {
+            commands.Play();
+        }
         else
         {
             _recoveryState?.SetPlayIntent(true);
@@ -372,7 +460,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_seekCommands is { } commands) commands.Pause();
+        if (_seekCommands is { } commands)
+        {
+            commands.Pause();
+        }
         else
         {
             _recoveryState?.SetPlayIntent(false);
@@ -393,14 +484,27 @@ public sealed class NativeMediaSession : IAsyncDisposable
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentOutOfRangeException.ThrowIfLessThan(position, TimeSpan.Zero);
-        if (Player is not { } player) return;
-        if (_seekCommands is { } commands) commands.Seek(position, resumePlayback);
+        if (Player is not { } player)
+        {
+            return;
+        }
+
+        if (_seekCommands is { } commands)
+        {
+            commands.Seek(position, resumePlayback);
+        }
         else
         {
             if (!player.PlaybackSession.CanSeek)
+            {
                 throw new NotSupportedException("The native media source does not support seeking.");
+            }
+
             player.PlaybackSession.Position = position;
-            if (resumePlayback && _preview.IsPresentationActive) Play();
+            if (resumePlayback && _preview.IsPresentationActive)
+            {
+                Play();
+            }
         }
     }
 
@@ -519,7 +623,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
                 retirement = error;
             }
 
-            if (retirement is null) throw;
+            if (retirement is null)
+            {
+                throw;
+            }
+
             throw new AggregateException(failure, retirement);
         }
 
@@ -592,8 +700,16 @@ public sealed class NativeMediaSession : IAsyncDisposable
             _retired.RemoveSuccessful(retirement);
         }
 
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
-        if (_disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
+        if (_disposed || version != _version || cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+
         Exception? activationFailure = null;
         Task? activationRetirement = null;
         var adopted = await _preparation.RunAsync(async token =>
@@ -620,7 +736,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             try
             {
-                if (activationRetirement is not null) await activationRetirement;
+                if (activationRetirement is not null)
+                {
+                    await activationRetirement;
+                }
             }
             catch (Exception retirementFailure)
             {
@@ -628,17 +747,31 @@ public sealed class NativeMediaSession : IAsyncDisposable
             }
             finally
             {
-                if (activationRetirement is not null) _retired.RemoveSuccessful(activationRetirement);
+                if (activationRetirement is not null)
+                {
+                    _retired.RemoveSuccessful(activationRetirement);
+                }
             }
 
             ExceptionDispatchInfo.Capture(activationFailure).Throw();
         }
 
-        if (!adopted || _disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
+        if (!adopted || _disposed || version != _version || cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+
         PublishTracks();
         StartTimeline(version, cancellationToken);
-        if (_input?.HasNativeWaveformSource == true) await RefreshNativeWaveformAsync();
-        else StartWaveform(version, cancellationToken);
+        if (_input?.HasNativeWaveformSource == true)
+        {
+            await RefreshNativeWaveformAsync();
+        }
+        else
+        {
+            StartWaveform(version, cancellationToken);
+        }
+
         NativePlayerReplacementNotification.Publish(PlayerReplaced, this,
             () => !_disposed && version == _version && !cancellationToken.IsCancellationRequested,
             error => Failed?.Invoke(this, error.Message));
@@ -709,7 +842,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
             player.Volume = _preview.Volume;
             player.IsLoopingEnabled = presentation?.Options.Loop ?? false;
             Player = player;
-            if (input.DecodedStream is null) _recoveryState = new NativeMediaRecoveryState(player, _preview);
+            if (input.DecodedStream is null)
+            {
+                _recoveryState = new NativeMediaRecoveryState(player, _preview);
+            }
+
             player.MediaFailed += OnMediaFailed;
             player.MediaOpened += OnMediaOpened;
             if (input.DecodedStream is { } decoded)
@@ -725,33 +862,55 @@ public sealed class NativeMediaSession : IAsyncDisposable
                 _trackSupport = new NativeMediaTrackSupport(item, error => QueueMediaFailure(player, error));
                 _trackCatalog = new NativeMediaTrackCatalog(item, snapshot => _preview.DispatcherQueue.TryEnqueue(() =>
                 {
-                    if (ReferenceEquals(player, Player)) ApplyTrackSnapshot(snapshot);
+                    if (ReferenceEquals(player, Player))
+                    {
+                        ApplyTrackSnapshot(snapshot);
+                    }
                 }));
                 _trackSnapshot = _trackCatalog.Snapshot;
                 RememberNativeSelection(_trackSnapshot);
                 player.Source = item;
             }
-            else player.Source = input.Source;
-
-            _preview.SetPlayer(player, _seekCommands is { } commands ? () =>
+            else
             {
-                if (!ReferenceEquals(player, Player) || !ReferenceEquals(commands, _seekCommands))
-                {
-                    // The retired player can remain attached while its native requests drain.
-                    // Pause that clock without asking its retired coordinator or decoder to seek.
-                    player.Pause();
-                    return;
-                }
+                player.Source = input.Source;
+            }
 
-                commands.Pause();
-                if (player.PlaybackSession.CanSeek) commands.Seek(TimeSpan.Zero, false);
-            } : null);
+            _preview.SetPlayer(player, _seekCommands is { } commands
+                ? () =>
+                {
+                    if (!ReferenceEquals(player, Player) || !ReferenceEquals(commands, _seekCommands))
+                    {
+                        // The retired player can remain attached while its native requests drain.
+                        // Pause that clock without asking its retired coordinator or decoder to seek.
+                        player.Pause();
+                        return;
+                    }
+
+                    commands.Pause();
+                    if (player.PlaybackSession.CanSeek)
+                    {
+                        commands.Seek(TimeSpan.Zero, false);
+                    }
+                }
+                : null);
             _preview.ApplyVideoPresentation(presentation?.Plan);
-            if (presentation is { Format: not null }) ObservePresentation();
-            if (autoPlay) Play();
+            if (presentation is { Format: not null })
+            {
+                ObservePresentation();
+            }
+
+            if (autoPlay)
+            {
+                Play();
+            }
+
             // Transfer last: all native activation steps succeeded, and the parent observes this input's retirement.
             if (presentation is null && input.TakeDecodedPresentation(_sourceLifetime) is { } transferred)
+            {
                 _decoded = transferred;
+            }
+
             _input = input;
             return null;
         }
@@ -765,14 +924,17 @@ public sealed class NativeMediaSession : IAsyncDisposable
             if (WindowsFirstMediaInput.HasPendingRetirement(activationFailure))
             {
                 partialCleanupFailure = Combine(partialCleanupFailure,
-                    activationFailure.Data[WindowsFirstMediaInput.CleanupFailureDataKey] as Exception ?? activationFailure);
+                    activationFailure.Data[WindowsFirstMediaInput.CleanupFailureDataKey] as Exception ??
+                    activationFailure);
             }
+
             retirement = RetireCurrentAsync(false, partialCleanupFailure);
             // A failed observer constructor never assigned its field. Its exception retains that partial owner.
             if (partialCleanupFailure is not null)
             {
                 _retired.Add(retirement, activationFailure);
             }
+
             return activationFailure;
         }
     }
@@ -781,7 +943,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private void StartWaveform(long version, CancellationToken sourceLifetime)
     {
         if (_waveform is not null || Player is not { } player ||
-            _input?.OpenWaveformSource is not { } openWaveform) return;
+            _input?.OpenWaveformSource is not { } openWaveform)
+        {
+            return;
+        }
+
         var epoch = ++_waveformEpoch;
         _preview.AudioWaveform.SetAvailable(true);
         try
@@ -803,11 +969,19 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         if (Player is not { } player ||
             _input is not { DecodedStream: { } bridge, OpenTimelineSource: { } open } input ||
-            bridge.PresentationDuration is not null || input.Timeline is not null) return;
+            bridge.PresentationDuration is not null || input.Timeline is not null)
+        {
+            return;
+        }
+
         var preparation = new NativeTimelinePreparation(open, bridge.Description,
             (timeline, token) => PublishCurrentAsync(player, version, () =>
             {
-                if (!ReferenceEquals(_input, input)) return;
+                if (!ReferenceEquals(_input, input))
+                {
+                    return;
+                }
+
                 input.ApplyTimeline(timeline);
                 PublishTracks();
                 EvaluatePresentation();
@@ -820,7 +994,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private async Task ObserveTimelineAsync(NativeTimelinePreparation preparation, MediaPlayer player, long version)
     {
         await preparation.Completion;
-        if (preparation.Failure is not { } failure) return;
+        if (preparation.Failure is not { } failure)
+        {
+            return;
+        }
+
         if (!_disposed && version == _version && ReferenceEquals(player, Player))
         {
             RetainPreparationFailure(failure);
@@ -831,7 +1009,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>The selected video track's geometry, or null for a session that presents audio alone.</summary>
     private static DecodedVideoFormat? SelectedVideoFormat(IDecodedMediaSession session)
     {
-        if (session.Selection.VideoTrackId is not { } id) return null;
+        if (session.Selection.VideoTrackId is not { } id)
+        {
+            return null;
+        }
+
         return session.Description.Tracks
             .SingleOrDefault(track => track.Id == id && track.Kind == DecodedMediaKind.Video)?.Video;
     }
@@ -839,7 +1021,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>The selected audio track's format, or null for a session that presents video alone.</summary>
     private static DecodedAudioFormat? SelectedAudioFormat(IDecodedMediaSession session)
     {
-        if (session.Selection.AudioTrackId is not { } id) return null;
+        if (session.Selection.AudioTrackId is not { } id)
+        {
+            return null;
+        }
+
         return session.Description.Tracks
             .SingleOrDefault(track => track.Id == id && track.Kind == DecodedMediaKind.Audio)?.Audio;
     }
@@ -857,7 +1043,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
         int videoSamples)
     {
         var bytes = plan?.MaximumBufferedBytes ?? DefaultMaximumBufferedBytes;
-        if (plan is null || SelectedAudioFormat(session) is not { } audio) return (videoSamples, bytes);
+        if (plan is null || SelectedAudioFormat(session) is not { } audio)
+        {
+            return (videoSamples, bytes);
+        }
+
         var (audioSamples, audioBytes) = DecodedMediaStreamSource.AudioAllowance(audio, videoSamples);
         return (checked(videoSamples + audioSamples), checked(bytes + audioBytes));
     }
@@ -871,8 +1061,16 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private VideoPresentationPlan? PlanInitial(NativeDecodedPresentation presentation)
     {
         _replanOnArrange = false;
-        if (presentation.Format is not { } format) return null;
-        if (_preview.IsTransportMeasured) return _preview.PlanVideoPresentation(format, presentation.Options);
+        if (presentation.Format is not { } format)
+        {
+            return null;
+        }
+
+        if (_preview.IsTransportMeasured)
+        {
+            return _preview.PlanVideoPresentation(format, presentation.Options);
+        }
+
         _replanOnArrange = true;
         // Planned as if filtering were on: scale 1, no presenter box, the zero-slack budget for one stored copy.
         return VideoPresentationPlanner.Plan(format, 0, 0, 1, true, presentation.Options);
@@ -881,7 +1079,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Subscribes once to the preview's coalesced fit notifications for the current decoded presentation.</summary>
     private void ObservePresentation()
     {
-        if (_presentationObserved) return;
+        if (_presentationObserved)
+        {
+            return;
+        }
+
         _presentationObserved = true;
         _preview.VideoPresentationChanged += OnVideoPresentationChanged;
     }
@@ -891,7 +1093,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         _replanOnArrange = false;
         _representTimer?.Stop();
-        if (!_presentationObserved) return;
+        if (!_presentationObserved)
+        {
+            return;
+        }
+
         _presentationObserved = false;
         _preview.VideoPresentationChanged -= OnVideoPresentationChanged;
     }
@@ -911,10 +1117,26 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// </remarks>
     private void EvaluatePresentation()
     {
-        if (_disposed || _representing || Player is null || _decoded is not { Format: { } format } decoded) return;
-        if (decoded.FixedBridgeBudget is not null) return;
-        if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive) return;
-        if (_input?.DecodedStream?.CanSeek != true) return;
+        if (_disposed || _representing || Player is null || _decoded is not { Format: { } format } decoded)
+        {
+            return;
+        }
+
+        if (decoded.FixedBridgeBudget is not null)
+        {
+            return;
+        }
+
+        if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive)
+        {
+            return;
+        }
+
+        if (_input?.DecodedStream?.CanSeek != true)
+        {
+            return;
+        }
+
         var plan = _preview.PlanVideoPresentation(format, decoded.Options);
         if (plan.Scale == decoded.Scale)
         {
@@ -955,14 +1177,22 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Re-presents once the debounce elapses, ignoring a timer this session no longer owns.</summary>
     private void OnRepresentDue(DispatcherQueueTimer sender, object args)
     {
-        if (_disposed || !ReferenceEquals(sender, _representTimer)) return;
+        if (_disposed || !ReferenceEquals(sender, _representTimer))
+        {
+            return;
+        }
+
         _ = RepresentAsync();
     }
 
     /// <summary>Stops and detaches the debounce timer for good.</summary>
     private void DisposeRepresentTimer()
     {
-        if (_representTimer is not { } timer) return;
+        if (_representTimer is not { } timer)
+        {
+            return;
+        }
+
         _representTimer = null;
         timer.Stop();
         timer.Tick -= OnRepresentDue;
@@ -975,10 +1205,26 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// </remarks>
     private async Task RepresentAsync()
     {
-        if (_disposed || _representing || Player is null || _decoded is not { Format: { } format } decoded) return;
-        if (decoded.FixedBridgeBudget is not null) return;
-        if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive) return;
-        if (_input?.DecodedStream?.CanSeek != true) return;
+        if (_disposed || _representing || Player is null || _decoded is not { Format: { } format } decoded)
+        {
+            return;
+        }
+
+        if (decoded.FixedBridgeBudget is not null)
+        {
+            return;
+        }
+
+        if (!_preview.IsTransportMeasured || !_preview.IsPresentationActive)
+        {
+            return;
+        }
+
+        if (_input?.DecodedStream?.CanSeek != true)
+        {
+            return;
+        }
+
         var plan = _preview.PlanVideoPresentation(format, decoded.Options);
         if (plan.Scale == decoded.Scale)
         {
@@ -992,7 +1238,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
         catch (Exception error)
         {
-            if (!_disposed) ReportFailure(error);
+            if (!_disposed)
+            {
+                ReportFailure(error);
+            }
         }
     }
 
@@ -1007,7 +1256,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private async Task RebuildDecodedAsync(NativeDecodedPresentation decoded, DecodedMediaTrackSelection selection,
         VideoPresentationPlan? plan)
     {
-        if (Player is not { } player) return;
+        if (Player is not { } player)
+        {
+            return;
+        }
+
         var previousInput = _input;
         var previousSelection = decoded.Session.Selection;
         var presentationVersion = _preview.PresentationVersion;
@@ -1024,15 +1277,26 @@ public sealed class NativeMediaSession : IAsyncDisposable
             resume = false;
         }
 
-        if (position < TimeSpan.Zero) position = TimeSpan.Zero;
+        if (position < TimeSpan.Zero)
+        {
+            position = TimeSpan.Zero;
+        }
+
         if (previousInput?.DecodedStream?.PresentationDuration is { } duration && position > duration)
+        {
             position = duration;
+        }
+
         _representing = true;
         PublishTracks();
         try
         {
             var adopted = await ReplaceDecodedTracksAsync(decoded, selection, plan, previousInput);
-            if (!adopted || _disposed || !ReferenceEquals(_decoded, decoded) || Player is not { } replacement) return;
+            if (!adopted || _disposed || !ReferenceEquals(_decoded, decoded) || Player is not { } replacement)
+            {
+                return;
+            }
+
             RestoreWhenOpened(replacement, position, resume, presentationVersion);
         }
         catch (OperationCanceledException) when (_disposed || decoded.SourceLifetime.IsCancellationRequested ||
@@ -1042,12 +1306,18 @@ public sealed class NativeMediaSession : IAsyncDisposable
         catch (Exception failure)
         {
             if (_disposed || decoded.SourceLifetime.IsCancellationRequested ||
-                !ReferenceEquals(_decoded, decoded)) return;
+                !ReferenceEquals(_decoded, decoded))
+            {
+                return;
+            }
+
             try
             {
                 if (await ReplaceDecodedTracksAsync(decoded, previousSelection, null, previousInput) &&
                     Player is { } restored)
+                {
                     RestoreWhenOpened(restored, position, resume, presentationVersion);
+                }
             }
             catch (Exception rollback)
             {
@@ -1068,7 +1338,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
         finally
         {
             _representing = false;
-            if (!_disposed) PublishTracks();
+            if (!_disposed)
+            {
+                PublishTracks();
+            }
+
             EvaluatePresentation();
         }
     }
@@ -1123,10 +1397,18 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// </remarks>
     private void RestoreWhenOpened(MediaPlayer player, TimeSpan position, bool resume, long presentationVersion)
     {
-        if (!CanRestorePresentation(player, presentationVersion)) return;
+        if (!CanRestorePresentation(player, presentationVersion))
+        {
+            return;
+        }
+
         if (position <= TimeSpan.Zero)
         {
-            if (resume) Play();
+            if (resume)
+            {
+                Play();
+            }
+
             return;
         }
 
@@ -1142,13 +1424,28 @@ public sealed class NativeMediaSession : IAsyncDisposable
         // and invalid-state failures during handler removal are ignored; the player itself is not disposed here.</remarks>
         void Detach()
         {
-            if (restored) return;
+            if (restored)
+            {
+                return;
+            }
+
             restored = true;
-            if (ReferenceEquals(_cancelRestore, cleanup)) _cancelRestore = null;
+            if (ReferenceEquals(_cancelRestore, cleanup))
+            {
+                _cancelRestore = null;
+            }
+
             try
             {
-                if (opened is not null) player.MediaOpened -= opened;
-                if (stateChanged is not null) session.PlaybackStateChanged -= stateChanged;
+                if (opened is not null)
+                {
+                    player.MediaOpened -= opened;
+                }
+
+                if (stateChanged is not null)
+                {
+                    session.PlaybackStateChanged -= stateChanged;
+                }
             }
             catch (Exception error) when (error is COMException or ObjectDisposedException or InvalidOperationException)
             {
@@ -1161,9 +1458,17 @@ public sealed class NativeMediaSession : IAsyncDisposable
         // an already retired restore does nothing.</remarks>
         void Restore()
         {
-            if (restored) return;
+            if (restored)
+            {
+                return;
+            }
+
             Detach();
-            if (!CanRestorePresentation(player, presentationVersion)) return;
+            if (!CanRestorePresentation(player, presentationVersion))
+            {
+                return;
+            }
+
             try
             {
                 Seek(position, resume);
@@ -1177,7 +1482,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         opened = (sender, args) => _preview.DispatcherQueue.TryEnqueue(Restore);
         stateChanged = (sender, args) =>
         {
-            if (IsOpened(sender)) _preview.DispatcherQueue.TryEnqueue(Restore);
+            if (IsOpened(sender))
+            {
+                _preview.DispatcherQueue.TryEnqueue(Restore);
+            }
         };
         CancelPendingRestore();
         cleanup = Detach;
@@ -1185,7 +1493,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         player.MediaOpened += opened;
         session.PlaybackStateChanged += stateChanged;
         // Re-check after subscribing: an opening that completed before either subscription raises nothing further.
-        if (IsOpened(session)) Restore();
+        if (IsOpened(session))
+        {
+            Restore();
+        }
     }
 
     /// <summary>Detaches a pending opening callback before its player is released or replaced.</summary>
@@ -1228,7 +1539,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <param name="presentation">The presentation created by the failed operation, or null when it never got that far.</param>
     private async Task RetireFailedPresentationAsync(NativeDecodedPresentation? presentation)
     {
-        if (presentation is null || !ReferenceEquals(_decoded, presentation)) return;
+        if (presentation is null || !ReferenceEquals(_decoded, presentation))
+        {
+            return;
+        }
+
         // Includes partially or fully adopted player/input ownership, and retains every owner if cleanup fails.
         var retirement = RetireCurrentAsync(false);
         try
@@ -1246,12 +1561,19 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         _preview.DispatcherQueue.TryEnqueue(() =>
         {
-            if (_disposed || !ReferenceEquals(sender, Player) || _sourceLifetime.IsCancellationRequested) return;
+            if (_disposed || !ReferenceEquals(sender, Player) || _sourceLifetime.IsCancellationRequested)
+            {
+                return;
+            }
+
             try
             {
                 _trackSupport?.Activate();
                 _nativeTracksReady = _trackCatalog is not null;
-                if (_trackCatalog is { } catalog) ApplyTrackSnapshot(catalog.Refresh());
+                if (_trackCatalog is { } catalog)
+                {
+                    ApplyTrackSnapshot(catalog.Refresh());
+                }
             }
             catch (Exception failure)
             {
@@ -1268,7 +1590,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var extended = args.ExtendedErrorCode;
         _preview.DispatcherQueue.TryEnqueue(() =>
         {
-            if (_disposed || !ReferenceEquals(sender, Player) || _sourceLifetime.IsCancellationRequested) return;
+            if (_disposed || !ReferenceEquals(sender, Player) || _sourceLifetime.IsCancellationRequested)
+            {
+                return;
+            }
+
             var description = DescribeFailure(message, extended?.Message, error, extended?.HResult);
             var failure = NativeMediaUnsupportedException.TryCreate((int)error, extended, description)
                           ?? (Exception)new NativeMediaPlaybackException((int)error, extended, description);
@@ -1285,16 +1611,27 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Claims at most one decoded fallback while native input ownership is still retained.</summary>
     private void HandleMediaFailure(MediaPlayer player, Exception failure)
     {
-        if (_disposed || !ReferenceEquals(player, Player) || _sourceLifetime.IsCancellationRequested) return;
+        if (_disposed || !ReferenceEquals(player, Player) || _sourceLifetime.IsCancellationRequested)
+        {
+            return;
+        }
+
         PreparedMediaFallbackRequest? request = null;
         try
         {
             if (failure is NativeMediaUnsupportedException)
             {
                 var observed = _trackCatalog?.Refresh();
-                if (observed is not null) RememberNativeSelection(observed);
+                if (observed is not null)
+                {
+                    RememberNativeSelection(observed);
+                }
+
                 if (_nativeFallbackSelection is null && observed?.Error is { } observationFailure)
+                {
                     throw observationFailure;
+                }
+
                 request = _input?.TryCreateFallbackRequest(_nativeFallbackSelection);
             }
         }
@@ -1339,7 +1676,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
                     false, sourceLifetime);
             if (adopted && replacementVersion == _version && Player is { } replacement)
             {
-                if (_input?.MediaMetadata?.Duration is { } duration && position > duration) position = duration;
+                if (_input?.MediaMetadata?.Duration is { } duration && position > duration)
+                {
+                    position = duration;
+                }
+
                 RestoreWhenOpened(replacement, position, resume, presentationVersion);
             }
         }
@@ -1371,7 +1712,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
 
         if (failure is not null && !_disposed && replacementVersion == _version &&
             !sourceLifetime.IsCancellationRequested)
+        {
             ReportFailure(failure);
+        }
     }
 
     /// <summary>Retains failed decoder cleanup even when its obsolete factory exception will not be presented.</summary>
@@ -1383,8 +1726,12 @@ public sealed class NativeMediaSession : IAsyncDisposable
                      "WindowsFirstMediaInput.Retirement", "DecodedMediaProviderChain.Retirement",
                      DecodedMediaAudioSource.RetainedSessionDataKey, "NativeFilePcmSource.Retirement"
                  })
+        {
             if (failure.Data[key] is IAsyncDisposable owner)
+            {
                 _retired.AddFailed(failure, owner);
+            }
+        }
     }
 
     /// <summary>
@@ -1402,7 +1749,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         _preview.DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_disposed && ReferenceEquals(player, Player)) Failed?.Invoke(this, error.Message);
+            if (!_disposed && ReferenceEquals(player, Player))
+            {
+                Failed?.Invoke(this, error.Message);
+            }
         });
     }
 
@@ -1414,7 +1764,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <returns>A nonblank current-language description without changing native category or error-code identity.</returns>
     private string DescribeFailure(string? message, string? extendedMessage, MediaPlayerError error, int? extendedCode)
     {
-        if (!string.IsNullOrWhiteSpace(message)) return message;
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            return message;
+        }
+
         var identity = extendedCode is { } code
             ? string.Create(CultureInfo.InvariantCulture, $"{error} (0x{unchecked((uint)code):X8})")
             : error.ToString();
@@ -1427,14 +1781,21 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Retires only the source whose cancellation callback reached the owning dispatcher.</summary>
     private async Task ClearCancelledSourceAsync(long version)
     {
-        if (_disposed || version != _version) return;
+        if (_disposed || version != _version)
+        {
+            return;
+        }
+
         try
         {
             await ClearAsync();
         }
         catch (Exception ex)
         {
-            if (!_disposed && _version == version + 1) Failed?.Invoke(this, ex.Message);
+            if (!_disposed && _version == version + 1)
+            {
+                Failed?.Invoke(this, ex.Message);
+            }
         }
     }
 
@@ -1550,12 +1911,21 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
 
         var nativeRetirement =
-            _nativeRetirement = RetireNativePlayerAsync(player, input?.DecodedStream, _nativeRetirement, observerFailure);
+            _nativeRetirement =
+                RetireNativePlayerAsync(player, input?.DecodedStream, _nativeRetirement, observerFailure);
         var inputRetirementFailed = false;
         var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline, nativeRetirement,
             () => inputRetirementFailed = true);
-        if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
-        if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
+        if (presentation is not null && input?.DecodedStream is not null)
+        {
+            presentation.TrackRetirement(cleanup);
+        }
+
+        if (decoded is not null)
+        {
+            cleanup = ReleaseDecodedAsync(cleanup, decoded);
+        }
+
         Func<Task>? retryInputCleanup = null;
         if (input is not null && input.DecodedStream is null && decoded is null)
         {
@@ -1592,6 +1962,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
                 observerFailure = new AggregateException(observerFailure, failure);
             }
         }
+
         try
         {
             var quiescence = bridge?.QuiesceAsync() ?? Task.CompletedTask;
@@ -1601,14 +1972,17 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             throw new AggregateException(observerFailure, failure);
         }
+
         if (observerFailure is not null)
         {
             ExceptionDispatchInfo.Throw(observerFailure);
         }
+
         if (player is null)
         {
             return;
         }
+
         _preview.DetachPlayer(player);
         // MediaPlayer is agile. Keep the dispatcher available while native topology shutdown finishes.
         await Task.Run(() => ReleasePlayer(player, bridge is not null));
@@ -1683,7 +2057,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
 
         Trace.WriteLine("NativeMedia retirement: player closure returned");
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 
     /// <summary>Applies backpressure to one dispatcher publication and rejects every canceled or replaced source.</summary>
@@ -1692,7 +2069,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         return PublishCurrentAsync(player, version, () =>
         {
-            if (epoch == _waveformEpoch) _preview.AudioWaveform.SetEnvelope(envelope);
+            if (epoch == _waveformEpoch)
+            {
+                _preview.AudioWaveform.SetEnvelope(envelope);
+            }
         }, cancellationToken);
     }
 
@@ -1720,7 +2100,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
                 }
 
                 completion.TrySetResult();
-            })) completion.TrySetCanceled(CancellationToken.None);
+            }))
+        {
+            completion.TrySetCanceled(CancellationToken.None);
+        }
+
         await completion.Task.ConfigureAwait(false);
     }
 
@@ -1731,7 +2115,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
         await waveform.Completion;
         if (!_disposed && version == _version && epoch == _waveformEpoch && ReferenceEquals(player, Player) &&
             waveform.Failure is { } failure)
+        {
             _preview.AudioWaveform.SetFailure(failure.Message);
+        }
     }
 
     /// <summary>Waits for the currently retained cleanup tasks before removing successfully observed entries.</summary>
@@ -1758,6 +2144,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private void VerifyAccess()
     {
         if (!_preview.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Native media ownership must be changed on its preview dispatcher.");
+        }
     }
 }

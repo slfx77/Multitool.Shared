@@ -12,9 +12,9 @@ internal static class ScenePoseTestScenes
     {
         return
         [
-            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
     }
 

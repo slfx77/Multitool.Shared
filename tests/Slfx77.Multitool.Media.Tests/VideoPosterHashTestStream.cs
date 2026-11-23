@@ -64,7 +64,11 @@ internal sealed class VideoPosterHashTestStream : Stream
         get => _seekable ? _position : throw new NotSupportedException();
         set
         {
-            if (!_seekable) throw new NotSupportedException();
+            if (!_seekable)
+            {
+                throw new NotSupportedException();
+            }
+
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             _position = value;
         }
@@ -82,7 +86,11 @@ internal sealed class VideoPosterHashTestStream : Stream
         _bytes.AsSpan((int)Math.Min(_position, _bytes.Length), count).CopyTo(buffer);
         _position += count;
         BytesRead += count;
-        if (count > 0) AfterRead?.Invoke();
+        if (count > 0)
+        {
+            AfterRead?.Invoke();
+        }
+
         return count;
     }
 
@@ -151,7 +159,10 @@ internal sealed class VideoPosterHashTestStream : Stream
         if (first)
         {
             AfterDispose?.Invoke();
-            if (DisposalFailure is { } failure) throw failure;
+            if (DisposalFailure is { } failure)
+            {
+                throw failure;
+            }
         }
     }
 }

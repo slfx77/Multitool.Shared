@@ -8,15 +8,17 @@ using static Slfx77.Multitool.Core.Models.Export.SceneGranny2ImageRefinement;
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Retains normalization correlation across admitted PC24 quaternion domains.</summary>
-/// <remarks>The original blend, stores and normalization must already have passed finite-domain admission.
-/// XYZ are stored before normalization; W remains in its source register. A PC24 register wholly inside
-/// the normal Float32 range has the same representable significands as Float32, so its complete domain
-/// can reuse stored-component enumeration without inserting a new source store. PC53 and wider-exponent
-/// W domains retain their original bounds. A fixed-size cubic image preserves component/norm dependence
-/// independently of complete tuple enumeration, with every native operation and store error retained.
-/// Work is O(K), K at most the existing 256-tuple image cap, with
-/// constant stack space and no retained allocation. As with pose-finalization images, this fixed work is
-/// part of its enclosing source-cell charge, not an increase to the conversion's source-work allowance.</remarks>
+/// <remarks>
+///     The original blend, stores and normalization must already have passed finite-domain admission.
+///     XYZ are stored before normalization; W remains in its source register. A PC24 register wholly inside
+///     the normal Float32 range has the same representable significands as Float32, so its complete domain
+///     can reuse stored-component enumeration without inserting a new source store. PC53 and wider-exponent
+///     W domains retain their original bounds. A fixed-size cubic image preserves component/norm dependence
+///     independently of complete tuple enumeration, with every native operation and store error retained.
+///     Work is O(K), K at most the existing 256-tuple image cap, with
+///     constant stack space and no retained allocation. As with pose-finalization images, this fixed work is
+///     part of its enclosing source-cell charge, not an increase to the conversion's source-work allowance.
+/// </remarks>
 internal static class SceneGranny2SamplerImages
 {
     /// <summary>Atomically intersects admitted normalized lanes with every eligible native normalization output.</summary>
@@ -31,7 +33,10 @@ internal static class SceneGranny2SamplerImages
     {
         token.ThrowIfCancellationRequested();
         if (blended.Length != 4 || original.Length != 4)
+        {
             throw new ArgumentException("Quaternion normalization requires four components.", nameof(blended));
+        }
+
         Span<Domain> polynomial = stackalloc Domain[4];
         Span<Domain> tuples = stackalloc Domain[4];
         Span<Domain> result = stackalloc Domain[4];
@@ -43,9 +48,14 @@ internal static class SceneGranny2SamplerImages
         {
             var low = polynomial[lane].Low > tuples[lane].Low ? polynomial[lane].Low : tuples[lane].Low;
             var high = polynomial[lane].High < tuples[lane].High ? polynomial[lane].High : tuples[lane].High;
-            if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return;
+            if (!double.IsFinite(low) || !double.IsFinite(high) || low > high)
+            {
+                return;
+            }
+
             result[lane] = new Domain(Bound.FromBounds(low, high), original[lane].QuantumExponent);
         }
+
         token.ThrowIfCancellationRequested();
         result.CopyTo(original);
     }
@@ -61,15 +71,30 @@ internal static class SceneGranny2SamplerImages
     {
         token.ThrowIfCancellationRequested();
         if (blended.Length != 4 || original.Length != 4)
+        {
             throw new ArgumentException("Quaternion normalization requires four components.", nameof(blended));
-        if (precision != SceneGranny2Precision.Pc24 || !HasStoredRegisterDomain(blended[3])) return;
+        }
+
+        if (precision != SceneGranny2Precision.Pc24 || !HasStoredRegisterDomain(blended[3]))
+        {
+            return;
+        }
+
         var varying = false;
         foreach (var lane in original)
         {
-            if (!double.IsFinite(lane.Low) || !double.IsFinite(lane.High) || lane.Low > lane.High) return;
+            if (!double.IsFinite(lane.Low) || !double.IsFinite(lane.High) || lane.Low > lane.High)
+            {
+                return;
+            }
+
             varying |= lane.Low < lane.High;
         }
-        if (!varying) return;
+
+        if (!varying)
+        {
+            return;
+        }
 
         Span<Bound> raw = stackalloc Bound[4];
         Span<uint> starts = stackalloc uint[4];
@@ -78,13 +103,24 @@ internal static class SceneGranny2SamplerImages
         try
         {
             for (var lane = 0; lane < 3; lane++)
+            {
                 raw[lane] = SceneGranny2DomainArithmetic.Store(blended[lane]).Range;
+            }
+
             // The PC24/normal-W gate proves every attainable register value is already Float32.
             // Blend contraction may leave non-stored hull endpoints; restrict to contained values,
             // without executing an additional store or rounding either endpoint outside that hull.
-            if (!SceneHierarchyFloatImages.TryStoredRange(blended[3].Range, out var firstW, out var lastW)) return;
+            if (!SceneHierarchyFloatImages.TryStoredRange(blended[3].Range, out var firstW, out var lastW))
+            {
+                return;
+            }
+
             raw[3] = Bound.FromBounds(firstW, lastW);
-            if (!SceneStoredQuaternionDomain.TryCreate(raw, starts, counts, out var tuples)) return;
+            if (!SceneStoredQuaternionDomain.TryCreate(raw, starts, counts, out var tuples))
+            {
+                return;
+            }
+
             Span<double> point = stackalloc double[4];
             var arithmetic = new SceneGrannyCurveArithmetic(true);
             for (var tuple = 0; tuple < tuples; tuple++)
@@ -97,6 +133,7 @@ internal static class SceneGranny2SamplerImages
                     remaining /= counts[lane];
                     point[lane] = SceneStoredQuaternionDomain.FromOrdered(starts[lane] + digit);
                 }
+
                 var normalized = SceneGranny2QuaternionSampler.Normalize(point, arithmetic);
                 Include(image, 0, normalized.X, tuple);
                 Include(image, 1, normalized.Y, tuple);
@@ -121,9 +158,14 @@ internal static class SceneGranny2SamplerImages
             var prior = original[lane];
             var low = image[lane].Low > prior.Low ? image[lane].Low : prior.Low;
             var high = image[lane].High < prior.High ? image[lane].High : prior.High;
-            if (low > high) return;
+            if (low > high)
+            {
+                return;
+            }
+
             contracted[lane] = new Domain(Bound.FromBounds(low, high), prior.QuantumExponent);
         }
+
         token.ThrowIfCancellationRequested();
         contracted.CopyTo(original);
     }
@@ -144,7 +186,11 @@ internal static class SceneGranny2SamplerImages
         Span<Domain> original, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (precision != SceneGranny2Precision.Pc24 || !HasStoredRegisterDomain(blended[3])) return;
+        if (precision != SceneGranny2Precision.Pc24 || !HasStoredRegisterDomain(blended[3]))
+        {
+            return;
+        }
+
         Span<Bound> raw = stackalloc Bound[4];
         Span<Bound> centers = stackalloc Bound[4];
         Span<Bound> deltas = stackalloc Bound[4];
@@ -158,22 +204,33 @@ internal static class SceneGranny2SamplerImages
             {
                 token.ThrowIfCancellationRequested();
                 raw[lane] = lane == 3 ? blended[lane].Range : SceneGranny2DomainArithmetic.Store(blended[lane]).Range;
-                if (!double.IsFinite(raw[lane].Low) || !double.IsFinite(raw[lane].High) || raw[lane].Low > raw[lane].High ||
-                    !double.IsFinite(original[lane].Low) || !double.IsFinite(original[lane].High) || original[lane].Low > original[lane].High)
+                if (!double.IsFinite(raw[lane].Low) || !double.IsFinite(raw[lane].High) ||
+                    raw[lane].Low > raw[lane].High ||
+                    !double.IsFinite(original[lane].Low) || !double.IsFinite(original[lane].High) ||
+                    original[lane].Low > original[lane].High)
+                {
                     return;
+                }
+
                 var center = raw[lane].Center();
-                if (!double.IsFinite(center) || center < raw[lane].Low || center > raw[lane].High) return;
+                if (!double.IsFinite(center) || center < raw[lane].Low || center > raw[lane].High)
+                {
+                    return;
+                }
+
                 centers[lane] = Bound.Exact(center);
                 deltas[lane] = raw[lane] - centers[lane];
                 inputs[lane] = ExactImage(raw[lane]);
                 squaredNorm += raw[lane].Square();
                 centerNorm += centers[lane].Square();
             }
+
             var norm = Round(Round(inputs[0].Multiply(inputs[0]), precision)
                 .Add(Round(inputs[1].Multiply(inputs[1]), precision)), precision);
             norm = Round(norm.Add(Round(inputs[2].Multiply(inputs[2]), precision)), precision);
             norm = Round(norm.Add(Round(inputs[3].Multiply(inputs[3]), precision)), precision);
-            var factor = Round(Round(Node.Constant(3).Subtract(norm), precision).Multiply(Node.Constant(.5)), precision);
+            var factor = Round(Round(Node.Constant(3).Subtract(norm), precision).Multiply(Node.Constant(.5)),
+                precision);
             var polynomial = (Bound.Exact(3) - squaredNorm) * Bound.Exact(.5);
             var centerFactor = (Bound.Exact(3) - centerNorm) * Bound.Exact(.5);
             for (var lane = 0; lane < result.Length; lane++)
@@ -187,37 +244,59 @@ internal static class SceneGranny2SamplerImages
                         : Bound.Exact(0) - raw[lane] * raw[other];
                     reference += gradient * deltas[other];
                 }
+
                 var execution = StoreRoundedRegister(Round(factor.Multiply(inputs[lane]), precision), precision);
                 execution.RequireFinite();
                 var image = reference + Bound.Around(0, execution.Error);
                 var prior = original[lane];
                 var low = image.Low > prior.Low ? image.Low : prior.Low;
                 var high = image.High < prior.High ? image.High : prior.High;
-                if (!double.IsFinite(image.Low) || !double.IsFinite(image.High) || low > high) return;
+                if (!double.IsFinite(image.Low) || !double.IsFinite(image.High) || low > high)
+                {
+                    return;
+                }
+
                 // Every final component is stored. Keep exact Float32 endpoints for the later pose admission.
-                if (!SceneHierarchyFloatImages.TryStoredRange(Bound.FromBounds(low, high), out var first, out var last)) return;
+                if (!SceneHierarchyFloatImages.TryStoredRange(Bound.FromBounds(low, high), out var first, out var last))
+                {
+                    return;
+                }
+
                 result[lane] = new Domain(Bound.FromBounds(first, last), prior.QuantumExponent);
             }
+
             token.ThrowIfCancellationRequested();
             result.CopyTo(original);
         }
-        catch (NotSupportedException) { token.ThrowIfCancellationRequested(); }
-        catch (ArithmeticException) { token.ThrowIfCancellationRequested(); }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+        }
+        catch (ArithmeticException)
+        {
+            token.ThrowIfCancellationRequested();
+        }
     }
 
     /// <summary>Proves that PC24 register precision requires no additional values between Float32 numbers.</summary>
     /// <param name="retained">The pre-store W range after the source's final PC24 blend operation.</param>
     /// <returns>True for signed zero alone or a finite range wholly within either normal Float32 half-line.</returns>
-    /// <remarks>Rounded hull endpoints are restricted to contained Float32 values before complete-domain preflight. A range crossing
-    /// zero can contain PC24 values below the Float32 exponent range and cannot use this enumeration.</remarks>
+    /// <remarks>
+    ///     Rounded hull endpoints are restricted to contained Float32 values before complete-domain preflight. A range
+    ///     crossing
+    ///     zero can contain PC24 values below the Float32 exponent range and cannot use this enumeration.
+    /// </remarks>
     private static bool HasStoredRegisterDomain(Domain retained)
     {
         if (!double.IsFinite(retained.Low) || !double.IsFinite(retained.High) || retained.Low > retained.High)
+        {
             return false;
+        }
+
         const double minimumNormal = 1.1754943508222875e-38;
         return retained.IsZero ||
-            retained.Low >= minimumNormal && retained.High <= float.MaxValue ||
-            retained.High <= -minimumNormal && retained.Low >= -float.MaxValue;
+               (retained.Low >= minimumNormal && retained.High <= float.MaxValue) ||
+               (retained.High <= -minimumNormal && retained.Low >= -float.MaxValue);
     }
 
     /// <summary>Accumulates one finite stored component into the complete tuple image.</summary>
@@ -225,7 +304,11 @@ internal static class SceneGranny2SamplerImages
     /// <param name="lane">The component being accumulated.</param>
     /// <param name="value">A stored output of the unchanged native normalization kernel.</param>
     /// <param name="tuple">Zero initializes the image; subsequent tuples extend its bounds.</param>
-    private static void Include(Span<Bound> image, int lane, float value, int tuple) =>
-        image[lane] = tuple == 0 ? Bound.Exact(value) : Bound.FromBounds(
-            Math.Min(image[lane].Low, value), Math.Max(image[lane].High, value));
+    private static void Include(Span<Bound> image, int lane, float value, int tuple)
+    {
+        image[lane] = tuple == 0
+            ? Bound.Exact(value)
+            : Bound.FromBounds(
+                Math.Min(image[lane].Low, value), Math.Max(image[lane].High, value));
+    }
 }

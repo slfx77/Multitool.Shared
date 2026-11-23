@@ -72,7 +72,11 @@ internal sealed class DecodedMediaTimelineTestSession(
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (Description.SeekKind == DecodedMediaSeekKind.None) throw new NotSupportedException("Nonseekable fixture.");
+        if (Description.SeekKind == DecodedMediaSeekKind.None)
+        {
+            throw new NotSupportedException("Nonseekable fixture.");
+        }
+
         Seeks.Add(request);
         Selection = request.Selection;
         return ValueTask.FromResult(new DecodedMediaSeekResult(ActualSeekPosition ?? request.Position, Selection,
@@ -82,7 +86,11 @@ internal sealed class DecodedMediaTimelineTestSession(
     /// <summary>Records caller disposal without concealing a retained sample.</summary>
     public ValueTask DisposeAsync()
     {
-        if (LiveSamples != 0) throw new InvalidOperationException("A scanner sample remains retained.");
+        if (LiveSamples != 0)
+        {
+            throw new InvalidOperationException("A scanner sample remains retained.");
+        }
+
         DisposeCalls++;
         return ValueTask.CompletedTask;
     }
@@ -90,7 +98,11 @@ internal sealed class DecodedMediaTimelineTestSession(
     /// <summary>Queues an owned PCM sample that is allocated only when its occurrence is read.</summary>
     internal void AddAudio(string id, TimeSpan timestamp, int frames, long? generation = null, int? sampleRate = null)
     {
-        if (!_audio.TryGetValue(id, out var packets)) _audio.Add(id, packets = new Queue<Func<DecodedAudioSample>>());
+        if (!_audio.TryGetValue(id, out var packets))
+        {
+            _audio.Add(id, packets = new Queue<Func<DecodedAudioSample>>());
+        }
+
         packets.Enqueue(() =>
         {
             var format = Description.Tracks.Single(track => track.Id == id).Audio!;
@@ -111,7 +123,11 @@ internal sealed class DecodedMediaTimelineTestSession(
     /// <summary>Queues one normalized video sample with exact presentation duration.</summary>
     internal void AddVideo(string id, TimeSpan timestamp, TimeSpan duration)
     {
-        if (!_video.TryGetValue(id, out var packets)) _video.Add(id, packets = new Queue<Func<DecodedVideoSample>>());
+        if (!_video.TryGetValue(id, out var packets))
+        {
+            _video.Add(id, packets = new Queue<Func<DecodedVideoSample>>());
+        }
+
         packets.Enqueue(() =>
         {
             var format = Description.Tracks.Single(track => track.Id == id).Video!;

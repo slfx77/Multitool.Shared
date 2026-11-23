@@ -27,18 +27,35 @@ public sealed class SceneSourceBasis
         bool normalizedByReader = false, SceneValueProvenance provenance = SceneValueProvenance.Unknown,
         string? evidence = null, Vector3? right = null)
     {
-        if (!Enum.IsDefined(handedness)) throw new ArgumentOutOfRangeException(nameof(handedness));
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!Enum.IsDefined(handedness))
+        {
+            throw new ArgumentOutOfRangeException(nameof(handedness));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         if (up.HasValue != forward.HasValue)
+        {
             throw new ArgumentException("Up and forward directions must be supplied together.", nameof(forward));
+        }
+
         if (right.HasValue && !up.HasValue)
+        {
             throw new ArgumentException("An authored right direction requires up and forward directions.",
                 nameof(right));
+        }
+
         ValidateDirection(up, nameof(up));
         ValidateDirection(forward, nameof(forward));
         ValidateDirection(right, nameof(right));
         if (up is { } actualUp && forward is { } actualForward)
+        {
             ValidateIndependence(actualUp, actualForward, right);
+        }
+
         Up = up;
         Forward = forward;
         Handedness = handedness;
@@ -75,10 +92,16 @@ public sealed class SceneSourceBasis
     /// <summary>Rejects undefined directions without length calculations that can overflow or underflow float values.</summary>
     private static void ValidateDirection(Vector3? direction, string parameterName)
     {
-        if (direction is not { } value) return;
+        if (direction is not { } value)
+        {
+            return;
+        }
+
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) || value == Vector3.Zero)
+        {
             throw new ArgumentOutOfRangeException(parameterName,
                 "A declared basis direction must be finite and nonzero.");
+        }
     }
 
     /// <summary>Rejects collinear axes and a coplanar third axis using double intermediates without modifying source values.</summary>
@@ -88,9 +111,14 @@ public sealed class SceneSourceBasis
         var crossY = (double)up.Z * forward.X - (double)up.X * forward.Z;
         var crossZ = (double)up.X * forward.Y - (double)up.Y * forward.X;
         if (crossX == 0 && crossY == 0 && crossZ == 0)
+        {
             throw new ArgumentException("Up and forward directions must be independent.", nameof(forward));
+        }
+
         if (right is { } actualRight && crossX * actualRight.X + crossY * actualRight.Y + crossZ * actualRight.Z == 0)
+        {
             throw new ArgumentException("The authored right direction must complete a nondegenerate basis.",
                 nameof(right));
+        }
     }
 }

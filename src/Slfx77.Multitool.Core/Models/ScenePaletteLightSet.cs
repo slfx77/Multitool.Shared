@@ -23,8 +23,15 @@ public sealed class ScenePaletteLightSet
         ArgumentNullException.ThrowIfNull(lights);
         var copy = lights.Take(MaximumLights + 1).ToArray();
         if (copy.Length > MaximumLights || copy.Any(static light => light is null))
+        {
             throw new ArgumentException("A light set holds at most 4,096 non-null lights.", nameof(lights));
-        if (eyeRange is < 0) throw new ArgumentOutOfRangeException(nameof(eyeRange));
+        }
+
+        if (eyeRange is < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(eyeRange));
+        }
+
         Id = id;
         Lights = Array.AsReadOnly(copy);
         EyeRange = eyeRange;
@@ -47,6 +54,9 @@ public sealed class ScenePaletteLightSet
         writer.WriteString(Id);
         writer.WriteNullableInt64(EyeRange);
         writer.WriteInt32(Lights.Count);
-        foreach (var light in Lights) light.Write(writer);
+        foreach (var light in Lights)
+        {
+            light.Write(writer);
+        }
     }
 }

@@ -131,9 +131,14 @@ public sealed class BlendTransmissionTests
         Assert.Equal(factor, Assert.Single(layout.Manifest.Materials).Source!.TransmissionFactor);
         Assert.Equal(refused, BlendTransmission.Limitation(material) is not null);
         if (refused)
+        {
             Assert.Throws<NotSupportedException>(() =>
                 BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken));
-        else BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken);
+        }
     }
 
     /// <summary>

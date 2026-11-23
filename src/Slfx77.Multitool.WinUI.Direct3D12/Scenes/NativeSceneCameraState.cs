@@ -15,7 +15,10 @@ public sealed class NativeSceneCameraState
     {
         ArgumentNullException.ThrowIfNull(camera);
         if (mode is not (CameraMotionMode.Orbit or CameraMotionMode.Fly or CameraMotionMode.Walk))
+        {
             throw new ArgumentOutOfRangeException(nameof(mode));
+        }
+
         Camera = camera;
         Mode = mode;
     }

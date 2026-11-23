@@ -40,7 +40,9 @@ public sealed class PcmWaveLoopPlan
         AudioByteLength = checked(LoopEndByteOffset + repeats * (LoopEndByteOffset - LoopStartByteOffset));
         FileByteLength = checked(WaveExporter.PcmHeaderLength + AudioByteLength + (AudioByteLength & 1));
         if (AudioByteLength > uint.MaxValue || FileByteLength - 8 > uint.MaxValue)
+        {
             throw new InvalidDataException("The rendered loop exceeds the RIFF unsigned 32-bit chunk size limit.");
+        }
     }
 
     /// <summary>The original integer-PCM format fields, without inferred replacements.</summary>

@@ -44,7 +44,11 @@ internal sealed class ScenePlaybackClock
     /// <exception cref="ArgumentOutOfRangeException">The position is negative or nonfinite.</exception>
     internal void Seek(float seconds)
     {
-        if (!float.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!float.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         _timeline = false;
         Position = seconds;
         PresentationTimeSeconds = seconds;
@@ -61,9 +65,16 @@ internal sealed class ScenePlaybackClock
     /// <remarks>The caller samples zero before restarting a clip already at its end.</remarks>
     internal void Play(float duration, bool loop, long timestamp)
     {
-        if (_timeline) throw new InvalidOperationException("Select a clip sample before starting interval playback.");
+        if (_timeline)
+        {
+            throw new InvalidOperationException("Select a clip sample before starting interval playback.");
+        }
+
         if (!float.IsFinite(duration) || duration <= 0 || Position >= duration)
+        {
             throw new ArgumentOutOfRangeException(nameof(duration));
+        }
+
         _duration = duration;
         IntervalEndSeconds = duration;
         _loop = loop;
@@ -84,9 +95,15 @@ internal sealed class ScenePlaybackClock
     internal void SeekPlayback(float seconds, float duration, bool loop, bool playing, long timestamp)
     {
         if (!float.IsFinite(duration) || duration <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(duration));
+        }
+
         if (!float.IsFinite(seconds) || seconds < 0 || seconds > duration)
+        {
             throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         _timeline = false;
         Position = seconds;
         PresentationTimeSeconds = seconds;
@@ -109,16 +126,26 @@ internal sealed class ScenePlaybackClock
     internal (float Seconds, bool Ended, double PresentationSeconds) Propose(long timestamp)
     {
         if (_timeline || !IsPlaying || timestamp < _anchorTimestamp)
+        {
             throw new InvalidOperationException(
                 "The clip clock requires an advancing timestamp after its play anchor.");
+        }
+
         // Unsigned subtraction retains the exact interval even when signed timestamps straddle zero.
         var ticks = unchecked((ulong)timestamp - (ulong)_anchorTimestamp);
         var elapsed = ticks / (double)_frequency;
         var seconds = _anchorPosition + elapsed;
         if (!_loop && seconds >= _duration)
+        {
             return (_duration, true, _anchorPresentationTime + (_duration - _anchorPosition));
+        }
+
         var presentationSeconds = _anchorPresentationTime + elapsed;
-        if (_loop) seconds %= _duration;
+        if (_loop)
+        {
+            seconds %= _duration;
+        }
+
         // Rounding immediately below a loop boundary may reach the end; keep that frame within the interval.
         var rounded = (float)seconds;
         return (_loop && rounded >= _duration ? MathF.BitDecrement(_duration) : rounded, false, presentationSeconds);
@@ -131,13 +158,27 @@ internal sealed class ScenePlaybackClock
     /// <exception cref="InvalidOperationException">Continuous mode requires a timeline sample commit.</exception>
     internal void Commit(float seconds, bool ended, double presentationSeconds)
     {
-        if (_timeline) throw new InvalidOperationException("Continuous playback requires a timeline sample commit.");
-        if (!float.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (_timeline)
+        {
+            throw new InvalidOperationException("Continuous playback requires a timeline sample commit.");
+        }
+
+        if (!float.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        }
+
         Position = seconds;
         PresentationTimeSeconds = presentationSeconds;
-        if (ended) IsPlaying = false;
+        if (ended)
+        {
+            IsPlaying = false;
+        }
     }
 
     /// <summary>Starts continuous time from the last completed timeline sample, without a shared end or loop period.</summary>
@@ -146,7 +187,10 @@ internal sealed class ScenePlaybackClock
     internal void PlayTimeline(long timestamp)
     {
         if (!_timeline)
+        {
             throw new InvalidOperationException("Select a timeline sample before starting continuous playback.");
+        }
+
         _anchorPresentationTime = PresentationTimeSeconds;
         _anchorTimestamp = timestamp;
         IsPlaying = true;
@@ -159,7 +203,11 @@ internal sealed class ScenePlaybackClock
     /// <exception cref="ArgumentOutOfRangeException">The sampled time is negative or nonfinite.</exception>
     internal void SeekTimeline(double seconds, bool playing, long timestamp)
     {
-        if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!double.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         _timeline = true;
         Position = 0;
         PresentationTimeSeconds = seconds;
@@ -177,13 +225,23 @@ internal sealed class ScenePlaybackClock
     internal double ProposeTimeline(long timestamp)
     {
         if (!_timeline || !IsPlaying || timestamp < _anchorTimestamp)
+        {
             throw new InvalidOperationException(
                 "The timeline clock requires an advancing timestamp after its play anchor.");
+        }
+
         var ticks = unchecked((ulong)timestamp - (ulong)_anchorTimestamp);
         var seconds = _anchorPresentationTime + ticks / (double)_frequency;
-        if (!double.IsFinite(seconds)) throw new ArithmeticException("Continuous scene time is not finite.");
+        if (!double.IsFinite(seconds))
+        {
+            throw new ArithmeticException("Continuous scene time is not finite.");
+        }
+
         if (seconds < PresentationTimeSeconds)
+        {
             throw new InvalidOperationException("The timeline timestamp precedes its last completed sample.");
+        }
+
         return seconds;
     }
 
@@ -197,9 +255,15 @@ internal sealed class ScenePlaybackClock
     internal void CommitTimeline(double seconds)
     {
         if (!_timeline || !IsPlaying)
+        {
             throw new InvalidOperationException("Only advancing continuous playback accepts a timeline sample commit.");
+        }
+
         if (!double.IsFinite(seconds) || seconds < 0 || seconds < PresentationTimeSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         PresentationTimeSeconds = seconds;
     }
 

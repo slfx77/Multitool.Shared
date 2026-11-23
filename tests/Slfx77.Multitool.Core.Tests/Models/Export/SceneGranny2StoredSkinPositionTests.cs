@@ -39,9 +39,12 @@ public sealed class SceneGranny2StoredSkinPositionTests
     [Fact]
     public void SourcePairsRemainDistinctFromLinearAccumulation()
     {
-        Matrix4x4[] originals = [Matrix4x4.CreateTranslation(16777216, 0, 0),
+        Matrix4x4[] originals =
+        [
+            Matrix4x4.CreateTranslation(16777216, 0, 0),
             Matrix4x4.CreateTranslation(1, 0, 0), Matrix4x4.CreateTranslation(-16777216, 0, 0),
-            Matrix4x4.CreateTranslation(1, 0, 0)];
+            Matrix4x4.CreateTranslation(1, 0, 0)
+        ];
         Matrix4x4[] targets = [Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity];
         var proof = SceneSkinPositionCertificate.EncloseGranny2Stored(Prepare(originals, targets),
             [0, 1, 2, 3], [255, 255, 255, 255], [1, 1, 1, 1], Vector3.Zero,
@@ -61,8 +64,8 @@ public sealed class SceneGranny2StoredSkinPositionTests
             [3, 7, 0, 0], [.25f, .75f, 0, 0], Vector3.UnitX, TestContext.Current.CancellationToken);
         // Sum of independently rounded 3*0x3b808081 and 7*0x3b808081, then one Float32 addition.
         var native = BitConverter.Int32BitsToSingle(0x3d20a0a2);
-        Assert.Equal((double)native, proof.ReferencePosition[0].Low);
-        Assert.Equal((double)native, proof.ReferencePosition[0].High);
+        Assert.Equal(native, proof.ReferencePosition[0].Low);
+        Assert.Equal(native, proof.ReferencePosition[0].High);
         AssertEnclosed(proof, new Vector3(native, 0, 0), Vector3.UnitX);
         Assert.True(proof.MaximumEuclideanDisplacement > .96);
     }
@@ -78,10 +81,17 @@ public sealed class SceneGranny2StoredSkinPositionTests
     public void DestinationSchedulesAndOutputRootAreEnclosed(bool blendMatrices, bool fused)
     {
         var token = TestContext.Current.CancellationToken;
-        Matrix4x4[] originals = [new(1.25f, .125f, 0, 0, -.25f, .75f, .0625f, 0,
-            0, -.125f, 2, 0, .25f, -3, 2, 1), Matrix4x4.CreateScale(.5f, 1.5f, .75f)];
-        Matrix4x4[] targets = [originals[0] with { M11 = 1.2501f, M42 = -2.9999f },
-            originals[1] with { M31 = .125f, M41 = -.375f }];
+        Matrix4x4[] originals =
+        [
+            new(1.25f, .125f, 0, 0, -.25f, .75f, .0625f, 0,
+                0, -.125f, 2, 0, .25f, -3, 2, 1),
+            Matrix4x4.CreateScale(.5f, 1.5f, .75f)
+        ];
+        Matrix4x4[] targets =
+        [
+            originals[0] with { M11 = 1.2501f, M42 = -2.9999f },
+            originals[1] with { M31 = .125f, M41 = -.375f }
+        ];
         var root = Matrix4x4.CreateScale(.25f, 2, .5f);
         var envelope = SceneAffineMatrixEnvelope.FromMatrix(root);
         var output = new SceneHierarchyOutputTransform(envelope, envelope, new double[16]);
@@ -99,8 +109,10 @@ public sealed class SceneGranny2StoredSkinPositionTests
             var destination = ObserveDestination(point, destinationPalettes, indices, written, blendMatrices, fused);
             AssertEnclosed(proof, sourceInOutput, destination);
             for (var axis = 0; axis < 3; axis++)
-                Assert.InRange((double)sourceInOutput[axis], proof.ReferencePosition[axis].Low,
+            {
+                Assert.InRange(sourceInOutput[axis], proof.ReferencePosition[axis].Low,
                     proof.ReferencePosition[axis].High);
+            }
         }
     }
 
@@ -157,7 +169,8 @@ public sealed class SceneGranny2StoredSkinPositionTests
         Assert.Throws<ArithmeticException>(() => SceneSkinPositionCertificate.EncloseGranny2Stored(sourceOverflow,
             [0, 1, 0, 0], OneByteWeight, OneFloatWeight, new Vector3(1e10f, 0, 0), token));
         var destinationOverflow = Prepare(Identity, [Matrix4x4.CreateScale(2)]);
-        Assert.Throws<NotSupportedException>(() => SceneSkinPositionCertificate.EncloseGranny2Stored(destinationOverflow,
+        Assert.Throws<NotSupportedException>(() => SceneSkinPositionCertificate.EncloseGranny2Stored(
+            destinationOverflow,
             SameJoint, OneByteWeight, OneFloatWeight, new Vector3(float.MaxValue, 0, 0), token));
     }
 
@@ -178,7 +191,8 @@ public sealed class SceneGranny2StoredSkinPositionTests
     }
 
     /// <summary>Prepares real stored source matrices against separately supplied destination worlds and identity binds.</summary>
-    /// <param name="originals">Exact source palette matrices.</param><param name="targets">Destination local matrices.</param>
+    /// <param name="originals">Exact source palette matrices.</param>
+    /// <param name="targets">Destination local matrices.</param>
     /// <param name="output">Optional source post-transform and executed destination root.</param>
     /// <returns>Production palette evidence with unchanged joint ordering.</returns>
     private static SceneSkinPositionPalette Prepare(Matrix4x4[] originals, Matrix4x4[] targets,
@@ -193,7 +207,8 @@ public sealed class SceneGranny2StoredSkinPositionTests
     }
 
     /// <summary>Checks observed displacement against every returned axis and the complete Euclidean allowance.</summary>
-    /// <param name="proof">Completed production bound.</param><param name="source">Exact source in comparison space.</param>
+    /// <param name="proof">Completed production bound.</param>
+    /// <param name="source">Exact source in comparison space.</param>
     /// <param name="destination">Independently executed destination result.</param>
     private static void AssertEnclosed(SceneHierarchyPositionError proof, Vector3 source, Vector3 destination)
     {
@@ -204,13 +219,16 @@ public sealed class SceneGranny2StoredSkinPositionTests
             Assert.InRange(difference, 0, proof.MaximumAbsoluteAxisErrors[axis]);
             squared += difference * difference;
         }
+
         Assert.True(double.IsFinite(proof.MaximumEuclideanDisplacement));
         Assert.InRange(Math.Sqrt(squared), 0, proof.MaximumEuclideanDisplacement);
     }
 
     /// <summary>Executes alternative ordinary skin schedules without calling any certificate arithmetic helper.</summary>
-    /// <param name="point">Stored local point.</param><param name="palette">Actual destination matrices.</param>
-    /// <param name="indices">Ordered joint slots.</param><param name="weights">Actually written weights.</param>
+    /// <param name="point">Stored local point.</param>
+    /// <param name="palette">Actual destination matrices.</param>
+    /// <param name="indices">Ordered joint slots.</param>
+    /// <param name="weights">Actually written weights.</param>
     /// <param name="blendMatrices">Blends matrices first when true; otherwise blends completed transformed points.</param>
     /// <param name="fused">Uses explicit fused operations when true and individual Float32 stores otherwise.</param>
     /// <returns>The actual ordinary destination position.</returns>
@@ -228,7 +246,11 @@ public sealed class SceneGranny2StoredSkinPositionTests
                 {
                     var coefficient = 0f;
                     for (var slot = 0; slot < indices.Length; slot++)
-                        coefficient = Accumulate(coefficient, weights[slot], Lane(palette[indices[slot]], row, axis), fused);
+                    {
+                        coefficient = Accumulate(coefficient, weights[slot], Lane(palette[indices[slot]], row, axis),
+                            fused);
+                    }
+
                     sum = Accumulate(sum, homogeneous[row], coefficient, fused);
                 }
             }
@@ -238,32 +260,48 @@ public sealed class SceneGranny2StoredSkinPositionTests
                 {
                     var transformed = 0f;
                     for (var row = 0; row < 4; row++)
-                        transformed = Accumulate(transformed, homogeneous[row], Lane(palette[indices[slot]], row, axis), fused);
+                    {
+                        transformed = Accumulate(transformed, homogeneous[row], Lane(palette[indices[slot]], row, axis),
+                            fused);
+                    }
+
                     sum = Accumulate(sum, weights[slot], transformed, fused);
                 }
             }
+
             result[axis] = sum;
         }
+
         return result;
     }
 
     /// <summary>Reads one row-vector matrix component for the independent destination observers.</summary>
-    /// <param name="matrix">The stored matrix.</param><param name="row">Row zero through three.</param>
-    /// <param name="axis">Output axis zero through two.</param><returns>The selected coefficient.</returns>
-    private static float Lane(Matrix4x4 matrix, int row, int axis) => (row, axis) switch
+    /// <param name="matrix">The stored matrix.</param>
+    /// <param name="row">Row zero through three.</param>
+    /// <param name="axis">Output axis zero through two.</param>
+    /// <returns>The selected coefficient.</returns>
+    private static float Lane(Matrix4x4 matrix, int row, int axis)
     {
-        (0, 0) => matrix.M11, (0, 1) => matrix.M12, (0, 2) => matrix.M13,
-        (1, 0) => matrix.M21, (1, 1) => matrix.M22, (1, 2) => matrix.M23,
-        (2, 0) => matrix.M31, (2, 1) => matrix.M32, (2, 2) => matrix.M33,
-        (3, 0) => matrix.M41, (3, 1) => matrix.M42, (3, 2) => matrix.M43,
-        _ => throw new ArgumentOutOfRangeException(nameof(row))
-    };
+        return (row, axis) switch
+        {
+            (0, 0) => matrix.M11, (0, 1) => matrix.M12, (0, 2) => matrix.M13,
+            (1, 0) => matrix.M21, (1, 1) => matrix.M22, (1, 2) => matrix.M23,
+            (2, 0) => matrix.M31, (2, 1) => matrix.M32, (2, 2) => matrix.M33,
+            (3, 0) => matrix.M41, (3, 1) => matrix.M42, (3, 2) => matrix.M43,
+            _ => throw new ArgumentOutOfRangeException(nameof(row))
+        };
+    }
 
     /// <summary>Executes either a fused multiply-add or two separately stored ordinary destination operations.</summary>
-    /// <param name="sum">The running stored sum.</param><param name="left">First product operand.</param>
-    /// <param name="right">Second product operand.</param><param name="fused">Whether to contract this operation.</param>
+    /// <param name="sum">The running stored sum.</param>
+    /// <param name="left">First product operand.</param>
+    /// <param name="right">Second product operand.</param>
+    /// <param name="fused">Whether to contract this operation.</param>
     /// <returns>The stored destination result.</returns>
-    private static float Accumulate(float sum, float left, float right, bool fused) => fused
-        ? MathF.FusedMultiplyAdd(left, right, sum)
-        : (float)((double)sum + (float)((double)left * right));
+    private static float Accumulate(float sum, float left, float right, bool fused)
+    {
+        return fused
+            ? MathF.FusedMultiplyAdd(left, right, sum)
+            : (float)((double)sum + (float)((double)left * right));
+    }
 }

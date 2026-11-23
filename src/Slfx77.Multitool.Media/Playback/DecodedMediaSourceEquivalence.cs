@@ -12,8 +12,11 @@ internal static class DecodedMediaSourceEquivalence
     internal static void RequireSameSource(DecodedMediaDescription expected, DecodedMediaDescription actual)
     {
         if (expected.TimelineOrigin != actual.TimelineOrigin || expected.Tracks.Count != actual.Tracks.Count)
+        {
             throw new InvalidDataException(
                 "The independent decoded session belongs to a different source description.");
+        }
+
         var occurrences = actual.Tracks.ToDictionary(track => track.Id, StringComparer.Ordinal);
         foreach (var track in expected.Tracks)
         {
@@ -25,8 +28,10 @@ internal static class DecodedMediaSourceEquivalence
                 track.Language != other.Language || track.Video != other.Video ||
                 track.Audio?.SampleRate != other.Audio?.SampleRate || track.Audio?.Channels != other.Audio?.Channels ||
                 !SameLabels(track.Audio?.ChannelLabels, other.Audio?.ChannelLabels))
+            {
                 throw new InvalidDataException(
                     "The independent decoded track does not match its original occurrence or format.");
+            }
         }
     }
 

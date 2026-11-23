@@ -11,10 +11,15 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks source and Blender skin execution together without borrowing GLB deformation assumptions.</summary>
 public sealed class BlendNativeSkinPositionBoundsTests
 {
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private static readonly int[] Joints = [0, 0, 0, 0];
 
-    /// <summary>Same-query diagnostic operands retain the dominant axis without changing the original displacement or publication rules.</summary>
+    /// <summary>
+    ///     Same-query diagnostic operands retain the dominant axis without changing the original displacement or
+    ///     publication rules.
+    /// </summary>
     [Fact]
     public void DiagnosticOperandsPreserveTheOriginalBoundAndCancellationAtomicity()
     {
@@ -156,5 +161,8 @@ public sealed class BlendNativeSkinPositionBoundsTests
     }
 
     /// <summary>Checks an independent scalar result against the inclusive supplied window bound.</summary>
-    private static void Contains(B bound, double value) => Assert.InRange(value, bound.Low, bound.High);
+    private static void Contains(B bound, double value)
+    {
+        Assert.InRange(value, bound.Low, bound.High);
+    }
 }

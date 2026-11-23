@@ -172,7 +172,8 @@ public sealed class ModelSceneComposerTests
             Assert.Equal(source.ExtrasJson, declaration["sourceExtrasJson"]!.GetValue<string>());
             Assert.Equal(source.SourceProvenance!.RelativePath,
                 declaration["sourceProvenance"]!["relativePath"]!.GetValue<string>());
-            Assert.Equal(source.SourceProvenance.Sha256, declaration["sourceProvenance"]!["sha256"]!.GetValue<string>());
+            Assert.Equal(source.SourceProvenance.Sha256,
+                declaration["sourceProvenance"]!["sha256"]!.GetValue<string>());
             Assert.Equal(map.NodeOffset, metadata["ranges"]!["nodes"]![0]!.GetValue<int>());
             Assert.Equal(source.Nodes.Count, metadata["ranges"]!["nodes"]![1]!.GetValue<int>());
             Assert.Equal(map.NativeStateOffset, metadata["ranges"]!["nativeStates"]![0]!.GetValue<int>());
@@ -348,7 +349,10 @@ public sealed class ModelSceneComposerTests
             new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [2, 3, 4, 5, 6])
         };
         for (var index = 0; index < 5; index++)
+        {
             nodes.Add(new SceneNode("same", new SceneTrs(new Vector3(index, 2, 0), Quaternion.Identity, Vector3.One)));
+        }
+
         nodes.Add(new SceneNode("same", Matrix4x4.CreateTranslation(-4, 0, 0), meshIndex: 0));
         var shear = Matrix4x4.Identity;
         shear.M12 = .25f;

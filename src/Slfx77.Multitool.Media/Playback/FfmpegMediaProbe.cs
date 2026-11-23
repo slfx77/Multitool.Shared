@@ -98,9 +98,17 @@ public static class FfmpegMediaProbe
     {
         ArgumentNullException.ThrowIfNull(result);
         cancellationToken.ThrowIfCancellationRequested();
-        if (result.ExitCode == 0) return Parse(result.StandardOutput, cancellationToken);
+        if (result.ExitCode == 0)
+        {
+            return Parse(result.StandardOutput, cancellationToken);
+        }
+
         if (allowUnrecognized && HasUnrecognizedDiagnostic(result.StandardError) &&
-            HasNoRecognizedStreams(result.StandardOutput, cancellationToken)) return null;
+            HasNoRecognizedStreams(result.StandardOutput, cancellationToken))
+        {
+            return null;
+        }
+
         throw new InvalidDataException($"Media probe exited with code {result.ExitCode}. {result.StandardError}");
     }
 
@@ -114,7 +122,11 @@ public static class FfmpegMediaProbe
     {
         const string message = "Invalid data found when processing input";
         var text = diagnostic.AsSpan().Trim();
-        if (text.IndexOfAny('\r', '\n') >= 0) return false;
+        if (text.IndexOfAny('\r', '\n') >= 0)
+        {
+            return false;
+        }
+
         return text.SequenceEqual(message) || text.EndsWith(": " + message, StringComparison.Ordinal);
     }
 
@@ -127,25 +139,40 @@ public static class FfmpegMediaProbe
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (utf8.IsEmpty || utf8.Length > MaximumJsonBytes)
+        {
             throw new InvalidDataException("Unrecognized media probe JSON is empty or exceeds its byte limit.");
+        }
+
         try
         {
             using var document = JsonDocument.Parse(utf8, new JsonDocumentOptions { MaxDepth = 8 });
             cancellationToken.ThrowIfCancellationRequested();
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
+            {
                 throw new InvalidDataException("Unrecognized media probe response must be a JSON object.");
+            }
+
             if (Property(root, "streams", out var streams))
             {
                 if (streams.ValueKind != JsonValueKind.Array)
+                {
                     throw new InvalidDataException("Unrecognized media probe streams must be an array.");
-                if (streams.GetArrayLength() != 0) return false;
+                }
+
+                if (streams.GetArrayLength() != 0)
+                {
+                    return false;
+                }
             }
 
             if (Property(root, "format", out var format))
             {
                 if (format.ValueKind != JsonValueKind.Object)
+                {
                     throw new InvalidDataException("Unrecognized media probe format must be an object.");
+                }
+
                 _ = Seconds(format, "start_time", true);
                 _ = Seconds(format, "duration", false);
             }
@@ -169,7 +196,10 @@ public static class FfmpegMediaProbe
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputPath);
         if (!Path.IsPathFullyQualified(inputPath))
+        {
             throw new ArgumentException("The probe input path must be fully qualified.", nameof(inputPath));
+        }
+
         var start = FfmpegVideoProbe.CreateStartInfo(ffprobePath);
         foreach (var argument in new[]
                  {
@@ -177,7 +207,10 @@ public static class FfmpegMediaProbe
                      "stream=index,id,codec_type,codec_name,sample_rate,channels,width,height,coded_width,coded_height,sample_aspect_ratio,time_base,start_pts,start_time,duration_ts,duration,r_frame_rate,avg_frame_rate:stream_disposition=default:stream_tags=language:format=start_time,duration,format_name",
                      "-of", "json", "-i", inputPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         return start;
     }
 
@@ -191,27 +224,42 @@ public static class FfmpegMediaProbe
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (utf8.IsEmpty || utf8.Length > MaximumJsonBytes)
+        {
             throw new InvalidDataException("Media probe JSON is empty or exceeds its byte limit.");
+        }
+
         try
         {
             using var document = JsonDocument.Parse(utf8, new JsonDocumentOptions { MaxDepth = 8 });
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !Property(root, "streams", out var streams) ||
                 streams.ValueKind != JsonValueKind.Array || streams.GetArrayLength() > MaximumStreams)
+            {
                 throw new InvalidDataException("Media probe requires a bounded streams array.");
+            }
+
             var tracks = new List<FfmpegMediaProbeTrack>(streams.GetArrayLength());
             var indices = new HashSet<int>();
             foreach (var stream in streams.EnumerateArray())
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (stream.ValueKind != JsonValueKind.Object)
+                {
                     throw new InvalidDataException("Media probe stream metadata must be an object.");
+                }
+
                 var rawIndex = Integer(stream, "index");
                 if (rawIndex is not { } index || index < 0 || index > int.MaxValue || !indices.Add((int)index))
+                {
                     throw new InvalidDataException("Media probe stream indices must be unique nonnegative integers.");
+                }
+
                 var durationTimestamp = Integer(stream, "duration_ts");
                 if (durationTimestamp < 0)
+                {
                     throw new InvalidDataException("Media probe duration_ts cannot be negative.");
+                }
+
                 tracks.Add(new FfmpegMediaProbeTrack((int)index, Text(stream, "codec_type"), Text(stream, "codec_name"),
                     PositiveInteger(stream, "sample_rate", true), PositiveInteger(stream, "channels"),
                     PositiveInteger(stream, "width"), PositiveInteger(stream, "height"),
@@ -229,7 +277,10 @@ public static class FfmpegMediaProbe
             if (Property(root, "format", out var format))
             {
                 if (format.ValueKind != JsonValueKind.Object)
+                {
                     throw new InvalidDataException("Media probe container metadata must be an object.");
+                }
+
                 startTime = Seconds(format, "start_time", true);
                 duration = Seconds(format, "duration", false);
                 formatName = Text(format, "format_name");
@@ -257,8 +308,16 @@ public static class FfmpegMediaProbe
         var found = false;
         foreach (var property in element.EnumerateObject())
         {
-            if (!property.NameEquals(name)) continue;
-            if (found) throw new InvalidDataException("Media probe contains a duplicate " + name + ".");
+            if (!property.NameEquals(name))
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                throw new InvalidDataException("Media probe contains a duplicate " + name + ".");
+            }
+
             found = true;
             value = property.Value;
         }
@@ -288,10 +347,17 @@ public static class FfmpegMediaProbe
     /// </exception>
     private static string? Text(JsonElement element, string name, bool allowEmpty = false)
     {
-        if (!Available(element, name, out var value)) return null;
+        if (!Available(element, name, out var value))
+        {
+            return null;
+        }
+
         var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
         if (text is null || text.Length > MaximumMetadataTextCharacters || (!allowEmpty && text.Length == 0))
+        {
             throw new InvalidDataException("Media probe has invalid " + name + " text.");
+        }
+
         return text;
     }
 
@@ -302,9 +368,16 @@ public static class FfmpegMediaProbe
     /// <exception cref="InvalidDataException">The field is not a representable JSON integer.</exception>
     private static long? Integer(JsonElement element, string name)
     {
-        if (!Available(element, name, out var value)) return null;
+        if (!Available(element, name, out var value))
+        {
+            return null;
+        }
+
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out var number))
+        {
             throw new InvalidDataException("Media probe has invalid " + name + " integer metadata.");
+        }
+
         return number;
     }
 
@@ -316,20 +389,31 @@ public static class FfmpegMediaProbe
     /// <exception cref="InvalidDataException">A present value is negative, out of range or not an integer.</exception>
     private static int? PositiveInteger(JsonElement element, string name, bool allowString = false)
     {
-        if (!Available(element, name, out var value)) return null;
+        if (!Available(element, name, out var value))
+        {
+            return null;
+        }
+
         long number;
         if (allowString && value.ValueKind == JsonValueKind.String)
         {
             var text = value.GetString();
             if (text is null || text.Length > 20 ||
                 !long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number))
+            {
                 throw new InvalidDataException("Media probe has invalid " + name + " decimal metadata.");
+            }
         }
         else if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out number))
+        {
             throw new InvalidDataException("Media probe has invalid " + name + " integer metadata.");
+        }
 
         if (number < 0 || number > int.MaxValue)
+        {
             throw new InvalidDataException("Media probe has out-of-range " + name + " metadata.");
+        }
+
         return number == 0 ? null : (int)number;
     }
 
@@ -342,16 +426,31 @@ public static class FfmpegMediaProbe
     private static FfmpegMediaProbeRational? Ratio(JsonElement element, string name, char separator)
     {
         var text = Text(element, name);
-        if (text is null) return null;
+        if (text is null)
+        {
+            return null;
+        }
+
         var position = text.IndexOf(separator);
         if (text.Length > 41 || position <= 0 || position == text.Length - 1 ||
             !long.TryParse(text.AsSpan(0, position), NumberStyles.None, CultureInfo.InvariantCulture,
                 out var numerator) ||
             !long.TryParse(text.AsSpan(position + 1), NumberStyles.None, CultureInfo.InvariantCulture,
                 out var denominator))
+        {
             throw new InvalidDataException("Media probe has invalid " + name + " rational metadata.");
-        if (numerator == 0) return null;
-        if (denominator == 0) throw new InvalidDataException("Media probe rational denominator cannot be zero.");
+        }
+
+        if (numerator == 0)
+        {
+            return null;
+        }
+
+        if (denominator == 0)
+        {
+            throw new InvalidDataException("Media probe rational denominator cannot be zero.");
+        }
+
         return new FfmpegMediaProbeRational(numerator, denominator);
     }
 
@@ -363,15 +462,25 @@ public static class FfmpegMediaProbe
     /// <exception cref="InvalidDataException">Decimal text is malformed, overlong, out of range or a duration is negative.</exception>
     private static TimeSpan? Seconds(JsonElement element, string name, bool signed)
     {
-        if (!Available(element, name, out var value)) return null;
+        if (!Available(element, name, out var value))
+        {
+            return null;
+        }
+
         var text = value.ValueKind == JsonValueKind.String ? value.GetString() :
             value.ValueKind == JsonValueKind.Number ? value.GetRawText() : null;
         if (text is null || text.Length == 0 || text.Length > 64)
+        {
             throw new InvalidDataException("Media probe has invalid " + name + " decimal seconds.");
+        }
+
         var negative = signed && text[0] == '-';
         var magnitude = negative ? text[1..] : text;
         if (magnitude.Length == 0 || (negative && magnitude[0] is '+' or '-'))
+        {
             throw new InvalidDataException("Media probe decimal seconds has invalid sign or digits.");
+        }
+
         var ticks = FfmpegVideoProbe.DurationTicks(magnitude);
         return TimeSpan.FromTicks(negative ? -ticks : ticks);
     }
@@ -382,9 +491,16 @@ public static class FfmpegMediaProbe
     /// <exception cref="InvalidDataException">Disposition is malformed or the default flag is outside zero/one.</exception>
     private static bool? DefaultDisposition(JsonElement stream)
     {
-        if (!Property(stream, "disposition", out var disposition)) return null;
+        if (!Property(stream, "disposition", out var disposition))
+        {
+            return null;
+        }
+
         if (disposition.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("Media probe disposition must be an object.");
+        }
+
         return Integer(disposition, "default") switch
         {
             null => null,
@@ -400,9 +516,16 @@ public static class FfmpegMediaProbe
     /// <exception cref="InvalidDataException">The tags object or language value is malformed, overlong or duplicated.</exception>
     private static string? Language(JsonElement stream)
     {
-        if (!Property(stream, "tags", out var tags)) return null;
+        if (!Property(stream, "tags", out var tags))
+        {
+            return null;
+        }
+
         if (tags.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("Media probe stream tags must be an object.");
+        }
+
         return Text(tags, "language", true);
     }
 }

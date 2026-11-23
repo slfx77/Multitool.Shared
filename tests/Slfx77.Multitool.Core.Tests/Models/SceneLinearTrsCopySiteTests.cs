@@ -229,7 +229,10 @@ public sealed class SceneLinearTrsCopySiteTests
     {
         var bits = new int[16];
         for (var index = 0; index < bits.Length; index++)
+        {
             bits[index] = BitConverter.SingleToInt32Bits(value[index / 4, index % 4]);
+        }
+
         return bits;
     }
 }

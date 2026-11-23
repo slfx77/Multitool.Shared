@@ -54,7 +54,10 @@ public sealed class SceneGamebryoRotationTests
     {
         var track = Rotation([5], [0, -1, 0, 0]);
         foreach (var time in new float[] { 0, 5, 20 })
+        {
             AssertPoint(-Vector3.UnitX, Sample(track, time));
+        }
+
         Assert.Equal(new Quaternion(0, -1, 0, 0),
             ScenePoseChannel.SampleRotation(track, 5, TestContext.Current.CancellationToken));
         Assert.Equal(new float[] { 0, -1, 0, 0 }, track.Values);

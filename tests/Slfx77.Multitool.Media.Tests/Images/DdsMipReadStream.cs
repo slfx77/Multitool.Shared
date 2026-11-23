@@ -70,14 +70,20 @@ internal sealed class DdsMipReadStream : Stream
         MaximumRequest = Math.Max(MaximumRequest, buffer.Length);
         var remaining = Math.Max(0, Math.Min(Length, ReadableLength) - _position);
         var count = (int)Math.Min(remaining, Math.Min(buffer.Length, MaximumRead));
-        if (count == 0) return 0;
+        if (count == 0)
+        {
+            return 0;
+        }
+
         buffer[..count].Clear();
         foreach (var (offset, bytes) in _regions)
         {
             var first = Math.Max(offset, _position);
             var last = Math.Min(offset + bytes.Length, _position + count);
             if (first < last)
+            {
                 bytes.AsSpan((int)(first - offset), (int)(last - first)).CopyTo(buffer[(int)(first - _position)..]);
+            }
         }
 
         Reads.Add((_position, count));

@@ -16,8 +16,8 @@ public sealed record MediaProcessMemoryUsage(
     long? MinimumAvailablePhysicalMemoryBytes,
     long? PeakJobMemoryBytes)
 {
-    private long? _minimumAvailableCommitBytes;
-    private long? _requiredAvailableCapacityBytes;
+    private readonly long? _minimumAvailableCommitBytes;
+    private readonly long? _requiredAvailableCapacityBytes;
 
     /// <summary>The actual system capacity observation that admitted this process, when retained by the runner.</summary>
     public SystemMemoryCapacity? AdmissionCapacity { get; init; }
@@ -32,7 +32,11 @@ public sealed record MediaProcessMemoryUsage(
         get => _minimumAvailableCommitBytes;
         init
         {
-            if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _minimumAvailableCommitBytes = value;
         }
     }
@@ -44,7 +48,11 @@ public sealed record MediaProcessMemoryUsage(
         get => _requiredAvailableCapacityBytes;
         init
         {
-            if (value is <= 0) throw new ArgumentOutOfRangeException(nameof(value));
+            if (value is <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _requiredAvailableCapacityBytes = value;
         }
     }
@@ -53,10 +61,13 @@ public sealed record MediaProcessMemoryUsage(
     public string? PolicyId => AdmissionCapacity?.PolicyId ?? LastCapacity?.PolicyId;
 
     /// <summary>The physical threshold applied at admission, or null when the legacy result lacks that evidence.</summary>
-    public long? RequiredPhysicalBytes => AdmissionCapacity is { } capacity && RequiredAvailableCapacityBytes is { } required
-        ? capacity.GetRequiredPhysicalBytes(required) : null;
+    public long? RequiredPhysicalBytes =>
+        AdmissionCapacity is { } capacity && RequiredAvailableCapacityBytes is { } required
+            ? capacity.GetRequiredPhysicalBytes(required)
+            : null;
 
     /// <summary>The current commit headroom required at admission, or null for physical-only or legacy results.</summary>
     public long? RequiredCommitBytes => AdmissionCapacity is { UsesCommitHeadroom: true }
-        ? RequiredAvailableCapacityBytes : null;
+        ? RequiredAvailableCapacityBytes
+        : null;
 }

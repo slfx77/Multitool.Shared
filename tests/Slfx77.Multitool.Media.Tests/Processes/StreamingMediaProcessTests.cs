@@ -64,7 +64,10 @@ public sealed class StreamingMediaProcessTests
         var attempts = 0;
         var lease = new StreamingMediaProcessTestLease(() =>
         {
-            if (Interlocked.Increment(ref attempts) == 1) throw new IOException("input release failed");
+            if (Interlocked.Increment(ref attempts) == 1)
+            {
+                throw new IOException("input release failed");
+            }
         });
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command("exit 0;", "exit 0"),
             inputOwner: lease, cancellationToken: cancellation.Token);
@@ -331,7 +334,11 @@ public sealed class StreamingMediaProcessTests
         var buffer = new byte[8192];
         long total = 0;
         int count;
-        while ((count = await output.ReadAsync(buffer, token)) != 0) total += count;
+        while ((count = await output.ReadAsync(buffer, token)) != 0)
+        {
+            total += count;
+        }
+
         return total;
     }
 

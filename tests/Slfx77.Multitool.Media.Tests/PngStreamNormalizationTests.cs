@@ -57,7 +57,7 @@ public sealed class PngStreamNormalizationTests
         var encoded = PngNativeColorTransformTests.GrayBigTiff([[0x1234, 0x89ab]], bigEndian);
         byte[] container = [11, 22, 33, .. encoded];
         var original = container.ToArray();
-        using var source = new SourceReadBoundedTestStream(container, maximumRead: 7);
+        using var source = new SourceReadBoundedTestStream(container, 7);
         source.Position = 3;
 
         var actual = PngExporter.EnsurePng(source, TestContext.Current.CancellationToken);
@@ -97,7 +97,10 @@ public sealed class PngStreamNormalizationTests
         var encoded = ImageNormalizationFixture.TwoFrameGif();
         using var previous = new ImageFrameReadCountStream(encoded, tailBytes);
         using (var image = await Image.LoadAsync(previous, TestContext.Current.CancellationToken))
+        {
             Assert.Equal(2, image.Frames.Count);
+        }
+
         Assert.True(previous.BytesRead >= tailBytes);
 
         using var source = new ImageFrameReadCountStream(encoded, tailBytes);

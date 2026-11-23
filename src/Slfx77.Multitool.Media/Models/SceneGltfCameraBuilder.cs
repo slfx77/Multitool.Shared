@@ -19,7 +19,11 @@ internal static class SceneGltfCameraBuilder
         {
             cancellationToken.ThrowIfCancellationRequested();
             var item = new JsonObject { ["name"] = camera.Name };
-            if (camera.ExtrasJson is { } extras) item["extras"] = JsonNode.Parse(extras);
+            if (camera.ExtrasJson is { } extras)
+            {
+                item["extras"] = JsonNode.Parse(extras);
+            }
+
             if (camera.Perspective is { } perspective)
             {
                 var lens = new JsonObject
@@ -27,9 +31,21 @@ internal static class SceneGltfCameraBuilder
                     ["yfov"] = perspective.VerticalFieldOfViewRadians,
                     ["znear"] = perspective.NearPlane
                 };
-                if (perspective.FarPlane is { } far) lens["zfar"] = far;
-                if (perspective.AspectRatio is { } aspect) lens["aspectRatio"] = aspect;
-                if (perspective.ExtrasJson is { } metadata) lens["extras"] = JsonNode.Parse(metadata);
+                if (perspective.FarPlane is { } far)
+                {
+                    lens["zfar"] = far;
+                }
+
+                if (perspective.AspectRatio is { } aspect)
+                {
+                    lens["aspectRatio"] = aspect;
+                }
+
+                if (perspective.ExtrasJson is { } metadata)
+                {
+                    lens["extras"] = JsonNode.Parse(metadata);
+                }
+
                 item["type"] = "perspective";
                 item["perspective"] = lens;
             }
@@ -43,7 +59,11 @@ internal static class SceneGltfCameraBuilder
                     ["znear"] = orthographic.NearPlane,
                     ["zfar"] = orthographic.FarPlane
                 };
-                if (orthographic.ExtrasJson is { } metadata) lens["extras"] = JsonNode.Parse(metadata);
+                if (orthographic.ExtrasJson is { } metadata)
+                {
+                    lens["extras"] = JsonNode.Parse(metadata);
+                }
+
                 item["type"] = "orthographic";
                 item["orthographic"] = lens;
             }

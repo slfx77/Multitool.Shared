@@ -14,7 +14,10 @@ internal sealed class ModelMemoryTimeProvider : TimeProvider
     /// <summary>Returns the manually advanced monotonic timestamp.</summary>
     public override long GetTimestamp()
     {
-        lock (_gate) return _ticks;
+        lock (_gate)
+        {
+            return _ticks;
+        }
     }
 
     /// <summary>Returns a stable wall clock consistent with the manual monotonic clock.</summary>
@@ -39,7 +42,11 @@ internal sealed class ModelMemoryTimeProvider : TimeProvider
             Task changed;
             lock (_gate)
             {
-                if (_timers.Any(timer => timer.DueTicks != long.MaxValue)) return;
+                if (_timers.Any(timer => timer.DueTicks != long.MaxValue))
+                {
+                    return;
+                }
+
                 changed = _changed.Task;
             }
 
@@ -57,21 +64,33 @@ internal sealed class ModelMemoryTimeProvider : TimeProvider
             _ticks = checked(_ticks + elapsed.Ticks);
             due = [.. _timers.Where(timer => timer.DueTicks <= _ticks)];
             foreach (var timer in due)
+            {
                 timer.DueTicks = timer.PeriodTicks > 0 ? checked(_ticks + timer.PeriodTicks) : long.MaxValue;
+            }
         }
 
-        foreach (var timer in due) timer.Callback(timer.State);
+        foreach (var timer in due)
+        {
+            timer.Callback(timer.State);
+        }
     }
 
     /// <summary>Updates one live timer and wakes registration waiters.</summary>
     internal bool Change(ModelMemoryTimer timer, TimeSpan dueTime, TimeSpan period)
     {
         if (dueTime < Timeout.InfiniteTimeSpan || period < Timeout.InfiniteTimeSpan)
+        {
             throw new ArgumentOutOfRangeException(nameof(dueTime));
+        }
+
         TaskCompletionSource changed;
         lock (_gate)
         {
-            if (timer.Disposed) return false;
+            if (timer.Disposed)
+            {
+                return false;
+            }
+
             timer.DueTicks = dueTime == Timeout.InfiniteTimeSpan ? long.MaxValue : checked(_ticks + dueTime.Ticks);
             timer.PeriodTicks = period.Ticks;
             _timers.Add(timer);

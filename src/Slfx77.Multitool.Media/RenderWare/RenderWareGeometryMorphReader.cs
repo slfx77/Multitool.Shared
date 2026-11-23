@@ -7,9 +7,9 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>Decodes a raw DFF morph header or validates a complete borrowed target and its suffix.</summary>
 /// <remarks>
-/// A target begins with four sphere floats and two signed presence words. A nonzero positions word
-/// selects a position array, followed by a normal array when its word is nonzero. Each array stores
-/// the caller-supplied number of three-float vectors. Version and geometry admission remain caller policies.
+///     A target begins with four sphere floats and two signed presence words. A nonzero positions word
+///     selects a position array, followed by a normal array when its word is nonzero. Each array stores
+///     the caller-supplied number of three-float vectors. Version and geometry admission remain caller policies.
 /// </remarks>
 public static class RenderWareGeometryMorphReader
 {
@@ -21,9 +21,9 @@ public static class RenderWareGeometryMorphReader
     /// <param name="header">The decoded value, or its default value when fewer than twenty-four bytes are available.</param>
     /// <returns>Whether the complete header prefix is available.</returns>
     /// <remarks>
-    /// Decoding takes constant time and allocates nothing. Float values and signed presence words
-    /// remain unchanged. The caller must keep the bytes unchanged during the call; the returned
-    /// value retains no borrowed storage. Any bytes after the header remain uninterpreted.
+    ///     Decoding takes constant time and allocates nothing. Float values and signed presence words
+    ///     remain unchanged. The caller must keep the bytes unchanged during the call; the returned
+    ///     value retains no borrowed storage. Any bytes after the header remain uninterpreted.
     /// </remarks>
     public static bool TryReadHeader(ReadOnlySpan<byte> availableData, out RenderWareGeometryMorphHeader header)
     {
@@ -34,10 +34,10 @@ public static class RenderWareGeometryMorphReader
         }
 
         header = new RenderWareGeometryMorphHeader(new Vector4(
-            BinaryPrimitives.ReadSingleLittleEndian(availableData),
-            BinaryPrimitives.ReadSingleLittleEndian(availableData[4..]),
-            BinaryPrimitives.ReadSingleLittleEndian(availableData[8..]),
-            BinaryPrimitives.ReadSingleLittleEndian(availableData[12..])),
+                BinaryPrimitives.ReadSingleLittleEndian(availableData),
+                BinaryPrimitives.ReadSingleLittleEndian(availableData[4..]),
+                BinaryPrimitives.ReadSingleLittleEndian(availableData[8..]),
+                BinaryPrimitives.ReadSingleLittleEndian(availableData[12..])),
             BinaryPrimitives.ReadInt32LittleEndian(availableData[16..]),
             BinaryPrimitives.ReadInt32LittleEndian(availableData[20..]));
         return true;
@@ -51,10 +51,10 @@ public static class RenderWareGeometryMorphReader
     /// <returns>Whether the count is nonnegative and the complete target fits the supplied bytes.</returns>
     /// <exception cref="OperationCanceledException">Cancellation was requested before publication.</exception>
     /// <remarks>
-    /// Validation takes constant time and auxiliary space and allocates nothing. Zero vertices are
-    /// valid, including with nonzero presence words. No finite-value, global-flag, target-count or
-    /// exact-suffix policy is applied. The caller owns the bytes and must keep them unchanged during
-    /// validation and subsequent view access.
+    ///     Validation takes constant time and auxiliary space and allocates nothing. Zero vertices are
+    ///     valid, including with nonzero presence words. No finite-value, global-flag, target-count or
+    ///     exact-suffix policy is applied. The caller owns the bytes and must keep them unchanged during
+    ///     validation and subsequent view access.
     /// </remarks>
     public static bool TryRead(ReadOnlySpan<byte> availableData, int vertexCount,
         out RenderWareGeometryMorphView view, CancellationToken cancellationToken = default)
@@ -72,6 +72,7 @@ public static class RenderWareGeometryMorphReader
         {
             return false;
         }
+
         var byteLength = HeaderSize + vertexCount * bytesPerVertex;
 
         cancellationToken.ThrowIfCancellationRequested();

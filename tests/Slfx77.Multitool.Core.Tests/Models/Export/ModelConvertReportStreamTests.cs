@@ -24,7 +24,10 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         Assert.StartsWith("multitool-model-report-stream-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
     /// <summary>
@@ -122,7 +125,11 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         writer.OnWrite = async (request, token) =>
         {
             var converted = await publish(request, token);
-            if (request.Plan.Document.Name == "b.nif") report.FailWrites = true;
+            if (request.Plan.Document.Name == "b.nif")
+            {
+                report.FailWrites = true;
+            }
+
             return converted;
         };
         var path = At("reports/conversion.json");
@@ -297,7 +304,11 @@ public sealed class ModelConvertReportStreamTests : IDisposable
     {
         var root = JsonNode.Parse(bytes)!.AsObject();
         root.Remove("elapsedSeconds");
-        foreach (var item in root["items"]!.AsArray()) item!.AsObject().Remove("elapsedSeconds");
+        foreach (var item in root["items"]!.AsArray())
+        {
+            item!.AsObject().Remove("elapsedSeconds");
+        }
+
         return root;
     }
 

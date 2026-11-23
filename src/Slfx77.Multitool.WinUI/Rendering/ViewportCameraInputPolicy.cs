@@ -213,7 +213,11 @@ public static class ViewportCameraInputPolicy
     /// <returns>Pan for Look and Look for Pan when swapping; otherwise the binding unchanged.</returns>
     public static ViewportPointerBinding Swap(ViewportPointerBinding binding, bool swap)
     {
-        if (!swap) return binding;
+        if (!swap)
+        {
+            return binding;
+        }
+
         return binding switch
         {
             ViewportPointerBinding.Look => ViewportPointerBinding.Pan,

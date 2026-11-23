@@ -121,7 +121,10 @@ public sealed class ApplicationThumbnailCacheLimitTests
         Assert.NotNull(owner.TryOpen(Token));
     }
 
-    /// <summary>Companions are cleared by Clear and by Off, not by another limit, and a failing one never hides the pixel result.</summary>
+    /// <summary>
+    ///     Companions are cleared by Clear and by Off, not by another limit, and a failing one never hides the pixel
+    ///     result.
+    /// </summary>
     [Fact]
     public void CompanionsFollowClearAndOffAndReportFailuresSeparately()
     {
@@ -173,7 +176,11 @@ public sealed class ApplicationThumbnailCacheLimitTests
         public bool Clear(CancellationToken cancellationToken)
         {
             Calls++;
-            if (failure is not null) throw failure;
+            if (failure is not null)
+            {
+                throw failure;
+            }
+
             return true;
         }
     }

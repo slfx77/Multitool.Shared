@@ -14,14 +14,21 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
 {
     private const string Refusal =
         "Native animation geometry exceeds its allowance with no absent native sample on a noninvariant candidate; further native resampling is unavailable.";
+
     private const string Statement =
         "GLB proof refused at clip 0, t=0.0016666668 s, bound 0.0005437378413307881 > 0.0005: \"" + Refusal + "\"";
+
     private const double DeclinedPosition = 0.0005437378413307881;
     private const double DeclinedNormal = 0.004995588316313804;
     private const double DeclinedLength = 0.00021200427765033505;
     private const float RefusedSeconds = 0.0016666668f;
+
     private static readonly string[] Features =
-        ["transform/granny2-animated-position", "transform/granny2-animated-normal", "transform/granny2-animated-normal-length"];
+    [
+        "transform/granny2-animated-position", "transform/granny2-animated-normal",
+        "transform/granny2-animated-normal-length"
+    ];
+
     private static readonly string[] Reasons =
     [
         ModelGltfUnverifiedDiagnostic.PositionReason, ModelGltfUnverifiedDiagnostic.NormalReason,
@@ -42,7 +49,7 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
             Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 0), row.Target);
             Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
             Assert.StartsWith(ModelGltfUnverifiedDiagnostic.Prefix + ". " + Statement +
-                " Refused admission point: window [0.0016666668, 0.0016666668] s, node 42, primitive 0, vertex 155, stage geometry; visited-vertex count 1 across all attempts.",
+                              " Refused admission point: window [0.0016666668, 0.0016666668] s, node 42, primitive 0, vertex 155, stage geometry; visited-vertex count 1 across all attempts.",
                 row.Description, StringComparison.Ordinal);
             Assert.Contains("output position 0.0005437378413307881 (limit 0.0005 output-coordinate units)",
                 row.Description, StringComparison.Ordinal);
@@ -103,7 +110,8 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
         Assert.All(rows, static row =>
         {
             Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 3), row.Target);
-            Assert.Equal("GLB proof refused at clip 3, no admission window, no visited-vertex position bound above 0.0005: \"" +
+            Assert.Equal(
+                "GLB proof refused at clip 3, no admission window, no visited-vertex position bound above 0.0005: \"" +
                 partition + "\"", ModelGltfUnverifiedDiagnostic.Statement(row));
             Assert.Contains(
                 "window none, node not recorded, primitive not recorded, vertex not recorded, stage not recorded",
@@ -115,8 +123,10 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
 
     /// <summary>A refusal that cannot be quoted whole within the row text limit is left to propagate unchanged.</summary>
     [Fact]
-    public void UnquotableRefusalYieldsNoRows() =>
+    public void UnquotableRefusalYieldsNoRows()
+    {
         Assert.Null(ModelGltfUnverifiedDiagnostic.ClipRows(0, new NotSupportedException(new string('x', 8192)), 1));
+    }
 
     /// <summary>A refusal that itself contains the details marker is still recovered whole.</summary>
     [Fact]
@@ -154,10 +164,14 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
             Assert.Equal(original.ReasonCode, actual.ReasonCode);
             Assert.Same(original.Bounds, actual.Bounds);
             if (ModelGltfUnverifiedDiagnostic.IsUnverified(original))
+            {
                 Assert.Same(original, actual);
+            }
             else
+            {
                 Assert.Equal(original.Description + " [UNVERIFIED DIAGNOSTIC OUTPUT: " + Statement + "]",
                     actual.Description);
+            }
         }
     }
 
@@ -223,6 +237,7 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
             Assert.Equal(expected.Bounds.Unit, row["unit"]!.GetValue<string>());
             Assert.Equal(expected.Bounds.MaximumError, row["maximumError"]!.GetValue<double>());
         }
+
         Assert.Equal(DeclinedPosition, rows[0]!["observedError"]!.GetValue<double>());
         Assert.Null(rows[1]!["observedError"]);
         Assert.Null(rows[2]!["observedError"]);
@@ -239,7 +254,7 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
             token);
 
         Assert.Equal("UNVERIFIED DIAGNOSTIC OUTPUT: internal test seam output, not a product conversion. " + Statement +
-            " No complete-clip bound exists for any refused clip; those published channels are unverified.",
+                     " No complete-clip bound exists for any refused clip; those published channels are unverified.",
             ModelGltfUnverifiedDiagnostic.Reason(report, token));
     }
 
@@ -251,7 +266,11 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
     private static NotSupportedException Failure(double position, double normal, string message = Refusal)
     {
         var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(0, 0, 0, 0));
-        for (var key = 0; key < 4; key++) progress.RequestedKey();
+        for (var key = 0; key < 4; key++)
+        {
+            progress.RequestedKey();
+        }
+
         progress.Begin(0, (RefusedSeconds, RefusedSeconds), 0);
         progress.SetStage("geometry");
         progress.LocateNode(42);
@@ -264,12 +283,19 @@ public sealed class ModelGltfUnverifiedDiagnosticTests
     }
 
     /// <summary>A completed product rest row whose bound is within its limit.</summary>
-    private static ModelFidelityRow StaticRow() => new(new SceneElementRef(SceneElementKind.Document),
-        "transform/granny2-static-position", ModelFidelityOutcome.Approximated, "granny2.static-position",
-        "Static rest proof.", new ModelFidelityBounds("complete rest output-position displacement",
-            "output-coordinate units", .0005, .0001));
+    private static ModelFidelityRow StaticRow()
+    {
+        return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
+            "transform/granny2-static-position", ModelFidelityOutcome.Approximated, "granny2.static-position",
+            "Static rest proof.", new ModelFidelityBounds("complete rest output-position displacement",
+                "output-coordinate units", .0005, .0001));
+    }
 
     /// <summary>A product row whose reason code also ends in "-unverified" although the seam did not create it.</summary>
-    private static ModelFidelityRow BlendRow() => new(new SceneElementRef(SceneElementKind.Material, 0),
-        "material/alpha", ModelFidelityOutcome.Degraded, "material.blend-rendering-unverified", "Product blend row.");
+    private static ModelFidelityRow BlendRow()
+    {
+        return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Material, 0),
+            "material/alpha", ModelFidelityOutcome.Degraded, "material.blend-rendering-unverified",
+            "Product blend row.");
+    }
 }

@@ -16,25 +16,25 @@ namespace Slfx77.Multitool.Media.Images;
 internal sealed class PngFrameReadStream : Stream
 {
     private static readonly byte[] EndChunk = [0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
-    private readonly long _dataEnd;
     private readonly bool _compact;
     private readonly long _compactBytes;
-    private readonly long _compactStart;
     private readonly long _compactEnd;
-    private readonly bool _frameData;
+    private readonly long _compactStart;
+    private readonly long _dataEnd;
     private readonly byte[][] _envelopes;
+    private readonly bool _frameData;
     private readonly byte[] _prefix;
     private readonly (long Offset, int Length)[] _ranges;
     private readonly BorrowedReadOnlyRangeStream _source;
     private readonly long[] _starts;
     private readonly CancellationToken _token;
     private bool _disposed;
-    private long _position;
     private long _nextChunk;
     private long _nextLogical;
+    private long _position;
+    private int _rangeLength;
     private long _rangeLogical;
     private long _rangeOffset;
-    private int _rangeLength;
 
     /// <summary>Prepares checked IDAT envelopes using bounded scratch, borrowing every compressed source range.</summary>
     /// <param name="source">The stable source, retained and serialized by the caller.</param>
@@ -107,7 +107,10 @@ internal sealed class PngFrameReadStream : Stream
     {
         if (dataStart < 0 || dataEnd < dataStart || dataEnd > source.Length ||
             compressedBytes is <= 0 or > int.MaxValue)
+        {
             throw new InvalidDataException("PNG texture interval exceeds its retained source.");
+        }
+
         _source = new BorrowedReadOnlyRangeStream(source, 0, source.Length, token);
         _prefix = prefix;
         _ranges = [];
@@ -130,8 +133,13 @@ internal sealed class PngFrameReadStream : Stream
             for (long offset = 0; offset < compressedBytes;)
             {
                 token.ThrowIfCancellationRequested();
-                var count = ReadCompactPayload(offset, scratch[..(int)Math.Min(scratch.Length, compressedBytes - offset)]);
-                if (count == 0) throw new InvalidDataException("PNG texture payload was truncated.");
+                var count = ReadCompactPayload(offset,
+                    scratch[..(int)Math.Min(scratch.Length, compressedBytes - offset)]);
+                if (count == 0)
+                {
+                    throw new InvalidDataException("PNG texture payload was truncated.");
+                }
+
                 crc = PngAnimationDecoder.UpdateCrc(crc, scratch[..count]);
                 offset += count;
             }
@@ -147,61 +155,6 @@ internal sealed class PngFrameReadStream : Stream
             _source.Dispose();
             throw;
         }
-    }
-
-    /// <summary>Restarts the constant-size chunk cursor after a backward native seek.</summary>
-    private void ResetCompactCursor()
-    {
-        _nextChunk = _compactStart;
-        _nextLogical = 0;
-        _rangeLogical = 0;
-        _rangeOffset = 0;
-        _rangeLength = 0;
-    }
-
-    /// <summary>Finds a payload span by scanning validated chunk headers, skipping ancillary chunks and empty data.</summary>
-    private int ReadCompactPayload(long logicalOffset, Span<byte> buffer)
-    {
-        _token.ThrowIfCancellationRequested();
-        if (logicalOffset < 0 || logicalOffset >= _compactBytes)
-            throw new InvalidDataException("PNG texture cursor exceeds its compressed payload.");
-        if (logicalOffset < _rangeLogical) ResetCompactCursor();
-        Span<byte> header = stackalloc byte[8];
-        while (_rangeLength == 0 || logicalOffset >= _rangeLogical + _rangeLength)
-        {
-            _token.ThrowIfCancellationRequested();
-            if (_nextChunk > _compactEnd - 12)
-                throw new InvalidDataException("PNG texture chunks do not contain the declared compressed bytes.");
-            _source.Position = _nextChunk;
-            _source.ReadExactly(header);
-            var length = BinaryPrimitives.ReadUInt32BigEndian(header);
-            if (length > int.MaxValue || length > _compactEnd - _nextChunk - 12)
-                throw new InvalidDataException("PNG texture chunk exceeds its validated interval.");
-            var payload = checked(_nextChunk + 8);
-            _nextChunk = checked(_nextChunk + length + 12);
-            if (!header[4..].SequenceEqual(_frameData ? "fdAT"u8 : "IDAT"u8))
-            {
-                if ((header[4] & 32) == 0)
-                    throw new InvalidDataException("PNG texture interval contains unexpected critical data.");
-                continue;
-            }
-
-            var skip = _frameData ? 4 : 0;
-            if (length < skip) throw new InvalidDataException("PNG frame data is missing its sequence word.");
-            _rangeLogical = _nextLogical;
-            _rangeOffset = checked(payload + skip);
-            _rangeLength = checked((int)length - skip);
-            _nextLogical = checked(_nextLogical + _rangeLength);
-            if (_nextLogical > _compactBytes)
-                throw new InvalidDataException("PNG texture compressed extent changed after validation.");
-        }
-
-        var within = logicalOffset - _rangeLogical;
-        var count = (int)Math.Min(buffer.Length, _rangeLength - within);
-        _source.Position = checked(_rangeOffset + within);
-        var read = _source.Read(buffer[..count]);
-        _token.ThrowIfCancellationRequested();
-        return read;
     }
 
     /// <summary>Whether this private borrowed view still admits reads.</summary>
@@ -238,6 +191,83 @@ internal sealed class PngFrameReadStream : Stream
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value, Length);
             _position = value;
         }
+    }
+
+    /// <summary>Restarts the constant-size chunk cursor after a backward native seek.</summary>
+    private void ResetCompactCursor()
+    {
+        _nextChunk = _compactStart;
+        _nextLogical = 0;
+        _rangeLogical = 0;
+        _rangeOffset = 0;
+        _rangeLength = 0;
+    }
+
+    /// <summary>Finds a payload span by scanning validated chunk headers, skipping ancillary chunks and empty data.</summary>
+    private int ReadCompactPayload(long logicalOffset, Span<byte> buffer)
+    {
+        _token.ThrowIfCancellationRequested();
+        if (logicalOffset < 0 || logicalOffset >= _compactBytes)
+        {
+            throw new InvalidDataException("PNG texture cursor exceeds its compressed payload.");
+        }
+
+        if (logicalOffset < _rangeLogical)
+        {
+            ResetCompactCursor();
+        }
+
+        Span<byte> header = stackalloc byte[8];
+        while (_rangeLength == 0 || logicalOffset >= _rangeLogical + _rangeLength)
+        {
+            _token.ThrowIfCancellationRequested();
+            if (_nextChunk > _compactEnd - 12)
+            {
+                throw new InvalidDataException("PNG texture chunks do not contain the declared compressed bytes.");
+            }
+
+            _source.Position = _nextChunk;
+            _source.ReadExactly(header);
+            var length = BinaryPrimitives.ReadUInt32BigEndian(header);
+            if (length > int.MaxValue || length > _compactEnd - _nextChunk - 12)
+            {
+                throw new InvalidDataException("PNG texture chunk exceeds its validated interval.");
+            }
+
+            var payload = checked(_nextChunk + 8);
+            _nextChunk = checked(_nextChunk + length + 12);
+            if (!header[4..].SequenceEqual(_frameData ? "fdAT"u8 : "IDAT"u8))
+            {
+                if ((header[4] & 32) == 0)
+                {
+                    throw new InvalidDataException("PNG texture interval contains unexpected critical data.");
+                }
+
+                continue;
+            }
+
+            var skip = _frameData ? 4 : 0;
+            if (length < skip)
+            {
+                throw new InvalidDataException("PNG frame data is missing its sequence word.");
+            }
+
+            _rangeLogical = _nextLogical;
+            _rangeOffset = checked(payload + skip);
+            _rangeLength = checked((int)length - skip);
+            _nextLogical = checked(_nextLogical + _rangeLength);
+            if (_nextLogical > _compactBytes)
+            {
+                throw new InvalidDataException("PNG texture compressed extent changed after validation.");
+            }
+        }
+
+        var within = logicalOffset - _rangeLogical;
+        var count = (int)Math.Min(buffer.Length, _rangeLength - within);
+        _source.Position = checked(_rangeOffset + within);
+        var read = _source.Read(buffer[..count]);
+        _token.ThrowIfCancellationRequested();
+        return read;
     }
 
     /// <summary>Copies small synthetic envelopes or reads directly from a bounded borrowed compressed range.</summary>
@@ -289,7 +319,9 @@ internal sealed class PngFrameReadStream : Stream
             {
                 count = (int)Math.Min(buffer.Length, rangeLength + 8L - within);
                 if (_compact)
+                {
                     count = ReadCompactPayload(within - 8, buffer[..count]);
+                }
                 else
                 {
                     _source.Position = checked(_ranges[index].Offset + within - 8);

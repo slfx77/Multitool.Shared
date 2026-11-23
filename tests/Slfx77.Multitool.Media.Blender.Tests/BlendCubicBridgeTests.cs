@@ -39,8 +39,11 @@ public sealed class BlendCubicBridgeTests
         var linear = Enumerable.Range(0, looped.Segments!.Length).Where(i => looped.Segments[i] == "Linear").ToArray();
         Assert.NotEmpty(linear);
         foreach (var span in linear)
+        {
             Assert.True(BlendAnimationCubicBridges.Collapses(looped.Times[span], looped.Times[span + 1]),
                 $"span {span} ({looped.Times[span]:R}, {looped.Times[span + 1]:R}) is LINEAR without collapsing");
+        }
+
         Assert.All(looped.Segments.Where((_, i) => !linear.Contains(i)), mode => Assert.Equal("CubicSpline", mode));
 
         var clamped = await Segments(new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp));

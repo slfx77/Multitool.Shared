@@ -20,10 +20,12 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private readonly TextBlock _hoverTime = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly Func<bool> _isActive;
     private readonly Grid _plot = new() { Visibility = Visibility.Collapsed };
+
     private readonly Slider _position = new()
     {
         Minimum = 0, Maximum = 1000, StepFrequency = 1, IsEnabled = false, Visibility = Visibility.Collapsed
     };
+
     private readonly TextBlock _status = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };
     private readonly PlaybackTimelinePresentation _timeline;
     private bool _available;
@@ -34,11 +36,10 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private string? _failure;
     private LocalizationController? _localization;
     private int _refreshQueued;
+    private bool _seekFailed;
     private MediaPlaybackSession? _session;
-    private bool _seekOverlayAvailable;
     private IStringCatalog _strings = SharedStrings.Create();
     private bool _updating;
-    private bool _seekFailed;
 
     /// <summary>Builds native range input above the existing transport, with independent per-channel geometry.</summary>
     /// <param name="isActive">The owning preview's existing pane-activity state.</param>
@@ -81,7 +82,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     public AudioWaveformEnvelope? Envelope { get; private set; }
 
     /// <summary>Whether the current waveform can replace the native transport's seek bar.</summary>
-    internal bool IsSeekOverlayAvailable => _seekOverlayAvailable;
+    internal bool IsSeekOverlayAvailable { get; private set; }
 
     /// <summary>Changes only when the current waveform gains or loses its usable seek overlay.</summary>
     internal event EventHandler? SeekOverlayAvailabilityChanged;
@@ -92,7 +93,11 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Detaches all borrowed-session and UI observers without changing or disposing the player.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         SetSession(null);
         _disposed = true;
         SetLocalization(null);
@@ -167,10 +172,22 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Refreshes only localized metadata, retaining the same session and immutable envelope.</summary>
     internal void SetLocalization(LocalizationController? localization)
     {
-        if (ReferenceEquals(localization, _localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (ReferenceEquals(localization, _localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = localization;
-        if (_localization is not null) _localization.Language.Changed += OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed += OnLanguageChanged;
+        }
+
         OnLanguageChanged(this, EventArgs.Empty);
     }
 
@@ -185,12 +202,22 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Coalesces native notifications to at most one dispatcher refresh and rejects replaced sessions.</summary>
     private void OnSessionChanged(MediaPlaybackSession sender, object args)
     {
-        if (Interlocked.Exchange(ref _refreshQueued, 1) != 0) return;
+        if (Interlocked.Exchange(ref _refreshQueued, 1) != 0)
+        {
+            return;
+        }
+
         if (!DispatcherQueue.TryEnqueue(() =>
             {
                 Interlocked.Exchange(ref _refreshQueued, 0);
-                if (!_disposed) Refresh();
-            })) Interlocked.Exchange(ref _refreshQueued, 0);
+                if (!_disposed)
+                {
+                    Refresh();
+                }
+            }))
+        {
+            Interlocked.Exchange(ref _refreshQueued, 0);
+        }
     }
 
     /// <summary>
@@ -199,20 +226,29 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// </summary>
     private void Refresh()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         var duration = _session?.NaturalDuration ?? TimeSpan.Zero;
         var seekOverlayAvailable = _available && _failure is null && Envelope is { BinCount: > 0 } &&
                                    _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
         if (!seekOverlayAvailable || !CanSeek() || (_timeline.IsDragging &&
-                           (!ReferenceEquals(_dragSession, _session) || _dragDuration != duration)))
+                                                    (!ReferenceEquals(_dragSession, _session) ||
+                                                     _dragDuration != duration)))
+        {
             CancelGesture();
+        }
+
         _position.IsEnabled = seekOverlayAvailable;
         _position.Visibility = seekOverlayAvailable ? Visibility.Visible : Visibility.Collapsed;
-        if (_seekOverlayAvailable != seekOverlayAvailable)
+        if (IsSeekOverlayAvailable != seekOverlayAvailable)
         {
-            _seekOverlayAvailable = seekOverlayAvailable;
+            IsSeekOverlayAvailable = seekOverlayAvailable;
             SeekOverlayAvailabilityChanged?.Invoke(this, EventArgs.Empty);
         }
+
         if (_displayDuration != duration.TotalSeconds)
         {
             _displayDuration = duration.TotalSeconds;
@@ -220,7 +256,11 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
             _timeline.RefreshFormat();
         }
 
-        if (_timeline.IsDragging) return;
+        if (_timeline.IsDragging)
+        {
+            return;
+        }
+
         var position = _session?.Position ?? TimeSpan.Zero;
         var fraction = duration > TimeSpan.Zero ? position.Ticks / (double)duration.Ticks : 0;
         _updating = true;
@@ -239,7 +279,11 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Writes only the current native session's position, preserving its existing play/pause intent.</summary>
     private void OnSeek(object sender, RangeBaseValueChangedEventArgs args)
     {
-        if (_updating || _disposed || _timeline.IsCancelingDrag || !CanSeek()) return;
+        if (_updating || _disposed || _timeline.IsCancelingDrag || !CanSeek())
+        {
+            return;
+        }
+
         SeekToValue(args.NewValue);
     }
 
@@ -248,7 +292,11 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     {
         var session = _session!;
         var duration = session.NaturalDuration;
-        if (_timeline.IsDragging && (!ReferenceEquals(_dragSession, session) || _dragDuration != duration)) return;
+        if (_timeline.IsDragging && (!ReferenceEquals(_dragSession, session) || _dragDuration != duration))
+        {
+            return;
+        }
+
         var fraction = Math.Clamp(value / 1000, 0, 1);
         _hoverTime.Text = FormatPosition(value);
         _drawing.SetPosition(fraction);
@@ -260,28 +308,51 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         catch (Exception error)
         {
             _seekFailed = true;
-            if (ReferenceEquals(session, _session)) SetFailure(error.Message);
+            if (ReferenceEquals(session, _session))
+            {
+                SetFailure(error.Message);
+            }
+
             return;
         }
-        if (ReferenceEquals(session, _session)) SeekRequested?.Invoke(this, EventArgs.Empty);
+
+        if (ReferenceEquals(session, _session))
+        {
+            SeekRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Observes an explicit same-position gesture without issuing a duplicate native seek.</summary>
     private void OnSeekGestureCompleted(object? sender, EventArgs args)
     {
         if (_seekFailed || !CanSeek() || _timeline.IsCancelingDrag ||
-            _session is not { PlaybackState: MediaPlaybackState.Paused } session) return;
+            _session is not { PlaybackState: MediaPlaybackState.Paused } session)
+        {
+            return;
+        }
+
         var fraction = Math.Clamp(_position.Value / 1000, 0, 1);
         var target = TimeSpan.FromTicks((long)((decimal)fraction * session.NaturalDuration.Ticks));
-        if (session.Position == target) SeekRequested?.Invoke(this, EventArgs.Empty);
+        if (session.Position == target)
+        {
+            SeekRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Shows live source time under a pointer; the native thumb keeps its existing scrubbing tooltip.</summary>
     private void OnPointerMoved(object sender, PointerRoutedEventArgs args)
     {
-        if (!CanSeek() || _timeline.IsDragging || _position.ActualWidth <= 0) return;
+        if (!CanSeek() || _timeline.IsDragging || _position.ActualWidth <= 0)
+        {
+            return;
+        }
+
         var width = _position.ActualWidth - _timeline.ThumbWidth;
-        if (width <= 0) return;
+        if (width <= 0)
+        {
+            return;
+        }
+
         var fraction = (args.GetCurrentPoint(_position).Position.X - _timeline.ThumbWidth / 2) / width;
         _hoverTime.Text = FormatPosition(Math.Clamp(fraction, 0, 1) * 1000);
     }
@@ -289,7 +360,10 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Retires hover text after pointer departure while keeping drag feedback live.</summary>
     private void OnPointerExited(object sender, PointerRoutedEventArgs args)
     {
-        if (!_timeline.IsDragging) _hoverTime.Text = string.Empty;
+        if (!_timeline.IsDragging)
+        {
+            _hoverTime.Text = string.Empty;
+        }
     }
 
     /// <summary>Captures exact native source and duration identity at the beginning of a thumb gesture.</summary>
@@ -303,7 +377,10 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private void OnDragCompleted(object? sender, EventArgs args)
     {
         _dragSession = null;
-        if (!_timeline.IsCancelingDrag) Refresh();
+        if (!_timeline.IsCancelingDrag)
+        {
+            Refresh();
+        }
     }
 
     /// <summary>Aligns source-frame columns and hover coordinates to the SDK's measured thumb-center travel.</summary>
@@ -321,7 +398,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Allows seeks only through a current active native session with a positive usable duration.</summary>
     private bool CanSeek()
     {
-        return !_disposed && _seekOverlayAvailable && _isActive() &&
+        return !_disposed && IsSeekOverlayAvailable && _isActive() &&
                _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
     }
 
@@ -345,7 +422,11 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Shows complete, progressive and unavailable states explicitly, preserving unknown-duration semantics.</summary>
     private void RefreshStatus()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         AutomationProperties.SetName(_position, _strings.GetString("Playback.Waveform.Seek"));
         _status.Text = _failure is not null ? _strings.Format("Playback.Waveform.Failed", _failure)
             : !_available ? _strings.GetString("Playback.Waveform.Unavailable")

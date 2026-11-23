@@ -25,16 +25,16 @@ public sealed class NativeSceneThumbnailIdentityTests
     {
         var key = SourceKey("aspect recipe");
         var appearance = Appearance();
-        var ordinary = Request(101, 60, appearance: appearance);
-        var framed = Request(101, 60, appearance: appearance.WithPreferredAspectRatio(4d / 3));
+        var ordinary = Request(101, 60, appearance);
+        var framed = Request(101, 60, appearance.WithPreferredAspectRatio(4d / 3));
         var adjacent = Request(101, 60,
-            appearance: appearance.WithPreferredAspectRatio(Math.BitIncrement(4d / 3)));
+            appearance.WithPreferredAspectRatio(Math.BitIncrement(4d / 3)));
         Assert.Equal(framed.AspectRatio, adjacent.AspectRatio);
         Assert.NotEqual(Create(key, ordinary), Create(key, framed));
         Assert.NotEqual(Create(key, framed), Create(key, adjacent));
         Assert.Equal(Create(key, ordinary), Create(key,
-            Request(101, 60, appearance: framed.Appearance.WithPreferredAspectRatio(null))));
-        var sameExtent = Request(101, 60, appearance: appearance.WithPreferredAspectRatio(101d / 60));
+            Request(101, 60, framed.Appearance.WithPreferredAspectRatio(null))));
+        var sameExtent = Request(101, 60, appearance.WithPreferredAspectRatio(101d / 60));
         Assert.Equal(ordinary.AspectRatio, sameExtent.AspectRatio);
         Assert.NotEqual(Create(key, ordinary), Create(key, sameExtent));
     }
@@ -337,7 +337,10 @@ public sealed class NativeSceneThumbnailIdentityTests
         var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-native-thumbnail-identity-tests"));
         var root = Path.Combine(ownedRoot, Guid.NewGuid().ToString("N"));
         if (!Path.GetFullPath(root).StartsWith(ownedRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The thumbnail cache fixture escaped its owned temporary root.");
+        }
+
         try
         {
             var request = revision == 8 ? FrozenV8Request() : Request(1, 1);
@@ -358,7 +361,10 @@ public sealed class NativeSceneThumbnailIdentityTests
         }
         finally
         {
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
         }
     }
 
@@ -474,7 +480,7 @@ public sealed class NativeSceneThumbnailIdentityTests
     {
         var camera = CameraPose.FromBasis(Vector3.Zero, new Vector3(0, 0, -1), Vector3.UnitX, Vector3.UnitY);
         var appearance = new NativeSceneAppearance(camera, CameraLens.Orthographic(2, .25f, 10),
-            Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero, false);
+            Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero);
         return new NativeSceneCaptureRequest(1, 1, appearance);
     }
 

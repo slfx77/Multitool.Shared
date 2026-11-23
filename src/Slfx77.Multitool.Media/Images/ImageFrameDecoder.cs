@@ -27,10 +27,14 @@ public static class ImageFrameDecoder
     /// <remarks>Recognition alone does not validate the remaining header, image data or animation.</remarks>
     public static bool TryDetectFormat(ReadOnlySpan<byte> prefix, out string? format)
     {
-        format = ImageHeaderAdmission.DetectFrameFormat(prefix, allowBigTiff: true);
+        format = ImageHeaderAdmission.DetectFrameFormat(prefix, true);
         // P7/PAM is supported by complete native normalization, not by the established ordinary
         // source-metadata detector used for archive admission.
-        if (format == "PBM" && prefix[1] == (byte)'7') format = null;
+        if (format == "PBM" && prefix[1] == (byte)'7')
+        {
+            format = null;
+        }
+
         return format is not null;
     }
 
@@ -45,8 +49,8 @@ public static class ImageFrameDecoder
     /// <exception cref="OperationCanceledException">The original request was canceled.</exception>
     /// <exception cref="AggregateException">Both metadata work and restoration of the borrowed cursor fail.</exception>
     /// <remarks>
-    /// This is a header probe, not raster validation or an animation census. It does not infer transparency
-    /// from pixel usage, apply orientation or ICC profiles, or require later images to be traversable.
+    ///     This is a header probe, not raster validation or an animation census. It does not infer transparency
+    ///     from pixel usage, apply orientation or ICC profiles, or require later images to be traversable.
     /// </remarks>
     public static ImageHeaderInfo IdentifyHeader(Stream input, CancellationToken cancellationToken = default)
     {
@@ -108,7 +112,9 @@ public static class ImageFrameDecoder
             var info = ImageHeaderAdmission.ReadFrame(borrowed, null, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (!FitsDimensions(info.Width, info.Height, maximumPixels, maximumEdge))
+            {
                 throw new NotSupportedException("The image dimensions exceed the image decoding policy.");
+            }
 
             borrowed.Position = 0;
             return DecodeNeutral(borrowed, info.Format!, false, true, info.Width, info.Height, cancellationToken);
@@ -247,11 +253,18 @@ public static class ImageFrameDecoder
             var origin = input.Position;
             ImageFrameCensus census;
             using (var borrowed = new ImageFramePrefixStream(input, origin, null, cancellationToken))
+            {
                 census = ImageFrameCensus.Read(borrowed, policy, frameIndex + 1, cancellationToken);
+            }
+
             var info = census.Inspection;
             if (info.FrameCount <= frameIndex)
             {
-                if (!info.IsComplete) throw new NotSupportedException(info.Diagnostic);
+                if (!info.IsComplete)
+                {
+                    throw new NotSupportedException(info.Diagnostic);
+                }
+
                 throw new ArgumentOutOfRangeException(nameof(frameIndex), "The requested image frame does not exist.");
             }
 
@@ -298,7 +311,9 @@ public static class ImageFrameDecoder
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumEdge);
         cancellationToken.ThrowIfCancellationRequested();
         if (!input.CanRead || !input.CanSeek)
+        {
             throw new NotSupportedException("Image identification requires a readable, seekable stream.");
+        }
     }
 
     /// <summary>Restores a borrowed cursor even after cancellation, retaining both failures if restoration also fails.</summary>
@@ -332,7 +347,11 @@ public static class ImageFrameDecoder
                     restoration);
         }
 
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
         return result;
     }
 

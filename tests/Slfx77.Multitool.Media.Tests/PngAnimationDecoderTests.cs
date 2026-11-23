@@ -382,17 +382,38 @@ public sealed class PngAnimationDecoderTests
     public void SamplesOnlyIccCompatibilityStillRejectsDamage(string fault)
     {
         var profile = CompatibilityIccProfile();
-        if (fault == "incomplete-profile") profile = profile[..^1];
-        if (fault == "bad-signature") profile[36] ^= 1;
-        if (fault == "bad-declared-length") BinaryPrimitives.WriteUInt32BigEndian(profile, 128);
+        if (fault == "incomplete-profile")
+        {
+            profile = profile[..^1];
+        }
+
+        if (fault == "bad-signature")
+        {
+            profile[36] ^= 1;
+        }
+
+        if (fault == "bad-declared-length")
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(profile, 128);
+        }
+
         var compressed = UnfinishedIccCompression(profile);
-        if (fault == "bad-zlib-header") compressed[0] = 0;
+        if (fault == "bad-zlib-header")
+        {
+            compressed[0] = 0;
+        }
+
         if (fault == "bad-checksum")
         {
             compressed = CompressBytes(profile);
             compressed[^1] ^= 1;
         }
-        if (fault == "bad-deflate") compressed = [0x78, 0x01, 0x07, 0, 0, 0, 0];
+
+        if (fault == "bad-deflate")
+        {
+            compressed = [0x78, 0x01, 0x07, 0, 0, 0, 0];
+        }
+
         var encoded = IccPng(compressed, out _);
         using var source = new MemoryStream(encoded, false);
         Assert.Throws<InvalidDataException>(() =>
@@ -410,8 +431,11 @@ public sealed class PngAnimationDecoderTests
             BinaryPrimitives.WriteUInt32BigEndian(block, PngColorProfile.MaximumProfileBytes + 65536u);
             "acsp"u8.CopyTo(block.AsSpan(36));
             for (var index = 0; index <= PngColorProfile.MaximumProfileBytes / block.Length; index++)
+            {
                 compressor.Write(block);
+            }
         }
+
         // Missing trailer must not turn oversized complete-looking profile bytes into an admitted profile.
         var encoded = IccPng(compressed.ToArray()[..^4], out _);
         using var source = new MemoryStream(encoded, false);
@@ -439,15 +463,23 @@ public sealed class PngAnimationDecoderTests
     [Trait("Category", "Original")]
     public void OriginalThps3PngRetainsLegacyPixelsAndBorrowedBytes()
     {
-        const string relative = "NeversoftMultitool/Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/SKATE3/Intermediate/Textures/A-23.png";
+        const string relative =
+            "NeversoftMultitool/Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/SKATE3/Intermediate/Textures/A-23.png";
         string? path = null;
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
         {
             var candidate = Path.Combine(directory.FullName, relative);
-            if (!File.Exists(candidate)) continue;
+            if (!File.Exists(candidate))
+            {
+                continue;
+            }
+
             path = candidate;
             break;
         }
+
         Assert.SkipWhen(path is null, "Original THPS3 A-23.png is not available.");
         var encoded = File.ReadAllBytes(path!);
         Assert.Equal("0b4e0b6fdce331824d78dabacb3893d51aab3858d109689c99545d1440cbe011",
@@ -484,8 +516,10 @@ public sealed class PngAnimationDecoderTests
     private static byte[] IccPng(byte[] compressed, out byte[] metadata)
     {
         metadata = [.. "Authored ICC\0\0"u8, .. compressed];
-        return Pack([("IHDR", Header(1, 1, 8)), ("iCCP", metadata),
-            ("IDAT", CompressRows(new Patch(1, 1, 0, 0, [1, 2, 3, 4]), 8)), ("IEND", [])]);
+        return Pack([
+            ("IHDR", Header(1, 1, 8)), ("iCCP", metadata),
+            ("IDAT", CompressRows(new Patch(1, 1, 0, 0, [1, 2, 3, 4]), 8)), ("IEND", [])
+        ]);
     }
 
     private static byte[] CompatibilityIccProfile()
@@ -546,8 +580,8 @@ public sealed class PngAnimationDecoderTests
         var expected = new byte[legacy.Width * legacy.Height * 4];
         legacy.CopyPixelDataTo(expected);
         byte[] literal = colorType == 4
-            ? [17,17,17,0, 39,39,39,127, 63,63,63,255]
-            : [17,33,65,0, 101,151,201,127, 7,9,11,255];
+            ? [17, 17, 17, 0, 39, 39, 39, 127, 63, 63, 63, 255]
+            : [17, 33, 65, 0, 101, 151, 201, 127, 7, 9, 11, 255];
         Assert.Equal(literal, expected);
         using var source = new MemoryStream([0xCC, .. encoded], false);
         source.Position = 1;
@@ -602,7 +636,11 @@ public sealed class PngAnimationDecoderTests
     public void InlineAlphaHeaderCompatibilityKeepsFramingChecks(string fault)
     {
         var encoded = InlineAlphaPng(6, fault);
-        if (fault == "truncated") encoded = encoded[..42]; // tRNS data without its CRC.
+        if (fault == "truncated")
+        {
+            encoded = encoded[..42]; // tRNS data without its CRC.
+        }
+
         using var source = new MemoryStream([0xCC, .. encoded], false);
         source.Position = 1;
         Assert.Throws<InvalidDataException>(() =>
@@ -632,7 +670,8 @@ public sealed class PngAnimationDecoderTests
         using var source = new MemoryStream(Pack([
             ("IHDR", Header(1, 1, 8)),
             ("vpAg", new byte[PngColorProfile.MaximumProfileBytes - 25]),
-            ("tRNS", [0]), ("vpBg", [1])]), false);
+            ("tRNS", [0]), ("vpBg", [1])
+        ]), false);
         Assert.Throws<NotSupportedException>(() =>
             PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken));
     }
@@ -641,15 +680,23 @@ public sealed class PngAnimationDecoderTests
     [Trait("Category", "Original")]
     public void OriginalThps3InlineAlphaTrnsRetainsPixelsAndBorrowedBytes()
     {
-        const string relative = "NeversoftMultitool/Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/SKATE3/Textures/skater_m/CS_NN_Scar_arm03.png";
+        const string relative =
+            "NeversoftMultitool/Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/SKATE3/Textures/skater_m/CS_NN_Scar_arm03.png";
         string? path = null;
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
         {
             var candidate = Path.Combine(directory.FullName, relative);
-            if (!File.Exists(candidate)) continue;
+            if (!File.Exists(candidate))
+            {
+                continue;
+            }
+
             path = candidate;
             break;
         }
+
         Assert.SkipWhen(path is null, "Original THPS3 inline-alpha PNG is not available.");
         var encoded = File.ReadAllBytes(path!);
         Assert.Equal("0a445e760dbba42967c9796986f1323f684c06dc51ffee0603bc670addc1e482",
@@ -679,19 +726,39 @@ public sealed class PngAnimationDecoderTests
         header[9] = checked((byte)colorType);
         byte[] pixels = colorType switch
         {
-            0 => [17,39,63], 2 => [17,33,65, 101,151,201, 7,9,11], 3 => [0,0,0],
-            4 => [17,0, 39,127, 63,255], _ => [17,33,65,0, 101,151,201,127, 7,9,11,255]
+            0 => [17, 39, 63], 2 => [17, 33, 65, 101, 151, 201, 7, 9, 11], 3 => [0, 0, 0],
+            4 => [17, 0, 39, 127, 63, 255], _ => [17, 33, 65, 0, 101, 151, 201, 127, 7, 9, 11, 255]
         };
         byte[] transparency = fault == "oversized" ? new byte[257] : colorType == 3 ? [0, 127] : [0];
         List<(string Type, byte[] Data)> chunks = [("IHDR", header)];
-        if (colorType == 3) chunks.Add(("PLTE", [17,33,65]));
-        if (fault != "after-data") chunks.Add(("tRNS", transparency));
-        if (fault == "duplicate") chunks.Add(("tRNS", transparency));
+        if (colorType == 3)
+        {
+            chunks.Add(("PLTE", [17, 33, 65]));
+        }
+
+        if (fault != "after-data")
+        {
+            chunks.Add(("tRNS", transparency));
+        }
+
+        if (fault == "duplicate")
+        {
+            chunks.Add(("tRNS", transparency));
+        }
+
         chunks.Add(("IDAT", CompressBytes([0, .. pixels])));
-        if (fault == "after-data") chunks.Add(("tRNS", transparency));
+        if (fault == "after-data")
+        {
+            chunks.Add(("tRNS", transparency));
+        }
+
         chunks.Add(("IEND", []));
         var encoded = Pack(chunks);
-        if (fault == "crc") encoded[42] ^= 1; // First tRNS CRC after signature and IHDR.
+        if (fault == "crc")
+        {
+            encoded[42] ^= 1; // First tRNS CRC after signature and IHDR.
+        }
+
         return encoded;
     }
 
@@ -864,7 +931,10 @@ public sealed class PngAnimationDecoderTests
         internal Action? AfterRead { get; set; }
         internal Exception? Failure { get; set; }
 
-        /// <summary>Rejects an injected failure or a request crossing IEND before counting a read, then copies borrowed bytes and advances the cursor.</summary>
+        /// <summary>
+        ///     Rejects an injected failure or a request crossing IEND before counting a read, then copies borrowed bytes and
+        ///     advances the cursor.
+        /// </summary>
         /// <param name="buffer">Caller-owned output whose full requested extent must fit the configured boundary.</param>
         /// <returns>The copied byte count; the post-read hook runs after consumption and may cancel or throw.</returns>
         /// <remarks>Configured failures propagate as the original exception, and hook failures do not roll the cursor back.</remarks>

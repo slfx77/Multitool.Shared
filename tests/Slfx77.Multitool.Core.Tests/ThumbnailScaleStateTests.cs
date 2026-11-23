@@ -26,6 +26,7 @@ public sealed class ThumbnailScaleStateTests
         {
             Assert.Equal(1, state.Read(1));
         }
+
         Assert.True(state.Observe(1));
         Assert.False(state.Observe(1));
     }

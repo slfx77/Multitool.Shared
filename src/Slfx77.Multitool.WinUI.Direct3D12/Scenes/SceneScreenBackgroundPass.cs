@@ -32,16 +32,17 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     /// <summary>D3D12's explicit default RGBA component mapping, as the scene's own views use.</summary>
     private const uint DefaultShaderComponentMapping = 5768;
 
+    private readonly Func<ulong, CancellationToken, SceneTextureResources> _admitTextures;
+
     private readonly SceneBufferUse[] _bankUses;
     private readonly SceneUploadBuffer?[] _banks = new SceneUploadBuffer?[2];
+    private readonly NativeSceneDepthFormat _depthFormat;
     private readonly Direct3D12Device _device;
     private readonly PlacedSubresourceFootPrint[] _footprints = new PlacedSubresourceFootPrint[1];
     private readonly RetiredResourceDisposal _pipelineResources = new();
     private readonly ulong[] _rowBytes = new ulong[1];
     private readonly uint[] _rows = new uint[1];
-    private readonly Func<ulong, CancellationToken, SceneTextureResources> _admitTextures;
     private readonly uint _sampleCount;
-    private readonly NativeSceneDepthFormat _depthFormat;
     private readonly SceneScreenBackgroundUploadState _state = new();
     private int _capacityHeight;
     private int _capacityWidth;
@@ -49,15 +50,19 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     private RetiredResourceDisposal _imageResources = new();
     private bool _initializationAttempted;
     private bool _initialized;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "This borrowed PSO belongs to _pipelines. The constructor registers ReleasePipelines before native initialization; retired disposal drains that callback and preserves failed pipeline/root releases for retry.")]
     private ID3D12PipelineState? _pipeline;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "The constructor registers ReleasePipelines in _pipelineResources before initialization. Dispose drains that retained callback after caller-proven GPU retirement; the family and fields clear only after its disposal succeeds.")]
     private ShaderPipelineResources? _pipelines;
+
     private bool _prepared;
     private uint[] _staging = [];
     private bool _stopping;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "EnsureCapacity registers the texture in _imageResources before writing its view or publishing this field. Replacement drains GPU work first; Dispose drains that collection after retirement and retains failed releases for retry.")]
     private ID3D12Resource? _texture;
@@ -254,7 +259,10 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         var bankBytes = SceneUploadBuffer.GetAllocationSize(_device, bankLength);
         var total = checked(textureBytes + 2 * bankBytes);
         if (total > maximumBytes)
+        {
             throw new InvalidOperationException("The screen background exceeds the scene texture budget.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         // The old texture, view and banks may still be read by submitted frames: retire them first.
         _device.PrepareResourceUpdates();
@@ -303,7 +311,10 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     {
         VerifyReady();
         _device.VerifyResourceUpdateAccess();
-        if (_texture is { } texture) WriteDescriptor(texture, textures);
+        if (_texture is { } texture)
+        {
+            WriteDescriptor(texture, textures);
+        }
     }
 
     /// <summary>Writes the current image's view into the graph's reserved screen background slot.</summary>
@@ -353,7 +364,7 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         cancellationToken.ThrowIfCancellationRequested();
         source.Fill(in request, in image, new ScreenBackgroundPixels(rows, image.Width, image.Height, stride));
         cancellationToken.ThrowIfCancellationRequested();
-        upload.Write<uint>(rows, 0, _bankUses[bank]);
+        upload.Write(rows, 0, _bankUses[bank]);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

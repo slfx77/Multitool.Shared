@@ -296,7 +296,11 @@ public sealed class ShaderPipelineResourcesTests
         }) { IsBackground = true };
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "The bounded foreign-thread checks did not finish.");
-        foreach (var failure in failures) Assert.IsType<InvalidOperationException>(failure);
+        foreach (var failure in failures)
+        {
+            Assert.IsType<InvalidOperationException>(failure);
+        }
+
         Assert.Same(pipeline, resources.GetPipeline(0));
         Assert.NotEqual(IntPtr.Zero, resources.RootSignature.NativePointer);
         Assert.Throws<InvalidOperationException>(() => resources.GetPipeline(1));

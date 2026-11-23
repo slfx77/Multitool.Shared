@@ -24,24 +24,39 @@ public sealed class BlendBindProjection
         ArgumentNullException.ThrowIfNull(restMatrices);
         ArgumentNullException.ThrowIfNull(jointWorldMatrices);
         if (restMatrices.Count is < 1 or > 65536 || restMatrices.Count != jointWorldMatrices.Count)
+        {
             throw new ArgumentException("Bind projection requires matching bounded matrix palettes.",
                 nameof(restMatrices));
+        }
+
         if (!double.IsFinite(maximumAllowedErrorMeters) || maximumAllowedErrorMeters <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumAllowedErrorMeters));
+        }
+
         if (!double.IsFinite(maximumErrorMeters) || maximumErrorMeters < 0 ||
             maximumErrorMeters > maximumAllowedErrorMeters)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumErrorMeters));
+        }
+
         var rests = new IReadOnlyList<float>[restMatrices.Count];
         var worlds = new IReadOnlyList<double>[rests.Length];
         for (var index = 0; index < rests.Length; index++)
         {
             if (restMatrices[index] is not { Count: 16 } rest || jointWorldMatrices[index] is not { Count: 16 } world)
+            {
                 throw new ArgumentException("Every bind projection matrix must contain sixteen values.");
+            }
+
             var restCopy = rest.ToArray();
             var worldCopy = world.ToArray();
             if (restCopy.Any(static value => !float.IsFinite(value)) ||
                 worldCopy.Any(static value => !double.IsFinite(value)))
+            {
                 throw new ArgumentException("Bind projection matrices must be finite.");
+            }
+
             rests[index] = Array.AsReadOnly(restCopy);
             worlds[index] = Array.AsReadOnly(worldCopy);
         }

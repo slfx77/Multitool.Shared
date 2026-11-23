@@ -41,7 +41,7 @@ public sealed class WorldSceneBackgroundCounterTests
         counter.Clear();
         Assert.Null(counter.ShownFrame);
         Assert.Equal(2L, counter.Frame);
-        Assert.Equal(2L, counter.Present(new ScreenBackgroundTestSource(18.2, 0)));
+        Assert.Equal(2L, counter.Present(new ScreenBackgroundTestSource(18.2)));
         Assert.Equal(2L, counter.Present(new ScreenBackgroundTestSource(12, 1)));
         counter.MarkReady();
         Assert.Equal(3L, counter.Advance());
@@ -78,7 +78,7 @@ public sealed class WorldSceneBackgroundCounterTests
     public void InvalidClocksAreRefusedAndTheCounterNeverWraps()
     {
         var counter = new WorldSceneBackgroundCounter();
-        Assert.Throws<ArgumentException>(() => counter.Present(new ScreenBackgroundTestSource(-1, 0)));
+        Assert.Throws<ArgumentException>(() => counter.Present(new ScreenBackgroundTestSource(-1)));
         Assert.Throws<ArgumentException>(() => counter.Present(new ScreenBackgroundTestSource(12, -1)));
         Assert.Null(counter.Frame);
         Assert.Null(counter.Source);

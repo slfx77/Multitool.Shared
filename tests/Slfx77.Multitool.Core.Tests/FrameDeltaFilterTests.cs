@@ -66,10 +66,17 @@ public sealed class FrameDeltaFilterTests
     public void TheCeilingBoundsASustainedStall()
     {
         var filter = new FrameDeltaFilter();
-        for (var sample = 0; sample < 3; sample++) Assert.Equal(0.1f, filter.Push(2));
+        for (var sample = 0; sample < 3; sample++)
+        {
+            Assert.Equal(0.1f, filter.Push(2));
+        }
+
         var tight = new FrameDeltaFilter(0.05f);
         Assert.Equal(0.05f, tight.MaximumSeconds);
-        for (var sample = 0; sample < 3; sample++) Assert.Equal(0.05f, tight.Push(0.2f));
+        for (var sample = 0; sample < 3; sample++)
+        {
+            Assert.Equal(0.05f, tight.Push(0.2f));
+        }
     }
 
     /// <summary>
@@ -83,7 +90,9 @@ public sealed class FrameDeltaFilterTests
         var raw = new FrameDeltaFilter();
         var clamped = new FrameDeltaFilter();
         foreach (var sample in samples)
+        {
             Assert.Equal(raw.Push(sample), clamped.Push(Math.Min(sample, 0.1f)));
+        }
     }
 
     /// <summary>Reset forgets the history of a previous scene, so a long first frame passes as a first frame.</summary>

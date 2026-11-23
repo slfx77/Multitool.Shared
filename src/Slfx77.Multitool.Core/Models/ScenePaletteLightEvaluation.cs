@@ -8,7 +8,10 @@ public enum ScenePaletteLightEvaluation
     /// <summary>Once per triangle, from literals, environment scalars and per-triangle inputs; no term is admitted.</summary>
     Constant,
 
-    /// <summary>Once per drawn instance on the CPU at its node origin plus the row's local offset, with the uncorrected camera.</summary>
+    /// <summary>
+    ///     Once per drawn instance on the CPU at its node origin plus the row's local offset, with the uncorrected
+    ///     camera.
+    /// </summary>
     Instance,
 
     /// <summary>At each vertex from per-vertex inputs, clamped there and interpolated to the pixel, then floored.</summary>

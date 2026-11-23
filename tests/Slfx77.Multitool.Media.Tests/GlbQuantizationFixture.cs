@@ -66,9 +66,18 @@ internal sealed class GlbQuantizationFixture
             {
                 var value = values[vertex * components + lane];
                 var destination = bytes.AsSpan(vertex * stride + lane * width);
-                if (width == 1) destination[0] = unchecked((byte)value);
-                else if (width == 2) BinaryPrimitives.WriteUInt16LittleEndian(destination, unchecked((ushort)value));
-                else BinaryPrimitives.WriteUInt32LittleEndian(destination, unchecked((uint)value));
+                if (width == 1)
+                {
+                    destination[0] = unchecked((byte)value);
+                }
+                else if (width == 2)
+                {
+                    BinaryPrimitives.WriteUInt16LittleEndian(destination, unchecked((ushort)value));
+                }
+                else
+                {
+                    BinaryPrimitives.WriteUInt32LittleEndian(destination, unchecked((uint)value));
+                }
             }
         }
 
@@ -104,7 +113,10 @@ internal sealed class GlbQuantizationFixture
     {
         var bytes = new byte[values.Length * sizeof(float)];
         for (var index = 0; index < values.Length; index++)
+        {
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * sizeof(float)), values[index]);
+        }
+
         var accessors = Root["accessors"]!.AsArray();
         accessors.Add(new JsonObject
         {
@@ -142,7 +154,11 @@ internal sealed class GlbQuantizationFixture
     /// <returns>The buffer-view index.</returns>
     private int AddView(byte[] bytes, int? stride)
     {
-        while ((binary.Count & 3) != 0) binary.Add(0);
+        while ((binary.Count & 3) != 0)
+        {
+            binary.Add(0);
+        }
+
         var view = new JsonObject { ["buffer"] = 0, ["byteOffset"] = binary.Count, ["byteLength"] = bytes.Length };
         if (stride is { } value)
         {

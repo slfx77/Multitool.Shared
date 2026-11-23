@@ -12,7 +12,8 @@ internal sealed class SceneSkinPositionJoint
     /// <param name="destinationRuntime">Complete actual stored destination palette image for the same phase.</param>
     /// <param name="bindError">Optional position-specific decomposition; null retains the existing proof.</param>
     internal SceneSkinPositionJoint(SceneScalarTaylorNode[] source, SceneScalarTaylorNode[] destination,
-        SceneAffineMatrixEnvelope sourceRuntime, SceneAffineMatrixEnvelope destinationRuntime, SceneSkinBindError? bindError)
+        SceneAffineMatrixEnvelope sourceRuntime, SceneAffineMatrixEnvelope destinationRuntime,
+        SceneSkinBindError? bindError)
         : this(source, destination, sourceRuntime, destinationRuntime, bindError, null)
     {
     }
@@ -26,18 +27,30 @@ internal sealed class SceneSkinPositionJoint
     /// <param name="runtimeComparisonErrors">Sixteen finite direct palette-difference bounds, or null when unavailable.</param>
     /// <exception cref="ArgumentException">Direct evidence has invalid cardinality, magnitude or affine-border entries.</exception>
     internal SceneSkinPositionJoint(SceneScalarTaylorNode[] source, SceneScalarTaylorNode[] destination,
-        SceneAffineMatrixEnvelope sourceRuntime, SceneAffineMatrixEnvelope destinationRuntime, SceneSkinBindError? bindError,
+        SceneAffineMatrixEnvelope sourceRuntime, SceneAffineMatrixEnvelope destinationRuntime,
+        SceneSkinBindError? bindError,
         double[]? runtimeComparisonErrors)
     {
         if (runtimeComparisonErrors is not null)
         {
             if (runtimeComparisonErrors.Length != 16)
-                throw new ArgumentException("Palette comparison requires sixteen component bounds.", nameof(runtimeComparisonErrors));
+            {
+                throw new ArgumentException("Palette comparison requires sixteen component bounds.",
+                    nameof(runtimeComparisonErrors));
+            }
+
             for (var lane = 0; lane < runtimeComparisonErrors.Length; lane++)
+            {
                 if (!double.IsFinite(runtimeComparisonErrors[lane]) || runtimeComparisonErrors[lane] < 0 ||
                     ((lane & 3) == 3 && !runtimeComparisonErrors[lane].Equals(0d)))
-                    throw new ArgumentException("Palette comparison bounds must be finite, nonnegative and zero on the affine border.", nameof(runtimeComparisonErrors));
+                {
+                    throw new ArgumentException(
+                        "Palette comparison bounds must be finite, nonnegative and zero on the affine border.",
+                        nameof(runtimeComparisonErrors));
+                }
+            }
         }
+
         Source = source;
         Destination = destination;
         SourceRuntime = sourceRuntime;
@@ -59,21 +72,32 @@ internal sealed class SceneSkinPositionJoint
         BindError = bindError;
     }
 
+    /// <summary>Source inverse-bind times document-world palette, including binary32 palette evaluation.</summary>
+    internal SceneScalarTaylorNode[] Source { get; }
+
+    /// <summary>Destination inverse-bind times output-world palette, relative to the same ideal source hierarchy.</summary>
+    internal SceneScalarTaylorNode[] Destination { get; }
+
+    /// <summary>Actual stored source palette image, retaining asymmetry independently from the ideal reference.</summary>
+    internal SceneAffineMatrixEnvelope SourceRuntime { get; }
+
+    /// <summary>Actual stored destination palette image, including its executed output root.</summary>
+    internal SceneAffineMatrixEnvelope DestinationRuntime { get; }
+
+    /// <summary>
+    ///     Optional direct destination minus ideally post-transformed source bounds, including independent palette
+    ///     arithmetic.
+    /// </summary>
+    internal IReadOnlyList<double>? RuntimeComparisonErrors { get; }
+
+    /// <summary>Optional inherited-world and palette-rounding decomposition for position error only.</summary>
+    internal SceneSkinBindError? BindError { get; }
+
     /// <summary>Retains every original generic owner in an immutable optional-evidence variant.</summary>
     /// <param name="bindError">Additional qualified bind evidence, with unchanged original arithmetic arrays.</param>
     /// <returns>A new joint sharing the admitted generic proof.</returns>
-    internal SceneSkinPositionJoint WithBindError(SceneSkinBindError bindError) => new(this, bindError);
-
-    /// <summary>Source inverse-bind times document-world palette, including binary32 palette evaluation.</summary>
-    internal SceneScalarTaylorNode[] Source { get; }
-    /// <summary>Destination inverse-bind times output-world palette, relative to the same ideal source hierarchy.</summary>
-    internal SceneScalarTaylorNode[] Destination { get; }
-    /// <summary>Actual stored source palette image, retaining asymmetry independently from the ideal reference.</summary>
-    internal SceneAffineMatrixEnvelope SourceRuntime { get; }
-    /// <summary>Actual stored destination palette image, including its executed output root.</summary>
-    internal SceneAffineMatrixEnvelope DestinationRuntime { get; }
-    /// <summary>Optional direct destination minus ideally post-transformed source bounds, including independent palette arithmetic.</summary>
-    internal IReadOnlyList<double>? RuntimeComparisonErrors { get; }
-    /// <summary>Optional inherited-world and palette-rounding decomposition for position error only.</summary>
-    internal SceneSkinBindError? BindError { get; }
+    internal SceneSkinPositionJoint WithBindError(SceneSkinBindError bindError)
+    {
+        return new SceneSkinPositionJoint(this, bindError);
+    }
 }

@@ -47,7 +47,9 @@ public sealed class VideoPosterCachePolicy
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
         if (value.Length > maximum || value.Any(character => character < 0x20 || character > 0x7e))
+        {
             throw new ArgumentException("Poster policy fields require bounded printable ASCII machine values.",
                 parameterName);
+        }
     }
 }

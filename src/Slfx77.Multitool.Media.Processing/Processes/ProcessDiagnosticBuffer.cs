@@ -34,7 +34,11 @@ internal sealed class ProcessDiagnosticBuffer
             var prefix = Math.Min(text.Length, HalfCapacity - _head.Length);
             _head.Append(text[..prefix]);
             text = text[prefix..];
-            if (text.IsEmpty) return;
+            if (text.IsEmpty)
+            {
+                return;
+            }
+
             _tail ??= new char[HalfCapacity];
             while (!text.IsEmpty)
             {
@@ -60,6 +64,7 @@ internal sealed class ProcessDiagnosticBuffer
                 result.Append(CultureInfo.InvariantCulture,
                     $"\n[{_streamLabel} truncated; {omitted} characters omitted]\n");
             }
+
             if (_tail != null)
             {
                 var start = _tailLength == HalfCapacity ? _tailPosition : 0;

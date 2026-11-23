@@ -106,7 +106,10 @@ internal static class BlendDisplayApproximation
         ArgumentNullException.ThrowIfNull(emission);
         ArgumentNullException.ThrowIfNull(transmission);
         if (emission.Count < 3 || transmission.Count < 3)
+        {
             throw new ArgumentException("The display recipe needs the three RGB components.", nameof(emission));
+        }
+
         return Memo.GetOrAdd(colorEquation, static (_, terms) => Classify(terms.Emission, terms.Transmission),
             (Emission: emission, Transmission: transmission));
     }
@@ -157,15 +160,30 @@ internal static class BlendDisplayApproximation
     private static BlendDisplayRecipe? SharedTerms(BlendGraphTerm e, BlendGraphTerm t)
     {
         if (e == SourceAlphaTerm && t == InverseAlphaTerm)
+        {
             return Tabulated(BlendDisplayConstants.Over, BlendDisplayConstants.LitOver);
+        }
+
         if (t == UnitTerm && e.ColorRange().Minimum >= 0)
+        {
             return Tabulated(BlendDisplayConstants.Additive, AdditiveLit(e));
+        }
+
         if (e == BlendGraphTerm.Zero && t.ColorRange() is (>= 0, <= 1))
+        {
             return Tabulated(BlendDisplayConstants.Multiplicative, null);
+        }
+
         if (e == SourceSquaredTerm && t == SourceTerm)
+        {
             return Tabulated(BlendDisplayConstants.SourceColorSourceColor, null);
+        }
+
         if (e == SourceAlphaTerm && t == SourceTerm)
+        {
             return Tabulated(BlendDisplayConstants.SourceAlphaSourceColor, null);
+        }
+
         return null;
     }
 
@@ -177,7 +195,11 @@ internal static class BlendDisplayApproximation
     /// <returns>The curve, or null.</returns>
     private static BlendDisplayLitCurve? AdditiveLit(BlendGraphTerm e)
     {
-        if (e == SourceAlphaTerm) return BlendDisplayConstants.LitSourceAlphaOne;
+        if (e == SourceAlphaTerm)
+        {
+            return BlendDisplayConstants.LitSourceAlphaOne;
+        }
+
         return e == SourceTerm ? BlendDisplayConstants.LitOneOne : null;
     }
 
@@ -232,14 +254,22 @@ internal static class BlendDisplayApproximation
                 var t = transmission[component];
                 var measured = BlendDisplayBound.Measure(point => BlendDisplayBound.FitError(fit, e, t, point),
                     BlendDisplayBound.ReadsAlpha(e, t));
-                if (measured.Bound <= bound) continue;
+                if (measured.Bound <= bound)
+                {
+                    continue;
+                }
+
                 bound = measured.Bound;
                 worst = string.Format(CultureInfo.InvariantCulture,
                     "Cs {0:0.####}, As {1:0.####}, Cd {2:0.####} on the {3} channel",
                     measured.At.SourceColor, measured.At.SourceAlpha, measured.At.Destination, "RGB"[component]);
             }
 
-            if (bound >= chosenBound) continue;
+            if (bound >= chosenBound)
+            {
+                continue;
+            }
+
             chosen = fit;
             chosenBound = bound;
             chosenWorst = worst;
@@ -274,9 +304,17 @@ internal static class BlendDisplayApproximation
     internal static BlendDisplayLitCurve? LinearLitRoute(IReadOnlyList<BlendGraphTerm> emission,
         IReadOnlyList<BlendGraphTerm> transmission)
     {
-        if (LitFactors(emission, transmission) is not { } factors) return null;
+        if (LitFactors(emission, transmission) is not { } factors)
+        {
+            return null;
+        }
+
         var (m0, m1, t0, t1) = factors;
-        if (m0 == 1 && m1 == 0 && t0 == 0 && t1 == 0) return BlendDisplayConstants.LitReplace;
+        if (m0 == 1 && m1 == 0 && t0 == 0 && t1 == 0)
+        {
+            return BlendDisplayConstants.LitReplace;
+        }
+
         var e = emission[0];
         var t = transmission[0];
         var readsAlpha = BlendDisplayBound.ReadsAlpha(e, t);
@@ -291,25 +329,43 @@ internal static class BlendDisplayApproximation
         void Consider(int hundredths)
         {
             if (hundredths < BlendDisplayConstants.LitExponentMinimum ||
-                hundredths > BlendDisplayConstants.LitExponentMaximum) return;
+                hundredths > BlendDisplayConstants.LitExponentMaximum)
+            {
+                return;
+            }
+
             var p = hundredths / 100d;
-            if (Math.Pow(factorMaximum, p) > BlendDisplayConstants.LitFactorMaximum) return;
+            if (Math.Pow(factorMaximum, p) > BlendDisplayConstants.LitFactorMaximum)
+            {
+                return;
+            }
+
             var curve = BlendDisplayLitCurve.Linear(m0, m1, t0, t1, p, 0, string.Empty);
             var measured = BlendDisplayBound.Measure(point => curve.Error(e, t, point), readsAlpha);
-            if (chosenCurve is not null && measured.Bound >= chosenCurve.Bound) return;
+            if (chosenCurve is not null && measured.Bound >= chosenCurve.Bound)
+            {
+                return;
+            }
+
             chosen = hundredths;
             chosenCurve = curve with { Bound = measured.Bound };
             chosenAt = measured.At;
         }
 
         foreach (var hundredths in BlendDisplayConstants.LitExponentCoarse)
+        {
             Consider(hundredths);
+        }
+
         foreach (var step in BlendDisplayConstants.LitExponentRefinements)
         {
             var center = chosen;
             for (var k = -BlendDisplayConstants.LitExponentReach; k <= BlendDisplayConstants.LitExponentReach; k++)
             {
-                if (k != 0) Consider(center + k * step);
+                if (k != 0)
+                {
+                    Consider(center + k * step);
+                }
             }
         }
 
@@ -333,7 +389,10 @@ internal static class BlendDisplayApproximation
         ArgumentNullException.ThrowIfNull(curve);
         if (curve.Form != BlendDisplayLitForm.Linear || curve is not
                 { M: { } m, MAlpha: { } mAlpha, Tau: { } tau, TauAlpha: { } tauAlpha })
+        {
             throw new ArgumentException("Only a linear lit curve has bases to read.", nameof(curve));
+        }
+
         var atZero = m == 1 && tau == 1;
         var atOne = m + mAlpha == 1 && tau + tauAlpha == 1;
         return (atZero, atOne) switch
@@ -363,15 +422,34 @@ internal static class BlendDisplayApproximation
         ArgumentNullException.ThrowIfNull(transmission);
         var e = emission[0];
         var t = transmission[0];
-        if (!Enumerable.Range(1, 2).All(c => emission[c] == e && transmission[c] == t)) return null;
+        if (!Enumerable.Range(1, 2).All(c => emission[c] == e && transmission[c] == t))
+        {
+            return null;
+        }
+
         if (e.Constant != 0 || e.SourceAlpha != 0 || e.SourceColorSquared != 0 ||
             (e.SourceColor == 0 && e.SourceColorAlpha == 0))
+        {
             return null;
-        if (ReadsSourceColor(t)) return null;
+        }
+
+        if (ReadsSourceColor(t))
+        {
+            return null;
+        }
+
         var (m0, m1, t0, t1) = (e.SourceColor, e.SourceColorAlpha, t.Constant, t.SourceAlpha);
-        if (Math.Min(m0, m0 + m1) < 0 || Math.Max(m0, m0 + m1) > BlendDisplayConstants.LitFactorMaximum) return null;
+        if (Math.Min(m0, m0 + m1) < 0 || Math.Max(m0, m0 + m1) > BlendDisplayConstants.LitFactorMaximum)
+        {
+            return null;
+        }
+
         if (Math.Min(t0, t0 + t1) < 0 ||
-            Math.Max(t0, t0 + t1) > BlendDisplayConstants.LinearLitTransmissionMaximum) return null;
+            Math.Max(t0, t0 + t1) > BlendDisplayConstants.LinearLitTransmissionMaximum)
+        {
+            return null;
+        }
+
         return (m0, m1, t0, t1);
     }
 

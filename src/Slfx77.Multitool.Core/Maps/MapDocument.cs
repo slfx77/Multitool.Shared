@@ -39,22 +39,38 @@ public sealed class MapDocument
         long rasters = 0, shapes = 0, points = 0, pixels = 0;
         foreach (var layer in Layers)
         {
-            if (!ids.Add(layer.Id)) throw new ArgumentException("Map layer identities must be unique.", nameof(layers));
+            if (!ids.Add(layer.Id))
+            {
+                throw new ArgumentException("Map layer identities must be unique.", nameof(layers));
+            }
+
             rasters += layer.Rasters.Count;
             shapes += layer.Shapes.Count;
-            foreach (var raster in layer.Rasters) pixels += raster.Image.Pixels.Length;
-            foreach (var shape in layer.Shapes) points += shape.Points.Count;
+            foreach (var raster in layer.Rasters)
+            {
+                pixels += raster.Image.Pixels.Length;
+            }
+
+            foreach (var shape in layer.Shapes)
+            {
+                points += shape.Points.Count;
+            }
+
             if (rasters > MapLimits.MaximumRasters || shapes > MapLimits.MaximumShapes ||
                 points > MapLimits.MaximumPoints || pixels > MapLimits.MaximumRasterBytes)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layers),
                     "The map document exceeds the presentation budget.");
+            }
         }
 
         ArgumentNullException.ThrowIfNull(legend);
         ValidateMarkers(Layers, legend);
         if (Layers.SelectMany(static layer => layer.SupersedesLayerIds).Any(superseded => !ids.Contains(superseded)))
+        {
             throw new ArgumentException("A map layer supersedes a layer that is not in the document.",
                 nameof(layers));
+        }
 
         Domain = domain;
         Coordinates = coordinates;
@@ -92,15 +108,23 @@ public sealed class MapDocument
         {
             count += markers.Count;
             if (count > MapLimits.MaximumMarkers)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layers), "The map document exceeds the marker budget.");
+            }
+
             foreach (var marker in markers)
             {
                 if (marker.CategoryIndex >= legend.Categories.Count)
+                {
                     throw new ArgumentException("A map marker names a category that is not in the legend.",
                         nameof(layers));
+                }
+
                 if (!ids.Add(marker.Id))
+                {
                     throw new ArgumentException("Map marker identities must be unique within a document.",
                         nameof(layers));
+                }
             }
         }
     }

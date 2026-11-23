@@ -30,15 +30,6 @@ public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityPr
     public DecodedMediaDescription Description { get; }
 
     /// <inheritdoc />
-    /// <summary>Delegates decoder-identity discovery to the owned independent cursor without advancing its audio position.</summary>
-    /// <param name="cancellationToken">Cancellation passed to the cursor's serialized identity operation.</param>
-    /// <returns>The admitted decoder/dependency fingerprint, or null when persistent identity is unavailable.</returns>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        return _source.GetAnalysisIdentityAsync(cancellationToken);
-    }
-
-    /// <inheritdoc />
     /// <summary>Gets the selected track's unchanged PCM rate in frames per second.</summary>
     public int SampleRate => _source.SampleRate;
 
@@ -51,11 +42,23 @@ public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityPr
     public long? FrameCount => _source.FrameCount;
 
     /// <inheritdoc />
+    /// <summary>Delegates decoder-identity discovery to the owned independent cursor without advancing its audio position.</summary>
+    /// <param name="cancellationToken">Cancellation passed to the cursor's serialized identity operation.</param>
+    /// <returns>The admitted decoder/dependency fingerprint, or null when persistent identity is unavailable.</returns>
+    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        return _source.GetAnalysisIdentityAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     /// <summary>Reads bounded interleaved PCM through the owned cursor's gap, preroll and overlap handling.</summary>
     /// <param name="samples">Caller-owned writable memory with positive length divisible by the channel count.</param>
     /// <param name="cancellationToken">Cancels the cursor's serialized read and decoding operation.</param>
     /// <returns>The number of float samples written, a multiple of the channel count; zero denotes actual or declared EOF.</returns>
-    /// <remarks>The caller retains the buffer until completion. Failures after read admission are retained by the cursor; reopen it to retry.</remarks>
+    /// <remarks>
+    ///     The caller retains the buffer until completion. Failures after read admission are retained by the cursor;
+    ///     reopen it to retry.
+    /// </remarks>
     public ValueTask<int> ReadAsync(Memory<float> samples, CancellationToken cancellationToken = default)
     {
         return _source.ReadAsync(samples, cancellationToken);
@@ -102,11 +105,17 @@ public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityPr
             ArgumentNullException.ThrowIfNull(nativeCatalog);
             var audioCatalog = nativeCatalog.Where(track => track.Kind == DecodedMediaKind.Audio).ToArray();
             if (!Path.IsPathFullyQualified(preparedPath))
+            {
                 throw new ArgumentException("Native PCM input requires a fully qualified immutable file path.",
                     nameof(preparedPath));
+            }
+
             if (selectedAudio.Kind != DecodedMediaKind.Audio || string.IsNullOrWhiteSpace(selectedAudio.NativeId))
+            {
                 throw new NotSupportedException(
                     "The selected native audio occurrence has no usable source identifier.");
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             // Local source resolution is synchronous. Never cancel its Task while Windows still owns the file.
             await Task.Run(() => decoder.Open(preparedPath, selectedAudio, audioCatalog, cancellationToken),

@@ -27,7 +27,10 @@ public sealed class SceneMatrixComponentConversionTests
                      0, MathF.BitDecrement(1), 1, MathF.BitIncrement(1), 1.5f,
                      MathF.BitDecrement(2), 2, MathF.BitIncrement(2), 4, 5
                  })
+        {
             Assert.Equal(Components(source.Sample(time, TestContext.Current.CancellationToken)), Sample(result, time));
+        }
+
         Assert.Equal(new float[] { 1, 2, 4 }, track.Times);
         Assert.Equal(new float[] { 10, 20, 50 }, track.Matrices.Select(matrix => matrix.M41));
     }
@@ -114,7 +117,8 @@ public sealed class SceneMatrixComponentConversionTests
         Assert.NotNull(result.SegmentInterpolations);
         Assert.Equal(SceneInterpolation.Linear, result.SegmentInterpolations[key]);
         var source = new SceneMatrixCurve(track);
-        Assert.Equal(Components(source.Sample(preceding, TestContext.Current.CancellationToken)), Sample(result, preceding));
+        Assert.Equal(Components(source.Sample(preceding, TestContext.Current.CancellationToken)),
+            Sample(result, preceding));
         Assert.Equal(Components(source.Sample(1, TestContext.Current.CancellationToken)), Sample(result, 1));
         Assert.True(Math.Abs(Sample(result, 1)[12] - Sample(result, preceding)[12]) > 9);
         Compare(track, result, [0, .25f, .75f, preceding, 1, MathF.BitIncrement(1), 1.5f, 2, 2.5f, 3]);
@@ -145,7 +149,8 @@ public sealed class SceneMatrixComponentConversionTests
         var track = Track([-2, 1, 3], [10, 20, 50], SceneMatrixInterpolation.LinearExtrapolatedEnd);
         var zero = Lower(track, 0);
         Assert.Equal(SceneInterpolation.Step, zero.Interpolation);
-        Assert.Equal(Components(new SceneMatrixCurve(track).Sample(0, TestContext.Current.CancellationToken)), zero.Values);
+        Assert.Equal(Components(new SceneMatrixCurve(track).Sample(0, TestContext.Current.CancellationToken)),
+            zero.Values);
     }
 
     /// <summary>Clocks, malformed playback and finite-output/derivative overflow never publish a partial numeric curve.</summary>
@@ -240,9 +245,17 @@ public sealed class SceneMatrixComponentConversionTests
         var stride = curve.Interpolation == SceneInterpolation.CubicSpline ? 48 : 16;
         var offset = stride == 48 ? 16 : 0;
         var result = curve.Values.AsSpan(lower * stride + offset, 16).ToArray();
-        if (upper <= 0) return result;
+        if (upper <= 0)
+        {
+            return result;
+        }
+
         var policy = curve.SegmentInterpolations?[lower] ?? curve.Interpolation;
-        if (policy == SceneInterpolation.Step) return result;
+        if (policy == SceneInterpolation.Step)
+        {
+            return result;
+        }
+
         var width = (double)curve.Times[upper] - curve.Times[lower];
         var amount = ((double)time - curve.Times[lower]) / width;
         for (var component = 0; component < 16; component++)
@@ -250,7 +263,9 @@ public sealed class SceneMatrixComponentConversionTests
             var first = result[component];
             var last = curve.Values[upper * stride + offset + component];
             if (policy == SceneInterpolation.Linear)
+            {
                 result[component] = (float)(first + (last - (double)first) * amount);
+            }
             else
             {
                 var squared = amount * amount;

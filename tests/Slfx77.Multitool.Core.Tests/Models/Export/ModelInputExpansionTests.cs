@@ -261,7 +261,11 @@ public sealed class ModelInputExpansionTests
     private static async Task<List<ModelInputItem>> CollectAsync(IAsyncEnumerable<ModelInputItem> inputs)
     {
         var result = new List<ModelInputItem>();
-        await foreach (var item in inputs.WithCancellation(TestContext.Current.CancellationToken)) result.Add(item);
+        await foreach (var item in inputs.WithCancellation(TestContext.Current.CancellationToken))
+        {
+            result.Add(item);
+        }
+
         return result;
     }
 

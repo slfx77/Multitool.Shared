@@ -9,20 +9,22 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Expands certified prepared transforms into bounded, choice-local hierarchies without resampling.</summary>
 /// <remarks>
-/// Choice zero retains the prepared node and skin indices. Later choices use explicit contiguous domains; meshes,
-/// material resources and original clip identities remain shared. Disconnected source nodes remain declarations,
-/// as in the non-instanced writer. No document or payload owned by the caller is mutated or disposed here.
+///     Choice zero retains the prepared node and skin indices. Later choices use explicit contiguous domains; meshes,
+///     material resources and original clip identities remain shared. Disconnected source nodes remain declarations,
+///     as in the non-instanced writer. No document or payload owned by the caller is mutated or disposed here.
 /// </remarks>
 internal sealed class ModelGltfLayerInstances
 {
     private const int MaximumInstances = 1_048_576;
     private const long MaximumReferences = 16L * 1024 * 1024;
     internal const string ExtrasName = "multitoolLayerInstances";
+
     private static readonly string[] _instanceCarrierNames =
     [
         "multitoolAffineTransforms", ModelGltfGrannySrtMetadata.ExtrasName,
         ModelGltfSingletonMatrixMetadata.ExtrasName, ModelGltfGranny2StaticMetadata.ExtrasName
     ];
+
     private readonly ModelGltfLayerPlan _layers;
     private readonly ModelDocument _prepared;
     private readonly IReadOnlyList<int> _skinSources;
@@ -135,6 +137,7 @@ internal sealed class ModelGltfLayerInstances
         {
             throw new InvalidDataException("Prepared layer skins have no complete original identity map.");
         }
+
         var choices = layers.InstanceChoices.Count;
         RequireNodeCount(source.Nodes.Count, choices);
         Reserve(source, prepared, choices, token);
@@ -260,7 +263,7 @@ internal sealed class ModelGltfLayerInstances
         {
             token.ThrowIfCancellationRequested();
             reservation = checked(reservation + 256L +
-                (choice == 0 ? 0 : 6L * _layers.Source.LayerSets[choice - 1].Id.Length));
+                                  (choice == 0 ? 0 : 6L * _layers.Source.LayerSets[choice - 1].Id.Length));
         }
 
         if (reservation > ModelGltfCarriers.MaximumMetadataBytes)
@@ -298,10 +301,14 @@ internal sealed class ModelGltfLayerInstances
             ["preparedSkinCount"] = _prepared.Skins.Count,
             ["preparedSkinSources"] = skinSources,
             ["sourceSceneCount"] = _layers.Source.Scenes.Count,
-            ["nodeMapping"] = "outputNode = preparedNode + choice.nodeOffset; source nodes retain their prepared indices; appended prepared nodes are generated helpers",
-            ["skinMapping"] = "outputSkin = preparedSkin + choice.skinOffset; palette entries retain their slots and map joint nodes through the same choice",
-            ["sceneMapping"] = "outputScene = choice * sourceSceneCount + sourceScene; defaults precede sole-layer choices",
-            ["carrierOutputDomain"] = "Existing outputNode, helperNode and outputSkin references describe choice zero. Their other instances are defined by this map; source indices and source-recovery bytes remain in the original document domain.",
+            ["nodeMapping"] =
+                "outputNode = preparedNode + choice.nodeOffset; source nodes retain their prepared indices; appended prepared nodes are generated helpers",
+            ["skinMapping"] =
+                "outputSkin = preparedSkin + choice.skinOffset; palette entries retain their slots and map joint nodes through the same choice",
+            ["sceneMapping"] =
+                "outputScene = choice * sourceSceneCount + sourceScene; defaults precede sole-layer choices",
+            ["carrierOutputDomain"] =
+                "Existing outputNode, helperNode and outputSkin references describe choice zero. Their other instances are defined by this map; source indices and source-recovery bytes remain in the original document domain.",
             ["choices"] = choices
         };
         var completed = (JsonObject)extras.DeepClone();
@@ -408,7 +415,8 @@ internal sealed class ModelGltfLayerInstances
             token.ThrowIfCancellationRequested();
             sceneReferences = checked(sceneReferences + scene.RootNodeIndices.Count);
             // Prepared scenes already contain every choice and its complete suffixed name: charge once here.
-            sceneTextBytes = checked(sceneTextBytes + EscapedTextBytes(scene.Name) + EscapedTextBytes(scene.ExtrasJson));
+            sceneTextBytes =
+                checked(sceneTextBytes + EscapedTextBytes(scene.Name) + EscapedTextBytes(scene.ExtrasJson));
         }
 
         if (checked(references * choices + sceneReferences) > MaximumReferences ||
@@ -416,7 +424,8 @@ internal sealed class ModelGltfLayerInstances
             ModelGltfAnimatedAffineConversion.MaximumWorkingBytes ||
             checked((long)source.Skins.Count * choices) > MaximumInstances)
         {
-            throw new NotSupportedException("Layer instance graph and channel copies exceed the bounded output allowance.");
+            throw new NotSupportedException(
+                "Layer instance graph and channel copies exceed the bounded output allowance.");
         }
     }
 
@@ -439,7 +448,8 @@ internal sealed class ModelGltfLayerInstances
         var mesh = keepMesh ? source.MeshIndex : null;
         var skin = mesh is not null && source.SkinIndex is { } original ? checked(original + skinOffset) : (int?)null;
         var weights = mesh is not null ? source.MorphWeights : null;
-        if (source.Granny2Transform is not null || source.LocalLinearTrs is not null || source.RigidSkinBinding is not null)
+        if (source.Granny2Transform is not null || source.LocalLinearTrs is not null ||
+            source.RigidSkinBinding is not null)
         {
             throw new InvalidDataException("Layer instances require completed ordinary transform lowering.");
         }

@@ -29,14 +29,24 @@ internal static class SceneMaterialLayerStackValidation
         where T : class
     {
         var copy = new List<T>();
-        if (values is null) return copy.AsReadOnly();
+        if (values is null)
+        {
+            return copy.AsReadOnly();
+        }
+
         foreach (var value in values)
         {
             if (copy.Count == maximum)
+            {
                 throw new ArgumentOutOfRangeException(parameterName,
                     string.Create(CultureInfo.InvariantCulture, $"At most {maximum} entries are retained."));
+            }
+
             if (value is null)
+            {
                 throw new ArgumentException("Layer stack collections cannot contain null entries.", parameterName);
+            }
+
             copy.Add(value);
         }
 
@@ -56,12 +66,17 @@ internal static class SceneMaterialLayerStackValidation
         foreach (var feature in copy)
         {
             if (string.IsNullOrWhiteSpace(feature.Feature) || feature.Description is null)
+            {
                 throw new ArgumentException("Untyped features require a feature identifier and a description.",
                     parameterName);
+            }
+
             if (feature.Feature.Length > SceneMaterialRule.MaximumIdCharacters ||
                 feature.Description.Length > SceneMaterialRule.MaximumEvidenceCharacters)
+            {
                 throw new ArgumentOutOfRangeException(parameterName,
                     "An untyped feature's identifier or description exceeds its character limit.");
+            }
         }
 
         return copy;
@@ -74,13 +89,22 @@ internal static class SceneMaterialLayerStackValidation
     internal static void RequireBinding(SceneTextureBinding binding, string parameterName)
     {
         if (binding.ImageIndex < 0 || binding.SamplerIndex < 0 || binding.TextureCoordinateSet < 0)
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Texture binding indices must be nonnegative.");
-        if (binding.Transform is not { } transform) return;
+        }
+
+        if (binding.Transform is not { } transform)
+        {
+            return;
+        }
+
         if (!float.IsFinite(transform.Offset.X) || !float.IsFinite(transform.Offset.Y) ||
             !float.IsFinite(transform.Scale.X) || !float.IsFinite(transform.Scale.Y) ||
             !float.IsFinite(transform.Rotation) || transform.TextureCoordinateOverride is < 0)
+        {
             throw new ArgumentOutOfRangeException(parameterName,
                 "Texture transforms require finite parameters and a nonnegative coordinate override.");
+        }
     }
 
     /// <summary>Rejects a nonfinite scalar.</summary>
@@ -90,7 +114,9 @@ internal static class SceneMaterialLayerStackValidation
     internal static void RequireFinite(float value, string parameterName)
     {
         if (!float.IsFinite(value))
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Layer stack values must be finite.");
+        }
     }
 
     /// <summary>Rejects a vector with a nonfinite component.</summary>
@@ -100,7 +126,9 @@ internal static class SceneMaterialLayerStackValidation
     internal static void RequireFinite(Vector2 value, string parameterName)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y))
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Layer stack vectors must be finite.");
+        }
     }
 
     /// <summary>Rejects a vector with a nonfinite component.</summary>
@@ -110,7 +138,9 @@ internal static class SceneMaterialLayerStackValidation
     internal static void RequireFinite(Vector3 value, string parameterName)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Layer stack vectors must be finite.");
+        }
     }
 
     /// <summary>Requires a finite window with a positive width.</summary>
@@ -120,8 +150,10 @@ internal static class SceneMaterialLayerStackValidation
     internal static void RequireRemap(SceneMaterialLayerMaskRemap remap, string parameterName)
     {
         if (!float.IsFinite(remap.Low) || !float.IsFinite(remap.Width) || remap.Width <= 0)
+        {
             throw new ArgumentOutOfRangeException(parameterName,
                 "A mask window requires a finite low bound and a finite positive width.");
+        }
     }
 
     /// <summary>Requires a selection that reads exactly one component.</summary>
@@ -131,8 +163,10 @@ internal static class SceneMaterialLayerStackValidation
     internal static void RequireSingleComponent(SceneVertexAttributeSelection? selection, string parameterName)
     {
         if (selection is { ComponentCount: not 1 })
+        {
             throw new ArgumentException("A mask or coverage vertex term selects exactly one component.",
                 parameterName);
+        }
     }
 
     /// <summary>Checks a source material's stack references and generated-layer declarations against its document.</summary>
@@ -147,20 +181,28 @@ internal static class SceneMaterialLayerStackValidation
         if (source.LayerStack is { } stack)
         {
             if (source.Layers.Count != 0)
+            {
                 SceneValidation.Fail($"Material {materialIndex} declares both a texture program and a layer stack.");
+            }
+
             var count = stack.Layers.Count;
             for (var blend = 0; blend < stack.Blends.Count; blend++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var layer = stack.Blends[blend].LayerIndex;
                 if (layer >= count)
+                {
                     SceneValidation.Fail(
                         $"Material {materialIndex} layer stack blend {blend} names layer {layer} outside its {count} layers.");
+                }
             }
 
             if (stack.Opacity is { } opacity && opacity.SourceLayer >= count)
+            {
                 SceneValidation.Fail(
                     $"Material {materialIndex} layer stack opacity names layer {opacity.SourceLayer} outside its {count} layers.");
+            }
+
             foreach (var binding in Bindings(stack))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -172,9 +214,11 @@ internal static class SceneMaterialLayerStackValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (source.Layers[layer].CoordinateGenerator is { } generator &&
-                (generator.StaticAverageSample is null) != (generator.StaticAverageRule is null))
+                generator.StaticAverageSample is null != generator.StaticAverageRule is null)
+            {
                 SceneValidation.Fail(
                     $"Material {materialIndex} layer {layer} must declare its static average sample and its rule together.");
+            }
         }
     }
 
@@ -205,9 +249,15 @@ internal static class SceneMaterialLayerStackValidation
         foreach (var layer in material.Layers)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (layer.VertexFactor is { } factor) RequireSelection(primitive, materialIndex, factor);
+            if (layer.VertexFactor is { } factor)
+            {
+                RequireSelection(primitive, materialIndex, factor);
+            }
+
             if (layer.CoordinateGenerator is { } generator)
+            {
                 RequireAttribute(primitive, materialIndex, generator.VectorAttribute, 0, GeneratorVectorComponents);
+            }
         }
     }
 
@@ -222,10 +272,16 @@ internal static class SceneMaterialLayerStackValidation
             foreach (var target in clip.PropertyTracks.Select(static track => track.Target))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (target.LayerIndex < 0) continue;
+                if (target.LayerIndex < 0)
+                {
+                    continue;
+                }
+
                 if (document.Materials[target.Index].Layers[target.LayerIndex].CoordinateGenerator is not null)
+                {
                     SceneValidation.Fail(
                         $"Animation '{clip.Name}' drives the texture transform of material {target.Index} layer {target.LayerIndex}, whose coordinates are generated per view.");
+                }
             }
         }
     }
@@ -239,14 +295,27 @@ internal static class SceneMaterialLayerStackValidation
         {
             foreach (var input in layer.Inputs)
             {
-                if (input.Sample.Binding is { } binding) yield return binding;
-                if (input.Mask is not { } mask) continue;
-                foreach (var masked in MaskBindings(mask)) yield return masked;
+                if (input.Sample.Binding is { } binding)
+                {
+                    yield return binding;
+                }
+
+                if (input.Mask is not { } mask)
+                {
+                    continue;
+                }
+
+                foreach (var masked in MaskBindings(mask))
+                {
+                    yield return masked;
+                }
             }
         }
 
         foreach (var masked in stack.Blends.SelectMany(static blend => MaskBindings(blend.Mask)))
+        {
             yield return masked;
+        }
     }
 
     /// <summary>Enumerates every attribute selection a stack reads, in declaration order.</summary>
@@ -256,16 +325,28 @@ internal static class SceneMaterialLayerStackValidation
     {
         foreach (var layer in stack.Layers)
         {
-            if (layer.Tint?.VertexColor is { } tint) yield return tint;
+            if (layer.Tint?.VertexColor is { } tint)
+            {
+                yield return tint;
+            }
+
             foreach (var masked in layer.Inputs.Select(static input => input.Mask?.Vertex)
                          .OfType<SceneVertexAttributeSelection>())
+            {
                 yield return masked;
+            }
         }
 
         foreach (var vertex in stack.Blends.Select(static blend => blend.Mask.Vertex)
                      .OfType<SceneVertexAttributeSelection>())
+        {
             yield return vertex;
-        if (stack.Opacity?.Vertex is { } coverage) yield return coverage;
+        }
+
+        if (stack.Opacity?.Vertex is { } coverage)
+        {
+            yield return coverage;
+        }
     }
 
     /// <summary>Enumerates the texture bindings of one mask.</summary>
@@ -273,8 +354,15 @@ internal static class SceneMaterialLayerStackValidation
     /// <returns>The mask texture and the detail texture when they are sampled.</returns>
     private static IEnumerable<SceneTextureBinding> MaskBindings(SceneMaterialLayerMask mask)
     {
-        if (mask.Texture?.Binding is { } texture) yield return texture;
-        if (mask.Detail?.Binding is { } detail) yield return detail;
+        if (mask.Texture?.Binding is { } texture)
+        {
+            yield return texture;
+        }
+
+        if (mask.Detail?.Binding is { } detail)
+        {
+            yield return detail;
+        }
     }
 
     /// <summary>Resolves a named selection against a primitive; the vertex color always exists.</summary>
@@ -286,7 +374,9 @@ internal static class SceneMaterialLayerStackValidation
         SceneVertexAttributeSelection selection)
     {
         if (selection.AttributeName is { } name)
+        {
             RequireAttribute(primitive, materialIndex, name, selection.FirstComponent, selection.ComponentCount);
+        }
     }
 
     /// <summary>Requires exactly one Vertex-domain stream with the name and enough components.</summary>
@@ -300,14 +390,19 @@ internal static class SceneMaterialLayerStackValidation
         int firstComponent, int componentCount)
     {
         var matches = primitive.Attributes.Where(stream => stream.Domain == SceneAttributeDomain.Vertex &&
-                                                          string.Equals(stream.Name, name, StringComparison.Ordinal))
+                                                           string.Equals(stream.Name, name, StringComparison.Ordinal))
             .Take(2).ToList();
         if (matches.Count > 1)
+        {
             SceneValidation.Fail(
                 $"Primitive '{primitive.Name}' has more than one vertex attribute '{name}' required by material {materialIndex}.");
+        }
+
         var last = firstComponent + componentCount - 1;
         if (matches.Count == 0 || matches[0].Components <= last)
+        {
             SceneValidation.Fail(
                 $"Primitive '{primitive.Name}' lacks attribute '{name}' (components {firstComponent}..{last}) required by material {materialIndex}.");
+        }
     }
 }

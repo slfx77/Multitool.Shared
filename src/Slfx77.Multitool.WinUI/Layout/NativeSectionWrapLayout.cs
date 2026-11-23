@@ -68,7 +68,11 @@ public sealed partial class NativeSectionWrapLayout : NonVirtualizingLayout
             while (end < children.Count)
             {
                 var desired = children[end].DesiredSize;
-                if (end > start && rowWidth + desired.Width > width) break;
+                if (end > start && rowWidth + desired.Width > width)
+                {
+                    break;
+                }
+
                 rowWidth += desired.Width;
                 rowHeight = Math.Max(rowHeight, desired.Height);
                 end++;

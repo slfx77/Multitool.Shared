@@ -37,6 +37,19 @@ internal sealed class ModelCatalogTestWriter : IModelWriter, IModelWriterFormatM
     /// <summary>Number of resolution calls, which static capture must leave at zero.</summary>
     internal int ResolveCalls { get; private set; }
 
+    /// <summary>Exact identity; the inner fixture permits deliberate mutation after registration.</summary>
+    public string Format => Inner.Format;
+
+    /// <summary>Returns descriptive metadata without dependency discovery or fidelity assessment.</summary>
+    public ModelWriterFormatMetadata FormatMetadata
+    {
+        get
+        {
+            MetadataCalls++;
+            return OnMetadata is null ? Metadata : OnMetadata();
+        }
+    }
+
     /// <summary>Detects accidental expensive fidelity resolution during static listing.</summary>
     /// <param name="plan">Unexpected source-bound plan.</param>
     /// <param name="cancellationToken">Unexpected resolution cancellation token.</param>
@@ -47,9 +60,6 @@ internal sealed class ModelCatalogTestWriter : IModelWriter, IModelWriterFormatM
         ResolveCalls++;
         throw new InvalidOperationException("Static catalog capture must not resolve model fidelity.");
     }
-
-    /// <summary>Exact identity; the inner fixture permits deliberate mutation after registration.</summary>
-    public string Format => Inner.Format;
 
     /// <summary>Delegates observable dependency discovery so catalog tests detect accidental preflight.</summary>
     /// <param name="options">Writer options.</param>
@@ -80,15 +90,5 @@ internal sealed class ModelCatalogTestWriter : IModelWriter, IModelWriterFormatM
     public Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
     {
         return Inner.WriteAsync(request, cancellationToken);
-    }
-
-    /// <summary>Returns descriptive metadata without dependency discovery or fidelity assessment.</summary>
-    public ModelWriterFormatMetadata FormatMetadata
-    {
-        get
-        {
-            MetadataCalls++;
-            return OnMetadata is null ? Metadata : OnMetadata();
-        }
     }
 }

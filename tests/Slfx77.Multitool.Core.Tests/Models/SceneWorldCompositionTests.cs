@@ -23,7 +23,8 @@ public sealed class SceneWorldCompositionTests
         Assert.Equal(expected, pose.WorldMatrices.Span[1]);
         Assert.Equal(Local() * Parent(), pose.WorldMatrices.Span[2]);
         Assert.NotEqual(pose.WorldMatrices.Span[1], pose.WorldMatrices.Span[2]);
-        var ordinary = new ScenePoseEvaluator(Scene(false, SceneWorldComposition.Standard), TestContext.Current.CancellationToken)
+        var ordinary = new ScenePoseEvaluator(Scene(false, SceneWorldComposition.Standard),
+                TestContext.Current.CancellationToken)
             .CreateWorkspace(0, TestContext.Current.CancellationToken);
         Assert.Equal(ordinary.BufferByteCount, pose.BufferByteCount);
     }
@@ -42,6 +43,7 @@ public sealed class SceneWorldCompositionTests
             local.M41 = seconds;
             Assert.Equal(local * Parent(), pose.WorldMatrices.Span[2]);
         }
+
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Assert.Equal(SceneGrannySrtMath.ComposeWorld(Local(), Parent()), pose.WorldMatrices.Span[1]);
         Assert.Equal(Local() * Parent(), pose.WorldMatrices.Span[2]);
@@ -53,17 +55,24 @@ public sealed class SceneWorldCompositionTests
     {
         var source = Scene(false);
         var result = ModelSceneComposer.Compose("composed",
-            [new ModelScenePlacement("first", source, Matrix4x4.Identity),
-                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(2, 3, 4))],
+            [
+                new ModelScenePlacement("first", source, Matrix4x4.Identity),
+                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(2, 3, 4))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
         foreach (var placement in result.Placements)
         {
             Assert.Equal(SceneWorldComposition.Standard, result.Document.Nodes[placement.NodeOffset].WorldComposition);
-            Assert.Equal(SceneWorldComposition.Granny1Pc53, result.Document.Nodes[placement.NodeOffset + 1].WorldComposition);
-            Assert.Equal(SceneWorldComposition.Standard, result.Document.Nodes[placement.NodeOffset + 2].WorldComposition);
+            Assert.Equal(SceneWorldComposition.Granny1Pc53,
+                result.Document.Nodes[placement.NodeOffset + 1].WorldComposition);
+            Assert.Equal(SceneWorldComposition.Standard,
+                result.Document.Nodes[placement.NodeOffset + 2].WorldComposition);
         }
+
         foreach (var root in result.Document.Scenes[0].RootNodeIndices)
+        {
             Assert.Equal(SceneWorldComposition.Standard, result.Document.Nodes[root].WorldComposition);
+        }
     }
 
     /// <summary>Default policies preserve existing machine output while explicit source behavior remains discoverable.</summary>
@@ -81,7 +90,8 @@ public sealed class SceneWorldCompositionTests
     [Fact]
     public void UndefinedPolicyCannotReachPoseEvaluation()
     {
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Scene(false, (SceneWorldComposition)99),
+        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
+            Scene(false, (SceneWorldComposition)99),
             TestContext.Current.CancellationToken));
     }
 
@@ -94,19 +104,30 @@ public sealed class SceneWorldCompositionTests
         var last = Local();
         last.M41 = 1;
         return new ModelDocument("same", "same", [new SceneDefinition("same", [0])],
-            [new SceneNode("same", Parent(), [1, 2]),
-                new SceneNode("same", Local()) { WorldComposition = policy }, new SceneNode("same", Local())], [],
+            [
+                new SceneNode("same", Parent(), [1, 2]),
+                new SceneNode("same", Local()) { WorldComposition = policy }, new SceneNode("same", Local())
+            ], [],
             animations: animated
-                ? [new SceneAnimation("same", [], matrixTracks:
-                    [new SceneMatrixTrack(2, [0, 1], [Local(), last], SceneMatrixInterpolation.LinearClamped)])]
+                ?
+                [
+                    new SceneAnimation("same", [], matrixTracks:
+                        [new SceneMatrixTrack(2, [0, 1], [Local(), last], SceneMatrixInterpolation.LinearClamped)])
+                ]
                 : []);
     }
 
     /// <summary>Provides source terms whose tiny residual is lost by ordinary Float32 matrix reduction.</summary>
     /// <returns>The exact finite parent matrix.</returns>
-    private static Matrix4x4 Parent() => new(100_000_000, 0, 0, 0, 1, 1, 0, 0, -100_000_000, 0, 1, 0, 0, 0, 0, 1);
+    private static Matrix4x4 Parent()
+    {
+        return new Matrix4x4(100_000_000, 0, 0, 0, 1, 1, 0, 0, -100_000_000, 0, 1, 0, 0, 0, 0, 1);
+    }
 
     /// <summary>Combines all three parent terms without changing their input values.</summary>
     /// <returns>The exact finite child matrix.</returns>
-    private static Matrix4x4 Local() => new(1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    private static Matrix4x4 Local()
+    {
+        return new Matrix4x4(1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    }
 }

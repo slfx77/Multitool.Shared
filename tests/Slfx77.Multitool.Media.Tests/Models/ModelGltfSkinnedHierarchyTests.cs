@@ -18,7 +18,8 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-skin-hierarchy-").FullName;
 
     /// <summary>Deletes only this test's unique temporary directory after checking its ownership boundary.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
     public void Dispose()
     {
         var path = Path.GetFullPath(_directory);
@@ -26,7 +27,10 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!path.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(path).StartsWith("mt-glb-skin-hierarchy-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The skin hierarchy test does not own this directory.");
+        }
+
         Directory.Delete(path, true);
     }
 
@@ -46,7 +50,8 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
         var sourceBinds = sourceSkin.InverseBindMatrices.ToArray();
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5), token));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5),
+            token));
         Assert.True(plan.IsSupported, string.Join("\n", plan.Limitations));
         Assert.Equal(4, Assert.IsType<ModelGltfHierarchyProof>(plan.HierarchyProof).PhaseCount);
         var output = Path.Combine(_directory, "skin.glb");
@@ -78,21 +83,23 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
         CheckPositions(workspace, graph, null, 0, result.Fidelity);
         for (var clip = 0; clip < source.Animations.Count; clip++)
         {
-            foreach (var seconds in new float[] { 0, .125f, .375f, .625f, 1 })
+            foreach (var seconds in new[] { 0, .125f, .375f, .625f, 1 })
             {
                 evaluator.EvaluateClip(workspace, clip, seconds, token);
                 CheckPositions(workspace, graph, clip < 2 ? graph.LogicalAnimations[clip] : null,
                     seconds, result.Fidelity);
             }
         }
+
         Assert.NotEqual(DecodedPosition(graph.LogicalNodes[0], 0, graph.LogicalAnimations[0], 0),
             DecodedPosition(graph.LogicalNodes[0], 0, graph.LogicalAnimations[0], 1));
         Assert.NotEqual(DecodedPosition(graph.LogicalNodes[0], 0, graph.LogicalAnimations[0], .5f),
             DecodedPosition(graph.LogicalNodes[0], 0, graph.LogicalAnimations[1], .5f));
         var posed = DecodedPosition(graph.LogicalNodes[0], 0, graph.LogicalAnimations[0], .5f);
-        var doubleApplied = Vector3.Transform(posed, graph.LogicalNodes[0].GetWorldMatrix(graph.LogicalAnimations[0], .5f));
+        var doubleApplied =
+            Vector3.Transform(posed, graph.LogicalNodes[0].GetWorldMatrix(graph.LogicalAnimations[0], .5f));
         Assert.True(Vector3.Distance(posed, doubleApplied) > .0005 * plan.Options.Scale);
-        var truncated = DecodedPosition(graph.LogicalNodes[0], 0, graph.LogicalAnimations[0], .5f, setCount: 1);
+        var truncated = DecodedPosition(graph.LogicalNodes[0], 0, graph.LogicalAnimations[0], .5f, 1);
         Assert.True(Vector3.Distance(posed, truncated) > .0005 * plan.Options.Scale);
 
         CheckRawMetadata(source, graph);
@@ -100,7 +107,10 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
         Assert.Same(sourceInfluences, source.Meshes[0].Primitives[0].SkinInfluences);
         Assert.Equal(sourceWeights, sourceInfluences.Weights);
         Assert.Equal(sourceBinds, sourceSkin.InverseBindMatrices);
-        for (var node = 0; node < sourceNodes.Length; node++) Assert.Same(sourceNodes[node], source.Nodes[node]);
+        for (var node = 0; node < sourceNodes.Length; node++)
+        {
+            Assert.Same(sourceNodes[node], source.Nodes[node]);
+        }
     }
 
     /// <summary>Uncertified morph deformation cannot use a successful skin-only proof to publish partial fidelity.</summary>
@@ -111,12 +121,15 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
         var source = Fixture(token, morph: true);
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5), token));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5),
+            token));
         Assert.False(plan.IsSupported);
         Assert.Null(plan.HierarchyProof);
-        Assert.Contains(plan.Limitations, static reason => reason.Contains("morph", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(plan.Limitations,
+            static reason => reason.Contains("morph", StringComparison.OrdinalIgnoreCase));
         var output = Path.Combine(_directory, "morph.glb");
-        await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new ModelWriteRequest(plan, output), token));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, output), token));
         Assert.False(File.Exists(output));
         Assert.Single(source.Meshes[0].Primitives[0].MorphTargets);
         Assert.Equal(6, source.Meshes[0].Primitives[0].SkinInfluences!.InfluencesPerVertex);
@@ -130,7 +143,8 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
         var source = Fixture(token, missingJoint: true);
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        Assert.Throws<InvalidDataException>(() => writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5), token));
+        Assert.Throws<InvalidDataException>(() =>
+            writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5), token));
         Assert.Equal(99, source.Skins[0].JointNodeIndices[^1]);
         Assert.Empty(Directory.EnumerateFiles(_directory, "*", SearchOption.AllDirectories));
     }
@@ -141,7 +155,7 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
     {
         var token = TestContext.Current.CancellationToken;
         var original = Fixture(token);
-        var replacement = Fixture(token, normalize: true);
+        var replacement = Fixture(token, true);
         var current = original;
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
@@ -183,26 +197,47 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
             Assert.Equal(originalSkin.JointNodeIndices[joint], pair.Joint.LogicalIndex);
             Assert.Equal(originalSkin.InverseBindMatrices[joint], pair.InverseBindMatrix);
         }
+
         var primitive = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives);
         var influences = source.Meshes[0].Primitives[0].SkinInfluences!;
-        var joints = new[] { primitive.GetVertexAccessor("JOINTS_0").AsVector4Array(), primitive.GetVertexAccessor("JOINTS_1").AsVector4Array() };
-        var weights = new[] { primitive.GetVertexAccessor("WEIGHTS_0").AsVector4Array(), primitive.GetVertexAccessor("WEIGHTS_1").AsVector4Array() };
+        var joints = new[]
+        {
+            primitive.GetVertexAccessor("JOINTS_0").AsVector4Array(),
+            primitive.GetVertexAccessor("JOINTS_1").AsVector4Array()
+        };
+        var weights = new[]
+        {
+            primitive.GetVertexAccessor("WEIGHTS_0").AsVector4Array(),
+            primitive.GetVertexAccessor("WEIGHTS_1").AsVector4Array()
+        };
         Assert.False(primitive.VertexAccessors.ContainsKey("JOINTS_2"));
         for (var vertex = 0; vertex < 3; vertex++)
         {
             var offset = vertex * influences.InfluencesPerVertex;
             double sum = 0;
-            for (var slot = 0; slot < influences.InfluencesPerVertex; slot++) sum += influences.Weights[offset + slot];
+            for (var slot = 0; slot < influences.InfluencesPerVertex; slot++)
+            {
+                sum += influences.Weights[offset + slot];
+            }
+
             for (var slot = 0; slot < 8; slot++)
             {
                 var present = slot < influences.InfluencesPerVertex;
-                Assert.Equal(present ? influences.JointIndices[offset + slot] : 0, (int)joints[slot / 4][vertex][slot % 4]);
+                Assert.Equal(present ? influences.JointIndices[offset + slot] : 0,
+                    (int)joints[slot / 4][vertex][slot % 4]);
                 var expected = present ? (float)(influences.Weights[offset + slot] / sum) : 0f;
                 Assert.Equal(expected, weights[slot / 4][vertex][slot % 4]);
             }
         }
-        if (normalize) Assert.NotEqual(influences.Weights[0], weights[0][0].X);
-        else Assert.Equal(influences.Weights[0], weights[0][0].X);
+
+        if (normalize)
+        {
+            Assert.NotEqual(influences.Weights[0], weights[0][0].X);
+        }
+        else
+        {
+            Assert.Equal(influences.Weights[0], weights[0][0].X);
+        }
     }
 
     /// <summary>Compares every decoded weighted point for both placements against independently sampled source positions.</summary>
@@ -229,7 +264,8 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
                 var error = Math.Sqrt(dx * dx + dy * dy + dz * dz);
                 Assert.True(error <= limit, string.Create(CultureInfo.InvariantCulture,
                     $"Skin node {node}, vertex {vertex}, time {seconds:R}: displacement {error:R} exceeds {limit:R}."));
-                Assert.Equal(actual, DecodedPosition(graph.LogicalNodes[node == 0 ? 3 : 0], vertex, animation, seconds));
+                Assert.Equal(actual,
+                    DecodedPosition(graph.LogicalNodes[node == 0 ? 3 : 0], vertex, animation, seconds));
             }
         }
     }
@@ -252,6 +288,7 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
                 result += Vector3.Transform(position, inverseBind * world) * weights[slot];
             }
         }
+
         return result;
     }
 
@@ -265,10 +302,12 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
         Assert.Equal("sourceMetadataOnly", hierarchy["execution"]!.GetValue<string>());
         foreach (var index in new[] { 2, 5, 6 })
         {
-            var node = Assert.Single(hierarchy["nodes"]!.AsArray(), item => item!["sourceNode"]!.GetValue<int>() == index)!;
+            var node = Assert.Single(hierarchy["nodes"]!.AsArray(),
+                item => item!["sourceNode"]!.GetValue<int>() == index)!;
             Assert.Equal(source.Nodes[index].WorldComposition.ToString(), node["worldComposition"]!.GetValue<string>());
             Assert.Equal(index != 6, node["implicitGrannyWhenTracked"]!.GetValue<bool>());
         }
+
         var carrier = extras["multitoolGrannySrtSources"]!;
         Assert.Equal("sourceMetadataOnly", carrier["execution"]!.GetValue<string>());
         var clips = carrier["clips"]!.AsArray();
@@ -289,6 +328,7 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
                     graph.LogicalAccessors[raw["rotation"]!["output"]!.GetValue<int>()].AsScalarArray());
             }
         }
+
         Assert.Equal(2, clips[2]!["sourceAnimation"]!.GetValue<int>());
         Assert.Null(clips[2]!["outputAnimation"]);
         Assert.Equal(1f, clips[2]!["durationSeconds"]!.GetValue<float>());
@@ -309,11 +349,16 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
                 weights[vertex * 6 + slot] = pattern[slot] + (normalize && slot == 0 ? 1f / 1_048_576 : 0);
             }
         }
+
         var primitive = new ScenePrimitive("six influences",
-            [new(new Vector3(.125f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(new Vector3(.375f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(new Vector3(.125f, .5f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0,
-            morphTargets: morph ? [new SceneMorphTarget("unqualified", [Vector3.Zero, new Vector3(.01f), Vector3.Zero])] : null,
+            [
+                new SceneVertex(new Vector3(.125f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(new Vector3(.375f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(new Vector3(.125f, .5f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], 0,
+            morphTargets: morph
+                ? [new SceneMorphTarget("unqualified", [Vector3.Zero, new Vector3(.01f), Vector3.Zero])]
+                : null,
             skinInfluences: new SceneSkinInfluences(6, jointIndices, weights));
         var nodes = new SceneNode[]
         {
@@ -322,21 +367,28 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
             new("joint", Matrix4x4.CreateTranslation(0, .125f, 0)),
             new("same placement", Matrix4x4.CreateTranslation(-.5f, .375f, -.25f), meshIndex: 0, skinIndex: 0),
             new("joint", Matrix4x4.CreateTranslation(-.03125f, .0625f, .015625f)),
-            new("joint", Matrix4x4.CreateTranslation(.0625f, 0, 0)) { WorldComposition = SceneWorldComposition.Granny1Pc53 },
-            new("native parent", Matrix4x4.CreateScale(1, .875f, 1.125f) * Matrix4x4.CreateTranslation(.125f, 0, -.0625f), [2, 5])
+            new("joint", Matrix4x4.CreateTranslation(.0625f, 0, 0))
+                { WorldComposition = SceneWorldComposition.Granny1Pc53 },
+            new("native parent",
+                    Matrix4x4.CreateScale(1, .875f, 1.125f) * Matrix4x4.CreateTranslation(.125f, 0, -.0625f), [2, 5])
                 { WorldComposition = SceneWorldComposition.Granny1Pc53 },
             new("joint", Matrix4x4.CreateTranslation(.03125f, -.0625f, .015625f)),
-            new("ordinary root", Matrix4x4.CreateRotationZ(.0625f) * Matrix4x4.CreateTranslation(.25f, -.125f, .0625f), [0, 3, 6, 1, 4, 7, 9]),
+            new("ordinary root", Matrix4x4.CreateRotationZ(.0625f) * Matrix4x4.CreateTranslation(.25f, -.125f, .0625f),
+                [0, 3, 6, 1, 4, 7, 9]),
             new("joint", Matrix4x4.CreateTranslation(.015625f, .03125f, -.03125f))
         };
         var inverseBinds = Enumerable.Range(0, 6).Select(joint =>
-            Matrix4x4.CreateScale(1, .9375f, 1.0625f) * Matrix4x4.CreateTranslation(-.03125f * (joint + 1), 0, .015625f * joint)).ToArray();
+            Matrix4x4.CreateScale(1, .9375f, 1.0625f) *
+            Matrix4x4.CreateTranslation(-.03125f * (joint + 1), 0, .015625f * joint)).ToArray();
         var clips = new SceneAnimation[]
         {
             new("same clip", [], matrixTracks:
-                [Track(2, [0, .125f, 0, .125f, .25f, .0625f], token),
-                 Track(5, [.0625f, 0, 0, .09375f, .03125f, .015625f], token)], durationSeconds: 1),
-            new("same clip", [], matrixTracks: [Track(2, [0, .125f, 0, -.125f, .0625f, .125f], token)], durationSeconds: 1),
+            [
+                Track(2, [0, .125f, 0, .125f, .25f, .0625f], token),
+                Track(5, [.0625f, 0, 0, .09375f, .03125f, .015625f], token)
+            ], durationSeconds: 1),
+            new("same clip", [], matrixTracks: [Track(2, [0, .125f, 0, -.125f, .0625f, .125f], token)],
+                durationSeconds: 1),
             new("held", [], durationSeconds: 1, clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))
         };
         return new ModelDocument("fixture", "native all-slot skin", [new SceneDefinition("scene", [8])], nodes,
@@ -349,9 +401,12 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
     }
 
     /// <summary>Retains one exact raw translation channel and signed quaternion amplitude without generated matrix keys.</summary>
-    private static SceneMatrixTrack Track(int node, float[] translation, CancellationToken token) => new(node,
-        new SceneGranny1SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, [0, 1], translation),
-            new SceneGrannyCurve(0, 4, [0], [0, 0, 0, -2]), cancellationToken: token));
+    private static SceneMatrixTrack Track(int node, float[] translation, CancellationToken token)
+    {
+        return new SceneMatrixTrack(node,
+            new SceneGranny1SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, [0, 1], translation),
+                new SceneGrannyCurve(0, 4, [0], [0, 0, 0, -2]), cancellationToken: token));
+    }
 
     /// <summary>Changes the caller's selected source only after actual writer preparation, immediately before cancellation.</summary>
     private sealed class ReplaceAtStage(Action replace) : IProgress<ModelWriteProgress>
@@ -362,7 +417,11 @@ public sealed class ModelGltfSkinnedHierarchyTests : IDisposable
         /// <summary>Invokes the replacement once when the writer is about to stage its prepared output.</summary>
         public void Report(ModelWriteProgress value)
         {
-            if (value.Phase != "stage" || ReachedStage) return;
+            if (value.Phase != "stage" || ReachedStage)
+            {
+                return;
+            }
+
             ReachedStage = true;
             replace();
         }

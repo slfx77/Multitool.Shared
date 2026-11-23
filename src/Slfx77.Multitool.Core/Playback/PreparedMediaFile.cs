@@ -9,23 +9,25 @@ namespace Slfx77.Multitool.Core.Playback;
 ///     Encoded inputs remain borrowed until creation completes. Active leases retain the file after its owner retires.
 ///     This does not bound decoding.
 ///     Failed preparation preserves its original exception. If cleanup also fails, retain
-///     <see cref="GetInputRetirement"/> before the source lease and retry after preparation drains.
+///     <see cref="GetInputRetirement" /> before the source lease and retry after preparation drains.
 /// </remarks>
 public sealed class PreparedMediaFile : IAsyncDisposable
 {
     private const int WriteChunkSize = 65536;
-
-    private static readonly SearchValues<char> ExtensionCharacters =
-        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
-    private static readonly IReadOnlyList<IReadOnlyList<string>> RetirementStages = [[RetirementDataKey]];
-    private static readonly IReadOnlyList<IReadOnlyList<string>> StagingRetirementStages =
-        [[StagedStreamExport.OutputRetirementDataKey]];
 
     /// <summary>Identifies failed preparation storage, ordered after any unfinished staging output.</summary>
     public const string RetirementDataKey = "PreparedMediaFile.Retirement";
 
     /// <summary>Identifies independent storage cleanup failure without replacing the preparation exception.</summary>
     public const string CleanupFailureDataKey = "PreparedMediaFile.CleanupFailure";
+
+    private static readonly SearchValues<char> ExtensionCharacters =
+        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
+
+    private static readonly IReadOnlyList<IReadOnlyList<string>> RetirementStages = [[RetirementDataKey]];
+
+    private static readonly IReadOnlyList<IReadOnlyList<string>> StagingRetirementStages =
+        [[StagedStreamExport.OutputRetirementDataKey]];
 
     private readonly string _directory;
     private readonly object _ownership = new();
@@ -40,16 +42,6 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         _directory = directory;
         FilePath = filePath;
     }
-
-    /// <summary>Finds retained failed preparation storage without disposing it or replaying production.</summary>
-    /// <param name="failure">The completed failure or aggregate containing marked preparation failures.</param>
-    /// <returns>A cached output-before-storage owner, or null if preparation cleanup completed.</returns>
-    /// <remarks>Call only after failure markers have been published. Retain before the original source lease and
-    /// explicitly retry after all preparation work has drained.</remarks>
-    public static IAsyncDisposable? GetInputRetirement(Exception failure) =>
-        MediaInputRetirement.GetRetirement(failure, "PreparedMediaFile.ProjectedRetirement", RetirementStages, [],
-            static owner => owner as IAsyncDisposable
-                ?? throw new InvalidOperationException("Prepared media retirement requires asynchronous disposal."));
 
     /// <summary>The exact independent file path, valid until the owner and all acquired leases are disposed.</summary>
     public string FilePath { get; }
@@ -66,6 +58,22 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         }
 
         return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Finds retained failed preparation storage without disposing it or replaying production.</summary>
+    /// <param name="failure">The completed failure or aggregate containing marked preparation failures.</param>
+    /// <returns>A cached output-before-storage owner, or null if preparation cleanup completed.</returns>
+    /// <remarks>
+    ///     Call only after failure markers have been published. Retain before the original source lease and
+    ///     explicitly retry after all preparation work has drained.
+    /// </remarks>
+    public static IAsyncDisposable? GetInputRetirement(Exception failure)
+    {
+        return MediaInputRetirement.GetRetirement(failure, "PreparedMediaFile.ProjectedRetirement", RetirementStages,
+            [],
+            static owner => owner as IAsyncDisposable
+                            ?? throw new InvalidOperationException(
+                                "Prepared media retirement requires asynchronous disposal."));
     }
 
     /// <summary>Retains this immutable file for an independent reader until the returned lease is disposed.</summary>
@@ -141,18 +149,31 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         ValidateExtension(extension);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
         if (!borrowedSource.CanRead)
+        {
             throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
-        if (expectedSha256 is not null) StagedStreamExport.ValidateExpectedSha256(expectedSha256);
+        }
+
+        if (expectedSha256 is not null)
+        {
+            StagedStreamExport.ValidateExpectedSha256(expectedSha256);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var storage = CreateStorage(extension);
         try
         {
             if (expectedSha256 is null)
+            {
                 await StagedStreamExport.WriteAsync(borrowedSource, storage.FilePath, expectedLength,
                     cancellationToken: cancellationToken).ConfigureAwait(false);
+            }
             else
-                await StagedStreamExport.WriteVerifiedAsync(borrowedSource, storage.FilePath, expectedLength, expectedSha256,
+            {
+                await StagedStreamExport.WriteVerifiedAsync(borrowedSource, storage.FilePath, expectedLength,
+                    expectedSha256,
                     cancellationToken: cancellationToken).ConfigureAwait(false);
+            }
+
             storage._ownsFile = true;
             cancellationToken.ThrowIfCancellationRequested();
             return storage;
@@ -205,7 +226,9 @@ public sealed class PreparedMediaFile : IAsyncDisposable
                 borrowed.ValidateCompletion();
                 token.ThrowIfCancellationRequested();
                 if (output.Length != expectedLength)
+                {
                     throw new EndOfStreamException("The producer ended before its expected encoded length.");
+                }
             }, cancellationToken: cancellationToken).ConfigureAwait(false);
 
             storage._ownsFile = true;
@@ -239,8 +262,10 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(extension);
         if (extension.Length is < 2 or > 17 || extension[0] != '.' ||
             extension.AsSpan(1).ContainsAnyExcept(ExtensionCharacters))
+        {
             throw new ArgumentException("Use a filename extension containing only ASCII letters or digits.",
                 nameof(extension));
+        }
     }
 
     /// <summary>Retains failed output ahead of private storage, or attempts storage cleanup once.</summary>
@@ -252,15 +277,25 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         // Include declared aggregate children without caching a graph that an outer operation may still extend.
         var previous = MediaInputRetirement.CreateRetirement(failure, RetirementStages, [],
             static owner => owner as IAsyncDisposable
-                ?? throw new InvalidOperationException("Prepared media retirement requires asynchronous disposal."));
+                            ?? throw new InvalidOperationException(
+                                "Prepared media retirement requires asynchronous disposal."));
         var output = MediaInputRetirement.CreateRetirement(failure, StagingRetirementStages, [],
             static owner => owner as IAsyncDisposable
-                ?? throw new InvalidOperationException("Staging output retirement requires asynchronous disposal."));
+                            ?? throw new InvalidOperationException(
+                                "Staging output retirement requires asynchronous disposal."));
         if (previous is not null || output is not null)
         {
             var owners = new List<IAsyncDisposable>(3);
-            if (previous is not null) owners.Add(previous);
-            if (output is not null && !ReferenceEquals(previous, output)) owners.Add(output);
+            if (previous is not null)
+            {
+                owners.Add(previous);
+            }
+
+            if (output is not null && !ReferenceEquals(previous, output))
+            {
+                owners.Add(output);
+            }
+
             owners.Add(storage);
             failure.Data[RetirementDataKey] = new MediaInputOwner([.. owners]);
             return;
@@ -292,15 +327,26 @@ public sealed class PreparedMediaFile : IAsyncDisposable
     /// <exception cref="IOException">Owned storage still cannot be removed.</exception>
     internal void RetryRetiredCleanup()
     {
-        lock (_ownership) DeleteRetiredFile();
+        lock (_ownership)
+        {
+            DeleteRetiredFile();
+        }
     }
 
     /// <summary>Deletes eligible owned storage while the ownership lock is held, marking success only after both deletions.</summary>
     /// <exception cref="IOException">A file or directory deletion fails and remains eligible for retry.</exception>
     private void DeleteRetiredFile()
     {
-        if (!_retired || _leases != 0 || _deleted) return;
-        if (_ownsFile) File.Delete(FilePath);
+        if (!_retired || _leases != 0 || _deleted)
+        {
+            return;
+        }
+
+        if (_ownsFile)
+        {
+            File.Delete(FilePath);
+        }
+
         Directory.Delete(_directory);
         _deleted = true;
     }

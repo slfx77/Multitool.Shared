@@ -88,10 +88,16 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
 
         var bytes = (long)Math.Round(memory * BytesPerGibibyte);
         if (bytes <= 0)
+        {
             throw new ArgumentException($"The option '{MemoryKey}' must select at least one byte.", nameof(bag));
+        }
+
         var deadline = TimeSpan.FromMinutes(timeout);
         if (deadline <= TimeSpan.Zero)
+        {
             throw new ArgumentException($"The option '{TimeoutKey}' must select a positive deadline.", nameof(bag));
+        }
+
         return new BlendWriterOptions(explicitPath, bytes, deadline)
         {
             DeclaredMemory = memoryText,
@@ -110,7 +116,11 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
             [TimeoutKey] = DeclaredTimeout ?? DefaultTimeoutMinutes.ToString(CultureInfo.InvariantCulture)
         };
         var blender = ExplicitBlenderPath ?? executablePath;
-        if (blender is not null) bag[BlenderKey] = blender;
+        if (blender is not null)
+        {
+            bag[BlenderKey] = blender;
+        }
+
         return new ReadOnlyDictionary<string, string>(bag);
     }
 
@@ -121,7 +131,10 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
     private static string NormalizePath(string value)
     {
         if (string.IsNullOrWhiteSpace(value) || !Path.IsPathFullyQualified(value))
+        {
             throw new ArgumentException($"The option '{BlenderKey}' must be a fully qualified path.", nameof(value));
+        }
+
         try
         {
             return Path.GetFullPath(value);
@@ -143,10 +156,13 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
     {
         if (!double.TryParse(value, NumberStyle, CultureInfo.InvariantCulture, out var parsed) ||
             !double.IsFinite(parsed) || parsed <= 0 || parsed > maximum)
+        {
             throw new ArgumentException(
                 FormattableString.Invariant(
                     $"The option '{key}' must be a decimal number greater than zero and at most {maximum}."),
                 nameof(value));
+        }
+
         return parsed;
     }
 }

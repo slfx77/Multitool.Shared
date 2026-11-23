@@ -32,6 +32,7 @@ public sealed class ObservedBrowserLease : IAsyncDisposable
             {
                 return new ValueTask(_release);
             }
+
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _release = completion.Task;
         }
@@ -52,6 +53,7 @@ public sealed class ObservedBrowserLease : IAsyncDisposable
                 _releaseObserved = true;
                 _trace?.Invoke("native-source-released", new { sourceGeneration = _lease.Snapshot.Generation });
             }
+
             completion.TrySetResult();
         }
         catch (Exception exception)

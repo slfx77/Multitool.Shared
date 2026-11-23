@@ -88,7 +88,10 @@ public sealed class SceneGranny2DomainArithmeticTests
         Assert.Throws<ArgumentException>(() => Value.FromStoredRange(Bound.Exact(double.Epsilon)));
     }
 
-    /// <summary>Stored metadata retains zero signs and permits actual Float32 subnormals without treating them as binary64 failures.</summary>
+    /// <summary>
+    ///     Stored metadata retains zero signs and permits actual Float32 subnormals without treating them as binary64
+    ///     failures.
+    /// </summary>
     [Fact]
     public void StoredGridsAndSignedZerosPreserveOriginalFormats()
     {
@@ -97,9 +100,9 @@ public sealed class SceneGranny2DomainArithmeticTests
         Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(values.Low));
         Assert.Equal(0L, BitConverter.DoubleToInt64Bits(values.High));
         var stored = SceneGranny2DomainArithmetic.Store(Value.Exact(float.Epsilon));
-        Assert.Equal((double)float.Epsilon, stored.Low);
+        Assert.Equal(float.Epsilon, stored.Low);
         Assert.Equal(-149, stored.QuantumExponent);
-        Assert.Equal((double)float.Epsilon, Value.FromStoredRange(stored.Range).Low);
+        Assert.Equal(float.Epsilon, Value.FromStoredRange(stored.Range).Low);
         Assert.Throws<ArgumentOutOfRangeException>(() => Value.Exact(double.NaN));
         Assert.Throws<ArgumentOutOfRangeException>(() => Value.StoredRange(1, 0));
     }

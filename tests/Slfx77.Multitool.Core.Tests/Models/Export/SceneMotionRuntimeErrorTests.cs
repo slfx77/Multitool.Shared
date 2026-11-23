@@ -28,8 +28,10 @@ public sealed class SceneMotionRuntimeErrorTests
         AssertReferenceBits(original, phase[12]);
         Assert.InRange(phase[12].Error, .75, .750000000001);
         foreach (var reference in new[] { 10d, 10.5, 11 })
-            foreach (var stored in new[] { 10.25, 10.5 })
-                Assert.InRange(Math.Abs(stored - reference), 0, phase[12].Error);
+        foreach (var stored in new[] { 10.25, 10.5 })
+        {
+            Assert.InRange(Math.Abs(stored - reference), 0, phase[12].Error);
+        }
     }
 
     /// <summary>The same complete runtime image must not collapse the distinct full, start, or end reference graphs.</summary>
@@ -109,12 +111,14 @@ public sealed class SceneMotionRuntimeErrorTests
             TestContext.Current.CancellationToken);
 
         foreach (var execution in new[] { original, written })
+        {
             for (var phase = 0; phase < 3; phase++)
-                for (var lane = 0; lane < execution[phase].Length; lane++)
-                {
-                    AssertReferenceBits(before[phase][lane], execution[phase][lane]);
-                    Assert.InRange(execution[phase][lane].Error, 0, 1e-12);
-                }
+            for (var lane = 0; lane < execution[phase].Length; lane++)
+            {
+                AssertReferenceBits(before[phase][lane], execution[phase][lane]);
+                Assert.InRange(execution[phase][lane].Error, 0, 1e-12);
+            }
+        }
 
         int[] indices = [1, 0, 1, 0];
         byte[] rawWeights = [255, 0, 0, 0];
@@ -129,27 +133,33 @@ public sealed class SceneMotionRuntimeErrorTests
         var actualSource = SceneGranny2SkinMath.TransformPosition(point, indices, rawWeights, matrices,
             TestContext.Current.CancellationToken);
         var actualWritten = Vector3.Transform(point, matrices[1]);
-        Assert.InRange((double)Vector3.Distance(actualSource, actualWritten), 0, refined);
+        Assert.InRange(Vector3.Distance(actualSource, actualWritten), 0, refined);
     }
 
     /// <summary>Creates independent full, start, and end arrays for the same literal constant joint palettes.</summary>
     /// <param name="matrices">Complete stored matrices shared by both synthetic executions.</param>
     /// <param name="error">Conservative independent error on each non-border matrix lane.</param>
     /// <returns>Three exclusively owned arrays suitable for the motion constructor.</returns>
-    private static Node[][] Phases(Matrix4x4[] matrices, double error) =>
-    [
-        matrices.SelectMany(matrix => MatrixNodes(matrix, error)).ToArray(),
-        matrices.SelectMany(matrix => MatrixNodes(matrix, error)).ToArray(),
-        matrices.SelectMany(matrix => MatrixNodes(matrix, error)).ToArray()
-    ];
+    private static Node[][] Phases(Matrix4x4[] matrices, double error)
+    {
+        return
+        [
+            matrices.SelectMany(matrix => MatrixNodes(matrix, error)).ToArray(),
+            matrices.SelectMany(matrix => MatrixNodes(matrix, error)).ToArray(),
+            matrices.SelectMany(matrix => MatrixNodes(matrix, error)).ToArray()
+        ];
+    }
 
     /// <summary>Preserves a matrix's exact affine border while assigning conservative error to its remaining lanes.</summary>
     /// <param name="matrix">The independently known stored constant matrix.</param>
     /// <param name="error">The admitted runtime uncertainty for non-border lanes.</param>
     /// <returns>Sixteen constant smooth references with zero derivatives.</returns>
-    private static Node[] MatrixNodes(Matrix4x4 matrix, double error) =>
-        SceneAffineMatrixEnvelope.FromMatrix(matrix).Components
-            .Select((value, lane) => new Node(value, Bound.Exact(0), Bound.Exact(0), (lane & 3) == 3 ? 0 : error)).ToArray();
+    private static Node[] MatrixNodes(Matrix4x4 matrix, double error)
+    {
+        return SceneAffineMatrixEnvelope.FromMatrix(matrix).Components
+            .Select((value, lane) => new Node(value, Bound.Exact(0), Bound.Exact(0), (lane & 3) == 3 ? 0 : error))
+            .ToArray();
+    }
 
     /// <summary>Requires complete rollback, including the error bits of nonfinite optional evidence.</summary>
     /// <param name="expected">The original array captured before attempting contraction.</param>
@@ -160,7 +170,8 @@ public sealed class SceneMotionRuntimeErrorTests
         for (var lane = 0; lane < expected.Length; lane++)
         {
             AssertReferenceBits(expected[lane], actual[lane]);
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Error), BitConverter.DoubleToInt64Bits(actual[lane].Error));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Error),
+                BitConverter.DoubleToInt64Bits(actual[lane].Error));
         }
     }
 
@@ -175,7 +186,8 @@ public sealed class SceneMotionRuntimeErrorTests
     }
 
     /// <summary>Requires exact retention of both endpoints of one ideal interval.</summary>
-    /// <param name="expected">Original bounds.</param><param name="actual">Returned bounds.</param>
+    /// <param name="expected">Original bounds.</param>
+    /// <param name="actual">Returned bounds.</param>
     private static void AssertIntervalBits(Bound expected, Bound actual)
     {
         Assert.Equal(BitConverter.DoubleToInt64Bits(expected.Low), BitConverter.DoubleToInt64Bits(actual.Low));

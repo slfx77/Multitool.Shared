@@ -22,9 +22,9 @@ public sealed class BlendStoredNormalBoundsTests
         {
             var pair = squares[(last + 1) % 3] + squares[(last + 2) % 3];
             var length = MathF.Sqrt(pair + squares[last]);
-            Assert.InRange((double)(normal.X / length), result[0].Low, result[0].High);
-            Assert.InRange((double)(normal.Y / length), result[1].Low, result[1].High);
-            Assert.InRange((double)(normal.Z / length), result[2].Low, result[2].High);
+            Assert.InRange(normal.X / length, result[0].Low, result[0].High);
+            Assert.InRange(normal.Y / length, result[1].Low, result[1].High);
+            Assert.InRange(normal.Z / length, result[2].Low, result[2].High);
         }
     }
 
@@ -34,7 +34,11 @@ public sealed class BlendStoredNormalBoundsTests
     {
         var result = new SceneClockInterval[3];
         BlendStoredNormalBounds.Enclose(Vector3.Zero, result, TestContext.Current.CancellationToken);
-        Assert.All(result, component => { Assert.Equal(0, component.Low); Assert.Equal(0, component.High); });
+        Assert.All(result, component =>
+        {
+            Assert.Equal(0, component.Low);
+            Assert.Equal(0, component.High);
+        });
     }
 
     /// <summary>Subnormal square flushing can select different branches and must not invent one normalized value.</summary>
@@ -63,7 +67,8 @@ public sealed class BlendStoredNormalBoundsTests
     {
         var token = new CancellationToken(true);
         var result = new[] { SceneClockInterval.Exact(7), SceneClockInterval.Exact(7), SceneClockInterval.Exact(7) };
-        var error = Assert.Throws<OperationCanceledException>(() => BlendStoredNormalBounds.Enclose(Vector3.UnitZ, result, token));
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            BlendStoredNormalBounds.Enclose(Vector3.UnitZ, result, token));
         Assert.Equal(token, error.CancellationToken);
         Assert.All(result, component => Assert.Equal(7, component.Low));
     }

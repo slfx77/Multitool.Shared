@@ -8,8 +8,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <Style x:Key="ScanSummaryDialogStyle" TargetType="ContentDialog"
-                   BasedOn="{StaticResource MultitoolContentDialogStyle}" />
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid RowSpacing="12">
@@ -51,12 +49,12 @@
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="dialogs:ScanSummaryEntry">
                     <StackPanel Spacing="4"
-                                AutomationProperties.Name="{x:Bind Metadata, Mode=OneTime}"
-                                ToolTipService.ToolTip="{x:Bind Metadata, Mode=OneTime}">
-                        <TextBlock Text="{x:Bind FileName, Mode=OneTime}"
+                                AutomationProperties.Name="{x:Bind Metadata}"
+                                ToolTipService.ToolTip="{x:Bind Metadata}">
+                        <TextBlock Text="{x:Bind FileName}"
                                    Style="{StaticResource BodyTextBlockStyle}"
                                    FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="{x:Bind Reason, Mode=OneTime}"
+                        <TextBlock Text="{x:Bind Reason}"
                                    Style="{StaticResource BodyTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextWrapping="Wrap" />

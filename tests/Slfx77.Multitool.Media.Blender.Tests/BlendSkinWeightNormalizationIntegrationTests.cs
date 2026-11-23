@@ -174,14 +174,21 @@ public sealed class BlendSkinWeightNormalizationIntegrationTests
         var storedWeights = root.GetProperty("weights").EnumerateArray().ToArray();
         Assert.Equal(Lanes.Length, storedWeights.Length);
         for (var vertex = 0; vertex < Lanes.Length; vertex++)
+        {
             Assert.Equal(Lanes[vertex].Select(static lane => lane.Weight),
                 storedWeights[vertex].EnumerateArray().Select(static pair => pair[1].GetSingle()));
+        }
+
         // Both bones rest at identity, so a pose location is an armature-space translation.
         foreach (var rest in root.GetProperty("rests").EnumerateArray())
+        {
             for (var row = 0; row < 4; row++)
             for (var column = 0; column < 4; column++)
+            {
                 Assert.InRange(rest[row][column].GetDouble(), (row == column ? 1 : 0) - 1e-6,
                     (row == column ? 1 : 0) + 1e-6);
+            }
+        }
 
         // The Core evaluator samples the same scene with each vertex's weights divided by its sum: N = D / s.
         var evaluator = new ScenePoseEvaluator(OracleDocument(), token);
@@ -196,7 +203,11 @@ public sealed class BlendSkinWeightNormalizationIntegrationTests
         for (var vertex = 0; vertex < Positions.Length; vertex++)
         {
             double sum = 0;
-            foreach (var lane in Lanes[vertex]) sum += lane.Weight;
+            foreach (var lane in Lanes[vertex])
+            {
+                sum += lane.Weight;
+            }
+
             var stored = (float)sum * normalized[vertex];
             var blended = Positions[vertex] + (float)sum * (normalized[vertex] - Positions[vertex]);
             var toNormalized = Vector3.Distance(actual[vertex], normalized[vertex]);
@@ -276,7 +287,10 @@ public sealed class BlendSkinWeightNormalizationIntegrationTests
                 Assert.True(toStored <= stored.Length() * bound + 5e-5,
                     FormattableString.Invariant(
                         $"t={SampleTimes[index]}, v{vertex}: {toStored:G9} exceeds the reported relative bound {bound:R} of |D| = {stored.Length():R}."));
-                if (vertex == 0) smallestBoundaryShift = Math.Min(smallestBoundaryShift, toStored);
+                if (vertex == 0)
+                {
+                    smallestBoundaryShift = Math.Min(smallestBoundaryShift, toStored);
+                }
             }
         }
 
@@ -308,8 +322,15 @@ public sealed class BlendSkinWeightNormalizationIntegrationTests
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
         foreach (var argument in new[] { "--background", "--factory-startup", "--python-exit-code", "1", "--python" })
+        {
             start.ArgumentList.Add(argument);
-        foreach (var argument in scriptArguments) start.ArgumentList.Add(argument);
+        }
+
+        foreach (var argument in scriptArguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: name)
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -329,7 +350,11 @@ public sealed class BlendSkinWeightNormalizationIntegrationTests
         foreach (var vertex in Lanes)
         {
             double sum = 0;
-            foreach (var lane in vertex) sum += lane.Weight;
+            foreach (var lane in vertex)
+            {
+                sum += lane.Weight;
+            }
+
             for (var bone = 0; bone < 2; bone++)
             {
                 joints.Add(bone);

@@ -50,7 +50,11 @@ internal sealed class MapGridRenderer : IDisposable
     {
         _lines?.Dispose();
         _lines = null;
-        foreach (var layout in _labels.Values) layout.Dispose();
+        foreach (var layout in _labels.Values)
+        {
+            layout.Dispose();
+        }
+
         _labels.Clear();
         _labelFormat?.Dispose();
         _labelFormat = null;
@@ -68,7 +72,11 @@ internal sealed class MapGridRenderer : IDisposable
         if (!TryRange(topLeft.X, bottomRight.X, view.Center.X, grid.Origin.X, grid.CellWidth, out var firstColumn,
                 out var lastColumn) ||
             !TryRange(topLeft.Y, bottomRight.Y, view.Center.Y, grid.Origin.Y, grid.CellHeight, out var firstLine,
-                out var lastLine)) return;
+                out var lastLine))
+        {
+            return;
+        }
+
         var key = (grid, firstColumn, lastColumn, firstLine, lastLine);
         if (_lines is null || _linesKey != key)
         {
@@ -89,7 +97,9 @@ internal sealed class MapGridRenderer : IDisposable
         drawing.Transform = previous;
         if (scale > grid.LabelMinimumScale && grid.CellWidth * scale >= MinimumLabeledCellSize &&
             grid.CellHeight * scale >= MinimumLabeledCellSize)
+        {
             DrawLabels(device, drawing, grid, view, (firstColumn, lastColumn, firstLine, lastLine));
+        }
     }
 
     /// <summary>Finds the visible line indices along one axis, padded by one cell and bounded around the view center.</summary>
@@ -109,11 +119,19 @@ internal sealed class MapGridRenderer : IDisposable
         var middle = Math.Floor((center - origin) / cell);
         const double limit = int.MaxValue;
         first = last = 0;
-        if (!(low >= -limit && high <= limit && middle >= -limit && middle <= limit)) return false;
+        if (!(low >= -limit && high <= limit && middle >= -limit && middle <= limit))
+        {
+            return false;
+        }
+
         first = (long)low;
         last = (long)high;
         const long half = MaximumLinesPerAxis / 2;
-        if (last - first + 1 <= MaximumLinesPerAxis) return true;
+        if (last - first + 1 <= MaximumLinesPerAxis)
+        {
+            return true;
+        }
+
         first = Math.Max(first, (long)middle - half);
         last = Math.Min(last, (long)middle + half);
         return last > first;
@@ -197,10 +215,18 @@ internal sealed class MapGridRenderer : IDisposable
     /// <returns>The layout, owned by this renderer.</returns>
     private CanvasTextLayout GetLayout(CanvasDevice device, MapGridCell cell)
     {
-        if (_labels.TryGetValue(cell, out var layout)) return layout;
+        if (_labels.TryGetValue(cell, out var layout))
+        {
+            return layout;
+        }
+
         if (_labels.Count >= MaximumCachedLabels)
         {
-            foreach (var cached in _labels.Values) cached.Dispose();
+            foreach (var cached in _labels.Values)
+            {
+                cached.Dispose();
+            }
+
             _labels.Clear();
         }
 

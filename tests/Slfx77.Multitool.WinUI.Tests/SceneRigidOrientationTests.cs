@@ -42,7 +42,10 @@ public sealed class SceneRigidOrientationTests
     {
         foreach (var row in values)
         foreach (var value in row)
+        {
             Assert.True(Math.Abs(value) < 1 << 24, "Entries must stay exactly representable in Float32.");
+        }
+
         return new Matrix4x4(
             values[0][0], values[0][1], values[0][2], 0,
             values[1][0], values[1][1], values[1][2], 0,
@@ -57,7 +60,10 @@ public sealed class SceneRigidOrientationTests
         for (var row = 0; row < 3; row++)
         for (var column = 0; column < 3; column++)
         for (var inner = 0; inner < 3; inner++)
+        {
             result[row][column] += left[row][inner] * right[inner][column];
+        }
+
         return result;
     }
 
@@ -112,7 +118,10 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(0, SceneRigidOrientation.GetSign(Linear([[0, 0, 0], [0, 0, 0], [0, 0, 0]])));
     }
 
-    /// <summary>Diagonal scaling agrees with the independent integer determinant sign for preserved orientation and reflections.</summary>
+    /// <summary>
+    ///     Diagonal scaling agrees with the independent integer determinant sign for preserved orientation and
+    ///     reflections.
+    /// </summary>
     /// <param name="x">Scale along X.</param>
     /// <param name="y">Scale along Y.</param>
     /// <param name="z">Scale along Z.</param>
@@ -171,7 +180,10 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(-1, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
-    /// <summary>Four hundred seeded integer transforms agree with an independent BigInteger oracle and cover both orientations.</summary>
+    /// <summary>
+    ///     Four hundred seeded integer transforms agree with an independent BigInteger oracle and cover both
+    ///     orientations.
+    /// </summary>
     [Fact]
     public void AgreesWithExactArithmeticAcrossManyLargeIntegerTransforms()
     {
@@ -182,7 +194,10 @@ public sealed class SceneRigidOrientationTests
             var values = new[] { new long[3], new long[3], new long[3] };
             for (var row = 0; row < 3; row++)
             for (var column = 0; column < 3; column++)
+            {
                 values[row][column] = random.Next(-(1 << 20), 1 << 20);
+            }
+
             var expected = ExactSign(values);
             checkedSigns.Add(expected);
             Assert.Equal(expected, SceneRigidOrientation.GetSign(Linear(values)));

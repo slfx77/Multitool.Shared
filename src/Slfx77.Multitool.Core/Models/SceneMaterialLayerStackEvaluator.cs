@@ -68,7 +68,9 @@ public static class SceneMaterialLayerStackEvaluator
             var layer = Layer(stack, blend.LayerIndex, layers, sample, vertex);
             var weight = MaskWeight(blend.Mask, sample, vertex);
             for (var channel = 0; channel < blend.Channels.Count; channel++)
+            {
                 Apply(blend.Channels[channel], accumulated, layer, weight);
+            }
         }
 
         var coverage = accumulated[OpacityIndex];
@@ -152,8 +154,10 @@ public static class SceneMaterialLayerStackEvaluator
     {
         var count = stack.Layers.Count;
         if (stack.Blends.Any(blend => blend.LayerIndex >= count) || stack.Opacity?.SourceLayer >= count)
+        {
             throw new ArgumentException("A blend or the coverage declaration names a layer the stack lacks.",
                 nameof(stack));
+        }
     }
 
     /// <summary>Evaluates one layer's surface once and caches it.</summary>
@@ -181,7 +185,11 @@ public static class SceneMaterialLayerStackEvaluator
         for (var index = 0; index < layer.Inputs.Count; index++)
         {
             var input = layer.Inputs[index];
-            if (input.Role == SceneMaterialLayerInputRole.Other) continue;
+            if (input.Role == SceneMaterialLayerInputRole.Other)
+            {
+                continue;
+            }
+
             var value = Value(input.Sample, sample);
             if (input.Role == SceneMaterialLayerInputRole.Normal)
             {
@@ -193,7 +201,10 @@ public static class SceneMaterialLayerStackEvaluator
             }
 
             if (input.Role == SceneMaterialLayerInputRole.BaseColor && layer.Tint is { } tint)
+            {
                 Tint(value, tint, vertex);
+            }
+
             var weight = input.Mask is { } mask ? MaskWeight(mask, sample, vertex) : 1;
             Store(input.Role, value, weight, surface);
         }
@@ -213,12 +224,18 @@ public static class SceneMaterialLayerStackEvaluator
         {
             case SceneMaterialLayerInputRole.BaseColor:
                 for (var component = 0; component < 3; component++)
+                {
                     surface[BaseColorIndex + component] = value[component] * weight;
+                }
+
                 surface[BaseColorIndex + 3] = value[3];
                 return;
             case SceneMaterialLayerInputRole.Emissive:
                 for (var component = 0; component < 3; component++)
+                {
                     surface[EmissiveIndex + component] = value[component] * weight;
+                }
+
                 return;
             default:
                 surface[ScalarIndex(role)] = value[0] * weight;
@@ -251,7 +268,7 @@ public static class SceneMaterialLayerStackEvaluator
     private static void Tint(double[] value, SceneMaterialLayerTint tint,
         Func<SceneVertexAttributeSelection, Vector4> vertex)
     {
-        double[] color = tint.VertexColor is { } selection
+        var color = tint.VertexColor is { } selection
             ? Selection(selection, vertex)
             : [tint.Color.X, tint.Color.Y, tint.Color.Z, tint.Color.W];
         for (var component = 0; component < 3; component++)
@@ -269,7 +286,11 @@ public static class SceneMaterialLayerStackEvaluator
     private static double[] Value(SceneMaterialLayerSample declaration,
         Func<SceneMaterialLayerSample, Vector4> sample)
     {
-        if (declaration.Swizzle is not { } swizzle) return ConstantValue(declaration);
+        if (declaration.Swizzle is not { } swizzle)
+        {
+            return ConstantValue(declaration);
+        }
+
         var texel = swizzle.Evaluate(sample(declaration));
         return [texel.X, texel.Y, texel.Z, texel.W];
     }
@@ -288,7 +309,9 @@ public static class SceneMaterialLayerStackEvaluator
         {
             lanes[lane] = selection.Lane(interpolated, lane);
             if (!double.IsFinite(lanes[lane]))
+            {
                 throw new ArgumentOutOfRangeException(nameof(vertex), "A selected vertex component is nonfinite.");
+            }
         }
 
         return lanes;
@@ -358,7 +381,9 @@ public static class SceneMaterialLayerStackEvaluator
         }
 
         if (blend.Channel == SceneMaterialLayerChannel.Normal)
+        {
             accumulated[NormalIndex + 2] = ReconstructZ(accumulated[NormalIndex], accumulated[NormalIndex + 1]);
+        }
     }
 
     /// <summary>The surface slots a scalar operator changes for a channel.</summary>
@@ -450,7 +475,10 @@ public static class SceneMaterialLayerStackEvaluator
     {
         var length = Math.Sqrt(x * x + y * y + z * z);
         if (!double.IsFinite(length) || length <= 0)
+        {
             throw new InvalidDataException("Reoriented normal blending met a zero or nonfinite vector.");
+        }
+
         return (x / length, y / length, z / length);
     }
 
@@ -480,7 +508,10 @@ public static class SceneMaterialLayerStackEvaluator
     private static float ToFinite(double value)
     {
         if (!double.IsFinite(value))
+        {
             throw new InvalidDataException("The layer stack produced a nonfinite component.");
+        }
+
         return SceneBlendTerm.ToSingle(value);
     }
 }

@@ -47,7 +47,10 @@ public sealed class BlendNativeSingletonSampleTests
         Assert.False(absent.Enclose(.25f, .25f, token).HasAbsentNativeSample);
     }
 
-    /// <summary>Present and missing points in dense candidates charge local searches without retrieving whole cached key lists.</summary>
+    /// <summary>
+    ///     Present and missing points in dense candidates charge local searches without retrieving whole cached key
+    ///     lists.
+    /// </summary>
     [Fact]
     public void DenseSingletonMembershipKeepsPersistentQueryWorkLocal()
     {
@@ -62,6 +65,7 @@ public sealed class BlendNativeSingletonSampleTests
             var candidate = preparation.RefineGranny2(curve, extra, token);
             Assert.True(candidate.Samples.Times.Count >= 1025);
         }
+
         var charged = 0;
         var phase = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1,
             count => charged += count, 0, token);
@@ -86,13 +90,21 @@ public sealed class BlendNativeSingletonSampleTests
             new SceneGrannyCurve(1, 3, Times, Positions), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
         return new ModelDocument("fixture", "singleton native membership", [new SceneDefinition("scene", Nodes)],
-            [new SceneNode("first", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)),
+            [
+                new SceneNode("first", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                    SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)),
                 new SceneNode("second", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                    SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))], [],
-            animations: [new SceneAnimation("active", [], matrixTracks: [new SceneMatrixTrack(0, native),
-                new SceneMatrixTrack(1, native)], durationSeconds: 1),
-                new SceneAnimation("absent", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])],
+                    SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))
+            ], [],
+            animations:
+            [
+                new SceneAnimation("active", [], matrixTracks:
+                [
+                    new SceneMatrixTrack(0, native),
+                    new SceneMatrixTrack(1, native)
+                ], durationSeconds: 1),
+                new SceneAnimation("absent", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 }

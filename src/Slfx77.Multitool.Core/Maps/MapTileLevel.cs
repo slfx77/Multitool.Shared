@@ -28,18 +28,35 @@ public sealed class MapTileLevel
         int firstColumn, int firstRow, int columnCount, int rowCount)
     {
         MapValidation.Point(origin, nameof(origin));
-        if (!double.IsFinite(tileWidth) || tileWidth <= 0) throw new ArgumentOutOfRangeException(nameof(tileWidth));
+        if (!double.IsFinite(tileWidth) || tileWidth <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(tileWidth));
+        }
+
         if (!double.IsFinite(tileHeight) || tileHeight <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(tileHeight));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pixelHeight);
         if ((long)pixelWidth * pixelHeight > MapLimits.MaximumRasterBytes / 4)
+        {
             throw new ArgumentOutOfRangeException(nameof(pixelHeight), "One tile exceeds the map raster byte limit.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columnCount);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rowCount);
         if ((long)firstColumn + columnCount - 1 > int.MaxValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(columnCount));
-        if ((long)firstRow + rowCount - 1 > int.MaxValue) throw new ArgumentOutOfRangeException(nameof(rowCount));
+        }
+
+        if ((long)firstRow + rowCount - 1 > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rowCount));
+        }
+
         Origin = origin;
         TileWidth = tileWidth;
         TileHeight = tileHeight;
@@ -98,8 +115,12 @@ public sealed class MapTileLevel
     /// <exception cref="ArgumentOutOfRangeException">The tile is outside the range or its edges are not representable.</exception>
     public MapRectangle GetTileBounds(int column, int row)
     {
-        if (!Contains(column, row)) throw new ArgumentOutOfRangeException(nameof(column));
-        return new MapRectangle(Origin.X + (double)column * TileWidth, Origin.Y + (double)row * TileHeight,
+        if (!Contains(column, row))
+        {
+            throw new ArgumentOutOfRangeException(nameof(column));
+        }
+
+        return new MapRectangle(Origin.X + column * TileWidth, Origin.Y + row * TileHeight,
             TileWidth, TileHeight);
     }
 
@@ -118,7 +139,11 @@ public sealed class MapTileLevel
         var highColumn = Math.Min(Math.Floor((area.Right - Origin.X) / TileWidth), FirstColumn + (ColumnCount - 1.0));
         var lowRow = Math.Max(Math.Floor((area.Y - Origin.Y) / TileHeight), FirstRow);
         var highRow = Math.Min(Math.Floor((area.Bottom - Origin.Y) / TileHeight), FirstRow + (RowCount - 1.0));
-        if (!(lowColumn <= highColumn && lowRow <= highRow)) return false;
+        if (!(lowColumn <= highColumn && lowRow <= highRow))
+        {
+            return false;
+        }
+
         first = new MapGridCell((int)lowColumn, (int)lowRow);
         last = new MapGridCell((int)highColumn, (int)highRow);
         return true;
@@ -136,18 +161,31 @@ public sealed class MapTileLevel
     public static int SelectCoveringLevel(IReadOnlyList<MapTileLevel> levels, double pixelsPerMapUnit)
     {
         ArgumentNullException.ThrowIfNull(levels);
-        if (levels.Count == 0) throw new ArgumentException("A tiled raster needs at least one level.", nameof(levels));
+        if (levels.Count == 0)
+        {
+            throw new ArgumentException("A tiled raster needs at least one level.", nameof(levels));
+        }
+
         if (double.IsNaN(pixelsPerMapUnit) || pixelsPerMapUnit < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(pixelsPerMapUnit));
+        }
+
         var covering = -1;
         var densest = -1;
         for (var index = 0; index < levels.Count; index++)
         {
             var level = levels[index] ?? throw new ArgumentException("A tile level cannot be null.", nameof(levels));
             var density = level.PixelsPerMapUnit;
-            if (densest < 0 || density > levels[densest].PixelsPerMapUnit) densest = index;
+            if (densest < 0 || density > levels[densest].PixelsPerMapUnit)
+            {
+                densest = index;
+            }
+
             if (density >= pixelsPerMapUnit && (covering < 0 || density < levels[covering].PixelsPerMapUnit))
+            {
                 covering = index;
+            }
         }
 
         return covering >= 0 ? covering : densest;

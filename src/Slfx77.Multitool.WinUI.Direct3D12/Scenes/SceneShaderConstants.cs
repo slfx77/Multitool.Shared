@@ -93,7 +93,10 @@ internal readonly struct SceneShaderConstants
     {
         var normalMode = 0;
         if (material?.ClearcoatNormalTexture is not null)
+        {
             normalMode = primitive.NormalMode == SceneNormalMode.Flat || primitive.Tangents is null ? 2 : 1;
+        }
+
         return new Vector4(material?.ClearcoatFactor ?? 0, material?.ClearcoatRoughnessFactor ?? 0,
             material?.ClearcoatNormalScale ?? 1, normalMode);
     }

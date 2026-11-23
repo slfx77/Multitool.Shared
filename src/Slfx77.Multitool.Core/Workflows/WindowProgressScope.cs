@@ -24,28 +24,47 @@ public sealed class WindowProgressScope : IDisposable, IProgress<double>
 
     /// <summary>Gets or sets retirement under the owning registry's lock.</summary>
     internal bool Retired { get; set; }
+
     /// <summary>Gets or sets the fraction in thousandths under the owning registry's lock.</summary>
     internal int Permille { get; set; }
+
     /// <summary>Gets or sets the original label under the owning registry's lock.</summary>
     internal string Label { get; set; }
+
     /// <summary>Gets or sets the immutable resource label under the owning registry's lock, or null for raw text.</summary>
     internal DocumentText? LabelResource { get; set; }
+
     /// <summary>Gets or sets the phase under the owning registry's lock.</summary>
     internal bool Indeterminate { get; set; }
 
+    /// <summary>Removes only this scope; repeated retirement and later updates cannot revive it.</summary>
+    public void Dispose()
+    {
+        Interlocked.Exchange(ref _owner, null)?.Remove(this);
+    }
+
     /// <summary>Reports the original fraction, allowing decreases and preserving thousandth precision.</summary>
     /// <param name="value">The fraction; NaN displays zero, and infinities clamp to the zero-to-one range.</param>
-    public void Report(double value) => Volatile.Read(ref _owner)?.Report(this, value);
+    public void Report(double value)
+    {
+        Volatile.Read(ref _owner)?.Report(this, value);
+    }
 
     /// <summary>Reports a current count and its possibly growing total without enforcing monotonic progress.</summary>
     /// <param name="current">The original completed count.</param>
     /// <param name="total">The current total; zero or a negative total displays zero progress.</param>
-    public void Report(int current, int total) => Report(total <= 0 ? 0.0 : (double)current / total);
+    public void Report(int current, int total)
+    {
+        Report(total <= 0 ? 0.0 : (double)current / total);
+    }
 
     /// <summary>Changes the original raw label and relinquishes localization without changing order or fraction.</summary>
     /// <param name="label">The caller's captured or newly localized label.</param>
     /// <exception cref="ArgumentNullException">The label is null.</exception>
-    public void SetLabel(string label) => Volatile.Read(ref _owner)?.SetLabel(this, label);
+    public void SetLabel(string label)
+    {
+        Volatile.Read(ref _owner)?.SetLabel(this, label);
+    }
 
     /// <summary>Retains a resource label for live language changes without changing scope order or fraction.</summary>
     /// <param name="key">The nonblank invariant resource key.</param>
@@ -54,15 +73,17 @@ public sealed class WindowProgressScope : IDisposable, IProgress<double>
     /// <exception cref="ArgumentNullException">The key or argument array is null.</exception>
     /// <exception cref="ArgumentException">The resource key or bounded immutable arguments are invalid.</exception>
     /// <exception cref="InvalidOperationException">The active window has not configured its display language.</exception>
-    public void SetLabelResource(string key, params object?[] arguments) =>
+    public void SetLabelResource(string key, params object?[] arguments)
+    {
         Volatile.Read(ref _owner)?.SetLabelResource(this, key, arguments);
+    }
 
     /// <summary>Changes between determinate and indeterminate display without resetting progress.</summary>
     /// <param name="indeterminate">Whether a measurable total is currently unavailable.</param>
-    public void SetIndeterminate(bool indeterminate) => Volatile.Read(ref _owner)?.SetIndeterminate(this, indeterminate);
-
-    /// <summary>Removes only this scope; repeated retirement and later updates cannot revive it.</summary>
-    public void Dispose() => Interlocked.Exchange(ref _owner, null)?.Remove(this);
+    public void SetIndeterminate(bool indeterminate)
+    {
+        Volatile.Read(ref _owner)?.SetIndeterminate(this, indeterminate);
+    }
 
     /// <summary>Releases the borrowed owner when window retirement invalidates every display scope.</summary>
     internal void Detach()

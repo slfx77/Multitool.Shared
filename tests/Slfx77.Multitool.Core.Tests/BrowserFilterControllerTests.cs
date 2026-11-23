@@ -20,7 +20,11 @@ public sealed class BrowserFilterControllerTests
         var visited = 0;
         controller.ReplaceItems(source.Select(item =>
         {
-            if (++visited > 2) throw new InvalidOperationException("Source enumerated again.");
+            if (++visited > 2)
+            {
+                throw new InvalidOperationException("Source enumerated again.");
+            }
+
             return item;
         }));
         source.Clear();
@@ -133,8 +137,11 @@ public sealed class BrowserFilterControllerTests
         controller.ReplaceItems([second, first]);
         Assert.Same(second, controller.VisibleItems[0]);
         Assert.Same(first, controller.VisibleItems[1]);
-        Assert.Equal(new[] { NotifyCollectionChangedAction.Replace, NotifyCollectionChangedAction.Reset,
-            NotifyCollectionChangedAction.Reset }, notifications);
+        Assert.Equal(new[]
+        {
+            NotifyCollectionChangedAction.Replace, NotifyCollectionChangedAction.Reset,
+            NotifyCollectionChangedAction.Reset
+        }, notifications);
     }
 
     /// <summary>Hiding and revealing an item leaves external preview focus, checks and resource ownership intact.</summary>
@@ -354,7 +361,10 @@ public sealed class BrowserFilterControllerTests
         var failure = new InvalidDataException("property observer failed");
         PropertyChangedEventHandler changed = (_, args) =>
         {
-            if (args.PropertyName == property) throw failure;
+            if (args.PropertyName == property)
+            {
+                throw failure;
+            }
         };
         var resets = 0;
         ((INotifyPropertyChanged)controller.VisibleItems).PropertyChanged += changed;

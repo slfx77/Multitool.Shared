@@ -32,8 +32,10 @@ public sealed class SceneGlbWorldCompositionTests
             Assert.Equal("GRANNY1_PC53", entry.GetProperty("worldComposition").GetString());
             Assert.Equal(rawMatrix, entry.TryGetProperty("matrix", out _));
         }
+
         var imported = SceneGlbImporter.Read(bytes, "first", cancellationToken: TestContext.Current.CancellationToken);
-        var second = SceneGlbImporter.Read(Encode(imported), "second", cancellationToken: TestContext.Current.CancellationToken);
+        var second = SceneGlbImporter.Read(Encode(imported), "second",
+            cancellationToken: TestContext.Current.CancellationToken);
         foreach (var actual in new[] { imported, second })
         {
             Assert.Empty(actual.Animations);
@@ -52,8 +54,11 @@ public sealed class SceneGlbWorldCompositionTests
         var source = Scene(true, SceneWorldComposition.Standard);
         var bytes = Encode(source);
         using var json = JsonDocument.Parse(GlbSourceAdmission.JsonChunk(bytes, new SceneGlbImportLimits()));
-        Assert.Equal(1, json.RootElement.GetProperty("extras").GetProperty("multitoolNodeMatrices").GetProperty("version").GetInt32());
-        var imported = SceneGlbImporter.Read(bytes, "ordinary", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(1,
+            json.RootElement.GetProperty("extras").GetProperty("multitoolNodeMatrices").GetProperty("version")
+                .GetInt32());
+        var imported =
+            SceneGlbImporter.Read(bytes, "ordinary", cancellationToken: TestContext.Current.CancellationToken);
         Assert.All(imported.Nodes, node => Assert.Equal(SceneWorldComposition.Standard, node.WorldComposition));
         Assert.Equal(Rest(source), Rest(imported));
     }
@@ -64,7 +69,8 @@ public sealed class SceneGlbWorldCompositionTests
     {
         var source = new ModelDocument("fixture", "raw identity", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", Matrix4x4.Identity) { WorldComposition = SceneWorldComposition.Granny1Pc53 }], []);
-        var imported = SceneGlbImporter.Read(Encode(source), "identity", cancellationToken: TestContext.Current.CancellationToken);
+        var imported = SceneGlbImporter.Read(Encode(source), "identity",
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Null(imported.Nodes[0].LocalTrs);
         Assert.Equal(Matrix4x4.Identity, imported.Nodes[0].LocalTransform);
         Assert.Equal(SceneWorldComposition.Granny1Pc53, imported.Nodes[0].WorldComposition);
@@ -77,7 +83,8 @@ public sealed class SceneGlbWorldCompositionTests
         var source = Scene(false);
         var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(source, GltfExportIntent.InterchangeWithMatrixSidecar,
             TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
-        var imported = SceneGlbImporter.Read(bytes, "sidecar", cancellationToken: TestContext.Current.CancellationToken);
+        var imported =
+            SceneGlbImporter.Read(bytes, "sidecar", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(SceneWorldComposition.Granny1Pc53, imported.Nodes[1].WorldComposition);
         Assert.Equal(Rest(source), Rest(imported));
     }
@@ -111,9 +118,18 @@ public sealed class SceneGlbWorldCompositionTests
         var bytes = GlbImportFixture.Edit(Encode(Scene(false)), root =>
         {
             var protocol = root["extras"]!["multitoolNodeMatrices"]!;
-            if (fault == "version") protocol["version"] = 3;
-            else if (fault == "version-one-policy") protocol["version"] = 1;
-            else protocol["nodes"]![0]!["worldComposition"] = fault == "policy" ? "FUTURE_NATIVE" : "1";
+            if (fault == "version")
+            {
+                protocol["version"] = 3;
+            }
+            else if (fault == "version-one-policy")
+            {
+                protocol["version"] = 1;
+            }
+            else
+            {
+                protocol["nodes"]![0]!["worldComposition"] = fault == "policy" ? "FUTURE_NATIVE" : "1";
+            }
         });
         Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(bytes, fault,
             cancellationToken: TestContext.Current.CancellationToken));
@@ -139,7 +155,8 @@ public sealed class SceneGlbWorldCompositionTests
                 case "node": entry["node"] = 99; break;
                 case "number": entry["worldComposition"] = 1; break;
                 case "empty": entry.AsObject().Remove("worldComposition"); break;
-                case "conflicting-matrix": entry["matrix"] = new JsonArray(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1); break;
+                case "conflicting-matrix":
+                    entry["matrix"] = new JsonArray(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1); break;
             }
         });
         Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, fault,
@@ -157,7 +174,8 @@ public sealed class SceneGlbWorldCompositionTests
         raw.M12 = 3;
         var node = rawMatrix
             ? new SceneNode("same", raw, meshIndex: 0) { WorldComposition = policy }
-            : new SceneNode("same", new SceneTrs(new Vector3(4, 5, 6), Quaternion.Identity, new Vector3(2, 3, 4)), meshIndex: 0)
+            : new SceneNode("same", new SceneTrs(new Vector3(4, 5, 6), Quaternion.Identity, new Vector3(2, 3, 4)),
+                    meshIndex: 0)
                 { WorldComposition = policy };
         return new ModelDocument("fixture", "world policy", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", Matrix4x4.CreateTranslation(2, 3, 4), [1]), node],
@@ -167,9 +185,12 @@ public sealed class SceneGlbWorldCompositionTests
     /// <summary>Uses the actual native graph and binary writer.</summary>
     /// <param name="source">The owned scene.</param>
     /// <returns>An owned native GLB payload.</returns>
-    private static byte[] Encode(ModelDocument source) => GltfExporter.Encode(
-        SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken),
-        TestContext.Current.CancellationToken);
+    private static byte[] Encode(ModelDocument source)
+    {
+        return GltfExporter.Encode(
+            SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Evaluates source and readback through the same actual pose owner without baking rest matrices.</summary>
     /// <param name="source">The source or independently imported scene.</param>

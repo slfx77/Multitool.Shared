@@ -40,7 +40,10 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
         Assert.Equal(outcome, row.Outcome);
         Assert.Equal(reason, row.ReasonCode);
         Assert.Equal(new SceneElementRef(SceneElementKind.Node, 0), row.Target);
-        if (scale > 0) Assert.Null(row.Bounds);
+        if (scale > 0)
+        {
+            Assert.Null(row.Bounds);
+        }
         else if (scale < 0)
         {
             Assert.Equal("degrees", row.Bounds!.Unit);
@@ -187,8 +190,11 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
                 facingEvidence: commonFacingEvidence) { SourceScale = scale }
         }).ToList();
         if (animatedParent)
+        {
             nodes.Insert(0, new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
                 Enumerable.Range(1, nodes.Count)));
+        }
+
         return new ModelDocument("fixture", "source scale",
             [new SceneDefinition("scene", animatedParent ? [0] : Enumerable.Range(0, nodes.Count))],
             nodes, [

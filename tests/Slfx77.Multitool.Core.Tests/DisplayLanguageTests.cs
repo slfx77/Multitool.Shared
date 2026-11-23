@@ -52,7 +52,11 @@ public sealed class DisplayLanguageTests
             calls++;
             if (fail)
             {
-                if (returnsNull) return null!;
+                if (returnsNull)
+                {
+                    return null!;
+                }
+
                 throw new IOException("The catalog could not be read.");
             }
 

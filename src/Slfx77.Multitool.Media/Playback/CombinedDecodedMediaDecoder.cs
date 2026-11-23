@@ -41,13 +41,18 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
         ArgumentNullException.ThrowIfNull(retainedOwners);
         var owners = new HashSet<IAsyncDisposable>(ReferenceEqualityComparer.Instance);
         if (!owners.Add(videoDecoder) || !owners.Add(audioDecoder))
+        {
             throw new ArgumentException("Video and audio require separate exclusively owned decoders.");
+        }
+
         foreach (var owner in retainedOwners)
         {
             ArgumentNullException.ThrowIfNull(owner);
             if (!owners.Add(owner))
+            {
                 throw new ArgumentException("Decoder and prerequisite owners must not be repeated.",
                     nameof(retainedOwners));
+            }
         }
 
         var limits = new DecodedMediaSessionLimits();
@@ -77,6 +82,17 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
 
     /// <summary>The last successfully aligned pair, including either kind disabled by an explicit seek.</summary>
     public DecodedMediaTrackSelection Selection { get; private set; }
+
+    /// <summary>Forwards the selected audio renderer's identity without consuming either child.</summary>
+    /// <param name="cancellationToken">Cancels optional renderer identity inspection.</param>
+    /// <returns>The audio child's complete identity, or null when unavailable or audio is disabled.</returns>
+    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        VerifyReady(cancellationToken);
+        return Selection.AudioTrackId is not null && _audio is IAudioAnalysisIdentityProvider provider
+            ? provider.GetAnalysisIdentityAsync(cancellationToken)
+            : ValueTask.FromResult<AudioWaveformCacheKey?>(null);
+    }
 
     /// <summary>Returns the child's borrowed pixels unchanged, or EOF while video is disabled.</summary>
     /// <param name="cancellationToken">Cancels child decoding and requires its work to drain before return.</param>
@@ -115,7 +131,10 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
         DecodedMediaDescriptionValidation.Selection(Description, request.Selection);
         ArgumentOutOfRangeException.ThrowIfLessThan(request.Position, Description.TimelineOrigin);
         if (Description.SeekKind == DecodedMediaSeekKind.None)
+        {
             throw new NotSupportedException("The combined selected streams cannot be repositioned.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         // An earlier child can mutate before a later child fails; no read may expose that partial state.
         _positionReady = false;
@@ -125,16 +144,20 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
             actual = await SeekChildAsync(_audio, _audioDescription, request.Position,
                 new DecodedMediaTrackSelection(null, audioId), cancellationToken).ConfigureAwait(false);
             if (request.Selection.VideoTrackId is { } videoId)
+            {
                 await AlignChildAsync(_video, _videoDescription, actual,
                     new DecodedMediaTrackSelection(videoId, null), cancellationToken).ConfigureAwait(false);
+            }
         }
         else if (request.Selection.VideoTrackId is { } videoId)
         {
             actual = await SeekChildAsync(_video, _videoDescription, request.Position,
                 new DecodedMediaTrackSelection(videoId, null), cancellationToken).ConfigureAwait(false);
             if (request.Selection.AudioTrackId is { } selectedAudio)
+            {
                 await AlignChildAsync(_audio, _audioDescription, actual,
                     new DecodedMediaTrackSelection(null, selectedAudio), cancellationToken).ConfigureAwait(false);
+            }
         }
         else if (request.Selection.AudioTrackId is { } selectedAudio)
         {
@@ -148,15 +171,17 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
         return new DecodedMediaPosition(actual, Selection);
     }
 
-    /// <summary>Forwards the selected audio renderer's identity without consuming either child.</summary>
-    /// <param name="cancellationToken">Cancels optional renderer identity inspection.</param>
-    /// <returns>The audio child's complete identity, or null when unavailable or audio is disabled.</returns>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    /// <summary>Rejects new calls and retires both siblings before their common input prerequisites.</summary>
+    /// <returns>Current retirement, with an explicit retry after failure retaining only unfinished owners.</returns>
+    public ValueTask DisposeAsync()
     {
-        VerifyReady(cancellationToken);
-        return Selection.AudioTrackId is not null && _audio is IAudioAnalysisIdentityProvider provider
-            ? provider.GetAnalysisIdentityAsync(cancellationToken)
-            : ValueTask.FromResult<AudioWaveformCacheKey?>(null);
+        _closing = true;
+        if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
+        {
+            _retirement = RetireAsync();
+        }
+
+        return new ValueTask(_retirement);
     }
 
     /// <summary>Forwards the selected pixel decoder's identity without consuming either child.</summary>
@@ -170,15 +195,6 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
             : ValueTask.FromResult<ThumbnailCacheKey?>(null);
     }
 
-    /// <summary>Rejects new calls and retires both siblings before their common input prerequisites.</summary>
-    /// <returns>Current retirement, with an explicit retry after failure retaining only unfinished owners.</returns>
-    public ValueTask DisposeAsync()
-    {
-        _closing = true;
-        if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled) _retirement = RetireAsync();
-        return new ValueTask(_retirement);
-    }
-
     /// <summary>Validates the complete child shape instead of silently dropping occurrences of the other kind.</summary>
     /// <param name="decoder">The still caller-owned child whose description and initial selection are inspected.</param>
     /// <param name="kind">The sole media kind this child must expose.</param>
@@ -189,7 +205,10 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
     {
         var description = DecodedMediaDescriptionValidation.Copy(decoder.Description, limits);
         if (description.Tracks.Any(track => track.Kind != kind))
+        {
             throw new ArgumentException("Each combined child must describe only its designated media kind.");
+        }
+
         DecodedMediaDescriptionValidation.Selection(description, decoder.Selection);
         return description;
     }
@@ -238,7 +257,11 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
     /// <returns>A timestamp the child can represent, without fabricating an unknown endpoint.</returns>
     private static TimeSpan Clamp(TimeSpan position, DecodedMediaDescription description)
     {
-        if (position < description.TimelineOrigin) return description.TimelineOrigin;
+        if (position < description.TimelineOrigin)
+        {
+            return description.TimelineOrigin;
+        }
+
         return End(description) is { } end && position > end ? end : position;
     }
 
@@ -260,7 +283,10 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
         if (actual is null || actual.Selection != selection || actual.Position < description.TimelineOrigin ||
             (End(description) is { } end && actual.Position > end) ||
             (target != position && actual.Position != target))
+        {
             throw new InvalidDataException("A combined child returned an invalid seek position or selection.");
+        }
+
         return target != position ? position : actual.Position;
     }
 
@@ -277,7 +303,9 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
         var actual = await SeekChildAsync(child, description, position, selection, cancellationToken)
             .ConfigureAwait(false);
         if (actual != position)
+        {
             throw new InvalidDataException("The combined child could not align to the shared presentation position.");
+        }
     }
 
     /// <summary>Rejects retirement, cancellation and incomplete coordinated repositioning before child access.</summary>
@@ -287,7 +315,9 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
         ObjectDisposedException.ThrowIf(_closing, this);
         cancellationToken.ThrowIfCancellationRequested();
         if (!_positionReady)
+        {
             throw new InvalidOperationException("A successful complete seek is required before reading again.");
+        }
     }
 
     /// <summary>Attempts both independent decoder retirements and retains prerequisites behind any unresolved sibling.</summary>
@@ -321,8 +351,16 @@ public sealed class CombinedDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAn
             }
         }
 
-        if (failures is { Count: 1 }) ExceptionDispatchInfo.Capture(failures[0]).Throw();
-        if (failures is not null) throw new AggregateException(failures);
+        if (failures is { Count: 1 })
+        {
+            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+
+        if (failures is not null)
+        {
+            throw new AggregateException(failures);
+        }
+
         while (_retainedOwnerIndex < _retainedOwners.Length)
         {
             await _retainedOwners[_retainedOwnerIndex].DisposeAsync().ConfigureAwait(false);

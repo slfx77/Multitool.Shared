@@ -39,6 +39,7 @@ public sealed class MediaOwnedBoundedProcessTests
         {
             Assert.Null(memory.PeakJobMemoryBytes);
         }
+
         Assert.Equal(1, lease.Attempts);
         Assert.Equal(1, lease.CompletedReleases);
     }
@@ -71,8 +72,8 @@ public sealed class MediaOwnedBoundedProcessTests
         var lease = new MediaProcessOwnedRunnerTestLease();
         var operation = MediaProcessRunner.RunOwnedDiagnosticsAsync(fixture.Command(
                 "[Threading.Thread]::Sleep(60000);", "sleep 60"), lease,
-            Limits(TimeSpan.FromSeconds(4)), completionGrace: TimeSpan.FromSeconds(20),
-            diagnosticName: "Bounded diagnostic fixture", cancellationToken: cancellation.Token);
+            Limits(TimeSpan.FromSeconds(4)), TimeSpan.FromSeconds(20),
+            "Bounded diagnostic fixture", cancellation.Token);
         try
         {
             var failure = await Assert.ThrowsAsync<TimeoutException>(() =>
@@ -136,6 +137,7 @@ public sealed class MediaOwnedBoundedProcessTests
             {
                 await retirement.DisposeAsync();
             }
+
             await CancelAndObserveAsync(cancellation, operation);
         }
     }
@@ -149,12 +151,13 @@ public sealed class MediaOwnedBoundedProcessTests
             Assert.Skip("Confirmed exited-parent descendant retirement uses the assigned Windows job.");
             return;
         }
+
         RequireProcessAdmission();
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
         var lease = new MediaProcessOwnedRunnerTestLease(fixture.AssertExitedWithoutWaiting);
         var operation = MediaProcessRunner.RunOwnedDiagnosticsAsync(fixture.Tree(exitParent: true), lease,
-            Limits(TimeSpan.FromSeconds(40)), completionGrace: TimeSpan.FromSeconds(1),
+            Limits(TimeSpan.FromSeconds(40)), TimeSpan.FromSeconds(1),
             cancellationToken: cancellation.Token);
         try
         {
@@ -215,6 +218,7 @@ public sealed class MediaOwnedBoundedProcessTests
             {
                 await retained.DisposeAsync();
             }
+
             if (!operation.IsCompleted)
             {
                 _ = operation.ContinueWith(ObserveFault, CancellationToken.None,

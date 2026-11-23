@@ -53,12 +53,18 @@ internal sealed class AudioWaveformDiskCacheCodec : IDiskCacheCodec<AudioWavefor
             BlockBytes, FileOptions.SequentialScan);
         cancellationToken.ThrowIfCancellationRequested();
         if (stream.Length < HeaderLength || stream.Length > maximumLength || stream.Length > MaximumLength)
+        {
             throw new InvalidDataException("Waveform entry length exceeds its bounds.");
+        }
+
         Span<byte> header = stackalloc byte[HeaderLength];
         stream.ReadExactly(header);
         if (!header[..8].SequenceEqual("MTWAVE01"u8) || !header.Slice(8, 32).SequenceEqual(key.DigestBytes) ||
             header.Slice(96, 16).IndexOfAnyExcept((byte)0) >= 0)
+        {
             throw new InvalidDataException("Waveform identity, revision or reserved metadata is invalid.");
+        }
+
         var sampleRate = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(40, 4));
         var channels = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(44, 4));
         var declared = BinaryPrimitives.ReadInt64LittleEndian(header.Slice(48, 8));
@@ -71,19 +77,28 @@ internal sealed class AudioWaveformDiskCacheCodec : IDiskCacheCodec<AudioWavefor
             declared < -1 || processed < 0 || framesPerBin <= 0 || nonFinite < 0 || clipped < 0 ||
             bins is < 0 or > AudioWaveformEnvelope.MaximumBins ||
             BinaryPrimitives.ReadInt32LittleEndian(header.Slice(92, 4)) != 1)
+        {
             throw new InvalidDataException("Waveform dimensions or completion metadata are invalid.");
+        }
+
         var actualBins = processed / framesPerBin + (processed % framesPerBin == 0 ? 0 : 1);
         var maximumSamples = processed > long.MaxValue / channels ? long.MaxValue : processed * channels;
         if (actualBins != bins || HeaderLength + (long)bins * channels * PeakBytes != stream.Length ||
             nonFinite > maximumSamples || clipped > maximumSamples - nonFinite)
+        {
             throw new InvalidDataException("Waveform frame coverage or sanitation counts are invalid.");
+        }
+
         var peaks = new AudioWaveformPeak[bins * channels];
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(header[..ChecksumOffset]);
         ReadPeaks(stream, peaks, hash, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (!hash.GetHashAndReset().AsSpan().SequenceEqual(header[ChecksumOffset..]))
+        {
             throw new InvalidDataException("Waveform entry failed its checksum.");
+        }
+
         try
         {
             return new AudioWaveformEnvelope(sampleRate, channels, declared == -1 ? null : declared,
@@ -137,9 +152,11 @@ internal sealed class AudioWaveformDiskCacheCodec : IDiskCacheCodec<AudioWavefor
             stream.ReadExactly(bytes);
             hash.AppendData(bytes);
             for (var index = 0; index < count; index++)
+            {
                 peaks[offset + index] = new AudioWaveformPeak(
                     BinaryPrimitives.ReadSingleLittleEndian(bytes.Slice(index * PeakBytes, 4)),
                     BinaryPrimitives.ReadSingleLittleEndian(bytes.Slice(index * PeakBytes + 4, 4)));
+            }
         }
     }
 

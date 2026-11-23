@@ -157,7 +157,11 @@ public sealed class ScenePrimitive
     /// <exception cref="ArgumentOutOfRangeException">The supplied material index is negative.</exception>
     public ScenePrimitive WithMaterialIndex(int? materialIndex)
     {
-        if (materialIndex < 0) throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        if (materialIndex < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        }
+
         return new ScenePrimitive(this, MorphTargets, materialIndex);
     }
 

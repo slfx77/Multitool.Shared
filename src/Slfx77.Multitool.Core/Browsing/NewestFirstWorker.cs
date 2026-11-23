@@ -60,7 +60,11 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     /// <summary>Cancels waiting work and asynchronously drains the active callback.</summary>
     public async ValueTask DisposeAsync()
     {
-        if (Volatile.Read(ref _disposed) != 0) return;
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
+
         ThrowIfSelfDisposal();
         Stop();
         await _stopped.Task.ConfigureAwait(false);
@@ -71,7 +75,11 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     /// <summary>Cancels waiting work and blocks until the active callback releases its source.</summary>
     public void Dispose()
     {
-        if (Volatile.Read(ref _disposed) != 0) return;
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
+
         ThrowIfSelfDisposal();
         Stop();
         _stopped.Task.GetAwaiter().GetResult();
@@ -88,7 +96,11 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
         var hasEvicted = false;
         lock (_gate)
         {
-            if (_stopping != 0) return false;
+            if (_stopping != 0)
+            {
+                return false;
+            }
+
             if (_pending.Count == _capacity)
             {
                 evicted = _pending.Last!.Value;
@@ -98,10 +110,17 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
 
             _pending.AddFirst(request);
             Volatile.Write(ref _pendingCount, _pending.Count);
-            if (_signal.CurrentCount == 0) _signal.Release();
+            if (_signal.CurrentCount == 0)
+            {
+                _signal.Release();
+            }
         }
 
-        if (hasEvicted) Discard(evicted!);
+        if (hasEvicted)
+        {
+            Discard(evicted!);
+        }
+
         return true;
     }
 
@@ -117,7 +136,11 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_stopping != 0) return;
+            if (_stopping != 0)
+            {
+                return;
+            }
+
             _stopping = 1;
         }
 
@@ -142,13 +165,19 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
     {
         var caller = Environment.CurrentManagedThreadId;
         if (caller == Volatile.Read(ref _workerThreadId) || caller == Volatile.Read(ref _cancellationThreadId))
+        {
             throw new InvalidOperationException("A worker or cancellation callback cannot dispose its own worker.");
+        }
     }
 
     /// <summary>Releases synchronization objects exactly once after all source access has stopped.</summary>
     private void ReleaseResources()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
         _signal.Dispose();
         _cancellation.Dispose();
     }
@@ -215,7 +244,10 @@ public sealed class NewestFirstWorker<T> : IDisposable, IAsyncDisposable
                 Volatile.Write(ref _pendingCount, 0);
             }
 
-            foreach (var request in discarded) Discard(request);
+            foreach (var request in discarded)
+            {
+                Discard(request);
+            }
         }
     }
 

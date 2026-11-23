@@ -104,8 +104,10 @@ public sealed class PcmWaveReaderTests
             Assert.Equal(TimeSpan.Zero, info.Duration);
         }
         else
+        {
             await Assert.ThrowsAsync<InvalidDataException>(() =>
                 PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        }
 
         Assert.Equal(0, stream.Position);
         Assert.InRange(stream.MaximumRequestedBytes, 1, 16);
@@ -123,8 +125,16 @@ public sealed class PcmWaveReaderTests
     public async Task RequiredChunksAreUniqueAndFactMatchesFrames(string invalid)
     {
         var chunks = new List<byte[]>();
-        if (invalid != "missing-fmt") chunks.Add(PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()));
-        if (invalid != "missing-data") chunks.Add(PcmWaveFixture.Chunk("data", [0, 0]));
+        if (invalid != "missing-fmt")
+        {
+            chunks.Add(PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()));
+        }
+
+        if (invalid != "missing-data")
+        {
+            chunks.Add(PcmWaveFixture.Chunk("data", [0, 0]));
+        }
+
         chunks.Add(invalid switch
         {
             "fmt" => PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()),
@@ -133,7 +143,11 @@ public sealed class PcmWaveReaderTests
             "fact-short" => PcmWaveFixture.Chunk("fact", [1, 0, 0]),
             _ => PcmWaveFixture.Fact(1)
         });
-        if (invalid == "fact") chunks.Add(PcmWaveFixture.Fact(1));
+        if (invalid == "fact")
+        {
+            chunks.Add(PcmWaveFixture.Fact(1));
+        }
+
         using var stream = new PcmWaveTestStream(PcmWaveFixture.Container(chunks.ToArray()));
         await Assert.ThrowsAsync<InvalidDataException>(() =>
             PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
@@ -256,16 +270,25 @@ public sealed class PcmWaveReaderTests
     {
         var bytes = PcmWaveFixture.Container(PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()),
             PcmWaveFixture.Chunk("data", []));
-        if (malformed) BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), uint.MaxValue);
+        if (malformed)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), uint.MaxValue);
+        }
+
         var start = long.MaxValue - bytes.Length;
         using var stream = new PcmWaveTestStream(long.MaxValue, (start, bytes));
         stream.Position = start;
         if (malformed)
+        {
             await Assert.ThrowsAsync<InvalidDataException>(() =>
                 PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        }
         else
+        {
             Assert.Equal(long.MaxValue,
                 (await PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken)).DataOffset);
+        }
+
         Assert.Equal(start, stream.Position);
     }
 
@@ -286,12 +309,19 @@ public sealed class PcmWaveReaderTests
             Cancellation = cancellation, CancelOnRead = stage == "read" ? 2 : null,
             CancelOnPosition = stage == "position" ? 44 : null, MaximumReadBytes = 1
         };
-        if (stage == "before") cancellation.Cancel();
+        if (stage == "before")
+        {
+            cancellation.Cancel();
+        }
+
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             PcmWaveReader.OpenAsync(stream, cancellationToken: cancellation.Token).AsTask());
         Assert.Equal(0, stream.Position);
         Assert.Equal(0, stream.DisposeCalls);
-        if (stage == "before") Assert.Equal(0, stream.BytesRead);
+        if (stage == "before")
+        {
+            Assert.Equal(0, stream.BytesRead);
+        }
     }
 
     /// <summary>Successful opening transfers only explicitly owned streams; failed preconditions never dispose input.</summary>

@@ -7,7 +7,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Combines source identity with the shared renderer revision and exact common capture inputs.</summary>
 /// <remarks>
 ///     Adapters still identify selected scenes, source/companion bytes, appearance resolution and
-///     custom framing and application program revisions. Delegate identity, localized labels and session generations are never hashed.
+///     custom framing and application program revisions. Delegate identity, localized labels and session generations are
+///     never hashed.
 ///     Normal conditioning and display filtering can change successful pixels. Distance-filtered recipes also
 ///     include retained-pixel and texture limits because those budgets can select optional display mip levels.
 ///     Other allocation limits only govern admission and do not invalidate successfully rendered artwork.
@@ -55,11 +56,12 @@ internal static class NativeSceneThumbnailIdentity
         var layers = request.AnimationLayers;
         var count = layers?.Count ?? 0;
         var allowance = FixedAllowance + (request.Appearance.PreferredAspectRatio is null ? 0 : FramingAllowance) +
-            (request.DisplayBlendsDigest is null ? 0 : DisplayBlendsAllowance);
+                        (request.DisplayBlendsDigest is null ? 0 : DisplayBlendsAllowance);
         if (count > (ThumbnailCacheKey.MaximumIdentityBytes - allowance) / LayerBytes)
         {
             return null;
         }
+
         using var identity = new MemoryStream(allowance + count * LayerBytes);
         using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
         {
@@ -73,6 +75,7 @@ internal static class NativeSceneThumbnailIdentity
                 writer.Write("preferred-aspect-integer-fit-v1");
                 writer.Write(aspect);
             }
+
             WriteVector(writer, appearance.Camera.Position);
             WriteVector(writer, appearance.Camera.Forward);
             WriteVector(writer, appearance.Camera.Right);
@@ -91,6 +94,7 @@ internal static class NativeSceneThumbnailIdentity
                 writer.Write(appearance.Lens.AuthoredHorizontalHalfExtent ?? 0);
                 writer.Write(appearance.Lens.AuthoredVerticalHalfExtent ?? 0);
             }
+
             WriteVector(writer, appearance.Background);
             WriteVector(writer, appearance.LightDirection);
             writer.Write(appearance.LightIntensity);
@@ -117,16 +121,23 @@ internal static class NativeSceneThumbnailIdentity
                 writer.Write(request.Preparation.MaximumPixelBytes);
                 writer.Write(request.Limits.TextureBytes);
             }
+
             writer.Write(layers?.Count ?? -1);
             if (layers is not null)
+            {
                 for (var index = 0; index < layers.Count; index++)
                 {
-                    if ((index & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    if ((index & 255) == 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                    }
+
                     var layer = layers[index];
                     writer.Write(layer.ClipIndex);
                     writer.Write(layer.TimeSeconds);
                     writer.Write(layer.Weight);
                 }
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();

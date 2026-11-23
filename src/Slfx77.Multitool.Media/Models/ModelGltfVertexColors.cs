@@ -39,32 +39,53 @@ internal static class ModelGltfVertexColors
         ArgumentOutOfRangeException.ThrowIfNegative(primitiveIndex);
         cancellationToken.ThrowIfCancellationRequested();
         if (primitive.PrimaryColorAttributeIndex is not { } index)
+        {
             return new ModelGltfVertexColorResult(null, null, primitive.ColorEncoding, null, null, null);
+        }
+
         var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
         if (index < 0 || index >= primitive.Attributes.Count)
+        {
             return Unsupported(index, target, "colors.attribute-index",
                 "The primary color attribute index is outside the retained attribute list.");
+        }
+
         var stream = primitive.Attributes[index];
         var pointDomain = stream.Domain == SceneAttributeDomain.Point;
         if (stream.Domain != SceneAttributeDomain.Vertex && !pointDomain)
+        {
             return Unsupported(index, target, "colors.attribute-domain",
                 "Primary colors require a vertex or explicitly mapped point domain.");
+        }
+
         if ((pointDomain && (primitive.PointIndices is null ||
                              primitive.PointIndices.Values.Count != primitive.Vertices.Count)) ||
             stream.Count != (pointDomain ? primitive.PointIndices?.PointCount : primitive.Vertices.Count))
+        {
             return Unsupported(index, target, "colors.attribute-count",
                 "The primary color tuples do not match the explicit source element domain.");
+        }
+
         if (stream.Components is not (3 or 4) || (stream.ComponentType != SceneAttributeComponentType.Float32 &&
                                                   (stream.ComponentType == SceneAttributeComponentType.Float64 ||
                                                    !stream.Normalized)))
+        {
             return Unsupported(index, target, "colors.attribute-storage",
                 "Primary colors require RGB/RGBA Float32 or normalized integer storage.");
+        }
+
         if (stream.ColorSpace == SceneColorSpace.Unknown)
+        {
             return Unsupported(index, target, "colors.space-unknown",
                 "The primary color stream has no declared transfer function; linear or sRGB interpretation cannot be inferred.");
+        }
+
         if ((long)primitive.Vertices.Count * 16 > MaximumColorBytes)
+        {
             return Unsupported(index, target, "colors.output-budget",
                 "The primary color output exceeds its 256 MiB per-primitive color-array budget.");
+        }
+
         var clippedVertices = 0;
         long clippedComponents = 0;
         double maximumChange = 0;
@@ -73,11 +94,18 @@ internal static class ModelGltfVertexColors
             cancellationToken.ThrowIfCancellationRequested();
             var color = ReadSourceColor(primitive, vertex);
             if (!FiniteColor(color))
+            {
                 return Unsupported(index, target, "colors.nonfinite",
                     "A visible primary color component is nonfinite; no replacement value is invented.");
+            }
+
             var clipped = Vector4.Clamp(color, Vector4.Zero, Vector4.One);
             var changed = CountChangedComponents(color, clipped);
-            if (changed == 0) continue;
+            if (changed == 0)
+            {
+                continue;
+            }
+
             clippedVertices++;
             clippedComponents += changed;
             maximumChange = Math.Max(maximumChange, MaximumComponentChange(color, clipped));
@@ -108,9 +136,11 @@ internal static class ModelGltfVertexColors
                 new ModelFidelityBounds("normalized source RGBA clipping", "source-component", 0, maximumChange));
         }
         else
+        {
             storage = new ModelFidelityRow(target, StorageFeatureId, ModelFidelityOutcome.Converted,
                 stream.ColorSpace == SceneColorSpace.Srgb ? "colors.srgb-float32" : "colors.linear-float32",
                 description);
+        }
 
         return new ModelGltfVertexColorResult(index, null, SceneColorEncoding.FloatingPoint, null, storage,
             PendingShading(target),
@@ -137,7 +167,11 @@ internal static class ModelGltfVertexColors
         CancellationToken cancellationToken = default)
     {
         var plan = Plan(primitive, meshIndex, primitiveIndex, cancellationToken);
-        if (!plan.IsSupported || plan.SourceAttributeIndex is not { } index) return plan;
+        if (!plan.IsSupported || plan.SourceAttributeIndex is not { } index)
+        {
+            return plan;
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var stream = primitive.Attributes[index];
         var colors = new Vector4[primitive.Vertices.Count];

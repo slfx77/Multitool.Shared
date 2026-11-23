@@ -70,8 +70,10 @@ public sealed class BlendGranny2DurationTests
         var clip = new SceneAnimation("raw", [], matrixTracks: [new SceneMatrixTrack(0, raw)]);
         var rest = new SceneGranny2Frame(raw.BindFrame, raw.Components, raw.SamplingPrecision);
         var document = new ModelDocument("granny2", "duration admission", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("raw", rest),
-                new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
+            [
+                new SceneNode("raw", rest),
+                new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+            ], [],
             animations: [ordinary, clip]);
         SceneValidation.ValidateStructure(document, token);
         Assert.Equal(4f, BlendAnimationAdmission.Duration(clip, token));
@@ -86,7 +88,8 @@ public sealed class BlendGranny2DurationTests
         Assert.IsType<ArgumentOutOfRangeException>(planError.InnerException);
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
         var request = new BlenderPackageRequest(document, options, new ModelFidelityReport([], token), []);
-        var packageError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
+        var packageError =
+            Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
         Assert.Equal("Animation 1 declares raw Granny 2 SRT without a Blender lowering. " +
                      "The complete output is refused; no channels are dropped or routed through Granny 1 conversion.",
             packageError.Message);
@@ -104,7 +107,8 @@ public sealed class BlendGranny2DurationTests
         var source = Source();
         var clip = new SceneAnimation("canceled", [], matrixTracks: [new SceneMatrixTrack(0, source)]);
 
-        Assert.Throws<OperationCanceledException>(() => BlendAnimationAdmission.Duration(clip, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendAnimationAdmission.Duration(clip, new CancellationToken(true)));
         Assert.Same(source, clip.MatrixTracks[0].Granny2Srt);
         Assert.Equal(4f, BlendAnimationAdmission.Duration(clip, TestContext.Current.CancellationToken));
     }
@@ -116,12 +120,17 @@ public sealed class BlendGranny2DurationTests
         return new SceneGranny2SrtCurve(bind,
             new SceneGrannyCurve(2, 3, [0, 2], [0, 0, 0, 2, 3, 5], 20),
             new SceneGrannyCurve(2, 4, [0, 3], [0, 0, 0, 1, 0, 0, .5f, .75f], 30),
-            [new SceneGrannyCurve(2, 3, [0, 4], [1, 0, 0, 2, .1f, .2f], 40),
+            [
+                new SceneGrannyCurve(2, 3, [0, 4], [1, 0, 0, 2, .1f, .2f], 40),
                 new SceneGrannyCurve(2, 3, [0, 4], [0, 1, 0, .3f, 3, .4f], 40),
-                new SceneGrannyCurve(2, 3, [0, 4], [0, 0, 1, .5f, .6f, 4], 40)],
+                new SceneGrannyCurve(2, 3, [0, 4], [0, 0, 1, .5f, .6f, 4], 40)
+            ],
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Returns a repeating track clock whose source interval is inside every varying test channel.</summary>
-    private static SceneAnimationClock Clock() => new(2, 0, .5f, 1.5f, SceneAnimationCycle.Loop);
+    private static SceneAnimationClock Clock()
+    {
+        return new SceneAnimationClock(2, 0, .5f, 1.5f, SceneAnimationCycle.Loop);
+    }
 }

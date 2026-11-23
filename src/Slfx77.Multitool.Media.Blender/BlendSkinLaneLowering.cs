@@ -58,8 +58,8 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         lanes.
 ///     </para>
 ///     <para>
-    ///         The lowering is deterministic and pure. Completed native geometry retains its exact lane owner through
-    ///         package mapping; the historical path computes the same lowering from the same document.
+///         The lowering is deterministic and pure. Completed native geometry retains its exact lane owner through
+///         package mapping; the historical path computes the same lowering from the same document.
 ///     </para>
 /// </remarks>
 internal sealed class BlendSkinLaneLowering
@@ -101,18 +101,21 @@ internal sealed class BlendSkinLaneLowering
     /// <summary>The exact immutable source whose primitive indices and influence buffers this lowering retains.</summary>
     internal ModelDocument Source { get; }
 
+    /// <summary>The primitives whose written lanes differ from the document's, in mesh then primitive order.</summary>
+    internal IEnumerable<KeyValuePair<(int Mesh, int Primitive), BlendSkinPrimitiveLanes>> Lowered =>
+        _primitives.Where(static entry => entry.Value.IsLowered);
+
     /// <summary>Refuses a same-shaped document whose original primitive and lane identities differ.</summary>
     /// <param name="source">The document about to consume these prepared lanes.</param>
     /// <exception cref="ArgumentException">The caller supplies a different source document.</exception>
     internal void RequireSource(ModelDocument source)
     {
         if (!ReferenceEquals(Source, source))
-            throw new ArgumentException("Prepared skin lanes require their exact original source document.", nameof(source));
+        {
+            throw new ArgumentException("Prepared skin lanes require their exact original source document.",
+                nameof(source));
+        }
     }
-
-    /// <summary>The primitives whose written lanes differ from the document's, in mesh then primitive order.</summary>
-    internal IEnumerable<KeyValuePair<(int Mesh, int Primitive), BlendSkinPrimitiveLanes>> Lowered =>
-        _primitives.Where(static entry => entry.Value.IsLowered);
 
     /// <summary>Lowers every primitive that carries influences.</summary>
     /// <param name="document">The structurally validated document.</param>
@@ -129,7 +132,11 @@ internal sealed class BlendSkinLaneLowering
             {
                 token.ThrowIfCancellationRequested();
                 var primitive = mesh.Primitives[primitiveIndex];
-                if (primitive.SkinInfluences is not { } influences) continue;
+                if (primitive.SkinInfluences is not { } influences)
+                {
+                    continue;
+                }
+
                 primitives.Add((meshIndex, primitiveIndex), Lower(primitive, influences, token));
             }
         }
@@ -170,7 +177,10 @@ internal sealed class BlendSkinLaneLowering
         var weights = influences.Weights;
         var joints = influences.JointIndices;
         if (stride <= 0 || (long)stride * count != weights.Count || joints.Count != weights.Count)
+        {
             return new BlendSkinPrimitiveLanes(influences, influences, [], [], 0, 0, 0, null);
+        }
+
         float[]? emitted = null;
         int[]? emittedJoints = null;
         var admitted = new bool[count];
@@ -190,12 +200,23 @@ internal sealed class BlendSkinLaneLowering
             var positiveCount = 0;
             for (var lane = 0; lane < stride; lane++)
             {
-                if ((lane & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((lane & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var weight = weights[offset + lane];
-                if (!float.IsFinite(weight) || weight > 1) invalid = true;
+                if (!float.IsFinite(weight) || weight > 1)
+                {
+                    invalid = true;
+                }
                 else if (weight > 0)
                 {
-                    if (!positive.Add(joints[offset + lane])) invalid = true;
+                    if (!positive.Add(joints[offset + lane]))
+                    {
+                        invalid = true;
+                    }
+
                     positiveCount++;
                     positiveSum += weight;
                 }
@@ -211,8 +232,12 @@ internal sealed class BlendSkinLaneLowering
             if (!invalid && negative)
             {
                 for (var lane = 0; lane < stride; lane++)
+                {
                     if (weights[offset + lane] < 0 && positive.Contains(joints[offset + lane]))
+                    {
                         invalid = true;
+                    }
+                }
             }
 
             if (invalid)
@@ -229,7 +254,11 @@ internal sealed class BlendSkinLaneLowering
             }
 
             admitted[vertex] = true;
-            if (!negative) continue;
+            if (!negative)
+            {
+                continue;
+            }
+
             emitted ??= weights.ToArray();
             for (var lane = 0; lane < stride; lane++)
             {
@@ -260,7 +289,10 @@ internal sealed class BlendSkinLaneLowering
                     !admitted[vertex] || !admitted[representative] ||
                     Transfer(influences, stride, vertex, representative, sourceSums, copySums) is not { } transfer ||
                     !(transfer <= MaximumWeldTransfer))
+                {
                     continue;
+                }
+
                 emitted ??= weights.ToArray();
                 emittedJoints ??= joints.ToArray();
                 for (var lane = 0; lane < stride; lane++)
@@ -316,13 +348,25 @@ internal sealed class BlendSkinLaneLowering
         Sums(source, stride, vertex, sourceSums);
         Sums(written, stride, vertex, writtenSums);
         double total = 0;
-        for (var lane = 0; lane < stride; lane++) total += written.Weights[vertex * stride + lane];
+        for (var lane = 0; lane < stride; lane++)
+        {
+            total += written.Weights[vertex * stride + lane];
+        }
+
         double gained = 0, lost = 0;
         foreach (var (joint, weight) in writtenSums)
+        {
             Add(weight / total - sourceSums.GetValueOrDefault(joint), ref gained, ref lost);
+        }
+
         foreach (var (joint, weight) in sourceSums)
+        {
             if (!writtenSums.ContainsKey(joint))
+            {
                 Add(-weight, ref gained, ref lost);
+            }
+        }
+
         return Math.Max(gained, lost);
 
         // <summary>Accumulates one joint's signed weight change into the gained or lost total.</summary>
@@ -331,8 +375,14 @@ internal sealed class BlendSkinLaneLowering
         // <param name="lost">The running magnitude of nonpositive changes.</param>
         static void Add(double difference, ref double gained, ref double lost)
         {
-            if (difference > 0) gained += difference;
-            else lost -= difference;
+            if (difference > 0)
+            {
+                gained += difference;
+            }
+            else
+            {
+                lost -= difference;
+            }
         }
     }
 
@@ -343,7 +393,10 @@ internal sealed class BlendSkinLaneLowering
         for (var lane = 0; lane < stride; lane++)
         {
             if (joints[vertex * stride + lane] != joints[other * stride + lane] ||
-                weights[vertex * stride + lane] != weights[other * stride + lane]) return false;
+                weights[vertex * stride + lane] != weights[other * stride + lane])
+            {
+                return false;
+            }
         }
 
         return true;
@@ -363,11 +416,21 @@ internal sealed class BlendSkinLaneLowering
         double gained = 0, lost = 0;
         var changed = 0;
         foreach (var (joint, weight) in copySums)
+        {
             if (!Record(weight - sourceSums.GetValueOrDefault(joint), ref changed, ref gained, ref lost))
+            {
                 return null;
+            }
+        }
+
         foreach (var (joint, weight) in sourceSums)
+        {
             if (!copySums.ContainsKey(joint) && !Record(-weight, ref changed, ref gained, ref lost))
+            {
                 return null;
+            }
+        }
+
         return changed == 2 && gained > 0 && lost > 0 ? Math.Max(gained, lost) : null;
 
         // <summary>Records a nonzero joint difference while rejecting a third changed joint in a candidate two-joint transfer.</summary>
@@ -378,10 +441,25 @@ internal sealed class BlendSkinLaneLowering
         // <returns>True for zero differences or the first two nonzero changes; false for a nonzero change that raises the count above two.</returns>
         static bool Record(double difference, ref int changed, ref double gained, ref double lost)
         {
-            if (difference == 0) return true;
-            if (++changed > 2) return false;
-            if (difference > 0) gained = difference;
-            else lost = -difference;
+            if (difference == 0)
+            {
+                return true;
+            }
+
+            if (++changed > 2)
+            {
+                return false;
+            }
+
+            if (difference > 0)
+            {
+                gained = difference;
+            }
+            else
+            {
+                lost = -difference;
+            }
+
             return true;
         }
     }

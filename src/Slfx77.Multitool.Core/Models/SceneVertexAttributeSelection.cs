@@ -49,10 +49,15 @@ public sealed record SceneVertexAttributeSelection
         if (attributeName is not null)
         {
             if (string.IsNullOrWhiteSpace(attributeName))
+            {
                 throw new ArgumentException("An attribute name must be null or contain text.", nameof(attributeName));
+            }
+
             if (attributeName.Length > MaximumAttributeNameCharacters)
+            {
                 throw new ArgumentOutOfRangeException(nameof(attributeName),
                     "An attribute name exceeds its character limit.");
+            }
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(firstComponent);
@@ -61,10 +66,16 @@ public sealed record SceneVertexAttributeSelection
         ArgumentOutOfRangeException.ThrowIfGreaterThan(componentCount, MaximumSelectedComponents);
         var limit = attributeName is null ? VertexColorComponents : SceneAttributeStream.MaximumComponents;
         if (firstComponent + componentCount > limit)
+        {
             throw new ArgumentOutOfRangeException(nameof(componentCount),
                 "The selected components extend past the selected stream's component limit.");
+        }
+
         if (!float.IsFinite(scale))
+        {
             throw new ArgumentOutOfRangeException(nameof(scale), "A selection scale must be finite.");
+        }
+
         AttributeName = attributeName;
         FirstComponent = firstComponent;
         ComponentCount = componentCount;
@@ -102,10 +113,17 @@ public sealed record SceneVertexAttributeSelection
     /// <exception cref="ArgumentOutOfRangeException">The lane is outside zero to three.</exception>
     internal double Lane(Vector4 value, int lane)
     {
-        if (lane >= ComponentCount) return 1;
+        if (lane >= ComponentCount)
+        {
+            return 1;
+        }
+
         var component = SceneBlendTerm.GetComponent(value, lane);
         if (DecodeSrgb && FirstComponent + lane < ColorComponents)
+        {
             component = SceneMaterialLayerStackEvaluator.SrgbToLinear(component);
+        }
+
         return component * Scale;
     }
 }

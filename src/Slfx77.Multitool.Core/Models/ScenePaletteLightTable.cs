@@ -34,9 +34,17 @@ public sealed class ScenePaletteLightTable
         ScenePaletteLightCodeFormat codeFormat = ScenePaletteLightCodeFormat.X555)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        if (!Enum.IsDefined(layout)) throw new ArgumentOutOfRangeException(nameof(layout));
+        if (!Enum.IsDefined(layout))
+        {
+            throw new ArgumentOutOfRangeException(nameof(layout));
+        }
+
         ArgumentNullException.ThrowIfNull(content);
-        if (!Enum.IsDefined(codeFormat)) throw new ArgumentOutOfRangeException(nameof(codeFormat));
+        if (!Enum.IsDefined(codeFormat))
+        {
+            throw new ArgumentOutOfRangeException(nameof(codeFormat));
+        }
+
         var length = content.ByteLength;
         int rows;
         switch (layout)
@@ -46,16 +54,33 @@ public sealed class ScenePaletteLightTable
                 columnShift = 0;
                 rows = length / IndexColumns;
                 if (length == 0 || length % IndexColumns != 0)
+                {
                     throw new ArgumentException("An IndexRemap table is whole rows of 256 bytes.", nameof(content));
+                }
+
                 break;
             case ScenePaletteLightTableLayout.ColorCodes:
-                if (columns is < 1 or > IndexColumns) throw new ArgumentOutOfRangeException(nameof(columns));
-                if (columnShift is < 0 or > 7) throw new ArgumentOutOfRangeException(nameof(columnShift));
+                if (columns is < 1 or > IndexColumns)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(columns));
+                }
+
+                if (columnShift is < 0 or > 7)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(columnShift));
+                }
+
                 if ((IndexColumns - 1) >> columnShift >= columns)
+                {
                     throw new ArgumentException("Every texel's column must be below the column count.",
                         nameof(columns));
+                }
+
                 if (length == 0 || length % (columns * 2) != 0)
+                {
                     throw new ArgumentException("A ColorCodes table is whole rows of 16-bit codes.", nameof(content));
+                }
+
                 rows = length / (columns * 2);
                 break;
             case ScenePaletteLightTableLayout.ChannelTables:
@@ -63,14 +88,20 @@ public sealed class ScenePaletteLightTable
                 columnShift = 0;
                 rows = 32;
                 if (length != ChannelBytes * 3)
+                {
                     throw new ArgumentException("A ChannelTables table is exactly 12,288 bytes.", nameof(content));
+                }
+
                 break;
             default:
                 columns = PackedColumns;
                 columnShift = 0;
                 if (length == 0 || length % (PackedColumns * 2) != 0)
+                {
                     throw new ArgumentException("A PackedCodes table is whole levels of 4,096 16-bit codes.",
                         nameof(content));
+                }
+
                 rows = length / (PackedColumns * 2);
                 break;
         }

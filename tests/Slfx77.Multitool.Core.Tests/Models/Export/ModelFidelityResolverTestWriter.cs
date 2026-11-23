@@ -40,6 +40,9 @@ internal sealed class ModelFidelityResolverTestWriter : IModelWriter, IModelFide
     /// <summary>Optional callback injecting evidence, failure or cancellation without writing a file.</summary>
     internal Func<ModelWritePlan, CancellationToken, ModelFidelityReport>? OnResolve { get; set; }
 
+    /// <summary>The exact format identity delegated to the existing writer fixture.</summary>
+    public string Format => Inner.Format;
+
     /// <summary>Records resolution and returns a complete report without creating output.</summary>
     /// <param name="plan">Exact admitted source and writer identities.</param>
     /// <param name="cancellationToken">Caller cancellation, deliberately passed through to permit registry boundary tests.</param>
@@ -50,9 +53,6 @@ internal sealed class ModelFidelityResolverTestWriter : IModelWriter, IModelFide
         LastPlan = plan;
         return OnResolve is null ? Resolved(plan) : OnResolve(plan, cancellationToken);
     }
-
-    /// <summary>The exact format identity delegated to the existing writer fixture.</summary>
-    public string Format => Inner.Format;
 
     /// <summary>Delegates dependency discovery without resolving or publishing.</summary>
     /// <param name="options">Writer options.</param>

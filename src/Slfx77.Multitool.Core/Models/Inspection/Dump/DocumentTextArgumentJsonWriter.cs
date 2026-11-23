@@ -128,7 +128,11 @@ internal static class DocumentTextArgumentJsonWriter
         Span<int> bits = stackalloc int[4];
         decimal.GetBits(value, bits);
         writer.WriteStartArray("bits");
-        foreach (var word in bits) writer.WriteNumberValue(word);
+        foreach (var word in bits)
+        {
+            writer.WriteNumberValue(word);
+        }
+
         writer.WriteEndArray();
     }
 }

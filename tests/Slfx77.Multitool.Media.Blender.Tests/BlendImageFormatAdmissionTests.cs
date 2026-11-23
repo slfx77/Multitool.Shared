@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Models.Export;
+using System.Globalization;
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
@@ -42,7 +44,8 @@ public sealed class BlendImageFormatAdmissionTests
         using var dump = JsonDocument.Parse(package.Read("source/model-document.json"));
         var retained = dump.RootElement.GetProperty("document").GetProperty("images")[0].GetProperty("source");
         Assert.Equal(original, retained.GetProperty("original").GetProperty("content").GetBytesFromBase64());
-        Assert.Equal(fallback, retained.GetProperty("standardPayload").GetProperty("payload").GetProperty("content").GetBytesFromBase64());
+        Assert.Equal(fallback,
+            retained.GetProperty("standardPayload").GetProperty("payload").GetProperty("content").GetBytesFromBase64());
         Assert.Equal(original, source.Original.CopyContent());
         Assert.Equal(fallback, source.StandardPayload.Payload.CopyContent());
         var body = original.AsSpan(legacy ? 128 : 148);
@@ -65,7 +68,7 @@ public sealed class BlendImageFormatAdmissionTests
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, Document(source));
         Assert.Contains(plan.Fidelity.Rows, static row => row.FeatureId == "nativePixels" &&
-            row.ReasonCode == BlendReasonCodes.ImageFormatUnsupported);
+                                                          row.ReasonCode == BlendReasonCodes.ImageFormatUnsupported);
     }
 
     /// <summary>Other same-container identities do not inherit a measured failure or override original preference.</summary>
@@ -131,8 +134,9 @@ public sealed class BlendImageFormatAdmissionTests
             case "dds-array": Put(dds, 140, 2); break;
             case "dds-volume": Put(dds, 132, 4); break;
             case "dds-cube": Put(dds, 136, 4); break;
-            case "descriptor-channels": descriptor = new SceneTextureDescriptor(width: 1, height: 1, channels: SceneTextureChannels.Rg); break;
-            case "descriptor-bits": descriptor = new SceneTextureDescriptor(width: 1, height: 1, bitsPerPixel: 32); break;
+            case "descriptor-channels":
+                descriptor = new SceneTextureDescriptor(1, 1, channels: SceneTextureChannels.Rg); break;
+            case "descriptor-bits": descriptor = new SceneTextureDescriptor(1, 1, bitsPerPixel: 32); break;
             case "exr-version": Put(exr, 4, 0x202); break;
             case "exr-float-channel": Put(exr, Attribute(exr, "channels") + 2, 2); break;
             case "exr-channel-order": exr[Attribute(exr, "channels")] = (byte)'B'; break;
@@ -148,6 +152,7 @@ public sealed class BlendImageFormatAdmissionTests
             case "descriptor-code": break;
             default: throw new ArgumentOutOfRangeException(nameof(mutation));
         }
+
         var result = BlendImageFormatAdmission.Select(Source(10, dds: dds, exr: exr, descriptor: descriptor),
             TestContext.Current.CancellationToken)!.Value;
         Assert.Equal(BlenderPackageImagePacking.Original, result.Packing);
@@ -158,7 +163,7 @@ public sealed class BlendImageFormatAdmissionTests
     [Fact]
     public async Task ExistingCubeDegradationRemainsSeparate()
     {
-        var descriptor = new SceneTextureDescriptor(width: 1, height: 1, isCube: true);
+        var descriptor = new SceneTextureDescriptor(1, 1, isCube: true);
         var source = new SceneImageSource("dds", descriptor, new SceneImagePayload("dds", Dds(10)));
         using var tree = new BlendTestTree();
         var plan = Assert.IsType<BlendWritePlan>(await BlendTestWriter.PlanAsync(tree, Document(source)));
@@ -196,12 +201,14 @@ public sealed class BlendImageFormatAdmissionTests
         var descriptor = Descriptor("OpenEXR", "HALF");
         var source = new SceneImageSource("exr", descriptor, null,
             derivation: new SceneImageDerivation("reader-owned", [], reason: "explicit produced data",
-                payload: new SceneImagePayload("exr", Exr()), descriptor: descriptor), origin: SceneImageOrigin.Derived);
+                payload: new SceneImagePayload("exr", Exr()), descriptor: descriptor),
+            origin: SceneImageOrigin.Derived);
         using var tree = new BlendTestTree();
         var plan = Assert.IsType<BlendWritePlan>(await BlendTestWriter.PlanAsync(tree, Document(source)));
         Assert.Equal(BlenderPackageImagePacking.Derivation, plan.Recipe.ImagePacking[0]);
         Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == BlendReasonCodes.ImageDerived);
-        Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.ReasonCode == BlendReasonCodes.ImageFormatUnsupported);
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            static row => row.ReasonCode == BlendReasonCodes.ImageFormatUnsupported);
     }
 
     /// <summary>A changed sample with the same header remains unqualified; structural admission cannot certify pixels.</summary>
@@ -215,7 +222,7 @@ public sealed class BlendImageFormatAdmissionTests
         var plan = Assert.IsType<BlendWritePlan>(await BlendTestWriter.PlanAsync(tree, Document(source)));
         Assert.Equal(BlenderPackageImagePacking.StandardPayload, plan.Recipe.ImagePacking[0]);
         var row = Assert.Single(plan.Fidelity.Rows, static value => value.FeatureId == "nativePixels");
-        Assert.Equal(Slfx77.Multitool.Core.Models.Export.ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
         Assert.Equal(BlendReasonCodes.ImagePixelsUnqualified, row.ReasonCode);
         Assert.Null(row.Bounds);
     }
@@ -236,7 +243,7 @@ public sealed class BlendImageFormatAdmissionTests
         var dds = Dds(10, legacy);
         Put(dds, 8, declared ? 0x100fu : 0x1007u);
         Put(dds, 20, pitch);
-        var source = Source(10, legacy, dds: dds);
+        var source = Source(10, legacy, dds);
         var decision = BlendImageFormatAdmission.Select(source, TestContext.Current.CancellationToken)!.Value;
         Assert.Equal(BlenderPackageImagePacking.StandardPayload, decision.Packing);
         Assert.Equal(dds, source.Original!.CopyContent());
@@ -265,7 +272,7 @@ public sealed class BlendImageFormatAdmissionTests
         Array.Resize(ref dds, dds.Length + extraBytes);
         Put(dds, 8, 0x100f);
         Put(dds, 20, pitch);
-        var source = Source(10, legacy, dds: dds);
+        var source = Source(10, legacy, dds);
         var decision = BlendImageFormatAdmission.Select(source, TestContext.Current.CancellationToken)!.Value;
         Assert.Equal(BlenderPackageImagePacking.Original, decision.Packing);
         Assert.Contains(extraBytes != 0 && pitch == 8 ? "payload length" : "row pitch", decision.Detail,
@@ -302,8 +309,10 @@ public sealed class BlendImageFormatAdmissionTests
         using var package = await BlendTestPackage.WriteAsync(tree, Document(source));
         var image = package.Root.GetProperty("images")[0];
         Assert.Equal(original.ToString(), image.GetProperty("descriptor").GetProperty("alphaMeaning").GetString());
-        Assert.Equal(selected.ToString(), image.GetProperty("payloadDescriptor").GetProperty("alphaMeaning").GetString());
-        Assert.Equal(source.StandardPayload!.Payload.CopyContent(), package.Read(image.GetProperty("path").GetString()!));
+        Assert.Equal(selected.ToString(),
+            image.GetProperty("payloadDescriptor").GetProperty("alphaMeaning").GetString());
+        Assert.Equal(source.StandardPayload!.Payload.CopyContent(),
+            package.Read(image.GetProperty("path").GetString()!));
         using var dump = JsonDocument.Parse(package.Read("source/model-document.json"));
         var retained = dump.RootElement.GetProperty("document").GetProperty("images")[0].GetProperty("source");
         Assert.Equal(dds, retained.GetProperty("original").GetProperty("content").GetBytesFromBase64());
@@ -357,7 +366,7 @@ public sealed class BlendImageFormatAdmissionTests
     [Fact]
     public void LegacyHalfCannotChangeKnownAlphaInSelectedDescriptor()
     {
-        var source = Source(10, legacy: true, descriptor: Descriptor("FourCC", "113", SceneAlphaMeaning.Premultiplied),
+        var source = Source(10, true, descriptor: Descriptor("FourCC", "113", SceneAlphaMeaning.Premultiplied),
             fallbackDescriptor: Descriptor("OpenEXR", "HALF", SceneAlphaMeaning.Straight));
         var decision = BlendImageFormatAdmission.Select(source, TestContext.Current.CancellationToken)!.Value;
         Assert.Equal(BlenderPackageImagePacking.Original, decision.Packing);
@@ -368,9 +377,9 @@ public sealed class BlendImageFormatAdmissionTests
     [Fact]
     public void HalfBitCountIsExactDiscreteMetadata()
     {
-        var exact = Source(10, descriptor: new SceneTextureDescriptor(width: 1, height: 1, bitsPerPixel: 64,
+        var exact = Source(10, descriptor: new SceneTextureDescriptor(1, 1, bitsPerPixel: 64,
             alphaMeaning: SceneAlphaMeaning.Auxiliary));
-        var adjacent = Source(10, descriptor: new SceneTextureDescriptor(width: 1, height: 1,
+        var adjacent = Source(10, descriptor: new SceneTextureDescriptor(1, 1,
             bitsPerPixel: Math.BitIncrement(64d), alphaMeaning: SceneAlphaMeaning.Auxiliary));
         Assert.Equal(BlenderPackageImagePacking.StandardPayload,
             BlendImageFormatAdmission.Select(exact, TestContext.Current.CancellationToken)!.Value.Packing);
@@ -400,28 +409,44 @@ public sealed class BlendImageFormatAdmissionTests
             Put(result, 132, 3);
             Put(result, 140, 1);
         }
-        if (code == 10) new byte[] { 0, 192, 255, 123, 0, 128, 0, 60 }.CopyTo(result, legacy ? 128 : 148);
+
+        if (code == 10)
+        {
+            new byte[] { 0, 192, 255, 123, 0, 128, 0, 60 }.CopyTo(result, legacy ? 128 : 148);
+        }
+
         return result;
     }
 
     /// <summary>Builds one explicitly supplied reader alternative; no production decoder creates either payload.</summary>
     private static SceneImageSource Source(uint code, bool legacy = false, byte[]? dds = null, byte[]? exr = null,
-        SceneTextureDescriptor? descriptor = null, SceneTextureDescriptor? fallbackDescriptor = null) => new("dds",
-        descriptor ?? Descriptor(legacy ? "FourCC" : "DXGI", legacy ? "113" : code.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-        new SceneImagePayload("dds", dds ?? Dds(code, legacy)), standardPayload: new SceneStandardImagePayload(
-            new SceneImagePayload("exr", exr ?? Exr()), fallbackDescriptor ?? Descriptor("OpenEXR", "HALF"), "retained HALF recontainerization", "literal HALF lanes"));
+        SceneTextureDescriptor? descriptor = null, SceneTextureDescriptor? fallbackDescriptor = null)
+    {
+        return new SceneImageSource("dds",
+            descriptor ?? Descriptor(legacy ? "FourCC" : "DXGI",
+                legacy ? "113" : code.ToString(CultureInfo.InvariantCulture)),
+            new SceneImagePayload("dds", dds ?? Dds(code, legacy)), standardPayload: new SceneStandardImagePayload(
+                new SceneImagePayload("exr", exr ?? Exr()), fallbackDescriptor ?? Descriptor("OpenEXR", "HALF"),
+                "retained HALF recontainerization", "literal HALF lanes"));
+    }
 
     /// <summary>Declares only the source surface and exact format identity used by these independent byte fixtures.</summary>
     private static SceneTextureDescriptor Descriptor(string space, string code,
-        SceneAlphaMeaning alphaMeaning = SceneAlphaMeaning.Auxiliary) =>
-        new(width: 1, height: 1, pixelFormatNamespace: space, pixelFormatCode: code,
+        SceneAlphaMeaning alphaMeaning = SceneAlphaMeaning.Auxiliary)
+    {
+        return new SceneTextureDescriptor(1, 1, pixelFormatNamespace: space, pixelFormatCode: code,
             colorSpace: SceneColorSpace.Linear, colorSpaceProvenance: SceneValueProvenance.Authored,
             colorSpaceEvidence: "literal synthetic data channels", alphaMeaning: alphaMeaning);
+    }
 
     /// <summary>Leaves the texture unbound so package retention cannot be confused with invented material assignment.</summary>
-    private static ModelDocument Document(SceneImageSource source) => BlendTestDocuments.Single(
-        images: [new SceneImage("unbound original", source)], units: new SceneUnits(1, SceneValueProvenance.Authored),
-        basis: BlendTestScenes.ZUp);
+    private static ModelDocument Document(SceneImageSource source)
+    {
+        return BlendTestDocuments.Single(
+            images: [new SceneImage("unbound original", source)],
+            units: new SceneUnits(1, SceneValueProvenance.Authored),
+            basis: BlendTestScenes.ZUp);
+    }
 
     /// <summary>Encodes a literal one-pixel HALF EXR fixture with independent planar A/B/G/R payload bits.</summary>
     private static byte[] Exr()
@@ -442,8 +467,10 @@ public sealed class BlendImageFormatAdmissionTests
                 channelWriter.Write(1);
                 channelWriter.Write(1);
             }
+
             channelWriter.Write((byte)0);
         }
+
         WriteAttribute(writer, "channels", "chlist", channels.ToArray());
         WriteAttribute(writer, "compression", "compression", [0]);
         WriteAttribute(writer, "dataWindow", "box2i", new byte[16]);
@@ -464,9 +491,12 @@ public sealed class BlendImageFormatAdmissionTests
     /// <summary>Writes a fixed test attribute; this fixture helper is not a production EXR encoder.</summary>
     private static void WriteAttribute(BinaryWriter writer, string name, string type, byte[] value)
     {
-        writer.Write(Encoding.ASCII.GetBytes(name)); writer.Write((byte)0);
-        writer.Write(Encoding.ASCII.GetBytes(type)); writer.Write((byte)0);
-        writer.Write(value.Length); writer.Write(value);
+        writer.Write(Encoding.ASCII.GetBytes(name));
+        writer.Write((byte)0);
+        writer.Write(Encoding.ASCII.GetBytes(type));
+        writer.Write((byte)0);
+        writer.Write(value.Length);
+        writer.Write(value);
     }
 
     /// <summary>Locates the independently authored attribute value for a single-bit negative fixture.</summary>
@@ -481,5 +511,8 @@ public sealed class BlendImageFormatAdmissionTests
     }
 
     /// <summary>Writes a literal little-endian header word independent of admission.</summary>
-    private static void Put(byte[] bytes, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    private static void Put(byte[] bytes, int offset, uint value)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    }
 }

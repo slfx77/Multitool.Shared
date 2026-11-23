@@ -104,9 +104,17 @@ internal sealed class MapInputController : IDisposable
         var point = args.GetCurrentPoint(_surface);
         var button = PressedButton(point.Properties);
         var pans = button != MapPanButtons.None && (_options.PanButtons & button) == button;
-        if (_pointer is not null || (button != MapPanButtons.Left && !pans)) return;
+        if (_pointer is not null || (button != MapPanButtons.Left && !pans))
+        {
+            return;
+        }
+
         _surface.Focus(FocusState.Pointer);
-        if (!_surface.CapturePointer(args.Pointer)) return;
+        if (!_surface.CapturePointer(args.Pointer))
+        {
+            return;
+        }
+
         _pointer = args.Pointer.PointerId;
         _press = _last = new MapPoint(point.Position.X, point.Position.Y);
         _dragged = false;
@@ -120,8 +128,16 @@ internal sealed class MapInputController : IDisposable
     /// <returns>The single pressed button, or none for pen barrels and other inputs.</returns>
     private static MapPanButtons PressedButton(PointerPointProperties properties)
     {
-        if (properties.IsLeftButtonPressed) return MapPanButtons.Left;
-        if (properties.IsMiddleButtonPressed) return MapPanButtons.Middle;
+        if (properties.IsLeftButtonPressed)
+        {
+            return MapPanButtons.Left;
+        }
+
+        if (properties.IsMiddleButtonPressed)
+        {
+            return MapPanButtons.Middle;
+        }
+
         return properties.IsRightButtonPressed ? MapPanButtons.Right : MapPanButtons.None;
     }
 
@@ -131,17 +147,29 @@ internal sealed class MapInputController : IDisposable
         var position = args.GetCurrentPoint(_surface).Position;
         var point = new MapPoint(position.X, position.Y);
         _hover(point, _pointer is not null && _dragged && _panning);
-        if (_pointer != args.Pointer.PointerId) return;
+        if (_pointer != args.Pointer.PointerId)
+        {
+            return;
+        }
+
         if (!_dragged)
         {
             var dx = point.X - _press.X;
             var dy = point.Y - _press.Y;
             var threshold = _options.DragThreshold;
-            if (dx * dx + dy * dy < threshold * threshold) return;
+            if (dx * dx + dy * dy < threshold * threshold)
+            {
+                return;
+            }
+
             _dragged = true;
         }
 
-        if (_panning) _pan(point.X - _last.X, point.Y - _last.Y);
+        if (_panning)
+        {
+            _pan(point.X - _last.X, point.Y - _last.Y);
+        }
+
         _last = point;
         args.Handled = true;
     }
@@ -149,12 +177,20 @@ internal sealed class MapInputController : IDisposable
     /// <summary>Releases capture before dispatching an undragged primary click to the inspection owner.</summary>
     private void Released(object sender, PointerRoutedEventArgs args)
     {
-        if (_pointer != args.Pointer.PointerId) return;
+        if (_pointer != args.Pointer.PointerId)
+        {
+            return;
+        }
+
         var point = args.GetCurrentPoint(_surface).Position;
         var inspect = !_dragged && _leftButton;
         _pointer = null;
         _surface.ReleasePointerCapture(args.Pointer);
-        if (inspect) _inspect(new MapPoint(point.X, point.Y));
+        if (inspect)
+        {
+            _inspect(new MapPoint(point.X, point.Y));
+        }
+
         args.Handled = true;
     }
 
@@ -167,7 +203,10 @@ internal sealed class MapInputController : IDisposable
     /// <summary>Ends hover feedback when the pointer leaves the surface without a captured gesture.</summary>
     private void Exited(object sender, PointerRoutedEventArgs args)
     {
-        if (_pointer is null) _hover(null, false);
+        if (_pointer is null)
+        {
+            _hover(null, false);
+        }
     }
 
     /// <summary>Zooms around the pointer rather than moving the content under it.</summary>
@@ -209,8 +248,16 @@ internal sealed class MapInputController : IDisposable
     /// <summary>Ends a released direction and stops the timer when no movement remains.</summary>
     private void KeyUp(object sender, KeyRoutedEventArgs args)
     {
-        if (!_keys.Remove(args.Key)) return;
-        if (_keys.Count == 0) _timer.Stop();
+        if (!_keys.Remove(args.Key))
+        {
+            return;
+        }
+
+        if (_keys.Count == 0)
+        {
+            _timer.Stop();
+        }
+
         args.Handled = true;
     }
 
@@ -226,7 +273,10 @@ internal sealed class MapInputController : IDisposable
                 - (_keys.Contains(VirtualKey.S) || _keys.Contains(VirtualKey.Down) ? 1 : 0);
         var magnitude = Math.Sqrt(x * x + y * y);
         var speed = _options.KeyboardPanSpeed;
-        if (magnitude > 0) _pan(x * seconds * speed / magnitude, y * seconds * speed / magnitude);
+        if (magnitude > 0)
+        {
+            _pan(x * seconds * speed / magnitude, y * seconds * speed / magnitude);
+        }
     }
 
     /// <summary>Identifies only keys owned by the map, leaving tab navigation and other commands untouched.</summary>

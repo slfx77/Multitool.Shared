@@ -44,7 +44,8 @@ public sealed class ModelGltfLinearSlotDirectPathTests
         Assert.Equal(Message(1), direct.Message);
         Assert.Equal(Message(1), granny.Message);
         var stored = Slot();
-        var twin = Document(new SceneNode("authored", new SceneTrs(stored.Translation, Quaternion.Identity, stored.Scale)),
+        var twin = Document(
+            new SceneNode("authored", new SceneTrs(stored.Translation, Quaternion.Identity, stored.Scale)),
             [RotationClip()]);
         Assert.Equal(2, SceneGltfBuilder.Build(twin, intent, token).Model.LogicalNodes.Count);
     }
@@ -72,12 +73,16 @@ public sealed class ModelGltfLinearSlotDirectPathTests
                 new SceneTransformTrack(2, SceneTransformProperty.Rotation, KeyTimes, triples,
                     SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.PcFloat32)
             ]),
-            new("euler", [], eulerRotationTracks: [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, zero, zero, zero)])
+            new("euler", [],
+                eulerRotationTracks: [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, zero, zero, zero)])
         ];
         var stored = Slot();
         var authored = new SceneTrs(stored.Translation, Quaternion.Identity, stored.Scale);
         var source = new ModelDocument("fixture", "guard order", [new SceneDefinition("scene", [0])],
-            [new SceneNode("root", Identity(), [1, 2]), new SceneNode("first", stored), new SceneNode("second", stored)],
+            [
+                new SceneNode("root", Identity(), [1, 2]), new SceneNode("first", stored),
+                new SceneNode("second", stored)
+            ],
             [], animations: clips);
         SceneValidation.Validate(source, token);
 
@@ -86,7 +91,10 @@ public sealed class ModelGltfLinearSlotDirectPathTests
 
         Assert.Equal(Message(1), error.Message);
         var twins = new ModelDocument("fixture", "guard order", [new SceneDefinition("scene", [0])],
-            [new SceneNode("root", Identity(), [1, 2]), new SceneNode("first", authored), new SceneNode("second", authored)],
+            [
+                new SceneNode("root", Identity(), [1, 2]), new SceneNode("first", authored),
+                new SceneNode("second", authored)
+            ],
             [], animations: clips);
         var squad = Assert.Throws<NotSupportedException>(() =>
             SceneGltfBuilder.Build(twins, GltfExportIntent.Viewer, token));
@@ -115,7 +123,11 @@ public sealed class ModelGltfLinearSlotDirectPathTests
         var actual = Entries(ModelRoot.ReadGLB(stream).LogicalNodes[1].LocalMatrix);
         var expected = Entries(undriven.Nodes[1].LocalTransform);
         for (var index = 0; index < 16; index++)
-            Assert.Equal(BitConverter.SingleToInt32Bits(expected[index]), BitConverter.SingleToInt32Bits(actual[index]));
+        {
+            Assert.Equal(BitConverter.SingleToInt32Bits(expected[index]),
+                BitConverter.SingleToInt32Bits(actual[index]));
+        }
+
         var sheared = Document(new SceneNode("slot", Slot()), []);
         var matrixOnly = Document(new SceneNode("slot", sheared.Nodes[1].LocalTransform), []);
         Assert.Empty(SceneLinearRestFidelity.Targets(sheared, token));
@@ -127,7 +139,10 @@ public sealed class ModelGltfLinearSlotDirectPathTests
         var notDriven = Document(new SceneNode("slot", Slot()),
         [
             new SceneAnimation("undriven", [], transformTracks:
-                [new SceneTransformTrack(1, SceneTransformProperty.Rotation, [], [], state: SceneAnimationChannelState.NotDriven)])
+            [
+                new SceneTransformTrack(1, SceneTransformProperty.Rotation, [], [],
+                    state: SceneAnimationChannelState.NotDriven)
+            ])
         ]);
         SceneValidation.Validate(notDriven, token);
         var refusal = Assert.Throws<NotSupportedException>(() =>

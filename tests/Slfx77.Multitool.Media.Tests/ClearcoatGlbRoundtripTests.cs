@@ -84,7 +84,8 @@ public sealed class ClearcoatGlbRoundtripTests
         var plan = ModelGltfPrimitives.PlanDetailed(document, primitive, target, 1, false, null, token);
         Assert.False(plan.IsSupported);
         Assert.Equal("geometry.tangent-basis-unsupported",
-            Assert.Single(plan.Fidelity, row => row.Target == target && row.FeatureId == "geometry/tangents").ReasonCode);
+            Assert.Single(plan.Fidelity, row => row.Target == target && row.FeatureId == "geometry/tangents")
+                .ReasonCode);
         Assert.DoesNotContain(plan.Fidelity, row => row.ReasonCode == "geometry.unread-tangents-omitted");
         Assert.Throws<InvalidDataException>(() =>
             ModelGltfPrimitives.Apply(document, primitive, target, 1, false, null, token));
@@ -105,7 +106,10 @@ public sealed class ClearcoatGlbRoundtripTests
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "material.clearcoat-normal-scale-unbound");
     }
 
-    /// <summary>Real encoded material fields and repeated import preserve all six values and four independent resource identities.</summary>
+    /// <summary>
+    ///     Real encoded material fields and repeated import preserve all six values and four independent resource
+    ///     identities.
+    /// </summary>
     [Fact]
     public void AllClearcoatValuesAndResourcesSurviveRepeatedRoundtrip()
     {
@@ -121,9 +125,11 @@ public sealed class ClearcoatGlbRoundtripTests
         Assert.Equal(.375f, coat["clearcoatRoughnessFactor"]!.GetValue<float>());
         Assert.Equal(-2f, coat["clearcoatNormalTexture"]!["scale"]!.GetValue<float>());
         Assert.Equal(17, coat["clearcoatTexture"]!["texCoord"]!.GetValue<int>());
-        Assert.Equal(0, coat["clearcoatTexture"]!["extensions"]!["KHR_texture_transform"]!["texCoord"]!.GetValue<int>());
+        Assert.Equal(0,
+            coat["clearcoatTexture"]!["extensions"]!["KHR_texture_transform"]!["texCoord"]!.GetValue<int>());
         Assert.Equal(1, coat["clearcoatRoughnessTexture"]!["texCoord"]!.GetValue<int>());
-        Assert.Equal(1, coat["clearcoatNormalTexture"]!["extensions"]!["KHR_texture_transform"]!["texCoord"]!.GetValue<int>());
+        Assert.Equal(1,
+            coat["clearcoatNormalTexture"]!["extensions"]!["KHR_texture_transform"]!["texCoord"]!.GetValue<int>());
         Assert.Null(material["normalTexture"]);
 
         var restored = ClearcoatGlbImportTests.Read(bytes);
@@ -154,17 +160,24 @@ public sealed class ClearcoatGlbRoundtripTests
         var restored = ClearcoatGlbImportTests.Read(await Encode(composition.Document));
         var materialIndex = Assert.Single(restored.Materials.Select((value, index) => (value, index)),
             item => item.value.Name == "coated source").index;
-        ClearcoatGlbImportTests.AssertAppearance(composition.Document, placement.MaterialOffset, restored, materialIndex);
+        ClearcoatGlbImportTests.AssertAppearance(composition.Document, placement.MaterialOffset, restored,
+            materialIndex);
         var material = restored.Materials[materialIndex];
-        Assert.Equal(3, new[] { material.ClearcoatTexture!.Value.ImageIndex,
-            material.ClearcoatRoughnessTexture!.Value.ImageIndex, material.ClearcoatNormalTexture!.Value.ImageIndex }.Distinct().Count());
+        Assert.Equal(3, new[]
+        {
+            material.ClearcoatTexture!.Value.ImageIndex,
+            material.ClearcoatRoughnessTexture!.Value.ImageIndex, material.ClearcoatNormalTexture!.Value.ImageIndex
+        }.Distinct().Count());
         var evaluator = new ScenePoseEvaluator(restored, token);
         var pose = evaluator.CreateWorkspace(restored.DefaultSceneIndex, token);
         evaluator.EvaluateRest(pose, token);
         Assert.Equal(3, pose.Instances.Count);
     }
 
-    /// <summary>Existing base-map motion and new coat-map motion retain every static clearcoat factor and other map occurrence.</summary>
+    /// <summary>
+    ///     Existing base-map motion and new coat-map motion retain every static clearcoat factor and other map
+    ///     occurrence.
+    /// </summary>
     /// <param name="animateCoat">Whether the moving occurrence is coat roughness rather than the existing base-color map.</param>
     [Theory]
     [InlineData(false)]
@@ -197,7 +210,8 @@ public sealed class ClearcoatGlbRoundtripTests
         Assert.Equal(.375f, actual.Source.ClearcoatRoughnessFactor);
         Assert.Equal(-2f, actual.Source.ClearcoatNormalScale);
         Assert.Equal(4, actual.Layers.Count);
-        var target = Assert.Single(actual.Layers.Select((value, index) => (value, index)), item => item.value.Role == role).index;
+        var target = Assert.Single(actual.Layers.Select((value, index) => (value, index)),
+            item => item.value.Role == role).index;
         var importedTrack = Assert.Single(restored.Animations[0].PropertyTracks);
         Assert.Equal(new ScenePropertyTarget(ScenePropertyKind.LayerRotation, 0, target), importedTrack.Target);
         Assert.Equal(curve.Times, importedTrack.Curve.Times);
@@ -207,9 +221,14 @@ public sealed class ClearcoatGlbRoundtripTests
         evaluator.EvaluateClip(pose, 0, 1, token);
         Assert.Equal(.375f, pose.GetTextureLayerTransform(0, target).Rotation);
         for (var index = 0; index < actual.Layers.Count; index++)
+        {
             if (index != target)
+            {
                 Assert.Equal(actual.Layers[index].Binding.Transform ?? SceneTextureTransform.Identity,
                     pose.GetTextureLayerTransform(0, index));
+            }
+        }
+
         var second = ClearcoatGlbImportTests.Read(await Encode(restored));
         ClearcoatGlbImportTests.AssertAppearance(source, 0, second, 0);
         Assert.Equal(curve.Values, Assert.Single(second.Animations[0].PropertyTracks).Curve.Values);
@@ -221,8 +240,10 @@ public sealed class ClearcoatGlbRoundtripTests
     {
         var material = SourceMaterial();
         var clip = new SceneAnimation("scalar refusal", [], propertyTracks:
-            [new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.LayerRotation, 0, 0),
-                new SceneCurve(1, [0, 1], [.25f, .75f]))]);
+        [
+            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.LayerRotation, 0, 0),
+                new SceneCurve(1, [0, 1], [.25f, .75f]))
+        ]);
         var bytes = await Encode(ClearcoatGlbImportTests.Document(material, clip));
         bytes = GlbImportFixture.Edit(bytes, root =>
             root["animations"]![0]!["channels"]![0]!["target"]!["extensions"]!["KHR_animation_pointer"]!["pointer"] =
@@ -236,7 +257,8 @@ public sealed class ClearcoatGlbRoundtripTests
     {
         var material = ClearcoatGlbImportTests.CoatedMaterial();
         var multiply = new SceneBlendEquation(
-            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero,
+            clamp: false);
         var layers = new[]
         {
             Layer(SceneTextureLayerRole.BaseColor, material.Texture!.Value),
@@ -249,15 +271,18 @@ public sealed class ClearcoatGlbRoundtripTests
                 clearcoatFactor: material.ClearcoatFactor, clearcoatRoughnessFactor: material.ClearcoatRoughnessFactor,
                 clearcoatNormalScale: material.ClearcoatNormalScale),
             new SceneRenderState(new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
-                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false),
+                    new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false),
                 cull: SceneCullMode.Back, frontFace: SceneFaceWinding.CounterClockwise));
 
         // <summary>Builds a source texture layer with identity swizzling, unit factors and the captured unclamped multiplicative equations.</summary>
         // <param name="role">The material channel assigned to this layer.</param>
         // <param name="binding">The original texture occurrence retained by the layer.</param>
         // <returns>A layer for ordinary writer lowering of the clearcoat fixture.</returns>
-        SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding) =>
-            new(role, binding, SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One);
+        SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding)
+        {
+            return new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One,
+                Vector4.One);
+        }
     }
 
     /// <summary>Changes only explicit normal and tangent availability on the existing complete clearcoat fixture.</summary>

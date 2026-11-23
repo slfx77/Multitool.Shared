@@ -21,7 +21,10 @@ public sealed class BrowserViewSettings
         ArgumentException.ThrowIfNullOrWhiteSpace(browserId);
         if (browserId.Length > 128 || browserId.Any(character =>
                 !char.IsAsciiLetterOrDigit(character) && character is not ('.' or '-' or '_')))
+        {
             throw new ArgumentException("Invalid browser setting identifier.", nameof(browserId));
+        }
+
         _store = store;
         _key = "Browser." + browserId + ".ViewMode";
     }
@@ -61,6 +64,8 @@ public sealed class BrowserViewSettings
     private static void Validate(BrowserViewMode mode)
     {
         if (mode is not (BrowserViewMode.List or BrowserViewMode.Thumbnails))
+        {
             throw new ArgumentOutOfRangeException(nameof(mode));
+        }
     }
 }

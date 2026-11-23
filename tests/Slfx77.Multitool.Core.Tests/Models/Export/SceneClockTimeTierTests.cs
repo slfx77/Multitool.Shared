@@ -67,7 +67,9 @@ public sealed class SceneClockTimeTierTests
                 tiered.PriorError));
         Assert.Equal(0, policy.WithVisualTime(0).VisualTimeSeconds);
         foreach (var invalid in new[] { -double.Epsilon, double.NaN, double.PositiveInfinity })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => policy.WithVisualTime(invalid));
+        }
     }
 
     /// <summary>The design's phase 0.1 case: citadelflag01's target 4 under an inexact <c>Loop(1, 0.1, 0, 9)</c>.</summary>
@@ -183,7 +185,9 @@ public sealed class SceneClockTimeTierTests
         Assert.Equal(0, tiered.ValueError);
         var output = new SceneLoweredCurve(tiered.Times, tiered.Values, 1, tiered.Interpolation, false);
         foreach (var time in new[] { 0f, 2.5e-5f, 5e-5f, 7.5e-5f, 1e-4f })
+        {
             Assert.InRange(Math.Abs(Sample(output, time) - 1000d * clock.Map(time)), 0, tier.ValueError + 4 * Ulp(101));
+        }
     }
 
     /// <summary>An exact-only policy never uses the tier: its clock may add no value error at all.</summary>
@@ -277,7 +281,9 @@ public sealed class SceneClockTimeTierTests
         var held = new SceneLoweredCurve(tiered.Times, tiered.Values, 1, tiered.Interpolation, false);
         Assert.True(Math.Abs(Sample(smooth, .001f) - Sample(source, clock.Map(.001f))) > 1e-12);
         foreach (var instant in new[] { .001f, .003f, .005f, .009f, .5001f, 1.001f, 3.999f })
+        {
             Assert.InRange(Math.Abs(Sample(held, instant) - Sample(source, clock.Map(instant))), 0, 1e-12);
+        }
     }
 
     /// <summary>Constant values do not consume held-step budgets for clocks above the positive time threshold.</summary>
@@ -298,7 +304,10 @@ public sealed class SceneClockTimeTierTests
         Assert.False(result.TimeTier.Used);
         Assert.InRange(result.Times.Length, 1, 3);
         var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false);
-        foreach (var instant in new[] { 0f, .001f, .5f, 1.001f, 4f }) Assert.Equal(3, Sample(output, instant));
+        foreach (var instant in new[] { 0f, .001f, .5f, 1.001f, 4f })
+        {
+            Assert.Equal(3, Sample(output, instant));
+        }
     }
 
     /// <summary>A tier cannot bypass key or numeric-byte limits, cancellation, or borrowed-source ownership.</summary>
@@ -391,7 +400,9 @@ public sealed class SceneClockTimeTierTests
         Assert.Equal(0, affine[0].OutputStart);
         Assert.Equal(window, affine[^1].OutputStop);
         for (var index = 1; index < affine.Count; index++)
+        {
             Assert.Equal(affine[index - 1].OutputStop, affine[index].OutputStart);
+        }
     }
 
     /// <summary>
@@ -441,7 +452,10 @@ public sealed class SceneClockTimeTierTests
             var time = step / 256f;
             yield return time;
             yield return MathF.BitIncrement(time);
-            if (time > 0) yield return MathF.BitDecrement(time);
+            if (time > 0)
+            {
+                yield return MathF.BitDecrement(time);
+            }
         }
     }
 

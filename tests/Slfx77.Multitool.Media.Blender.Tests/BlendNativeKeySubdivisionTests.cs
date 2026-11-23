@@ -21,7 +21,11 @@ public sealed class BlendNativeKeySubdivisionTests
         var covering = new List<(float First, float Last)>();
         var result = owner.AnalyzeRefined((index, first, last, _) =>
         {
-            if (index is null) return true;
+            if (index is null)
+            {
+                return true;
+            }
+
             if (first.Equals(last))
             {
                 // The old dyadic path probes .5 here and would ask for an unnecessary new source key.
@@ -29,7 +33,12 @@ public sealed class BlendNativeKeySubdivisionTests
                 probes.Add(first);
                 return true;
             }
-            if (candidate.Destination.TryCreateMotion(first, last, owner.ChargeWork, token) is null) return false;
+
+            if (candidate.Destination.TryCreateMotion(first, last, owner.ChargeWork, token) is null)
+            {
+                return false;
+            }
+
             covering.Add((first, last));
             return true;
         }, static _ => { }, token);
@@ -51,7 +60,11 @@ public sealed class BlendNativeKeySubdivisionTests
         var visits = new List<(float First, float Last)>();
         var result = owner.AnalyzeRefined((index, first, last, _) =>
         {
-            if (index is not null) visits.Add((first, last));
+            if (index is not null)
+            {
+                visits.Add((first, last));
+            }
+
             return true;
         }, static _ => { }, token);
         Assert.Equal(new[] { (0f, 1f) }, visits);
@@ -125,8 +138,10 @@ public sealed class BlendNativeKeySubdivisionTests
         evaluator.EvaluateClip(pose, 0, split, token);
         var destination = preparation.GetGranny2(curve, token).Destination.Enclose(split, split, token);
         for (var lane = 0; lane < 16; lane++)
-            Assert.InRange((double)pose.WorldMatrices.Span[0][lane / 4, lane % 4],
+        {
+            Assert.InRange(pose.WorldMatrices.Span[0][lane / 4, lane % 4],
                 destination.Components[lane].Low, destination.Components[lane].High);
+        }
     }
 
     /// <summary>Search work is admitted before visits and cannot reset the persistent complete-scene budget.</summary>
@@ -166,7 +181,8 @@ public sealed class BlendNativeKeySubdivisionTests
     /// <param name="secondKeys">Optional independent native child timeline for cross-track selection.</param>
     /// <param name="clock">Optional original clip clock, separate from sampled output keys.</param>
     /// <returns>A persistent coordinator, candidate owner and original native curve.</returns>
-    private static (BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation, BlendAnimationCurve Curve)
+    private static (BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation, BlendAnimationCurve
+        Curve)
         Prepare(IReadOnlyList<float> keys, IReadOnlyList<float>? secondKeys = null, SceneAnimationClock? clock = null)
     {
         var token = TestContext.Current.CancellationToken;
@@ -185,6 +201,7 @@ public sealed class BlendNativeKeySubdivisionTests
             nodes.Add(new SceneNode("child", new SceneGranny2Frame(SceneGrannySrt.Identity,
                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)));
         }
+
         var clip = new SceneAnimation("irregular", [], matrixTracks: tracks, durationSeconds: 1, clock: clock);
         var source = new ModelDocument("fixture", "native key subdivision", [new SceneDefinition("scene", [0])],
             nodes, [], animations: [clip]);
@@ -200,6 +217,7 @@ public sealed class BlendNativeKeySubdivisionTests
             preparation.GetGranny2(curves[1], token);
             preparation.RefineGranny2(curves[1], secondKeys, token);
         }
+
         return (BlendNativeHierarchyPreparation.Create(evaluator, layout, preparation, 1, token), preparation, curve);
     }
 }

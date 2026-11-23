@@ -42,7 +42,8 @@ public sealed class SceneStoredDestinationNormalRangeCertificateTests
             var point = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, errors, written,
                 output, cancellationToken: token);
             var range = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, errors,
-                [Bound.Exact(written.X), Bound.Exact(written.Y), Bound.Exact(written.Z)], output, cancellationToken: token);
+                [Bound.Exact(written.X), Bound.Exact(written.Y), Bound.Exact(written.Z)], output,
+                cancellationToken: token);
             EqualBits(point.SourceDocumentLength.Low, range.SourceDocumentLength.Low);
             EqualBits(point.SourceDocumentLength.High, range.SourceDocumentLength.High);
             EqualBits(point.IdealDirectionErrorDegrees, range.IdealDirectionErrorDegrees);
@@ -64,7 +65,8 @@ public sealed class SceneStoredDestinationNormalRangeCertificateTests
     {
         Bound[] source = [Bound.Exact(0), Bound.Exact(3), Bound.Exact(0)];
         const float width = 1e-5f;
-        Bound[] written = [Bound.FromBounds(-width, width), Bound.FromBounds(1, 1 + width), Bound.FromBounds(-width, width)];
+        Bound[] written =
+            [Bound.FromBounds(-width, width), Bound.FromBounds(1, 1 + width), Bound.FromBounds(-width, width)];
         var proof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source,
             SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), new double[16], written,
             cancellationToken: TestContext.Current.CancellationToken);
@@ -92,8 +94,10 @@ public sealed class SceneStoredDestinationNormalRangeCertificateTests
         // Destination inverse transpose maps local (x,y,0) to (x,y-x,0), so (1,2,0) corrects it.
         var reference = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity with { M21 = 1 });
         Bound[] source = [Bound.Exact(1), Bound.Exact(1), Bound.Exact(0)];
-        Bound[] corrected = [Bound.FromBounds(1 - 1e-6, 1 + 1e-6), Bound.FromBounds(2 - 1e-6, 2 + 1e-6), Bound.Exact(0)];
-        var proof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, new double[16], corrected,
+        Bound[] corrected =
+            [Bound.FromBounds(1 - 1e-6, 1 + 1e-6), Bound.FromBounds(2 - 1e-6, 2 + 1e-6), Bound.Exact(0)];
+        var proof = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, new double[16],
+            corrected,
             cancellationToken: token);
         var uncorrected = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, new double[16],
             Vector3.UnitY, cancellationToken: token);
@@ -118,19 +122,27 @@ public sealed class SceneStoredDestinationNormalRangeCertificateTests
         var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         Bound[] valid = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)];
         Assert.Throws<ArgumentNullException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-            valid, identity, new double[16], (IReadOnlyList<Bound>)null!, cancellationToken: token));
+            valid, identity, new double[16], null!, cancellationToken: token));
         foreach (var count in new[] { 0, 2, 4 })
+        {
             Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
                 valid, identity, new double[16], new Bound[count], cancellationToken: token));
+        }
+
         Bound[] malformed =
         [
             Bound.Exact(double.NaN), Bound.Exact(double.PositiveInfinity), Bound.Exact(double.NegativeInfinity),
-            Bound.Exact(Math.BitIncrement((double)float.MaxValue)),
+            Bound.Exact(Math.BitIncrement(float.MaxValue)),
             Bound.Exact(Math.BitDecrement(-(double)float.MaxValue)), Bound.Around(0, -1)
         ];
         foreach (var invalid in malformed)
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-                valid, identity, new double[16], [invalid, Bound.Exact(0), Bound.Exact(1)], cancellationToken: token));
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneDirectionTransportCertificate.EncloseStoredNormalRange(
+                    valid, identity, new double[16], [invalid, Bound.Exact(0), Bound.Exact(1)],
+                    cancellationToken: token));
+        }
+
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
             valid, identity, new double[16], valid, minimumReciprocalCondition: double.NaN, cancellationToken: token));
         Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
@@ -149,9 +161,11 @@ public sealed class SceneStoredDestinationNormalRangeCertificateTests
         var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         Bound[] valid = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)];
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-            valid, identity, new double[16], [Bound.FromBounds(-1, 1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+            valid, identity, new double[16], [Bound.FromBounds(-1, 1), Bound.Exact(0), Bound.Exact(0)],
+            cancellationToken: token));
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-            valid, identity, new double[16], [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+            valid, identity, new double[16], [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0)],
+            cancellationToken: token));
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
             valid, SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(1, 0, 1)), new double[16], valid,
             cancellationToken: token));
@@ -164,14 +178,18 @@ public sealed class SceneStoredDestinationNormalRangeCertificateTests
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await canceled.CancelAsync();
         Bound[] normal = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)];
-        var failure = Assert.Throws<OperationCanceledException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-            normal, SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), new double[16], normal,
-            cancellationToken: canceled.Token));
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            SceneDirectionTransportCertificate.EncloseStoredNormalRange(
+                normal, SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), new double[16], normal,
+                cancellationToken: canceled.Token));
         Assert.Equal(canceled.Token, failure.CancellationToken);
     }
 
     /// <summary>Requires identical floating-point evidence, including signed zero, rather than a relaxed numeric comparison.</summary>
-    /// <param name="expected">Existing point-overload field.</param><param name="actual">New singleton-box field.</param>
-    private static void EqualBits(double expected, double actual) =>
+    /// <param name="expected">Existing point-overload field.</param>
+    /// <param name="actual">New singleton-box field.</param>
+    private static void EqualBits(double expected, double actual)
+    {
         Assert.Equal(BitConverter.DoubleToInt64Bits(expected), BitConverter.DoubleToInt64Bits(actual));
+    }
 }

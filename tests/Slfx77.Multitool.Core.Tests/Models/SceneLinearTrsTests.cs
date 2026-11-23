@@ -7,20 +7,24 @@ using Xunit;
 namespace Slfx77.Multitool.Core.Tests;
 
 /// <summary>Checks linear-slot components: the exact element rule, refusals, node retention and the component base.</summary>
-/// <remarks>Every expected matrix is a hand product of exactly representable values, compared as raw bits so that a
-/// negative zero cannot pass as a positive one (record and Matrix4x4 equality treat the two as equal).</remarks>
+/// <remarks>
+///     Every expected matrix is a hand product of exactly representable values, compared as raw bits so that a
+///     negative zero cannot pass as a positive one (record and Matrix4x4 equality treat the two as equal).
+/// </remarks>
 public sealed class SceneLinearTrsTests
 {
     private const string Refusal = "Linear-slot components require a finite translation and scale and a finite " +
-        "rotation slot whose translation row is zero and whose fourth column is (0, 0, 0, 1).";
+                                   "rotation slot whose translation row is zero and whose fourth column is (0, 0, 0, 1).";
 
     /// <summary>A negative zero, built from its bits so that no constant folding can change its sign.</summary>
     private static readonly float MinusZero = BitConverter.Int32BitsToSingle(int.MinValue);
 
     /// <summary>Each upper element is one product of its row scale and slot element, and the translation row is copied.</summary>
-    /// <remarks>Control: the value-equal product CreateScale * slot * CreateTranslation adds positive-zero terms, so it
-    /// rewrites all four negative zeros as positive zeros and fails the bit assertion (rejects "compose with Matrix4x4
-    /// products").</remarks>
+    /// <remarks>
+    ///     Control: the value-equal product CreateScale * slot * CreateTranslation adds positive-zero terms, so it
+    ///     rewrites all four negative zeros as positive zeros and fails the bit assertion (rejects "compose with Matrix4x4
+    ///     products").
+    /// </remarks>
     [Fact]
     public void ToMatrixAppliesTheElementRuleAndKeepsEverySignedZero()
     {
@@ -40,8 +44,10 @@ public sealed class SceneLinearTrsTests
     }
 
     /// <summary>Sampled translation and scale compose with the unchanged stored slot, including its negative zeros.</summary>
-    /// <remarks>Control: the scale sign reaches each slot element, so -1 * -0 is +0 while 4 * -0 stays -0; a composition
-    /// that dropped or re-derived the slot would lose one of the two.</remarks>
+    /// <remarks>
+    ///     Control: the scale sign reaches each slot element, so -1 * -0 is +0 while 4 * -0 stays -0; a composition
+    ///     that dropped or re-derived the slot would lose one of the two.
+    /// </remarks>
     [Fact]
     public void ComposeWithKeepsTheStoredSlotAndAppliesSampledComponents()
     {
@@ -56,9 +62,11 @@ public sealed class SceneLinearTrsTests
     }
 
     /// <summary>The internal rule reads only the upper slot, rounds each product once and lets an overflow become infinite.</summary>
-    /// <remarks>Expected values: the exact double product of two Float32 values rounded once to Float32; 2 * MaxValue is
-    /// +Infinity; 2^-100 * 2^-40 is the subnormal 2^9 * 2^-149. The slot border carries values no composite may contain,
-    /// so reading it would change the fourth column or the translation row.</remarks>
+    /// <remarks>
+    ///     Expected values: the exact double product of two Float32 values rounded once to Float32; 2 * MaxValue is
+    ///     +Infinity; 2^-100 * 2^-40 is the subnormal 2^9 * 2^-149. The slot border carries values no composite may contain,
+    ///     so reading it would change the fourth column or the translation row.
+    /// </remarks>
     [Fact]
     public void ComposeReadsOnlyTheUpperSlotAndRoundsEachProductOnce()
     {
@@ -117,9 +125,11 @@ public sealed class SceneLinearTrsTests
     }
 
     /// <summary>A default value is refused by its consuming node before the label check, and never by composition.</summary>
-    /// <remarks>Control: an exact ArgumentException (not ArgumentNullException) for a null label with default components
-    /// rejects a constructor that checks the label first; the default composite is a finite affine matrix, so only the
-    /// component check can refuse it.</remarks>
+    /// <remarks>
+    ///     Control: an exact ArgumentException (not ArgumentNullException) for a null label with default components
+    ///     rejects a constructor that checks the label first; the default composite is a finite affine matrix, so only the
+    ///     component check can refuse it.
+    /// </remarks>
     [Fact]
     public void DefaultComponentsAreRefusedByTheNodeBeforeTheLabel()
     {
@@ -136,8 +146,10 @@ public sealed class SceneLinearTrsTests
 
     /// <summary>Singular, reflected, sheared and zero or negative scaled slots are retained with their exact composite.</summary>
     /// <param name="kind">The general linear slot under test.</param>
-    /// <remarks>Control: the rank-one singular slot (det 0) rejects "the slot must be a rotation"; it is accepted by the
-    /// components, the node and both structural and legacy scene validation.</remarks>
+    /// <remarks>
+    ///     Control: the rank-one singular slot (det 0) rejects "the slot must be a rotation"; it is accepted by the
+    ///     components, the node and both structural and legacy scene validation.
+    /// </remarks>
     [Theory]
     [InlineData("singular")]
     [InlineData("reflected")]
@@ -152,10 +164,10 @@ public sealed class SceneLinearTrsTests
             "reflected" => (Slot([-1, 0, 0, 0, 1, 0, 0, 0, 1]), Vector3.One,
                 new float[] { -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }),
             "sheared" => (Slot([1, .5f, 0, 0, 1, 0, 0, 0, 1]), Vector3.One,
-                new float[] { 1, .5f, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }),
+                new[] { 1, .5f, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }),
             // A quarter turn about Z with scale (0, -2, 3): 0 * (0, 1, 0), -2 * (-1, 0, 0) and 3 * (0, 0, 1).
             _ => (Slot([0, 1, 0, -1, 0, 0, 0, 0, 1]), new Vector3(0, -2, 3),
-                new float[] { 0, 0, 0, 0, 2, MinusZero, MinusZero, 0, 0, 0, 3, 0, 0, 0, 0, 1 })
+                new[] { 0, 0, 0, 0, 2, MinusZero, MinusZero, 0, 0, 0, 3, 0, 0, 0, 0, 1 })
         };
         var node = new SceneNode("general", new SceneLinearTrs(Vector3.Zero, slot, scale), meshIndex: 0);
         Assert.Equal(Bits(expected), MatrixBits(node.LocalTransform));
@@ -169,8 +181,10 @@ public sealed class SceneLinearTrsTests
     }
 
     /// <summary>The components do not check their composite; the existing node-transform check rejects an overflow.</summary>
-    /// <remarks>Control: the stored slot element stays MaxValue while the composite element is +Infinity, so the refusal
-    /// comes from the composite, with the existing message.</remarks>
+    /// <remarks>
+    ///     Control: the stored slot element stays MaxValue while the composite element is +Infinity, so the refusal
+    ///     comes from the composite, with the existing message.
+    /// </remarks>
     [Fact]
     public void OverflowingCompositeIsRejectedByTheExistingNodeTransformCheck()
     {
@@ -188,8 +202,10 @@ public sealed class SceneLinearTrsTests
     }
 
     /// <summary>The node keeps the exact components beside their composite, and every other node form keeps them null.</summary>
-    /// <remarks>Control: the matrix node built from the same composite has no components, so retention follows the
-    /// declaration, not the matrix value.</remarks>
+    /// <remarks>
+    ///     Control: the matrix node built from the same composite has no components, so retention follows the
+    ///     declaration, not the matrix value.
+    /// </remarks>
     [Fact]
     public void NodeRetainsTheComponentsBesideTheirExactComposite()
     {
@@ -225,8 +241,10 @@ public sealed class SceneLinearTrsTests
     }
 
     /// <summary>Only explicit component forms have a base, and a linear-slot seed keeps the stored translation and scale bits.</summary>
-    /// <remarks>Control: matrix-only and Granny 2 nodes keep today's default seed, zero scale and a zero quaternion, so a
-    /// linear-slot node seeded that way would collapse; its seed instead carries the stored negative zeros.</remarks>
+    /// <remarks>
+    ///     Control: matrix-only and Granny 2 nodes keep today's default seed, zero scale and a zero quaternion, so a
+    ///     linear-slot node seeded that way would collapse; its seed instead carries the stored negative zeros.
+    /// </remarks>
     [Fact]
     public void ComponentBaseSeedsLinearSlotNodesFromTheirStoredComponents()
     {
@@ -252,10 +270,12 @@ public sealed class SceneLinearTrsTests
     }
 
     /// <summary>A retained slot composes with the element rule; a replaced slot and every TRS node use SceneTrs.ToMatrix.</summary>
-    /// <remarks>Expected values are hand products: the retained slot as in the ComposeWith case, and for an identity
-    /// sample the scale diagonal, positive zeros and the copied translation row. Control: the two expected matrices
-    /// differ, so a composition that ignored the replacement flag, or applied it to a TRS node, fails an assertion; the
-    /// quarter turn then checks agreement with the TRS-node arithmetic for an inexact rotation.</remarks>
+    /// <remarks>
+    ///     Expected values are hand products: the retained slot as in the ComposeWith case, and for an identity
+    ///     sample the scale diagonal, positive zeros and the copied translation row. Control: the two expected matrices
+    ///     differ, so a composition that ignored the replacement flag, or applied it to a TRS node, fails an assertion; the
+    ///     quarter turn then checks agreement with the TRS-node arithmetic for an inexact rotation.
+    /// </remarks>
     [Fact]
     public void ComponentBaseComposesTheStoredSlotUntilARotationReplacesIt()
     {
@@ -280,8 +300,10 @@ public sealed class SceneLinearTrsTests
 
     /// <summary>Builds valid sheared components for checks that need any valid value.</summary>
     /// <returns>Finite components whose slot is not a rotation.</returns>
-    private static SceneLinearTrs Sheared() =>
-        new(new Vector3(1, 2, 3), Slot([1, .25f, 0, 0, 1, 0, 0, 0, 1]), Vector3.One);
+    private static SceneLinearTrs Sheared()
+    {
+        return new SceneLinearTrs(new Vector3(1, 2, 3), Slot([1, .25f, 0, 0, 1, 0, 0, 0, 1]), Vector3.One);
+    }
 
     /// <summary>Builds a pure linear slot from its nine row-major upper elements.</summary>
     /// <param name="upper">Rows one to three of the upper 3x3, in row-major order.</param>
@@ -296,34 +318,48 @@ public sealed class SceneLinearTrsTests
     /// <summary>Reads Float32 values as raw bit patterns, so a negative zero differs from a positive zero.</summary>
     /// <param name="values">The values in their asserted order.</param>
     /// <returns>One bit pattern per value.</returns>
-    private static int[] Bits(float[] values) => Array.ConvertAll(values, BitConverter.SingleToInt32Bits);
+    private static int[] Bits(float[] values)
+    {
+        return Array.ConvertAll(values, BitConverter.SingleToInt32Bits);
+    }
 
     /// <summary>Reads all sixteen row-major matrix lanes as raw bit patterns.</summary>
     /// <param name="matrix">The matrix under test.</param>
     /// <returns>The sixteen bit patterns in row-major order.</returns>
-    private static int[] MatrixBits(Matrix4x4 matrix) => Bits([
-        matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-        matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
-    ]);
+    private static int[] MatrixBits(Matrix4x4 matrix)
+    {
+        return Bits([
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        ]);
+    }
 
     /// <summary>Reads the three vector lanes as raw bit patterns.</summary>
     /// <param name="value">The vector under test.</param>
     /// <returns>The X, Y and Z bit patterns.</returns>
-    private static int[] VectorBits(Vector3 value) => Bits([value.X, value.Y, value.Z]);
+    private static int[] VectorBits(Vector3 value)
+    {
+        return Bits([value.X, value.Y, value.Z]);
+    }
 
     /// <summary>Reads translation, rotation and scale lanes as raw bit patterns.</summary>
     /// <param name="components">The components under test.</param>
     /// <returns>Ten bit patterns: translation XYZ, rotation XYZW, then scale XYZ.</returns>
-    private static int[] TrsBits(SceneTrs components) =>
-        TrsBits(components.Translation, components.Rotation, components.Scale);
+    private static int[] TrsBits(SceneTrs components)
+    {
+        return TrsBits(components.Translation, components.Rotation, components.Scale);
+    }
 
     /// <summary>Reads explicit translation, rotation and scale lanes as raw bit patterns.</summary>
     /// <param name="translation">The translation lanes.</param>
     /// <param name="rotation">The quaternion lanes.</param>
     /// <param name="scale">The scale lanes.</param>
     /// <returns>Ten bit patterns: translation XYZ, rotation XYZW, then scale XYZ.</returns>
-    private static int[] TrsBits(Vector3 translation, Quaternion rotation, Vector3 scale) => Bits([
-        translation.X, translation.Y, translation.Z, rotation.X, rotation.Y, rotation.Z, rotation.W,
-        scale.X, scale.Y, scale.Z
-    ]);
+    private static int[] TrsBits(Vector3 translation, Quaternion rotation, Vector3 scale)
+    {
+        return Bits([
+            translation.X, translation.Y, translation.Z, rotation.X, rotation.Y, rotation.Z, rotation.W,
+            scale.X, scale.Y, scale.Z
+        ]);
+    }
 }

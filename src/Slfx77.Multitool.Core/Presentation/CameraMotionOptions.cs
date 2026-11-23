@@ -50,13 +50,22 @@ public sealed class CameraMotionOptions
         MaximumFlySpeed = Scaled(maximumFlySpeed, nameof(maximumFlySpeed));
         MaximumWalkSpeed = Scaled(maximumWalkSpeed, nameof(maximumWalkSpeed));
         if (MinimumSpeed > FlySpeed || FlySpeed > MaximumFlySpeed)
+        {
             throw new ArgumentOutOfRangeException(nameof(flySpeed));
+        }
+
         if (MinimumSpeed > WalkSpeed || WalkSpeed > MaximumWalkSpeed)
+        {
             throw new ArgumentOutOfRangeException(nameof(walkSpeed));
+        }
+
         BoostMultiplier = Positive(boostMultiplier, nameof(boostMultiplier));
         SlowMultiplier = Positive(slowMultiplier, nameof(slowMultiplier));
         if (!float.IsFinite(scrollFactor) || scrollFactor <= 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(scrollFactor));
+        }
+
         ScrollFactor = scrollFactor;
         EyeHeight = Scaled(eyeHeight, nameof(eyeHeight));
         JumpSpeed = Scaled(jumpSpeed, nameof(jumpSpeed));
@@ -71,7 +80,10 @@ public sealed class CameraMotionOptions
         MaximumGroundlessFallSteps = maximumGroundlessFallSteps;
         MaximumDeltaSeconds = Positive(maximumDeltaSeconds, nameof(maximumDeltaSeconds));
         if (!float.IsFinite(pitchPoleMargin) || pitchPoleMargin <= 0 || pitchPoleMargin >= Math.PI / 2)
+        {
             throw new ArgumentOutOfRangeException(nameof(pitchPoleMargin));
+        }
+
         PitchPoleMargin = pitchPoleMargin;
     }
 
@@ -161,7 +173,11 @@ public sealed class CameraMotionOptions
     {
         var scaled = (float)((double)value * UnitScale);
         if (!float.IsFinite(value) || value < 0 || (!allowZero && value == 0) ||
-            !float.IsFinite(scaled) || (value > 0 && scaled <= 0)) throw new ArgumentOutOfRangeException(name);
+            !float.IsFinite(scaled) || (value > 0 && scaled <= 0))
+        {
+            throw new ArgumentOutOfRangeException(name);
+        }
+
         return scaled;
     }
 }

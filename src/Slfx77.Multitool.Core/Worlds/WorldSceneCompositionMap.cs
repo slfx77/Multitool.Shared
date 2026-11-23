@@ -20,7 +20,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///     mesh has at least one primitive; this map reproduces that numbering so a selection made by element identity can be
 ///     shown in the picker's own domain, and <see cref="MatchesPickDomain" /> confirms the count and document before it is
 ///     trusted. Element identities are kept whole in both directions; only selectable placements (see
-///     <see cref="WorldSceneCompositionPlan.IsSelectable" />) are reachable by identity. Building is O(nodes + placements);
+///     <see cref="WorldSceneCompositionPlan.IsSelectable" />) are reachable by identity. Building is O(nodes +
+///     placements);
 ///     every lookup is O(1) or a binary search. Immutable and safe for concurrent reads.
 /// </remarks>
 public sealed class WorldSceneCompositionMap
@@ -85,16 +86,24 @@ public sealed class WorldSceneCompositionMap
         ArgumentNullException.ThrowIfNull(selectable);
         var placements = composition.Placements;
         if (elementIds.Count != placements.Count)
+        {
             throw new ArgumentException("Every placement needs exactly one element identity.", nameof(elementIds));
+        }
+
         if (selectable.Count != placements.Count)
+        {
             throw new ArgumentException("Every placement needs exactly one selectability flag.", nameof(selectable));
+        }
+
         var document = composition.Document;
         var offsets = new int[placements.Count];
         for (var placement = 0; placement < offsets.Length; placement++)
         {
             offsets[placement] = placements[placement].NodeOffset;
             if (placement > 0 && offsets[placement] < offsets[placement - 1])
+            {
                 throw new InvalidDataException("Composed placement node offsets must ascend.");
+            }
         }
 
         var identities = new Dictionary<ulong, int>();
@@ -103,8 +112,10 @@ public sealed class WorldSceneCompositionMap
         {
             selectableCopy[placement] = selectable[placement];
             if (selectable[placement] && !identities.TryAdd(elementIds[placement], placement))
+            {
                 throw new ArgumentException("Selectable placements must have distinct element identities.",
                     nameof(elementIds));
+            }
         }
 
         var occurrenceNodes = PickOccurrenceNodes(document, cancellationToken);
@@ -115,7 +126,10 @@ public sealed class WorldSceneCompositionMap
         {
             var placement = FindPlacement(offsets, occurrenceNodes[occurrence]);
             occurrencePlacements[occurrence] = placement;
-            if (placement >= 0 && firstOccurrences[placement] < 0) firstOccurrences[placement] = occurrence;
+            if (placement >= 0 && firstOccurrences[placement] < 0)
+            {
+                firstOccurrences[placement] = occurrence;
+            }
         }
 
         return new WorldSceneCompositionMap(document, offsets, [.. elementIds], selectableCopy, firstOccurrences,
@@ -128,7 +142,11 @@ public sealed class WorldSceneCompositionMap
     /// <exception cref="ArgumentOutOfRangeException">The index is outside the composition.</exception>
     public ulong GetElementId(int placement)
     {
-        if ((uint)placement >= (uint)_elementIds.Length) throw new ArgumentOutOfRangeException(nameof(placement));
+        if ((uint)placement >= (uint)_elementIds.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(placement));
+        }
+
         return _elementIds[placement];
     }
 
@@ -138,7 +156,11 @@ public sealed class WorldSceneCompositionMap
     /// <exception cref="ArgumentOutOfRangeException">The index is outside the composition.</exception>
     public bool IsSelectable(int placement)
     {
-        if ((uint)placement >= (uint)_selectable.Length) throw new ArgumentOutOfRangeException(nameof(placement));
+        if ((uint)placement >= (uint)_selectable.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(placement));
+        }
+
         return _selectable[placement];
     }
 
@@ -148,7 +170,11 @@ public sealed class WorldSceneCompositionMap
     /// <returns>False for an identity no selectable placement has.</returns>
     public bool TryGetPlacement(ulong elementId, out int placement)
     {
-        if (_placementsByElement.TryGetValue(elementId, out placement)) return true;
+        if (_placementsByElement.TryGetValue(elementId, out placement))
+        {
+            return true;
+        }
+
         placement = -1;
         return false;
     }
@@ -207,30 +233,58 @@ public sealed class WorldSceneCompositionMap
         var parents = new int[nodes.Count];
         Array.Fill(parents, -1);
         for (var node = 0; node < nodes.Count; node++)
+        {
             foreach (var child in nodes[node].Children)
+            {
                 parents[child] = node;
+            }
+        }
+
         var order = new List<int>(nodes.Count);
         var pending = new Queue<int>();
         for (var node = 0; node < parents.Length; node++)
+        {
             if (parents[node] < 0)
+            {
                 pending.Enqueue(node);
+            }
+        }
+
         while (pending.TryDequeue(out var node))
         {
-            if ((order.Count & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((order.Count & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             order.Add(node);
-            foreach (var child in nodes[node].Children) pending.Enqueue(child);
+            foreach (var child in nodes[node].Children)
+            {
+                pending.Enqueue(child);
+            }
         }
 
         var selected = new bool[nodes.Count];
-        foreach (var root in document.Scenes[document.DefaultSceneIndex].RootNodeIndices) selected[root] = true;
+        foreach (var root in document.Scenes[document.DefaultSceneIndex].RootNodeIndices)
+        {
+            selected[root] = true;
+        }
+
         foreach (var node in order)
+        {
             if (parents[node] >= 0)
+            {
                 selected[node] = selected[parents[node]];
+            }
+        }
+
         var picked = new List<int>();
         for (var node = 0; node < nodes.Count; node++)
         {
             if (selected[node] && nodes[node].MeshIndex is { } mesh && document.Meshes[mesh].Primitives.Count > 0)
+            {
                 picked.Add(node);
+            }
         }
 
         return picked;
@@ -246,7 +300,11 @@ public sealed class WorldSceneCompositionMap
         if (found >= 0)
         {
             // Equal offsets belong to placements without nodes; the last of them owns the node.
-            while (found + 1 < offsets.Length && offsets[found + 1] == node) found++;
+            while (found + 1 < offsets.Length && offsets[found + 1] == node)
+            {
+                found++;
+            }
+
             return found;
         }
 

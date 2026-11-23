@@ -38,16 +38,19 @@ public sealed class SceneDirectionTransportCertificateTests
         {
             var source = Shear(index / 64f);
             var destination = source with { M11 = source.M11 + 2e-6f, M23 = source.M23 - 2e-6f };
-            Assert.InRange(Angle(SourceNormal(source, normal), TargetNormal(destination, writtenNormal)), 0, proof.Normal.MaximumErrorDegrees);
+            Assert.InRange(Angle(SourceNormal(source, normal), TargetNormal(destination, writtenNormal)), 0,
+                proof.Normal.MaximumErrorDegrees);
             var originalTangent = new Vector3(tangent.X, tangent.Y, tangent.Z);
             var targetTangent = new Vector3(writtenTangent.X, writtenTangent.Y, writtenTangent.Z);
-            Assert.InRange(Angle(ForwardDouble(source, originalTangent), Vector3.TransformNormal(targetTangent, destination)),
+            Assert.InRange(
+                Angle(ForwardDouble(source, originalTangent), Vector3.TransformNormal(targetTangent, destination)),
                 0, proof.Tangent.MaximumErrorDegrees);
             var sourceCross = CrossDouble(normal, originalTangent, tangent.W);
             var targetCross = Vector3.Cross(writtenNormal, targetTangent) * writtenTangent.W;
             Assert.InRange(Angle(ForwardDouble(source, sourceCross), Vector3.TransformNormal(targetCross, destination)),
                 0, proof.Bitangent.MaximumErrorDegrees);
         }
+
         // Mutating caller buffers after the completed proof cannot alter retained evidence.
         Array.Fill(targetErrors, 1d);
         lanes[0] = Bound.Exact(0);
@@ -65,10 +68,12 @@ public sealed class SceneDirectionTransportCertificateTests
         var outputEnvelope = SceneAffineMatrixEnvelope.FromMatrix(outputMatrix);
         var output = new SceneHierarchyOutputTransform(outputEnvelope, outputEnvelope, new double[16]);
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
-            [new SceneHierarchyConversionNode(null, local, 0, [local], SceneWorldComposition.Granny1Pc53)], output, token));
+            [new SceneHierarchyConversionNode(null, local, 0, [local], SceneWorldComposition.Granny1Pc53)], output,
+            token));
         var normal = new Vector3(1, 2, 3);
         var tangent = new Vector4(2, 1, -.5f, 1);
-        var proof = SceneDirectionTransportCertificate.Enclose(hierarchy, normal, tangent, output, cancellationToken: token);
+        var proof = SceneDirectionTransportCertificate.Enclose(hierarchy, normal, tangent, output,
+            cancellationToken: token);
         var destination = source * outputMatrix;
         var sourceStored = SourceNormal(source, normal);
         var sourceOutput = SourceNormal(outputMatrix, sourceStored);
@@ -103,7 +108,8 @@ public sealed class SceneDirectionTransportCertificateTests
             new double[16], new double[16], Vector3.UnitY, cancellationToken: token));
         var uncertain = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity).Components.ToArray();
         uncertain[0] = Bound.Around(0, 1);
-        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.Enclose(new SceneAffineMatrixEnvelope(uncertain),
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.Enclose(
+            new SceneAffineMatrixEnvelope(uncertain),
             new double[16], new double[16], Vector3.UnitY, cancellationToken: token));
         var conditioned = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(1, .001f, 1));
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.Enclose(conditioned,
@@ -125,7 +131,8 @@ public sealed class SceneDirectionTransportCertificateTests
         destinationErrors[5] = 2e-6;
         var evidence = new SceneSkinLinearMapEvidence(map, sourceErrors, map, sourceErrors, destinationErrors);
         var normal = new Vector3(2, 1, 3);
-        var generic = SceneDirectionTransportCertificate.Enclose(map, sourceErrors, destinationErrors, normal, cancellationToken: token);
+        var generic = SceneDirectionTransportCertificate.Enclose(map, sourceErrors, destinationErrors, normal,
+            cancellationToken: token);
         var skin = SceneDirectionTransportCertificate.Enclose(evidence, normal, cancellationToken: token);
         Assert.Equal(generic.Normal.MaximumErrorDegrees, skin.Normal.MaximumErrorDegrees);
         Assert.Equal(generic.MinimumSourceReciprocalCondition, skin.MinimumSourceReciprocalCondition);
@@ -138,7 +145,8 @@ public sealed class SceneDirectionTransportCertificateTests
     {
         var token = TestContext.Current.CancellationToken;
         var local = SceneAffineMatrixEnvelope.FromMatrix(Shear(.375f));
-        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(.5f, .25f, .75f) * Matrix4x4.CreateRotationZ(.125f));
+        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(.5f, .25f, .75f) *
+                                                        Matrix4x4.CreateRotationZ(.125f));
         var output = new SceneHierarchyOutputTransform(root, root, new double[16]);
         var hierarchy = SceneHierarchyArithmeticCertificate.Enclose(
             [new SceneHierarchyConversionNode(null, local, 0, [local])], output, token);
@@ -170,7 +178,10 @@ public sealed class SceneDirectionTransportCertificateTests
             new double[16], new double[16], Vector3.UnitZ, cancellationToken: canceled.Token));
     }
 
-    /// <summary>Exact completed input boxes preserve the existing vector profile, including output order and condition evidence.</summary>
+    /// <summary>
+    ///     Exact completed input boxes preserve the existing vector profile, including output order and condition
+    ///     evidence.
+    /// </summary>
     [Fact]
     public void ExactStoredNormalBoxAgreesWithWrittenVector()
     {
@@ -230,6 +241,7 @@ public sealed class SceneDirectionTransportCertificateTests
                 }
             }
         }
+
         Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
             hierarchy, source, stored, cancellationToken: token));
         var retained = proof.Normal.MaximumErrorDegrees;
@@ -244,16 +256,17 @@ public sealed class SceneDirectionTransportCertificateTests
         var token = TestContext.Current.CancellationToken;
         var local = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
-            [new SceneHierarchyConversionNode(null, local, 0, [local])], cancellationToken: token));
+            [new SceneHierarchyConversionNode(null, local, 0, [local])], token));
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
             hierarchy, Vector3.UnitX, [Bound.Around(0, 1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
             hierarchy, Vector3.UnitX, [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
         var singular = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(1, 0, 1));
         var singularHierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
-            [new SceneHierarchyConversionNode(null, singular, 0, [singular])], cancellationToken: token));
+            [new SceneHierarchyConversionNode(null, singular, 0, [singular])], token));
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
-            singularHierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+            singularHierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)],
+            cancellationToken: token));
     }
 
     /// <summary>Malformed boxes, overflowing stored input, invalid source direction and cancellation cannot publish evidence.</summary>
@@ -263,30 +276,36 @@ public sealed class SceneDirectionTransportCertificateTests
         var token = TestContext.Current.CancellationToken;
         var local = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
-            [new SceneHierarchyConversionNode(null, local, 0, [local])], cancellationToken: token));
+            [new SceneHierarchyConversionNode(null, local, 0, [local])], token));
         Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
             hierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0)], cancellationToken: token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
-            hierarchy, Vector3.UnitX, [Bound.Exact(double.MaxValue), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+            hierarchy, Vector3.UnitX, [Bound.Exact(double.MaxValue), Bound.Exact(0), Bound.Exact(0)],
+            cancellationToken: token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
             hierarchy, Vector3.Zero, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
             hierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], minimumReciprocalCondition: 1,
             cancellationToken: token));
         Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
-            hierarchy, Vector3.UnitX, [Bound.Exact(float.MaxValue), Bound.Exact(0), Bound.Exact(0)], cancellationToken: token));
+            hierarchy, Vector3.UnitX, [Bound.Exact(float.MaxValue), Bound.Exact(0), Bound.Exact(0)],
+            cancellationToken: token));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneDirectionTransportCertificate.EncloseWithStoredNormal(
-            hierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)], cancellationToken: canceled.Token));
+            hierarchy, Vector3.UnitX, [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)],
+            cancellationToken: canceled.Token));
     }
 
     /// <summary>Constructs finite reflected nonuniform shear with two continuously varying entries.</summary>
-    private static Matrix4x4 Shear(float amount) => Matrix4x4.Identity with
+    private static Matrix4x4 Shear(float amount)
     {
-        M11 = 1.75f + amount * .5f, M12 = .125f + amount * .125f,
-        M22 = -1, M23 = .125f, M33 = .75f
-    };
+        return Matrix4x4.Identity with
+        {
+            M11 = 1.75f + amount * .5f, M12 = .125f + amount * .125f,
+            M22 = -1, M23 = .125f, M33 = .75f
+        };
+    }
 
     /// <summary>Independently solves A*x=n by pivoted double elimination instead of reproducing source cofactors.</summary>
     private static Vector3 SourceNormal(Matrix4x4 map, Vector3 normal)
@@ -294,29 +313,54 @@ public sealed class SceneDirectionTransportCertificateTests
         var values = new double[3, 4];
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) values[row, column] = map[row, column];
+            for (var column = 0; column < 3; column++)
+            {
+                values[row, column] = map[row, column];
+            }
+
             values[row, 3] = normal[row];
         }
+
         for (var column = 0; column < 3; column++)
         {
             var pivot = column;
             for (var row = column + 1; row < 3; row++)
             {
-                if (Math.Abs(values[row, column]) > Math.Abs(values[pivot, column])) pivot = row;
+                if (Math.Abs(values[row, column]) > Math.Abs(values[pivot, column]))
+                {
+                    pivot = row;
+                }
             }
+
             for (var entry = column; entry < 4; entry++)
+            {
                 (values[column, entry], values[pivot, entry]) = (values[pivot, entry], values[column, entry]);
+            }
+
             var divisor = values[column, column];
-            for (var entry = column; entry < 4; entry++) values[column, entry] /= divisor;
+            for (var entry = column; entry < 4; entry++)
+            {
+                values[column, entry] /= divisor;
+            }
+
             for (var row = 0; row < 3; row++)
             {
-                if (row == column) continue;
+                if (row == column)
+                {
+                    continue;
+                }
+
                 var factor = values[row, column];
-                for (var entry = column; entry < 4; entry++) values[row, entry] -= factor * values[column, entry];
+                for (var entry = column; entry < 4; entry++)
+                {
+                    values[row, entry] -= factor * values[column, entry];
+                }
             }
         }
+
         var length = Math.Sqrt(values[0, 3] * values[0, 3] + values[1, 3] * values[1, 3] + values[2, 3] * values[2, 3]);
-        return new Vector3((float)(values[0, 3] / length), (float)(values[1, 3] / length), (float)(values[2, 3] / length));
+        return new Vector3((float)(values[0, 3] / length), (float)(values[1, 3] / length),
+            (float)(values[2, 3] / length));
     }
 
     /// <summary>Executes the declared binary32 cofactor/sign profile using independent vector cross products.</summary>
@@ -325,8 +369,12 @@ public sealed class SceneDirectionTransportCertificateTests
         float maximum = 0;
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) maximum = Math.Max(maximum, Math.Abs(map[row, column]));
+            for (var column = 0; column < 3; column++)
+            {
+                maximum = Math.Max(maximum, Math.Abs(map[row, column]));
+            }
         }
+
         var a = new Vector3(map.M11, map.M12, map.M13) / maximum;
         var b = new Vector3(map.M21, map.M22, map.M23) / maximum;
         var c = new Vector3(map.M31, map.M32, map.M33) / maximum;
@@ -339,19 +387,27 @@ public sealed class SceneDirectionTransportCertificateTests
     }
 
     /// <summary>Retains the source's raw double forward map and final Float32 store.</summary>
-    private static Vector3 ForwardDouble(Matrix4x4 map, Vector3 value) => ForwardDouble(map, ((double)value.X, value.Y, value.Z));
+    private static Vector3 ForwardDouble(Matrix4x4 map, Vector3 value)
+    {
+        return ForwardDouble(map, (value.X, value.Y, value.Z));
+    }
 
     /// <summary>Transforms a cross product whose double components have not been prematurely stored or normalized.</summary>
-    private static Vector3 ForwardDouble(Matrix4x4 map, (double X, double Y, double Z) value) => new(
-        (float)(value.X * map.M11 + value.Y * map.M21 + value.Z * map.M31),
-        (float)(value.X * map.M12 + value.Y * map.M22 + value.Z * map.M32),
-        (float)(value.X * map.M13 + value.Y * map.M23 + value.Z * map.M33));
+    private static Vector3 ForwardDouble(Matrix4x4 map, (double X, double Y, double Z) value)
+    {
+        return new Vector3(
+            (float)(value.X * map.M11 + value.Y * map.M21 + value.Z * map.M31),
+            (float)(value.X * map.M12 + value.Y * map.M22 + value.Z * map.M32),
+            (float)(value.X * map.M13 + value.Y * map.M23 + value.Z * map.M33));
+    }
 
     /// <summary>Computes the source signed raw cross in double without inventing a unit tangent frame.</summary>
-    private static (double X, double Y, double Z) CrossDouble(Vector3 normal, Vector3 tangent, float sign) =>
-        (((double)normal.Y * tangent.Z - (double)normal.Z * tangent.Y) * sign,
-         ((double)normal.Z * tangent.X - (double)normal.X * tangent.Z) * sign,
-         ((double)normal.X * tangent.Y - (double)normal.Y * tangent.X) * sign);
+    private static (double X, double Y, double Z) CrossDouble(Vector3 normal, Vector3 tangent, float sign)
+    {
+        return (((double)normal.Y * tangent.Z - (double)normal.Z * tangent.Y) * sign,
+            ((double)normal.Z * tangent.X - (double)normal.X * tangent.Z) * sign,
+            ((double)normal.X * tangent.Y - (double)normal.Y * tangent.X) * sign);
+    }
 
     /// <summary>Measures a stable double atan2 angle without treating rounded Float32 unit lengths as exactly one.</summary>
     private static double Angle(Vector3 first, Vector3 last)

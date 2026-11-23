@@ -35,7 +35,8 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory(Prefix).FullName;
 
     /// <summary>Removes only this test's unique output directory after validating its temporary-root boundary.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
     public void Dispose()
     {
         var resolved = Path.GetFullPath(_directory);
@@ -43,7 +44,10 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith(Prefix, StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
+        }
+
         Directory.Delete(resolved, true);
     }
 
@@ -177,10 +181,12 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
         Assert.Equal("material.unresolved-image-omitted",
             Row(result.Fidelity.Rows, Material0, "material/bindings/normal").ReasonCode);
         Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "material/bindings/specular");
-        Assert.Equal("specular-map.channel-to-alpha", Row(result.Fidelity.Rows, Material0, "specular-map/alpha").ReasonCode);
+        Assert.Equal("specular-map.channel-to-alpha",
+            Row(result.Fidelity.Rows, Material0, "specular-map/alpha").ReasonCode);
         Assert.Equal("draw.image-unresolved",
             Row(result.Fidelity.Rows, new SceneElementRef(SceneElementKind.Image, 1), "draw/image").ReasonCode);
-        Assert.DoesNotContain(result.Fidelity.Rows, row => row.Target == new SceneElementRef(SceneElementKind.Image, 2) &&
+        Assert.DoesNotContain(result.Fidelity.Rows, row =>
+            row.Target == new SceneElementRef(SceneElementKind.Image, 2) &&
             row.Outcome == ModelFidelityOutcome.Dropped);
 
         var resolved = new[]
@@ -219,7 +225,8 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
         Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "material/bindings/specular");
         Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "material/bindings/base-color");
         Assert.DoesNotContain(result.Fidelity.Rows, row =>
-            row.Target == new SceneElementRef(SceneElementKind.Image, 2) && row.Outcome == ModelFidelityOutcome.Dropped);
+            row.Target == new SceneElementRef(SceneElementKind.Image, 2) &&
+            row.Outcome == ModelFidelityOutcome.Dropped);
     }
 
     /// <summary>Plans the source through the public writer registry without asserting support.</summary>
@@ -303,7 +310,8 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
             SceneTextureChannel.Red);
         SceneTextureLayer[] layers =
         [
-            new(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(baseImageIndex, 0), SceneTextureSwizzle.Identity,
+            new(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(baseImageIndex, 0),
+                SceneTextureSwizzle.Identity,
                 multiply, multiply, Vector4.One, Vector4.One),
             new(SceneTextureLayerRole.Normal, new SceneTextureBinding(1, 0), SceneTextureSwizzle.Identity, multiply,
                 multiply, Vector4.One, Vector4.One),
@@ -338,8 +346,10 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
         var morph = new SceneMorphTarget("lift", [new Vector3(0, 0, .5f), Vector3.Zero, new Vector3(0, 0, .25f)],
             tangentDeltas: [new Vector3(0, .25f, 0), Vector3.Zero, Vector3.Zero]);
         return new ScenePrimitive("tangents", Vertices(), [0, 1, 2], 0, morphTargets: [morph],
-            tangents: new SceneTangents([new Vector4(1, 0, 0, 1), new Vector4(0, 0, 0, 1),
-                new Vector4(1, 0, 0, -1)]));
+            tangents: new SceneTangents([
+                new Vector4(1, 0, 0, 1), new Vector4(0, 0, 0, 1),
+                new Vector4(1, 0, 0, -1)
+            ]));
     }
 
     /// <summary>Creates a triangle whose primary color stream is linear normalized RGBA with wind-weight alpha.</summary>

@@ -20,7 +20,11 @@ internal sealed class SortedTableTestQueue
     public bool TryEnqueue(Action callback)
     {
         EnqueueAttempts++;
-        if (!Accept) return false;
+        if (!Accept)
+        {
+            return false;
+        }
+
         _callbacks.Enqueue(callback);
         return true;
     }
@@ -29,6 +33,9 @@ internal sealed class SortedTableTestQueue
     public void Drain()
     {
         var count = _callbacks.Count;
-        for (var index = 0; index < count; index++) _callbacks.Dequeue()();
+        for (var index = 0; index < count; index++)
+        {
+            _callbacks.Dequeue()();
+        }
     }
 }

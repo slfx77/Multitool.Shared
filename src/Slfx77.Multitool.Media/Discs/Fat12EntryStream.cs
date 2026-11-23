@@ -4,11 +4,11 @@ namespace Slfx77.Multitool.Media.Discs;
 /// <remarks>Reads, seeks and disposal on this instance must not overlap; separate entry streams are independent.</remarks>
 internal sealed class Fat12EntryStream : Stream
 {
-    /// <summary>The image owner borrowed for this view's lifetime.</summary>
-    private readonly Fat12Image _image;
-
     /// <summary>The validated immutable cluster map owned by the catalog.</summary>
     private readonly int[] _clusters;
+
+    /// <summary>The image owner borrowed for this view's lifetime.</summary>
+    private readonly Fat12Image _image;
 
     /// <summary>The exact declared byte length, excluding allocation slack.</summary>
     private readonly long _length;
@@ -16,11 +16,11 @@ internal sealed class Fat12EntryStream : Stream
     /// <summary>The cancellation scope retained from OpenEntry.</summary>
     private readonly CancellationToken _sourceCancellation;
 
-    /// <summary>The view's independent byte position.</summary>
-    private long _position;
-
     /// <summary>Whether this view has been retired without closing the image.</summary>
     private bool _disposed;
+
+    /// <summary>The view's independent byte position.</summary>
+    private long _position;
 
     /// <summary>Borrows a catalog-validated chain without copying or reopening the image.</summary>
     internal Fat12EntryStream(Fat12Image image, int[] clusters, long length, CancellationToken token)
@@ -65,6 +65,7 @@ internal sealed class Fat12EntryStream : Stream
             {
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The cursor must remain within the entry.");
             }
+
             _position = value;
         }
     }
@@ -157,6 +158,7 @@ internal sealed class Fat12EntryStream : Stream
         {
             throw new IOException("The seek position lies outside the entry.");
         }
+
         _position = position;
         return position;
     }

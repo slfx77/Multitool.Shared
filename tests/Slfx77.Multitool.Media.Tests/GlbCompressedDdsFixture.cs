@@ -17,8 +17,16 @@ internal static class GlbCompressedDdsFixture
     internal static byte[] Bc7(int levels = 3, uint format = 99)
     {
         var payload = Bc7TestInputs.First + Bc7TestInputs.Second;
-        if (levels >= 2) payload += Bc7TestInputs.Third;
-        if (levels >= 3) payload += "40080404020201000000000000000000";
+        if (levels >= 2)
+        {
+            payload += Bc7TestInputs.Third;
+        }
+
+        if (levels >= 3)
+        {
+            payload += "40080404020201000000000000000000";
+        }
+
         return [.. Bc7TestInputs.Header(5, 3, (uint)levels, format), .. Convert.FromHexString(payload)];
     }
 
@@ -90,7 +98,11 @@ internal static class GlbCompressedDdsFixture
     private static JsonObject Texture(int sampler, bool dds)
     {
         var texture = new JsonObject { ["source"] = 0, ["sampler"] = sampler };
-        if (dds) texture["extensions"] = new JsonObject { ["MSFT_texture_dds"] = new JsonObject { ["source"] = 1 } };
+        if (dds)
+        {
+            texture["extensions"] = new JsonObject { ["MSFT_texture_dds"] = new JsonObject { ["source"] = 1 } };
+        }
+
         return texture;
     }
 }

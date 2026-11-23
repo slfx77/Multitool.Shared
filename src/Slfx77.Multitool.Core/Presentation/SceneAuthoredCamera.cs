@@ -38,7 +38,11 @@ public static class SceneAuthoredCamera
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[nodeIndex];
-            if (node.CameraIndex.HasValue) placements.Add(nodeIndex);
+            if (node.CameraIndex.HasValue)
+            {
+                placements.Add(nodeIndex);
+            }
+
             for (var child = node.Children.Count - 1; child >= 0; child--)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -75,12 +79,20 @@ public static class SceneAuthoredCamera
         ArgumentNullException.ThrowIfNull(workspace);
         cancellationToken.ThrowIfCancellationRequested();
         if ((uint)nodeIndex >= (uint)workspace.Document.Nodes.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        }
+
         if (!workspace.HasPose)
+        {
             throw new InvalidOperationException("An authored camera requires a successfully evaluated pose.");
+        }
+
         RequireSceneMembership(workspace, nodeIndex, cancellationToken);
         if (workspace.Document.Nodes[nodeIndex].CameraIndex is not { } cameraIndex)
+        {
             throw new ArgumentException("The selected node has no authored camera attachment.", nameof(nodeIndex));
+        }
 
         var world = workspace.WorldMatrices.Span[nodeIndex];
         var right = CameraMath.Unit(world.M11, world.M12, world.M13, nameof(nodeIndex));
@@ -115,7 +127,10 @@ public static class SceneAuthoredCamera
         foreach (var selectedRoot in workspace.Document.Scenes[workspace.SceneIndex].RootNodeIndices)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (selectedRoot == root) return;
+            if (selectedRoot == root)
+            {
+                return;
+            }
         }
 
         throw new ArgumentException("The camera node is not reachable in the selected scene.", nameof(nodeIndex));

@@ -89,8 +89,14 @@ public sealed class ModelGlbChannelStateTests
             Assert.Equal("NotDriven", tracks[1]!["state"]!.GetValue<string>());
             Assert.Null(tracks[1]!["staticValue"]);
             Assert.Equal(StaticRotation, Values(tracks[2]!));
-            if (duration is null) Assert.Null(clips[1]!["durationSeconds"]);
-            else Assert.Equal(duration.Value, clips[1]!["durationSeconds"]!.GetValue<float>());
+            if (duration is null)
+            {
+                Assert.Null(clips[1]!["durationSeconds"]);
+            }
+            else
+            {
+                Assert.Equal(duration.Value, clips[1]!["durationSeconds"]!.GetValue<float>());
+            }
         }
         finally
         {

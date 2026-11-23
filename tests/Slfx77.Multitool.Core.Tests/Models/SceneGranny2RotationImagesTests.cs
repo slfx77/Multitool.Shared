@@ -46,7 +46,9 @@ public sealed class SceneGranny2RotationImagesTests
         Assert.Equal(rawBefore, raw);
         AssertImage(expected, original);
         for (var lane = 0; lane < 4; lane++)
+        {
             Assert.True(original[lane].High - original[lane].Low < .55 * (retained[lane].High - retained[lane].Low));
+        }
     }
 
     /// <summary>Both supported precisions retain all contribution modes and the reciprocal-root finalizer.</summary>
@@ -56,8 +58,13 @@ public sealed class SceneGranny2RotationImagesTests
     [InlineData(SceneGranny2Precision.Pc53)]
     public void ReciprocalFinalizationRetainsPrecisionModesAndSignedZero(SceneGranny2Precision precision)
     {
-        float[][] values = [[.625f, MathF.BitIncrement(.625f)], [-0f, 0f], [-0f, 0f], [.625f, MathF.BitIncrement(.625f)]];
-        foreach (var mode in new[] { SceneGranny2QuaternionMode.Keep, SceneGranny2QuaternionMode.Negate, SceneGranny2QuaternionMode.RestRelative })
+        float[][] values =
+            [[.625f, MathF.BitIncrement(.625f)], [-0f, 0f], [-0f, 0f], [.625f, MathF.BitIncrement(.625f)]];
+        foreach (var mode in new[]
+                 {
+                     SceneGranny2QuaternionMode.Keep, SceneGranny2QuaternionMode.Negate,
+                     SceneGranny2QuaternionMode.RestRelative
+                 })
         {
             var rest = mode == SceneGranny2QuaternionMode.Negate ? -Quaternion.Identity : Quaternion.Identity;
             var source = mode == SceneGranny2QuaternionMode.RestRelative
@@ -67,7 +74,8 @@ public sealed class SceneGranny2RotationImagesTests
             var original = BroadImage();
             var expected = NativeImage(values, source, out var count);
             Assert.Equal(16, count);
-            SceneGranny2RotationImages.TryContract(Raw(values), source, original, TestContext.Current.CancellationToken);
+            SceneGranny2RotationImages.TryContract(Raw(values), source, original,
+                TestContext.Current.CancellationToken);
             AssertImage(expected, original);
             Assert.True(original[0].High - original[0].Low < .00001);
             Assert.True(mode == SceneGranny2QuaternionMode.Keep ? original[0].Low > 0 : original[0].High < 0);
@@ -92,7 +100,8 @@ public sealed class SceneGranny2RotationImagesTests
             var original = BroadImage();
             var expected = NativeImage(values, source, out var count);
             Assert.Equal(24, count);
-            SceneGranny2RotationImages.TryContract(Raw(values), source, original, TestContext.Current.CancellationToken);
+            SceneGranny2RotationImages.TryContract(Raw(values), source, original,
+                TestContext.Current.CancellationToken);
             AssertImage(expected, original);
         }
     }
@@ -102,8 +111,11 @@ public sealed class SceneGranny2RotationImagesTests
     public void OversizedAndNonstoredDomainsRetainTheOriginalImage()
     {
         var source = Source(SceneGranny2Precision.Pc24);
-        Bound[] boundary = [Bound.Exact(0), Bound.FromBounds(.25f, MathF.BitIncrement(.25f)),
-            Bound.FromBounds(.375f, MathF.BitIncrement(.375f)), Bound.FromBounds(Float(0x3f600000), Float(0x3f60001f))];
+        Bound[] boundary =
+        [
+            Bound.Exact(0), Bound.FromBounds(.25f, MathF.BitIncrement(.25f)),
+            Bound.FromBounds(.375f, MathF.BitIncrement(.375f)), Bound.FromBounds(Float(0x3f600000), Float(0x3f60001f))
+        ];
         var starts = new uint[4];
         var counts = new int[4];
         Assert.True(SceneStoredQuaternionDomain.TryCreate(boundary, starts, counts, out var tuples));
@@ -116,10 +128,10 @@ public sealed class SceneGranny2RotationImagesTests
         Assert.False(SceneStoredQuaternionDomain.TryCreate(boundary, starts, counts, out tuples));
         Assert.Equal(0, tuples);
         foreach (var first in new[]
-        {
-            Bound.FromBounds(Float(0x3e000000), Float(0x3e000100)),
-            Bound.Exact(.125 + Math.ScaleB(1, -30))
-        })
+                 {
+                     Bound.FromBounds(Float(0x3e000000), Float(0x3e000100)),
+                     Bound.Exact(.125 + Math.ScaleB(1, -30))
+                 })
         {
             Bound[] raw = [first, Bound.Exact(.25), Bound.Exact(.375), Bound.Exact(.875)];
             var original = BroadImage();
@@ -149,8 +161,11 @@ public sealed class SceneGranny2RotationImagesTests
     public void InconsistentEvidenceAndFailedTuplesCannotPublishPartialImages(bool failedTuple)
     {
         var source = Source(SceneGranny2Precision.Pc53);
-        Bound[] raw = [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0),
-            failedTuple ? Bound.FromBounds(-float.Epsilon, 0) : Bound.Exact(1)];
+        Bound[] raw =
+        [
+            Bound.Exact(0), Bound.Exact(0), Bound.Exact(0),
+            failedTuple ? Bound.FromBounds(-float.Epsilon, 0) : Bound.Exact(1)
+        ];
         var original = BroadImage();
         if (failedTuple)
         {
@@ -160,7 +175,11 @@ public sealed class SceneGranny2RotationImagesTests
             Assert.Throws<ArithmeticException>(() => SceneGranny2PoseMath.NormalizeAccumulatedRotation(default,
                 source.SamplingPrecision, TestContext.Current.CancellationToken));
         }
-        else original[3] = Bound.FromBounds(4, 5);
+        else
+        {
+            original[3] = Bound.FromBounds(4, 5);
+        }
+
         var retained = original.ToArray();
         SceneGranny2RotationImages.TryContract(raw, source, original, TestContext.Current.CancellationToken);
         AssertImage(retained, original);
@@ -201,11 +220,13 @@ public sealed class SceneGranny2RotationImagesTests
             var actual = source.SampleFrame(time, token).Transform.Rotation;
             AssertContains(actual, completed.Rotation);
         }
+
         for (var lane = 0; lane < 4; lane++)
         {
             Assert.True(completed.Rotation[lane].Low >= original.Rotation[lane].Low);
             Assert.True(completed.Rotation[lane].High <= original.Rotation[lane].High);
         }
+
         Assert.Same(curve, source.Rotation);
         Assert.Equal(controls, curve.ControlPoints);
         Assert.Equal(original.Components, completed.Components);
@@ -231,7 +252,8 @@ public sealed class SceneGranny2RotationImagesTests
         var completed = SceneGranny2SrtBounds.EncloseDefined(crossing, .49f, .51f, token);
         Assert.Equal(SceneGranny2FrameBounds.KeepRotationSign | SceneGranny2FrameBounds.NegateRotationSign,
             completed.RotationSigns);
-        foreach (var sign in new[] { SceneGranny2FrameBounds.KeepRotationSign, SceneGranny2FrameBounds.NegateRotationSign })
+        foreach (var sign in new[]
+                     { SceneGranny2FrameBounds.KeepRotationSign, SceneGranny2FrameBounds.NegateRotationSign })
         {
             var expected = new Bound[4];
             var actual = new Bound[4];
@@ -239,29 +261,47 @@ public sealed class SceneGranny2RotationImagesTests
             completed.CopyRotationAlternative(sign, actual);
             AssertImage(expected, actual);
         }
+
         foreach (var time in new[] { .49f, .5f, .51f })
+        {
             AssertContains(crossing.SampleFrame(time, token).Transform.Rotation, completed.Rotation);
+        }
     }
 
     /// <summary>Creates a native track whose actual binding logic determines its contribution mode.</summary>
-    /// <param name="precision">Sampling precision retained by the helper.</param><param name="rotation">Optional original controls.</param>
-    /// <param name="rest">Optional original rest rotation.</param><returns>The qualified immutable source track.</returns>
+    /// <param name="precision">Sampling precision retained by the helper.</param>
+    /// <param name="rotation">Optional original controls.</param>
+    /// <param name="rest">Optional original rest rotation.</param>
+    /// <returns>The qualified immutable source track.</returns>
     private static SceneGranny2SrtCurve Source(SceneGranny2Precision precision, SceneGrannyCurve? rotation = null,
-        Quaternion? rest = null) => new(new SceneGrannySrt(Vector3.Zero, rest ?? Quaternion.Identity, Matrix4x4.Identity),
-        null, rotation, null, SceneGranny2Precision.Pc53, precision, TestContext.Current.CancellationToken);
+        Quaternion? rest = null)
+    {
+        return new SceneGranny2SrtCurve(
+            new SceneGrannySrt(Vector3.Zero, rest ?? Quaternion.Identity, Matrix4x4.Identity),
+            null, rotation, null, SceneGranny2Precision.Pc53, precision, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Returns deliberately loose finalized evidence around both possible contribution hemispheres.</summary>
     /// <returns>Four independently owned finite bounds.</returns>
-    private static Bound[] BroadImage() => Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray();
+    private static Bound[] BroadImage()
+    {
+        return Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray();
+    }
 
     /// <summary>Builds complete raw boxes from the explicitly listed small stored lattices used by each fixture.</summary>
-    /// <param name="values">All admitted Float32 possibilities per component.</param><returns>Their exact inclusive hulls.</returns>
-    private static Bound[] Raw(float[][] values) => values.Select(lane =>
-        Bound.FromBounds(lane.Aggregate(float.PositiveInfinity, MathF.Min), lane.Aggregate(float.NegativeInfinity, MathF.Max))).ToArray();
+    /// <param name="values">All admitted Float32 possibilities per component.</param>
+    /// <returns>Their exact inclusive hulls.</returns>
+    private static Bound[] Raw(float[][] values)
+    {
+        return values.Select(lane =>
+            Bound.FromBounds(lane.Aggregate(float.PositiveInfinity, MathF.Min),
+                lane.Aggregate(float.NegativeInfinity, MathF.Max))).ToArray();
+    }
 
     /// <summary>Executes each explicitly enumerated tuple through the actual native contribution and finalization APIs.</summary>
     /// <param name="values">Complete finite test-domain values, independent of the production enumerator.</param>
-    /// <param name="source">The exact rest, mode and precision.</param><param name="count">Number of completed tuples.</param>
+    /// <param name="source">The exact rest, mode and precision.</param>
+    /// <param name="count">Number of completed tuples.</param>
     /// <returns>The exact image of all successful native executions.</returns>
     private static Bound[] NativeImage(float[][] values, SceneGranny2SrtCurve source, out int count)
     {
@@ -269,46 +309,60 @@ public sealed class SceneGranny2RotationImagesTests
         var high = Enumerable.Repeat(double.NegativeInfinity, 4).ToArray();
         count = 0;
         foreach (var x in values[0])
-            foreach (var y in values[1])
-                foreach (var z in values[2])
-                    foreach (var w in values[3])
-                    {
-                        var accumulated = SceneGranny2PoseMath.AccumulateSingleRotation(new Quaternion(x, y, z, w),
-                            source.BindFrame.Rotation, source.QuaternionMode, source.SamplingPrecision, TestContext.Current.CancellationToken);
-                        var result = SceneGranny2PoseMath.NormalizeAccumulatedRotation(accumulated, source.SamplingPrecision,
-                            TestContext.Current.CancellationToken);
-                        float[] lanes = [result.X, result.Y, result.Z, result.W];
-                        for (var lane = 0; lane < 4; lane++)
-                        {
-                            low[lane] = Math.Min(low[lane], lanes[lane]);
-                            high[lane] = Math.Max(high[lane], lanes[lane]);
-                        }
-                        count++;
-                    }
+        foreach (var y in values[1])
+        foreach (var z in values[2])
+        foreach (var w in values[3])
+        {
+            var accumulated = SceneGranny2PoseMath.AccumulateSingleRotation(new Quaternion(x, y, z, w),
+                source.BindFrame.Rotation, source.QuaternionMode, source.SamplingPrecision,
+                TestContext.Current.CancellationToken);
+            var result = SceneGranny2PoseMath.NormalizeAccumulatedRotation(accumulated, source.SamplingPrecision,
+                TestContext.Current.CancellationToken);
+            float[] lanes = [result.X, result.Y, result.Z, result.W];
+            for (var lane = 0; lane < 4; lane++)
+            {
+                low[lane] = Math.Min(low[lane], lanes[lane]);
+                high[lane] = Math.Max(high[lane], lanes[lane]);
+            }
+
+            count++;
+        }
+
         return Enumerable.Range(0, 4).Select(lane => Bound.FromBounds(low[lane], high[lane])).ToArray();
     }
 
     /// <summary>Checks the exact image endpoints, including the sign of zero in unchanged or enumerated bounds.</summary>
-    /// <param name="expected">Independent complete expected image.</param><param name="actual">Completed production image.</param>
+    /// <param name="expected">Independent complete expected image.</param>
+    /// <param name="actual">Completed production image.</param>
     private static void AssertImage(Bound[] expected, Bound[] actual)
     {
         Assert.Equal(expected.Length, actual.Length);
         for (var lane = 0; lane < expected.Length; lane++)
         {
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Low), BitConverter.DoubleToInt64Bits(actual[lane].Low));
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].High), BitConverter.DoubleToInt64Bits(actual[lane].High));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Low),
+                BitConverter.DoubleToInt64Bits(actual[lane].Low));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].High),
+                BitConverter.DoubleToInt64Bits(actual[lane].High));
         }
     }
 
     /// <summary>Checks every stored component of an actual source sample against its admitted finalized box.</summary>
-    /// <param name="value">Completed native source rotation.</param><param name="image">Its whole-window enclosure.</param>
+    /// <param name="value">Completed native source rotation.</param>
+    /// <param name="image">Its whole-window enclosure.</param>
     private static void AssertContains(Quaternion value, IReadOnlyList<Bound> image)
     {
         float[] lanes = [value.X, value.Y, value.Z, value.W];
-        for (var lane = 0; lane < 4; lane++) Assert.InRange((double)lanes[lane], image[lane].Low, image[lane].High);
+        for (var lane = 0; lane < 4; lane++)
+        {
+            Assert.InRange(lanes[lane], image[lane].Low, image[lane].High);
+        }
     }
 
     /// <summary>Restores a diagnostic fixture's exact stored component without decimal rounding.</summary>
-    /// <param name="bits">The captured finite Float32 encoding.</param><returns>The corresponding stored value.</returns>
-    private static float Float(uint bits) => BitConverter.UInt32BitsToSingle(bits);
+    /// <param name="bits">The captured finite Float32 encoding.</param>
+    /// <returns>The corresponding stored value.</returns>
+    private static float Float(uint bits)
+    {
+        return BitConverter.UInt32BitsToSingle(bits);
+    }
 }

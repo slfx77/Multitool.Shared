@@ -11,12 +11,18 @@ public sealed class MapInspectionDetails
         MapRectangle? bounds = null)
     {
         ArgumentNullException.ThrowIfNull(displayName);
-        if (bounds is { } extent) MapValidation.Rectangle(extent, nameof(bounds));
+        if (bounds is { } extent)
+        {
+            MapValidation.Rectangle(extent, nameof(bounds));
+        }
+
         Properties = MapValidation.Copy(properties, MapLimits.MaximumProperties, nameof(properties));
         foreach (var property in Properties)
         {
             if (property.Key is null || property.Value is null)
+            {
                 throw new ArgumentException("Inspection property names and values cannot be null.", nameof(properties));
+            }
         }
 
         DisplayName = displayName;

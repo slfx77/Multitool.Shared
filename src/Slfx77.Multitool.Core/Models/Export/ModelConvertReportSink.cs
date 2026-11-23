@@ -42,7 +42,11 @@ internal sealed class ModelConvertReportSink : IAsyncDisposable
     {
         var writer = _writer;
         _writer = null;
-        if (writer is null) return;
+        if (writer is null)
+        {
+            return;
+        }
+
         try
         {
             await writer.DisposeAsync().ConfigureAwait(false);
@@ -60,7 +64,11 @@ internal sealed class ModelConvertReportSink : IAsyncDisposable
     internal async ValueTask WriteItemAsync(ModelConversionDetail detail)
     {
         ArgumentNullException.ThrowIfNull(detail);
-        if (Failure is not null || _writer is not { } writer) return;
+        if (Failure is not null || _writer is not { } writer)
+        {
+            return;
+        }
+
         try
         {
             await writer.WriteItemAsync(detail).ConfigureAwait(false);
@@ -78,7 +86,11 @@ internal sealed class ModelConvertReportSink : IAsyncDisposable
     internal async Task CompleteAsync(ModelConvertResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
-        if (Failure is not null || _writer is not { } writer) return;
+        if (Failure is not null || _writer is not { } writer)
+        {
+            return;
+        }
+
         try
         {
             await writer.CompleteAsync(result).ConfigureAwait(false);
@@ -96,7 +108,11 @@ internal sealed class ModelConvertReportSink : IAsyncDisposable
     /// <param name="error">The first report initialization, write, completion, or disposal error.</param>
     private void RecordFailure(Exception error)
     {
-        if (Failure is not null) return;
+        if (Failure is not null)
+        {
+            return;
+        }
+
         var message = error.Message;
         Failure = message.Length <= 2048 ? message : message[..2048] + " [truncated]";
         try

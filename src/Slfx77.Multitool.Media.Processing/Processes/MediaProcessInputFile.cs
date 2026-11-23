@@ -14,11 +14,12 @@ namespace Slfx77.Multitool.Media.Processes;
 public sealed class MediaProcessInputFile : IAsyncDisposable
 {
     private const int CopyBufferBytes = 64 * 1024;
-    private static readonly string[] WindowsDeviceNames = ["CON", "PRN", "AUX", "NUL", "CLOCK$", "CONIN$", "CONOUT$"];
-    private readonly MediaInputOwner _retirement;
 
     /// <summary>Identifies the exact exclusively created input file retained after failed preparation cleanup.</summary>
     public const string PreparedInputPathDataKey = "MediaProcessInputFile.PreparedInputPath";
+
+    private static readonly string[] WindowsDeviceNames = ["CON", "PRN", "AUX", "NUL", "CLOCK$", "CONIN$", "CONOUT$"];
+    private readonly MediaInputOwner _retirement;
 
     /// <summary>Publishes a flushed file whose retained read handle already protects ordinary Windows sharing.</summary>
     /// <param name="path">The exact exclusively created input pathname.</param>
@@ -44,7 +45,10 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     ///     No child is terminated here. Await owned processes before disposal; unexpected directory entries remain
     ///     intact.
     /// </remarks>
-    public ValueTask DisposeAsync() => _retirement.DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+        return _retirement.DisposeAsync();
+    }
 
     /// <summary>Copies a borrowed readable source from its current position without buffering the entire payload.</summary>
     /// <param name="borrowedInput">Readable, already protected input; may be forward-only and remains open after copying.</param>
@@ -88,7 +92,10 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     /// <summary>Copies bounded input into a typed private file beneath the caller's output area or the system temporary area.</summary>
     /// <param name="borrowedInput">The readable protected source, left open and advanced only by bounded reads.</param>
     /// <param name="maximumBytes">The inclusive nonnegative copied-byte limit.</param>
-    /// <param name="extension">A period followed by one to sixteen ASCII letters or digits, used only as a decoder filename hint.</param>
+    /// <param name="extension">
+    ///     A period followed by one to sixteen ASCII letters or digits, used only as a decoder filename
+    ///     hint.
+    /// </param>
     /// <param name="parentDirectory">An existing caller-owned parent on any volume, or null for the default temporary area.</param>
     /// <param name="cancellationToken">Cancels preparation and prevents publication after observed cancellation.</param>
     /// <returns>An owner retaining ordinary Windows read-only sharing protection and private Unix storage permissions.</returns>
@@ -96,9 +103,12 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     /// <exception cref="InvalidDataException">The remaining input exceeds the inclusive copied-byte limit.</exception>
     /// <exception cref="IOException">Preparation or owned-input cleanup fails.</exception>
     /// <exception cref="OperationCanceledException">The original caller token is canceled.</exception>
-    /// <remarks>The supplied parent is never deleted. A new private child is created directly on its volume.
-    /// Failed cleanup retains ordered prerequisites under StreamingMediaProcess.RetirementDataKey, with an independent
-    /// cleanup diagnostic and the exact adopted file under PreparedInputPathDataKey. The borrowed input remains caller-owned.</remarks>
+    /// <remarks>
+    ///     The supplied parent is never deleted. A new private child is created directly on its volume.
+    ///     Failed cleanup retains ordered prerequisites under StreamingMediaProcess.RetirementDataKey, with an independent
+    ///     cleanup diagnostic and the exact adopted file under PreparedInputPathDataKey. The borrowed input remains
+    ///     caller-owned.
+    /// </remarks>
     public static ValueTask<MediaProcessInputFile> CreateWithExtensionAsync(Stream borrowedInput, long maximumBytes,
         string extension, string? parentDirectory = null, CancellationToken cancellationToken = default)
     {
@@ -128,7 +138,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         string fileName, string? parentDirectory = null, CancellationToken cancellationToken = default)
     {
         return CreateCoreAsync(borrowedInput, maximumBytes, fileName, parentDirectory, true, cancellationToken,
-            preserveFileName: true);
+            true);
     }
 
     /// <summary>Uses the existing bounded copier while retaining exact partial storage and failed handle releases.</summary>
@@ -136,7 +146,10 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     /// <param name="maximumBytes">The existing inclusive copy cap.</param>
     /// <param name="name">The extension hint or exact original leaf, validated after source and byte-limit checks.</param>
     /// <param name="parentDirectory">An optional existing caller-owned parent.</param>
-    /// <param name="createInParent">Whether to create directly in that parent instead of retaining the legacy test-parent move.</param>
+    /// <param name="createInParent">
+    ///     Whether to create directly in that parent instead of retaining the legacy test-parent
+    ///     move.
+    /// </param>
     /// <param name="cancellationToken">The original preparation lifetime.</param>
     /// <param name="preserveFileName">Whether the name is an exact portable leaf instead of an extension hint.</param>
     /// <returns>The flushed read-protected file owner.</returns>
@@ -151,6 +164,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         {
             throw new ArgumentException("A process input must be readable.", nameof(borrowedInput));
         }
+
         string fileName;
         if (preserveFileName)
         {
@@ -179,19 +193,23 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
                 {
                     throw new DirectoryNotFoundException("The process input parent directory does not exist.");
                 }
+
                 var candidate = System.IO.Path.Combine(parent, $"multitool-media-input-{Guid.NewGuid():N}");
                 if (Directory.Exists(candidate))
                 {
                     throw new IOException("The private process input directory already exists.");
                 }
+
                 if (OperatingSystem.IsWindows())
                 {
                     Directory.CreateDirectory(candidate);
                 }
                 else
                 {
-                    Directory.CreateDirectory(candidate, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                    Directory.CreateDirectory(candidate,
+                        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
                 }
+
                 directory = candidate;
                 storage = new MediaProcessInputFileStorage(directory);
             }
@@ -201,6 +219,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
                 directory = Directory.CreateTempSubdirectory("multitool-media-input-").FullName;
                 storage = new MediaProcessInputFileStorage(directory);
             }
+
             if (!createInParent && parentDirectory is not null)
             {
                 var destination = System.IO.Path.Combine(System.IO.Path.GetFullPath(parentDirectory),
@@ -221,7 +240,10 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
                 Options = FileOptions.Asynchronous | FileOptions.SequentialScan
             };
             if (!OperatingSystem.IsWindows())
+            {
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            }
+
             copyHandle = new FileStream(path, options);
             ownsFile = true;
             storage.AdoptFile(path);
@@ -241,12 +263,24 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         catch (Exception failure)
         {
             var prerequisites = new List<IAsyncDisposable>(3);
-            if (copyHandle is not null) prerequisites.Add(copyHandle);
-            if (readHandle is not null) prerequisites.Add(readHandle);
-            if (storage is not null) prerequisites.Add(storage);
+            if (copyHandle is not null)
+            {
+                prerequisites.Add(copyHandle);
+            }
+
+            if (readHandle is not null)
+            {
+                prerequisites.Add(readHandle);
+            }
+
+            if (storage is not null)
+            {
+                prerequisites.Add(storage);
+            }
+
             var retirement = new MediaInputOwner([.. prerequisites]);
             var retained = (copyHandle is not null && copyCloseAttempted)
-                || failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable;
+                           || failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable;
             if (!retained)
             {
                 try
@@ -259,6 +293,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
                     retained = true;
                 }
             }
+
             if (retained)
             {
                 RetainFailedInput(failure, retirement, ownsFile ? path : null);
@@ -266,13 +301,16 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
 
             if (cancellationToken.IsCancellationRequested)
             {
-                var canceled = new OperationCanceledException("Process input copying was canceled.", failure, cancellationToken);
+                var canceled = new OperationCanceledException("Process input copying was canceled.", failure,
+                    cancellationToken);
                 foreach (var key in failure.Data.Keys)
                 {
                     canceled.Data[key] = failure.Data[key];
                 }
+
                 throw canceled;
             }
+
             throw;
         }
     }
@@ -295,9 +333,16 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
             var requested = remaining >= buffer.Length ? buffer.Length : (int)remaining + 1;
             var read = await input.ReadAsync(buffer.AsMemory(0, requested), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            if (read == 0) return total;
+            if (read == 0)
+            {
+                return total;
+            }
+
             if (read > remaining)
+            {
                 throw new InvalidDataException("The process input exceeded its configured byte limit.");
+            }
+
             await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             total += read;
         }
@@ -311,13 +356,16 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(extension);
         if (extension.Length is < 2 or > 17 || extension[0] != '.')
         {
-            throw new ArgumentException("A period followed by one to sixteen ASCII letters or digits is required.", nameof(extension));
+            throw new ArgumentException("A period followed by one to sixteen ASCII letters or digits is required.",
+                nameof(extension));
         }
+
         foreach (var character in extension.AsSpan(1))
         {
             if (!char.IsAsciiLetterOrDigit(character))
             {
-                throw new ArgumentException("The process input extension contains an unsupported character.", nameof(extension));
+                throw new ArgumentException("The process input extension contains an unsupported character.",
+                    nameof(extension));
             }
         }
     }
@@ -332,33 +380,42 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         {
             throw new ArgumentException("The process input filename cannot end with a space or dot.", nameof(fileName));
         }
+
         var remaining = fileName.AsSpan();
         while (!remaining.IsEmpty)
         {
             if (Rune.DecodeFromUtf16(remaining, out var character, out var consumed) != OperationStatus.Done)
             {
-                throw new ArgumentException("The process input filename must contain well-formed Unicode.", nameof(fileName));
+                throw new ArgumentException("The process input filename must contain well-formed Unicode.",
+                    nameof(fileName));
             }
-            if (Rune.IsControl(character) || character.IsAscii && "<>:\"/\\|?*".Contains((char)character.Value))
+
+            if (Rune.IsControl(character) || (character.IsAscii && "<>:\"/\\|?*".Contains((char)character.Value)))
             {
-                throw new ArgumentException("The process input filename must be a safe single file name.", nameof(fileName));
+                throw new ArgumentException("The process input filename must be a safe single file name.",
+                    nameof(fileName));
             }
+
             remaining = remaining[consumed..];
         }
+
         var dot = fileName.IndexOf('.');
         var stem = (dot < 0 ? fileName.AsSpan() : fileName.AsSpan(0, dot)).TrimEnd(' ');
         foreach (var deviceName in WindowsDeviceNames)
         {
             if (stem.Equals(deviceName, StringComparison.OrdinalIgnoreCase))
             {
-                throw new ArgumentException("The process input filename cannot use a Windows device name.", nameof(fileName));
+                throw new ArgumentException("The process input filename cannot use a Windows device name.",
+                    nameof(fileName));
             }
         }
+
         if (stem.Length == 4 && (stem[..3].Equals("COM", StringComparison.OrdinalIgnoreCase)
-                || stem[..3].Equals("LPT", StringComparison.OrdinalIgnoreCase))
-            && stem[3] is >= '1' and <= '9' or '\u00B9' or '\u00B2' or '\u00B3')
+                                 || stem[..3].Equals("LPT", StringComparison.OrdinalIgnoreCase))
+                             && stem[3] is >= '1' and <= '9' or '\u00B9' or '\u00B2' or '\u00B3')
         {
-            throw new ArgumentException("The process input filename cannot use a Windows device name.", nameof(fileName));
+            throw new ArgumentException("The process input filename cannot use a Windows device name.",
+                nameof(fileName));
         }
     }
 
@@ -377,6 +434,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         {
             failure.Data[StreamingMediaProcess.RetirementDataKey] = retirement;
         }
+
         if (path is not null)
         {
             failure.Data[PreparedInputPathDataKey] = path;

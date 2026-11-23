@@ -95,23 +95,35 @@ internal static class ModelGltfImages
             var prepared = PreparePixels16(plan, maximumWorkingBytes, cancellationToken);
             png = PngExporter.Encode(prepared.Image, cancellationToken);
             rows = prepared.Fidelity.ToArray();
-            if (retainPreparedPixels) retainedPixels16 = prepared.Image;
+            if (retainPreparedPixels)
+            {
+                retainedPixels16 = prepared.Image;
+            }
         }
         else
         {
             var prepared = PreparePixels(plan, maximumWorkingBytes, cancellationToken);
             png = PngExporter.Encode(prepared.Image, cancellationToken);
             rows = prepared.Fidelity.ToArray();
-            if (retainPreparedPixels) retainedPixels = prepared.Image;
+            if (retainPreparedPixels)
+            {
+                retainedPixels = prepared.Image;
+            }
         }
 
         if (png.LongLength > plan.MaximumPngBytes)
+        {
             throw new InvalidDataException("The PNG encoder exceeded its admitted encoded-output bound.");
+        }
+
         if (plan.Recipe != "dds-snorm-normal-to-png16")
+        {
             ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
                 "image.level-zero-png", wide
                     ? "Selected level-zero unsigned sixteen-bit RGBA samples are encoded as PNG16 exactly, including transparent RGB, without color-space conversion or alpha rewriting."
                     : "Selected level-zero samples are encoded as PNG; shared integer component expansion is retained without color-space conversion."));
+        }
+
         var output = new SceneImage(plan.Source.Name, png);
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfImageResult(output, rows, retainedPixels, retainedPixels16);
@@ -128,7 +140,10 @@ internal static class ModelGltfImages
     {
         Admit(plan, maximumWorkingBytes, cancellationToken);
         if (!plan.CanPreparePixels16)
+        {
             throw new NotSupportedException("The selected image has no admitted RGBA16 preparation path.");
+        }
+
         var rows = plan.Fidelity.ToArray();
         Rgba16Image image;
         if (plan.Recipe == "dds-snorm-normal-to-png16")
@@ -138,10 +153,13 @@ internal static class ModelGltfImages
             var prepared = ModelGltfSignedNormalPixels.Prepare(decoded, plan.Normal!.PositiveZ, cancellationToken);
             image = prepared.Image;
             foreach (var feature in new[] { "pixels", "pixels/signed-store" })
+            {
                 ReplaceRow(rows, feature, Row(plan.SourceImageIndex, feature, ModelFidelityOutcome.Approximated,
                     "image.signed-normal-png16-quantized",
                     "Decoded signed Float32 R/G and declared reconstructed Z are mapped to PNG16 without RGBA8 narrowing or color transfer. The measured error covers stored normal components only; runtime filtering and mip behavior are not bounded.",
                     SignedNormalBounds(prepared.MaximumError)));
+            }
+
             ReplaceRow(rows, "display/0/normal-z", Row(plan.SourceImageIndex, "display/0/normal-z",
                 ModelFidelityOutcome.Approximated, "image.signed-normal-z-quantized",
                 "The declared signed-RG hemisphere supplies Z. Its PNG16 store error is measured against binary64 reconstruction; this does not establish source rendering or filtering parity.",
@@ -152,11 +170,15 @@ internal static class ModelGltfImages
             image = DdsImageDecoder.DecodeRgba16(plan.Content, checked((long)plan.Width * plan.Height * 8),
                 cancellationToken);
             ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
-                "image.level-zero-rgba16", "Selected unsigned sixteen-bit RGBA samples are retained exactly without color transfer or alpha rewriting."));
+                "image.level-zero-rgba16",
+                "Selected unsigned sixteen-bit RGBA samples are retained exactly without color transfer or alpha rewriting."));
         }
 
         if (image.Width != plan.Width || image.Height != plan.Height)
+        {
             throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfPixel16Result(image, Array.AsReadOnly(rows));
     }
@@ -182,7 +204,10 @@ internal static class ModelGltfImages
             ? DdsImageDecoder.Decode(plan.Content, pixelBytes, cancellationToken)
             : DecodeStandardImage(plan, cancellationToken);
         if (decoded.Width != plan.Width || decoded.Height != plan.Height)
+        {
             throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
+        }
+
         if (plan.Normal is { } normal)
         {
             var pixels = decoded.Pixels.ToArray();
@@ -271,22 +296,34 @@ internal static class ModelGltfImages
             var png = ModelGltfImageHeaders.Png(bytes, cancellationToken);
             dimensions = (png.Width, png.Height);
             ValidatePngDescriptor(descriptor, png.BitDepth, png.ColorType);
-            if (png.BitDepth > 8) pixelLimitationCode = "image.png-higher-precision";
+            if (png.BitDepth > 8)
+            {
+                pixelLimitationCode = "image.png-higher-precision";
+            }
         }
-        else if (recipe == "tga-to-png") dimensions = ModelGltfImageHeaders.Tga(bytes, cancellationToken);
+        else if (recipe == "tga-to-png")
+        {
+            dimensions = ModelGltfImageHeaders.Tga(bytes, cancellationToken);
+        }
         else
         {
             dds = signedNormal
                 ? DdsImageDecoder.InspectBc5Snorm(bytes, cancellationToken)
                 : DdsImageDecoder.Inspect(bytes, cancellationToken);
             if (dds.AlphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
+            {
                 throw new NotSupportedException(
                     "DDS alpha interpretation requires explicit material-dependent lowering.");
+            }
+
             var layout = dds.Layout;
             if (signedNormal)
             {
                 if (descriptor?.ColorSpace == SceneColorSpace.Srgb)
+                {
                     throw new NotSupportedException("Signed normal data cannot also declare an sRGB color transfer.");
+                }
+
                 recipe = "dds-snorm-normal-to-png16";
                 pixelLimitationCode = "image.signed-normal-higher-precision";
             }
@@ -298,25 +335,37 @@ internal static class ModelGltfImages
             else if (layout.BitsPerPixel > 32 || BitOperations.PopCount(layout.RedMask) > 8 ||
                      BitOperations.PopCount(layout.GreenMask) > 8 ||
                      BitOperations.PopCount(layout.BlueMask) > 8 || BitOperations.PopCount(layout.AlphaMask) > 8)
+            {
                 throw new NotSupportedException(
                     "DDS components wider than eight bits require higher-precision PNG preparation.");
+            }
 
             dimensions = (dds.Width, dds.Height);
         }
 
         ValidateDimensions(descriptor, dimensions.Width, dimensions.Height);
-        if (selection == "standard") ValidateDimensions(source!.Descriptor, dimensions.Width, dimensions.Height);
+        if (selection == "standard")
+        {
+            ValidateDimensions(source!.Descriptor, dimensions.Width, dimensions.Height);
+        }
+
         if (descriptor?.BitsPerPixel is { } bits && dds is not null && bits != dds.BitsPerPixel)
+        {
             throw new InvalidDataException(
                 "The selected DDS bits-per-pixel declaration disagrees with its encoded header.");
+        }
+
         SceneNormalZReconstruction? normal = null;
         if (source?.DisplayTransforms.Count > 0)
         {
             if (source.DisplayTransforms.Count != 1 ||
                 source.DisplayTransforms[0] is not SceneNormalZReconstruction declared ||
                 (declared.InputSigned ? recipe != "dds-snorm-normal-to-png16" : dds?.Compression != "BC5"))
+            {
                 throw new NotSupportedException(
                     "Image preparation requires one explicit BC5 normal-Z rule matching its signed or unsigned storage; other display rules need material-dependent lowering.");
+            }
+
             normal = declared;
         }
 
@@ -342,10 +391,15 @@ internal static class ModelGltfImages
                 "PNG16 sample quantization must be measured independently of whether the initial PNG survives material-specific channel preparation and resource compaction.",
                 SignedNormalBounds()));
         }
+
         if (selection == "standard")
+        {
             rows.Add(Row(index, "representation", ModelFidelityOutcome.Converted, "image.reader-lossless-standard",
                 "The reader supplied a lossless standard representation. Its encoded structure and known dimensions were checked; the reader owns equivalence with the original payload."));
+        }
+
         if (selection is "derived" or "recovery")
+        {
             rows.Add(Row(index, "derivation", ModelFidelityOutcome.Degraded, "image.produced-payload",
                 "Uses an explicit produced payload with no established equivalence bound to original content. " +
                 "Recipe: " + Bounded(source!.Derivation!.Recipe, 512) + ". Reason: " +
@@ -353,39 +407,65 @@ internal static class ModelGltfImages
                 ". Original SHA-256: " + (source.Original?.Sha256 ?? "absent") + ". Selected SHA-256: " +
                 payload!.Sha256 +
                 ". Recipe names and diagnostic recovery counters are provenance, not executable or losslessness evidence."));
+        }
+
         if (selection == "recovery")
+        {
             rows.Add(Row(index, "recovery/diagnostics", ModelFidelityOutcome.Degraded, "image.reader-recovery",
                 ModelGltfRecoveryDiagnostics.Describe(source!.Derivation!, cancellationToken)));
+        }
+
         if (image.MipLevels.Count > 0 || source?.Descriptor.MipLevels.Any(mip => mip.Level > 0) == true ||
             descriptor?.MipLevels.Any(mip => mip.Level > 0) == true || dds?.DeclaredMipCount > 1)
+        {
             rows.Add(Row(index, "mips", ModelFidelityOutcome.Degraded, "image.lower-mips-omitted",
                 "Only level zero is carried. Authored, missing and unknown lower-mip declarations remain source evidence; no error bound is established for runtime regeneration."));
+        }
+
         if (image.ExtrasJson is not null)
+        {
             rows.Add(Row(index, "extras", ModelFidelityOutcome.Dropped, "image.source-extras-omitted",
                 "The prepared image omits source extras instead of embedding native or unneeded payload metadata."));
+        }
+
         if (normal is not null)
+        {
             rows.Add(Row(index, "display/0/normal-z", null, "image.normal-z-pending",
                 "The typed RG rule selects the component domain and Z hemisphere; output quantization must be measured during preparation.",
-                signedNormal ? SignedNormalBounds() :
-                    new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError)));
+                signedNormal
+                    ? SignedNormalBounds()
+                    : new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError)));
+        }
+
         var retained = RetainedBytes(image);
         var rgbaBytes = checked((long)dimensions.Width * dimensions.Height *
                                 (recipe is "dds16-to-png" or "dds-snorm-normal-to-png16" ? 8 : 4));
         var floatBytes = signedNormal ? checked((long)dimensions.Width * dimensions.Height * 16) : 0;
         if (floatBytes > Array.MaxLength)
+        {
             throw new NotSupportedException("Signed normal Float32 pixels exceed the managed array limit.");
+        }
+
         var maximumPng = checked(rgbaBytes + dimensions.Height + rgbaBytes / 128 + 1024 * 1024);
-        if (recipe == "png-copy") maximumPng = Math.Max(bytes.Length, maximumPng);
+        if (recipe == "png-copy")
+        {
+            maximumPng = Math.Max(bytes.Length, maximumPng);
+        }
+
         if (rgbaBytes > Array.MaxLength)
         {
             if (recipe != "png-copy")
+            {
                 throw new NotSupportedException("Prepared RGBA pixels exceed the managed array limit.");
+            }
+
             pixelLimitationCode ??= "image.pixel-array-limit";
         }
 
         // Eight pixel-sized buffers cover decoder storage, normal output, filters and IDAT staging; six PNG-sized
         // buffers cover compressed staging, growing memory-stream capacities, returned bytes and SceneImage's copy.
-        var requiredPixels = checked(retained + bytes.Length + floatBytes + 8 * rgbaBytes + 6 * maximumPng + 8L * 1024 * 1024);
+        var requiredPixels =
+            checked(retained + bytes.Length + floatBytes + 8 * rgbaBytes + 6 * maximumPng + 8L * 1024 * 1024);
         var required = recipe == "png-copy" ? checked(retained + bytes.Length) : requiredPixels;
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfImagePlan(image, index, payload, recipe, dimensions.Width, dimensions.Height, required,
@@ -401,8 +481,11 @@ internal static class ModelGltfImages
         ValidateSurfaceDomain(descriptor);
         if (descriptor.Layout is { } layout && !layout.Equals("linear", StringComparison.OrdinalIgnoreCase) &&
             !layout.Equals("row-major", StringComparison.OrdinalIgnoreCase))
+        {
             throw new NotSupportedException(
                 "The selected image layout requires explicit untile or re-containerization evidence.");
+        }
+
         ValidateAlpha(descriptor);
     }
 
@@ -414,7 +497,9 @@ internal static class ModelGltfImages
     private static void ValidateSurfaceDomain(SceneTextureDescriptor descriptor)
     {
         if (descriptor.IsCube == true || descriptor.Depth > 1 || descriptor.ArrayLayers > 1)
+        {
             throw new NotSupportedException("Image preparation requires one two-dimensional image surface.");
+        }
     }
 
     /// <summary>Requires deliberate lowering for premultiplied or auxiliary alpha instead of treating it as straight opacity.</summary>
@@ -422,8 +507,10 @@ internal static class ModelGltfImages
     private static void ValidateAlpha(SceneTextureDescriptor descriptor)
     {
         if (descriptor.AlphaMeaning is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
+        {
             throw new NotSupportedException(
                 "Image alpha interpretation requires explicit material-dependent lowering.");
+        }
     }
 
     /// <summary>
@@ -435,12 +522,18 @@ internal static class ModelGltfImages
     /// <param name="height">The independently checked encoded height.</param>
     private static void ValidateDimensions(SceneTextureDescriptor? descriptor, int width, int height)
     {
-        if (descriptor is null) return;
+        if (descriptor is null)
+        {
+            return;
+        }
+
         if ((descriptor.Width is { } declaredWidth && declaredWidth != width) ||
             (descriptor.Height is { } declaredHeight && declaredHeight != height) ||
             descriptor.MipLevels.Any(mip => mip.Level == 0 && mip.Presence == SceneTextureMipPresence.Missing))
+        {
             throw new InvalidDataException(
                 "The selected image descriptor contradicts the encoded level-zero dimensions or presence.");
+        }
     }
 
     /// <summary>
@@ -452,7 +545,11 @@ internal static class ModelGltfImages
     /// <param name="colorType">The admitted PNG stored color organization.</param>
     private static void ValidatePngDescriptor(SceneTextureDescriptor? descriptor, int bitDepth, int colorType)
     {
-        if (descriptor is null) return;
+        if (descriptor is null)
+        {
+            return;
+        }
+
         var (channels, count) = colorType switch
         {
             0 => (SceneTextureChannels.Luminance, 1),
@@ -464,8 +561,10 @@ internal static class ModelGltfImages
         };
         if ((descriptor.BitsPerPixel is { } declaredBits && declaredBits != bitDepth * count) ||
             (descriptor.Channels != SceneTextureChannels.Unknown && descriptor.Channels != channels))
+        {
             throw new InvalidDataException(
                 "The selected PNG channel or precision declaration disagrees with its encoded header.");
+        }
     }
 
     /// <summary>
@@ -521,11 +620,18 @@ internal static class ModelGltfImages
     internal static long RetainedBytes(SceneImage image)
     {
         long bytes = image.ByteLength;
-        foreach (var mip in image.MipLevels) bytes = checked(bytes + mip.ByteLength);
+        foreach (var mip in image.MipLevels)
+        {
+            bytes = checked(bytes + mip.ByteLength);
+        }
+
         if (image.Source is { } source)
+        {
             bytes = checked(bytes + (source.Original?.ByteLength ?? 0) +
                             (source.StandardPayload?.Payload.ByteLength ?? 0) +
                             (source.Derivation?.Payload?.ByteLength ?? 0));
+        }
+
         return bytes;
     }
 
@@ -553,7 +659,11 @@ internal static class ModelGltfImages
         double observed = 0;
         for (var offset = 0; offset < pixels.Length; offset += 4)
         {
-            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var x = 2 * (pixels[offset] / 255.0) - 1;
             var y = 2 * (pixels[offset + 1] / 255.0) - 1;
             var z = Math.Sqrt(Math.Max(0, 1 - x * x - y * y));
@@ -574,11 +684,13 @@ internal static class ModelGltfImages
     private static void ReplaceRow(ModelFidelityRow[] rows, string feature, ModelFidelityRow replacement)
     {
         for (var index = 0; index < rows.Length; index++)
+        {
             if (rows[index].FeatureId == feature)
             {
                 rows[index] = replacement;
                 return;
             }
+        }
 
         throw new InvalidOperationException("The image recipe is missing a required fidelity feature.");
     }
@@ -619,16 +731,25 @@ internal static class ModelGltfImages
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!plan.IsSupported) throw new NotSupportedException(plan.Description);
+        if (!plan.IsSupported)
+        {
+            throw new NotSupportedException(plan.Description);
+        }
+
         if (preparingPixels && !plan.CanPreparePixels)
+        {
             throw new NotSupportedException(
                 plan.PixelLimitationCode is "image.png-higher-precision" or "image.dds-higher-precision" or
                     "image.signed-normal-higher-precision"
                     ? "Sixteen-bit image channel rewriting requires an explicit higher-precision path."
                     : "Prepared RGBA pixels exceed the managed array limit.");
+        }
+
         if ((preparingPixels ? plan.RequiredPixelWorkingBytes : plan.RequiredWorkingBytes) > maximumWorkingBytes)
+        {
             throw new InvalidDataException(
                 "Image preparation exceeds the working-byte budget before pixel allocation.");
+        }
     }
 
     /// <summary>Limits diagnostic provenance without carrying arbitrary producer metadata into output rows.</summary>

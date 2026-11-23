@@ -44,8 +44,10 @@ public sealed class BlendMatrixNativePrecisionTests
         {
             var u = sample / 64.0;
             for (var component = 0; component < 16; component++)
+            {
                 Assert.InRange(Math.Abs(Sample(source, times, component, u) - Sample(output, times, component, u)),
                     0, error - 3E-07);
+            }
         }
     }
 
@@ -181,7 +183,11 @@ public sealed class BlendMatrixNativePrecisionTests
     private static float[] CubicValues(int count, float value)
     {
         var result = new float[count * 48];
-        for (var key = 0; key < count; key++) Array.Fill(result, value, key * 48 + 16, 16);
+        for (var key = 0; key < count; key++)
+        {
+            Array.Fill(result, value, key * 48 + 16, 16);
+        }
+
         return result;
     }
 

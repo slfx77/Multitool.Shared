@@ -123,7 +123,8 @@ public sealed class ModelDumpOperationTests
         Assert.Equal(expectedName, document.GetProperty("name").GetString());
         Assert.Equal("entry:17", document.GetProperty("sourceIdentity").GetString());
         var image = Assert.Single(document.GetProperty("images").EnumerateArray());
-        Assert.Equal(expectedImage, image.GetProperty("source").GetProperty("original").GetProperty("content").GetString());
+        Assert.Equal(expectedImage,
+            image.GetProperty("source").GetProperty("original").GetProperty("content").GetString());
         var native = Assert.Single(document.GetProperty("nativeStates").EnumerateArray());
         Assert.Equal(includeNative, native.GetProperty("hasRawContent").GetBoolean());
         Assert.Equal(includeNative ? 2 : 0, native.GetProperty("rawByteLength").GetInt32());
@@ -154,7 +155,8 @@ public sealed class ModelDumpOperationTests
         Assert.True(output.CanWrite);
         using var readOnly = new MemoryStream([], false);
         Assert.Equal("purpose", Assert.Throws<ArgumentOutOfRangeException>(() => new ModelDumpRequest(input, readOnly,
-            _ => throw new InvalidOperationException("Invalid purpose must not allocate."), Estimate, purpose)).ParamName);
+                _ => throw new InvalidOperationException("Invalid purpose must not allocate."), Estimate, purpose))
+            .ParamName);
     }
 
     /// <summary>Native detail and owned options reach one inspection read, which retires after complete JSON output.</summary>
@@ -313,7 +315,8 @@ public sealed class ModelDumpOperationTests
         var cache = new ModelConversionTestCache("dump", source.Events);
 
         var result = await Operation([reader])
-            .ExecuteAsync(new ModelDumpRequest(Input(source), output, _ => cache, Estimate, purpose), cancellation.Token);
+            .ExecuteAsync(new ModelDumpRequest(Input(source), output, _ => cache, Estimate, purpose),
+                cancellation.Token);
 
         Assert.Equal(ModelInfoStatus.Canceled, result.Status);
         Assert.Equal(130, result.ExitCode);
@@ -337,7 +340,8 @@ public sealed class ModelDumpOperationTests
         var cache = new ModelDumpTestCache(cancellation.Cancel);
 
         var result = await Operation([Reader()])
-            .ExecuteAsync(new ModelDumpRequest(Input(source), output, _ => cache, Estimate, purpose), cancellation.Token);
+            .ExecuteAsync(new ModelDumpRequest(Input(source), output, _ => cache, Estimate, purpose),
+                cancellation.Token);
 
         Assert.True(cancellation.IsCancellationRequested);
         Assert.True(result.OutputComplete);
@@ -362,7 +366,10 @@ public sealed class ModelDumpOperationTests
         var cache = new ModelDumpTestCache(() =>
         {
             Assert.Equal(2, source.StreamDisposals);
-            if (fail) throw new IOException("Cache retirement failed.");
+            if (fail)
+            {
+                throw new IOException("Cache retirement failed.");
+            }
         });
 
         var result = await Operation([Reader()]).ExecuteAsync(
@@ -397,9 +404,11 @@ public sealed class ModelDumpOperationTests
         var cache = new ModelConversionTestCache("dump", source.Events);
         var reader = Reader();
         var operation = Operation([reader]);
-        var first = await operation.ExecuteAsync(new ModelDumpRequest(input, firstOutput, _ => cache, Estimate, purpose),
+        var first = await operation.ExecuteAsync(
+            new ModelDumpRequest(input, firstOutput, _ => cache, Estimate, purpose),
             TestContext.Current.CancellationToken);
-        var second = await operation.ExecuteAsync(new ModelDumpRequest(input, secondOutput, _ => cache, Estimate, purpose),
+        var second = await operation.ExecuteAsync(
+            new ModelDumpRequest(input, secondOutput, _ => cache, Estimate, purpose),
             TestContext.Current.CancellationToken);
 
         Assert.True(first.OutputComplete);
@@ -462,6 +471,7 @@ public sealed class ModelDumpOperationTests
         {
             raw = NativeBytes;
         }
+
         return new ModelDocument("fixture.model", name, [new SceneDefinition("root", [])], [], [], images: [image],
             sourceIdentity: "entry:17", nativeStates:
             [

@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.Core.Caching;
 ///     coordinates processes and recovers interrupted mutations without borrowing unused capacity from other shards.
 ///     At its limit the cache stops saving: a store into a full shard returns <see cref="ThumbnailStoreOutcome.Full" />
 ///     and nothing is evicted, so new thumbnails are drawn when shown. A hit records its use at most once a day.
-///     The limit is the folder's 28-byte record: <see cref="ApplyLimit(string, ThumbnailCacheLimit, IProgress{ThumbnailCacheProgress}, CancellationToken)" />
+///     The limit is the folder's 28-byte record:
+///     <see cref="ApplyLimit(string, ThumbnailCacheLimit, IProgress{ThumbnailCacheProgress}, CancellationToken)" />
 ///     changes it for every instance and process, and every read and store re-reads it. Existing thumbnail files and
 ///     the record layout remain compatible; a folder at the default limit still opens in earlier builds.
 /// </remarks>
@@ -136,7 +137,8 @@ public sealed class ThumbnailDiskCache
     /// <exception cref="OperationCanceledException">Writing was canceled.</exception>
     public bool TryStore(ThumbnailCacheKey key, DecodedImage image, CancellationToken cancellationToken = default)
     {
-        return Store(key, image, cancellationToken) is ThumbnailStoreOutcome.Stored or ThumbnailStoreOutcome.AlreadyStored;
+        return Store(key, image, cancellationToken) is ThumbnailStoreOutcome.Stored
+            or ThumbnailStoreOutcome.AlreadyStored;
     }
 
     /// <summary>Atomically stores copied pixels and says why they were or were not saved.</summary>
@@ -172,8 +174,10 @@ public sealed class ThumbnailDiskCache
 
     /// <summary>Clears committed and pending entries with progress; the limit is kept.</summary>
     /// <param name="progress">Receives progress after each removed thumbnail; may be null.</param>
-    /// <param name="cancellationToken">Cancels between files; removed entries stay removed, and a part cleared in
-    /// part is rescanned by every instance before it serves again.</param>
+    /// <param name="cancellationToken">
+    ///     Cancels between files; removed entries stay removed, and a part cleared in
+    ///     part is rescanned by every instance before it serves again.
+    /// </param>
     /// <exception cref="IOException">An entry cannot be removed or a lease remains unavailable.</exception>
     /// <exception cref="InvalidDataException">An owned lease contains unexpected data.</exception>
     public void Clear(IProgress<ThumbnailCacheProgress>? progress, CancellationToken cancellationToken = default)
@@ -271,7 +275,11 @@ public sealed class ThumbnailDiskCache
     /// <summary>Adapts a public progress sink to the engine's callback; reports run synchronously on the worker.</summary>
     private static Action<long, long>? Report(IProgress<ThumbnailCacheProgress>? progress)
     {
-        if (progress is null) return null;
+        if (progress is null)
+        {
+            return null;
+        }
+
         return (removed, total) => progress.Report(new ThumbnailCacheProgress(removed, total));
     }
 }

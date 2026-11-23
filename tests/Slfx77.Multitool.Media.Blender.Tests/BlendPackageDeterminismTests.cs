@@ -26,7 +26,8 @@ public sealed class BlendPackageDeterminismTests
     }
 
     /// <summary>
-    ///     The manifest and original source snapshot come first, streams follow grouped by primitive in ascending order, images are
+    ///     The manifest and original source snapshot come first, streams follow grouped by primitive in ascending order,
+    ///     images are
     ///     sorted by digest, and every entry is stored uncompressed at the DOS epoch.
     /// </summary>
     [Fact]

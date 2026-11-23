@@ -31,11 +31,15 @@ public sealed class BlendGranny2AnimationPreparationTests
         Assert.Equal(candidate.Samples.Values, candidate.Destination.Values);
         for (var key = 0; key < candidate.Samples.Times.Count; key++)
         {
-            var matrix = source.SampleFrame(candidate.Samples.Times[key], token).ComposeWorld(Matrix4x4.Identity, token);
+            var matrix = source.SampleFrame(candidate.Samples.Times[key], token)
+                .ComposeWorld(Matrix4x4.Identity, token);
             for (var lane = 0; lane < 16; lane++)
+            {
                 Assert.Equal(BitConverter.SingleToInt32Bits(matrix[lane / 4, lane % 4]),
                     BitConverter.SingleToInt32Bits(candidate.Samples.Values[key * 16 + lane]));
+            }
         }
+
         var native = BlendAnimationCurves.LowerNative(curve, token);
         var first = BlendGranny2AnimationPreparation.Prepare(curve, cancellationToken: token);
         Assert.Equal(first.Destination.Times, native.Times);
@@ -68,7 +72,10 @@ public sealed class BlendGranny2AnimationPreparationTests
             firstCurve with { PlaybackDurationSeconds = .5f }, cancellationToken: token));
     }
 
-    /// <summary>Private working storage and persistent charges remain bounded; callback failure or cancellation returns no result.</summary>
+    /// <summary>
+    ///     Private working storage and persistent charges remain bounded; callback failure or cancellation returns no
+    ///     result.
+    /// </summary>
     [Fact]
     public void WorkAndMemoryAdmissionPreserveFailureAndCancellation()
     {
@@ -81,7 +88,11 @@ public sealed class BlendGranny2AnimationPreparationTests
         var charged = 0;
         var error = new InvalidDataException("Fixture visit budget exhausted.");
         Assert.Same(error, Assert.Throws<InvalidDataException>(() => BlendGranny2AnimationPreparation.Prepare(curve,
-            chargeWork: count => { charged += count; throw error; }, cancellationToken: token)));
+            chargeWork: count =>
+            {
+                charged += count;
+                throw error;
+            }, cancellationToken: token)));
         Assert.True(charged > 0);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         Assert.Throws<OperationCanceledException>(() => BlendGranny2AnimationPreparation.Prepare(curve,
@@ -95,9 +106,11 @@ public sealed class BlendGranny2AnimationPreparationTests
     {
         var token = TestContext.Current.CancellationToken;
         var outside = Assert.Single(BlendAnimationCurves.Enumerate(Clip(3, null, token)));
-        Assert.Throws<NotSupportedException>(() => BlendGranny2AnimationPreparation.Prepare(outside, cancellationToken: token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendGranny2AnimationPreparation.Prepare(outside, cancellationToken: token));
         var tooLong = Assert.Single(BlendAnimationCurves.Enumerate(Clip(32768, null, token)));
-        Assert.Throws<NotSupportedException>(() => BlendGranny2AnimationPreparation.Prepare(tooLong, cancellationToken: token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendGranny2AnimationPreparation.Prepare(tooLong, cancellationToken: token));
         var zero = Assert.Single(BlendAnimationCurves.Enumerate(Clip(0, null, token)));
         var candidate = BlendGranny2AnimationPreparation.Prepare(zero, cancellationToken: token);
         Assert.Equal(0, Assert.Single(candidate.Samples.Times));
@@ -105,8 +118,10 @@ public sealed class BlendGranny2AnimationPreparationTests
     }
 
     /// <summary>Creates a raw translation with an explicit output duration and optional clip clock.</summary>
-    /// <param name="duration">Original complete output endpoint.</param><param name="clock">Optional original clip clock.</param>
-    /// <param name="token">Cancels immutable native source construction.</param><returns>A source-only clip without writer preparation.</returns>
+    /// <param name="duration">Original complete output endpoint.</param>
+    /// <param name="clock">Optional original clip clock.</param>
+    /// <param name="token">Cancels immutable native source construction.</param>
+    /// <returns>A source-only clip without writer preparation.</returns>
     private static SceneAnimation Clip(float duration, SceneAnimationClock? clock, CancellationToken token)
     {
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,

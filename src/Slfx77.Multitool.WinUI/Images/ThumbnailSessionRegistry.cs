@@ -42,7 +42,10 @@ internal sealed class ThumbnailSessionRegistry<TReference> where TReference : no
     /// <param name="session">The new owned worker/cache/decoder, registered exactly once.</param>
     internal void Add(ThumbnailSession<TReference> session)
     {
-        lock (_gate) _retained.Add(session);
+        lock (_gate)
+        {
+            _retained.Add(session);
+        }
     }
 
     /// <summary>Replaces one successfully drained and cleared source with its final scalar counters.</summary>
@@ -56,7 +59,11 @@ internal sealed class ThumbnailSessionRegistry<TReference> where TReference : no
         var final = session.Cache.Statistics;
         lock (_gate)
         {
-            if (!_retained.Remove(session)) return;
+            if (!_retained.Remove(session))
+            {
+                return;
+            }
+
             _retired = new CacheStatistics(0, 0, checked(_retired.Hits + final.Hits),
                 checked(_retired.Misses + final.Misses), checked(_retired.Evictions + final.Evictions));
         }
@@ -84,7 +91,10 @@ internal sealed class ThumbnailSessionRegistry<TReference> where TReference : no
 
         long removed = 0;
         for (var index = 0; index < caches.Length; index++)
+        {
             removed = checked(removed + caches[index].TrimToBytes(allowances[index]));
+        }
+
         return removed;
     }
 
@@ -95,7 +105,11 @@ internal sealed class ThumbnailSessionRegistry<TReference> where TReference : no
         lock (_gate)
         {
             var caches = new BoundedLruCache<TReference, ThumbnailContent?>[_retained.Count];
-            for (var index = 0; index < caches.Length; index++) caches[index] = _retained[index].Cache;
+            for (var index = 0; index < caches.Length; index++)
+            {
+                caches[index] = _retained[index].Cache;
+            }
+
             return (caches, _retired);
         }
     }

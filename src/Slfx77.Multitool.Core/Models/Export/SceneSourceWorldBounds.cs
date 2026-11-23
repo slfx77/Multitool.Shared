@@ -5,10 +5,12 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Composes admitted source-local ranges through the pose evaluator's original world and palette dispatch.</summary>
-/// <remarks>Callers supply synchronized stored-source local envelopes and complete native-frame admission.
-/// This helper reuses the existing arithmetic envelopes; it does not prove clock domains, local interpolation,
-/// complete interior arithmetic definedness or destination error. Original node and palette identities remain
-/// unchanged. Input lists must remain stable throughout a call; the source document is never cloned.</remarks>
+/// <remarks>
+///     Callers supply synchronized stored-source local envelopes and complete native-frame admission.
+///     This helper reuses the existing arithmetic envelopes; it does not prove clock domains, local interpolation,
+///     complete interior arithmetic definedness or destination error. Original node and palette identities remain
+///     unchanged. Input lists must remain stable throughout a call; the source document is never cloned.
+/// </remarks>
 internal static class SceneSourceWorldBounds
 {
     /// <summary>Encloses the complete original-index source forest without recursion or synthesized parent edges.</summary>
@@ -24,9 +26,11 @@ internal static class SceneSourceWorldBounds
     /// <exception cref="ArithmeticException">A native endpoint operation or Float32 store is not finite.</exception>
     /// <exception cref="InvalidOperationException">The prepared hierarchy unexpectedly contains a cycle.</exception>
     /// <exception cref="OperationCanceledException">No partial array is published after cancellation.</exception>
-    /// <remarks>Time and owned space are O(nodes), bounded before node-sized arrays are allocated. Rigid bindings
-    /// use their complete palette composite as the world; validated bindings select their immediate parent joint.
-    /// Ordinary and Granny 1 roots retain their local matrix without an executed identity multiplication.</remarks>
+    /// <remarks>
+    ///     Time and owned space are O(nodes), bounded before node-sized arrays are allocated. Rigid bindings
+    ///     use their complete palette composite as the world; validated bindings select their immediate parent joint.
+    ///     Ordinary and Granny 1 roots retain their local matrix without an executed identity multiplication.
+    /// </remarks>
     internal static SceneAffineMatrixEnvelope[] ComposeWorlds(ScenePoseEvaluator evaluator,
         IReadOnlyList<SceneAffineMatrixEnvelope> locals, IReadOnlyList<SceneGranny2FrameBounds?> frames,
         IReadOnlyList<bool> granny1Overrides, CancellationToken token)
@@ -38,9 +42,15 @@ internal static class SceneSourceWorldBounds
         ArgumentNullException.ThrowIfNull(granny1Overrides);
         var count = evaluator.Document.Nodes.Count;
         if (locals.Count != count || frames.Count != count || granny1Overrides.Count != count)
-            throw new ArgumentException("Source local, frame and composition lists must match the original node count.");
+        {
+            throw new ArgumentException(
+                "Source local, frame and composition lists must match the original node count.");
+        }
+
         if (count > SceneHierarchyArithmeticCertificate.MaximumNodes)
+        {
             throw new NotSupportedException("Source world composition exceeds the hierarchy node budget.");
+        }
 
         var results = new SceneAffineMatrixEnvelope[count];
         var state = new byte[count];
@@ -48,37 +58,57 @@ internal static class SceneSourceWorldBounds
         for (var index = 0; index < count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (state[index] == 2) continue;
+            if (state[index] == 2)
+            {
+                continue;
+            }
+
             var cursor = index;
             var depth = 0;
             while (state[cursor] != 2)
             {
                 token.ThrowIfCancellationRequested();
                 if (state[cursor] == 1)
+                {
                     throw new InvalidOperationException("The prepared source hierarchy contains a parent cycle.");
+                }
+
                 state[cursor] = 1;
                 stack[depth++] = cursor;
                 var parent = evaluator.GetParentIndex(cursor);
-                if (parent < 0) break;
+                if (parent < 0)
+                {
+                    break;
+                }
+
                 cursor = parent;
             }
+
             while (depth > 0)
             {
                 token.ThrowIfCancellationRequested();
                 var current = stack[--depth];
                 var node = evaluator.Document.Nodes[current];
-                var local = locals[current] ?? throw new ArgumentException("A source local matrix envelope is null.", nameof(locals));
+                var local = locals[current] ??
+                            throw new ArgumentException("A source local matrix envelope is null.", nameof(locals));
                 var parent = evaluator.GetParentIndex(current);
                 SceneAffineMatrixEnvelope world;
                 if (node.RigidSkinBinding is { } rigid)
-                    world = ComposeSkin(evaluator.Document.Skins[rigid.SkinIndex], rigid.JointIndex, results, frames, token);
+                {
+                    world = ComposeSkin(evaluator.Document.Skins[rigid.SkinIndex], rigid.JointIndex, results, frames,
+                        token);
+                }
                 else
+                {
                     world = ComposeNode(local, frames[current], parent < 0 ? null : results[parent],
                         node.WorldComposition == SceneWorldComposition.Granny1Pc53 || granny1Overrides[current], token);
+                }
+
                 results[current] = world;
                 state[current] = 2;
             }
         }
+
         token.ThrowIfCancellationRequested();
         return results;
     }
@@ -96,8 +126,10 @@ internal static class SceneSourceWorldBounds
     /// <exception cref="NotSupportedException">The hierarchy budget or existing finite product admission fails.</exception>
     /// <exception cref="ArithmeticException">A native endpoint operation or Float32 store is not finite.</exception>
     /// <exception cref="OperationCanceledException">No partial composite is returned.</exception>
-    /// <remarks>Costs O(1) time and auxiliary space. Identity mode executes no multiplication. Without a Granny 2
-    /// frame, inverse binds use the ordinary Float32 product even when the joint used Granny 1 world composition.</remarks>
+    /// <remarks>
+    ///     Costs O(1) time and auxiliary space. Identity mode executes no multiplication. Without a Granny 2
+    ///     frame, inverse binds use the ordinary Float32 product even when the joint used Granny 1 world composition.
+    /// </remarks>
     internal static SceneAffineMatrixEnvelope ComposeSkin(SceneSkin skin, int joint,
         IReadOnlyList<SceneAffineMatrixEnvelope> worlds, IReadOnlyList<SceneGranny2FrameBounds?> frames,
         CancellationToken token)
@@ -107,15 +139,28 @@ internal static class SceneSourceWorldBounds
         ArgumentNullException.ThrowIfNull(worlds);
         ArgumentNullException.ThrowIfNull(frames);
         if (worlds.Count != frames.Count)
+        {
             throw new ArgumentException("Source world and frame lists must have matching original node counts.");
+        }
+
         if (worlds.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
+        {
             throw new NotSupportedException("Source palette composition exceeds the hierarchy node budget.");
+        }
+
         if (joint < 0 || joint >= skin.JointNodeIndices.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(joint));
+        }
+
         var node = skin.JointNodeIndices[joint];
         if (node < 0 || node >= worlds.Count)
+        {
             throw new ArgumentException("The selected palette joint is outside the source world list.", nameof(worlds));
-        var world = worlds[node] ?? throw new ArgumentException("The selected source joint world is not composed.", nameof(worlds));
+        }
+
+        var world = worlds[node] ??
+                    throw new ArgumentException("The selected source joint world is not composed.", nameof(worlds));
         return ComposeSkin(skin, joint, world, frames[node], token);
     }
 
@@ -129,6 +174,7 @@ internal static class SceneSourceWorldBounds
             return SceneGranny2TransformBounds.ComposeWorld(frame,
                 parent ?? SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
         }
+
         return parent is null ? local : Product(local, parent, native, token);
     }
 
@@ -141,9 +187,11 @@ internal static class SceneSourceWorldBounds
         {
             var inverseBind = skin.InverseBindMatrices[joint];
             result = frame is not null
-                ? SceneGranny2TransformBounds.ComposeSkinMatrix(inverseBind, world, frame.Components, frame.Precision, token)
+                ? SceneGranny2TransformBounds.ComposeSkinMatrix(inverseBind, world, frame.Components, frame.Precision,
+                    token)
                 : Product(SceneAffineMatrixEnvelope.FromMatrix(inverseBind), world, false, token);
         }
+
         token.ThrowIfCancellationRequested();
         return result;
     }
@@ -162,9 +210,14 @@ internal static class SceneSourceWorldBounds
         var right = SceneHierarchyArithmetic.Nodes(parent);
         SceneAffineMatrixEnvelope runtime;
         if (native)
+        {
             SceneHierarchyArithmetic.NativeProduct(left, right, local, parent, out runtime);
+        }
         else
+        {
             SceneHierarchyArithmetic.FloatProduct(left, right, local, parent, out runtime);
+        }
+
         token.ThrowIfCancellationRequested();
         return runtime;
     }

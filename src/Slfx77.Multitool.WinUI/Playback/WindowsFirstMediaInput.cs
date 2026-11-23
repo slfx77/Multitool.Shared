@@ -9,6 +9,12 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// </summary>
 public static class WindowsFirstMediaInput
 {
+    /// <summary>The exception-data key retaining a preparation cleanup failure without replacing the original error.</summary>
+    public const string CleanupFailureDataKey = "WindowsFirstMediaInput.CleanupFailure";
+
+    /// <summary>The exception-data key retaining the owner whose failed cleanup needs an explicit retry.</summary>
+    public const string RetirementDataKey = "WindowsFirstMediaInput.Retirement";
+
     /// <summary>Prepares a caller-selected decoding interpretation that platform codecs cannot supply.</summary>
     /// <param name="input">The immutable encoded input with its original occurrence identity.</param>
     /// <param name="inputOwner">Ownership transfers on entry, including cancellation and failed admission.</param>
@@ -16,17 +22,16 @@ public static class WindowsFirstMediaInput
     /// <param name="waveformCache">Optional persistence keyed by the actual decoder and its admitted dependencies.</param>
     /// <param name="cancellationToken">Cancels source preparation and retains prerequisite-safe retirement.</param>
     /// <returns>A source for the same native player, transport, bounded delivery and independent waveform owner.</returns>
-    /// <remarks>Ordinary media still uses CreateAsync and Windows-first admission. This path is for explicit interpretation options that a native file source cannot honor.</remarks>
+    /// <remarks>
+    ///     Ordinary media still uses CreateAsync and Windows-first admission. This path is for explicit interpretation
+    ///     options that a native file source cannot honor.
+    /// </remarks>
     public static Task<PreparedMediaInput> CreateDecodedAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
         DecodedMediaProviderChain providers, MediaWaveformCacheOptions? waveformCache = null,
-        CancellationToken cancellationToken = default) =>
-        PrepareDecodedAsync(input, inputOwner, providers, waveformCache, cancellationToken);
-
-    /// <summary>The exception-data key retaining a preparation cleanup failure without replacing the original error.</summary>
-    public const string CleanupFailureDataKey = "WindowsFirstMediaInput.CleanupFailure";
-
-    /// <summary>The exception-data key retaining the owner whose failed cleanup needs an explicit retry.</summary>
-    public const string RetirementDataKey = "WindowsFirstMediaInput.Retirement";
+        CancellationToken cancellationToken = default)
+    {
+        return PrepareDecodedAsync(input, inputOwner, providers, waveformCache, cancellationToken);
+    }
 
     /// <summary>Transfers one retained input through native admission or the ordered FFmpeg/application decoder chain.</summary>
     /// <param name="input">Immutable prepared bytes and their existing source identity.</param>
@@ -65,7 +70,10 @@ public static class WindowsFirstMediaInput
         return CreateAsync(input, inputOwner, fallback, waveformCache, null, cancellationToken);
     }
 
-    /// <summary>Optionally registers application recovery for a clean final decoded-provider decline after native playback fails.</summary>
+    /// <summary>
+    ///     Optionally registers application recovery for a clean final decoded-provider decline after native playback
+    ///     fails.
+    /// </summary>
     /// <param name="input">The exact immutable prepared input and existing source identity.</param>
     /// <param name="inputOwner">Ownership transfers on entry, including cancellation and failed native admission.</param>
     /// <param name="fallback">Ordered decoded providers, consulted only when Windows explicitly declines.</param>
@@ -97,8 +105,10 @@ public static class WindowsFirstMediaInput
                 metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken)
                     .ConfigureAwait(false);
                 if (!input.Requirements.IsSatisfiedBy(metadata))
+                {
                     throw NativeMediaUnsupportedException.FromProfileConstraint("required-track-admission",
                         "Windows did not establish the required selected media tracks.");
+                }
             }
             catch (NativeMediaUnsupportedException failure) when (!HasPendingRetirement(failure))
             {
@@ -122,7 +132,11 @@ public static class WindowsFirstMediaInput
         }
         catch (Exception failure)
         {
-            if (retained is not null) await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            if (retained is not null)
+            {
+                await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            }
+
             throw;
         }
     }
@@ -171,8 +185,10 @@ public static class WindowsFirstMediaInput
                             cancellationToken).ConfigureAwait(false);
                     if (session.Selection != requested || aligned.Selection != requested ||
                         aligned.Position != session.Description.TimelineOrigin)
+                    {
                         throw new InvalidDataException(
                             "The fallback decoder did not align the corresponding tracks at their timeline origin.");
+                    }
                 }
             }
 
@@ -199,13 +215,20 @@ public static class WindowsFirstMediaInput
                     ? null
                     : (track, source) => waveformCache.CreateDecoded(input, session.Description, track, source));
             if (session.Description.Duration is null)
+            {
                 decoded.WithTimelineSource(OpenIndependent);
+            }
+
             retained = null;
             return decoded;
         }
         catch (Exception failure)
         {
-            if (retained is not null) await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            if (retained is not null)
+            {
+                await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            }
+
             throw;
         }
     }
@@ -227,7 +250,11 @@ public static class WindowsFirstMediaInput
         }
         catch (Exception failure)
         {
-            if (retained is not null) await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            if (retained is not null)
+            {
+                await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
+            }
+
             throw;
         }
     }
@@ -259,17 +286,20 @@ public static class WindowsFirstMediaInput
         {
             return;
         }
+
         if (failure.Data[CleanupFailureDataKey] is not Exception previousCleanup)
         {
             failure.Data[CleanupFailureDataKey] = cleanup;
             return;
         }
+
         if (ReferenceEquals(previousCleanup, cleanup) ||
-            previousCleanup is AggregateException aggregate &&
-            aggregate.InnerExceptions.Any(error => ReferenceEquals(error, cleanup)))
+            (previousCleanup is AggregateException aggregate &&
+             aggregate.InnerExceptions.Any(error => ReferenceEquals(error, cleanup))))
         {
             return;
         }
+
         failure.Data[CleanupFailureDataKey] = new AggregateException(previousCleanup, cleanup);
     }
 
@@ -285,6 +315,7 @@ public static class WindowsFirstMediaInput
             RetainAfterFailure(retained, failure);
             return;
         }
+
         try
         {
             await retained.DisposeAsync().ConfigureAwait(false);

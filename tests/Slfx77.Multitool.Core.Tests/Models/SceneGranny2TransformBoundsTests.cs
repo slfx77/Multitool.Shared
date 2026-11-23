@@ -11,9 +11,12 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks qualified matrix enclosures against native captures and successful finite runtime evaluations.</summary>
 public sealed class SceneGranny2TransformBoundsTests
 {
-    private static readonly SceneGranny2Precision[] Precisions = [SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53];
+    private static readonly SceneGranny2Precision[] Precisions =
+        [SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53];
+
     private static readonly float[] ParentParameters = [-1, -.5f, 0, .5f, 1];
     private static readonly (float Start, float Stop)[] SampleWindows = [(.25f, .3f), (.5f, MathF.BitIncrement(.5f))];
+
     private static readonly SceneGranny2TransformComponents[] SkinOverflowFlags =
         [SceneGranny2TransformComponents.None, SceneGranny2TransformComponents.ScaleShear];
 
@@ -47,32 +50,79 @@ public sealed class SceneGranny2TransformBoundsTests
     /// <param name="worldBits">The sixteen recorded identity-parent world lanes.</param>
     [Theory]
     [InlineData((SceneGranny2TransformComponents)0,
-        new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
+        new[]
+        {
+            1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        },
         new[] { 1065353216, 0, 0, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216 })]
     [InlineData((SceneGranny2TransformComponents)1,
-        new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
-        new[] { 1065353216, 0, 0, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
+        new[]
+        {
+            1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        },
+        new[]
+        {
+            1065353216, 0, 0, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584,
+            1065353216
+        })]
     [InlineData((SceneGranny2TransformComponents)2,
-        new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
-        new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
+        new[]
+        {
+            1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        },
+        new[]
+        {
+            1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        })]
     [InlineData((SceneGranny2TransformComponents)3,
-        new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
-        new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
+        new[]
+        {
+            1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        },
+        new[]
+        {
+            1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        })]
     [InlineData((SceneGranny2TransformComponents)4,
-        new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
-        new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
+        new[]
+        {
+            1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        },
+        new[]
+        {
+            1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        })]
     [InlineData((SceneGranny2TransformComponents)7,
-        new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
-        new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
-    public void SyntheticFlagsMatchNativeBits(SceneGranny2TransformComponents flags, int[] compositeBits, int[] worldBits)
+        new[]
+        {
+            1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        },
+        new[]
+        {
+            1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128,
+            1084227584, 1065353216
+        })]
+    public void SyntheticFlagsMatchNativeBits(SceneGranny2TransformComponents flags, int[] compositeBits,
+        int[] worldBits)
     {
         // LcpNativeLocalMatrix01/samples.json, synthetic inputs 756..761 in both native precision modes.
         var local = new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(0, 0, .5f, .75f),
             Matrix4x4.CreateScale(2, 3, 4));
         foreach (var precision in Precisions)
         {
-            var frame = SceneGranny2FrameBounds.FromFrame(new SceneGranny2Frame(local, flags, precision), TestContext.Current.CancellationToken);
-            AssertMatrixBits(compositeBits, SceneGranny2TransformBounds.BuildLocalComposite(frame, TestContext.Current.CancellationToken));
+            var frame = SceneGranny2FrameBounds.FromFrame(new SceneGranny2Frame(local, flags, precision),
+                TestContext.Current.CancellationToken);
+            AssertMatrixBits(compositeBits,
+                SceneGranny2TransformBounds.BuildLocalComposite(frame, TestContext.Current.CancellationToken));
             AssertMatrixBits(worldBits, SceneGranny2TransformBounds.ComposeWorld(frame,
                 SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), TestContext.Current.CancellationToken));
         }
@@ -85,29 +135,101 @@ public sealed class SceneGranny2TransformBoundsTests
     /// <param name="worldBits">The independently recorded identity-parent world lanes.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 3, 1015482784, 1093404366, 1110456983, 0, 0, -1087519913, 1060896490, 1065353216, 0, 0, 0, 1065353216, 0, 0, 0, 1065353216 },
-        new[] { 1033954936, -1082182290, int.MinValue, 0, 1065301358, 1033954936, 0, 0, 0, int.MinValue, 1065353216, 0, 1015482784, 1093404366, 1110456983, 1065353216 },
-        new[] { 1033954936, -1082182290, 0, 0, 1065301358, 1033954936, 0, 0, 0, 0, 1065353216, 0, 1015482784, 1093404366, 1110456983, 1065353216 })]
+        new[]
+        {
+            3, 1015482784, 1093404366, 1110456983, 0, 0, -1087519913, 1060896490, 1065353216, 0, 0, 0, 1065353216, 0, 0,
+            0, 1065353216
+        },
+        new[]
+        {
+            1033954936, -1082182290, int.MinValue, 0, 1065301358, 1033954936, 0, 0, 0, int.MinValue, 1065353216, 0,
+            1015482784, 1093404366, 1110456983, 1065353216
+        },
+        new[]
+        {
+            1033954936, -1082182290, 0, 0, 1065301358, 1033954936, 0, 0, 0, 0, 1065353216, 0, 1015482784, 1093404366,
+            1110456983, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 3, 1015482784, 1093404366, 1110456983, 0, 0, -1087519913, 1060896490, 1065353216, 0, 0, 0, 1065353216, 0, 0, 0, 1065353216 },
-        new[] { 1033954934, -1082182290, int.MinValue, 0, 1065301358, 1033954934, 0, 0, 0, int.MinValue, 1065353216, 0, 1015482784, 1093404366, 1110456983, 1065353216 },
-        new[] { 1033954936, -1082182290, 0, 0, 1065301358, 1033954936, 0, 0, 0, 0, 1065353216, 0, 1015482784, 1093404366, 1110456983, 1065353216 })]
+        new[]
+        {
+            3, 1015482784, 1093404366, 1110456983, 0, 0, -1087519913, 1060896490, 1065353216, 0, 0, 0, 1065353216, 0, 0,
+            0, 1065353216
+        },
+        new[]
+        {
+            1033954934, -1082182290, int.MinValue, 0, 1065301358, 1033954934, 0, 0, 0, int.MinValue, 1065353216, 0,
+            1015482784, 1093404366, 1110456983, 1065353216
+        },
+        new[]
+        {
+            1033954936, -1082182290, 0, 0, 1065301358, 1033954936, 0, 0, 0, 0, 1065353216, 0, 1015482784, 1093404366,
+            1110456983, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 7, 1115632256, 1106081983, 1098469366, 1059001652, 1059001667, -1095974943, 1051508727, 1065353216, -1450803726, 730264504, -1457413540, 1065353216, -1458415235, -1417219144, 681133424, -1082130432 },
-        new[] { -1258291199, 1057713544, -1084837105, 0, 1065353214, 903872512, 878706691, 0, -1245708288, 1062646542, 1057713544, 0, 1115632256, 1106081983, 1098469366, 1065353216 },
-        new[] { -1258291199, 1057713544, -1084837105, 0, 1065353214, 903872512, 878706691, 0, -1245708288, 1062646542, 1057713544, 0, 1115632256, 1106081983, 1098469366, 1065353216 })]
+        new[]
+        {
+            7, 1115632256, 1106081983, 1098469366, 1059001652, 1059001667, -1095974943, 1051508727, 1065353216,
+            -1450803726, 730264504, -1457413540, 1065353216, -1458415235, -1417219144, 681133424, -1082130432
+        },
+        new[]
+        {
+            -1258291199, 1057713544, -1084837105, 0, 1065353214, 903872512, 878706691, 0, -1245708288, 1062646542,
+            1057713544, 0, 1115632256, 1106081983, 1098469366, 1065353216
+        },
+        new[]
+        {
+            -1258291199, 1057713544, -1084837105, 0, 1065353214, 903872512, 878706691, 0, -1245708288, 1062646542,
+            1057713544, 0, 1115632256, 1106081983, 1098469366, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 7, 1115632256, 1106081983, 1098469366, 1059001652, 1059001667, -1095974943, 1051508727, 1065353216, -1450803726, 730264504, -1457413540, 1065353216, -1458415235, -1417219144, 681133424, -1082130432 },
-        new[] { -1257173488, 1057713545, -1084837105, 0, 1065353214, 903987400, 878706691, 0, -1245708288, 1062646542, 1057713543, 0, 1115632256, 1106081983, 1098469366, 1065353216 },
-        new[] { -1257173488, 1057713545, -1084837105, 0, 1065353214, 903987400, 878706691, 0, -1245708288, 1062646542, 1057713543, 0, 1115632256, 1106081983, 1098469366, 1065353216 })]
+        new[]
+        {
+            7, 1115632256, 1106081983, 1098469366, 1059001652, 1059001667, -1095974943, 1051508727, 1065353216,
+            -1450803726, 730264504, -1457413540, 1065353216, -1458415235, -1417219144, 681133424, -1082130432
+        },
+        new[]
+        {
+            -1257173488, 1057713545, -1084837105, 0, 1065353214, 903987400, 878706691, 0, -1245708288, 1062646542,
+            1057713543, 0, 1115632256, 1106081983, 1098469366, 1065353216
+        },
+        new[]
+        {
+            -1257173488, 1057713545, -1084837105, 0, 1065353214, 903987400, 878706691, 0, -1245708288, 1062646542,
+            1057713543, 0, 1115632256, 1106081983, 1098469366, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 3, 1083722675, -1136261110, 1083734799, -1086495650, -1088867597, 1032150180, 1050271262, 1065353216, 0, 0, 0, 1065353216, 0, 0, 0, 1065353216 },
-        new[] { 1049424040, 1064088158, 1049023464, 0, 1062774872, -1110232064, -1090139894, 0, -1091994218, 1052492587, -1085303148, 0, 1083722675, -1136261110, 1083734799, 1065353216 },
-        new[] { 1049424040, 1064088158, 1049023464, 0, 1062774872, -1110232064, -1090139894, 0, -1091994218, 1052492587, -1085303148, 0, 1083722675, -1136261110, 1083734799, 1065353216 })]
+        new[]
+        {
+            3, 1083722675, -1136261110, 1083734799, -1086495650, -1088867597, 1032150180, 1050271262, 1065353216, 0, 0,
+            0, 1065353216, 0, 0, 0, 1065353216
+        },
+        new[]
+        {
+            1049424040, 1064088158, 1049023464, 0, 1062774872, -1110232064, -1090139894, 0, -1091994218, 1052492587,
+            -1085303148, 0, 1083722675, -1136261110, 1083734799, 1065353216
+        },
+        new[]
+        {
+            1049424040, 1064088158, 1049023464, 0, 1062774872, -1110232064, -1090139894, 0, -1091994218, 1052492587,
+            -1085303148, 0, 1083722675, -1136261110, 1083734799, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 3, 1083722675, -1136261110, 1083734799, -1086495650, -1088867597, 1032150180, 1050271262, 1065353216, 0, 0, 0, 1065353216, 0, 0, 0, 1065353216 },
-        new[] { 1049424039, 1064088158, 1049023464, 0, 1062774873, -1110232069, -1090139894, 0, -1091994218, 1052492587, -1085303147, 0, 1083722675, -1136261110, 1083734799, 1065353216 },
-        new[] { 1049424040, 1064088158, 1049023464, 0, 1062774872, -1110232064, -1090139894, 0, -1091994218, 1052492587, -1085303148, 0, 1083722675, -1136261110, 1083734799, 1065353216 })]
+        new[]
+        {
+            3, 1083722675, -1136261110, 1083734799, -1086495650, -1088867597, 1032150180, 1050271262, 1065353216, 0, 0,
+            0, 1065353216, 0, 0, 0, 1065353216
+        },
+        new[]
+        {
+            1049424039, 1064088158, 1049023464, 0, 1062774873, -1110232069, -1090139894, 0, -1091994218, 1052492587,
+            -1085303147, 0, 1083722675, -1136261110, 1083734799, 1065353216
+        },
+        new[]
+        {
+            1049424040, 1064088158, 1049023464, 0, 1062774872, -1110232064, -1090139894, 0, -1091994218, 1052492587,
+            -1085303148, 0, 1083722675, -1136261110, 1083734799, 1065353216
+        })]
     public void CapturedFramesMatchNativeBits(SceneGranny2Precision precision, int[] sourceBits,
         int[] compositeBits, int[] worldBits)
     {
@@ -117,8 +239,10 @@ public sealed class SceneGranny2TransformBoundsTests
         // Granny 2.4.0.10 DLL SHA256 bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33.
         var local = FromNativeBits(sourceBits);
         var flags = (SceneGranny2TransformComponents)sourceBits[0];
-        var frame = SceneGranny2FrameBounds.FromFrame(new SceneGranny2Frame(local, flags, precision), TestContext.Current.CancellationToken);
-        AssertMatrixBits(compositeBits, SceneGranny2TransformBounds.BuildLocalComposite(frame, TestContext.Current.CancellationToken));
+        var frame = SceneGranny2FrameBounds.FromFrame(new SceneGranny2Frame(local, flags, precision),
+            TestContext.Current.CancellationToken);
+        AssertMatrixBits(compositeBits,
+            SceneGranny2TransformBounds.BuildLocalComposite(frame, TestContext.Current.CancellationToken));
         AssertMatrixBits(worldBits, SceneGranny2TransformBounds.ComposeWorld(frame,
             SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), TestContext.Current.CancellationToken));
     }
@@ -130,37 +254,133 @@ public sealed class SceneGranny2TransformBoundsTests
     /// <param name="worldBits">The independently recorded parent-composed output.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 0, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0, 0, 1056964608 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 })]
+        new[]
+        {
+            0, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0,
+            0, 1056964608
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 0, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0, 0, 1056964608 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 })]
+        new[]
+        {
+            0, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0,
+            0, 1056964608
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 1, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0, 0, 1056964608 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, -1097229928, 1074161673, 1085276160, 1065353216 })]
+        new[]
+        {
+            1, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0,
+            0, 1056964608
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            -1097229928, 1074161673, 1085276160, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 1, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0, 0, 1056964608 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, -1097229930, 1074161674, 1085276160, 1065353216 })]
+        new[]
+        {
+            1, 1073741824, 1077936128, 1084227584, 0, 0, 1056964608, 1061158912, -1073741824, 0, 0, 0, 1077936128, 0, 0,
+            0, 1056964608
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            -1097229930, 1074161674, 1085276160, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 3, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824, 1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { -1089545962, 1049817514, 1053474948, 0, 1055286886, 1057971241, 1023879939, 0, 1056494846, -1103001288, 1065185444, 0, 1088998604, 1018430698, 1076887552, 1065353216 })]
+        new[]
+        {
+            3, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824,
+            1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            -1089545962, 1049817514, 1053474948, 0, 1055286886, 1057971241, 1023879939, 0, 1056494846, -1103001288,
+            1065185444, 0, 1088998604, 1018430698, 1076887552, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 3, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824, 1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { -1089545962, 1049817514, 1053474948, 0, 1055286886, 1057971241, 1023879939, 0, 1056494846, -1103001288, 1065185444, 0, 1088998604, 1018430698, 1076887552, 1065353216 })]
+        new[]
+        {
+            3, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824,
+            1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            -1089545962, 1049817514, 1053474948, 0, 1055286886, 1057971241, 1023879939, 0, 1056494846, -1103001288,
+            1065185444, 0, 1088998604, 1018430698, 1076887552, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 7, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824, 1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { 1068647842, -1106935545, -1083959148, 0, 1069157450, 1070866629, 1060202611, 0, 1066571662, 1054896815, 1055689539, 0, 1088998604, 1018430698, 1076887552, 1065353216 })]
+        new[]
+        {
+            7, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824,
+            1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            1068647842, -1106935545, -1083959148, 0, 1069157450, 1070866629, 1060202611, 0, 1066571662, 1054896815,
+            1055689539, 0, 1088998604, 1018430698, 1076887552, 1065353216
+        })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 7, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824, 1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760 },
-        new[] { -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0, int.MinValue, 953267991, 0, 1065353216 },
-        new[] { 1068647841, -1106935544, -1083959148, 0, 1069157449, 1070866629, 1060202611, 0, 1066571661, 1054896815, 1055689539, 0, 1088998604, 1018430698, 1076887552, 1065353216 })]
+        new[]
+        {
+            7, -1058537472, 1023410176, 1075838976, 1036831949, -1102263091, 1050253722, 1061158912, -1073741824,
+            1048576000, -1090519040, 1061158912, 1077936128, 1067450368, -1107296256, 1056964608, 1059061760
+        },
+        new[]
+        {
+            -1083808154, int.MinValue, 0, 0, 0, 1060320051, int.MinValue, int.MinValue, 1050253722, 0, 1066192077, 0,
+            int.MinValue, 953267991, 0, 1065353216
+        },
+        new[]
+        {
+            1068647841, -1106935544, -1083959148, 0, 1069157449, 1070866629, 1060202611, 0, 1066571661, 1054896815,
+            1055689539, 0, 1088998604, 1018430698, 1076887552, 1065353216
+        })]
     public void NonidentityParentMatchesNativeBits(SceneGranny2Precision precision, int[] sourceBits,
         int[] parentBits, int[] worldBits)
     {
@@ -189,7 +409,10 @@ public sealed class SceneGranny2TransformBoundsTests
     }
 
     /// <summary>Successful Float32 subnormal translations survive source stores through all three singleton stages.</summary>
-    /// <param name="precision">The source operation precision, whose intermediate exponent range is distinct from Float32 storage.</param>
+    /// <param name="precision">
+    ///     The source operation precision, whose intermediate exponent range is distinct from Float32
+    ///     storage.
+    /// </param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
     [InlineData(SceneGranny2Precision.Pc53)]
@@ -232,16 +455,21 @@ public sealed class SceneGranny2TransformBoundsTests
         {
             var frame = new SceneGranny2Frame(local, flags, precision);
             var bounds = SceneGranny2FrameBounds.FromFrame(frame, token);
-            AssertMatrixBits(Bits(frame.ToLocalMatrix(token)), SceneGranny2TransformBounds.BuildLocalComposite(bounds, token));
+            AssertMatrixBits(Bits(frame.ToLocalMatrix(token)),
+                SceneGranny2TransformBounds.BuildLocalComposite(bounds, token));
             var actualWorld = frame.ComposeWorld(parent, token);
-            var world = SceneGranny2TransformBounds.ComposeWorld(bounds, SceneAffineMatrixEnvelope.FromMatrix(parent), token);
+            var world = SceneGranny2TransformBounds.ComposeWorld(bounds, SceneAffineMatrixEnvelope.FromMatrix(parent),
+                token);
             AssertMatrixBits(Bits(actualWorld), world);
             AssertMatrixBits(Bits(frame.ComposeSkinMatrix(inverse, actualWorld, token)),
                 SceneGranny2TransformBounds.ComposeSkinMatrix(inverse, world, flags, precision, token));
         }
     }
 
-    /// <summary>Hand-derived cancellation fixtures retain source reduction order and precision instead of ordinary affine multiplication.</summary>
+    /// <summary>
+    ///     Hand-derived cancellation fixtures retain source reduction order and precision instead of ordinary affine
+    ///     multiplication.
+    /// </summary>
     /// <param name="flags">The complete native dispatch mask.</param>
     [Theory]
     [InlineData((SceneGranny2TransformComponents)0)]
@@ -262,7 +490,10 @@ public sealed class SceneGranny2TransformBoundsTests
             // Existing SkinMatrixTests derives SSE x,y,translation,z -> 1; x87 z,x,y,translation -> PC24 0 or PC53 2.
             var x = 1f;
             if ((flags & SceneGranny2TransformComponents.ScaleShear) != 0)
+            {
                 x = precision == SceneGranny2Precision.Pc24 ? 0f : 2f;
+            }
+
             var expected = world;
             expected.Translation = new Vector3(x, 1, 1);
             AssertMatrixBits(Bits(expected), SceneGranny2TransformBounds.ComposeSkinMatrix(inverse,
@@ -297,7 +528,7 @@ public sealed class SceneGranny2TransformBoundsTests
                 var skin = SceneGranny2TransformBounds.ComposeSkinMatrix(inverse, world, flags, precision, token);
                 for (var step = 0; step <= 64; step++)
                 {
-                    var seconds = (float)((double)window.Start + ((double)window.Stop - window.Start) * step / 64);
+                    var seconds = (float)(window.Start + ((double)window.Stop - window.Start) * step / 64);
                     var sampled = source.SampleFrame(seconds, token);
                     AssertContains(local, sampled.ToLocalMatrix(token));
                     foreach (var parentParameter in ParentParameters)
@@ -324,9 +555,11 @@ public sealed class SceneGranny2TransformBoundsTests
         Assert.Throws<ArgumentNullException>(() => SceneGranny2TransformBounds.ComposeWorld(frame, null!, token));
         Assert.Throws<ArgumentNullException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(Matrix4x4.Identity,
             null!, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(Matrix4x4.Identity,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(
+            Matrix4x4.Identity,
             world, (SceneGranny2TransformComponents)8, SceneGranny2Precision.Pc53, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(Matrix4x4.Identity,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(
+            Matrix4x4.Identity,
             world, SceneGranny2TransformComponents.None, (SceneGranny2Precision)(-1), token));
         var projective = Matrix4x4.Identity;
         projective.M14 = 1;
@@ -349,9 +582,12 @@ public sealed class SceneGranny2TransformBoundsTests
         var lanes = frame.Lanes.ToArray();
         var components = parent.Components.ToArray();
         var canceled = new CancellationToken(true);
-        Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformBounds.BuildLocalComposite(frame, canceled));
-        Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformBounds.ComposeWorld(frame, parent, canceled));
-        Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(Matrix4x4.Identity,
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGranny2TransformBounds.BuildLocalComposite(frame, canceled));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGranny2TransformBounds.ComposeWorld(frame, parent, canceled));
+        Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(
+            Matrix4x4.Identity,
             parent, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53, canceled));
         Assert.Equal(lanes, frame.Lanes);
         Assert.Equal(components, parent.Components);
@@ -368,8 +604,11 @@ public sealed class SceneGranny2TransformBoundsTests
     {
         var token = TestContext.Current.CancellationToken;
         var huge = new SceneGrannySrt(Vector3.Zero, new Quaternion(float.MaxValue, 0, 0, 1), Matrix4x4.Identity);
-        var raw = SceneGranny2FrameBounds.FromFrame(new SceneGranny2Frame(huge, SceneGranny2TransformComponents.None, precision), token);
-        var rotated = SceneGranny2FrameBounds.FromFrame(new SceneGranny2Frame(huge, SceneGranny2TransformComponents.Rotation, precision), token);
+        var raw = SceneGranny2FrameBounds.FromFrame(
+            new SceneGranny2Frame(huge, SceneGranny2TransformComponents.None, precision), token);
+        var rotated =
+            SceneGranny2FrameBounds.FromFrame(
+                new SceneGranny2Frame(huge, SceneGranny2TransformComponents.Rotation, precision), token);
         var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         Assert.Throws<ArithmeticException>(() => SceneGranny2TransformBounds.BuildLocalComposite(raw, token));
         Assert.Throws<ArithmeticException>(() => SceneGranny2TransformBounds.ComposeWorld(rotated, identity, token));
@@ -377,7 +616,10 @@ public sealed class SceneGranny2TransformBoundsTests
         var inverse = Matrix4x4.CreateScale(float.MaxValue, 1, 1);
         var doubled = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2, 1, 1));
         foreach (var flags in SkinOverflowFlags)
-            Assert.Throws<ArithmeticException>(() => SceneGranny2TransformBounds.ComposeSkinMatrix(inverse, doubled, flags, precision, token));
+        {
+            Assert.Throws<ArithmeticException>(() =>
+                SceneGranny2TransformBounds.ComposeSkinMatrix(inverse, doubled, flags, precision, token));
+        }
     }
 
     /// <summary>Creates actual optional source channels whose raw curves require sampling and quaternion finalization.</summary>
@@ -386,16 +628,20 @@ public sealed class SceneGranny2TransformBoundsTests
     /// <returns>The unchanged bounded SRT source.</returns>
     private static SceneGranny2SrtCurve Source(SceneGranny2TransformComponents flags, SceneGranny2Precision precision)
     {
-        var translation = (flags & SceneGranny2TransformComponents.Translation) == 0 ? null :
-            new SceneGrannyCurve(1, 3, [0, 1], [-1, 2, -3, 4, -.5f, 2]);
-        var rotation = (flags & SceneGranny2TransformComponents.Rotation) == 0 ? null :
-            new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, .1f, -.2f, .15f, .95f]);
-        SceneGrannyCurve[]? scale = (flags & SceneGranny2TransformComponents.ScaleShear) == 0 ? null :
-        [
-            new SceneGrannyCurve(1, 3, [0, 1], [-1, .125f, -.25f, -2, .25f, .5f]),
-            new SceneGrannyCurve(1, 3, [0, 1], [.25f, 1.5f, -.125f, -.5f, 2, .25f]),
-            new SceneGrannyCurve(1, 3, [0, 1], [-.125f, .25f, 1, .5f, -.25f, .75f])
-        ];
+        var translation = (flags & SceneGranny2TransformComponents.Translation) == 0
+            ? null
+            : new SceneGrannyCurve(1, 3, [0, 1], [-1, 2, -3, 4, -.5f, 2]);
+        var rotation = (flags & SceneGranny2TransformComponents.Rotation) == 0
+            ? null
+            : new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, .1f, -.2f, .15f, .95f]);
+        SceneGrannyCurve[]? scale = (flags & SceneGranny2TransformComponents.ScaleShear) == 0
+            ? null
+            :
+            [
+                new SceneGrannyCurve(1, 3, [0, 1], [-1, .125f, -.25f, -2, .25f, .5f]),
+                new SceneGrannyCurve(1, 3, [0, 1], [.25f, 1.5f, -.125f, -.5f, 2, .25f]),
+                new SceneGrannyCurve(1, 3, [0, 1], [-.125f, .25f, 1, .5f, -.25f, .75f])
+            ];
         return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, translation, rotation, scale,
             precision, precision, TestContext.Current.CancellationToken);
     }
@@ -403,11 +649,14 @@ public sealed class SceneGranny2TransformBoundsTests
     /// <summary>Provides a signed affine parent with independently varying basis and translation lanes.</summary>
     /// <param name="amount">A dyadic parameter from minus one to one.</param>
     /// <returns>The finite row-vector parent, with no matrix multiplication hidden in the fixture.</returns>
-    private static Matrix4x4 Parent(float amount) => new(
-        1 + .125f * amount, .25f, -.125f, 0,
-        -.25f, -2 + .25f * amount, .5f, 0,
-        .125f, -.25f, 1.5f - .125f * amount, 0,
-        2 + amount, -3 + .5f * amount, 4 - .25f * amount, 1);
+    private static Matrix4x4 Parent(float amount)
+    {
+        return new Matrix4x4(
+            1 + .125f * amount, .25f, -.125f, 0,
+            -.25f, -2 + .25f * amount, .5f, 0,
+            .125f, -.25f, 1.5f - .125f * amount, 0,
+            2 + amount, -3 + .5f * amount, 4 - .25f * amount, 1);
+    }
 
     /// <summary>Encloses the independent affine parent fixture by its exact monotone endpoint lanes.</summary>
     /// <returns>A finite envelope containing every admitted parent parameter.</returns>
@@ -417,7 +666,10 @@ public sealed class SceneGranny2TransformBoundsTests
         var last = Values(Parent(1));
         var lanes = new Bound[16];
         for (var lane = 0; lane < lanes.Length; lane++)
+        {
             lanes[lane] = Bound.FromBounds(Math.Min(first[lane], last[lane]), Math.Max(first[lane], last[lane]));
+        }
+
         return new SceneAffineMatrixEnvelope(lanes);
     }
 
@@ -431,7 +683,7 @@ public sealed class SceneGranny2TransformBoundsTests
         {
             Assert.True(double.IsFinite(envelope.Components[lane].Low));
             Assert.True(double.IsFinite(envelope.Components[lane].High));
-            Assert.InRange((double)values[lane], envelope.Components[lane].Low, envelope.Components[lane].High);
+            Assert.InRange(values[lane], envelope.Components[lane].Low, envelope.Components[lane].High);
         }
     }
 
@@ -452,16 +704,22 @@ public sealed class SceneGranny2TransformBoundsTests
     /// <summary>Exposes stored matrix lanes without recomposition or normalization.</summary>
     /// <param name="value">The complete row-vector affine matrix.</param>
     /// <returns>Sixteen component values in M11 through M44 order.</returns>
-    private static float[] Values(Matrix4x4 value) =>
-    [
-        value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
-        value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44
-    ];
+    private static float[] Values(Matrix4x4 value)
+    {
+        return
+        [
+            value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
+            value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44
+        ];
+    }
 
     /// <summary>Retains each source matrix lane's IEEE encoding for exact singleton comparison.</summary>
     /// <param name="value">The finite sampled matrix.</param>
     /// <returns>The sixteen stored Float32 bit patterns.</returns>
-    private static int[] Bits(Matrix4x4 value) => Array.ConvertAll(Values(value), BitConverter.SingleToInt32Bits);
+    private static int[] Bits(Matrix4x4 value)
+    {
+        return Array.ConvertAll(Values(value), BitConverter.SingleToInt32Bits);
+    }
 
     /// <summary>Converts the retained native column-vector scale/shear storage to the scene row-vector contract.</summary>
     /// <param name="bits">Exactly seventeen fixture values: flags, translation, quaternion and native scale/shear.</param>
@@ -481,15 +739,20 @@ public sealed class SceneGranny2TransformBoundsTests
     /// <summary>Reconstructs an independently recorded row-vector affine parent without modifying signed zeros.</summary>
     /// <param name="bits">The sixteen recorded row-major matrix bit patterns.</param>
     /// <returns>The unchanged parent matrix.</returns>
-    private static Matrix4x4 MatrixFromBits(int[] bits) => new(
-        Float(bits[0]), Float(bits[1]), Float(bits[2]), Float(bits[3]),
-        Float(bits[4]), Float(bits[5]), Float(bits[6]), Float(bits[7]),
-        Float(bits[8]), Float(bits[9]), Float(bits[10]), Float(bits[11]),
-        Float(bits[12]), Float(bits[13]), Float(bits[14]), Float(bits[15]));
+    private static Matrix4x4 MatrixFromBits(int[] bits)
+    {
+        return new Matrix4x4(
+            Float(bits[0]), Float(bits[1]), Float(bits[2]), Float(bits[3]),
+            Float(bits[4]), Float(bits[5]), Float(bits[6]), Float(bits[7]),
+            Float(bits[8]), Float(bits[9]), Float(bits[10]), Float(bits[11]),
+            Float(bits[12]), Float(bits[13]), Float(bits[14]), Float(bits[15]));
+    }
 
     /// <summary>Reinterprets one independently captured Float32 bit pattern without numeric conversion.</summary>
     /// <param name="bits">The original signed Int32 bit representation.</param>
     /// <returns>The corresponding Float32 value, including signed zero.</returns>
-    private static float Float(int bits) => BitConverter.Int32BitsToSingle(bits);
-
+    private static float Float(int bits)
+    {
+        return BitConverter.Int32BitsToSingle(bits);
+    }
 }

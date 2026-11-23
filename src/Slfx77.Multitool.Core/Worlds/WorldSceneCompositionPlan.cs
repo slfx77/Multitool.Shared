@@ -106,18 +106,40 @@ public sealed class WorldSceneCompositionPlan
         var excluded = 0;
         for (var index = 0; index < instances.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-            if ((instances[index].Flags & excludedStates) != 0) excluded++;
-            else kept.Add(index);
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            if ((instances[index].Flags & excludedStates) != 0)
+            {
+                excluded++;
+            }
+            else
+            {
+                kept.Add(index);
+            }
         }
 
         var states = Notes(document);
-        if (kept.Count > maximumPlacements) states |= WorldSceneCompositionStates.TooManyPlacements;
+        if (kept.Count > maximumPlacements)
+        {
+            states |= WorldSceneCompositionStates.TooManyPlacements;
+        }
+
         if (instances.Count == 0 && document.ChunkSource is not null)
+        {
             states |= WorldSceneCompositionStates.StreamedContentOnly;
-        else if (kept.Count == 0) states |= WorldSceneCompositionStates.Empty;
+        }
+        else if (kept.Count == 0)
+        {
+            states |= WorldSceneCompositionStates.Empty;
+        }
+
         if ((states & RefusingStates) != 0)
+        {
             return new WorldSceneCompositionPlan(document, states, kept.Count, excluded, [], [], [], []);
+        }
 
         var keys = new List<string>();
         var keyIndices = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -136,7 +158,11 @@ public sealed class WorldSceneCompositionPlan
 
             models[placement] = model;
             var unique = identities.Add(instance.Id);
-            if (!unique) states |= WorldSceneCompositionStates.DuplicateElementIds;
+            if (!unique)
+            {
+                states |= WorldSceneCompositionStates.DuplicateElementIds;
+            }
+
             selectable[placement] = unique && (instance.Flags & WorldElementStates.Unselectable) == 0;
         }
 
@@ -179,10 +205,25 @@ public sealed class WorldSceneCompositionPlan
     {
         var states = WorldSceneCompositionStates.None;
         if (document.ChunkSource is not null && document.Instances.Count > 0)
+        {
             states |= WorldSceneCompositionStates.StreamedContentSkipped;
-        if (document.Billboards.Count > 0) states |= WorldSceneCompositionStates.BillboardsSkipped;
-        if (document.Lights.Count > 0) states |= WorldSceneCompositionStates.LightsSkipped;
-        if (document.WaterPlanes.Count > 0) states |= WorldSceneCompositionStates.WaterSkipped;
+        }
+
+        if (document.Billboards.Count > 0)
+        {
+            states |= WorldSceneCompositionStates.BillboardsSkipped;
+        }
+
+        if (document.Lights.Count > 0)
+        {
+            states |= WorldSceneCompositionStates.LightsSkipped;
+        }
+
+        if (document.WaterPlanes.Count > 0)
+        {
+            states |= WorldSceneCompositionStates.WaterSkipped;
+        }
+
         return states;
     }
 
@@ -191,7 +232,11 @@ public sealed class WorldSceneCompositionPlan
     /// <returns>The index.</returns>
     private int CheckPlacement(int placement)
     {
-        if ((uint)placement >= (uint)_instances.Length) throw new ArgumentOutOfRangeException(nameof(placement));
+        if ((uint)placement >= (uint)_instances.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(placement));
+        }
+
         return placement;
     }
 }

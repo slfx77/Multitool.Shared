@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Media.Images;
 /// <summary>Decodes forced in-process raster prefixes without normalization, orientation or profile application.</summary>
 /// <remarks>
 ///     The caller admits dimensions and prefix storage and supplies the bounded encoded view. Private Q16 images
-///     are always retired before return; only independent RGBA8 samples or measured facts escape. Native codec workspace remains
+///     are always retired before return; only independent RGBA8 samples or measured facts escape. Native codec workspace
+///     remains
 ///     additional to the managed pixel policy. CMYK/YCCK uses the native codec's unprofiled CMYK-to-sRGB conversion;
 ///     embedded ICC profiles are not applied, matching the sample-oriented callers rather than PNG normalization.
 /// </remarks>
@@ -24,20 +25,35 @@ internal static class NativeImageFrames
     /// <param name="sizeUnspecified">True only when the BMP header explicitly declares a zero file size.</param>
     /// <returns>The declared BMP extent, or the available extent when no size is declared or for other formats.</returns>
     /// <exception cref="InvalidDataException">A declared BMP extent or pixel offset escapes the file header or source.</exception>
-    internal static long GetEncodedLength(Stream source, string formatName, CancellationToken token, out bool sizeUnspecified)
+    internal static long GetEncodedLength(Stream source, string formatName, CancellationToken token,
+        out bool sizeUnspecified)
     {
         sizeUnspecified = false;
         var origin = source.Position;
         var available = source.Length - origin;
-        if (formatName != "BMP") return available;
+        if (formatName != "BMP")
+        {
+            return available;
+        }
+
         token.ThrowIfCancellationRequested();
-        if (available < 14) throw new InvalidDataException("The BMP file header is truncated.");
+        if (available < 14)
+        {
+            throw new InvalidDataException("The BMP file header is truncated.");
+        }
+
         Span<byte> header = stackalloc byte[14];
         using (var input = new BorrowedReadOnlyRangeStream(source, origin, 14, token))
+        {
             input.ReadExactly(header);
+        }
+
         token.ThrowIfCancellationRequested();
         if (!header[..2].SequenceEqual("BM"u8))
+        {
             throw new InvalidDataException("The image does not contain a BMP file header.");
+        }
+
         var declared = BinaryPrimitives.ReadUInt32LittleEndian(header[2..]);
         // A zero file-size field retains complete-image compatibility without inventing an encoded extent.
         // Nonzero sizes include the DIB, pixels and any profile; native validation still checks their contents.
@@ -46,9 +62,13 @@ internal static class NativeImageFrames
             sizeUnspecified = true;
             return available;
         }
+
         var pixels = BinaryPrimitives.ReadUInt32LittleEndian(header[10..]);
         if (declared < 26 || declared > available || pixels < 26 || pixels > declared)
+        {
             throw new InvalidDataException("The declared BMP file extent or pixel offset is invalid.");
+        }
+
         return declared;
     }
 
@@ -64,7 +84,11 @@ internal static class NativeImageFrames
         using var range = new BorrowedReadOnlyRangeStream(observed, source.Position,
             encodedLength, token);
         var settings = new MagickReadSettings { Format = Format(formatName), FrameIndex = 0, FrameCount = 1 };
-        if (sizeUnspecified) settings.SetDefine("bmp:ignore-filesize", "true");
+        if (sizeUnspecified)
+        {
+            settings.SetDefine("bmp:ignore-filesize", "true");
+        }
+
         using var image = new MagickImage();
         image.Progress += (_, progress) => progress.Cancel = token.IsCancellationRequested;
         try
@@ -125,7 +149,10 @@ internal static class NativeImageFrames
                     var row = pixels.ToByteArray(x, y, (uint)count, 1, PixelMapping.RGBA)
                               ?? throw new InvalidDataException("The raster decoder returned no RGBA pixels.");
                     if (row.Length != count * 4)
+                    {
                         throw new InvalidDataException("The raster decoder changed its RGBA layout.");
+                    }
+
                     var facts = ImageAlphaAnalyzer.Analyze(row, token);
                     any |= facts.HasTransparency;
                     soft |= facts.HasSoftAlpha;
@@ -148,8 +175,10 @@ internal static class NativeImageFrames
         // Alpha receives an already bounded, cancellable view and publishes the native decoder's consumed cursor.
         // Pixel decoding keeps its existing independent range and source-position restoration behavior.
         var encodedLength = GetEncodedLength(observed, formatName, token, out var sizeUnspecified);
-        using var range = consumeSource ? null : new BorrowedReadOnlyRangeStream(observed, source.Position,
-            encodedLength, token);
+        using var range = consumeSource
+            ? null
+            : new BorrowedReadOnlyRangeStream(observed, source.Position,
+                encodedLength, token);
         // Alpha publishes the consumed cursor. Its BMP view must therefore forward positions rather than
         // restore them per read as the independent pixel-decoding range above deliberately does.
         using var bitmap = consumeSource && format == MagickFormat.Bmp
@@ -167,7 +196,11 @@ internal static class NativeImageFrames
         var settings = new MagickReadSettings { Format = format, FrameIndex = 0 };
         // Only the explicitly unspecified size bypasses the redundant native equality check.
         // Nonzero sizes remain bounded above; dimensions, pixels and profiles still require native validation.
-        if (sizeUnspecified) settings.SetDefine("bmp:ignore-filesize", "true");
+        if (sizeUnspecified)
+        {
+            settings.SetDefine("bmp:ignore-filesize", "true");
+        }
+
         if (!complete || format is not (MagickFormat.Gif or MagickFormat.WebP or MagickFormat.Tiff))
         {
             // Existing ordinary formats expose one image, even when native codecs accept concatenated streams.
@@ -203,9 +236,11 @@ internal static class NativeImageFrames
                     token.ThrowIfCancellationRequested();
                     throw new InvalidDataException("The GIF frame structure is truncated.", error);
                 }
+
                 observed.Position = origin;
                 token.ThrowIfCancellationRequested();
             }
+
             images.Read((Stream?)range ?? (Stream?)bitmap ?? observed, settings);
             observed.ThrowIfSourceFailed();
             token.ThrowIfCancellationRequested();

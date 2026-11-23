@@ -33,7 +33,7 @@ public sealed class SceneDisplayFilteringGpuTests
     public void NegativeMaterialAtZeroCutoffCannotUseMonotoneCoverage()
     {
         var material = new SceneMaterial("negative", new Vector4(1, 1, 1, -1), new SceneTextureBinding(0, 0),
-            alphaMode: SceneAlphaMode.Mask, alphaCutoff: 0);
+            SceneAlphaMode.Mask, 0);
         Assert.True(-1f * 0 >= 0);
         Assert.True(-1f * (1 / 255f) < 0);
         var use = SceneDisplaySampler.ClassifyColor(Document([material]), [(0, 0)], [0],
@@ -50,7 +50,7 @@ public sealed class SceneDisplayFilteringGpuTests
     public void OutOfUnitAlphaUsesRemainPlainAndPreserveShownRgb(float vertexAlpha, float materialAlpha)
     {
         var material = new SceneMaterial("source alpha", new Vector4(1, 1, 1, materialAlpha),
-            new SceneTextureBinding(0, 0), alphaMode: SceneAlphaMode.Mask, alphaCutoff: .5f);
+            new SceneTextureBinding(0, 0), SceneAlphaMode.Mask, .5f);
         var document = Document([material], vertexAlpha);
         Assert.True(vertexAlpha * materialAlpha * (64 / 255f) >= .5f);
         var use = SceneDisplaySampler.ClassifyColor(document, [(0, 0)], [0],
@@ -74,7 +74,9 @@ public sealed class SceneDisplayFilteringGpuTests
     [InlineData(.25f, .75f, 64)]
     public void DifferentMaskCutoffsKeepEveryPotentiallyShownBaseTexel(float first, float second, int coverage)
     {
-        var document = Document([Material(0, 0, SceneAlphaMode.Mask, first), Material(0, 0, SceneAlphaMode.Mask, second)]);
+        var document = Document([
+            Material(0, 0, SceneAlphaMode.Mask, first), Material(0, 0, SceneAlphaMode.Mask, second)
+        ]);
         var use = SceneDisplaySampler.ClassifyColor(document, [(0, 0), (0, 1)], [0],
             TestContext.Current.CancellationToken)[0];
         Assert.Equal(SceneDisplaySampler.DisplayAlpha.Coverage, use.Alpha);
@@ -112,7 +114,7 @@ public sealed class SceneDisplayFilteringGpuTests
     public void EffectiveCutoffUsesTheShaderProduct(float cutoff, int threshold)
     {
         var material = new SceneMaterial("zero alpha", new Vector4(1, 1, 1, 0), new SceneTextureBinding(0, 0),
-            alphaMode: SceneAlphaMode.Mask, alphaCutoff: cutoff);
+            SceneAlphaMode.Mask, cutoff);
         var use = SceneDisplaySampler.ClassifyColor(Document([material]), [(0, 0)], [0],
             TestContext.Current.CancellationToken)[0];
         Assert.Equal(threshold, use.ShownAlpha);
@@ -173,8 +175,11 @@ public sealed class SceneDisplayFilteringGpuTests
 
     /// <summary>Creates a distinct material occurrence for the exact binding identity under test.</summary>
     private static SceneMaterial Material(int image, int sampler, SceneAlphaMode mode = SceneAlphaMode.Opaque,
-        float cutoff = .5f) => new("source", Vector4.One, new SceneTextureBinding(image, sampler), alphaMode: mode,
-        alphaCutoff: cutoff);
+        float cutoff = .5f)
+    {
+        return new SceneMaterial("source", Vector4.One, new SceneTextureBinding(image, sampler), mode,
+            cutoff);
+    }
 
     /// <summary>Provides real immutable model structures without deriving any expected result from renderer code.</summary>
     private static ModelDocument Document(SceneMaterial[] materials, float vertexAlpha = 1)
@@ -190,8 +195,13 @@ public sealed class SceneDisplayFilteringGpuTests
         var png = PngExporter.WritePngToMemory(1, 1, [255, 255, 255, 255]);
         return new ModelDocument("test", "policy", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", primitives)], materials,
-            [new SceneImage("float identity", png), new SceneImage("rgba identity", png), new SceneImage("independent", png)],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+            [
+                new SceneImage("float identity", png), new SceneImage("rgba identity", png),
+                new SceneImage("independent", png)
+            ],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            ]);
     }
 }

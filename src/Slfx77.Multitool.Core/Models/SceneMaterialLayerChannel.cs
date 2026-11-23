@@ -5,7 +5,8 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>One surface channel a layer blend changes; channels a blend does not list stay unchanged.</summary>
 /// <remarks>
 ///     A blend of BaseColor changes red, green and blue; the accumulated alpha remains layer 0's. A blend of Normal
-///     operates on the tangent X and Y and re-derives Z, except <see cref="SceneMaterialLayerBlendOperation.NormalReoriented" />.
+///     operates on the tangent X and Y and re-derives Z, except
+///     <see cref="SceneMaterialLayerBlendOperation.NormalReoriented" />.
 ///     Emissive blends red, green and blue; every other channel is one scalar.
 /// </remarks>
 public enum SceneMaterialLayerChannel

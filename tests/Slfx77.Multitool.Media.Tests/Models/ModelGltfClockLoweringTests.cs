@@ -37,7 +37,10 @@ public sealed class ModelGltfClockLoweringTests
         foreach (var frequency in new[] { 1f, 0.5f, 2f, -1f, -0.75f, 0f })
         foreach (var phase in new[] { 0f, 0.3f, -1.7f })
         foreach (var (start, stop) in new[] { (0f, 2f), (-1f, 1.5f), (0.5f, 0.5f) })
+        {
             data.Add(frequency, phase, start, stop, cycle);
+        }
+
         return data;
     }
 
@@ -305,7 +308,10 @@ public sealed class ModelGltfClockLoweringTests
         for (var index = 0; index < pieces.Count; index++)
         {
             Assert.True(pieces[index].OutputStop > pieces[index].OutputStart);
-            if (index > 0) Assert.Equal(pieces[index - 1].OutputStop, pieces[index].OutputStart);
+            if (index > 0)
+            {
+                Assert.Equal(pieces[index - 1].OutputStop, pieces[index].OutputStart);
+            }
         }
     }
 
@@ -321,7 +327,11 @@ public sealed class ModelGltfClockLoweringTests
             for (var sample = 1; sample < 16; sample++)
             {
                 var time = piece.OutputStart + (piece.OutputStop - piece.OutputStart) * sample / 16;
-                if (time - piece.OutputStart < 1e-4 || piece.OutputStop - time < 1e-4 || time > window) continue;
+                if (time - piece.OutputStart < 1e-4 || piece.OutputStop - time < 1e-4 || time > window)
+                {
+                    continue;
+                }
+
                 var expected = map((float)time);
                 var actual = piece.SourceStart + piece.Slope * (time - piece.OutputStart);
                 Assert.InRange(Math.Abs(actual - expected), 0, 2e-5 * Math.Max(1, Math.Abs(expected)));
@@ -366,7 +376,11 @@ public sealed class ModelGltfClockLoweringTests
         var repeating = fixture is "clip loop phase" or "clip loop fast" or "clip loop backwards" or "clip reverse"
             or "clip reverse signed" or "tracks commensurate" or "tracks incommensurate" or "composed";
         Assert.Equal(repeating, cycle is not null);
-        if (cycle is null) return;
+        if (cycle is null)
+        {
+            return;
+        }
+
         Assert.Equal(ModelFidelityOutcome.Metadata, cycle.Outcome);
         Assert.Equal("animation.cycle-metadata", cycle.ReasonCode);
         Assert.Equal(fixture == "tracks incommensurate",
@@ -376,12 +390,23 @@ public sealed class ModelGltfClockLoweringTests
     /// <summary>Checks that the root carrier keeps every clock field exactly.</summary>
     private static void AssertMetadata(SceneAnimation clip, JsonNode metadata)
     {
-        if (clip.Clock is { } clock) AssertClock(clock, metadata["clock"]!);
-        else Assert.Null(metadata["clock"]);
+        if (clip.Clock is { } clock)
+        {
+            AssertClock(clock, metadata["clock"]!);
+        }
+        else
+        {
+            Assert.Null(metadata["clock"]);
+        }
+
         var rows = metadata["transformTracks"]?.AsArray() ?? new JsonArray();
         for (var index = 0; index < clip.TransformTracks.Count; index++)
         {
-            if (clip.TransformTracks[index].Clock is not { } trackClock) continue;
+            if (clip.TransformTracks[index].Clock is not { } trackClock)
+            {
+                continue;
+            }
+
             var row = Assert.Single(rows, row => row!["sourceTrack"]!.GetValue<int>() == index)!;
             AssertClock(trackClock, row["clock"]!);
         }
@@ -421,16 +446,25 @@ public sealed class ModelGltfClockLoweringTests
         for (var node = 0; node < graph.LogicalNodes.Count; node++)
         {
             if (animation.FindTranslationChannel(graph.LogicalNodes[node]) is { } t)
+            {
                 translations[node] = VectorCurve(t.GetTranslationSampler());
+            }
+
             if (animation.FindScaleChannel(graph.LogicalNodes[node]) is { } s)
+            {
                 scales[node] = VectorCurve(s.GetScaleSampler());
+            }
+
             if (animation.FindRotationChannel(graph.LogicalNodes[node]) is { } r)
             {
                 Assert.NotEqual(AnimationInterpolationMode.CUBICSPLINE, r.GetRotationSampler().InterpolationMode);
                 rotations[node] = r.GetRotationSampler().CreateCurveSampler();
             }
 
-            if (animation.FindMorphChannel(graph.LogicalNodes[node]) is { } m) morph = WeightCurve(m.GetMorphSampler());
+            if (animation.FindMorphChannel(graph.LogicalNodes[node]) is { } m)
+            {
+                morph = WeightCurve(m.GetMorphSampler());
+            }
         }
 
         double translation = 0, scale = 0, weights = 0, slerp = 0, gamebryo = 0;
@@ -448,23 +482,39 @@ public sealed class ModelGltfClockLoweringTests
         void Note(string channel, ref double maximum, double error, int node, float time, object expected,
             object actual)
         {
-            if (error <= maximum) return;
+            if (error <= maximum)
+            {
+                return;
+            }
+
             maximum = error;
             worst[channel] = FormattableString.Invariant(
                 $"{channel} node {node} at {time:R} s: expected {expected}, actual {actual}, error {error:R}");
         }
 
         var end = repeats ? window : window + 1;
-        if (end == 0) end = 1;
+        if (end == 0)
+        {
+            end = 1;
+        }
+
         const double delta = 2e-5;
         for (var index = 0; index <= 2048; index++)
         {
             var time = (float)(end * (index + 0.318) / 2048.636);
-            if (time < delta || time > end) continue;
+            if (time < delta || time > end)
+            {
+                continue;
+            }
+
             evaluator.EvaluateClip(pose, 0, time, token);
             evaluator.EvaluateClip(before, 0, (float)(time - delta), token);
             evaluator.EvaluateClip(after, 0, (float)(time + delta), token);
-            if (Jumps(before, pose) || Jumps(pose, after)) continue;
+            if (Jumps(before, pose) || Jumps(pose, after))
+            {
+                continue;
+            }
+
             samples++;
             for (var node = 0; node < 3; node++)
             {
@@ -488,8 +538,14 @@ public sealed class ModelGltfClockLoweringTests
                 {
                     var actual = r.GetPoint(time);
                     var angle = Angle(expectedRotation, actual);
-                    if (node == 1) Note("gamebryo", ref gamebryo, angle, node, time, expectedRotation, actual);
-                    else Note("slerp", ref slerp, angle, node, time, expectedRotation, actual);
+                    if (node == 1)
+                    {
+                        Note("gamebryo", ref gamebryo, angle, node, time, expectedRotation, actual);
+                    }
+                    else
+                    {
+                        Note("slerp", ref slerp, angle, node, time, expectedRotation, actual);
+                    }
                 }
             }
 
@@ -498,8 +554,10 @@ public sealed class ModelGltfClockLoweringTests
                 var actual = morph(time);
                 var expected = pose.GetMorphWeights(0).Span;
                 for (var target = 0; target < expected.Length; target++)
+                {
                     Note("morph", ref weights, Math.Abs(expected[target] - actual[target]), 0, time, expected[target],
                         actual[target]);
+                }
             }
         }
 
@@ -514,7 +572,10 @@ public sealed class ModelGltfClockLoweringTests
     private static Func<float, Vector3> VectorCurve(IAnimationSampler<Vector3> sampler)
     {
         if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE)
+        {
             return sampler.CreateCurveSampler().GetPoint;
+        }
+
         var keys = sampler.GetCubicKeys().ToArray();
         return time => new Vector3((float)Cubic(keys, time, value => value.X),
             (float)Cubic(keys, time, value => value.Y),
@@ -525,7 +586,10 @@ public sealed class ModelGltfClockLoweringTests
     private static Func<float, float[]> WeightCurve(IAnimationSampler<float[]> sampler)
     {
         if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE)
+        {
             return sampler.CreateCurveSampler().GetPoint;
+        }
+
         var keys = sampler.GetCubicKeys().ToArray();
         return time => Enumerable.Range(0, keys[0].Value.Value.Length)
             .Select(target => (float)Cubic(keys, time, value => value[target])).ToArray();
@@ -535,10 +599,18 @@ public sealed class ModelGltfClockLoweringTests
     private static double Cubic<T>(IReadOnlyList<(float Key, (T TangentIn, T Value, T TangentOut) Value)> keys,
         float time, Func<T, double> component)
     {
-        if (time <= keys[0].Key) return component(keys[0].Value.Value);
+        if (time <= keys[0].Key)
+        {
+            return component(keys[0].Value.Value);
+        }
+
         for (var index = 1; index < keys.Count; index++)
         {
-            if (time > keys[index].Key) continue;
+            if (time > keys[index].Key)
+            {
+                continue;
+            }
+
             var previous = keys[index - 1];
             var next = keys[index];
             var duration = (double)next.Key - previous.Key;
@@ -561,14 +633,22 @@ public sealed class ModelGltfClockLoweringTests
         {
             Matrix4x4.Decompose(before.LocalMatrices.Span[node], out var s0, out var r0, out var t0);
             Matrix4x4.Decompose(after.LocalMatrices.Span[node], out var s1, out var r1, out var t1);
-            if (Vector3.Distance(t0, t1) > 0.01 || Vector3.Distance(s0, s1) > 0.01 || Angle(r0, r1) > 0.5) return true;
+            if (Vector3.Distance(t0, t1) > 0.01 || Vector3.Distance(s0, s1) > 0.01 || Angle(r0, r1) > 0.5)
+            {
+                return true;
+            }
         }
 
         var w0 = before.GetMorphWeights(0).Span;
         var w1 = after.GetMorphWeights(0).Span;
         for (var target = 0; target < w0.Length; target++)
+        {
             if (Math.Abs(w0[target] - w1[target]) > 0.01)
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 
@@ -593,7 +673,7 @@ public sealed class ModelGltfClockLoweringTests
     private static ModelDocument Fixture(string fixture)
     {
         var shift = fixture == "clip reverse signed" ? -1f : 0f;
-        SceneAnimationClock? clipClock = fixture switch
+        var clipClock = fixture switch
         {
             "clip clamp identity" => new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Clamp),
             "clip clamp cut" => new SceneAnimationClock(1, 0.5f, 0.5f, 1.5f, SceneAnimationCycle.Clamp),
@@ -667,7 +747,11 @@ public sealed class ModelGltfClockLoweringTests
             Quaternion.CreateFromAxisAngle(Vector3.UnitY, 1.05f),
             Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(0, 1, 1)), 2.9f)
         ];
-        if (gamebryo) keys[3] = -keys[3];
+        if (gamebryo)
+        {
+            keys[3] = -keys[3];
+        }
+
         return keys.SelectMany(key => new[] { key.X, key.Y, key.Z, key.W }).ToArray();
     }
 

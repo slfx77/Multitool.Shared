@@ -50,7 +50,10 @@ public sealed record BlenderPackageRootManifest(
     {
         ArgumentNullException.ThrowIfNull(document);
         if (!double.IsFinite(optionScale) || optionScale <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(optionScale));
+        }
+
         var metersPerUnit = document.Units?.MetersPerUnit ?? 1.0;
         var scale = metersPerUnit * optionScale;
         var (rotation, label) = Rotate(document.SourceBasis?.Up);
@@ -58,7 +61,9 @@ public sealed record BlenderPackageRootManifest(
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
+            {
                 matrix[row * 4 + column] = (float)(rotation[row * 3 + column] * scale);
+            }
         }
 
         matrix[15] = 1f;
@@ -70,10 +75,18 @@ public sealed record BlenderPackageRootManifest(
     /// <returns>A row-major 3×3 rotation in row-vector convention and its label.</returns>
     private static (double[] Rotation, string Label) Rotate(Vector3? up)
     {
-        if (up is not { } direction) return (Identity(), "identity");
+        if (up is not { } direction)
+        {
+            return (Identity(), "identity");
+        }
+
         if (direction.X == 0 && direction.Y == 0)
         {
-            if (direction.Z > 0) return (Identity(), "identity");
+            if (direction.Z > 0)
+            {
+                return (Identity(), "identity");
+            }
+
             double[] x180 = [1, 0, 0, 0, -1, 0, 0, 0, -1];
             return (x180, "x180");
         }
@@ -124,7 +137,11 @@ public sealed record BlenderPackageRootManifest(
         var sineSquared = ax * ax + ay * ay;
         if (sineSquared < 1e-24)
         {
-            if (uz > 0) return Identity();
+            if (uz > 0)
+            {
+                return Identity();
+            }
+
             double[] flipped = [1, 0, 0, 0, -1, 0, 0, 0, -1];
             return flipped;
         }
@@ -138,7 +155,11 @@ public sealed record BlenderPackageRootManifest(
             for (var col = 0; col < 3; col++)
             {
                 double squared = 0;
-                for (var inner = 0; inner < 3; inner++) squared += cross[row * 3 + inner] * cross[inner * 3 + col];
+                for (var inner = 0; inner < 3; inner++)
+                {
+                    squared += cross[row * 3 + inner] * cross[inner * 3 + col];
+                }
+
                 column[row * 3 + col] = (row == col ? 1 : 0) + cross[row * 3 + col] + k * squared;
             }
         }
@@ -147,7 +168,10 @@ public sealed record BlenderPackageRootManifest(
         var result = new double[9];
         for (var row = 0; row < 3; row++)
         {
-            for (var col = 0; col < 3; col++) result[row * 3 + col] = column[col * 3 + row];
+            for (var col = 0; col < 3; col++)
+            {
+                result[row * 3 + col] = column[col * 3 + row];
+            }
         }
 
         return result;

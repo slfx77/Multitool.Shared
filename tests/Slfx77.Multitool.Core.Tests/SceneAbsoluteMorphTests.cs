@@ -40,8 +40,16 @@ public sealed class SceneAbsoluteMorphTests
     {
         var count = fault switch { "empty" => 0, "short" => 2, "long" => 4, _ => 3 };
         var positions = new Vector3[count];
-        if (fault == "nan") positions[1] = new Vector3(float.NaN, 0, 0);
-        if (fault == "infinite") positions[2] = new Vector3(0, 0, float.NegativeInfinity);
+        if (fault == "nan")
+        {
+            positions[1] = new Vector3(float.NaN, 0, 0);
+        }
+
+        if (fault == "infinite")
+        {
+            positions[2] = new Vector3(0, 0, float.NegativeInfinity);
+        }
+
         var deltas = fault == "mixed" ? new Vector3[3] : [];
         var target = new SceneMorphTarget("invalid", deltas, absolutePositions: positions);
         Assert.Equal(count, target.AbsolutePositions!.Count);

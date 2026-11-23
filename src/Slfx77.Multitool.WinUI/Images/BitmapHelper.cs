@@ -46,6 +46,8 @@ public static class BitmapHelper
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         if ((long)width * height * channels != length)
+        {
             throw new ArgumentException("Pixel data does not match the image dimensions.", nameof(length));
+        }
     }
 }

@@ -16,7 +16,8 @@ public sealed class ModelGltfGranny2RefinementKeysTests
     private static readonly float[] ExistingTimes = [0, .5f, 1, 0];
 
     /// <summary>Exact helper hits and other requests promote every helper key only in their original native interval.</summary>
-    /// <param name="request">The new native request.</param><param name="left">Affected native interval start.</param>
+    /// <param name="request">The new native request.</param>
+    /// <param name="left">Affected native interval start.</param>
     /// <param name="right">Affected native interval end.</param>
     [Theory]
     [InlineData(.25f, 0, .5f)]
@@ -49,7 +50,8 @@ public sealed class ModelGltfGranny2RefinementKeysTests
         var requestedWork = 0;
         var baseline = ModelGltfGranny2RefinementKeys.Merge(prior, [], 0, count => baselineWork += count, token);
 
-        var actual = ModelGltfGranny2RefinementKeys.Merge(prior, ExistingTimes, 0, count => requestedWork += count, token);
+        var actual =
+            ModelGltfGranny2RefinementKeys.Merge(prior, ExistingTimes, 0, count => requestedWork += count, token);
 
         Assert.Equal(NativeTimes, actual);
         Assert.Equal(baseline, actual);
@@ -69,7 +71,8 @@ public sealed class ModelGltfGranny2RefinementKeysTests
         var retained = ModelGltfAnimatedAffineConversion.MaximumWorkingBytes - 7 * 128L;
         var expected = ModelGltfGranny2RefinementKeys.Merge(prior, once, retained, count => oneWork += count, token);
 
-        var actual = ModelGltfGranny2RefinementKeys.Merge(prior, repeated, retained, count => repeatWork += count, token);
+        var actual =
+            ModelGltfGranny2RefinementKeys.Merge(prior, repeated, retained, count => repeatWork += count, token);
 
         Assert.Equal(expected, actual);
         Assert.Equal(6, actual.Length);
@@ -77,7 +80,10 @@ public sealed class ModelGltfGranny2RefinementKeysTests
         Assert.Equal(6, repeatWork - oneWork);
     }
 
-    /// <summary>Different requests in the same original interval scan helper keys once even after the first scan promotes the second key.</summary>
+    /// <summary>
+    ///     Different requests in the same original interval scan helper keys once even after the first scan promotes the
+    ///     second key.
+    /// </summary>
     [Fact]
     public void DistinctRequestsShareOneAffectedIntervalScan()
     {
@@ -90,7 +96,8 @@ public sealed class ModelGltfGranny2RefinementKeysTests
         var retained = ModelGltfAnimatedAffineConversion.MaximumWorkingBytes - 7 * 128L;
         var expected = ModelGltfGranny2RefinementKeys.Merge(prior, once, retained, count => oneWork += count, token);
 
-        var actual = ModelGltfGranny2RefinementKeys.Merge(prior, combined, retained, count => combinedWork += count, token);
+        var actual =
+            ModelGltfGranny2RefinementKeys.Merge(prior, combined, retained, count => combinedWork += count, token);
 
         Assert.Equal(expected, actual);
         Assert.Equal(3, combinedWork - oneWork);
@@ -129,7 +136,10 @@ public sealed class ModelGltfGranny2RefinementKeysTests
     }
 
     /// <summary>Interval tracking and helper growth both refuse before crossing the unchanged working allowance.</summary>
-    /// <param name="reservedUnits">Room in 128-byte reservations, insufficient either for the interval set or final helper union.</param>
+    /// <param name="reservedUnits">
+    ///     Room in 128-byte reservations, insufficient either for the interval set or final helper
+    ///     union.
+    /// </param>
     [Theory]
     [InlineData(4)]
     [InlineData(6)]
@@ -152,7 +162,10 @@ public sealed class ModelGltfGranny2RefinementKeysTests
         Assert.Equal(HelperTimes, prior.Times);
     }
 
-    /// <summary>Failure and cancellation immediately after interval reservation prevent helper scanning and partial publication.</summary>
+    /// <summary>
+    ///     Failure and cancellation immediately after interval reservation prevent helper scanning and partial
+    ///     publication.
+    /// </summary>
     [Fact]
     public void LookupFailureAndCancellationRetainCallbackIdentity()
     {
@@ -164,7 +177,10 @@ public sealed class ModelGltfGranny2RefinementKeysTests
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() => ModelGltfGranny2RefinementKeys.Merge(prior,
             requests, 0, _ =>
             {
-                if (++visits == 7) throw failure;
+                if (++visits == 7)
+                {
+                    throw failure;
+                }
             }, token)));
         Assert.Equal(7, visits);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -172,7 +188,10 @@ public sealed class ModelGltfGranny2RefinementKeysTests
         var cancellation = Assert.Throws<OperationCanceledException>(() => ModelGltfGranny2RefinementKeys.Merge(prior,
             requests, 0, _ =>
             {
-                if (++visits == 7) canceled.Cancel();
+                if (++visits == 7)
+                {
+                    canceled.Cancel();
+                }
             }, canceled.Token));
         Assert.Equal(canceled.Token, cancellation.CancellationToken);
         Assert.Equal(7, visits);
@@ -199,6 +218,7 @@ public sealed class ModelGltfGranny2RefinementKeysTests
             segments[index] = new ModelGltfAnimatedAffineSegment(HelperTimes[index], HelperTimes[index + 1], -1,
                 SceneInterpolation.Linear, 0, 0, 0, 0, 1, identity.ToArray(), identity.ToArray(), false);
         }
+
         return new ModelGltfAnimatedAffineResult(input, HelperTimes.ToArray(),
             Enumerable.Repeat(identityTrs, HelperTimes.Length).ToArray(),
             Enumerable.Repeat(identityTrs, HelperTimes.Length).ToArray(), point, segments);

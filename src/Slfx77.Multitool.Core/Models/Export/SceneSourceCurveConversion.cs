@@ -86,18 +86,29 @@ public static class SceneSourceCurveConversion
         ArgumentNullException.ThrowIfNull(values);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         if (interpolation is not (SceneInterpolation.Hermite or SceneInterpolation.Tbc))
+        {
             throw new ArgumentOutOfRangeException(nameof(interpolation));
+        }
+
         if (times.Count == 0)
+        {
             throw new ArgumentException("Source conversion requires at least one key.", nameof(times));
+        }
+
         var count = OutputCount(times.Count, width);
         var sourceCount = (long)times.Count * width * (interpolation == SceneInterpolation.Hermite ? 3 : 1);
         if (sourceCount != values.Count)
+        {
             throw new ArgumentException("Source times and values must describe complete component keys.",
                 nameof(values));
+        }
+
         if (interpolation == SceneInterpolation.Hermite)
         {
             if (parameters is not null || endpoints is not null)
+            {
                 throw new ArgumentException("Hermite conversion cannot carry TBC declarations.", nameof(parameters));
+            }
         }
         else
         {
@@ -105,9 +116,11 @@ public static class SceneSourceCurveConversion
             if (parameters.Count != times.Count || (times.Count > 1 && endpoints is null) ||
                 (endpoints is not null &&
                  (endpoints.StartOutgoing.Count != width || endpoints.EndIncoming.Count != width)))
+            {
                 throw new ArgumentException(
                     "TBC conversion requires matching parameters and explicit multi-key boundaries.",
                     nameof(parameters));
+            }
         }
 
         return count;
@@ -122,7 +135,10 @@ public static class SceneSourceCurveConversion
         var components = (long)keys * width;
         var stride = keys == 1 ? 1 : 3;
         if (components > Array.MaxLength / stride)
+        {
             throw new NotSupportedException("The derived curve exceeds the supported float-array extent.");
+        }
+
         return checked((int)(components * stride));
     }
 
@@ -146,8 +162,15 @@ public static class SceneSourceCurveConversion
         {
             for (var component = 0; component < width; component++)
             {
-                if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                if (output is not null) output[component] = values[(hermite ? width : 0) + component];
+                if ((component & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
+                if (output is not null)
+                {
+                    output[component] = values[(hermite ? width : 0) + component];
+                }
             }
 
             return;
@@ -158,7 +181,11 @@ public static class SceneSourceCurveConversion
             cancellationToken.ThrowIfCancellationRequested();
             for (var component = 0; component < width; component++)
             {
-                if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((component & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var pair = hermite
                     ? default
                     : SceneTbcTangents.GetComponent(times, values, width,
@@ -172,7 +199,11 @@ public static class SceneSourceCurveConversion
                     ? 0
                     : Derivative(hermite ? values[source + width] : pair.Outgoing,
                         (double)times[key + 1] - times[key]);
-                if (output is null) continue;
+                if (output is null)
+                {
+                    continue;
+                }
+
                 var destination = (key * 3 + 1) * width + component;
                 output[destination - width] = input;
                 output[destination] = values[source];
@@ -190,8 +221,10 @@ public static class SceneSourceCurveConversion
         var result = (float)(tangent / interval);
 #pragma warning disable S1244 // Exact zero detects representational underflow without rejecting valid small derivatives.
         if (!float.IsFinite(result) || (tangent != 0 && result == 0))
+        {
             throw new NotSupportedException(
                 "A normalized source tangent cannot be represented in float32 per-second units.");
+        }
 #pragma warning restore S1244
         return result;
     }

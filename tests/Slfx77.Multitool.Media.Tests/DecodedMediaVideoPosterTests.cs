@@ -160,7 +160,9 @@ public sealed class DecodedMediaVideoPosterTests
             Description(TimeSpan.Zero, null, DecodedMediaSeekKind.None), new DecodedMediaTrackSelection("video", null));
         var frames = overflow ? 1 : DecodedMediaVideoPoster.MaximumPrerollFrames + 2;
         for (var i = 0; i < frames; i++)
+        {
             session.AddVideo("video", overflow ? TimeSpan.MaxValue : TimeSpan.FromSeconds(-1), TimeSpan.FromTicks(1));
+        }
 
         await Assert.ThrowsAsync<InvalidDataException>(() =>
             DecodedMediaVideoPoster.ReadAsync(session, 8, 8, TestContext.Current.CancellationToken).AsTask());

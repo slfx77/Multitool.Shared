@@ -92,8 +92,10 @@ public sealed class ScenePaletteDocumentTests
             Assert.Equal(index, document.NativeStates[0].Target.Index);
         }
         else
+        {
             Assert.Throws<InvalidDataException>(() =>
                 SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Creates one bounded palette object reused across document occurrences to keep admission tests small.</summary>

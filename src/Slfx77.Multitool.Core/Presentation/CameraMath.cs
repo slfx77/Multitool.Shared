@@ -11,7 +11,9 @@ internal static class CameraMath
     internal static void RequireFinite(Vector3 value, string parameterName)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Camera vectors must be finite.");
+        }
     }
 
     /// <summary>Normalizes a nonzero finite vector without squaring its original scale.</summary>
@@ -24,7 +26,10 @@ internal static class CameraMath
     {
         var scale = Math.Max(Math.Abs(x), Math.Max(Math.Abs(y), Math.Abs(z)));
         if (!double.IsFinite(scale) || scale == 0)
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Camera directions must be finite and nonzero.");
+        }
+
         x /= scale;
         y /= scale;
         z /= scale;
@@ -52,7 +57,10 @@ internal static class CameraMath
     {
         var result = (float)value;
         if (!float.IsFinite(result))
+        {
             throw new ArithmeticException("The camera frame exceeds the finite Float32 domain.");
+        }
+
         return result;
     }
 
@@ -77,7 +85,9 @@ internal static class CameraMath
             !ShaderScalar(value.M34) ||
             !ShaderScalar(value.M41) || !ShaderScalar(value.M42) || !ShaderScalar(value.M43) ||
             !ShaderScalar(value.M44))
+        {
             throw new ArithmeticException("The camera matrix requires a non-finite or subnormal shader coefficient.");
+        }
     }
 
     /// <summary>Admits zeros and normal finite coefficients without relying on GPU subnormal preservation.</summary>

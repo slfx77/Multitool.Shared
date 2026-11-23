@@ -22,7 +22,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         reader's triangulation, which stays, is what is drawn), and every attribute stream when none is the primary
 ///         color (no other stream reaches a drawn pixel). On a <see cref="SceneNormalMode.Vertex" /> primitive it rescales
 ///         each vertex normal whose squared length is outside the admission's tolerance to unit length; shading uses the
-///         direction, which the rescale keeps. A primitive whose skin retains Granny 2 four-weight bytes keeps its normals,
+///         direction, which the rescale keeps. A primitive whose skin retains Granny 2 four-weight bytes keeps its
+///         normals,
 ///         because the admission retains their amplitude there. Per document, it drops the source's extras, which a world
 ///         view never reads and which, for a model that is itself a composition, would carry that composition's whole
 ///         metadata into the world's: a Daggerfall city's 45 blocks exceed the composer's one Mi source-character budget
@@ -54,18 +55,23 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         and, naming the model and image, a source image whose selected payload is not PNG (a DDS or TGA would need a
 ///         decode this lowering does not do), one with display transforms, and premultiplied or auxiliary alpha.
 ///         Everything else (vertex order, triangles, positions, colors, texture coordinates, skins, material values,
-///         sampler values, nodes apart from their roles, scenes, layer sets) is shared or copied unchanged, and the lowered
-///         document is the source itself when nothing applies. This is interim, like <see cref="WorldSceneLayerLowering" />: the consumer's own renderer
+///         sampler values, nodes apart from their roles, scenes, layer sets) is shared or copied unchanged, and the
+///         lowered
+///         document is the source itself when nothing applies. This is interim, like
+///         <see cref="WorldSceneLayerLowering" />: the consumer's own renderer
 ///         replaces the shared default presenter later.
 ///     </para>
 ///     <para>
 ///         Per node, a source role other than <see cref="SceneNodeRole.Transform" /> is restated as Transform, because the
 ///         pose admission refuses any other role ("requires explicit source-role or billboard lowering") even when the
-///         node's layer set is hidden: a Brotherhood of Steel level keeps its placements as <see cref="SceneNodeRole.Marker" />
-///         nodes for the GLB and Blender writers. It follows the GLB writer's draw rule (a node's own mesh is drawn under no
+///         node's layer set is hidden: a Brotherhood of Steel level keeps its placements as
+///         <see cref="SceneNodeRole.Marker" />
+///         nodes for the GLB and Blender writers. It follows the GLB writer's draw rule (a node's own mesh is drawn under
+///         no
 ///         role, Transform or Joint): a <see cref="SceneNodeRole.Joint" /> keeps its geometry; a helper, marker, collision
 ///         or no-draw node loses its own mesh with its skin, morph weights and rigid binding, and keeps its authored
-///         transform form, visibility, children (whose drawing stays the layer sets' decision), presentation and billboard.
+///         transform form, visibility, children (whose drawing stays the layer sets' decision), presentation and
+///         billboard.
 ///         An undefined role is left to the admission, which names it.
 ///     </para>
 /// </remarks>
@@ -172,12 +178,20 @@ public sealed class WorldSceneSourceLowering
                 var primitive = mesh.Primitives[primitiveIndex];
                 var lowered = LowerPrimitive(primitive, new PrimitiveSite(label, meshIndex, primitiveIndex), counts,
                     cancellationToken);
-                if (ReferenceEquals(lowered, primitive)) continue;
+                if (ReferenceEquals(lowered, primitive))
+                {
+                    continue;
+                }
+
                 primitives ??= [.. mesh.Primitives];
                 primitives[primitiveIndex] = lowered;
             }
 
-            if (primitives is null) continue;
+            if (primitives is null)
+            {
+                continue;
+            }
+
             meshes ??= [.. document.Meshes];
             meshes[meshIndex] = new SceneMesh(mesh.Name, primitives, mesh.ExtrasJson, mesh.MorphWeights);
         }
@@ -187,7 +201,10 @@ public sealed class WorldSceneSourceLowering
         var nodes = LowerRoles(document, counts, cancellationToken);
         counts.Extras = document.ExtrasJson?.Length ?? 0;
         if (meshes is null && images is null && samplers is null && nodes is null && document.ExtrasJson is null)
+        {
             return new WorldSceneSourceLowering(document, document, modelKey, counts);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var result = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, nodes ?? document.Nodes,
                 meshes ?? document.Meshes, samplers?.Materials ?? document.Materials, images ?? document.Images,
@@ -210,21 +227,41 @@ public sealed class WorldSceneSourceLowering
         CancellationToken cancellationToken)
     {
         if (primitive.Purpose != ScenePrimitivePurpose.Render)
+        {
             throw Refuse(site, primitive, "has the purpose " + primitive.Purpose + "; a world view draws only " +
                                           "render geometry and cannot remove it without renumbering the mesh");
+        }
+
         if (primitive.PrimaryColorAttributeIndex is not null)
+        {
             throw Refuse(site, primitive, "selects a primary color attribute stream, whose values a world view " +
                                           "cannot carry into the vertex colors exactly");
+        }
 
         var vertices = Renormalize(primitive, site, counts, cancellationToken);
         var forms = primitive.NormalProvenance is not null || primitive.Faces is not null ||
                     primitive.PointIndices is not null || primitive.Attributes.Count != 0;
-        if (!forms && vertices is null) return primitive;
+        if (!forms && vertices is null)
+        {
+            return primitive;
+        }
 
         counts.Primitives++;
-        if (primitive.NormalProvenance is not null) counts.Provenance++;
-        if (primitive.Faces is not null) counts.Faces++;
-        if (primitive.PointIndices is not null) counts.Points++;
+        if (primitive.NormalProvenance is not null)
+        {
+            counts.Provenance++;
+        }
+
+        if (primitive.Faces is not null)
+        {
+            counts.Faces++;
+        }
+
+        if (primitive.PointIndices is not null)
+        {
+            counts.Points++;
+        }
+
         counts.Attributes += primitive.Attributes.Count;
         return new ScenePrimitive(primitive.Name, vertices ?? primitive.Vertices, primitive.Indices,
             primitive.MaterialIndex, primitive.ColorEncoding, primitive.MorphTargets, primitive.ExtrasJson,
@@ -246,22 +283,39 @@ public sealed class WorldSceneSourceLowering
     {
         // Flat primitives ignore stored normals, and a retained Granny 2 skin keeps their amplitude by admission.
         if (primitive.NormalMode != SceneNormalMode.Vertex ||
-            primitive.SkinInfluences?.Granny2FourWeightBytes is not null) return null;
+            primitive.SkinInfluences?.Granny2FourWeightBytes is not null)
+        {
+            return null;
+        }
+
         SceneVertex[]? vertices = null;
         for (var index = 0; index < primitive.Vertices.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var vertex = primitive.Vertices[index];
             var lengthSquared = vertex.Normal.LengthSquared();
             // A non-finite normal is left to the admission, which names it.
             if (!float.IsFinite(lengthSquared) || MathF.Abs(lengthSquared - 1) <= NormalLengthSquaredTolerance)
+            {
                 continue;
+            }
+
             if (lengthSquared == 0)
+            {
                 throw Refuse(site, primitive, string.Create(CultureInfo.InvariantCulture,
                     $"has a zero vertex normal (vertex {index}), which has no direction to keep"));
+            }
+
             if (primitive.MorphTargets.Count != 0 || primitive.Tangents is not null)
+            {
                 throw Refuse(site, primitive, "needs its vertex normals rescaled but carries morph targets or " +
                                               "tangents authored against their source length");
+            }
+
             vertices ??= [.. primitive.Vertices];
             vertices[index] = vertex with { Normal = Vector3.Normalize(vertex.Normal) };
             counts.Normals++;
@@ -287,17 +341,30 @@ public sealed class WorldSceneSourceLowering
         {
             cancellationToken.ThrowIfCancellationRequested();
             var image = document.Images[index];
-            if (image.Source is not { } source) continue;
+            if (image.Source is not { } source)
+            {
+                continue;
+            }
+
             if (source.DisplayTransforms.Count != 0)
+            {
                 throw RefuseImage(label, index, image, "declares display transforms, which a legacy PNG cannot carry");
+            }
+
             if (source.Descriptor.AlphaMeaning is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
+            {
                 throw RefuseImage(label, index, image,
                     "declares " + source.Descriptor.AlphaMeaning + " alpha, which a legacy PNG cannot carry");
+            }
+
             var payload = SelectPayload(source) ??
                           throw RefuseImage(label, index, image, "has no content (" + source.MissingReason + ")");
             if (!IsContainer(payload.Container, "png"))
+            {
                 throw RefuseImage(label, index, image, "would be copied from a " + payload.Container +
                                                        " payload, which needs a decode this lowering does not do");
+            }
+
             images ??= [.. document.Images];
             images[index] = new SceneImage(image.Name, payload.Content, image.ExtrasJson);
             counts.Images++;
@@ -334,7 +401,11 @@ public sealed class WorldSceneSourceLowering
             targets[index] = target;
         }
 
-        if (kept.Count == targets.Length) return null;
+        if (kept.Count == targets.Length)
+        {
+            return null;
+        }
+
         counts.Samplers = targets.Length - kept.Count;
         var materials = new SceneMaterial[document.Materials.Count];
         for (var index = 0; index < materials.Length; index++)
@@ -358,14 +429,28 @@ public sealed class WorldSceneSourceLowering
     /// <returns>The selected payload, or null when the content is unresolved.</returns>
     private static SceneImagePayload? SelectPayload(SceneImageSource source)
     {
-        if (source.Origin == SceneImageOrigin.Derived) return source.Derivation?.Payload;
-        if (source.Original is not { } payload) return null;
+        if (source.Origin == SceneImageOrigin.Derived)
+        {
+            return source.Derivation?.Payload;
+        }
+
+        if (source.Original is not { } payload)
+        {
+            return null;
+        }
+
         if (!IsContainer(payload.Container, "png") && source.StandardPayload?.Payload is { } standard &&
             (IsContainer(standard.Container, "png") || IsContainer(standard.Container, "dds")))
+        {
             payload = standard;
+        }
+
         if (!IsContainer(payload.Container, "png") && !IsContainer(payload.Container, "dds") &&
             !IsContainer(payload.Container, "tga") && source.Derivation?.Payload is { } recovery)
+        {
             payload = recovery;
+        }
+
         return payload;
     }
 
@@ -376,8 +461,8 @@ public sealed class WorldSceneSourceLowering
     {
         return container.Equals(format, StringComparison.OrdinalIgnoreCase) ||
                container.Equals("image/" + format, StringComparison.OrdinalIgnoreCase) ||
-               format == "dds" && container.Equals("image/vnd-ms.dds", StringComparison.OrdinalIgnoreCase) ||
-               format == "tga" && container.Equals("image/x-tga", StringComparison.OrdinalIgnoreCase);
+               (format == "dds" && container.Equals("image/vnd-ms.dds", StringComparison.OrdinalIgnoreCase)) ||
+               (format == "tga" && container.Equals("image/x-tga", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Builds the refusal for an image the lowering cannot lower exactly.</summary>
@@ -403,11 +488,6 @@ public sealed class WorldSceneSourceLowering
             $"World model '{site.Model}' mesh {site.Mesh} primitive {site.Primitive} ('{primitive.Name}') {reason}."));
     }
 
-    /// <summary>A sampler merge: every material with its bindings remapped, and the distinct samplers.</summary>
-    /// <param name="Materials">The document's materials, in order, each remapped.</param>
-    /// <param name="Samplers">The distinct samplers, in the order of their first occurrence.</param>
-    private sealed record MergedSamplers(SceneMaterial[] Materials, SceneSampler[] Samplers);
-
     /// <summary>Restates every node role other than Transform (see the type remarks), or returns null when none is declared.</summary>
     /// <param name="document">The model.</param>
     /// <param name="counts">The running counts.</param>
@@ -418,9 +498,17 @@ public sealed class WorldSceneSourceLowering
         SceneNode[]? nodes = null;
         for (var index = 0; index < document.Nodes.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var node = document.Nodes[index];
-            if (node.Role is not { } role || role == SceneNodeRole.Transform || !Enum.IsDefined(role)) continue;
+            if (node.Role is not { } role || role == SceneNodeRole.Transform || !Enum.IsDefined(role))
+            {
+                continue;
+            }
+
             nodes ??= [.. document.Nodes];
             nodes[index] = Ordinary(node, role == SceneNodeRole.Joint);
             counts.Roles++;
@@ -444,6 +532,7 @@ public sealed class WorldSceneSourceLowering
         var morphWeights = keepGeometry ? source.MorphWeights : null;
         var rigid = keepGeometry ? source.RigidSkinBinding : null;
         if (source.Granny2Transform is { } granny2)
+        {
             return new SceneNode(source.Name, granny2, source.Children, mesh, source.ExtrasJson, skin,
                 source.Presentation, morphWeights, source.CameraIndex)
             {
@@ -451,7 +540,10 @@ public sealed class WorldSceneSourceLowering
                 RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
                 RigidSkinBinding = rigid
             };
+        }
+
         if (source.LocalLinearTrs is { } linear)
+        {
             return new SceneNode(source.Name, linear, source.Children, mesh, source.ExtrasJson, skin,
                 source.Presentation, morphWeights, source.CameraIndex)
             {
@@ -459,7 +551,10 @@ public sealed class WorldSceneSourceLowering
                 RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
                 RigidSkinBinding = rigid
             };
+        }
+
         if (source.LocalTrs is { } trs)
+        {
             return new SceneNode(source.Name, trs, source.Children, mesh, source.ExtrasJson, skin,
                 source.Presentation, morphWeights, source.CameraIndex)
             {
@@ -467,6 +562,8 @@ public sealed class WorldSceneSourceLowering
                 RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
                 RigidSkinBinding = rigid
             };
+        }
+
         return new SceneNode(source.Name, source.LocalTransform, source.Children, mesh, source.ExtrasJson, skin,
             source.Presentation, morphWeights, source.CameraIndex)
         {
@@ -475,6 +572,11 @@ public sealed class WorldSceneSourceLowering
             RigidSkinBinding = rigid
         };
     }
+
+    /// <summary>A sampler merge: every material with its bindings remapped, and the distinct samplers.</summary>
+    /// <param name="Materials">The document's materials, in order, each remapped.</param>
+    /// <param name="Samplers">The distinct samplers, in the order of their first occurrence.</param>
+    private sealed record MergedSamplers(SceneMaterial[] Materials, SceneSampler[] Samplers);
 
     /// <summary>Where a primitive is: its model's key or name, its mesh and its index in the mesh.</summary>
     /// <param name="Model">The model key, or the document name.</param>

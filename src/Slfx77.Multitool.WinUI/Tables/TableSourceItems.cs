@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections;
 
 namespace Slfx77.Multitool.WinUI.Tables;
@@ -7,8 +8,10 @@ namespace Slfx77.Multitool.WinUI.Tables;
 internal static class TableSourceItems
 {
     /// <summary>Checks exact occurrence identity using a list's lookup before falling back to reference enumeration.</summary>
-    /// <remarks>A lazy IList should implement efficient IndexOf and return the existing row at that index.
-    /// An equal-valued different occurrence needs the reference fallback; a negative index proves absence.</remarks>
+    /// <remarks>
+    ///     A lazy IList should implement efficient IndexOf and return the existing row at that index.
+    ///     An equal-valued different occurrence needs the reference fallback; a negative index proves absence.
+    /// </remarks>
     internal static bool ContainsReference(IEnumerable source, object item)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -20,6 +23,7 @@ internal static class TableSourceItems
             {
                 return false;
             }
+
             if (ReferenceEquals(list[index], item))
             {
                 return true;
@@ -32,11 +36,13 @@ internal static class TableSourceItems
             {
                 return false;
             }
+
             if (ReferenceEquals(genericList[index], item))
             {
                 return true;
             }
         }
+
         foreach (var current in source)
         {
             if (ReferenceEquals(current, item))
@@ -44,6 +50,7 @@ internal static class TableSourceItems
                 return true;
             }
         }
+
         return false;
     }
 
@@ -56,11 +63,13 @@ internal static class TableSourceItems
         {
             return;
         }
+
         if (source is IList or IList<object?>)
         {
             removed.RemoveWhere(item => ContainsReference(source, item));
             return;
         }
+
         foreach (var current in source)
         {
             if (current is T item)
@@ -71,8 +80,10 @@ internal static class TableSourceItems
     }
 
     /// <summary>Captures source display rows only when unrealized-row measurement is enabled.</summary>
-    /// <remarks>The disabled path does not read Count, indices or an enumerator. Native header and realized-row
-    /// measurement remain the caller's responsibility. Enabled snapshots preserve the existing complete fit.</remarks>
+    /// <remarks>
+    ///     The disabled path does not read Count, indices or an enumerator. Native header and realized-row
+    ///     measurement remain the caller's responsibility. Enabled snapshots preserve the existing complete fit.
+    /// </remarks>
     internal static object?[] SnapshotForMeasurement(IEnumerable? source, bool measuresUnrealizedRows)
     {
         return measuresUnrealizedRows && source is not null ? source.Cast<object?>().ToArray() : [];

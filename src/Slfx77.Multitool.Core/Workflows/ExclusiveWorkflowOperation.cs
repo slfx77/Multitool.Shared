@@ -18,13 +18,13 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     private readonly Action<Exception> _reportFailure;
     private readonly List<Exception> _retirementFailures = [];
     private readonly Action _starting;
-    private bool _busy;
-    private bool _retiring;
     private Task? _activeTask;
+    private bool _busy;
     private Task? _drain;
     private Task[] _drainInputs = [];
-    private Task[] _shutdownInputs = [];
+    private bool _retiring;
     private Task? _shutdown;
+    private Task[] _shutdownInputs = [];
 
     /// <summary>Borrows the application's presentation callbacks without creating a job or cancellation owner.</summary>
     /// <param name="starting">Refreshes busy presentation after admission is published and before the action starts.</param>
@@ -53,7 +53,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     {
         get
         {
-            lock (_gate) return _busy;
+            lock (_gate)
+            {
+                return _busy;
+            }
         }
     }
 
@@ -62,7 +65,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     {
         get
         {
-            lock (_gate) return _busy ? _activeTask : null;
+            lock (_gate)
+            {
+                return _busy ? _activeTask : null;
+            }
         }
     }
 
@@ -72,7 +78,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     ///     The application starts its existing cancellation owners separately, then awaits this drain before
     ///     retiring borrowed controls or sources. An uncancelable picker remains part of the drain until it returns.
     /// </remarks>
-    public ValueTask DisposeAsync() => DisposeAsync(null, out _);
+    public ValueTask DisposeAsync()
+    {
+        return DisposeAsync(null, out _);
+    }
 
     /// <summary>Captures whether permanent drainage already observes an exact retained action.</summary>
     /// <param name="observedAction">The retained owner's latest action, if any.</param>
@@ -89,6 +98,7 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
                 observesAction = observedAction is not null && Array.IndexOf(_shutdownInputs, observedAction) >= 0;
                 return new ValueTask(_shutdown);
             }
+
             _retiring = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _shutdown = completion.Task;
@@ -114,7 +124,11 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
         TaskCompletionSource completion;
         lock (_gate)
         {
-            if (_busy || _retiring || _drain is { IsCompleted: false }) return Task.CompletedTask;
+            if (_busy || _retiring || _drain is { IsCompleted: false })
+            {
+                return Task.CompletedTask;
+            }
+
             _busy = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _activeTask = completion.Task;
@@ -131,11 +145,13 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// <returns>The current active task, a newly admitted task, or immediate completion while draining or retired.</returns>
     /// <exception cref="ArgumentNullException">The action is null.</exception>
     /// <remarks>
-    /// Unlike <see cref="RunAsync"/>, this route propagates original action and callback failures to its task
-    /// instead of calling the live failure reporter. A sole cancellation preserves its original token.
+    ///     Unlike <see cref="RunAsync" />, this route propagates original action and callback failures to its task
+    ///     instead of calling the live failure reporter. A sole cancellation preserves its original token.
     /// </remarks>
-    public Task RunTrackedAsync(Func<Task> action, Action<Task>? admitted = null) =>
-        AdmitTrackedAsync(action, admitted, retainCompletion: false);
+    public Task RunTrackedAsync(Func<Task> action, Action<Task>? admitted = null)
+    {
+        return AdmitTrackedAsync(action, admitted, false);
+    }
 
     /// <summary>Admits an observed action whose completed result remains available to later drainage.</summary>
     /// <param name="action">The complete action, including its own processing, reporting and input cleanup.</param>
@@ -143,16 +159,18 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// <returns>The active task, a newly admitted retained task, or completion while draining or retired.</returns>
     /// <exception cref="ArgumentNullException">The action is null.</exception>
     /// <remarks>
-    /// Only newly admitted actions retain their completion. Joining an already busy action does not change
-    /// that action's retention policy. Reusable drains observe retained completions again; permanent
-    /// disposal caches their terminal result. Use a short-lived owner when the caller needs a completed
-    /// failure to remain observable at a later source reset. Storage is proportional to the number of
-    /// retained actions for this owner's lifetime, including cached retirement diagnostics. Normal
-    /// failures preserve their original objects; sole cancellation preserves its token, but awaits can
-    /// surface TaskCanceledException rather than the original OperationCanceledException object.
+    ///     Only newly admitted actions retain their completion. Joining an already busy action does not change
+    ///     that action's retention policy. Reusable drains observe retained completions again; permanent
+    ///     disposal caches their terminal result. Use a short-lived owner when the caller needs a completed
+    ///     failure to remain observable at a later source reset. Storage is proportional to the number of
+    ///     retained actions for this owner's lifetime, including cached retirement diagnostics. Normal
+    ///     failures preserve their original objects; sole cancellation preserves its token, but awaits can
+    ///     surface TaskCanceledException rather than the original OperationCanceledException object.
     /// </remarks>
-    public Task RunTrackedUntilRetiredAsync(Func<Task> action, Action<Task>? admitted = null) =>
-        AdmitTrackedAsync(action, admitted, retainCompletion: true);
+    public Task RunTrackedUntilRetiredAsync(Func<Task> action, Action<Task>? admitted = null)
+    {
+        return AdmitTrackedAsync(action, admitted, true);
+    }
 
     /// <summary>Publishes the same tracked admission with an explicit completed-result lifetime.</summary>
     /// <param name="action">The complete caller-owned continuation.</param>
@@ -166,8 +184,16 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
         TaskCompletionSource completion;
         lock (_gate)
         {
-            if (_busy) return _activeTask!;
-            if (_retiring || _drain is { IsCompleted: false }) return Task.CompletedTask;
+            if (_busy)
+            {
+                return _activeTask!;
+            }
+
+            if (_retiring || _drain is { IsCompleted: false })
+            {
+                return Task.CompletedTask;
+            }
+
             _busy = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _activeTask = completion.Task;
@@ -182,11 +208,14 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// <param name="cancel">Optional existing cancellation callback, invoked once after the drain is published.</param>
     /// <returns>The current drain attempt; subsequent attempts can admit and drain later actions.</returns>
     /// <remarks>
-    /// Active tracked callers retain their original task. Once the active action settles, new admission remains
-    /// closed until this attempt completes. Ordinary tracked actions are removed after settlement;
-    /// actions admitted through RunTrackedUntilRetiredAsync remain observable on later drain attempts.
+    ///     Active tracked callers retain their original task. Once the active action settles, new admission remains
+    ///     closed until this attempt completes. Ordinary tracked actions are removed after settlement;
+    ///     actions admitted through RunTrackedUntilRetiredAsync remain observable on later drain attempts.
     /// </remarks>
-    public Task DrainAsync(Action? cancel = null) => DrainAsync(cancel, null, out _);
+    public Task DrainAsync(Action? cancel = null)
+    {
+        return DrainAsync(cancel, null, out _);
+    }
 
     /// <summary>Captures whether reusable drainage already observes one exact retained action.</summary>
     /// <param name="cancel">The borrowed cancellation callback.</param>
@@ -204,11 +233,13 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
                 observesAction = observedAction is not null && Array.IndexOf(_shutdownInputs, observedAction) >= 0;
                 return _shutdown;
             }
+
             if (_drain is { IsCompleted: false })
             {
                 observesAction = observedAction is not null && Array.IndexOf(_drainInputs, observedAction) >= 0;
                 return _drain;
             }
+
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _drain = completion.Task;
             pending = _pending.ToArray();
@@ -236,7 +267,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
             _starting();
             await action();
         }
-        catch (Exception error) { failures.Add(error); }
+        catch (Exception error)
+        {
+            failures.Add(error);
+        }
         finally
         {
             bool retiring;
@@ -245,16 +279,31 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
                 _busy = false;
                 retiring = _retiring;
             }
+
             try
             {
-                if (!retiring) _completed();
+                if (!retiring)
+                {
+                    _completed();
+                }
             }
-            catch (Exception error) { failures.Add(error); }
+            catch (Exception error)
+            {
+                failures.Add(error);
+            }
+
             lock (_gate)
             {
                 SetTrackedCompletion(completion, failures);
-                if (!retainCompletion) _pending.Remove(completion.Task);
-                if (ReferenceEquals(_activeTask, completion.Task)) _activeTask = null;
+                if (!retainCompletion)
+                {
+                    _pending.Remove(completion.Task);
+                }
+
+                if (ReferenceEquals(_activeTask, completion.Task))
+                {
+                    _activeTask = null;
+                }
             }
         }
     }
@@ -267,10 +316,20 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     private async Task CompleteDrainAsync(Action? cancel, Task[] pending, TaskCompletionSource completion)
     {
         List<Exception> failures = [];
-        try { cancel?.Invoke(); }
-        catch (Exception error) { failures.Add(error); }
+        try
+        {
+            cancel?.Invoke();
+        }
+        catch (Exception error)
+        {
+            failures.Add(error);
+        }
+
         await ObservePendingAsync(pending, failures).ConfigureAwait(false);
-        lock (_gate) SetTrackedCompletion(completion, failures);
+        lock (_gate)
+        {
+            SetTrackedCompletion(completion, failures);
+        }
     }
 
     /// <summary>Transfers distinct original failures or the sole cancellation token to an observed completion.</summary>
@@ -279,11 +338,22 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     private static void SetTrackedCompletion(TaskCompletionSource completion, List<Exception> failures)
     {
         var distinct = failures.Distinct<Exception>(ReferenceEqualityComparer.Instance).ToArray();
-        if (distinct.Length == 0) completion.TrySetResult();
+        if (distinct.Length == 0)
+        {
+            completion.TrySetResult();
+        }
         else if (distinct.Length == 1 && distinct[0] is OperationCanceledException canceled)
+        {
             completion.TrySetCanceled(canceled.CancellationToken);
-        else if (distinct.Length == 1) completion.TrySetException(distinct[0]);
-        else completion.TrySetException(new AggregateException("Workflow action and callbacks failed.", distinct));
+        }
+        else if (distinct.Length == 1)
+        {
+            completion.TrySetException(distinct[0]);
+        }
+        else
+        {
+            completion.TrySetException(new AggregateException("Workflow action and callbacks failed.", distinct));
+        }
     }
 
     /// <summary>Waits for every captured action before collecting its original terminal failures.</summary>
@@ -292,13 +362,22 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// <returns>Completion after all tasks settle, including cancellation and faulted tasks.</returns>
     private static async Task ObservePendingAsync(Task[] pending, List<Exception> failures)
     {
-        try { await Task.WhenAll(pending).ConfigureAwait(false); }
+        try
+        {
+            await Task.WhenAll(pending).ConfigureAwait(false);
+        }
         catch (Exception)
         {
             foreach (var task in pending)
             {
-                if (task.Exception is { } aggregate) failures.AddRange(aggregate.InnerExceptions);
-                else if (task.IsCanceled) failures.Add(new TaskCanceledException(task));
+                if (task.Exception is { } aggregate)
+                {
+                    failures.AddRange(aggregate.InnerExceptions);
+                }
+                else if (task.IsCanceled)
+                {
+                    failures.Add(new TaskCanceledException(task));
+                }
             }
         }
     }
@@ -317,8 +396,15 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
         catch (Exception error)
         {
             bool retiring;
-            lock (_gate) retiring = _retiring;
-            if (retiring) RetainFailure(error);
+            lock (_gate)
+            {
+                retiring = _retiring;
+            }
+
+            if (retiring)
+            {
+                RetainFailure(error);
+            }
             else
             {
                 try
@@ -342,7 +428,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
 
             try
             {
-                if (!retiring) _completed();
+                if (!retiring)
+                {
+                    _completed();
+                }
             }
             catch (Exception error)
             {
@@ -353,7 +442,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
             {
                 completion.TrySetResult();
                 _pending.Remove(completion.Task);
-                if (ReferenceEquals(_activeTask, completion.Task)) _activeTask = null;
+                if (ReferenceEquals(_activeTask, completion.Task))
+                {
+                    _activeTask = null;
+                }
             }
         }
     }
@@ -362,7 +454,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// <param name="error">The original failure or original action/reporting pair.</param>
     private void RetainFailure(Exception error)
     {
-        lock (_gate) _retirementFailures.Add(error);
+        lock (_gate)
+        {
+            _retirementFailures.Add(error);
+        }
     }
 
     /// <summary>Observes all full continuations before freezing the retirement failure collection.</summary>
@@ -373,8 +468,18 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     {
         List<Exception> failures = [];
         await ObservePendingAsync(pending, failures).ConfigureAwait(false);
-        lock (_gate) failures.AddRange(_retirementFailures);
-        if (failures.Count == 0) completion.TrySetResult();
-        else completion.TrySetException(new AggregateException("Exclusive workflow retirement failed.", failures));
+        lock (_gate)
+        {
+            failures.AddRange(_retirementFailures);
+        }
+
+        if (failures.Count == 0)
+        {
+            completion.TrySetResult();
+        }
+        else
+        {
+            completion.TrySetException(new AggregateException("Exclusive workflow retirement failed.", failures));
+        }
     }
 }

@@ -101,7 +101,10 @@ public sealed class BlendAffineSkinIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender affine skin readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -163,8 +166,13 @@ public sealed class BlendAffineSkinIntegrationTests
     {
         var parents = Enumerable.Repeat(-1, source.Nodes.Count).ToArray();
         for (var node = 0; node < source.Nodes.Count; node++)
+        {
             foreach (var child in source.Nodes[node].Children)
+            {
                 parents[child] = node;
+            }
+        }
+
         var worlds = new double[source.Nodes.Count][];
         var clip = source.Animations[0];
         for (var node = 0; node < source.Nodes.Count; node++)
@@ -175,10 +183,18 @@ public sealed class BlendAffineSkinIntegrationTests
             double[] rotation = [rest.Rotation.X, rest.Rotation.Y, rest.Rotation.Z, rest.Rotation.W];
             foreach (var track in clip.TransformTracks.Where(track => track.NodeIndex == node))
             {
-                if (track.Property == SceneTransformProperty.Rotation) rotation = Slerp(track, time);
+                if (track.Property == SceneTransformProperty.Rotation)
+                {
+                    rotation = Slerp(track, time);
+                }
                 else if (track.Property == SceneTransformProperty.Scale)
+                {
                     scale = Linear(track.Times, track.Values, 3, time);
-                else translation = Linear(track.Times, track.Values, 3, time);
+                }
+                else
+                {
+                    translation = Linear(track.Times, track.Values, 3, time);
+                }
             }
 
             var local = Trs(translation, rotation, scale);
@@ -206,7 +222,9 @@ public sealed class BlendAffineSkinIntegrationTests
                 var local = Transform(input, Matrix(skin.InverseBindMatrices[joint]));
                 var posed = Transform(local, worlds[skin.JointNodeIndices[joint]]);
                 for (var component = 0; component < 3; component++)
+                {
                     output[component] += influences.Weights[offset] * posed[component];
+                }
             }
 
             result[vertex] = output;
@@ -219,12 +237,19 @@ public sealed class BlendAffineSkinIntegrationTests
     private static double[] Linear(IReadOnlyList<float> times, IReadOnlyList<float> values, int width, float time)
     {
         var left = 0;
-        while (left + 1 < times.Count && times[left + 1] <= time) left++;
+        while (left + 1 < times.Count && times[left + 1] <= time)
+        {
+            left++;
+        }
+
         var right = Math.Min(left + 1, times.Count - 1);
         var u = right == left ? 0 : Math.Clamp(((double)time - times[left]) / (times[right] - times[left]), 0, 1);
         var output = new double[width];
         for (var component = 0; component < width; component++)
+        {
             output[component] = values[left * width + component] * (1 - u) + values[right * width + component] * u;
+        }
+
         return output;
     }
 
@@ -264,7 +289,10 @@ public sealed class BlendAffineSkinIntegrationTests
         for (var row = 0; row < 4; row++)
         for (var column = 0; column < 4; column++)
         for (var inner = 0; inner < 4; inner++)
+        {
             result[row * 4 + column] += left[row * 4 + inner] * right[inner * 4 + column];
+        }
+
         return result;
     }
 

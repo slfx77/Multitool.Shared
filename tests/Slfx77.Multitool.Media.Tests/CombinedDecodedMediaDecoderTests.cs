@@ -66,7 +66,7 @@ public sealed class CombinedDecodedMediaDecoderTests
     {
         var origin = TimeSpan.FromMilliseconds(3938);
         using var stream = new PcmWaveTestStream(new byte[] { 0, 64, 128, 192, 255, 128 });
-        var source = new PcmStreamAudioSource(stream, 48000, 1, PcmSampleEncoding.Unsigned8, 6, leaveOpen: true);
+        var source = new PcmStreamAudioSource(stream, 48000, 1, PcmSampleEncoding.Unsigned8, 6, true);
         var audio = new PcmDecodedMediaDecoder(source, "audio", "pcm.u8", origin);
         var image = new DecodedImage(1, 1, new byte[] { 10, 20, 30, 255 });
         var video = Video(origin, TimeSpan.FromSeconds(1));
@@ -155,8 +155,10 @@ public sealed class CombinedDecodedMediaDecoderTests
         audio.Description = audio.Description with
         {
             Tracks = audio.Description.Tracks.Concat(
-                [new DecodedMediaTrack("unsupported", DecodedMediaKind.Audio, "unknown-revision", false,
-                    "This revision is not implemented.", NativeIndex: 7, Language: "en-US")]).ToArray()
+            [
+                new DecodedMediaTrack("unsupported", DecodedMediaKind.Audio, "unknown-revision", false,
+                    "This revision is not implemented.", 7, Language: "en-US")
+            ]).ToArray()
         };
         await using var decoder = new CombinedDecodedMediaDecoder(video, audio);
         Assert.False(decoder.Description.Tracks.Single(track => track.Id == "unsupported").IsSupported);
@@ -306,15 +308,20 @@ public sealed class CombinedDecodedMediaDecoderTests
         Assert.Throws<ArgumentException>(() => new CombinedDecodedMediaDecoder(video, duplicateAudio));
         audio.Description = audio.Description with
         {
-            Tracks = [new DecodedMediaTrack("audio", DecodedMediaKind.Audio, "pcm", true,
-                Audio: new DecodedAudioFormat(0, 1))]
+            Tracks =
+            [
+                new DecodedMediaTrack("audio", DecodedMediaKind.Audio, "pcm", true,
+                    Audio: new DecodedAudioFormat(0, 1))
+            ]
         };
         Assert.Throws<ArgumentException>(() => new CombinedDecodedMediaDecoder(video, audio));
         video.Description = video.Description with
         {
             Tracks = video.Description.Tracks.Concat(
-                [new DecodedMediaTrack("hidden-audio", DecodedMediaKind.Audio, "pcm", true,
-                    Audio: new DecodedAudioFormat(48000, 1))]).ToArray()
+            [
+                new DecodedMediaTrack("hidden-audio", DecodedMediaKind.Audio, "pcm", true,
+                    Audio: new DecodedAudioFormat(48000, 1))
+            ]).ToArray()
         };
         Assert.Throws<ArgumentException>(() => new CombinedDecodedMediaDecoder(video, audio));
         Assert.Equal(0, video.Retirements);
@@ -338,7 +345,10 @@ public sealed class CombinedDecodedMediaDecoderTests
         video.Retire = attempt =>
         {
             events.Add("video-" + attempt);
-            if (attempt == 1) throw failure;
+            if (attempt == 1)
+            {
+                throw failure;
+            }
         };
         audio.Retire = attempt => events.Add("audio-" + attempt);
         var firstOwner = new DecodedMediaProviderTestLifetime(_ => events.Add("input"));
@@ -368,7 +378,10 @@ public sealed class CombinedDecodedMediaDecoderTests
         {
             Assert.Equal(1, video.Retirements);
             Assert.Equal(1, audio.Retirements);
-            if (attempt == 1) throw failure;
+            if (attempt == 1)
+            {
+                throw failure;
+            }
         });
         var last = new DecodedMediaProviderTestLifetime();
         var decoder = new CombinedDecodedMediaDecoder(video, audio, first, last);

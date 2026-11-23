@@ -76,12 +76,17 @@ public sealed class ThumbnailSourcePixelRetentionTests
         loader.BeginContentSession(producer.Decode, Token);
 
         for (var reference = 1; reference <= DiskCacheShards; reference++)
+        {
             Recycle(await RequestAsync(loader, dispatcher, reference));
+        }
+
         var saved = Directory.GetFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Order().ToArray();
         Assert.Equal(DiskCacheShards, saved.Length);
         Assert.Equal(DiskCacheShards, producer.Stored);
         for (var reference = DiskCacheShards + 1; reference <= DiskCacheShards + 40; reference++)
+        {
             Recycle(await RequestAsync(loader, dispatcher, reference));
+        }
 
         Recycle(await RequestAsync(loader, dispatcher, 1));
         Assert.Equal(1, producer.DiskHits);
@@ -96,7 +101,10 @@ public sealed class ThumbnailSourcePixelRetentionTests
         Assert.Equal(new CacheStatistics(0, 0, 0, DiskCacheShards + 42, 0), loader.CacheStatistics);
     }
 
-    /// <summary>Offscreen pixels are collectible with the source still open, and source retirement releases its remaining cache.</summary>
+    /// <summary>
+    ///     Offscreen pixels are collectible with the source still open, and source retirement releases its remaining
+    ///     cache.
+    /// </summary>
     /// <remarks>Near miss: a positive source cache would keep these buffers alive until source retirement or eviction.</remarks>
     [Fact]
     public async Task OffscreenReleasesSourcePixelsBeforeSourceRetirement()
@@ -108,12 +116,15 @@ public sealed class ThumbnailSourcePixelRetentionTests
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1, 8, 1024);
         var pixels = InstallObservedSource(loader, owner);
         for (var reference = 1; reference <= 3; reference++)
+        {
             Recycle(await RequestAsync(loader, dispatcher, reference));
+        }
+
         Assert.Equal(3, pixels.Count);
         Assert.Equal(0, loader.CacheStatistics.Count);
         Assert.Equal(0, loader.CacheStatistics.Bytes);
         // A no-image request runs after the last image worker has returned, without retiring the source.
-        await RequestAsync(loader, dispatcher, 0, expectArtwork: false);
+        await RequestAsync(loader, dispatcher, 0, false);
         for (var attempt = 0; attempt < 3 && pixels.Any(buffer => buffer.IsAlive); attempt++)
         {
             GC.Collect();
@@ -179,12 +190,16 @@ public sealed class ThumbnailSourcePixelRetentionTests
 
     /// <summary>Installs a producer whose pixel buffers are observed weakly, outside the test's strong locals.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static List<WeakReference> InstallObservedSource(ThumbnailLoader<int> loader, ApplicationThumbnailCache owner)
+    private static List<WeakReference> InstallObservedSource(ThumbnailLoader<int> loader,
+        ApplicationThumbnailCache owner)
     {
         var observed = new List<WeakReference>();
         var producer = new StoringProducer(owner, pixels =>
         {
-            lock (observed) observed.Add(new WeakReference(pixels));
+            lock (observed)
+            {
+                observed.Add(new WeakReference(pixels));
+            }
         });
         // Reference zero supplies a no-image worker fence without closing the session or allocating another image.
         loader.BeginContentSession((reference, cellPixels, token) =>
@@ -202,8 +217,15 @@ public sealed class ThumbnailSourcePixelRetentionTests
         };
         loader.Request(item);
         await dispatcher.DispatchNextAsync(Token);
-        if (expectArtwork) Assert.NotNull(item.Thumbnail);
-        else Assert.Null(item.Thumbnail);
+        if (expectArtwork)
+        {
+            Assert.NotNull(item.Thumbnail);
+        }
+        else
+        {
+            Assert.Null(item.Thumbnail);
+        }
+
         return item;
     }
 
@@ -243,7 +265,10 @@ public sealed class ThumbnailSourcePixelRetentionTests
         {
             get
             {
-                lock (_outcomes) return _outcomes.ToArray();
+                lock (_outcomes)
+                {
+                    return _outcomes.ToArray();
+                }
             }
         }
 
@@ -251,21 +276,31 @@ public sealed class ThumbnailSourcePixelRetentionTests
         public ThumbnailContent Decode(int reference, int cellPixels, CancellationToken cancellationToken)
         {
             var key = keyOf?.Invoke(reference)
-                      ?? ThumbnailCacheTestDirectory.Key("retention-" + reference.ToString(CultureInfo.InvariantCulture));
+                      ?? ThumbnailCacheTestDirectory.Key(
+                          "retention-" + reference.ToString(CultureInfo.InvariantCulture));
             var cache = owner.TryOpen(cancellationToken);
             if (cache?.TryRead(key, cancellationToken) is { } hit)
             {
                 Interlocked.Increment(ref _diskHits);
                 return new ThumbnailContent(hit);
             }
+
             Interlocked.Increment(ref _decodes);
             var pixels = new byte[8 * 8 * 4];
             pixels.AsSpan().Fill(unchecked((byte)reference));
             decoded?.Invoke(pixels);
             var image = new DecodedImage(8, 8, pixels);
             var outcome = cache?.Store(key, image, cancellationToken) ?? ThumbnailStoreOutcome.Off;
-            if (outcome == ThumbnailStoreOutcome.Stored) Interlocked.Increment(ref _stored);
-            lock (_outcomes) _outcomes.Add(outcome);
+            if (outcome == ThumbnailStoreOutcome.Stored)
+            {
+                Interlocked.Increment(ref _stored);
+            }
+
+            lock (_outcomes)
+            {
+                _outcomes.Add(outcome);
+            }
+
             return new ThumbnailContent(image);
         }
     }

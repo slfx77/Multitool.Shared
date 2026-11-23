@@ -23,8 +23,16 @@ public sealed class SceneMaterialPreparationRequirement
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
-        if (code.Length > MaximumCodeLength) throw new ArgumentOutOfRangeException(nameof(code));
-        if (reason.Length > MaximumReasonLength) throw new ArgumentOutOfRangeException(nameof(reason));
+        if (code.Length > MaximumCodeLength)
+        {
+            throw new ArgumentOutOfRangeException(nameof(code));
+        }
+
+        if (reason.Length > MaximumReasonLength)
+        {
+            throw new ArgumentOutOfRangeException(nameof(reason));
+        }
+
         Code = code;
         Reason = reason;
     }

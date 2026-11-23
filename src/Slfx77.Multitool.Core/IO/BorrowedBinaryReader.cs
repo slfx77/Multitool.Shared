@@ -38,12 +38,18 @@ public readonly ref struct BorrowedBinaryReader
     {
         ArgumentNullException.ThrowIfNull(stream);
         if (!stream.CanRead || !stream.CanSeek)
+        {
             throw new ArgumentException("Metadata requires a readable, seekable payload.", nameof(stream));
+        }
+
         _stream = stream;
         _origin = stream.Position;
         Length = stream.Length - _origin;
         if (_origin < 0 || Length < 0)
+        {
             throw new ArgumentException("The payload position is outside its stream.", nameof(stream));
+        }
+
         _cancellationToken = cancellationToken;
     }
 
@@ -69,7 +75,10 @@ public readonly ref struct BorrowedBinaryReader
     {
         CheckCancellation();
         if (offset < 0 || offset > Length || length < 0 || length > Length - offset)
+        {
             throw new ArgumentOutOfRangeException(nameof(offset), "The nested range exceeds the payload.");
+        }
+
         return _stream is null
             ? new BorrowedBinaryReader(_data.Slice((int)offset, (int)length), _cancellationToken)
             : new BorrowedBinaryReader(_stream, checked(_origin + offset), length, _cancellationToken);
@@ -96,7 +105,10 @@ public readonly ref struct BorrowedBinaryReader
     {
         CheckCancellation();
         if (offset < 0 || offset > Length || destination.Length > Length - offset)
+        {
             throw new ArgumentOutOfRangeException(nameof(offset), "The metadata range exceeds the payload.");
+        }
+
         if (_stream is null)
         {
             _data.Slice((int)offset, destination.Length).CopyTo(destination);
@@ -108,7 +120,11 @@ public readonly ref struct BorrowedBinaryReader
         {
             CheckCancellation();
             var read = _stream.Read(destination);
-            if (read == 0) throw new EndOfStreamException("The metadata stream ended before its captured extent.");
+            if (read == 0)
+            {
+                throw new EndOfStreamException("The metadata stream ended before its captured extent.");
+            }
+
             destination = destination[read..];
         }
     }
@@ -123,7 +139,10 @@ public readonly ref struct BorrowedBinaryReader
     {
         CheckCancellation();
         if (length < 0 || offset < 0 || offset > Length || length > Length - offset)
+        {
             throw new ArgumentOutOfRangeException(nameof(length), "The text range exceeds the payload.");
+        }
+
         var text = new StringBuilder();
         Span<byte> buffer = stackalloc byte[1024];
         while (length > 0)
@@ -133,7 +152,11 @@ public readonly ref struct BorrowedBinaryReader
             Read(offset, part);
             var end = stopAtNull ? part.IndexOf((byte)0) : -1;
             text.Append(Encoding.Latin1.GetString(end < 0 ? part : part[..end]));
-            if (end >= 0) break;
+            if (end >= 0)
+            {
+                break;
+            }
+
             offset += count;
             length -= count;
         }

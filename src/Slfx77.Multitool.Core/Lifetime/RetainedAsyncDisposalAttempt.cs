@@ -6,9 +6,9 @@ namespace Slfx77.Multitool.Core.Lifetime;
 internal sealed class RetainedAsyncDisposalAttempt
 {
     private readonly Lock _gate = new();
-    private IAsyncDisposable? _owner;
     private Task? _attempt;
     private bool _failed;
+    private IAsyncDisposable? _owner;
 
     /// <summary>Records a resource transferred to an existing scheduler or passive lifetime owner.</summary>
     /// <param name="owner">The exact resource retained through every failed or canceled release attempt.</param>
@@ -24,7 +24,10 @@ internal sealed class RetainedAsyncDisposalAttempt
     {
         get
         {
-            lock (_gate) return _failed;
+            lock (_gate)
+            {
+                return _failed;
+            }
         }
     }
 
@@ -37,8 +40,16 @@ internal sealed class RetainedAsyncDisposalAttempt
         TaskCompletionSource completion;
         lock (_gate)
         {
-            if (_owner is null) return Task.CompletedTask;
-            if (_attempt is { IsCompleted: false }) return _attempt;
+            if (_owner is null)
+            {
+                return Task.CompletedTask;
+            }
+
+            if (_attempt is { IsCompleted: false })
+            {
+                return _attempt;
+            }
+
             owner = _owner;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _attempt = completion.Task;

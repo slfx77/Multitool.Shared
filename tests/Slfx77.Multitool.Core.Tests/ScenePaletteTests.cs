@@ -88,7 +88,7 @@ public sealed class ScenePaletteTests
     public void AbsentAndExplicitlyEmptyOriginalsRemainDistinct()
     {
         var location = new SceneSourceLocation("missing", byteOffset: 10, byteLength: 27);
-        var missing = Palette(null, location: location);
+        var missing = Palette(location: location);
         var empty = Palette(ReadOnlyMemory<byte>.Empty);
 
         Assert.False(missing.HasOriginalContent);
@@ -128,9 +128,13 @@ public sealed class ScenePaletteTests
     {
         var location = new SceneSourceLocation("source", byteOffset: 5, byteLength: 4);
         if (table)
+        {
             Assert.Throws<ArgumentException>(() => new ScenePaletteTable("HTBL", "native", "COL", [1, 2], location));
+        }
         else
+        {
             Assert.Throws<ArgumentException>(() => Palette(new byte[] { 1, 2 }, location: location));
+        }
     }
 
     /// <summary>Lazy entry and table producers stop at the first excess item and dispose their enumerators on failure.</summary>
@@ -149,8 +153,10 @@ public sealed class ScenePaletteTests
                 Repeat(table, () => produced++, () => disposed = true)));
         }
         else
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => Palette(entries:
                 Repeat(new ScenePaletteEntry(1, 2, 3, 4), () => produced++, () => disposed = true)));
+        }
 
         Assert.Equal((tables ? ScenePalette.MaximumAuxiliaryTables : ScenePalette.MaximumEntries) + 1, produced);
         Assert.True(disposed);

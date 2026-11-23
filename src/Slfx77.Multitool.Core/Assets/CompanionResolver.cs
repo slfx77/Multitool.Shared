@@ -16,7 +16,9 @@ public static class CompanionResolver
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
         if (!StringComparer.Ordinal.Equals(source.Id, owner.SourceId) || fileName.IndexOfAny(['/', '\\']) >= 0)
+        {
             throw new ArgumentException("Companions require an owning source and a basename.");
+        }
 
         var separator = owner.Path.LastIndexOf('/');
         var sibling = separator < 0 ? fileName : owner.Path[..(separator + 1)] + fileName;
@@ -26,8 +28,13 @@ public static class CompanionResolver
         {
             var path = entry.Reference.Path;
             if (source.PathComparer.Equals(path, sibling))
+            {
                 exact.Add(entry);
-            else if (source.PathComparer.Equals(path[(path.LastIndexOf('/') + 1)..], fileName)) candidates.Add(entry);
+            }
+            else if (source.PathComparer.Equals(path[(path.LastIndexOf('/') + 1)..], fileName))
+            {
+                candidates.Add(entry);
+            }
         }
 
         return (exact.Count > 0 ? exact : candidates).OrderBy(entry => entry.Reference.Path, source.PathComparer)

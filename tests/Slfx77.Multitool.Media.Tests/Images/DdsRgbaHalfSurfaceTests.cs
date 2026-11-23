@@ -28,11 +28,12 @@ public sealed class DdsRgbaHalfSurfaceTests
         Assert.True(view.Pixels.Equals(borrowed[offset..]));
         Assert.Equal((4, 2, 32, offset), (view.Width, view.Height, view.RowPitch, view.PayloadOffset));
         Assert.Equal(Storage(legacy), view.Storage);
-        Assert.Equal(legacy ? (uint?)null : 3u, view.Dx10ResourceDimension);
-        Assert.Equal(legacy ? (uint?)null : 1u, view.Dx10ArraySize);
-        Assert.Equal(legacy ? (uint?)null : 0u, view.Dx10MiscFlags);
+        Assert.Equal(legacy ? null : 3u, view.Dx10ResourceDimension);
+        Assert.Equal(legacy ? null : 1u, view.Dx10ArraySize);
+        Assert.Equal(legacy ? null : 0u, view.Dx10MiscFlags);
         Assert.Equal(LiteralWords(), Words(view.Pixels.Span));
-        Assert.Equal(legacy ? "4fe6d9dd8b302b52e5afc14a9418fd359c8bb617ec1e292b72c56b1d0a5285c2"
+        Assert.Equal(legacy
+                ? "4fe6d9dd8b302b52e5afc14a9418fd359c8bb617ec1e292b72c56b1d0a5285c2"
                 : "796d659b6e70a2b472b72e520710a911cc62674be389cc386d17f388dc56cba9",
             Convert.ToHexStringLower(SHA256.HashData(source)));
         Assert.Equal(original, padded);
@@ -49,7 +50,8 @@ public sealed class DdsRgbaHalfSurfaceTests
     public void Dx10AlphaCodesRemainDistinct(uint code)
     {
         var source = Fixture(alpha: code);
-        var view = DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken);
+        var view = DdsRgbaHalfSurface.Read(source, Storage(false),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(code, view.Dx10AlphaModeCode);
         Assert.Equal(code, BinaryPrimitives.ReadUInt32LittleEndian(view.Header.Span[144..]));
         Assert.Equal((ushort)0x3400, Words(view.Pixels.Span)[7]);
@@ -60,8 +62,10 @@ public sealed class DdsRgbaHalfSurfaceTests
     [Fact]
     public void LegacyAlphaIsAbsent()
     {
-        var legacy = DdsRgbaHalfSurface.Read(Fixture(true), Storage(true), cancellationToken: TestContext.Current.CancellationToken);
-        var unknown = DdsRgbaHalfSurface.Read(Fixture(alpha: 0), Storage(false), cancellationToken: TestContext.Current.CancellationToken);
+        var legacy = DdsRgbaHalfSurface.Read(Fixture(true), Storage(true),
+            cancellationToken: TestContext.Current.CancellationToken);
+        var unknown = DdsRgbaHalfSurface.Read(Fixture(alpha: 0), Storage(false),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Null(legacy.Dx10AlphaModeCode);
         Assert.Equal(0u, unknown.Dx10AlphaModeCode);
         Assert.Equal(128, legacy.Header.Length);
@@ -81,7 +85,8 @@ public sealed class DdsRgbaHalfSurfaceTests
         Put(source, 8, flags);
         Put(source, 20, uint.MaxValue);
         Put(source, 108, 0);
-        var view = DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken);
+        var view = DdsRgbaHalfSurface.Read(source, Storage(false),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(flags, view.HeaderFlags);
         Assert.Equal(0u, view.Caps);
         Assert.False(view.HasDeclaredPitch);
@@ -102,7 +107,8 @@ public sealed class DdsRgbaHalfSurfaceTests
         var source = Fixture();
         Put(source, 8, flag ? 0x2100fu : 0x100fu);
         Put(source, 28, count);
-        var view = DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken);
+        var view = DdsRgbaHalfSurface.Read(source, Storage(false),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(count, view.DeclaredMipCount);
         Assert.Equal(flag, view.HasMipCountFlag);
         Assert.Equal(0u, view.DeclaredDepth);
@@ -154,9 +160,15 @@ public sealed class DdsRgbaHalfSurfaceTests
             case "height-zero": Put(source, 12, 0); break;
             case "width-overflow": Put(source, 16, uint.MaxValue); break;
             case "height-overflow": Put(source, 12, uint.MaxValue); break;
-            case "dimension-product": Put(source, 16, int.MaxValue); Put(source, 12, int.MaxValue); break;
+            case "dimension-product":
+                Put(source, 16, int.MaxValue);
+                Put(source, 12, int.MaxValue);
+                break;
             case "linear-size": Put(source, 8, 0x81007); break;
-            case "mip-zero": Put(source, 8, 0x2100f); Put(source, 28, 0); break;
+            case "mip-zero":
+                Put(source, 8, 0x2100f);
+                Put(source, 28, 0);
+                break;
             case "too-many-mips": Put(source, 28, 4); break;
             case "short-pitch": Put(source, 20, 31); break;
             case "payload-short": source = source[..^1]; break;
@@ -166,15 +178,26 @@ public sealed class DdsRgbaHalfSurfaceTests
             case "dimension-zero": Put(source, 132, 0); break;
             case "dimension-buffer": Put(source, 132, 1); break;
             case "1d-height": Put(source, 132, 2); break;
-            case "2d-depth": Put(source, 8, 0x80100f); Put(source, 24, 2); break;
-            case "3d-array": Put(source, 132, 4); Put(source, 140, 2); break;
+            case "2d-depth":
+                Put(source, 8, 0x80100f);
+                Put(source, 24, 2);
+                break;
+            case "3d-array":
+                Put(source, 132, 4);
+                Put(source, 140, 2);
+                break;
             case "3d-no-depth": Put(source, 132, 4); break;
-            case "cube-partial-faces": Put(source, 136, 4); Put(source, 112, 0x600); break;
+            case "cube-partial-faces":
+                Put(source, 136, 4);
+                Put(source, 112, 0x600);
+                break;
             case "cube-volume": Put(source, 112, 0x200600); break;
             default: Assert.Fail("Unknown malformed declaration control."); break;
         }
+
         var original = source.ToArray();
-        Assert.Throws<InvalidDataException>(() => DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(original, source);
     }
 
@@ -213,11 +236,16 @@ public sealed class DdsRgbaHalfSurfaceTests
             case "alpha-five": Put(source, 144, 5); break;
             case "alpha-seven": Put(source, 144, 7); break;
             case "alpha-reserved": Put(source, 144, 8); break;
-            case "ambiguous-mip-caps": Put(source, 108, 0x401008); Put(source, 28, 0); break;
+            case "ambiguous-mip-caps":
+                Put(source, 108, 0x401008);
+                Put(source, 28, 0);
+                break;
             default: Assert.Fail("Unknown unsupported declaration control."); break;
         }
+
         var original = source.ToArray();
-        Assert.Throws<NotSupportedException>(() => DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(original, source);
     }
 
@@ -237,30 +265,55 @@ public sealed class DdsRgbaHalfSurfaceTests
         var legacy = false;
         switch (layout)
         {
-            case "1d": source = Fixture(height: 1); Put(source, 132, 2); break;
-            case "mips": source = ResizePayload(source, 148, 80); Put(source, 28, 2); Put(source, 8, 0x2100f); Put(source, 108, 0x401008); break;
-            case "array": source = ResizePayload(source, 148, 128); Put(source, 140, 2); Put(source, 108, 0x1008); break;
+            case "1d":
+                source = Fixture(height: 1);
+                Put(source, 132, 2);
+                break;
+            case "mips":
+                source = ResizePayload(source, 148, 80);
+                Put(source, 28, 2);
+                Put(source, 8, 0x2100f);
+                Put(source, 108, 0x401008);
+                break;
+            case "array":
+                source = ResizePayload(source, 148, 128);
+                Put(source, 140, 2);
+                Put(source, 108, 0x1008);
+                break;
             case "cube":
                 source = ResizePayload(Fixture(width: 2), 148, 192);
-                Put(source, 136, 4); Put(source, 112, 0xfe00); Put(source, 108, 0x1008); break;
+                Put(source, 136, 4);
+                Put(source, 112, 0xfe00);
+                Put(source, 108, 0x1008);
+                break;
             case "volume":
                 source = ResizePayload(source, 148, 128);
-                Put(source, 132, 4); Put(source, 24, 2); Put(source, 8, 0x80100f); Put(source, 112, 0x200000); Put(source, 108, 0x1008); break;
+                Put(source, 132, 4);
+                Put(source, 24, 2);
+                Put(source, 8, 0x80100f);
+                Put(source, 112, 0x200000);
+                Put(source, 108, 0x1008);
+                break;
             case "padded":
                 var original = source;
                 source = new byte[148 + 80];
                 original.AsSpan(0, 148).CopyTo(source);
                 original.AsSpan(148, 32).CopyTo(source.AsSpan(148));
                 original.AsSpan(180, 32).CopyTo(source.AsSpan(188));
-                Put(source, 20, 40); break;
+                Put(source, 20, 40);
+                break;
             case "legacy-partial-cube":
                 legacy = true;
-                source = ResizePayload(Fixture(true, width: 2), 128, 64);
-                Put(source, 112, 0xe00); Put(source, 108, 0x1008); break;
+                source = ResizePayload(Fixture(true, 2), 128, 64);
+                Put(source, 112, 0xe00);
+                Put(source, 108, 0x1008);
+                break;
             default: Assert.Fail("Unknown complete layout control."); break;
         }
+
         var unchanged = source.ToArray();
-        Assert.Throws<NotSupportedException>(() => DdsRgbaHalfSurface.Read(source, Storage(legacy), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsRgbaHalfSurface.Read(source, Storage(legacy), cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(unchanged, source);
     }
 
@@ -270,7 +323,8 @@ public sealed class DdsRgbaHalfSurfaceTests
     {
         var source = Fixture();
         Put(source, 20, 40);
-        Assert.Throws<InvalidDataException>(() => DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Caller interpretation and source FourCC namespace cannot be substituted for each other.</summary>
@@ -280,7 +334,8 @@ public sealed class DdsRgbaHalfSurfaceTests
     [InlineData(true)]
     public void StorageInterpretationMustMatchSource(bool legacy)
     {
-        Assert.Throws<NotSupportedException>(() => DdsRgbaHalfSurface.Read(Fixture(legacy), Storage(!legacy), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() => DdsRgbaHalfSurface.Read(Fixture(legacy), Storage(!legacy),
+            cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Source admission retains every HALF storage word without a float round trip or finite-encoder policy.</summary>
@@ -295,9 +350,10 @@ public sealed class DdsRgbaHalfSurfaceTests
     {
         var source = Fixture();
         BinaryPrimitives.WriteUInt16LittleEndian(source.AsSpan(source.Length - 2), (ushort)word);
-        var view = DdsRgbaHalfSurface.Read(source, Storage(false), cancellationToken: TestContext.Current.CancellationToken);
+        var view = DdsRgbaHalfSurface.Read(source, Storage(false),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(word, BinaryPrimitives.ReadUInt16LittleEndian(view.Pixels.Span[^2..]));
-        Assert.True(view.Pixels.Equals((ReadOnlyMemory<byte>)source.AsMemory(148)));
+        Assert.True(view.Pixels.Equals(source.AsMemory(148)));
     }
 
     /// <summary>Exact source-byte budget succeeds; one byte less fails without creating or changing a view.</summary>
@@ -308,8 +364,10 @@ public sealed class DdsRgbaHalfSurfaceTests
     public void SourceBudgetIsExact(bool legacy)
     {
         var source = Fixture(legacy);
-        Assert.Equal(64, DdsRgbaHalfSurface.Read(source, Storage(legacy), 64, TestContext.Current.CancellationToken).Pixels.Length);
-        Assert.Throws<InvalidDataException>(() => DdsRgbaHalfSurface.Read(source, Storage(legacy), 63, TestContext.Current.CancellationToken));
+        Assert.Equal(64,
+            DdsRgbaHalfSurface.Read(source, Storage(legacy), 64, TestContext.Current.CancellationToken).Pixels.Length);
+        Assert.Throws<InvalidDataException>(() =>
+            DdsRgbaHalfSurface.Read(source, Storage(legacy), 63, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Invalid arguments, a known oversize and pre-cancellation cannot acquire or release the borrowed memory.</summary>
@@ -319,13 +377,18 @@ public sealed class DdsRgbaHalfSurfaceTests
         using var owner = new RgbaMipChainTestMemory(Fixture());
         var memory = owner.Memory;
         var reads = owner.ReadCount;
-        Assert.Throws<ArgumentOutOfRangeException>(() => DdsRgbaHalfSurface.Read(memory, (DdsRgbaHalfStorage)0, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => DdsRgbaHalfSurface.Read(memory, Storage(false), 0, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => DdsRgbaHalfSurface.Read(memory, Storage(false), -1, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => DdsRgbaHalfSurface.Read(memory, Storage(false), 63, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            DdsRgbaHalfSurface.Read(memory, 0, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            DdsRgbaHalfSurface.Read(memory, Storage(false), 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            DdsRgbaHalfSurface.Read(memory, Storage(false), -1, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsRgbaHalfSurface.Read(memory, Storage(false), 63, TestContext.Current.CancellationToken));
         using var cancel = new CancellationTokenSource();
         cancel.Cancel();
-        Assert.ThrowsAny<OperationCanceledException>(() => DdsRgbaHalfSurface.Read(memory, Storage(false), cancellationToken: cancel.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            DdsRgbaHalfSurface.Read(memory, Storage(false), cancellationToken: cancel.Token));
         Assert.Equal(reads, owner.ReadCount);
         Assert.False(owner.IsDisposed);
     }
@@ -343,29 +406,54 @@ public sealed class DdsRgbaHalfSurfaceTests
         var memory = owner.Memory;
         using var cancel = new CancellationTokenSource();
         var failure = new IOException("Independent borrowed DDS failure.");
-        owner.WhenRead = () => { if (cancelAccess) cancel.Cancel(); else throw failure; };
+        owner.WhenRead = () =>
+        {
+            if (cancelAccess)
+            {
+                cancel.Cancel();
+            }
+            else
+            {
+                throw failure;
+            }
+        };
         DdsRgbaHalfSurface? published = null;
         if (cancelAccess)
-            Assert.ThrowsAny<OperationCanceledException>(() => published = DdsRgbaHalfSurface.Read(memory, Storage(false), cancellationToken: cancel.Token));
+        {
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                published = DdsRgbaHalfSurface.Read(memory, Storage(false), cancellationToken: cancel.Token));
+        }
         else
-            Assert.Same(failure, Assert.Throws<IOException>(() => published = DdsRgbaHalfSurface.Read(memory, Storage(false), cancellationToken: cancel.Token)));
+        {
+            Assert.Same(failure,
+                Assert.Throws<IOException>(() =>
+                    published = DdsRgbaHalfSurface.Read(memory, Storage(false), cancellationToken: cancel.Token)));
+        }
+
         Assert.Null(published);
         Assert.False(owner.IsDisposed);
         Assert.Equal(original, source);
     }
 
     /// <summary>Returns caller-established storage identity, independent of header parsing.</summary>
-    private static DdsRgbaHalfStorage Storage(bool legacy) => legacy
-        ? DdsRgbaHalfStorage.LegacyD3D9A16B16G16R16F : DdsRgbaHalfStorage.DxgiR16G16B16A16Float;
+    private static DdsRgbaHalfStorage Storage(bool legacy)
+    {
+        return legacy
+            ? DdsRgbaHalfStorage.LegacyD3D9A16B16G16R16F
+            : DdsRgbaHalfStorage.DxgiR16G16B16A16Float;
+    }
 
     /// <summary>Original source words from the independently authored retained 4x2 HALF fixture.</summary>
-    private static ushort[] LiteralWords() =>
-    [
-        0xc000, 0x0000, 0x3800, 0x3c00, 0x3c01, 0x4400, 0x7bff, 0x3400,
-        0x0001, 0x0400, 0x8000, 0x0000, 0xb800, 0x4c00, 0x4000, 0x3a00,
-        0x3c00, 0x3800, 0x3400, 0x3000, 0x4200, 0xbc00, 0x4400, 0x3c00,
-        0x0000, 0x8001, 0x0401, 0x3800, 0x3555, 0x3c00, 0xc400, 0x0000
-    ];
+    private static ushort[] LiteralWords()
+    {
+        return
+        [
+            0xc000, 0x0000, 0x3800, 0x3c00, 0x3c01, 0x4400, 0x7bff, 0x3400,
+            0x0001, 0x0400, 0x8000, 0x0000, 0xb800, 0x4c00, 0x4000, 0x3a00,
+            0x3c00, 0x3800, 0x3400, 0x3000, 0x4200, 0xbc00, 0x4400, 0x3c00,
+            0x0000, 0x8001, 0x0401, 0x3800, 0x3555, 0x3c00, 0xc400, 0x0000
+        ];
+    }
 
     /// <summary>Builds small literal DDS declarations from the public wire offsets, without calling a production helper.</summary>
     private static byte[] Fixture(bool legacy = false, int width = 4, int height = 2, uint alpha = 1)
@@ -373,17 +461,34 @@ public sealed class DdsRgbaHalfSurfaceTests
         var offset = legacy ? 128 : 148;
         var bytes = new byte[offset + width * height * 8];
         "DDS "u8.CopyTo(bytes);
-        Put(bytes, 4, 124); Put(bytes, 8, 0x100f); Put(bytes, 12, (uint)height); Put(bytes, 16, (uint)width);
-        Put(bytes, 20, (uint)width * 8); Put(bytes, 28, 1); Put(bytes, 76, 32); Put(bytes, 80, 4); Put(bytes, 108, 0x1000);
-        if (legacy) Put(bytes, 84, 113);
+        Put(bytes, 4, 124);
+        Put(bytes, 8, 0x100f);
+        Put(bytes, 12, (uint)height);
+        Put(bytes, 16, (uint)width);
+        Put(bytes, 20, (uint)width * 8);
+        Put(bytes, 28, 1);
+        Put(bytes, 76, 32);
+        Put(bytes, 80, 4);
+        Put(bytes, 108, 0x1000);
+        if (legacy)
+        {
+            Put(bytes, 84, 113);
+        }
         else
         {
             "DX10"u8.CopyTo(bytes.AsSpan(84));
-            Put(bytes, 128, 10); Put(bytes, 132, 3); Put(bytes, 140, 1); Put(bytes, 144, alpha);
+            Put(bytes, 128, 10);
+            Put(bytes, 132, 3);
+            Put(bytes, 140, 1);
+            Put(bytes, 144, alpha);
         }
+
         var words = LiteralWords();
         for (var index = 0; index < width * height * 4; index++)
+        {
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(offset + index * 2), words[index % words.Length]);
+        }
+
         return bytes;
     }
 
@@ -393,7 +498,10 @@ public sealed class DdsRgbaHalfSurfaceTests
         var bytes = new byte[headerLength + payloadLength];
         original.AsSpan(0, headerLength).CopyTo(bytes);
         for (var index = 0; index < payloadLength; index++)
+        {
             bytes[headerLength + index] = original[headerLength + index % (original.Length - headerLength)];
+        }
+
         return bytes;
     }
 
@@ -402,10 +510,16 @@ public sealed class DdsRgbaHalfSurfaceTests
     {
         var result = new ushort[bytes.Length / 2];
         for (var index = 0; index < result.Length; index++)
+        {
             result[index] = BinaryPrimitives.ReadUInt16LittleEndian(bytes[(index * 2)..]);
+        }
+
         return result;
     }
 
     /// <summary>Writes one explicitly supplied fixture header word at an independently declared wire offset.</summary>
-    private static void Put(Span<byte> bytes, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes[offset..], value);
+    private static void Put(Span<byte> bytes, int offset, uint value)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes[offset..], value);
+    }
 }

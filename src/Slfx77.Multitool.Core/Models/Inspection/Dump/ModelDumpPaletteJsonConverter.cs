@@ -38,8 +38,15 @@ internal sealed class ModelDumpPaletteJsonConverter : JsonConverter<ScenePalette
         writer.WriteNumber("originalByteLength", value.OriginalByteLength);
         session.WriteStringProperty(writer, "originalSha256", value.OriginalSha256);
         writer.WritePropertyName("originalContent");
-        if (value.HasOriginalContent) session.WriteBytes(writer, value.OriginalContent);
-        else writer.WriteNullValue();
+        if (value.HasOriginalContent)
+        {
+            session.WriteBytes(writer, value.OriginalContent);
+        }
+        else
+        {
+            writer.WriteNullValue();
+        }
+
         writer.WriteEndObject();
         session.Check(writer);
     }

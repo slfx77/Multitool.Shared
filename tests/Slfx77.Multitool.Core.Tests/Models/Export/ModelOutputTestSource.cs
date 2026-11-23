@@ -48,7 +48,9 @@ internal sealed class ModelOutputTestSource : IAssetSource
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (AssetPath.IsWithin(reference.Path, prefix ?? "", PathComparer))
+            {
                 yield return new AssetEntry(reference, payload.Length);
+            }
         }
 
         await Task.CompletedTask;
@@ -63,7 +65,11 @@ internal sealed class ModelOutputTestSource : IAssetSource
         ObjectDisposedException.ThrowIf(_disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
         Opened.Add(reference);
-        if (OpenFailure?.Invoke(reference) is { } failure) throw failure;
+        if (OpenFailure?.Invoke(reference) is { } failure)
+        {
+            throw failure;
+        }
+
         var stream = new ModelOutputTestStream(_payloads[reference], OnRead, OnStreamDisposed);
         return ValueTask.FromResult<Stream>(stream);
     }
@@ -72,7 +78,11 @@ internal sealed class ModelOutputTestSource : IAssetSource
     /// <returns>Immediate fixture cleanup completion.</returns>
     public ValueTask DisposeAsync()
     {
-        if (_disposed) return ValueTask.CompletedTask;
+        if (_disposed)
+        {
+            return ValueTask.CompletedTask;
+        }
+
         _disposed = true;
         SourceDisposals++;
         Events.Add("source");

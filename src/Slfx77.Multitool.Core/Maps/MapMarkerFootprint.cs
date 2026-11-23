@@ -17,12 +17,31 @@ public readonly record struct MapMarkerFootprint
     /// <exception cref="ArgumentOutOfRangeException">An edge is non-finite, the edges are reversed or both extents are zero.</exception>
     public MapMarkerFootprint(double left, double top, double right, double bottom)
     {
-        if (!double.IsFinite(left)) throw new ArgumentOutOfRangeException(nameof(left));
-        if (!double.IsFinite(top)) throw new ArgumentOutOfRangeException(nameof(top));
-        if (right < left || !double.IsFinite(right - left)) throw new ArgumentOutOfRangeException(nameof(right));
-        if (bottom < top || !double.IsFinite(bottom - top)) throw new ArgumentOutOfRangeException(nameof(bottom));
+        if (!double.IsFinite(left))
+        {
+            throw new ArgumentOutOfRangeException(nameof(left));
+        }
+
+        if (!double.IsFinite(top))
+        {
+            throw new ArgumentOutOfRangeException(nameof(top));
+        }
+
+        if (right < left || !double.IsFinite(right - left))
+        {
+            throw new ArgumentOutOfRangeException(nameof(right));
+        }
+
+        if (bottom < top || !double.IsFinite(bottom - top))
+        {
+            throw new ArgumentOutOfRangeException(nameof(bottom));
+        }
+
         if (right - left <= 0 && bottom - top <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(right), "A marker footprint needs a positive extent.");
+        }
+
         Left = left;
         Top = top;
         Right = right;

@@ -22,7 +22,8 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>Failed sibling intervals share one native resampling pass instead of repeatedly restarting after each point.</summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored Float32 endpoints identify singleton probes and the two missing dyadic keys.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification = "Exact stored Float32 endpoints identify singleton probes and the two missing dyadic keys.")]
     public void FailedSiblingPointsAreResampledInOneBatch()
     {
         var token = TestContext.Current.CancellationToken;
@@ -36,15 +37,30 @@ public sealed class BlendNativeHierarchyRefinementTests
         var probes = new HashSet<float>();
         var result = owner.AnalyzeRefined((index, first, last, _) =>
         {
-            if (index is null || attempts > 1) return true;
-            if (!first.Equals(last)) return false;
+            if (index is null || attempts > 1)
+            {
+                return true;
+            }
+
+            if (!first.Equals(last))
+            {
+                return false;
+            }
+
             if (first.Equals(.25f) || first.Equals(.75f))
             {
                 probes.Add(first);
                 return false;
             }
+
             return true;
-        }, index => { if (index == 0) attempts++; }, token);
+        }, index =>
+        {
+            if (index == 0)
+            {
+                attempts++;
+            }
+        }, token);
         Assert.Equal(2, attempts);
         Assert.Equal(2, probes.Count);
         Assert.Equal(1, preparation.NativeRevision);
@@ -55,9 +71,13 @@ public sealed class BlendNativeHierarchyRefinementTests
         result.RequireCurrentPreparation(preparation);
     }
 
-    /// <summary>Native-key retries reuse one complete source proof while rebuilding destination evidence and smaller source windows.</summary>
+    /// <summary>
+    ///     Native-key retries reuse one complete source proof while rebuilding destination evidence and smaller source
+    ///     windows.
+    /// </summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact dyadic endpoints identify the whole clip and the missing source sample being refined.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification = "Exact dyadic endpoints identify the whole clip and the missing source sample being refined.")]
     public void NativeRefinementRetainsOnlyWholePhaseSourceEnclosure()
     {
         var token = TestContext.Current.CancellationToken;
@@ -78,15 +98,18 @@ public sealed class BlendNativeHierarchyRefinementTests
             {
                 return true;
             }
+
             if (first == 0 && last == 1)
             {
                 wholeWindows.Add(window);
                 return false;
             }
+
             if (first == .5f && last == 1)
             {
                 return false;
             }
+
             if (first == .75f && last == .75f)
             {
                 probes.Add(window);
@@ -95,8 +118,10 @@ public sealed class BlendNativeHierarchyRefinementTests
                     Assert.True(Outside(window.Hierarchy[0].DestinationRuntimeWorld, pose.WorldMatrices.Span[0]));
                     return false;
                 }
+
                 Contains(window.Hierarchy[0].DestinationRuntimeWorld, pose.WorldMatrices.Span[0]);
             }
+
             return true;
         }, index =>
         {
@@ -125,13 +150,16 @@ public sealed class BlendNativeHierarchyRefinementTests
             {
                 Assert.NotSame(wholeWindows[0].SourcePose, window.SourcePose);
             }
+
             return true;
         }, static _ => { }, token);
     }
 
     /// <summary>Useful native keys are applied before an expensive sibling can consume the remaining scene allowance.</summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact dyadic endpoints select the missing key and the sibling whose callback charges actual work.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification =
+            "Exact dyadic endpoints select the missing key and the sibling whose callback charges actual work.")]
     public void PendingNativeKeyRestartsBeforeExpensiveSiblingTraversalExhaustsWork()
     {
         var token = TestContext.Current.CancellationToken;
@@ -150,7 +178,11 @@ public sealed class BlendNativeHierarchyRefinementTests
         {
             if (index == 0 && attempts == 1)
             {
-                if (first == .375f && last == .375f) return false;
+                if (first == .375f && last == .375f)
+                {
+                    return false;
+                }
+
                 if (first != last)
                 {
                     if (first >= .5f)
@@ -159,11 +191,23 @@ public sealed class BlendNativeHierarchyRefinementTests
                         owner.ChargeWork(65_536);
                         expensiveWindows++;
                     }
-                    if (first != 0 || last != .25f) return false;
+
+                    if (first != 0 || last != .25f)
+                    {
+                        return false;
+                    }
                 }
             }
-            else if (index == 0 && (double)last - first > .125) return false;
-            if (index is null || first != last) covering[index ?? -1].Add(window);
+            else if (index == 0 && (double)last - first > .125)
+            {
+                return false;
+            }
+
+            if (index is null || first != last)
+            {
+                covering[index ?? -1].Add(window);
+            }
+
             return true;
         }, index =>
         {
@@ -178,6 +222,7 @@ public sealed class BlendNativeHierarchyRefinementTests
                     Assert.Contains(.375f, preparation.GetGranny2(curve, token).Samples.Times);
                 }
             }
+
             covering[index ?? -1] = [];
         }, token);
 
@@ -194,9 +239,16 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.Equal(0, finalWindows[0].SourcePose.StartSeconds);
         Assert.Equal(1, finalWindows[^1].SourcePose.StopSeconds);
         for (var index = 1; index < finalWindows.Length; index++)
+        {
             Assert.Equal(finalWindows[index - 1].SourcePose.StopSeconds, finalWindows[index].SourcePose.StartSeconds);
+        }
+
         var maxima = new double[source.Nodes.Count];
-        foreach (var window in covering.Values.SelectMany(static windows => windows)) Include(maxima, window);
+        foreach (var window in covering.Values.SelectMany(static windows => windows))
+        {
+            Include(maxima, window);
+        }
+
         Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
 
         var refined = preparation.GetGranny2(curve, token);
@@ -213,7 +265,9 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>A large collection of cheap sibling failures restarts at sixty-four keys without waiting for all siblings.</summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact dyadic singleton keys distinguish internal subdivision points from failed leaf midpoints.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification =
+            "Exact dyadic singleton keys distinguish internal subdivision points from failed leaf midpoints.")]
     public void PendingNativeKeysRestartAtBoundedSiblingBatch()
     {
         var token = TestContext.Current.CancellationToken;
@@ -227,14 +281,36 @@ public sealed class BlendNativeHierarchyRefinementTests
         long lastRequestedAtWork = 0;
         var result = owner.AnalyzeRefined((index, first, last, _) =>
         {
-            if (index is null || attempts > 1) return true;
-            if (first != last) return false;
-            if (((int)(first * 256) & 1) == 0) return true;
-            if (requested.Count == 0) firstRequestedAtWork = owner.WorkItems;
+            if (index is null || attempts > 1)
+            {
+                return true;
+            }
+
+            if (first != last)
+            {
+                return false;
+            }
+
+            if (((int)(first * 256) & 1) == 0)
+            {
+                return true;
+            }
+
+            if (requested.Count == 0)
+            {
+                firstRequestedAtWork = owner.WorkItems;
+            }
+
             requested.Add(first);
             lastRequestedAtWork = owner.WorkItems;
             return false;
-        }, index => { if (index == 0) attempts++; }, token);
+        }, index =>
+        {
+            if (index == 0)
+            {
+                attempts++;
+            }
+        }, token);
 
         Assert.Equal(2, attempts);
         Assert.Equal(64, requested.Count);
@@ -255,11 +331,13 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>A failed interior native sample restarts its complete original clip and discards provisional covering windows.</summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored Float32 keys identify singleton probes and the deterministic dyadic subdivision windows.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification =
+            "Exact stored Float32 keys identify singleton probes and the deterministic dyadic subdivision windows.")]
     public void NativeRefinementRestartsCompleteClipAndRetainsExactPackageKeys()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Document(includeOtherClips: true);
+        var source = Document(true);
         var (owner, evaluator, preparation) = Prepare(source);
         var curve = Assert.Single(BlendAnimationCurves.Enumerate(source.Animations[0]));
         var original = preparation.GetGranny2(curve, token);
@@ -289,23 +367,41 @@ public sealed class BlendNativeHierarchyRefinementTests
                         Assert.True(Outside(before, pose.WorldMatrices.Span[0]));
                         return false;
                     }
-                    if (first != last && (first != 0 || last != .5f)) return false;
+
+                    if (first != last && (first != 0 || last != .5f))
+                    {
+                        return false;
+                    }
                 }
-                else if ((double)last - first > .125) return false;
+                else if ((double)last - first > .125)
+                {
+                    return false;
+                }
             }
-            else if (index == 2 && (double)last - first > .125) return false;
+            else if (index == 2 && (double)last - first > .125)
+            {
+                return false;
+            }
+
             // Singleton midpoint probes are diagnostics, not covering windows or aggregate evidence.
             if (first != last || index is null || source.Animations[index.Value].DurationSeconds == 0)
             {
                 covering[index ?? -1].Add(window);
-                if (index == 0 && clipAttempt == 1) Include(discarded, window);
+                if (index == 0 && clipAttempt == 1)
+                {
+                    Include(discarded, window);
+                }
             }
+
             return true;
         }, index =>
         {
             attempts.Add(index);
             covering[index ?? -1] = [];
-            if (index == 0) clipAttempt++;
+            if (index == 0)
+            {
+                clipAttempt++;
+            }
         }, token);
 
         Assert.True(failedProbe);
@@ -318,9 +414,16 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.Equal(0, finalClip[0].SourcePose.StartSeconds);
         Assert.Equal(1, finalClip[^1].SourcePose.StopSeconds);
         for (var index = 1; index < finalClip.Length; index++)
+        {
             Assert.Equal(finalClip[index - 1].SourcePose.StopSeconds, finalClip[index].SourcePose.StartSeconds);
+        }
+
         var maxima = new double[source.Nodes.Count];
-        foreach (var window in covering.Values.SelectMany(static windows => windows)) Include(maxima, window);
+        foreach (var window in covering.Values.SelectMany(static windows => windows))
+        {
+            Include(maxima, window);
+        }
+
         Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
         Assert.Contains(Enumerable.Range(0, discarded.Length), node => discarded[node] > maxima[node]);
         Assert.All(source.Animations, static clip => Assert.Equal("same", clip.Name));
@@ -353,9 +456,14 @@ public sealed class BlendNativeHierarchyRefinementTests
         result.RequireCurrentPreparation(preparation);
     }
 
-    /// <summary>Refining a later alias of an original clip rebuilds earlier evidence against the same final retained candidate.</summary>
+    /// <summary>
+    ///     Refining a later alias of an original clip rebuilds earlier evidence against the same final retained
+    ///     candidate.
+    /// </summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored Float32 endpoints identify singleton probes and the missing .75-second native key.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification =
+            "Exact stored Float32 endpoints identify singleton probes and the missing .75-second native key.")]
     public void LaterAliasedClipRefinementRebuildsTheCompletePhaseAggregate()
     {
         var token = TestContext.Current.CancellationToken;
@@ -385,33 +493,52 @@ public sealed class BlendNativeHierarchyRefinementTests
                     failedProbe = true;
                     return false;
                 }
-                if (!first.Equals(last) && (!first.Equals(0f) || !last.Equals(.5f))) return false;
+
+                if (!first.Equals(last) && (!first.Equals(0f) || !last.Equals(.5f)))
+                {
+                    return false;
+                }
             }
             else if (index is not null && preparation.NativeRevision != 0 && (double)last - first > .125)
+            {
                 return false;
+            }
+
             if (index is null || !first.Equals(last))
             {
                 covering[index ?? -1].Add(window);
-                if (index == 0 && preparation.NativeRevision == 0) Include(discarded, window);
+                if (index == 0 && preparation.NativeRevision == 0)
+                {
+                    Include(discarded, window);
+                }
             }
+
             return true;
         }, index =>
         {
             attempts.Add(index);
             covering[index ?? -1] = [];
-            if (index == 0) firstClipRevisions.Add(preparation.NativeRevision);
+            if (index == 0)
+            {
+                firstClipRevisions.Add(preparation.NativeRevision);
+            }
         }, token);
 
         Assert.True(failedProbe);
         Assert.Equal(AliasedAttemptIndices, attempts);
-        Assert.Collection(firstClipRevisions, revision => Assert.Equal(0, revision), revision => Assert.Equal(1, revision));
+        Assert.Collection(firstClipRevisions, revision => Assert.Equal(0, revision),
+            revision => Assert.Equal(1, revision));
         Assert.Equal(3, result.PhaseCount);
         Assert.Single(covering[-1]);
         Assert.Equal(10, covering[0].Count);
         Assert.Equal(10, covering[1].Count);
         Assert.Equal(21, result.AcceptedWindowCount);
         var maxima = new double[source.Nodes.Count];
-        foreach (var window in covering.Values.SelectMany(static windows => windows)) Include(maxima, window);
+        foreach (var window in covering.Values.SelectMany(static windows => windows))
+        {
+            Include(maxima, window);
+        }
+
         Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
         Assert.Contains(Enumerable.Range(0, discarded.Length), node => discarded[node] > maxima[node]);
         var final = preparation.GetGranny2(firstCurve, token);
@@ -452,7 +579,8 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>Rejecting the same exact source key after a retry refuses without endlessly replacing identical controls.</summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Identical stored Float32 endpoints define an exact singleton probe.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification = "Identical stored Float32 endpoints define an exact singleton probe.")]
     public void ExistingNativeKeyRefusalStopsAfterOneCompleteRetry()
     {
         var token = TestContext.Current.CancellationToken;
@@ -462,16 +590,28 @@ public sealed class BlendNativeHierarchyRefinementTests
         var attempts = 0;
         var singletonCalls = 0;
         BlendNativeHierarchyResult? published = null;
-        var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined((index, first, last, _) =>
-        {
-            if (index is null) return true;
-            if (first == last)
+        var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined(
+            (index, first, last, _) =>
             {
-                singletonCalls++;
-                Assert.Equal(.5f, first);
-            }
-            return false;
-        }, index => { if (index == 0) attempts++; }, token));
+                if (index is null)
+                {
+                    return true;
+                }
+
+                if (first == last)
+                {
+                    singletonCalls++;
+                    Assert.Equal(.5f, first);
+                }
+
+                return false;
+            }, index =>
+            {
+                if (index == 0)
+                {
+                    attempts++;
+                }
+            }, token));
 
         Assert.Null(published);
         Assert.Equal(2, attempts);
@@ -479,7 +619,8 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.Equal(1, preparation.NativeRevision);
         Assert.Contains(.5f, preparation.GetGranny2(curve, token).Samples.Times);
         Assert.Equal(0, Assert.IsType<int>(failure.Data[BlendNativeHierarchyPreparation.RefinementPhaseDataKey]));
-        Assert.Equal(BitConverter.SingleToInt32Bits(.5f), Assert.IsType<int>(failure.Data[BlendNativeHierarchyPreparation.RefinementTimeBitsDataKey]));
+        Assert.Equal(BitConverter.SingleToInt32Bits(.5f),
+            Assert.IsType<int>(failure.Data[BlendNativeHierarchyPreparation.RefinementTimeBitsDataKey]));
         Assert.True(owner.WorkItems > 0);
     }
 
@@ -491,7 +632,7 @@ public sealed class BlendNativeHierarchyRefinementTests
     public void RestAndAbsentTrackRefusalsCannotInventNativeCandidates(bool rejectRest)
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, _, preparation) = Prepare(Document(includeOtherClips: true));
+        var (owner, _, preparation) = Prepare(Document(true));
         var attempts = new List<int?>();
         BlendNativeHierarchyResult? published = null;
         Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined(
@@ -499,7 +640,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.Null(published);
         Assert.Equal(0, preparation.NativeRevision);
         Assert.Equal(rejectRest ? 1 : 3, attempts.Count);
-        Assert.Equal(rejectRest ? (int?)null : 1, attempts[^1]);
+        Assert.Equal(rejectRest ? null : 1, attempts[^1]);
     }
 
     /// <summary>Caller exceptions at a diagnostic probe retain identity and cannot become native refinement requests.</summary>
@@ -508,7 +649,8 @@ public sealed class BlendNativeHierarchyRefinementTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
-    [SuppressMessage("Sonar", "S1244", Justification = "Identical stored Float32 endpoints define the exact singleton where the caller must fail.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification = "Identical stored Float32 endpoints define the exact singleton where the caller must fail.")]
     public void CallbackFailuresPublishNothingAndPreserveSpentWork(int failureKind)
     {
         var token = TestContext.Current.CancellationToken;
@@ -523,9 +665,19 @@ public sealed class BlendNativeHierarchyRefinementTests
         BlendNativeHierarchyResult? published = null;
         Assert.Same(failure, Record.Exception(() => published = owner.AnalyzeRefined((index, first, last, _) =>
         {
-            if (index is null) return true;
+            if (index is null)
+            {
+                return true;
+            }
+
             return first == last ? throw failure : false;
-        }, index => { if (index == 0) attempts++; }, token)));
+        }, index =>
+        {
+            if (index == 0)
+            {
+                attempts++;
+            }
+        }, token)));
         Assert.Null(published);
         Assert.Equal(1, attempts);
         Assert.Equal(0, preparation.NativeRevision);
@@ -547,11 +699,22 @@ public sealed class BlendNativeHierarchyRefinementTests
         var (owner, _, preparation) = Prepare(Document());
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         BlendNativeHierarchyResult? published = null;
-        var exception = Assert.Throws<OperationCanceledException>(() => published = owner.AnalyzeRefined((index, _, _, _) =>
-        {
-            if (!cancelAtBegin && index == 0) cancellation.Cancel();
-            return true;
-        }, index => { if (cancelAtBegin && index == 0) cancellation.Cancel(); }, cancellation.Token));
+        var exception = Assert.Throws<OperationCanceledException>(() => published = owner.AnalyzeRefined(
+            (index, _, _, _) =>
+            {
+                if (!cancelAtBegin && index == 0)
+                {
+                    cancellation.Cancel();
+                }
+
+                return true;
+            }, index =>
+            {
+                if (cancelAtBegin && index == 0)
+                {
+                    cancellation.Cancel();
+                }
+            }, cancellation.Token));
         Assert.Equal(cancellation.Token, exception.CancellationToken);
         Assert.Null(published);
         Assert.Equal(0, preparation.NativeRevision);
@@ -574,7 +737,10 @@ public sealed class BlendNativeHierarchyRefinementTests
             static (_, _, _, _) => true, index =>
             {
                 attempts++;
-                if (index == 0) throw failure;
+                if (index == 0)
+                {
+                    throw failure;
+                }
             }, token)));
         Assert.Null(published);
         Assert.Equal(2, attempts);
@@ -587,7 +753,9 @@ public sealed class BlendNativeHierarchyRefinementTests
 
     /// <summary>A shared work refusal during native refinement is terminal and cannot be reset by a fresh analysis call.</summary>
     [Fact]
-    [SuppressMessage("Sonar", "S1244", Justification = "Identical stored Float32 endpoints identify the exact singleton where the persistent work budget is exhausted.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification =
+            "Identical stored Float32 endpoints identify the exact singleton where the persistent work budget is exhausted.")]
     public void NativeRefinementWorkFailureRetainsCandidateAndExhaustedBudget()
     {
         var token = TestContext.Current.CancellationToken;
@@ -597,15 +765,27 @@ public sealed class BlendNativeHierarchyRefinementTests
         var original = preparation.GetGranny2(curve, token);
         var attempts = 0;
         BlendNativeHierarchyResult? published = null;
-        var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined((index, first, last, _) =>
-        {
-            if (index is null) return true;
-            if (first == last)
+        var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined(
+            (index, first, last, _) =>
             {
-                owner.ChargeWork(checked((int)(MaximumWork - owner.WorkItems)));
-            }
-            return false;
-        }, index => { if (index == 0) attempts++; }, token));
+                if (index is null)
+                {
+                    return true;
+                }
+
+                if (first == last)
+                {
+                    owner.ChargeWork(checked((int)(MaximumWork - owner.WorkItems)));
+                }
+
+                return false;
+            }, index =>
+            {
+                if (index == 0)
+                {
+                    attempts++;
+                }
+            }, token));
 
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
         Assert.Null(published);
@@ -622,17 +802,22 @@ public sealed class BlendNativeHierarchyRefinementTests
     /// <summary>Creates one persistent coordinator and an independently reusable source evaluator.</summary>
     /// <param name="source">The original immutable clip and hierarchy owner.</param>
     /// <returns>The coordinator, evaluator and exact package preparation cache.</returns>
-    private static (BlendNativeHierarchyPreparation Owner, ScenePoseEvaluator Evaluator, BlendGrannySrtPreparation Preparation)
+    private static (BlendNativeHierarchyPreparation Owner, ScenePoseEvaluator Evaluator, BlendGrannySrtPreparation
+        Preparation)
         Prepare(ModelDocument source)
     {
         var token = TestContext.Current.CancellationToken;
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var layout = BlendNativeHierarchyLayout.Create(source, RootNode, token);
         var preparation = new BlendGrannySrtPreparation();
-        return (BlendNativeHierarchyPreparation.Create(evaluator, layout, preparation, 1, token), evaluator, preparation);
+        return (BlendNativeHierarchyPreparation.Create(evaluator, layout, preparation, 1, token), evaluator,
+            preparation);
     }
 
-    /// <summary>Creates a nonlinear native rotation with a real descendant and optionally distinct duplicate-named clip contexts.</summary>
+    /// <summary>
+    ///     Creates a nonlinear native rotation with a real descendant and optionally distinct duplicate-named clip
+    ///     contexts.
+    /// </summary>
     /// <param name="includeOtherClips">Adds absent-track, different-clock and zero-duration original clips.</param>
     /// <param name="duplicateReference">Uses the exact active clip twice at distinct original indices instead of other clips.</param>
     /// <returns>A source-only hierarchy whose native matrix interpolation differs at interior times.</returns>
@@ -645,16 +830,26 @@ public sealed class BlendNativeHierarchyRefinementTests
         var track = new SceneMatrixTrack(0, native);
         var active = new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 1);
         SceneAnimation[] clips = includeOtherClips
-            ? [active, new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]),
+            ?
+            [
+                active,
+                new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]),
                 new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 1,
                     clock: new SceneAnimationClock(1, 1, 0, 2, SceneAnimationCycle.Clamp)),
-                new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 0)]
+                new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: 0)
+            ]
             : [active];
-        if (duplicateReference) clips = [active, active];
+        if (duplicateReference)
+        {
+            clips = [active, active];
+        }
+
         return new ModelDocument("fixture", "native clip refinement", [new SceneDefinition("scene", [0])],
-            [new SceneNode("same", new SceneGranny2Frame(SceneGrannySrt.Identity,
+        [
+            new SceneNode("same", new SceneGranny2Frame(SceneGrannySrt.Identity,
                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24), [1]),
-                new SceneNode("same", new SceneTrs(new Vector3(3, 5, 7), Quaternion.Identity, Vector3.One))], [], animations: clips);
+            new SceneNode("same", new SceneTrs(new Vector3(3, 5, 7), Quaternion.Identity, Vector3.One))
+        ], [], animations: clips);
     }
 
     /// <summary>Checks source endpoints and midpoint against original evaluation and destination comparison references.</summary>
@@ -669,9 +864,16 @@ public sealed class BlendNativeHierarchyRefinementTests
         {
             var first = window.SourcePose.StartSeconds;
             var last = window.SourcePose.StopSeconds;
-            var seconds = (float)((double)first + ((double)last - first) * sample / 2);
-            if (window.SourcePose.AnimationIndex is { } clip) evaluator.EvaluateClip(pose, clip, seconds, token);
-            else evaluator.EvaluateRest(pose, token);
+            var seconds = (float)(first + ((double)last - first) * sample / 2);
+            if (window.SourcePose.AnimationIndex is { } clip)
+            {
+                evaluator.EvaluateClip(pose, clip, seconds, token);
+            }
+            else
+            {
+                evaluator.EvaluateRest(pose, token);
+            }
+
             for (var node = 0; node < evaluator.Document.Nodes.Count; node++)
             {
                 Contains(window.SourcePose.LocalMatrices[node], pose.LocalMatrices.Span[node]);
@@ -687,7 +889,9 @@ public sealed class BlendNativeHierarchyRefinementTests
     private static void Include(double[] maxima, BlendNativeHierarchyWindow window)
     {
         for (var node = 0; node < maxima.Length; node++)
+        {
             maxima[node] = Math.Max(maxima[node], window.Hierarchy[node].MaximumAbsoluteComponentError);
+        }
     }
 
     /// <summary>Finds an actual source lane excluded by the initial destination-only candidate.</summary>
@@ -699,8 +903,12 @@ public sealed class BlendNativeHierarchyRefinementTests
         for (var lane = 0; lane < 16; lane++)
         {
             var component = bounds.Components[lane];
-            if (actual[lane / 4, lane % 4] < component.Low || actual[lane / 4, lane % 4] > component.High) return true;
+            if (actual[lane / 4, lane % 4] < component.Low || actual[lane / 4, lane % 4] > component.High)
+            {
+                return true;
+            }
         }
+
         return false;
     }
 
@@ -712,7 +920,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         for (var lane = 0; lane < 16; lane++)
         {
             var component = bounds.Components[lane];
-            Assert.InRange((double)actual[lane / 4, lane % 4], component.Low, component.High);
+            Assert.InRange(actual[lane / 4, lane % 4], component.Low, component.High);
         }
     }
 }

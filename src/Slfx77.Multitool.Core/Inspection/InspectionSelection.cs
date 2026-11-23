@@ -47,7 +47,11 @@ public sealed class InspectionSelection
         EnterMutation();
         try
         {
-            if (ReferenceEquals(domain, Domain)) return;
+            if (ReferenceEquals(domain, Domain))
+            {
+                return;
+            }
+
             ClearCore();
             Domain = domain;
         }
@@ -122,24 +126,37 @@ public sealed class InspectionSelection
         try
         {
             ArgumentNullException.ThrowIfNull(query);
-            if (!ReferenceEquals(query, _activeQuery)) return false;
+            if (!ReferenceEquals(query, _activeQuery))
+            {
+                return false;
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             ArgumentNullException.ThrowIfNull(orderedResults);
             if (missBehavior is < InspectionMissBehavior.RetainSelection or > InspectionMissBehavior.ClearSelection)
+            {
                 throw new ArgumentOutOfRangeException(nameof(missBehavior));
+            }
+
             var results = CaptureResults(orderedResults, cancellationToken);
             var currentIndex = -1;
             for (var index = 0; index < results.Length; index++)
+            {
                 if (results[index].Target.Equals(SelectedTarget))
                 {
                     currentIndex = index;
                     break;
                 }
+            }
 
             cancellationToken.ThrowIfCancellationRequested();
             if (results.Length == 0)
             {
-                if (missBehavior == InspectionMissBehavior.ClearSelection) SelectCore(null);
+                if (missBehavior == InspectionMissBehavior.ClearSelection)
+                {
+                    SelectCore(null);
+                }
+
                 CurrentResult = null;
             }
             else
@@ -168,7 +185,10 @@ public sealed class InspectionSelection
         try
         {
             if (target is not null && !ReferenceEquals(target.Domain, Domain))
+            {
                 throw new ArgumentException("The target belongs to another inspection domain.", nameof(target));
+            }
+
             InvalidateCore();
             SelectCore(target);
         }
@@ -187,12 +207,20 @@ public sealed class InspectionSelection
         try
         {
             InvalidateCore();
-            if (HistoryCount == 0) return false;
+            if (HistoryCount == 0)
+            {
+                return false;
+            }
+
             var index = (int)(((long)_historyStart + HistoryCount - 1) % _history.Length);
             SelectedTarget = _history[index];
             _history[index] = null;
             HistoryCount--;
-            if (HistoryCount == 0) _historyStart = 0;
+            if (HistoryCount == 0)
+            {
+                _historyStart = 0;
+            }
+
             return true;
         }
         finally
@@ -225,9 +253,16 @@ public sealed class InspectionSelection
     {
         var count = orderedResults.Count;
         if (count < 0 || count > _maximumResults)
+        {
             throw new ArgumentException("The result count exceeds the inspection budget or is invalid.",
                 nameof(orderedResults));
-        if (count == 0) return [];
+        }
+
+        if (count == 0)
+        {
+            return [];
+        }
+
         var copy = new InspectionResult[count];
         var occurrences = new HashSet<int>(count);
         for (var index = 0; index < count; index++)
@@ -235,11 +270,17 @@ public sealed class InspectionSelection
             cancellationToken.ThrowIfCancellationRequested();
             var result = orderedResults[index];
             if (result is null || !ReferenceEquals(result.Target.Domain, Domain))
+            {
                 throw new ArgumentException("Every result must belong to the exact current domain.",
                     nameof(orderedResults));
+            }
+
             if (!occurrences.Add(result.Target.OccurrenceIndex))
+            {
                 throw new ArgumentException("A result list must contain only one result per selectable target.",
                     nameof(orderedResults));
+            }
+
             copy[index] = result;
         }
 
@@ -250,13 +291,23 @@ public sealed class InspectionSelection
     /// <param name="target">Already validated next target, or null.</param>
     private void SelectCore(InspectionTarget? target)
     {
-        if (SelectedTarget is { } previous && previous.Equals(target)) return;
+        if (SelectedTarget is { } previous && previous.Equals(target))
+        {
+            return;
+        }
+
         if (SelectedTarget is { } prior && _history.Length != 0)
         {
             var index = (int)(((long)_historyStart + HistoryCount) % _history.Length);
             _history[index] = prior;
-            if (HistoryCount < _history.Length) HistoryCount++;
-            else _historyStart = _historyStart == _history.Length - 1 ? 0 : _historyStart + 1;
+            if (HistoryCount < _history.Length)
+            {
+                HistoryCount++;
+            }
+            else
+            {
+                _historyStart = _historyStart == _history.Length - 1 ? 0 : _historyStart + 1;
+            }
         }
 
         SelectedTarget = target;
@@ -283,7 +334,9 @@ public sealed class InspectionSelection
     private void EnterMutation()
     {
         if (Interlocked.CompareExchange(ref _mutating, 1, 0) != 0)
+        {
             throw new InvalidOperationException("Inspection mutations cannot overlap or reenter.");
+        }
     }
 
     /// <summary>Releases mutation admission after either successful publication or failure.</summary>

@@ -17,7 +17,10 @@ public sealed class AudioWaveformCacheKey : IEquatable<AudioWaveformCacheKey>
     public AudioWaveformCacheKey(ReadOnlySpan<byte> identity)
     {
         if (identity.IsEmpty || identity.Length > MaximumIdentityBytes)
+        {
             throw new ArgumentException("Waveform identity must contain between 1 and 65536 bytes.", nameof(identity));
+        }
+
         StorageKey = new DiskCacheKey(identity);
     }
 

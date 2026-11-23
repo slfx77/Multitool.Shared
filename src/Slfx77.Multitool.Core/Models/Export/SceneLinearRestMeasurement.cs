@@ -5,7 +5,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>The measured rest approximation of writing every linear-slot target with its written components.</summary>
 /// <param name="Nodes">One entry per target, ascending by node index; empty when nothing targets a linear slot.</param>
 /// <param name="MaximumDisplacement">
-///     The largest Euclidean distance, in source units, between an exact and a written rest position; zero when unmeasured.
+///     The largest Euclidean distance, in source units, between an exact and a written rest position; zero when
+///     unmeasured.
 /// </param>
 /// <param name="WorstNode">
 ///     The node owning the first largest displacement in ascending node order (a node origin before that node's mesh
@@ -33,9 +34,15 @@ public sealed record SceneLinearRestMeasurement(
     {
         get
         {
-            if (Limitation is not null) return null;
+            if (Limitation is not null)
+            {
+                return null;
+            }
 #pragma warning disable S1244 // An exactly zero displacement is exact at any extent; a tolerance would hide a real one.
-            if (MaximumDisplacement == 0) return 0;
+            if (MaximumDisplacement == 0)
+            {
+                return 0;
+            }
 #pragma warning restore S1244
             return RestExtent > 0 ? MaximumDisplacement / RestExtent : null;
         }

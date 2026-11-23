@@ -10,7 +10,10 @@ namespace Slfx77.Multitool.Media.Tests.Processes;
 /// <summary>Checks live borrowed progress callbacks and input ownership through the existing conversion process owner.</summary>
 public sealed class MediaProcessOwnedProgressTests
 {
-    /// <summary>A blocked progress callback remains sequential while optional input and oversized diagnostics drain completely.</summary>
+    /// <summary>
+    ///     A blocked progress callback remains sequential while optional input and oversized diagnostics drain
+    ///     completely.
+    /// </summary>
     [Fact]
     public async Task LiveProgressBackpressurePreservesAllChunksAndFinalEof()
     {
@@ -38,18 +41,19 @@ public sealed class MediaProcessOwnedProgressTests
             "while (($count = $inputPipe.Read($bytes, 0, $bytes.Length)) -ne 0) { $total += $count }; " +
             "[Console]::Error.Write('|bytes=' + $total + '|final');",
             "printf 'started|' >&2; head -c 2097152 /dev/zero | tr '\\000' x >&2; " +
-            "count=$(wc -c | tr -d '[:space:]'); printf '|bytes=%s|final' \"$count\" >&2"), withInput: true);
+            "count=$(wc -c | tr -d '[:space:]'); printf '|bytes=%s|final' \"$count\" >&2"), true);
         var conversion = MediaProcessRunner.RunOwnedConversionAsync(command,
-            produceStandardInput: async (input, token) =>
+            async (input, token) =>
             {
                 var block = new byte[blockSize];
                 for (var index = 0; index < inputBlocks; index++)
                 {
                     await input.WriteAsync(block, token);
                 }
+
                 producerFinished = true;
             },
-            consumeStandardError: async (chunk, token) =>
+            async (chunk, token) =>
             {
                 Assert.InRange(chunk.Length, 1, 4096);
                 Assert.Equal(0, Interlocked.Exchange(ref activeCallbacks, 1));
@@ -60,6 +64,7 @@ public sealed class MediaProcessOwnedProgressTests
                         entered.TrySetResult();
                         await release.Task.WaitAsync(token);
                     }
+
                     received.Append(chunk.Span);
                 }
                 finally
@@ -67,14 +72,14 @@ public sealed class MediaProcessOwnedProgressTests
                     Volatile.Write(ref activeCallbacks, 0);
                 }
             },
-            completeStandardError: token =>
+            token =>
             {
                 token.ThrowIfCancellationRequested();
                 Assert.Equal(0, Volatile.Read(ref activeCallbacks));
                 Assert.Equal(expected, received.ToString());
                 Interlocked.Increment(ref eofCount);
                 return ValueTask.CompletedTask;
-            }, inputOwner: lease, cancellationToken: cancellation.Token);
+            }, lease, cancellationToken: cancellation.Token);
         try
         {
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(25), TestContext.Current.CancellationToken);
@@ -116,10 +121,10 @@ public sealed class MediaProcessOwnedProgressTests
             "[Console]::OpenStandardInput().CopyTo([IO.Stream]::Null); " +
             "[Console]::Error.Write('input-ended'); [Console]::Error.Flush(); " +
             "[Threading.Thread]::Sleep(600); [Console]::Error.Write('quiet-ended');",
-            "cat >/dev/null; printf input-ended >&2; sleep 0.6; printf quiet-ended >&2"), withInput: true);
+            "cat >/dev/null; printf input-ended >&2; sleep 0.6; printf quiet-ended >&2"), true);
 
         var result = await MediaProcessRunner.RunOwnedConversionAsync(command,
-            produceStandardInput: (_, token) =>
+            (_, token) =>
             {
                 token.ThrowIfCancellationRequested();
                 return Task.CompletedTask;
@@ -132,7 +137,10 @@ public sealed class MediaProcessOwnedProgressTests
         Assert.Equal(1, lease.CompletedReleases);
     }
 
-    /// <summary>Nonzero conversion retains its exit code and final unterminated stderr before the single EOF callback and release.</summary>
+    /// <summary>
+    ///     Nonzero conversion retains its exit code and final unterminated stderr before the single EOF callback and
+    ///     release.
+    /// </summary>
     [Fact]
     public async Task NonzeroExitRetainsFinalProgressAndCompletesEofBeforeRelease()
     {
@@ -169,7 +177,10 @@ public sealed class MediaProcessOwnedProgressTests
         Assert.Equal(1, lease.CompletedReleases);
     }
 
-    /// <summary>A progress failure ends both live fixture processes and keeps failed input cleanup behind the original callback error.</summary>
+    /// <summary>
+    ///     A progress failure ends both live fixture processes and keeps failed input cleanup behind the original
+    ///     callback error.
+    /// </summary>
     [Fact]
     public async Task CallbackFailureRetainsOriginalCauseAndFailedInputOwnerForRetry()
     {
@@ -236,6 +247,7 @@ public sealed class MediaProcessOwnedProgressTests
             {
                 await retirement.DisposeAsync();
             }
+
             await ObserveCleanupAsync(conversion);
         }
     }
@@ -273,7 +285,10 @@ public sealed class MediaProcessOwnedProgressTests
         Assert.Equal(1, lease.CompletedReleases);
     }
 
-    /// <summary>Cancellation drains blocked progress and input callbacks before releasing the exited tree and preserves the caller token.</summary>
+    /// <summary>
+    ///     Cancellation drains blocked progress and input callbacks before releasing the exited tree and preserves the
+    ///     caller token.
+    /// </summary>
     [Fact]
     public async Task CancellationDrainsBorrowedCallbacksBeforeInputRelease()
     {
@@ -293,7 +308,7 @@ public sealed class MediaProcessOwnedProgressTests
         var command = ProgressTree(fixture);
         command.RedirectStandardInput = true;
         var conversion = MediaProcessRunner.RunOwnedConversionAsync(command,
-            produceStandardInput: async (_, token) =>
+            async (_, token) =>
             {
                 producerEntered.TrySetResult();
                 try
@@ -304,7 +319,7 @@ public sealed class MediaProcessOwnedProgressTests
                 {
                     producerRetired = true;
                 }
-            }, consumeStandardError: async (_, token) =>
+            }, async (_, token) =>
             {
                 progressEntered.TrySetResult();
                 try
@@ -315,11 +330,11 @@ public sealed class MediaProcessOwnedProgressTests
                 {
                     progressRetired = true;
                 }
-            }, completeStandardError: _ =>
+            }, _ =>
             {
                 Interlocked.Increment(ref eofCount);
                 return ValueTask.CompletedTask;
-            }, inputOwner: lease, cancellationToken: cancellation.Token);
+            }, lease, cancellationToken: cancellation.Token);
         try
         {
             await progressEntered.Task.WaitAsync(TimeSpan.FromSeconds(25), TestContext.Current.CancellationToken);
@@ -356,7 +371,10 @@ public sealed class MediaProcessOwnedProgressTests
         return command;
     }
 
-    /// <summary>Prepends one trusted progress record to the existing exact-PID tree fixture without replacing its lifetime protocol.</summary>
+    /// <summary>
+    ///     Prepends one trusted progress record to the existing exact-PID tree fixture without replacing its lifetime
+    ///     protocol.
+    /// </summary>
     /// <param name="fixture">The existing owner of both test process handles and readiness signals.</param>
     /// <returns>The same bounded fixture invocation with progress before its original tree setup and wait.</returns>
     private static ProcessStartInfo ProgressTree(MediaProcessFixture fixture)
@@ -373,6 +391,7 @@ public sealed class MediaProcessOwnedProgressTests
         {
             command.ArgumentList[index] = "printf progress >&2; " + command.ArgumentList[index];
         }
+
         return command;
     }
 

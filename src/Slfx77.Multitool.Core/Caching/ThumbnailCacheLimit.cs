@@ -64,7 +64,11 @@ public readonly record struct ThumbnailCacheLimit
         ArgumentOutOfRangeException.ThrowIfNegative(bytes);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes, MaximumBytes);
         if (bytes % StepBytes != 0)
-            throw new ArgumentOutOfRangeException(nameof(bytes), bytes, "A thumbnail cache limit is a multiple of 16 MiB.");
+        {
+            throw new ArgumentOutOfRangeException(nameof(bytes), bytes,
+                "A thumbnail cache limit is a multiple of 16 MiB.");
+        }
+
         return new ThumbnailCacheLimit((int)(bytes / StepBytes));
     }
 
@@ -73,8 +77,16 @@ public readonly record struct ThumbnailCacheLimit
     /// <returns>The nearest limit between Off and 16 GiB; any recorded nonzero limit maps to at least one step.</returns>
     public static ThumbnailCacheLimit Nearest(long bytes)
     {
-        if (bytes <= 0) return Off;
-        if (bytes >= MaximumBytes) return new ThumbnailCacheLimit(MaximumSteps);
+        if (bytes <= 0)
+        {
+            return Off;
+        }
+
+        if (bytes >= MaximumBytes)
+        {
+            return new ThumbnailCacheLimit(MaximumSteps);
+        }
+
         return new ThumbnailCacheLimit((int)Math.Max(1, (bytes + StepBytes / 2) / StepBytes));
     }
 }

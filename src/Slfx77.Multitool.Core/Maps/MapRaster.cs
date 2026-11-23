@@ -18,7 +18,11 @@ public sealed class MapRaster
     {
         ArgumentNullException.ThrowIfNull(image);
         MapValidation.Rectangle(bounds, nameof(bounds));
-        if (image.Pixels.Length > MapLimits.MaximumRasterBytes) throw new ArgumentOutOfRangeException(nameof(image));
+        if (image.Pixels.Length > MapLimits.MaximumRasterBytes)
+        {
+            throw new ArgumentOutOfRangeException(nameof(image));
+        }
+
         Image = image;
         Bounds = bounds;
     }

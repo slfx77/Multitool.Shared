@@ -14,17 +14,29 @@ internal readonly record struct SceneInspectionLocation
     /// <exception cref="ArgumentOutOfRangeException">A coordinate or physical dimension is outside its domain.</exception>
     internal SceneInspectionLocation(Vector2 position, uint width, uint height, double? preferredAspectRatio = null)
     {
-        if (width is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(height));
+        if (width is 0 or > 16384)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
+        if (height is 0 or > 16384)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
         if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) ||
             position.X < 0 || position.X > 1 || position.Y < 0 || position.Y > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(position));
+        }
+
         var framing = SceneViewportFraming.Resolve(width, height, preferredAspectRatio);
         Framing = framing;
         if (!framing.TryNormalize(position, out _))
         {
             throw new ArgumentOutOfRangeException(nameof(position), "The pointer lies outside the scene content.");
         }
+
         Width = (uint)framing.Width;
         Height = (uint)framing.Height;
         X = framing.X;

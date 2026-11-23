@@ -7,8 +7,11 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <param name="readBoundary">Exclusive physical offset after which reads must fail.</param>
 /// <param name="failure">The original exception to throw at the boundary.</param>
 /// <param name="afterRead">Optional callback after a successful physical read.</param>
-internal sealed class ImageFrameBoundaryTestStream(byte[] bytes, long readBoundary = long.MaxValue,
-    IOException? failure = null, Action? afterRead = null) : MemoryStream(bytes, false)
+internal sealed class ImageFrameBoundaryTestStream(
+    byte[] bytes,
+    long readBoundary = long.MaxValue,
+    IOException? failure = null,
+    Action? afterRead = null) : MemoryStream(bytes, false)
 {
     private readonly byte[] _scratch = new byte[64];
 
@@ -34,11 +37,13 @@ internal sealed class ImageFrameBoundaryTestStream(byte[] bytes, long readBounda
         {
             return 0;
         }
+
         if (Position >= readBoundary)
         {
             BlockedReadAttempts++;
             throw failure ?? new IOException("An unselected image payload was read.");
         }
+
         var count = (int)Math.Min(Math.Min(buffer.Length, _scratch.Length), readBoundary - Position);
         var read = base.Read(_scratch, 0, count);
         _scratch.AsSpan(0, read).CopyTo(buffer);
@@ -53,7 +58,10 @@ internal sealed class ImageFrameBoundaryTestStream(byte[] bytes, long readBounda
     /// <param name="offset">Its first writable byte.</param>
     /// <param name="count">The maximum requested byte count.</param>
     /// <returns>The number of permitted bytes copied.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Read(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Observes individual marker reads without bypassing the boundary or callback.</summary>
     /// <returns>The next permitted byte, or minus one at the physical end.</returns>
@@ -79,8 +87,10 @@ internal sealed class ImageFrameBoundaryTestStream(byte[] bytes, long readBounda
     /// <param name="count">The maximum requested byte count.</param>
     /// <param name="cancellationToken">The original read request token.</param>
     /// <returns>Completion of the observed read.</returns>
-    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-        ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        return ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    }
 
     /// <summary>Records disposal attempts before retiring the fixture cursor.</summary>
     /// <param name="disposing">Whether managed resources are being retired.</param>

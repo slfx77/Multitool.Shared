@@ -167,7 +167,10 @@ public sealed class NativeFrameRecorderTests
         Assert.Equal(0x10203040U, Read(initial.Readback));
     }
 
-    /// <summary>Foreign threads and lifetime callbacks cannot reset recording, while published fence diagnostics remain readable.</summary>
+    /// <summary>
+    ///     Foreign threads and lifetime callbacks cannot reset recording, while published fence diagnostics remain
+    ///     readable.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void ThreadAndCallbackReentryAreRejectedWithoutLosingSubmission()
     {
@@ -212,7 +215,10 @@ public sealed class NativeFrameRecorderTests
         Assert.True(recorder.AbortFrame().Aborted);
     }
 
-    /// <summary>A failed retired child retains its prerequisite stage and retries without changing the completed GPU submission.</summary>
+    /// <summary>
+    ///     A failed retired child retains its prerequisite stage and retries without changing the completed GPU
+    ///     submission.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void FenceRetirementRetainsFailedChildrenAndLaterStagesForRetry()
     {
@@ -335,8 +341,14 @@ public sealed class NativeFrameRecorderTests
     private static uint Read(ID3D12Resource readback)
     {
         var values = readback.Map<uint>(0, 1);
-        try { return values[0]; }
-        finally { readback.Unmap(0, new Range(0, 0)); }
+        try
+        {
+            return values[0];
+        }
+        finally
+        {
+            readback.Unmap(0, new Range(0, 0));
+        }
     }
 
     /// <summary>Pairs the recorder-owned staging allocation with a fixture-owned readback destination.</summary>
@@ -355,8 +367,12 @@ public sealed class NativeFrameRecorderTests
         }
     }
 
-    /// <summary>Counts successful native releases and supports a bounded synthetic failure before ownership transfer completes.</summary>
-    private sealed class TrackedResource(ID3D12Resource? resource = null, int failures = 0, Action? callback = null) : IDisposable
+    /// <summary>
+    ///     Counts successful native releases and supports a bounded synthetic failure before ownership transfer
+    ///     completes.
+    /// </summary>
+    private sealed class TrackedResource(ID3D12Resource? resource = null, int failures = 0, Action? callback = null)
+        : IDisposable
     {
         internal ID3D12Resource? Resource { get; } = resource;
         internal int Attempts { get; private set; }
@@ -365,10 +381,17 @@ public sealed class NativeFrameRecorderTests
         /// <summary>Leaves ownership intact on failure and makes later successful disposal idempotent.</summary>
         public void Dispose()
         {
-            if (ReleaseCount != 0) return;
+            if (ReleaseCount != 0)
+            {
+                return;
+            }
+
             Attempts++;
 #pragma warning disable S3877 // Deliberate release failure verifies that the production owner retains resources for retry.
-            if (failures-- > 0) throw new InvalidOperationException("Injected retained-resource release failure.");
+            if (failures-- > 0)
+            {
+                throw new InvalidOperationException("Injected retained-resource release failure.");
+            }
 #pragma warning restore S3877
             callback?.Invoke();
             Resource?.Dispose();
@@ -380,18 +403,22 @@ public sealed class NativeFrameRecorderTests
     private sealed class RecorderFixture : IDisposable
     {
         private static readonly ConcurrentBag<RecorderFixture> Unretired = new();
-        private readonly List<IDisposable> _owned = [];
         private readonly List<QueueGate> _gates = [];
+        private readonly List<IDisposable> _owned = [];
         private bool _disposed;
 
         /// <summary>Creates an explicit WARP device and a shared recorder borrowing its direct queue and fence.</summary>
-        /// <param name="waitTimeoutMilliseconds">Selected native wait policy; test queue gates always have an independent emergency release.</param>
+        /// <param name="waitTimeoutMilliseconds">
+        ///     Selected native wait policy; test queue gates always have an independent
+        ///     emergency release.
+        /// </param>
         internal RecorderFixture(uint waitTimeoutMilliseconds = NativeFenceWaiter.DefaultTimeoutMilliseconds)
         {
             try
             {
                 Device = Own(ShaderPipelineGpuFixture.CreateWarpDevice());
-                Queue = Own(Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct)));
+                Queue = Own(
+                    Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct)));
                 Fence = Own(Device.CreateFence<ID3D12Fence>());
                 Recorder = new NativeFrameRecorder(Device, Queue, Fence, waitTimeoutMilliseconds);
                 Recorder.Initialize();
@@ -408,6 +435,38 @@ public sealed class NativeFrameRecorderTests
         internal ID3D12Fence Fence { get; }
         internal NativeFrameRecorder Recorder { get; }
 
+        /// <summary>Opens every gate before recorder teardown and preserves all dependencies if completion remains uncertain.</summary>
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            try
+            {
+                foreach (var gate in _gates)
+                {
+                    gate.Open();
+                }
+
+                Recorder?.Dispose();
+            }
+            catch
+            {
+                Unretired.Add(this);
+                throw;
+            }
+
+            for (var index = _owned.Count - 1; index >= 0; index--)
+            {
+                _owned[index].Dispose();
+            }
+
+            _owned.Clear();
+        }
+
         /// <summary>Retains test dependencies until the recorder has proved all queue uses retired.</summary>
         internal T Own<T>(T value) where T : IDisposable
         {
@@ -423,8 +482,15 @@ public sealed class NativeFrameRecorderTests
                 ResourceStates.GenericRead)));
             var resource = upload.Resource!;
             var values = resource.Map<uint>(0, 1);
-            try { values[0] = value; }
-            finally { resource.Unmap(0, new Range(0, sizeof(uint))); }
+            try
+            {
+                values[0] = value;
+            }
+            finally
+            {
+                resource.Unmap(0, new Range(0, sizeof(uint)));
+            }
+
             var readback = Own(Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.ReadbackHeapProperties,
                 HeapFlags.None, ResourceDescription.Buffer(sizeof(uint)), ResourceStates.CopyDest));
             return new CopyResources(upload, readback);
@@ -437,36 +503,20 @@ public sealed class NativeFrameRecorderTests
             _gates.Add(gate);
             return gate;
         }
-
-        /// <summary>Opens every gate before recorder teardown and preserves all dependencies if completion remains uncertain.</summary>
-        public void Dispose()
-        {
-            if (_disposed) return;
-            _disposed = true;
-            try
-            {
-                foreach (var gate in _gates) gate.Open();
-                Recorder?.Dispose();
-            }
-            catch
-            {
-                Unretired.Add(this);
-                throw;
-            }
-            for (var index = _owned.Count - 1; index >= 0; index--) _owned[index].Dispose();
-            _owned.Clear();
-        }
     }
 
-    /// <summary>Blocks native queue execution until requested, with a three-second fallback that makes a failed assertion safe.</summary>
+    /// <summary>
+    ///     Blocks native queue execution until requested, with a three-second fallback that makes a failed assertion
+    ///     safe.
+    /// </summary>
     private sealed class QueueGate : IDisposable
     {
         private readonly ID3D12Fence _fence;
         private readonly ManualResetEventSlim _release = new();
         private readonly Thread _worker;
         private int _delayMilliseconds;
-        private int _forced;
         private Exception? _failure;
+        private int _forced;
 
         /// <summary>Starts a dedicated gate release worker before inserting the native wait.</summary>
         internal QueueGate(ID3D12Device device, ID3D12CommandQueue queue)
@@ -477,10 +527,33 @@ public sealed class NativeFrameRecorderTests
             queue.Wait(_fence, 1).CheckError();
         }
 
-        /// <summary>Reports whether the release worker recorded its three-second timeout, independently of native fence completion.</summary>
+        /// <summary>
+        ///     Reports whether the release worker recorded its three-second timeout, independently of native fence
+        ///     completion.
+        /// </summary>
         internal bool ForcedOpen => Volatile.Read(ref _forced) != 0;
+
         /// <summary>Reports whether the native fence's completed value is at least one without waiting for queue work.</summary>
         internal bool IsOpen => _fence.CompletedValue >= 1;
+
+        /// <summary>Joins the worker after queue retirement before releasing its native fence and wait handle.</summary>
+        public void Dispose()
+        {
+            Open();
+#pragma warning disable S3877 // A failed test gate teardown must report failure rather than imply successful GPU retirement.
+            if (!_worker.Join(TimeSpan.FromSeconds(5)))
+            {
+                throw new InvalidOperationException("The bounded native queue gate worker did not stop.");
+            }
+
+            _fence.Dispose();
+            _release.Dispose();
+            if (_failure is not null)
+            {
+                throw new InvalidOperationException("The native queue gate failed.", _failure);
+            }
+#pragma warning restore S3877
+        }
 
         /// <summary>Allows the calling thread to enter its native fence wait before opening this gate.</summary>
         internal void OpenAfterDelay()
@@ -502,25 +575,23 @@ public sealed class NativeFrameRecorderTests
         {
             try
             {
-                if (!_release.Wait(TimeSpan.FromSeconds(3))) Interlocked.Exchange(ref _forced, 1);
+                if (!_release.Wait(TimeSpan.FromSeconds(3)))
+                {
+                    Interlocked.Exchange(ref _forced, 1);
+                }
+
                 var delay = Volatile.Read(ref _delayMilliseconds);
-                if (delay > 0) Thread.Sleep(delay);
+                if (delay > 0)
+                {
+                    Thread.Sleep(delay);
+                }
+
                 _fence.Signal(1);
             }
-            catch (Exception error) { _failure = error; }
-        }
-
-        /// <summary>Joins the worker after queue retirement before releasing its native fence and wait handle.</summary>
-        public void Dispose()
-        {
-            Open();
-#pragma warning disable S3877 // A failed test gate teardown must report failure rather than imply successful GPU retirement.
-            if (!_worker.Join(TimeSpan.FromSeconds(5)))
-                throw new InvalidOperationException("The bounded native queue gate worker did not stop.");
-            _fence.Dispose();
-            _release.Dispose();
-            if (_failure is not null) throw new InvalidOperationException("The native queue gate failed.", _failure);
-#pragma warning restore S3877
+            catch (Exception error)
+            {
+                _failure = error;
+            }
         }
     }
 }

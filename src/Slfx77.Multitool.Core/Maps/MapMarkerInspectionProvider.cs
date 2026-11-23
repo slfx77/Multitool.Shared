@@ -37,8 +37,11 @@ public sealed class MapMarkerInspectionProvider : IInspectionProvider<MapInspect
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(targets);
         if (!ReferenceEquals(targets.Domain, document.Domain))
+        {
             throw new ArgumentException("The element bridge must use the document's exact inspection domain.",
                 nameof(targets));
+        }
+
         Document = document;
         Targets = targets;
         _cellTarget = cellTarget ?? MaterializedCells(targets);
@@ -71,10 +74,16 @@ public sealed class MapMarkerInspectionProvider : IInspectionProvider<MapInspect
         var occurrences = new HashSet<int>();
         foreach (var hit in hits)
         {
-            if (!Targets.TryGetTarget(hit.Marker.Id, out var target)) continue;
+            if (!Targets.TryGetTarget(hit.Marker.Id, out var target))
+            {
+                continue;
+            }
+
             RequireDomain(target);
             if (occurrences.Add(target.OccurrenceIndex))
+            {
                 results.Add(new InspectionResult(target, InspectionHitKind.MapMarker, hit.Distance));
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -93,7 +102,11 @@ public sealed class MapMarkerInspectionProvider : IInspectionProvider<MapInspect
     /// <returns>A resolver over the bridge's cells, or null when the bridge is not materialized.</returns>
     private static Func<MapGridCell, InspectionTarget?>? MaterializedCells(IWorldElementTargets targets)
     {
-        if (targets is not MaterializedMarkerTargets materialized) return null;
+        if (targets is not MaterializedMarkerTargets materialized)
+        {
+            return null;
+        }
+
         return cell => materialized.TryGetCellTarget(cell, out var target) ? target : null;
     }
 
@@ -103,6 +116,8 @@ public sealed class MapMarkerInspectionProvider : IInspectionProvider<MapInspect
     private void RequireDomain(InspectionTarget target)
     {
         if (!ReferenceEquals(target.Domain, Domain))
+        {
             throw new InvalidDataException("A map element bridge returned an occurrence of another domain.");
+        }
     }
 }

@@ -9,8 +9,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// </remarks>
 public sealed class ModelWriterMemoryUsage
 {
-    private long? _minimumAvailableCommitBytes;
-    private long? _requiredAvailableCapacityBytes;
+    private readonly long? _minimumAvailableCommitBytes;
+    private readonly long? _requiredAvailableCapacityBytes;
 
     /// <summary>Retains validated counters from a completed external writer invocation.</summary>
     /// <param name="peakPrivateBytes">Largest sampled private memory of the writer process, or null.</param>
@@ -21,10 +21,26 @@ public sealed class ModelWriterMemoryUsage
     public ModelWriterMemoryUsage(long? peakPrivateBytes, long? peakWorkingSetBytes,
         long? minimumAvailableBytes, long? peakJobBytes)
     {
-        if (peakPrivateBytes < 0) throw new ArgumentOutOfRangeException(nameof(peakPrivateBytes));
-        if (peakWorkingSetBytes < 0) throw new ArgumentOutOfRangeException(nameof(peakWorkingSetBytes));
-        if (minimumAvailableBytes < 0) throw new ArgumentOutOfRangeException(nameof(minimumAvailableBytes));
-        if (peakJobBytes < 0) throw new ArgumentOutOfRangeException(nameof(peakJobBytes));
+        if (peakPrivateBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(peakPrivateBytes));
+        }
+
+        if (peakWorkingSetBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(peakWorkingSetBytes));
+        }
+
+        if (minimumAvailableBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minimumAvailableBytes));
+        }
+
+        if (peakJobBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(peakJobBytes));
+        }
+
         PeakPrivateBytes = peakPrivateBytes;
         PeakWorkingSetBytes = peakWorkingSetBytes;
         MinimumAvailableBytes = minimumAvailableBytes;
@@ -56,7 +72,11 @@ public sealed class ModelWriterMemoryUsage
         get => _minimumAvailableCommitBytes;
         init
         {
-            if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _minimumAvailableCommitBytes = value;
         }
     }
@@ -68,7 +88,11 @@ public sealed class ModelWriterMemoryUsage
         get => _requiredAvailableCapacityBytes;
         init
         {
-            if (value <= 0) throw new ArgumentOutOfRangeException(nameof(value));
+            if (value <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _requiredAvailableCapacityBytes = value;
         }
     }
@@ -78,9 +102,11 @@ public sealed class ModelWriterMemoryUsage
 
     /// <summary>The physical requirement under the retained external-run policy, or null without sufficient evidence.</summary>
     public long? RequiredPhysicalBytes => RequiredAvailableCapacityBytes is { } required
-        ? (LastCapacity ?? AdmissionCapacity)?.GetRequiredPhysicalBytes(required) : null;
+        ? (LastCapacity ?? AdmissionCapacity)?.GetRequiredPhysicalBytes(required)
+        : null;
 
     /// <summary>The Windows current-commit requirement, or null for physical-only or unknown evidence.</summary>
     public long? RequiredCommitBytes => (LastCapacity ?? AdmissionCapacity)?.UsesCommitHeadroom == true
-        ? RequiredAvailableCapacityBytes : null;
+        ? RequiredAvailableCapacityBytes
+        : null;
 }

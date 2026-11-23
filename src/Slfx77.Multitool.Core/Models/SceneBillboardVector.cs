@@ -57,7 +57,10 @@ internal readonly record struct SceneBillboardVector(double X, double Y, double 
     {
         var length = Math.Sqrt(LengthSquared);
         if (!(length > 0) || !double.IsFinite(length))
+        {
             throw new NotSupportedException($"Billboard {meaning} has no finite nonzero direction.");
+        }
+
         return Scale(1 / length);
     }
 

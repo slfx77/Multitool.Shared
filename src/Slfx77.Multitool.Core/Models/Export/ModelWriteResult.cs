@@ -20,8 +20,11 @@ public sealed class ModelWriteResult
             outcome is not (ModelItemOutcome.Converted or ModelItemOutcome.Skipped) ||
             (outcome == ModelItemOutcome.Converted && (bytesWritten <= 0 || fidelity.PendingCount != 0)) ||
             (outcome == ModelItemOutcome.Skipped && (bytesWritten != 0 || string.IsNullOrWhiteSpace(reason))))
+        {
             throw new ArgumentException(
                 "The writer result has an inconsistent output, outcome, byte count or fidelity.", nameof(outcome));
+        }
+
         Outcome = outcome;
         OutputPath = Path.GetFullPath(outputPath);
         BytesWritten = bytesWritten;

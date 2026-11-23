@@ -46,7 +46,10 @@ public sealed class SceneClockCurveBounds
     {
         token.ThrowIfCancellationRequested();
         if ((sphericalRotation || angularRotation) && width != 4)
+        {
             throw new ArgumentException("A rotation requires four components.", nameof(width));
+        }
+
         _curve = new SceneLoweredCurve(times, values, width, interpolation, sphericalRotation, segmentInterpolations);
         _rotation = angularRotation;
         _sphericalRotation = sphericalRotation;
@@ -73,11 +76,21 @@ public sealed class SceneClockCurveBounds
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(sourceMinimum) || !double.IsFinite(sourceMaximum) || sourceMinimum > sourceMaximum ||
             !double.IsFinite(timeError) || timeError < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(timeError),
                 "The source interval and perturbation must be finite and ordered.");
-        if (timeError <= 0 || _curve.Count == 1) return (0, 1, 0);
+        }
+
+        if (timeError <= 0 || _curve.Count == 1)
+        {
+            return (0, 1, 0);
+        }
+
         if (_curve.Interpolation == SceneInterpolation.Step)
+        {
             return (double.PositiveInfinity, 1, _rotation ? double.PositiveInfinity : 0);
+        }
+
         var minimum = Math.BitDecrement(sourceMinimum - timeError);
         var maximum = Math.BitIncrement(sourceMaximum + timeError);
         var speed = 0d;
@@ -91,7 +104,11 @@ public sealed class SceneClockCurveBounds
             token.ThrowIfCancellationRequested();
             var low = Math.Max(minimum, _curve.Time(key));
             var high = Math.Min(maximum, _curve.Time(key + 1));
-            if (!(high > low)) continue;
+            if (!(high > low))
+            {
+                continue;
+            }
+
             var duration = Interval.Exact(_curve.Time(key + 1)) - Interval.Exact(_curve.Time(key));
             if (_rotation && _sphericalRotation && _curve.SegmentInterpolation(key) == SceneInterpolation.Linear)
             {
@@ -103,12 +120,19 @@ public sealed class SceneClockCurveBounds
             var normSquared = Interval.Exact(0);
             for (var component = 0; component < _curve.Width; component++)
             {
-                if ((component & 255) == 0) token.ThrowIfCancellationRequested();
+                if ((component & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 ReadControls(key, component, duration, controls);
                 var componentSpeed = 0d;
                 for (var control = 0; control < 3; control++)
+                {
                     componentSpeed = Math.Max(componentSpeed,
                         ((controls[control + 1] - controls[control]) * Interval.Exact(3) / duration).Magnitude());
+                }
+
                 speed = Math.Max(speed, componentSpeed);
                 derivativeNorm += Interval.Exact(componentSpeed).Square();
                 Restrict(controls, key, duration, low, high, restricted);
@@ -127,7 +151,11 @@ public sealed class SceneClockCurveBounds
             if (_rotation)
             {
                 var lowerNorm = normSquared.Sqrt().Low;
-                if (!(lowerNorm > 0)) return (double.PositiveInfinity, magnitude, double.PositiveInfinity);
+                if (!(lowerNorm > 0))
+                {
+                    return (double.PositiveInfinity, magnitude, double.PositiveInfinity);
+                }
+
                 var rate = Interval.Exact(2) * derivativeNorm.Sqrt() / Interval.Exact(lowerNorm);
                 angularSpeed = Math.Max(angularSpeed, rate.High);
             }
@@ -135,7 +163,11 @@ public sealed class SceneClockCurveBounds
 
         if (_rotation)
         {
-            if (!(angularSpeed > 0)) return (0, magnitude, 0);
+            if (!(angularSpeed > 0))
+            {
+                return (0, magnitude, 0);
+            }
+
             var degrees = Interval.Exact(angularSpeed) * Interval.Exact(timeError) * Interval.Exact(180) /
                           Interval.Exact(Math.BitDecrement(Math.PI));
             return (0, magnitude, Math.Min(180, degrees.High));
@@ -171,7 +203,11 @@ public sealed class SceneClockCurveBounds
         var alignedDotLow = sampledDot < 0 ? -dot.High : dot.Low;
         var squaredLower =
             Math.BitDecrement(Math.Min(firstSquared.Low, secondSquared.Low) / 2 + Math.Min(0, alignedDotLow));
-        if (!(squaredLower > 0)) return double.PositiveInfinity;
+        if (!(squaredLower > 0))
+        {
+            return double.PositiveInfinity;
+        }
+
         // For q = f*a + g*b, the normalized speed is |a wedge b| * |f*g' - g*f'| / |q|^2.
         // Spherical weights have Wronskian theta/sin(theta) <= pi/2 on the shortest arc;
         // linear weights have Wronskian one. Computing the six minors avoids subtracting nearly
@@ -235,7 +271,11 @@ public sealed class SceneClockCurveBounds
 
         // Reverse the left curve and keep its prefix. Reversing the controls again is immaterial for hull bounds.
         Span<Interval> reversed = stackalloc Interval[4];
-        for (var index = 0; index < 4; index++) reversed[index] = left[3 - index];
+        for (var index = 0; index < 4; index++)
+        {
+            reversed[index] = left[3 - index];
+        }
+
         var fraction = (Interval.Exact(high) - Interval.Exact(low)) / (Interval.Exact(high) - origin);
         SplitLeft(reversed, fraction, destination);
     }

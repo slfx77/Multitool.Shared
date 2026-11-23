@@ -31,17 +31,17 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
     /// <summary>The current controller subscription count.</summary>
     public int SubscriberCount => _changed?.GetInvocationList().Length ?? 0;
 
-    /// <summary>Records explicit backend ownership cleanup.</summary>
-    public void Dispose()
-    {
-        Disposed = true;
-    }
-
     /// <inheritdoc />
     public PlaybackSnapshot Snapshot { get; private set; } = new(PlaybackState.Stopped,
         PlaybackCapabilities.Play | PlaybackCapabilities.Pause | PlaybackCapabilities.Stop | PlaybackCapabilities.Seek |
         PlaybackCapabilities.Volume,
         TimeSpan.Zero, TimeSpan.FromSeconds(90));
+
+    /// <summary>Records explicit backend ownership cleanup.</summary>
+    public void Dispose()
+    {
+        Disposed = true;
+    }
 
     /// <summary>Tracks event attachment separately from backend disposal.</summary>
     public event EventHandler? Changed
@@ -57,7 +57,11 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
         CommandToken = cancellationToken;
         Commands.Add("play");
         PlayStarted.TrySetResult();
-        if (HoldPlay is not null) await HoldPlay.Task;
+        if (HoldPlay is not null)
+        {
+            await HoldPlay.Task;
+        }
+
         Publish(Snapshot with { State = PlaybackState.Playing });
     }
 
@@ -86,7 +90,11 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
         CommandToken = cancellationToken;
         Commands.Add("seek");
         SeekStarted.TrySetResult();
-        if (HoldSeek is not null) await HoldSeek.Task;
+        if (HoldSeek is not null)
+        {
+            await HoldSeek.Task;
+        }
+
         Publish(Snapshot with { Position = position });
     }
 

@@ -58,14 +58,24 @@ public sealed class LayerSelection
             var selected = new HashSet<string>(StringComparer.Ordinal);
             foreach (var option in options)
             {
-                if (option is null) throw new ArgumentException("Layer options cannot be null.", nameof(options));
+                if (option is null)
+                {
+                    throw new ArgumentException("Layer options cannot be null.", nameof(options));
+                }
+
                 if (!ids.Add(option.Id))
+                {
                     throw new ArgumentException("Layer identities must be unique.", nameof(options));
+                }
+
                 replacement.Add(option);
                 var include = retainSelection && _ids.Contains(option.Id)
                     ? SelectedIds.Contains(option.Id)
                     : option.IsSelected;
-                if (include) selected.Add(option.Id);
+                if (include)
+                {
+                    selected.Add(option.Id);
+                }
             }
 
             Publish(replacement.AsReadOnly(), ids.ToFrozenSet(StringComparer.Ordinal),
@@ -90,11 +100,26 @@ public sealed class LayerSelection
         try
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(id);
-            if (!_ids.Contains(id)) throw new ArgumentException("Unknown layer identity.", nameof(id));
-            if (SelectedIds.Contains(id) == selected) return;
+            if (!_ids.Contains(id))
+            {
+                throw new ArgumentException("Unknown layer identity.", nameof(id));
+            }
+
+            if (SelectedIds.Contains(id) == selected)
+            {
+                return;
+            }
+
             var replacement = new HashSet<string>(SelectedIds, StringComparer.Ordinal);
-            if (selected) replacement.Add(id);
-            else replacement.Remove(id);
+            if (selected)
+            {
+                replacement.Add(id);
+            }
+            else
+            {
+                replacement.Remove(id);
+            }
+
             Publish(Options, _ids, replacement.ToFrozenSet(StringComparer.Ordinal));
         }
         finally
@@ -140,7 +165,11 @@ public sealed class LayerSelection
     /// <param name="selected">The immutable selected subset.</param>
     private void Publish(IReadOnlyList<LayerSelectionOption> options, FrozenSet<string> ids, FrozenSet<string> selected)
     {
-        if (SameOptions(options) && SelectedIds.SetEquals(selected)) return;
+        if (SameOptions(options) && SelectedIds.SetEquals(selected))
+        {
+            return;
+        }
+
         Options = options;
         _ids = ids;
         SelectedIds = selected;
@@ -152,15 +181,26 @@ public sealed class LayerSelection
     /// <returns>Whether IDs, defaults and text expressions match the current snapshot in the same order.</returns>
     private bool SameOptions(IReadOnlyList<LayerSelectionOption> options)
     {
-        if (ReferenceEquals(Options, options)) return true;
-        if (Options.Count != options.Count) return false;
+        if (ReferenceEquals(Options, options))
+        {
+            return true;
+        }
+
+        if (Options.Count != options.Count)
+        {
+            return false;
+        }
+
         for (var index = 0; index < options.Count; index++)
         {
             var before = Options[index];
             var after = options[index];
             if (!StringComparer.Ordinal.Equals(before.Id, after.Id) || before.IsSelected != after.IsSelected ||
                 !ReferenceEquals(before.Label, after.Label) ||
-                !ReferenceEquals(before.Description, after.Description)) return false;
+                !ReferenceEquals(before.Description, after.Description))
+            {
+                return false;
+            }
         }
 
         return true;
@@ -170,7 +210,11 @@ public sealed class LayerSelection
     /// <exception cref="InvalidOperationException">Another update is already evaluating or notifying.</exception>
     private void BeginUpdate()
     {
-        if (IsUpdating) throw new InvalidOperationException("Layer selection cannot be changed during an update.");
+        if (IsUpdating)
+        {
+            throw new InvalidOperationException("Layer selection cannot be changed during an update.");
+        }
+
         IsUpdating = true;
     }
 }

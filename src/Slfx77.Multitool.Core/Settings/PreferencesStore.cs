@@ -22,7 +22,11 @@ public sealed class PreferencesStore : IDisposable
     /// <summary>Releases the save gate after callers have awaited all pending operations.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _saveGate.Dispose();
     }
@@ -44,7 +48,9 @@ public sealed class PreferencesStore : IDisposable
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("version", out var version) ||
                 version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var number) || number != 1)
+            {
                 throw new JsonException("Unsupported preferences version.");
+            }
 
             var theme = root.TryGetProperty("theme", out var themeValue) && themeValue.ValueKind == JsonValueKind.String
                 ? themeValue.GetString() switch
@@ -113,7 +119,10 @@ public sealed class PreferencesStore : IDisposable
         {
             try
             {
-                if (File.Exists(temporary)) File.Delete(temporary);
+                if (File.Exists(temporary))
+                {
+                    File.Delete(temporary);
+                }
             }
             finally
             {
@@ -128,6 +137,9 @@ public sealed class PreferencesStore : IDisposable
     {
         ArgumentNullException.ThrowIfNull(language);
         if (language.Length > 0 && !string.Equals(language, DisplayLanguage.PseudoLanguage,
-                StringComparison.OrdinalIgnoreCase)) _ = CultureInfo.GetCultureInfo(language);
+                StringComparison.OrdinalIgnoreCase))
+        {
+            _ = CultureInfo.GetCultureInfo(language);
+        }
     }
 }

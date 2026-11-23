@@ -43,7 +43,10 @@ public sealed class SceneScalarTaylorStoreImageTests
         AssertRoundedSamples(source, stored);
     }
 
-    /// <summary>A broad interval within one binade retains only its actual half-spacing instead of a larger relative allowance.</summary>
+    /// <summary>
+    ///     A broad interval within one binade retains only its actual half-spacing instead of a larger relative
+    ///     allowance.
+    /// </summary>
     /// <param name="exponent">The binade scale, covering small, ordinary and large finite magnitudes.</param>
     [Theory]
     [InlineData(-100)]
@@ -69,8 +72,8 @@ public sealed class SceneScalarTaylorStoreImageTests
             AssertRoundedSamples(source, stored);
             // An interior midpoint attains the half-spacing even though the broad domain's endpoints are exact floats.
             var lower = (float)(1.5 * scale);
-            var midpoint = sign * (((double)lower + MathF.BitIncrement(lower)) * .5);
-            var actualError = Math.Abs((double)(float)midpoint - midpoint);
+            var midpoint = sign * ((double)lower + MathF.BitIncrement(lower)) * .5;
+            var actualError = Math.Abs((float)midpoint - midpoint);
             Assert.InRange(actualError, halfSpacing, stored.Error);
         }
     }
@@ -98,13 +101,16 @@ public sealed class SceneScalarTaylorStoreImageTests
             // This reference lies below one, but its perturbed register hits an odd/even midpoint above one and rounds away.
             var reference = sign * (1 - upperHalfSpacing);
             var runtime = reference + sign * carried;
-            var actualError = Math.Abs((double)(float)runtime - reference);
+            var actualError = Math.Abs((float)runtime - reference);
             Assert.True(actualError > carried + upperHalfSpacing * .5);
             Assert.InRange(actualError, 0, stored.Error);
         }
     }
 
-    /// <summary>Carried error across the minimum normal magnitude retains subnormal inputs and the nonzero half-minimum spacing.</summary>
+    /// <summary>
+    ///     Carried error across the minimum normal magnitude retains subnormal inputs and the nonzero half-minimum
+    ///     spacing.
+    /// </summary>
     [Fact]
     public void CarriedErrorAcrossGradualUnderflowRetainsActualCasts()
     {
@@ -129,7 +135,7 @@ public sealed class SceneScalarTaylorStoreImageTests
             var actual = (float)(reference + sign * carried);
             Assert.True(float.IsSubnormal((float)reference));
             Assert.True(float.IsNormal(actual));
-            Assert.InRange(Math.Abs((double)actual - reference), carried + .5 * quantum, stored.Error);
+            Assert.InRange(Math.Abs(actual - reference), carried + .5 * quantum, stored.Error);
         }
     }
 
@@ -158,9 +164,14 @@ public sealed class SceneScalarTaylorStoreImageTests
             stored.RequireFinite();
             AssertReferenceUnchanged(source, stored);
             foreach (var register in new[] { Math.BitDecrement(midpoint), midpoint, Math.BitIncrement(midpoint) })
-                Assert.InRange(Math.Abs((double)(float)register - midpoint), 0, stored.Error);
+            {
+                Assert.InRange(Math.Abs((float)register - midpoint), 0, stored.Error);
+            }
+
             if (positiveLowerBits < 2)
+            {
                 Assert.InRange(stored.Error, .5d * float.Epsilon, .75d * float.Epsilon);
+            }
         }
     }
 
@@ -183,6 +194,7 @@ public sealed class SceneScalarTaylorStoreImageTests
             Assert.Equal(BitConverter.DoubleToInt64Bits(zero) < 0 ? int.MinValue : 0,
                 BitConverter.SingleToInt32Bits((float)zero));
         }
+
         Node.Constant(float.MaxValue).StoreFloat32().RequireFinite();
         var radius = ((double)float.MaxValue - MathF.BitDecrement(float.MaxValue)) * .5;
         var atOverflow = new Node(Bound.Exact(float.MaxValue), Bound.Exact(0), Bound.Exact(0), radius).StoreFloat32();
@@ -213,7 +225,7 @@ public sealed class SceneScalarTaylorStoreImageTests
         AssertReferenceUnchanged(last, lastStored);
         Assert.True(firstStored.Error < lastStored.Error);
         Assert.InRange(firstStored.Error, 0, 1e-12);
-        Assert.NotEqual((double)(float)(1 + beta), lastStored.Value.Low);
+        Assert.NotEqual((float)(1 + beta), lastStored.Value.Low);
         AssertRoundedSamples(first, firstStored);
         AssertRoundedSamples(last, lastStored);
         for (var step = 0; step <= 16; step++)
@@ -224,7 +236,9 @@ public sealed class SceneScalarTaylorStoreImageTests
             Assert.InRange(2 * beta * time, fullStored.First.Low, fullStored.First.High);
             Assert.InRange(2 * beta, fullStored.Second.Low, fullStored.Second.High);
             foreach (var offset in new[] { -carried, 0, carried })
-                Assert.InRange(Math.Abs((double)(float)(value + offset) - value), 0, fullStored.Error);
+            {
+                Assert.InRange(Math.Abs((float)(value + offset) - value), 0, fullStored.Error);
+            }
         }
     }
 
@@ -237,12 +251,15 @@ public sealed class SceneScalarTaylorStoreImageTests
         {
             var reference = source.Value.Low + (source.Value.High - source.Value.Low) * (sample / 8d);
             foreach (var offset in new[] { -source.Error, 0, source.Error })
-                Assert.InRange(Math.Abs((double)(float)(reference + offset) - reference), 0, stored.Error);
+            {
+                Assert.InRange(Math.Abs((float)(reference + offset) - reference), 0, stored.Error);
+            }
         }
     }
 
     /// <summary>Requires bit-identical ideal value and derivative bounds, including signed-zero endpoints.</summary>
-    /// <param name="source">The original smooth Taylor graph.</param><param name="stored">The stored runtime enclosure.</param>
+    /// <param name="source">The original smooth Taylor graph.</param>
+    /// <param name="stored">The stored runtime enclosure.</param>
     private static void AssertReferenceUnchanged(Node source, Node stored)
     {
         AssertIntervalBits(source.Value, stored.Value);
@@ -251,7 +268,8 @@ public sealed class SceneScalarTaylorStoreImageTests
     }
 
     /// <summary>Compares both interval endpoints without conflating the two signed-zero bit patterns.</summary>
-    /// <param name="expected">Original reference interval.</param><param name="actual">Returned reference interval.</param>
+    /// <param name="expected">Original reference interval.</param>
+    /// <param name="actual">Returned reference interval.</param>
     private static void AssertIntervalBits(Bound expected, Bound actual)
     {
         Assert.Equal(BitConverter.DoubleToInt64Bits(expected.Low), BitConverter.DoubleToInt64Bits(actual.Low));

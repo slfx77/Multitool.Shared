@@ -59,7 +59,10 @@ public sealed class Rgba16DdsMipChainTests
         {
             var pixel = dds.AsSpan(148 + index * 8, 8);
             for (var channel = 0; channel < 3; channel++)
+            {
                 Assert.Equal(samples[index], BinaryPrimitives.ReadUInt16LittleEndian(pixel.Slice(channel * 2, 2)));
+            }
+
             Assert.Equal(index == 32768 ? (ushort)0 : ushort.MaxValue,
                 BinaryPrimitives.ReadUInt16LittleEndian(pixel[6..]));
         }

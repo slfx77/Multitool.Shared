@@ -9,14 +9,17 @@ internal static class WorldValidation
 {
     /// <summary>Every defined element flag.</summary>
     private const WorldElementStates AllFlags = WorldElementStates.Disabled | WorldElementStates.Helper |
-                                               WorldElementStates.LodStandIn | WorldElementStates.Unselectable;
+                                                WorldElementStates.LodStandIn | WorldElementStates.Unselectable;
 
     /// <summary>Rejects undefined flag bits.</summary>
     /// <param name="flags">The flags.</param>
     /// <param name="parameter">The public argument name.</param>
     internal static void Flags(WorldElementStates flags, string parameter)
     {
-        if ((flags & ~AllFlags) != 0) throw new ArgumentOutOfRangeException(parameter);
+        if ((flags & ~AllFlags) != 0)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Copies bounded instances, rejecting default values.</summary>
@@ -30,8 +33,10 @@ internal static class WorldValidation
         foreach (var item in copy)
         {
             if (!item.IsInitialized)
+            {
                 throw new ArgumentException("A world scene instance cannot be the uninitialized default value.",
                     parameter);
+            }
         }
 
         return copy;
@@ -48,8 +53,10 @@ internal static class WorldValidation
         foreach (var item in copy)
         {
             if (!item.IsInitialized)
+            {
                 throw new ArgumentException("A world scene billboard cannot be the uninitialized default value.",
                     parameter);
+            }
         }
 
         return copy;
@@ -63,8 +70,16 @@ internal static class WorldValidation
         IReadOnlyList<WorldSceneBillboard> billboards)
     {
         var maximum = -1;
-        foreach (var instance in instances) maximum = Math.Max(maximum, instance.CategoryIndex);
-        foreach (var billboard in billboards) maximum = Math.Max(maximum, billboard.CategoryIndex);
+        foreach (var instance in instances)
+        {
+            maximum = Math.Max(maximum, instance.CategoryIndex);
+        }
+
+        foreach (var billboard in billboards)
+        {
+            maximum = Math.Max(maximum, billboard.CategoryIndex);
+        }
+
         return maximum;
     }
 }

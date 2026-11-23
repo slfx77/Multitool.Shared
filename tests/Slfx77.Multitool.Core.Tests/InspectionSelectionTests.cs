@@ -71,7 +71,11 @@ public sealed class InspectionSelectionTests
         var total = capacity * 3 + 7;
         var domain = Domain(total);
         var selection = Bound(domain, capacity);
-        for (var index = 0; index < total; index++) selection.Select(new InspectionTarget(domain, index));
+        for (var index = 0; index < total; index++)
+        {
+            selection.Select(new InspectionTarget(domain, index));
+        }
+
         Assert.Equal(capacity, selection.HistoryCount);
         for (var index = 0; index < capacity; index++)
         {
@@ -182,11 +186,20 @@ public sealed class InspectionSelectionTests
         var domain = Domain(2);
         var selection = Bound(domain);
         var query = selection.BeginQuery();
-        if (kind == "foreign") query = Bound(domain).BeginQuery();
-        else if (kind == "replaced") _ = selection.BeginQuery();
+        if (kind == "foreign")
+        {
+            query = Bound(domain).BeginQuery();
+        }
+        else if (kind == "replaced")
+        {
+            _ = selection.BeginQuery();
+        }
         else
+        {
             Assert.True(selection.TryApply(query, [Hit(domain, 0)], InspectionMissBehavior.RetainSelection,
                 TestContext.Current.CancellationToken));
+        }
+
         Assert.False(selection.TryApply(query, NeverRead(), (InspectionMissBehavior)99, new CancellationToken(true)));
     }
 
@@ -200,11 +213,25 @@ public sealed class InspectionSelectionTests
     {
         var domain = Domain(2);
         var selection = Bound(domain);
-        if (command == "select") selection.Select(new InspectionTarget(domain, 0));
+        if (command == "select")
+        {
+            selection.Select(new InspectionTarget(domain, 0));
+        }
+
         var query = selection.BeginQuery();
-        if (command == "select") selection.Select(new InspectionTarget(domain, 0));
-        else if (command == "back") Assert.False(selection.Back());
-        else selection.Clear();
+        if (command == "select")
+        {
+            selection.Select(new InspectionTarget(domain, 0));
+        }
+        else if (command == "back")
+        {
+            Assert.False(selection.Back());
+        }
+        else
+        {
+            selection.Clear();
+        }
+
         Assert.False(selection.TryApply(query, NeverRead(), InspectionMissBehavior.RetainSelection,
             TestContext.Current.CancellationToken));
         Assert.Null(selection.CurrentResult);
@@ -226,9 +253,21 @@ public sealed class InspectionSelectionTests
         selection.Select(new InspectionTarget(domain, 1));
         var query = selection.BeginQuery();
         InspectionResult[] results = [Hit(domain, 2), Hit(domain, 0)];
-        if (defect == "duplicate") results[1] = Hit(domain, 2);
-        if (defect == "foreign") results[1] = Hit(Domain(3), 0);
-        if (defect == "null-result") results[1] = null!;
+        if (defect == "duplicate")
+        {
+            results[1] = Hit(domain, 2);
+        }
+
+        if (defect == "foreign")
+        {
+            results[1] = Hit(Domain(3), 0);
+        }
+
+        if (defect == "null-result")
+        {
+            results[1] = null!;
+        }
+
         var policy = defect == "miss-policy" ? (InspectionMissBehavior)99 : InspectionMissBehavior.RetainSelection;
         Assert.ThrowsAny<ArgumentException>(() => selection.TryApply(query, defect == "null-list" ? null! : results,
             policy, TestContext.Current.CancellationToken));
@@ -292,7 +331,11 @@ public sealed class InspectionSelectionTests
         using var cancellation = new CancellationTokenSource();
         var list = new InspectionTestList(() => 2, index =>
         {
-            if (index == 1) cancellation.Cancel();
+            if (index == 1)
+            {
+                cancellation.Cancel();
+            }
+
             return Hit(domain, index + 1);
         });
         Assert.Throws<OperationCanceledException>(() => selection.TryApply(query, list,
@@ -335,7 +378,11 @@ public sealed class InspectionSelectionTests
         {
             reads[index]++;
             var captured = items[index];
-            if (index == 1) items[0] = Hit(domain, 2);
+            if (index == 1)
+            {
+                items[0] = Hit(domain, 2);
+            }
+
             return captured;
         });
         Assert.True(selection.TryApply(selection.BeginQuery(), list, InspectionMissBehavior.RetainSelection,
@@ -365,7 +412,11 @@ public sealed class InspectionSelectionTests
         }, index =>
         {
             var item = items[index];
-            if (index == 0) items.RemoveAt(1);
+            if (index == 0)
+            {
+                items.RemoveAt(1);
+            }
+
             return item;
         });
         Assert.Throws<ArgumentOutOfRangeException>(() => selection.TryApply(query, list,

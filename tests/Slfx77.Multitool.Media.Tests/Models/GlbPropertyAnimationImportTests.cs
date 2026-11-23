@@ -164,7 +164,10 @@ public sealed class GlbPropertyAnimationImportTests
                 pair => pair.value.Role == role).index;
             Assert.Equal(0, imported.Materials[0].Layers[importedLayer].Binding.ImageIndex);
             foreach (var track in tracks.Where(track => track.Target.LayerIndex == sourceLayer))
+            {
                 AssertCurve(track.Curve, Property(imported, track.Target.Kind, layer: importedLayer));
+            }
+
             foreach (var time in new[] { .125f, .75f, 1.5f, 1.875f })
             {
                 evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
@@ -204,7 +207,11 @@ public sealed class GlbPropertyAnimationImportTests
                 SceneAlphaMode.Opaque => "OPAQUE", SceneAlphaMode.Mask => "MASK", SceneAlphaMode.Blend => "BLEND",
                 _ => throw new ArgumentOutOfRangeException(nameof(alphaMode))
             };
-            if (alphaMode == SceneAlphaMode.Mask) material["alphaCutoff"] = .375;
+            if (alphaMode == SceneAlphaMode.Mask)
+            {
+                material["alphaCutoff"] = .375;
+            }
+
             var pbr = material["pbrMetallicRoughness"]!;
             pbr["metallicFactor"] = .375;
             pbr["roughnessFactor"] = .625;
@@ -227,7 +234,11 @@ public sealed class GlbPropertyAnimationImportTests
         Assert.Equal(doubleSided ? SceneCullMode.None : SceneCullMode.Back, result.RenderState!.Cull);
         Assert.Equal(SceneFaceWinding.CounterClockwise, result.RenderState.FrontFace);
         Assert.Equal(alphaMode, result.AlphaMode);
-        if (alphaMode == SceneAlphaMode.Mask) Assert.Equal(.375f, result.AlphaCutoff);
+        if (alphaMode == SceneAlphaMode.Mask)
+        {
+            Assert.Equal(.375f, result.AlphaCutoff);
+        }
+
         Assert.False(result.Unlit);
         Assert.Equal(SceneLightingModel.MetallicRoughness, result.LightingModel);
         Assert.Equal(RestColor, result.BaseColor);
@@ -266,10 +277,13 @@ public sealed class GlbPropertyAnimationImportTests
             var material = json["materials"]![0]!;
             var extension = new JsonObject { ["transmissionFactor"] = factor };
             if (hasMap)
+            {
                 extension["transmissionTexture"] = new JsonObject
                 {
                     ["index"] = material["pbrMetallicRoughness"]!["baseColorTexture"]!["index"]!.GetValue<int>()
                 };
+            }
+
             (material["extensions"] ??= new JsonObject())["KHR_materials_transmission"] = extension;
             AddExtension(json, "KHR_materials_transmission");
         }));
@@ -334,7 +348,10 @@ public sealed class GlbPropertyAnimationImportTests
             Assert.Equal(material.Texture, material.Layers[layer].Binding);
             var tracks = TransmissionUvTracks(mode).Where(track => track.Target.LayerIndex == sourceLayer).ToArray();
             foreach (var track in tracks)
+            {
                 AssertCurve(track.Curve, Property(imported, track.Target.Kind, layer: layer));
+            }
+
             foreach (var time in new[] { 0, .125f, .75f, 1.5f, 1.875f, 2 })
             {
                 evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
@@ -572,7 +589,10 @@ public sealed class GlbPropertyAnimationImportTests
     private static SceneCurve Curve(float[] start, float[] end, SceneInterpolation mode)
     {
         if (mode != SceneInterpolation.CubicSpline)
+        {
             return new SceneCurve(start.Length, [0, 2], start.Concat(end), mode);
+        }
+
         var values = new List<float>(start.Length * 6);
         values.AddRange(Enumerable.Repeat(0f, start.Length));
         values.AddRange(start);
@@ -661,7 +681,9 @@ public sealed class GlbPropertyAnimationImportTests
                 var pointer = extension["pointer"]!.GetValue<string>();
                 const string original = "/materials/0/normalTexture";
                 if (pointer.StartsWith(original + "/", StringComparison.Ordinal))
+                {
                     extension["pointer"] = TransmissionTexturePointer + pointer[original.Length..];
+                }
             }
 
             AddExtension(json, "KHR_materials_transmission");
@@ -694,7 +716,10 @@ public sealed class GlbPropertyAnimationImportTests
     private static void AddExtension(JsonObject root, string name)
     {
         var used = (root["extensionsUsed"] ??= new JsonArray()).AsArray();
-        if (!used.Any(item => item!.GetValue<string>() == name)) used.Add(JsonValue.Create(name));
+        if (!used.Any(item => item!.GetValue<string>() == name))
+        {
+            used.Add(JsonValue.Create(name));
+        }
     }
 
     /// <summary>Adds independently encoded matrix keys and basis metadata to an actual property-animation GLB.</summary>
@@ -843,12 +868,20 @@ public sealed class GlbPropertyAnimationImportTests
         var start = cubic ? width : 0;
         var end = cubic ? width * 4 : width;
         var u = Math.Clamp(seconds / 2d, 0, 1);
-        if (curve.Interpolation == SceneInterpolation.Step && u < 1) u = 0;
+        if (curve.Interpolation == SceneInterpolation.Step && u < 1)
+        {
+            u = 0;
+        }
+
         return Enumerable.Range(0, width).Select(component =>
         {
             var a = curve.Values[start + component];
             var b = curve.Values[end + component];
-            if (!cubic) return a * (1 - u) + b * u;
+            if (!cubic)
+            {
+                return a * (1 - u) + b * u;
+            }
+
             var u2 = u * u;
             var u3 = u2 * u;
             return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * 2 * curve.Values[width * 2 + component] +
@@ -861,8 +894,10 @@ public sealed class GlbPropertyAnimationImportTests
     {
         Assert.Equal(expected.Length, actual.Length);
         for (var index = 0; index < expected.Length; index++)
+        {
             Assert.True(Math.Abs(expected[index] - actual[index]) <= .000005,
                 $"Component {index}: expected {expected[index]}, imported {actual[index]}.");
+        }
     }
 
     /// <summary>Finds the serialized channel by its actual pointer, without assuming exporter channel order.</summary>

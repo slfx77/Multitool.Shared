@@ -28,9 +28,11 @@ public sealed class BlendClearcoatTests
             ClearcoatNormalTexture = binding with { ImageIndex = 2 }
         };
         var document = Single(materials: [material], images:
-            [new SceneImage("weight", BlendTestPng.Create(32, 64, 128, 255)),
-             new SceneImage("roughness", BlendTestPng.Create(64, 128, 32, 255)),
-             new SceneImage("normal", BlendTestPng.Create(128, 64, 255, 255))], samplers: [new SceneSampler()]);
+        [
+            new SceneImage("weight", BlendTestPng.Create(32, 64, 128)),
+            new SceneImage("roughness", BlendTestPng.Create(64, 128, 32)),
+            new SceneImage("normal", BlendTestPng.Create(128, 64, 255))
+        ], samplers: [new SceneSampler()]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
         Assert.Equal(18, package.Root.GetProperty("packageVersion").GetInt32());
@@ -42,7 +44,8 @@ public sealed class BlendClearcoatTests
         Assert.Equal(0, row.GetProperty("clearcoatTexture").GetProperty("image").GetInt32());
         Assert.Equal(1, row.GetProperty("clearcoatRoughnessTexture").GetProperty("image").GetInt32());
         Assert.Equal(2, row.GetProperty("clearcoatNormalTexture").GetProperty("image").GetInt32());
-        Assert.Equal(.375f, row.GetProperty("clearcoatNormalTexture").GetProperty("transform").GetProperty("rotation").GetSingle());
+        Assert.Equal(.375f,
+            row.GetProperty("clearcoatNormalTexture").GetProperty("transform").GetProperty("rotation").GetSingle());
         Assert.All(package.Root.GetProperty("images").EnumerateArray(),
             image => Assert.Equal("Non-Color", image.GetProperty("colorSpace").GetString()));
         var plan = Plan(document);
@@ -64,7 +67,7 @@ public sealed class BlendClearcoatTests
         Assert.Null(BlendClearcoat.Limitation(material));
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, Single(materials: [material],
-            images: [new SceneImage("roughness", BlendTestPng.Create(128, 64, 32, 255))], samplers: [new SceneSampler()]));
+            images: [new SceneImage("roughness", BlendTestPng.Create(128, 64, 32))], samplers: [new SceneSampler()]));
         var stored = package.Root.GetProperty("materials")[0].GetProperty("source");
         Assert.Equal(0, stored.GetProperty("clearcoatFactor").GetSingle());
         Assert.Equal(.5f, stored.GetProperty("clearcoatRoughnessFactor").GetSingle());
@@ -81,9 +84,11 @@ public sealed class BlendClearcoatTests
     [Fact]
     public void DefaultAndUnsupportedClosureRemainDistinct()
     {
-        var ordinary = new SceneMaterial("plain", Vector4.One, unlit: false) { LightingModel = SceneLightingModel.MetallicRoughness };
+        var ordinary = new SceneMaterial("plain", Vector4.One, unlit: false)
+            { LightingModel = SceneLightingModel.MetallicRoughness };
         var plan = Plan(Single(materials: [ordinary]));
-        var manifest = BlenderPackageManifestBuilder.Build(BlenderPackageRequest.FromPlan(plan, plan.Recipe.ImagePacking),
+        var manifest = BlenderPackageManifestBuilder.Build(
+            BlenderPackageRequest.FromPlan(plan, plan.Recipe.ImagePacking),
             TestContext.Current.CancellationToken).Manifest;
         Assert.Equal(2, manifest.PackageVersion);
         Assert.Null(manifest.ConstructionVersion);
@@ -91,7 +96,7 @@ public sealed class BlendClearcoatTests
         Assert.NotNull(BlendClearcoat.Limitation(new SceneMaterial("unlit", Vector4.One)
             { ClearcoatFactor = .5f, LightingModel = SceneLightingModel.MetallicRoughness }));
         Assert.NotNull(BlendClearcoat.Limitation(new SceneMaterial("blended", Vector4.One,
-            alphaMode: SceneAlphaMode.Blend, unlit: false)
+                alphaMode: SceneAlphaMode.Blend, unlit: false)
             { ClearcoatFactor = .5f, LightingModel = SceneLightingModel.MetallicRoughness }));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();

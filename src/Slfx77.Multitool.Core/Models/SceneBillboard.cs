@@ -84,26 +84,70 @@ public sealed class SceneBillboard
         SceneValueProvenance facingProvenance = SceneValueProvenance.Unknown, string? facingEvidence = null,
         SceneValueProvenance scheduleProvenance = SceneValueProvenance.Unknown, string? scheduleEvidence = null)
     {
-        if (aim is { } actualAim && !Enum.IsDefined(actualAim)) throw new ArgumentOutOfRangeException(nameof(aim));
-        if (roll is { } actualRoll && !Enum.IsDefined(actualRoll)) throw new ArgumentOutOfRangeException(nameof(roll));
+        if (aim is { } actualAim && !Enum.IsDefined(actualAim))
+        {
+            throw new ArgumentOutOfRangeException(nameof(aim));
+        }
+
+        if (roll is { } actualRoll && !Enum.IsDefined(actualRoll))
+        {
+            throw new ArgumentOutOfRangeException(nameof(roll));
+        }
+
         if (lockedAxisFrame is { } actualFrame && !Enum.IsDefined(actualFrame))
+        {
             throw new ArgumentOutOfRangeException(nameof(lockedAxisFrame));
-        if (!Enum.IsDefined(facingProvenance)) throw new ArgumentOutOfRangeException(nameof(facingProvenance));
-        if (!Enum.IsDefined(scheduleProvenance)) throw new ArgumentOutOfRangeException(nameof(scheduleProvenance));
+        }
+
+        if (!Enum.IsDefined(facingProvenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(facingProvenance));
+        }
+
+        if (!Enum.IsDefined(scheduleProvenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(scheduleProvenance));
+        }
+
         if (aim is null && rawMode is null)
+        {
             throw new ArgumentException("An unresolved billboard aim requires its uninterpreted source mode.",
                 nameof(rawMode));
+        }
+
         if (rigid == false && roll is not null)
+        {
             throw new ArgumentException("A non-minimized roll rule cannot describe minimum-arc rotation.",
                 nameof(roll));
+        }
+
         ValidateVector(pivot, nameof(pivot), false);
         ValidateVector(anchor, nameof(anchor), false);
-        if (lockedAxis is { } axis) ValidateVector(axis, nameof(lockedAxis), true);
-        if (front is { } frontVector) ValidateVector(frontVector, nameof(front), true);
-        if (up is { } upVector) ValidateVector(upVector, nameof(up), true);
-        if (reflection is { } normal) ValidateVector(normal, nameof(reflection), true);
+        if (lockedAxis is { } axis)
+        {
+            ValidateVector(axis, nameof(lockedAxis), true);
+        }
+
+        if (front is { } frontVector)
+        {
+            ValidateVector(frontVector, nameof(front), true);
+        }
+
+        if (up is { } upVector)
+        {
+            ValidateVector(upVector, nameof(up), true);
+        }
+
+        if (reflection is { } normal)
+        {
+            ValidateVector(normal, nameof(reflection), true);
+        }
+
         if (front is { } declaredFront && up is { } declaredUp)
+        {
             ValidateIndependence(declaredFront, declaredUp, nameof(up));
+        }
+
         ValidateFrame(lockedAxisFrame, lockedAxis, rigid, front, up, roll);
         ValidateRoll(aim, rigid, front, up, roll);
         ValidateThresholds(aim, lockedAxis, planeFallbackCosine, unfacedDistanceSquared, planeFallbackEdge);
@@ -217,24 +261,42 @@ public sealed class SceneBillboard
     private static void ValidateFrame(SceneBillboardAxisFrame? lockedAxisFrame, Vector3? lockedAxis, bool? rigid,
         Vector3? front, Vector3? up, SceneBillboardRoll? roll)
     {
-        if (lockedAxisFrame is null) return;
+        if (lockedAxisFrame is null)
+        {
+            return;
+        }
+
         if (lockedAxis is null)
+        {
             throw new ArgumentException("An axis frame requires a locked axis.", nameof(lockedAxis));
+        }
+
         if (roll is not null)
+        {
             throw new ArgumentException("An axis frame supplies its orientation rule without a separate roll rule.",
                 nameof(roll));
+        }
+
         if (lockedAxisFrame == SceneBillboardAxisFrame.Node)
         {
             if (rigid != false)
+            {
                 throw new ArgumentException("A node-frame lock turns the pre-facing orientation.", nameof(rigid));
+            }
+
             if (front is { } actualFront)
+            {
                 ValidateIndependence(actualFront, lockedAxis.Value, nameof(lockedAxis));
+            }
         }
         else
         {
             if (rigid != true)
+            {
                 throw new ArgumentException("A document-frame lock replaces the pre-facing orientation.",
                     nameof(rigid));
+            }
+
             RequireAxes(front, up);
         }
     }
@@ -251,13 +313,22 @@ public sealed class SceneBillboard
     private static void ValidateRoll(SceneBillboardAim? aim, bool? rigid, Vector3? front, Vector3? up,
         SceneBillboardRoll? roll)
     {
-        if (roll is not (SceneBillboardRoll.NodeUp or SceneBillboardRoll.CameraSwung)) return;
+        if (roll is not (SceneBillboardRoll.NodeUp or SceneBillboardRoll.CameraSwung))
+        {
+            return;
+        }
+
         if (rigid != true)
+        {
             throw new ArgumentException("This roll rule requires replacement of the pre-facing orientation.",
                 nameof(rigid));
+        }
+
         RequireAxes(front, up);
         if (roll == SceneBillboardRoll.CameraSwung && aim != SceneBillboardAim.CameraPosition)
+        {
             throw new ArgumentException("Camera-swung roll requires camera-position facing.", nameof(aim));
+        }
     }
 
     /// <summary>Rejects missing node-local directions when the declared orientation policy needs both.</summary>
@@ -266,9 +337,14 @@ public sealed class SceneBillboard
     private static void RequireAxes(Vector3? front, Vector3? up)
     {
         if (front is null)
+        {
             throw new ArgumentException("This orientation rule requires a declared front.", nameof(front));
+        }
+
         if (up is null)
+        {
             throw new ArgumentException("This orientation rule requires a declared up direction.", nameof(up));
+        }
     }
 
     /// <summary>
@@ -286,31 +362,46 @@ public sealed class SceneBillboard
         if (planeFallbackCosine is { } cosine)
         {
             if (aim != SceneBillboardAim.CameraPosition || lockedAxis is not null)
+            {
                 throw new ArgumentException("A plane-fallback threshold requires unlocked camera-position facing.",
                     nameof(planeFallbackCosine));
+            }
+
             if (!double.IsFinite(cosine) || cosine <= -1 || cosine > 1)
+            {
                 throw new ArgumentOutOfRangeException(nameof(planeFallbackCosine),
                     "A plane-fallback cosine must be finite and in (-1, 1].");
+            }
         }
 
         if (unfacedDistanceSquared is { } distanceSquared)
         {
             if (aim != SceneBillboardAim.CameraPosition || lockedAxis is not null)
+            {
                 throw new ArgumentException("An unfaced distance requires unlocked camera-position facing.",
                     nameof(unfacedDistanceSquared));
+            }
+
             if (!double.IsFinite(distanceSquared) || distanceSquared < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(unfacedDistanceSquared),
                     "An unfaced squared distance must be finite and nonnegative.");
+            }
         }
 
         if (planeFallbackEdge is { } edge)
         {
             if (planeFallbackCosine is not { } declaredCosine)
+            {
                 throw new ArgumentException("A plane-fallback edge bound requires its cosine threshold.",
                     nameof(planeFallbackEdge));
+            }
+
             if (!double.IsFinite(edge) || edge < Math.Acos(declaredCosine) || edge >= Math.PI / 2)
+            {
                 throw new ArgumentOutOfRangeException(nameof(planeFallbackEdge),
                     "A plane-fallback edge must lie between acos(cosine), inclusive, and pi/2, exclusive.");
+            }
         }
     }
 
@@ -325,8 +416,10 @@ public sealed class SceneBillboard
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) ||
             (requireDirection && value == Vector3.Zero))
+        {
             throw new ArgumentOutOfRangeException(parameterName,
                 "Billboard vectors must be finite and declared directions nonzero.");
+        }
     }
 
     /// <summary>Rejects parallel roll references using double products while preserving all original vector components.</summary>
@@ -338,7 +431,9 @@ public sealed class SceneBillboard
         if ((double)front.Y * up.Z - (double)front.Z * up.Y == 0 &&
             (double)front.Z * up.X - (double)front.X * up.Z == 0 &&
             (double)front.X * up.Y - (double)front.Y * up.X == 0)
+        {
             throw new ArgumentException("A billboard's front and orientation reference must be independent.",
                 parameterName);
+        }
     }
 }

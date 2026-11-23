@@ -20,8 +20,11 @@ public sealed record SceneElementRef
             kind == SceneElementKind.Document != index is null ||
             kind is SceneElementKind.Primitive or SceneElementKind.MorphTarget != primitiveIndex.HasValue ||
             kind == SceneElementKind.MorphTarget != morphTargetIndex.HasValue)
+        {
             throw new ArgumentException("The element reference has an unknown domain or inconsistent index shape.",
                 nameof(kind));
+        }
+
         Kind = kind;
         Index = index;
         PrimitiveIndex = primitiveIndex;

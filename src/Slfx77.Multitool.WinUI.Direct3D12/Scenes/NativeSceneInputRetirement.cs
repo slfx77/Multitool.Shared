@@ -9,8 +9,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed class NativeSceneInputRetirement
 {
     private readonly object _gate = new();
+
     private readonly Dictionary<NativeSceneInput, NativeSceneCleanupException> _inputs =
         new(ReferenceEqualityComparer.Instance);
+
     private readonly HashSet<Exception> _unmapped = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Gets the number of unresolved input identities and unrelated cleanup errors.</summary>
@@ -18,7 +20,10 @@ internal sealed class NativeSceneInputRetirement
     {
         get
         {
-            lock (_gate) return _inputs.Count + _unmapped.Count;
+            lock (_gate)
+            {
+                return _inputs.Count + _unmapped.Count;
+            }
         }
     }
 
@@ -27,7 +32,10 @@ internal sealed class NativeSceneInputRetirement
     {
         get
         {
-            lock (_gate) return _inputs.Count != 0;
+            lock (_gate)
+            {
+                return _inputs.Count != 0;
+            }
         }
     }
 
@@ -36,7 +44,10 @@ internal sealed class NativeSceneInputRetirement
     /// <returns>True until that input's internal release completes successfully.</returns>
     internal bool Contains(NativeSceneInput input)
     {
-        lock (_gate) return _inputs.ContainsKey(input);
+        lock (_gate)
+        {
+            return _inputs.ContainsKey(input);
+        }
     }
 
     /// <summary>Registers exact failed inputs while retaining unrelated aggregate leaves as permanent blockers.</summary>
@@ -56,12 +67,26 @@ internal sealed class NativeSceneInputRetirement
         {
             while (pending.TryPop(out var current))
             {
-                if (!visited.Add(current)) continue;
+                if (!visited.Add(current))
+                {
+                    continue;
+                }
+
                 if (current is NativeSceneCleanupException inputFailure)
+                {
                     _inputs[inputFailure.FailedInput] = inputFailure;
+                }
                 else if (current is AggregateException { InnerExceptions.Count: > 0 } aggregate)
-                    foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
-                else _unmapped.Add(current);
+                {
+                    foreach (var inner in aggregate.InnerExceptions)
+                    {
+                        pending.Push(inner);
+                    }
+                }
+                else
+                {
+                    _unmapped.Add(current);
+                }
             }
         }
     }
@@ -83,17 +108,31 @@ internal sealed class NativeSceneInputRetirement
         pending.Push(failure);
         while (pending.TryPop(out var current))
         {
-            if (!visited.Add(current)) continue;
+            if (!visited.Add(current))
+            {
+                continue;
+            }
+
             if (current is NativeSceneCleanupException inputFailure)
             {
-                if (!inputFailure.FailedInput.IsSourceReleaseComplete) return false;
+                if (!inputFailure.FailedInput.IsSourceReleaseComplete)
+                {
+                    return false;
+                }
             }
             else if (current is AggregateException { InnerExceptions.Count: > 0 } aggregate)
             {
-                foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
+                foreach (var inner in aggregate.InnerExceptions)
+                {
+                    pending.Push(inner);
+                }
             }
-            else return false;
+            else
+            {
+                return false;
+            }
         }
+
         return true;
     }
 
@@ -101,7 +140,10 @@ internal sealed class NativeSceneInputRetirement
     /// <returns>One current failure per retained input, followed by unrelated cleanup blockers.</returns>
     internal Exception[] SnapshotFailures()
     {
-        lock (_gate) return [.. _inputs.Values, .. _unmapped];
+        lock (_gate)
+        {
+            return [.. _inputs.Values, .. _unmapped];
+        }
     }
 
     /// <summary>Retries retained exact inputs through their existing claimant route after both lifecycle proofs.</summary>
@@ -116,15 +158,26 @@ internal sealed class NativeSceneInputRetirement
     internal async Task ReleasePendingAsync(bool preparationDrained, bool nativeRetired)
     {
         if (!preparationDrained || !nativeRetired)
-            throw new InvalidOperationException("Scene input release requires complete preparation and native retirement.");
+        {
+            throw new InvalidOperationException(
+                "Scene input release requires complete preparation and native retirement.");
+        }
+
         NativeSceneInput[] inputs;
-        lock (_gate) inputs = [.. _inputs.Keys];
+        lock (_gate)
+        {
+            inputs = [.. _inputs.Keys];
+        }
+
         foreach (var input in inputs)
         {
             try
             {
                 await input.ReleaseAsync();
-                lock (_gate) _inputs.Remove(input);
+                lock (_gate)
+                {
+                    _inputs.Remove(input);
+                }
             }
             catch (Exception failure)
             {

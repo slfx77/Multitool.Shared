@@ -199,8 +199,11 @@ public sealed class SceneBSplineCurveTests
         float[] output = [7, 8, 9, 10];
         Assert.Throws<OperationCanceledException>(() => curve.Sample(.5f, output, new CancellationToken(true)));
         foreach (var invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 curve.Sample(invalid, output, TestContext.Current.CancellationToken));
+        }
+
         Assert.Throws<ArgumentException>(() =>
             curve.Sample(.5f, output.AsSpan(0, 2), TestContext.Current.CancellationToken));
         Assert.Equal(UntouchedDestination, output);

@@ -110,11 +110,15 @@ public sealed class SceneTransformBasisValidationTests
         SceneValidation.Validate(source, TestContext.Current.CancellationToken);
 
         if (changesBasis)
+        {
             Assert.Throws<NotSupportedException>(() =>
                 new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken));
+        }
         else
+        {
             Assert.True(new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken)
                 .HasPreviewGeometry);
+        }
     }
 
     /// <summary>Positive matrix and basis layers conflict, while either disabled source contributes no ownership.</summary>

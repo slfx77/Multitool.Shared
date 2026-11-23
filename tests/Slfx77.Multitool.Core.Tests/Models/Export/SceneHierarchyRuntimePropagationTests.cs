@@ -27,15 +27,24 @@ public sealed class SceneHierarchyRuntimePropagationTests
         for (var index = 0; index < count; index++)
         {
             var local = Matrix4x4.CreateRotationZ(.005f + index * .001f) *
-                Matrix4x4.CreateScale(1.01f, .99f, 1) * Matrix4x4.CreateTranslation(.1f, -.25f, .5f);
+                        Matrix4x4.CreateScale(1.01f, .99f, 1) * Matrix4x4.CreateTranslation(.1f, -.25f, .5f);
             var envelope = SceneAffineMatrixEnvelope.FromMatrix(local);
             nodes[index] = new SceneHierarchyConversionNode(index == 0 ? null : index - 1,
                 envelope, 0, [envelope], native ? SceneWorldComposition.Granny1Pc53 : SceneWorldComposition.Standard);
-            if (index == 0) source[index] = local;
-            else source[index] = native
-                ? SceneGrannySrtMath.ComposeWorld(local, source[index - 1]) : local * source[index - 1];
+            if (index == 0)
+            {
+                source[index] = local;
+            }
+            else
+            {
+                source[index] = native
+                    ? SceneGrannySrtMath.ComposeWorld(local, source[index - 1])
+                    : local * source[index - 1];
+            }
+
             destination[index] = local * (index == 0 ? root : destination[index - 1]);
         }
+
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, TestContext.Current.CancellationToken);
         for (var index = 0; index < count; index++)
         {
@@ -48,13 +57,18 @@ public sealed class SceneHierarchyRuntimePropagationTests
             var actualDestination = SceneAffineMatrixEnvelope.FromMatrix(bind * destination[index]);
             for (var lane = 0; lane < 16; lane++)
             {
-                Assert.InRange(actualSource.Components[lane].Low, palette.Source[lane].LowInclusive, palette.Source[lane].HighInclusive);
-                Assert.InRange(actualDestination.Components[lane].Low, palette.Destination[lane].LowInclusive, palette.Destination[lane].HighInclusive);
+                Assert.InRange(actualSource.Components[lane].Low, palette.Source[lane].LowInclusive,
+                    palette.Source[lane].HighInclusive);
+                Assert.InRange(actualDestination.Components[lane].Low, palette.Destination[lane].LowInclusive,
+                    palette.Destination[lane].HighInclusive);
             }
         }
     }
 
-    /// <summary>A one-sided stored local conversion remains one-sided through an identity child instead of becoming a symmetric box.</summary>
+    /// <summary>
+    ///     A one-sided stored local conversion remains one-sided through an identity child instead of becoming a
+    ///     symmetric box.
+    /// </summary>
     [Fact]
     public void ConvertedParentRetainsItsActualStoredValueWithoutMovingTheReference()
     {
@@ -75,8 +89,8 @@ public sealed class SceneHierarchyRuntimePropagationTests
             Assert.Equal(1d, node.SourceDocumentRuntimeWorld.Components[0].Low);
             Assert.Equal(1d, node.SourceDocumentRuntimeWorld.Components[0].High);
             Assert.InRange(1d, node.ReferenceWorld.Components[0].Low, node.ReferenceWorld.Components[0].High);
-            Assert.Equal((double)written.M11, node.DestinationRuntimeWorld.Components[0].Low);
-            Assert.Equal((double)written.M11, node.DestinationRuntimeWorld.Components[0].High);
+            Assert.Equal(written.M11, node.DestinationRuntimeWorld.Components[0].Low);
+            Assert.Equal(written.M11, node.DestinationRuntimeWorld.Components[0].High);
             Assert.True(node.DestinationErrors[0] >= errors[0]);
         }
     }
@@ -91,7 +105,8 @@ public sealed class SceneHierarchyRuntimePropagationTests
         errors[0] = 2d * float.MaxValue;
         var node = new SceneHierarchyConversionNode(null, SceneAffineMatrixEnvelope.FromMatrix(original),
             errors, [SceneAffineMatrixEnvelope.FromMatrix(written)]);
-        var proof = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
+        var proof = Assert.Single(
+            SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
         AssertContains(proof.SourceDocumentRuntimeWorld, original);
         AssertContains(proof.DestinationRuntimeWorld, written);
         Assert.True(proof.DestinationErrors[0] >= errors[0]);
@@ -105,6 +120,8 @@ public sealed class SceneHierarchyRuntimePropagationTests
     {
         var actual = SceneAffineMatrixEnvelope.FromMatrix(matrix);
         for (var lane = 0; lane < 16; lane++)
+        {
             Assert.InRange(actual.Components[lane].Low, envelope.Components[lane].Low, envelope.Components[lane].High);
+        }
     }
 }

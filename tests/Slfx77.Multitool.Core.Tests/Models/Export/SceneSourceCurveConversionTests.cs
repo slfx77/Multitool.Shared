@@ -34,7 +34,9 @@ public sealed class SceneSourceCurveConversionTests
             source.Sample(time, expected, token);
             converted.Sample(time, sampled, token);
             for (var component = 0; component < 2; component++)
+            {
                 Assert.InRange(Math.Abs(expected[component] - sampled[component]), 0, .000001f);
+            }
         }
 
         Assert.Equal(originalTimes, times);
@@ -132,11 +134,15 @@ public sealed class SceneSourceCurveConversionTests
         Assert.ThrowsAny<OperationCanceledException>(() =>
         {
             if (emit)
+            {
                 published = SceneSourceCurveConversion.Lower([0, 2], source, 1,
                     SceneInterpolation.Hermite, null, null, cancellation.Token).Values;
+            }
             else
+            {
                 SceneSourceCurveConversion.Validate([0, 2], source, 1,
                     SceneInterpolation.Hermite, null, null, cancellation.Token);
+            }
         });
 
         Assert.Null(published);
@@ -169,7 +175,11 @@ public sealed class SceneSourceCurveConversionTests
         {
             get
             {
-                if (index == 2) cancellation.Cancel();
+                if (index == 2)
+                {
+                    cancellation.Cancel();
+                }
+
                 return values[index];
             }
         }

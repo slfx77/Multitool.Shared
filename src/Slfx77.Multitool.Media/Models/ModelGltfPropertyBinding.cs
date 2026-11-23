@@ -77,7 +77,10 @@ internal sealed record ModelGltfPropertyBinding(
     private static ModelGltfPropertyBinding Texture(ScenePropertyKind kind, ModelGltfPropertyMaterialProof proof)
     {
         if (proof.Binding is not { } binding)
+        {
             throw new NotSupportedException("The animated layer has no retained portable texture occurrence.");
+        }
+
         var (path, channel) = proof.Role switch
         {
             SceneTextureLayerRole.BaseColor => ("/pbrMetallicRoughness/baseColorTexture", "BaseColor"),
@@ -92,8 +95,10 @@ internal sealed record ModelGltfPropertyBinding(
             SceneTextureLayerRole.Transmission => ("/extensions/KHR_materials_transmission/transmissionTexture",
                 "Transmission"),
             SceneTextureLayerRole.Clearcoat => ("/extensions/KHR_materials_clearcoat/clearcoatTexture", "ClearCoat"),
-            SceneTextureLayerRole.ClearcoatRoughness => ("/extensions/KHR_materials_clearcoat/clearcoatRoughnessTexture", "ClearCoatRoughness"),
-            SceneTextureLayerRole.ClearcoatNormal => ("/extensions/KHR_materials_clearcoat/clearcoatNormalTexture", "ClearCoatNormal"),
+            SceneTextureLayerRole.ClearcoatRoughness => (
+                "/extensions/KHR_materials_clearcoat/clearcoatRoughnessTexture", "ClearCoatRoughness"),
+            SceneTextureLayerRole.ClearcoatNormal => ("/extensions/KHR_materials_clearcoat/clearcoatNormalTexture",
+                "ClearCoatNormal"),
             _ => throw new NotSupportedException("The animated layer role has no portable texture occurrence.")
         };
         var transform = binding.Transform ?? SceneTextureTransform.Identity;

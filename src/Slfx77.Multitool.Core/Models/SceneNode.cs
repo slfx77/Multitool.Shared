@@ -78,7 +78,10 @@ public sealed class SceneNode
         Granny2Transform = transform;
     }
 
-    /// <summary>Retains stored components whose rotation slot is the exact source matrix, for channels that replace whole slots.</summary>
+    /// <summary>
+    ///     Retains stored components whose rotation slot is the exact source matrix, for channels that replace whole
+    ///     slots.
+    /// </summary>
     /// <param name="name">The source label, which need not be unique.</param>
     /// <param name="transform">The stored translation, rotation slot and scale; never decomposed or normalized.</param>
     /// <param name="children">Ordered child node indices.</param>
@@ -94,9 +97,11 @@ public sealed class SceneNode
     /// </exception>
     /// <exception cref="ArgumentNullException">The label is null.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
-    /// <remarks><see cref="LocalTransform" /> is <see cref="SceneLinearTrs.ToMatrix" />, so rest is the stored matrix;
+    /// <remarks>
+    ///     <see cref="LocalTransform" /> is <see cref="SceneLinearTrs.ToMatrix" />, so rest is the stored matrix;
     ///     <see cref="LocalTrs" /> stays null, so a consumer that requires quaternion components keeps refusing this node.
-    ///     Transform, Euler and basis channels may target it.</remarks>
+    ///     Transform, Euler and basis channels may target it.
+    /// </remarks>
     public SceneNode(string name, SceneLinearTrs transform, IEnumerable<int>? children = null,
         int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
         SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null, int? cameraIndex = null)
@@ -125,8 +130,10 @@ public sealed class SceneNode
     public Matrix4x4 LocalTransform { get; }
 
     /// <summary>The explicit local-to-parent arithmetic used for rest and every clip; unrelated nodes keep the default.</summary>
-    /// <remarks>This policy is not inferred from a label, source format, parent or descendant. It does not defer
-    /// presentation transforms: a basis-conversion ancestor still participates in the ordinary hierarchy order.</remarks>
+    /// <remarks>
+    ///     This policy is not inferred from a label, source format, parent or descendant. It does not defer
+    ///     presentation transforms: a basis-conversion ancestor still participates in the ordinary hierarchy order.
+    /// </remarks>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public SceneWorldComposition WorldComposition { get; init; }
 
@@ -134,10 +141,12 @@ public sealed class SceneNode
     public SceneTrs? LocalTrs { get; }
 
     /// <summary>Stored components with a general linear rotation slot, or null for TRS, Granny 2 and matrix-only nodes.</summary>
-    /// <remarks>Exclusive with <see cref="LocalTrs" /> and <see cref="Granny2Transform" /> by construction, and
+    /// <remarks>
+    ///     Exclusive with <see cref="LocalTrs" /> and <see cref="Granny2Transform" /> by construction, and
     ///     <see cref="LocalTransform" /> equals <see cref="SceneLinearTrs.ToMatrix" /> bit for bit. A translation or scale
     ///     channel replaces that component and keeps the stored slot; a quaternion or Euler channel replaces the whole slot;
-    ///     a transform basis multiplies after the composed components; undriven components keep these values.</remarks>
+    ///     a transform basis multiplies after the composed components; undriven components keep these values.
+    /// </remarks>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SceneLinearTrs? LocalLinearTrs { get; }
 

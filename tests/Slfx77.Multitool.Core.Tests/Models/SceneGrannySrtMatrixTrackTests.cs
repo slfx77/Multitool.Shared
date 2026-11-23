@@ -33,6 +33,7 @@ public sealed class SceneGrannySrtMatrixTrackTests
         {
             Assert.Equal(source.Sample(time, token), sampler.Sample(time, token));
         }
+
         Assert.Equal(-.9f, rotation.ControlPoints[3]);
         Assert.Equal(.8f, rotation.ControlPoints[7]);
     }
@@ -46,7 +47,8 @@ public sealed class SceneGrannySrtMatrixTrackTests
         var ordinary = Matrix4x4.CreateTranslation(Vector3.One);
         var document = Document([
             new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(1, source)]),
-            new SceneAnimation("ordinary", [], matrixTracks: [new SceneMatrixTrack(1, [0], [ordinary], SceneMatrixInterpolation.PreviousKey)])
+            new SceneAnimation("ordinary", [],
+                matrixTracks: [new SceneMatrixTrack(1, [0], [ordinary], SceneMatrixInterpolation.PreviousKey)])
         ]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -75,7 +77,8 @@ public sealed class SceneGrannySrtMatrixTrackTests
         var ordinary = Matrix4x4.CreateTranslation(Vector3.One);
         var document = Document([
             new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(1, source)]),
-            new SceneAnimation("fails", [], matrixTracks: [new SceneMatrixTrack(1, source), new SceneMatrixTrack(2, invalidAtSample)])
+            new SceneAnimation("fails", [],
+                matrixTracks: [new SceneMatrixTrack(1, source), new SceneMatrixTrack(2, invalidAtSample)])
         ]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -110,15 +113,17 @@ public sealed class SceneGrannySrtMatrixTrackTests
         var ordinary = Matrix4x4.CreateTranslation(3, 1, 1);
         var document = Document([
             new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(1, source)]),
-            new SceneAnimation("ordinary", [], matrixTracks: [new SceneMatrixTrack(1, [0], [ordinary], SceneMatrixInterpolation.PreviousKey)])
+            new SceneAnimation("ordinary", [],
+                matrixTracks: [new SceneMatrixTrack(1, [0], [ordinary], SceneMatrixInterpolation.PreviousKey)])
         ]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         var mixed = Matrix4x4.CreateTranslation(2, 1, 1);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .5f), new(1, 0, .5f)], 0, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .5f), new SceneAnimationLayer(1, 0, .5f)], 0,
+            token);
         Assert.Equal(mixed, pose.LocalMatrices.Span[1]);
         Assert.Equal(SceneGrannySrtMath.ComposeWorld(mixed, Parent()), pose.WorldMatrices.Span[1]);
-        evaluator.EvaluateLayers(pose, [new(0, 0, 0), new(1, 0, 1)], 0, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, 0), new SceneAnimationLayer(1, 0)], 0, token);
         Assert.Equal(ordinary * Parent(), pose.WorldMatrices.Span[1]);
         evaluator.EvaluateLayers(pose, [], 0, token);
         Assert.Equal(Matrix4x4.CreateTranslation(Vector3.One) * Parent(), pose.WorldMatrices.Span[1]);
@@ -133,7 +138,8 @@ public sealed class SceneGrannySrtMatrixTrackTests
             new SceneGrannyCurve(1, 3, [-2, 4], [-2, 0, 0, 4, 0, 0]), null, cancellationToken: token);
         var trackClock = new SceneAnimationClock(1, -3, -2, 4, SceneAnimationCycle.Clamp);
         var clipClock = new SceneAnimationClock(2, 1, 0, 8, SceneAnimationCycle.Clamp);
-        var clip = new SceneAnimation("clocks", [], matrixTracks: [new SceneMatrixTrack(1, source, trackClock)], clock: clipClock);
+        var clip = new SceneAnimation("clocks", [], matrixTracks: [new SceneMatrixTrack(1, source, trackClock)],
+            clock: clipClock);
         var evaluator = new ScenePoseEvaluator(Document([clip]), token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, 1, token);
@@ -169,6 +175,7 @@ public sealed class SceneGrannySrtMatrixTrackTests
             Assert.Empty(mapped.Times);
             Assert.Empty(mapped.Matrices);
         }
+
         Assert.Equal(1, track.NodeIndex);
     }
 
@@ -177,10 +184,15 @@ public sealed class SceneGrannySrtMatrixTrackTests
     public void NativeWorldFlagsAreBudgetedBeforeWorkspaceAllocation()
     {
         var token = TestContext.Current.CancellationToken;
-        var native = new ScenePoseEvaluator(Document([new SceneAnimation("clip", [],
-            matrixTracks: [new SceneMatrixTrack(1, Position(Vector3.One))])]), token);
-        var ordinary = new ScenePoseEvaluator(Document([new SceneAnimation("clip", [],
-            matrixTracks: [new SceneMatrixTrack(1, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.PreviousKey)])]), token);
+        var native = new ScenePoseEvaluator(Document([
+            new SceneAnimation("clip", [],
+                matrixTracks: [new SceneMatrixTrack(1, Position(Vector3.One))])
+        ]), token);
+        var ordinary = new ScenePoseEvaluator(Document([
+            new SceneAnimation("clip", [],
+                matrixTracks:
+                [new SceneMatrixTrack(1, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.PreviousKey)])
+        ]), token);
         var ordinaryBytes = ordinary.CreateWorkspace(0, token).BufferByteCount;
         var expected = ordinaryBytes + 2 * native.Document.Nodes.Count;
         Assert.Throws<InvalidOperationException>(() => native.CreateWorkspace(0, expected - 1, token));
@@ -200,15 +212,20 @@ public sealed class SceneGrannySrtMatrixTrackTests
         Assert.Throws<NotSupportedException>(() => SceneMatrixComponentConversion.LowerWindow(track, -1, 1, token));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => new SceneMatrixCurve(track, token).Sample(0, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            new SceneMatrixCurve(track, token).Sample(0, cancellation.Token));
     }
 
-    /// <summary>The generated streaming dump retains raw rows, bind and mapping instead of presenting empty matrix keys as source.</summary>
+    /// <summary>
+    ///     The generated streaming dump retains raw rows, bind and mapping instead of presenting empty matrix keys as
+    ///     source.
+    /// </summary>
     [Fact]
     public void DumpCarriesTheTypedSourceAndRawControlValues()
     {
         var token = TestContext.Current.CancellationToken;
-        var rows = new[] {
+        var rows = new[]
+        {
             new SceneGrannyCurve(0, 3, [0], [1, .25f, 0]),
             new SceneGrannyCurve(0, 3, [0], [0, -2, 0]),
             new SceneGrannyCurve(0, 3, [0], [0, 0, 3])
@@ -221,6 +238,7 @@ public sealed class SceneGrannySrtMatrixTrackTests
         {
             session.WriteValue(writer, new SceneMatrixTrack(0, source));
         }
+
         using var json = JsonDocument.Parse(output.ToArray());
         Assert.Equal("Granny1Srt", json.RootElement.GetProperty("interpolation").GetString());
         Assert.Equal(0, json.RootElement.GetProperty("times").GetArrayLength());
@@ -235,19 +253,31 @@ public sealed class SceneGrannySrtMatrixTrackTests
     /// <summary>Creates a constant typed translation while retaining the qualified partial-channel identity behavior.</summary>
     /// <param name="value">The exact source position.</param>
     /// <returns>A raw source with no invented orientation or scale curves.</returns>
-    private static SceneGranny1SrtCurve Position(Vector3 value) => new(SceneGrannySrt.Identity,
-        new SceneGrannyCurve(0, 3, [0], [value.X, value.Y, value.Z]), null,
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static SceneGranny1SrtCurve Position(Vector3 value)
+    {
+        return new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(0, 3, [0], [value.X, value.Y, value.Z]), null,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Provides an affine parent whose Float32 product reduction differs from native binary64 accumulation.</summary>
     /// <returns>A finite singular parent, admitted without decomposition.</returns>
-    private static Matrix4x4 Parent() => new(16777216, 0, 0, 0, 1, 1, 0, 0, -16777216, 0, 1, 0, 0, 0, 0, 1);
+    private static Matrix4x4 Parent()
+    {
+        return new Matrix4x4(16777216, 0, 0, 0, 1, 1, 0, 0, -16777216, 0, 1, 0, 0, 0, 0, 1);
+    }
 
     /// <summary>Builds a small hierarchy with a separate later target for partial-failure tests.</summary>
     /// <param name="clips">Exact matrix clips to retain unchanged.</param>
     /// <returns>A geometry-free document using the complete production pose pipeline.</returns>
-    private static ModelDocument Document(IEnumerable<SceneAnimation> clips) => new("fixture", "typed-granny-srt",
-        [new SceneDefinition("scene", [0])], [new SceneNode("parent", Parent(), [1, 2]),
-            new SceneNode("target", Matrix4x4.CreateTranslation(Vector3.One)), new SceneNode("later", Matrix4x4.Identity)], [],
-        animations: clips);
+    private static ModelDocument Document(IEnumerable<SceneAnimation> clips)
+    {
+        return new ModelDocument("fixture", "typed-granny-srt",
+            [new SceneDefinition("scene", [0])], [
+                new SceneNode("parent", Parent(), [1, 2]),
+                new SceneNode("target", Matrix4x4.CreateTranslation(Vector3.One)),
+                new SceneNode("later", Matrix4x4.Identity)
+            ], [],
+            animations: clips);
+    }
 }

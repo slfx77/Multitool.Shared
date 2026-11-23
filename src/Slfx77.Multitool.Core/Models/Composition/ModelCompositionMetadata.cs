@@ -38,8 +38,11 @@ internal static class ModelCompositionMetadata
                               (source.SourceProvenance?.Sha256.Length ?? 0) +
                               (source.Units?.Evidence?.Length ?? 0) + (source.SourceBasis?.Evidence?.Length ?? 0);
             }
+
             if (characters > MaximumSourceCharacters)
+            {
                 throw new NotSupportedException("Original composition metadata exceeds one Mi UTF-16 characters.");
+            }
         }
     }
 
@@ -62,11 +65,17 @@ internal static class ModelCompositionMetadata
             {
                 token.ThrowIfCancellationRequested();
                 var source = map.Placement.Model;
-                if (!sources.TryAdd(source, sources.Count)) continue;
+                if (!sources.TryAdd(source, sources.Count))
+                {
+                    continue;
+                }
+
                 Source(writer, source);
                 writer.Flush();
                 if (buffer.Length > MaximumOutputBytes)
+                {
                     throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
+                }
             }
 
             writer.WriteEndArray();
@@ -77,7 +86,9 @@ internal static class ModelCompositionMetadata
                 Placement(writer, map, sources[map.Placement.Model]);
                 writer.Flush();
                 if (buffer.Length > MaximumOutputBytes)
+                {
                     throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
+                }
             }
 
             writer.WriteEndArray();
@@ -87,7 +98,10 @@ internal static class ModelCompositionMetadata
         }
 
         if (buffer.Length > MaximumOutputBytes)
+        {
             throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
+        }
+
         token.ThrowIfCancellationRequested();
         return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, checked((int)buffer.Length));
     }
@@ -109,7 +123,10 @@ internal static class ModelCompositionMetadata
             writer.WriteString("sha256", provenance.Sha256);
             writer.WriteEndObject();
         }
-        else writer.WriteNullValue();
+        else
+        {
+            writer.WriteNullValue();
+        }
 
         Units(writer, source.Units);
         Basis(writer, source.SourceBasis);

@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>Validates the observed non-native WORLD sector storage without copying or normalizing it.</summary>
 /// <remarks>
-/// The body begins with a 44-byte header, then positions, optional packed normals and RGBA colors,
-/// complete UV arrays, and material-first eight-byte triangles. Remaining bytes stay opaque.
+///     The body begins with a 44-byte header, then positions, optional packed normals and RGBA colors,
+///     complete UV arrays, and material-first eight-byte triangles. Remaining bytes stay opaque.
 /// </remarks>
 public static class RenderWareWorldSectorReader
 {
@@ -22,10 +22,10 @@ public static class RenderWareWorldSectorReader
     /// <returns>Whether the header and every declared array fit inside the supplied body.</returns>
     /// <exception cref="OperationCanceledException">Cancellation was requested before publication.</exception>
     /// <remarks>
-    /// Validation takes constant time and auxiliary space and allocates nothing. Counts must be
-    /// nonnegative; empty sectors are valid. Float values, references and trailing bytes are not
-    /// semantically validated. The caller must keep the bytes unchanged during validation and
-    /// all subsequent view access. Unsupported native or version-specific layouts belong to callers.
+    ///     Validation takes constant time and auxiliary space and allocates nothing. Counts must be
+    ///     nonnegative; empty sectors are valid. Float values, references and trailing bytes are not
+    ///     semantically validated. The caller must keep the bytes unchanged during validation and
+    ///     all subsequent view access. Unsupported native or version-specific layouts belong to callers.
     /// </remarks>
     public static bool TryRead(ReadOnlySpan<byte> exactStruct, RenderWareWorldSectorLayout layout,
         out RenderWareWorldSectorView view, CancellationToken cancellationToken = default)
@@ -33,7 +33,8 @@ public static class RenderWareWorldSectorReader
         view = default;
         cancellationToken.ThrowIfCancellationRequested();
         if (exactStruct.Length < HeaderLength || layout.UvSetCount < 0 ||
-            layout.TriangleOrder is not (RenderWareWorldTriangleOrder.MaterialFirst or RenderWareWorldTriangleOrder.MaterialLast))
+            layout.TriangleOrder is not (RenderWareWorldTriangleOrder.MaterialFirst
+                or RenderWareWorldTriangleOrder.MaterialLast))
         {
             return false;
         }
@@ -51,6 +52,7 @@ public static class RenderWareWorldSectorReader
         {
             return false;
         }
+
         remaining -= vertexCount * baseBytesPerVertex;
 
         // Divide first: even two arbitrary int counts must never overflow a product.
@@ -59,11 +61,13 @@ public static class RenderWareWorldSectorReader
         {
             return false;
         }
+
         remaining -= (int)(uvBytesPerSet * layout.UvSetCount);
         if (triangleCount > remaining / 8)
         {
             return false;
         }
+
         remaining -= triangleCount * 8;
 
         cancellationToken.ThrowIfCancellationRequested();

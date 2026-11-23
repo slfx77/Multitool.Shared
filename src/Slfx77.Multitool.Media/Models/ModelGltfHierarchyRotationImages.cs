@@ -12,8 +12,10 @@ internal static class ModelGltfHierarchyRotationImages
 {
     /// <summary>Bounds ordinary SLERP followed by each consumer's actual normalization policy.</summary>
     /// <param name="keys">Finite increasing original Float32 key times.</param>
-    /// <param name="window">Inclusive playback seconds before the last key, on the same interpolation branch.
-    /// Terminal endpoint holds are handled separately by the caller.</param>
+    /// <param name="window">
+    ///     Inclusive playback seconds before the last key, on the same interpolation branch.
+    ///     Terminal endpoint holds are handled separately by the caller.
+    /// </param>
     /// <param name="first">The original first quaternion, before normalization.</param>
     /// <param name="last">The original last quaternion, retaining its authored sign.</param>
     /// <param name="source">Receives four source component images after binary64 normalization and Float32 storage.</param>
@@ -21,7 +23,9 @@ internal static class ModelGltfHierarchyRotationImages
     /// <returns>False, with empty outputs, when the branch or finite normalization domain is unqualified.</returns>
     internal static bool TryEnclose((float First, float Last) keys, (float First, float Last) window,
         Quaternion first, Quaternion last, out B[] source, out B[] destination)
-        => TryEncloseWithRaw(keys, window, first, last, out source, out destination, out _);
+    {
+        return TryEncloseWithRaw(keys, window, first, last, out source, out destination, out _);
+    }
 
     /// <summary>Retains the admitted stored source sample box for correlated normalization and matrix construction.</summary>
     /// <param name="keys">Finite increasing original Float32 key times.</param>
@@ -37,7 +41,11 @@ internal static class ModelGltfHierarchyRotationImages
     {
         source = destination = rawSource = [];
         if (!SceneTrsRotationImages.TrySample(keys, window, first, last, false, out var sourceRaw) ||
-            !SceneTrsRotationImages.TrySample(keys, window, first, last, true, out var destinationRaw)) return false;
+            !SceneTrsRotationImages.TrySample(keys, window, first, last, true, out var destinationRaw))
+        {
+            return false;
+        }
+
         try
         {
             var sourceImages = SceneTrsRotationImages.NormalizeSource(sourceRaw);
@@ -58,7 +66,9 @@ internal static class ModelGltfHierarchyRotationImages
     /// <returns>Normalized source images without introducing the destination's sanitation threshold.</returns>
     /// <exception cref="NotSupportedException">The norm is not proved positive and finite.</exception>
     internal static B[] NormalizeSource(B[] raw)
-        => SceneTrsRotationImages.NormalizeSource(raw);
+    {
+        return SceneTrsRotationImages.NormalizeSource(raw);
+    }
 
     /// <summary>Retains both destination outcomes when its rounded length comparison is unresolved.</summary>
     /// <param name="raw">Actual stored SLERP component images.</param>
@@ -76,15 +86,21 @@ internal static class ModelGltfHierarchyRotationImages
         var difference = Store(length - B.Exact(1));
         var maximum = difference.Magnitude();
         const float threshold = .00769f;
-        if (maximum <= threshold) return raw;
+        if (maximum <= threshold)
+        {
+            return raw;
+        }
+
         var minimum = difference.Low <= 0 && difference.High >= 0
-            ? 0 : Math.Min(Math.Abs(difference.Low), Math.Abs(difference.High));
+            ? 0
+            : Math.Min(Math.Abs(difference.Low), Math.Abs(difference.High));
         var result = new B[4];
         for (var lane = 0; lane < result.Length; lane++)
         {
             var normalized = Store(raw[lane] / length);
             result[lane] = minimum > threshold ? normalized : Hull(raw[lane], normalized);
         }
+
         return result;
     }
 
@@ -94,12 +110,20 @@ internal static class ModelGltfHierarchyRotationImages
     private static void RequireLength(B length)
     {
         if (!(length.Low > 0) || !double.IsFinite(length.High))
+        {
             throw new NotSupportedException("An ordinary rotation has no finite positive normalization image.");
+        }
     }
 
     /// <summary>Reuses the shared qualified monotone Float32 store with gradual underflow.</summary>
-    private static B Store(B value) => SceneTrsQuaternionImages.Store(value);
+    private static B Store(B value)
+    {
+        return SceneTrsQuaternionImages.Store(value);
+    }
 
     /// <summary>Contains the independently proved raw and normalized destination alternatives.</summary>
-    private static B Hull(B first, B second) => B.FromBounds(Math.Min(first.Low, second.Low), Math.Max(first.High, second.High));
+    private static B Hull(B first, B second)
+    {
+        return B.FromBounds(Math.Min(first.Low, second.Low), Math.Max(first.High, second.High));
+    }
 }

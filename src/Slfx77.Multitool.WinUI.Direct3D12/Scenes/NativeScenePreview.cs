@@ -238,7 +238,10 @@ public sealed class NativeScenePreview : UserControl
     {
         Overlay.SetVisibility(new SceneOverlayVisibility(ShowStatistics, ShowControlsHelp));
         InspectionControls.ShowsAuthoredCameraPrompt = !ShowControlsHelp;
-        if (!_changingOverlays) OverlayVisibilityChanged?.Invoke(this, EventArgs.Empty);
+        if (!_changingOverlays)
+        {
+            OverlayVisibilityChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Sets both strips at once, raising <see cref="OverlayVisibilityChanged" /> once when anything changed.</summary>
@@ -282,11 +285,20 @@ public sealed class NativeScenePreview : UserControl
         if (args.Handled || args.Key != VirtualKey.H || args.KeyStatus.WasKeyDown ||
             View.Content is not NativeViewport viewport || viewport.XamlRoot is not { } root ||
             !NativeSceneCameraFocus.IsForeground(root) || NativeSceneCameraFocus.IsKeyDown(VirtualKey.Control) ||
-            NativeSceneCameraFocus.IsKeyDown(VirtualKey.Menu) || NativeSceneCameraFocus.IsKeyDown(VirtualKey.Shift)) return;
+            NativeSceneCameraFocus.IsKeyDown(VirtualKey.Menu) ||
+            NativeSceneCameraFocus.IsKeyDown(VirtualKey.Shift))
+        {
+            return;
+        }
+
         var focused = FocusManager.GetFocusedElement(root);
         if (!ReferenceEquals(focused, viewport) && !ReferenceEquals(focused, viewport.Panel) &&
             !ReferenceEquals(focused, Overlay.StatisticsStrip.Chevron) &&
-            !ReferenceEquals(focused, Overlay.ControlsHelpStrip.Chevron)) return;
+            !ReferenceEquals(focused, Overlay.ControlsHelpStrip.Chevron))
+        {
+            return;
+        }
+
         args.Handled = true;
         SetOverlayVisibility(new SceneOverlayVisibility(ShowStatistics, ShowControlsHelp).Toggled());
     }

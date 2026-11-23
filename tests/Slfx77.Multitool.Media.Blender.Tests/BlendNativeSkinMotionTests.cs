@@ -24,7 +24,10 @@ public sealed class BlendNativeSkinMotionTests
     private static readonly Vector3[] Positions = [Vector3.Zero, Vector3.UnitY, new(1, 1, 0)];
     private static readonly Matrix4x4 Parent = new(1, .25f, 0, 0, 0, 1, .5f, 0, .125f, 0, 1, 0, 2, -3, 1, 1);
 
-    /// <summary>Opposing joint motion stays paired under the explicitly qualified inverse schedule without relaxing static factors.</summary>
+    /// <summary>
+    ///     Opposing joint motion stays paired under the explicitly qualified inverse schedule without relaxing static
+    ///     factors.
+    /// </summary>
     [Fact]
     public void PairedResidualAcceptsWholeSkinnedWindowWithoutResampling()
     {
@@ -66,7 +69,8 @@ public sealed class BlendNativeSkinMotionTests
 
         var result = fixture.Owner.AnalyzeGeometry(token);
         Assert.Equal(0, fixture.Preparation.NativeRevision);
-        Assert.Equal(2, result.Hierarchy.AcceptedWindowCount); // Complete rest and the whole animated window are admitted.
+        Assert.Equal(2,
+            result.Hierarchy.AcceptedWindowCount); // Complete rest and the whole animated window are admitted.
         var animated = Assert.Single(result.Phases, static phase => phase.AnimationIndex == 0);
         Assert.InRange(animated.MaximumPositionError, 0, BlendFidelityBounds.PositionMaximumMeters);
         Assert.Equal(measured.Sha256, result.InverseProfile.ExecutableSha256);
@@ -77,7 +81,10 @@ public sealed class BlendNativeSkinMotionTests
             BlendFidelityBounds.PositionMaximumMeters * result.Hierarchy.OptionScale);
     }
 
-    /// <summary>The same geometry with an unqualified executable keeps the broader inverse uncertainty and cannot borrow qualification.</summary>
+    /// <summary>
+    ///     The same geometry with an unqualified executable keeps the broader inverse uncertainty and cannot borrow
+    ///     qualification.
+    /// </summary>
     [Fact]
     public void UnqualifiedInverseRetainsStaticUncertaintyAndScaleAwareAdmission()
     {
@@ -93,7 +100,10 @@ public sealed class BlendNativeSkinMotionTests
         Assert.Same(BlendInverseProfile.Admitted, result.InverseProfile);
     }
 
-    /// <summary>A nonidentity source clock refuses the smooth witness while closed-cell range refinement retains its actual mapping.</summary>
+    /// <summary>
+    ///     A nonidentity source clock refuses the smooth witness while closed-cell range refinement retains its actual
+    ///     mapping.
+    /// </summary>
     [Theory]
     [InlineData(2f, 0f)]
     [InlineData(1f, .25f)]
@@ -123,6 +133,7 @@ public sealed class BlendNativeSkinMotionTests
             values[key * 16] = values[key * 16 + 5] = values[key * 16 + 10] = values[key * 16 + 15] = 1;
             values[key * 16 + 12] = key;
         }
+
         SceneInterpolation[] modes = [SceneInterpolation.Linear, SceneInterpolation.Step];
         var matrix = BlendMatrixDestinationCertificate.Prepare(times, values, SceneInterpolation.Linear, modes, token);
         var visits = 0;
@@ -143,6 +154,7 @@ public sealed class BlendNativeSkinMotionTests
             values[key * 16] = values[key * 16 + 5] = values[key * 16 + 10] = values[key * 16 + 15] = 1;
             values[key * 16 + 12] = translation[key];
         }
+
         var matrix = BlendMatrixDestinationCertificate.Prepare(times, values, SceneInterpolation.Linear, null, token);
         var within = matrix.TryEncloseMotionErrors(.5f, .75f, static _ => { }, token, out var keyWithin);
         var neighbor = matrix.TryEncloseMotionErrors(.5f, 1, static _ => { }, token, out var keyNeighbor);
@@ -167,10 +179,15 @@ public sealed class BlendNativeSkinMotionTests
         Assert.Equal(neighbor[12], lastHold[12]);
         for (var lane = 0; lane < 16; lane++)
         {
-            if (lane == 12) continue;
+            if (lane == 12)
+            {
+                continue;
+            }
+
             Assert.Equal(0d, within[lane]);
             Assert.Equal(0d, neighbor[lane]);
         }
+
         Assert.InRange(neighbor[12], native, Math.BitIncrement(native + matrix.SnapAbsoluteError));
     }
 
@@ -202,10 +219,12 @@ public sealed class BlendNativeSkinMotionTests
 
         fixture.Owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - fixture.Owner.WorkItems - 1)));
         before = fixture.Owner.WorkItems;
-        var exhausted = Assert.Throws<NotSupportedException>(() => fixture.Window.TryPrepareMotion(TestContext.Current.CancellationToken));
+        var exhausted = Assert.Throws<NotSupportedException>(() =>
+            fixture.Window.TryPrepareMotion(TestContext.Current.CancellationToken));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(exhausted));
         Assert.Equal(before, fixture.Owner.WorkItems);
-        Assert.Throws<NotSupportedException>(() => fixture.Window.TryPrepareMotion(TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            fixture.Window.TryPrepareMotion(TestContext.Current.CancellationToken));
         Assert.Equal(before, fixture.Owner.WorkItems);
     }
 
@@ -268,16 +287,24 @@ public sealed class BlendNativeSkinMotionTests
         var minus = Native(Negative, token);
         var frame = new SceneGranny2Frame(new SceneGrannySrt(Vector3.UnitX, Quaternion.Identity, Matrix4x4.Identity),
             SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc24);
-        var vertices = Positions.Select(static point => new SceneVertex(point, Vector3.UnitZ, Vector4.One, Vector2.Zero)).ToArray();
+        var vertices = Positions
+            .Select(static point => new SceneVertex(point, Vector3.UnitZ, Vector4.One, Vector2.Zero)).ToArray();
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes);
         var bind = Matrix4x4.CreateTranslation(-1, 0, 0);
         var source = new ModelDocument("fixture", "same-time Blender skin", [new SceneDefinition("scene", Roots)],
-            [new SceneNode("parent", Parent, Joints), new SceneNode("plus", frame), new SceneNode("minus", frame),
-                new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0)],
+            [
+                new SceneNode("parent", Parent, Joints), new SceneNode("plus", frame), new SceneNode("minus", frame),
+                new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                    skinIndex: 0)
+            ],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, Triangle, skinInfluences: influences)])],
             skins: [new SceneSkin("skin", Joints, [bind, bind])],
-            animations: [new SceneAnimation("opposing", [], matrixTracks: [new SceneMatrixTrack(1, plus), new SceneMatrixTrack(2, minus)],
-                durationSeconds: 1, clock: clock)],
+            animations:
+            [
+                new SceneAnimation("opposing", [],
+                    matrixTracks: [new SceneMatrixTrack(1, plus), new SceneMatrixTrack(2, minus)],
+                    durationSeconds: 1, clock: clock)
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var layout = BlendNativeHierarchyLayout.Create(source, Direct, token);
@@ -286,7 +313,7 @@ public sealed class BlendNativeSkinMotionTests
             inverseProfile: inverseProfile);
         var rest = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateTranslation(2, 0, 0));
         var helper = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(1, 1, reverseNormal ? -1 : 1) *
-            Matrix4x4.CreateTranslation(1, 0, 0));
+                                                          Matrix4x4.CreateTranslation(1, 0, 0));
         var factors = BlendArmatureStaticBounds.Create(source, 0, 2, [rest, rest], [helper, helper], token);
         owner.PrepareArmatures([factors], token);
         var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token, owner.ChargeWork,
@@ -297,12 +324,18 @@ public sealed class BlendNativeSkinMotionTests
         return new Fixture(owner, preparation, evaluator, geometry, window, binding.Enclose(window, token), binding);
     }
 
-    /// <summary>Creates a position-only Granny curve at times zero and two with identity rest and explicit PC precision policies.</summary>
+    /// <summary>
+    ///     Creates a position-only Granny curve at times zero and two with identity rest and explicit PC precision
+    ///     policies.
+    /// </summary>
     /// <param name="positions">Packed three-component position controls for the shared key times.</param>
     /// <param name="token">Cancellation token passed to curve construction.</param>
-    private static SceneGranny2SrtCurve Native(float[] positions, CancellationToken token) =>
-        new(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, NativeTimes, positions), null, null,
+    private static SceneGranny2SrtCurve Native(float[] positions, CancellationToken token)
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, NativeTimes, positions),
+            null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+    }
 
     /// <summary>Groups the prepared source, destination and interval objects used together by the skin-motion assertions.</summary>
     /// <param name="Owner">Prepared native hierarchy owner.</param>
@@ -312,7 +345,12 @@ public sealed class BlendNativeSkinMotionTests
     /// <param name="Window">Hierarchy interval used by the assertions.</param>
     /// <param name="Palette">Destination armature palette for that interval.</param>
     /// <param name="Binding">Armature binding associated with the source scene.</param>
-    private sealed record Fixture(BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation,
-        ScenePoseEvaluator Evaluator, BlendNativeSkinGeometry Geometry, BlendNativeHierarchyWindow Window,
-        BlendArmatureDestinationPalette Palette, BlendArmatureSceneBinding Binding);
+    private sealed record Fixture(
+        BlendNativeHierarchyPreparation Owner,
+        BlendGrannySrtPreparation Preparation,
+        ScenePoseEvaluator Evaluator,
+        BlendNativeSkinGeometry Geometry,
+        BlendNativeHierarchyWindow Window,
+        BlendArmatureDestinationPalette Palette,
+        BlendArmatureSceneBinding Binding);
 }

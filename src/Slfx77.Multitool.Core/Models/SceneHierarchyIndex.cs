@@ -18,7 +18,10 @@ internal sealed class SceneHierarchyIndex
         foreach (var node in nodes)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            foreach (var child in node.Children) hasParent[child] = true;
+            foreach (var child in node.Children)
+            {
+                hasParent[child] = true;
+            }
         }
 
         var pending = new Stack<(int Node, int Root, bool Leaving)>();
@@ -26,7 +29,11 @@ internal sealed class SceneHierarchyIndex
         for (var root = 0; root < nodes.Count; root++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (hasParent[root]) continue;
+            if (hasParent[root])
+            {
+                continue;
+            }
+
             pending.Push((root, root, false));
             while (pending.TryPop(out var visit))
             {
@@ -40,7 +47,10 @@ internal sealed class SceneHierarchyIndex
                 Roots[visit.Node] = visit.Root;
                 _entry[visit.Node] = next++;
                 pending.Push((visit.Node, visit.Root, true));
-                foreach (var child in nodes[visit.Node].Children) pending.Push((child, visit.Root, false));
+                foreach (var child in nodes[visit.Node].Children)
+                {
+                    pending.Push((child, visit.Root, false));
+                }
             }
         }
     }

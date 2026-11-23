@@ -26,7 +26,11 @@ public sealed class MediaBlenderNoticeTests
     /// <summary>Prefers the copied output notice, otherwise locates the source notice and asserts that it exists.</summary>
     private static string LocateNotice()
     {
-        if (File.Exists(BlendTestPaths.OutputNotice)) return BlendTestPaths.OutputNotice;
+        if (File.Exists(BlendTestPaths.OutputNotice))
+        {
+            return BlendTestPaths.OutputNotice;
+        }
+
         var source = BlendTestPaths.BlenderSourceDirectory() is { } directory
             ? Path.Combine(directory, "NOTICE.md")
             : null;
@@ -71,7 +75,7 @@ public sealed class MediaBlenderNoticeTests
             StringComparison.Ordinal);
     }
 
-    /// <summary>Every C# source and both Python files start with the 0BSD SPDX line.</summary>
+    /// <summary>Every C# source, importer module and the independent readback carry the 0BSD SPDX line.</summary>
     [Fact]
     public void MovedSourcesCarryTheSpdxHeader()
     {
@@ -87,7 +91,8 @@ public sealed class MediaBlenderNoticeTests
         Assert.All(sources,
             file => Assert.StartsWith("// SPDX-License-Identifier: 0BSD", File.ReadAllText(file),
                 StringComparison.Ordinal));
-        var python = new[] { Path.Combine(directory!, "Python", "import_model.py"), BlendTestPaths.ReadbackScript() }
+        var python = Directory.EnumerateFiles(Path.Combine(directory!, "Python"), "*.py", SearchOption.AllDirectories)
+            .Cast<string?>().Append(BlendTestPaths.ReadbackScript())
             .Where(path => path is not null && File.Exists(path)).ToList();
         Assert.NotEmpty(python);
         Assert.All(python,

@@ -6,10 +6,12 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Retains complete original-phase geometry evidence with the exact hierarchy and emitted lane preparation.</summary>
-/// <remarks>Published only after complete rest and every original clip satisfy the fixed position and angular limits.
-/// The hierarchy's native revision must still be current when any package or output is published. Existing public
-/// source admission and measured static armature checks remain independent prerequisites. Point and normal bounds
-/// depend on their declared arithmetic profiles; they do not certify the final Blender renderer or pixels.</remarks>
+/// <remarks>
+///     Published only after complete rest and every original clip satisfy the fixed position and angular limits.
+///     The hierarchy's native revision must still be current when any package or output is published. Existing public
+///     source admission and measured static armature checks remain independent prerequisites. Point and normal bounds
+///     depend on their declared arithmetic profiles; they do not certify the final Blender renderer or pixels.
+/// </remarks>
 internal sealed class BlendNativeSceneGeometryResult
 {
     /// <summary>Takes ownership of a complete private original-order phase array after the final candidate check.</summary>
@@ -20,19 +22,28 @@ internal sealed class BlendNativeSceneGeometryResult
         ArgumentNullException.ThrowIfNull(skinLanes);
         ArgumentNullException.ThrowIfNull(phases);
         skinLanes.RequireSource(hierarchy.Source);
-        if ((long)phases.Length != (long)hierarchy.Source.Animations.Count + 1 || phases.Length != hierarchy.PhaseCount)
-            throw new ArgumentException("Completed geometry must retain true rest and every original animation phase.", nameof(phases));
+        if (phases.Length != (long)hierarchy.Source.Animations.Count + 1 || phases.Length != hierarchy.PhaseCount)
+        {
+            throw new ArgumentException("Completed geometry must retain true rest and every original animation phase.",
+                nameof(phases));
+        }
+
         for (var index = 0; index < phases.Length; index++)
         {
             var phase = phases[index];
-            if (phase is null || phase.AnimationIndex != (index == 0 ? (int?)null : index - 1) ||
+            if (phase is null || phase.AnimationIndex != (index == 0 ? null : index - 1) ||
                 phase.VertexCount < 0 || phase.VertexCount != phases[0].VertexCount ||
                 phase.UndefinedZeroNormalCount < 0 || phase.UndefinedZeroNormalCount > phase.VertexCount ||
-                !Within(phase.MaximumPositionError, BlendFidelityBounds.PositionMaximumMeters * hierarchy.OptionScale) ||
+                !Within(phase.MaximumPositionError,
+                    BlendFidelityBounds.PositionMaximumMeters * hierarchy.OptionScale) ||
                 !Within(phase.MaximumNormalErrorDegrees, BlendFidelityBounds.AngleMaximumDegrees) ||
                 !double.IsFinite(phase.MaximumRawNormalLengthChange) || phase.MaximumRawNormalLengthChange < 0)
-                throw new ArgumentException("Completed geometry must retain finite accepted bounds in original phase order.", nameof(phases));
+            {
+                throw new ArgumentException(
+                    "Completed geometry must retain finite accepted bounds in original phase order.", nameof(phases));
+            }
         }
+
         Hierarchy = hierarchy;
         SkinLanes = skinLanes;
         Phases = Array.AsReadOnly(phases);
@@ -61,13 +72,19 @@ internal sealed class BlendNativeSceneGeometryResult
         BlendGrannySrtPreparation preparation)
     {
         if (!ReferenceEquals(Hierarchy, hierarchy) || !ReferenceEquals(Hierarchy.Source, source))
-            throw new ArgumentException("Completed geometry requires its exact source and completed hierarchy result.", nameof(hierarchy));
+        {
+            throw new ArgumentException("Completed geometry requires its exact source and completed hierarchy result.",
+                nameof(hierarchy));
+        }
+
         SkinLanes.RequireSource(source);
         Hierarchy.Layout.RequireSource(source);
         Hierarchy.RequireCurrentPreparation(preparation);
     }
 
     /// <summary>Whether a published nonnegative finite error obeys its fixed finite allowance.</summary>
-    private static bool Within(double error, double maximum) =>
-        double.IsFinite(error) && error >= 0 && double.IsFinite(maximum) && error <= maximum;
+    private static bool Within(double error, double maximum)
+    {
+        return double.IsFinite(error) && error >= 0 && double.IsFinite(maximum) && error <= maximum;
+    }
 }

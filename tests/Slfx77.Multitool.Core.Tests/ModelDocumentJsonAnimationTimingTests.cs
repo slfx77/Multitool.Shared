@@ -35,8 +35,11 @@ public sealed class ModelDocumentJsonAnimationTimingTests
         var events = animation.GetProperty("events");
         Assert.Equal(5, events.GetArrayLength());
         for (var index = 0; index < clip.Events.Count; index++)
+        {
             Assert.Equal(BitConverter.SingleToInt32Bits(clip.Events[index].TimeSeconds),
                 BitConverter.SingleToInt32Bits(events[index].GetProperty("timeSeconds").GetSingle()));
+        }
+
         Assert.Equal("step\r\n", events[0].GetProperty("text").GetString());
         Assert.Equal("start", events[1].GetProperty("text").GetString());
         Assert.Equal("step\r\n", events[2].GetProperty("text").GetString());

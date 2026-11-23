@@ -40,6 +40,7 @@ public sealed class ModelGltfQuaternionComponentErrorsTests
             Check(source, point, sourceErrors);
             Check(destination, point, destinationErrors);
         }
+
         Assert.True(differingConsumersSeen);
     }
 
@@ -72,6 +73,7 @@ public sealed class ModelGltfQuaternionComponentErrorsTests
             Check(NormalizeSource(raw), point, sourceErrors);
             Check(destination, point, destinationErrors);
         }
+
         Assert.Equal(expectRaw, rawSeen);
         Assert.Equal(expectNormalized, normalizedSeen);
     }
@@ -104,26 +106,32 @@ public sealed class ModelGltfQuaternionComponentErrorsTests
     }
 
     /// <summary>Creates a stored quaternion at one corner of independently qualified component deviations.</summary>
-    /// <param name="value">The common raw quaternion.</param><param name="errors">Four exact power-of-two deviations.</param>
+    /// <param name="value">The common raw quaternion.</param>
+    /// <param name="errors">Four exact power-of-two deviations.</param>
     /// <param name="mask">The positive or negative choice for each component.</param>
     /// <returns>The actual stored perturbed quaternion.</returns>
-    private static Quaternion Perturb(Quaternion value, double[] errors, int mask) => new(
-        value.X + (float)errors[0] * ((mask & 1) == 0 ? -1 : 1),
-        value.Y + (float)errors[1] * ((mask & 2) == 0 ? -1 : 1),
-        value.Z + (float)errors[2] * ((mask & 4) == 0 ? -1 : 1),
-        value.W + (float)errors[3] * ((mask & 8) == 0 ? -1 : 1));
+    private static Quaternion Perturb(Quaternion value, double[] errors, int mask)
+    {
+        return new Quaternion(
+            value.X + (float)errors[0] * ((mask & 1) == 0 ? -1 : 1),
+            value.Y + (float)errors[1] * ((mask & 2) == 0 ? -1 : 1),
+            value.Z + (float)errors[2] * ((mask & 4) == 0 ? -1 : 1),
+            value.W + (float)errors[3] * ((mask & 8) == 0 ? -1 : 1));
+    }
 
     /// <summary>Computes a pointwise normalized reference in binary64 without normalizing either actual raw sample first.</summary>
-    /// <param name="value">One stored common raw quaternion.</param><returns>Four normalized XYZW components.</returns>
+    /// <param name="value">One stored common raw quaternion.</param>
+    /// <returns>Four normalized XYZW components.</returns>
     private static double[] NormalizeReal(Quaternion value)
     {
         var length = Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y +
-            (double)value.Z * value.Z + (double)value.W * value.W);
+                               (double)value.Z * value.Z + (double)value.W * value.W);
         return [value.X / length, value.Y / length, value.Z / length, value.W / length];
     }
 
     /// <summary>Executes the source's binary64 normalization and four final Float32 stores.</summary>
-    /// <param name="raw">One actually perturbed raw quaternion.</param><returns>The stored source rotation.</returns>
+    /// <param name="raw">One actually perturbed raw quaternion.</param>
+    /// <returns>The stored source rotation.</returns>
     private static Quaternion NormalizeSource(Quaternion raw)
     {
         var normalized = NormalizeReal(raw);
@@ -132,7 +140,8 @@ public sealed class ModelGltfQuaternionComponentErrorsTests
 
     /// <summary>Compares actual component displacement to each independently reported error.</summary>
     /// <param name="actual">The stored source or pinned destination rotation.</param>
-    /// <param name="reference">The common pointwise normalized reference.</param><param name="errors">Four component bounds.</param>
+    /// <param name="reference">The common pointwise normalized reference.</param>
+    /// <param name="errors">Four component bounds.</param>
     private static void Check(Quaternion actual, double[] reference, double[] errors)
     {
         float[] values = [actual.X, actual.Y, actual.Z, actual.W];

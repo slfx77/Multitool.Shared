@@ -6,6 +6,7 @@ using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using SceneDrawOrder = Slfx77.Multitool.Core.Models.SceneDrawOrder;
 using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
@@ -129,7 +130,8 @@ public sealed class NativeSceneInputTests
         await using var session = new BrowserSession();
         var cleanupFailure = new IOException("The original acquisition source could not retire.");
         var source = new AcquisitionSource("original", attempt => attempt <= 2
-            ? ValueTask.FromException(cleanupFailure) : ValueTask.CompletedTask);
+            ? ValueTask.FromException(cleanupFailure)
+            : ValueTask.CompletedTask);
         var next = new AcquisitionSource("replacement");
         await session.ReplaceAsync(source, token);
         var snapshot = session.Current!;
@@ -142,18 +144,33 @@ public sealed class NativeSceneInputTests
             Document(), traceFails ? 0 : 1, snapshot, cleanup, (name, _) =>
             {
                 events.Add(name);
-                if (name != "native-source-acquired") return;
+                if (name != "native-source-acquired")
+                {
+                    return;
+                }
+
                 // No cancellation callbacks are registered, so retiring the root while this lease is held completes immediately.
                 replacement = session.ReplaceAsync(next, token).AsTask();
                 Assert.True(replacement.IsCompletedSuccessfully);
-                if (traceFails) throw traceFailure;
+                if (traceFails)
+                {
+                    throw traceFailure;
+                }
             }, token));
 
         Assert.NotNull(replacement);
         await replacement;
         Assert.Equal(2, failure.InnerExceptions.Count);
-        if (traceFails) Assert.Same(traceFailure, failure.InnerExceptions[0]);
-        else Assert.Equal("sceneIndex", Assert.IsType<ArgumentOutOfRangeException>(failure.InnerExceptions[0]).ParamName);
+        if (traceFails)
+        {
+            Assert.Same(traceFailure, failure.InnerExceptions[0]);
+        }
+        else
+        {
+            Assert.Equal("sceneIndex",
+                Assert.IsType<ArgumentOutOfRangeException>(failure.InnerExceptions[0]).ParamName);
+        }
+
         Assert.Same(cleanupFailure, failure.InnerExceptions[1]);
         Assert.Equal(1, source.Releases);
         Assert.Equal(0, source.SuccessfulReleases);
@@ -174,13 +191,16 @@ public sealed class NativeSceneInputTests
         Assert.Equal(1, source.SuccessfulReleases);
         Assert.Equal(0, next.Releases);
         Assert.False(cleanup.HasPending);
-        string[] expectedEvents = traceFails ? ["native-source-acquired"] :
-            ["native-source-acquired", "native-source-released"];
+        string[] expectedEvents =
+            traceFails ? ["native-source-acquired"] : ["native-source-acquired", "native-source-released"];
         Assert.Equal(expectedEvents, events);
         Assert.Same(cleanupFailure, failure.InnerExceptions[1]);
     }
 
-    /// <summary>Successful rejection cleanup releases the source and preserves the original trace exception without wrapping it.</summary>
+    /// <summary>
+    ///     Successful rejection cleanup releases the source and preserves the original trace exception without wrapping
+    ///     it.
+    /// </summary>
     [Fact]
     public async Task RejectedAcquisitionWithSuccessfulCleanupPreservesItsOriginalCause()
     {
@@ -229,7 +249,11 @@ public sealed class NativeSceneInputTests
         var cleanupFailure = new IOException("The obsolete acquisition source could not retire.");
         var source = new AcquisitionSource("original", async attempt =>
         {
-            if (attempt != 1) return;
+            if (attempt != 1)
+            {
+                return;
+            }
+
             cleanupEntered.TrySetResult();
             await finishCleanup.Task;
             throw cleanupFailure;
@@ -248,7 +272,11 @@ public sealed class NativeSceneInputTests
             acquisition = NativeSceneInput.AcquireAsync(Document(), 1, snapshot, cleanup, (name, _) =>
             {
                 events.Add(name);
-                if (name != "native-source-acquired") return;
+                if (name != "native-source-acquired")
+                {
+                    return;
+                }
+
                 replacement = session.ReplaceAsync(next, token).AsTask();
                 Assert.True(replacement.IsCompletedSuccessfully);
             }, workToken);
@@ -266,7 +294,10 @@ public sealed class NativeSceneInputTests
             Assert.Equal(1, source.Releases);
             Assert.Equal(0, source.SuccessfulReleases);
         }
-        finally { finishCleanup.TrySetResult(); }
+        finally
+        {
+            finishCleanup.TrySetResult();
+        }
 
         Assert.NotNull(shutdown);
         await shutdown.WaitAsync(deadline, token);
@@ -302,7 +333,7 @@ public sealed class NativeSceneInputTests
         var token = TestContext.Current.CancellationToken;
         var material = new SceneMaterial("ordered", Vector4.One, unlit: true)
         {
-            RenderState = new SceneRenderState(drawOrder: new Core.Models.SceneDrawOrder(3, SceneDrawSort.Authored))
+            RenderState = new SceneRenderState(drawOrder: new SceneDrawOrder(3))
         };
         var template = sourceCoordinates ? SourceDocument(material: material) : Document();
         var document = new ModelDocument(template.SourceFormat, template.Name, template.Scenes,
@@ -313,7 +344,8 @@ public sealed class NativeSceneInputTests
         Assert.Throws<InvalidDataException>(() => input.CreateSampleEvaluator(
             SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token));
         NativeSceneMaterialAdmission.Validate(document, 0, token);
-        var evaluator = input.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token);
+        var evaluator =
+            input.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token);
         var sample = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(sample, token);
         NativeSceneMaterialAdmission.Validate(sample.Pose, token);
@@ -363,12 +395,13 @@ public sealed class NativeSceneInputTests
     public async Task SourceCoordinateInputRetainsSkinAndMaterialAdmission()
     {
         var token = TestContext.Current.CancellationToken;
-        await using var skinInput = NativeSceneInput.CreateInSourceCoordinates(SourceDocument(jointLocal: true), 0);
+        await using var skinInput = NativeSceneInput.CreateInSourceCoordinates(SourceDocument(true), 0);
         Assert.Throws<InvalidDataException>(() => skinInput.CreateSampleEvaluator(
             SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token));
         var material = SceneMaterial.FromSource("source", new SceneMaterialSource(Vector4.One, true,
             SceneLightingModel.Lambert));
-        await using var materialInput = NativeSceneInput.CreateInSourceCoordinates(SourceDocument(material: material), 0);
+        await using var materialInput =
+            NativeSceneInput.CreateInSourceCoordinates(SourceDocument(material: material), 0);
         Assert.Throws<InvalidDataException>(() => materialInput.CreateSampleEvaluator(
             SceneNormalEvaluator.DefaultMinimumReciprocalCondition, token));
     }
@@ -379,7 +412,8 @@ public sealed class NativeSceneInputTests
     {
         var owner = new RecordingOwner();
         Assert.Throws<ArgumentNullException>(() => NativeSceneInput.CreateInSourceCoordinates(null!, 0, owner));
-        Assert.Throws<ArgumentOutOfRangeException>(() => NativeSceneInput.CreateInSourceCoordinates(Document(), 1, owner));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            NativeSceneInput.CreateInSourceCoordinates(Document(), 1, owner));
         Assert.Equal(0, owner.Releases);
         await owner.DisposeAsync();
         Assert.Equal(1, owner.Releases);
@@ -622,8 +656,10 @@ public sealed class NativeSceneInputTests
 
         /// <summary>Gets the source identity supplied to the lifecycle fixture.</summary>
         public string Id => id;
+
         /// <summary>Gets the fixture label, which is the supplied source identity.</summary>
         public string DisplayName => id;
+
         /// <summary>Gets ordinal path comparison for the lifecycle fixture.</summary>
         public StringComparer PathComparer => StringComparer.Ordinal;
 
@@ -632,21 +668,34 @@ public sealed class NativeSceneInputTests
         /// <param name="cancellationToken">Unused token; enumeration is always unsupported.</param>
         /// <exception cref="NotSupportedException">Enumeration is outside this fixture's supported operations.</exception>
         public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
 
         /// <summary>Rejects payload reads because this fixture exercises source ownership only.</summary>
         /// <param name="reference">Unused asset reference.</param>
         /// <param name="cancellationToken">Unused token; payload reads are always unsupported.</param>
         /// <exception cref="NotSupportedException">Payload access is outside this fixture's supported operations.</exception>
         public ValueTask<Stream> OpenReadAsync(AssetReference reference,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
 
-        /// <summary>Counts the cleanup attempt, awaits its optional callback and counts success only after that callback completes.</summary>
+        /// <summary>
+        ///     Counts the cleanup attempt, awaits its optional callback and counts success only after that callback
+        ///     completes.
+        /// </summary>
         /// <remarks>Callback failures propagate and leave the successful-release count unchanged.</remarks>
         public async ValueTask DisposeAsync()
         {
             var attempt = Interlocked.Increment(ref _releases);
-            if (release is not null) await release(attempt);
+            if (release is not null)
+            {
+                await release(attempt);
+            }
+
             Interlocked.Increment(ref _successfulReleases);
         }
     }

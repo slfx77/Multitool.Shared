@@ -64,7 +64,10 @@ internal static class BlenderPackageValues
     internal static string Name<TEnum>(TEnum value) where TEnum : struct, Enum
     {
         if (!Enum.IsDefined(value))
+        {
             throw new InvalidDataException($"The value {value} is not a defined {typeof(TEnum).Name} member.");
+        }
+
         return value.ToString();
     }
 

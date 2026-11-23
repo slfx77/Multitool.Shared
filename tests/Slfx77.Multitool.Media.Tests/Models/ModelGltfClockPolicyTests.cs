@@ -337,8 +337,11 @@ public sealed class ModelGltfClockPolicyTests
     {
         var clock = new SceneAnimationClock(0.7f, 0.1f, 0, 3, SceneAnimationCycle.Clamp);
         if (gamebryo)
+        {
             return new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1], [0, 0, 0, 1, 0, 0, 1, 0],
                 SceneInterpolation.GamebryoCounterWarpedNlerp, clock);
+        }
+
         var spline = new SceneBSplineCurve(2, 3, 0.2f, 2.9f,
         [
             0.125f, -3.25f, 8.0625f, 2.75f, 1.125f, -4.3125f, 6.625f, -2.875f, 3.375f,

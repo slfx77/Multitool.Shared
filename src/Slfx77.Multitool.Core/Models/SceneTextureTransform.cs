@@ -27,8 +27,11 @@ public readonly record struct SceneTextureTransform(Vector2 Offset, Vector2 Scal
         if (!float.IsFinite(Offset.X) || !float.IsFinite(Offset.Y) ||
             !float.IsFinite(Scale.X) || !float.IsFinite(Scale.Y) || !float.IsFinite(Rotation) ||
             TextureCoordinateOverride is < 0)
+        {
             throw new InvalidDataException(
                 "Texture transforms require finite parameters and a nonnegative coordinate-set override.");
+        }
+
         var (sin, cos) = Math.SinCos(Rotation);
         return new Matrix3x2((float)(Scale.X * cos), (float)(Scale.X * sin),
             (float)(-Scale.Y * sin), (float)(Scale.Y * cos), Offset.X, Offset.Y);

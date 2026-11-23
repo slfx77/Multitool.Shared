@@ -35,32 +35,55 @@ public static class SceneVertexNormals
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (indices.Length % 3 != 0)
+        {
             throw new InvalidDataException("Vertex normal preparation requires complete indexed triangles.");
+        }
+
         var normals = new Vector3[vertices.Length];
         var zeroCount = 0;
         for (var vertex = 0; vertex < vertices.Length; vertex++)
         {
-            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((vertex & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var input = vertices[vertex];
             if (!IsFinite(input.Position) || !IsFinite(input.Normal))
+            {
                 throw new InvalidDataException("Vertex normal preparation requires finite positions and normals.");
+            }
+
             var normal = input.Normal;
-            if (normal == Vector3.Zero) zeroCount++;
+            if (normal == Vector3.Zero)
+            {
+                zeroCount++;
+            }
             else if (MathF.Abs(normal.LengthSquared() - 1) > 0.0001f)
+            {
                 normal = SceneMissingNormalAccumulator.Normalize(normal.X, normal.Y, normal.Z);
+            }
+
             normals[vertex] = normal;
         }
 
         var missing = zeroCount == 0 ? null : new SceneMissingNormalAccumulator(vertices.Length, false);
         for (var triangle = 0; triangle < indices.Length; triangle += 3)
         {
-            if ((triangle & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((triangle & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var first = indices[triangle];
             var second = indices[triangle + 1];
             var third = indices[triangle + 2];
             if ((uint)first >= (uint)vertices.Length || (uint)second >= (uint)vertices.Length ||
                 (uint)third >= (uint)vertices.Length)
+            {
                 throw new InvalidDataException("A triangle references a vertex outside the supplied vertex array.");
+            }
+
             missing?.AddTriangle(first, vertices[first], second, vertices[second], third, vertices[third]);
         }
 
@@ -68,18 +91,32 @@ public static class SceneVertexNormals
         {
             for (var vertex = 0; vertex < normals.Length; vertex++)
             {
-                if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                if (normals[vertex] != Vector3.Zero) continue;
+                if ((vertex & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
+                if (normals[vertex] != Vector3.Zero)
+                {
+                    continue;
+                }
+
                 if (!missing!.TryGetNormal(vertex, out var normal))
+                {
                     throw new InvalidDataException(
                         $"Vertex {vertex} has no nonzero incident area sum for its missing normal.");
+                }
+
                 normals[vertex] = normal;
             }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         for (var vertex = 0; vertex < vertices.Length; vertex++)
+        {
             vertices[vertex] = vertices[vertex] with { Normal = normals[vertex] };
+        }
+
         return zeroCount;
     }
 
@@ -138,30 +175,53 @@ public static class SceneVertexNormals
         ArgumentNullException.ThrowIfNull(indices);
         cancellationToken.ThrowIfCancellationRequested();
         if (indices.Count % 3 != 0)
+        {
             throw new InvalidDataException("Vertex normal preparation requires complete indexed triangles.");
+        }
+
         var zeroCount = 0;
         for (var vertex = 0; vertex < vertices.Count; vertex++)
         {
-            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((vertex & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var input = vertices[vertex];
             if (!IsFinite(input.Position) || !IsFinite(input.Normal))
+            {
                 throw new InvalidDataException("Vertex normal preparation requires finite positions and normals.");
-            if (input.Normal == Vector3.Zero) zeroCount++;
+            }
+
+            if (input.Normal == Vector3.Zero)
+            {
+                zeroCount++;
+            }
         }
 
         var missing = zeroCount == 0 ? null : new SceneMissingNormalAccumulator(vertices.Count, reverseWinding);
         var referenced = missing is not null && fillUnreferenced ? new bool[vertices.Count] : null;
         for (var triangle = 0; triangle < indices.Count; triangle += 3)
         {
-            if ((triangle & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((triangle & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var first = indices[triangle];
             var second = indices[triangle + 1];
             var third = indices[triangle + 2];
             if ((uint)first >= (uint)vertices.Count || (uint)second >= (uint)vertices.Count ||
                 (uint)third >= (uint)vertices.Count)
+            {
                 throw new InvalidDataException("A triangle references a vertex outside the supplied vertex array.");
+            }
+
             if (referenced is not null)
+            {
                 referenced[first] = referenced[second] = referenced[third] = true;
+            }
+
             missing?.AddTriangle(first, vertices[first], second, vertices[second], third, vertices[third]);
         }
 
@@ -171,8 +231,16 @@ public static class SceneVertexNormals
         {
             for (var vertex = 0; vertex < vertices.Count; vertex++)
             {
-                if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                if (vertices[vertex].Normal != Vector3.Zero) continue;
+                if ((vertex & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
+                if (vertices[vertex].Normal != Vector3.Zero)
+                {
+                    continue;
+                }
+
                 if (referenced is not null && !referenced[vertex])
                 {
                     normals[vertex] = Vector3.UnitY;

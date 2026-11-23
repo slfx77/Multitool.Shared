@@ -125,7 +125,11 @@ public sealed class DdsRgba16DecodeTests
     {
         const int width = 4097;
         var pixels = new byte[width * 8 * 2];
-        for (var index = 0; index < pixels.Length; index++) pixels[index] = (byte)(index % 251);
+        for (var index = 0; index < pixels.Length; index++)
+        {
+            pixels[index] = (byte)(index % 251);
+        }
+
         byte[] encoded = [.. Header(width, 2, 1), .. pixels];
         using var stream = new DdsMipReadStream(encoded.Length, (0, encoded)) { MaximumRead = 7919 };
         var token = TestContext.Current.CancellationToken;
@@ -180,10 +184,17 @@ public sealed class DdsRgba16DecodeTests
         byte[] encoded = [.. Header(1, 1, 1), .. new byte[8]];
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using var stream = new DdsMipReadStream(9 + encoded.Length, (9, encoded)) { Position = 9, MaximumRead = 5 };
-        if (when == 0) cancellation.Cancel();
+        if (when == 0)
+        {
+            cancellation.Cancel();
+        }
+
         stream.AfterRead = () =>
         {
-            if (when == 1 || stream.Reads[^1].Offset >= 157) cancellation.Cancel();
+            if (when == 1 || stream.Reads[^1].Offset >= 157)
+            {
+                cancellation.Cancel();
+            }
         };
 
         Assert.Throws<OperationCanceledException>(() =>
@@ -191,7 +202,11 @@ public sealed class DdsRgba16DecodeTests
 
         Assert.Equal(9, stream.Position);
         Assert.False(stream.Disposed);
-        if (when == 0) Assert.Empty(stream.Reads);
+        if (when == 0)
+        {
+            Assert.Empty(stream.Reads);
+        }
+
         Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.DecodeRgba16(encoded, 8, cancellation.Token));
         Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.DecodeRgba16(stream, 8, cancellation.Token));
         Assert.Equal(9, stream.Position);

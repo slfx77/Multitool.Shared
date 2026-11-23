@@ -28,7 +28,10 @@ internal sealed class SceneAnimationLayerBuffer : IReadOnlyList<SceneAnimationLa
     /// <returns>A sequence in caller-supplied mixing order.</returns>
     public IEnumerator<SceneAnimationLayer> GetEnumerator()
     {
-        for (var index = 0; index < Count; index++) yield return _items[index];
+        for (var index = 0; index < Count; index++)
+        {
+            yield return _items[index];
+        }
     }
 
     /// <summary>Provides the same retained sequence to nongeneric consumers.</summary>

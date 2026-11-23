@@ -77,13 +77,20 @@ internal sealed class BlendAnimationPresentationAdmission
         var parents = new int[count];
         Array.Fill(parents, -1);
         if (document.Animations.Count == 0)
+        {
             return new BlendAnimationPresentationAdmission(document, cameraFacing, parents, []);
+        }
+
         var any = false;
         for (var index = 0; index < count; index++)
         {
             token.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
-            foreach (var child in node.Children) parents[child] = index;
+            foreach (var child in node.Children)
+            {
+                parents[child] = index;
+            }
+
             cameraFacing[index] = BlendBillboardConstraints.IsCameraFacing(node);
             any |= cameraFacing[index];
         }
@@ -106,7 +113,9 @@ internal sealed class BlendAnimationPresentationAdmission
         {
             token.ThrowIfCancellationRequested();
             if (curve.State != SceneAnimationChannelState.NotDriven && Unsupported(curve, token) is { } reason)
+            {
                 return reason;
+            }
         }
 
         return null;
@@ -121,7 +130,11 @@ internal sealed class BlendAnimationPresentationAdmission
     /// </returns>
     internal string? Unsupported(BlendAnimationCurve curve, CancellationToken token)
     {
-        if (curve.Target is not null || curve.Property is not ("LocalMatrix" or "PostTransform")) return null;
+        if (curve.Target is not null || curve.Property is not ("LocalMatrix" or "PostTransform"))
+        {
+            return null;
+        }
+
         return _cameraFacing[curve.Node] && ChangesBasis(curve, token) ? MatrixBasisReason : null;
     }
 
@@ -154,12 +167,24 @@ internal sealed class BlendAnimationPresentationAdmission
         CancellationToken token)
     {
         if (curve.Target is not null || curve.Property != "LocalMatrix" || curve.MatrixTrack is not { } track ||
-            curve.Node < 0 || curve.Node >= _cameraFacing.Length || !_cameraFacing[curve.Node]) return values;
+            curve.Node < 0 || curve.Node >= _cameraFacing.Length || !_cameraFacing[curve.Node])
+        {
+            return values;
+        }
+
         var rest = _document.Nodes[curve.Node].LocalTransform;
-        if (!SceneBillboardAnimationAdmission.PreservesBasis(track, rest, token)) return values;
+        if (!SceneBillboardAnimationAdmission.PreservesBasis(track, rest, token))
+        {
+            return values;
+        }
+
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         var stride = cubic ? 48 : 16;
-        if (values.Count % stride != 0) return values;
+        if (values.Count % stride != 0)
+        {
+            return values;
+        }
+
         float[] lanes =
         [
             rest.M11, rest.M12, rest.M13, rest.M14, rest.M21, rest.M22, rest.M23, rest.M24,
@@ -171,9 +196,17 @@ internal sealed class BlendAnimationPresentationAdmission
             token.ThrowIfCancellationRequested();
             for (var component = 0; component < 16; component++)
             {
-                if (component is 12 or 13 or 14) continue;
+                if (component is 12 or 13 or 14)
+                {
+                    continue;
+                }
+
                 Set(key * stride + (cubic ? 16 : 0) + component, lanes[component]);
-                if (!cubic) continue;
+                if (!cubic)
+                {
+                    continue;
+                }
+
                 Set(key * stride + component, 0f);
                 Set(key * stride + 32 + component, 0f);
             }
@@ -186,7 +219,11 @@ internal sealed class BlendAnimationPresentationAdmission
         // <param name="value">The rest-matrix lane or zero derivative to pin exactly, including its signed-zero bits.</param>
         void Set(int position, float value)
         {
-            if (BitConverter.SingleToInt32Bits(values[position]) == BitConverter.SingleToInt32Bits(value)) return;
+            if (BitConverter.SingleToInt32Bits(values[position]) == BitConverter.SingleToInt32Bits(value))
+            {
+                return;
+            }
+
             pinned ??= values.ToArray();
             pinned[position] = value;
         }
@@ -213,14 +250,22 @@ internal sealed class BlendAnimationPresentationAdmission
     /// </remarks>
     internal IReadOnlyList<BlendCameraFacingAnimationEffect> Effects(SceneAnimation clip, CancellationToken token)
     {
-        if (_worlds.Length == 0) return [];
+        if (_worlds.Length == 0)
+        {
+            return [];
+        }
+
         var rotated = new bool[_cameraFacing.Length];
         var nonUniform = new bool[_cameraFacing.Length];
         var any = false;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
         {
             token.ThrowIfCancellationRequested();
-            if (curve.State == SceneAnimationChannelState.NotDriven || curve.Target is not null) continue;
+            if (curve.State == SceneAnimationChannelState.NotDriven || curve.Target is not null)
+            {
+                continue;
+            }
+
             switch (curve.Property)
             {
                 case "Rotation" when !RotationHeldAtRest(curve, token):
@@ -236,27 +281,47 @@ internal sealed class BlendAnimationPresentationAdmission
         foreach (var track in clip.EulerRotationTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (!EulerHeldAtRest(track, token)) rotated[track.NodeIndex] = any = true;
+            if (!EulerHeldAtRest(track, token))
+            {
+                rotated[track.NodeIndex] = any = true;
+            }
         }
 
-        if (!any) return [];
+        if (!any)
+        {
+            return [];
+        }
+
         var result = new List<BlendCameraFacingAnimationEffect>();
         for (var node = 0; node < _cameraFacing.Length; node++)
         {
             token.ThrowIfCancellationRequested();
             if (!_cameraFacing[node] ||
-                !BlendBillboardConstraints.EmitsConstraint(_document.Nodes[node], _worlds[node])) continue;
+                !BlendBillboardConstraints.EmitsConstraint(_document.Nodes[node], _worlds[node]))
+            {
+                continue;
+            }
+
             var rotatedNode = -1;
             var scaledAncestor = -1;
             for (var chain = node; chain >= 0; chain = _parents[chain])
             {
                 token.ThrowIfCancellationRequested();
-                if (rotatedNode < 0 && rotated[chain]) rotatedNode = chain;
-                if (scaledAncestor < 0 && chain != node && nonUniform[chain]) scaledAncestor = chain;
+                if (rotatedNode < 0 && rotated[chain])
+                {
+                    rotatedNode = chain;
+                }
+
+                if (scaledAncestor < 0 && chain != node && nonUniform[chain])
+                {
+                    scaledAncestor = chain;
+                }
             }
 
             if (rotatedNode >= 0 || scaledAncestor >= 0)
+            {
                 result.Add(new BlendCameraFacingAnimationEffect(node, rotatedNode, scaledAncestor));
+            }
         }
 
         return result.AsReadOnly();
@@ -294,7 +359,11 @@ internal sealed class BlendAnimationPresentationAdmission
     /// <returns>True only when every key, control point, tangent and fallback proves it; false for anything else.</returns>
     private bool RotationHeldAtRest(BlendAnimationCurve curve, CancellationToken token)
     {
-        if (_document.Nodes[curve.Node].LocalTrs is not { } trs) return false;
+        if (_document.Nodes[curve.Node].LocalTrs is not { } trs)
+        {
+            return false;
+        }
+
         var rest = trs.Rotation;
         return Holds(curve.Values, curve.Interpolation, curve.State, curve.StaticValue, curve.Spline,
                    [rest.X, rest.Y, rest.Z, rest.W], token) ||
@@ -314,13 +383,24 @@ internal sealed class BlendAnimationPresentationAdmission
     private bool EulerHeldAtRest(SceneEulerRotationTrack track, CancellationToken token)
     {
         SceneCurve[] axes = [track.X, track.Y, track.Z];
-        if (axes.All(static axis => axis.State == SceneAnimationChannelState.NotDriven)) return true;
+        if (axes.All(static axis => axis.State == SceneAnimationChannelState.NotDriven))
+        {
+            return true;
+        }
+
         if (track.Order != SceneEulerOrder.Xyz || _document.Nodes[track.NodeIndex].LocalTrs is not { } trs)
+        {
             return false;
+        }
+
         var halves = new double[3];
         for (var axis = 0; axis < 3; axis++)
         {
-            if (HeldValue(axes[axis], token) is not { } value) return false;
+            if (HeldValue(axes[axis], token) is not { } value)
+            {
+                return false;
+            }
+
             halves[axis] = value / 2.0;
         }
 
@@ -331,7 +411,11 @@ internal sealed class BlendAnimationPresentationAdmission
         var rest = trs.Rotation;
         var restLength = Math.Sqrt((double)rest.X * rest.X + (double)rest.Y * rest.Y + (double)rest.Z * rest.Z +
                                    (double)rest.W * rest.W);
-        if (!(restLength > 0) || !double.IsFinite(restLength)) return false;
+        if (!(restLength > 0) || !double.IsFinite(restLength))
+        {
+            return false;
+        }
+
         var (rx, ry, rz, rw) =
             Multiply((-rest.X / restLength, -rest.Y / restLength, -rest.Z / restLength, rest.W / restLength),
                 (x, y, z, w));
@@ -346,21 +430,37 @@ internal sealed class BlendAnimationPresentationAdmission
     private static float? HeldValue(SceneCurve axis, CancellationToken token)
     {
         float candidate;
-        if (axis.State == SceneAnimationChannelState.NotDriven) return null;
+        if (axis.State == SceneAnimationChannelState.NotDriven)
+        {
+            return null;
+        }
+
         if (axis.State == SceneAnimationChannelState.Constant)
         {
-            if (axis.StaticValue is not { Count: 1 } fixedValue) return null;
+            if (axis.StaticValue is not { Count: 1 } fixedValue)
+            {
+                return null;
+            }
+
             candidate = fixedValue[0];
         }
         else if (axis.Spline is { } spline)
         {
-            if (spline.IsQuantized || spline.ControlPoints.Count == 0) return null;
+            if (spline.IsQuantized || spline.ControlPoints.Count == 0)
+            {
+                return null;
+            }
+
             candidate = spline.ControlPoints[0];
         }
         else
         {
             var tangents = axis.Interpolation is SceneInterpolation.Hermite or SceneInterpolation.CubicSpline;
-            if (axis.Values.Count <= (tangents ? 1 : 0)) return null;
+            if (axis.Values.Count <= (tangents ? 1 : 0))
+            {
+                return null;
+            }
+
             candidate = axis.Values[tangents ? 1 : 0];
         }
 
@@ -390,17 +490,36 @@ internal sealed class BlendAnimationPresentationAdmission
         IReadOnlyList<float>? staticValue, SceneBSplineCurve? spline, float[] value, CancellationToken token)
     {
         var width = value.Length;
-        if (state == SceneAnimationChannelState.NotDriven) return false;
-        if (staticValue is not null && (staticValue.Count != width || !Matches(staticValue, 0, value))) return false;
-        if (state == SceneAnimationChannelState.Constant) return staticValue is not null;
+        if (state == SceneAnimationChannelState.NotDriven)
+        {
+            return false;
+        }
+
+        if (staticValue is not null && (staticValue.Count != width || !Matches(staticValue, 0, value)))
+        {
+            return false;
+        }
+
+        if (state == SceneAnimationChannelState.Constant)
+        {
+            return staticValue is not null;
+        }
+
         if (spline is not null)
         {
             if (spline.IsQuantized || spline.ControlPoints.Count == 0 ||
-                spline.ControlPoints.Count % width != 0) return false;
+                spline.ControlPoints.Count % width != 0)
+            {
+                return false;
+            }
+
             for (var offset = 0; offset < spline.ControlPoints.Count; offset += width)
             {
                 token.ThrowIfCancellationRequested();
-                if (!Matches(spline.ControlPoints, offset, value)) return false;
+                if (!Matches(spline.ControlPoints, offset, value))
+                {
+                    return false;
+                }
             }
 
             return true;
@@ -409,7 +528,11 @@ internal sealed class BlendAnimationPresentationAdmission
         var tangents = interpolation is SceneInterpolation.Hermite or SceneInterpolation.CubicSpline;
         var squad = interpolation == SceneInterpolation.GamebryoSquad;
         var stride = width * (tangents || squad ? 3 : 1);
-        if (values.Count == 0 || values.Count % stride != 0) return false;
+        if (values.Count == 0 || values.Count % stride != 0)
+        {
+            return false;
+        }
+
         for (var offset = 0; offset < values.Count; offset += stride)
         {
             token.ThrowIfCancellationRequested();
@@ -420,7 +543,9 @@ internal sealed class BlendAnimationPresentationAdmission
                         ? !Matches(values, offset, value) || !Matches(values, offset + width, value) ||
                           !Matches(values, offset + 2 * width, value)
                         : !Matches(values, offset, value))
+            {
                 return false;
+            }
         }
 
         return true;
@@ -430,8 +555,13 @@ internal sealed class BlendAnimationPresentationAdmission
     private static bool Matches(IReadOnlyList<float> values, int offset, float[] value)
     {
         for (var component = 0; component < value.Length; component++)
+        {
             if (values[offset + component] != value[component])
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -439,8 +569,13 @@ internal sealed class BlendAnimationPresentationAdmission
     private static bool Zero(IReadOnlyList<float> values, int offset, int width)
     {
         for (var component = 0; component < width; component++)
+        {
             if (values[offset + component] != 0)
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -467,16 +602,42 @@ internal sealed class BlendAnimationPresentationAdmission
     private static bool IsUniformScale(BlendAnimationCurve curve, CancellationToken token)
     {
         if (!Uniform(curve.Values, token) || (curve.StaticValue is { } fallback && !Uniform(fallback, token)))
+        {
             return false;
-        if (curve.TransformTrack?.GrannyCurve is { } granny) return Uniform(granny.ControlPoints, token);
-        if (curve.Spline is not { } spline) return true;
-        if (!spline.IsQuantized) return Uniform(spline.ControlPoints, token);
+        }
+
+        if (curve.TransformTrack?.GrannyCurve is { } granny)
+        {
+            return Uniform(granny.ControlPoints, token);
+        }
+
+        if (curve.Spline is not { } spline)
+        {
+            return true;
+        }
+
+        if (!spline.IsQuantized)
+        {
+            return Uniform(spline.ControlPoints, token);
+        }
+
         var quantized = spline.QuantizedControlPoints;
-        if (quantized.Count % 3 != 0) return false;
+        if (quantized.Count % 3 != 0)
+        {
+            return false;
+        }
+
         for (var offset = 0; offset < quantized.Count; offset += 3)
         {
-            if ((offset & 4095) == 0) token.ThrowIfCancellationRequested();
-            if (quantized[offset] != quantized[offset + 1] || quantized[offset] != quantized[offset + 2]) return false;
+            if ((offset & 4095) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (quantized[offset] != quantized[offset + 1] || quantized[offset] != quantized[offset + 2])
+            {
+                return false;
+            }
         }
 
         return true;
@@ -488,11 +649,22 @@ internal sealed class BlendAnimationPresentationAdmission
     /// <returns>False for a buffer that is not a whole number of vectors.</returns>
     private static bool Uniform(IReadOnlyList<float> values, CancellationToken token)
     {
-        if (values.Count % 3 != 0) return false;
+        if (values.Count % 3 != 0)
+        {
+            return false;
+        }
+
         for (var offset = 0; offset < values.Count; offset += 3)
         {
-            if ((offset & 4095) == 0) token.ThrowIfCancellationRequested();
-            if (values[offset] != values[offset + 1] || values[offset] != values[offset + 2]) return false;
+            if ((offset & 4095) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (values[offset] != values[offset + 1] || values[offset] != values[offset + 2])
+            {
+                return false;
+            }
         }
 
         return true;

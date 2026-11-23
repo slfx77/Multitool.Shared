@@ -20,10 +20,10 @@ public sealed class NativeViewport : ContentControl, IDisposable
     private bool _failed;
     private bool _invalidated;
     private long _lastTimestamp;
-    private bool _refreshing;
     private bool _refreshQueued;
-    private INativeViewportRenderer? _renderer;
+    private bool _refreshing;
     private bool _renderLoopAttached;
+    private INativeViewportRenderer? _renderer;
     private bool _reportedActive;
     private bool _requestedActive = true;
 

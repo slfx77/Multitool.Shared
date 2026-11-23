@@ -30,11 +30,15 @@ public static class ReviewChecks
     {
         var issues = new List<string>();
         if (!inventory.Complete)
+        {
             issues.Add("Inventory coverage is incomplete; resolve its diagnostics before claiming completion.");
+        }
 
         var grouped = ledger.Methods.GroupBy(review => review.Id, StringComparer.Ordinal).ToArray();
         foreach (var duplicate in grouped.Where(group => group.Count() != 1))
+        {
             issues.Add($"Duplicate review identity: {duplicate.Key}");
+        }
 
         var reviews = grouped.ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         foreach (var method in inventory.Methods)
@@ -45,7 +49,10 @@ public static class ReviewChecks
                 continue;
             }
 
-            if (review.SourceHash != method.SourceHash) issues.Add($"Stale source fingerprint: {method.Id}");
+            if (review.SourceHash != method.SourceHash)
+            {
+                issues.Add($"Stale source fingerprint: {method.Id}");
+            }
 
             if (review.Status != "reviewed" || string.IsNullOrWhiteSpace(review.InputVariables)
                                             || string.IsNullOrWhiteSpace(review.Time) ||
@@ -54,7 +61,9 @@ public static class ReviewChecks
                                             string.IsNullOrWhiteSpace(review.ExternalCosts)
                                             || string.IsNullOrWhiteSpace(review.Evidence) ||
                                             string.IsNullOrWhiteSpace(review.Reviewer))
+            {
                 issues.Add($"Incomplete complexity review: {method.Id}");
+            }
         }
 
         return issues;

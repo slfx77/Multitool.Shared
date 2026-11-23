@@ -19,7 +19,7 @@ public sealed class SceneMaterialLayerStackValidationTests
         var material = Material(Source(Stack([ColorLayer(0.5f, 0.5f, 0.5f), upper],
             Blend(1, Maskless(0.5f), Channel(SceneMaterialLayerChannel.BaseColor)))));
 
-        SceneValidation.ValidateStructure(Document(material, true), token);
+        SceneValidation.ValidateStructure(Document(material), token);
         var error = Assert.Throws<InvalidDataException>(() =>
             SceneValidation.ValidateStructure(Document(material, false), token));
         Assert.Equal("Texture-coordinate set 1 is absent from primitive 'triangle'.", error.Message);
@@ -53,18 +53,23 @@ public sealed class SceneMaterialLayerStackValidationTests
         var token = TestContext.Current.CancellationToken;
         var tint = new SceneMaterialLayerTint(Vector4.One, SceneMaterialLayerTintOperation.Multiply,
             new SceneVertexAttributeSelection("bmt.tint", 0, 4) { DecodeSrgb = true });
-        var tinted = Material(Source(Stack([new SceneMaterialLayer(
-            [Input(SceneMaterialLayerInputRole.BaseColor, Linear(1, 1, 1))], tint)])));
-        var masked = Material(Source(Stack([Layer(Input(SceneMaterialLayerInputRole.Emissive, Linear(1, 1, 1)) with
-        {
-            Mask = new SceneMaterialLayerMask(1, SceneMaterialLayerMaskRemap.Identity)
+        var tinted = Material(Source(Stack([
+            new SceneMaterialLayer(
+                [Input(SceneMaterialLayerInputRole.BaseColor, Linear(1, 1, 1))], tint)
+        ])));
+        var masked = Material(Source(Stack([
+            Layer(Input(SceneMaterialLayerInputRole.Emissive, Linear(1, 1, 1)) with
             {
-                Vertex = new SceneVertexAttributeSelection("bmt.mask", 0, 1)
-            }
-        })])));
+                Mask = new SceneMaterialLayerMask(1, SceneMaterialLayerMaskRemap.Identity)
+                {
+                    Vertex = new SceneVertexAttributeSelection("bmt.mask", 0, 1)
+                }
+            })
+        ])));
         var covered = Material(Source(new SceneMaterialLayerStack(
             [Layer(Input(SceneMaterialLayerInputRole.Opacity, Linear(0.5f)))], [], Rule(),
-            new SceneMaterialLayerOpacity(0, Rule()) { Vertex = new SceneVertexAttributeSelection("bmt.alpha", 0, 1) })));
+            new SceneMaterialLayerOpacity(0, Rule())
+                { Vertex = new SceneVertexAttributeSelection("bmt.alpha", 0, 1) })));
 
         foreach (var (material, name) in new[] { (tinted, "bmt.tint"), (masked, "bmt.mask"), (covered, "bmt.alpha") })
         {
@@ -104,7 +109,8 @@ public sealed class SceneMaterialLayerStackValidationTests
         var faces = new SceneFaceList([3], [0, 1, 2]);
 
         var twice = Document([material], [Triangle("triangle", 0, true, [ColorStreamOf(4), ColorStreamOf(4)], faces)]);
-        Assert.Equal("Primitive 'triangle' has more than one vertex attribute 'starfield.color' required by material 0.",
+        Assert.Equal(
+            "Primitive 'triangle' has more than one vertex attribute 'starfield.color' required by material 0.",
             Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(twice, token)).Message);
         SceneValidation.ValidateStructure(
             Document([material], [Triangle("triangle", 0, true, [ColorStreamOf(4), faceStream], faces)]), token);
@@ -134,8 +140,10 @@ public sealed class SceneMaterialLayerStackValidationTests
     {
         var token = TestContext.Current.CancellationToken;
         var layers = new[] { ColorLayer(0, 0, 0), ColorLayer(1, 1, 1) };
-        var outside = Material(Source(Stack(layers, Blend(2, Maskless(), Channel(SceneMaterialLayerChannel.BaseColor)))));
-        var inside = Material(Source(Stack(layers, Blend(1, Maskless(), Channel(SceneMaterialLayerChannel.BaseColor)))));
+        var outside =
+            Material(Source(Stack(layers, Blend(2, Maskless(), Channel(SceneMaterialLayerChannel.BaseColor)))));
+        var inside =
+            Material(Source(Stack(layers, Blend(1, Maskless(), Channel(SceneMaterialLayerChannel.BaseColor)))));
         var coverage = Material(Source(new SceneMaterialLayerStack([layers[0]], [], Rule(),
             new SceneMaterialLayerOpacity(1, Rule()))));
 

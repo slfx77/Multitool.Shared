@@ -44,15 +44,29 @@ public static class SceneGamebryoSquad
                 "Gamebryo Squad requires an explicit known nested normalization policy.")
         };
         var times = track.Times;
-        if (times.Count == 1 || seconds < times[0]) return Read(track.Values, 4);
-        if (seconds > times[^1]) return Read(track.Values, (times.Count - 1) * 12 + 4);
+        if (times.Count == 1 || seconds < times[0])
+        {
+            return Read(track.Values, 4);
+        }
+
+        if (seconds > times[^1])
+        {
+            return Read(track.Values, (times.Count - 1) * 12 + 4);
+        }
+
         var lower = 1;
         var upper = times.Count - 1;
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (times[middle] < seconds) lower = middle + 1;
-            else upper = middle;
+            if (times[middle] < seconds)
+            {
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
+            }
         }
 
         var first = (lower - 1) * 12;
@@ -61,7 +75,10 @@ public static class SceneGamebryoSquad
         var duration = times[lower] - times[lower - 1];
         var amount = numerator / duration;
         if (!float.IsFinite(numerator) || !float.IsFinite(duration) || !float.IsFinite(amount))
+        {
             throw new ArithmeticException("Gamebryo Squad time arithmetic is not finite.");
+        }
+
         var endpoints = Interpolate(Read(track.Values, first + 4), Read(track.Values, second + 4), amount, center);
         token.ThrowIfCancellationRequested();
         var controls = Interpolate(Read(track.Values, first + 8), Read(track.Values, second), amount, center);
@@ -87,13 +104,19 @@ public static class SceneGamebryoSquad
         var value = SceneGamebryoRotation.InterpolateComponents(first, second, amount);
         var squared = value.X * value.X + value.Y * value.Y + value.Z * value.Z + value.W * value.W;
         if (!float.IsFinite(squared) || squared == 0)
+        {
             throw new ArithmeticException("Gamebryo Squad produced an undefined nested quaternion.");
+        }
+
         var factor = center ? 1f / MathF.Sqrt(squared) : BlowFactor(squared);
         var result = new Quaternion(value.X * factor, factor * value.Y, value.Z * factor, factor * value.W);
         if (!float.IsFinite(result.X) || !float.IsFinite(result.Y) || !float.IsFinite(result.Z) ||
             !float.IsFinite(result.W) ||
             result == default)
+        {
             throw new ArithmeticException("Gamebryo Squad FastNormalize produced an undefined quaternion.");
+        }
+
         return result;
     }
 
@@ -106,7 +129,10 @@ public static class SceneGamebryoSquad
         if (!(squared > 0.9152119755744934f))
         {
             factor *= Step(factor * factor * squared);
-            if (!(squared > 0.6521196961402893f)) factor *= Step(factor * factor * squared);
+            if (!(squared > 0.6521196961402893f))
+            {
+                factor *= Step(factor * factor * squared);
+            }
         }
 
         return factor;

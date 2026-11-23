@@ -23,8 +23,10 @@ public sealed class SceneImage
         ExtrasJson = SceneCollections.Extras(extrasJson);
         MipLevels = SceneCollections.Copy((mipLevels ?? []).Take(31));
         if (MipLevels.Count > 30)
+        {
             throw new ArgumentException("A two-dimensional image cannot have more than 30 lower mip levels.",
                 nameof(mipLevels));
+        }
     }
 
     /// <summary>Retains exact encoded source state without making a PNG rendering copy.</summary>
@@ -92,8 +94,11 @@ public sealed class SceneImage
     public byte[] CopyContent()
     {
         if (Source is not null)
+        {
             throw new InvalidOperationException(
                 "Source images require explicit lowering before copying legacy PNG content.");
+        }
+
         return (byte[])_content.Clone();
     }
 
@@ -109,17 +114,27 @@ public sealed class SceneImage
     /// <exception cref="InvalidDataException">A header or floor-halved mip dimension is inconsistent.</exception>
     internal void ValidateMipLevels(CancellationToken cancellationToken)
     {
-        if (MipLevels.Count == 0) return;
+        if (MipLevels.Count == 0)
+        {
+            return;
+        }
+
         var (width, height) = SceneImagePngHeader.Dimensions(_content);
         foreach (var mip in MipLevels)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (width == 1 && height == 1)
+            {
                 throw new InvalidDataException("Authored mip levels continue past the one-pixel tail.");
+            }
+
             width = Math.Max(1, width / 2);
             height = Math.Max(1, height / 2);
             if (mip.Width != width || mip.Height != height)
+            {
                 throw new InvalidDataException("Authored mip dimensions must halve each axis with a minimum of one.");
+            }
+
             mip.ValidateHeader();
         }
     }

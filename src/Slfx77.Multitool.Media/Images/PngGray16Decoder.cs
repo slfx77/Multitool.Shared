@@ -48,15 +48,19 @@ public static class PngGray16Decoder
             BinaryPrimitives.ReadUInt32BigEndian(header[16..]) != (uint)width ||
             BinaryPrimitives.ReadUInt32BigEndian(header[20..]) != (uint)height || header[24] != 16 || header[25] != 0 ||
             header[26] != 0 || header[27] != 0 || header[28] > 1)
+        {
             throw new InvalidDataException(
                 "Raw Gray16 decoding requires matching admitted grayscale16 PNG dimensions.");
+        }
 
         using var source = new MemoryStream(admittedPng, false);
         using var borrowed = new ImageFramePrefixStream(source, 0, null, cancellationToken);
         var allowance = Math.Max(4, (int)(((long)byteCount + 1048575) / 1048576)) * 1048576L;
         if (StaticImagePixels.Fits(width, height, 2, admittedPng.LongLength, allowance) &&
             StaticImagePixels.Supports(borrowed, "PNG", cancellationToken))
+        {
             return StaticImagePixels.DecodeGray16(borrowed, width, height, allowance, cancellationToken);
+        }
 
         return DecodeDefaultImage(admittedPng, width, height, cancellationToken);
     }
@@ -89,7 +93,11 @@ public static class PngGray16Decoder
                 var y0 = interlaced ? startY[pass] : 0;
                 var dx = interlaced ? stepX[pass] : 1;
                 var dy = interlaced ? stepY[pass] : 1;
-                if (x0 >= width || y0 >= height) continue;
+                if (x0 >= width || y0 >= height)
+                {
+                    continue;
+                }
+
                 var columns = (width - x0 - 1) / dx + 1;
                 var rowBytes = checked(columns * 2);
                 previous.AsSpan(0, rowBytes).Clear();
@@ -98,13 +106,20 @@ public static class PngGray16Decoder
                     token.ThrowIfCancellationRequested();
                     var filter = inflate.ReadByte();
                     if (filter is < 0 or > 4)
+                    {
                         throw new InvalidDataException("PNG scanline has no supported filter byte.");
+                    }
+
                     AddChecksum((byte)filter, ref checksumLow, ref checksumHigh);
                     var row = current.AsSpan(0, rowBytes);
                     ReadRow(inflate, row, token);
                     for (var index = 0; index < rowBytes; index++)
                     {
-                        if ((index & 255) == 0) token.ThrowIfCancellationRequested();
+                        if ((index & 255) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
                         AddChecksum(row[index], ref checksumLow, ref checksumHigh);
                         var left = index >= 2 ? row[index - 2] : 0;
                         var above = previous[index];
@@ -122,7 +137,11 @@ public static class PngGray16Decoder
 
                     for (var column = 0; column < columns; column++)
                     {
-                        if ((column & 127) == 0) token.ThrowIfCancellationRequested();
+                        if ((column & 127) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
                         var offset = checked((int)((y * width + x0 + (long)column * dx) * 2));
                         result[offset] = row[column * 2 + 1];
                         result[offset + 1] = row[column * 2];
@@ -134,9 +153,14 @@ public static class PngGray16Decoder
 
             token.ThrowIfCancellationRequested();
             if (inflate.ReadByte() != -1)
+            {
                 throw new InvalidDataException("PNG image contains more decompressed bytes than its scanlines.");
+            }
+
             if (((checksumHigh << 16) | checksumLow) != data.ExpectedAdler32)
+            {
                 throw new InvalidDataException("PNG image has a truncated or invalid zlib checksum.");
+            }
         }
         catch (InvalidDataException error)
         {
@@ -155,7 +179,11 @@ public static class PngGray16Decoder
             token.ThrowIfCancellationRequested();
             var count = inflate.Read(row[..Math.Min(row.Length, 65536)]);
             token.ThrowIfCancellationRequested();
-            if (count == 0) throw new InvalidDataException("PNG image ends within a scanline.");
+            if (count == 0)
+            {
+                throw new InvalidDataException("PNG image ends within a scanline.");
+            }
+
             row = row[count..];
         }
     }
@@ -190,8 +218,10 @@ public static class PngGray16Decoder
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         var bytes = checked((long)width * height * 2);
         if (bytes > Array.MaxLength)
+        {
             throw new InvalidDataException("The raw Gray16 image exceeds the managed array limit.");
+        }
+
         return (int)bytes;
     }
-
 }

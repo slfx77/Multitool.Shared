@@ -9,14 +9,14 @@ internal sealed class Fat12Catalog
     /// <summary>The maximum number of subdirectory levels below the fixed root directory.</summary>
     private const int MaxDirectoryDepth = 32;
 
+    /// <summary>Tracks all live allocations, preventing crosslinks and repeated directory expansion.</summary>
+    private readonly HashSet<int> _claimedClusters = [];
+
     /// <summary>The first allocation table, restricted to addressable packed entries.</summary>
     private readonly byte[] _fat;
 
     /// <summary>The maximum data cluster number derived from the BPB, not its filesystem label.</summary>
     private readonly int _maxCluster;
-
-    /// <summary>Tracks all live allocations, preventing crosslinks and repeated directory expansion.</summary>
-    private readonly HashSet<int> _claimedClusters = [];
 
     /// <summary>The logical sector size, also the bounded metadata buffer size.</summary>
     private readonly int _sectorSize;
@@ -88,6 +88,7 @@ internal sealed class Fat12Catalog
         {
             throw new InvalidDataException("The FAT cannot address every data cluster declared by the BPB.");
         }
+
         var fat = new byte[fatBytes];
         Fat12Image.ReadExactly(stream, (long)reserved * sectorSize, fat, volumeLength, token);
         var catalog = new Fat12Catalog(fat, (int)clusterCount, sectorSize, sectorsPerCluster,
@@ -132,12 +133,14 @@ internal sealed class Fat12Catalog
         {
             throw new InvalidDataException($"The FAT12 directory tree exceeds {MaxDirectoryDepth} levels.");
         }
+
         var sector = new byte[_sectorSize];
         for (long position = 0; position < length; position += _sectorSize)
         {
             var offset = clusters.Length == 0
                 ? rootOffset + position
-                : DataOffset + (long)(clusters[(int)(position / ClusterSize)] - 2) * ClusterSize + position % ClusterSize;
+                : DataOffset + (long)(clusters[(int)(position / ClusterSize)] - 2) * ClusterSize +
+                  position % ClusterSize;
             var count = (int)Math.Min(_sectorSize, length - position);
             Fat12Image.ReadExactly(stream, offset, sector.AsSpan(0, count), VolumeLength, token);
             for (var recordOffset = 0; recordOffset < count; recordOffset += 32)
@@ -148,19 +151,23 @@ internal sealed class Fat12Catalog
                 {
                     return;
                 }
+
                 if (record[0] == 0xE5 || (record[11] & 0x0F) == 0x0F || (record[11] & 0x08) != 0)
                 {
                     continue;
                 }
+
                 if ((record[11] & 0x10) != 0 &&
                     (record[..11].SequenceEqual(".          "u8) || record[..11].SequenceEqual("..         "u8)))
                 {
                     continue;
                 }
+
                 if (BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) != 0)
                 {
                     throw new InvalidDataException("A FAT12 directory record has nonzero high cluster bits.");
                 }
+
                 var name = DecodeName(record[..11], encoding);
                 var firstCluster = BinaryPrimitives.ReadUInt16LittleEndian(record[26..]);
                 var fileLength = BinaryPrimitives.ReadUInt32LittleEndian(record[28..]);
@@ -169,6 +176,7 @@ internal sealed class Fat12Catalog
                 {
                     throw new InvalidDataException("A FAT12 directory has a nonzero file-size field.");
                 }
+
                 var childClusters = ReadChain(firstCluster, directory, fileLength, token);
                 if (directory)
                 {
@@ -195,6 +203,7 @@ internal sealed class Fat12Catalog
             {
                 throw new InvalidDataException("An empty FAT12 file has a nonzero first cluster.");
             }
+
             return [];
         }
 
@@ -207,16 +216,19 @@ internal sealed class Fat12Catalog
             {
                 throw new InvalidDataException("A FAT12 chain contains a free, reserved, bad or out-of-range cluster.");
             }
+
             if (!_claimedClusters.Add(cluster))
             {
                 throw new InvalidDataException("The FAT12 live allocation chains contain a cycle or crosslink.");
             }
+
             chain.Add(cluster);
             var next = GetNextCluster(cluster);
             if (next >= 0xFF8)
             {
                 break;
             }
+
             cluster = next;
         }
 
@@ -224,6 +236,7 @@ internal sealed class Fat12Catalog
         {
             throw new InvalidDataException("The FAT12 chain ends before the declared file length.");
         }
+
         return chain.ToArray();
     }
 
@@ -250,10 +263,12 @@ internal sealed class Fat12Catalog
         {
             alias[0] = 0xE5;
         }
+
         if (alias[0] == 0x20)
         {
             throw new InvalidDataException("A FAT12 short alias starts with a space.");
         }
+
         try
         {
             var stem = encoding.GetString(alias[..8].TrimEnd((byte)0x20));
@@ -263,6 +278,7 @@ internal sealed class Fat12Catalog
             {
                 throw new InvalidDataException("A FAT12 short alias contains an invalid path component.");
             }
+
             return result;
         }
         catch (DecoderFallbackException exception)

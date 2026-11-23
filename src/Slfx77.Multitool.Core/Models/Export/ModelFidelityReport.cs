@@ -24,14 +24,27 @@ public sealed class ModelFidelityReport
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (row is null || copy.Count == MaximumRows || !identities.Add((row.Target, row.FeatureId)))
+            {
                 throw new ArgumentException(
                     "Fidelity rows must be bounded, non-null and unique by element and feature.", nameof(rows));
+            }
+
             characters += (long)row.FeatureId.Length + row.ReasonCode.Length + row.Description.Length +
                           (row.Bounds?.Domain.Length ?? 0) + (row.Bounds?.Unit.Length ?? 0);
             if (characters > 32L * 1024 * 1024)
+            {
                 throw new ArgumentException("The fidelity report exceeds its text budget.", nameof(rows));
-            if (row.Outcome is { } outcome) _counts[(int)outcome]++;
-            else PendingCount++;
+            }
+
+            if (row.Outcome is { } outcome)
+            {
+                _counts[(int)outcome]++;
+            }
+            else
+            {
+                PendingCount++;
+            }
+
             copy.Add(row);
         }
 
@@ -51,7 +64,11 @@ public sealed class ModelFidelityReport
     /// <exception cref="ArgumentOutOfRangeException">The classification is undefined.</exception>
     public int Count(ModelFidelityOutcome outcome)
     {
-        if (!Enum.IsDefined(outcome)) throw new ArgumentOutOfRangeException(nameof(outcome));
+        if (!Enum.IsDefined(outcome))
+        {
+            throw new ArgumentOutOfRangeException(nameof(outcome));
+        }
+
         return _counts[(int)outcome];
     }
 }

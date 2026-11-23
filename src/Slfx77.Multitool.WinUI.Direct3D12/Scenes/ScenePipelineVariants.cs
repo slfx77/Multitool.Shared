@@ -22,7 +22,10 @@ internal static class ScenePipelineVariants
         bool wireframe)
     {
         if (alphaMode is not (SceneAlphaMode.Opaque or SceneAlphaMode.Mask))
+        {
             throw new ArgumentOutOfRangeException(nameof(alphaMode));
+        }
+
         return (wireframe ? 8 : 0) + (int)alphaMode * 4 + (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
     }
 
@@ -38,7 +41,10 @@ internal static class ScenePipelineVariants
         bool sky, bool wireframe)
     {
         if (alphaMode is < SceneAlphaMode.Opaque or > SceneAlphaMode.Additive)
+        {
             throw new ArgumentOutOfRangeException(nameof(alphaMode));
+        }
+
         return (wireframe ? 32 : 0) + (sky ? 16 : 0) + (int)alphaMode * 4 +
                (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
     }

@@ -23,7 +23,11 @@ public sealed class ImageFrameDecoderTests
         using var input = new MemoryStream();
         input.Write(new byte[19]);
         byte[] expected = [25, 50, 75, 255, 200, 100, 50, 128, 0, 0, 0, 255];
-        using (var image = Image.LoadPixelData<Rgba32>(expected, 3, 1)) image.SaveAsPng(input);
+        using (var image = Image.LoadPixelData<Rgba32>(expected, 3, 1))
+        {
+            image.SaveAsPng(input);
+        }
+
         input.Position = 19;
         var token = TestContext.Current.CancellationToken;
 
@@ -101,10 +105,14 @@ public sealed class ImageFrameDecoderTests
         using var input = new ThumbnailCancelAfterReadStream(PngBytes(), cancellation);
 
         if (identifyOnly)
+        {
             Assert.ThrowsAny<OperationCanceledException>(() => ImageFrameDecoder.Fits(input, 1, 1, cancellation.Token));
+        }
         else
+        {
             Assert.ThrowsAny<OperationCanceledException>(() =>
                 ImageFrameDecoder.Decode(input, 1, 1, cancellation.Token));
+        }
 
         Assert.True(input.ReadCount > 0);
         Assert.Equal(0, input.Position);
@@ -147,5 +155,4 @@ public sealed class ImageFrameDecoderTests
         image.SaveAsPng(output);
         return output.ToArray();
     }
-
 }

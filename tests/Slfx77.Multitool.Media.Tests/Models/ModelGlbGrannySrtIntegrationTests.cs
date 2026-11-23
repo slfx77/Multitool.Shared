@@ -10,7 +10,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Exercises actual GLB planning, helper serialization and raw-source retention while hierarchy admission stays closed.</summary>
+/// <summary>
+///     Exercises actual GLB planning, helper serialization and raw-source retention while hierarchy admission stays
+///     closed.
+/// </summary>
 public sealed class ModelGlbGrannySrtIntegrationTests
 {
     /// <summary>A Standard declaration does not bypass the native parent arithmetic implicitly selected by a typed SRT track.</summary>
@@ -33,7 +36,8 @@ public sealed class ModelGlbGrannySrtIntegrationTests
         Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.granny-srt-two-trs");
         var runtime = Assert.Single(plan.Fidelity.Rows,
             static row => row.ReasonCode == "animation.granny-srt-destination-runtime");
-        Assert.Contains(ModelGltfTrsDestinationCertificate.RuntimeProfile, runtime.Description, StringComparison.Ordinal);
+        Assert.Contains(ModelGltfTrsDestinationCertificate.RuntimeProfile, runtime.Description,
+            StringComparison.Ordinal);
         Assert.Equal(retained.Destination.MaximumAbsoluteDestinationError, runtime.Bounds!.ObservedError);
         var local = Assert.Single(plan.Fidelity.Rows,
             static row => row.ReasonCode == "animation.granny-srt-ordinary-local");
@@ -43,14 +47,18 @@ public sealed class ModelGlbGrannySrtIntegrationTests
         Assert.Equal(2f, source.Animations[0].MatrixTracks[0].GrannySrt!.Rotation!.ControlPoints[3]);
     }
 
-    /// <summary>Actual encoded helpers keep original skin identities, rest defaults, clip maps and exact nonexecuting raw accessors.</summary>
+    /// <summary>
+    ///     Actual encoded helpers keep original skin identities, rest defaults, clip maps and exact nonexecuting raw
+    ///     accessors.
+    /// </summary>
     [Fact]
     public void EncodedStageRetainsRestSkinAndIndependentSourceMetadata()
     {
         var token = TestContext.Current.CancellationToken;
         var source = Document(token);
         var failures = new List<string>();
-        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), failures, token);
+        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), failures,
+            token);
         Assert.Empty(failures);
         var recipe = plan.Recipes[0];
         var clips = new List<SceneAnimation>();
@@ -60,6 +68,7 @@ public sealed class ModelGlbGrannySrtIntegrationTests
                 transformTracks: ModelGltfGrannySrtAnimation.Channels(source, index, plan,
                     source.Animations[index].TransformTracks, token), durationSeconds: 1));
         }
+
         var stage = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
             animations: clips, skins: source.Skins);
         stage = ModelGltfAffineLowering.Apply(stage, plan.Recipes, token);
@@ -106,10 +115,12 @@ public sealed class ModelGlbGrannySrtIntegrationTests
         var channels = ModelGltfGrannySrtAnimation.Channels(source, 1, plan,
             source.Animations[1].TransformTracks, token).ToArray();
         Assert.Same(source.Animations[1].TransformTracks[0], channels[0]);
-        var scale = Assert.Single(channels, static track => track.NodeIndex == 0 && track.Property == SceneTransformProperty.Scale);
+        var scale = Assert.Single(channels,
+            static track => track.NodeIndex == 0 && track.Property == SceneTransformProperty.Scale);
         Assert.Equal(new float[] { 2, 3, 4, 2, 3, 4 }, scale.Values);
         var helper = plan.Recipes[0].HelperNodeIndex;
-        var translation = Assert.Single(channels, track => track.NodeIndex == helper && track.Property == SceneTransformProperty.Translation);
+        var translation = Assert.Single(channels,
+            track => track.NodeIndex == helper && track.Property == SceneTransformProperty.Translation);
         Assert.All(translation.Values, static value => Assert.Equal(0f, value));
         Assert.Equal(6, channels.Length);
         Assert.Equal(new Vector3(7, 8, 9), source.Nodes[0].LocalTrs!.Value.Translation);
@@ -159,7 +170,8 @@ public sealed class ModelGlbGrannySrtIntegrationTests
         var destination = ModelGltfTrsDestinationCertificate.Analyze(factors, token);
         var evidence = ModelGltfGrannySrtFidelity.Rows(0, "source", destination, token).ToArray();
         Assert.Contains(evidence, static row => row.ReasonCode == "animation.granny-srt-output-selector-time");
-        Assert.Contains(evidence, static row => row.ReasonCode == "animation.granny-srt-selector-value" && row.Bounds!.ObservedError > 0);
+        Assert.Contains(evidence,
+            static row => row.ReasonCode == "animation.granny-srt-selector-value" && row.Bounds!.ObservedError > 0);
         var runtime = Assert.Single(evidence,
             static row => row.ReasonCode == "animation.granny-srt-selector-runtime-value");
         Assert.Equal(destination.MaximumAbsoluteBridgeLocalError, runtime.Bounds!.ObservedError);
@@ -173,20 +185,27 @@ public sealed class ModelGlbGrannySrtIntegrationTests
             new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 2, 3]),
             new SceneGrannyCurve(0, 4, [0], [0, 0, 0, 2]), cancellationToken: token);
         var primitive = new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2],
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+            ], [0, 1, 2],
             skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]));
         return new ModelDocument("fixture", "Granny writer", [new SceneDefinition("scene", [1])],
-            [new SceneNode("original", new SceneTrs(new Vector3(7, 8, 9), Quaternion.Identity, new Vector3(2, 3, 4)),
-                 meshIndex: 0, skinIndex: 0),
-             new SceneNode("ancestor", Matrix4x4.CreateTranslation(10, 0, 0), [0])],
+            [
+                new SceneNode("original", new SceneTrs(new Vector3(7, 8, 9), Quaternion.Identity, new Vector3(2, 3, 4)),
+                    meshIndex: 0, skinIndex: 0),
+                new SceneNode("ancestor", Matrix4x4.CreateTranslation(10, 0, 0), [0])
+            ],
             [new SceneMesh("mesh", [primitive])], animations:
-            [new SceneAnimation("same name", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1),
-             new SceneAnimation("same name", [], transformTracks:
-                 [new(0, SceneTransformProperty.Translation, [0, 1], [7, 8, 9, 9, 8, 7])], durationSeconds: 1),
-             new SceneAnimation("held", [], durationSeconds: 1,
-                 clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))],
+            [
+                new SceneAnimation("same name", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1),
+                new SceneAnimation("same name", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [7, 8, 9, 9, 8, 7])],
+                    durationSeconds: 1),
+                new SceneAnimation("held", [], durationSeconds: 1,
+                    clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))
+            ],
             skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity], 1)]);
     }
 }

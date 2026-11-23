@@ -167,7 +167,8 @@ public sealed class OggVorbisContainerReaderTests
         var bytes = OggVorbisContainerFixtures.Join(pages);
         using var source = new SourceReadForwardTestStream(bytes, 7);
         var spanInfo = OggVorbisContainerReader.Read(bytes, cancellationToken: TestContext.Current.CancellationToken);
-        var streamInfo = OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken);
+        var streamInfo =
+            OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken);
 
         if (admitted)
         {
@@ -213,7 +214,8 @@ public sealed class OggVorbisContainerReaderTests
         using var source = new SourceReadForwardTestStream(bytes, 1);
 
         var spanInfo = OggVorbisContainerReader.Read(bytes, cancellationToken: TestContext.Current.CancellationToken);
-        var streamInfo = OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken);
+        var streamInfo =
+            OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(spanInfo);
         Assert.NotNull(streamInfo);
@@ -221,7 +223,10 @@ public sealed class OggVorbisContainerReaderTests
         Assert.Equal(bytes.Length, streamInfo.EncodedBytes);
     }
 
-    /// <summary>Zero-segment pages, empty later packets and opaque codec contents do not acquire invented decoder restrictions.</summary>
+    /// <summary>
+    ///     Zero-segment pages, empty later packets and opaque codec contents do not acquire invented decoder
+    ///     restrictions.
+    /// </summary>
     /// <param name="kind">The valid framing arrangement outside codec-level validation.</param>
     [Theory]
     [InlineData("single-page")]
@@ -281,10 +286,12 @@ public sealed class OggVorbisContainerReaderTests
                 break;
             default: throw new ArgumentException("Unknown permitted Ogg fixture.", nameof(kind));
         }
+
         using var source = new SourceReadForwardTestStream(bytes, 3);
 
         var spanInfo = OggVorbisContainerReader.Read(bytes, cancellationToken: TestContext.Current.CancellationToken);
-        var streamInfo = OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken);
+        var streamInfo =
+            OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(spanInfo);
         Assert.NotNull(streamInfo);
@@ -348,8 +355,8 @@ public sealed class OggVorbisContainerReaderTests
     {
         var bytes = Convert.FromHexString(LiteralCarrier);
         using var source = new SourceReadForwardTestStream(bytes, 7);
-        var spanInfo = OggVorbisContainerReader.Read(bytes, maximumBytes, cancellationToken: TestContext.Current.CancellationToken);
-        var streamInfo = OggVorbisContainerReader.Read(source, maximumBytes, cancellationToken: TestContext.Current.CancellationToken);
+        var spanInfo = OggVorbisContainerReader.Read(bytes, maximumBytes, TestContext.Current.CancellationToken);
+        var streamInfo = OggVorbisContainerReader.Read(source, maximumBytes, TestContext.Current.CancellationToken);
 
         Assert.Equal(maximumBytes >= bytes.Length, spanInfo is not null);
         Assert.Equal(maximumBytes >= bytes.Length, streamInfo is not null);
@@ -357,7 +364,7 @@ public sealed class OggVorbisContainerReaderTests
         Assert.False(source.IsDisposed);
 
         using var extra = new SourceReadForwardTestStream(OggVorbisContainerFixtures.Join(bytes, [0xaa]), 1);
-        Assert.Null(OggVorbisContainerReader.Read(extra, maximumBytes, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Null(OggVorbisContainerReader.Read(extra, maximumBytes, TestContext.Current.CancellationToken));
         Assert.InRange(extra.BytesRead, 0, (int)Math.Min(bytes.Length + 1, maximumBytes + 1));
     }
 
@@ -370,7 +377,7 @@ public sealed class OggVorbisContainerReaderTests
         var prefix = new byte[27];
         source.ReadExactly(prefix);
 
-        Assert.Null(OggVorbisContainerReader.Read(source, prefix, 26, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Null(OggVorbisContainerReader.Read(source, prefix, 26, TestContext.Current.CancellationToken));
         Assert.Equal(27, source.BytesRead);
         Assert.False(source.IsDisposed);
     }
@@ -382,10 +389,14 @@ public sealed class OggVorbisContainerReaderTests
         var bytes = Convert.FromHexString(LiteralCarrier);
         using var source = new SourceReadForwardTestStream(bytes);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => OggVorbisContainerReader.Read(bytes, -1, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => OggVorbisContainerReader.Read(source, -1, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => OggVorbisContainerReader.Read(source, bytes.AsSpan(0, 4), -1, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => OggVorbisContainerReader.Read(source, bytes.AsSpan(0, 28), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            OggVorbisContainerReader.Read(bytes, -1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            OggVorbisContainerReader.Read(source, -1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            OggVorbisContainerReader.Read(source, bytes.AsSpan(0, 4), -1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => OggVorbisContainerReader.Read(source, bytes.AsSpan(0, 28),
+            cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(0, source.BytesRead);
         Assert.False(source.IsDisposed);
     }
@@ -425,7 +436,8 @@ public sealed class OggVorbisContainerReaderTests
         using var source = new SourceReadForwardTestStream(Convert.FromHexString(LiteralCarrier), 3,
             () => throw expected);
 
-        var failure = Assert.Throws<IOException>(() => OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken));
+        var failure = Assert.Throws<IOException>(() =>
+            OggVorbisContainerReader.Read(source, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Same(expected, failure);
         Assert.False(source.IsDisposed);
@@ -443,9 +455,11 @@ public sealed class OggVorbisContainerReaderTests
             pages.Add(OggVorbisContainerFixtures.Packets(sequence == 65 ? (byte)4 : (byte)0,
                 sequence, (sequence - 1) * 48000L, new byte[32768]));
         }
+
         var bytes = OggVorbisContainerFixtures.Join(pages.ToArray());
         Assert.True(bytes.Length > 2 * 1024 * 1024);
-        Assert.NotNull(OggVorbisContainerReader.Read(Convert.FromHexString(LiteralCarrier), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.NotNull(OggVorbisContainerReader.Read(Convert.FromHexString(LiteralCarrier),
+            cancellationToken: TestContext.Current.CancellationToken));
         var before = GC.GetAllocatedBytesForCurrentThread();
 
         var info = OggVorbisContainerReader.Read(bytes, cancellationToken: TestContext.Current.CancellationToken);

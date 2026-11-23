@@ -55,6 +55,7 @@ public sealed class SceneGltfImagePayloadTests
             Assert.Same(restored.LogicalImages[index],
                 restored.LogicalMaterials[index].FindChannel("BaseColor")!.Value.Texture!.PrimaryImage);
         }
+
         var first = restored.LogicalMaterials[0].FindChannel("BaseColor")!.Value;
         var second = restored.LogicalMaterials[1].FindChannel("BaseColor")!.Value;
         Assert.NotSame(first.Texture!.PrimaryImage, second.Texture!.PrimaryImage);
@@ -100,7 +101,10 @@ public sealed class SceneGltfImagePayloadTests
         }
     }
 
-    /// <summary>Storage is local to one build; already owned encodings are retained without copying and cancellation covers hits.</summary>
+    /// <summary>
+    ///     Storage is local to one build; already owned encodings are retained without copying and cancellation covers
+    ///     hits.
+    /// </summary>
     [Fact]
     public void PoolOwnershipAndCancellationRemainLocalToTheGraph()
     {
@@ -123,7 +127,8 @@ public sealed class SceneGltfImagePayloadTests
     /// <summary>Builds independent draw/material bindings with deliberately different sampling operations.</summary>
     private static ModelDocument Document(SceneImage[] images)
     {
-        SceneVertex[] vertices = [
+        SceneVertex[] vertices =
+        [
             new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
@@ -137,10 +142,14 @@ public sealed class SceneGltfImagePayloadTests
             }));
         return new ModelDocument("payloads", "fixture", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", Enumerable.Range(0, images.Length).Select(index =>
-                new ScenePrimitive("triangle", vertices, TriangleIndices, index)))], materials, images,
-            [new SceneSampler(), new SceneSampler(SceneTextureWrap.ClampToEdge,
-                SceneTextureWrap.MirroredRepeat, SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest)]);
+            [
+                new SceneMesh("mesh", Enumerable.Range(0, images.Length).Select(index =>
+                    new ScenePrimitive("triangle", vertices, TriangleIndices, index)))
+            ], materials, images,
+            [
+                new SceneSampler(), new SceneSampler(SceneTextureWrap.ClampToEdge,
+                    SceneTextureWrap.MirroredRepeat, SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest)
+            ]);
     }
 
     /// <summary>Encodes known pixels; differing red components produce distinct payloads despite equal dimensions.</summary>
@@ -154,6 +163,7 @@ public sealed class SceneGltfImagePayloadTests
             pixels[index + 2] = 113;
             pixels[index + 3] = 255;
         }
+
         return PngExporter.Encode(new DecodedImage(size, size, pixels), TestContext.Current.CancellationToken);
     }
 

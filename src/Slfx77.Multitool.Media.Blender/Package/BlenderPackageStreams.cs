@@ -132,8 +132,10 @@ public static class BlenderPackageStreams
     /// <param name="cancellationToken">Cancels before each bounded chunk.</param>
     /// <returns>Completion of the write; destination failures propagate unchanged.</returns>
     public static ValueTask WriteByteAsync(Stream destination, IReadOnlyList<byte> values,
-        CancellationToken cancellationToken = default) =>
-        WriteAsync(destination, values, 1, static (span, value) => span[0] = value, cancellationToken);
+        CancellationToken cancellationToken = default)
+    {
+        return WriteAsync(destination, values, 1, static (span, value) => span[0] = value, cancellationToken);
+    }
 
     /// <summary>Encodes elements chunk by chunk and writes each chunk once.</summary>
     /// <typeparam name="T">The element type.</typeparam>
@@ -150,7 +152,11 @@ public static class BlenderPackageStreams
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(values);
         cancellationToken.ThrowIfCancellationRequested();
-        if (values.Count == 0) return;
+        if (values.Count == 0)
+        {
+            return;
+        }
+
         var perChunk = Math.Max(1, ChunkBytes / elementBytes);
         var buffer = new byte[Math.Min(perChunk, values.Count) * elementBytes];
         var index = 0;
@@ -177,7 +183,9 @@ public static class BlenderPackageStreams
         SpanAction<byte, T> encode)
     {
         for (var offset = 0; offset < count; offset++)
+        {
             encode(buffer.AsSpan(offset * elementBytes, elementBytes), values[start + offset]);
+        }
     }
 
     /// <summary>Encodes a two-component vector as two little-endian float32 values.</summary>

@@ -76,7 +76,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         _audioFormat = SelectedTrack(Selection.AudioTrackId, DecodedMediaKind.Audio)?.Audio;
         if ((Selection.VideoTrackId is not null && _videoFormat is null) ||
             (Selection.AudioTrackId is not null && _audioFormat is null))
+        {
             throw new InvalidDataException("The selected decoded track has no presentation format.");
+        }
+
         (_videoBudget, _audioBudget) = CreateBudgets(maximumSamples, maximumBytes);
         _video = _videoFormat is { } video ? CreateVideoDescriptor(video, presentationScale) : null;
         _audio = _audioFormat is { } audio ? CreateAudioDescriptor(audio) : null;
@@ -87,7 +90,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             (null, { } audioDescriptor) => new MediaStreamSource(audioDescriptor),
             _ => throw new ArgumentException("Native playback requires a selected supported track.", nameof(session))
         };
-        if (Description.Duration is { } duration) _stream.Duration = duration;
+        if (Description.Duration is { } duration)
+        {
+            _stream.Duration = duration;
+        }
+
         PresentationDuration = Description.Duration;
         // Windows requires an assigned duration for native seeking. Decoder replay support alone
         // cannot provide a native seek range, and an unknown duration must not become a fabricated limit.
@@ -131,7 +138,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         get
         {
-            lock (_gate) return _failure;
+            lock (_gate)
+            {
+                return _failure;
+            }
         }
     }
 
@@ -140,7 +150,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         get
         {
-            lock (_gate) return _startingState;
+            lock (_gate)
+            {
+                return _startingState;
+            }
         }
     }
 
@@ -170,8 +183,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     internal bool IsStartingReady(long version)
     {
         lock (_gate)
+        {
             return !_closed && _failure is null && _startingState is { IsReady: true } state &&
                    state.Version == version;
+        }
     }
 
     /// <summary>Creates the common native bridge, taking session ownership only when construction succeeds.</summary>
@@ -225,7 +240,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_quiescence is not null) return _quiescence;
+            if (_quiescence is not null)
+            {
+                return _quiescence;
+            }
+
             _closed = true;
             Volatile.Write(ref _presentation, null);
             var drain = _drained.Task;
@@ -245,13 +264,20 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             timeline.Extents.Count != Description.Tracks.Count ||
             !timeline.Extents.Select(extent => extent.TrackId).Order(StringComparer.Ordinal)
                 .SequenceEqual(Description.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal)))
+        {
             throw new InvalidDataException("Observed timeline identities do not match the retained native input.");
+        }
+
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_closed, this);
         }
 
-        if (Description.Duration is not null || timeline.Duration is not { } duration) return;
+        if (Description.Duration is not null || timeline.Duration is not { } duration)
+        {
+            return;
+        }
+
         // Native setters may raise callbacks; never hold the source/request gate across those calls.
         _stream.Duration = duration;
         _stream.CanSeek = Description.SeekKind != DecodedMediaSeekKind.None && duration > TimeSpan.Zero;
@@ -265,11 +291,18 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Finds the exact selected occurrence without hiding present but unsupported alternatives.</summary>
     private DecodedMediaTrack? SelectedTrack(string? id, DecodedMediaKind kind)
     {
-        if (id is null) return null;
+        if (id is null)
+        {
+            return null;
+        }
+
         var track = Description.Tracks.SingleOrDefault(item => item.Id == id && item.Kind == kind)
                     ?? throw new ArgumentException("The selected decoded track does not exist.");
         if (!track.IsSupported)
+        {
             throw new NotSupportedException(track.UnsupportedReason ?? "The selected track is unsupported.");
+        }
+
         return track;
     }
 
@@ -297,7 +330,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         if (format.PixelAspect is { } aspect && (aspect.Numerator <= 0 || aspect.Denominator <= 0 ||
                                                  (Int128)numerator * aspect.Denominator !=
                                                  (Int128)denominator * aspect.Numerator))
+        {
             throw new InvalidDataException("Decoded pixel aspect contradicts the declared display geometry.");
+        }
+
         properties.PixelAspectRatio.Numerator = checked((uint)(numerator / divisor));
         properties.PixelAspectRatio.Denominator = checked((uint)(denominator / divisor));
         if (format.NominalFrameRate is { Numerator: > 0, Denominator: > 0 } rate)
@@ -341,17 +377,31 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private (NativeMediaBufferBudget? Video, NativeMediaBufferBudget? Audio) CreateBudgets(int maximumSamples,
         long maximumBytes)
     {
-        if (_videoFormat is null) return (null, new NativeMediaBufferBudget(maximumSamples, maximumBytes));
-        if (_audioFormat is null) return (new NativeMediaBufferBudget(maximumSamples, maximumBytes), null);
+        if (_videoFormat is null)
+        {
+            return (null, new NativeMediaBufferBudget(maximumSamples, maximumBytes));
+        }
+
+        if (_audioFormat is null)
+        {
+            return (new NativeMediaBufferBudget(maximumSamples, maximumBytes), null);
+        }
+
         if (maximumSamples < 2)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumSamples),
                 "Audio/video playback requires capacity for both tracks.");
+        }
+
         var videoPeak =
             VideoPresentationFit.SampleBytes(_videoFormat.StoredWidth, _videoFormat.StoredHeight, PresentationScale);
         var audioPeak = checked((long)AudioFramesPerSample * _audioFormat.Channels * sizeof(float) * 2);
         if (videoPeak <= 0 || audioPeak <= 0 || videoPeak > maximumBytes - audioPeak)
+        {
             throw new InvalidDataException(
                 "The native playback budget cannot hold one sample from each selected track.");
+        }
+
         var audioCount = Math.Min(2, maximumSamples - 1);
         var audioBytes = Math.Min(maximumBytes - videoPeak, checked(audioPeak * audioCount));
         return (new NativeMediaBufferBudget(maximumSamples - audioCount, maximumBytes - audioBytes),
@@ -361,7 +411,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Reduces positive display dimensions before fitting Windows' unsigned rational fields.</summary>
     private static long GreatestCommonDivisor(long left, long right)
     {
-        while (right != 0) (left, right) = (right, left % right);
+        while (right != 0)
+        {
+            (left, right) = (right, left % right);
+        }
+
         return left;
     }
 
@@ -373,7 +427,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         Task ready;
         lock (_gate)
         {
-            if (_closed) return;
+            if (_closed)
+            {
+                return;
+            }
+
             ready = _ready;
             request = AddRequest(() => deferral?.Complete());
         }
@@ -400,10 +458,17 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             await ready.WaitAsync(request.Token).ConfigureAwait(false);
             ValidateRequest(request);
             if (args.Request.StreamDescriptor is VideoStreamDescriptor && _video is not null)
+            {
                 await ProvideVideoAsync(args.Request, request).ConfigureAwait(false);
+            }
             else if (args.Request.StreamDescriptor is AudioStreamDescriptor && _audio is not null)
+            {
                 await ProvideAudioAsync(args.Request, request).ConfigureAwait(false);
-            else throw new NotSupportedException("The native player requested an unregistered decoded track.");
+            }
+            else
+            {
+                throw new NotSupportedException("The native player requested an unregistered decoded track.");
+            }
         }));
     }
 
@@ -412,7 +477,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_closed) return;
+            if (_closed)
+            {
+                return;
+            }
         }
 
         MediaStreamSourceStartingRequestDeferral? deferral = null;
@@ -425,7 +493,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         NativeDecodedStartingState? announced = null;
         lock (_gate)
         {
-            if (_closed) return;
+            if (_closed)
+            {
+                return;
+            }
+
             previousReady = _ready;
             initial = !_started && !_readStarted;
             _started = true;
@@ -444,7 +516,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             }
 
             request = AddRequest(() => deferral?.Complete());
-            if (position is not null && request is not null) _ready = request.Completion.Task;
+            if (position is not null && request is not null)
+            {
+                _ready = request.Completion.Task;
+            }
         }
 
         if (announced is not null)
@@ -452,7 +527,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             var retirementFailure = RetireSubmittedSamples(discarded);
             Trace.WriteLine(FormattableString.Invariant(
                 $"DecodedSeek Starting-retired version={announced.Version} samples={discarded.Length}"));
-            if (retirementFailure is not null) ReportFailure(retirementFailure);
+            if (retirementFailure is not null)
+            {
+                ReportFailure(retirementFailure);
+            }
         }
 
         if (request is null)
@@ -464,7 +542,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         try
         {
             deferral = args.Request.GetDeferral();
-            if (announced is not null) StartingRequested?.Invoke(this, announced);
+            if (announced is not null)
+            {
+                StartingRequested?.Invoke(this, announced);
+            }
         }
         catch (Exception error)
         {
@@ -499,7 +580,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
                 var result = await _session.SeekAsync(new DecodedMediaSeekRequest(
                     Description.TimelineOrigin + actual, Selection), request.Token).ConfigureAwait(false);
                 if (result.Selection != Selection)
+                {
                     throw new NotSupportedException("Track switching requires a newly prepared native input.");
+                }
+
                 actual = result.Position - Description.TimelineOrigin;
             }
 
@@ -518,10 +602,16 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private NativeDecodedMediaRequest? AddRequest(Action complete)
     {
         if (_requests.Count >= MaximumPendingRequests)
+        {
             return null;
+        }
+
         var request = new NativeDecodedMediaRequest(_version, complete, _lifetime.Token);
         if (_requests.Count == 0)
+        {
             _drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
         _requests.Add(request);
         return request;
     }
@@ -557,7 +647,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
         catch (Exception error)
         {
-            lock (_gate) _requestRetirementFailure = Combine(_requestRetirementFailure, error);
+            lock (_gate)
+            {
+                _requestRetirementFailure = Combine(_requestRetirementFailure, error);
+            }
+
             ReportFailure(error);
         }
 
@@ -566,7 +660,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             if (completed && request.TargetSample is { } target)
             {
                 var ready = MarkTrackReady(request, target.Video, target.Timestamp, target.Duration);
-                if (ready is not null) StartingReady?.Invoke(this, ready);
+                if (ready is not null)
+                {
+                    StartingReady?.Invoke(this, ready);
+                }
             }
         }
         catch (OperationCanceledException) when (IsObsolete(request))
@@ -580,7 +677,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         lock (_gate)
         {
             _requests.Remove(request);
-            if (_requests.Count == 0) _drained.TrySetResult();
+            if (_requests.Count == 0)
+            {
+                _drained.TrySetResult();
+            }
         }
     }
 
@@ -593,7 +693,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Recognizes superseded work even before its cancellation callback has reached the decoder.</summary>
     private bool IsObsolete(NativeDecodedMediaRequest request)
     {
-        lock (_gate) return _closed || request.Version != _version || request.Token.IsCancellationRequested;
+        lock (_gate)
+        {
+            return _closed || request.Version != _version || request.Token.IsCancellationRequested;
+        }
     }
 
     /// <summary>
@@ -619,7 +722,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             ValidateSample(request, decoded.Generation);
             // The geometry check is against the stored canvas; the enlargement is this bridge's, not the decoder's.
             if (decoded.Image.Width != format.StoredWidth || decoded.Image.Height != format.StoredHeight)
+            {
                 throw new InvalidDataException("A decoded video frame changed the registered canvas geometry.");
+            }
+
             // Tightly packed BGRA8 at PresentationScale times the stored canvas (stride PresentationScale * StoredWidth * 4).
             var pixels =
                 new byte[checked((int)NearestNeighborUpscaler.ScaledByteCount(format.StoredWidth, format.StoredHeight,
@@ -663,7 +769,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             ValidateSample(request, decoded.Generation);
             if (decoded.Channels != format.Channels || decoded.SampleRate != format.SampleRate ||
                 decoded.FrameCount > AudioFramesPerSample)
+            {
                 throw new InvalidDataException("Decoded audio does not match the registered bounded PCM format.");
+            }
+
             var pcm = MemoryMarshal.AsBytes(decoded.Samples.Span).ToArray();
             await decoded.DisposeAsync().ConfigureAwait(false);
             var sample =
@@ -686,11 +795,21 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         lock (_gate)
         {
             request.Token.ThrowIfCancellationRequested();
-            if (_closed || request.Version != _version) throw new OperationCanceledException(request.Token);
+            if (_closed || request.Version != _version)
+            {
+                throw new OperationCanceledException(request.Token);
+            }
+
             if (_failure is not null)
+            {
                 throw new InvalidOperationException("The native decoded source has failed.", _failure);
+            }
+
             if (_session.Selection != Selection)
+            {
                 throw new NotSupportedException("Track switching requires a newly prepared native input.");
+            }
+
             _readStarted = true;
         }
     }
@@ -699,7 +818,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private void ValidateSample(NativeDecodedMediaRequest request, long generation)
     {
         ValidateRequest(request);
-        if (generation != _session.Generation) throw new OperationCanceledException(request.Token);
+        if (generation != _session.Generation)
+        {
+            throw new OperationCanceledException(request.Token);
+        }
     }
 
     /// <summary>Lets the owning native session lend its presentation clock so the end can wait for the queued tail.</summary>
@@ -717,9 +839,17 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         token.ThrowIfCancellationRequested();
         TimeSpan? lastEnd;
-        lock (_gate) lastEnd = video ? _lastVideoEnd : _lastAudioEnd;
+        lock (_gate)
+        {
+            lastEnd = video ? _lastVideoEnd : _lastAudioEnd;
+        }
+
         var presentation = Volatile.Read(ref _presentation);
-        if (lastEnd is null || presentation is null) return;
+        if (lastEnd is null || presentation is null)
+        {
+            return;
+        }
+
         var held = new Stopwatch();
         TimeSpan? budget = null;
         TimeSpan? clock = null;
@@ -727,7 +857,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         while (true)
         {
             token.ThrowIfCancellationRequested();
-            if (!ReferenceEquals(presentation, Volatile.Read(ref _presentation))) return;
+            if (!ReferenceEquals(presentation, Volatile.Read(ref _presentation)))
+            {
+                return;
+            }
+
             var running = false;
             try
             {
@@ -740,10 +874,25 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
                 clock = null;
             }
 
-            if (budget is null && clock is { } first) budget = NativeEndOfStreamGate.HoldBudget(lastEnd.Value, first);
-            if (NativeEndOfStreamGate.MayPublish(lastEnd, clock, running, held.Elapsed, budget ?? TimeSpan.Zero)) break;
-            if (running) held.Start();
-            else held.Stop();
+            if (budget is null && clock is { } first)
+            {
+                budget = NativeEndOfStreamGate.HoldBudget(lastEnd.Value, first);
+            }
+
+            if (NativeEndOfStreamGate.MayPublish(lastEnd, clock, running, held.Elapsed, budget ?? TimeSpan.Zero))
+            {
+                break;
+            }
+
+            if (running)
+            {
+                held.Start();
+            }
+            else
+            {
+                held.Stop();
+            }
+
             polls++;
             await Task.Delay(10, token).ConfigureAwait(false);
         }
@@ -773,8 +922,14 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             {
                 ValidateRequest(request);
                 _submitted.Add(sample, reservation);
-                if (video) _lastVideoEnd = timestamp + duration;
-                else _lastAudioEnd = timestamp + duration;
+                if (video)
+                {
+                    _lastVideoEnd = timestamp + duration;
+                }
+                else
+                {
+                    _lastAudioEnd = timestamp + duration;
+                }
             }
 
             // A new native Starting invalidates its earlier sample requests. Never hold the state lock
@@ -784,7 +939,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
         catch
         {
-            lock (_gate) _submitted.Remove(sample);
+            lock (_gate)
+            {
+                _submitted.Remove(sample);
+            }
+
             sample.Processed -= OnSampleProcessed;
             throw;
         }
@@ -798,15 +957,33 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         {
             ValidateRequest(request);
             if (_startingState is not { IsReady: false, ActualPosition: { } actual } state ||
-                state.Version != request.Version) return null;
+                state.Version != request.Version)
+            {
+                return null;
+            }
+
             // A future sample establishes a real leading gap; waiting for a sample that covers that
             // gap would never finish. Earlier preroll must still reach or extend past the target.
             if (timestamp is { } start &&
                 (duration is not { Ticks: > 0 } length || (start <= actual && actual - start >= length)))
+            {
                 return null;
-            if (video) _videoReady = true;
-            else _audioReady = true;
-            if (!(_videoReady && _audioReady)) return null;
+            }
+
+            if (video)
+            {
+                _videoReady = true;
+            }
+            else
+            {
+                _audioReady = true;
+            }
+
+            if (!(_videoReady && _audioReady))
+            {
+                return null;
+            }
+
             return _startingState = state with { IsReady = true };
         }
     }
@@ -815,8 +992,16 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private void OnSampleProcessed(MediaStreamSample sender, object args)
     {
         NativeMediaBufferReservation? reservation;
-        lock (_gate) _submitted.Remove(sender, out reservation);
-        if (reservation is null) return;
+        lock (_gate)
+        {
+            _submitted.Remove(sender, out reservation);
+        }
+
+        if (reservation is null)
+        {
+            return;
+        }
+
         try
         {
             sender.Processed -= OnSampleProcessed;
@@ -841,14 +1026,21 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             notify = !_closed;
         }
 
-        if (!notify) return;
+        if (!notify)
+        {
+            return;
+        }
+
         try
         {
             _stream.NotifyError(MediaStreamSourceErrorStatus.DecodeError);
         }
         catch (Exception nativeError)
         {
-            lock (_gate) _failure = new AggregateException(_failure!, nativeError);
+            lock (_gate)
+            {
+                _failure = new AggregateException(_failure!, nativeError);
+            }
         }
     }
 
@@ -864,7 +1056,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_shutdown is not null) return _shutdown;
+            if (_shutdown is not null)
+            {
+                return _shutdown;
+            }
+
             var quiescence = QuiesceAsync();
             _shutdown = Task.Run(() => ShutdownAsync(quiescence));
             return _shutdown;
@@ -890,10 +1086,15 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         lock (_gate)
         {
             if (_requestRetirementFailure is { } retirementFailure)
+            {
                 failure = Combine(failure, retirementFailure);
+            }
         }
 
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 
     /// <summary>
@@ -962,7 +1163,10 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
 
         if (RetireSubmittedSamples(submitted) is { } retirementFailure)
+        {
             closeFailure = Combine(closeFailure, retirementFailure);
+        }
+
         try
         {
             _lifetime.Dispose();
@@ -978,7 +1182,11 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
             ExceptionDispatchInfo.Capture(closeFailure).Throw();
         }
 
-        if (!_ownsSession) return;
+        if (!_ownsSession)
+        {
+            return;
+        }
+
         try
         {
             await _session.DisposeAsync().ConfigureAwait(false);

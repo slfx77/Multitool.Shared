@@ -32,7 +32,10 @@ public sealed class BlendClockAnimationTests
         var output = ReadCurve(package, Assert.Single(clip.GetProperty("channels").EnumerateArray()));
         var original = new SceneCurve(3, track.Times, track.Values);
         foreach (var time in Boundaries)
+        {
             AssertSample(original, output, inner.Map(outer.Map(time)), time, 0);
+        }
+
         Assert.True(output.Times.Count > 2);
     }
 
@@ -61,7 +64,10 @@ public sealed class BlendClockAnimationTests
         var original = new SceneCurve(3, track.Times, track.Values, track.Interpolation);
         foreach (var time in SampleTimes.Concat(Boundaries.SelectMany(value =>
                      new[] { Math.Max(0, MathF.BitDecrement(value)), value, Math.Min(2, MathF.BitIncrement(value)) })))
+        {
             AssertSample(original, output, inner.Map(outer.Map(time)), time, 0);
+        }
+
         var metadata = clip.GetProperty("metadata");
         AssertClock(outer, metadata.GetProperty("clock"));
         AssertClock(inner, metadata.GetProperty("channels")[0].GetProperty("clock"));
@@ -113,8 +119,10 @@ public sealed class BlendClockAnimationTests
                 BlendQuaternionPolynomialTests.AngleDegrees(expected,
                     new Quaternion(actual[0], actual[1], actual[2], actual[3])), 0, .1);
             if (policy is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite)
+            {
                 AssertSample(BlendQuaternionPolynomialTests.RawCurve(track), output, controller.Map(time), time,
                     .00001f);
+            }
         }
 
         var declaration = clip.GetProperty("metadata").GetProperty("channels")[0];
@@ -162,11 +170,18 @@ public sealed class BlendClockAnimationTests
         foreach (var channel in channels)
         {
             var property = channel.GetProperty("property").GetString();
-            if (property == "EulerRotation" && channel.GetProperty("componentOffset").GetInt32() != 0) continue;
+            if (property == "EulerRotation" && channel.GetProperty("componentOffset").GetInt32() != 0)
+            {
+                continue;
+            }
+
             var original = property == "Translation" ? sourceTranslation : property == "EulerRotation" ? angle : weight;
             var clock = property == "Translation" ? translationClock : scalarClock;
             var output = ReadCurve(package, channel);
-            foreach (var time in SampleTimes) AssertSample(original, output, clock.Map(outer.Map(time)), time, .00001f);
+            foreach (var time in SampleTimes)
+            {
+                AssertSample(original, output, clock.Map(outer.Map(time)), time, .00001f);
+            }
         }
 
         Assert.Equal(1,
@@ -206,7 +221,10 @@ public sealed class BlendClockAnimationTests
             var output = ReadCurve(package, Assert.Single(exported.GetProperty("channels").EnumerateArray()));
             Assert.Equal(2, output.Times[^1]);
             var original = new SceneCurve(3, clip.TransformTracks[0].Times, clip.TransformTracks[0].Values);
-            foreach (var time in SampleTimes) AssertSample(original, output, clock.Map(time), time, .00001f);
+            foreach (var time in SampleTimes)
+            {
+                AssertSample(original, output, clock.Map(time), time, .00001f);
+            }
         }
 
         Assert.Null(source.Animations[0].DurationSeconds);
@@ -231,9 +249,11 @@ public sealed class BlendClockAnimationTests
             row => row.Outcome == ModelFidelityOutcome.Dropped);
         Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Animation(), "playback-window"));
         using (var package = await BlendTestPackage.WriteAsync(tree, authored, name: "authored.zip"))
+        {
             Assert.Equal(3,
                 Assert.Single(package.Root.GetProperty("animations").EnumerateArray()).GetProperty("durationSeconds")
                     .GetSingle());
+        }
 
         var slow = UnrepresentableClock();
         var refused = ClockedClip(matrix, slow, null);
@@ -278,7 +298,9 @@ public sealed class BlendClockAnimationTests
             Assert.Single(channels, channel => channel.GetProperty("property").GetString() == "Scale"));
         // Sample away from the inner Loop wrap at 0.70710677 s: two keys one Float32 step apart there.
         foreach (var time in new[] { 0f, .125f, .5f, .75f, .875f })
+        {
             AssertSample(original, scale, irrational.Map(time), time, .00001f);
+        }
     }
 
     /// <summary>
@@ -354,7 +376,9 @@ public sealed class BlendClockAnimationTests
         // Key placement moves a key by at most two output Float32 steps along the 1000-per-second ramp.
         var tolerance = (float)(observed + 1000.1 * 2 * Math.ScaleB(1, -24) + .000001);
         foreach (var instant in new[] { 0f, .25f, .4f, .40025f, .4005f, .40075f, .401f, .6f, .875f })
+        {
             AssertSample(original, output, clock.Map(instant), instant, tolerance);
+        }
     }
 
     /// <summary>A controller clock whose window exceeds the Float32 range: 1e-40 source seconds per output second.</summary>
@@ -466,6 +490,8 @@ public sealed class BlendClockAnimationTests
         source.Sample(sourceTime, expected, TestContext.Current.CancellationToken);
         output.Sample(outputTime, actual, TestContext.Current.CancellationToken);
         for (var component = 0; component < expected.Length; component++)
+        {
             Assert.InRange(actual[component], expected[component] - tolerance, expected[component] + tolerance);
+        }
     }
 }

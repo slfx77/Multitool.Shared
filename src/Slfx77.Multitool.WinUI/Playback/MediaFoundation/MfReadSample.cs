@@ -11,21 +11,32 @@ internal sealed class MfReadSample : IDisposable
         Stream = stream;
         Flags = flags;
         Timestamp = timestamp;
-        if (sample != 0) MfNative.AddRef(sample);
+        if (sample != 0)
+        {
+            MfNative.AddRef(sample);
+        }
+
         _sample = sample;
     }
 
     internal uint Stream { get; }
     internal uint Flags { get; }
     internal long Timestamp { get; }
+
     /// <summary>Borrows the retained native sample pointer, or zero for a sample-less event or after disposal.</summary>
-    /// <remarks>Does not add a reference or transfer ownership. Keep this owner alive and avoid concurrent disposal while using the pointer.</remarks>
+    /// <remarks>
+    ///     Does not add a reference or transfer ownership. Keep this owner alive and avoid concurrent disposal while
+    ///     using the pointer.
+    /// </remarks>
     internal nint Sample => _sample;
 
     /// <summary>Releases the retained native sample exactly once.</summary>
     public void Dispose()
     {
         var sample = Interlocked.Exchange(ref _sample, 0);
-        if (sample != 0) MfNative.Release(sample);
+        if (sample != 0)
+        {
+            MfNative.Release(sample);
+        }
     }
 }

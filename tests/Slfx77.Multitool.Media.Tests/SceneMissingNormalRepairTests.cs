@@ -122,8 +122,16 @@ public sealed class SceneMissingNormalRepairTests
             Vertex(Vector3.Zero, Vector3.UnitZ), Vertex(Vector3.UnitX, Vector3.UnitZ),
             Vertex(Vector3.UnitY, Vector3.UnitZ), Vertex(Vector3.One, Vector3.UnitZ)
         ];
-        if (kind == "position") vertices[3] = Vertex(new Vector3(float.NaN, 0, 0), Vector3.UnitZ);
-        if (kind == "normal") vertices[3] = Vertex(Vector3.One, new Vector3(float.PositiveInfinity, 0, 0));
+        if (kind == "position")
+        {
+            vertices[3] = Vertex(new Vector3(float.NaN, 0, 0), Vector3.UnitZ);
+        }
+
+        if (kind == "normal")
+        {
+            vertices[3] = Vertex(Vector3.One, new Vector3(float.PositiveInfinity, 0, 0));
+        }
+
         int[] indices = kind switch
         {
             "incomplete" => [0, 1],

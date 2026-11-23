@@ -25,15 +25,16 @@ public sealed class SceneGranny2SrtTaylorImageTests
         var original = SceneGranny2SrtBounds.Enclose(source, .49f, .51f, token);
         var refined = AssertWindow(source, .49f, .51f);
         Assert.True(refined.Rotation[2].High - refined.Rotation[2].Low <
-            .95 * (original.Rotation[2].High - original.Rotation[2].Low));
+                    .95 * (original.Rotation[2].High - original.Rotation[2].Low));
         var captured = BitConverter.Int32BitsToSingle(midpointBits);
-        Assert.InRange((double)captured, refined.Rotation[2].Low, refined.Rotation[2].High);
-        Assert.InRange((double)captured, refined.Rotation[3].Low, refined.Rotation[3].High);
+        Assert.InRange(captured, refined.Rotation[2].Low, refined.Rotation[2].High);
+        Assert.InRange(captured, refined.Rotation[3].Low, refined.Rotation[3].High);
         AssertSingleton(source, .5f);
     }
 
     /// <summary>Polynomial finalization retains native amplitude and either fixed contribution sign.</summary>
-    /// <param name="precision">The original native arithmetic precision.</param><param name="restW">The prepared bind sign.</param>
+    /// <param name="precision">The original native arithmetic precision.</param>
+    /// <param name="restW">The prepared bind sign.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24, 1)]
     [InlineData(SceneGranny2Precision.Pc53, 1)]
@@ -64,7 +65,8 @@ public sealed class SceneGranny2SrtTaylorImageTests
     }
 
     /// <summary>Threshold crossings decline smooth contraction and preserve both actual normalization branches.</summary>
-    /// <param name="precision">The source arithmetic precision.</param><param name="upper">Selects the upper norm threshold.</param>
+    /// <param name="precision">The source arithmetic precision.</param>
+    /// <param name="upper">Selects the upper norm threshold.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24, false)]
     [InlineData(SceneGranny2Precision.Pc53, false)]
@@ -134,8 +136,10 @@ public sealed class SceneGranny2SrtTaylorImageTests
     }
 
     /// <summary>Compares every refined lane with original bounds and independently evaluated stored source frames.</summary>
-    /// <param name="source">The original source curve.</param><param name="start">Inclusive source-time start.</param>
-    /// <param name="stop">Inclusive source-time end.</param><returns>The completed production refinement.</returns>
+    /// <param name="source">The original source curve.</param>
+    /// <param name="start">Inclusive source-time start.</param>
+    /// <param name="stop">Inclusive source-time end.</param>
+    /// <returns>The completed production refinement.</returns>
     private static SceneGranny2FrameBounds AssertWindow(SceneGranny2SrtCurve source, float start, float stop)
     {
         var token = TestContext.Current.CancellationToken;
@@ -148,18 +152,23 @@ public sealed class SceneGranny2SrtTaylorImageTests
             Assert.InRange(result.Lanes[lane].Low, original.Lanes[lane].Low, original.Lanes[lane].High);
             Assert.InRange(result.Lanes[lane].High, original.Lanes[lane].Low, original.Lanes[lane].High);
         }
+
         for (var sample = 0; sample <= 128; sample++)
         {
             var time = (float)(start + ((double)stop - start) * sample / 128);
             var actual = SceneGranny2FrameBounds.FromFrame(source.SampleFrame(time, token), token);
             for (var lane = 0; lane < 16; lane++)
+            {
                 Assert.InRange(actual.Lanes[lane].Low, result.Lanes[lane].Low, result.Lanes[lane].High);
+            }
         }
+
         return result;
     }
 
     /// <summary>Preserves every exact stored singleton lane and its signed-zero encoding.</summary>
-    /// <param name="source">The native source curve.</param><param name="time">An admitted stored source time.</param>
+    /// <param name="source">The native source curve.</param>
+    /// <param name="time">An admitted stored source time.</param>
     private static void AssertSingleton(SceneGranny2SrtCurve source, float time)
     {
         var token = TestContext.Current.CancellationToken;
@@ -174,7 +183,8 @@ public sealed class SceneGranny2SrtTaylorImageTests
     }
 
     /// <summary>Requires an unsupported optional branch to retain all original endpoint encodings.</summary>
-    /// <param name="expected">The original successful-output image.</param><param name="actual">The defined source result.</param>
+    /// <param name="expected">The original successful-output image.</param>
+    /// <param name="actual">The defined source result.</param>
     private static void AssertSame(SceneGranny2FrameBounds expected, SceneGranny2FrameBounds actual)
     {
         for (var lane = 0; lane < 16; lane++)
@@ -187,9 +197,16 @@ public sealed class SceneGranny2SrtTaylorImageTests
     }
 
     /// <summary>Retains independent binding precision and a source-owned native rotation track.</summary>
-    /// <param name="precision">The actual sampling and pose precision.</param><param name="rotation">The raw curve.</param>
-    /// <param name="restW">The bind quaternion's scalar sign.</param><returns>The unchanged source interpretation.</returns>
-    private static SceneGranny2SrtCurve Create(SceneGranny2Precision precision, SceneGrannyCurve rotation, float restW = 1) =>
-        new(new SceneGrannySrt(Vector3.Zero, new Quaternion(0, 0, 0, restW), Matrix4x4.Identity), null, rotation, null,
+    /// <param name="precision">The actual sampling and pose precision.</param>
+    /// <param name="rotation">The raw curve.</param>
+    /// <param name="restW">The bind quaternion's scalar sign.</param>
+    /// <returns>The unchanged source interpretation.</returns>
+    private static SceneGranny2SrtCurve Create(SceneGranny2Precision precision, SceneGrannyCurve rotation,
+        float restW = 1)
+    {
+        return new SceneGranny2SrtCurve(
+            new SceneGrannySrt(Vector3.Zero, new Quaternion(0, 0, 0, restW), Matrix4x4.Identity), null, rotation,
+            null,
             SceneGranny2Precision.Pc53, precision, TestContext.Current.CancellationToken);
+    }
 }

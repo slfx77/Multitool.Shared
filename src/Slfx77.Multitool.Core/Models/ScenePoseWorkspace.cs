@@ -107,7 +107,10 @@ public sealed class ScenePoseWorkspace
     public SceneMaterialPose GetMaterial(int materialIndex)
     {
         if ((uint)materialIndex >= (uint)Document.Materials.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        }
+
         var state = RequirePublished();
         return state.Properties?.Material(materialIndex) ??
                ScenePropertyPoseState.GetMaterialDefault(Document.Materials[materialIndex]);
@@ -122,9 +125,15 @@ public sealed class ScenePoseWorkspace
     public SceneTextureTransform GetTextureLayerTransform(int materialIndex, int layerIndex)
     {
         if ((uint)materialIndex >= (uint)Document.Materials.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        }
+
         if ((uint)layerIndex >= (uint)Document.Materials[materialIndex].Layers.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(layerIndex));
+        }
+
         var state = RequirePublished();
         return state.Properties?.Layer(materialIndex, layerIndex) ??
                ScenePropertyPoseState.GetLayerDefault(Document.Materials[materialIndex], layerIndex);
@@ -137,7 +146,11 @@ public sealed class ScenePoseWorkspace
     /// <exception cref="ArgumentOutOfRangeException">The node index is outside the document.</exception>
     public bool IsNodeVisible(int nodeIndex)
     {
-        if ((uint)nodeIndex >= (uint)Document.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        if ((uint)nodeIndex >= (uint)Document.Nodes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        }
+
         return RequirePublished().Properties?.IsVisible(nodeIndex) ?? Document.Nodes[nodeIndex].Visible;
     }
 
@@ -148,7 +161,11 @@ public sealed class ScenePoseWorkspace
     /// <exception cref="ArgumentOutOfRangeException">The node index is outside the source document.</exception>
     public ReadOnlyMemory<float> GetMorphWeights(int nodeIndex)
     {
-        if ((uint)nodeIndex >= (uint)Document.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        if ((uint)nodeIndex >= (uint)Document.Nodes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        }
+
         return RequirePublished().MorphWeights[nodeIndex];
     }
 
@@ -157,12 +174,18 @@ public sealed class ScenePoseWorkspace
     /// <returns>Borrowed matrices in the skin's unchanged joint-palette order, valid until the next successful evaluation.</returns>
     /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The skin index is outside the source document.</exception>
-    /// <remarks>The matrices already include the skin's bind interpretation and each joint's current composition
-    /// policy. No palette is recomputed or copied. Copy the returned memory to retain a historical pose; failed or
-    /// canceled evaluations preserve the current borrowed view and version. Access takes constant time and space.</remarks>
+    /// <remarks>
+    ///     The matrices already include the skin's bind interpretation and each joint's current composition
+    ///     policy. No palette is recomputed or copied. Copy the returned memory to retain a historical pose; failed or
+    ///     canceled evaluations preserve the current borrowed view and version. Access takes constant time and space.
+    /// </remarks>
     public ReadOnlyMemory<Matrix4x4> GetSkinMatrices(int skinIndex)
     {
-        if ((uint)skinIndex >= (uint)Document.Skins.Count) throw new ArgumentOutOfRangeException(nameof(skinIndex));
+        if ((uint)skinIndex >= (uint)Document.Skins.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(skinIndex));
+        }
+
         return RequirePublished().SkinMatrices[skinIndex];
     }
 
@@ -173,7 +196,11 @@ public sealed class ScenePoseWorkspace
     /// <exception cref="ArgumentOutOfRangeException">The instance index is outside the selected draw domain.</exception>
     public ReadOnlyMemory<Vector3> GetWorldPositions(int instanceIndex)
     {
-        if ((uint)instanceIndex >= (uint)Instances.Count) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        if ((uint)instanceIndex >= (uint)Instances.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
+
         return RequirePublished().Positions[instanceIndex];
     }
 
@@ -183,7 +210,10 @@ public sealed class ScenePoseWorkspace
     internal ScenePoseState BeginEvaluation()
     {
         if (Interlocked.CompareExchange(ref _evaluating, 1, 0) != 0)
+        {
             throw new InvalidOperationException("A pose workspace cannot be evaluated concurrently or reentrantly.");
+        }
+
         return _working;
     }
 

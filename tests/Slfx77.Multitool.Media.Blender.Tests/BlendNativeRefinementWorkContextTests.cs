@@ -10,7 +10,10 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 public sealed class BlendNativeRefinementWorkContextTests
 {
     private static readonly string[] WorkStages =
-        ["PhasePreparation", "IntervalEnclosure", "PointEnclosure", "GeometryCallback", "NativeRefinement", "AggregationOther"];
+    [
+        "PhasePreparation", "IntervalEnclosure", "PointEnclosure", "GeometryCallback", "NativeRefinement",
+        "AggregationOther"
+    ];
 
     /// <summary>Geometry failures retain their exact object, message, resource marker and original throw frames.</summary>
     /// <param name="failureKind">Selects an ordinary, arithmetic, unsupported-policy or marked-resource callback failure.</param>
@@ -39,7 +42,11 @@ public sealed class BlendNativeRefinementWorkContextTests
             (_, first, last, _) =>
             {
                 owner.ChargeWork(7);
-                if (BitConverter.SingleToInt32Bits(first) != BitConverter.SingleToInt32Bits(last)) return false;
+                if (BitConverter.SingleToInt32Bits(first) != BitConverter.SingleToInt32Bits(last))
+                {
+                    return false;
+                }
+
                 throw expected;
             }, static _ => { }, errors, ref accepted, token));
 
@@ -48,7 +55,8 @@ public sealed class BlendNativeRefinementWorkContextTests
         Assert.Equal("preserved", actual.Data["fixture"]);
         Assert.Equal(failureKind == 3, SceneBoundResourceFailure.IsResourceFailure(actual));
         var stack = Assert.IsType<string>(actual.StackTrace);
-        Assert.Contains(nameof(CallbackFailureRetainsExactExceptionAndPartialStageWork), stack, StringComparison.Ordinal);
+        Assert.Contains(nameof(CallbackFailureRetainsExactExceptionAndPartialStageWork), stack,
+            StringComparison.Ordinal);
         Assert.DoesNotContain(nameof(BlendNativeRefinementWorkContext.RecordFailure), stack, StringComparison.Ordinal);
         Assert.Null(published);
         Assert.Equal(0, accepted);
@@ -86,8 +94,16 @@ public sealed class BlendNativeRefinementWorkContextTests
             {
                 admittedCallback = checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 5));
                 owner.ChargeWork(admittedCallback);
-                try { owner.ChargeWork(10); }
-                catch (NotSupportedException failure) { thrown = failure; throw; }
+                try
+                {
+                    owner.ChargeWork(10);
+                }
+                catch (NotSupportedException failure)
+                {
+                    thrown = failure;
+                    throw;
+                }
+
                 return true;
             }, static _ => { }, errors, ref accepted, token));
 
@@ -130,7 +146,10 @@ public sealed class BlendNativeRefinementWorkContextTests
         AssertLedger(failure, owner, initialWork);
     }
 
-    /// <summary>Cancellation from either hook retains the exact exception/token and includes work admitted before cancellation.</summary>
+    /// <summary>
+    ///     Cancellation from either hook retains the exact exception/token and includes work admitted before
+    ///     cancellation.
+    /// </summary>
     /// <param name="atBegin">Cancels in phase preparation instead of the geometry callback.</param>
     [Theory]
     [InlineData(true)]
@@ -151,7 +170,11 @@ public sealed class BlendNativeRefinementWorkContextTests
                 throw expected;
             }, _ =>
             {
-                if (!atBegin) return;
+                if (!atBegin)
+                {
+                    return;
+                }
+
                 owner.ChargeWork(13);
                 cancellation.Cancel();
                 throw expected;
@@ -179,10 +202,17 @@ public sealed class BlendNativeRefinementWorkContextTests
         var accepted = 0;
         var errors = new double[owner.Source.Nodes.Count];
         var actual = Assert.Throws<InvalidDataException>(() => BlendNativeHierarchyRefinement.VisitPhase(owner, 0,
-            (_, _, _, _) => { owner.ChargeWork(3); return false; }, _ =>
+            (_, _, _, _) =>
+            {
+                owner.ChargeWork(3);
+                return false;
+            }, _ =>
             {
                 owner.ChargeWork(5);
-                if (++attempts == 2) throw expected;
+                if (++attempts == 2)
+                {
+                    throw expected;
+                }
             }, errors, ref accepted, token));
 
         Assert.Same(expected, actual);
@@ -214,14 +244,18 @@ public sealed class BlendNativeRefinementWorkContextTests
         expected.Data["fixture"] = "preserved";
         var accepted = 0;
         var actual = Assert.Throws<InvalidDataException>(() => BlendNativeHierarchyRefinement.VisitPhase(owner, null,
-            static (_, _, _, _) => true, _ => throw expected, new double[owner.Source.Nodes.Count], ref accepted, token));
+            static (_, _, _, _) => true, _ => throw expected, new double[owner.Source.Nodes.Count], ref accepted,
+            token));
         Assert.Same(expected, actual);
         Assert.Equal(37, Value<int>(actual, "AttemptCount"));
         Assert.Equal("preserved", actual.Data["fixture"]);
         Assert.Equal(3, actual.Data.Count);
     }
 
-    /// <summary>The caught hierarchy failure names its rejected covering window, while resource and cancellation failures still propagate.</summary>
+    /// <summary>
+    ///     The caught hierarchy failure names its rejected covering window, while resource and cancellation failures
+    ///     still propagate.
+    /// </summary>
     /// <param name="kind">Selects unsupported, arithmetic, resource or cancellation failure at the existing query-work seam.</param>
     [Theory]
     [InlineData(0)]
@@ -243,7 +277,14 @@ public sealed class BlendNativeRefinementWorkContextTests
         var source = owner.Source;
         var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
             BlendNativeHierarchyLayout.Create(source, [0], token), 0, new BlendGrannySrtPreparation(), 1,
-            count => { owner.ChargeWork(count); if (armed) throw expected; }, 0, token);
+            count =>
+            {
+                owner.ChargeWork(count);
+                if (armed)
+                {
+                    throw expected;
+                }
+            }, 0, token);
         var context = new BlendNativeRefinementWorkContext(owner, 0);
         context.BeginAttempt();
         context.SetInterval(.25f, .75f, 0, 0);
@@ -260,6 +301,7 @@ public sealed class BlendNativeRefinementWorkContextTests
             Assert.Null(caught);
             return;
         }
+
         Assert.Null(propagated);
         Assert.Same(expected, caught);
         context.SetEnclosureFailure(caught!);
@@ -296,21 +338,28 @@ public sealed class BlendNativeRefinementWorkContextTests
         var track = new SceneMatrixTrack(0, native);
         var clip = new SceneAnimation("diagnostic fixture", [], matrixTracks: [track], durationSeconds: 1);
         var source = new ModelDocument("fixture", "native work diagnostics", [new SceneDefinition("scene", [0])],
-            [new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))], [], animations: [clip]);
+        [
+            new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))
+        ], [], animations: [clip]);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var layout = BlendNativeHierarchyLayout.Create(source, [0], token);
         return BlendNativeHierarchyPreparation.Create(evaluator, layout, new BlendGrannySrtPreparation(), 1, token);
     }
 
     /// <summary>Reads one stable scalar failure field without interpreting exception messages.</summary>
-    /// <typeparam name="T">The exact scalar storage type.</typeparam><param name="failure">The observed original failure.</param>
-    /// <param name="key">The suffix within the stable diagnostic prefix.</param><returns>The field's typed value.</returns>
-    private static T Value<T>(Exception failure, string key) =>
-        Assert.IsType<T>(failure.Data[BlendNativeRefinementWorkContext.Prefix + key]);
+    /// <typeparam name="T">The exact scalar storage type.</typeparam>
+    /// <param name="failure">The observed original failure.</param>
+    /// <param name="key">The suffix within the stable diagnostic prefix.</param>
+    /// <returns>The field's typed value.</returns>
+    private static T Value<T>(Exception failure, string key)
+    {
+        return Assert.IsType<T>(failure.Data[BlendNativeRefinementWorkContext.Prefix + key]);
+    }
 
     /// <summary>Verifies disjoint stage totals cover exactly the admitted phase-local delta, including a failing stage.</summary>
-    /// <param name="failure">The unchanged propagated failure.</param><param name="owner">Its persistent work owner.</param>
+    /// <param name="failure">The unchanged propagated failure.</param>
+    /// <param name="owner">Its persistent work owner.</param>
     /// <param name="initialWork">The exact owner's work before this VisitPhase call.</param>
     private static void AssertLedger(Exception failure, BlendNativeHierarchyPreparation owner, long initialWork)
     {
@@ -325,7 +374,9 @@ public sealed class BlendNativeRefinementWorkContextTests
             Assert.True(charged >= 0);
             sum += charged;
         }
+
         Assert.Equal(owner.WorkItems - initialWork, sum);
-        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems, Value<long>(failure, "WorkItemsRemaining"));
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems,
+            Value<long>(failure, "WorkItemsRemaining"));
     }
 }

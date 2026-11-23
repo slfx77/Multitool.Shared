@@ -26,7 +26,11 @@ internal static class NativeEndOfStreamGate
     internal static TimeSpan HoldBudget(TimeSpan lastEnd, TimeSpan clock)
     {
         var remaining = lastEnd - clock;
-        if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
+        if (remaining < TimeSpan.Zero)
+        {
+            remaining = TimeSpan.Zero;
+        }
+
         var budget = remaining + Slack;
         return budget > MaximumHold ? MaximumHold : budget;
     }
@@ -42,9 +46,21 @@ internal static class NativeEndOfStreamGate
     internal static bool MayPublish(TimeSpan? lastEnd, TimeSpan? clock, bool running, TimeSpan heldWhileRunning,
         TimeSpan budget)
     {
-        if (lastEnd is not { } end || clock is not { } now) return true;
-        if (now >= end) return true;
-        if (!running) return false;
+        if (lastEnd is not { } end || clock is not { } now)
+        {
+            return true;
+        }
+
+        if (now >= end)
+        {
+            return true;
+        }
+
+        if (!running)
+        {
+            return false;
+        }
+
         return heldWhileRunning >= budget;
     }
 }

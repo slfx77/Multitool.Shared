@@ -45,12 +45,17 @@ public sealed class ModelGltfGranny2StaticMetadataTests
         Assert.Equal(precision.ToString(), node["precision"]!.GetValue<string>());
         var transform = source.Nodes[0].Granny2Transform!.Value.Transform;
         var scale = transform.ScaleShear;
-        ReadOnlySpan<float> frame = [transform.Translation.X, transform.Translation.Y, transform.Translation.Z,
+        ReadOnlySpan<float> frame =
+        [
+            transform.Translation.X, transform.Translation.Y, transform.Translation.Z,
             transform.Rotation.X, transform.Rotation.Y, transform.Rotation.Z, transform.Rotation.W,
-            scale.M11, scale.M12, scale.M13, scale.M21, scale.M22, scale.M23, scale.M31, scale.M32, scale.M33];
+            scale.M11, scale.M12, scale.M13, scale.M21, scale.M22, scale.M23, scale.M31, scale.M32, scale.M33
+        ];
         var start = node["frameByteOffset"]!.GetValue<int>();
         for (var lane = 0; lane < frame.Length; lane++)
+        {
             Assert.Equal(BitConverter.SingleToInt32Bits(frame[lane]), ReadBits(bytes, start + lane * sizeof(float)));
+        }
 
         var primitives = metadata["primitives"]!.AsArray();
         Assert.Equal(2, primitives.Count);
@@ -84,7 +89,7 @@ public sealed class ModelGltfGranny2StaticMetadataTests
     [Fact]
     public void AnySourceAnimationRefusesWithoutMutation()
     {
-        var source = Source(SceneGranny2Precision.Pc24, animated: true);
+        var source = Source(SceneGranny2Precision.Pc24, true);
         var graph = Graph();
         var extras = graph.Extras;
         Assert.Throws<NotSupportedException>(() => ModelGltfGranny2StaticMetadata.Apply(graph, source, Draw(source),
@@ -154,15 +159,19 @@ public sealed class ModelGltfGranny2StaticMetadataTests
         scale.M12 = .25f;
         scale.M21 = minusZero;
         var frame = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(minusZero, 2, -3),
-            new Quaternion(minusZero, .25f, -.5f, .75f), scale),
+                new Quaternion(minusZero, .25f, -.5f, .75f), scale),
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.ScaleShear, precision);
-        var ordinary = new ScenePrimitive("unused", [new SceneVertex(Vector3.Zero,
-            new Vector3(minusZero, 0, 0), Vector4.One, Vector2.Zero)], []);
-        var raw = new ScenePrimitive("raw", [new SceneVertex(Vector3.One,
-            new Vector3(minusZero, 2, -3), Vector4.One, Vector2.Zero)], [],
+        var ordinary = new ScenePrimitive("unused", [
+            new SceneVertex(Vector3.Zero,
+                new Vector3(minusZero, 0, 0), Vector4.One, Vector2.Zero)
+        ], []);
+        var raw = new ScenePrimitive("raw", [
+                new SceneVertex(Vector3.One,
+                    new Vector3(minusZero, 2, -3), Vector4.One, Vector2.Zero)
+            ], [],
             skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse([1, 0, 1, 0], [32, 64, 159, 0]));
         return new ModelDocument("gr2", "source", [new SceneDefinition("scene", [0])],
-            [new SceneNode("raw", frame, [1], meshIndex: 1, skinIndex: 0), new SceneNode("joint", Matrix4x4.Identity)],
+            [new SceneNode("raw", frame, [1], 1, skinIndex: 0), new SceneNode("joint", Matrix4x4.Identity)],
             [new SceneMesh("unused", [ordinary]), new SceneMesh("drawn", [raw])],
             animations: animated ? [new SceneAnimation("empty retained clip", [], durationSeconds: 1)] : [],
             skins: [new SceneSkin("palette", [0, 1], [Matrix4x4.Identity, Matrix4x4.Identity], 0)]);
@@ -188,7 +197,10 @@ public sealed class ModelGltfGranny2StaticMetadataTests
     }
 
     /// <summary>Reads exact scalar bits from the declared little-endian source buffer.</summary>
-    private static int ReadBits(ReadOnlySpan<byte> bytes, int offset) => BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]);
+    private static int ReadBits(ReadOnlySpan<byte> bytes, int offset)
+    {
+        return BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]);
+    }
 
     /// <summary>Checks publication atomicity without comparing JSON node reference equality as semantic data.</summary>
     private static void Unchanged(ModelRoot graph, JsonNode extras)

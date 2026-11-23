@@ -14,7 +14,11 @@ public sealed class ModelConvertOptions
         ModelLayerSelection? layers = null, IReadOnlyDictionary<string, string>? writerOptions = null)
     {
         ModelWriterRegistry.ValidateFormat(format);
-        if (!double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
+        if (!double.IsFinite(scale) || scale <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
         Format = format;
         Scale = scale;
         Overwrite = overwrite;

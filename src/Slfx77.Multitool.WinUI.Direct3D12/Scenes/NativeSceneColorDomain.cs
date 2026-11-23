@@ -10,9 +10,9 @@ public enum NativeSceneColorDomain
 
     /// <summary>Application shaders output display-encoded RGB and blend those values directly into UNORM targets.</summary>
     /// <remarks>
-    /// Requires complete application draw-route coverage and opaque output. Transparent captures, screen backgrounds,
-    /// stock transmission and stock split-blend passes are unsupported. Output bytes remain display-encoded sRGB;
-    /// this declaration neither changes source attributes nor establishes a game's shader or framebuffer semantics.
+    ///     Requires complete application draw-route coverage and opaque output. Transparent captures, screen backgrounds,
+    ///     stock transmission and stock split-blend passes are unsupported. Output bytes remain display-encoded sRGB;
+    ///     this declaration neither changes source attributes nor establishes a game's shader or framebuffer semantics.
     /// </remarks>
     DisplaySrgbOpaque
 }

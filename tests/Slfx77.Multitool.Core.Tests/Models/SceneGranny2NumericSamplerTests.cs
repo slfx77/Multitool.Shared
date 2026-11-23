@@ -16,8 +16,8 @@ public sealed class SceneGranny2NumericSamplerTests
     public static IEnumerable<object[]> NativeSamples()
     {
         using var stream = typeof(SceneGranny2NumericSamplerTests).Assembly.GetManifestResourceStream(
-            "Slfx77.Multitool.Core.Tests.Models.SceneGranny2NumericSamples.json")
-            ?? throw new InvalidOperationException("The native numeric fixture resource is missing.");
+                               "Slfx77.Multitool.Core.Tests.Models.SceneGranny2NumericSamples.json")
+                           ?? throw new InvalidOperationException("The native numeric fixture resource is missing.");
         using var document = JsonDocument.Parse(stream);
         foreach (var fixture in document.RootElement.GetProperty("cases").EnumerateArray())
         {
@@ -28,12 +28,20 @@ public sealed class SceneGranny2NumericSamplerTests
             var knots = ReadBits(fixture.GetProperty("knots"));
             var controls = ReadBits(fixture.GetProperty("controls"));
             foreach (var sample in fixture.GetProperty("samples").EnumerateArray())
-                yield return [name, precision, width, degree, knots, controls,
-                    sample.GetProperty("time").GetInt32(), ReadBits(sample.GetProperty("expected"))];
+            {
+                yield return
+                [
+                    name, precision, width, degree, knots, controls,
+                    sample.GetProperty("time").GetInt32(), ReadBits(sample.GetProperty("expected"))
+                ];
+            }
         }
     }
 
-    /// <summary>Original raw width-three and width-nine samples retain every output bit when scale rows share their source domain.</summary>
+    /// <summary>
+    ///     Original raw width-three and width-nine samples retain every output bit when scale rows share their source
+    ///     domain.
+    /// </summary>
     /// <param name="name">The descriptive native fixture identity.</param>
     /// <param name="precision">The captured source arithmetic precision.</param>
     /// <param name="width">Three position lanes or nine complete scale/shear lanes.</param>
@@ -57,15 +65,22 @@ public sealed class SceneGranny2NumericSamplerTests
             for (var control = 0; control < times.Length; control++)
             {
                 for (var lane = 0; lane < 3; lane++)
-                    rowControls[control * 3 + lane] = BitConverter.Int32BitsToSingle(controls[control * width + row * 3 + lane]);
+                {
+                    rowControls[control * 3 + lane] =
+                        BitConverter.Int32BitsToSingle(controls[control * width + row * 3 + lane]);
+                }
             }
+
             var duration = degree == 2 && times.Length > 1 ? times[^1] : 0;
             var curve = new SceneGrannyCurve(degree, 3, times, rowControls, duration);
             var result = new float[] { 99, 99, 99, 101 };
             SceneGranny2NumericSampler.Sample(curve, BitConverter.Int32BitsToSingle(time), precision, result,
                 TestContext.Current.CancellationToken);
             Assert.Equal(101f, result[3]);
-            for (var lane = 0; lane < 3; lane++) actual[row * 3 + lane] = BitConverter.SingleToInt32Bits(result[lane]);
+            for (var lane = 0; lane < 3; lane++)
+            {
+                actual[row * 3 + lane] = BitConverter.SingleToInt32Bits(result[lane]);
+            }
         }
 
         Assert.Equal(expected, actual);
@@ -111,7 +126,11 @@ public sealed class SceneGranny2NumericSamplerTests
     {
         var values = new int[array.GetArrayLength()];
         var index = 0;
-        foreach (var value in array.EnumerateArray()) values[index++] = value.GetInt32();
+        foreach (var value in array.EnumerateArray())
+        {
+            values[index++] = value.GetInt32();
+        }
+
         return values;
     }
 }

@@ -13,7 +13,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
     [Fact]
     public void GeneratedBytesHaveExactIdentityAndRetiredProducerAdmission()
     {
-        byte[] bytes = Enumerable.Range(0, 97).Select(value => (byte)value).ToArray();
+        var bytes = Enumerable.Range(0, 97).Select(value => (byte)value).ToArray();
         var tracker = new SnapshotTemporaryFileTracker();
         Stream? borrowed = null;
         var snapshot = SeekableInputSnapshot.CreateGenerated((output, token) =>
@@ -85,7 +85,10 @@ public sealed class GeneratedSeekableInputSnapshotTests
         Assert.Equal(bytes, actual);
     }
 
-    /// <summary>A producer's original failure remains the thrown object while its private file and retained write admission retire.</summary>
+    /// <summary>
+    ///     A producer's original failure remains the thrown object while its private file and retained write admission
+    ///     retire.
+    /// </summary>
     [Fact]
     public void ProducerFailurePreservesItsIdentityAndDeletesItsPartialFile()
     {
@@ -115,13 +118,14 @@ public sealed class GeneratedSeekableInputSnapshotTests
         using var canceled = new CancellationTokenSource();
         var tracker = new SnapshotTemporaryFileTracker();
         Stream? borrowed = null;
-        var failure = Assert.Throws<OperationCanceledException>(() => SeekableInputSnapshot.CreateGenerated((output, _) =>
-        {
-            tracker.Observe();
-            borrowed = output;
-            output.WriteByte(23);
-            canceled.Cancel();
-        }, 1, canceled.Token));
+        var failure = Assert.Throws<OperationCanceledException>(() => SeekableInputSnapshot.CreateGenerated(
+            (output, _) =>
+            {
+                tracker.Observe();
+                borrowed = output;
+                output.WriteByte(23);
+                canceled.Cancel();
+            }, 1, canceled.Token));
 
         Assert.Equal(canceled.Token, failure.CancellationToken);
         Assert.NotNull(borrowed);
@@ -138,13 +142,12 @@ public sealed class GeneratedSeekableInputSnapshotTests
         canceled.Cancel();
         var tracker = new SnapshotTemporaryFileTracker();
         var invoked = false;
-        var failure = Assert.Throws<OperationCanceledException>(() => SeekableInputSnapshot.CreateGenerated((_, _) =>
-        {
-            invoked = true;
-        }, 1, canceled.Token));
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            SeekableInputSnapshot.CreateGenerated((_, _) => { invoked = true; }, 1, canceled.Token));
 
         Assert.Equal(canceled.Token, failure.CancellationToken);
-        Assert.Throws<ArgumentNullException>(() => SeekableInputSnapshot.CreateGenerated(null!, 1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            SeekableInputSnapshot.CreateGenerated(null!, 1, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             SeekableInputSnapshot.CreateGenerated((_, _) => invoked = true, -1, TestContext.Current.CancellationToken));
         tracker.Observe();
@@ -193,7 +196,7 @@ public sealed class GeneratedSeekableInputSnapshotTests
     public void CaughtPartialWriteFailureRemainsIneligibleForPublication()
     {
         var expected = new IOException("Injected partial output write.");
-        using var owner = new GeneratedSnapshotOutputTestStream(writeFailure: expected, writePrefixSize: 2);
+        using var owner = new GeneratedSnapshotOutputTestStream(expected, writePrefixSize: 2);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var output = new SnapshotGeneratedWriteStream(owner, hash, 4, TestContext.Current.CancellationToken);
         var initial = Assert.Throws<IOException>(() => output.Write(new byte[] { 1, 2, 3, 4 }));

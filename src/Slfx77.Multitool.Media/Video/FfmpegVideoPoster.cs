@@ -46,7 +46,11 @@ public static class FfmpegVideoPoster
         _ = FfmpegVideoProbe.CreateStartInfo(ffmpegPath);
         var metadata = await FfmpegVideoProbe.ReadAsync(ffprobePath, input, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
-        if (metadata is null) return null;
+        if (metadata is null)
+        {
+            return null;
+        }
+
         var start = CreateStartInfo(ffmpegPath, input.Path, metadata, maximumWidth, maximumHeight);
         var maximumBytes = checked(maximumWidth * maximumHeight * 4 + PamVideoPosterDecoder.MaximumHeaderBytes);
         var result = await MediaProcessRunner.RunAsync(start,
@@ -54,8 +58,11 @@ public static class FfmpegVideoPoster
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (result.ExitCode != 0)
+        {
             throw new InvalidDataException(
                 $"Video poster decoder exited with code {result.ExitCode}. {result.StandardError}");
+        }
+
         return PamVideoPosterDecoder.Read(result.StandardOutput, maximumWidth, maximumHeight, cancellationToken);
     }
 
@@ -75,7 +82,10 @@ public static class FfmpegVideoPoster
                      "-hide_banner", "-loglevel", "error", "-nostdin", "-xerror", "-threads", "1",
                      "-i", inputPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         if (metadata.Duration > TimeSpan.Zero)
         {
             // Output-side -ss discards decoded frames; failed demuxer input seeks can otherwise continue silently.
@@ -94,7 +104,10 @@ public static class FfmpegVideoPoster
                      "-an", "-sn", "-dn", "-frames:v", "1", "-filter_threads", "1", "-vf", filter,
                      "-pix_fmt", "rgba", "-c:v", "pam", "-f", "image2pipe", "pipe:1"
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         return start;
     }
 

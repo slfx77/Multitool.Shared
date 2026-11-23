@@ -45,7 +45,9 @@ internal sealed class DiscImageEntryStream : Stream
         token.ThrowIfCancellationRequested();
         var sectorCount = length / UserDataSize + (length % UserDataSize == 0 ? 0 : 1);
         if (firstSector > reader.SectorCount || sectorCount > reader.SectorCount - firstSector)
+        {
             throw new InvalidDataException("The file extent lies outside the disc image.");
+        }
 
         _reader = reader;
         _firstSector = firstSector;
@@ -84,7 +86,10 @@ internal sealed class DiscImageEntryStream : Stream
         {
             CheckRead(default);
             if (value < 0 || value > _length)
+            {
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The cursor must remain within the entry.");
+            }
+
             _position = value;
         }
     }
@@ -184,7 +189,10 @@ internal sealed class DiscImageEntryStream : Stream
         }
 
         if (position < 0 || position > _length)
+        {
             throw new IOException("The seek position lies outside the entry.");
+        }
+
         _position = position;
         return position;
     }

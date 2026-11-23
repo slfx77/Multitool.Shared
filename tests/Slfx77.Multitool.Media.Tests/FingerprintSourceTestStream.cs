@@ -86,10 +86,17 @@ internal sealed class FingerprintSourceTestStream : Stream
     {
         Reads++;
         MaximumReadRequest = Math.Max(MaximumReadRequest, buffer.Length);
-        if (ReadFailure is not null) throw ReadFailure;
+        if (ReadFailure is not null)
+        {
+            throw ReadFailure;
+        }
+
         var count = (int)Math.Min(Math.Min(buffer.Length, FragmentBytes), Math.Max(0, DeclaredLength - _position));
         for (var index = 0; index < count; index++)
+        {
             buffer[index] = (byte)((_position + index + Adjustment) % 251);
+        }
+
         _position += count;
         BytesRead += count;
         CancelAfterRead?.Cancel();
@@ -112,7 +119,11 @@ internal sealed class FingerprintSourceTestStream : Stream
     /// <returns>The resulting cursor.</returns>
     public override long Seek(long offset, SeekOrigin origin)
     {
-        if (SeekFailure is not null) throw SeekFailure;
+        if (SeekFailure is not null)
+        {
+            throw SeekFailure;
+        }
+
         _position = checked(offset + origin switch
         {
             SeekOrigin.Begin => 0,
@@ -151,10 +162,16 @@ internal sealed class FingerprintSourceTestStream : Stream
         if (disposing)
         {
             Disposals++;
-            if (DisposeFailure is not null) throw DisposeFailure;
+            if (DisposeFailure is not null)
+            {
+                throw DisposeFailure;
+            }
         }
 
         base.Dispose(disposing);
-        if (disposing) SuccessfulDisposals++;
+        if (disposing)
+        {
+            SuccessfulDisposals++;
+        }
     }
 }

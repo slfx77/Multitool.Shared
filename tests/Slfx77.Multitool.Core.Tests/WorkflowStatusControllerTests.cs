@@ -274,7 +274,10 @@ public sealed class WorkflowStatusControllerTests
         controller = new WorkflowStatusController(ModelAudioPanes, static action => action(), message =>
         {
             displayed.Add(message?.Text);
-            if (message?.Text == "Models ready") controller!.SetActivePane("Audio");
+            if (message?.Text == "Models ready")
+            {
+                controller!.SetActivePane("Audio");
+            }
         }, static () => false);
         controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken)
             .SetStatus("Audio ready");
@@ -295,7 +298,11 @@ public sealed class WorkflowStatusControllerTests
         WorkflowStatusMessage? displayed = null;
         var controller = new WorkflowStatusController(ModelPane, static action => action(), message =>
         {
-            if (message is not null && fail) throw new InvalidOperationException("Display failed.");
+            if (message is not null && fail)
+            {
+                throw new InvalidOperationException("Display failed.");
+            }
+
             displayed = message;
         }, static () => false);
         controller.SetActivePane("Models");
@@ -315,7 +322,11 @@ public sealed class WorkflowStatusControllerTests
         controller = new WorkflowStatusController(ModelAudioPanes, static action => action(), message =>
         {
             displayed.Add(message?.Text);
-            if (message?.Text != "Models ready") return;
+            if (message?.Text != "Models ready")
+            {
+                return;
+            }
+
             controller!.SetActivePane("Audio");
             throw new InvalidOperationException("Outer display observer failed after navigation.");
         }, static () => false);

@@ -3,8 +3,10 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Distinguishes bounded proof-resource refusal from a window arithmetic premise that subdivision might resolve.</summary>
-/// <remarks>Preserves the existing exact <see cref="NotSupportedException" /> type, message and optional inner
-/// exception. Callers classify the explicit marker instead of matching human-readable exception messages.</remarks>
+/// <remarks>
+///     Preserves the existing exact <see cref="NotSupportedException" /> type, message and optional inner
+///     exception. Callers classify the explicit marker instead of matching human-readable exception messages.
+/// </remarks>
 public static class SceneBoundResourceFailure
 {
     /// <summary>Stable exception-data key whose Boolean true value identifies an explicitly marked resource refusal.</summary>
@@ -26,6 +28,8 @@ public static class SceneBoundResourceFailure
     /// <summary>Tests explicit resource identity without changing or interpreting any exception message.</summary>
     /// <param name="exception">The observed failure, or null.</param>
     /// <returns>True only for an unsupported-operation exception carrying the explicit Boolean marker.</returns>
-    public static bool IsResourceFailure(Exception? exception) =>
-        exception is NotSupportedException && exception.Data[DataKey] is true;
+    public static bool IsResourceFailure(Exception? exception)
+    {
+        return exception is NotSupportedException && exception.Data[DataKey] is true;
+    }
 }

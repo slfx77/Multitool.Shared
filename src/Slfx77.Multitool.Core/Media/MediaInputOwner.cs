@@ -24,7 +24,11 @@ public sealed class MediaInputOwner : IAsyncDisposable
     public MediaInputOwner(params IAsyncDisposable[] owners)
     {
         ArgumentNullException.ThrowIfNull(owners);
-        foreach (var owner in owners) ArgumentNullException.ThrowIfNull(owner);
+        foreach (var owner in owners)
+        {
+            ArgumentNullException.ThrowIfNull(owner);
+        }
+
         _owners = [.. owners];
     }
 
@@ -109,7 +113,11 @@ public sealed class MediaInputOwner : IAsyncDisposable
     /// <returns>The current final-reference retirement, called only while holding the ownership gate.</returns>
     private ValueTask RetireAsync()
     {
-        if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled) _retirement = ReleaseAsync();
+        if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
+        {
+            _retirement = ReleaseAsync();
+        }
+
         return new ValueTask(_retirement);
     }
 

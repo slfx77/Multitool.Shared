@@ -26,7 +26,10 @@ internal sealed class OccurrenceAssetTestSource : IAssetSource
         {
             var (reference, payload) = assets[index];
             if (!StringComparer.Ordinal.Equals(reference.SourceId, id))
+            {
                 throw new ArgumentException("A fixture asset belongs to another source.", nameof(assets));
+            }
+
             _payloads.Add(reference, payload.ToArray());
             _entries[index] = new AssetEntry(reference, payload.Length, Provenance: reference.OccurrenceId);
         }
@@ -60,7 +63,10 @@ internal sealed class OccurrenceAssetTestSource : IAssetSource
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             cancellationToken.ThrowIfCancellationRequested();
-            if (AssetPath.IsWithin(entry.Reference.Path, normalized, PathComparer)) yield return entry;
+            if (AssetPath.IsWithin(entry.Reference.Path, normalized, PathComparer))
+            {
+                yield return entry;
+            }
         }
 
         await Task.CompletedTask.ConfigureAwait(false);
@@ -80,9 +86,15 @@ internal sealed class OccurrenceAssetTestSource : IAssetSource
         ArgumentNullException.ThrowIfNull(reference);
         cancellationToken.ThrowIfCancellationRequested();
         if (!StringComparer.Ordinal.Equals(reference.SourceId, Id))
+        {
             throw new ArgumentException("The fixture reference belongs to another source.", nameof(reference));
+        }
+
         if (!_payloads.TryGetValue(reference, out var payload))
+        {
             throw new FileNotFoundException("The fixture occurrence is unknown.", reference.Path);
+        }
+
         Opens++;
         return ValueTask.FromResult<Stream>(new MemoryStream(payload, false));
     }

@@ -50,7 +50,8 @@ internal static class GlbMaterialReader
             var alpha = material.TryGetProperty("alphaMode", out var mode) ? mode.GetString() : "OPAQUE";
             GlbMaterialClearcoatReader.Validate(extensions);
             var clearcoat = extensions.TryGetProperty(GlbMaterialClearcoatReader.ExtensionName, out var coating)
-                ? coating : EmptyObject;
+                ? coating
+                : EmptyObject;
             var value = new SceneMaterial(GlbJson.Name(material, ""),
                 GlbJson.Vector4(pbr, "baseColorFactor", Vector4.One),
                 Binding(pbr, "baseColorTexture", context, defaultSampler), alpha switch
@@ -87,8 +88,11 @@ internal static class GlbMaterialReader
             };
             if (unlit && (value.HasLightingMaps || value.EmissiveFactor != Vector3.Zero ||
                           value.SpecularColorFactor != Vector3.One))
+            {
                 throw new NotSupportedException(
                     "Unlit glTF materials with authored lighting channels cannot be retained by SceneMaterial yet.");
+            }
+
             value = GlbNativePresentationReader.ReadMaterial(material, value, context);
             result.Add(textureAnimationMaterials.Contains(result.Count)
                 ? GlbAnimatedMaterialReader.RetainLayers(value, context)
@@ -113,9 +117,17 @@ internal static class GlbMaterialReader
     private static SceneTextureBinding? Binding(JsonElement owner, string name, GlbImportContext context,
         int defaultSampler)
     {
-        if (!owner.TryGetProperty(name, out var binding)) return null;
+        if (!owner.TryGetProperty(name, out var binding))
+        {
+            return null;
+        }
+
         var coordinates = GlbJson.Int(binding, "texCoord", 0);
-        if (coordinates < 0) throw new InvalidDataException("Texture-coordinate indices cannot be negative.");
+        if (coordinates < 0)
+        {
+            throw new InvalidDataException("Texture-coordinate indices cannot be negative.");
+        }
+
         var textureIndex = binding.GetProperty("index").GetInt32();
         var texture = GlbJson.At(context.Root, "textures", textureIndex);
         var usesDds = texture.TryGetProperty("extensions", out var extensions) &&
@@ -124,9 +136,15 @@ internal static class GlbMaterialReader
             ? extensions.GetProperty("MSFT_texture_dds").GetProperty("source").GetInt32()
             : texture.GetProperty("source").GetInt32();
         if ((uint)image >= (uint)context.Model.LogicalImages.Count)
+        {
             throw new InvalidDataException("Invalid glTF texture image index.");
+        }
+
         if (usesDds && !context.Model.LogicalImages[image].Content.IsDds)
+        {
             throw new InvalidDataException("MSFT_texture_dds must reference a DDS image.");
+        }
+
         return new SceneTextureBinding(image, GlbJson.Int(texture, "sampler", defaultSampler))
             { TextureCoordinateSet = coordinates, Transform = GlbTextureTransformReader.FromTextureInfo(binding) };
     }
@@ -151,7 +169,11 @@ internal static class GlbMaterialReader
     /// <summary>Preserves each minification policy, including independent texel and mip-level interpolation.</summary>
     private static SceneTextureFilter MinFilter(JsonElement sampler)
     {
-        if (!sampler.TryGetProperty("minFilter", out var value)) return SceneTextureFilter.Automatic;
+        if (!sampler.TryGetProperty("minFilter", out var value))
+        {
+            return SceneTextureFilter.Automatic;
+        }
+
         return value.GetInt32() switch
         {
             9728 => SceneTextureFilter.Nearest, 9729 => SceneTextureFilter.Linear,
@@ -166,7 +188,11 @@ internal static class GlbMaterialReader
     /// <summary>Rejects mip-level selection in magnification, where glTF permits only nearest or linear interpolation.</summary>
     private static SceneTextureFilter MagFilter(JsonElement sampler)
     {
-        if (!sampler.TryGetProperty("magFilter", out var value)) return SceneTextureFilter.Automatic;
+        if (!sampler.TryGetProperty("magFilter", out var value))
+        {
+            return SceneTextureFilter.Automatic;
+        }
+
         return value.GetInt32() switch
         {
             9728 => SceneTextureFilter.Nearest, 9729 => SceneTextureFilter.Linear,

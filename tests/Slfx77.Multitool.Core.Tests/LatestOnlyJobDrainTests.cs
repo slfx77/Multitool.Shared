@@ -27,7 +27,11 @@ public sealed class LatestOnlyJobDrainTests
         var newer = Task.CompletedTask;
         try
         {
-            if (cancelFirst) job.Cancel();
+            if (cancelFirst)
+            {
+                job.Cancel();
+            }
+
             var drain = job.CancelAndDrainAsync();
             Assert.False(drain.IsCompleted);
             releaseCurrent.SetResult(2);

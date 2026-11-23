@@ -38,8 +38,16 @@ public sealed class Localization : DependencyObject
         ArgumentNullException.ThrowIfNull(target);
         for (var current = target; current is not null;)
         {
-            if (current.GetValue(ContextProperty) is LocalizationController context) return context;
-            if (current is not UIElement) return null;
+            if (current.GetValue(ContextProperty) is LocalizationController context)
+            {
+                return context;
+            }
+
+            if (current is not UIElement)
+            {
+                return null;
+            }
+
             current = VisualTreeHelper.GetParent(current);
         }
 
@@ -86,8 +94,11 @@ public sealed class Localization : DependencyObject
         BindRenderer(target, property, catalog =>
         {
             if (!weakTarget.TryGetTarget(out var current) || GetContext(current) is not { } owner)
+            {
                 throw new InvalidOperationException(
                     "Shared display text requires its target's existing window localization owner.");
+            }
+
             return SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized).GetString(key);
         });
     }
@@ -137,8 +148,14 @@ public sealed class Localization : DependencyObject
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(property);
         ClearPending(target, property);
-        if (GetContext(target) is { } owner) owner.SetRaw(target, property, value);
-        else target.SetValue(property, value);
+        if (GetContext(target) is { } owner)
+        {
+            owner.SetRaw(target, property, value);
+        }
+        else
+        {
+            target.SetValue(property, value);
+        }
     }
 
     /// <summary>Assigns a controller before its direct binding without recursively applying other declarations.</summary>
@@ -171,6 +188,8 @@ public sealed class Localization : DependencyObject
     internal static void ReleasePending(DependencyObject target, PendingLocalizationBindings pending)
     {
         if (ReferenceEquals(target.GetValue(PendingBindingsProperty), pending))
+        {
             target.ClearValue(PendingBindingsProperty);
+        }
     }
 }

@@ -52,7 +52,11 @@ public static class MapMarkerDrawPlan
             cancellationToken.ThrowIfCancellationRequested();
             var layer = document.Layers[layerIndex];
             if (!visibleLayers.Contains(layer.Id) || superseded.Contains(layer.Id) ||
-                !(view.Scale > layer.MarkerStyle.MinimumScale) || layer.Markers.Count == 0) continue;
+                !(view.Scale > layer.MarkerStyle.MinimumScale) || layer.Markers.Count == 0)
+            {
+                continue;
+            }
+
             added += AddLayer(frame, layer, layerIndex, results, cancellationToken);
         }
 
@@ -77,11 +81,18 @@ public static class MapMarkerDrawPlan
         ArgumentOutOfRangeException.ThrowIfNegative(layerIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(layerIndex, document.Layers.Count);
         if (!marker.IsInitialized)
+        {
             throw new ArgumentException("A map marker cannot be the uninitialized default value.", nameof(marker));
+        }
+
         item = default;
         var x = (marker.Position.X - view.Center.X) * view.Scale + view.ViewportWidth * .5;
         var y = (marker.Position.Y - view.Center.Y) * view.Scale + view.ViewportHeight * .5;
-        if (!double.IsFinite(x) || !double.IsFinite(y)) return false;
+        if (!double.IsFinite(x) || !double.IsFinite(y))
+        {
+            return false;
+        }
+
         item = new MapMarkerDrawItem(marker, layerIndex, new MapPoint(x, y), document.Layers[layerIndex].MarkerStyle,
             view.Scale, ColorOf(document.Legend, marker), false);
         return true;
@@ -108,13 +119,29 @@ public static class MapMarkerDrawPlan
         var added = 0;
         for (var order = 0; order < layer.Markers.Count; order++)
         {
-            if ((order & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((order & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var marker = layer.Markers[order];
-            if (!frame.Filter.Admits(marker)) continue;
+            if (!frame.Filter.Admits(marker))
+            {
+                continue;
+            }
+
             var reach = footprints && marker.Footprint is { } footprint ? Math.Max(margin, footprint.Radius) : margin;
-            if (!frame.Contains(marker.Position, reach)) continue;
+            if (!frame.Contains(marker.Position, reach))
+            {
+                continue;
+            }
+
             var label = labels && labeled < style.MaximumLabels && marker.Label.Length > 0;
-            if (label) labeled++;
+            if (label)
+            {
+                labeled++;
+            }
+
             var center = new MapPoint((marker.Position.X - view.Center.X) * scale + view.ViewportWidth * .5,
                 (marker.Position.Y - view.Center.Y) * scale + view.ViewportHeight * .5);
             results.Add(new MapMarkerDrawItem(marker, layerIndex, center, style, scale, ColorOf(frame.Legend, marker),
@@ -142,9 +169,17 @@ public static class MapMarkerDrawPlan
     /// <returns>A visibility flag per legend ordinal, or null.</returns>
     private static bool[]? CategoryFlags(MapLegend legend, IReadOnlySet<string>? visible)
     {
-        if (visible is null) return null;
+        if (visible is null)
+        {
+            return null;
+        }
+
         var flags = new bool[legend.Categories.Count];
-        for (var index = 0; index < flags.Length; index++) flags[index] = visible.Contains(legend.Categories[index].Id);
+        for (var index = 0; index < flags.Length; index++)
+        {
+            flags[index] = visible.Contains(legend.Categories[index].Id);
+        }
+
         return flags;
     }
 
@@ -226,7 +261,11 @@ public static class MapMarkerDrawPlan
         internal bool Admits(MapMarker marker)
         {
             if (marker.CategoryIndex >= 0 && Categories is { } visible &&
-                (marker.CategoryIndex >= visible.Length || !visible[marker.CategoryIndex])) return false;
+                (marker.CategoryIndex >= visible.Length || !visible[marker.CategoryIndex]))
+            {
+                return false;
+            }
+
             return IncludeDisabled || (marker.Flags & MapMarkerStates.Disabled) == 0;
         }
     }

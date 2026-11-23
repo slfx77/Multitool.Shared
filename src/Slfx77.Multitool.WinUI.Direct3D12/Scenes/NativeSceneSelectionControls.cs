@@ -59,7 +59,11 @@ internal sealed class NativeSceneSelectionControls : IDisposable
     public void Dispose()
     {
         VerifyAccess();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _selector.SelectionChanged -= OnSelectionChanged;
         ClearBindingCore();
@@ -87,7 +91,11 @@ internal sealed class NativeSceneSelectionControls : IDisposable
                 _document = document;
                 _items = new ComboBoxItem[document.Scenes.Count];
                 var prefix = AutomationProperties.GetAutomationId(_selector);
-                if (string.IsNullOrWhiteSpace(prefix)) prefix = "SceneSelection";
+                if (string.IsNullOrWhiteSpace(prefix))
+                {
+                    prefix = "SceneSelection";
+                }
+
                 for (var index = 0; index < _items.Length; index++)
                 {
                     var name = document.Scenes[index].Name;
@@ -171,7 +179,11 @@ internal sealed class NativeSceneSelectionControls : IDisposable
         if (_disposed || _updating || _busy || !_canSelect || !ReferenceEquals(sender, _selector) ||
             _selector.SelectedItem is not ComboBoxItem { Tag: int index } item ||
             (uint)index >= (uint)_items.Length || !ReferenceEquals(_items[index], item) ||
-            index == _selectedIndex) return;
+            index == _selectedIndex)
+        {
+            return;
+        }
+
         _requestSelection(index);
     }
 
@@ -219,9 +231,16 @@ internal sealed class NativeSceneSelectionControls : IDisposable
         _selector.ItemsSource = null;
         foreach (var item in _items)
         {
-            if (item is null) continue;
+            if (item is null)
+            {
+                continue;
+            }
+
             if (item.Content is TextBlock caption)
+            {
                 _window.Localization.SetRaw(caption, TextBlock.TextProperty, caption.Text);
+            }
+
             _window.Localization.SetRaw(item, AutomationProperties.NameProperty, AutomationProperties.GetName(item));
         }
 
@@ -239,6 +258,8 @@ internal sealed class NativeSceneSelectionControls : IDisposable
     private void VerifyAccess()
     {
         if (!_selector.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Scene selection controls require their owning WinUI thread.");
+        }
     }
 }

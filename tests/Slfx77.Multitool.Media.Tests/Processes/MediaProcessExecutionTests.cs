@@ -250,9 +250,14 @@ public sealed class MediaProcessExecutionTests
         var availableBytes = Assert.IsType<long>(memory.MinimumAvailablePhysicalMemoryBytes);
         Assert.True(workingSetBytes > 0);
         if (OperatingSystem.IsMacOS())
+        {
             Assert.Null(memory.PeakPrivateMemoryBytes);
+        }
         else
+        {
             Assert.InRange(Assert.IsType<long>(memory.PeakPrivateMemoryBytes), 1, TestMemoryCeiling);
+        }
+
         if (OperatingSystem.IsWindows())
         {
             Assert.True(availableBytes >= SystemMemoryCapacity.WindowsMinimumPhysicalBytes);
@@ -343,9 +348,11 @@ public sealed class MediaProcessExecutionTests
         catch (Exception)
         {
             if (!operation.IsCompleted)
+            {
                 _ = operation.ContinueWith(ObserveFault, CancellationToken.None,
                     TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
                     TaskScheduler.Default);
+            }
         }
     }
 

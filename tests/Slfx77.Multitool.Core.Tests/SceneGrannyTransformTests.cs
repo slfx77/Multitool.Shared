@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -18,13 +19,15 @@ public sealed class SceneGrannyTransformTests
         var token = TestContext.Current.CancellationToken;
         var curve = new SceneGrannyCurve(2, 3, [0, 1], [0, 0, 0, 4, 8, 12], 1);
         var track = Track(SceneTransformProperty.Translation, curve);
-        var evaluator = new ScenePoseEvaluator(Single([new SceneAnimation("source", [], transformTracks: [track])]), token);
+        var evaluator =
+            new ScenePoseEvaluator(Single([new SceneAnimation("source", [], transformTracks: [track])]), token);
         var pose = evaluator.CreateWorkspace(0, token);
         foreach (var seconds in new[] { .5f, 2, 0, .5f })
         {
             evaluator.EvaluateClip(pose, 0, seconds, token);
-            Near(new Vector3(4, 8, 12) * (seconds * seconds), pose.GetWorldPositions(0).Span[0]);
+            Near(new Vector3(4, 8, 12) * seconds * seconds, pose.GetWorldPositions(0).Span[0]);
         }
+
         Assert.Empty(track.Times);
         Assert.Empty(track.Values);
         Assert.Same(curve, track.GrannyCurve);
@@ -50,7 +53,8 @@ public sealed class SceneGrannyTransformTests
         var published = pose.GetWorldPositions(0).ToArray();
         Assert.Throws<ArithmeticException>(() => evaluator.EvaluateClip(pose, 1, 2, token));
         Assert.Equal(published, pose.GetWorldPositions(0).ToArray());
-        Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(pose, 0, 1, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            evaluator.EvaluateClip(pose, 0, 1, new CancellationToken(true)));
         Assert.Equal(published, pose.GetWorldPositions(0).ToArray());
         evaluator.EvaluateClip(pose, 0, 1, token);
         Near(-Vector3.UnitX, pose.GetWorldPositions(0).Span[1]);
@@ -64,8 +68,10 @@ public sealed class SceneGrannyTransformTests
         var curve = new SceneGrannyCurve(0, 3, [0, 1, 1, 2],
             [0, 0, 0, 10, 0, 0, 20, 0, 0, 30, 0, 0],
             knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
-        var evaluator = new ScenePoseEvaluator(Single([new SceneAnimation("inclusive", [],
-            transformTracks: [Track(SceneTransformProperty.Translation, curve)])]), token);
+        var evaluator = new ScenePoseEvaluator(Single([
+            new SceneAnimation("inclusive", [],
+                transformTracks: [Track(SceneTransformProperty.Translation, curve)])
+        ]), token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, 1, token);
         Assert.Equal(10, pose.LocalMatrices.Span[0].M41);
@@ -83,11 +89,13 @@ public sealed class SceneGrannyTransformTests
         var curve = new SceneGrannyCurve(2, 3, [2, 3], [0, 0, 0, 4, 0, 0], 1);
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.Granny,
             new SceneAnimationClock(1, 2, 2, 3, SceneAnimationCycle.Clamp), grannyCurve: curve);
-        var evaluator = new ScenePoseEvaluator(Single([new SceneAnimation("clock", [], transformTracks: [track])]), token);
+        var evaluator =
+            new ScenePoseEvaluator(Single([new SceneAnimation("clock", [], transformTracks: [track])]), token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, .5f, token);
         Assert.Equal(1, pose.LocalMatrices.Span[0].M41);
-        var unclocked = new SceneAnimation("extent", [], transformTracks: [Track(SceneTransformProperty.Translation, curve)]);
+        var unclocked = new SceneAnimation("extent", [],
+            transformTracks: [Track(SceneTransformProperty.Translation, curve)]);
         Assert.Equal(3, SceneClockConversion.PlaybackWindow(unclocked, token).Seconds);
     }
 
@@ -98,10 +106,14 @@ public sealed class SceneGrannyTransformTests
         var token = TestContext.Current.CancellationToken;
         var curve = new SceneGrannyCurve(2, 3, [.1f, .2f, .2f, .4f],
             [0, 0, 0, 1, 2, 3, -1, -2, -3, 4, 5, 6], .3f);
-        var source = Single([new SceneAnimation("same", [], transformTracks: [Track(SceneTransformProperty.Translation, curve)])]);
+        var source = Single([
+            new SceneAnimation("same", [], transformTracks: [Track(SceneTransformProperty.Translation, curve)])
+        ]);
         var composed = ModelSceneComposer.Compose("placements",
-            [new ModelScenePlacement("first", source, Matrix4x4.Identity),
-             new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))],
+            [
+                new ModelScenePlacement("first", source, Matrix4x4.Identity),
+                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: token);
         foreach (var placement in composed.Placements)
         {
@@ -109,6 +121,7 @@ public sealed class SceneGrannyTransformTests
             Assert.Equal(placement.NodeOffset, track.NodeIndex);
             Assert.Same(curve, track.GrannyCurve);
         }
+
         using var dump = ModelDumpJsonTestHelper.Dump(source);
         var encoded = dump.RootElement.GetProperty("document").GetProperty("animations")[0]
             .GetProperty("transformTracks")[0].GetProperty("grannyCurve");
@@ -139,7 +152,8 @@ public sealed class SceneGrannyTransformTests
         foreach (var track in invalid)
         {
             Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
-                Single([new SceneAnimation("invalid", [], transformTracks: [track])]), TestContext.Current.CancellationToken));
+                Single([new SceneAnimation("invalid", [], transformTracks: [track])]),
+                TestContext.Current.CancellationToken));
         }
     }
 
@@ -147,6 +161,8 @@ public sealed class SceneGrannyTransformTests
     /// <param name="property">The declared component matching the curve width.</param>
     /// <param name="curve">Original owned source data.</param>
     /// <returns>A track borrowing only immutable source state.</returns>
-    private static SceneTransformTrack Track(SceneTransformProperty property, SceneGrannyCurve curve) =>
-        new(0, property, [], [], SceneInterpolation.Granny, grannyCurve: curve);
+    private static SceneTransformTrack Track(SceneTransformProperty property, SceneGrannyCurve curve)
+    {
+        return new SceneTransformTrack(0, property, [], [], SceneInterpolation.Granny, grannyCurve: curve);
+    }
 }

@@ -37,7 +37,9 @@ public sealed class SceneBoundResourceFailureTests
     public void SourcePoseNodeAndAggregateWorkExhaustionAreMarked()
     {
         var token = TestContext.Current.CancellationToken;
-        var oversized = ScenePoseEvaluator.CreateSourceSpace(RestDocument(SceneHierarchyArithmeticCertificate.MaximumNodes + 1), token);
+        var oversized =
+            ScenePoseEvaluator.CreateSourceSpace(RestDocument(SceneHierarchyArithmeticCertificate.MaximumNodes + 1),
+                token);
         var nodeFailure = Assert.Throws<NotSupportedException>(() =>
             SceneSourcePoseBounds.Enclose(oversized, null, 0, 0, cancellationToken: token));
         Assert.Equal("Source pose bounds exceed the hierarchy node budget.", nodeFailure.Message);
@@ -56,7 +58,8 @@ public sealed class SceneBoundResourceFailureTests
     {
         var token = TestContext.Current.CancellationToken;
         var source = NativeSource();
-        var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53);
+        var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
+            SceneGranny2Precision.Pc53);
         var document = new ModelDocument("fixture", "source-cell budget", [new SceneDefinition("scene", [0])],
             [new SceneNode("native", rest)], [], animations:
             [new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(0, source)], durationSeconds: 2)]);
@@ -85,12 +88,16 @@ public sealed class SceneBoundResourceFailureTests
         var pieceFailure = Assert.Throws<NotSupportedException>(() => SceneClockMap.Enumerate(loop, null, 3, 1, token));
         Assert.Equal(SceneClockMap.BudgetMessage, pieceFailure.Message);
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(pieceFailure));
-        var domainFailure = Assert.Throws<NotSupportedException>(() => SceneClockMap.Enumerate(loop, null, double.NaN, 1, token));
+        var domainFailure =
+            Assert.Throws<NotSupportedException>(() => SceneClockMap.Enumerate(loop, null, double.NaN, 1, token));
         Assert.Equal("The clock output window is not a finite nonnegative time.", domainFailure.Message);
         Assert.False(SceneBoundResourceFailure.IsResourceFailure(domainFailure));
     }
 
-    /// <summary>Caller-owned exceptions pass through both source callbacks without acquiring a resource marker from their text.</summary>
+    /// <summary>
+    ///     Caller-owned exceptions pass through both source callbacks without acquiring a resource marker from their
+    ///     text.
+    /// </summary>
     [Fact]
     public void CallbackOwnedFailuresPropagateUnchangedAndUntagged()
     {
@@ -110,9 +117,12 @@ public sealed class SceneBoundResourceFailureTests
 
     /// <summary>Creates a bounded native translation whose real selector changes require more than one source window.</summary>
     /// <returns>The exact original native curve with three controls.</returns>
-    private static SceneGranny2SrtCurve NativeSource() => new(SceneGrannySrt.Identity,
-        new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations), null, null,
-        SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken);
+    private static SceneGranny2SrtCurve NativeSource()
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations), null, null,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Builds repeated immutable rest-node references to exercise a node-count guard without heavy source payloads.</summary>
     /// <param name="count">The complete original node count.</param>

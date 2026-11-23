@@ -75,6 +75,7 @@ public sealed class RenderWareBinMeshReaderTests
             Assert.Equal(material == 8 ? 2 : 0, batch.IndexCount);
             material++;
         }
+
         Assert.Equal(10u, material);
     }
 
@@ -91,7 +92,8 @@ public sealed class RenderWareBinMeshReaderTests
     public void RejectsTruncatedStorage(int length)
     {
         var payload = MakePayload(1, 1, (6, [42]));
-        Assert.False(RenderWareBinMeshReader.TryRead(payload.AsSpan(0, length), out var view, TestContext.Current.CancellationToken));
+        Assert.False(RenderWareBinMeshReader.TryRead(payload.AsSpan(0, length), out var view,
+            TestContext.Current.CancellationToken));
         Assert.Equal(0, view.BatchCount);
         Assert.Equal(0u, view.Flags);
     }
@@ -125,7 +127,8 @@ public sealed class RenderWareBinMeshReaderTests
     public void ValidatesEveryBatchBeforePublication()
     {
         var payload = MakePayload(1, 2, (6, [42]), (7, [43]));
-        Assert.False(RenderWareBinMeshReader.TryRead(payload.AsSpan(0, payload.Length - 4), out var view, TestContext.Current.CancellationToken));
+        Assert.False(RenderWareBinMeshReader.TryRead(payload.AsSpan(0, payload.Length - 4), out var view,
+            TestContext.Current.CancellationToken));
         Assert.Equal(0, view.BatchCount);
     }
 
@@ -135,7 +138,7 @@ public sealed class RenderWareBinMeshReaderTests
     {
         var payload = MakePayload(1, 1, (6, [42]));
         Assert.True(RenderWareBinMeshReader.TryRead(payload, out var view, TestContext.Current.CancellationToken));
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
         OperationCanceledException? canceled = null;
         try
         {
@@ -145,6 +148,7 @@ public sealed class RenderWareBinMeshReaderTests
         {
             canceled = exception;
         }
+
         Assert.NotNull(canceled);
         Assert.Equal(token, canceled.CancellationToken);
         Assert.Equal(0, view.BatchCount);
@@ -179,6 +183,7 @@ public sealed class RenderWareBinMeshReaderTests
         {
             total += SumIndices(payload);
         }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(320L, total);
         Assert.Equal(0L, allocated);
@@ -205,6 +210,7 @@ public sealed class RenderWareBinMeshReaderTests
                 writer.Write(index);
             }
         }
+
         writer.Flush();
         return stream.ToArray();
     }
@@ -219,6 +225,7 @@ public sealed class RenderWareBinMeshReaderTests
         {
             throw new InvalidDataException("The test payload is incomplete.");
         }
+
         var enumerator = view.GetEnumerator();
         _ = enumerator.MoveNext();
         return enumerator.Current.GetIndex(index);
@@ -233,6 +240,7 @@ public sealed class RenderWareBinMeshReaderTests
         {
             return -1;
         }
+
         long sum = 0;
         foreach (var batch in view)
         {
@@ -241,6 +249,7 @@ public sealed class RenderWareBinMeshReaderTests
                 sum += batch.GetIndex(index);
             }
         }
+
         return sum;
     }
 }

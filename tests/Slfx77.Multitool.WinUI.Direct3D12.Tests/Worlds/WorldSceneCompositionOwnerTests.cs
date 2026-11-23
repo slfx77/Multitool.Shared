@@ -18,7 +18,10 @@ public sealed class WorldSceneCompositionOwnerTests
     /// <summary>Gets the current test cancellation token used to bound asynchronous fixture waits.</summary>
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
 
-    /// <summary>Replacement drains the cancellation-ignoring worker and runs only the latest queued presentation without overlap.</summary>
+    /// <summary>
+    ///     Replacement drains the cancellation-ignoring worker and runs only the latest queued presentation without
+    ///     overlap.
+    /// </summary>
     [Fact]
     public async Task ReplacementWaitsForIgnoringCancellationWorkerAndOnlyLatestQueuedActionRuns()
     {
@@ -35,8 +38,15 @@ public sealed class WorldSceneCompositionOwnerTests
             active++;
             maximum = Math.Max(maximum, active);
             entered.SetResult(true);
-            try { await Wait(release.Task); return true; }
-            finally { active--; }
+            try
+            {
+                await Wait(release.Task);
+                return true;
+            }
+            finally
+            {
+                active--;
+            }
         }, TestToken);
         await Wait(entered.Task);
         var queued = new List<Task<bool>>();
@@ -52,6 +62,7 @@ public sealed class WorldSceneCompositionOwnerTests
                 return Task.FromResult(true);
             }, TestToken));
         }
+
         await Wait(canceled.Task);
         Assert.Empty(calls);
         Assert.False(first.IsCompleted);
@@ -123,7 +134,11 @@ public sealed class WorldSceneCompositionOwnerTests
             return true;
         }, TestToken);
         await Wait(entered.Task);
-        var clear = owner.ClearAsync(_ => { cleared = true; return Task.CompletedTask; });
+        var clear = owner.ClearAsync(_ =>
+        {
+            cleared = true;
+            return Task.CompletedTask;
+        });
         var latest = owner.PresentAsync(_ => Task.FromResult(true), TestToken);
         release.SetResult(true);
         await Wait(clear);
@@ -132,7 +147,10 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.False(cleared);
     }
 
-    /// <summary>A skipped clear joins its earlier source and native retirement but completes independently of the later presentation.</summary>
+    /// <summary>
+    ///     A skipped clear joins its earlier source and native retirement but completes independently of the later
+    ///     presentation.
+    /// </summary>
     /// <param name="nativeFirst">Whether native retirement completes before the earlier source worker.</param>
     [Theory]
     [InlineData(false)]
@@ -153,7 +171,11 @@ public sealed class WorldSceneCompositionOwnerTests
             return true;
         }, TestToken);
         await Wait(sourceEntered.Task);
-        var clear = owner.ClearAsync(_ => { cleared = true; return Task.CompletedTask; },
+        var clear = owner.ClearAsync(_ =>
+            {
+                cleared = true;
+                return Task.CompletedTask;
+            },
             () => Wait(nativeRelease.Task));
         var later = owner.PresentAsync(async _ =>
         {
@@ -172,6 +194,7 @@ public sealed class WorldSceneCompositionOwnerTests
                 Assert.False(first.IsCompleted);
                 Assert.False(laterEntered.Task.IsCompleted);
             }
+
             sourceRelease.SetResult(true);
             Assert.False(await Wait(first));
             if (!nativeFirst)
@@ -180,6 +203,7 @@ public sealed class WorldSceneCompositionOwnerTests
                 Assert.False(laterEntered.Task.IsCompleted);
                 nativeRelease.SetResult(true);
             }
+
             await Wait(clear);
             await Wait(laterEntered.Task);
             Assert.False(later.IsCompleted);
@@ -191,10 +215,14 @@ public sealed class WorldSceneCompositionOwnerTests
             nativeRelease.TrySetResult(true);
             laterRelease.TrySetResult(true);
         }
+
         Assert.True(await Wait(later));
     }
 
-    /// <summary>A skipped clear preserves its native-capture failure after source exit without waiting for the later presentation to finish.</summary>
+    /// <summary>
+    ///     A skipped clear preserves its native-capture failure after source exit without waiting for the later
+    ///     presentation to finish.
+    /// </summary>
     [Fact]
     public async Task FaultedSkippedClearWaitsEarlierSourceButDoesNotWaitLaterPresentation()
     {
@@ -230,12 +258,20 @@ public sealed class WorldSceneCompositionOwnerTests
             await Wait(laterEntered.Task);
             Assert.False(later.IsCompleted);
         }
-        finally { release.TrySetResult(true); laterRelease.TrySetResult(true); }
+        finally
+        {
+            release.TrySetResult(true);
+            laterRelease.TrySetResult(true);
+        }
+
         Assert.False(await Wait(first));
         Assert.True(await Wait(later));
     }
 
-    /// <summary>Reentrant presentation waits for captured retirement, then displays its new scene without the superseded clear running.</summary>
+    /// <summary>
+    ///     Reentrant presentation waits for captured retirement, then displays its new scene without the superseded clear
+    ///     running.
+    /// </summary>
     [Fact]
     public async Task ReentrantRetirementStartsAfterAdmissionAndNeverClearsItsLaterPresentation()
     {
@@ -244,7 +280,11 @@ public sealed class WorldSceneCompositionOwnerTests
         Task<bool>? later = null;
         var shown = "old native";
         var cleared = false;
-        var clear = owner.ClearAsync(_ => { cleared = true; return Task.CompletedTask; }, () =>
+        var clear = owner.ClearAsync(_ =>
+        {
+            cleared = true;
+            return Task.CompletedTask;
+        }, () =>
         {
             // This models the controller's synchronous capture/detachment before asynchronous retirement.
             Assert.Equal("old native", shown);
@@ -276,7 +316,11 @@ public sealed class WorldSceneCompositionOwnerTests
         var retirement = Signal();
         Task? disposal = null;
         var clearRan = false;
-        var clear = owner.ClearAsync(_ => { clearRan = true; return Task.CompletedTask; }, () =>
+        var clear = owner.ClearAsync(_ =>
+        {
+            clearRan = true;
+            return Task.CompletedTask;
+        }, () =>
         {
             var disposalAttempt = owner.DisposeAsync();
             disposal = disposalAttempt.AsTask();
@@ -339,7 +383,8 @@ public sealed class WorldSceneCompositionOwnerTests
         await Wait(canceled.Task);
         Assert.False(disposal.IsCompleted);
         Assert.False(exited);
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => owner.PresentAsync(_ => Task.FromResult(true), TestToken));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            owner.PresentAsync(_ => Task.FromResult(true), TestToken));
         await Assert.ThrowsAsync<ObjectDisposedException>(() => owner.ClearAsync(_ => Task.CompletedTask));
         release.SetResult(true);
         await Wait(disposal);
@@ -354,7 +399,11 @@ public sealed class WorldSceneCompositionOwnerTests
         await using var owner = new WorldSceneCompositionOwner();
         using var external = CancellationTokenSource.CreateLinkedTokenSource(TestToken);
         var retained = CancellationToken.None;
-        Assert.True(await owner.PresentAsync(token => { retained = token; return Task.FromResult(true); }, external.Token));
+        Assert.True(await owner.PresentAsync(token =>
+        {
+            retained = token;
+            return Task.FromResult(true);
+        }, external.Token));
         Assert.True(retained.CanBeCanceled);
         Assert.NotEqual(external.Token, retained);
         Assert.False(retained.IsCancellationRequested);
@@ -371,7 +420,11 @@ public sealed class WorldSceneCompositionOwnerTests
     {
         await using var owner = new WorldSceneCompositionOwner();
         var retained = CancellationToken.None;
-        Assert.True(await owner.PresentAsync(token => { retained = token; return Task.FromResult(true); }, TestToken));
+        Assert.True(await owner.PresentAsync(token =>
+        {
+            retained = token;
+            return Task.FromResult(true);
+        }, TestToken));
         Assert.True(await owner.PresentAsync(_ => Task.FromResult(true), TestToken));
         Assert.True(retained.IsCancellationRequested);
     }
@@ -392,7 +445,11 @@ public sealed class WorldSceneCompositionOwnerTests
             return true;
         }, TestToken);
         await Wait(entered.Task);
-        var queued = owner.PresentAsync(_ => { queuedStarted = true; return Task.FromResult(true); }, external.Token);
+        var queued = owner.PresentAsync(_ =>
+        {
+            queuedStarted = true;
+            return Task.FromResult(true);
+        }, external.Token);
         await external.CancelAsync();
         Assert.False(await Wait(queued));
         Assert.False(queuedStarted);
@@ -472,13 +529,18 @@ public sealed class WorldSceneCompositionOwnerTests
         var nextStarted = false;
         var first = owner.PresentAsync(async token =>
         {
-            using var registration = token.Register(() => shutdownPublished.TrySetResult(owner.DisposeAsync().AsTask()));
+            using var registration =
+                token.Register(() => shutdownPublished.TrySetResult(owner.DisposeAsync().AsTask()));
             entered.SetResult(true);
             await Wait(release.Task);
             return true;
         }, TestToken);
         await Wait(entered.Task);
-        var next = owner.PresentAsync(_ => { nextStarted = true; return Task.FromResult(true); }, TestToken);
+        var next = owner.PresentAsync(_ =>
+        {
+            nextStarted = true;
+            return Task.FromResult(true);
+        }, TestToken);
         var shutdown = await Wait(shutdownPublished.Task);
         Assert.False(shutdown.IsCompleted);
         Assert.False(nextStarted);
@@ -504,6 +566,7 @@ public sealed class WorldSceneCompositionOwnerTests
             new WorldEntry("owner", "owner", WorldEntryKind.Exterior, "group", WorldCapabilities.Scene3D, 1), document);
         var plan = WorldSceneCompositionPlan.Create(document, cancellationToken: TestToken);
         var cache = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
+
         // <summary>Runs the actual composer with the shared fixture cache and reports whether its one model is missing.</summary>
         // <param name="token">Selection token passed through task scheduling and composition.</param>
         async Task<bool> Compose(CancellationToken token)
@@ -512,6 +575,7 @@ public sealed class WorldSceneCompositionOwnerTests
                 null, false, cache, token), token);
             return result.MissingCount == 1;
         }
+
         var first = owner.PresentAsync(Compose, TestToken);
         await Wait(content.Entered.Task);
         var next = owner.PresentAsync(Compose, TestToken);
@@ -526,34 +590,52 @@ public sealed class WorldSceneCompositionOwnerTests
     }
 
     /// <summary>Creates a Boolean completion signal whose continuations run asynchronously.</summary>
-    private static TaskCompletionSource<bool> Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource<bool> Signal()
+    {
+        return new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
     /// <summary>Waits for a fixture task with a ten-second timeout and the current test cancellation token.</summary>
     /// <param name="task">Task to join without replacing its failure.</param>
-    private static Task Wait(Task task) => task.WaitAsync(TimeSpan.FromSeconds(10), TestToken);
+    private static Task Wait(Task task)
+    {
+        return task.WaitAsync(TimeSpan.FromSeconds(10), TestToken);
+    }
+
     /// <summary>Waits for a fixture result with a ten-second timeout and the current test cancellation token.</summary>
     /// <param name="task">Task whose result is returned.</param>
     /// <typeparam name="T">Result type preserved by the bounded wait.</typeparam>
-    private static Task<T> Wait<T>(Task<T> task) => task.WaitAsync(TimeSpan.FromSeconds(10), TestToken);
+    private static Task<T> Wait<T>(Task<T> task)
+    {
+        return task.WaitAsync(TimeSpan.FromSeconds(10), TestToken);
+    }
 
     /// <summary>Intentionally ignores cancellation until the test releases its real source read.</summary>
     private sealed class GatedContent : IWorldSceneContentProvider
     {
-        private int _calls;
         private int _active;
+        private int _calls;
         private int _maximumActive;
         internal TaskCompletionSource<bool> Entered { get; } = Signal();
         internal TaskCompletionSource<bool> Release { get; } = Signal();
+
         /// <summary>Reads the total number of entered model-load calls with volatile visibility.</summary>
         internal int Calls => Volatile.Read(ref _calls);
+
         /// <summary>Reads the number of model loads still waiting or completing.</summary>
         internal int Active => Volatile.Read(ref _active);
+
         /// <summary>Reads the largest observed number of concurrent model-load calls.</summary>
         internal int MaximumActive => Volatile.Read(ref _maximumActive);
 
-        /// <summary>Records entry and peak concurrency, waits for the release signal and returns a missing model while always decrementing the active count.</summary>
+        /// <summary>
+        ///     Records entry and peak concurrency, waits for the release signal and returns a missing model while always
+        ///     decrementing the active count.
+        /// </summary>
         /// <param name="modelKey">Unused model identity; every call is gated and returns no model.</param>
         /// <param name="cancellationToken">Intentionally ignored selection token; the gate wait uses the test token and timeout.</param>
-        public async ValueTask<ModelDocument?> LoadModelAsync(string modelKey, CancellationToken cancellationToken = default)
+        public async ValueTask<ModelDocument?> LoadModelAsync(string modelKey,
+            CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _calls);
             var active = Interlocked.Increment(ref _active);
@@ -561,18 +643,32 @@ public sealed class WorldSceneCompositionOwnerTests
             while (active > prior)
             {
                 var observed = Interlocked.CompareExchange(ref _maximumActive, active, prior);
-                if (observed == prior) break;
+                if (observed == prior)
+                {
+                    break;
+                }
+
                 prior = observed;
             }
+
             Entered.TrySetResult(true);
-            try { await Wait(Release.Task); return null; }
-            finally { Interlocked.Decrement(ref _active); }
+            try
+            {
+                await Wait(Release.Task);
+                return null;
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _active);
+            }
         }
 
         /// <summary>Completes immediately with no decoded sprite.</summary>
         /// <param name="spriteKey">Unused sprite identity.</param>
         /// <param name="cancellationToken">Unused token; no loading work is scheduled.</param>
-        public ValueTask<DecodedImage?> LoadSpriteAsync(string spriteKey, CancellationToken cancellationToken = default) =>
-            ValueTask.FromResult<DecodedImage?>(null);
+        public ValueTask<DecodedImage?> LoadSpriteAsync(string spriteKey, CancellationToken cancellationToken = default)
+        {
+            return ValueTask.FromResult<DecodedImage?>(null);
+        }
     }
 }

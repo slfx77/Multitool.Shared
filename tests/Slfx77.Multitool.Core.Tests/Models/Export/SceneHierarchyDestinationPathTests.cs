@@ -12,8 +12,10 @@ public sealed class SceneHierarchyDestinationPathTests
 {
     private static readonly double[] Sentinels = [7, 8, 9];
     private static readonly float[] ParentScales = [2, 2.5f, 3];
+
     private static readonly SceneHierarchyPointBoundKind[] DirectKinds =
         [SceneHierarchyPointBoundKind.DestinationPath, SceneHierarchyPointBoundKind.DestinationRoot];
+
     private static readonly SceneHierarchyPointAxisAttribution DiagnosticSentinel = new()
         { Kind = SceneHierarchyPointBoundKind.ComponentCut, CutDepth = 99, Prefix = 7, Tail = 8 };
 
@@ -60,29 +62,33 @@ public sealed class SceneHierarchyDestinationPathTests
         var h = helper ? 1.1f : 1f;
         var helperMatrix = Matrix4x4.CreateScale(h, 1, 1);
         var legacy = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            child.ReferenceWorld, Envelope(Shear() * helperMatrix), nodes[0], output, Uniform(100)))
+                child.ReferenceWorld, Envelope(Shear() * helperMatrix), nodes[0], output, Uniform(100)))
             .WithCompletedDestinationComparison(child.ReferenceWorld, child.DestinationRuntimeWorld, output,
                 child.DestinationErrors.ToArray());
         var previous = new double[3];
         Assert.True(legacy.TryEnclose(Point(), output, previous, token));
         Assert.True(previous[0] > .9);
 
-        var actualRoot = converted ? Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(.125f, 0, 0)
+        var actualRoot = converted
+            ? Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(.125f, 0, 0)
             : Matrix4x4.Identity;
         var idealOutput = converted ? Matrix4x4.CreateScale(2) : Matrix4x4.Identity;
         var sourcePoint = Vector3.Transform(new Vector3(1, 1, 0), Matrix4x4.CreateTranslation(-1, 0, 0) * idealOutput);
         foreach (var scale in ParentScales)
         {
             var actualParent = Matrix4x4.CreateScale(scale, 1, 1) * actualRoot;
-            var actualChild = Shear() * (helperMatrix * actualParent);
+            var actualChild = Shear() * helperMatrix * actualParent;
             var actualPoint = Vector3.Transform(new Vector3(1, 1, 0), actualChild);
             for (var axis = 0; axis < 3; axis++)
+            {
                 Assert.InRange(Math.Abs((double)actualPoint[axis] - sourcePoint[axis]), 0, errors[axis]);
+            }
         }
+
         if (helper)
         {
             var operand = converted ? 6f : 3f;
-            var actualRoundoff = Math.Abs((double)(operand * h) - (double)operand * h);
+            var actualRoundoff = Math.Abs(operand * h - (double)operand * h);
             Assert.True(actualRoundoff > 0);
             Assert.True(errors[0] >= rootLoss + 2 * actualRoundoff);
         }
@@ -101,9 +107,10 @@ public sealed class SceneHierarchyDestinationPathTests
         var withCut = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
             nodes[1].ReferenceWorld, local, withImage, null,
             Contributions(local, nodes[1].ReferenceWorld, withImage.ReferenceWorld, rounding), rounding));
-        var withoutCut = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            nodes[1].ReferenceWorld, local, withoutImage, null,
-            Contributions(local, nodes[1].ReferenceWorld, withoutImage.ReferenceWorld, rounding), rounding));
+        var withoutCut = Assert.IsType<SceneHierarchyPointComparison>(
+            SceneHierarchyPointComparison.TryCreateDestination(
+                nodes[1].ReferenceWorld, local, withoutImage, null,
+                Contributions(local, nodes[1].ReferenceWorld, withoutImage.ReferenceWorld, rounding), rounding));
         var errors = new double[3];
         var previous = new double[3];
         Assert.True(withCut.TryEnclose(Point(), null, errors, TestContext.Current.CancellationToken));
@@ -119,7 +126,8 @@ public sealed class SceneHierarchyDestinationPathTests
     public void AvailablePathCannotBypassOriginalAdmissionOrCancellation()
     {
         var token = TestContext.Current.CancellationToken;
-        var record = Assert.IsType<SceneHierarchyPointComparison>(CreateNodes(false, null)[1].DestinationPointComparison);
+        var record =
+            Assert.IsType<SceneHierarchyPointComparison>(CreateNodes(false, null)[1].DestinationPointComparison);
         var errors = Sentinels.ToArray();
         var diagnostics = new[] { DiagnosticSentinel, DiagnosticSentinel, DiagnosticSentinel };
         Assert.False(record.TryEnclose(Point(), Output(), errors, [], diagnostics, token));
@@ -134,8 +142,9 @@ public sealed class SceneHierarchyDestinationPathTests
 
         // The complete exact identity image permits a finite direct comparison; original conservative row charges overflow.
         var identity = Envelope(Matrix4x4.Identity);
-        var overflowing = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            identity, identity, null, null, Uniform(double.MaxValue)))
+        var overflowing = Assert.IsType<SceneHierarchyPointComparison>(
+                SceneHierarchyPointComparison.TryCreateDestination(
+                    identity, identity, null, null, Uniform(double.MaxValue)))
             .WithCompletedDestinationComparison(identity, identity, null, new double[16]);
         Assert.False(overflowing.TryEnclose(Point(), null, errors, [], diagnostics, token));
         Assert.Equal(Sentinels, errors);
@@ -146,7 +155,8 @@ public sealed class SceneHierarchyDestinationPathTests
     [Fact]
     public void InvalidDiagnosticLengthPreservesCallerResults()
     {
-        var record = Assert.IsType<SceneHierarchyPointComparison>(CreateNodes(false, null)[1].DestinationPointComparison);
+        var record =
+            Assert.IsType<SceneHierarchyPointComparison>(CreateNodes(false, null)[1].DestinationPointComparison);
         var errors = Sentinels.ToArray();
         var diagnostics = new[] { DiagnosticSentinel };
         Assert.Throws<ArgumentException>(() => record.TryEnclose(Point(), null, errors, [], diagnostics,
@@ -156,27 +166,38 @@ public sealed class SceneHierarchyDestinationPathTests
     }
 
     /// <summary>Uses deliberately different source references while the actual destination point cancels at its parent.</summary>
-    /// <param name="helper">Adds a stored 1.1 scale factor.</param><param name="output">The original shared output owner.</param>
-    private static IReadOnlyList<SceneHierarchyNodeError> CreateNodes(bool helper, SceneHierarchyOutputTransform? output)
+    /// <param name="helper">Adds a stored 1.1 scale factor.</param>
+    /// <param name="output">The original shared output owner.</param>
+    private static IReadOnlyList<SceneHierarchyNodeError> CreateNodes(bool helper,
+        SceneHierarchyOutputTransform? output)
     {
         var root = Envelope(Matrix4x4.Identity).Components.ToArray();
         root[0] = Bound.FromBounds(2, 3);
         SceneAffineMatrixEnvelope[] factors = helper
-            ? [Envelope(Shear()), Envelope(Matrix4x4.CreateScale(1.1f, 1, 1))] : [Envelope(Shear())];
+            ? [Envelope(Shear()), Envelope(Matrix4x4.CreateScale(1.1f, 1, 1))]
+            : [Envelope(Shear())];
         return SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(
             [Envelope(Matrix4x4.CreateTranslation(5, 0, 0)), Envelope(Matrix4x4.CreateTranslation(-1, 0, 0))],
-            [new SceneHierarchyDestinationNode(null, [new SceneAffineMatrixEnvelope(root)]),
-                new SceneHierarchyDestinationNode(0, factors)], output, TestContext.Current.CancellationToken);
+            [
+                new SceneHierarchyDestinationNode(null, [new SceneAffineMatrixEnvelope(root)]),
+                new SceneHierarchyDestinationNode(0, factors)
+            ], output, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Builds conservative legacy local evidence, optionally retaining its independently completed runtime image.</summary>
     private static SceneHierarchyNodeError LegacyParent(SceneHierarchyNodeError original, bool retainImage)
     {
-        var recurrence = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            original.ReferenceWorld, original.DestinationRuntimeWorld, null, null, Uniform(100)));
-        if (retainImage) recurrence = recurrence.WithCompletedDestinationComparison(original.ReferenceWorld,
-            original.DestinationRuntimeWorld, null, original.DestinationErrors.ToArray());
-        return new SceneHierarchyNodeError(original.ReferenceWorld, new double[16], original.DestinationErrors.ToArray(),
+        var recurrence = Assert.IsType<SceneHierarchyPointComparison>(
+            SceneHierarchyPointComparison.TryCreateDestination(
+                original.ReferenceWorld, original.DestinationRuntimeWorld, null, null, Uniform(100)));
+        if (retainImage)
+        {
+            recurrence = recurrence.WithCompletedDestinationComparison(original.ReferenceWorld,
+                original.DestinationRuntimeWorld, null, original.DestinationErrors.ToArray());
+        }
+
+        return new SceneHierarchyNodeError(original.ReferenceWorld, new double[16],
+            original.DestinationErrors.ToArray(),
             original.ReferenceWorld, new double[16], original.ReferenceWorld, original.DestinationRuntimeWorld)
         {
             DestinationPointComparison = recurrence
@@ -191,8 +212,15 @@ public sealed class SceneHierarchyDestinationPathTests
             SceneHierarchyArithmetic.Nodes(parentReference));
         var result = new double[16];
         for (var lane = 0; lane < result.Length; lane++)
+        {
             if ((lane & 3) != 3)
-                result[lane] = SceneHierarchyArithmetic.Sum((ideal[lane].Value - reference.Components[lane]).Magnitude(), rounding[lane]);
+            {
+                result[lane] =
+                    SceneHierarchyArithmetic.Sum((ideal[lane].Value - reference.Components[lane]).Magnitude(),
+                        rounding[lane]);
+            }
+        }
+
         return result;
     }
 
@@ -217,13 +245,26 @@ public sealed class SceneHierarchyDestinationPathTests
     private static double[] Uniform(double value)
     {
         var result = new double[16];
-        for (var lane = 0; lane < result.Length; lane++) if ((lane & 3) != 3) result[lane] = value;
+        for (var lane = 0; lane < result.Length; lane++)
+        {
+            if ((lane & 3) != 3)
+            {
+                result[lane] = value;
+            }
+        }
+
         return result;
     }
 
     /// <summary>Selects both cancelling destination rows and the complete source translation.</summary>
-    private static Bound[] Point() => [Bound.Exact(1), Bound.Exact(1), Bound.Exact(0), Bound.Exact(1)];
+    private static Bound[] Point()
+    {
+        return [Bound.Exact(1), Bound.Exact(1), Bound.Exact(0), Bound.Exact(1)];
+    }
 
     /// <summary>Owns an exact stored matrix image.</summary>
-    private static SceneAffineMatrixEnvelope Envelope(Matrix4x4 value) => SceneAffineMatrixEnvelope.FromMatrix(value);
+    private static SceneAffineMatrixEnvelope Envelope(Matrix4x4 value)
+    {
+        return SceneAffineMatrixEnvelope.FromMatrix(value);
+    }
 }

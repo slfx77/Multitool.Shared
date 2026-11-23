@@ -26,7 +26,11 @@ public sealed class NativeWaveformCacheTests
         await using (var first = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
                          (envelope, _) =>
                          {
-                             if (envelope.IsFinal) generated = envelope;
+                             if (envelope.IsFinal)
+                             {
+                                 generated = envelope;
+                             }
+
                              return ValueTask.CompletedTask;
                          }, TestContext.Current.CancellationToken,
                          AudioWaveformCacheRequest.FromPreparedFile(directory, firstPath, "test-pcm-v1", options)))
@@ -61,7 +65,9 @@ public sealed class NativeWaveformCacheTests
         Assert.Equal(expected.BinCount, cached.BinCount);
         for (var bin = 0; bin < expected.BinCount; bin++)
         for (var channel = 0; channel < expected.Channels; channel++)
+        {
             Assert.Equal(expected.GetPeak(bin, channel), cached.GetPeak(bin, channel));
+        }
     }
 
     /// <summary>Final display may complete before disposal, but storage remains empty until the decoder really retires.</summary>
@@ -256,7 +262,11 @@ public sealed class NativeWaveformCacheTests
         await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
             (envelope, _) =>
             {
-                if (envelope.IsFinal) final = envelope;
+                if (envelope.IsFinal)
+                {
+                    final = envelope;
+                }
+
                 return ValueTask.CompletedTask;
             }, TestContext.Current.CancellationToken, request);
 
@@ -415,13 +425,21 @@ public sealed class NativeWaveformCacheTests
             return ValueTask.FromResult<IAudioSource>(source);
         }, (envelope, _) =>
         {
-            if (envelope.IsFinal) final = envelope;
+            if (envelope.IsFinal)
+            {
+                final = envelope;
+            }
+
             return ValueTask.CompletedTask;
         }, TestContext.Current.CancellationToken, sourceCache: actual =>
         {
             Assert.Same(source, actual);
             identities++;
-            if (factoryFailure) throw new NotSupportedException("The source has no complete cache identity.");
+            if (factoryFailure)
+            {
+                throw new NotSupportedException("The source has no complete cache identity.");
+            }
+
             return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "identity-v1",
                 _ => throw new NotSupportedException("Decoder dependencies cannot be fingerprinted."));
         });

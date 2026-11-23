@@ -1,26 +1,30 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Decodes Xbox IMA ADPCM blocks without owning input or allocating output.</summary>
 /// <remarks>
-/// Headers occupy four bytes per channel at the beginning of each block. Payload follows in alternating
-/// four-byte channel words. Each channel emits its header predictor and 63 low-first nibbles; the final
-/// high nibble is padding. Mono arithmetic is retained from the owned NMT implementation; see NOTICE.md.
-/// A trailing incomplete block is ignored, never padded or decoded. Cancellation may leave output partially written.
+///     Headers occupy four bytes per channel at the beginning of each block. Payload follows in alternating
+///     four-byte channel words. Each channel emits its header predictor and 63 low-first nibbles; the final
+///     high nibble is padding. Mono arithmetic is retained from the owned NMT implementation; see NOTICE.md.
+///     A trailing incomplete block is ignored, never padded or decoded. Cancellation may leave output partially written.
 /// </remarks>
 public static class XboxImaAdpcm
 {
     /// <summary>The WAVE_FORMAT_XBOX_ADPCM tag.</summary>
     public const int FormatTag = 0x0069;
+
     /// <summary>Encoded bytes per channel per block, including its four-byte header.</summary>
     public const int BlockAlignPerChannel = 36;
+
     /// <summary>Decoded frames per block.</summary>
     public const int SamplesPerBlock = 64;
 
     private const int MaximumStepIndex = 88;
     private static readonly int[] IndexTable = [-1, -1, -1, -1, 2, 4, 6, 8];
+
     private static readonly int[] StepTable =
     [
         7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
@@ -42,12 +46,18 @@ public static class XboxImaAdpcm
         CancellationToken cancellationToken = default)
     {
         if (channels is not (1 or 2))
+        {
             throw new ArgumentOutOfRangeException(nameof(channels), channels, "Xbox ADPCM supports 1 or 2 channels");
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegative(firstBlockIndex);
         var blockAlign = BlockAlignPerChannel * channels;
         var blocks = data.Length / blockAlign;
         if (blocks > 0 && firstBlockIndex > long.MaxValue - (blocks - 1))
+        {
             throw new ArgumentOutOfRangeException(nameof(firstBlockIndex));
+        }
+
         for (var block = 0; block < blocks; block++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -56,15 +66,21 @@ public static class XboxImaAdpcm
                 var header = block * blockAlign + channel * 4;
                 var index = data[header + 2];
                 if (index > MaximumStepIndex)
+                {
                     throw new InvalidDataException(
                         $"Xbox ADPCM block {firstBlockIndex + block}, channel {channel} has invalid initial step index " +
                         $"{index} (expected 0..{MaximumStepIndex})");
+                }
+
                 var reserved = data[header + 3];
                 if (reserved != 0)
+                {
                     throw new InvalidDataException(
                         $"Xbox ADPCM block {firstBlockIndex + block}, channel {channel} has nonzero reserved byte 0x{reserved:X2}");
+                }
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -84,7 +100,11 @@ public static class XboxImaAdpcm
         var blocks = data.Length / blockAlign;
         var sampleCount = (long)blocks * SamplesPerBlock * channels;
         if (sampleCount > destination.Length)
-            throw new ArgumentException("The destination cannot hold all complete Xbox ADPCM blocks.", nameof(destination));
+        {
+            throw new ArgumentException("The destination cannot hold all complete Xbox ADPCM blocks.",
+                nameof(destination));
+        }
+
         for (var block = 0; block < blocks; block++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -99,7 +119,7 @@ public static class XboxImaAdpcm
                 {
                     var nibbleIndex = frame - 1;
                     var byteIndex = nibbleIndex / 2;
-                    var offset = 4 * channels + byteIndex / 4 * (4 * channels) + channel * 4 + byteIndex % 4;
+                    var offset = 4 * channels + byteIndex / 4 * 4 * channels + channel * 4 + byteIndex % 4;
                     var value = encoded[offset];
                     var nibble = (nibbleIndex & 1) == 0 ? value & 15 : value >> 4;
                     var difference = ((2 * (nibble & 7) + 1) * StepTable[index]) >> 3;
@@ -110,6 +130,7 @@ public static class XboxImaAdpcm
                 }
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return (int)sampleCount;
     }

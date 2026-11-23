@@ -16,9 +16,9 @@ public static class RenderWareFrameReader
     /// <param name="frame">The decoded value, or default when the prefix is incomplete.</param>
     /// <returns>Whether a complete frame prefix was available.</returns>
     /// <remarks>
-    /// This constant-time reader allocates nothing and reads all fields explicitly as little-endian.
-    /// The caller keeps the bytes unchanged during the call. The returned value retains no borrowed
-    /// storage and preserves nonfinite floats, signed parent references and unknown flags.
+    ///     This constant-time reader allocates nothing and reads all fields explicitly as little-endian.
+    ///     The caller keeps the bytes unchanged during the call. The returned value retains no borrowed
+    ///     storage and preserves nonfinite floats, signed parent references and unknown flags.
     /// </remarks>
     public static bool TryRead(ReadOnlySpan<byte> recordBytes, out RenderWareFrame frame)
     {

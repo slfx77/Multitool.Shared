@@ -24,14 +24,21 @@ public sealed class ModelGltfNormalCorrectionTrackTests
         for (var key = 0; key < keyCount; key++)
         {
             times[key] = key + 1;
-            for (var lane = 0; lane < 9; lane++) weights[key * 9 + lane] = ((key * 7 + lane * 3) % 17 - 8) / 8f;
+            for (var lane = 0; lane < 9; lane++)
+            {
+                weights[key * 9 + lane] = ((key * 7 + lane * 3) % 17 - 8) / 8f;
+            }
         }
+
         weights[0] = BitConverter.Int32BitsToSingle(int.MinValue);
         var track = new SceneMorphTrack(4, 9, times, weights);
         var owner = new ModelGltfNormalCorrectionTrack(track, token);
         Assert.Same(track, owner.Track);
-        (float First, float Last)[] windows = [(-2, 0), (1, 1), (1.25f, 1.75f), (0, keyCount + 2),
-            (keyCount, keyCount), (keyCount + .25f, keyCount + .5f), (keyCount - .25f, keyCount + .25f)];
+        (float First, float Last)[] windows =
+        [
+            (-2, 0), (1, 1), (1.25f, 1.75f), (0, keyCount + 2),
+            (keyCount, keyCount), (keyCount + .25f, keyCount + .5f), (keyCount - .25f, keyCount + .25f)
+        ];
         foreach (var (first, last) in windows)
         {
             var expected = ModelGltfNormalCorrectionBasis.EncloseWeights(track, first, last, token);
@@ -68,15 +75,28 @@ public sealed class ModelGltfNormalCorrectionTrackTests
     {
         var token = TestContext.Current.CancellationToken;
         var times = new float[257];
-        for (var key = 0; key < times.Length; key++) times[key] = key;
+        for (var key = 0; key < times.Length; key++)
+        {
+            times[key] = key;
+        }
+
         var values = new float[times.Length * 9 - (defect == 2 ? 1 : 0)];
-        if (defect == 0) values[^1] = float.NaN;
-        if (defect == 1) times[^1] = times[^2];
+        if (defect == 0)
+        {
+            values[^1] = float.NaN;
+        }
+
+        if (defect == 1)
+        {
+            times[^1] = times[^2];
+        }
+
         var track = new SceneMorphTrack(defect == 3 ? -1 : 0, 9, times, values);
         Assert.Throws<InvalidDataException>(() => new ModelGltfNormalCorrectionTrack(track, token));
         Assert.Throws<InvalidDataException>(() => ModelGltfNormalCorrectionBasis.EncloseWeights(track, 0, 0, token));
         // The standalone entry historically rejects its window before inspecting a malformed track.
-        Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfNormalCorrectionBasis.EncloseWeights(track, 1, 0, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ModelGltfNormalCorrectionBasis.EncloseWeights(track, 1, 0, token));
     }
 
     /// <summary>Validation is not skipped for channels whose interpolation is outside the generated linear profile.</summary>
@@ -93,7 +113,8 @@ public sealed class ModelGltfNormalCorrectionTrackTests
     }
 
     /// <summary>Each cached-domain query still validates its own time window with the same public parameter identity.</summary>
-    /// <param name="first">Invalid starting endpoint or start beyond the end.</param><param name="last">Requested ending endpoint.</param>
+    /// <param name="first">Invalid starting endpoint or start beyond the end.</param>
+    /// <param name="last">Requested ending endpoint.</param>
     [Theory]
     [InlineData(float.NaN, 0f)]
     [InlineData(0f, float.PositiveInfinity)]
@@ -120,7 +141,8 @@ public sealed class ModelGltfNormalCorrectionTrackTests
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         await canceled.CancelAsync();
         var query = Assert.Throws<OperationCanceledException>(() => owner.Enclose(0, 0, canceled.Token));
-        var creation = Assert.Throws<OperationCanceledException>(() => new ModelGltfNormalCorrectionTrack(track, canceled.Token));
+        var creation =
+            Assert.Throws<OperationCanceledException>(() => new ModelGltfNormalCorrectionTrack(track, canceled.Token));
         Assert.Equal(canceled.Token, query.CancellationToken);
         Assert.Equal(canceled.Token, creation.CancellationToken);
     }
@@ -152,8 +174,10 @@ public sealed class ModelGltfNormalCorrectionTrackTests
         Assert.Equal(expected.Count, actual.Count);
         for (var lane = 0; lane < expected.Count; lane++)
         {
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Low), BitConverter.DoubleToInt64Bits(actual[lane].Low));
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].High), BitConverter.DoubleToInt64Bits(actual[lane].High));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Low),
+                BitConverter.DoubleToInt64Bits(actual[lane].Low));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].High),
+                BitConverter.DoubleToInt64Bits(actual[lane].High));
         }
     }
 }

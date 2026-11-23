@@ -399,7 +399,8 @@ public sealed class BlendAdmissionTests
         var descriptor = new SceneTextureDescriptor();
         var legacy = new SceneImage("legacy", PngSignature());
         var dds = new SceneImage("dds",
-            new SceneImageSource("dds", descriptor, new SceneImagePayload("dds", BlendImageFormatAdmissionTests.Dds(98))));
+            new SceneImageSource("dds", descriptor,
+                new SceneImagePayload("dds", BlendImageFormatAdmissionTests.Dds(98))));
         var ddx = new SceneImage("ddx", new SceneImageSource("ddx", descriptor, new SceneImagePayload("ddx", [1]),
             standardPayload: new SceneStandardImagePayload(new SceneImagePayload("dds", [2]), descriptor, "note",
                 "evidence")));
@@ -444,7 +445,10 @@ public sealed class BlendAdmissionTests
                 options: Options(layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["missing"]))));
     }
 
-    /// <summary>Creates a truncated PNG signature and IHDR prefix declaring a one-pixel image; it is not a complete decodable PNG.</summary>
+    /// <summary>
+    ///     Creates a truncated PNG signature and IHDR prefix declaring a one-pixel image; it is not a complete decodable
+    ///     PNG.
+    /// </summary>
     private static byte[] PngSignature()
     {
         return [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1];

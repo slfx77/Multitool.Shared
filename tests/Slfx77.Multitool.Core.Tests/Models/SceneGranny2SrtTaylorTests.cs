@@ -36,11 +36,13 @@ public sealed class SceneGranny2SrtTaylorTests
             Assert.InRange(0d, result[lane].Second.Low, result[lane].Second.High);
             Assert.InRange(result[lane].Second.Magnitude(), 0, 1e-10);
         }
+
         AssertSamples(source, .25f, .75f, result);
     }
 
     /// <summary>Constant near-unit and reciprocal branches retain captured native output bits and zero reference motion.</summary>
-    /// <param name="precision">The original precision.</param><param name="value">Stored quaternion amplitude.</param>
+    /// <param name="precision">The original precision.</param>
+    /// <param name="value">Stored quaternion amplitude.</param>
     /// <param name="negativeRest">Whether the original contribution policy negates the stored quaternion.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24, .95f, false)]
@@ -49,7 +51,8 @@ public sealed class SceneGranny2SrtTaylorTests
     [InlineData(SceneGranny2Precision.Pc53, 2f, false)]
     [InlineData(SceneGranny2Precision.Pc24, float.MaxValue, false)]
     [InlineData(SceneGranny2Precision.Pc53, float.MaxValue, true)]
-    public void ConstantNormalizationKeepsNativeAmplitude(SceneGranny2Precision precision, float value, bool negativeRest)
+    public void ConstantNormalizationKeepsNativeAmplitude(SceneGranny2Precision precision, float value,
+        bool negativeRest)
     {
         var bind = new SceneGrannySrt(Vector3.Zero, new Quaternion(0, 0, 0, negativeRest ? -1 : 1), Matrix4x4.Identity);
         var source = new SceneGranny2SrtCurve(bind, null, new SceneGrannyCurve(0, 4, [0], [0, 0, 0, value]),
@@ -62,6 +65,7 @@ public sealed class SceneGranny2SrtTaylorTests
             Assert.InRange(captured, result[6].LowInclusive, result[6].HighInclusive);
             Assert.NotEqual(negativeRest ? -1f : 1f, captured);
         }
+
         for (var lane = 0; lane < 16; lane++)
         {
             Assert.InRange(0d, result[lane].First.Low, result[lane].First.High);
@@ -87,8 +91,10 @@ public sealed class SceneGranny2SrtTaylorTests
     }
 
     /// <summary>Obtains the original domain and contribution evidence before constructing the optional smooth graph.</summary>
-    /// <param name="source">The unchanged original track.</param><param name="first">Stored source start.</param>
-    /// <param name="last">Stored source end.</param><returns>Sixteen qualified reference and runtime error nodes.</returns>
+    /// <param name="source">The unchanged original track.</param>
+    /// <param name="first">Stored source start.</param>
+    /// <param name="last">Stored source end.</param>
+    /// <returns>Sixteen qualified reference and runtime error nodes.</returns>
     private static Node[] Enclose(SceneGranny2SrtCurve source, float first, float last)
     {
         var token = TestContext.Current.CancellationToken;
@@ -99,17 +105,21 @@ public sealed class SceneGranny2SrtTaylorTests
     }
 
     /// <summary>Checks complete independent native frames against reference ranges widened only by their charged errors.</summary>
-    /// <param name="source">The unchanged native source.</param><param name="first">First stored time.</param>
-    /// <param name="last">Last stored time.</param><param name="nodes">The already qualified full-window Taylor graph.</param>
+    /// <param name="source">The unchanged native source.</param>
+    /// <param name="first">First stored time.</param>
+    /// <param name="last">Last stored time.</param>
+    /// <param name="nodes">The already qualified full-window Taylor graph.</param>
     private static void AssertSamples(SceneGranny2SrtCurve source, float first, float last, Node[] nodes)
     {
         var token = TestContext.Current.CancellationToken;
         for (var sample = 0; sample <= 32; sample++)
         {
-            var seconds = (float)((double)first + ((double)last - first) * sample / 32);
+            var seconds = (float)(first + ((double)last - first) * sample / 32);
             var actual = SceneGranny2FrameBounds.FromFrame(source.SampleFrame(seconds, token), token);
             for (var lane = 0; lane < nodes.Length; lane++)
+            {
                 Assert.InRange(actual.Lanes[lane].Low, nodes[lane].LowInclusive, nodes[lane].HighInclusive);
+            }
         }
     }
 }

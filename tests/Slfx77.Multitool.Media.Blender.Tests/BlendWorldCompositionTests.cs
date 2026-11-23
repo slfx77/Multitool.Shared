@@ -23,7 +23,10 @@ public sealed class BlendWorldCompositionTests
             new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 0, 0]), null, cancellationToken: token);
         var document = new ModelDocument("granny1", "implicit world arithmetic", [new SceneDefinition("scene", [0])],
             [new SceneNode("parent", Matrix4x4.Identity, [1]), new SceneNode("child", Matrix4x4.Identity)], [],
-            animations: [new SceneAnimation("motion", [], matrixTracks: [new SceneMatrixTrack(1, source)], durationSeconds: 1)]);
+            animations:
+            [
+                new SceneAnimation("motion", [], matrixTracks: [new SceneMatrixTrack(1, source)], durationSeconds: 1)
+            ]);
         var plan = await BlendTestWriter.PlanAsync(tree, document);
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(1), "transform/world-composition");
         Assert.Equal(BlendReasonCodes.NodeWorldCompositionBounded, row.ReasonCode);
@@ -56,9 +59,12 @@ public sealed class BlendWorldCompositionTests
             Assert.Equal(BlendReasonCodes.NodeWorldCompositionBounded, bound.ReasonCode);
             Assert.True(bound.Bounds!.IsWithinLimit);
         }
+
         var manifest = BlenderPackageWriter.BuildManifest(
-            new BlenderPackageRequest(document, plan.Options, plan.Fidelity, []), TestContext.Current.CancellationToken);
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.EvaluationVersion ?? manifest.PackageVersion);
+            new BlenderPackageRequest(document, plan.Options, plan.Fidelity, []),
+            TestContext.Current.CancellationToken);
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            manifest.EvaluationVersion ?? manifest.PackageVersion);
         Assert.Null(manifest.Animations);
         var retainedTrs = Assert.IsType<BlenderPackageTrsManifest>(manifest.Nodes[1].Trs);
         Assert.Equal(AuthoredTranslation, retainedTrs.Translation);
@@ -70,7 +76,10 @@ public sealed class BlendWorldCompositionTests
             ModelBlendWriter.ResolvePlan(plan, plan.Environment, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A located Blender cannot run or create output directories for unproved component animation in a native hierarchy.</summary>
+    /// <summary>
+    ///     A located Blender cannot run or create output directories for unproved component animation in a native
+    ///     hierarchy.
+    /// </summary>
     [Fact]
     public async Task ExecutionRefusesBeforeStagingOrInvokingBlender()
     {
@@ -115,10 +124,11 @@ public sealed class BlendWorldCompositionTests
             ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken));
         Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
 
-        var ordinary = await BlendTestWriter.PlanAsync(tree, Fixture(SceneWorldComposition.Standard, componentAnimation: true));
+        var ordinary = await BlendTestWriter.PlanAsync(tree, Fixture(SceneWorldComposition.Standard, true));
         Assert.DoesNotContain(ordinary.Fidelity.Rows,
             static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
-        BlendWorldComposition.RequireSupported(ordinary.Document, ordinary.Options.Scale, TestContext.Current.CancellationToken);
+        BlendWorldComposition.RequireSupported(ordinary.Document, ordinary.Options.Scale,
+            TestContext.Current.CancellationToken);
         var manifest = BlenderPackageWriter.BuildManifest(
             new BlenderPackageRequest(ordinary.Document, ordinary.Options, ordinary.Fidelity, []),
             TestContext.Current.CancellationToken);
@@ -128,7 +138,10 @@ public sealed class BlendWorldCompositionTests
 
     /// <summary>Creates duplicate display names with one exact tagged child and an ordinary sibling using the same mesh.</summary>
     /// <param name="policy">The child policy; Standard supplies the unchanged-format control.</param>
-    /// <param name="componentAnimation">Whether to include a component clip whose execution is unsupported by the native hierarchy certificate.</param>
+    /// <param name="componentAnimation">
+    ///     Whether to include a component clip whose execution is unsupported by the native
+    ///     hierarchy certificate.
+    /// </param>
     /// <returns>A prepared source retaining exact static transforms and, when requested, one unchanged component clip.</returns>
     private static ModelDocument Fixture(SceneWorldComposition policy = SceneWorldComposition.Granny1Pc53,
         bool componentAnimation = false)
@@ -136,14 +149,19 @@ public sealed class BlendWorldCompositionTests
         return new ModelDocument("granny1", "static world arithmetic", [new SceneDefinition("scene", [0])],
             [
                 new SceneNode("same", Matrix4x4.CreateTranslation(1, 2, 3), [1, 2]),
-                new SceneNode("same", new SceneTrs(new Vector3(1, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0)
-                { WorldComposition = policy },
+                new SceneNode("same", new SceneTrs(new Vector3(1, 0, 0), Quaternion.Identity, Vector3.One),
+                        meshIndex: 0)
+                    { WorldComposition = policy },
                 new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
             ],
             [new SceneMesh("mesh", [BlendTestScenes.Quad()])],
             animations: componentAnimation
-                ? [new SceneAnimation("component motion", [], transformTracks:
-                    [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [1, 0, 0, 2, 0, 0])], durationSeconds: 1)]
+                ?
+                [
+                    new SceneAnimation("component motion", [], transformTracks:
+                        [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [1, 0, 0, 2, 0, 0])],
+                        durationSeconds: 1)
+                ]
                 : [],
             units: BlendTestScenes.NifUnits, sourceBasis: BlendTestScenes.YUp);
     }

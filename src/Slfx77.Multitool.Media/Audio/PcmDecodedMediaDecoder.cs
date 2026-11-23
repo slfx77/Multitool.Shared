@@ -43,20 +43,35 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(retainedOwners);
-        foreach (var owner in retainedOwners) ArgumentNullException.ThrowIfNull(owner);
+        foreach (var owner in retainedOwners)
+        {
+            ArgumentNullException.ThrowIfNull(owner);
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(source.SampleRate);
         ArgumentOutOfRangeException.ThrowIfLessThan(source.Channels, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Channels, 32);
-        if (source.FrameCount is { } count) ArgumentOutOfRangeException.ThrowIfNegative(count);
+        if (source.FrameCount is { } count)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
+        }
+
         var seekable = source as ISeekableAudioSource;
         _nextFrame = seekable?.FramePosition ?? 0;
         ArgumentOutOfRangeException.ThrowIfNegative(_nextFrame);
-        if (source.FrameCount is { } frames) ArgumentOutOfRangeException.ThrowIfGreaterThan(_nextFrame, frames);
+        if (source.FrameCount is { } frames)
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(_nextFrame, frames);
+        }
+
         if (track.Kind != DecodedMediaKind.Audio || !track.IsSupported || track.Video is not null ||
             track.Audio is not { } format || format.SampleRate != source.SampleRate ||
             format.Channels != source.Channels)
+        {
             throw new ArgumentException("The supported audio occurrence must match the actual PCM format.",
                 nameof(track));
+        }
+
         Selection = new DecodedMediaTrackSelection(null, track.Id);
         Description = DecodedMediaDescriptionValidation.Copy(new DecodedMediaDescription([track],
             timelineOrigin,
@@ -76,12 +91,14 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     /// <summary>Forwards the actual PCM renderer's complete identity without reading or repositioning samples.</summary>
     /// <param name="cancellationToken">Cancels identity inspection before or after the underlying operation drains.</param>
     /// <returns>The retained source's identity, or null when the source cannot establish one.</returns>
-    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
+        CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
         cancellationToken.ThrowIfCancellationRequested();
         var identity = _source is IAudioAnalysisIdentityProvider provider
-            ? await provider.GetAnalysisIdentityAsync(cancellationToken).ConfigureAwait(false) : null;
+            ? await provider.GetAnalysisIdentityAsync(cancellationToken).ConfigureAwait(false)
+            : null;
         cancellationToken.ThrowIfCancellationRequested();
         return identity;
     }
@@ -106,17 +123,26 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
         if (_readFailed)
+        {
             throw new InvalidOperationException("The PCM cursor must be repositioned after a failed read.");
+        }
+
         var start = _nextFrame;
         try
         {
             var count = await _source.ReadAsync(samples, cancellationToken).ConfigureAwait(false);
             if (count < 0 || count > samples.Length || count % _source.Channels != 0)
+            {
                 throw new InvalidDataException("The PCM decoder returned an invalid complete-frame count.");
+            }
+
             var frames = count / _source.Channels;
             var end = checked(start + frames);
             if (_source.FrameCount is { } limit && end > limit)
+            {
                 throw new InvalidDataException("The PCM decoder exceeded its declared frame count.");
+            }
+
             _nextFrame = end;
             return new DecodedAudioReadResult(start, frames,
                 Description.TimelineOrigin + MediaSampleTime.FromFrames(start, _source.SampleRate));
@@ -140,7 +166,10 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
         cancellationToken.ThrowIfCancellationRequested();
         if (request.Selection != Selection)
+        {
             throw new NotSupportedException("The PCM source has one fixed audio track.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThan(request.Position, Description.TimelineOrigin);
         var elapsed = request.Position - Description.TimelineOrigin;
         // The advertised endpoint is quantized to native ticks; mapping that endpoint back
@@ -153,12 +182,17 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
         {
             var actual = await seekable.SeekAsync(requested, cancellationToken).ConfigureAwait(false);
             if (actual < 0 || (_source.FrameCount is { } limit && actual > limit))
+            {
                 throw new InvalidDataException("The PCM decoder returned an invalid seek position.");
+            }
+
             _nextFrame = actual;
             _readFailed = false;
         }
         else if (requested != _nextFrame || _readFailed)
+        {
             throw new NotSupportedException("The PCM source cannot reposition its sample cursor.");
+        }
 
         return new DecodedMediaPosition(
             Description.TimelineOrigin + MediaSampleTime.FromFrames(_nextFrame, _source.SampleRate), Selection);

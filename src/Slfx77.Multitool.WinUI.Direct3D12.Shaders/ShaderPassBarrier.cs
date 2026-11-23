@@ -23,7 +23,13 @@ internal readonly record struct ShaderPassBarrier(
     internal void Record(ID3D12GraphicsCommandList commands, ShaderPassResourceBinding[] resources)
     {
         var resource = resources[ResourceIndex].Resource;
-        if (UnorderedAccess) commands.ResourceBarrierUnorderedAccessView(resource);
-        else commands.ResourceBarrierTransition(resource, Before, After, Subresource);
+        if (UnorderedAccess)
+        {
+            commands.ResourceBarrierUnorderedAccessView(resource);
+        }
+        else
+        {
+            commands.ResourceBarrierTransition(resource, Before, After, Subresource);
+        }
     }
 }

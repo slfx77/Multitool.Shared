@@ -32,15 +32,27 @@ public sealed class WorldCatalogFilter
         Catalog = catalog;
         Terms = ParseTerms(query);
         _entryIndices = new Dictionary<string, int>(catalog.Entries.Count, StringComparer.Ordinal);
-        for (var index = 0; index < catalog.Entries.Count; index++) _entryIndices.Add(catalog.Entries[index].Id, index);
+        for (var index = 0; index < catalog.Entries.Count; index++)
+        {
+            _entryIndices.Add(catalog.Entries[index].Id, index);
+        }
+
         _groupIndices = new Dictionary<string, int>(catalog.Groups.Count, StringComparer.Ordinal);
-        for (var index = 0; index < catalog.Groups.Count; index++) _groupIndices.Add(catalog.Groups[index].Id, index);
+        for (var index = 0; index < catalog.Groups.Count; index++)
+        {
+            _groupIndices.Add(catalog.Groups[index].Id, index);
+        }
+
         _entryMatches = new bool[catalog.Entries.Count];
         _entryVisible = new bool[catalog.Entries.Count];
         _groupVisible = new bool[catalog.Groups.Count];
         for (var index = 0; index < _entryMatches.Length; index++)
         {
-            if (!IsMatch(catalog.Entries[index], Terms)) continue;
+            if (!IsMatch(catalog.Entries[index], Terms))
+            {
+                continue;
+            }
+
             _entryMatches[index] = true;
             _entryVisible[index] = true;
             MatchCount++;
@@ -48,7 +60,10 @@ public sealed class WorldCatalogFilter
 
         for (var index = 0; index < _entryMatches.Length; index++)
         {
-            if (_entryMatches[index]) RevealAncestors(index);
+            if (_entryMatches[index])
+            {
+                RevealAncestors(index);
+            }
         }
     }
 
@@ -86,7 +101,10 @@ public sealed class WorldCatalogFilter
         foreach (var term in terms)
         {
             if (!entry.Label.Contains(term, StringComparison.OrdinalIgnoreCase) &&
-                entry.Detail?.Contains(term, StringComparison.OrdinalIgnoreCase) != true) return false;
+                entry.Detail?.Contains(term, StringComparison.OrdinalIgnoreCase) != true)
+            {
+                return false;
+            }
         }
 
         return true;
@@ -107,7 +125,11 @@ public sealed class WorldCatalogFilter
         ArgumentNullException.ThrowIfNull(strings);
         var detail = string.IsNullOrWhiteSpace(entry.Detail) ? null : entry.Detail;
         var name = !string.IsNullOrWhiteSpace(entry.Label) ? entry.Label : detail ?? entry.Id;
-        if (string.Equals(name, detail, StringComparison.Ordinal)) detail = null;
+        if (string.Equals(name, detail, StringComparison.Ordinal))
+        {
+            detail = null;
+        }
+
         var label = (detail, entry.ContentCount) switch
         {
             (null, null) => name,
@@ -115,7 +137,11 @@ public sealed class WorldCatalogFilter
             (null, { } count) => strings.Format("World.Catalog.EntryCount", name, count),
             ({ } text, { } count) => strings.Format("World.Catalog.EntryDetailCount", name, text, count)
         };
-        if (entry.Capabilities != WorldCapabilities.None) return label;
+        if (entry.Capabilities != WorldCapabilities.None)
+        {
+            return label;
+        }
+
         return string.IsNullOrWhiteSpace(entry.UnavailableReason)
             ? strings.Format("World.Catalog.EntryUnavailable", label)
             : strings.Format("World.Catalog.EntryUnavailableReason", label, entry.UnavailableReason);
@@ -148,7 +174,11 @@ public sealed class WorldCatalogFilter
     {
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(strings);
-        if (group.LabelResourceKey is { } key) return strings.GetString(key);
+        if (group.LabelResourceKey is { } key)
+        {
+            return strings.GetString(key);
+        }
+
         return string.IsNullOrWhiteSpace(group.Label) ? group.Id : group.Label;
     }
 
@@ -221,15 +251,23 @@ public sealed class WorldCatalogFilter
         for (var parentId = entry.ParentId; parentId is not null;)
         {
             var parent = _entryIndices[parentId];
-            if (_entryVisible[parent]) break;
+            if (_entryVisible[parent])
+            {
+                break;
+            }
+
             _entryVisible[parent] = true;
             parentId = Catalog.Entries[parent].ParentId;
         }
 
-        for (string? groupId = entry.GroupId; groupId is not null;)
+        for (var groupId = entry.GroupId; groupId is not null;)
         {
             var group = _groupIndices[groupId];
-            if (_groupVisible[group]) break;
+            if (_groupVisible[group])
+            {
+                break;
+            }
+
             _groupVisible[group] = true;
             groupId = Catalog.Groups[group].ParentId;
         }

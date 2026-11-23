@@ -20,6 +20,9 @@ namespace Slfx77.Multitool.Core.Models;
 /// </remarks>
 public sealed class ScenePaletteLightProgram
 {
+    /// <summary>The serialization revision every program digest carries.</summary>
+    public const string Revision = "shared.palette-light/1";
+
     /// <summary>Retains a program and computes its digest.</summary>
     /// <param name="rule">The provenance of the consumer's mapping of an engine rule onto this program.</param>
     /// <param name="environment">The nonblank environment id the route resolves.</param>
@@ -39,13 +42,25 @@ public sealed class ScenePaletteLightProgram
         ArgumentNullException.ThrowIfNull(rule);
         ArgumentException.ThrowIfNullOrWhiteSpace(environment);
         ArgumentNullException.ThrowIfNull(baseImageDigest);
-        if (baseImageDigest.Length != 64 || !baseImageDigest.All(static c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
+        if (baseImageDigest.Length != 64 ||
+            !baseImageDigest.All(static c => c is >= '0' and <= '9' or >= 'a' and <= 'f'))
+        {
             throw new ArgumentException("The base image digest is a lowercase hexadecimal SHA-256.",
                 nameof(baseImageDigest));
+        }
+
         ArgumentNullException.ThrowIfNull(row);
         ArgumentNullException.ThrowIfNull(output);
-        if (rowTable is not null) ArgumentException.ThrowIfNullOrWhiteSpace(rowTable);
-        if (transparentIndex is < 0 or > 255) throw new ArgumentOutOfRangeException(nameof(transparentIndex));
+        if (rowTable is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(rowTable);
+        }
+
+        if (transparentIndex is < 0 or > 255)
+        {
+            throw new ArgumentOutOfRangeException(nameof(transparentIndex));
+        }
+
         Rule = rule;
         Environment = environment;
         BaseImageDigest = baseImageDigest;
@@ -62,14 +77,18 @@ public sealed class ScenePaletteLightProgram
         Row.Write(writer);
         Output.Write(writer);
         writer.WriteString(RowTable);
-        if (Post is null) writer.WriteString(null);
-        else Post.Write(writer);
+        if (Post is null)
+        {
+            writer.WriteString(null);
+        }
+        else
+        {
+            Post.Write(writer);
+        }
+
         writer.WriteNullableInt32(TransparentIndex);
         Digest = writer.Finish();
     }
-
-    /// <summary>The serialization revision every program digest carries.</summary>
-    public const string Revision = "shared.palette-light/1";
 
     /// <summary>The provenance of the consumer's mapping.</summary>
     public SceneMaterialRule Rule { get; }
@@ -109,8 +128,19 @@ public sealed class ScenePaletteLightProgram
     /// <returns>The values.</returns>
     public IEnumerable<ScenePaletteLightValue> Values()
     {
-        foreach (var value in Row.Values()) yield return value;
-        if (Post is null) yield break;
-        foreach (var value in Post.Level.Values()) yield return value;
+        foreach (var value in Row.Values())
+        {
+            yield return value;
+        }
+
+        if (Post is null)
+        {
+            yield break;
+        }
+
+        foreach (var value in Post.Level.Values())
+        {
+            yield return value;
+        }
     }
 }

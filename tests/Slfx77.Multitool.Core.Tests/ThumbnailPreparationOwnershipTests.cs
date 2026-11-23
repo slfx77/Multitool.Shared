@@ -29,7 +29,10 @@ public sealed class ThumbnailPreparationOwnershipTests
             using var registration = token.Register(() => canceled.TrySetResult());
             entered.TrySetResult();
             if (!releaseWorker.Wait(WaitLimit, CancellationToken.None))
+            {
                 throw new TimeoutException("The late preparation's worker was not released.");
+            }
+
             return null;
         }, TestContext.Current.CancellationToken);
         loader.Request(Item());
@@ -84,7 +87,10 @@ public sealed class ThumbnailPreparationOwnershipTests
             using var registration = token.Register(() => canceled.TrySetResult());
             entered.Set();
             if (!releaseWorker.Wait(WaitLimit, CancellationToken.None))
+            {
                 throw new TimeoutException("The failed adoption's worker was not released.");
+            }
+
             return null;
         }, TestContext.Current.CancellationToken);
         var expected = new InvalidOperationException("The view could not attach its prepared thumbnails.");
@@ -92,7 +98,10 @@ public sealed class ThumbnailPreparationOwnershipTests
         {
             result.Request(Item());
             if (!entered.Wait(WaitLimit, TestContext.Current.CancellationToken))
+            {
                 throw new TimeoutException("The thumbnail request did not start during adoption.");
+            }
+
             throw expected;
         }, TestContext.Current.CancellationToken);
         try

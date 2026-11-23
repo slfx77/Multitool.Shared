@@ -76,9 +76,16 @@ public static class SceneClockMap
             start = clock.StartSeconds,
             stop = clock.StopSeconds;
         var length = stop - start;
-        if (length == 0 || frequency == 0) return 0;
+        if (length == 0 || frequency == 0)
+        {
+            return 0;
+        }
+
         if (clock.Cycle == SceneAnimationCycle.Clamp)
+        {
             return Math.Max(0, ((frequency > 0 ? stop : start) - phase) / frequency);
+        }
+
         return (clock.Cycle == SceneAnimationCycle.Loop ? length : 2 * length) / Math.Abs(frequency);
     }
 
@@ -140,11 +147,25 @@ public static class SceneClockMap
         bool sampleFinalClock, Func<double, double, double, bool>? admitAtFloor, CancellationToken token)
     {
         if (!double.IsFinite(window) || window < 0)
+        {
             throw new NotSupportedException("The clock output window is not a finite nonnegative time.");
+        }
+
         var outer = new List<SceneClockPiece>();
-        if (clip is null) outer.Add(new SceneClockPiece(0, window, 0, window, 1));
-        else Append(clip, 0, window, 0, 1, outer, maximumPieces, token);
-        if (track is null && admitTimeError is null) return outer;
+        if (clip is null)
+        {
+            outer.Add(new SceneClockPiece(0, window, 0, window, 1));
+        }
+        else
+        {
+            Append(clip, 0, window, 0, 1, outer, maximumPieces, token);
+        }
+
+        if (track is null && admitTimeError is null)
+        {
+            return outer;
+        }
+
         var result = new List<SceneClockPiece>();
         long visits = 0;
         // Every certified span proves the same two clocks, so their range-independent proof quantities are scaled once.
@@ -155,14 +176,21 @@ public static class SceneClockMap
             token.ThrowIfCancellationRequested();
             var visibleRounding = clip is not null && track is not null && RoundingIsVisible(track, piece);
             if (admitTimeError is null && visibleRounding)
+            {
                 AppendSteps(clip, track, piece, result, maximumPieces, sampleFinalClock, token);
+            }
             else if (admitTimeError is null)
+            {
                 Append(track!, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, result,
                     maximumPieces, token);
+            }
             else
             {
                 var composed = new List<SceneClockPiece>();
-                if (track is null) composed.Add(piece);
+                if (track is null)
+                {
+                    composed.Add(piece);
+                }
                 else
                 {
                     try
@@ -170,16 +198,20 @@ public static class SceneClockMap
                         Append(track, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, composed,
                             maximumPieces, token);
                     }
-                    catch (NotSupportedException exception) when (visibleRounding && SceneBoundResourceFailure.IsResourceFailure(exception))
+                    catch (NotSupportedException exception) when (visibleRounding &&
+                                                                  SceneBoundResourceFailure
+                                                                      .IsResourceFailure(exception))
                     {
                         throw SceneBoundResourceFailure.Create(RoundingBudgetMessage, exception);
                     }
                 }
 
                 foreach (var inner in composed)
+                {
                     AppendCertified(clip, track, clipBasis, trackBasis, piece, inner, admitTimeError, admitAtFloor,
                         result,
                         maximumPieces, 0, ref visits, sampleFinalClock, token);
+                }
             }
         }
 
@@ -196,7 +228,10 @@ public static class SceneClockMap
         double window, SceneLoweredCurve curve, int maximumPieces, CancellationToken token)
     {
         if (!double.IsFinite(window) || window < 0 || window > float.MaxValue)
+        {
             throw new NotSupportedException("The clock output window is not a finite nonnegative Float32 time.");
+        }
+
         var result = new List<SceneClockPiece>();
         var last = SceneClockSampling.Last(window);
         if (last < 0)
@@ -228,7 +263,11 @@ public static class SceneClockMap
                 var held = (double)SceneClockSampling.Map(clip, track, instant);
                 Add(result, new SceneClockPiece(start, end, held, held, 0), maximumPieces);
                 start = end;
-                if (next is not { } following) break;
+                if (next is not { } following)
+                {
+                    break;
+                }
+
                 instant = following;
             }
         }
@@ -254,7 +293,10 @@ public static class SceneClockMap
     {
         token.ThrowIfCancellationRequested();
         if (++visits > (long)maximumPieces * 4 || depth > 384)
+        {
             throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
+        }
+
         if (outer.Slope == 0 || track is { Frequency: 0 } ||
             (track is not null && track.StartSeconds.Equals(track.StopSeconds)) ||
             !(piece.OutputStop > piece.OutputStart))
@@ -339,7 +381,11 @@ public static class SceneClockMap
         var first = SceneClockSampling.First(piece.OutputStart);
         var last = SceneClockSampling.Last(piece.OutputStop);
         error = 0;
-        if (!(first <= last)) return false;
+        if (!(first <= last))
+        {
+            return false;
+        }
+
         if (clip?.Cycle == SceneAnimationCycle.Loop)
         {
             var length = (double)clip.StopSeconds - clip.StartSeconds;
@@ -347,18 +393,28 @@ public static class SceneClockMap
                 SceneClockSampling.Cell((double)clip.Frequency * first + clip.PhaseSeconds - clip.StartSeconds,
                     length) !=
                 SceneClockSampling.Cell((double)clip.Frequency * last + clip.PhaseSeconds - clip.StartSeconds, length))
+            {
                 return false;
+            }
         }
 
         var clipExact = clipBasis is not null && SceneClockExactness.IsExactWithBasis(clipBasis, first, last);
         var trackExact = trackBasis is not null && TrackInputs(clip, clipExact, first, last) is { } inputs &&
                          SceneClockExactness.IsExactWithBasis(trackBasis, inputs.First, inputs.Last);
         if (!clipExact && !trackExact)
+        {
             return TryTimeError(clip, track, outer, piece, first, last, Unproven, Unproven, out error);
+        }
+
         for (var proof = ProvenExact; proof <= Unproven; proof++)
+        {
             if (TryTimeError(clip, track, outer, piece, first, last, clipExact ? proof : Unproven,
                     trackExact ? proof : Unproven, out error))
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 
@@ -371,8 +427,16 @@ public static class SceneClockMap
     private static (float First, float Last)? TrackInputs(SceneAnimationClock? clip, bool clipExact, float first,
         float last)
     {
-        if (clip is null) return (first, last);
-        if (clip.Cycle == SceneAnimationCycle.Reverse && !clipExact) return null;
+        if (clip is null)
+        {
+            return (first, last);
+        }
+
+        if (clip.Cycle == SceneAnimationCycle.Reverse && !clipExact)
+        {
+            return null;
+        }
+
         var from = clip.Map(first);
         var to = clip.Map(last);
         return (Math.Min(from, to), Math.Max(from, to));
@@ -392,7 +456,11 @@ public static class SceneClockMap
         if (clip is not null &&
             (Math.Abs(clip.Map(first) - (outer.SourceStart + outer.Slope * (first - outer.OutputStart))) > outerError ||
              Math.Abs(clip.Map(last) - (outer.SourceStart + outer.Slope * (last - outer.OutputStart))) >
-             outerError)) return false;
+             outerError))
+        {
+            return false;
+        }
+
         var propagated = track is null ? outerError :
             outerError == 0 ? 0 : Math.BitIncrement(Math.Abs((double)track.Frequency) * outerError);
         var combined = propagated + RoundingError(track, piece.SourceStart, piece.SourceStop, a, b, trackLevel);
@@ -416,7 +484,10 @@ public static class SceneClockMap
 
             var length = (double)track.StopSeconds - track.StartSeconds;
             if (SceneClockSampling.Cell(low - track.StartSeconds, length) !=
-                SceneClockSampling.Cell(high - track.StartSeconds, length)) return false;
+                SceneClockSampling.Cell(high - track.StartSeconds, length))
+            {
+                return false;
+            }
         }
 
         return double.IsFinite(error) &&
@@ -438,11 +509,23 @@ public static class SceneClockMap
     private static double RoundingError(SceneAnimationClock? clock, double sourceStart, double sourceStop,
         double inputStart, double inputStop, int proof)
     {
-        if (clock is null || clock.StopSeconds.Equals(clock.StartSeconds) || clock.Frequency.Equals(0)) return 0;
+        if (clock is null || clock.StopSeconds.Equals(clock.StartSeconds) || clock.Frequency.Equals(0))
+        {
+            return 0;
+        }
+
         var frequency = Math.Abs((double)clock.Frequency);
         if (clock.Cycle == SceneAnimationCycle.Clamp && clock.PhaseSeconds.Equals(0) && frequency >= 1 &&
-            Math.ScaleB(1, Math.ILogB(frequency)).Equals(frequency)) return 0;
-        if (proof == ProvenExact) return 0;
+            Math.ScaleB(1, Math.ILogB(frequency)).Equals(frequency))
+        {
+            return 0;
+        }
+
+        if (proof == ProvenExact)
+        {
+            return 0;
+        }
+
         var magnitude = Math.Max(Math.Abs(sourceStart), Math.Abs(sourceStop));
         var rounding = proof == ProvenSlack
             ? 0
@@ -450,8 +533,11 @@ public static class SceneClockMap
         var rawMagnitude = frequency * Math.Max(Math.Abs(inputStart), Math.Abs(inputStop)) +
                            Math.Abs(clock.PhaseSeconds);
         if (clock.Cycle != SceneAnimationCycle.Clamp)
+        {
             rawMagnitude = Math.Max(rawMagnitude,
                 Math.Max(Math.Abs((double)clock.StartSeconds), Math.Abs((double)clock.StopSeconds)));
+        }
+
         var arithmetic = (Math.BitIncrement(rawMagnitude) - rawMagnitude) * 8;
         return Math.BitIncrement(rounding + arithmetic);
     }
@@ -467,19 +553,29 @@ public static class SceneClockMap
     {
         double lower = track.StartSeconds, upper = track.StopSeconds;
         if (piece.Slope == 0 || !(piece.OutputStop > piece.OutputStart) || upper == lower || track.Frequency == 0)
+        {
             return false;
+        }
+
         // The piece is affine, so its largest magnitude, and with it the widest Float32 spacing, is at an end.
         var spacing = Spacing(Math.Max(Math.Abs(piece.SourceStart), Math.Abs(piece.SourceStop)));
         var movement = Math.Abs((double)track.Frequency) * spacing / 2;
         var first = track.Frequency * piece.SourceStart + track.PhaseSeconds;
         var last = track.Frequency * piece.SourceStop + track.PhaseSeconds;
         if (track.Cycle == SceneAnimationCycle.Clamp &&
-            ((first <= lower && last <= lower) || (first >= upper && last >= upper))) return false;
+            ((first <= lower && last <= lower) || (first >= upper && last >= upper)))
+        {
+            return false;
+        }
+
         var reached = Math.Max(Math.Abs(Position(track, first)), Math.Abs(Position(track, last)));
         if (track.Cycle != SceneAnimationCycle.Clamp &&
             SceneClockSampling.Cell(first - lower, upper - lower) !=
             SceneClockSampling.Cell(last - lower, upper - lower))
+        {
             reached = Math.Max(Math.Abs(lower), Math.Abs(upper));
+        }
+
         return movement > MaximumIntermediateErrorUlp * Spacing(reached);
     }
 
@@ -529,9 +625,16 @@ public static class SceneClockMap
                 (long)BitConverter.SingleToInt32Bits(range.Last) - BitConverter.SingleToInt32Bits(range.First) + 1,
                 Math.Abs(Ordinal(ClipValue(range.First)) - Ordinal(ClipValue(range.Last))) + 1);
             if (sampleFinalClock)
+            {
                 steps = Math.Min(steps,
                     Math.Abs(Ordinal(SampleValue(range.First)) - Ordinal(SampleValue(range.Last))) + 1);
-            if (steps > maximumPieces - output.Count) throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
+            }
+
+            if (steps > maximumPieces - output.Count)
+            {
+                throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
+            }
+
             var instant = range.First;
             while (true)
             {
@@ -540,10 +643,18 @@ public static class SceneClockMap
                 var end = next is { } change ? change :
                     range.Last < last ? MathF.BitIncrement(range.Last) : piece.OutputStop;
                 var held = (double)SceneClockSampling.Map(clip, track, instant);
-                if (output.Count >= maximumPieces) throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
+                if (output.Count >= maximumPieces)
+                {
+                    throw SceneBoundResourceFailure.Create(RoundingBudgetMessage);
+                }
+
                 output.Add(new SceneClockPiece(start, end, held, held, 0));
                 start = end;
-                if (next is not { } following) break;
+                if (next is not { } following)
+                {
+                    break;
+                }
+
                 instant = following;
             }
         }
@@ -571,10 +682,21 @@ public static class SceneClockMap
     {
         double start = clock.StartSeconds, stop = clock.StopSeconds;
         var length = stop - start;
-        if (length == 0) return start;
-        if (clock.Cycle == SceneAnimationCycle.Clamp) return Math.Clamp(local, start, stop);
+        if (length == 0)
+        {
+            return start;
+        }
+
+        if (clock.Cycle == SceneAnimationCycle.Clamp)
+        {
+            return Math.Clamp(local, start, stop);
+        }
+
         if (clock.Cycle == SceneAnimationCycle.Loop)
+        {
             return Math.Min(start + PositiveModulo(local - start, length), stop);
+        }
+
         var offset = PositiveModulo(local - start, 2 * length);
         return offset <= length ? start + offset : stop - (offset - length);
     }
@@ -603,10 +725,17 @@ public static class SceneClockMap
         }
 
         if (clock.Cycle == SceneAnimationCycle.Clamp)
+        {
             AppendClamp(start, stop, local, rate, lower, upper, output, maximumPieces);
+        }
         else if (clock.Cycle == SceneAnimationCycle.Loop)
+        {
             AppendLoop(start, stop, local, rate, lower, upper, output, maximumPieces, token);
-        else AppendReverse(start, stop, local, rate, lower, upper, output, maximumPieces, token);
+        }
+        else
+        {
+            AppendReverse(start, stop, local, rate, lower, upper, output, maximumPieces, token);
+        }
     }
 
     /// <summary>Holds the near endpoint, follows the input inside the interval, then holds the far endpoint.</summary>
@@ -623,7 +752,11 @@ public static class SceneClockMap
         {
             cursor = Math.Min(enter, stop);
             Add(output, new SceneClockPiece(start, cursor, near, near, 0), maximumPieces);
-            if (!(cursor < stop)) return;
+            if (!(cursor < stop))
+            {
+                return;
+            }
+
             entered = true;
         }
 
@@ -637,7 +770,10 @@ public static class SceneClockMap
             cursor = end;
         }
 
-        if (cursor < stop) Add(output, new SceneClockPiece(cursor, stop, far, far, 0), maximumPieces);
+        if (cursor < stop)
+        {
+            Add(output, new SceneClockPiece(cursor, stop, far, far, 0), maximumPieces);
+        }
     }
 
     /// <summary>Follows the input between wraps; each wrap restarts at the interval start (or its stop when descending).</summary>
@@ -658,9 +794,17 @@ public static class SceneClockMap
                 rate), maximumPieces);
         for (long cycle = 0;; cycle++)
         {
-            if ((cycle & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((cycle & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var wrap = first + cycle * period;
-            if (!(wrap < stop)) break;
+            if (!(wrap < stop))
+            {
+                break;
+            }
+
             var next = first + (cycle + 1) * period;
             end = Math.Min(next, stop);
             var restart = rate > 0 ? lower : upper;
@@ -704,9 +848,17 @@ public static class SceneClockMap
                 slope), maximumPieces);
         for (long turn = 0;; turn++)
         {
-            if ((turn & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((turn & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var at = first + turn * half;
-            if (!(at < stop)) break;
+            if (!(at < stop))
+            {
+                break;
+            }
+
             rising = !rising;
             var next = first + (turn + 1) * half;
             end = Math.Min(next, stop);
@@ -724,14 +876,19 @@ public static class SceneClockMap
     {
         var count = first >= stop ? 1d : 2 + Math.Floor((stop - first) / step);
         if (!double.IsFinite(count) || count > maximumPieces - output.Count)
+        {
             throw SceneBoundResourceFailure.Create(BudgetMessage);
+        }
     }
 
     /// <summary>Appends one piece, refusing output past the limit.</summary>
     private static void Add(List<SceneClockPiece> output, SceneClockPiece piece, int maximumPieces)
     {
         if (output.Count >= maximumPieces)
+        {
             throw SceneBoundResourceFailure.Create(BudgetMessage);
+        }
+
         output.Add(piece);
     }
 
@@ -739,7 +896,11 @@ public static class SceneClockMap
     private static double PositiveModulo(double value, double modulus)
     {
         var remainder = value % modulus;
-        if (remainder < 0) remainder += modulus;
+        if (remainder < 0)
+        {
+            remainder += modulus;
+        }
+
         return remainder >= modulus ? 0 : remainder;
     }
 }

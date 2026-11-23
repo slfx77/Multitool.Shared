@@ -29,10 +29,18 @@ public sealed class ThumbnailDecodeCancellationTests
         loader.BeginContentSession((reference, _, token) =>
         {
             tokens[reference] = token;
-            if (reference != 1) return Image(1);
+            if (reference != 1)
+            {
+                return Image(1);
+            }
+
             entered.TrySetResult();
             // Observes only its own token; the fixture never releases this decode.
-            if (!release.Wait(WaitLimit, token)) throw new TimeoutException("The recycled decode was not canceled.");
+            if (!release.Wait(WaitLimit, token))
+            {
+                throw new TimeoutException("The recycled decode was not canceled.");
+            }
+
             return Image(1);
         }, TestContext.Current.CancellationToken);
         var recycled = Item(1);
@@ -69,7 +77,11 @@ public sealed class ThumbnailDecodeCancellationTests
         loader.BeginContentSession((_, _, token) =>
         {
             started.TrySetResult(token);
-            if (!release.Wait(WaitLimit, token)) throw new TimeoutException("The retired decode was not canceled.");
+            if (!release.Wait(WaitLimit, token))
+            {
+                throw new TimeoutException("The retired decode was not canceled.");
+            }
+
             return Image(1);
         }, TestContext.Current.CancellationToken);
         var item = Item(1);
@@ -100,11 +112,18 @@ public sealed class ThumbnailDecodeCancellationTests
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
         loader.BeginContentSession((_, _, _) =>
         {
-            if (Interlocked.Increment(ref decodes) > 1) return Image(2);
+            if (Interlocked.Increment(ref decodes) > 1)
+            {
+                return Image(2);
+            }
+
             entered.TrySetResult();
             // An uncooperative decoder: it never looks at its token.
             if (!release.Wait(WaitLimit, CancellationToken.None))
+            {
                 throw new TimeoutException("The fixture did not release the decode.");
+            }
+
             return Image(2);
         }, TestContext.Current.CancellationToken);
         var item = Item(1);
@@ -137,11 +156,18 @@ public sealed class ThumbnailDecodeCancellationTests
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
         loader.BeginContentSession((_, _, token) =>
         {
-            if (Interlocked.Increment(ref decodes) > 1) return Image(1);
+            if (Interlocked.Increment(ref decodes) > 1)
+            {
+                return Image(1);
+            }
+
             entered.TrySetResult();
             // Holds its claim after cancellation until the fixture releases it, then reports the cancellation.
             if (!release.Wait(WaitLimit, CancellationToken.None))
+            {
                 throw new TimeoutException("The fixture did not release the decode.");
+            }
+
             token.ThrowIfCancellationRequested();
             return Image(1);
         }, TestContext.Current.CancellationToken);
@@ -173,10 +199,17 @@ public sealed class ThumbnailDecodeCancellationTests
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
         loader.BeginContentSession((_, _, token) =>
         {
-            if (Interlocked.Increment(ref decodes) > 1) return Image(1);
+            if (Interlocked.Increment(ref decodes) > 1)
+            {
+                return Image(1);
+            }
+
             started.TrySetResult(token);
             if (!release.Wait(WaitLimit, CancellationToken.None))
+            {
                 throw new TimeoutException("The fixture did not release the decode.");
+            }
+
             return Image(3);
         }, TestContext.Current.CancellationToken);
         var item = Item(1);
@@ -207,11 +240,19 @@ public sealed class ThumbnailDecodeCancellationTests
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
         loader.BeginContentSession((_, _, token) =>
         {
-            if (Interlocked.Increment(ref decodes) > 1) return Image(1);
+            if (Interlocked.Increment(ref decodes) > 1)
+            {
+                return Image(1);
+            }
+
             using var registration = token.Register(static () =>
                 throw new InvalidOperationException("Synthetic faulty cancellation callback."));
             entered.TrySetResult();
-            if (!token.WaitHandle.WaitOne(WaitLimit)) throw new TimeoutException("The decode was not canceled.");
+            if (!token.WaitHandle.WaitOne(WaitLimit))
+            {
+                throw new TimeoutException("The decode was not canceled.");
+            }
+
             token.ThrowIfCancellationRequested();
             return Image(1);
         }, TestContext.Current.CancellationToken);

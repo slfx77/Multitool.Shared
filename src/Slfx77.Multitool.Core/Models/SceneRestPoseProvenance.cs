@@ -20,10 +20,17 @@ public sealed class SceneRestPoseProvenance
     public SceneRestPoseProvenance(SceneValueProvenance provenance = SceneValueProvenance.Unknown,
         bool isInvented = false, string? evidence = null, SceneSourceLocation? source = null)
     {
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         if (isInvented && provenance == SceneValueProvenance.Authored)
+        {
             throw new ArgumentException("An invented rest pose cannot also be authored source data.",
                 nameof(provenance));
+        }
+
         Provenance = provenance;
         IsInvented = isInvented;
         Evidence = evidence;

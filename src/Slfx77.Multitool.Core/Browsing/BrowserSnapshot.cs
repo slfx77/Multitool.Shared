@@ -11,12 +11,12 @@ public sealed class BrowserSnapshot
 {
     private readonly CancellationTokenSource _cancellation = new();
     private readonly object _gate = new();
+    private Task? _cleanup;
     private int _leaseCount;
     private bool _retired;
+    private Task? _retirement;
     private bool _rootReleased;
     private bool _rootRetiresSource;
-    private Task? _retirement;
-    private Task? _cleanup;
 
     /// <summary>Creates the session's initial ownership reference.</summary>
     internal BrowserSnapshot(long generation, IAssetSource source)
@@ -46,6 +46,7 @@ public sealed class BrowserSnapshot
             {
                 throw new InvalidOperationException("Cannot acquire a retired source snapshot.");
             }
+
             var lease = new BrowserLease(this);
             _leaseCount = checked(_leaseCount + 1);
             return lease;
@@ -66,12 +67,15 @@ public sealed class BrowserSnapshot
                 start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _retirement = start.Task;
             }
+
             attempt = _retirement;
         }
+
         if (start is not null)
         {
             _ = CompleteRetirementAsync(start);
         }
+
         return new ValueTask(attempt);
     }
 
@@ -88,6 +92,7 @@ public sealed class BrowserSnapshot
             {
                 releaseRoot = !_rootReleased;
             }
+
             if (releaseRoot)
             {
                 try
@@ -98,17 +103,20 @@ public sealed class BrowserSnapshot
                 {
                     failures.Add(error);
                 }
+
                 lock (_gate)
                 {
                     _rootReleased = true;
                     _rootRetiresSource = _leaseCount == 0;
                 }
             }
+
             bool retireSource;
             lock (_gate)
             {
                 retireSource = _rootRetiresSource;
             }
+
             if (retireSource)
             {
                 try
@@ -120,6 +128,7 @@ public sealed class BrowserSnapshot
                     failures.Add(error);
                 }
             }
+
             if (failures.Count == 0)
             {
                 completion.TrySetResult();
@@ -153,8 +162,10 @@ public sealed class BrowserSnapshot
                 _leaseCount--;
                 lease.RetiresSource = _rootReleased && _leaseCount == 0;
             }
+
             retireSource = lease.RetiresSource;
         }
+
         return retireSource ? RetireSourceAsync() : ValueTask.CompletedTask;
     }
 
@@ -171,12 +182,15 @@ public sealed class BrowserSnapshot
                 start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _cleanup = start.Task;
             }
+
             attempt = _cleanup;
         }
+
         if (start is not null)
         {
             _ = CompleteCleanupAsync(start);
         }
+
         return new ValueTask(attempt);
     }
 

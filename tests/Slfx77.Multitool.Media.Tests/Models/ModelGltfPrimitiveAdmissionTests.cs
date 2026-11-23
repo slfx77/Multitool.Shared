@@ -121,8 +121,7 @@ public sealed class ModelGltfPrimitiveAdmissionTests
     public void UnknownPrimaryColorCannotHideBehindSupportedGeometry()
     {
         var stream = new SceneAttributeStream("color", "reader-primary", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, Enumerable.Repeat((byte)128, 12).ToArray(), true,
-            SceneColorSpace.Unknown, SceneValueProvenance.Unknown);
+            SceneAttributeComponentType.UInt8, 4, 3, Enumerable.Repeat((byte)128, 12).ToArray(), true);
         var source = new ScenePrimitive("color", Vertices(Vector3.UnitZ), [0, 1, 2])
             { Attributes = [stream], PrimaryColorAttributeIndex = 0 };
         var target = new SceneElementRef(SceneElementKind.Primitive, 4, 2);
@@ -152,9 +151,9 @@ public sealed class ModelGltfPrimitiveAdmissionTests
     {
         return
         [
-            new(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
+            new SceneVertex(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
         ];
     }
 }

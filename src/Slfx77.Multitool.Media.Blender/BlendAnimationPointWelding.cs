@@ -32,10 +32,17 @@ internal static class BlendAnimationPointWelding
     {
         ArgumentNullException.ThrowIfNull(influences);
         token.ThrowIfCancellationRequested();
-        if (primitive.PointIndices is not { } points) return;
+        if (primitive.PointIndices is not { } points)
+        {
+            return;
+        }
+
         var count = primitive.Vertices.Count;
         if (count > MaximumVertices)
+        {
             throw new NotSupportedException("Animated Blender point correspondence exceeds its bounded vertex domain.");
+        }
+
         var ordered = Order(points.Values, token);
         var representative = -1;
         var point = -1;
@@ -50,13 +57,18 @@ internal static class BlendAnimationPointWelding
             }
 
             if (primitive.Vertices[vertex].Position != primitive.Vertices[representative].Position)
+            {
                 throw Conflict(point, representative, vertex, "positions");
+            }
+
             foreach (var morph in primitive.MorphTargets)
             {
                 token.ThrowIfCancellationRequested();
                 var positions = morph.AbsolutePositions ?? morph.PositionDeltas;
                 if (positions[vertex] != positions[representative])
+                {
                     throw Conflict(point, representative, vertex, "morph positions");
+                }
             }
 
             var lanes = influences.InfluencesPerVertex;
@@ -64,10 +76,16 @@ internal static class BlendAnimationPointWelding
             var first = representative * lanes;
             for (var lane = 0; lane < lanes; lane++)
             {
-                if ((lane & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((lane & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 if (influences.JointIndices[offset + lane] != influences.JointIndices[first + lane] ||
                     influences.Weights[offset + lane] != influences.Weights[first + lane])
+                {
                     throw Conflict(point, representative, vertex, "ordered skin influences");
+                }
             }
         }
     }
@@ -82,7 +100,11 @@ internal static class BlendAnimationPointWelding
         var next = new int[points.Count];
         for (var vertex = 0; vertex < current.Length; vertex++)
         {
-            if ((vertex & 4095) == 0) token.ThrowIfCancellationRequested();
+            if ((vertex & 4095) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             current[vertex] = vertex;
         }
 
@@ -92,7 +114,11 @@ internal static class BlendAnimationPointWelding
             counts.Clear();
             for (var index = 0; index < current.Length; index++)
             {
-                if ((index & 4095) == 0) token.ThrowIfCancellationRequested();
+                if ((index & 4095) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 counts[(points[current[index]] >> shift) & 255]++;
             }
 
@@ -106,7 +132,11 @@ internal static class BlendAnimationPointWelding
 
             for (var index = 0; index < current.Length; index++)
             {
-                if ((index & 4095) == 0) token.ThrowIfCancellationRequested();
+                if ((index & 4095) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var vertex = current[index];
                 next[counts[(points[vertex] >> shift) & 255]++] = vertex;
             }

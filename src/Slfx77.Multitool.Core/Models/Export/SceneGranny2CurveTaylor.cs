@@ -8,11 +8,11 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Retains source-time derivatives and separate runtime losses for one admitted native curve selector.</summary>
 /// <remarks>
-/// The parameter is exact stored source time. Derivatives belong to the exact-real reference graph, never to
-/// rounded execution. Original PC24/PC53 operations, explicit Float32 stores and quaternion register W remain
-/// separately charged. Clock mapping, pose accumulation, world composition and destination fidelity are excluded.
-/// Original defined-domain admission runs before this additional certificate. Work is O(log(control count))
-/// and auxiliary space is constant. An unavailable finite Taylor proof may conservatively refuse an admitted source.
+///     The parameter is exact stored source time. Derivatives belong to the exact-real reference graph, never to
+///     rounded execution. Original PC24/PC53 operations, explicit Float32 stores and quaternion register W remain
+///     separately charged. Clock mapping, pose accumulation, world composition and destination fidelity are excluded.
+///     Original defined-domain admission runs before this additional certificate. Work is O(log(control count))
+///     and auxiliary space is constant. An unavailable finite Taylor proof may conservatively refuse an admitted source.
 /// </remarks>
 internal static class SceneGranny2CurveTaylor
 {
@@ -36,9 +36,15 @@ internal static class SceneGranny2CurveTaylor
         Span<Bound> admitted = stackalloc Bound[4];
         var capacity = Math.Min(admitted.Length, destination.Length);
         if (quaternion)
-            SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, start, stop, precision, admitted[..capacity], token);
+        {
+            SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, start, stop, precision, admitted[..capacity],
+                token);
+        }
         else
+        {
             SceneGranny2CurveBounds.EncloseNumericDefined(curve, start, stop, precision, admitted[..capacity], token);
+        }
+
         EncloseAdmitted(curve, start, stop, precision, quaternion, destination, token);
     }
 
@@ -46,7 +52,8 @@ internal static class SceneGranny2CurveTaylor
     /// <param name="curve">The unchanged source already covered by the caller's complete defined-domain proof.</param>
     /// <param name="start">First included stored source time within that proof.</param>
     /// <param name="stop">Last included stored time on the same original selector.</param>
-    /// <param name="precision">The admitted source precision.</param><param name="quaternion">The admitted channel interpretation.</param>
+    /// <param name="precision">The admitted source precision.</param>
+    /// <param name="quaternion">The admitted channel interpretation.</param>
     /// <param name="destination">At least ComponentCount lanes; publication remains atomic.</param>
     /// <param name="token">Cancels before arithmetic and publication.</param>
     /// <exception cref="ArgumentException">A destination or quaternion width is invalid.</exception>
@@ -59,30 +66,62 @@ internal static class SceneGranny2CurveTaylor
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
-        if (!float.IsFinite(stop) || stop < start) throw new ArgumentOutOfRangeException(nameof(stop));
-        if (destination.Length < curve.ComponentCount || quaternion && curve.ComponentCount != 4)
-            throw new ArgumentException("The native curve or Taylor destination has an invalid width.", nameof(destination));
+        if (!float.IsFinite(stop) || stop < start)
+        {
+            throw new ArgumentOutOfRangeException(nameof(stop));
+        }
+
+        if (destination.Length < curve.ComponentCount || (quaternion && curve.ComponentCount != 4))
+        {
+            throw new ArgumentException("The native curve or Taylor destination has an invalid width.",
+                nameof(destination));
+        }
+
         var selected = SceneGranny2CurveWindow.Select(curve, start, precision);
         if (selected != SceneGranny2CurveWindow.Select(curve, stop, precision))
+        {
             throw new NotSupportedException("A Granny 2 Taylor graph requires one unchanged native selector.");
+        }
+
         Span<Node> result = stackalloc Node[4];
         if (curve.ControlPointCount == 1 || curve.Degree == 0)
         {
             for (var lane = 0; lane < curve.ComponentCount; lane++)
+            {
                 result[lane] = Node.Constant(curve.ControlPoints[selected * curve.ComponentCount + lane]);
+            }
         }
         else
         {
             Span<float> controls = stackalloc float[12];
             var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
-            if (quaternion) SceneGranny2QuaternionSampler.Gather(curve, selected, controls, arithmetic);
-            else GatherNumeric(curve, selected, controls);
+            if (quaternion)
+            {
+                SceneGranny2QuaternionSampler.Gather(curve, selected, controls, arithmetic);
+            }
+            else
+            {
+                GatherNumeric(curve, selected, controls);
+            }
+
             Span<Node> blended = stackalloc Node[4];
             Blend(curve, selected, Node.Parameter(Bound.FromBounds(start, stop), 0), controls, blended, precision);
-            for (var lane = 0; lane < curve.ComponentCount; lane++) result[lane] = Store(blended[lane], precision);
-            if (quaternion) Normalize(blended, result, precision);
+            for (var lane = 0; lane < curve.ComponentCount; lane++)
+            {
+                result[lane] = Store(blended[lane], precision);
+            }
+
+            if (quaternion)
+            {
+                Normalize(blended, result, precision);
+            }
         }
-        for (var lane = 0; lane < curve.ComponentCount; lane++) result[lane].RequireFinite();
+
+        for (var lane = 0; lane < curve.ComponentCount; lane++)
+        {
+            result[lane].RequireFinite();
+        }
+
         token.ThrowIfCancellationRequested();
         result[..curve.ComponentCount].CopyTo(destination);
     }
@@ -97,7 +136,9 @@ internal static class SceneGranny2CurveTaylor
         {
             var offset = Math.Max(0, selected - curve.Degree + control) * curve.ComponentCount;
             for (var lane = 0; lane < curve.ComponentCount; lane++)
+            {
                 controls[control * curve.ComponentCount + lane] = curve.ControlPoints[offset + lane];
+            }
         }
     }
 
@@ -129,6 +170,7 @@ internal static class SceneGranny2CurveTaylor
                 var original = Round(first.Add(last), precision);
                 result[lane] = Correlate(original, a.Add(amount.Multiply(b.Subtract(a))));
             }
+
             return;
         }
 
@@ -138,7 +180,8 @@ internal static class SceneGranny2CurveTaylor
         var u = Store(Divide(delta, divisor, precision), precision);
         var v = Divide(Round(time.Subtract(Node.Constant(earlier)), precision),
             arithmetic.Subtract(current, earlier), precision);
-        var mix = Store(Round(Round(u.Add(v), precision).Subtract(Round(v.Multiply(u), precision)), precision), precision);
+        var mix = Store(Round(Round(u.Add(v), precision).Subtract(Round(v.Multiply(u), precision)), precision),
+            precision);
         var final = Round(Divide(delta, arithmetic.Subtract(next, previous), precision).Multiply(u), precision);
         var firstWeight = Round(Node.Constant(1).Subtract(mix), precision);
         var secondWeight = Round(mix.Subtract(final), precision);
@@ -161,9 +204,9 @@ internal static class SceneGranny2CurveTaylor
     /// <param name="equivalent">An algebraically identical anchored reference using the same controls and weights.</param>
     /// <returns>The intersected reference and derivatives, or the original node if any intersection is unavailable.</returns>
     /// <remarks>
-    /// Round and Store preserve the ideal function. Anchoring at a control avoids treating complementary weights
-    /// independently, especially for nearly equal controls. The alternative graph supplies no runtime error bound.
-    /// This optional contraction takes constant time and space and never changes source-domain admission.
+    ///     Round and Store preserve the ideal function. Anchoring at a control avoids treating complementary weights
+    ///     independently, especially for nearly equal controls. The alternative graph supplies no runtime error bound.
+    ///     This optional contraction takes constant time and space and never changes source-domain admission.
     /// </remarks>
     private static Node Correlate(Node original, Node equivalent)
     {
@@ -200,7 +243,9 @@ internal static class SceneGranny2CurveTaylor
         norm = Round(norm.Add(Round(blended[3].Multiply(blended[3]), precision)), precision);
         var factor = Round(Round(Node.Constant(3).Subtract(norm), precision).Multiply(Node.Constant(.5)), precision);
         for (var lane = 0; lane < 4; lane++)
+        {
             stored[lane] = Store(Round(factor.Multiply(stored[lane]), precision), precision);
+        }
     }
 
     /// <summary>Divides the reference and derivatives by one actual positive native constant before charging division.</summary>
@@ -213,7 +258,10 @@ internal static class SceneGranny2CurveTaylor
     private static Node Divide(Node value, double divisor, SceneGranny2Precision precision)
     {
         if (!(divisor > 0) || !double.IsFinite(divisor))
+        {
             throw new ArithmeticException("Granny 2 source requires a positive finite knot divisor.");
+        }
+
         var denominator = Bound.Exact(divisor);
         return Round(new Node(value.Value / denominator, value.First / denominator, value.Second / denominator,
             (Bound.Exact(value.Error) / denominator).High), precision);

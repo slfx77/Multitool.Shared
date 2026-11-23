@@ -265,7 +265,11 @@ public sealed class SceneSampleTests
             normals.Evaluate(pose, normal, token);
         }
 
-        for (var index = 0; index < 32; index++) evaluator.EvaluateClip(sample, 0, index % 3, token);
+        for (var index = 0; index < 32; index++)
+        {
+            evaluator.EvaluateClip(sample, 0, index % 3, token);
+        }
+
         var directBefore = GC.GetAllocatedBytesForCurrentThread();
         for (var index = 0; index < 100; index++)
         {
@@ -275,7 +279,11 @@ public sealed class SceneSampleTests
 
         var directBytes = GC.GetAllocatedBytesForCurrentThread() - directBefore;
         var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var index = 0; index < 100; index++) evaluator.EvaluateClip(sample, 0, index % 3, token);
+        for (var index = 0; index < 100; index++)
+        {
+            evaluator.EvaluateClip(sample, 0, index % 3, token);
+        }
+
         Assert.Equal(directBytes, GC.GetAllocatedBytesForCurrentThread() - before);
         Assert.Equal(132, sample.Revision);
         Assert.Equal(sample.Pose.Version, sample.Normals.PoseVersion);

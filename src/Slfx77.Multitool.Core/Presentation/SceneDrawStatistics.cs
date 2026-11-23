@@ -5,7 +5,10 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>What one scene of a document draws at rest: its placed mesh nodes, their triangles and the distinct textures.</summary>
-/// <param name="Nodes">The shown nodes reachable from the scene's roots that place a mesh; a mesh placed twice counts twice.</param>
+/// <param name="Nodes">
+///     The shown nodes reachable from the scene's roots that place a mesh; a mesh placed twice counts
+///     twice.
+/// </param>
 /// <param name="Triangles">The triangles of those nodes' primitives, counted once per placing node.</param>
 /// <param name="Textures">The distinct image indices bound by the materials of those primitives, in any slot or layer.</param>
 /// <remarks>
@@ -46,18 +49,38 @@ public sealed record SceneDrawStatistics(long Nodes, long Triangles, int Texture
         while (pending.TryPop(out var index))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if ((uint)index >= (uint)nodes.Count || visited[index]) continue;
+            if ((uint)index >= (uint)nodes.Count || visited[index])
+            {
+                continue;
+            }
+
             visited[index] = true;
             var node = nodes[index];
-            if (!ShownAtRest(node)) continue;
-            foreach (var child in node.Children) pending.Push(child);
-            if (node.MeshIndex is not { } mesh || (uint)mesh >= (uint)document.Meshes.Count) continue;
+            if (!ShownAtRest(node))
+            {
+                continue;
+            }
+
+            foreach (var child in node.Children)
+            {
+                pending.Push(child);
+            }
+
+            if (node.MeshIndex is not { } mesh || (uint)mesh >= (uint)document.Meshes.Count)
+            {
+                continue;
+            }
+
             placed++;
             foreach (var primitive in document.Meshes[mesh].Primitives)
             {
                 triangles += primitive.Indices.Count / 3;
                 if (primitive.MaterialIndex is not { } material || (uint)material >= (uint)collected.Length ||
-                    collected[material]) continue;
+                    collected[material])
+                {
+                    continue;
+                }
+
                 collected[material] = true;
                 CollectImages(document.Materials[material], images);
             }
@@ -88,6 +111,9 @@ public sealed record SceneDrawStatistics(long Nodes, long Triangles, int Texture
         images.UnionWith(slots.OfType<SceneTextureBinding>().Select(static binding => binding.ImageIndex));
         images.UnionWith(material.Layers.Select(static layer => layer.Binding.ImageIndex));
         if (material.Source?.LayerStack is { } stack)
-            images.UnionWith(SceneMaterialLayerStackValidation.Bindings(stack).Select(static binding => binding.ImageIndex));
+        {
+            images.UnionWith(SceneMaterialLayerStackValidation.Bindings(stack)
+                .Select(static binding => binding.ImageIndex));
+        }
     }
 }

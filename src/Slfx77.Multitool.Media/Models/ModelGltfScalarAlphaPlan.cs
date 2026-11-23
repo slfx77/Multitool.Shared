@@ -18,7 +18,11 @@ internal sealed class ModelGltfScalarAlphaPlan
         ArgumentOutOfRangeException.ThrowIfNegative(sourceLayerIndex);
         ArgumentNullException.ThrowIfNull(sourceLayer);
         if (sourceLayer.Role != SceneTextureLayerRole.Specular || !Enum.IsDefined(sourceLayer.Swizzle.Alpha))
-            throw new ArgumentException("Scalar alpha preparation requires a declared specular channel.", nameof(sourceLayer));
+        {
+            throw new ArgumentException("Scalar alpha preparation requires a declared specular channel.",
+                nameof(sourceLayer));
+        }
+
         MaterialIndex = materialIndex;
         SourceLayerIndex = sourceLayerIndex;
         SourceLayer = sourceLayer;

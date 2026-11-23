@@ -11,7 +11,11 @@ internal sealed partial class MfComApartment : IDisposable
     internal MfComApartment()
     {
         var result = CoInitializeEx(0, 0);
-        if (result == unchecked((int)0x80010106)) return;
+        if (result == unchecked((int)0x80010106))
+        {
+            return;
+        }
+
         Marshal.ThrowExceptionForHR(result);
         _initialized = true;
     }
@@ -19,7 +23,11 @@ internal sealed partial class MfComApartment : IDisposable
     /// <summary>Balances only a successful initialization, on the same thread and before any await.</summary>
     public void Dispose()
     {
-        if (!_initialized) return;
+        if (!_initialized)
+        {
+            return;
+        }
+
         _initialized = false;
         CoUninitialize();
     }

@@ -57,7 +57,11 @@ internal sealed class SplitterNameBinding : IDisposable
     /// </remarks>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         if (_target.TryGetTarget(out var target))
         {
@@ -89,11 +93,23 @@ internal sealed class SplitterNameBinding : IDisposable
     /// <exception cref="InvalidOperationException">The dispatcher rejects reconciliation for an active helper.</exception>
     private void QueueRefresh()
     {
-        if (!_loaded || _queued) return;
+        if (!_loaded || _queued)
+        {
+            return;
+        }
+
         _queued = true;
-        if (_dispatcher.TryEnqueue(DispatcherQueuePriority.Low, RunQueuedRefresh)) return;
+        if (_dispatcher.TryEnqueue(DispatcherQueuePriority.Low, RunQueuedRefresh))
+        {
+            return;
+        }
+
         _queued = false;
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         throw new InvalidOperationException("The splitter dispatcher rejected deferred name reconciliation.");
     }
 
@@ -104,11 +120,23 @@ internal sealed class SplitterNameBinding : IDisposable
         _queued = false;
         // A retained managed element can outlive its native binding infrastructure during window teardown.
         // Loading events provide this gate without querying the disconnected native object.
-        if (!_loaded) return;
-        if (!_target.TryGetTarget(out var target)) return;
+        if (!_loaded)
+        {
+            return;
+        }
+
+        if (!_target.TryGetTarget(out var target))
+        {
+            return;
+        }
+
         if (_disposed)
         {
-            if (OwnsCurrentBinding()) target.ClearValue(AutomationProperties.NameProperty);
+            if (OwnsCurrentBinding())
+            {
+                target.ClearValue(AutomationProperties.NameProperty);
+            }
+
             _binding = null;
             DetachLoadingObservers();
             return;
@@ -124,21 +152,37 @@ internal sealed class SplitterNameBinding : IDisposable
     /// </remarks>
     private void Refresh()
     {
-        if (_disposed || !_loaded || _updating || !_target.TryGetTarget(out var target)) return;
+        if (_disposed || !_loaded || _updating || !_target.TryGetTarget(out var target))
+        {
+            return;
+        }
+
         _updating = true;
         try
         {
             var owned = OwnsCurrentBinding();
             if (HasStyleName(target.Style))
             {
-                if (owned) target.ClearValue(AutomationProperties.NameProperty);
+                if (owned)
+                {
+                    target.ClearValue(AutomationProperties.NameProperty);
+                }
+
                 return;
             }
 
             if (!owned && target.ReadLocalValue(AutomationProperties.NameProperty) !=
-                DependencyProperty.UnsetValue) return;
+                DependencyProperty.UnsetValue)
+            {
+                return;
+            }
+
             var text = SplitterPresentation.GetLocalizedName(target);
-            if (owned && string.Equals(_binding!.Source as string, text, StringComparison.Ordinal)) return;
+            if (owned && string.Equals(_binding!.Source as string, text, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             var previous = _binding;
             _binding = new Binding { Source = text, Mode = BindingMode.OneWay };
             try
@@ -147,7 +191,11 @@ internal sealed class SplitterNameBinding : IDisposable
             }
             catch
             {
-                if (!OwnsCurrentBinding()) _binding = previous;
+                if (!OwnsCurrentBinding())
+                {
+                    _binding = previous;
+                }
+
                 throw;
             }
         }
@@ -164,9 +212,14 @@ internal sealed class SplitterNameBinding : IDisposable
     {
         for (var current = style; current is not null; current = current.BasedOn)
         for (var index = current.Setters.Count - 1; index >= 0; index--)
+        {
             if (current.Setters[index] is Setter setter && setter.Property == AutomationProperties.NameProperty)
+            {
                 return setter.Value is not string text ||
                        !string.Equals(text, ToolkitDefaultName, StringComparison.Ordinal);
+            }
+        }
+
         return false;
     }
 
@@ -199,7 +252,11 @@ internal sealed class SplitterNameBinding : IDisposable
     private void DetachLoadingObservers()
     {
         _loaded = false;
-        if (!_target.TryGetTarget(out var target)) return;
+        if (!_target.TryGetTarget(out var target))
+        {
+            return;
+        }
+
         target.Loaded -= OnLoaded;
         target.Unloaded -= OnUnloaded;
     }

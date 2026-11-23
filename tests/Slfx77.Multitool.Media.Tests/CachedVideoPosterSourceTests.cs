@@ -138,7 +138,11 @@ public sealed class CachedVideoPosterSourceTests
         {
             var completed = await Task.WhenAny(started.Task, operation).WaitAsync(
                 TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-            if (ReferenceEquals(completed, operation)) await operation;
+            if (ReferenceEquals(completed, operation))
+            {
+                await operation;
+            }
+
             Assert.True(started.Task.IsCompletedSuccessfully);
             await session.ReplaceAsync(new FolderAssetSource(Path.GetDirectoryName(fixture.InputPath)!),
                 TestContext.Current.CancellationToken);
@@ -305,8 +309,15 @@ public sealed class CachedVideoPosterSourceTests
         Assert.True(decoded);
         Assert.True(cancellation.IsCancellationRequested);
         Assert.Equal(cancellation.Token, failure.CancellationToken);
-        if (cleanupFails) Assert.Same(cleanup, failure.InnerException);
-        else Assert.Null(failure.InnerException);
+        if (cleanupFails)
+        {
+            Assert.Same(cleanup, failure.InnerException);
+        }
+        else
+        {
+            Assert.Null(failure.InnerException);
+        }
+
         Assert.True(input.Disposed);
         Assert.False(source.Disposed);
         Assert.NotNull(snapshot);

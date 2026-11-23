@@ -14,35 +14,35 @@ namespace Slfx77.Multitool.WinUI.Operations;
 
 /// <summary>Presents application-owned export counts without owning execution, cancellation, inputs or results.</summary>
 /// <remarks>
-/// Begin, Complete, Clear and Dispose run on the controls' UI thread. Report may run on worker threads.
-/// A display revision is not a job owner: callers retain their scheduler, cancellation and complete resource drain.
-/// Pending progress occupies one replaceable slot; stale and out-of-order updates cannot revive or regress a display.
+///     Begin, Complete, Clear and Dispose run on the controls' UI thread. Report may run on worker threads.
+///     A display revision is not a job owner: callers retain their scheduler, cancellation and complete resource drain.
+///     Pending progress occupies one replaceable slot; stale and out-of-order updates cannot revive or regress a display.
 /// </remarks>
 public sealed class NativeExportJobStatus : IDisposable
 {
-    private readonly ProgressBar _progress;
-    private readonly TextBlock _status;
     private readonly Button? _cancel;
-    private readonly LocalizationController _localization;
     private readonly DispatcherQueue _dispatcher;
     private readonly object _gate = new();
-    private long _revision;
-    private int _plannedCount;
-    private int _confirmedCount;
-    private int _writtenCount;
-    private double _progressMaximum;
-    private double _pendingValue;
-    private bool _terminal;
-    private bool _disposed;
-    private bool _retiring;
-    private bool _progressRetired;
+    private readonly LocalizationController _localization;
+    private readonly ProgressBar _progress;
+    private readonly TextBlock _status;
     private bool _cancelRetired;
     private bool _captionRetired;
-    private bool _dispatchQueued;
-    private ExportProgressSummary? _pending;
-    private Action<Exception>? _reportFailure;
-    private Func<ExportProgressSummary, DocumentText>? _progressText;
+    private int _confirmedCount;
     private Func<DocumentText, Func<IStringCatalog, bool, string>>? _createRenderer;
+    private bool _dispatchQueued;
+    private bool _disposed;
+    private ExportProgressSummary? _pending;
+    private double _pendingValue;
+    private int _plannedCount;
+    private double _progressMaximum;
+    private bool _progressRetired;
+    private Func<ExportProgressSummary, DocumentText>? _progressText;
+    private Action<Exception>? _reportFailure;
+    private bool _retiring;
+    private long _revision;
+    private bool _terminal;
+    private int _writtenCount;
 
     /// <summary>Borrows native controls and the window's existing display localization owner.</summary>
     /// <param name="progress">The retained determinate progress bar.</param>
@@ -65,21 +65,37 @@ public sealed class NativeExportJobStatus : IDisposable
         VerifyAccess();
     }
 
+    /// <summary>Retires borrowed display mutations and caption ownership only; callers still own and drain all work.</summary>
+    /// <remarks>
+    ///     Admission closes before native cleanup. Each retirement is attempted independently; a later Dispose
+    ///     retries only failed steps, while recursive disposal returns to the active caller. A single native failure retains
+    ///     its original type and stack; multiple failures are retained together. The window localization owner retains
+    ///     its existing property observer until window shutdown.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Disposal occurs outside the owning UI thread.</exception>
+    /// <exception cref="AggregateException">Several independent native retirements failed.</exception>
+    public void Dispose()
+    {
+        DisposeCore();
+    }
+
     /// <summary>Starts only a new display using Shared's localized preparing, progress and terminal captions.</summary>
     /// <param name="plannedCount">The captured number of input occurrences, not output textures or samples.</param>
     /// <param name="reportFailure">Retains this display's original native failures on the UI thread; should not throw.</param>
     /// <returns>The display revision passed back with progress and completion.</returns>
     /// <remarks>
-    /// The observer never changes job ownership. If it throws, both the original native failure and the observer
-    /// failure are reported through <see cref="Trace.TraceError(string, object[])"/> instead of silently dropping either.
+    ///     The observer never changes job ownership. If it throws, both the original native failure and the observer
+    ///     failure are reported through <see cref="Trace.TraceError(string, object[])" /> instead of silently dropping either.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The planned count is negative.</exception>
     /// <exception cref="ArgumentNullException">The failure observer is null.</exception>
     /// <exception cref="ObjectDisposedException">The borrowed display has retired.</exception>
     /// <exception cref="InvalidOperationException">Admission occurs outside the owning UI thread.</exception>
     /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
-    public long Begin(int plannedCount, Action<Exception> reportFailure) =>
-        Begin(plannedCount, reportFailure, null, null, null);
+    public long Begin(int plannedCount, Action<Exception> reportFailure)
+    {
+        return Begin(plannedCount, reportFailure, null, null, null);
+    }
 
     /// <summary>Starts a non-owning display with captured captions and a scale independent of occurrence counts.</summary>
     /// <param name="plannedCount">The original input occurrences, including known skipped entries.</param>
@@ -95,8 +111,10 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <exception cref="InvalidOperationException">Admission occurs outside the owning UI thread.</exception>
     /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
     public long Begin(int plannedCount, Action<Exception> reportFailure, double progressMaximum,
-        Func<int, DocumentText>? preparing, Func<ExportProgressSummary, DocumentText>? progress) =>
-        Begin(plannedCount, reportFailure, preparing, progress, null, progressMaximum);
+        Func<int, DocumentText>? preparing, Func<ExportProgressSummary, DocumentText>? progress)
+    {
+        return Begin(plannedCount, reportFailure, preparing, progress, null, progressMaximum);
+    }
 
     /// <summary>Starts the existing semantic display using a caller's captured application catalog policy.</summary>
     /// <param name="plannedCount">The original input occurrences.</param>
@@ -114,8 +132,10 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
     public long Begin(int plannedCount, Action<Exception> reportFailure, double progressMaximum,
         Func<int, DocumentText>? preparing, Func<ExportProgressSummary, DocumentText>? progress,
-        Func<DocumentText, Func<IStringCatalog, bool, string>>? createRenderer) =>
-        Begin(plannedCount, reportFailure, preparing, progress, createRenderer, progressMaximum);
+        Func<DocumentText, Func<IStringCatalog, bool, string>>? createRenderer)
+    {
+        return Begin(plannedCount, reportFailure, preparing, progress, createRenderer, progressMaximum);
+    }
 
     /// <summary>Reuses the existing typed presenter's captured caption factories and renderer without owning its job.</summary>
     /// <param name="plannedCount">The original plan length.</param>
@@ -138,6 +158,7 @@ public sealed class NativeExportJobStatus : IDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(progressMaximum));
         }
+
         long revision;
         lock (_gate)
         {
@@ -154,26 +175,33 @@ public sealed class NativeExportJobStatus : IDisposable
             _progressText = progress;
             _createRenderer = createRenderer;
         }
-        if (!Apply(revision, () => _progress.Maximum = maximum, reportFailure, progressOnly: true))
+
+        if (!Apply(revision, () => _progress.Maximum = maximum, reportFailure, true))
         {
             return revision;
         }
-        if (!Apply(revision, () => _progress.Value = 0, reportFailure, progressOnly: true))
+
+        if (!Apply(revision, () => _progress.Value = 0, reportFailure, true))
         {
             return revision;
         }
-        if (!Apply(revision, () => _progress.Visibility = Visibility.Visible, reportFailure, progressOnly: true))
+
+        if (!Apply(revision, () => _progress.Visibility = Visibility.Visible, reportFailure, true))
         {
             return revision;
         }
+
         if (_cancel is not null &&
-            !Apply(revision, () => _cancel.Visibility = Visibility.Visible, reportFailure, progressOnly: true))
+            !Apply(revision, () => _cancel.Visibility = Visibility.Visible, reportFailure, true))
         {
             return revision;
         }
+
         Apply(revision, () => Bind(revision,
-            preparing is null ? DocumentText.Resource("Operation.Export.Preparing", plannedCount) : preparing(plannedCount),
-            createRenderer, progressOnly: true), reportFailure, progressOnly: true);
+            preparing is null
+                ? DocumentText.Resource("Operation.Export.Preparing", plannedCount)
+                : preparing(plannedCount),
+            createRenderer, true), reportFailure, true);
         return revision;
     }
 
@@ -181,17 +209,24 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <param name="revision">The original display revision; cleared or completed revisions are ignored.</param>
     /// <param name="confirmedCount">The cumulative number of completed occurrence callbacks.</param>
     /// <exception cref="ArgumentOutOfRangeException">An active display's count lies outside its captured plan.</exception>
-    public void Report(long revision, int confirmedCount) => Report(revision, confirmedCount, 0);
+    public void Report(long revision, int confirmedCount)
+    {
+        Report(revision, confirmedCount, 0);
+    }
 
     /// <summary>Coalesces one explicit bar value atomically with the original processed-occurrence counts.</summary>
     /// <param name="revision">The original display revision; cleared and completed displays ignore reports.</param>
     /// <param name="confirmedCount">The cumulative processed occurrences within the captured plan.</param>
     /// <param name="progressValue">A finite value within the maximum captured by Begin.</param>
-    /// <remarks>Lower occurrence counts are ignored. Equal counts may have a lower value when a format changes its total.
-    /// No percentage high-water mark is invented, and reporting never owns processing or cancellation.</remarks>
+    /// <remarks>
+    ///     Lower occurrence counts are ignored. Equal counts may have a lower value when a format changes its total.
+    ///     No percentage high-water mark is invented, and reporting never owns processing or cancellation.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">An active count or explicit value is outside its captured bounds.</exception>
-    public void Report(long revision, int confirmedCount, double progressValue) =>
+    public void Report(long revision, int confirmedCount, double progressValue)
+    {
         ReportCore(revision, confirmedCount, 0, progressValue);
+    }
 
     /// <summary>Coalesces a growing discovered plan and its explicit value without replacing the caller's display or job.</summary>
     /// <param name="revision">The original display revision.</param>
@@ -200,15 +235,19 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <param name="progressValue">A finite value within Begin's independent maximum; it may decrease as the plan grows.</param>
     /// <remarks>Only presentation totals grow. No input, output plan, worker, scheduler or cancellation ownership changes.</remarks>
     /// <exception cref="ArgumentOutOfRangeException">An active plan, count or explicit value is outside its bounds.</exception>
-    public void Report(long revision, int plannedCount, int confirmedCount, double progressValue) =>
+    public void Report(long revision, int plannedCount, int confirmedCount, double progressValue)
+    {
         ReportCore(revision, confirmedCount, 0, progressValue, plannedCount);
+    }
 
     /// <summary>Preserves the typed presenter's written-count caption policy before coalescing native progress.</summary>
     /// <param name="revision">The original display revision.</param>
     /// <param name="confirmedCount">Confirmed input occurrences.</param>
     /// <param name="writtenCount">Confirmed occurrences classified as written, never a count of child outputs.</param>
-    internal void Report(long revision, int confirmedCount, int writtenCount) =>
+    internal void Report(long revision, int confirmedCount, int writtenCount)
+    {
         ReportCore(revision, confirmedCount, writtenCount, null);
+    }
 
     /// <summary>Retains counts and their optional independent value in the existing single pending slot.</summary>
     /// <param name="revision">The admitted display identity.</param>
@@ -225,6 +264,7 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 return;
             }
+
             var planned = plannedCount ?? _plannedCount;
             ArgumentOutOfRangeException.ThrowIfNegative(planned);
             ValidateCounts(planned, confirmedCount, writtenCount);
@@ -232,11 +272,13 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 throw new ArgumentOutOfRangeException(nameof(progressValue));
             }
+
             if ((plannedCount.HasValue && planned < _plannedCount) ||
                 (progressValue.HasValue && confirmedCount < _confirmedCount))
             {
                 return;
             }
+
             _plannedCount = planned;
             _confirmedCount = Math.Max(_confirmedCount, confirmedCount);
             _writtenCount = Math.Max(_writtenCount, writtenCount);
@@ -246,12 +288,15 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 return;
             }
+
             _dispatchQueued = true;
         }
+
         if (_dispatcher.TryEnqueue(FlushProgress))
         {
             return;
         }
+
         lock (_gate)
         {
             // As in the existing presenter, a closed native queue cannot publish progress.
@@ -272,16 +317,21 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">An active display's counts or outcome are invalid.</exception>
     /// <exception cref="InvalidOperationException">Completion occurs outside the owning UI thread.</exception>
     public void Complete(long revision, int confirmedCount, int writtenCount, OperationJobOutcome outcome,
-        string? error = null) => Complete(revision, confirmedCount, writtenCount, outcome, error, null, null);
+        string? error = null)
+    {
+        Complete(revision, confirmedCount, writtenCount, outcome, error, null, null);
+    }
 
     /// <summary>Freezes an explicit neutral terminal caption without classifying processed occurrences as written files.</summary>
     /// <param name="revision">The original display revision.</param>
     /// <param name="confirmedCount">Processed occurrences, including known skipped entries.</param>
     /// <param name="outcome">The caller's unchanged completed, canceled or faulted outcome.</param>
     /// <param name="terminal">Captured immutable caption data resolved through Begin's catalog policy, Shared by default.</param>
-    /// <remarks>Fences presentation at the caller's existing terminal-display boundary without asserting that input cleanup
-    /// has completed. The caller retains its job until all work and cleanup drain. The bar collapses as before;
-    /// its historical terminal value may be restored independently.</remarks>
+    /// <remarks>
+    ///     Fences presentation at the caller's existing terminal-display boundary without asserting that input cleanup
+    ///     has completed. The caller retains its job until all work and cleanup drain. The bar collapses as before;
+    ///     its historical terminal value may be restored independently.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The captured caption is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An active count or outcome is invalid.</exception>
     /// <exception cref="InvalidOperationException">Completion occurs outside the owning UI thread.</exception>
@@ -293,11 +343,17 @@ public sealed class NativeExportJobStatus : IDisposable
 
     /// <summary>Freezes a growing-plan caption with the actual terminal count, independently of progress high-water marks.</summary>
     /// <param name="revision">The original display revision.</param>
-    /// <param name="confirmedCount">Actual processed occurrences after terminal replay; this may be lower on interrupted retries.</param>
+    /// <param name="confirmedCount">
+    ///     Actual processed occurrences after terminal replay; this may be lower on interrupted
+    ///     retries.
+    /// </param>
     /// <param name="outcome">The caller's original terminal outcome.</param>
     /// <param name="terminal">Captured caption data resolved through Begin's existing catalog policy.</param>
     /// <param name="plannedCount">The final discovered plan, including rows whose progress callbacks never ran.</param>
-    /// <remarks>The caller retains processing and cleanup ownership. Terminal counts do not recompute its historical percentage.</remarks>
+    /// <remarks>
+    ///     The caller retains processing and cleanup ownership. Terminal counts do not recompute its historical
+    ///     percentage.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The caption is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An active plan, terminal count or outcome is invalid.</exception>
     /// <exception cref="InvalidOperationException">Completion occurs outside the owning UI thread.</exception>
@@ -330,6 +386,7 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 return;
             }
+
             var finalPlan = plannedCount ?? _plannedCount;
             ArgumentOutOfRangeException.ThrowIfNegative(finalPlan);
             ValidateCounts(finalPlan, confirmedCount, writtenCount);
@@ -337,10 +394,13 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 throw new ArgumentOutOfRangeException(nameof(plannedCount));
             }
-            if (outcome is not (OperationJobOutcome.Completed or OperationJobOutcome.Canceled or OperationJobOutcome.Faulted))
+
+            if (outcome is not (OperationJobOutcome.Completed or OperationJobOutcome.Canceled
+                or OperationJobOutcome.Faulted))
             {
                 throw new ArgumentOutOfRangeException(nameof(outcome));
             }
+
             _terminal = true;
             _pending = null;
             _pendingValue = 0;
@@ -352,25 +412,32 @@ public sealed class NativeExportJobStatus : IDisposable
             _progressText = null;
             _createRenderer = null;
         }
+
         if (!Apply(revision, () => _progress.Visibility = Visibility.Collapsed, reportFailure!))
         {
             return;
         }
+
         if (_cancel is not null &&
             !Apply(revision, () => _cancel.Visibility = Visibility.Collapsed, reportFailure!))
         {
             return;
         }
+
         Apply(revision, () =>
         {
             var written = countWritten?.Invoke() ?? writtenCount;
             ValidateCounts(planned, confirmedCount, written);
-            var text = terminal is not null ? terminal() : outcome switch
-            {
-                OperationJobOutcome.Faulted => DocumentText.Resource("Operation.Export.Failed", written, planned, error ?? ""),
-                OperationJobOutcome.Canceled => DocumentText.Resource("Operation.Export.Canceled", written, planned),
-                _ => DocumentText.Resource("Operation.Export.Completed", written, planned)
-            };
+            var text = terminal is not null
+                ? terminal()
+                : outcome switch
+                {
+                    OperationJobOutcome.Faulted => DocumentText.Resource("Operation.Export.Failed", written, planned,
+                        error ?? ""),
+                    OperationJobOutcome.Canceled =>
+                        DocumentText.Resource("Operation.Export.Canceled", written, planned),
+                    _ => DocumentText.Resource("Operation.Export.Completed", written, planned)
+                };
             Bind(revision, text, renderer);
         }, reportFailure!);
     }
@@ -379,16 +446,10 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <exception cref="InvalidOperationException">Clearing occurs outside the owning UI thread.</exception>
     /// <exception cref="OverflowException">Display revisions are exhausted.</exception>
     /// <exception cref="AggregateException">One or more native controls failed to clear.</exception>
-    public void Clear() => ClearCore();
-
-    /// <summary>Retires borrowed display mutations and caption ownership only; callers still own and drain all work.</summary>
-    /// <remarks>Admission closes before native cleanup. Each retirement is attempted independently; a later Dispose
-    /// retries only failed steps, while recursive disposal returns to the active caller. A single native failure retains
-    /// its original type and stack; multiple failures are retained together. The window localization owner retains
-    /// its existing property observer until window shutdown.</remarks>
-    /// <exception cref="InvalidOperationException">Disposal occurs outside the owning UI thread.</exception>
-    /// <exception cref="AggregateException">Several independent native retirements failed.</exception>
-    public void Dispose() => DisposeCore();
+    public void Clear()
+    {
+        ClearCore();
+    }
 
     /// <summary>Consumes one replaceable progress slot on its original UI context.</summary>
     private void FlushProgress()
@@ -410,20 +471,23 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 return;
             }
+
             revision = _revision;
             failure = _reportFailure;
             progress = _progressText;
             renderer = _createRenderer;
         }
-        if (!Apply(revision, () => _progress.Value = progressValue, failure!, progressOnly: true))
+
+        if (!Apply(revision, () => _progress.Value = progressValue, failure!, true))
         {
             return;
         }
+
         if (IsProgressCurrent(revision))
         {
             Apply(revision, () => Bind(revision, progress is null
                 ? DocumentText.Resource("Operation.Export.Progress", summary.ConfirmedCount, summary.PlannedCount)
-                : progress(summary), renderer, progressOnly: true), failure!, progressOnly: true);
+                : progress(summary), renderer, true), failure!, true);
         }
     }
 
@@ -439,6 +503,7 @@ public sealed class NativeExportJobStatus : IDisposable
         {
             return;
         }
+
         ArgumentNullException.ThrowIfNull(text);
         var render = createRenderer?.Invoke(text);
         var language = _localization.Language;
@@ -462,6 +527,7 @@ public sealed class NativeExportJobStatus : IDisposable
         {
             return false;
         }
+
         try
         {
             mutation();
@@ -469,8 +535,15 @@ public sealed class NativeExportJobStatus : IDisposable
         }
         catch (Exception error)
         {
-            try { reportFailure(error); }
-            catch (Exception observerError) { Trace.TraceError("Export display failure: {0}; observer failure: {1}", error, observerError); }
+            try
+            {
+                reportFailure(error);
+            }
+            catch (Exception observerError)
+            {
+                Trace.TraceError("Export display failure: {0}; observer failure: {1}", error, observerError);
+            }
+
             return false;
         }
     }
@@ -486,6 +559,7 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 return;
             }
+
             revision = checked(_revision + 1);
             _revision = revision;
             _terminal = true;
@@ -495,12 +569,14 @@ public sealed class NativeExportJobStatus : IDisposable
             _progressText = null;
             _createRenderer = null;
         }
+
         List<Exception> failures = [];
         ClearProperty(revision, () => _progress.Visibility = Visibility.Collapsed, failures);
         if (_cancel is not null)
         {
             ClearProperty(revision, () => _cancel.Visibility = Visibility.Collapsed, failures);
         }
+
         ClearProperty(revision, () => _progress.Value = 0, failures);
         ClearProperty(revision, () => _progress.Maximum = 1, failures);
         ClearProperty(revision, () => _localization.SetRaw(_status, TextBlock.TextProperty, ""), failures);
@@ -522,6 +598,7 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 return;
             }
+
             _disposed = true;
             _terminal = true;
             _pending = null;
@@ -531,6 +608,7 @@ public sealed class NativeExportJobStatus : IDisposable
             _createRenderer = null;
             _retiring = true;
         }
+
         try
         {
             RetireProperty(ref _progressRetired, () => _progress.Visibility = Visibility.Collapsed, failures);
@@ -538,6 +616,7 @@ public sealed class NativeExportJobStatus : IDisposable
             {
                 RetireProperty(ref _cancelRetired, () => _cancel.Visibility = Visibility.Collapsed, failures);
             }
+
             RetireProperty(ref _captionRetired,
                 () => _localization.SetRaw(_status, TextBlock.TextProperty, _status.Text), failures);
         }
@@ -548,13 +627,15 @@ public sealed class NativeExportJobStatus : IDisposable
                 _retiring = false;
             }
         }
+
         if (failures.Count > 0)
         {
-            Exception failure = failures[0];
+            var failure = failures[0];
             if (failures.Count > 1)
             {
                 failure = new AggregateException("Export presentation could not be retired.", failures);
             }
+
             ExceptionDispatchInfo.Capture(failure).Throw();
         }
     }
@@ -569,6 +650,7 @@ public sealed class NativeExportJobStatus : IDisposable
         {
             return;
         }
+
         try
         {
             mutation();
@@ -593,8 +675,15 @@ public sealed class NativeExportJobStatus : IDisposable
                 return;
             }
         }
-        try { mutation(); }
-        catch (Exception error) { failures.Add(error); }
+
+        try
+        {
+            mutation();
+        }
+        catch (Exception error)
+        {
+            failures.Add(error);
+        }
     }
 
     /// <summary>Checks only display identity; it never inspects or cancels application work.</summary>
@@ -602,7 +691,10 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <returns>Whether the display still owns native mutation.</returns>
     private bool IsCurrent(long revision)
     {
-        lock (_gate) { return !_disposed && revision == _revision; }
+        lock (_gate)
+        {
+            return !_disposed && revision == _revision;
+        }
     }
 
     /// <summary>Rejects progress that became terminal during a reentrant native write.</summary>
@@ -610,7 +702,10 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <returns>Whether progress still owns this display.</returns>
     private bool IsProgressCurrent(long revision)
     {
-        lock (_gate) { return !_disposed && !_terminal && revision == _revision; }
+        lock (_gate)
+        {
+            return !_disposed && !_terminal && revision == _revision;
+        }
     }
 
     /// <summary>Validates occurrence units before a display retains counts.</summary>
@@ -619,8 +714,15 @@ public sealed class NativeExportJobStatus : IDisposable
     /// <param name="written">Successful input occurrences.</param>
     private static void ValidateCounts(int planned, int confirmed, int written)
     {
-        if (confirmed < 0 || confirmed > planned) { throw new ArgumentOutOfRangeException(nameof(confirmed)); }
-        if (written < 0 || written > confirmed) { throw new ArgumentOutOfRangeException(nameof(written)); }
+        if (confirmed < 0 || confirmed > planned)
+        {
+            throw new ArgumentOutOfRangeException(nameof(confirmed));
+        }
+
+        if (written < 0 || written > confirmed)
+        {
+            throw new ArgumentOutOfRangeException(nameof(written));
+        }
     }
 
     /// <summary>Rejects native control operations on another thread.</summary>

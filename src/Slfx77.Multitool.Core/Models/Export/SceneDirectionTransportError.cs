@@ -29,16 +29,22 @@ public sealed class SceneDirectionTransportError
 
     /// <summary>Inverse-transpose normal direction, including determinant sign and normalization storage.</summary>
     public SceneDirectionAngularError Normal { get; }
+
     /// <summary>Forward tangent direction without premature normalization; null when no tangent was requested.</summary>
     public SceneDirectionAngularError? Tangent { get; }
+
     /// <summary>Forward signed cross(normal,tangent) direction; null when no tangent was requested.</summary>
     public SceneDirectionAngularError? Bitangent { get; }
+
     /// <summary>Source reciprocal infinity-condition floor after its scaled-double cofactor arithmetic.</summary>
     public double MinimumSourceReciprocalCondition { get; }
+
     /// <summary>Destination reciprocal infinity-condition floor under the named binary32 profile.</summary>
     public double MinimumDestinationReciprocalCondition { get; }
+
     /// <summary>Source document-world determinant sign, either negative one or positive one.</summary>
     public int SourceDeterminantSign { get; }
+
     /// <summary>Destination comparison-world determinant sign; ideal output reflections may change it.</summary>
     public int DestinationDeterminantSign { get; }
 }

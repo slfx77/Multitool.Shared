@@ -22,10 +22,16 @@ public sealed class ViewportKeyCommandEventArgs : EventArgs
     public ViewportKeyCommandEventArgs(ViewportKeyCommand command, VirtualKey? key, string? customCommand)
     {
         if (command == ViewportKeyCommand.None || !Enum.IsDefined(command))
+        {
             throw new ArgumentOutOfRangeException(nameof(command));
-        if ((command == ViewportKeyCommand.Custom) == string.IsNullOrWhiteSpace(customCommand))
+        }
+
+        if (command == ViewportKeyCommand.Custom == string.IsNullOrWhiteSpace(customCommand))
+        {
             throw new ArgumentException("Only a custom command carries an identifier, and it must not be blank.",
                 nameof(customCommand));
+        }
+
         Command = command;
         Key = key;
         CustomCommand = customCommand;

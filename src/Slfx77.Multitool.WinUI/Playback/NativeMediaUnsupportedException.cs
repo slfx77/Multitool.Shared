@@ -52,18 +52,25 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
     /// <summary>Records an established output-profile refusal without inventing native status or losing its original failure.</summary>
     /// <param name="profileConstraint">The exact established profile refusal, separate from missing decoder support.</param>
     /// <param name="message">The diagnostic for the refused output profile.</param>
-    /// <param name="nativeError">The unchanged contextual MF_E_INVALIDMEDIATYPE negotiation failure, or null for observed metadata.</param>
-    /// <returns>A profile refusal with native error code zero and the original inner exception/HRESULT, or null for an operational/unrelated failure.</returns>
+    /// <param name="nativeError">
+    ///     The unchanged contextual MF_E_INVALIDMEDIATYPE negotiation failure, or null for observed
+    ///     metadata.
+    /// </param>
+    /// <returns>
+    ///     A profile refusal with native error code zero and the original inner exception/HRESULT, or null for an
+    ///     operational/unrelated failure.
+    /// </returns>
     /// <exception cref="ArgumentException">The explicit profile constraint is empty or whitespace.</exception>
     public static NativeMediaUnsupportedException? FromProfileConstraint(string profileConstraint, string message,
         Exception? nativeError)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(profileConstraint);
         if (IsOperationalFailure(nativeError) ||
-            nativeError is not null && nativeError.HResult != unchecked((int)0xC00D36B4))
+            (nativeError is not null && nativeError.HResult != unchecked((int)0xC00D36B4)))
         {
             return null;
         }
+
         return new NativeMediaUnsupportedException(0, nativeError, message, profileConstraint);
     }
 
@@ -80,11 +87,19 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
     public static NativeMediaUnsupportedException? TryCreate(int nativeErrorCode, Exception? nativeError,
         string message)
     {
-        if (IsOperationalFailure(nativeError)) return null;
+        if (IsOperationalFailure(nativeError))
+        {
+            return null;
+        }
+
         var code = nativeError?.HResult;
         var unsupported =
             code is unchecked((int)0xC00D5212) or unchecked((int)0xC00D36C4) or unchecked((int)0xC00D3E98);
-        if (!unsupported && (nativeErrorCode != 4 || code == unchecked((int)0xC00D36B4))) return null;
+        if (!unsupported && (nativeErrorCode != 4 || code == unchecked((int)0xC00D36B4)))
+        {
+            return null;
+        }
+
         return new NativeMediaUnsupportedException(nativeErrorCode, nativeError, message);
     }
 
@@ -97,22 +112,32 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
     public static NativeMediaUnsupportedException? FromTrackStatus(int decoderStatus, Exception? nativeError,
         string message)
     {
-        if (decoderStatus is not 1 and not 2) throw new ArgumentOutOfRangeException(nameof(decoderStatus));
-        if (IsOperationalFailure(nativeError)) return null;
+        if (decoderStatus is not 1 and not 2)
+        {
+            throw new ArgumentOutOfRangeException(nameof(decoderStatus));
+        }
+
+        if (IsOperationalFailure(nativeError))
+        {
+            return null;
+        }
+
         return new NativeMediaUnsupportedException(4, nativeError, message);
     }
 
     /// <summary>Excludes original operational failures before considering a broader native capability signal.</summary>
     /// <param name="nativeError">The original supplied failure, without unwrapping its contextual causes.</param>
     /// <returns>True when its established type or HRESULT must prevent codec fallback.</returns>
-    /// <remarks>Windows SDK winerror.h defines failure by the sign bit and HRESULT_FACILITY with mask 0x1FFF.
-    /// A failed FACILITY_WIN32 (7) result describes an operating-system failure, not missing media support.</remarks>
+    /// <remarks>
+    ///     Windows SDK winerror.h defines failure by the sign bit and HRESULT_FACILITY with mask 0x1FFF.
+    ///     A failed FACILITY_WIN32 (7) result describes an operating-system failure, not missing media support.
+    /// </remarks>
     private static bool IsOperationalFailure(Exception? nativeError)
     {
         var code = nativeError?.HResult ?? 0;
         return nativeError is IOException or InvalidDataException or OperationCanceledException or
                    UnauthorizedAccessException or OutOfMemoryException ||
                code == unchecked((int)0x80004004) ||
-               code < 0 && ((code >> 16) & 0x1FFF) == 7;
+               (code < 0 && ((code >> 16) & 0x1FFF) == 7);
     }
 }

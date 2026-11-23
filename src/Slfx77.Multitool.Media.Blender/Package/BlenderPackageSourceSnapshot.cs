@@ -36,7 +36,11 @@ internal static class BlenderPackageSourceSnapshot
         /// <summary>Checks names/counts before output creation; a smaller byte limit supplies a bounded test seam.</summary>
         internal Budget(IEnumerable<string> paths, CancellationToken token, long maximumBytes = MaximumBytes)
         {
-            if (maximumBytes is < 1 or > MaximumBytes) throw new ArgumentOutOfRangeException(nameof(maximumBytes));
+            if (maximumBytes is < 1 or > MaximumBytes)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maximumBytes));
+            }
+
             _maximumBytes = maximumBytes;
             long indexBytes = 128;
             var identities = new HashSet<string>(StringComparer.Ordinal);
@@ -45,11 +49,16 @@ internal static class BlenderPackageSourceSnapshot
                 token.ThrowIfCancellationRequested();
                 if (string.IsNullOrEmpty(path) || path.Length > 1024 || !identities.Add(path) ||
                     identities.Count > MaximumEntries)
+                {
                     throw new NotSupportedException("Source carrier member names/counts exceed their bounded domain.");
+                }
+
                 // Worst-case JSON UTF-16 escaping plus fixed entry metadata, before any Text chunk names exist.
                 indexBytes += (long)path.Length * 6 + 182;
                 if (indexBytes > MaximumJsonBytes)
+                {
                     throw new NotSupportedException("Source carrier member index exceeds 4 MiB.");
+                }
             }
 
             _indexBaseBytes = indexBytes;
@@ -68,8 +77,11 @@ internal static class BlenderPackageSourceSnapshot
                               (oldLength + ChunkBytes - 1) / ChunkBytes;
             if (count > _maximumBytes - _bytes || addedChunks > MaximumChunks - _chunks ||
                 _indexBaseBytes + (_chunks + addedChunks) * 48 > MaximumJsonBytes)
+            {
                 throw new NotSupportedException(
                     "Source carrier package exceeds its aggregate byte, chunk or index allowance.");
+            }
+
             _bytes += count;
             _chunks += addedChunks;
         }
@@ -86,11 +98,14 @@ internal static class BlenderPackageSourceSnapshot
 
             /// <summary>Reports that this write-only adapter does not support reading.</summary>
             public override bool CanRead => false;
+
             /// <summary>Reports that this adapter cannot reposition the borrowed destination.</summary>
             public override bool CanSeek => false;
+
             /// <summary>Reports whether the adapter is open and its borrowed destination reports write support.</summary>
             /// <remarks>This capability check does not test the remaining byte allowance or cancellation.</remarks>
             public override bool CanWrite => !_disposed && destination.CanWrite;
+
             /// <summary>Rejects length queries rather than exposing the adapter's charged byte count.</summary>
             /// <exception cref="NotSupportedException">Always thrown.</exception>
             public override long Length => throw new NotSupportedException();
@@ -114,7 +129,10 @@ internal static class BlenderPackageSourceSnapshot
                 ObjectDisposedException.ThrowIf(_disposed, this);
                 token.ThrowIfCancellationRequested();
                 if (count > maximumEntryBytes - _length)
+                {
                     throw new NotSupportedException("Source carrier member exceeds its byte allowance.");
+                }
+
                 owner.Charge(_length, count);
                 _length += count;
             }
@@ -141,8 +159,10 @@ internal static class BlenderPackageSourceSnapshot
             /// <param name="buffer">Source bytes that must remain valid until the returned operation completes.</param>
             /// <param name="cancellationToken">Checked before admission and forwarded to the destination write.</param>
             /// <returns>The borrowed destination's write completion.</returns>
-            /// <remarks>The captured package token is checked before delegation; it is not linked to the per-call token.
-            /// Failure or cancellation after charging does not refund the allowance.</remarks>
+            /// <remarks>
+            ///     The captured package token is checked before delegation; it is not linked to the per-call token.
+            ///     Failure or cancellation after charging does not refund the allowance.
+            /// </remarks>
             public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer,
                 CancellationToken cancellationToken = default)
             {

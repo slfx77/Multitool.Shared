@@ -45,7 +45,10 @@ public sealed class WorkflowStatusController
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(paneId);
             if (!_paneIds.Add(paneId))
+            {
                 throw new ArgumentException("The workflow pane is already registered.", nameof(registeredPaneIds));
+            }
+
             _entries.Add(paneId, null);
         }
 
@@ -80,10 +83,18 @@ public sealed class WorkflowStatusController
     /// <remarks>Inactive valid slots are retained. Repeated identical projection does not reissue the display callback.</remarks>
     public void SetActivePane(string? paneId)
     {
-        if (paneId is not null) ValidatePane(paneId);
+        if (paneId is not null)
+        {
+            ValidatePane(paneId);
+        }
+
         _dispatch(() =>
         {
-            if (StopForClosure()) return;
+            if (StopForClosure())
+            {
+                return;
+            }
+
             _activePane = paneId;
             PruneExpired();
             PublishCurrent();
@@ -96,7 +107,11 @@ public sealed class WorkflowStatusController
     {
         _dispatch(() =>
         {
-            if (StopForClosure()) return;
+            if (StopForClosure())
+            {
+                return;
+            }
+
             PruneExpired();
             PublishCurrent();
         });
@@ -112,7 +127,11 @@ public sealed class WorkflowStatusController
     {
         _dispatch(() =>
         {
-            if (StopForClosure()) return;
+            if (StopForClosure())
+            {
+                return;
+            }
+
             _windowMessage = message;
             PublishCurrent();
         });
@@ -125,7 +144,11 @@ public sealed class WorkflowStatusController
     {
         _dispatch(() =>
         {
-            if (StopForClosure() || !reporter.IsCurrent()) return;
+            if (StopForClosure() || !reporter.IsCurrent())
+            {
+                return;
+            }
+
             _entries[reporter.PaneId] = new WorkflowStatusEntry(message, reporter);
             PublishCurrent();
         });
@@ -139,7 +162,9 @@ public sealed class WorkflowStatusController
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(paneId);
         if (!_paneIds.Contains(paneId))
+        {
             throw new ArgumentException("The workflow pane is not registered.", nameof(paneId));
+        }
     }
 
     /// <summary>
@@ -149,8 +174,16 @@ public sealed class WorkflowStatusController
     /// <returns>True when the caller must stop without evaluating source authority or touching display controls.</returns>
     private bool StopForClosure()
     {
-        if (!_isClosing()) return false;
-        foreach (var paneId in _paneIds) _entries[paneId] = null;
+        if (!_isClosing())
+        {
+            return false;
+        }
+
+        foreach (var paneId in _paneIds)
+        {
+            _entries[paneId] = null;
+        }
+
         _activePane = null;
         _windowMessage = null;
         _published = null;
@@ -162,8 +195,12 @@ public sealed class WorkflowStatusController
     private void PruneExpired()
     {
         foreach (var paneId in _paneIds)
+        {
             if (_entries[paneId] is { } entry && !entry.Reporter.IsCurrent())
+            {
                 _entries[paneId] = null;
+            }
+        }
     }
 
     /// <summary>Displays the explicit window message or the current pane's valid message without replaying equal projections.</summary>
@@ -176,11 +213,21 @@ public sealed class WorkflowStatusController
         var message = _windowMessage;
         if (message is null && _activePane is not null && _entries[_activePane] is { } entry)
         {
-            if (entry.Reporter.IsCurrent()) message = entry.Message;
-            else _entries[_activePane] = null;
+            if (entry.Reporter.IsCurrent())
+            {
+                message = entry.Message;
+            }
+            else
+            {
+                _entries[_activePane] = null;
+            }
         }
 
-        if (_hasPublished && ReferenceEquals(message, _published)) return;
+        if (_hasPublished && ReferenceEquals(message, _published))
+        {
+            return;
+        }
+
         _published = message;
         _hasPublished = true;
         var revision = ++_publicationRevision;
@@ -190,7 +237,11 @@ public sealed class WorkflowStatusController
         }
         catch
         {
-            if (revision == _publicationRevision) _hasPublished = false;
+            if (revision == _publicationRevision)
+            {
+                _hasPublished = false;
+            }
+
             throw;
         }
     }

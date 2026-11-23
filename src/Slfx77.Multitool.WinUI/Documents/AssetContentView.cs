@@ -138,13 +138,20 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     {
         if (_disposal is { IsCompleted: false } ||
             (_disposal is { IsCompletedSuccessfully: true } && _retiredReaders.Count == 0))
+        {
             return new ValueTask(_disposal);
+        }
+
         _disposed = true;
         ++_binding;
         _sourceRetirement.Dispose();
         _sourceRetirement = default;
         CancelRequest();
-        if (_reader is { } reader) _retiredReaders.Add(reader);
+        if (_reader is { } reader)
+        {
+            _retiredReaders.Add(reader);
+        }
+
         _reader = null;
         _activity.Dispose();
         _viewMode.SelectionChanged -= OnDisplayChanged;
@@ -178,7 +185,10 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
         if (_localization is not null)
         {
             if (!ReferenceEquals(_localization, localization))
+            {
                 throw new InvalidOperationException("The content view belongs to another window.");
+            }
+
             return;
         }
 
@@ -250,25 +260,41 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     {
         if (_disposed || _localization is null)
         {
-            if (reader is not null) _retiredReaders.Add(reader);
+            if (reader is not null)
+            {
+                _retiredReaders.Add(reader);
+            }
+
             _transition = RejectReaderAsync(_disposal ?? _transition);
             return _transition;
         }
 
         if (ReferenceEquals(reader, _reader) && _retiredReaders.Count == 0 && !_transition.IsFaulted)
+        {
             return _transition;
+        }
+
         var previous = _reader;
-        if (previous is not null && !ReferenceEquals(previous, reader)) _retiredReaders.Add(previous);
+        if (previous is not null && !ReferenceEquals(previous, reader))
+        {
+            _retiredReaders.Add(previous);
+        }
+
         _reader = reader;
         var binding = ++_binding;
         _sourceRetirement.Dispose();
         _sourceRetirement = default;
         if (reader is not null)
+        {
             _sourceRetirement = reader.SourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
             {
                 if (!_disposed && binding == _binding && ReferenceEquals(reader, _reader))
+                {
                     _ = ClearRetiredSourceAsync();
+                }
             }));
+        }
+
         CancelRequest();
         var oldWork = _work;
         _work = Task.CompletedTask;
@@ -299,7 +325,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     /// <param name="active">Whether the preview itself is visible and its owning workflow is active.</param>
     public void SetPresentationActive(bool active)
     {
-        if (_disposed || _active == active) return;
+        if (_disposed || _active == active)
+        {
+            return;
+        }
+
         _active = active;
         UpdatePresentationActivity();
     }
@@ -307,14 +337,25 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     /// <summary>Cancels work during visual departure and resumes only the retained page after activation.</summary>
     private void UpdatePresentationActivity()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (!IsPresentationActive)
         {
-            if (_busy) _needsRefresh = true;
+            if (_busy)
+            {
+                _needsRefresh = true;
+            }
+
             CancelRequest();
             _busy = false;
         }
-        else if (_ready && _reader is not null && _needsRefresh) _ = LoadPageAsync();
+        else if (_ready && _reader is not null && _needsRefresh)
+        {
+            _ = LoadPageAsync();
+        }
 
         RefreshCommands();
     }
@@ -355,16 +396,27 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
             await RetireReadersAsync();
         }
 
-        if (_disposed || binding != _binding || !ReferenceEquals(incoming, _reader)) return;
+        if (_disposed || binding != _binding || !ReferenceEquals(incoming, _reader))
+        {
+            return;
+        }
+
         _ready = incoming is not null;
         RefreshCommands();
-        if (IsPresentationActive && _ready) await LoadPageAsync();
+        if (IsPresentationActive && _ready)
+        {
+            await LoadPageAsync();
+        }
     }
 
     /// <summary>Queues one cancellable request after earlier work drains, containing native event failures.</summary>
     private Task RunAsync(Func<AssetContentReader, CancellationToken, Task> action)
     {
-        if (_disposed || !IsPresentationActive || !_ready || _reader is not { } reader) return Task.CompletedTask;
+        if (_disposed || !IsPresentationActive || !_ready || _reader is not { } reader)
+        {
+            return Task.CompletedTask;
+        }
+
         CancelRequest();
         var cancellation = new CancellationTokenSource();
         _requestCancellation = cancellation;
@@ -386,7 +438,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
         {
             await previous;
             cancellation.Token.ThrowIfCancellationRequested();
-            if (_disposed || !IsPresentationActive || binding != _binding || request != _request) return;
+            if (_disposed || !IsPresentationActive || binding != _binding || request != _request)
+            {
+                return;
+            }
+
             reader.SourceCancellation.ThrowIfCancellationRequested();
             await action(reader, cancellation.Token);
         }
@@ -394,7 +450,9 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
                                                  reader.SourceCancellation.IsCancellationRequested)
         {
             if (!_disposed && IsPresentationActive && binding == _binding && request == _request)
+            {
                 Status("AssetContent.Canceled");
+            }
         }
         catch (Exception error)
         {
@@ -406,7 +464,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
         }
         finally
         {
-            if (ReferenceEquals(_requestCancellation, cancellation)) _requestCancellation = null;
+            if (ReferenceEquals(_requestCancellation, cancellation))
+            {
+                _requestCancellation = null;
+            }
+
             cancellation.Dispose();
             if (!_disposed && binding == _binding && request == _request)
             {
@@ -428,7 +490,10 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
         {
             Status("AssetContent.Loading");
             var result = await PresentPageAsync(reader, offset, text, encoding, token);
-            if (result.Presented) Status(result.Invalid ? "AssetContent.InvalidText" : "AssetContent.Ready");
+            if (result.Presented)
+            {
+                Status(result.Invalid ? "AssetContent.InvalidText" : "AssetContent.Ready");
+            }
         });
     }
 
@@ -505,7 +570,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
 
             var offset = match.Value;
             var result = await PresentPageAsync(reader, offset, IsText, encoding, token);
-            if (!result.Presented) return;
+            if (!result.Presented)
+            {
+                return;
+            }
+
             RememberOffset(_offset);
             _offset = offset;
             _lastMatch = offset;
@@ -516,7 +585,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     /// <summary>Admits an explicit decimal or 0x-prefixed hexadecimal source offset without narrowing to an int.</summary>
     private void GoToOffset()
     {
-        if (_reader is null || _busy) return;
+        if (_reader is null || _busy)
+        {
+            return;
+        }
+
         var value = _offsetInput.Text.Trim();
         var hex = value.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
         if (!long.TryParse(hex ? value.AsSpan(2) : value.AsSpan(),
@@ -554,7 +627,10 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     private void RememberOffset(long offset)
     {
         _previousOffsets.AddLast(offset);
-        if (_previousOffsets.Count > 256) _previousOffsets.RemoveFirst();
+        if (_previousOffsets.Count > 256)
+        {
+            _previousOffsets.RemoveFirst();
+        }
     }
 
     /// <summary>Requests cancellation without releasing a reader that still owns in-flight I/O.</summary>
@@ -576,7 +652,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     /// <summary>Moves back to the preceding exact text boundary, or one bounded page before an explicit offset.</summary>
     private void OnPrevious(object sender, RoutedEventArgs args)
     {
-        if (_busy || !_ready) return;
+        if (_busy || !_ready)
+        {
+            return;
+        }
+
         _lastMatch = null;
         _lastQuery = null;
         if (_previousOffsets.Last is { } previous)
@@ -585,7 +665,10 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
             _previousOffsets.RemoveLast();
             _ = LoadPageAsync();
         }
-        else _ = LoadPreviousPageAsync();
+        else
+        {
+            _ = LoadPreviousPageAsync();
+        }
     }
 
     /// <summary>Aligns an older previous page using eight bytes of context instead of retaining unbounded page history.</summary>
@@ -614,7 +697,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
             }
 
             var result = await PresentPageAsync(reader, target, text, encoding, token);
-            if (!result.Presented) return;
+            if (!result.Presented)
+            {
+                return;
+            }
+
             _offset = target;
             Status(result.Invalid ? "AssetContent.InvalidText" : "AssetContent.Ready");
         });
@@ -623,7 +710,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     /// <summary>Advances by the bytes consumed by this page, including complete code points beyond the nominal boundary.</summary>
     private void OnNext(object sender, RoutedEventArgs args)
     {
-        if (_busy || !_ready || _consumed == 0) return;
+        if (_busy || !_ready || _consumed == 0)
+        {
+            return;
+        }
+
         RememberOffset(_offset);
         _offset += _consumed;
         _lastMatch = null;
@@ -694,7 +785,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
     private void Bind(DependencyObject target, DependencyProperty property, string key, params object?[] arguments)
     {
         var localization = _localization;
-        if (localization is null) return;
+        if (localization is null)
+        {
+            return;
+        }
+
         localization.Bind(target, property, catalog => SharedStrings.Create(catalog.Culture,
             localization.Language.IsPseudoLocalized).Format(key, arguments));
     }
@@ -770,7 +865,9 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
         }
 
         if (failures is not null)
+        {
             throw new AggregateException("Asset content readers could not finish retirement.", failures);
+        }
     }
 
     /// <summary>Reports an operation or ownership failure without letting a diagnostic callback abandon retained owners.</summary>

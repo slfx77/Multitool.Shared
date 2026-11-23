@@ -159,7 +159,11 @@ public sealed partial class BrowserRowView : UserControl
     private void UpdateOptionalContent()
     {
         if (TitleText is null || TitleHost is null || SummaryLine is null ||
-            SummaryText is null || SummaryHost is null || BadgeBorder is null) return;
+            SummaryText is null || SummaryHost is null || BadgeBorder is null)
+        {
+            return;
+        }
+
         TitleText.Visibility = TitleContent is null ? Visibility.Visible : Visibility.Collapsed;
         TitleHost.Visibility = TitleContent is null ? Visibility.Collapsed : Visibility.Visible;
         SummaryLine.Visibility = SummaryContent is not null || !string.IsNullOrEmpty(Summary)

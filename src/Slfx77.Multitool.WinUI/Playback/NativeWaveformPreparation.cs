@@ -80,7 +80,11 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
             if (cached?.TryRead(token) is { } hit)
             {
                 // Identity may require native negotiation; even a cache hit drains that source before publishing.
-                if (_source is not null) await _source.DisposeAsync().ConfigureAwait(false);
+                if (_source is not null)
+                {
+                    await _source.DisposeAsync().ConfigureAwait(false);
+                }
+
                 token.ThrowIfCancellationRequested();
                 CacheHit = true;
                 await publish(hit, token).ConfigureAwait(false);
@@ -96,16 +100,25 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
             {
                 token.ThrowIfCancellationRequested();
                 await publish(envelope, token).ConfigureAwait(false);
-                if (envelope.IsFinal) final = envelope;
+                if (envelope.IsFinal)
+                {
+                    final = envelope;
+                }
             }
 
             token.ThrowIfCancellationRequested();
-            if (final is not null) cached?.TryStore(final, token);
+            if (final is not null)
+            {
+                cached?.TryStore(final, token);
+            }
         }
         finally
         {
             // Also covers cancellation or identity failure before the generator takes the opened source.
-            if (_source is not null) await _source.DisposeAsync().ConfigureAwait(false);
+            if (_source is not null)
+            {
+                await _source.DisposeAsync().ConfigureAwait(false);
+            }
         }
     }
 
@@ -113,7 +126,11 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
     private async ValueTask<NativeWaveformSource> OpenOwnedSourceAsync(
         Func<CancellationToken, ValueTask<IAudioSource>> openSource, CancellationToken token)
     {
-        if (_source is not null) return _source;
+        if (_source is not null)
+        {
+            return _source;
+        }
+
         try
         {
             var source = await openSource(token).ConfigureAwait(false);
@@ -125,7 +142,11 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
             if (error.Data.Contains(DecodedMediaAudioSource.RetainedSessionDataKey) ||
                 error.Data.Contains(DecodedMediaProviderChain.RetirementDataKey) ||
                 error.Data.Contains("WindowsFirstMediaInput.Retirement") ||
-                error.Data.Contains("NativeFilePcmSource.Retirement")) _openingRetirementFailure = error;
+                error.Data.Contains("NativeFilePcmSource.Retirement"))
+            {
+                _openingRetirementFailure = error;
+            }
+
             throw;
         }
     }

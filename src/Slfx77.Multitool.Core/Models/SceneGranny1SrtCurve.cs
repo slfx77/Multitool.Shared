@@ -6,11 +6,12 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains and evaluates one qualified Granny 1.2b default-animation SRT source without matrix key baking.</summary>
 /// <remarks>
-/// The PC default-animation caller stores time as Float32 before sampling. Present partial tracks start from identity
-/// components; absent tracks are omitted by the reader rather than represented by this type. Source controls and the
-/// original bind frame remain immutable. The raw numeric sampler, quaternion stages, rest mapping and complete affine
-/// arithmetic are shared implementations. This contract does not qualify rebased animation, native layer blending,
-/// other runtime revisions, or every x87 exponent/subnormal case. Public matrices use the scene's row-vector convention.
+///     The PC default-animation caller stores time as Float32 before sampling. Present partial tracks start from identity
+///     components; absent tracks are omitted by the reader rather than represented by this type. Source controls and the
+///     original bind frame remain immutable. The raw numeric sampler, quaternion stages, rest mapping and complete affine
+///     arithmetic are shared implementations. This contract does not qualify rebased animation, native layer blending,
+///     other runtime revisions, or every x87 exponent/subnormal case. Public matrices use the scene's row-vector
+///     convention.
 /// </remarks>
 public sealed class SceneGranny1SrtCurve
 {
@@ -31,12 +32,21 @@ public sealed class SceneGranny1SrtCurve
         cancellationToken.ThrowIfCancellationRequested();
         SceneGrannySrt.Validate(bindFrame, nameof(bindFrame));
         if (translation is not null && translation.ComponentCount != 3)
+        {
             throw new ArgumentException("A Granny position curve requires three components.", nameof(translation));
+        }
+
         if (rotation is not null && rotation.ComponentCount != 4)
+        {
             throw new ArgumentException("A Granny quaternion curve requires four raw components.", nameof(rotation));
+        }
+
         ScaleRows = SceneGrannyScaleRows.Own(scaleRows, cancellationToken);
         if (translation is null && rotation is null && ScaleRows.Count == 0)
+        {
             throw new ArgumentException("An absent Granny track must be omitted, not replaced by identity animation.");
+        }
+
         BindFrame = bindFrame;
         Mapping = SceneGrannySrtMath.CreateMapping(bindFrame, bindFrame);
         Translation = translation;
@@ -45,7 +55,11 @@ public sealed class SceneGranny1SrtCurve
         var stop = float.NegativeInfinity;
         IncludeDomain(translation, ref start, ref stop);
         IncludeDomain(rotation, ref start, ref stop);
-        if (ScaleRows.Count != 0) IncludeDomain(ScaleRows[0], ref start, ref stop);
+        if (ScaleRows.Count != 0)
+        {
+            IncludeDomain(ScaleRows[0], ref start, ref stop);
+        }
+
         StartSeconds = start;
         StopSeconds = stop;
         cancellationToken.ThrowIfCancellationRequested();
@@ -98,9 +112,17 @@ public sealed class SceneGranny1SrtCurve
     public SceneGrannySrt SampleFrame(double seconds, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!double.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!double.IsFinite(seconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         var sourceTime = (float)seconds;
-        if (!float.IsFinite(sourceTime)) throw new ArithmeticException("Granny caller time cannot be stored as Float32.");
+        if (!float.IsFinite(sourceTime))
+        {
+            throw new ArithmeticException("Granny caller time cannot be stored as Float32.");
+        }
+
         Span<float> values = stackalloc float[9];
         var position = Vector3.Zero;
         var orientation = Quaternion.Identity;
@@ -110,18 +132,26 @@ public sealed class SceneGranny1SrtCurve
             SceneGranny1CurveSampler.Sample(translation, sourceTime, values, cancellationToken);
             position = new Vector3(values[..3]);
         }
+
         if (Rotation is { } rotation)
         {
             SceneGranny1CurveSampler.Sample(rotation, sourceTime, values, cancellationToken);
-            orientation = SceneGrannySrtMath.NormalizeCurveRotation(new Quaternion(values[0], values[1], values[2], values[3]));
+            orientation =
+                SceneGrannySrtMath.NormalizeCurveRotation(new Quaternion(values[0], values[1], values[2], values[3]));
         }
+
         if (ScaleRows.Count != 0)
         {
             for (var row = 0; row < 3; row++)
-                SceneGranny1CurveSampler.Sample(ScaleRows[row], sourceTime, values.Slice(row * 3, 3), cancellationToken);
+            {
+                SceneGranny1CurveSampler.Sample(ScaleRows[row], sourceTime, values.Slice(row * 3, 3),
+                    cancellationToken);
+            }
+
             scale = new Matrix4x4(values[0], values[1], values[2], 0, values[3], values[4], values[5], 0,
                 values[6], values[7], values[8], 0, 0, 0, 0, 1);
         }
+
         var result = SceneGrannySrtMath.Compose(new SceneGrannySrt(position, orientation, scale), Mapping);
         cancellationToken.ThrowIfCancellationRequested();
         return result;
@@ -133,7 +163,11 @@ public sealed class SceneGranny1SrtCurve
     /// <param name="stop">The maximum source knot accumulated so far.</param>
     private static void IncludeDomain(SceneGrannyCurve? curve, ref float start, ref float stop)
     {
-        if (curve is null) return;
+        if (curve is null)
+        {
+            return;
+        }
+
         start = Math.Min(start, curve.Times[0]);
         stop = Math.Max(stop, curve.Times[^1]);
     }

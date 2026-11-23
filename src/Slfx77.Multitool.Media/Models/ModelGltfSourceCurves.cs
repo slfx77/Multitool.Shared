@@ -137,11 +137,13 @@ internal static class ModelGltfSourceCurves
         }
 
         if (endpoints is not null)
+        {
             row["tbcEndpoints"] = new JsonObject
             {
                 ["startOutgoing"] = Values(endpoints.StartOutgoing, token),
                 ["endIncoming"] = Values(endpoints.EndIncoming, token)
             };
+        }
     }
 
     /// <summary>Copies only bounded metadata vectors, with explicit numeric JSON nodes.</summary>

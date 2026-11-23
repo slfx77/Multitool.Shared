@@ -2,7 +2,10 @@ namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>One measurement of an application's saved thumbnails, for the settings page.</summary>
 /// <param name="StoragePath">The cache folder, or null when no per-user folder is available.</param>
-/// <param name="LimitBytes">The recorded limit in bytes as recorded (an explicit caller may record one off the 16 MiB grid); zero when Off.</param>
+/// <param name="LimitBytes">
+///     The recorded limit in bytes as recorded (an explicit caller may record one off the 16 MiB
+///     grid); zero when Off.
+/// </param>
 /// <param name="EntryBound">The recorded entry bound; zero when Off.</param>
 /// <param name="PictureBytes">The logical bytes of the saved thumbnail files (disk allocation can be slightly more).</param>
 /// <param name="PictureCount">The number of saved thumbnails.</param>

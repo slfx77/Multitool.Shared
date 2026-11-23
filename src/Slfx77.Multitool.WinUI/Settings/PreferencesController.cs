@@ -49,11 +49,27 @@ internal sealed class PreferencesController : IAsyncDisposable
     /// <returns>Completion of all already-authorized preference writes.</returns>
     public async ValueTask DisposeAsync()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
-        if (_theme is not null) _theme.SelectionChanged -= OnSelectionChanged;
-        if (_language is not null) _language.SelectionChanged -= OnSelectionChanged;
-        if (_load is not null) await _load;
+        if (_theme is not null)
+        {
+            _theme.SelectionChanged -= OnSelectionChanged;
+        }
+
+        if (_language is not null)
+        {
+            _language.SelectionChanged -= OnSelectionChanged;
+        }
+
+        if (_load is not null)
+        {
+            await _load;
+        }
+
         await _pending;
         _store.Dispose();
     }
@@ -67,7 +83,10 @@ internal sealed class PreferencesController : IAsyncDisposable
         Bind(_theme, AutomationProperties.NameProperty, "Settings.Theme");
         AutomationProperties.SetAutomationId(_theme, "Settings.Theme");
         foreach (var mode in Enum.GetValues<ThemeMode>())
+        {
             _theme.Items.Add(Choice("Settings." + mode, mode, "Settings.Theme." + mode));
+        }
+
         _theme.SelectionChanged += OnSelectionChanged;
         return _theme;
     }
@@ -103,12 +122,19 @@ internal sealed class PreferencesController : IAsyncDisposable
         try
         {
             var preferences = await _store.LoadAsync();
-            if (_disposed) return;
+            if (_disposed)
+            {
+                return;
+            }
+
             _current = preferences;
             _localization.Language.SetLanguage(preferences.Language);
             if (_theme is not null)
+            {
                 _theme.SelectedItem =
                     _theme.Items.OfType<ComboBoxItem>().First(item => Equals(item.Tag, preferences.Theme));
+            }
+
             if (_language is not null)
             {
                 EnsureLanguage(preferences.Language);
@@ -118,12 +144,22 @@ internal sealed class PreferencesController : IAsyncDisposable
 
             ApplyTheme(preferences.Theme);
             _ready = true;
-            if (_theme is not null) _theme.IsEnabled = true;
-            if (_language is not null) _language.IsEnabled = true;
+            if (_theme is not null)
+            {
+                _theme.IsEnabled = true;
+            }
+
+            if (_language is not null)
+            {
+                _language.IsEnabled = true;
+            }
         }
         catch (Exception exception)
         {
-            if (!_disposed) _showError("Settings.LoadError", exception.Message);
+            if (!_disposed)
+            {
+                _showError("Settings.LoadError", exception.Message);
+            }
         }
         finally
         {
@@ -136,7 +172,11 @@ internal sealed class PreferencesController : IAsyncDisposable
     /// <param name="args">The selection notification.</param>
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_disposed || _loading || !_ready) return;
+        if (_disposed || _loading || !_ready)
+        {
+            return;
+        }
+
         ThemeMode? theme = null;
         if (_theme is null)
         {
@@ -157,10 +197,18 @@ internal sealed class PreferencesController : IAsyncDisposable
             language = chosen;
         }
 
-        if (theme is null || language is null) return;
+        if (theme is null || language is null)
+        {
+            return;
+        }
+
         try
         {
-            if (ReferenceEquals(sender, _language)) _localization.Language.SetLanguage(language);
+            if (ReferenceEquals(sender, _language))
+            {
+                _localization.Language.SetLanguage(language);
+            }
+
             ApplyTheme(theme.Value);
             _current = new ApplicationPreferences(theme.Value, _localization.Language.Language);
             _pending = SaveAsync(_pending, _current);
@@ -181,11 +229,17 @@ internal sealed class PreferencesController : IAsyncDisposable
         try
         {
             await _store.SaveAsync(preferences);
-            if (!_disposed) _clearError();
+            if (!_disposed)
+            {
+                _clearError();
+            }
         }
         catch (Exception exception)
         {
-            if (!_disposed) _showError("Settings.SaveError", exception.Message);
+            if (!_disposed)
+            {
+                _showError("Settings.SaveError", exception.Message);
+            }
         }
     }
 
@@ -194,7 +248,11 @@ internal sealed class PreferencesController : IAsyncDisposable
     private void EnsureLanguage(string language)
     {
         if (_language!.Items.OfType<ComboBoxItem>().Any(item =>
-                string.Equals(item.Tag as string, language, StringComparison.OrdinalIgnoreCase))) return;
+                string.Equals(item.Tag as string, language, StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
         _language.Items.Add(Choice("Settings.Fallback", language, "Settings.Language." + language,
             CultureInfo.GetCultureInfo(language).NativeName));
     }

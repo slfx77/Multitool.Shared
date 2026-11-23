@@ -74,7 +74,10 @@ public sealed class DdsBc7Tests
 
         Assert.Equal((4, 4), (image.Width, image.Height));
         for (var pixel = 0; pixel < 16; pixel++)
+        {
             Assert.Equal<byte>([10, 20, 30, 40], image.Pixels.Slice(pixel * 4, 4).ToArray());
+        }
+
         Assert.Equal(origin, stream.Position);
         Assert.False(stream.Disposed);
         Assert.Equal(bytes.Length, stream.Reads.Sum(read => read.Count));
@@ -115,13 +118,22 @@ public sealed class DdsBc7Tests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         stream.AfterRead = () =>
         {
-            if (stream.Position > origin + 148) cancellation.Cancel();
+            if (stream.Position > origin + 148)
+            {
+                cancellation.Cancel();
+            }
         };
 
         var failure = Assert.Throws<OperationCanceledException>(() =>
         {
-            if (indexed) DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: cancellation.Token);
-            else DdsImageDecoder.Decode(stream, cancellationToken: cancellation.Token);
+            if (indexed)
+            {
+                DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: cancellation.Token);
+            }
+            else
+            {
+                DdsImageDecoder.Decode(stream, cancellationToken: cancellation.Token);
+            }
         });
 
         Assert.Equal(cancellation.Token, failure.CancellationToken);

@@ -20,7 +20,11 @@ public sealed class RenderWareWorldTreeReaderTests
         byte[] data = [.. Chunk(1, new byte[structLength]), .. Chunk(77, [99]), .. Chunk(9, [12]), .. Chunk(9, [13])];
         var visited = new List<byte>();
         var result = RenderWareWorldTreeReader.VisitAtomicSections(data, 0, data.Length,
-            (start, end) => { Assert.Equal(1, end - start); visited.Add(data[start]); }, TestContext.Current.CancellationToken);
+            (start, end) =>
+            {
+                Assert.Equal(1, end - start);
+                visited.Add(data[start]);
+            }, TestContext.Current.CancellationToken);
         Assert.Collection(visited, value => Assert.Equal(12, value));
         Assert.Equal(new RenderWareWorldTreeReadResult(1, 1, 0), result);
     }
@@ -34,7 +38,8 @@ public sealed class RenderWareWorldTreeReaderTests
         var visited = new List<byte>();
         var result = RenderWareWorldTreeReader.VisitAtomicSections(data, 0, data.Length,
             (start, _) => visited.Add(data[start]), TestContext.Current.CancellationToken);
-        Assert.Collection(visited, value => Assert.Equal(3, value), value => Assert.Equal(5, value), value => Assert.Equal(7, value));
+        Assert.Collection(visited, value => Assert.Equal(3, value), value => Assert.Equal(5, value),
+            value => Assert.Equal(7, value));
         Assert.Equal(new RenderWareWorldTreeReadResult(3, 0, 0), result);
     }
 
@@ -99,7 +104,11 @@ public sealed class RenderWareWorldTreeReaderTests
 
         var count = 0;
         var result = RenderWareWorldTreeReader.VisitAtomicSections(data, 0, data.Length,
-            (start, end) => { Assert.Equal(start, end); count++; }, TestContext.Current.CancellationToken);
+            (start, end) =>
+            {
+                Assert.Equal(start, end);
+                count++;
+            }, TestContext.Current.CancellationToken);
         Assert.Equal(1, count);
         Assert.Equal(new RenderWareWorldTreeReadResult(1, depth, 0), result);
     }
@@ -111,8 +120,13 @@ public sealed class RenderWareWorldTreeReaderTests
         byte[] data = [.. Chunk(1, []), .. Chunk(9, [1]), .. Chunk(9, [2])];
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var count = 0;
-        Assert.Throws<OperationCanceledException>(() => RenderWareWorldTreeReader.VisitAtomicSections(data, 0, data.Length,
-            (_, _) => { count++; cancellation.Cancel(); }, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() => RenderWareWorldTreeReader.VisitAtomicSections(data, 0,
+            data.Length,
+            (_, _) =>
+            {
+                count++;
+                cancellation.Cancel();
+            }, cancellation.Token));
         Assert.Equal(1, count);
     }
 
@@ -123,10 +137,12 @@ public sealed class RenderWareWorldTreeReaderTests
         byte[] data = [.. Chunk(1, []), .. Chunk(9, [1]), .. Chunk(9, [2])];
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => RenderWareWorldTreeReader.VisitAtomicSections(data, 0, data.Length,
+        Assert.Throws<OperationCanceledException>(() => RenderWareWorldTreeReader.VisitAtomicSections(data, 0,
+            data.Length,
             (_, _) => Assert.Fail("Canceled traversal must not visit."), cancellation.Token));
         var failure = new InvalidOperationException("Visitor failure");
-        var actual = Assert.Throws<InvalidOperationException>(() => RenderWareWorldTreeReader.VisitAtomicSections(data, 0, data.Length,
+        var actual = Assert.Throws<InvalidOperationException>(() => RenderWareWorldTreeReader.VisitAtomicSections(data,
+            0, data.Length,
             (_, _) => throw failure, TestContext.Current.CancellationToken));
         Assert.Same(failure, actual);
     }

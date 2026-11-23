@@ -17,7 +17,10 @@ public sealed class AudioWaveformOptions
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumBins, 2);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBins, AudioWaveformEnvelope.MaximumBins);
         if ((maximumBins & 1) != 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumBins), "Bin capacity must be even.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThan(readBufferFrames, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(readBufferFrames, 65536);
         MaximumBins = maximumBins;

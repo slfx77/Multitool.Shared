@@ -165,23 +165,43 @@ public static class SceneSkinLaneDisplacement
         ArgumentNullException.ThrowIfNull(poses);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumWork);
         cancellationToken.ThrowIfCancellationRequested();
-        foreach (var replacement in replacements) Require(document, replacement, cancellationToken);
+        foreach (var replacement in replacements)
+        {
+            Require(document, replacement, cancellationToken);
+        }
+
         foreach (var pose in poses)
         {
             if (pose.ClipIndex is { } clip && (uint)clip >= (uint)document.Animations.Count)
+            {
                 throw new ArgumentOutOfRangeException(nameof(poses), "A pose names a clip outside the document.");
+            }
+
             if (pose.ClipIndex is not null && (!float.IsFinite(pose.Seconds) || pose.Seconds < 0))
+            {
                 throw new ArgumentOutOfRangeException(nameof(poses),
                     "A clip pose requires a finite nonnegative input time.");
+            }
         }
 
-        if (replacements.Count == 0) return [];
-        if (poses.Count == 0) return Failed(replacements.Count, "No pose was given to measure.");
+        if (replacements.Count == 0)
+        {
+            return [];
+        }
+
+        if (poses.Count == 0)
+        {
+            return Failed(replacements.Count, "No pose was given to measure.");
+        }
+
         var framed = FramingMask(document, frames, frameIndices, cancellationToken);
         var work = WorkCore(document, replacements, poses.Count, framed);
         if (work > maximumWork)
+        {
             return Failed(replacements.Count, FormattableString.Invariant(
                 $"The measurement needs about {work} lane evaluations over {poses.Count} poses, above its budget of {maximumWork}."));
+        }
+
         var distances = new double[replacements.Count];
         var extents = new double[replacements.Count];
         double modelExtent;
@@ -194,19 +214,30 @@ public static class SceneSkinLaneDisplacement
             evaluator.EvaluateRest(workspace, cancellationToken);
             Array.Clear(current);
             for (var index = 0; index < replacements.Count; index++)
+            {
                 extents[index] = RestExtent(document, replacements[index], workspace, palettes, current,
                     cancellationToken);
+            }
+
             modelExtent = ModelRestExtent(document, framed, workspace, palettes, current, cancellationToken);
             foreach (var pose in poses)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (pose.ClipIndex is { } clip)
+                {
                     evaluator.EvaluateClip(workspace, clip, pose.Seconds, cancellationToken);
-                else evaluator.EvaluateRest(workspace, cancellationToken);
+                }
+                else
+                {
+                    evaluator.EvaluateRest(workspace, cancellationToken);
+                }
+
                 Array.Clear(current);
                 for (var index = 0; index < replacements.Count; index++)
+                {
                     distances[index] = Math.Max(distances[index],
                         Distance(document, replacements[index], workspace, palettes, current, cancellationToken));
+                }
             }
         }
         catch (InvalidDataException error)
@@ -229,7 +260,10 @@ public static class SceneSkinLaneDisplacement
 
         var result = new SceneSkinLaneEvidence[replacements.Count];
         for (var index = 0; index < result.Length; index++)
+        {
             result[index] = new SceneSkinLaneEvidence(distances[index], extents[index], modelExtent, poses.Count, null);
+        }
+
         return result;
     }
 
@@ -308,32 +342,52 @@ public static class SceneSkinLaneDisplacement
         try
         {
             long perPose = document.Nodes.Count;
-            foreach (var skin in document.Skins) perPose = checked(perPose + skin.JointNodeIndices.Count);
+            foreach (var skin in document.Skins)
+            {
+                perPose = checked(perPose + skin.JointNodeIndices.Count);
+            }
+
             foreach (var replacement in replacements)
             {
                 ArgumentNullException.ThrowIfNull(replacement);
                 if ((uint)replacement.MeshIndex >= (uint)document.Meshes.Count ||
                     (uint)replacement.PrimitiveIndex >= (uint)document.Meshes[replacement.MeshIndex].Primitives.Count)
+                {
                     throw new ArgumentOutOfRangeException(nameof(replacements),
                         "A replacement names a primitive outside the document.");
+                }
+
                 var primitive = document.Meshes[replacement.MeshIndex].Primitives[replacement.PrimitiveIndex];
                 var lanes = 2L * replacement.Lanes.InfluencesPerVertex + primitive.MorphTargets.Count + 1;
                 long placements = 0;
                 foreach (var node in document.Nodes)
+                {
                     if (node.MeshIndex == replacement.MeshIndex && node.SkinIndex is not null)
+                    {
                         placements++;
+                    }
+                }
+
                 perPose = checked(perPose + placements * replacement.Vertices.Count * lanes);
             }
 
             long model = 0;
             for (var nodeIndex = 0; nodeIndex < framed.Length; nodeIndex++)
             {
-                if (framed[nodeIndex] is not { } kept) continue;
+                if (framed[nodeIndex] is not { } kept)
+                {
+                    continue;
+                }
+
                 var node = document.Nodes[nodeIndex];
                 var primitives = document.Meshes[node.MeshIndex!.Value].Primitives;
                 for (var index = 0; index < kept.Length; index++)
                 {
-                    if (kept[index] is not { } indices) continue;
+                    if (kept[index] is not { } indices)
+                    {
+                        continue;
+                    }
+
                     var primitive = primitives[index];
                     long lanes = (node.SkinIndex is not null && primitive.SkinInfluences is { } skin
                                      ? skin.InfluencesPerVertex
@@ -359,44 +413,71 @@ public static class SceneSkinLaneDisplacement
         ArgumentNullException.ThrowIfNull(replacement.Vertices);
         if ((uint)replacement.MeshIndex >= (uint)document.Meshes.Count ||
             (uint)replacement.PrimitiveIndex >= (uint)document.Meshes[replacement.MeshIndex].Primitives.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(replacement),
                 "A replacement names a primitive outside the document.");
+        }
+
         var primitive = document.Meshes[replacement.MeshIndex].Primitives[replacement.PrimitiveIndex];
         if (primitive.SkinInfluences is not { } source)
+        {
             throw new ArgumentException("A replacement names a primitive without skin influences.",
                 nameof(replacement));
+        }
+
         var lanes = replacement.Lanes;
         var count = primitive.Vertices.Count;
         if (lanes.InfluencesPerVertex <= 0 || (long)lanes.InfluencesPerVertex * count != lanes.Weights.Count ||
             lanes.JointIndices.Count != lanes.Weights.Count ||
             (long)source.InfluencesPerVertex * count != source.Weights.Count)
+        {
             throw new ArgumentException("Replacement lanes must cover the primitive's complete vertex domain.",
                 nameof(replacement));
+        }
+
         var seen = new HashSet<int>();
         foreach (var vertex in replacement.Vertices)
         {
             token.ThrowIfCancellationRequested();
             if ((uint)vertex >= (uint)count || !seen.Add(vertex))
+            {
                 throw new ArgumentException("Replacement vertices must be distinct vertices of the primitive.",
                     nameof(replacement));
-            if (!replacement.DividesBySum) continue;
+            }
+
+            if (!replacement.DividesBySum)
+            {
+                continue;
+            }
+
             double sum = 0;
             for (var lane = 0; lane < lanes.InfluencesPerVertex; lane++)
+            {
                 sum += lanes.Weights[vertex * lanes.InfluencesPerVertex + lane];
+            }
+
             if (!(sum > 0) || !double.IsFinite(sum))
+            {
                 throw new ArgumentException("A divided replacement vertex requires lanes with a positive finite sum.",
                     nameof(replacement));
+            }
         }
 
         foreach (var node in document.Nodes)
         {
-            if (node.MeshIndex != replacement.MeshIndex || node.SkinIndex is not { } skin) continue;
+            if (node.MeshIndex != replacement.MeshIndex || node.SkinIndex is not { } skin)
+            {
+                continue;
+            }
+
             var joints = document.Skins[skin].JointNodeIndices.Count;
             foreach (var vertex in replacement.Vertices)
             {
                 if (!JointsWithin(source, vertex, joints) || !JointsWithin(lanes, vertex, joints))
+                {
                     throw new ArgumentException("A measured lane names a joint outside the placing skin's palette.",
                         nameof(replacement));
+                }
             }
         }
     }
@@ -406,8 +487,13 @@ public static class SceneSkinLaneDisplacement
     {
         var offset = vertex * lanes.InfluencesPerVertex;
         for (var lane = 0; lane < lanes.InfluencesPerVertex; lane++)
+        {
             if ((uint)lanes.JointIndices[offset + lane] >= (uint)joints)
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -435,7 +521,10 @@ public static class SceneSkinLaneDisplacement
                 foreach (var target in primitive.MorphTargets)
                 {
                     if (target.AbsolutePositions is not null)
+                    {
                         throw new InvalidDataException("A morph target declares absolute positions.");
+                    }
+
                     targets.Add(new SceneMorphTarget(target.Name, new Vector3[3]));
                 }
 
@@ -456,23 +545,38 @@ public static class SceneSkinLaneDisplacement
             {
                 nodes.Add(new SceneNode(node.Name, granny2, node.Children, node.MeshIndex,
                     skinIndex: node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
-                    { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
+                {
+                    Visible = node.Visible, WorldComposition = node.WorldComposition,
+                    RigidSkinBinding = node.RigidSkinBinding
+                });
                 continue;
             }
+
             if (node.LocalLinearTrs is { } linear)
             {
                 nodes.Add(new SceneNode(node.Name, linear, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
-                        morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
-                    { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                {
+                    Visible = node.Visible, WorldComposition = node.WorldComposition,
+                    RigidSkinBinding = node.RigidSkinBinding
+                });
                 continue;
             }
+
             nodes.Add(node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
-                        morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
-                    { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding }
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                {
+                    Visible = node.Visible, WorldComposition = node.WorldComposition,
+                    RigidSkinBinding = node.RigidSkinBinding
+                }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, node.MeshIndex,
                     skinIndex: node.SkinIndex,
-                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                {
+                    Visible = node.Visible, WorldComposition = node.WorldComposition,
+                    RigidSkinBinding = node.RigidSkinBinding
+                });
         }
 
         var skins = new List<SceneSkin>(document.Skins.Count);
@@ -503,12 +607,20 @@ public static class SceneSkinLaneDisplacement
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
             var node = document.Nodes[nodeIndex];
-            if (node.MeshIndex != replacement.MeshIndex || node.SkinIndex is not { } skin) continue;
+            if (node.MeshIndex != replacement.MeshIndex || node.SkinIndex is not { } skin)
+            {
+                continue;
+            }
+
             var palette = Palette(document, skin, workspace, palettes, current);
             var weights = workspace.GetMorphWeights(nodeIndex).Span;
             for (var index = 0; index < replacement.Vertices.Count; index++)
             {
-                if ((index & 255) == 0) token.ThrowIfCancellationRequested();
+                if ((index & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var vertex = replacement.Vertices[index];
                 var position = Morph(primitive, vertex, weights);
                 var reference = Skin(position, source, vertex, palette, false);
@@ -520,7 +632,11 @@ public static class SceneSkinLaneDisplacement
             }
         }
 
-        if (!double.IsFinite(maximum)) throw new ArithmeticException("A measured skinned position is not finite.");
+        if (!double.IsFinite(maximum))
+        {
+            throw new ArithmeticException("A measured skinned position is not finite.");
+        }
+
         return maximum;
     }
 
@@ -535,14 +651,22 @@ public static class SceneSkinLaneDisplacement
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
             var node = document.Nodes[nodeIndex];
-            if (node.MeshIndex != replacement.MeshIndex || node.SkinIndex is not { } skin) continue;
+            if (node.MeshIndex != replacement.MeshIndex || node.SkinIndex is not { } skin)
+            {
+                continue;
+            }
+
             var palette = Palette(document, skin, workspace, palettes, current);
             var weights = workspace.GetMorphWeights(nodeIndex).Span;
             double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
             double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
             for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
             {
-                if ((vertex & 255) == 0) token.ThrowIfCancellationRequested();
+                if ((vertex & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var point = Skin(Morph(primitive, vertex, weights), source, vertex, palette, false);
                 minX = Math.Min(minX, point.X);
                 minY = Math.Min(minY, point.Y);
@@ -558,7 +682,11 @@ public static class SceneSkinLaneDisplacement
             extent = Math.Max(extent, Math.Sqrt(x * x + y * y + z * z));
         }
 
-        if (!double.IsFinite(extent)) throw new ArithmeticException("A skinned rest position is not finite.");
+        if (!double.IsFinite(extent))
+        {
+            throw new ArithmeticException("A skinned rest position is not finite.");
+        }
+
         return extent;
     }
 
@@ -581,23 +709,40 @@ public static class SceneSkinLaneDisplacement
         {
             token.ThrowIfCancellationRequested();
             if (document.Nodes[nodeIndex].MeshIndex is not { } mesh ||
-                (uint)mesh >= (uint)document.Meshes.Count) continue;
+                (uint)mesh >= (uint)document.Meshes.Count)
+            {
+                continue;
+            }
+
             var primitives = document.Meshes[mesh].Primitives;
             IReadOnlyList<int>?[]? kept = null;
             for (var primitive = 0; primitive < primitives.Count; primitive++)
             {
-                if (primitives[primitive].Purpose != ScenePrimitivePurpose.Render) continue;
-                if (frames is not null && !frames(nodeIndex, primitive)) continue;
+                if (primitives[primitive].Purpose != ScenePrimitivePurpose.Render)
+                {
+                    continue;
+                }
+
+                if (frames is not null && !frames(nodeIndex, primitive))
+                {
+                    continue;
+                }
+
                 var source = primitives[primitive];
                 var indices = frameIndices is null ? source.Indices : frameIndices(source);
                 if (indices is null)
+                {
                     throw new ArgumentException("The framing index selector returned null.", nameof(frameIndices));
+                }
+
                 for (var corner = 0; corner < indices.Count; corner++)
                 {
                     token.ThrowIfCancellationRequested();
                     if ((uint)indices[corner] >= (uint)source.Vertices.Count)
+                    {
                         throw new ArgumentOutOfRangeException(nameof(frameIndices),
                             "A framing corner is outside its primitive's vertex domain.");
+                    }
                 }
 
                 kept ??= new IReadOnlyList<int>?[primitives.Count];
@@ -623,7 +768,11 @@ public static class SceneSkinLaneDisplacement
         double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
-            if (framed[nodeIndex] is not { } kept) continue;
+            if (framed[nodeIndex] is not { } kept)
+            {
+                continue;
+            }
+
             var node = document.Nodes[nodeIndex];
             var palette = node.SkinIndex is { } skin ? Palette(document, skin, workspace, palettes, current) : null;
             var world = workspace.WorldMatrices.Span[nodeIndex];
@@ -631,7 +780,11 @@ public static class SceneSkinLaneDisplacement
             var primitives = document.Meshes[node.MeshIndex!.Value].Primitives;
             for (var primitiveIndex = 0; primitiveIndex < kept.Length; primitiveIndex++)
             {
-                if (kept[primitiveIndex] is not { } indices) continue;
+                if (kept[primitiveIndex] is not { } indices)
+                {
+                    continue;
+                }
+
                 var primitive = primitives[primitiveIndex];
                 for (var corner = 0; corner < indices.Count; corner++)
                 {
@@ -651,12 +804,20 @@ public static class SceneSkinLaneDisplacement
             }
         }
 
-        if (double.IsPositiveInfinity(minX)) return 0;
+        if (double.IsPositiveInfinity(minX))
+        {
+            return 0;
+        }
+
         var x = maxX - minX;
         var y = maxY - minY;
         var z = maxZ - minZ;
         var extent = Math.Sqrt(x * x + y * y + z * z);
-        if (!double.IsFinite(extent)) throw new ArithmeticException("A rest position of the model is not finite.");
+        if (!double.IsFinite(extent))
+        {
+            throw new ArithmeticException("A rest position of the model is not finite.");
+        }
+
         return extent;
     }
 
@@ -674,7 +835,11 @@ public static class SceneSkinLaneDisplacement
     {
         var skin = document.Skins[skinIndex];
         var palette = palettes[skinIndex] ??= new Matrix4x4[skin.JointNodeIndices.Count];
-        if (current[skinIndex]) return palette;
+        if (current[skinIndex])
+        {
+            return palette;
+        }
+
         var worlds = workspace.WorldMatrices.Span;
         for (var joint = 0; joint < palette.Length; joint++)
         {
@@ -713,7 +878,11 @@ public static class SceneSkinLaneDisplacement
         for (var lane = 0; lane < lanes.InfluencesPerVertex; lane++)
         {
             double weight = lanes.Weights[offset + lane];
-            if (weight == 0) continue;
+            if (weight == 0)
+            {
+                continue;
+            }
+
             var m = palette[lanes.JointIndices[offset + lane]];
             x += weight * (position.X * (double)m.M11 + position.Y * (double)m.M21 + position.Z * (double)m.M31 +
                            m.M41);

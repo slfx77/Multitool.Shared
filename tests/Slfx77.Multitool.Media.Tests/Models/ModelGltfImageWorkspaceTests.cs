@@ -159,7 +159,8 @@ public sealed class ModelGltfImageWorkspaceTests
     [Theory]
     [InlineData(false, 0)]
     [InlineData(true, 64)]
-    public void IgnoredVertexColorsRetainOnlyIndependentlyDemandedBasePixels(bool otherColorConsumer, int expectedPixelBytes)
+    public void IgnoredVertexColorsRetainOnlyIndependentlyDemandedBasePixels(bool otherColorConsumer,
+        int expectedPixelBytes)
     {
         var plan = Plan([Unused(4096), Dds("ordinary-normal"), Dds("color-base")],
             srgbColors: true, ignoredColors: true, otherColorConsumer: otherColorConsumer);
@@ -246,6 +247,7 @@ public sealed class ModelGltfImageWorkspaceTests
                 Attributes = primitive.Attributes, PrimaryColorAttributeIndex = primitive.PrimaryColorAttributeIndex
             });
         }
+
         var document = new ModelDocument("fixture", "images", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", primitives)],

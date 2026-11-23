@@ -53,19 +53,33 @@ public sealed record SceneTextureCoordinateGenerator
         Vector2 origin, float vectorScale, Vector2 screenScale, Vector2 projectionScale, Vector2 texelSize,
         SceneTextureCoordinateInterpolation interpolation, SceneMaterialRule rule)
     {
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(kind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(vectorAttribute);
         if (vectorAttribute.Length > SceneVertexAttributeSelection.MaximumAttributeNameCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(vectorAttribute),
                 "A vector attribute name exceeds its character limit.");
+        }
+
         SceneMaterialLayerStackValidation.RequireFinite(origin, nameof(origin));
         SceneMaterialLayerStackValidation.RequireFinite(vectorScale, nameof(vectorScale));
         SceneMaterialLayerStackValidation.RequireFinite(screenScale, nameof(screenScale));
         SceneMaterialLayerStackValidation.RequireFinite(projectionScale, nameof(projectionScale));
         SceneMaterialLayerStackValidation.RequireFinite(texelSize, nameof(texelSize));
         if (texelSize.X.Equals(0f) || texelSize.Y.Equals(0f))
+        {
             throw new ArgumentOutOfRangeException(nameof(texelSize), "Texel sizes must be nonzero.");
-        if (!Enum.IsDefined(interpolation)) throw new ArgumentOutOfRangeException(nameof(interpolation));
+        }
+
+        if (!Enum.IsDefined(interpolation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(interpolation));
+        }
+
         ArgumentNullException.ThrowIfNull(rule);
         Kind = kind;
         VectorAttribute = vectorAttribute;
@@ -91,7 +105,11 @@ public sealed record SceneTextureCoordinateGenerator
         get => _vectorSpace;
         init
         {
-            if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _vectorSpace = value;
         }
     }
@@ -122,7 +140,11 @@ public sealed record SceneTextureCoordinateGenerator
         get => _staticAverageSample;
         init
         {
-            if (value is { } average) SceneMaterialLayerStackValidation.RequireFinite(average, nameof(value));
+            if (value is { } average)
+            {
+                SceneMaterialLayerStackValidation.RequireFinite(average, nameof(value));
+            }
+
             _staticAverageSample = value;
         }
     }
@@ -157,19 +179,25 @@ public sealed record SceneTextureCoordinateGenerator
         SceneMaterialLayerStackValidation.RequireFinite(forward, nameof(forward));
         if (!IsUnit(right) || !IsUnit(down) || !IsUnit(forward) || !IsPerpendicular(right, down) ||
             !IsPerpendicular(right, forward) || !IsPerpendicular(down, forward))
+        {
             throw new ArgumentException("The camera axes must be unit length and mutually perpendicular.",
                 nameof(forward));
-        double qx = (double)position.X - eye.X;
-        double qy = (double)position.Y - eye.Y;
-        double qz = (double)position.Z - eye.Z;
+        }
+
+        var qx = (double)position.X - eye.X;
+        var qy = (double)position.Y - eye.Y;
+        var qz = (double)position.Z - eye.Z;
         var x = Dot(qx, qy, qz, right);
         var y = Dot(qx, qy, qz, down);
         var z = Dot(qx, qy, qz, forward);
         if (Math.Abs(z) <= 0)
+        {
             throw new InvalidDataException("The vertex lies in the camera plane, where the screen term is undefined.");
-        var u = ((double)Origin.X + (double)VectorScale * Dot(vector.X, vector.Y, vector.Z, right) +
+        }
+
+        var u = (Origin.X + VectorScale * Dot(vector.X, vector.Y, vector.Z, right) +
                  (double)ScreenScale.X * ProjectionScale.X * x / z) / TexelSize.X;
-        var v = ((double)Origin.Y + (double)VectorScale * Dot(vector.X, vector.Y, vector.Z, down) +
+        var v = (Origin.Y + VectorScale * Dot(vector.X, vector.Y, vector.Z, down) +
                  (double)ScreenScale.Y * ProjectionScale.Y * y / z) / TexelSize.Y;
         return new Vector2(SceneBlendTerm.ToSingle(u), SceneBlendTerm.ToSingle(v));
     }
@@ -202,7 +230,9 @@ public sealed record SceneTextureCoordinateGenerator
         foreach (var component in linear)
         {
             if (!float.IsFinite(component))
+            {
                 throw new ArgumentOutOfRangeException(nameof(nodeWorld), "The node's linear part must be finite.");
+            }
         }
 
         var a = (double)linear[0];
@@ -226,13 +256,21 @@ public sealed record SceneTextureCoordinateGenerator
         var determinant = a * c11 + b * c12 + c * c13;
         var length = Math.Sqrt((double)stored.X * stored.X + (double)stored.Y * stored.Y +
                                (double)stored.Z * stored.Z);
-        if (length <= 0 || Math.Abs(determinant) <= 0) return Vector3.Zero;
+        if (length <= 0 || Math.Abs(determinant) <= 0)
+        {
+            return Vector3.Zero;
+        }
+
         var sign = determinant < 0 ? -1d : 1d;
         var x = sign * (stored.X * c11 + stored.Y * c21 + stored.Z * c31);
         var y = sign * (stored.X * c12 + stored.Y * c22 + stored.Z * c32);
         var z = sign * (stored.X * c13 + stored.Y * c23 + stored.Z * c33);
         var transported = Math.Sqrt(x * x + y * y + z * z);
-        if (transported <= 0) return Vector3.Zero;
+        if (transported <= 0)
+        {
+            return Vector3.Zero;
+        }
+
         var scale = length / transported;
         return new Vector3(SceneBlendTerm.ToSingle(x * scale), SceneBlendTerm.ToSingle(y * scale),
             SceneBlendTerm.ToSingle(z * scale));

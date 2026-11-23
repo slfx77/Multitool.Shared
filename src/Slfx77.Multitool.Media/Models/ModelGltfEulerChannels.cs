@@ -30,7 +30,11 @@ internal static class ModelGltfEulerChannels
             try
             {
                 var analysis = ModelGltfEulerRotation.Analyze(track, token);
-                if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+                if (!analysis.IsSupported)
+                {
+                    throw new NotSupportedException(analysis.Reason);
+                }
+
                 var count = !HasKeyedAxis(track) && clip.DurationSeconds is > 0 ? 2 : analysis.KeyCount;
                 budget.Reserve(count);
                 budget.ReserveMorphBytes(checked(80L * count));
@@ -69,12 +73,17 @@ internal static class ModelGltfEulerChannels
             var output = ModelGltfEulerRotation.Emit(track, token);
             SceneTransformTrack lowered;
             if (!HasKeyedAxis(track) && clip.DurationSeconds is > 0)
+            {
                 lowered = new SceneTransformTrack(track.NodeIndex, SceneTransformProperty.Rotation,
                     [0, clip.DurationSeconds.Value],
                     output.Values.Concat(output.Values), SceneInterpolation.Step);
+            }
             else
+            {
                 lowered = new SceneTransformTrack(track.NodeIndex, SceneTransformProperty.Rotation, output.Times,
                     output.Values, output.Interpolation);
+            }
+
             yield return HasKeyedAxis(track) && window is { } timeline &&
                          (clip.Clock is not null || track.Clock is not null)
                 ? ModelGltfClockLowering.RetimeEuler(lowered, clip, track, timeline, token)

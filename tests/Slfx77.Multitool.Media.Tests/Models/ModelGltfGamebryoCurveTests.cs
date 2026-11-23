@@ -44,13 +44,21 @@ public sealed class ModelGltfGamebryoCurveTests
         Assert.True(output.Times.Length > track.Times.Count);
         Assert.Equal(times[0], output.Times[0]);
         Assert.Equal(times[^1], output.Times[^1]);
-        foreach (var time in times) Assert.Contains(time, output.Times);
+        foreach (var time in times)
+        {
+            Assert.Contains(time, output.Times);
+        }
+
         var maximum = 0d;
         var span = 0;
         for (var key = 0; key + 1 < output.Times.Length; key++)
         {
             Assert.True(output.Times[key + 1] > output.Times[key]);
-            while (span + 2 < times.Length && output.Times[key] >= times[span + 1]) span++;
+            while (span + 2 < times.Length && output.Times[key] >= times[span + 1])
+            {
+                span++;
+            }
+
             var duration = (double)times[span + 1] - times[span];
             var a = (output.Times[key] - (double)times[span]) / duration;
             var b = (output.Times[key + 1] - (double)times[span]) / duration;
@@ -66,7 +74,7 @@ public sealed class ModelGltfGamebryoCurveTests
             var dot = values[span * 4 + 3] * values[(span + 1) * 4 + 3] +
                       values[span * 4 + 2] * values[(span + 1) * 4 + 2];
             var attenuation = 1f - 0.8227969f * dot;
-            var correction = (double)(0.5854922f * (attenuation * attenuation));
+            var correction = (double)(0.5854922f * attenuation * attenuation);
             double[] warp = [0, 1 + correction, -3 * correction, 2 * correction];
             var stationary = StationaryPolynomial(z, w, dz, dw, warp, (last - first) / (b - a));
             foreach (var u in Roots(stationary, a, b).Prepend(a).Append(b))
@@ -80,7 +88,11 @@ public sealed class ModelGltfGamebryoCurveTests
 
         Assert.True(maximum > 0);
         Assert.InRange(maximum, 0, analysis.MaximumErrorRadians);
-        if (fixture == "authored signs") Assert.True(output.Values[^1] < 0);
+        if (fixture == "authored signs")
+        {
+            Assert.True(output.Values[^1] < 0);
+        }
+
         Assert.Equal(times, track.Times);
         Assert.Equal(values, track.Values);
         Assert.Equal(SceneInterpolation.GamebryoCounterWarpedNlerp, track.Interpolation);
@@ -139,8 +151,15 @@ public sealed class ModelGltfGamebryoCurveTests
         for (var i = 0; i < warp.Length; i++)
         {
             result[i] -= slope * cross * warp[i];
-            if (i > 0) result[i - 1] += determinant * i * warp[i];
-            for (var j = 0; j < warp.Length; j++) result[i + j] -= slope * squared * warp[i] * warp[j];
+            if (i > 0)
+            {
+                result[i - 1] += determinant * i * warp[i];
+            }
+
+            for (var j = 0; j < warp.Length; j++)
+            {
+                result[i + j] -= slope * squared * warp[i] * warp[j];
+            }
         }
 
         return result;
@@ -154,17 +173,33 @@ public sealed class ModelGltfGamebryoCurveTests
     private static IEnumerable<double> Roots(double[] coefficients, double start, double stop)
     {
         var degree = coefficients.Length - 1;
-        while (degree > 0 && coefficients[degree] == 0) degree--;
-        if (degree == 0) yield break;
+        while (degree > 0 && coefficients[degree] == 0)
+        {
+            degree--;
+        }
+
+        if (degree == 0)
+        {
+            yield break;
+        }
+
         if (degree == 1)
         {
             var root = -coefficients[0] / coefficients[1];
-            if (root > start && root < stop) yield return root;
+            if (root > start && root < stop)
+            {
+                yield return root;
+            }
+
             yield break;
         }
 
         var derivative = new double[degree];
-        for (var i = 1; i <= degree; i++) derivative[i - 1] = i * coefficients[i];
+        for (var i = 1; i <= degree; i++)
+        {
+            derivative[i - 1] = i * coefficients[i];
+        }
+
         var boundaries = Roots(derivative, start, stop).Prepend(start).Append(stop).ToArray();
         for (var i = 0; i + 1 < boundaries.Length; i++)
         {
@@ -172,9 +207,21 @@ public sealed class ModelGltfGamebryoCurveTests
             var right = boundaries[i + 1];
             var first = Evaluate(coefficients, left);
             var last = Evaluate(coefficients, right);
-            if (first == 0) yield return left;
-            if (last == 0) yield return right;
-            if (first == 0 || last == 0 || Math.Sign(first) == Math.Sign(last)) continue;
+            if (first == 0)
+            {
+                yield return left;
+            }
+
+            if (last == 0)
+            {
+                yield return right;
+            }
+
+            if (first == 0 || last == 0 || Math.Sign(first) == Math.Sign(last))
+            {
+                continue;
+            }
+
             for (var iteration = 0; iteration < 64; iteration++)
             {
                 var middle = left + (right - left) / 2;
@@ -190,7 +237,10 @@ public sealed class ModelGltfGamebryoCurveTests
                     left = middle;
                     first = value;
                 }
-                else right = middle;
+                else
+                {
+                    right = middle;
+                }
             }
 
             yield return left + (right - left) / 2;
@@ -201,7 +251,11 @@ public sealed class ModelGltfGamebryoCurveTests
     private static double Evaluate(double[] coefficients, double value)
     {
         var result = 0d;
-        for (var i = coefficients.Length - 1; i >= 0; i--) result = result * value + coefficients[i];
+        for (var i = coefficients.Length - 1; i >= 0; i--)
+        {
+            result = result * value + coefficients[i];
+        }
+
         return result;
     }
 

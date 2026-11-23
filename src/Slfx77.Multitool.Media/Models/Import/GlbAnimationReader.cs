@@ -26,7 +26,10 @@ internal static class GlbAnimationReader
                 var samplers = animation.GetProperty("samplers");
                 var samplerIndex = channel.GetProperty("sampler").GetInt32();
                 if ((uint)samplerIndex >= (uint)samplers.GetArrayLength())
+                {
                     throw new InvalidDataException("A glTF animation channel references a missing sampler.");
+                }
+
                 var sampler = samplers[samplerIndex];
                 var interpolation = sampler.TryGetProperty("interpolation", out var kind) ? kind.GetString() : "LINEAR";
                 var mode = interpolation switch
@@ -39,7 +42,11 @@ internal static class GlbAnimationReader
                 var input = GlbAnimationAccessors.Get(sampler, "input", context);
                 var output = GlbAnimationAccessors.Get(sampler, "output", context);
                 var times = GlbAnimationAccessors.Times(input, context);
-                if (times.Length > 0) keyEnd = Math.Max(keyEnd, times[^1]);
+                if (times.Length > 0)
+                {
+                    keyEnd = Math.Max(keyEnd, times[^1]);
+                }
+
                 if (path == "pointer")
                 {
                     GlbPropertyAnimationReader.Read(target, output, times, mode, properties, context);
@@ -48,10 +55,16 @@ internal static class GlbAnimationReader
 
                 if (target.TryGetProperty("extensions", out var targetExtensions) &&
                     targetExtensions.TryGetProperty(GlbPropertyAnimationReader.ExtensionName, out _))
+                {
                     throw new InvalidDataException("KHR_animation_pointer requires the pointer target path.");
+                }
+
                 var node = target.GetProperty("node").GetInt32();
                 if ((uint)node >= (uint)context.Model.LogicalNodes.Count)
+                {
                     throw new InvalidDataException("A glTF animation references a missing target node.");
+                }
+
                 if (path == "weights")
                 {
                     var mesh = context.Model.LogicalNodes[node].Mesh ??
@@ -74,7 +87,10 @@ internal static class GlbAnimationReader
             }
 
             if (transforms.Count == 0 && morphs.Count == 0 && properties.Count == 0)
+            {
                 throw new NotSupportedException("An empty glTF animation has no represented playback channels.");
+            }
+
             result.Add(new SceneAnimation(GlbJson.Name(animation, ""), morphs,
                 GlbJson.Metadata(animation, result.Count, context), transforms,
                 durationSeconds: Duration(animation, keyEnd, context), propertyTracks: properties));
@@ -92,18 +108,31 @@ internal static class GlbAnimationReader
     private static float Duration(JsonElement animation, float keyEnd, GlbImportContext context)
     {
         if (!animation.TryGetProperty("extras", out var extras) || extras.ValueKind != JsonValueKind.Object)
+        {
             return keyEnd;
+        }
+
         float? authored = null;
         var count = 0;
         foreach (var property in extras.EnumerateObject())
         {
             context.Check(count++);
-            if (!property.NameEquals("multitoolDurationSeconds")) continue;
+            if (!property.NameEquals("multitoolDurationSeconds"))
+            {
+                continue;
+            }
+
             if (authored.HasValue)
+            {
                 throw new InvalidDataException("GLB animation declares multitoolDurationSeconds more than once.");
+            }
+
             if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetSingle(out var seconds) ||
                 !float.IsFinite(seconds) || seconds < 0)
+            {
                 throw new InvalidDataException("GLB multitoolDurationSeconds must be a finite nonnegative number.");
+            }
+
             authored = seconds;
         }
 

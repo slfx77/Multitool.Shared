@@ -47,12 +47,16 @@ public sealed class ModelDumpRequest
             throw new ArgumentOutOfRangeException(nameof(purpose), purpose,
                 "Model dumps support only Inspection or Conversion read purposes.");
         }
+
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(createCache);
         ArgumentNullException.ThrowIfNull(estimateMemory);
         if (!output.CanWrite)
+        {
             throw new ArgumentException("The model dump destination must be writable.", nameof(output));
+        }
+
         Input = input;
         Output = output;
         CreateCache = createCache;

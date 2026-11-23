@@ -29,17 +29,30 @@ internal static class ScenePoseLayerMixer
         {
             cancellationToken.ThrowIfCancellationRequested();
             var layer = state.AnimationLayers[layerIndex];
-            if (layer.Weight == 0) continue;
+            if (layer.Weight == 0)
+            {
+                continue;
+            }
+
             var clip = document.Animations[layer.ClipIndex];
             var clipSeconds = clip.Clock?.Map(layer.TimeSeconds) ?? layer.TimeSeconds;
             foreach (var track in clip.TransformTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (track.State == SceneAnimationChannelState.NotDriven) continue;
+                if (track.State == SceneAnimationChannelState.NotDriven)
+                {
+                    continue;
+                }
+
                 var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
                 if ((state.LayerTargets[track.NodeIndex] & ScenePoseLayerValidation.TransformBasis) != 0)
+                {
                     SampleLayerTransform(document, state, track, trackSeconds, cancellationToken);
-                else ApplyTransform(state, track, trackSeconds, layer.Weight, cancellationToken);
+                }
+                else
+                {
+                    ApplyTransform(state, track, trackSeconds, layer.Weight, cancellationToken);
+                }
             }
 
             foreach (var track in clip.EulerRotationTracks)
@@ -50,7 +63,10 @@ internal static class ScenePoseLayerMixer
             }
 
             if (state.LayerComponents.Length != 0)
+            {
                 CompleteLayerTransforms(document, state, clip, layer.Weight, cancellationToken);
+            }
+
             for (var index = 0; index < clip.MatrixTracks.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -65,9 +81,13 @@ internal static class ScenePoseLayerMixer
                     state.BlendWeights[node].Matrix = 1;
                     continue;
                 }
+
                 var sample = curves[layer.ClipIndex][index].Sample(trackSeconds, cancellationToken);
                 AccumulateMatrix(state, node, sample, layer.Weight);
-                if (track.GrannySrt is not null) state.GrannyWorldComposition[node] = 1;
+                if (track.GrannySrt is not null)
+                {
+                    state.GrannyWorldComposition[node] = 1;
+                }
             }
 
             foreach (var track in clip.MorphTracks)
@@ -112,7 +132,11 @@ internal static class ScenePoseLayerMixer
     /// <param name="node">The exact component-backed node.</param>
     private static void PrepareLayerComponents(ModelDocument document, ScenePoseState state, int node)
     {
-        if ((state.LayerTargets[node] & LayerSampleReady) != 0) return;
+        if ((state.LayerTargets[node] & LayerSampleReady) != 0)
+        {
+            return;
+        }
+
         state.LayerComponents[node] = SceneComponentBase.Seed(document.Nodes[node]);
         state.LayerTargets[node] |= LayerSampleReady;
     }
@@ -173,7 +197,11 @@ internal static class ScenePoseLayerMixer
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = track.NodeIndex;
-            if ((state.LayerTargets[node] & LayerSampleReady) == 0) continue;
+            if ((state.LayerTargets[node] & LayerSampleReady) == 0)
+            {
+                continue;
+            }
+
             AccumulateMatrix(state, node, LayerMatrix(document, state, node), weight);
             state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~(LayerSampleReady | LayerRotationSampled));
         }
@@ -182,7 +210,11 @@ internal static class ScenePoseLayerMixer
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = track.NodeIndex;
-            if ((state.LayerTargets[node] & LayerSampleReady) == 0) continue;
+            if ((state.LayerTargets[node] & LayerSampleReady) == 0)
+            {
+                continue;
+            }
+
             AccumulateMatrix(state, node, LayerMatrix(document, state, node), weight);
             state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~(LayerSampleReady | LayerRotationSampled));
         }
@@ -193,9 +225,11 @@ internal static class ScenePoseLayerMixer
     /// <param name="state">The current layer's component scratch and per-layer markers.</param>
     /// <param name="node">A component-backed node prepared for the current layer.</param>
     /// <returns>The layer's complete local matrix before any transform basis.</returns>
-    private static Matrix4x4 LayerMatrix(ModelDocument document, ScenePoseState state, int node) =>
-        SceneComponentBase.Compose(document.Nodes[node], state.LayerComponents[node],
+    private static Matrix4x4 LayerMatrix(ModelDocument document, ScenePoseState state, int node)
+    {
+        return SceneComponentBase.Compose(document.Nodes[node], state.LayerComponents[node],
             (state.LayerTargets[node] & LayerRotationSampled) != 0);
+    }
 
     /// <summary>Accumulates one finite affine sample with a single normal layer weight.</summary>
     /// <param name="state">Unpublished local matrices and accumulated weights.</param>
@@ -206,7 +240,10 @@ internal static class ScenePoseLayerMixer
     private static void AccumulateMatrix(ScenePoseState state, int node, Matrix4x4 sample, float contribution)
     {
         if (!SceneValidation.IsFiniteAffine(sample))
+        {
             throw new ArithmeticException("Animation sampling produced a non-finite affine transform.");
+        }
+
         ref var weight = ref state.BlendWeights[node].Matrix;
         state.LocalMatrices[node] = weight == 0
             ? sample
@@ -312,7 +349,11 @@ internal static class ScenePoseLayerMixer
         {
             for (var target = 0; target < destination.Length; target++)
             {
-                if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((target & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 AccumulateMorphTarget(state, track.NodeIndex, target, sample[target], contribution);
             }
 
@@ -323,7 +364,11 @@ internal static class ScenePoseLayerMixer
         var amount = contribution / (weight + contribution);
         for (var target = 0; target < destination.Length; target++)
         {
-            if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((target & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             destination[target] =
                 weight == 0 ? sample[target] : BlendScalar(destination[target], sample[target], amount);
         }
@@ -373,46 +418,69 @@ internal static class ScenePoseLayerMixer
             if (weights.Matrix > 0)
             {
                 if (weights.Matrix < 1)
+                {
                     state.LocalMatrices[node] = BlendMatrix(document.Nodes[node].LocalTransform,
                         state.LocalMatrices[node], weights.Matrix);
+                }
             }
             else if (document.Nodes[node].LocalLinearTrs is { } linear &&
                      (weights.Translation > 0 || weights.Rotation > 0 || weights.Scale > 0))
+            {
                 CompleteLinear(state, node, linear, weights);
+            }
             else if (weights.Translation > 0 || weights.Rotation > 0 || weights.Scale > 0)
             {
                 var original = document.Nodes[node].LocalTrs!.Value;
                 var components = state.Components[node];
                 if (weights.Translation is > 0 and < 1)
+                {
                     components = components with
                     {
                         Translation = BlendVector(original.Translation, components.Translation, weights.Translation)
                     };
+                }
+
                 if (weights.Rotation is > 0 and < 1)
+                {
                     components = components with
                     {
                         Rotation = BlendRotation(original.Rotation, components.Rotation, weights.Rotation)
                     };
+                }
+
                 if (weights.Scale is > 0 and < 1)
+                {
                     components = components with
                     {
                         Scale = BlendVector(original.Scale, components.Scale, weights.Scale)
                     };
+                }
+
                 state.Components[node] = components;
                 state.LocalMatrices[node] = components.ToMatrix();
             }
 
-            if (state.MorphTargetBlendWeights.Length == 0 && weights.Morph is not (> 0 and < 1)) continue;
+            if (state.MorphTargetBlendWeights.Length == 0 && weights.Morph is not (> 0 and < 1))
+            {
+                continue;
+            }
+
             var targets = state.MorphWeights[node];
             var defaults = SceneMorphDefaults.Get(document, node);
             for (var target = 0; target < targets.Length; target++)
             {
-                if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((target & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var weight = state.MorphTargetBlendWeights.Length == 0
                     ? weights.Morph
                     : state.MorphTargetBlendWeights[node][target];
                 if (weight is > 0 and < 1)
+                {
                     targets[target] = BlendScalar(defaults?[target] ?? 0, targets[target], weight);
+                }
             }
         }
     }
@@ -441,13 +509,19 @@ internal static class ScenePoseLayerMixer
             : components.Scale;
         state.Components[node] = components with { Translation = translation, Scale = scale };
         if (weights.Rotation >= 1)
+        {
             state.LocalMatrices[node] = new SceneTrs(translation, components.Rotation, scale).ToMatrix();
+        }
         else if (weights.Rotation > 0)
+        {
             state.LocalMatrices[node] = SceneLinearTrs.Compose(translation,
                 BlendLinear(linear.RotationSlot, Matrix4x4.CreateFromQuaternion(components.Rotation), weights.Rotation),
                 scale);
+        }
         else
+        {
             state.LocalMatrices[node] = SceneLinearTrs.Compose(translation, linear.RotationSlot, scale);
+        }
     }
 
     /// <summary>Blends the nine linear elements of a stored slot toward a rotation matrix, keeping a pure linear slot.</summary>
@@ -479,7 +553,11 @@ internal static class ScenePoseLayerMixer
     private static float BlendScalar(float first, float second, double amount)
     {
         var result = (float)((1 - amount) * first + amount * second);
-        if (!float.IsFinite(result)) throw new ArithmeticException("Animation mixing produced a non-finite component.");
+        if (!float.IsFinite(result))
+        {
+            throw new ArithmeticException("Animation mixing produced a non-finite component.");
+        }
+
         return result;
     }
 
@@ -506,7 +584,10 @@ internal static class ScenePoseLayerMixer
         var length = Math.Sqrt((double)result.X * result.X + (double)result.Y * result.Y +
                                (double)result.Z * result.Z + (double)result.W * result.W);
         if (!double.IsFinite(length) || length == 0)
+        {
             throw new ArithmeticException("Animation mixing produced an undefined rotation.");
+        }
+
         return new Quaternion((float)(result.X / length), (float)(result.Y / length), (float)(result.Z / length),
             (float)(result.W / length));
     }

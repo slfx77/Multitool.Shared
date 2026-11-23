@@ -56,7 +56,10 @@ public sealed class NativeSceneCaptureResourcesTests
         var readback = resources.Own(new NativeSceneCaptureResourceProbe(() =>
         {
             releases.Add("readback");
-            if (failReadback) throw new InvalidOperationException("Readback release failed.");
+            if (failReadback)
+            {
+                throw new InvalidOperationException("Readback release failed.");
+            }
         }), 0);
         var sibling = resources.Own(new NativeSceneCaptureResourceProbe(() => releases.Add("sibling")), 0);
         var target = resources.Own(new NativeSceneCaptureResourceProbe(() => releases.Add("target")), 1);
@@ -138,7 +141,10 @@ public sealed class NativeSceneCaptureResourcesTests
         Assert.Equal(1, source.AsyncReleaseCount);
     }
 
-    /// <summary>An authorized claimant wrapper retries only its known unfinished media prerequisite after the original native proof.</summary>
+    /// <summary>
+    ///     An authorized claimant wrapper retries only its known unfinished media prerequisite after the original native
+    ///     proof.
+    /// </summary>
     /// <param name="useFinalLease">Whether the claimed input owns the ordered root or its final lease.</param>
     [Theory]
     [InlineData(false)]
@@ -156,10 +162,11 @@ public sealed class NativeSceneCaptureResourcesTests
         {
             await owner.DisposeAsync();
         }
+
         var input = new NativeSceneInput(NativeSceneInputRetryTests.Document(), 0, inputOwner);
         input.Claim();
         var claimant = new NativeSceneCaptureResourceProbe(releaseAsync: input.ReleaseAsync);
-        var resources = new NativeSceneCaptureResources(claimant, retrySourceCleanup: true);
+        var resources = new NativeSceneCaptureResources(claimant, true);
         var reader = resources.Own(new NativeSceneCaptureResourceProbe(() => history.Add("reader")), 0);
         resources.ReleaseNative(() => history.Add("proof"));
 

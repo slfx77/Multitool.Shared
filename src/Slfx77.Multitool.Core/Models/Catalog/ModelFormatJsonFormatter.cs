@@ -34,8 +34,15 @@ public static class ModelFormatJsonFormatter
             destination.WriteBoolean("supportsInspectionWithoutPixelDecoding",
                 reader.SupportsInspectionWithoutPixelDecoding);
             destination.WriteBoolean("metadataAvailable", reader.MetadataAvailable);
-            if (reader.Metadata is { } metadata) SourceMetadata(destination, metadata, cancellationToken);
-            else destination.WriteNull("metadata");
+            if (reader.Metadata is { } metadata)
+            {
+                SourceMetadata(destination, metadata, cancellationToken);
+            }
+            else
+            {
+                destination.WriteNull("metadata");
+            }
+
             destination.WriteEndObject();
             destination.Flush();
         }
@@ -56,7 +63,10 @@ public static class ModelFormatJsonFormatter
                 Rules(destination, metadata.AdmissionRules, cancellationToken);
                 destination.WriteEndObject();
             }
-            else destination.WriteNull("metadata");
+            else
+            {
+                destination.WriteNull("metadata");
+            }
 
             destination.WriteEndObject();
             destination.Flush();

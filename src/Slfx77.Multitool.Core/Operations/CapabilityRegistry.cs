@@ -13,7 +13,9 @@ public sealed class CapabilityRegistry
         ArgumentNullException.ThrowIfNull(capability);
         ArgumentException.ThrowIfNullOrWhiteSpace(capability.Id);
         if (!_capabilities.TryAdd(capability.Id, capability))
+        {
             throw new ArgumentException($"Capability '{capability.Id}' is already registered.", nameof(capability));
+        }
     }
 
     /// <summary>Registers a descriptor and its executable under one unique invariant identifier.</summary>
@@ -46,10 +48,16 @@ public sealed class CapabilityRegistry
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         if (!_executables.TryGetValue(id, out var registration))
+        {
             throw new NotSupportedException($"Operation '{id}' has no executable registration.");
+        }
+
         if (registration is not ExecutableOperationRegistration<TRequest, TResult> typed)
+        {
             throw new ArgumentException($"Operation '{id}' is registered with a different request/result contract.",
                 nameof(id));
+        }
+
         return typed.Handler.ExecuteAsync(request, cancellationToken);
     }
 

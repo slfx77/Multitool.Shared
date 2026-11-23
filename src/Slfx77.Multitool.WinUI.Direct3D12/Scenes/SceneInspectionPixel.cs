@@ -8,7 +8,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="Depth">Original projected depth in the inclusive zero-to-one interval, used for posed hit coordinates.</param>
 /// <param name="RasterDepth">Actual normalized depth used by the raster depth test, including an admitted view offset.</param>
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
-internal readonly record struct SceneInspectionPixel(uint InstancePlusOne, uint TrianglePlusOne, float Depth,
+internal readonly record struct SceneInspectionPixel(
+    uint InstancePlusOne,
+    uint TrianglePlusOne,
+    float Depth,
     float RasterDepth)
 {
     /// <summary>The exact managed result payload charged for every prepared readback slot.</summary>
@@ -37,6 +40,7 @@ internal readonly record struct SceneInspectionPixel(uint InstancePlusOne, uint 
         {
             throw new InvalidDataException("The inspection pixel contains an unsupported reserved value.");
         }
+
         return DecodeDepthPair(instancePlusOne, trianglePlusOne, depthBits, depthBits);
     }
 
@@ -56,6 +60,7 @@ internal readonly record struct SceneInspectionPixel(uint InstancePlusOne, uint 
             {
                 throw new InvalidDataException("The inspection pixel contains an incomplete clear sentinel.");
             }
+
             return default;
         }
 
@@ -66,6 +71,7 @@ internal readonly record struct SceneInspectionPixel(uint InstancePlusOne, uint 
         {
             throw new InvalidDataException("The inspection pixel depths must be finite normalized values.");
         }
+
         return new SceneInspectionPixel(instancePlusOne, trianglePlusOne, depth, rasterDepth);
     }
 }

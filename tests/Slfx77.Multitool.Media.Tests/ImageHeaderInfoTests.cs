@@ -56,7 +56,7 @@ public sealed class ImageHeaderInfoTests
     {
         var bytes = Header(format);
         var original = Image.Identify(new DecoderOptions { MaxFrames = 1 }, bytes);
-        using var input = new SourceReadBoundedTestStream(bytes, maximumRead: 1);
+        using var input = new SourceReadBoundedTestStream(bytes, 1);
         var actual = ImageFrameDecoder.IdentifyHeader(input, Token);
         Assert.Equal((original.Width, original.Height, original.PixelType.BitsPerPixel),
             (actual.Width, actual.Height, actual.BitsPerPixel));
@@ -106,8 +106,8 @@ public sealed class ImageHeaderInfoTests
         var channels = color switch { 0 => 1, 2 => 3, 4 => 2, _ => 4 };
         var samples = Enumerable.Repeat((ushort)0, channels).ToArray();
         var key = color is 0 or 2 ? Enumerable.Repeat((ushort)47, channels).ToArray() : null;
-        var bytes = PngTextureFixture.Create(1, 1, color, depth, samples, animateRoot: false,
-            animationFrames: 2, transparent: key, corruptPhysicalFrame: 1);
+        var bytes = PngTextureFixture.Create(1, 1, color, depth, samples, false,
+            2, key, corruptPhysicalFrame: 1);
         using var input = new MemoryStream(bytes, false);
         var actual = ImageFrameDecoder.IdentifyHeader(input, Token);
         var original = Image.Identify(new DecoderOptions { MaxFrames = 1 }, bytes);
@@ -129,14 +129,24 @@ public sealed class ImageHeaderInfoTests
         using var input = new SourceReadBoundedTestStream([9, 8, 7, .. Header("PNG")], maximumRead: 2,
             cancelAfterFirstRead: cancellation);
         input.Position = 3;
-        if (beforeRead) cancellation.Cancel();
+        if (beforeRead)
+        {
+            cancellation.Cancel();
+        }
+
         var error = Assert.ThrowsAny<OperationCanceledException>(() =>
             ImageFrameDecoder.IdentifyHeader(input, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(3, input.Position);
         Assert.False(input.IsDisposed);
-        if (beforeRead) Assert.Empty(input.ReadRequests);
-        else Assert.Single(input.ReadRequests);
+        if (beforeRead)
+        {
+            Assert.Empty(input.ReadRequests);
+        }
+        else
+        {
+            Assert.Single(input.ReadRequests);
+        }
     }
 
     /// <summary>Malformed declarations fail as data, without consuming or acquiring the source.</summary>
@@ -213,7 +223,11 @@ public sealed class ImageHeaderInfoTests
     public void WebpHeaderDepthRetainsLosslessAndAnimationConventions(bool animated, byte alpha)
     {
         using var image = new Image<Rgba32>(3, 2, new Rgba32(31, 47, 59, alpha));
-        if (animated) image.Frames.AddFrame(image.Frames.RootFrame);
+        if (animated)
+        {
+            image.Frames.AddFrame(image.Frames.RootFrame);
+        }
+
         using var encoded = new MemoryStream();
         image.Save(encoded, new SixLabors.ImageSharp.Formats.Webp.WebpEncoder
         {
@@ -238,15 +252,22 @@ public sealed class ImageHeaderInfoTests
     [InlineData(4)]
     public void WebpInvalidSourceHeaderIsRefused(int invalidField)
     {
-        byte[] bytes = [82, 73, 70, 70, 22, 0, 0, 0, 87, 69, 66, 80,
-            86, 80, 56, 32, 10, 0, 0, 0, 16, 0, 0, 0x9d, 1, 0x2a, 1, 0, 1, 0];
+        byte[] bytes =
+        [
+            82, 73, 70, 70, 22, 0, 0, 0, 87, 69, 66, 80,
+            86, 80, 56, 32, 10, 0, 0, 0, 16, 0, 0, 0x9d, 1, 0x2a, 1, 0, 1, 0
+        ];
         if (invalidField == 0)
         {
             bytes[15] = (byte)'X';
             bytes.AsSpan(20).Clear();
             bytes[20] = 0xc0;
         }
-        else bytes[20] = invalidField switch { 1 => 17, 2 => 24, 4 => 48, _ => 0 };
+        else
+        {
+            bytes[20] = invalidField switch { 1 => 17, 2 => 24, 4 => 48, _ => 0 };
+        }
+
         using var input = new MemoryStream(bytes, false);
         Assert.Throws<InvalidDataException>(() => ImageFrameDecoder.IdentifyHeader(input, Token));
         Assert.Equal(0, input.Position);
@@ -291,67 +312,132 @@ public sealed class ImageHeaderInfoTests
         var end = 8 + 2 + count * 12 + 4;
         var bytes = new byte[end + (channels is { Length: > 2 } ? channels.Length * 2 : 0)];
         bytes[0] = bytes[1] = bigEndian ? (byte)'M' : (byte)'I';
+
         void U16(int at, ushort value)
         {
-            if (bigEndian) BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(at), value);
-            else BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(at), value);
+            if (bigEndian)
+            {
+                BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(at), value);
+            }
+            else
+            {
+                BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(at), value);
+            }
         }
+
         void U32(int at, uint value)
         {
-            if (bigEndian) BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(at), value);
-            else BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(at), value);
+            if (bigEndian)
+            {
+                BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(at), value);
+            }
+            else
+            {
+                BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(at), value);
+            }
         }
-        U16(2, 42); U32(4, 8); U16(8, (ushort)count);
-        U16(10, 256); U16(12, 4); U32(14, 1); U32(18, 3);
-        U16(22, 257); U16(24, 4); U32(26, 1); U32(30, 2);
+
+        U16(2, 42);
+        U32(4, 8);
+        U16(8, (ushort)count);
+        U16(10, 256);
+        U16(12, 4);
+        U32(14, 1);
+        U32(18, 3);
+        U16(22, 257);
+        U16(24, 4);
+        U32(26, 1);
+        U32(30, 2);
         if (channels is not null)
         {
-            U16(34, 258); U16(36, 3); U32(38, (uint)channels.Length);
+            U16(34, 258);
+            U16(36, 3);
+            U32(38, (uint)channels.Length);
             var values = channels.Length <= 2 ? 42 : end;
-            if (values == end) U32(42, (uint)end);
-            for (var index = 0; index < channels.Length; index++) U16(values + index * 2, channels[index]);
+            if (values == end)
+            {
+                U32(42, (uint)end);
+            }
+
+            for (var index = 0; index < channels.Length; index++)
+            {
+                U16(values + index * 2, channels[index]);
+            }
         }
+
         return bytes;
     }
 
     private static byte[] Header(string format)
     {
-        if (format == "PNG") return Convert.FromHexString("89504E470D0A1A0A0000000D4948445200000001000000010802000000907753DE");
-        if (format == "QOI") return [113, 111, 105, 102, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0];
-        if (format == "TGA") return [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 32, 40];
+        if (format == "PNG")
+        {
+            return Convert.FromHexString("89504E470D0A1A0A0000000D4948445200000001000000010802000000907753DE");
+        }
+
+        if (format == "QOI")
+        {
+            return [113, 111, 105, 102, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0];
+        }
+
+        if (format == "TGA")
+        {
+            return [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 32, 40];
+        }
+
         var bytes = new byte[54];
-        bytes[0] = (byte)'B'; bytes[1] = (byte)'M';
+        bytes[0] = (byte)'B';
+        bytes[1] = (byte)'M';
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(2), bytes.Length);
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(10), bytes.Length);
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(14), 40);
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(18), 1);
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(22), 1);
-        bytes[26] = 1; bytes[28] = 24;
+        bytes[26] = 1;
+        bytes[28] = 24;
         return bytes;
     }
 
-    private static IImageEncoder Encoder(string format) => format switch
+    private static IImageEncoder Encoder(string format)
     {
-        "PNG" => new SixLabors.ImageSharp.Formats.Png.PngEncoder(),
-        "BMP" => new SixLabors.ImageSharp.Formats.Bmp.BmpEncoder(),
-        "TGA" => new SixLabors.ImageSharp.Formats.Tga.TgaEncoder(),
-        "QOI" => new SixLabors.ImageSharp.Formats.Qoi.QoiEncoder(),
-        "JPEG" => new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder(),
-        "GIF" => new SixLabors.ImageSharp.Formats.Gif.GifEncoder(),
-        "TIFF" => new SixLabors.ImageSharp.Formats.Tiff.TiffEncoder(),
-        "WEBP" => new SixLabors.ImageSharp.Formats.Webp.WebpEncoder(),
-        "PBM" => new SixLabors.ImageSharp.Formats.Pbm.PbmEncoder(),
-        _ => throw new ArgumentOutOfRangeException(nameof(format))
-    };
+        return format switch
+        {
+            "PNG" => new SixLabors.ImageSharp.Formats.Png.PngEncoder(),
+            "BMP" => new SixLabors.ImageSharp.Formats.Bmp.BmpEncoder(),
+            "TGA" => new SixLabors.ImageSharp.Formats.Tga.TgaEncoder(),
+            "QOI" => new SixLabors.ImageSharp.Formats.Qoi.QoiEncoder(),
+            "JPEG" => new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder(),
+            "GIF" => new SixLabors.ImageSharp.Formats.Gif.GifEncoder(),
+            "TIFF" => new SixLabors.ImageSharp.Formats.Tiff.TiffEncoder(),
+            "WEBP" => new SixLabors.ImageSharp.Formats.Webp.WebpEncoder(),
+            "PBM" => new SixLabors.ImageSharp.Formats.Pbm.PbmEncoder(),
+            _ => throw new ArgumentOutOfRangeException(nameof(format))
+        };
+    }
 
-    private sealed class HeaderFailureStream(byte[] bytes, IOException read, IOException restore) : MemoryStream(bytes, false)
+    private sealed class HeaderFailureStream(byte[] bytes, IOException read, IOException restore)
+        : MemoryStream(bytes, false)
     {
         private bool _failed;
-        public override int Read(Span<byte> buffer) { _failed = true; throw read; }
+
         public override long Position
         {
             get => base.Position;
-            set { if (_failed) throw restore; base.Position = value; }
+            set
+            {
+                if (_failed)
+                {
+                    throw restore;
+                }
+
+                base.Position = value;
+            }
+        }
+
+        public override int Read(Span<byte> buffer)
+        {
+            _failed = true;
+            throw read;
         }
     }
 }

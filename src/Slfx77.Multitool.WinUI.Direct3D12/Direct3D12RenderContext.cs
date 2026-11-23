@@ -54,8 +54,11 @@ public sealed class Direct3D12RenderContext
     {
         ArgumentNullException.ThrowIfNull(graphics);
         if (graphics is not Direct3D12GraphicsLease lease)
+        {
             throw new ArgumentException("Rendering requires a lease created by the shared Direct3D12 graphics owner.",
                 nameof(graphics));
+        }
+
         lease.VerifyActive();
         return new Direct3D12RenderContext(lease.Device, lease);
     }
@@ -152,8 +155,11 @@ public sealed class Direct3D12RenderContext
         ArgumentNullException.ThrowIfNull(surface);
         ArgumentNullException.ThrowIfNull(record);
         if (surface is not Direct3D12Surface native)
+        {
             throw new ArgumentException("Rendering requires a surface created by the shared Direct3D12 graphics owner.",
                 nameof(surface));
+        }
+
         return RecordTarget(native, in frame, state, record, true, cancellationToken);
     }
 
@@ -177,7 +183,10 @@ public sealed class Direct3D12RenderContext
         ArgumentNullException.ThrowIfNull(record);
         VerifyAdmission();
         if (!ReferenceEquals(target.Device, _device))
+        {
             throw new ArgumentException("The render target belongs to a different graphics device.", nameof(target));
+        }
+
         var format = target switch
         {
             Direct3D12Surface => Format.B8G8R8A8_UNorm,
@@ -187,13 +196,19 @@ public sealed class Direct3D12RenderContext
                 nameof(target))
         };
         if (present && target is not Direct3D12Surface)
+        {
             throw new ArgumentException("Only a native window surface can be presented.", nameof(target));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var (buffer, colorTarget) = target.CurrentTarget();
         var width = target.PixelWidth;
         var height = target.PixelHeight;
         if (buffer.NativePointer == 0 || width == 0 || height == 0)
+        {
             throw new InvalidOperationException("The native render target is unavailable.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
@@ -212,8 +227,15 @@ public sealed class Direct3D12RenderContext
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            if (present) _device.Present((Direct3D12Surface)target);
-            else _device.EndFrame(target);
+            if (present)
+            {
+                _device.Present((Direct3D12Surface)target);
+            }
+            else
+            {
+                _device.EndFrame(target);
+            }
+
             return present;
         }
         catch (Exception failure)
@@ -232,7 +254,10 @@ public sealed class Direct3D12RenderContext
     private void VerifyAdmission()
     {
         if (_faulted)
+        {
             throw new InvalidOperationException("The native rendering adapter is faulted and cannot be reused.");
+        }
+
         _lease?.VerifyActive();
         _device.VerifyFrameAvailable();
     }
@@ -264,13 +289,18 @@ public sealed class Direct3D12RenderContext
         }
 
         if (retirement == NativeViewportRetirement.Uncertain)
+        {
             throw new AggregateException(
                 "Native rendering failed and retirement remains uncertain; retain referenced resources.",
                 failure,
                 retirementFailure ?? new InvalidOperationException("The device owner did not prove GPU retirement."));
+        }
+
         if (retirementFailure is not null)
+        {
             throw new AggregateException(
                 "Native rendering failed and submission notification also failed; GPU retirement is proven.",
                 failure, retirementFailure);
+        }
     }
 }

@@ -7,9 +7,15 @@ internal sealed class XboxImaAdpcmObservedStream(byte[] bytes) : MemoryStream(by
 {
     internal Action? AfterRead { get; set; }
 
-    /// <summary>Checks cancellation, consumes bytes synchronously and invokes the callback before returning the consumed count.</summary>
+    /// <summary>
+    ///     Checks cancellation, consumes bytes synchronously and invokes the callback before returning the consumed
+    ///     count.
+    /// </summary>
     /// <param name="buffer">Destination passed to the inherited memory-stream read.</param>
-    /// <param name="cancellationToken">Token checked before consumption; cancellation raised by the callback is left for the caller to observe.</param>
+    /// <param name="cancellationToken">
+    ///     Token checked before consumption; cancellation raised by the callback is left for the
+    ///     caller to observe.
+    /// </param>
     public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();

@@ -40,20 +40,36 @@ public static class AssetContentFormatting
         ValidateOffset(windowOffset, window.Length);
         _ = StrictEncoding(encoding);
         if (window.Length > 8 || requestedOffset < windowOffset || requestedOffset > windowOffset + window.Length)
+        {
             throw new ArgumentOutOfRangeException(nameof(requestedOffset));
-        if (encoding == AssetContentEncoding.Latin1 || window.IsEmpty) return requestedOffset;
+        }
+
+        if (encoding == AssetContentEncoding.Latin1 || window.IsEmpty)
+        {
+            return requestedOffset;
+        }
+
         var requestedIndex = (int)(requestedOffset - windowOffset);
         if (encoding == AssetContentEncoding.Utf8)
         {
             for (var index = Math.Max(0, requestedIndex - 3); index < requestedIndex; index++)
+            {
                 if (Rune.DecodeFromUtf8(window[index..], out _, out var width) == OperationStatus.Done &&
                     index + width > requestedIndex)
+                {
                     return windowOffset + index;
+                }
+            }
+
             return requestedOffset;
         }
 
         var aligned = requestedOffset & ~1L;
-        if (aligned < windowOffset) return requestedOffset;
+        if (aligned < windowOffset)
+        {
+            return requestedOffset;
+        }
+
         var current = (int)(aligned - windowOffset);
         if (current >= 2 && current + 2 <= window.Length)
         {
@@ -64,7 +80,10 @@ public static class AssetContentFormatting
             var previous = bigEndian
                 ? BinaryPrimitives.ReadUInt16BigEndian(window[(current - 2)..])
                 : BinaryPrimitives.ReadUInt16LittleEndian(window[(current - 2)..]);
-            if (char.IsLowSurrogate((char)codeUnit) && char.IsHighSurrogate((char)previous)) aligned -= 2;
+            if (char.IsLowSurrogate((char)codeUnit) && char.IsHighSurrogate((char)previous))
+            {
+                aligned -= 2;
+            }
         }
 
         return aligned;
@@ -84,15 +103,21 @@ public static class AssetContentFormatting
         var lines = ((long)bytes.Length + 15) / 16;
         var size = lines * 86;
         if (size > MaximumOutputCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(bytes), "The hexadecimal page exceeds the display limit.");
+        }
+
         var result = new StringBuilder((int)size);
         for (var row = 0; row < bytes.Length; row += 16)
         {
             result.Append((sourceOffset + row).ToString("X16", CultureInfo.InvariantCulture)).Append("  ");
             var count = Math.Min(16, bytes.Length - row);
             for (var column = 0; column < 16; column++)
+            {
                 result.Append(column < count ? bytes[row + column].ToString("X2", CultureInfo.InvariantCulture) : "  ")
                     .Append(' ');
+            }
+
             result.Append(" |");
             for (var column = 0; column < 16; column++)
             {
@@ -133,8 +158,15 @@ public static class AssetContentFormatting
         ValidateOffset(sourceOffset, bytes.Length);
         _ = StrictEncoding(encoding);
         if (nominalByteCount is < 0 or > MaximumOutputCharacters - 4)
+        {
             throw new ArgumentOutOfRangeException(nameof(nominalByteCount));
-        if (nominalByteCount == 0 || bytes.IsEmpty) return new AssetContentTextPage("", 0, false);
+        }
+
+        if (nominalByteCount == 0 || bytes.IsEmpty)
+        {
+            return new AssetContentTextPage("", 0, false);
+        }
+
         bytes = bytes[..Math.Min(bytes.Length, nominalByteCount + 4)];
         var boundary = Math.Min(nominalByteCount, bytes.Length);
         var consumed = sourceOffset == 0 ? InitialBomLength(bytes, encoding) : 0;
@@ -186,7 +218,10 @@ public static class AssetContentFormatting
         var encoder = StrictEncoding(encoding);
         var count = encoder.GetByteCount(text);
         if (count > MaximumPatternBytes)
+        {
             throw new ArgumentException("The encoded search pattern exceeds the 4096-byte limit.", nameof(text));
+        }
+
         return encoder.GetBytes(text);
     }
 
@@ -207,7 +242,11 @@ public static class AssetContentFormatting
         {
             if (char.IsWhiteSpace(character))
             {
-                if (high >= 0) throw new FormatException("Hexadecimal whitespace must separate complete bytes.");
+                if (high >= 0)
+                {
+                    throw new FormatException("Hexadecimal whitespace must separate complete bytes.");
+                }
+
                 continue;
             }
 
@@ -218,19 +257,28 @@ public static class AssetContentFormatting
                 >= 'A' and <= 'F' => character - 'A' + 10,
                 _ => throw new FormatException("The search pattern contains a non-hexadecimal character.")
             };
-            if (high < 0) high = value;
+            if (high < 0)
+            {
+                high = value;
+            }
             else
             {
                 if (bytes.Count == MaximumPatternBytes)
+                {
                     throw new ArgumentException("The hexadecimal search pattern exceeds the 4096-byte limit.",
                         nameof(text));
+                }
+
                 bytes.Add((byte)((high << 4) | value));
                 high = -1;
             }
         }
 
         if (high >= 0 || bytes.Count == 0)
+        {
             throw new FormatException("The search pattern requires complete hexadecimal bytes.");
+        }
+
         return bytes.ToArray();
     }
 
@@ -246,7 +294,11 @@ public static class AssetContentFormatting
     {
         malformed = true;
         width = 1;
-        if ((offset & 1) != 0 || bytes.Length < 2) return Rune.ReplacementChar;
+        if ((offset & 1) != 0 || bytes.Length < 2)
+        {
+            return Rune.ReplacementChar;
+        }
+
         var first = (char)(bigEndian
             ? BinaryPrimitives.ReadUInt16BigEndian(bytes)
             : BinaryPrimitives.ReadUInt16LittleEndian(bytes));
@@ -257,11 +309,19 @@ public static class AssetContentFormatting
             return new Rune(first);
         }
 
-        if (!char.IsHighSurrogate(first) || bytes.Length < 4) return Rune.ReplacementChar;
+        if (!char.IsHighSurrogate(first) || bytes.Length < 4)
+        {
+            return Rune.ReplacementChar;
+        }
+
         var second = (char)(bigEndian
             ? BinaryPrimitives.ReadUInt16BigEndian(bytes[2..])
             : BinaryPrimitives.ReadUInt16LittleEndian(bytes[2..]));
-        if (!Rune.TryCreate(first, second, out var value)) return Rune.ReplacementChar;
+        if (!Rune.TryCreate(first, second, out var value))
+        {
+            return Rune.ReplacementChar;
+        }
+
         width = 4;
         malformed = false;
         return value;
@@ -289,7 +349,10 @@ public static class AssetContentFormatting
     {
         var category = Rune.GetUnicodeCategory(value);
         if (category is UnicodeCategory.Control or UnicodeCategory.Format && value.Value is not ('\r' or '\n' or '\t'))
+        {
             value = Rune.ReplacementChar;
+        }
+
         Span<char> characters = stackalloc char[2];
         var count = value.EncodeToUtf16(characters);
         target.Append(characters[..count]);
@@ -317,6 +380,9 @@ public static class AssetContentFormatting
     /// <exception cref="ArgumentOutOfRangeException">The start is negative or the ending position overflows.</exception>
     private static void ValidateOffset(long offset, int count)
     {
-        if (offset < 0 || offset > long.MaxValue - count) throw new ArgumentOutOfRangeException(nameof(offset));
+        if (offset < 0 || offset > long.MaxValue - count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(offset));
+        }
     }
 }

@@ -9,7 +9,9 @@ public enum SceneWorldComposition
     Standard,
 
     /// <summary>Uses the qualified Granny 1.2b PC53 reduction order and explicit Float32 stores.</summary>
-    /// <remarks>This selects parent arithmetic only, including rest and undriven poses. It does not supply a
-    /// source curve, native skinning, layer blending, or defer an ancestor's presentation/basis transform.</remarks>
+    /// <remarks>
+    ///     This selects parent arithmetic only, including rest and undriven poses. It does not supply a
+    ///     source curve, native skinning, layer blending, or defer an ancestor's presentation/basis transform.
+    /// </remarks>
     Granny1Pc53
 }

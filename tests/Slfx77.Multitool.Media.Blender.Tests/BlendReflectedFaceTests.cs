@@ -183,7 +183,10 @@ public sealed class BlendReflectedFaceTests
         Assert.True(declaration.Description.Length < 8192);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(animated ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion : BlenderPackageManifest.ReflectedFacesPackageVersion,
+        Assert.Equal(
+            animated
+                ? BlenderPackageManifest.AnimationSourceMetadataPackageVersion
+                : BlenderPackageManifest.ReflectedFacesPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(animated ? 4 : 2, package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.Equal(evidence, package.Root.GetProperty("reflectedFaces").GetProperty("evidence").GetString());

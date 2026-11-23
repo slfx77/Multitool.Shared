@@ -172,7 +172,11 @@ public sealed class SceneGltfRgba16MipTests
     private static ModelDocument Document(bool partial, int baseDepth, int lowerDepth)
     {
         var mips = new List<SceneImageMipLevel> { new(2, 2, Png(2, 1, lowerDepth)) };
-        if (!partial) mips.Add(new SceneImageMipLevel(1, 1, Png(1, 2, lowerDepth)));
+        if (!partial)
+        {
+            mips.Add(new SceneImageMipLevel(1, 1, Png(1, 2, lowerDepth)));
+        }
+
         var material = new SceneMaterial("bound-surface", Vector4.One,
             new SceneTextureBinding(1, 1) { TextureCoordinateSet = 1 }, unlit: false)
         {
@@ -214,7 +218,9 @@ public sealed class SceneGltfRgba16MipTests
         Assert.Equal(size, decoded.Height);
         for (var y = 0; y < size; y++)
         for (var x = 0; x < size; x++)
+        {
             Assert.Equal(Pixel(level, (y * size + x) % 2 != 0, sourceDepth), decoded[x, y]);
+        }
     }
 
     /// <summary>Defines nonfiltered level colors and adjacent sixteen-bit values, widening eight-bit samples exactly by 257.</summary>
@@ -225,9 +231,12 @@ public sealed class SceneGltfRgba16MipTests
     private static Rgba64 Pixel(int level, bool alternate, int depth)
     {
         if (depth == 8)
+        {
             return alternate
                 ? new Rgba64(13 * 257, 35 * 257, 57 * 257, 128 * 257)
                 : new Rgba64(12 * 257, 34 * 257, 56 * 257, 0);
+        }
+
         return level switch
         {
             0 => alternate ? new Rgba64(0x1201, 0x3402, 0xffff, 0x8001) : new Rgba64(0x1200, 0x1201, 0x8001, 0),

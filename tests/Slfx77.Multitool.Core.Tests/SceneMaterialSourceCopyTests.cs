@@ -71,8 +71,10 @@ public sealed class SceneMaterialSourceCopyTests
     public void PublicMemberInventoriesArePinned()
     {
         foreach (var (type, expected) in Inventory)
+        {
             Assert.Equal(expected.Order(StringComparer.Ordinal),
                 Properties(type).Select(property => property.Name).Order(StringComparer.Ordinal));
+        }
     }
 
     /// <summary>
@@ -260,7 +262,10 @@ public sealed class SceneMaterialSourceCopyTests
         var bindings = new List<SceneTextureBinding>();
         Visit(root, value =>
         {
-            if (value is SceneTextureBinding binding) bindings.Add(binding);
+            if (value is SceneTextureBinding binding)
+            {
+                bindings.Add(binding);
+            }
         });
         return bindings;
     }
@@ -270,16 +275,31 @@ public sealed class SceneMaterialSourceCopyTests
     /// <param name="visit">Called for each non-null value before its members.</param>
     private static void Visit(object? value, Action<object> visit)
     {
-        if (value is null) return;
-        visit(value);
-        if (value is IEnumerable sequence and not string)
+        if (value is null)
         {
-            foreach (var item in sequence) Visit(item, visit);
             return;
         }
 
-        if (!IsModel(value.GetType())) return;
-        foreach (var property in Properties(value.GetType())) Visit(property.GetValue(value), visit);
+        visit(value);
+        if (value is IEnumerable sequence and not string)
+        {
+            foreach (var item in sequence)
+            {
+                Visit(item, visit);
+            }
+
+            return;
+        }
+
+        if (!IsModel(value.GetType()))
+        {
+            return;
+        }
+
+        foreach (var property in Properties(value.GetType()))
+        {
+            Visit(property.GetValue(value), visit);
+        }
     }
 
     /// <summary>Records which members of each model type hold a non-default value somewhere in a graph.</summary>
@@ -290,7 +310,11 @@ public sealed class SceneMaterialSourceCopyTests
         Visit(root, value =>
         {
             var type = value.GetType();
-            if (value is IEnumerable or string || !IsModel(type)) return;
+            if (value is IEnumerable or string || !IsModel(type))
+            {
+                return;
+            }
+
             if (!populated.TryGetValue(type, out var names))
             {
                 names = [];
@@ -299,7 +323,9 @@ public sealed class SceneMaterialSourceCopyTests
 
             foreach (var property in Properties(type)
                          .Where(property => IsPopulated(property.PropertyType, property.GetValue(value))))
+            {
                 names.Add(property.Name);
+            }
         });
     }
 
@@ -310,7 +336,11 @@ public sealed class SceneMaterialSourceCopyTests
     private static bool IsPopulated(Type declared, object? value)
     {
         var underlying = Nullable.GetUnderlyingType(declared) ?? declared;
-        if (underlying.IsEnum && Enum.GetValues(underlying).Length == 1) return value is not null;
+        if (underlying.IsEnum && Enum.GetValues(underlying).Length == 1)
+        {
+            return value is not null;
+        }
+
         return value switch
         {
             null => false,
@@ -344,7 +374,11 @@ public sealed class SceneMaterialSourceCopyTests
     {
         if (expected is null || actual is null)
         {
-            if (expected is not null || actual is not null) differences.Add(path);
+            if (expected is not null || actual is not null)
+            {
+                differences.Add(path);
+            }
+
             return;
         }
 
@@ -359,7 +393,10 @@ public sealed class SceneMaterialSourceCopyTests
             }
 
             for (var index = 0; index < left.Count; index++)
+            {
                 Compare(left[index], right[index], $"{path}[{index}]", differences);
+            }
+
             return;
         }
 
@@ -372,11 +409,17 @@ public sealed class SceneMaterialSourceCopyTests
 
         if (!IsModel(type))
         {
-            if (!expected.Equals(actual)) differences.Add(path);
+            if (!expected.Equals(actual))
+            {
+                differences.Add(path);
+            }
+
             return;
         }
 
         foreach (var property in Properties(type))
+        {
             Compare(property.GetValue(expected), property.GetValue(actual), $"{path}.{property.Name}", differences);
+        }
     }
 }

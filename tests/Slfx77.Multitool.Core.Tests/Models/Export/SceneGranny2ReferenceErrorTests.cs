@@ -19,7 +19,10 @@ public sealed class SceneGranny2ReferenceErrorTests
     private static readonly Matrix4x4 OutputMatrix = Matrix4x4.CreateScale(.5f, -2, 1.5f);
     private static readonly Vector3 Point = new(.75f, .25f, -.5f);
 
-    /// <summary>Shared moving references avoid duplicated interval width while retaining real displacement and native byte arithmetic.</summary>
+    /// <summary>
+    ///     Shared moving references avoid duplicated interval width while retaining real displacement and native byte
+    ///     arithmetic.
+    /// </summary>
     /// <param name="precision">The unchanged original source sampling precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -36,8 +39,11 @@ public sealed class SceneGranny2ReferenceErrorTests
             var errors = new double[3];
             Assert.True(SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(fixture.Source,
                 fixture.Destination, Slots, Slots, bytes, weights, Point, errors, token));
-            var witness = SceneSkinPositionCertificate.Enclose(fixture.Destination, Slots, weights, weights, Point, token).Position;
-            var source = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(fixture.Source, Slots, bytes, weights, Point, token);
+            var witness = SceneSkinPositionCertificate
+                .Enclose(fixture.Destination, Slots, weights, weights, Point, token).Position;
+            var source =
+                SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(fixture.Source, Slots, bytes, weights, Point,
+                    token);
             var independent = Bound.Exact(0);
             for (var axis = 0; axis < 3; axis++)
             {
@@ -45,6 +51,7 @@ public sealed class SceneGranny2ReferenceErrorTests
                 independent += (Bound.Exact(difference) + Bound.Exact(witness.DestinationErrors[axis])).Square();
                 Assert.InRange(errors[axis], 0, .00001);
             }
+
             var paired = new SceneHierarchyPositionError(witness.ReferencePosition.ToArray(), errors,
                 witness.DestinationErrors.ToArray()).MaximumEuclideanDisplacement;
             Assert.True(paired < independent.Sqrt().High * .75);
@@ -53,22 +60,31 @@ public sealed class SceneGranny2ReferenceErrorTests
             var pose = evaluator.CreateWorkspace(0, token);
             var destination = Vector3.Zero;
             foreach (var weight in weights)
+            {
                 destination += Vector3.Transform(Point, Bind * DestinationWorld * OutputMatrix) * weight;
+            }
+
             var largestObserved = 0d;
             foreach (var time in new[] { 0f, .5f, 1f })
             {
                 evaluator.EvaluateClip(pose, 0, time, token);
-                var actual = SceneGranny2SkinMath.TransformPosition(Point, Slots, bytes, pose.GetSkinMatrices(0).ToArray(), token);
+                var actual =
+                    SceneGranny2SkinMath.TransformPosition(Point, Slots, bytes, pose.GetSkinMatrices(0).ToArray(),
+                        token);
                 var distance = Vector3.Distance(Vector3.Transform(actual, OutputMatrix), destination);
                 largestObserved = Math.Max(largestObserved, distance);
-                Assert.InRange((double)distance, 0, paired);
+                Assert.InRange(distance, 0, paired);
             }
+
             Assert.True(largestObserved > .003);
             Assert.Contains(errors, static error => error > 0);
         }
     }
 
-    /// <summary>Equal numeric boxes cannot substitute for source owners, binds, output ownership or a zero-error authoritative world reference.</summary>
+    /// <summary>
+    ///     Equal numeric boxes cannot substitute for source owners, binds, output ownership or a zero-error authoritative
+    ///     world reference.
+    /// </summary>
     [Fact]
     public void MismatchedReferenceEvidenceLeavesAllErrorsUntouched()
     {
@@ -83,10 +99,12 @@ public sealed class SceneGranny2ReferenceErrorTests
             original.DestinationErrors.ToArray(), original.SourceDocumentWorld, carried,
             original.SourceDocumentRuntimeWorld, original.DestinationRuntimeWorld);
         var clone = new SceneAffineMatrixEnvelope(original.SourceDocumentWorld.Components);
-        var detachedReference = new SceneHierarchyNodeError(original.ReferenceWorld, original.SourceArithmeticErrors.ToArray(),
+        var detachedReference = new SceneHierarchyNodeError(original.ReferenceWorld,
+            original.SourceArithmeticErrors.ToArray(),
             original.DestinationErrors.ToArray(), clone, new double[16],
             original.SourceDocumentRuntimeWorld, original.DestinationRuntimeWorld);
-        var detachedRuntime = new SceneHierarchyNodeError(original.ReferenceWorld, original.SourceArithmeticErrors.ToArray(),
+        var detachedRuntime = new SceneHierarchyNodeError(original.ReferenceWorld,
+            original.SourceArithmeticErrors.ToArray(),
             original.DestinationErrors.ToArray(), original.SourceDocumentWorld, new double[16],
             clone, original.DestinationRuntimeWorld);
         SceneSkinPositionPalette[] mismatches =
@@ -106,7 +124,9 @@ public sealed class SceneGranny2ReferenceErrorTests
                 destination, Slots, Slots, UnitBytes, UnitWeights, Point, errors, token));
             Assert.Equal(new double[] { 91, 92, 93 }, errors);
         }
-        var untyped = SceneSkinPositionCertificate.PrepareSourcePalettes(Hierarchy(fixture.Pose, fixture.Output, false, token),
+
+        var untyped = SceneSkinPositionCertificate.PrepareSourcePalettes(
+            Hierarchy(fixture.Pose, fixture.Output, false, token),
             [Bind, Matrix4x4.Identity], fixture.Pose.SkinMatrices[0], fixture.Output, token);
         double[] unchanged = [91, 92, 93];
         Assert.False(SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(untyped, fixture.Destination,
@@ -129,7 +149,10 @@ public sealed class SceneGranny2ReferenceErrorTests
         Assert.Equal(new double[] { 91, 92, 93 }, errors);
     }
 
-    /// <summary>Original native overflow runs before optional qualification; malformed output and cancellation cannot publish partial errors.</summary>
+    /// <summary>
+    ///     Original native overflow runs before optional qualification; malformed output and cancellation cannot publish
+    ///     partial errors.
+    /// </summary>
     [Fact]
     public void AdmissionAndCancellationPreserveAllOutputLanes()
     {
@@ -141,8 +164,9 @@ public sealed class SceneGranny2ReferenceErrorTests
             fixture.Source, fixture.Destination, [0, 0, 0, 1], Slots, UnitBytes, UnitWeights,
             new Vector3(float.MaxValue, 0, 0), errors, token));
         var canceled = new CancellationToken(true);
-        var failure = Assert.Throws<OperationCanceledException>(() => SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(
-            fixture.Source, fixture.Destination, Slots, Slots, UnitBytes, UnitWeights, Point, errors, canceled));
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(
+                fixture.Source, fixture.Destination, Slots, Slots, UnitBytes, UnitWeights, Point, errors, canceled));
         Assert.Equal(canceled, failure.CancellationToken);
         Assert.Throws<ArgumentException>(() => SceneSkinPositionCertificate.TryEncloseGranny2ReferenceErrors(
             fixture.Source, fixture.Destination, Slots, Slots, UnitBytes, UnitWeights, Point, new double[4], token));
@@ -150,9 +174,11 @@ public sealed class SceneGranny2ReferenceErrorTests
     }
 
     /// <summary>Builds one moving native joint with a scale-two ordinary child for unused-slot guards.</summary>
-    /// <param name="precision">The original native sampling policy.</param><param name="token">Cancels production preparation.</param>
+    /// <param name="precision">The original native sampling policy.</param>
+    /// <param name="token">Cancels production preparation.</param>
     /// <returns>Matching typed source, generic destination and their exact retained owners.</returns>
-    private static (SceneSourcePoseEnclosure Pose, SceneSkinPositionPalette Source, SceneSkinPositionPalette Destination,
+    private static (SceneSourcePoseEnclosure Pose, SceneSkinPositionPalette Source, SceneSkinPositionPalette Destination
+        ,
         SceneHierarchyOutputTransform Output) Create(SceneGranny2Precision precision, CancellationToken token)
     {
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, precision);
@@ -160,27 +186,38 @@ public sealed class SceneGranny2ReferenceErrorTests
             new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, .125f, 0, 0]), null, null, precision, precision, token);
         var document = new ModelDocument("granny2", "shared native reference", [new SceneDefinition("scene", [0])],
             [new SceneNode("moving", frame, [1]), new SceneNode("ordinary", Matrix4x4.CreateScale(2))], [],
-            animations: [new SceneAnimation("translation", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1)],
+            animations:
+            [
+                new SceneAnimation("translation", [], matrixTracks: [new SceneMatrixTrack(0, curve)],
+                    durationSeconds: 1)
+            ],
             skins: [new SceneSkin("skin", [0, 1], [Bind, Matrix4x4.Identity], 0)]);
         var pose = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(document, token), 0, 0, 1,
             cancellationToken: token);
         var output = Output();
         var hierarchy = Hierarchy(pose, output, false, token);
-        return (pose, SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [Bind, Matrix4x4.Identity], pose, 0, output, token),
+        return (pose,
+            SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [Bind, Matrix4x4.Identity], pose, 0, output,
+                token),
             SceneSkinPositionCertificate.Prepare(hierarchy, [Bind, Matrix4x4.Identity], output, token), output);
     }
 
     /// <summary>Prepares destination evidence over either the exact source worlds or deliberately detached numeric clones.</summary>
-    /// <param name="pose">Original source owner.</param><param name="output">Exact output owner for this preparation.</param>
-    /// <param name="clone">Whether to detach source-world ownership.</param><param name="token">Cancels preparation.</param>
+    /// <param name="pose">Original source owner.</param>
+    /// <param name="output">Exact output owner for this preparation.</param>
+    /// <param name="clone">Whether to detach source-world ownership.</param>
+    /// <param name="token">Cancels preparation.</param>
     /// <returns>Two complete root-node certificates.</returns>
     private static IReadOnlyList<SceneHierarchyNodeError> Hierarchy(SceneSourcePoseEnclosure pose,
         SceneHierarchyOutputTransform output, bool clone, CancellationToken token)
     {
-        var worlds = pose.WorldMatrices.Select(world => clone ? new SceneAffineMatrixEnvelope(world.Components) : world).ToArray();
+        var worlds = pose.WorldMatrices.Select(world => clone ? new SceneAffineMatrixEnvelope(world.Components) : world)
+            .ToArray();
         return SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds,
-            [new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(DestinationWorld)]),
-             new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)])], output, token);
+        [
+            new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(DestinationWorld)]),
+            new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)])
+        ], output, token);
     }
 
     /// <summary>Creates a fresh nontrivial linear output owner with unchanged exact stored coefficients.</summary>

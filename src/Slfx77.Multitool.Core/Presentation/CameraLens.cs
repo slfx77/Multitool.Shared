@@ -18,9 +18,20 @@ public sealed class CameraLens
     private CameraLens(bool perspective, float verticalExtent, float near, float far)
     {
         if (!float.IsFinite(verticalExtent) || verticalExtent <= 0 || (perspective && verticalExtent >= Math.PI))
+        {
             throw new ArgumentOutOfRangeException(nameof(verticalExtent));
-        if (!float.IsFinite(near) || near <= 0) throw new ArgumentOutOfRangeException(nameof(near));
-        if (!float.IsFinite(far) || far <= near) throw new ArgumentOutOfRangeException(nameof(far));
+        }
+
+        if (!float.IsFinite(near) || near <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(near));
+        }
+
+        if (!float.IsFinite(far) || far <= near)
+        {
+            throw new ArgumentOutOfRangeException(nameof(far));
+        }
+
         IsPerspective = perspective;
         VerticalExtent = verticalExtent;
         Near = near;
@@ -128,14 +139,26 @@ public sealed class CameraLens
         double? aspectRatio = null)
     {
         if (!double.IsFinite(fieldOfViewRadians) || fieldOfViewRadians <= 0 || fieldOfViewRadians >= Math.PI)
+        {
             throw new ArgumentOutOfRangeException(nameof(fieldOfViewRadians));
-        if (!double.IsFinite(near) || near <= 0) throw new ArgumentOutOfRangeException(nameof(near));
+        }
+
+        if (!double.IsFinite(near) || near <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(near));
+        }
+
         if (far.HasValue && (!double.IsFinite(far.Value) || far.Value <= near))
+        {
             throw new ArgumentOutOfRangeException(nameof(far));
+        }
+
         // Aspect has no Float32 compatibility field. The cropped projection, not this
         // source ratio, determines whether the renderer can represent its coefficients.
         if (aspectRatio.HasValue && (!double.IsFinite(aspectRatio.Value) || aspectRatio.Value <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(aspectRatio));
+        }
 
         _ = Representable(fieldOfViewRadians, nameof(fieldOfViewRadians));
         return new CameraLens(near, far, fieldOfViewRadians, aspectRatio, null, null);
@@ -162,8 +185,16 @@ public sealed class CameraLens
         ArgumentOutOfRangeException.ThrowIfZero(verticalHalfExtent);
         _ = Representable(horizontalHalfExtent, nameof(horizontalHalfExtent));
         _ = Representable(verticalHalfExtent, nameof(verticalHalfExtent));
-        if (!double.IsFinite(near) || near < 0) throw new ArgumentOutOfRangeException(nameof(near));
-        if (!double.IsFinite(far) || far <= near) throw new ArgumentOutOfRangeException(nameof(far));
+        if (!double.IsFinite(near) || near < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(near));
+        }
+
+        if (!double.IsFinite(far) || far <= near)
+        {
+            throw new ArgumentOutOfRangeException(nameof(far));
+        }
+
         return new CameraLens(near, far, null, null, horizontalHalfExtent, verticalHalfExtent);
     }
 
@@ -173,12 +204,18 @@ public sealed class CameraLens
     /// <returns>The finite Float32 compatibility value, preserving zero versus nonzero.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The value cannot retain finite nonzero Float32 representation.</exception>
     [SuppressMessage("ReSharper", "CompareOfFloatsByEqualityOperator")]
-    [SuppressMessage("Major Code Smell", "S1244", Justification = "Exact zero comparisons detect Float32 underflow without rejecting small representable camera values.")]
+    [SuppressMessage("Major Code Smell", "S1244",
+        Justification =
+            "Exact zero comparisons detect Float32 underflow without rejecting small representable camera values.")]
     private static float Representable(double value, string parameterName)
     {
         var result = (float)value;
         if (!float.IsFinite(result) || (value != 0 && result == 0))
-            throw new ArgumentOutOfRangeException(parameterName, "The authored camera value exceeds the finite Float32 profile.");
+        {
+            throw new ArgumentOutOfRangeException(parameterName,
+                "The authored camera value exceeds the finite Float32 profile.");
+        }
+
         return result;
     }
 }

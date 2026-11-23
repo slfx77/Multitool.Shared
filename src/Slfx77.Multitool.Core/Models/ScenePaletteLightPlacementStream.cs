@@ -24,11 +24,17 @@ public sealed class ScenePaletteLightPlacementStream
         ArgumentOutOfRangeException.ThrowIfNegative(primitiveIndex);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (components is < 1 or > SceneAttributeStream.MaximumComponents)
+        {
             throw new ArgumentOutOfRangeException(nameof(components));
+        }
+
         ArgumentNullException.ThrowIfNull(values);
         var copy = values.ToArray();
         if (copy.Length % components != 0)
+        {
             throw new ArgumentException("The values must be whole tuples.", nameof(values));
+        }
+
         MeshName = meshName;
         PrimitiveIndex = primitiveIndex;
         Name = name;
@@ -64,6 +70,9 @@ public sealed class ScenePaletteLightPlacementStream
         writer.WriteString(Name);
         writer.WriteInt32(Components);
         writer.WriteInt32(Values.Count);
-        foreach (var value in Values) writer.WriteInt32(value);
+        foreach (var value in Values)
+        {
+            writer.WriteInt32(value);
+        }
     }
 }

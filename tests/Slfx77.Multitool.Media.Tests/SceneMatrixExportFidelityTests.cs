@@ -99,7 +99,10 @@ public sealed class SceneMatrixExportFidelityTests
     {
         var source = Fixture(SceneMatrixInterpolation.PreviousKey, false);
         if (!withAnimation)
+        {
             source = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes);
+        }
+
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source,
             GltfExportIntent.InterchangeWithMatrixSidecar, TestContext.Current.CancellationToken));
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source,

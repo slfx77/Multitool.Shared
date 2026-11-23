@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>Validates the storage of a RenderWare BinMesh payload without copying its bytes.</summary>
 /// <remarks>
-/// The payload excludes its chunk header. Flags, materials, indices and the declared total remain
-/// unsigned source values. Topology admission and index-reference validation belong to callers.
+///     The payload excludes its chunk header. Flags, materials, indices and the declared total remain
+///     unsigned source values. Topology admission and index-reference validation belong to callers.
 /// </remarks>
 public static class RenderWareBinMeshReader
 {
@@ -18,9 +18,9 @@ public static class RenderWareBinMeshReader
     /// <returns>Whether all declared batches tile the complete payload.</returns>
     /// <exception cref="OperationCanceledException">Cancellation was requested during validation.</exception>
     /// <remarks>
-    /// This method allocates nothing. The caller must keep the underlying bytes unchanged during
-    /// validation and every use of the view, its enumerators and its batches. An empty batch list is
-    /// valid. Unknown flags and disagreeing declared totals are preserved rather than rejected.
+    ///     This method allocates nothing. The caller must keep the underlying bytes unchanged during
+    ///     validation and every use of the view, its enumerators and its batches. An empty batch list is
+    ///     valid. Unknown flags and disagreeing declared totals are preserved rather than rejected.
     /// </remarks>
     public static bool TryRead(ReadOnlySpan<byte> payload, out RenderWareBinMeshView view,
         CancellationToken cancellationToken = default)

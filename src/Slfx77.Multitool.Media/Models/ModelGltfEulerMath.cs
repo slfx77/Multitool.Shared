@@ -30,14 +30,20 @@ internal static class ModelGltfEulerMath
     private static void SinCos(Bound angle, out Bound sine, out Bound cosine)
     {
         if (!double.IsFinite(angle.Magnitude()) || angle.Magnitude() > 1_048_576)
+        {
             throw new NotSupportedException("Euler trigonometric range reduction exceeds its certified angle domain.");
+        }
+
         var quadrant = checked((int)Math.Round(angle.Center() / (Math.PI / 2)));
         // The true pi lies strictly between the neighboring binary64 values around Math.PI.
         var halfPi = Bound.Around(Math.PI, Math.BitIncrement(Math.PI) - Math.PI) / Bound.Exact(2);
         var reduced = angle - Bound.Exact(quadrant) * halfPi;
         var magnitude = reduced.Magnitude();
         if (!(magnitude <= 1))
+        {
             throw new NotSupportedException("Euler endpoint uncertainty prevents certified trigonometric reduction.");
+        }
+
         var squared = reduced.Square();
         var sineTerm = reduced;
         var cosineTerm = Bound.Exact(1);
@@ -81,17 +87,27 @@ internal static class ModelGltfEulerMath
             var speed = 0d;
             var acceleration = 0d;
             for (var key = 0; key < 3; key++)
+            {
                 speed = Math.Max(speed,
                     (Bound.Exact(3) * (controls[(key + 1) * 3 + axis] - controls[key * 3 + axis])).Magnitude());
+            }
+
             for (var key = 0; key < 2; key++)
+            {
                 acceleration = Math.Max(acceleration, (Bound.Exact(6) * (controls[(key + 2) * 3 + axis] -
                     Bound.Exact(2) * controls[(key + 1) * 3 + axis] + controls[key * 3 + axis])).Magnitude());
+            }
+
             first += Bound.Exact(speed);
             second += Bound.Exact(acceleration);
         }
 
         var radius = (second / Bound.Exact(2) + first.Square() / Bound.Exact(4)) / Bound.Exact(8);
-        if (!(radius.High < .5)) return double.PositiveInfinity;
+        if (!(radius.High < .5))
+        {
+            return double.PositiveInfinity;
+        }
+
         return (Bound.Exact(2) * radius / (Bound.Exact(1) - radius)).High;
     }
 
@@ -106,8 +122,11 @@ internal static class ModelGltfEulerMath
         {
             var largest = 0d;
             for (var key = 0; key < 3; key++)
+            {
                 largest = Math.Max(largest,
                     (Bound.Exact(3) * (controls[(key + 1) * 3 + axis] - controls[key * 3 + axis])).Magnitude());
+            }
+
             speed += Bound.Exact(largest) / duration;
         }
 
@@ -152,7 +171,10 @@ internal static class ModelGltfEulerMath
         var length = Math.Sqrt((double)result.X * result.X + (double)result.Y * result.Y +
                                (double)result.Z * result.Z + (double)result.W * result.W);
         if (!(length > 0) || !double.IsFinite(length))
+        {
             throw new NotSupportedException("Euler composition has no finite nonzero quaternion.");
+        }
+
         return new Quaternion((float)(result.X / length), (float)(result.Y / length), (float)(result.Z / length),
             (float)(result.W / length));
     }

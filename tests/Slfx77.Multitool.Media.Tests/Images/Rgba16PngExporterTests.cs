@@ -30,7 +30,10 @@ public sealed class Rgba16PngExporterTests
         var pixels = new byte[3 + values.Length * 2 + 5];
         pixels.AsSpan().Fill(0xcd);
         for (var index = 0; index < values.Length; index++)
+        {
             BinaryPrimitives.WriteUInt16LittleEndian(pixels.AsSpan(3 + index * 2), values[index]);
+        }
+
         var original = pixels.ToArray();
         var borrowed = pixels.AsMemory(3, values.Length * 2);
         var image = new Rgba16Image(2, 2, borrowed);
@@ -187,21 +190,33 @@ public sealed class Rgba16PngExporterTests
         var failure = new InvalidOperationException("Synthetic borrowed RGBA16 read failure.");
         memory.WhenRead = () =>
         {
-            if (!cancel) throw failure;
+            if (!cancel)
+            {
+                throw failure;
+            }
+
             cancellation.Cancel();
         };
         if (cancel)
+        {
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 PngExporter.WriteAsync(image, destination, cancellation.Token));
+        }
         else
+        {
             Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 PngExporter.WriteAsync(image, destination, cancellation.Token)));
+        }
+
         Assert.False(memory.IsDisposed);
         Assert.True(destination.CanWrite);
         Assert.Equal(0, destination.Length);
     }
 
-    /// <summary>Ordinary array slices preserve exact words, PNG byte order, Paeth edges and the former encoder's default state.</summary>
+    /// <summary>
+    ///     Ordinary array slices preserve exact words, PNG byte order, Paeth edges and the former encoder's default
+    ///     state.
+    /// </summary>
     /// <param name="width">Two literal pixels or a wide row crossing the bounded filtering and copy intervals.</param>
     /// <returns>Completion after independent PNG16 and old-encoder comparisons.</returns>
     [Theory]
@@ -213,8 +228,11 @@ public sealed class Rgba16PngExporterTests
         ushort[] values;
         if (width == 2)
         {
-            values = [0x0202, 0x0902, 0x1234, 0, 0x0300, 0x0b00, 0x8001, 0x8001,
-                0x0003, 0x0603, 0x1235, 0, 0x0a14, 0x1e28, 0x8002, 0xffff];
+            values =
+            [
+                0x0202, 0x0902, 0x1234, 0, 0x0300, 0x0b00, 0x8001, 0x8001,
+                0x0003, 0x0603, 0x1235, 0, 0x0a14, 0x1e28, 0x8002, 0xffff
+            ];
         }
         else
         {
@@ -228,11 +246,13 @@ public sealed class Rgba16PngExporterTests
                 }
             }
         }
+
         var storage = Enumerable.Repeat((byte)203, checked(values.Length * 2 + 12)).ToArray();
         for (var index = 0; index < values.Length; index++)
         {
             BinaryPrimitives.WriteUInt16LittleEndian(storage.AsSpan(5 + index * 2), values[index]);
         }
+
         var original = storage.ToArray();
         var image = new Rgba16Image(width, height, storage.AsMemory(5, values.Length * 2));
         var token = TestContext.Current.CancellationToken;
@@ -271,16 +291,21 @@ public sealed class Rgba16PngExporterTests
         {
             Assert.Equal(legacy.Ancillary[index].Data, actual.Ancillary[index].Data);
         }
+
         var density = Assert.Single(actual.Ancillary);
         Assert.Equal("pHYs", density.Type);
         byte[] expectedDensity = [0, 0, 14, 196, 0, 0, 14, 196, 1];
         Assert.Equal(expectedDensity, density.Data);
         if (width == 2)
         {
-            byte[] filtered = [4, 2, 2, 9, 2, 18, 52, 0, 0, 1, 254, 2, 254, 110, 205, 128, 1,
-                4, 254, 1, 253, 1, 0, 1, 0, 0, 10, 20, 21, 40, 0, 1, 127, 254];
+            byte[] filtered =
+            [
+                4, 2, 2, 9, 2, 18, 52, 0, 0, 1, 254, 2, 254, 110, 205, 128, 1,
+                4, 254, 1, 253, 1, 0, 1, 0, 0, 10, 20, 21, 40, 0, 1, 127, 254
+            ];
             Assert.Equal(filtered, actual.Filtered);
         }
+
         using var decoded = Image.Load<Rgba64>(encoded);
         using var legacyDecoded = Image.Load<Rgba64>(legacyOutput.ToArray());
         Assert.Equal(width, decoded.Width);
@@ -294,6 +319,7 @@ public sealed class Rgba16PngExporterTests
                     decoded[x, y]);
             }
         }
+
         Assert.Equal(legacyDecoded.Metadata.HorizontalResolution, decoded.Metadata.HorizontalResolution);
         Assert.Equal(legacyDecoded.Metadata.VerticalResolution, decoded.Metadata.VerticalResolution);
         Assert.Equal(legacyDecoded.Metadata.ResolutionUnits, decoded.Metadata.ResolutionUnits);
@@ -315,8 +341,11 @@ public sealed class Rgba16PngExporterTests
     [InlineData(true, true)]
     public async Task SecondRowManagerFailurePreservesEmptyDestinationAndExactFailure(bool exposeArray, bool cancel)
     {
-        byte[] source = [0x34, 0x12, 0x78, 0x56, 0xbc, 0x9a, 0, 0,
-            0x35, 0x12, 0x79, 0x56, 0xbd, 0x9a, 1, 0x80];
+        byte[] source =
+        [
+            0x34, 0x12, 0x78, 0x56, 0xbc, 0x9a, 0, 0,
+            0x35, 0x12, 0x79, 0x56, 0xbd, 0x9a, 1, 0x80
+        ];
         var original = source.ToArray();
         using var memory = new LateReadMemory(source, exposeArray);
         var image = new Rgba16Image(1, 2, memory.Memory);
@@ -325,6 +354,7 @@ public sealed class Rgba16PngExporterTests
         {
             Assert.Same(source, projected.Array);
         }
+
         var projections = memory.ArrayProjectionCount;
         var reads = memory.ReadCount;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
@@ -335,6 +365,7 @@ public sealed class Rgba16PngExporterTests
         {
             memory.CancelOnFailure = cancellation;
         }
+
         using var destination = new MemoryStream();
         if (cancel)
         {
@@ -347,6 +378,7 @@ public sealed class Rgba16PngExporterTests
             Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 PngExporter.WriteAsync(image, destination, cancellation.Token)));
         }
+
         Assert.Equal(reads + 2, memory.ReadCount);
         Assert.Equal(projections, memory.ArrayProjectionCount);
         Assert.Equal(0, memory.PinCount);
@@ -397,12 +429,14 @@ public sealed class Rgba16PngExporterTests
                     ancillary.Add((type, data.ToArray()));
                     break;
             }
+
             offset += length + 12;
         }
+
         Assert.True(ended);
         var filtered = new byte[checked((width * 8 + 1) * height)];
         compressed.Position = 0;
-        using var inflater = new ZLibStream(compressed, CompressionMode.Decompress, leaveOpen: true);
+        using var inflater = new ZLibStream(compressed, CompressionMode.Decompress, true);
         inflater.ReadExactly(filtered);
         Assert.Equal(-1, inflater.ReadByte());
         return new Png16Readback(filtered, ancillary.ToArray());
@@ -424,9 +458,18 @@ public sealed class Rgba16PngExporterTests
         internal CancellationTokenSource? CancelOnFailure { get; set; }
         internal bool IsDisposed { get; private set; }
 
-        /// <summary>Counts live span access and either returns the borrowed pixels, cancels at the configured access, or throws the injected failure.</summary>
-        /// <returns>The same writable pixel span after any successful cancellation callback; the exporter must observe that cancellation.</returns>
-        /// <remarks>Disposed access is rejected before counting. At the selected failure access, a missing exception produces the fixture's own diagnostic.</remarks>
+        /// <summary>
+        ///     Counts live span access and either returns the borrowed pixels, cancels at the configured access, or throws
+        ///     the injected failure.
+        /// </summary>
+        /// <returns>
+        ///     The same writable pixel span after any successful cancellation callback; the exporter must observe that
+        ///     cancellation.
+        /// </returns>
+        /// <remarks>
+        ///     Disposed access is rejected before counting. At the selected failure access, a missing exception produces the
+        ///     fixture's own diagnostic.
+        /// </remarks>
         public override Span<byte> GetSpan()
         {
             ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -439,9 +482,11 @@ public sealed class Rgba16PngExporterTests
                 }
                 else
                 {
-                    throw Failure ?? new InvalidOperationException("The fixture did not supply its expected read fault.");
+                    throw Failure ??
+                          new InvalidOperationException("The fixture did not supply its expected read fault.");
                 }
             }
+
             return pixels;
         }
 

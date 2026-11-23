@@ -43,12 +43,20 @@ public static class SceneAdditiveInterchange
         foreach (var material in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (material.AlphaMode != SceneAlphaMode.Additive) continue;
+            if (material.AlphaMode != SceneAlphaMode.Additive)
+            {
+                continue;
+            }
+
             hasAdditive = true;
             break;
         }
 
-        if (!hasAdditive) return document;
+        if (!hasAdditive)
+        {
+            return document;
+        }
+
         var materials = new SceneMaterial[document.Materials.Count];
         var images = new List<SceneImage>();
         var bakedIndices = new Dictionary<int, int>();
@@ -170,7 +178,10 @@ public static class SceneAdditiveInterchange
         cancellationToken.ThrowIfCancellationRequested();
         using var source = extrasJson is null ? null : JsonDocument.Parse(extrasJson);
         if (source is not null && source.RootElement.TryGetProperty(ProvenanceKey, out _))
+        {
             throw new InvalidDataException($"Source extras already contain reserved property '{ProvenanceKey}'.");
+        }
+
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer))
         {

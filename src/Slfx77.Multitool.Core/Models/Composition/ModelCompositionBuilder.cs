@@ -61,9 +61,15 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         if (shared is null)
         {
             foreach (var material in source.Materials)
+            {
                 _materials.Add(ModelCompositionResources.Material(material, map.ImageOffset, map.SamplerOffset, token));
+            }
+
             foreach (var mesh in source.Meshes)
+            {
                 _meshes.Add(ModelCompositionResources.Mesh(mesh, map.MaterialOffset, token));
+            }
+
             foreach (var image in source.Images)
             {
                 token.ThrowIfCancellationRequested();
@@ -108,7 +114,10 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         }
 
         foreach (var clip in source.Animations)
+        {
             _animations.Add(ModelCompositionAnimation.Create(clip, map.NodeOffset, map.MaterialOffset, token));
+        }
+
         foreach (var layer in source.LayerSets)
         {
             token.ThrowIfCancellationRequested();
@@ -139,41 +148,56 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var skin = node.SkinIndex is { } skinIndex ? map.SkinOffset + skinIndex : (int?)null;
         var camera = node.CameraIndex is { } cameraIndex ? map.CameraOffset + cameraIndex : (int?)null;
         var rigid = node.RigidSkinBinding is { } binding
-            ? new SceneRigidSkinBinding(map.SkinOffset + binding.SkinIndex, binding.JointIndex) : null;
+            ? new SceneRigidSkinBinding(map.SkinOffset + binding.SkinIndex, binding.JointIndex)
+            : null;
         var presentation = Presentation(node.Presentation, map.Placement.Identity);
         if (node.Granny2Transform is { } granny2)
+        {
             return new SceneNode(node.Name, granny2, children, mesh, node.ExtrasJson, skin, presentation,
                 node.MorphWeights, camera)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = rigid
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition,
+                RigidSkinBinding = rigid
             };
+        }
+
         if (node.LocalLinearTrs is { } linear)
+        {
             return new SceneNode(node.Name, linear, children, mesh, node.ExtrasJson, skin, presentation,
                 node.MorphWeights, camera)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = rigid
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition,
+                RigidSkinBinding = rigid
             };
+        }
+
         return node.LocalTrs is { } trs
             ? new SceneNode(node.Name, trs, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights,
                 camera)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = rigid
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition,
+                RigidSkinBinding = rigid
             }
             : new SceneNode(node.Name, node.LocalTransform, children, mesh, node.ExtrasJson, skin, presentation,
                 node.MorphWeights, camera)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = rigid
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition,
+                RigidSkinBinding = rigid
             };
     }
 
     /// <summary>Separates each placement's flipbook groups while preserving exact periods and sky or billboard behavior.</summary>
     private static SceneNodePresentation? Presentation(SceneNodePresentation? source, string identity)
     {
-        if (source?.Flipbook is not { } frame) return source;
+        if (source?.Flipbook is not { } frame)
+        {
+            return source;
+        }
+
         return new SceneNodePresentation(source.IsSky, source.Billboard,
             new SceneFlipbookFrame(Scope(identity, frame.GroupIdentity), frame.FrameIndex, frame.FrameCount,
                 frame.PeriodSeconds));

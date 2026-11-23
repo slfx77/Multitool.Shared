@@ -27,10 +27,20 @@ public sealed class BlendPackageLifetimeTests
         var observed = false;
         var progress = new BlendTestProgress(update =>
         {
-            if (update.Unit != unit) return;
+            if (update.Unit != unit)
+            {
+                return;
+            }
+
             observed = true;
-            if (cancel) cancellation.Cancel();
-            else throw failure;
+            if (cancel)
+            {
+                cancellation.Cancel();
+            }
+            else
+            {
+                throw failure;
+            }
         });
 
         if (cancel)

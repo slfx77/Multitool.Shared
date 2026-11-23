@@ -82,11 +82,22 @@ public static class MapRasterSampling
         Density(rasterPixelsPerMapUnitX, nameof(rasterPixelsPerMapUnitX));
         Density(rasterPixelsPerMapUnitY, nameof(rasterPixelsPerMapUnitY));
         Density(devicePixelsPerMapUnit, nameof(devicePixelsPerMapUnit));
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(kind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         var shrink = Math.Max(rasterPixelsPerMapUnitX, rasterPixelsPerMapUnitY) / devicePixelsPerMapUnit;
         if (shrink <= 1 + OneToOneTolerance)
+        {
             return filtering ? MapRasterInterpolation.Linear : MapRasterInterpolation.NearestNeighbor;
-        if (shrink <= FarShrinkThreshold) return NearShrink;
+        }
+
+        if (shrink <= FarShrinkThreshold)
+        {
+            return NearShrink;
+        }
+
         return kind == MapRasterDrawKind.Tile ? MapRasterInterpolation.HighQualityCubic : FarShrink;
     }
 
@@ -95,6 +106,9 @@ public static class MapRasterSampling
     /// <param name="parameter">The public argument name.</param>
     private static void Density(double value, string parameter)
     {
-        if (!double.IsFinite(value) || value <= 0) throw new ArgumentOutOfRangeException(parameter);
+        if (!double.IsFinite(value) || value <= 0)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 }

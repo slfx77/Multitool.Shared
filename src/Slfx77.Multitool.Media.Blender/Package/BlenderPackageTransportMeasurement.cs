@@ -6,7 +6,10 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="SemanticPackageVersion">The unchanged construction/evaluation schema inside the transport.</param>
 /// <param name="SemanticManifestBytes">Exact complete semantic JSON size before pagination.</param>
 /// <param name="ManifestBytes">Exact bounded transport wrapper size.</param>
-/// <param name="SourceSnapshotBytes">Physical source snapshot entries, including the v2 index and unique fragments when used.</param>
+/// <param name="SourceSnapshotBytes">
+///     Physical source snapshot entries, including the v2 index and unique fragments when
+///     used.
+/// </param>
 /// <param name="PackedStreamBytes">Sum of the unchanged ordered geometry/animation stream payloads.</param>
 /// <param name="ImageBytes">Sum of distinct original package image entry lengths.</param>
 /// <param name="RangeTableBytes">Exact logical-stream range-table JSON size.</param>

@@ -22,7 +22,8 @@ public sealed class SceneGranny2CurveBoundsTests
     /// <param name="time">The captured source time encoding.</param>
     /// <param name="expected">Independent native output encodings.</param>
     [Theory]
-    [MemberData(nameof(SceneGranny2NumericSamplerTests.NativeSamples), MemberType = typeof(SceneGranny2NumericSamplerTests))]
+    [MemberData(nameof(SceneGranny2NumericSamplerTests.NativeSamples),
+        MemberType = typeof(SceneGranny2NumericSamplerTests))]
     public void NativeNumericPointEnclosuresRetainCapturedBits(string name, SceneGranny2Precision precision,
         int width, int degree, int[] knots, int[] controls, int time, int[] expected)
     {
@@ -34,15 +35,22 @@ public sealed class SceneGranny2CurveBoundsTests
         {
             var rowControls = new float[times.Length * 3];
             for (var control = 0; control < times.Length; control++)
-                for (var lane = 0; lane < 3; lane++)
-                    rowControls[control * 3 + lane] = BitConverter.Int32BitsToSingle(controls[control * width + row * 3 + lane]);
+            for (var lane = 0; lane < 3; lane++)
+            {
+                rowControls[control * 3 + lane] =
+                    BitConverter.Int32BitsToSingle(controls[control * width + row * 3 + lane]);
+            }
+
             var curve = new SceneGrannyCurve(degree, 3, times, rowControls,
                 degree == 2 && times.Length > 1 ? times[^1] : 0);
             var destination = Sentinels();
             SceneGranny2CurveBounds.EncloseNumeric(curve, seconds, seconds, precision, destination,
                 TestContext.Current.CancellationToken);
             for (var lane = 0; lane < 3; lane++)
+            {
                 AssertExact(destination[lane], BitConverter.Int32BitsToSingle(expected[row * 3 + lane]));
+            }
+
             AssertExact(destination[3], 104);
             AssertExact(destination[4], 105);
         }
@@ -78,8 +86,10 @@ public sealed class SceneGranny2CurveBoundsTests
     public void StableQuaternionWindowsContainActualSamples(int degree, SceneGranny2Precision precision)
     {
         var curve = new SceneGrannyCurve(degree, 4, [0, .7f, 1.3f, 3],
-            [0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
-                .3f, .15f, .2f, .92059761f], degree == 2 ? 999 : 0);
+        [
+            0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
+            .3f, .15f, .2f, .92059761f
+        ], degree == 2 ? 999 : 0);
         AssertDenseWindows(curve, precision, true);
         var opposing = new SceneGrannyCurve(degree, 4, [0, .7f, 1.3f, 3],
             [0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1], degree == 2 ? 3 : 0);
@@ -99,8 +109,10 @@ public sealed class SceneGranny2CurveBoundsTests
     public void AdjacentFloatWindowsContainEveryActualOutput(int degree, SceneGranny2Precision precision)
     {
         var curve = new SceneGrannyCurve(degree, 4, [0, .7f, 1.3f, 3],
-            [0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
-                .3f, .15f, .2f, .92059761f], degree == 2 ? 3 : 0);
+        [
+            0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
+            .3f, .15f, .2f, .92059761f
+        ], degree == 2 ? 3 : 0);
         var first = .7f;
         var last = MathF.BitIncrement(.7f);
         for (var step = 0; step < 16; step++)
@@ -108,24 +120,30 @@ public sealed class SceneGranny2CurveBoundsTests
             first = MathF.BitDecrement(first);
             last = MathF.BitIncrement(last);
         }
+
         (float Start, float Stop)[] windows = [(first, .7f), (MathF.BitIncrement(.7f), last)];
         foreach (var quaternion in new[] { false, true })
-            foreach (var window in windows)
+        foreach (var window in windows)
+        {
+            var destination = Sentinels();
+            Enclose(curve, window.Start, window.Stop, precision, destination, quaternion,
+                TestContext.Current.CancellationToken);
+            var sampled = new float[4];
+            var sampledCount = 0;
+            for (var seconds = window.Start; seconds <= window.Stop; seconds = MathF.BitIncrement(seconds))
             {
-                var destination = Sentinels();
-                Enclose(curve, window.Start, window.Stop, precision, destination, quaternion, TestContext.Current.CancellationToken);
-                var sampled = new float[4];
-                var sampledCount = 0;
-                for (var seconds = window.Start; seconds <= window.Stop; seconds = MathF.BitIncrement(seconds))
+                Sample(curve, seconds, precision, sampled, quaternion);
+                for (var lane = 0; lane < 4; lane++)
                 {
-                    Sample(curve, seconds, precision, sampled, quaternion);
-                    for (var lane = 0; lane < 4; lane++)
-                        Assert.InRange((double)sampled[lane], destination[lane].Low, destination[lane].High);
-                    sampledCount++;
+                    Assert.InRange(sampled[lane], destination[lane].Low, destination[lane].High);
                 }
-                Assert.Equal(17, sampledCount);
-                AssertExact(destination[4], 105);
+
+                sampledCount++;
             }
+
+            Assert.Equal(17, sampledCount);
+            AssertExact(destination[4], 105);
+        }
     }
 
     /// <summary>Independent quadratic captures discriminate the source precision and quaternion normalization stores.</summary>
@@ -147,17 +165,26 @@ public sealed class SceneGranny2CurveBoundsTests
     {
         // LcpNativeRotationWindows01 cases 3 and 8, also retained by SceneGranny2QuaternionSamplerTests.
         var curve = new SceneGrannyCurve(2, 4, [0, .7f, 1.3f, 3],
-            [0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
-                .3f, .15f, .2f, .92059761f], 3);
+        [
+            0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
+            .3f, .15f, .2f, .92059761f
+        ], 3);
         var destination = Sentinels();
         SceneGranny2CurveBounds.EncloseQuaternion(curve, seconds, seconds, precision, destination,
             TestContext.Current.CancellationToken);
         int[] expected = [x, y, z, w];
-        for (var lane = 0; lane < 4; lane++) AssertExact(destination[lane], BitConverter.Int32BitsToSingle(expected[lane]));
+        for (var lane = 0; lane < 4; lane++)
+        {
+            AssertExact(destination[lane], BitConverter.Int32BitsToSingle(expected[lane]));
+        }
+
         AssertExact(destination[4], 105);
     }
 
-    /// <summary>Native nonunit amplitude and tiny retained intermediates cannot be replaced by exact normalization or Float32 ratios.</summary>
+    /// <summary>
+    ///     Native nonunit amplitude and tiny retained intermediates cannot be replaced by exact normalization or Float32
+    ///     ratios.
+    /// </summary>
     /// <param name="precision">The selected arithmetic precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -182,7 +209,10 @@ public sealed class SceneGranny2CurveBoundsTests
         AssertExact(destination[4], 105);
     }
 
-    /// <summary>Degree zero selects index one at the first knot, preserves raw magnitudes and owns exact upper ties inclusively.</summary>
+    /// <summary>
+    ///     Degree zero selects index one at the first knot, preserves raw magnitudes and owns exact upper ties
+    ///     inclusively.
+    /// </summary>
     /// <param name="precision">The explicitly selected source precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -197,11 +227,19 @@ public sealed class SceneGranny2CurveBoundsTests
             var destination = Sentinels();
             Enclose(curve, -2, 1, precision, destination, quaternion, TestContext.Current.CancellationToken);
             float[] middle = [negativeZero, 2, -3, 4];
-            for (var lane = 0; lane < 4; lane++) AssertExact(destination[lane], middle[lane]);
+            for (var lane = 0; lane < 4; lane++)
+            {
+                AssertExact(destination[lane], middle[lane]);
+            }
+
             Enclose(curve, MathF.BitIncrement(1), 3, precision, destination, quaternion,
                 TestContext.Current.CancellationToken);
             float[] last = [5, -6, 7, -8];
-            for (var lane = 0; lane < 4; lane++) AssertExact(destination[lane], last[lane]);
+            for (var lane = 0; lane < 4; lane++)
+            {
+                AssertExact(destination[lane], last[lane]);
+            }
+
             AssertExact(destination[4], 105);
         }
     }
@@ -225,11 +263,19 @@ public sealed class SceneGranny2CurveBoundsTests
             var destination = Sentinels();
             Enclose(curve, -float.MaxValue, float.MaxValue, precision, destination, quaternion,
                 TestContext.Current.CancellationToken);
-            for (var lane = 0; lane < 4; lane++) AssertExact(destination[lane], controls[lane]);
+            for (var lane = 0; lane < 4; lane++)
+            {
+                AssertExact(destination[lane], controls[lane]);
+            }
+
             AssertExact(destination[4], 105);
             Enclose(curve, -1, -1, precision, destination, quaternion, TestContext.Current.CancellationToken);
-            for (var lane = 0; lane < 4; lane++) AssertExact(destination[lane], controls[lane]);
+            for (var lane = 0; lane < 4; lane++)
+            {
+                AssertExact(destination[lane], controls[lane]);
+            }
         }
+
         Assert.Equal(new[] { -4f, -1f }, SceneGranny2CurveBounds.Boundaries(curve, -4, -1, precision,
             TestContext.Current.CancellationToken));
     }
@@ -259,24 +305,36 @@ public sealed class SceneGranny2CurveBoundsTests
         var singleton = new SceneGrannyCurve(1, 4, [0], [0, 0, 0, 1]);
         var destination = Sentinels();
         var token = TestContext.Current.CancellationToken;
-        Assert.Throws<ArgumentNullException>(() => Enclose(null!, 0, 0, SceneGranny2Precision.Pc53, destination, quaternion, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Enclose(curve, .75f, .25f, SceneGranny2Precision.Pc53, destination, quaternion, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Enclose(curve, -float.Epsilon, 0, SceneGranny2Precision.Pc53, destination, quaternion, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Enclose(curve, 1, MathF.BitIncrement(1), SceneGranny2Precision.Pc53, destination, quaternion, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Enclose(singleton, 0, 0, (SceneGranny2Precision)(-1), destination, quaternion, token));
+        Assert.Throws<ArgumentNullException>(() =>
+            Enclose(null!, 0, 0, SceneGranny2Precision.Pc53, destination, quaternion, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Enclose(curve, .75f, .25f, SceneGranny2Precision.Pc53, destination, quaternion, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Enclose(curve, -float.Epsilon, 0, SceneGranny2Precision.Pc53, destination, quaternion, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Enclose(curve, 1, MathF.BitIncrement(1), SceneGranny2Precision.Pc53, destination, quaternion, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Enclose(singleton, 0, 0, (SceneGranny2Precision)(-1), destination, quaternion, token));
         foreach (var invalid in new[] { float.NaN, float.NegativeInfinity, float.PositiveInfinity })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => Enclose(singleton, invalid, 0, SceneGranny2Precision.Pc53, destination, quaternion, token));
-            Assert.Throws<ArgumentOutOfRangeException>(() => Enclose(singleton, 0, invalid, SceneGranny2Precision.Pc53, destination, quaternion, token));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                Enclose(singleton, invalid, 0, SceneGranny2Precision.Pc53, destination, quaternion, token));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                Enclose(singleton, 0, invalid, SceneGranny2Precision.Pc53, destination, quaternion, token));
         }
-        Assert.Throws<ArgumentException>(() => Enclose(curve, 0, 1, SceneGranny2Precision.Pc53, destination.AsSpan(0, 3), quaternion, token));
-        Assert.Throws<OperationCanceledException>(() => Enclose(curve, 0, 1, SceneGranny2Precision.Pc53, destination, quaternion, new CancellationToken(true)));
-        Assert.Throws<OperationCanceledException>(() => Enclose(singleton, -1, 1, SceneGranny2Precision.Pc53, destination, quaternion, new CancellationToken(true)));
+
+        Assert.Throws<ArgumentException>(() =>
+            Enclose(curve, 0, 1, SceneGranny2Precision.Pc53, destination.AsSpan(0, 3), quaternion, token));
+        Assert.Throws<OperationCanceledException>(() => Enclose(curve, 0, 1, SceneGranny2Precision.Pc53, destination,
+            quaternion, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() => Enclose(singleton, -1, 1, SceneGranny2Precision.Pc53,
+            destination, quaternion, new CancellationToken(true)));
         Assert.Equal(Sentinels(), destination);
         if (quaternion)
         {
             var numeric = new SceneGrannyCurve(0, 3, [0], [1, 2, 3]);
-            Assert.Throws<ArgumentException>(() => Enclose(numeric, 0, 0, SceneGranny2Precision.Pc53, destination, true, token));
+            Assert.Throws<ArgumentException>(() =>
+                Enclose(numeric, 0, 0, SceneGranny2Precision.Pc53, destination, true, token));
             Assert.Equal(Sentinels(), destination);
         }
     }
@@ -317,7 +375,10 @@ public sealed class SceneGranny2CurveBoundsTests
         Assert.Equal(Sentinels(), destination);
     }
 
-    /// <summary>Boundary extraction retains original knots and their successor clocks once, clipping repeated runs to the requested window.</summary>
+    /// <summary>
+    ///     Boundary extraction retains original knots and their successor clocks once, clipping repeated runs to the
+    ///     requested window.
+    /// </summary>
     /// <param name="precision">The supported source precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -325,7 +386,8 @@ public sealed class SceneGranny2CurveBoundsTests
     public void BoundariesRetainExactKnotsAndSuccessors(SceneGranny2Precision precision)
     {
         var curve = new SceneGrannyCurve(0, 1, [-2, -1, -1, 0, 0, 2, 3], [1, 2, 3, 4, 5, 6, 7]);
-        float[] expected = [-1.5f, -1, MathF.BitIncrement(-1), 0, MathF.BitIncrement(0), 2, MathF.BitIncrement(2), 2.5f];
+        float[] expected =
+            [-1.5f, -1, MathF.BitIncrement(-1), 0, MathF.BitIncrement(0), 2, MathF.BitIncrement(2), 2.5f];
         Assert.Equal(expected, SceneGranny2CurveBounds.Boundaries(curve, -1.5f, 2.5f, precision,
             TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 0f, MathF.BitIncrement(0), 1f }, SceneGranny2CurveBounds.Boundaries(curve, 0, 1,
@@ -337,7 +399,10 @@ public sealed class SceneGranny2CurveBoundsTests
             precision, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Repeated source controls consume the boundary budget by unique clocks, and a narrow window excludes unrelated knots.</summary>
+    /// <summary>
+    ///     Repeated source controls consume the boundary budget by unique clocks, and a narrow window excludes unrelated
+    ///     knots.
+    /// </summary>
     [Fact]
     public void BoundaryBudgetCountsUniqueNeededClocks()
     {
@@ -346,7 +411,11 @@ public sealed class SceneGranny2CurveBoundsTests
         Assert.Equal(ZeroBoundary, SceneGranny2CurveBounds.Boundaries(repeated, 0, 0,
             SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken));
         var times = new float[count];
-        for (var index = 0; index < times.Length; index++) times[index] = index;
+        for (var index = 0; index < times.Length; index++)
+        {
+            times[index] = index;
+        }
+
         var broad = new SceneGrannyCurve(0, 1, times, new float[count]);
         Assert.Equal(InteriorBoundaries, SceneGranny2CurveBounds.Boundaries(broad, 100.25f, 100.75f,
             SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken));
@@ -367,23 +436,34 @@ public sealed class SceneGranny2CurveBoundsTests
         Assert.Throws<ArithmeticException>(() => new SceneGrannyCurveArithmetic(true).Multiply(interior, interior));
     }
 
-    /// <summary>Boundary extraction validates singleton precision, finite clocks, ordering, multicontrol domains and cancellation.</summary>
+    /// <summary>
+    ///     Boundary extraction validates singleton precision, finite clocks, ordering, multicontrol domains and
+    ///     cancellation.
+    /// </summary>
     [Fact]
     public void InvalidBoundaryRequestsRemainRejected()
     {
         var singleton = new SceneGrannyCurve(0, 1, [2], [1]);
         var curve = new SceneGrannyCurve(0, 1, [0, 1], [1, 2]);
         var token = TestContext.Current.CancellationToken;
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2CurveBounds.Boundaries(null!, 0, 0, SceneGranny2Precision.Pc53, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2CurveBounds.Boundaries(singleton, 1, 0, SceneGranny2Precision.Pc53, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2CurveBounds.Boundaries(singleton, 0, 0, (SceneGranny2Precision)(-1), token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2CurveBounds.Boundaries(curve, -1, 0, SceneGranny2Precision.Pc53, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2CurveBounds.Boundaries(curve, 0, 2, SceneGranny2Precision.Pc53, token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2CurveBounds.Boundaries(null!, 0, 0, SceneGranny2Precision.Pc53, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2CurveBounds.Boundaries(singleton, 1, 0, SceneGranny2Precision.Pc53, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2CurveBounds.Boundaries(singleton, 0, 0, (SceneGranny2Precision)(-1), token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2CurveBounds.Boundaries(curve, -1, 0, SceneGranny2Precision.Pc53, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2CurveBounds.Boundaries(curve, 0, 2, SceneGranny2Precision.Pc53, token));
         foreach (var invalid in new[] { float.NaN, float.NegativeInfinity, float.PositiveInfinity })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2CurveBounds.Boundaries(singleton, invalid, 0, SceneGranny2Precision.Pc53, token));
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2CurveBounds.Boundaries(singleton, 0, invalid, SceneGranny2Precision.Pc53, token));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneGranny2CurveBounds.Boundaries(singleton, invalid, 0, SceneGranny2Precision.Pc53, token));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneGranny2CurveBounds.Boundaries(singleton, 0, invalid, SceneGranny2Precision.Pc53, token));
         }
+
         Assert.Throws<OperationCanceledException>(() => SceneGranny2CurveBounds.Boundaries(curve, 0, 1,
             SceneGranny2Precision.Pc53, new CancellationToken(true)));
     }
@@ -394,26 +474,35 @@ public sealed class SceneGranny2CurveBoundsTests
     /// <param name="quaternion">Whether to use the quaternion sampler.</param>
     private static void AssertDenseWindows(SceneGrannyCurve curve, SceneGranny2Precision precision, bool quaternion)
     {
-        (float Start, float Stop)[] windows = [(0, .7f), (MathF.BitIncrement(.7f), 1.3f), (MathF.BitIncrement(1.3f), 3)];
+        (float Start, float Stop)[] windows =
+            [(0, .7f), (MathF.BitIncrement(.7f), 1.3f), (MathF.BitIncrement(1.3f), 3)];
         foreach (var window in windows)
         {
             var destination = Sentinels();
-            Enclose(curve, window.Start, window.Stop, precision, destination, quaternion, TestContext.Current.CancellationToken);
+            Enclose(curve, window.Start, window.Stop, precision, destination, quaternion,
+                TestContext.Current.CancellationToken);
             for (var lane = 0; lane < curve.ComponentCount; lane++)
             {
                 Assert.True(double.IsFinite(destination[lane].Low));
                 Assert.True(double.IsFinite(destination[lane].High));
                 Assert.True(destination[lane].Low <= destination[lane].High);
             }
+
             var sampled = new float[4];
             for (var step = 0; step <= 256; step++)
             {
-                var seconds = (float)((double)window.Start + ((double)window.Stop - window.Start) * step / 256);
+                var seconds = (float)(window.Start + ((double)window.Stop - window.Start) * step / 256);
                 Sample(curve, seconds, precision, sampled, quaternion);
                 for (var lane = 0; lane < curve.ComponentCount; lane++)
-                    Assert.InRange((double)sampled[lane], destination[lane].Low, destination[lane].High);
+                {
+                    Assert.InRange(sampled[lane], destination[lane].Low, destination[lane].High);
+                }
             }
-            for (var lane = curve.ComponentCount; lane < destination.Length; lane++) AssertExact(destination[lane], 101 + lane);
+
+            for (var lane = curve.ComponentCount; lane < destination.Length; lane++)
+            {
+                AssertExact(destination[lane], 101 + lane);
+            }
         }
     }
 
@@ -428,13 +517,18 @@ public sealed class SceneGranny2CurveBoundsTests
     {
         if (quaternion)
         {
-            var value = SceneGranny2QuaternionSampler.Sample(curve, seconds, precision, TestContext.Current.CancellationToken);
+            var value = SceneGranny2QuaternionSampler.Sample(curve, seconds, precision,
+                TestContext.Current.CancellationToken);
             destination[0] = value.X;
             destination[1] = value.Y;
             destination[2] = value.Z;
             destination[3] = value.W;
         }
-        else SceneGranny2NumericSampler.Sample(curve, seconds, precision, destination, TestContext.Current.CancellationToken);
+        else
+        {
+            SceneGranny2NumericSampler.Sample(curve, seconds, precision, destination,
+                TestContext.Current.CancellationToken);
+        }
     }
 
     /// <summary>Routes identical admission fixtures through either public enclosure contract.</summary>
@@ -448,17 +542,26 @@ public sealed class SceneGranny2CurveBoundsTests
     private static void Enclose(SceneGrannyCurve curve, float start, float stop, SceneGranny2Precision precision,
         Span<SceneClockInterval> destination, bool quaternion, CancellationToken token)
     {
-        if (quaternion) SceneGranny2CurveBounds.EncloseQuaternion(curve, start, stop, precision, destination, token);
-        else SceneGranny2CurveBounds.EncloseNumeric(curve, start, stop, precision, destination, token);
+        if (quaternion)
+        {
+            SceneGranny2CurveBounds.EncloseQuaternion(curve, start, stop, precision, destination, token);
+        }
+        else
+        {
+            SceneGranny2CurveBounds.EncloseNumeric(curve, start, stop, precision, destination, token);
+        }
     }
 
     /// <summary>Creates distinct exact caller-owned values for untouched-lane and atomic-failure assertions.</summary>
     /// <returns>Five finite exact sentinels.</returns>
-    private static SceneClockInterval[] Sentinels() =>
-    [
-        SceneClockInterval.Exact(101), SceneClockInterval.Exact(102), SceneClockInterval.Exact(103),
-        SceneClockInterval.Exact(104), SceneClockInterval.Exact(105)
-    ];
+    private static SceneClockInterval[] Sentinels()
+    {
+        return
+        [
+            SceneClockInterval.Exact(101), SceneClockInterval.Exact(102), SceneClockInterval.Exact(103),
+            SceneClockInterval.Exact(104), SceneClockInterval.Exact(105)
+        ];
+    }
 
     /// <summary>Checks both endpoints against exact widened source bits, including the sign of zero.</summary>
     /// <param name="actual">An expected point enclosure.</param>

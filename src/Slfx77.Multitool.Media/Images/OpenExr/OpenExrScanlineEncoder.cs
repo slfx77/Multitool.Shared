@@ -53,10 +53,17 @@ internal static class OpenExrScanlineEncoder
         var pixelBytes = componentBytes * 4;
         var sourceLength = checked((long)pixelBytes * width * height);
         if (sourceLength != pixels.Length)
+        {
             throw new ArgumentException("The RGBA input must contain exactly the declared number of complete pixels.",
                 nameof(pixels));
+        }
+
         if (encodedLength > maximumEncodedBytes || encodedLength > Array.MaxLength)
-            throw new InvalidDataException("The scanline EXR exceeds its encoded byte allowance or managed array ceiling.");
+        {
+            throw new InvalidDataException(
+                "The scanline EXR exceeds its encoded byte allowance or managed array ceiling.");
+        }
+
         var rowBytes = checked(width * pixelBytes);
         RequireFinite(pixels, componentBytes, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
@@ -76,7 +83,11 @@ internal static class OpenExrScanlineEncoder
             {
                 for (var x = 0; x < width; x++)
                 {
-                    if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    if ((x & 1023) == 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                    }
+
                     source.Slice(x * pixelBytes + (3 - plane) * componentBytes, componentBytes)
                         .CopyTo(destination.Slice((plane * width + x) * componentBytes, componentBytes));
                 }
@@ -95,11 +106,18 @@ internal static class OpenExrScanlineEncoder
         var source = pixels.Span;
         for (var at = 0; at < source.Length; at += componentBytes)
         {
-            if ((at & 4095) == 0) token.ThrowIfCancellationRequested();
+            if ((at & 4095) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var nonfinite = componentBytes == 2
                 ? (BinaryPrimitives.ReadUInt16LittleEndian(source[at..]) & 0x7c00) == 0x7c00
                 : (BinaryPrimitives.ReadUInt32LittleEndian(source[at..]) & 0x7f800000) == 0x7f800000;
-            if (nonfinite) throw new NotSupportedException("This EXR profile does not admit infinity or NaN sample words.");
+            if (nonfinite)
+            {
+                throw new NotSupportedException("This EXR profile does not admit infinity or NaN sample words.");
+            }
         }
     }
 
@@ -131,7 +149,10 @@ internal static class OpenExrScanlineEncoder
         BinaryPrimitives.WriteUInt32LittleEndian(Attribute(output, ref at, "screenWindowWidth"u8, "float"u8, 4),
             0x3f800000);
         output[at++] = 0;
-        if (at != HeaderBytes) throw new InvalidOperationException("The fixed scanline EXR header length changed.");
+        if (at != HeaderBytes)
+        {
+            throw new InvalidOperationException("The fixed scanline EXR header length changed.");
+        }
     }
 
     /// <summary>Writes bounded ASCII name/type and length fields, returning only the admitted attribute value span.</summary>

@@ -73,9 +73,15 @@ public sealed class SourceSequentialReadObservationTests
         using var original = new SourceReadFingerprint();
         using var captured = new SourceReadFingerprint();
         using (var observer = original.ObserveReads("same", new FingerprintSourceTestStream { Position = 2 }))
+        {
             SparseReads(observer);
+        }
+
         using (var observer = captured.ObserveReads("same", new FingerprintSourceTestStream { Position = 2 }, 8))
+        {
             SparseReads(observer);
+        }
+
         Assert.Equal(original.Complete(), captured.Complete());
     }
 
@@ -87,7 +93,10 @@ public sealed class SourceSequentialReadObservationTests
         Assert.NotEqual(Fragmented(2), Fragmented(8));
         using var legacy = new SourceReadFingerprint();
         using (var observer = legacy.ObserveReads("source", new FingerprintSourceTestStream()))
+        {
             observer.ReadExactly(new byte[8]);
+        }
+
         Assert.NotEqual(legacy.Complete(), Fragmented(8));
     }
 
@@ -100,10 +109,16 @@ public sealed class SourceSequentialReadObservationTests
         using var asynchronous = new SourceReadFingerprint();
         using var synchronous = new SourceReadFingerprint();
         await using (var observer = asynchronous.ObserveReads("source", source, length))
+        {
             Assert.Equal(length,
                 await observer.ReadAsync(new byte[length].AsMemory(), TestContext.Current.CancellationToken));
+        }
+
         using (var observer = synchronous.ObserveReads("source", ForwardOnly(length), length))
+        {
             Assert.Equal(length, observer.Read(new byte[length]));
+        }
+
         Assert.Equal(synchronous.Complete(), asynchronous.Complete());
         Assert.Equal(1, source.Reads);
         Assert.Equal(length, source.BytesRead);
@@ -193,8 +208,11 @@ public sealed class SourceSequentialReadObservationTests
         var source = ForwardOnly(8);
         source.CancelAfterRead = cancellation;
         await using (var observer = fingerprint.ObserveReads("source", source, 8))
+        {
             await Assert.ThrowsAsync<OperationCanceledException>(async () =>
                 Assert.Equal(8, await observer.ReadAsync(new byte[8].AsMemory(), cancellation.Token)));
+        }
+
         Assert.Null(fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
         Assert.Equal(8, source.BytesRead);
@@ -209,7 +227,10 @@ public sealed class SourceSequentialReadObservationTests
         var source = ForwardOnly(8);
         source.CancelAfterRead = cancellation;
         using (var observer = fingerprint.ObserveReads("source", source, 8))
+        {
             Assert.Throws<OperationCanceledException>(() => observer.ReadByte());
+        }
+
         Assert.Equal(1, source.Disposals);
         Assert.Throws<OperationCanceledException>(() => fingerprint.Complete());
     }
@@ -230,7 +251,10 @@ public sealed class SourceSequentialReadObservationTests
         observer.Dispose();
         observer.Dispose();
         Assert.Equal(leaveOpen ? 0 : 1, source.Disposals);
-        if (leaveOpen) source.Dispose();
+        if (leaveOpen)
+        {
+            source.Dispose();
+        }
     }
 
     /// <summary>An unavailable identity does not disable bounded sequential reads or their explicit ownership cleanup.</summary>
@@ -258,7 +282,10 @@ public sealed class SourceSequentialReadObservationTests
         var source = ForwardOnly(8);
         source.SeekFailure = new IOException("The observer must not call the source seek.");
         using (var observer = fingerprint.ObserveReads("source", source, 8))
+        {
             Assert.Throws<NotSupportedException>(() => observer.Seek(0, SeekOrigin.Begin));
+        }
+
         Assert.Null(fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
     }
@@ -314,7 +341,10 @@ public sealed class SourceSequentialReadObservationTests
         var source = ForwardOnly(8);
         source.FragmentBytes = fragment;
         using (var observer = fingerprint.ObserveReads("source", source, 8))
+        {
             observer.ReadExactly(new byte[8]);
+        }
+
         return Assert.IsType<byte[]>(fingerprint.Complete());
     }
 

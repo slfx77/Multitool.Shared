@@ -103,8 +103,11 @@ public sealed class BlendGamebryoSquadIntegrationTests
         var rows = plan.Fidelity.Rows.Where(row => row.ReasonCode == BlendReasonCodes.AnimationGamebryoSquad).ToArray();
         Assert.Equal(2, rows.Length);
         for (var clip = 0; clip < rows.Length; clip++)
+        {
             Assert.Equal(bounds[clip].MaximumErrorDegrees,
                 Assert.Single(rows, row => row.Target.Index == clip).Bounds!.ObservedError);
+        }
+
         var blendPath = Path.Combine(tree.OutputDirectory, "squad-animation.blend");
         Assert.Equal(ModelItemOutcome.Converted,
             (await writer.WriteAsync(new ModelWriteRequest(plan, blendPath), token)).Outcome);
@@ -122,7 +125,10 @@ public sealed class BlendGamebryoSquadIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, timesPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender Squad readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -251,8 +257,10 @@ public sealed class BlendGamebryoSquadIntegrationTests
             }
 
             if (!swapClips)
+            {
                 TestContext.Current.TestOutputHelper?.WriteLine(
                     $"Measured Blender Squad clip {clip}: {maximum:G9} degrees against {limit:G9}.");
+            }
         }
     }
 }

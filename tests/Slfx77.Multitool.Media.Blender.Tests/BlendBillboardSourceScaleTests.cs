@@ -34,14 +34,20 @@ public sealed class BlendBillboardSourceScaleTests
             baseline.Root.GetProperty("nodes")[0].GetProperty("billboard").TryGetProperty("sourceScale", out _));
         var row = Assert.Single(Plan(source).Fidelity.Rows, row => row.FeatureId == "billboard/source-scale");
         Assert.Equal(outcome, row.Outcome);
-        if (scale < 0) Assert.Equal(180, row.Bounds!.ObservedError);
+        if (scale < 0)
+        {
+            Assert.Equal(180, row.Bounds!.ObservedError);
+        }
         else if (scale == 0)
         {
             Assert.NotNull(row.Bounds);
             Assert.Null(row.Bounds.ObservedError);
             Assert.False(row.Bounds.IsWithinLimit);
         }
-        else Assert.Null(row.Bounds);
+        else
+        {
+            Assert.Null(row.Bounds);
+        }
 
         var shared =
             Assert.Single(SceneBillboardSourceScaleFidelity.CreateRows(source, TestContext.Current.CancellationToken));

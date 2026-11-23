@@ -141,7 +141,9 @@ public sealed class GltfExporterTests
         var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-gltf-tests")) +
                         Path.DirectorySeparatorChar;
         if (!Path.GetFullPath(directory).StartsWith(ownedRoot, StringComparison.OrdinalIgnoreCase))
+        {
             throw new InvalidOperationException("Fixture escaped its owned temporary root.");
+        }
 
         Directory.Delete(directory, true);
     }
@@ -164,22 +166,50 @@ public sealed class GltfExporterTests
         using var payload = new MemoryStream();
         using (var writer = new BinaryWriter(payload, Encoding.UTF8, true))
         {
-            foreach (var value in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 }) writer.Write(value);
-            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) writer.Write(value);
-            for (var index = 0; index < 12; index++) writer.Write((ushort)0);
+            foreach (var value in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 })
+            {
+                writer.Write(value);
+            }
+
+            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 })
+            {
+                writer.Write(value);
+            }
+
+            for (var index = 0; index < 12; index++)
+            {
+                writer.Write((ushort)0);
+            }
+
             for (var index = 0; index < 3; index++)
+            {
                 foreach (var value in new float[] { 1, 0, 0, 0 })
+                {
                     writer.Write(value);
+                }
+            }
 
             writer.Write((ushort)0);
             writer.Write((ushort)1);
             writer.Write((ushort)2);
             writer.Write((ushort)0);
-            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) writer.Write(value);
-            for (var index = 0; index < 16; index++) writer.Write(index % 5 == 0 ? 1f : 0f);
+            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 })
+            {
+                writer.Write(value);
+            }
+
+            for (var index = 0; index < 16; index++)
+            {
+                writer.Write(index % 5 == 0 ? 1f : 0f);
+            }
+
             writer.Write(0f);
             writer.Write(1f);
-            foreach (var value in new float[] { 1, 0, 0, 2, 0, 0 }) writer.Write(value);
+            foreach (var value in new float[] { 1, 0, 0, 2, 0, 0 })
+            {
+                writer.Write(value);
+            }
+
             writer.Write(0f);
             writer.Write(1f);
         }
@@ -229,7 +259,11 @@ public sealed class GltfExporterTests
             writer.Write(jsonLength);
             writer.Write(0x4E4F534A);
             writer.Write(json);
-            for (var index = json.Length; index < jsonLength; index++) writer.Write((byte)' ');
+            for (var index = json.Length; index < jsonLength; index++)
+            {
+                writer.Write((byte)' ');
+            }
+
             writer.Write((int)payload.Length);
             writer.Write(0x004E4942);
             writer.Write(payload.ToArray());

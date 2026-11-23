@@ -135,7 +135,10 @@ internal sealed class ScenePaletteLightCanonicalWriter : IDisposable
         WriteTag((byte)'m');
         for (var row = 0; row < 4; row++)
         {
-            for (var column = 0; column < 4; column++) WriteSingle(value[row, column]);
+            for (var column = 0; column < 4; column++)
+            {
+                WriteSingle(value[row, column]);
+            }
         }
     }
 

@@ -46,23 +46,32 @@ public sealed class ThumbnailContent
         MediaMetadata = mediaMetadata;
         DeclineReason = reason;
         var messages = new List<DocumentText>();
-        long characters = reason?.RetainedCharacterCount ?? 0;
+        var characters = reason?.RetainedCharacterCount ?? 0;
         var nodes = reason?.TextNodeCount ?? 0;
         if (characters > MaximumDiagnosticCharacters || nodes > MaximumDiagnosticTextNodes)
+        {
             throw new ArgumentException("The thumbnail decline reason exceeds the retained-text or expression limit.",
                 nameof(reason));
+        }
+
         if (diagnostics is not null)
         {
             foreach (var message in diagnostics)
             {
                 if (message is null || messages.Count == MaximumDiagnostics)
+                {
                     throw new ArgumentException("Thumbnail diagnostics contain null or exceed the message limit.",
                         nameof(diagnostics));
+                }
+
                 characters += message.RetainedCharacterCount;
                 nodes += message.TextNodeCount;
                 if (characters > MaximumDiagnosticCharacters || nodes > MaximumDiagnosticTextNodes)
+                {
                     throw new ArgumentException("Thumbnail diagnostics exceed the retained-text or expression limit.",
                         nameof(diagnostics));
+                }
+
                 messages.Add(message);
             }
         }

@@ -185,7 +185,10 @@ public sealed class MediaInputOwnerLeaseTests
         var retirement = lease.DisposeAsync().AsTask();
         try
         {
-            for (var count = 0; count < 16; count++) Assert.Same(retirement, lease.DisposeAsync().AsTask());
+            for (var count = 0; count < 16; count++)
+            {
+                Assert.Same(retirement, lease.DisposeAsync().AsTask());
+            }
         }
         finally
         {

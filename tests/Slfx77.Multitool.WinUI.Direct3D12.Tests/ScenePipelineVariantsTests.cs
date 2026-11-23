@@ -29,6 +29,7 @@ public sealed class ScenePipelineVariantsTests
                 }
             }
         }
+
         Assert.Equal(ScenePipelineVariants.ViewDepthOffsetCount, slots.Count);
     }
 

@@ -22,10 +22,16 @@ internal static class SceneLayerSetValidation
         bool requireLegacyInterpretation = true)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (document.LayerSets.Count == 0) return;
+        if (document.LayerSets.Count == 0)
+        {
+            return;
+        }
+
         if (requireLegacyInterpretation)
+        {
             throw new InvalidDataException(
                 "Source layer sets require explicit model-writer lowering before legacy scene interpretation.");
+        }
 
         var identities = new HashSet<string>(StringComparer.Ordinal);
         var selectedGroups = new HashSet<string>(StringComparer.Ordinal);
@@ -33,14 +39,22 @@ internal static class SceneLayerSetValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!identities.Add(layer.Id))
+            {
                 throw new InvalidDataException("Layer-set identities must be unique within the model.");
+            }
+
             if (layer.DefaultOn && layer.ExclusiveGroup is { } group && !selectedGroups.Add(group))
+            {
                 throw new InvalidDataException("An exclusive layer group cannot have multiple default-on sets.");
+            }
+
             foreach (var member in layer.Members)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if ((uint)member >= (uint)document.Nodes.Count)
+                {
                     throw new InvalidDataException("A layer-set member is outside the model's node domain.");
+                }
             }
         }
     }

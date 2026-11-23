@@ -11,11 +11,17 @@ namespace Slfx77.Multitool.Core.Tests;
 public sealed class SceneHierarchySignedDestinationCutTests
 {
     private static readonly int[] IndependentCutDepths = [2, 1, 0];
-    private static readonly SceneHierarchyPointBoundKind[] IndependentCutKinds =
-    [SceneHierarchyPointBoundKind.SignedCut, SceneHierarchyPointBoundKind.SignedCut,
-        SceneHierarchyPointBoundKind.DestinationPath];
 
-    /// <summary>The production hierarchy attaches complete actual images whose opposing component deviations cancel for a point.</summary>
+    private static readonly SceneHierarchyPointBoundKind[] IndependentCutKinds =
+    [
+        SceneHierarchyPointBoundKind.SignedCut, SceneHierarchyPointBoundKind.SignedCut,
+        SceneHierarchyPointBoundKind.DestinationPath
+    ];
+
+    /// <summary>
+    ///     The production hierarchy attaches complete actual images whose opposing component deviations cancel for a
+    ///     point.
+    /// </summary>
     [Fact]
     public void SourceWorldCertificateAttachesSignedDestinationImages()
     {
@@ -31,7 +37,7 @@ public sealed class SceneHierarchySignedDestinationCutTests
         Assert.IsType<SceneHierarchyPointComparison>(node.DestinationPointComparison);
         // Build the original component-only recurrence explicitly; copies preserve qualified local evidence.
         var unsigned = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            reference, runtime, null, null, node.DestinationErrors.ToArray()))
+                reference, runtime, null, null, node.DestinationErrors.ToArray()))
             .WithCompletedMatrixComparison(node.DestinationErrors.ToArray());
         var previous = new double[3];
         Assert.True(unsigned.TryEnclose(Point(), null, previous, token));
@@ -44,7 +50,10 @@ public sealed class SceneHierarchySignedDestinationCutTests
     }
 
     /// <summary>Same-sign deviations and uncertain points or images retain their full independent ranges.</summary>
-    /// <param name="scenario">Same-sign constants, opposing uncertain image lanes, or opposing constants with uncertain point coefficients.</param>
+    /// <param name="scenario">
+    ///     Same-sign constants, opposing uncertain image lanes, or opposing constants with uncertain point
+    ///     coefficients.
+    /// </param>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -60,11 +69,16 @@ public sealed class SceneHierarchySignedDestinationCutTests
             lanes[0] = Bound.FromBounds(2, 3);
             lanes[4] = Bound.FromBounds(-2, -1);
         }
+
         var runtime = new SceneAffineMatrixEnvelope(lanes);
         var node = Assert.Single(SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([reference],
             [new SceneHierarchyDestinationNode(null, [runtime])], null, TestContext.Current.CancellationToken));
         var point = Point();
-        if (scenario == 2) point[0] = point[1] = Bound.FromBounds(1, 2);
+        if (scenario == 2)
+        {
+            point[0] = point[1] = Bound.FromBounds(1, 2);
+        }
+
         var errors = new double[3];
         Assert.True(node.TryContractDestinationPoint(point, null, errors, TestContext.Current.CancellationToken));
         var expected = scenario == 0 ? 2d : 1d;
@@ -73,7 +87,10 @@ public sealed class SceneHierarchySignedDestinationCutTests
         Assert.InRange(errors[2], 0, 1e-12);
     }
 
-    /// <summary>Signed and direct destination-path cuts retain independent axis winners and all strict-descendant contributions.</summary>
+    /// <summary>
+    ///     Signed and direct destination-path cuts retain independent axis winners and all strict-descendant
+    ///     contributions.
+    /// </summary>
     [Fact]
     public void SignedCutsKeepDescendantPrefixAndIndependentAxisWinners()
     {
@@ -85,7 +102,8 @@ public sealed class SceneHierarchySignedDestinationCutTests
         var errors = new double[3];
         var cuts = new int[3];
         var diagnostics = new SceneHierarchyPointAxisAttribution[3];
-        Assert.True(recurrence.TryEnclose(Point(), null, errors, cuts, diagnostics, TestContext.Current.CancellationToken));
+        Assert.True(recurrence.TryEnclose(Point(), null, errors, cuts, diagnostics,
+            TestContext.Current.CancellationToken));
         var withoutDiagnostics = new double[3];
         var withoutDiagnosticCuts = new int[3];
         Assert.True(recurrence.TryEnclose(Point(), null, withoutDiagnostics, withoutDiagnosticCuts,
@@ -120,6 +138,7 @@ public sealed class SceneHierarchySignedDestinationCutTests
                 Assert.False(operands.Available, $"Axis {axis}: {actualKind} must not retain signed-cut operands.");
                 continue;
             }
+
             Assert.True(operands.Available, $"Axis {axis}: {actualKind} must retain all signed-cut operand rows.");
             Assert.Equal(0d, operands.SignedPrefix.Low);
             Assert.Equal(0d, operands.SignedPrefix.High);
@@ -135,6 +154,7 @@ public sealed class SceneHierarchySignedDestinationCutTests
                 Assert.Equal(winners[axis].DestinationErrors[lane], rows[row].ComponentError);
             }
         }
+
         // All three admitted world boxes include this same stored execution; descendants may be identity copies.
         var actual = CancellationMatrix() * Matrix4x4.Identity * Matrix4x4.Identity;
         Assert.Equal(new Vector3(1, 1, 0), Vector3.Transform(new Vector3(1, 1, 0), actual));
@@ -170,7 +190,10 @@ public sealed class SceneHierarchySignedDestinationCutTests
         Assert.InRange(errors[2], 0, 1e-12);
     }
 
-    /// <summary>Numeric equality cannot substitute for exact destination reference/output ownership, nor qualify a source recurrence.</summary>
+    /// <summary>
+    ///     Numeric equality cannot substitute for exact destination reference/output ownership, nor qualify a source
+    ///     recurrence.
+    /// </summary>
     [Fact]
     public void SignedAttachmentRequiresDestinationAndExactOwners()
     {
@@ -181,7 +204,8 @@ public sealed class SceneHierarchySignedDestinationCutTests
         var original = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
             reference, runtime, null, output, Contributions(10)));
         var comparison = Contributions(2);
-        Assert.Same(original, original.WithCompletedDestinationComparison(new SceneAffineMatrixEnvelope(reference.Components),
+        Assert.Same(original, original.WithCompletedDestinationComparison(
+            new SceneAffineMatrixEnvelope(reference.Components),
             runtime, output, comparison));
         Assert.Same(original, original.WithCompletedDestinationComparison(reference, runtime, otherOutput, comparison));
         Assert.Same(original, original.WithCompletedDestinationComparison(reference, null!, output, comparison));
@@ -214,29 +238,44 @@ public sealed class SceneHierarchySignedDestinationCutTests
 
         var scale = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2));
         var child = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            reference, scale, root, null, Contributions(double.MaxValue)))
+                reference, scale, root, null, Contributions(double.MaxValue)))
             .WithCompletedDestinationComparison(reference, reference, null, new double[16]);
         Bound[] overflow = [Bound.Exact(double.MaxValue), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
         Assert.False(child.TryEnclose(overflow, null, errors, token));
         Assert.Equal(new double[] { 7, 8, 9 }, errors);
     }
 
-    /// <summary>Builds a destination-only root or identity-child recurrence with independently conservative local contributions.</summary>
+    /// <summary>
+    ///     Builds a destination-only root or identity-child recurrence with independently conservative local
+    ///     contributions.
+    /// </summary>
     private static SceneHierarchyPointComparison Destination(SceneAffineMatrixEnvelope reference,
-        SceneHierarchyNodeError? parent, double[] contributions) => Assert.IsType<SceneHierarchyPointComparison>(
-        SceneHierarchyPointComparison.TryCreateDestination(reference, parent is null
-            ? SceneAffineMatrixEnvelope.FromMatrix(CancellationMatrix()) : Identity(), parent, null, contributions));
+        SceneHierarchyNodeError? parent, double[] contributions)
+    {
+        return Assert.IsType<SceneHierarchyPointComparison>(
+            SceneHierarchyPointComparison.TryCreateDestination(reference, parent is null
+                ? SceneAffineMatrixEnvelope.FromMatrix(CancellationMatrix())
+                : Identity(), parent, null, contributions));
+    }
 
     /// <summary>Retains a conservative complete world image and its exact matching destination reference.</summary>
-    private static SceneHierarchyNodeError Complete(SceneAffineMatrixEnvelope reference, SceneHierarchyNodeError? parent,
+    private static SceneHierarchyNodeError Complete(SceneAffineMatrixEnvelope reference,
+        SceneHierarchyNodeError? parent,
         double[] contributions, SceneAffineMatrixEnvelope runtime)
     {
         var comparison = new double[16];
         for (var lane = 0; lane < comparison.Length; lane++)
-            if ((lane & 3) != 3) comparison[lane] = (runtime.Components[lane] - reference.Components[lane]).Magnitude();
+        {
+            if ((lane & 3) != 3)
+            {
+                comparison[lane] = (runtime.Components[lane] - reference.Components[lane]).Magnitude();
+            }
+        }
+
         var recurrence = Destination(reference, parent, contributions)
             .WithCompletedDestinationComparison(reference, runtime, null, comparison);
-        return new SceneHierarchyNodeError(reference, new double[16], comparison, reference, new double[16], reference, runtime)
+        return new SceneHierarchyNodeError(reference, new double[16], comparison, reference, new double[16], reference,
+            runtime)
         {
             DestinationPointComparison = recurrence
         };
@@ -253,19 +292,35 @@ public sealed class SceneHierarchySignedDestinationCutTests
     }
 
     /// <summary>Stores opposite unit deviations in the first two rows of each output column.</summary>
-    private static Matrix4x4 CancellationMatrix() => new(2, 1, 1, 0, -1, 0, -1, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    private static Matrix4x4 CancellationMatrix()
+    {
+        return new Matrix4x4(2, 1, 1, 0, -1, 0, -1, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    }
 
     /// <summary>Creates a privately owned exact identity reference.</summary>
-    private static SceneAffineMatrixEnvelope Identity() => SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private static SceneAffineMatrixEnvelope Identity()
+    {
+        return SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    }
 
     /// <summary>Creates the point whose first two component deviations cancel.</summary>
-    private static Bound[] Point() => [Bound.Exact(1), Bound.Exact(1), Bound.Exact(0), Bound.Exact(1)];
+    private static Bound[] Point()
+    {
+        return [Bound.Exact(1), Bound.Exact(1), Bound.Exact(0), Bound.Exact(1)];
+    }
 
     /// <summary>Creates a finite local contribution on every nonborder component.</summary>
     private static double[] Contributions(double value)
     {
         var result = new double[16];
-        for (var lane = 0; lane < result.Length; lane++) if ((lane & 3) != 3) result[lane] = value;
+        for (var lane = 0; lane < result.Length; lane++)
+        {
+            if ((lane & 3) != 3)
+            {
+                result[lane] = value;
+            }
+        }
+
         return result;
     }
 

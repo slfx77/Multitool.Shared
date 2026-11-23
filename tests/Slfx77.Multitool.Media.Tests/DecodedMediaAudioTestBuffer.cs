@@ -13,6 +13,9 @@ internal sealed class DecodedMediaAudioTestBuffer(float[] samples, Action releas
     /// <summary>Records one release even when cleanup is repeated.</summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _samples, null) is not null) released();
+        if (Interlocked.Exchange(ref _samples, null) is not null)
+        {
+            released();
+        }
     }
 }

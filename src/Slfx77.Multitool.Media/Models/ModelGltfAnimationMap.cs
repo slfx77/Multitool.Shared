@@ -3,14 +3,17 @@
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Retains original clip identities across prepared standard channels and final merged animation output.</summary>
-/// <remarks>Names never identify clips. Metadata-only sources have no output ordinal. Arrays are privately owned;
-/// work and storage are O(source clips + prepared clips + pointer channels), with bounded input visits.
-/// The source-bound lowering result owns the association; matching counts alone do not establish equal source contents.</remarks>
+/// <remarks>
+///     Names never identify clips. Metadata-only sources have no output ordinal. Arrays are privately owned;
+///     work and storage are O(source clips + prepared clips + pointer channels), with bounded input visits.
+///     The source-bound lowering result owns the association; matching counts alone do not establish equal source
+///     contents.
+/// </remarks>
 internal sealed class ModelGltfAnimationMap
 {
     private const int MaximumEntries = 1_048_576;
-    private readonly int?[] _prepared;
     private readonly int?[] _output;
+    private readonly int?[] _prepared;
 
     /// <summary>Retains completed privately owned ordinal arrays and their exact domain sizes.</summary>
     /// <param name="prepared">Original-to-prepared indices, with null for sources without standard channels.</param>
@@ -27,8 +30,10 @@ internal sealed class ModelGltfAnimationMap
 
     /// <summary>Original clip count, including metadata-only and omitted exclusive alternatives.</summary>
     internal int SourceCount => _prepared.Length;
+
     /// <summary>Exact number of prepared standard animation objects.</summary>
     internal int PreparedCount { get; }
+
     /// <summary>Exact number of final animations after adding pointer-only clips.</summary>
     internal int OutputCount { get; }
 
@@ -49,7 +54,10 @@ internal sealed class ModelGltfAnimationMap
         token.ThrowIfCancellationRequested();
         ArgumentOutOfRangeException.ThrowIfNegative(sourceCount);
         if (sourceCount > MaximumEntries || preparedSources.Count > sourceCount)
+        {
             throw new NotSupportedException("Animation identity mapping exceeds its bounded clip domain.");
+        }
+
         var prepared = new int?[sourceCount];
         var output = new int?[sourceCount];
         var previous = -1;
@@ -58,27 +66,45 @@ internal sealed class ModelGltfAnimationMap
             token.ThrowIfCancellationRequested();
             var original = preparedSources[index];
             if ((uint)original >= (uint)sourceCount || original <= previous)
-                throw new ArgumentException("Prepared clips must retain unique ascending original identities.", nameof(preparedSources));
+            {
+                throw new ArgumentException("Prepared clips must retain unique ascending original identities.",
+                    nameof(preparedSources));
+            }
+
             prepared[original] = index;
             output[original] = 0;
             previous = original;
         }
+
         var visits = 0;
         foreach (var original in pointerSources)
         {
             token.ThrowIfCancellationRequested();
             if (++visits > MaximumEntries)
-                throw new NotSupportedException("Animation identity mapping exceeds its bounded pointer-channel visits.");
+            {
+                throw new NotSupportedException(
+                    "Animation identity mapping exceeds its bounded pointer-channel visits.");
+            }
+
             if ((uint)original >= (uint)sourceCount)
-                throw new ArgumentException("A lowered pointer channel has no original clip identity.", nameof(pointerSources));
+            {
+                throw new ArgumentException("A lowered pointer channel has no original clip identity.",
+                    nameof(pointerSources));
+            }
+
             output[original] = 0;
         }
+
         var count = 0;
         for (var index = 0; index < sourceCount; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (output[index].HasValue) output[index] = count++;
+            if (output[index].HasValue)
+            {
+                output[index] = count++;
+            }
         }
+
         token.ThrowIfCancellationRequested();
         return new ModelGltfAnimationMap(prepared, output, preparedSources.Count, count);
     }
@@ -111,7 +137,10 @@ internal sealed class ModelGltfAnimationMap
     internal void RequireCounts(int sourceCount, int preparedCount, int? outputCount = null)
     {
         if (sourceCount != SourceCount || preparedCount != PreparedCount ||
-            outputCount.HasValue && outputCount.Value != OutputCount)
-            throw new InvalidDataException("The animation identity map differs from the source, prepared or final clip domain.");
+            (outputCount.HasValue && outputCount.Value != OutputCount))
+        {
+            throw new InvalidDataException(
+                "The animation identity map differs from the source, prepared or final clip domain.");
+        }
     }
 }

@@ -7,10 +7,10 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>A borrowed view of a validated non-native WORLD sector and its opaque suffix.</summary>
 /// <remarks>
-/// Every getter takes constant time and allocates nothing. Values retain source coordinates and
-/// lanes; no normal, float, vertex-reference or material-reference admission is performed.
-/// The caller owns the bytes and must keep them unchanged throughout use. A default view represents
-/// no admitted body; its counts and trailing span are empty and its header fields must not be read.
+///     Every getter takes constant time and allocates nothing. Values retain source coordinates and
+///     lanes; no normal, float, vertex-reference or material-reference admission is performed.
+///     The caller owns the bytes and must keep them unchanged throughout use. A default view represents
+///     no admitted body; its counts and trailing span are empty and its header fields must not be read.
 /// </remarks>
 public readonly ref struct RenderWareWorldSectorView
 {
@@ -89,6 +89,7 @@ public readonly ref struct RenderWareWorldSectorView
         {
             throw new InvalidOperationException("The sector layout has no packed normal array.");
         }
+
         ValidateVertexIndex(vertexIndex);
         var offset = _normalsOffset + vertexIndex * 4;
         return new RenderWarePackedNormal(unchecked((sbyte)_source[offset]), unchecked((sbyte)_source[offset + 1]),
@@ -106,6 +107,7 @@ public readonly ref struct RenderWareWorldSectorView
         {
             throw new InvalidOperationException("The sector layout has no color array.");
         }
+
         ValidateVertexIndex(vertexIndex);
         return BinaryPrimitives.ReadUInt32LittleEndian(_source[(_colorsOffset + vertexIndex * 4)..]);
     }
@@ -160,8 +162,11 @@ public readonly ref struct RenderWareWorldSectorView
     /// <summary>Reads three floats at a previously validated source offset.</summary>
     /// <param name="offset">The byte offset of the complete twelve-byte vector.</param>
     /// <returns>The three unmodified values in file order.</returns>
-    private Vector3 ReadVector3(int offset) => new(
-        BinaryPrimitives.ReadSingleLittleEndian(_source[offset..]),
-        BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 4)..]),
-        BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 8)..]));
+    private Vector3 ReadVector3(int offset)
+    {
+        return new Vector3(
+            BinaryPrimitives.ReadSingleLittleEndian(_source[offset..]),
+            BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 4)..]),
+            BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 8)..]));
+    }
 }

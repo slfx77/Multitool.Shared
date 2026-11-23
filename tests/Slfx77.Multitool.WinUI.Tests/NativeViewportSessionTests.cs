@@ -31,7 +31,10 @@ public sealed class NativeViewportSessionTests
         Assert.Contains("graphics-dispose", fixture.Events);
     }
 
-    /// <summary>Unmount clears presentation and releases the surface while remount reuses the initialized renderer and graphics lease.</summary>
+    /// <summary>
+    ///     Unmount clears presentation and releases the surface while remount reuses the initialized renderer and
+    ///     graphics lease.
+    /// </summary>
     [Fact]
     public void UnmountReleasesOnlySurfaceAndRemountRetainsDeviceAndRenderer()
     {
@@ -80,7 +83,10 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
-    /// <summary>Failed presentation and reentrant presentation reset do not mark a frame ready; a later current frame can succeed.</summary>
+    /// <summary>
+    ///     Failed presentation and reentrant presentation reset do not mark a frame ready; a later current frame can
+    ///     succeed.
+    /// </summary>
     [Fact]
     public void ReadinessRequiresSuccessfulPresentFromTheExactGeneration()
     {
@@ -116,7 +122,10 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
-    /// <summary>Disposal requested inside rendering waits for render exit, then retires the surface, renderer and graphics in order.</summary>
+    /// <summary>
+    ///     Disposal requested inside rendering waits for render exit, then retires the surface, renderer and graphics in
+    ///     order.
+    /// </summary>
     [Fact]
     public void ReentrantDisposeWaitsUntilRenderReturnsBeforeRetiringResources()
     {
@@ -157,7 +166,10 @@ public sealed class NativeViewportSessionTests
         Assert.Contains("graphics-dispose", fixture.Events);
     }
 
-    /// <summary>Uncertain retirement retains the surface and blocks reuse until a drained proof permits replacement and rendering.</summary>
+    /// <summary>
+    ///     Uncertain retirement retains the surface and blocks reuse until a drained proof permits replacement and
+    ///     rendering.
+    /// </summary>
     [Fact]
     public void UncertainUnmountRetainsGraphAndBlocksFramesUntilProofArrives()
     {
@@ -210,7 +222,10 @@ public sealed class NativeViewportSessionTests
         Assert.Contains("graphics-dispose", fixture.Events);
     }
 
-    /// <summary>Renderer cleanup failure does not prevent surface cleanup and keeps graphics alive until renderer retry succeeds.</summary>
+    /// <summary>
+    ///     Renderer cleanup failure does not prevent surface cleanup and keeps graphics alive until renderer retry
+    ///     succeeds.
+    /// </summary>
     [Fact]
     public void ThrowingBackendDoesNotSkipIndependentCleanupAndIsRetainedForRetry()
     {
@@ -266,7 +281,10 @@ public sealed class NativeViewportSessionTests
         Assert.Single(fixture.Events, item => item == "graphics-dispose");
     }
 
-    /// <summary>Graphics cleanup retries after dependents are gone without calling retirement proof on the partially disposed lease.</summary>
+    /// <summary>
+    ///     Graphics cleanup retries after dependents are gone without calling retirement proof on the partially disposed
+    ///     lease.
+    /// </summary>
     [Fact]
     public void GraphicsFailureRetriesAfterDependentsWithoutReusingItsPartiallyDisposedProof()
     {
@@ -429,6 +447,7 @@ public sealed class NativeViewportSessionTests
         internal int DisposeFailures { get; set; }
         internal NativeViewportFrame LastFrame { get; private set; }
         public NativeViewportRenderState State { get; set; } = NativeViewportRenderState.Ready;
+
         /// <summary>Reports that the recording renderer does not request continuous frames.</summary>
         public bool RequiresContinuousFrames => false;
 

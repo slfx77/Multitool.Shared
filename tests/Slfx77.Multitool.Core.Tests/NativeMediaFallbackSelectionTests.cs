@@ -200,11 +200,15 @@ public sealed class NativeMediaFallbackSelectionTests
             Audio("decoded-en", "eng") with { IsSupported = decodedSupported }
         ];
         if (decodedSupported)
+        {
             Assert.Equal("decoded-en",
                 Resolve(native, decoded, new DecodedMediaTrackSelection(null, "native-en")).AudioTrackId);
+        }
         else
+        {
             Assert.Throws<NotSupportedException>(() =>
                 Resolve(native, decoded, new DecodedMediaTrackSelection(null, "native-en")));
+        }
     }
 
     /// <summary>A unique selected occurrence cannot hide ambiguous unselected peers in either catalog.</summary>
@@ -231,9 +235,19 @@ public sealed class NativeMediaFallbackSelectionTests
     {
         DecodedMediaTrack[] native = [Audio("native-en"), Audio("native-fr", "fr")];
         var decoded = new List<DecodedMediaTrack> { Audio("decoded-en"), Audio("decoded-fr", "fra") };
-        if (change == "missing") decoded.RemoveAt(1);
-        else if (change == "extra") decoded.Add(Audio("extra", rate: 32000));
-        else decoded[1] = decoded[1] with { Audio = new DecodedAudioFormat(44100, 2) };
+        if (change == "missing")
+        {
+            decoded.RemoveAt(1);
+        }
+        else if (change == "extra")
+        {
+            decoded.Add(Audio("extra", rate: 32000));
+        }
+        else
+        {
+            decoded[1] = decoded[1] with { Audio = new DecodedAudioFormat(44100, 2) };
+        }
+
         Assert.Throws<NotSupportedException>(() =>
             Resolve(native, decoded, new DecodedMediaTrackSelection(null, "native-en")));
     }

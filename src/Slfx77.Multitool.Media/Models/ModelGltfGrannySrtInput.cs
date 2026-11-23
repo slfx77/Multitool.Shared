@@ -14,7 +14,8 @@ internal static class ModelGltfGrannySrtInput
         CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var source = track.GrannySrt ?? throw new ArgumentException("A typed Granny SRT source is required.", nameof(track));
+        var source = track.GrannySrt ??
+                     throw new ArgumentException("A typed Granny SRT source is required.", nameof(track));
         var clocked = clip.Clock is not null || track.Clock is not null;
         var window = Window(clip, token);
         var range = clocked
@@ -23,22 +24,32 @@ internal static class ModelGltfGrannySrtInput
             : (Minimum: 0f, Maximum: (float)window.Seconds);
         var local = SceneGranny1SrtComponentConversion.LowerWindow(source, range.Minimum, range.Maximum, token);
         if (local.MaximumBoundaryShiftSeconds > SceneClockPrecision.ImperceptibleTimeSeconds)
+        {
             throw new NotSupportedException("A Granny SRT source selector bridge exceeds the admitted time allowance.");
-        if (!clocked) return Unclocked(local, token);
+        }
+
+        if (!clocked)
+        {
+            return Unclocked(local, token);
+        }
 
         // The numeric clock implementation consumes a uniform LINEAR carrier. Each source selector bridge
         // becomes an explicitly bounded matrix chord, rather than an unsupported mixed sampler masquerading as LINEAR.
         var factor = Math.BitIncrement(1 / local.Magnitude);
         var prior = local.MaximumAbsoluteComponentError > 0
-            ? Math.BitIncrement(local.MaximumAbsoluteComponentError * factor) : 0;
+            ? Math.BitIncrement(local.MaximumAbsoluteComponentError * factor)
+            : 0;
         var precision = new SceneClockPrecision(SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError,
-            "Granny local matrix components / certified source magnitude", "ratio", factor, false, false, prior)
+                "Granny local matrix components / certified source magnitude", "ratio", factor, false, false, prior)
             .WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
         var output = SceneClockConversion.RetimeKeysWithEvidence(local.Times, local.Values, 16,
             SceneInterpolation.Linear, false, false, false, clip.Clock, track.Clock, window, precision, token,
             ModelGltfAnimatedAffineConversion.MaximumKeys, ModelGltfAnimatedAffineConversion.MaximumWorkingBytes / 2);
         if (output.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step))
+        {
             throw new NotSupportedException("Granny matrix clock lowering did not produce an ordinary matrix chord.");
+        }
+
         var clockError = (Bound.Exact(Math.Max(output.ValueError, output.TimeTier.ValueError)) /
                           Bound.Exact(factor)).High;
         var segments = new ModelGltfAnimatedAffineInputSegment[Math.Max(0, output.Times.Length - 1)];
@@ -50,25 +61,45 @@ internal static class ModelGltfGrannySrtInput
             var bridge = ReachedBridge(local, clip.Clock, track.Clock, first, last, token);
             var width = bridge > 0 ? (Bound.Exact(last) - Bound.Exact(first)).High : 0;
             if (width > SceneClockPrecision.ImperceptibleTimeSeconds)
-                throw new NotSupportedException("A retimed Granny selector transition exceeds the output-time allowance.");
+            {
+                throw new NotSupportedException(
+                    "A retimed Granny selector transition exceeds the output-time allowance.");
+            }
+
             var ordinary = (Bound.Exact(local.MaximumAbsoluteComponentError) + Bound.Exact(clockError)).High;
             var bridgeError = bridge > 0 ? (Bound.Exact(bridge) + Bound.Exact(clockError)).High : 0;
             segments[index] = new ModelGltfAnimatedAffineInputSegment(-1, output.Interpolation,
-                ordinary, bridgeError, width, local.Magnitude, bridge > 0 && output.Interpolation == SceneInterpolation.Linear);
+                ordinary, bridgeError, width, local.Magnitude,
+                bridge > 0 && output.Interpolation == SceneInterpolation.Linear);
         }
+
         return new ModelGltfAnimatedAffineInput(local, Array.AsReadOnly(output.Times), Array.AsReadOnly(output.Values),
             Array.AsReadOnly(segments), clockError, output.ErrorUlp, output.TimeTier);
     }
 
     /// <summary>Uses authored duration for ordinary clips and the existing common clock policy for clocked clips.</summary>
-    internal static (double Seconds, bool Repeats, bool Commensurate) Window(SceneAnimation clip, CancellationToken token)
+    internal static (double Seconds, bool Repeats, bool Commensurate) Window(SceneAnimation clip,
+        CancellationToken token)
     {
         var result = SceneClockConversion.PlaybackWindow(clip, token);
-        var clocked = ModelGltfClockLowering.HasClock(clip, token) || clip.MatrixTracks.Any(static track => track.Clock is not null);
-        if (!clocked && clip.DurationSeconds is { } duration) result = (duration, false, true);
-        if (SceneClockConversion.PlaybackWindowFailure(result) is { } failure) throw new NotSupportedException(failure);
+        var clocked = ModelGltfClockLowering.HasClock(clip, token) ||
+                      clip.MatrixTracks.Any(static track => track.Clock is not null);
+        if (!clocked && clip.DurationSeconds is { } duration)
+        {
+            result = (duration, false, true);
+        }
+
+        if (SceneClockConversion.PlaybackWindowFailure(result) is { } failure)
+        {
+            throw new NotSupportedException(failure);
+        }
+
         if (clocked && clip.DurationSeconds is not null)
-            throw new NotSupportedException("The authored Granny clip duration conflicts with its declared clock window.");
+        {
+            throw new NotSupportedException(
+                "The authored Granny clip duration conflicts with its declared clock window.");
+        }
+
         return result;
     }
 
@@ -86,6 +117,7 @@ internal static class ModelGltfGrannySrtInput
                 segment.MaximumAbsoluteComponentError, bridge ? BridgeError(source, index) : 0,
                 segment.MaximumBoundaryShiftSeconds, segment.ReferenceMagnitude, bridge);
         }
+
         return new ModelGltfAnimatedAffineInput(source, source.Times, source.Values, Array.AsReadOnly(segments));
     }
 
@@ -94,14 +126,18 @@ internal static class ModelGltfGrannySrtInput
     {
         var jump = 0d;
         for (var lane = 0; lane < 16; lane++)
+        {
             jump = Math.Max(jump, (Bound.Exact(source.Values[(index + 1) * 16 + lane]) -
-                                  Bound.Exact(source.Values[index * 16 + lane])).Magnitude());
+                                   Bound.Exact(source.Values[index * 16 + lane])).Magnitude());
+        }
+
         return (Bound.Exact(source.Segments[index].MaximumAbsoluteBridgeError) + Bound.Exact(jump)).High;
     }
 
     /// <summary>Conservatively associates a retimed interval with every selector bridge reached by its exact source clocks.</summary>
     private static double ReachedBridge(SceneGranny1SrtComponentConversionResult source,
-        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float first, float last, CancellationToken token)
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float first, float last,
+        CancellationToken token)
     {
         var error = 0d;
         foreach (var range in SceneClockSampling.MonotoneRanges(clipClock, trackClock, first, last,
@@ -117,15 +153,26 @@ internal static class ModelGltfGrannySrtInput
             while (left < right)
             {
                 var middle = left + (right - left) / 2;
-                if (source.Segments[middle].StopSeconds <= low) left = middle + 1;
-                else right = middle;
+                if (source.Segments[middle].StopSeconds <= low)
+                {
+                    left = middle + 1;
+                }
+                else
+                {
+                    right = middle;
+                }
             }
+
             for (var index = left; index < source.Segments.Count && source.Segments[index].StartSeconds < high; index++)
             {
                 token.ThrowIfCancellationRequested();
-                if (source.Segments[index].IsSelectorBridge) error = Math.Max(error, BridgeError(source, index));
+                if (source.Segments[index].IsSelectorBridge)
+                {
+                    error = Math.Max(error, BridgeError(source, index));
+                }
             }
         }
+
         return error;
     }
 }

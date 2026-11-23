@@ -16,8 +16,8 @@ public sealed class WorldEntry
     private readonly long? _contentCount;
     private readonly MapRectangle? _defaultFrame;
     private readonly string? _detail;
-    private readonly string? _unavailableReason;
     private readonly string? _parentId;
+    private readonly string? _unavailableReason;
 
     /// <summary>Validates and retains the required fields of an entry.</summary>
     /// <param name="id">Nonblank stable identity, unique within the catalog and compared ordinally.</param>
@@ -34,10 +34,17 @@ public sealed class WorldEntry
     {
         MapValidation.Identifier(id, nameof(id));
         MapValidation.Label(label, nameof(label));
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(kind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         MapValidation.Identifier(groupId, nameof(groupId));
         if ((capabilities & ~(WorldCapabilities.Map2D | WorldCapabilities.Scene3D)) != 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(capabilities));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegative(sourceGeneration);
         Id = id;
         Label = label;
@@ -81,7 +88,10 @@ public sealed class WorldEntry
         {
             MapValidation.OptionalIdentifier(value, nameof(ParentId));
             if (string.Equals(value, Id, StringComparison.Ordinal))
+            {
                 throw new ArgumentException("A world catalog entry cannot be its own parent.", nameof(ParentId));
+            }
+
             _parentId = value;
         }
     }
@@ -93,7 +103,11 @@ public sealed class WorldEntry
         get => _detail;
         init
         {
-            if (value is not null) MapValidation.Label(value, nameof(Detail));
+            if (value is not null)
+            {
+                MapValidation.Label(value, nameof(Detail));
+            }
+
             _detail = value;
         }
     }
@@ -109,7 +123,11 @@ public sealed class WorldEntry
         get => _unavailableReason;
         init
         {
-            if (value is not null) MapValidation.Label(value, nameof(UnavailableReason));
+            if (value is not null)
+            {
+                MapValidation.Label(value, nameof(UnavailableReason));
+            }
+
             _unavailableReason = value;
         }
     }
@@ -146,7 +164,11 @@ public sealed class WorldEntry
         get => _defaultFrame;
         init
         {
-            if (value is { } frame) MapValidation.Rectangle(frame, nameof(DefaultFrame));
+            if (value is { } frame)
+            {
+                MapValidation.Rectangle(frame, nameof(DefaultFrame));
+            }
+
             _defaultFrame = value;
         }
     }

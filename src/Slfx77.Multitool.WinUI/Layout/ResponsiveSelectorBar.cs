@@ -58,7 +58,11 @@ public sealed partial class ResponsiveSelectorBar : UserControl
     {
         EnsureItemsLayout();
         var width = double.IsFinite(availableSize.Width) ? Math.Max(0, availableSize.Width) : double.PositiveInfinity;
-        if (_itemsView!.MaxWidth != width) _itemsView.MaxWidth = width;
+        if (_itemsView!.MaxWidth != width)
+        {
+            _itemsView.MaxWidth = width;
+        }
+
         return base.MeasureOverride(availableSize);
     }
 
@@ -68,13 +72,20 @@ public sealed partial class ResponsiveSelectorBar : UserControl
     {
         _selector.ApplyTemplate();
         var root = VisualTreeHelper.GetChildrenCount(_selector) > 0 ? VisualTreeHelper.GetChild(_selector, 0) : null;
-        if (root is not null && ReferenceEquals(root, _templateRoot) && _itemsView is not null) return;
+        if (root is not null && ReferenceEquals(root, _templateRoot) && _itemsView is not null)
+        {
+            return;
+        }
+
         _templateRoot = null;
         _itemsView = null;
         var host = root is null ? null : FindItemsView(root);
         if (host is null)
+        {
             throw new InvalidOperationException(
                 "ResponsiveSelectorBar requires the native SelectorBar template's PART_ItemsView (WinUI 2.3.6 contract).");
+        }
+
         host.Layout = new NativeSectionWrapLayout();
         _templateRoot = root;
         _itemsView = host;
@@ -85,10 +96,19 @@ public sealed partial class ResponsiveSelectorBar : UserControl
     /// <returns>The existing named ItemsView, or null when the template is incompatible.</returns>
     private static ItemsView? FindItemsView(DependencyObject parent)
     {
-        if (parent is ItemsView { Name: "PART_ItemsView" } host) return host;
+        if (parent is ItemsView { Name: "PART_ItemsView" } host)
+        {
+            return host;
+        }
+
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
             if (FindItemsView(VisualTreeHelper.GetChild(parent, index)) is { } found)
+            {
                 return found;
+            }
+        }
+
         return null;
     }
 }

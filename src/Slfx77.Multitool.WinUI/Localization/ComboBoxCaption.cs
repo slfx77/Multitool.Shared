@@ -36,10 +36,17 @@ public static class ComboBoxCaption
     {
         ArgumentNullException.ThrowIfNull(item);
         if (item.ContentTemplate is not null || item.ContentTemplateSelector is not null)
+        {
             throw new ArgumentException("ComboBox captions cannot replace custom content templates.", nameof(item));
+        }
+
         // WinUI moves selected UIElement content into its closed presenter and clears
         // ComboBoxItem.Content. Retain the actual element instead of creating a second label.
-        if (Captions.TryGetValue(item, out var retained)) return retained;
+        if (Captions.TryGetValue(item, out var retained))
+        {
+            return retained;
+        }
+
         if (item.Content is TextBlock existing)
         {
             Captions.Add(item, existing);
@@ -47,7 +54,10 @@ public static class ComboBoxCaption
         }
 
         if (item.Content is not null and not string)
+        {
             throw new ArgumentException("ComboBox captions require plain string or TextBlock content.", nameof(item));
+        }
+
         var caption = new TextBlock { Text = item.Content as string ?? string.Empty };
         Captions.Add(item, caption);
         item.Content = caption;

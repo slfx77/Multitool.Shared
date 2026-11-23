@@ -75,16 +75,27 @@ internal sealed class ScenePaletteLightInputLayout
             switch (input.Domain)
             {
                 case ScenePaletteLightInputDomain.Face:
-                    if (!layout.FaceStreams.Contains(input.Name)) layout.FaceStreams.Add(input.Name);
+                    if (!layout.FaceStreams.Contains(input.Name))
+                    {
+                        layout.FaceStreams.Add(input.Name);
+                    }
+
                     break;
                 case ScenePaletteLightInputDomain.PlacementFace:
-                    if (!layout.PlacementStreams.Contains(input.Name)) layout.PlacementStreams.Add(input.Name);
+                    if (!layout.PlacementStreams.Contains(input.Name))
+                    {
+                        layout.PlacementStreams.Add(input.Name);
+                    }
+
                     break;
                 default:
                     if (positions.Contains(input))
                     {
                         if (layout.PositionStream is not null && layout.PositionStream != input.Name)
+                        {
                             throw new NotSupportedException("A palette light program binds one position stream.");
+                        }
+
                         layout.PositionStream = input.Name;
                     }
                     else
@@ -106,7 +117,10 @@ internal sealed class ScenePaletteLightInputLayout
         }
 
         if (layout.IntegerStreams.Count > ScenePaletteLightValidation.MaximumIntegerVertexStreams)
+        {
             throw new NotSupportedException("A palette light program binds at most two Int32 Vertex streams.");
+        }
+
         return layout;
     }
 }

@@ -46,7 +46,11 @@ internal sealed class GltfValidatorTestTree : IDisposable
         {
             try
             {
-                if (Directory.Exists(Root)) Directory.Delete(Root, true);
+                if (Directory.Exists(Root))
+                {
+                    Directory.Delete(Root, true);
+                }
+
                 return;
             }
             catch (Exception error) when (attempt < 5 && error is IOException or UnauthorizedAccessException)
@@ -145,7 +149,10 @@ internal sealed class GltfValidatorTestTree : IDisposable
         var path = Path.Combine(Path.GetDirectoryName(fakePath)!, "pid.txt");
         var timer = Stopwatch.StartNew();
         while (!File.Exists(path) && timer.Elapsed < timeout)
+        {
             await Task.Delay(25, TestContext.Current.CancellationToken);
+        }
+
         return File.Exists(path) ? int.Parse(File.ReadAllText(path), CultureInfo.InvariantCulture) : null;
     }
 

@@ -338,6 +338,7 @@ public sealed class SceneAttributeStreamTests
         Assert.Equal(content, stream.CopyContent());
         Assert.False(destination.IsDisposed);
     }
+
     /// <summary>Copies exact stride padding across tuple boundaries into only the requested destination slice.</summary>
     [Fact]
     public void BoundedCopyRetainsPaddingWithoutExposingOwnedStorage()
@@ -379,5 +380,4 @@ public sealed class SceneAttributeStreamTests
         Assert.Throws<ArgumentOutOfRangeException>("destination", () => empty.CopyContentTo(0, output));
         Assert.Equal(new byte[] { 99, 99 }, output);
     }
-
 }

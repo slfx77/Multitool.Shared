@@ -19,8 +19,8 @@ internal sealed class ScenePropertyPoseState
     private const int LayerPropertyCount = 5;
     private readonly ModelDocument _document;
     private readonly int[] _layerOffsets;
-    private readonly SceneTextureTransform[] _layers;
     private readonly int _layerWeightStart;
+    private readonly SceneTextureTransform[] _layers;
     private readonly SceneMaterialPose[] _materials;
     private readonly int _nodeWeightStart;
     private readonly double[] _visibility;
@@ -90,7 +90,11 @@ internal sealed class ScenePropertyPoseState
 
         for (var node = 0; node < _visibility.Length; node++)
         {
-            if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((node & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             _visibility[node] = _document.Nodes[node].Visible ? 1 : 0;
         }
 
@@ -132,7 +136,11 @@ internal sealed class ScenePropertyPoseState
         {
             cancellationToken.ThrowIfCancellationRequested();
             var layer = layers[index];
-            if (layer.Weight == 0) continue;
+            if (layer.Weight == 0)
+            {
+                continue;
+            }
+
             var clip = _document.Animations[layer.ClipIndex];
             var clipSeconds = clip.Clock?.Map(layer.TimeSeconds) ?? layer.TimeSeconds;
             for (var trackIndex = 0; trackIndex < clip.PropertyTracks.Count; trackIndex++)
@@ -156,7 +164,11 @@ internal sealed class ScenePropertyPoseState
     /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
     internal SceneMaterialPose Material(int material)
     {
-        if ((uint)material >= (uint)_materials.Length) throw new ArgumentOutOfRangeException(nameof(material));
+        if ((uint)material >= (uint)_materials.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(material));
+        }
+
         return _materials[material];
     }
 
@@ -167,9 +179,16 @@ internal sealed class ScenePropertyPoseState
     /// <exception cref="ArgumentOutOfRangeException">Either identity is outside its exact domain.</exception>
     internal SceneTextureTransform Layer(int material, int layer)
     {
-        if ((uint)material >= (uint)_materials.Length) throw new ArgumentOutOfRangeException(nameof(material));
+        if ((uint)material >= (uint)_materials.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(material));
+        }
+
         if ((uint)layer >= (uint)(_layerOffsets[material + 1] - _layerOffsets[material]))
+        {
             throw new ArgumentOutOfRangeException(nameof(layer));
+        }
+
         return _layers[_layerOffsets[material] + layer];
     }
 
@@ -179,7 +198,11 @@ internal sealed class ScenePropertyPoseState
     /// <exception cref="ArgumentOutOfRangeException">The node index is outside the document.</exception>
     internal bool IsVisible(int node)
     {
-        if ((uint)node >= (uint)_visibility.Length) throw new ArgumentOutOfRangeException(nameof(node));
+        if ((uint)node >= (uint)_visibility.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(node));
+        }
+
         return _visibility[node] >= .5;
     }
 
@@ -204,7 +227,11 @@ internal sealed class ScenePropertyPoseState
     internal static SceneTextureTransform GetLayerDefault(SceneMaterial material, int layer)
     {
         ArgumentNullException.ThrowIfNull(material);
-        if ((uint)layer >= (uint)material.Layers.Count) throw new ArgumentOutOfRangeException(nameof(layer));
+        if ((uint)layer >= (uint)material.Layers.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(layer));
+        }
+
         return material.Layers[layer].Binding.Transform ?? SceneTextureTransform.Identity;
     }
 
@@ -248,14 +275,21 @@ internal sealed class ScenePropertyPoseState
     {
         ref var weight = ref _weights[WeightIndex(target)];
         var nextWeight = weight + contribution;
-        if (!double.IsFinite(nextWeight)) throw new ArithmeticException("Property animation weight overflowed.");
+        if (!double.IsFinite(nextWeight))
+        {
+            throw new ArithmeticException("Property animation weight overflowed.");
+        }
+
         if (target.Kind == ScenePropertyKind.NodeVisibility)
         {
             var previous = _visibility[target.Index];
             var amount = contribution / nextWeight;
             _visibility[target.Index] = weight == 0 ? sample.X : (1 - amount) * previous + amount * sample.X;
         }
-        else Write(target, weight == 0 ? sample : Blend(Read(target), sample, contribution / nextWeight));
+        else
+        {
+            Write(target, weight == 0 ? sample : Blend(Read(target), sample, contribution / nextWeight));
+        }
 
         weight = nextWeight;
     }
@@ -350,7 +384,10 @@ internal sealed class ScenePropertyPoseState
             var ambientWeight = _weights[first + (int)ScenePropertyKind.MaterialAmbientColor];
             var ambient = posed.AmbientColor;
             if (ambientWeight is > 0 and < 1)
+            {
                 ambient = rest.AmbientColor is { } original ? Blend(original, ambient!.Value, ambientWeight) : null;
+            }
+
             posed = new SceneMaterialPose(
                 new Vector4(baseRgb,
                     Finish(rest.BaseColor.W, posed.BaseColor.W,
@@ -366,10 +403,16 @@ internal sealed class ScenePropertyPoseState
 
         for (var node = 0; node < _visibility.Length; node++)
         {
-            if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((node & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var weight = _weights[_nodeWeightStart + node];
             if (weight is > 0 and < 1)
+            {
                 _visibility[node] = (1 - weight) * (_document.Nodes[node].Visible ? 1 : 0) + weight * _visibility[node];
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -429,7 +472,10 @@ internal sealed class ScenePropertyPoseState
     {
         var result = (float)((1 - amount) * first + amount * second);
         if (!float.IsFinite(result))
+        {
             throw new ArithmeticException("Property animation mixing produced a non-finite factor.");
+        }
+
         return result;
     }
 

@@ -45,7 +45,11 @@ internal sealed class ModelReportTestStream : MemoryStream
     /// <summary>Fails before mutation or records one completed fixture write.</summary>
     private void Record(int count)
     {
-        if (FailWrites) throw new IOException("The report destination failed.");
+        if (FailWrites)
+        {
+            throw new IOException("The report destination failed.");
+        }
+
         MaximumWriteBytes = Math.Max(MaximumWriteBytes, count);
         WriteCount++;
     }

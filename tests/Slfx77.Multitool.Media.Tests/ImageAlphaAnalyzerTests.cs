@@ -244,7 +244,8 @@ public sealed class ImageAlphaAnalyzerTests
             var dataLength = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(dataOffset));
             Assert.True(png.AsSpan(dataOffset + 4, 4).SequenceEqual("IDAT"u8));
             using var packed = new MemoryStream(png, dataOffset + 8, dataLength, false);
-            using var zlib = new System.IO.Compression.ZLibStream(packed, System.IO.Compression.CompressionMode.Decompress);
+            using var zlib =
+                new System.IO.Compression.ZLibStream(packed, System.IO.Compression.CompressionMode.Decompress);
             byte[] expectedRow = [0, .. sample.Samples.SelectMany(value => new[] { (byte)(value >> 8), (byte)value })];
             var row = new byte[expectedRow.Length];
             zlib.ReadExactly(row);
@@ -318,7 +319,10 @@ public sealed class ImageAlphaAnalyzerTests
         Assert.InRange(source.MaximumRequest, 1, 65536);
     }
 
-    /// <summary>Forward staging preserves original source failures and cancellation instead of converting them to image errors.</summary>
+    /// <summary>
+    ///     Forward staging preserves original source failures and cancellation instead of converting them to image
+    ///     errors.
+    /// </summary>
     /// <param name="cancel">Whether a physical read cancels the request or throws an I/O error.</param>
     [Theory]
     [InlineData(false)]
@@ -330,7 +334,11 @@ public sealed class ImageAlphaAnalyzerTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using var source = new SourceReadForwardTestStream(png, 3, () =>
         {
-            if (!cancel) throw expected;
+            if (!cancel)
+            {
+                throw expected;
+            }
+
             cancellation.Cancel();
         });
         if (cancel)
@@ -344,6 +352,7 @@ public sealed class ImageAlphaAnalyzerTests
             Assert.Same(expected, Assert.Throws<IOException>(() =>
                 ImageAlphaAnalyzer.AnalyzeEncoded(source, cancellation.Token)));
         }
+
         Assert.False(source.IsDisposed);
         Assert.Equal(3, source.BytesRead);
     }
@@ -364,6 +373,7 @@ public sealed class ImageAlphaAnalyzerTests
             case "TIFF": image.SaveAsTiff(encoded); break;
             default: image.SaveAsGif(encoded); break;
         }
+
         var bytes = encoded.ToArray();
         using var original = Image.Load<Rgba32>(bytes);
         var alpha = original[0, 0].A;
@@ -397,8 +407,10 @@ public sealed class ImageAlphaAnalyzerTests
                 Assert.Equal(new byte[] { 1, 2, 3 }, png.AsSpan(offset + 12, length - 4).ToArray());
                 found = true;
             }
+
             offset += length + 12;
         }
+
         Assert.True(found);
         // Record only the already observed complete-decoder acceptance; no guessed frame-count assertion.
         using var historical = Image.Load<Rgba64>(png);
@@ -425,7 +437,9 @@ public sealed class ImageAlphaAnalyzerTests
             expected = new ImageAlphaFacts(alpha < 255, alpha is > 0 and < 255);
         });
         if (originalFailure is null)
+        {
             Assert.Equal(expected, ImageAlphaAnalyzer.AnalyzeEncoded(png, TestContext.Current.CancellationToken));
+        }
         else
         {
             Assert.IsAssignableFrom<ImageFormatException>(originalFailure);
@@ -447,8 +461,12 @@ public sealed class ImageAlphaAnalyzerTests
         foreach (var value in name.Concat(bytes))
         {
             crc ^= value;
-            for (var bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0U : 0xedb88320U);
+            for (var bit = 0; bit < 8; bit++)
+            {
+                crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0U : 0xedb88320U);
+            }
         }
+
         BinaryPrimitives.WriteUInt32BigEndian(number, ~crc);
         output.Write(number);
     }

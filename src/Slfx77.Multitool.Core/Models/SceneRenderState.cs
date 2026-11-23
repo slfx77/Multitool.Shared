@@ -17,7 +17,10 @@ public sealed class SceneRenderState
     /// <param name="drawOrder">Optional authored priority and sorting.</param>
     /// <param name="vertexColorUse">Optional RGB routing, neutral scale and independent alpha interpretation.</param>
     /// <param name="viewAngleOpacity">Optional view-angle ramp and its interpretation evidence.</param>
-    /// <param name="viewDepthOffset">Optional explicit view-depth adjustment, independent of raw depth-test and bias declarations.</param>
+    /// <param name="viewDepthOffset">
+    ///     Optional explicit view-depth adjustment, independent of raw depth-test and bias
+    ///     declarations.
+    /// </param>
     /// <exception cref="ArgumentException">An enum is undefined or orientation-specific culling lacks winding.</exception>
     public SceneRenderState(SceneBlendState? blend = null, SceneAlphaTest? alphaTest = null,
         SceneDepthState? depth = null, SceneStencilState? stencil = null, SceneCullMode? cull = null,
@@ -25,12 +28,22 @@ public sealed class SceneRenderState
         SceneVertexColorUse? vertexColorUse = null, SceneViewAngleOpacity? viewAngleOpacity = null,
         SceneViewDepthOffset? viewDepthOffset = null)
     {
-        if (cull is { } mode && !Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(cull));
+        if (cull is { } mode && !Enum.IsDefined(mode))
+        {
+            throw new ArgumentOutOfRangeException(nameof(cull));
+        }
+
         if (frontFace is { } winding && !Enum.IsDefined(winding))
+        {
             throw new ArgumentOutOfRangeException(nameof(frontFace));
+        }
+
         if (cull is SceneCullMode.Front or SceneCullMode.Back && frontFace is null)
+        {
             throw new ArgumentException("Orientation-specific culling requires an explicit front-face winding.",
                 nameof(frontFace));
+        }
+
         Blend = blend;
         AlphaTest = alphaTest;
         Depth = depth;

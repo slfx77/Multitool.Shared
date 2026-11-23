@@ -18,15 +18,24 @@ public sealed class DecodedMediaTimeline
         foreach (var extent in snapshot)
         {
             if (extent is null || string.IsNullOrWhiteSpace(extent.TrackId) || !identities.Add(extent.TrackId))
+            {
                 throw new ArgumentException("Timeline extents require unique nonblank occurrence identities.",
                     nameof(extents));
+            }
+
             complete &= extent.IsComplete;
-            if (extent.EndExclusive is { } end) latest = Math.Max(latest, end.Ticks);
+            if (extent.EndExclusive is { } end)
+            {
+                latest = Math.Max(latest, end.Ticks);
+            }
         }
 
         TimelineOrigin = timelineOrigin;
         Extents = Array.AsReadOnly(snapshot);
-        if (complete) Duration = TimeSpan.FromTicks(checked((long)((Int128)latest - timelineOrigin.Ticks)));
+        if (complete)
+        {
+            Duration = TimeSpan.FromTicks(checked((long)((Int128)latest - timelineOrigin.Ticks)));
+        }
     }
 
     /// <summary>The original source origin, retained even when the first nonempty track starts later.</summary>

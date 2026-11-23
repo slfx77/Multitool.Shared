@@ -3,6 +3,7 @@ using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using SceneDrawOrder = Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder;
 using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
@@ -38,6 +39,7 @@ public sealed class SceneRasterInspectionResultsTests
             AssertClose(2 + 2 * target, result.Distance!.Value);
             AssertClose(-2 - 2 * target, result.Position!.Value.Z);
         }
+
         Assert.Equal(1, results.Single(result => result.Target.OccurrenceIndex == 0).PrimitiveIndex);
         Assert.Equal(1, results.Single(result => result.Target.OccurrenceIndex == 1).TriangleIndex);
     }
@@ -364,9 +366,9 @@ public sealed class SceneRasterInspectionResultsTests
     /// <summary>Updates the same production comparer used by native rendering for the fixture's acknowledged camera.</summary>
     /// <param name="pose">The complete source-retaining placement sample.</param>
     /// <returns>The existing renderer ordering algorithm with current depths and original instance identities.</returns>
-    private static Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder AcknowledgedOrder(ScenePoseWorkspace pose)
+    private static SceneDrawOrder AcknowledgedOrder(ScenePoseWorkspace pose)
     {
-        var order = new Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder(pose);
+        var order = new SceneDrawOrder(pose);
         order.Update(new SceneRenderParameters(Camera(), Vector3.Zero, -Vector3.UnitZ, 1, Vector3.Zero),
             cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(order.HasAuthoredOrdering);
@@ -390,7 +392,10 @@ public sealed class SceneRasterInspectionResultsTests
     }
 
     /// <summary>Prepares three same-name placements of a reused mesh with different original primitive triangle counts.</summary>
-    /// <param name="priorities">Optional per-instance authored priorities; each placement then keeps separately bound material indices.</param>
+    /// <param name="priorities">
+    ///     Optional per-instance authored priorities; each placement then keeps separately bound material
+    ///     indices.
+    /// </param>
     /// <returns>A complete rest pose and its exact bounded source provider.</returns>
     private static (ScenePoseWorkspace Pose, SceneTriangleInspectionProvider Provider) Fixture(int[]? priorities = null)
     {
@@ -405,14 +410,16 @@ public sealed class SceneRasterInspectionResultsTests
             new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3]),
             new ScenePrimitive("triangle", vertices, [0, 1, 2])
         ]);
-        SceneMesh[] meshes = priorities is null ? [mesh] : Enumerable.Range(0, 3)
-            .Select(index => new SceneMesh($"ranked mesh {index}", [
-                new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3], 2 * index),
-                new ScenePrimitive("triangle", vertices, [0, 1, 2], 2 * index + 1)
-            ])).ToArray();
+        var meshes = priorities is null
+            ? [mesh]
+            : Enumerable.Range(0, 3)
+                .Select(index => new SceneMesh($"ranked mesh {index}", [
+                    new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3], 2 * index),
+                    new ScenePrimitive("triangle", vertices, [0, 1, 2], 2 * index + 1)
+                ])).ToArray();
         var materials = priorities?.Select(priority => new SceneMaterial("ranked", Vector4.One)
         {
-            RenderState = new SceneRenderState(drawOrder: new Slfx77.Multitool.Core.Models.SceneDrawOrder(priority))
+            RenderState = new SceneRenderState(drawOrder: new Core.Models.SceneDrawOrder(priority))
         }).ToArray();
         var nodes = Enumerable.Range(0, 3).Select(index => new SceneNode("same name",
             Matrix4x4.CreateTranslation(0, 0, priorities is null ? -2 - 2 * index : -4),
@@ -420,7 +427,8 @@ public sealed class SceneRasterInspectionResultsTests
         var document = new ModelDocument("fixture", "raster mapping",
             [new SceneDefinition("all", [0, 1, 2]), new SceneDefinition("last", [2])], nodes, meshes, materials);
         var token = TestContext.Current.CancellationToken;
-        var evaluator = priorities is null ? new ScenePoseEvaluator(document, token)
+        var evaluator = priorities is null
+            ? new ScenePoseEvaluator(document, token)
             : ScenePoseEvaluator.CreateRetainingSourceMaterials(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);

@@ -19,7 +19,11 @@ public sealed class DecodedMediaAnalysisIdentityTests
         {
             Identity = async _ =>
             {
-                if (++calls == 1) return expected;
+                if (++calls == 1)
+                {
+                    return expected;
+                }
+
                 entered.TrySetResult();
                 await release.Task.ConfigureAwait(false);
                 return expected;

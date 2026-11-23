@@ -50,7 +50,11 @@ internal sealed class NativeMediaRecoveryState : IDisposable
     {
         lock (_gate)
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                return;
+            }
+
             _disposed = true;
         }
 
@@ -63,7 +67,10 @@ internal sealed class NativeMediaRecoveryState : IDisposable
         Release(() => _player.MediaEnded -= OnEnded, ref failure);
         _preview.PresentationDeactivated -= OnStop;
         _preview.NativeStopRequested -= OnStop;
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 
     /// <summary>Records an explicit programmatic Play or Pause without manipulating native playback.</summary>
@@ -85,7 +92,10 @@ internal sealed class NativeMediaRecoveryState : IDisposable
     internal (TimeSpan Position, bool Resume) Capture()
     {
         OnPositionChanged(_session, EventArgs.Empty);
-        lock (_gate) return (_position, !_disposed && _play);
+        lock (_gate)
+        {
+            return (_position, !_disposed && _play);
+        }
     }
 
     /// <summary>Copies actual native elapsed time while the source is usable, ignoring failure-induced resets.</summary>
@@ -93,7 +103,10 @@ internal sealed class NativeMediaRecoveryState : IDisposable
     {
         lock (_gate)
         {
-            if (_disposed || _failed) return;
+            if (_disposed || _failed)
+            {
+                return;
+            }
         }
 
         TimeSpan position;
@@ -101,7 +114,10 @@ internal sealed class NativeMediaRecoveryState : IDisposable
         {
             position = sender.Position;
             if (position == TimeSpan.Zero &&
-                sender.PlaybackState is MediaPlaybackState.None or MediaPlaybackState.Opening) return;
+                sender.PlaybackState is MediaPlaybackState.None or MediaPlaybackState.Opening)
+            {
+                return;
+            }
         }
         catch (Exception error) when (error is COMException or ObjectDisposedException or InvalidOperationException)
         {
@@ -110,7 +126,10 @@ internal sealed class NativeMediaRecoveryState : IDisposable
 
         lock (_gate)
         {
-            if (!_disposed && !_failed) _position = position < TimeSpan.Zero ? TimeSpan.Zero : position;
+            if (!_disposed && !_failed)
+            {
+                _position = position < TimeSpan.Zero ? TimeSpan.Zero : position;
+            }
         }
     }
 
@@ -129,13 +148,20 @@ internal sealed class NativeMediaRecoveryState : IDisposable
 
         lock (_gate)
         {
-            if (_disposed || _failed) return;
+            if (_disposed || _failed)
+            {
+                return;
+            }
+
             if (state == MediaPlaybackState.Playing)
             {
                 _play = true;
                 _playRequested = false;
             }
-            else if (state == MediaPlaybackState.Paused && !_playRequested) _play = false;
+            else if (state == MediaPlaybackState.Paused && !_playRequested)
+            {
+                _play = false;
+            }
         }
     }
 
@@ -156,7 +182,10 @@ internal sealed class NativeMediaRecoveryState : IDisposable
     /// <summary>Freezes the last useful position before Windows resets its failed source.</summary>
     private void OnFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
     {
-        lock (_gate) _failed = true;
+        lock (_gate)
+        {
+            _failed = true;
+        }
     }
 
     /// <summary>Prevents completed media from restarting during an unrelated support notification.</summary>

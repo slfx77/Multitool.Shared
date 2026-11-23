@@ -52,27 +52,57 @@ public sealed class ScenePaletteLightRow
         long? baseMaximum = null, long? minimum = null, long? maximum = null, int? rawFrom = null,
         Vector3 instanceOffset = default)
     {
-        if (!Enum.IsDefined(evaluation)) throw new ArgumentOutOfRangeException(nameof(evaluation));
-        if (!Enum.IsDefined(interpolation)) throw new ArgumentOutOfRangeException(nameof(interpolation));
+        if (!Enum.IsDefined(evaluation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(evaluation));
+        }
+
+        if (!Enum.IsDefined(interpolation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(interpolation));
+        }
+
         ArgumentNullException.ThrowIfNull(baseTerms);
         var bases = baseTerms.Take(MaximumBaseTerms + 1).ToArray();
         if (bases.Length is < 1 or > MaximumBaseTerms || bases.Any(static term => term is null))
+        {
             throw new ArgumentException("A row has one to three non-null base terms.", nameof(baseTerms));
+        }
+
         var lights = (terms ?? []).Take(MaximumTerms + 1).ToArray();
         if (lights.Length > MaximumTerms || lights.Any(static term => term is null))
+        {
             throw new ArgumentException("A row has at most four non-null terms.", nameof(terms));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegative(shift);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(shift, MaximumShift);
         if (minimum is { } low && maximum is { } high && low > high)
+        {
             throw new ArgumentException("The clamp's minimum exceeds its maximum.", nameof(minimum));
-        if (rawFrom is < 0) throw new ArgumentOutOfRangeException(nameof(rawFrom));
+        }
+
+        if (rawFrom is < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rawFrom));
+        }
+
         if (!float.IsFinite(instanceOffset.X) || !float.IsFinite(instanceOffset.Y) ||
             !float.IsFinite(instanceOffset.Z))
+        {
             throw new ArgumentOutOfRangeException(nameof(instanceOffset));
+        }
+
         if (evaluation != ScenePaletteLightEvaluation.Instance && instanceOffset != Vector3.Zero)
+        {
             throw new ArgumentException("Only Instance evaluation reads a local offset.", nameof(instanceOffset));
+        }
+
         if (evaluation == ScenePaletteLightEvaluation.Constant && lights.Length != 0)
+        {
             throw new ArgumentException("Constant evaluation admits no light term.", nameof(terms));
+        }
+
         Evaluation = evaluation;
         Interpolation = interpolation;
         Base = Array.AsReadOnly(bases);
@@ -123,10 +153,17 @@ public sealed class ScenePaletteLightRow
     /// <returns>The values.</returns>
     public IEnumerable<ScenePaletteLightValue> Values()
     {
-        foreach (var term in Base) yield return term.Value;
+        foreach (var term in Base)
+        {
+            yield return term.Value;
+        }
+
         foreach (var term in Terms)
         {
-            foreach (var value in term.Values()) yield return value;
+            foreach (var value in term.Values())
+            {
+                yield return value;
+            }
         }
 
         yield return Offset;
@@ -138,15 +175,24 @@ public sealed class ScenePaletteLightRow
     {
         foreach (var term in Base)
         {
-            if (term.Value.Input is { } input) yield return input;
+            if (term.Value.Input is { } input)
+            {
+                yield return input;
+            }
         }
 
         foreach (var term in Terms)
         {
-            foreach (var input in term.Inputs()) yield return input;
+            foreach (var input in term.Inputs())
+            {
+                yield return input;
+            }
         }
 
-        if (Offset.Input is { } offset) yield return offset;
+        if (Offset.Input is { } offset)
+        {
+            yield return offset;
+        }
     }
 
     /// <summary>Writes the canonical form.</summary>
@@ -157,10 +203,18 @@ public sealed class ScenePaletteLightRow
         writer.WriteInt32((int)Evaluation);
         writer.WriteInt32((int)Interpolation);
         writer.WriteInt32(Base.Count);
-        foreach (var term in Base) term.Write(writer);
+        foreach (var term in Base)
+        {
+            term.Write(writer);
+        }
+
         writer.WriteNullableInt64(BaseMaximum);
         writer.WriteInt32(Terms.Count);
-        foreach (var term in Terms) term.Write(writer);
+        foreach (var term in Terms)
+        {
+            term.Write(writer);
+        }
+
         writer.WriteNullableInt64(Minimum);
         writer.WriteNullableInt64(Maximum);
         writer.WriteInt32(Shift);

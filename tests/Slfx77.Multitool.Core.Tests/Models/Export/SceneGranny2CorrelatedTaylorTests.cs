@@ -9,10 +9,16 @@ using Node = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Tests.Models.Export;
 
-/// <summary>Checks that correlated source controls retain useful Taylor references without discarding native execution error.</summary>
+/// <summary>
+///     Checks that correlated source controls retain useful Taylor references without discarding native execution
+///     error.
+/// </summary>
 public sealed class SceneGranny2CorrelatedTaylorTests
 {
-    /// <summary>The captured first root-rotation window admits one pose-normalization branch and encloses actual native frames.</summary>
+    /// <summary>
+    ///     The captured first root-rotation window admits one pose-normalization branch and encloses actual native
+    ///     frames.
+    /// </summary>
     /// <param name="precision">The original native operation precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -22,8 +28,10 @@ public sealed class SceneGranny2CorrelatedTaylorTests
         var token = TestContext.Current.CancellationToken;
         // Original first keys from source-normalization-consumer-5337; boundary padding belongs to the sampler.
         var rotation = new SceneGrannyCurve(2, 4, [0, .0016666668f, .03290365f],
-            [0, 0, -.6787619f, .73435843f, 0, 0, -.678782f, .73433983f,
-                0, 0, -.6794215f, .73374844f], 4);
+        [
+            0, 0, -.6787619f, .73435843f, 0, 0, -.678782f, .73433983f,
+            0, 0, -.6794215f, .73374844f
+        ], 4);
         var before = rotation.ControlPoints.ToArray();
         var bind = new SceneGrannySrt(Vector3.Zero, new Quaternion(0, 0, -.70710623f, .70710725f), Matrix4x4.Identity);
         var source = new SceneGranny2SrtCurve(bind, null, rotation, null, SceneGranny2Precision.Pc53, precision, token);
@@ -35,7 +43,10 @@ public sealed class SceneGranny2CorrelatedTaylorTests
 
         Assert.All(full, node => Assert.True(node.IsFinite));
         for (var lane = 3; lane < 7; lane++)
+        {
             Assert.InRange(full[lane].Value.High - full[lane].Value.Low, 0, .0001);
+        }
+
         foreach (var seconds in new[] { first, last })
         {
             var endpoint = new Node[16];
@@ -47,14 +58,22 @@ public sealed class SceneGranny2CorrelatedTaylorTests
                 Assert.InRange(endpoint[lane].First.Low, full[lane].First.Low, full[lane].First.High);
                 Assert.InRange(endpoint[lane].First.High, full[lane].First.Low, full[lane].First.High);
             }
+
             AssertFrameContained(source, seconds, endpoint);
         }
+
         for (var sample = 0; sample <= 32; sample++)
+        {
             AssertFrameContained(source, (float)((double)last * sample / 32), full);
+        }
+
         Assert.Equal(before, rotation.ControlPoints);
     }
 
-    /// <summary>Identical controls produce a constant reference while the original weighted runtime still retains its error allowance.</summary>
+    /// <summary>
+    ///     Identical controls produce a constant reference while the original weighted runtime still retains its error
+    ///     allowance.
+    /// </summary>
     /// <param name="degree">The native linear or quadratic source degree.</param>
     /// <param name="precision">The arithmetic policy charged independently of the ideal constant reference.</param>
     [Theory]
@@ -62,7 +81,8 @@ public sealed class SceneGranny2CorrelatedTaylorTests
     [InlineData(2, SceneGranny2Precision.Pc24)]
     [InlineData(1, SceneGranny2Precision.Pc53)]
     [InlineData(2, SceneGranny2Precision.Pc53)]
-    public void EqualControlsRetainNearZeroReferenceDerivativesAndNativeError(int degree, SceneGranny2Precision precision)
+    public void EqualControlsRetainNearZeroReferenceDerivativesAndNativeError(int degree,
+        SceneGranny2Precision precision)
     {
         var curve = new SceneGrannyCurve(degree, 1, [0, 1, 2], [.75f, .75f, .75f], degree == 2 ? 2 : 0);
         var nodes = new Node[1];
@@ -90,7 +110,8 @@ public sealed class SceneGranny2CorrelatedTaylorTests
     [InlineData(2, SceneGranny2Precision.Pc53)]
     public void CommonOffsetPreservesAnalyticalValueAndDerivativeBounds(int degree, SceneGranny2Precision precision)
     {
-        var curve = new SceneGrannyCurve(degree, 1, [0, 1, 2, 3], [1024, 1024.25f, 1024.5f, 1024.75f], degree == 2 ? 3 : 0);
+        var curve = new SceneGrannyCurve(degree, 1, [0, 1, 2, 3], [1024, 1024.25f, 1024.5f, 1024.75f],
+            degree == 2 ? 3 : 0);
         var full = new Node[1];
         var endpoint = new Node[1];
         var token = TestContext.Current.CancellationToken;
@@ -114,23 +135,29 @@ public sealed class SceneGranny2CorrelatedTaylorTests
             AssertContains(endpoint[0].First, expectedFirst);
             AssertContains(endpoint[0].Second, expectedSecond);
         }
+
         AssertNumericSamples(curve, precision, .125f, .875f, full[0]);
     }
 
     /// <summary>Checks all sixteen stored native frame lanes against a completed source Taylor enclosure.</summary>
-    /// <param name="source">The unchanged native source track.</param><param name="seconds">Actual source sample time.</param>
+    /// <param name="source">The unchanged native source track.</param>
+    /// <param name="seconds">Actual source sample time.</param>
     /// <param name="nodes">The full-window or endpoint reference and retained execution error.</param>
     private static void AssertFrameContained(SceneGranny2SrtCurve source, float seconds, Node[] nodes)
     {
         var token = TestContext.Current.CancellationToken;
         var frame = SceneGranny2FrameBounds.FromFrame(source.SampleFrame(seconds, token), token);
         for (var lane = 0; lane < nodes.Length; lane++)
+        {
             Assert.InRange(frame.Lanes[lane].Low, nodes[lane].LowInclusive, nodes[lane].HighInclusive);
+        }
     }
 
     /// <summary>Checks independent native numeric samples without differentiating the rounded runtime values.</summary>
-    /// <param name="curve">The original one-component source.</param><param name="precision">Its arithmetic policy.</param>
-    /// <param name="first">The first stored sample time.</param><param name="last">The final stored sample time.</param>
+    /// <param name="curve">The original one-component source.</param>
+    /// <param name="precision">Its arithmetic policy.</param>
+    /// <param name="first">The first stored sample time.</param>
+    /// <param name="last">The final stored sample time.</param>
     /// <param name="node">The complete full-window reference and runtime error.</param>
     private static void AssertNumericSamples(SceneGrannyCurve curve, SceneGranny2Precision precision,
         float first, float last, Node node)
@@ -138,13 +165,17 @@ public sealed class SceneGranny2CorrelatedTaylorTests
         var sample = new float[1];
         for (var index = 0; index <= 32; index++)
         {
-            var seconds = (float)((double)first + ((double)last - first) * index / 32);
+            var seconds = (float)(first + ((double)last - first) * index / 32);
             SceneGranny2NumericSampler.Sample(curve, seconds, precision, sample, TestContext.Current.CancellationToken);
-            Assert.InRange((double)sample[0], node.LowInclusive, node.HighInclusive);
+            Assert.InRange(sample[0], node.LowInclusive, node.HighInclusive);
         }
     }
 
     /// <summary>Checks a value or derivative from an independently expanded source polynomial.</summary>
-    /// <param name="bound">The computed outward reference enclosure.</param><param name="value">The analytic value.</param>
-    private static void AssertContains(Bound bound, double value) => Assert.InRange(value, bound.Low, bound.High);
+    /// <param name="bound">The computed outward reference enclosure.</param>
+    /// <param name="value">The analytic value.</param>
+    private static void AssertContains(Bound bound, double value)
+    {
+        Assert.InRange(value, bound.Low, bound.High);
+    }
 }

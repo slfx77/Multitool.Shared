@@ -4,10 +4,10 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Addresses and copies Xbox 360 Xenos two-dimensional tiled elements.</summary>
 /// <remarks>
-/// Elements are 4x4 blocks for block-compressed surfaces and texels otherwise; callers choose
-/// that interpretation. Row pitch is in elements and is rounded up to 32 for addressing.
-/// Payload origins, packed mip placement, base bias, allocation wrapping and byte order are
-/// caller policies. This class allocates no storage and never swaps bytes. See its companion notice.
+///     Elements are 4x4 blocks for block-compressed surfaces and texels otherwise; callers choose
+///     that interpretation. Row pitch is in elements and is rounded up to 32 for addressing.
+///     Payload origins, packed mip placement, base bias, allocation wrapping and byte order are
+///     caller policies. This class allocates no storage and never swaps bytes. See its companion notice.
 /// </remarks>
 public static class XenosTextureLayout
 {
@@ -48,9 +48,9 @@ public static class XenosTextureLayout
     /// <exception cref="InvalidDataException">A sampled source element extends beyond the payload.</exception>
     /// <exception cref="OverflowException">An extent or address exceeds a signed 32-bit integer.</exception>
     /// <remarks>
-    /// Every sampled source range is checked before any destination byte is written. Cropping never
-    /// compacts tiled storage or infers padding from logical dimensions. Source trailing bytes are allowed.
-    /// The two passes take time proportional to the window area and constant auxiliary space.
+    ///     Every sampled source range is checked before any destination byte is written. Cropping never
+    ///     compacts tiled storage or infers padding from logical dimensions. Source trailing bytes are allowed.
+    ///     The two passes take time proportional to the window area and constant auxiliary space.
     /// </remarks>
     public static void Untile(
         ReadOnlySpan<byte> source,
@@ -73,7 +73,8 @@ public static class XenosTextureLayout
         var endY = checked(sourceOriginY + heightElements);
         if (endX > sourceRowPitchElements)
         {
-            throw new ArgumentOutOfRangeException(nameof(widthElements), "Source window exceeds its physical row pitch.");
+            throw new ArgumentOutOfRangeException(nameof(widthElements),
+                "Source window exceeds its physical row pitch.");
         }
 
         var activeRowBytes = checked(widthElements * bytesPerElement);
@@ -85,7 +86,8 @@ public static class XenosTextureLayout
         var requiredBytes = checked((heightElements - 1) * destinationRowPitchBytes + activeRowBytes);
         if (destination.Length < requiredBytes)
         {
-            throw new ArgumentException("Destination is shorter than the requested output extent.", nameof(destination));
+            throw new ArgumentException("Destination is shorter than the requested output extent.",
+                nameof(destination));
         }
 
         if (source.Overlaps(destination))
@@ -121,15 +123,19 @@ public static class XenosTextureLayout
 
     /// <summary>Validates the bounded hardware element-size set and returns its address shift.</summary>
     /// <param name="bytesPerElement">Requested bytes per stored element.</param>
-    private static int GetLog2ElementBytes(int bytesPerElement) => bytesPerElement switch
+    private static int GetLog2ElementBytes(int bytesPerElement)
     {
-        1 => 0,
-        2 => 1,
-        4 => 2,
-        8 => 3,
-        16 => 4,
-        _ => throw new ArgumentOutOfRangeException(nameof(bytesPerElement), "Element size must be 1, 2, 4, 8 or 16 bytes.")
-    };
+        return bytesPerElement switch
+        {
+            1 => 0,
+            2 => 1,
+            4 => 2,
+            8 => 3,
+            16 => 4,
+            _ => throw new ArgumentOutOfRangeException(nameof(bytesPerElement),
+                "Element size must be 1, 2, 4, 8 or 16 bytes.")
+        };
+    }
 
     /// <summary>Interleaves validated coordinates with checked intermediates and no payload access.</summary>
     /// <param name="x">Validated nonnegative element column within the supplied pitch.</param>
@@ -142,7 +148,7 @@ public static class XenosTextureLayout
         {
             // Functional bit-interleave rule recovered from the game's XGraphics upload path;
             // no SDK, emulator or decompiled implementation is included in this source.
-            var macro = ((y / 32) * pitchTiles + x / 32) * (128L << log2ElementBytes);
+            var macro = (y / 32 * pitchTiles + x / 32) * (128L << log2ElementBytes);
             var micro = ((x & 7) + (y & 6) * 4L) * (1L << log2ElementBytes);
             var offset = macro + (micro & ~15L) * 2 + (micro & 15)
                          + (y & 8) * (8L << log2ElementBytes) + (y & 1) * 16L;

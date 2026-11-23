@@ -93,7 +93,10 @@ public sealed class BlendQuaternionSignContinuityTests
             bridged.Values.Select((value, index) => index < wrap * stride ? value : -value).ToArray(),
             bridged.Interpolation, bridged.SegmentInterpolations, token);
         for (var index = 0; index < values.Length; index++)
+        {
             Assert.Equal(Bits(expected[index]), Bits(values[index]));
+        }
+
         Assert.True(BlendAnimationQuaternionSigns.Dot(values, (wrap - 1) * stride + offset, wrap * stride + offset) >
                     .99);
         BlendAnimationQuaternionDomain.Require(curve, times, values, bridged.Interpolation,
@@ -160,16 +163,25 @@ public sealed class BlendQuaternionSignContinuityTests
         var expected = Flattened(curve, bridged.Times, signed, bridged.Interpolation, bridged.SegmentInterpolations,
             token);
         for (var index = 0; index < values.Length; index++)
+        {
             Assert.Equal(Bits(expected[index]), Bits(values[index]));
+        }
+
         // The third cycle, between the second and third wraps, is byte-identical to the (flattened) bridged input.
         Assert.True(wraps[2] - wraps[1] >= 2, "The third cycle must hold keys of its own.");
         var unsigned = Flattened(curve, bridged.Times, bridged.Values, bridged.Interpolation,
             bridged.SegmentInterpolations, token);
         for (var index = wraps[1] * stride; index < wraps[2] * stride; index++)
+        {
             Assert.Equal(Bits(unsigned[index]), Bits(values[index]));
+        }
+
         foreach (var wrap in wraps)
+        {
             Assert.True(
                 BlendAnimationQuaternionSigns.Dot(values, (wrap - 1) * stride + offset, wrap * stride + offset) > .99);
+        }
+
         BlendAnimationQuaternionDomain.Require(curve, times, values, bridged.Interpolation,
             bridged.SegmentInterpolations, token);
 
@@ -273,7 +285,10 @@ public sealed class BlendQuaternionSignContinuityTests
 
         Assert.NotSame(values, result);
         for (var index = 0; index < values.Length; index++)
+        {
             Assert.Equal(Bits(index < 8 ? values[index] : -values[index]), Bits(result[index]));
+        }
+
         Assert.Equal(before, values);
     }
 
@@ -301,7 +316,10 @@ public sealed class BlendQuaternionSignContinuityTests
         Assert.Equal(1,
             BlendAnimationQuaternionSigns.Count(times, values, SceneInterpolation.CubicSpline, segments, token));
         for (var index = 0; index < values.Length; index++)
+        {
             Assert.Equal(Bits(index < 24 ? values[index] : -values[index]), Bits(result[index]));
+        }
+
         Assert.True(BlendAnimationQuaternionSigns.Dot(result, 16, 28) > 0);
         Assert.True(BlendAnimationQuaternionSigns.Dot(result, 28, 40) < 0);
         Assert.Equal(BlendAnimationQuaternionSigns.Dot(values, 28, 40),
@@ -358,7 +376,10 @@ public sealed class BlendQuaternionSignContinuityTests
 
         Assert.Equal(2, BlendAnimationQuaternionSigns.Count(times, values, interpolation, segments, token));
         for (var index = 0; index < values.Length; index++)
+        {
             Assert.Equal(Bits(index / stride is 2 or 3 ? -values[index] : values[index]), Bits(result[index]));
+        }
+
         Assert.Equal(before, values);
         Assert.True(BlendAnimationQuaternionSigns.Dot(result, stride + offset, 2 * stride + offset) > 0);
         Assert.True(BlendAnimationQuaternionSigns.Dot(result, 3 * stride + offset, 4 * stride + offset) > 0);
@@ -524,6 +545,7 @@ public sealed class BlendQuaternionSignContinuityTests
     {
         float[] times = [0, .06666667f, .13333334f, .2f, Period];
         if (rotor == "gamebryo")
+        {
             return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times,
                 [
                     0, 0, 8.742278e-08f, 1, 0, 0, .7071068f, .7071067f, 0, 0, 1, -8.42937e-08f, 0, 0, .7071067f,
@@ -531,12 +553,17 @@ public sealed class BlendQuaternionSignContinuityTests
                     0, 0, -8.42937e-08f, -1
                 ],
                 SceneInterpolation.GamebryoCounterWarpedNlerp);
+        }
+
         var keys = Enumerable.Range(0, times.Length)
             .Select(key => Quaternion.Normalize(Quaternion.CreateFromAxisAngle(Vector3.UnitZ, key * MathF.PI / 2)))
             .ToArray();
         if (rotor == "linear")
+        {
             return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times,
                 keys.SelectMany(key => new[] { key.X, key.Y, key.Z, key.W }));
+        }
+
         // d/dt (0, 0, sin(theta/2), cos(theta/2)) with theta = 2 pi t / Period.
         var rate = MathF.PI / Period;
         return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times, keys.SelectMany(key =>
@@ -554,8 +581,14 @@ public sealed class BlendQuaternionSignContinuityTests
         SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, CancellationToken token)
     {
-        if (polynomial) BlendAnimationQuaternionDomain.RequirePolynomial(times, values, interpolation, segments, token);
-        else BlendAnimationQuaternionDomain.RequireOrdinary(times, values, interpolation, segments, token);
+        if (polynomial)
+        {
+            BlendAnimationQuaternionDomain.RequirePolynomial(times, values, interpolation, segments, token);
+        }
+        else
+        {
+            BlendAnimationQuaternionDomain.RequireOrdinary(times, values, interpolation, segments, token);
+        }
     }
 
     /// <summary>Reads one module-level integer assignment from the importer, requiring exactly one definition.</summary>

@@ -30,7 +30,10 @@ public static class SceneCaptureStateJson
     private static readonly string[] LayerFields = ["clipIndex", "timeSeconds", "weight"];
     private static readonly string[] CameraFields = ["position", "forward", "right", "up"];
     private static readonly string[] LensFields = ["kind", "verticalExtent", "near", "far"];
-    private static readonly string[] AuthoredPerspectiveFields = ["kind", "fieldOfViewRadians", "aspectRatio", "near", "far"];
+
+    private static readonly string[] AuthoredPerspectiveFields =
+        ["kind", "fieldOfViewRadians", "aspectRatio", "near", "far"];
+
     private static readonly string[] AuthoredOrthographicFields = ["kind", "xMagnitude", "yMagnitude", "near", "far"];
 
     /// <summary>Writes one compact, invariant capture state with explicit camera basis and independent clocks.</summary>
@@ -45,11 +48,16 @@ public static class SceneCaptureStateJson
     {
         ArgumentNullException.ThrowIfNull(state);
         var version = state.AnimationLayers is null ? 1 : 2;
-        if (state.Lens.IsAuthored) version = 3;
+        if (state.Lens.IsAuthored)
+        {
+            version = 3;
+        }
+
         if (state.PreferredAspectRatio is not null)
         {
             version = 4;
         }
+
         var buffer = new ArrayBufferWriter<byte>(1024);
         using (var writer = new Utf8JsonWriter(buffer))
         {
@@ -62,6 +70,7 @@ public static class SceneCaptureStateJson
             {
                 writer.WriteNumber("preferredAspectRatio", aspect);
             }
+
             writer.WriteStartObject("camera");
             WriteVector(writer, "position", state.Camera.Position);
             WriteVector(writer, "forward", state.Camera.Forward);
@@ -74,8 +83,15 @@ public static class SceneCaptureStateJson
             WriteVector(writer, "ambient", state.Ambient);
             writer.WriteNumber("lightIntensity", state.LightIntensity);
             writer.WriteBoolean("wireframe", state.Wireframe);
-            if (state.ClipIndex is { } clip) writer.WriteNumber("clipIndex", clip);
-            else writer.WriteNull("clipIndex");
+            if (state.ClipIndex is { } clip)
+            {
+                writer.WriteNumber("clipIndex", clip);
+            }
+            else
+            {
+                writer.WriteNull("clipIndex");
+            }
+
             writer.WriteNumber("clipTimeSeconds", state.ClipTimeSeconds);
             writer.WriteNumber("presentationTimeSeconds", state.PresentationTimeSeconds);
             if (state.AnimationLayers is { } layers)
@@ -118,10 +134,16 @@ public static class SceneCaptureStateJson
     {
         ArgumentNullException.ThrowIfNull(json);
         if (json.Length > MaximumLayeredUtf8Bytes)
+        {
             throw new FormatException("Scene capture state exceeds the 512 KiB JSON limit.");
+        }
+
         var byteCount = Encoding.UTF8.GetByteCount(json);
         if (byteCount > MaximumLayeredUtf8Bytes)
+        {
             throw new FormatException("Scene capture state exceeds the 512 KiB JSON limit.");
+        }
+
         try
         {
             using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
@@ -129,10 +151,14 @@ public static class SceneCaptureStateJson
             var number = element.ValueKind == JsonValueKind.Object &&
                          element.TryGetProperty("version", out var version) &&
                          version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var parsedVersion)
-                ? parsedVersion : 0;
+                ? parsedVersion
+                : 0;
             var layered = number is 2 or 3 or 4;
             if (!layered && byteCount > MaximumUtf8Bytes)
+            {
                 throw new FormatException("Scene capture state exceeds the 16 KiB JSON limit.");
+            }
+
             var fields = number switch
             {
                 4 => FramedStateFields,
@@ -144,6 +170,7 @@ public static class SceneCaptureStateJson
             {
                 throw new FormatException("Unsupported scene capture state version.");
             }
+
             var camera = ReadObject(root["camera"], CameraFields);
             var pose = CameraPose.FromBasis(ReadVector(camera["position"]), ReadVector(camera["forward"]),
                 ReadVector(camera["right"]), ReadVector(camera["up"]));
@@ -175,15 +202,25 @@ public static class SceneCaptureStateJson
     /// <exception cref="FormatException">The element is not an object or its field set is not exact.</exception>
     private static Dictionary<string, JsonElement> ReadObject(JsonElement element, ReadOnlySpan<string> fields)
     {
-        if (element.ValueKind != JsonValueKind.Object) throw new FormatException("Capture state requires an object.");
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            throw new FormatException("Capture state requires an object.");
+        }
+
         var result = new Dictionary<string, JsonElement>(fields.Length, StringComparer.Ordinal);
         foreach (var property in element.EnumerateObject())
         {
             if (!fields.Contains(property.Name) || !result.TryAdd(property.Name, property.Value))
+            {
                 throw new FormatException("Capture state contains an unknown or duplicate property.");
+            }
         }
 
-        if (result.Count != fields.Length) throw new FormatException("Capture state omits required properties.");
+        if (result.Count != fields.Length)
+        {
+            throw new FormatException("Capture state omits required properties.");
+        }
+
         return result;
     }
 
@@ -195,7 +232,10 @@ public static class SceneCaptureStateJson
     {
         if (element.ValueKind != JsonValueKind.Array ||
             element.GetArrayLength() > SceneCaptureState.MaximumAnimationLayers)
+        {
             throw new FormatException("Capture state requires a bounded animation layer array.");
+        }
+
         var layers = new SceneAnimationLayer[element.GetArrayLength()];
         for (var index = 0; index < layers.Length; index++)
         {
@@ -243,18 +283,32 @@ public static class SceneCaptureStateJson
             if (lens.IsPerspective)
             {
                 writer.WriteNumber("fieldOfViewRadians", lens.AuthoredFieldOfViewRadians!.Value);
-                if (lens.AuthoredAspectRatio is { } aspect) writer.WriteNumber("aspectRatio", aspect);
-                else writer.WriteNull("aspectRatio");
+                if (lens.AuthoredAspectRatio is { } aspect)
+                {
+                    writer.WriteNumber("aspectRatio", aspect);
+                }
+                else
+                {
+                    writer.WriteNull("aspectRatio");
+                }
             }
             else
             {
                 writer.WriteNumber("xMagnitude", lens.AuthoredHorizontalHalfExtent!.Value);
                 writer.WriteNumber("yMagnitude", lens.AuthoredVerticalHalfExtent!.Value);
             }
+
             writer.WriteNumber("near", lens.SourceNear);
-            if (lens.SourceFar is { } far) writer.WriteNumber("far", far);
-            else writer.WriteNull("far");
+            if (lens.SourceFar is { } far)
+            {
+                writer.WriteNumber("far", far);
+            }
+            else
+            {
+                writer.WriteNull("far");
+            }
         }
+
         writer.WriteEndObject();
     }
 
@@ -265,7 +319,10 @@ public static class SceneCaptureStateJson
     private static CameraLens ReadAuthoredLens(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty("kind", out var kind))
+        {
             throw new FormatException("Capture state requires an authored lens kind.");
+        }
+
         if (kind.GetString() == "perspective")
         {
             var fields = ReadObject(element, AuthoredPerspectiveFields);
@@ -273,12 +330,14 @@ public static class SceneCaptureStateJson
                 fields["far"].ValueKind == JsonValueKind.Null ? null : ReadDouble(fields["far"]),
                 fields["aspectRatio"].ValueKind == JsonValueKind.Null ? null : ReadDouble(fields["aspectRatio"]));
         }
+
         if (kind.GetString() == "orthographic")
         {
             var fields = ReadObject(element, AuthoredOrthographicFields);
             return CameraLens.AuthoredOrthographic(ReadDouble(fields["xMagnitude"]), ReadDouble(fields["yMagnitude"]),
                 ReadDouble(fields["near"]), ReadDouble(fields["far"]));
         }
+
         throw new FormatException("Unsupported authored capture lens kind.");
     }
 
@@ -289,7 +348,10 @@ public static class SceneCaptureStateJson
     private static Vector3 ReadVector(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != 3)
+        {
             throw new FormatException("Capture state vectors require exactly three numbers.");
+        }
+
         return new Vector3(ReadFloat(element[0]), ReadFloat(element[1]), ReadFloat(element[2]));
     }
 
@@ -300,7 +362,11 @@ public static class SceneCaptureStateJson
     private static float ReadFloat(JsonElement element)
     {
         var value = element.GetSingle();
-        if (!float.IsFinite(value)) throw new FormatException("Capture state numbers must be finite.");
+        if (!float.IsFinite(value))
+        {
+            throw new FormatException("Capture state numbers must be finite.");
+        }
+
         return value;
     }
 
@@ -311,7 +377,11 @@ public static class SceneCaptureStateJson
     private static double ReadDouble(JsonElement element)
     {
         var value = element.GetDouble();
-        if (!double.IsFinite(value)) throw new FormatException("Capture state numbers must be finite.");
+        if (!double.IsFinite(value))
+        {
+            throw new FormatException("Capture state numbers must be finite.");
+        }
+
         return value;
     }
 

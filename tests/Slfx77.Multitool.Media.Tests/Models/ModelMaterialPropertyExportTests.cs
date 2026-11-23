@@ -25,11 +25,13 @@ public sealed class ModelMaterialPropertyExportTests
                 SceneLightingModel.BlinnPhong, specularFactor: 3, glossiness: 30),
             new SceneRenderState(new SceneBlendState(replace, replace, false),
                 new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false)));
-        var source = Document([new SceneAnimation("coupled color", [], propertyTracks:
-        [
-            Track(ScenePropertyKind.MaterialSpecularColor,
-                new SceneCurve(3, [0, 1], [1, 1, 1, .25f, .5f, .75f]))
-        ])], material);
+        var source = Document([
+            new SceneAnimation("coupled color", [], propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialSpecularColor,
+                    new SceneCurve(3, [0, 1], [1, 1, 1, .25f, .5f, .75f]))
+            ])
+        ], material);
         var registry = new ModelWriterRegistry([new ModelGlbWriter()]);
         var options = new ModelConvertOptions();
         var environment = await registry.PreflightAsync(options, TestContext.Current.CancellationToken);
@@ -52,7 +54,8 @@ public sealed class ModelMaterialPropertyExportTests
             var temporaryRoot = Path.GetFullPath(Path.GetTempPath())
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             Assert.StartsWith(temporaryRoot, resolved, StringComparison.OrdinalIgnoreCase);
-            Assert.StartsWith("multitool-phong-property-refusal-", Path.GetFileName(resolved), StringComparison.Ordinal);
+            Assert.StartsWith("multitool-phong-property-refusal-", Path.GetFileName(resolved),
+                StringComparison.Ordinal);
             Directory.Delete(directory, true);
         }
     }
@@ -81,8 +84,11 @@ public sealed class ModelMaterialPropertyExportTests
             declaration["interpolation"]?.GetValue<string>() ?? "LINEAR");
         Assert.Equal(new float[] { 0, 1, 2, 3, 4 }, Times(graph, declaration));
         foreach (var time in new[] { 0, .25f, .999f, 1, 1.5f, 1.999f, 2, 2.75f, 3, 3.75f, 4 })
+        {
             AssertColor(graph, declaration, time,
                 [Keyed(color, 0, time), Keyed(color, 1, time), Keyed(color, 2, time), Keyed(alpha, 0, time)]);
+        }
+
         Assert.Equal(originalColor, color.Values);
         Assert.Equal(originalAlpha, alpha.Values);
         Assert.Same(color, source.Animations[0].PropertyTracks[1].Curve);
@@ -119,9 +125,11 @@ public sealed class ModelMaterialPropertyExportTests
                 factor[1]!.GetValue<float>(), factor[2]!.GetValue<float>(), factor[3]!.GetValue<float>());
         Assert.Equal(rest, storedRest);
         foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 })
+        {
             AssertColor(graph, sampler, time, alphaOnly
                 ? [rest.X, rest.Y, rest.Z, .25 + .25 * time]
                 : [.25 + .25 * time, .5 - .125 * time, .75 - .125 * time, rest.W]);
+        }
     }
 
     /// <summary>Cubic RGB curves and linear alpha corners retain their independent polynomial segments after knot insertion.</summary>
@@ -140,10 +148,12 @@ public sealed class ModelMaterialPropertyExportTests
         Assert.Equal("CUBICSPLINE", sampler["interpolation"]!.GetValue<string>());
         Assert.Equal(new[] { 0, .25f, .75f, 1.5f, 2 }, Times(graph, sampler));
         foreach (var time in Enumerable.Range(0, 65).Select(index => index / 32f))
+        {
             AssertColor(graph, sampler, time, [
                 Hermite(.2, .6, .2, -.2, time / 2d), .3,
                 Hermite(.4, .2, -.2, .2, time / 2d), Keyed(alpha, 0, time)
             ]);
+        }
     }
 
     /// <summary>Normalized Hermite and named TBC policies lower without altering source curves or the packed alpha domain.</summary>
@@ -216,7 +226,11 @@ public sealed class ModelMaterialPropertyExportTests
         var graph = await Export(source);
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         Assert.Equal(new float[] { 0, 4 }, Times(graph, sampler));
-        foreach (var time in new[] { 0, .5f, 2, 4 }) AssertColor(graph, sampler, time, [.2, .4, .6, Rest.W]);
+        foreach (var time in new[] { 0, .5f, 2, 4 })
+        {
+            AssertColor(graph, sampler, time, [.2, .4, .6, Rest.W]);
+        }
+
         Assert.Empty(curve.Times);
         Assert.Empty(curve.Values);
         Assert.Equal([.2f, .4f, .6f], curve.StaticValue);
@@ -391,7 +405,9 @@ public sealed class ModelMaterialPropertyExportTests
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         Assert.Equal("STEP", sampler["interpolation"]!.GetValue<string>());
         foreach (var time in new[] { 0, .5f, .999f, 1, 1.5f, 2 })
+        {
             AssertColor(graph, sampler, time, [.2, .4, .6, Keyed(alpha, 0, time)]);
+        }
     }
 
     /// <summary>A competing authored duration refuses rather than shortening or extending an independently animated material.</summary>
@@ -442,12 +458,19 @@ public sealed class ModelMaterialPropertyExportTests
             "cubic overshoot" => new SceneCurve(1, [0, 2], [0, .5f, 4, -4, .5f, 0], SceneInterpolation.CubicSpline),
             _ => new SceneCurve(1, [0, 2], [.25f, .75f])
         };
-        if (failure == "HDR color") color = new SceneCurve(3, [0, 2], [.2f, .3f, .4f, 1.1f, .5f, .6f]);
+        if (failure == "HDR color")
+        {
+            color = new SceneCurve(3, [0, 2], [.2f, .3f, .4f, 1.1f, .5f, .6f]);
+        }
+
         var tracks = new List<ScenePropertyTrack>
             { Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha) };
         if (failure == "ambient")
+        {
             tracks.Add(Track(ScenePropertyKind.MaterialAmbientColor,
                 new SceneCurve(3, [0, 2], [.2f, .3f, .4f, .4f, .5f, .6f])));
+        }
+
         var source = Document([new SceneAnimation("unsupported", [], propertyTracks: tracks)]);
         SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken);
         var writer = new ModelGlbWriter();
@@ -519,10 +542,18 @@ public sealed class ModelMaterialPropertyExportTests
         bool unusedPrefix = false, SceneMaterial? secondMaterial = null)
     {
         var materials = new List<SceneMaterial>();
-        if (unusedPrefix) materials.Add(new SceneMaterial("unused", Vector4.One));
+        if (unusedPrefix)
+        {
+            materials.Add(new SceneMaterial("unused", Vector4.One));
+        }
+
         var first = materials.Count;
         materials.Add(material ?? new SceneMaterial("same", Rest, alphaMode: SceneAlphaMode.Blend));
-        if (secondMaterial is not null) materials.Add(secondMaterial);
+        if (secondMaterial is not null)
+        {
+            materials.Add(secondMaterial);
+        }
+
         var primitives = Enumerable.Range(first, secondMaterial is null ? 1 : 2).Select(index =>
             new ScenePrimitive("same",
             [
@@ -592,8 +623,10 @@ public sealed class ModelMaterialPropertyExportTests
     {
         var actual = Sample(graph, sampler, time);
         for (var component = 0; component < 4; component++)
+        {
             Assert.True(Math.Abs(actual[component] - expected[component]) <= .000005,
                 $"At {time}, component {component}: expected {expected[component]}, serialized playback {actual[component]}.");
+        }
     }
 
     /// <summary>Samples only binary accessor values with independent glTF interpolation equations.</summary>
@@ -604,14 +637,25 @@ public sealed class ModelMaterialPropertyExportTests
         var mode = sampler["interpolation"]?.GetValue<string>() ?? "LINEAR";
         var cubic = mode == "CUBICSPLINE";
         var left = 0;
-        while (left + 1 < times.Length && time >= times[left + 1]) left++;
+        while (left + 1 < times.Length && time >= times[left + 1])
+        {
+            left++;
+        }
+
         if (time <= times[0] || left == times.Length - 1 || mode == "STEP")
+        {
             return Components(values[cubic ? left * 3 + 1 : left]);
+        }
+
         var duration = (double)times[left + 1] - times[left];
         var u = (time - times[left]) / duration;
         var a = Components(values[cubic ? left * 3 + 1 : left]);
         var b = Components(values[cubic ? (left + 1) * 3 + 1 : left + 1]);
-        if (!cubic) return Enumerable.Range(0, 4).Select(index => a[index] * (1 - u) + b[index] * u).ToArray();
+        if (!cubic)
+        {
+            return Enumerable.Range(0, 4).Select(index => a[index] * (1 - u) + b[index] * u).ToArray();
+        }
+
         var outgoing = Components(values[left * 3 + 2]);
         var incoming = Components(values[(left + 1) * 3]);
         return Enumerable.Range(0, 4).Select(index => Hermite(a[index], b[index], outgoing[index] * duration,
@@ -628,10 +672,18 @@ public sealed class ModelMaterialPropertyExportTests
     private static double Keyed(SceneCurve curve, int component, float time)
     {
         var left = 0;
-        while (left + 1 < curve.Times.Count && time >= curve.Times[left + 1]) left++;
+        while (left + 1 < curve.Times.Count && time >= curve.Times[left + 1])
+        {
+            left++;
+        }
+
         var a = curve.Values[left * curve.ComponentCount + component];
         if (time <= curve.Times[0] || left == curve.Times.Count - 1 ||
-            curve.Interpolation == SceneInterpolation.Step) return a;
+            curve.Interpolation == SceneInterpolation.Step)
+        {
+            return a;
+        }
+
         var u = ((double)time - curve.Times[left]) / (curve.Times[left + 1] - curve.Times[left]);
         return a * (1 - u) + curve.Values[(left + 1) * curve.ComponentCount + component] * u;
     }

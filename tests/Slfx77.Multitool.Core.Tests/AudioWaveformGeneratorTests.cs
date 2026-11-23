@@ -176,7 +176,10 @@ public sealed class AudioWaveformGeneratorTests
         var b = await Drain(second, TestContext.Current.CancellationToken);
         Assert.Equal(a.FramesPerBin, b.FramesPerBin);
         Assert.Equal(a.BinCount, b.BinCount);
-        for (var bin = 0; bin < a.BinCount; bin++) Assert.Equal(a.GetPeak(bin, 0), b.GetPeak(bin, 0));
+        for (var bin = 0; bin < a.BinCount; bin++)
+        {
+            Assert.Equal(a.GetPeak(bin, 0), b.GetPeak(bin, 0));
+        }
     }
 
     /// <summary>Provides the fixture as an independently owned normalized source using the test's cancellation by default.</summary>
@@ -192,7 +195,11 @@ public sealed class AudioWaveformGeneratorTests
         CancellationToken cancellationToken = default)
     {
         AudioWaveformEnvelope? final = null;
-        await foreach (var snapshot in Generate(source, cancellationToken: cancellationToken)) final = snapshot;
+        await foreach (var snapshot in Generate(source, cancellationToken: cancellationToken))
+        {
+            final = snapshot;
+        }
+
         return Assert.IsType<AudioWaveformEnvelope>(final);
     }
 }

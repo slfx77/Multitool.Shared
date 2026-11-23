@@ -38,7 +38,11 @@ public sealed record SceneBlendState
     {
         SceneBlendTerm.ValidateColor(source, nameof(source));
         SceneBlendTerm.ValidateColor(destination, nameof(destination));
-        if (!Enabled) return source;
+        if (!Enabled)
+        {
+            return source;
+        }
+
         return new Vector4(ColorEquation.EvaluateComponent(source, destination, 0),
             ColorEquation.EvaluateComponent(source, destination, 1),
             ColorEquation.EvaluateComponent(source, destination, 2),

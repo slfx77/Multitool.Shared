@@ -64,6 +64,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private bool _disposed;
     private Stretch _hostStretch;
     private LocalizationController? _localization;
+    private bool _nativeSeekBarVisibleBeforeWaveform;
     private XamlRoot? _observedRoot;
     private MediaPlaybackSession? _playbackSession;
     private MediaPlayer? _player;
@@ -73,7 +74,6 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private IStringCatalog _strings = SharedStrings.Create();
     private double _volume = 1;
     private bool _waveformSeekSuppressed;
-    private bool _nativeSeekBarVisibleBeforeWaveform;
 
     /// <summary>
     ///     Configures stock inline controls without copying their template, commands, clock or accessibility
@@ -204,7 +204,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         set
         {
             _hostStretch = value;
-            if (!_boxApplied) NativeElement.Stretch = value;
+            if (!_boxApplied)
+            {
+                NativeElement.Stretch = value;
+            }
         }
     }
 
@@ -215,9 +218,16 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         get => _player?.Volume ?? _volume;
         set
         {
-            if (!double.IsFinite(value) || value is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!double.IsFinite(value) || value is < 0 or > 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _volume = value;
-            if (_player is not null) _player.Volume = value;
+            if (_player is not null)
+            {
+                _player.Volume = value;
+            }
         }
     }
 
@@ -237,7 +247,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Detaches the view and its observers without disposing or stopping the borrowed player.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _trackSelector.DismissTransientUi();
         SetPlayer(null);
         if (NativeElement.TransportControls is PreviewMediaTransportControls controls)
@@ -259,12 +273,20 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _trackSelector.TrackSelectionRequested -= OnTrackSelectionRequested;
         _toolbar.SizeChanged -= OnToolbarSizeChanged;
         SizeChanged -= OnSizeChanged;
-        if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+        if (_observedRoot is not null)
+        {
+            _observedRoot.Changed -= OnXamlRootChanged;
+        }
+
         _observedRoot = null;
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
         SetShell(null);
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = null;
         GC.SuppressFinalize(this);
     }
@@ -352,7 +374,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         }
 
         _videoLayout.PresenterSize = null;
-        if (!_boxApplied) return;
+        if (!_boxApplied)
+        {
+            return;
+        }
+
         _boxApplied = false;
         NativeElement.Stretch = _hostStretch;
     }
@@ -362,7 +388,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     ///     ownership.
     /// </summary>
     /// <param name="player">The selected source's player, or null to detach before disposing it.</param>
-    public void SetPlayer(MediaPlayer? player) => SetPlayer(player, null);
+    public void SetPlayer(MediaPlayer? player)
+    {
+        SetPlayer(player, null);
+    }
 
     /// <summary>Attaches a borrowed player with its owner's coordinated departure reset.</summary>
     /// <param name="player">The selected source's player, or null to detach before disposing it.</param>
@@ -373,7 +402,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     internal void SetPlayer(MediaPlayer? player, Action? stopAndReset)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (ReferenceEquals(_player, player)) return;
+        if (ReferenceEquals(_player, player))
+        {
+            return;
+        }
+
         DismissTransientUi();
         if (_player is not null)
         {
@@ -387,14 +420,21 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             _player.VolumeChanged -= OnVolumeChanged;
         }
 
-        if (_playbackSession is not null) _playbackSession.PlaybackStateChanged -= OnPlaybackStateChanged;
+        if (_playbackSession is not null)
+        {
+            _playbackSession.PlaybackStateChanged -= OnPlaybackStateChanged;
+        }
+
         _player = player;
         _stopAndReset = player is not null ? stopAndReset : null;
         _playbackSession = player?.PlaybackSession;
         AudioWaveform.SetSession(_playbackSession);
         NativeElement.SetMediaPlayer(player);
         if (NativeElement.TransportControls is PreviewMediaTransportControls controls)
+        {
             controls.SetTimelineSession(_playbackSession);
+        }
+
         NativeElement.TransportControls.IsEnabled = player is not null;
         RefreshAudioLayout();
         if (player is not null)
@@ -414,18 +454,33 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <remarks>Call on the preview dispatcher before disposing the retired player.</remarks>
     internal void DetachPlayer(MediaPlayer expected)
     {
-        if (ReferenceEquals(_player, expected)) SetPlayer(null);
+        if (ReferenceEquals(_player, expected))
+        {
+            SetPlayer(null);
+        }
     }
 
     /// <summary>Propagates the window's language to the native element while retaining its player and stock controls.</summary>
     /// <remarks>SDK-owned resource captions follow platform localization; a custom application catalog does not replace them.</remarks>
     public void SetLocalization(LocalizationController? localization)
     {
-        if (ReferenceEquals(_localization, localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (ReferenceEquals(_localization, localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = localization;
         AudioWaveform.SetLocalization(localization);
-        if (_localization is not null) _localization.Language.Changed += OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed += OnLanguageChanged;
+        }
+
         OnLanguageChanged(this, EventArgs.Empty);
     }
 
@@ -446,22 +501,39 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         if (!_disposed && _player is not null && IsPresentationActive &&
             (ReferenceEquals(sender, AudioWaveform) || ReferenceEquals(sender, NativeElement.TransportControls)))
+        {
             NativeSeekRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Finds the retained window-owned display service and display scale after the view is mounted.</summary>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (!ReferenceEquals(_observedRoot, XamlRoot))
         {
-            if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+            if (_observedRoot is not null)
+            {
+                _observedRoot.Changed -= OnXamlRootChanged;
+            }
+
             _observedRoot = XamlRoot;
-            if (_observedRoot is not null) _observedRoot.Changed += OnXamlRootChanged;
+            if (_observedRoot is not null)
+            {
+                _observedRoot.Changed += OnXamlRootChanged;
+            }
         }
 
         SetShell(FindShell());
-        if (_localization is null) SetLocalization(Localization.Localization.GetContext(this));
+        if (_localization is null)
+        {
+            SetLocalization(Localization.Localization.GetContext(this));
+        }
+
         // SDK Enter only resubscribes. Enable also refreshes captions from the retained player's state.
         NativeElement.AreTransportControlsEnabled = true;
         RefreshAudioLayout();
@@ -471,7 +543,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Retires detached UI, or refreshes its current mount when an earlier notification arrives late.</summary>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         // Virtualized owners can remount before the previous Unloaded notification arrives.
         if (IsLoaded)
         {
@@ -479,7 +555,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             return;
         }
 
-        if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+        if (_observedRoot is not null)
+        {
+            _observedRoot.Changed -= OnXamlRootChanged;
+        }
+
         _observedRoot = null;
         DismissTransientUi();
         SetShell(null);
@@ -508,7 +588,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Retains the checkbox state as the dependency property, whose change callback re-plans.</summary>
     private void OnFilteringToggled(object sender, RoutedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         SetValue(FilteringEnabledProperty, _filtering.IsChecked == true);
     }
 
@@ -517,7 +601,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <param name="selection">The requested supported combination, with at least one kind selected.</param>
     private void OnTrackSelectionRequested(object? sender, DecodedMediaTrackSelection selection)
     {
-        if (!_disposed && IsPresentationActive) TrackSelectionRequested?.Invoke(this, selection);
+        if (!_disposed && IsPresentationActive)
+        {
+            TrackSelectionRequested?.Invoke(this, selection);
+        }
     }
 
     /// <summary>Replans video and audio space when localized toolbar captions or track visibility change its height.</summary>
@@ -532,13 +619,23 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Raises <see cref="VideoPresentationChanged" /> at most once per dispatcher turn, at low priority.</summary>
     private void QueuePresentationChanged()
     {
-        if (_disposed || _presentationPending) return;
+        if (_disposed || _presentationPending)
+        {
+            return;
+        }
+
         _presentationPending = true;
         if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
                 _presentationPending = false;
-                if (!_disposed) VideoPresentationChanged?.Invoke(this, EventArgs.Empty);
-            })) _presentationPending = false;
+                if (!_disposed)
+                {
+                    VideoPresentationChanged?.Invoke(this, EventArgs.Empty);
+                }
+            }))
+        {
+            _presentationPending = false;
+        }
     }
 
     /// <summary>Stops and resets the borrowed native source, then invalidates pending autoplay from the departed pane.</summary>
@@ -658,8 +755,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         var height = (double)args.NewValue;
         if (!double.IsNaN(height) && (!double.IsFinite(height) || height <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(args), height,
                 "The video content height must be positive, finite or NaN.");
+        }
+
         ((NativeMediaPreview)sender)._videoLayout.VideoContentHeight = height;
     }
 
@@ -668,7 +768,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         var preview = (NativeMediaPreview)sender;
         var enabled = (bool)args.NewValue;
-        if (preview._filtering.IsChecked != enabled) preview._filtering.IsChecked = enabled;
+        if (preview._filtering.IsChecked != enabled)
+        {
+            preview._filtering.IsChecked = enabled;
+        }
+
         preview.QueuePresentationChanged();
     }
 
@@ -706,7 +810,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Switches seek presentation when the current waveform becomes usable or requires native fallback.</summary>
     private void OnWaveformSeekOverlayAvailabilityChanged(object? sender, EventArgs args)
     {
-        if (!_disposed) RefreshSeekBarVisibility();
+        if (!_disposed)
+        {
+            RefreshSeekBarVisibility();
+        }
     }
 
     /// <summary>Uses one seek bar while preserving the consumer's native setting across waveform fallback.</summary>
@@ -714,7 +821,11 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         var suppress = IsAudioOnly && ShowAudioWaveform && _player is not null &&
                        AudioWaveform.IsSeekOverlayAvailable;
-        if (suppress == _waveformSeekSuppressed) return;
+        if (suppress == _waveformSeekSuppressed)
+        {
+            return;
+        }
+
         if (suppress)
         {
             _nativeSeekBarVisibleBeforeWaveform = TransportControls.IsSeekBarVisible;
@@ -724,18 +835,27 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         {
             TransportControls.IsSeekBarVisible = _nativeSeekBarVisibleBeforeWaveform;
         }
+
         _waveformSeekSuppressed = suppress;
     }
 
     /// <summary>Updates language metadata without replacing the source or the platform transport template.</summary>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _strings = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
         RefreshFilteringText();
         _trackSelector.SetStrings(_strings);
-        if (_localization is null) return;
+        if (_localization is null)
+        {
+            return;
+        }
+
         var display = _localization.Language;
         Language = display.IsPseudoLocalized ? "qps-ploc" : display.Culture.Name;
         NativeElement.Language = Language;
@@ -756,9 +876,17 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         DispatcherQueue.TryEnqueue(() =>
         {
-            if (_disposed || !ReferenceEquals(sender, _player)) return;
+            if (_disposed || !ReferenceEquals(sender, _player))
+            {
+                return;
+            }
+
             var volume = sender.Volume;
-            if (volume == _volume) return;
+            if (volume == _volume)
+            {
+                return;
+            }
+
             _volume = volume;
             VolumeChanged?.Invoke(this, volume);
         });

@@ -171,7 +171,7 @@ public sealed class MediaProcessOwnedRunnerTests
             "sleep 0.6; printf completed >&2"));
 
         var result = await MediaProcessRunner.RunOwnedAsync(command, lease,
-            completionGrace: TimeSpan.FromMilliseconds(200), cancellationToken: cancellation.Token);
+            TimeSpan.FromMilliseconds(200), cancellationToken: cancellation.Token);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Equal("completed", result.StandardError);

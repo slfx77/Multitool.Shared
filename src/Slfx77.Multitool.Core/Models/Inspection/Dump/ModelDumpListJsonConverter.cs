@@ -25,7 +25,11 @@ internal sealed class ModelDumpListJsonConverter<T> : JsonConverter<IReadOnlyLis
         var session = ModelDumpJsonSession.Get(options);
         session.Check(writer);
         writer.WriteStartArray();
-        foreach (var item in value) session.WriteValue(writer, item);
+        foreach (var item in value)
+        {
+            session.WriteValue(writer, item);
+        }
+
         writer.WriteEndArray();
         session.Check(writer);
     }

@@ -24,8 +24,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     <para>
 ///         A distance-filtering display policy (<see cref="NativeSceneDisplayFiltering.FilteredDistance" />) adds display
 ///         chains, kept apart from the declared ones so the texture graph can drop them: after every declared image has
-///         been charged, each RGBA8 image whose bound roles lack a complete chain gets one (<see cref="RgbaDisplayMipChain" />),
-///         cheapest first while the retained-pixel budget admits it, classified by the drawn materials that bind it as base
+///         been charged, each RGBA8 image whose bound roles lack a complete chain gets one (
+///         <see cref="RgbaDisplayMipChain" />),
+///         cheapest first while the retained-pixel budget admits it, classified by the drawn materials that bind it as
+///         base
 ///         color (blended only: alpha-weighted; alpha tested only: coverage kept at the first material's cutoff; anything
 ///         else: plain), with texels outside its inferred window (<see cref="SceneTexelWindows" />) replaced first and the
 ///         colors of texels a blended or tested image does not show filled from shown neighbors. A partial authored chain
@@ -39,8 +41,8 @@ internal sealed class SceneTexturePixels
         _displayChains;
 
     private readonly Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<SceneTextureLevel>> _mipChains;
-    private NativeSceneDisplayFilteringReport _displayFilteringReport;
     private readonly SceneDisplaySampler.PrecisionFallback _precisionFallback;
+    private NativeSceneDisplayFilteringReport _displayFilteringReport;
 
     /// <summary>Retains only privately produced images and their exact document identity.</summary>
     /// <param name="pose">The validated pose workspace defining the selected material/image domain.</param>
@@ -81,20 +83,21 @@ internal sealed class SceneTexturePixels
     /// <summary>Gets the display filtering these images were prepared for, which the texture graph's samplers follow.</summary>
     internal NativeSceneDisplayFiltering DisplayFiltering => _displayFilteringReport.Filtering;
 
+    /// <summary>
+    ///     Gets what the display filtering did: preparation's counts, completed by the texture graph's admission once a
+    ///     graph initializes.
+    /// </summary>
+    internal NativeSceneDisplayFilteringReport DisplayFilteringReport => Volatile.Read(ref _displayFilteringReport);
+
     /// <summary>Gets the effective policy for one existing sampler identity, preserving high-precision sampling.</summary>
     /// <param name="samplerIndex">The exact sampler identity, or minus one for the white fallback.</param>
     /// <returns>The requested policy unless this identity is shared with a high-precision image.</returns>
     internal NativeSceneDisplayFiltering FilteringForSampler(int samplerIndex)
     {
         return _precisionFallback.Samplers.Contains(samplerIndex)
-            ? NativeSceneDisplayFiltering.Declared : DisplayFiltering;
+            ? NativeSceneDisplayFiltering.Declared
+            : DisplayFiltering;
     }
-
-    /// <summary>
-    ///     Gets what the display filtering did: preparation's counts, completed by the texture graph's admission once a
-    ///     graph initializes.
-    /// </summary>
-    internal NativeSceneDisplayFilteringReport DisplayFilteringReport => Volatile.Read(ref _displayFilteringReport);
 
     /// <summary>
     ///     Returns the exact prepared interpretation, or the representative base for an unused role or an RGBA8 nonmip
@@ -140,7 +143,8 @@ internal sealed class SceneTexturePixels
     ///     A later graph over the same images (a recreated device) publishes again; the last admission is reported. The
     ///     report is replaced whole, so a reader on another thread sees one admission or the other.
     /// </remarks>
-    internal void PublishTextureAdmission(IReadOnlySet<int> admittedImages, ulong extraTextureBytes, ulong extraStagingBytes,
+    internal void PublishTextureAdmission(IReadOnlySet<int> admittedImages, ulong extraTextureBytes,
+        ulong extraStagingBytes,
         IReadOnlyDictionary<int, int?>? requestedAnisotropy = null,
         IReadOnlyDictionary<int, int>? effectiveAnisotropy = null, int pointGatherFallbackSamplers = 0,
         int customPointFallbackSamplers = 0)
@@ -215,8 +219,11 @@ internal sealed class SceneTexturePixels
     /// </remarks>
     internal static Task<SceneTexturePixels> PrepareAsync(ScenePoseWorkspace pose,
         int maximumEncodedImageBytes, long maximumPixelBytes, NativeSceneDisplayFiltering displayFiltering,
-        CancellationToken cancellationToken) => PrepareAsync(pose, maximumEncodedImageBytes, maximumPixelBytes,
+        CancellationToken cancellationToken)
+    {
+        return PrepareAsync(pose, maximumEncodedImageBytes, maximumPixelBytes,
             displayFiltering, null, cancellationToken);
+    }
 
     /// <summary>Admits application image/sampler uses through the same complete pixel and mip budgets.</summary>
     /// <param name="pose">Exact structurally validated selected scene.</param>
@@ -246,7 +253,11 @@ internal sealed class SceneTexturePixels
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            if (primitive.MaterialIndex is not { } materialIndex) continue;
+            if (primitive.MaterialIndex is not { } materialIndex)
+            {
+                continue;
+            }
+
             var material = pose.Document.Materials[materialIndex];
             AddImage(pose.Document, selected, material.Texture, SceneTextureMipUsage.Color, display);
             AddImage(pose.Document, selected, material.NormalTexture, SceneTextureMipUsage.Data, display);
@@ -271,18 +282,27 @@ internal sealed class SceneTexturePixels
             cancellationToken.ThrowIfCancellationRequested();
             var image = pose.Document.Images[imageIndex];
             if (image.ByteLength > maximumEncodedImageBytes)
+            {
                 throw new InvalidDataException($"Scene image {imageIndex} exceeds the encoded-image limit.");
+            }
+
             var encoded = image.CopyContent();
             var (expectedWidth, expectedHeight, bytes) =
                 ScenePngAdmission.Validate(encoded, maximumPixelBytes - pixelBytes, cancellationToken);
             IReadOnlyList<SceneEncodedMipLevel>? authored = null;
             if ((mipUsage & (SceneTextureMipUsage.Color | SceneTextureMipUsage.Data)) != 0 && image.MipLevels.Count > 0)
+            {
                 authored = SceneAuthoredMipAdmission.Prepare(image, expectedWidth, expectedHeight,
                     maximumEncodedImageBytes, maximumPixelBytes - pixelBytes - bytes, cancellationToken);
+            }
+
             var precise = encoded[24] == 16 || authored?.Any(static mip => mip.Encoded[24] == 16) == true;
             if (precise && checked((long)expectedWidth * expectedHeight * 16) > Array.MaxLength)
+            {
                 throw new InvalidDataException(
                     $"Scene image {imageIndex} exceeds the managed float-pixel buffer limit.");
+            }
+
             var color = (mipUsage & SceneTextureMipUsage.ColorImage) != 0;
             var data = (mipUsage & SceneTextureMipUsage.DataImage) != 0;
             var colorMips = (mipUsage & SceneTextureMipUsage.Color) != 0;
@@ -299,8 +319,11 @@ internal sealed class SceneTexturePixels
                     ? authored.Sum(static mip => mip.PixelBytes)
                     : extraBytes * variants));
             if (retainedBytes > maximumPixelBytes - pixelBytes)
+            {
                 throw new InvalidDataException(
                     $"Scene image {imageIndex} and its required mip chains exceed the decoded-pixel limit.");
+            }
+
             var decoded =
                 await DecodeAsync(encoded, expectedWidth, expectedHeight, bytes, imageIndex, cancellationToken)
                     .ConfigureAwait(false);
@@ -309,8 +332,15 @@ internal sealed class SceneTexturePixels
                 var prepared = await PrepareLinearAsync(decoded, encoded[24] == 16, expectedWidth, expectedHeight,
                     authored, color, data, colorMips, dataMips, imageIndex, cancellationToken).ConfigureAwait(false);
                 images.Add(imageIndex, (prepared.Color ?? prepared.Data!)[0]);
-                if (prepared.Color is { } colorLevels) chains.Add((imageIndex, false), colorLevels);
-                if (prepared.Data is { } dataLevels) chains.Add((imageIndex, true), dataLevels);
+                if (prepared.Color is { } colorLevels)
+                {
+                    chains.Add((imageIndex, false), colorLevels);
+                }
+
+                if (prepared.Data is { } dataLevels)
+                {
+                    chains.Add((imageIndex, true), dataLevels);
+                }
             }
             else
             {
@@ -333,17 +363,29 @@ internal sealed class SceneTexturePixels
 
                     // Eight-bit color/data views share the original authored bytes.
                     var ownedLevels = Array.AsReadOnly(levels);
-                    if (colorMips) chains.Add((imageIndex, false), ownedLevels);
-                    if (dataMips) chains.Add((imageIndex, true), ownedLevels);
+                    if (colorMips)
+                    {
+                        chains.Add((imageIndex, false), ownedLevels);
+                    }
+
+                    if (dataMips)
+                    {
+                        chains.Add((imageIndex, true), ownedLevels);
+                    }
                 }
                 else
                 {
                     if (colorMips)
+                    {
                         chains.Add((imageIndex, false), WrapOrdinaryLevels(baseLevel,
                             RgbaMipChain.Create(ordinary, true, extraBytes, cancellationToken)));
+                    }
+
                     if (dataMips)
+                    {
                         chains.Add((imageIndex, true), WrapOrdinaryLevels(baseLevel,
                             RgbaMipChain.Create(ordinary, false, extraBytes, cancellationToken)));
+                    }
                 }
             }
 
@@ -382,8 +424,10 @@ internal sealed class SceneTexturePixels
         var colorBase = color ? ConvertLinear(basePixels, sixteenBit, width, height, true, token) : null;
         var dataBase = data ? ConvertLinear(basePixels, sixteenBit, width, height, false, token) : null;
         if (authored is null)
+        {
             return (colorBase is null ? null : LinearLevels(colorBase, colorMips, token),
                 dataBase is null ? null : LinearLevels(dataBase, dataMips, token));
+        }
 
         var colorLevels = colorBase is null ? null : new List<SceneTextureLevel> { new(colorBase) };
         var dataLevels = dataBase is null ? null : new List<SceneTextureLevel> { new(dataBase) };
@@ -392,11 +436,16 @@ internal sealed class SceneTexturePixels
             var raw = await DecodeAsync(mip.Encoded, mip.Width, mip.Height, mip.PixelBytes, imageIndex, token)
                 .ConfigureAwait(false);
             if (colorMips)
+            {
                 colorLevels!.Add(new SceneTextureLevel(ConvertLinear(raw, mip.Encoded[24] == 16, mip.Width, mip.Height,
                     true, token)));
+            }
+
             if (dataMips)
+            {
                 dataLevels!.Add(new SceneTextureLevel(ConvertLinear(raw, mip.Encoded[24] == 16, mip.Width, mip.Height,
                     false, token)));
+            }
         }
 
         return (colorLevels?.AsReadOnly(), dataLevels?.AsReadOnly());
@@ -444,7 +493,11 @@ internal sealed class SceneTexturePixels
     {
         var result = new SceneTextureLevel[levels.Count];
         result[0] = source;
-        for (var index = 1; index < result.Length; index++) result[index] = new SceneTextureLevel(levels[index]);
+        for (var index = 1; index < result.Length; index++)
+        {
+            result[index] = new SceneTextureLevel(levels[index]);
+        }
+
         return Array.AsReadOnly(result);
     }
 
@@ -468,17 +521,23 @@ internal sealed class SceneTexturePixels
         // source words. The existing portable codec supplies exact grayscale samples on a worker;
         // all other admitted layouts keep Windows decoding. No source lease is abandoned.
         if (encoded[24] == 16 && encoded[25] == 0)
+        {
             return await Task.Run(() => SceneGray16Pixels.Expand(
                 PngGray16Decoder.Decode(encoded, checked((int)expectedWidth), checked((int)expectedHeight),
                     cancellationToken),
                 encoded, cancellationToken), cancellationToken).ConfigureAwait(false);
+        }
+
         using var stream = new MemoryStream(encoded, false);
         using var nativeStream = stream.AsRandomAccessStream();
         var decoder = await BitmapDecoder.CreateAsync(BitmapDecoder.PngDecoderId, nativeStream)
             .AsTask().ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (decoder.PixelWidth != expectedWidth || decoder.PixelHeight != expectedHeight)
+        {
             throw new InvalidDataException($"Scene image {imageIndex} disagrees with its admitted PNG header.");
+        }
+
         var format = encoded[24] == 16 ? BitmapPixelFormat.Rgba16 : BitmapPixelFormat.Rgba8;
         var pixels = await decoder.GetPixelDataAsync(format, BitmapAlphaMode.Straight,
                 new BitmapTransform(), ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage)
@@ -486,7 +545,10 @@ internal sealed class SceneTexturePixels
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = pixels.DetachPixelData();
         if (rgba.LongLength != bytes)
+        {
             throw new InvalidDataException($"Scene image {imageIndex} has unexpected decoded dimensions.");
+        }
+
         return rgba;
     }
 
@@ -499,7 +561,11 @@ internal sealed class SceneTexturePixels
     private static void AddImage(ModelDocument document, SortedDictionary<int, SceneTextureMipUsage> selected,
         SceneTextureBinding? binding, SceneTextureMipUsage role, bool display)
     {
-        if (binding is not { } source) return;
+        if (binding is not { } source)
+        {
+            return;
+        }
+
         selected.TryGetValue(source.ImageIndex, out var previous);
         selected[source.ImageIndex] = previous |
                                       (role == SceneTextureMipUsage.Color
@@ -517,7 +583,8 @@ internal sealed class SceneTexturePixels
     /// <param name="Fallback">Existing sampler identities whose high-precision use requires declared sampling.</param>
     private sealed record DisplayPreparation(
         Dictionary<int, (IReadOnlyList<SceneTextureLevel> Color, IReadOnlyList<SceneTextureLevel> Data)> Chains,
-        NativeSceneDisplayFilteringReport Report, SceneDisplaySampler.PrecisionFallback Fallback)
+        NativeSceneDisplayFilteringReport Report,
+        SceneDisplaySampler.PrecisionFallback Fallback)
     {
         /// <summary>Creates the empty preparation of the declared policy.</summary>
         /// <param name="filtering">The declared policy.</param>
@@ -667,7 +734,11 @@ internal sealed class SceneTexturePixels
                 }
 
                 // A wholly blocked image never receives a rewritten base or optional chain.
-                if (fallback.Images.Contains(imageIndex) && !fallback.PartialImages.Contains(imageIndex)) continue;
+                if (fallback.Images.Contains(imageIndex) && !fallback.PartialImages.Contains(imageIndex))
+                {
+                    continue;
+                }
+
                 var full = FullLevelCount(level.Width, level.Height);
                 var color = (usage & SceneTextureMipUsage.ColorImage) != 0;
                 var data = (usage & SceneTextureMipUsage.DataImage) != 0;
@@ -703,7 +774,8 @@ internal sealed class SceneTexturePixels
                 return;
             }
 
-            var drawn = pose.Instances.Select(static instance => (instance.MeshIndex, instance.PrimitiveIndex)).ToArray();
+            var drawn = pose.Instances.Select(static instance => (instance.MeshIndex, instance.PrimitiveIndex))
+                .ToArray();
             var sizes = candidates.ToDictionary(static candidate => candidate.ImageIndex,
                 static candidate => (candidate.Base.Width, candidate.Base.Height));
             var windows = SceneTexelWindows.Infer(pose.Document, drawn, sizes, cancellationToken);
@@ -713,9 +785,11 @@ internal sealed class SceneTexturePixels
             foreach (var candidate in candidates)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var fillsBase = candidate.NeedsColor && candidate.ColorPartial is null ||
-                                candidate.NeedsData && candidate.DataPartial is null;
-                candidate.Window = fillsBase && windows.TryGetValue(candidate.ImageIndex, out var window) ? window : null;
+                var fillsBase = (candidate.NeedsColor && candidate.ColorPartial is null) ||
+                                (candidate.NeedsData && candidate.DataPartial is null);
+                candidate.Window = fillsBase && windows.TryGetValue(candidate.ImageIndex, out var window)
+                    ? window
+                    : null;
                 candidate.Use = uses.GetValueOrDefault(candidate.ImageIndex);
                 candidate.Bytes = Estimate(candidate);
             }
@@ -778,8 +852,8 @@ internal sealed class SceneTexturePixels
             var level = candidate.Base;
             var baseImage = new DecodedImage(level.Width, level.Height, level.Pixels);
             var wrapper = new LevelWrapper(level, baseImage);
-            var windowed = (candidate.NeedsColor && candidate.ColorPartial is null ||
-                            candidate.NeedsData && candidate.DataPartial is null) && candidate.Window is { } window
+            var windowed = ((candidate.NeedsColor && candidate.ColorPartial is null) ||
+                            (candidate.NeedsData && candidate.DataPartial is null)) && candidate.Window is { } window
                 ? RgbaDisplayMipChain.FillOutsideWindow(baseImage, window.Left, window.Top, window.Right,
                     window.Bottom, cancellationToken)
                 : baseImage;

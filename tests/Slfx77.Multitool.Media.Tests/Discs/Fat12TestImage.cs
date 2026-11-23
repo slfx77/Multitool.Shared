@@ -56,8 +56,10 @@ internal sealed class Fat12TestImage
     internal int ClusterBytes { get; }
 
     /// <summary>Writes a little-endian two-byte header or directory field.</summary>
-    internal void Write16(int offset, int value) =>
+    internal void Write16(int offset, int value)
+    {
         BinaryPrimitives.WriteUInt16LittleEndian(Bytes.AsSpan(offset), checked((ushort)value));
+    }
 
     /// <summary>Authors one FAT value bit by bit, independently of a reader's packed odd/even-word implementation.</summary>
     /// <param name="cluster">The entry index.</param>
@@ -83,18 +85,29 @@ internal sealed class Fat12TestImage
     }
 
     /// <summary>Authors one root record and returns its byte offset for field-specific mutations.</summary>
-    internal int Root(int slot, string name, int cluster, int length, byte attributes = 0x20) =>
-        Entry(RootOffset + slot * 32, name, cluster, length, attributes);
+    internal int Root(int slot, string name, int cluster, int length, byte attributes = 0x20)
+    {
+        return Entry(RootOffset + slot * 32, name, cluster, length, attributes);
+    }
 
     /// <summary>Authors one record within a subdirectory cluster.</summary>
     internal int Directory(int directoryCluster, int slot, string name, int cluster, int length,
-        byte attributes = 0x20) => Entry(ClusterOffset(directoryCluster) + slot * 32, name, cluster, length, attributes);
+        byte attributes = 0x20)
+    {
+        return Entry(ClusterOffset(directoryCluster) + slot * 32, name, cluster, length, attributes);
+    }
 
     /// <summary>Returns a cluster's physical offset using the independently authored layout.</summary>
-    internal int ClusterOffset(int cluster) => DataOffset + (cluster - 2) * ClusterBytes;
+    internal int ClusterOffset(int cluster)
+    {
+        return DataOffset + (cluster - 2) * ClusterBytes;
+    }
 
     /// <summary>Copies exact test payload bytes at the start of one cluster.</summary>
-    internal void Payload(int cluster, ReadOnlySpan<byte> payload) => payload.CopyTo(Bytes.AsSpan(ClusterOffset(cluster)));
+    internal void Payload(int cluster, ReadOnlySpan<byte> payload)
+    {
+        payload.CopyTo(Bytes.AsSpan(ClusterOffset(cluster)));
+    }
 
     /// <summary>Authors a unique allocated directory per level and one actual byte at the leaf.</summary>
     internal static Fat12TestImage NestedDirectories(int depth)
@@ -108,6 +121,7 @@ internal sealed class Fat12TestImage
             fixture.Directory(cluster, 0, level + 1 == depth ? "LEAF.BIN" : "D", cluster + 1,
                 level + 1 == depth ? 1 : 0, level + 1 == depth ? (byte)0x20 : (byte)0x10);
         }
+
         fixture.SetFat(depth + 2, 0xFFF);
         fixture.Payload(depth + 2, [73]);
         return fixture;

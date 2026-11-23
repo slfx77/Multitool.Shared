@@ -51,7 +51,11 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
     /// <summary>Detaches layout and focus handlers without disposing the application's retained content or localization owner.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         if (_controller is not null)
         {
@@ -94,8 +98,14 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(titleKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
         if (!double.IsFinite(stripWidth) || stripWidth < 36)
+        {
             throw new ArgumentOutOfRangeException(nameof(stripWidth));
-        if (_controller is not null) throw new InvalidOperationException("The panel already has a layout owner.");
+        }
+
+        if (_controller is not null)
+        {
+            throw new InvalidOperationException("The panel already has a layout owner.");
+        }
 
         Localization.Localization.SetContext(this, localization);
         AutomationProperties.SetAutomationId(this, automationId);
@@ -130,7 +140,9 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
     {
         var panel = (CollapsiblePanel)target;
         if (panel.TitleText is not null)
+        {
             panel.TitleText.Visibility = args.NewValue is null ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     /// <summary>Forwards actual state transitions after the controller has finished layout and focus changes.</summary>

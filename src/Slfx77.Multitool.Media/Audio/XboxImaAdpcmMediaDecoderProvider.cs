@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Offers managed Xbox IMA ADPCM through the existing owning decoded-media provider chain.</summary>
-/// <remarks>Callers register fallback order after Windows and optional FFmpeg. No external process is launched.
-/// A successful decoder owns only its independent read handle; the chain retains the prepared input and asset.
-/// Opening inspects container metadata; individual block headers are validated when their bounded block is read.</remarks>
+/// <remarks>
+///     Callers register fallback order after Windows and optional FFmpeg. No external process is launched.
+///     A successful decoder owns only its independent read handle; the chain retains the prepared input and asset.
+///     Opening inspects container metadata; individual block headers are validated when their bounded block is read.
+/// </remarks>
 public sealed class XboxImaAdpcmMediaDecoderProvider(bool allowShortDataChunk = false) : IMediaDecoderProvider
 {
     /// <inheritdoc />
@@ -33,9 +36,14 @@ public sealed class XboxImaAdpcmMediaDecoderProvider(bool allowShortDataChunk = 
             while (count < header.Length)
             {
                 var read = await stream.ReadAsync(header.AsMemory(count), cancellationToken).ConfigureAwait(false);
-                if (read == 0) break;
+                if (read == 0)
+                {
+                    break;
+                }
+
                 count += read;
             }
+
             if (count != header.Length || !header.AsSpan(0, 4).SequenceEqual("RIFF"u8) ||
                 !header.AsSpan(8, 4).SequenceEqual("WAVE"u8))
             {
@@ -44,6 +52,7 @@ public sealed class XboxImaAdpcmMediaDecoderProvider(bool allowShortDataChunk = 
                 cancellationToken.ThrowIfCancellationRequested();
                 return null;
             }
+
             stream.Position = 0;
             WaveContainerInfo container;
             try
@@ -58,6 +67,7 @@ public sealed class XboxImaAdpcmMediaDecoderProvider(bool allowShortDataChunk = 
                 cancellationToken.ThrowIfCancellationRequested();
                 return null;
             }
+
             owner = new XboxImaAdpcmAudioSource(stream, container);
             var decoder = new PcmDecodedMediaDecoder((XboxImaAdpcmAudioSource)owner, "audio:0", "adpcm-ima-xbox");
             owner = decoder;
@@ -68,13 +78,17 @@ public sealed class XboxImaAdpcmMediaDecoderProvider(bool allowShortDataChunk = 
         {
             if (owner is not null)
             {
-                try { await owner.DisposeAsync().ConfigureAwait(false); }
+                try
+                {
+                    await owner.DisposeAsync().ConfigureAwait(false);
+                }
                 catch (Exception cleanup)
                 {
                     failure.Data[IMediaDecoderProvider.PartialDecoderDataKey] = owner;
                     failure.Data["XboxImaAdpcmMediaDecoderProvider.CleanupFailure"] = cleanup;
                 }
             }
+
             throw;
         }
     }

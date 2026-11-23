@@ -15,9 +15,13 @@ public sealed class SourceFileReadTests
     {
         var payload = Enumerable.Range(0, 70003).Select(index => (byte)(index % 251)).ToArray();
         using Stream input = seekable
-            ? new SourceReadBoundedTestStream(payload, maximumRead: 17)
-            : new SourceReadForwardTestStream(payload[2..], maximumRead: 17);
-        if (seekable) input.Position = 2;
+            ? new SourceReadBoundedTestStream(payload, 17)
+            : new SourceReadForwardTestStream(payload[2..], 17);
+        if (seekable)
+        {
+            input.Position = 2;
+        }
+
         using var output = new MemoryStream();
         output.Write(new byte[] { 99, 98 });
 
@@ -53,8 +57,8 @@ public sealed class SourceFileReadTests
     public void CopyToEndRejectsUnstableSeekableExtent(string mode)
     {
         using var input = new SourceReadBoundedTestStream(mode == "excess" ? [1, 2, 3] : [1, 2],
-            maximumRead: 1, declaredLength: mode == "truncated" ? 3 : 2,
-            lengthAfterFirstRead: mode == "changed" ? 3 : null);
+            1, mode == "truncated" ? 3 : 2,
+            mode == "changed" ? 3 : null);
         using var output = new MemoryStream();
 
         var failure = Assert.ThrowsAny<IOException>(() => SourceFileRead.CopyToEnd(input, output, 3,
@@ -71,6 +75,7 @@ public sealed class SourceFileReadTests
             Assert.Equal("The encoded source changed length while reading.", failure.Message);
             Assert.Equal(1, input.EofProbeCount);
         }
+
         Assert.Equal(new byte[] { 1, 2 }, output.ToArray());
         Assert.False(input.IsDisposed);
         Assert.True(output.CanWrite);
@@ -85,15 +90,19 @@ public sealed class SourceFileReadTests
     public void CopyToEndBoundsForwardOnlyOverflow(int maximumBytes)
     {
         byte[] payload = [1, 2, 3];
-        using var input = new SourceReadForwardTestStream(payload, maximumRead: 1);
+        using var input = new SourceReadForwardTestStream(payload, 1);
         using var output = new MemoryStream();
 
         if (maximumBytes == payload.Length)
+        {
             Assert.Equal(payload.Length, SourceFileRead.CopyToEnd(input, output, maximumBytes,
                 TestContext.Current.CancellationToken));
+        }
         else
+        {
             Assert.Throws<NotSupportedException>(() => SourceFileRead.CopyToEnd(input, output, maximumBytes,
                 TestContext.Current.CancellationToken));
+        }
 
         Assert.Equal(payload[..maximumBytes], output.ToArray());
         Assert.Equal(Math.Min(payload.Length, maximumBytes + 1), input.BytesRead);
@@ -127,9 +136,9 @@ public sealed class SourceFileReadTests
     {
         using var cancellation = new CancellationTokenSource();
         using Stream input = seekable
-            ? new SourceReadBoundedTestStream([1, 2, 3], maximumRead: 1,
+            ? new SourceReadBoundedTestStream([1, 2, 3], 1,
                 cancelAfterFirstRead: cancellation)
-            : new SourceReadForwardTestStream([1, 2, 3], maximumRead: 1, afterRead: cancellation.Cancel);
+            : new SourceReadForwardTestStream([1, 2, 3], 1, cancellation.Cancel);
         using var output = new MemoryStream();
 
         var failure = Assert.ThrowsAny<OperationCanceledException>(() =>
@@ -218,7 +227,11 @@ public sealed class SourceFileReadTests
     {
         using var cancellation = new CancellationTokenSource();
         using var fingerprint = new SourceReadFingerprint(cancellation.Token);
-        if (unavailable) fingerprint.Record("\ud800", []);
+        if (unavailable)
+        {
+            fingerprint.Record("\ud800", []);
+        }
+
         var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadAllBytes(missing, fingerprint));

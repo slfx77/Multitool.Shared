@@ -33,6 +33,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
             Input(SceneMaterialLayerInputRole.Roughness, Linear(0.8f)));
         var upper = Layer(Input(SceneMaterialLayerInputRole.BaseColor, Linear(1, 0, 0.5f)),
             Input(SceneMaterialLayerInputRole.Roughness, Linear(0.2f)));
+
         // <summary>Evaluates the captured lower and upper layers with the requested maskless intensity and explicit channel blend list.</summary>
         // <param name="intensity">The blend intensity.</param>
         // <param name="channels">The channels allowed to change.</param>
@@ -71,8 +72,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
         float Mixed(SceneMaterialLayerBlendOperation operation, bool saturate)
         {
             var mask = new SceneMaterialLayerMask(2, SceneMaterialLayerMaskRemap.Identity) { Saturate = saturate };
-            var stack = Stack([Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(0.25f))),
-                    Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(0.75f)))],
+            var stack = Stack([
+                    Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(0.25f))),
+                    Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(0.75f)))
+                ],
                 Blend(1, mask, Channel(SceneMaterialLayerChannel.Roughness, operation)));
             return SceneMaterialLayerStackEvaluator.Evaluate(stack, NoTexture, NoVertex).Roughness;
         }
@@ -104,6 +107,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
             NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
         });
         var texel = Texels((1, new Vector4(0.6f, 0, 0, 1)));
+
         // <summary>Evaluates one normal-channel blend over the two supplied layers using the requested weight and texture sampler.</summary>
         // <param name="lower">The accumulated base normal layer.</param>
         // <param name="upper">The added normal layer.</param>
@@ -115,7 +119,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
             SceneMaterialLayerBlendOperation operation, Func<SceneMaterialLayerSample, Vector4> sample)
         {
             return SceneMaterialLayerStackEvaluator.Evaluate(Stack([lower, upper],
-                Blend(1, Maskless(weight), Channel(SceneMaterialLayerChannel.Normal, operation))), sample,
+                    Blend(1, Maskless(weight), Channel(SceneMaterialLayerChannel.Normal, operation))), sample,
                 NoVertex).TangentNormal;
         }
 
@@ -125,11 +129,11 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
         Near(new Vector3((float)(0.3 / Math.Sqrt(0.9)), 0, (float)Math.Sqrt(0.9)), reoriented);
         Assert.True(Math.Abs(lerp.X - reoriented.X) > 0.01f);
 
-        var right = Layer(Input(SceneMaterialLayerInputRole.Normal, Linear(0.6f, 0, 0)) with
+        var right = Layer(Input(SceneMaterialLayerInputRole.Normal, Linear(0.6f)) with
         {
             NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
         });
-        var up = Layer(Input(SceneMaterialLayerInputRole.Normal, Linear(0, 0.6f, 0)) with
+        var up = Layer(Input(SceneMaterialLayerInputRole.Normal, Linear(0, 0.6f)) with
         {
             NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
         });
@@ -153,7 +157,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
         // <returns>The tangent-space normal from the single-layer stack.</returns>
         Vector3 Decode(SceneNormalEncoding encoding)
         {
-            var layer = Layer(Input(SceneMaterialLayerInputRole.Normal, Linear(0.502f, 0.502f, 0)) with
+            var layer = Layer(Input(SceneMaterialLayerInputRole.Normal, Linear(0.502f, 0.502f)) with
             {
                 NormalEncoding = encoding
             });
@@ -186,16 +190,18 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
         // <returns>The decoded and scaled tangent-space normal.</returns>
         Vector3 Decode(SceneMaterialLayerSample value, SceneNormalEncoding encoding)
         {
-            var layer = new SceneMaterialLayer([Input(SceneMaterialLayerInputRole.Normal, value) with
-            {
-                NormalEncoding = encoding
-            }]) { NormalScale = 1.5f };
+            var layer = new SceneMaterialLayer([
+                Input(SceneMaterialLayerInputRole.Normal, value) with
+                {
+                    NormalEncoding = encoding
+                }
+            ]) { NormalScale = 1.5f };
             return SceneMaterialLayerStackEvaluator.Evaluate(Stack([layer]), NoTexture, NoVertex).TangentNormal;
         }
 
         var rebuilt = new Vector3(0.75f, 0, (float)Math.Sqrt(0.4375));
-        Near(rebuilt, Decode(Linear(0.5f, 0, 0), SceneNormalEncoding.SignedXyReconstructZ));
-        Near(rebuilt, Decode(Linear(0.75f, 0.5f, 0), SceneNormalEncoding.UnsignedXyReconstructZ));
+        Near(rebuilt, Decode(Linear(0.5f), SceneNormalEncoding.SignedXyReconstructZ));
+        Near(rebuilt, Decode(Linear(0.75f, 0.5f), SceneNormalEncoding.UnsignedXyReconstructZ));
         Assert.Equal(new Vector3(0.75f, 0, 0.5f), Decode(Linear(0.75f, 0.5f, 0.75f), SceneNormalEncoding.UnsignedXyz));
     }
 
@@ -229,6 +235,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     {
         const float intensity = 0.75f;
         var window = new SceneMaterialLayerMaskRemap(intensity - 1, 1);
+
         // <summary>Applies one ColorEmissive mask to both base color and emissive with fixed intensity 0.75 and the fixture texture sample.</summary>
         // <param name="texture">The mask texture declaration, or null to test the absent-texture rule.</param>
         // <param name="remap">The mask window to apply.</param>
@@ -399,6 +406,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     public void WindowWidthIsNotRecomputedFromRoundedBounds()
     {
         var (low, range, low2, range2) = PositionContrastWindows(1, 0.5f);
+
         // <summary>Evaluates the captured PositionContrast window lows with supplied widths, a zero texture sample and unit vertex sample.</summary>
         // <param name="width">The vertex-shift window width.</param>
         // <param name="width2">The final mask remap width.</param>
@@ -526,6 +534,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
         var lowerColor = new Vector3(0.25f, 0.5f, 0.125f);
         var lower = Layer(Input(role, emissive ? Linear(lowerColor.X, lowerColor.Y, lowerColor.Z) : Linear(0.25f)));
         var upper = Layer(Input(role, emissive ? Linear(0.75f, 1, 0.625f) : Linear(0.75f)));
+
         // <summary>Blends the selected channel halfway from the captured lower layer toward the supplied cover, with optional explicit coverage.</summary>
         // <param name="cover">The upper layer, possibly lacking the selected role.</param>
         // <param name="coverage">The optional source-layer opacity declaration.</param>
@@ -560,7 +569,9 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
         Assert.Equal(Expected(0.25f + (absent - 0.25f) * 0.5f, lowerColor + (new Vector3(absent) - lowerColor) * 0.5f),
             Mixed(Layer()));
         if (channel == SceneMaterialLayerChannel.Opacity)
+        {
             Assert.Equal(0.25f, Mixed(upper, new SceneMaterialLayerOpacity(0, Rule())).Opacity);
+        }
     }
 
     /// <summary>
@@ -613,6 +624,7 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     public void CoverageComesFromTheSourceLayer()
     {
         var layers = new[] { ColorLayer(1, 1, 1), Layer(Input(SceneMaterialLayerInputRole.Opacity, Linear(0.5f))) };
+
         // <summary>Builds a stack whose coverage comes from source layer one multiplied by a selected vertex alpha lane.</summary>
         // <param name="scale">The multiplier applied to that vertex selection.</param>
         // <returns>The stack declaration, leaving actual evaluation to the caller.</returns>
@@ -747,8 +759,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     private static float Mix(float accumulated, float layer, float weight, SceneMaterialLayerBlendOperation operation,
         float scale = 1, bool clamp = false)
     {
-        var stack = Stack([Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(accumulated))),
-                Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(layer)))],
+        var stack = Stack([
+                Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(accumulated))),
+                Layer(Input(SceneMaterialLayerInputRole.Roughness, Linear(layer)))
+            ],
             Blend(1, Maskless(weight), Channel(SceneMaterialLayerChannel.Roughness, operation, scale, clamp)));
         return SceneMaterialLayerStackEvaluator.Evaluate(stack, NoTexture, NoVertex).Roughness;
     }

@@ -163,7 +163,10 @@ public sealed class NativeSceneAppearanceTests
         var original = Appearance(lightDirection: new Vector3(1f, 2f, 3f), intensity: 2.5f,
             ambient: new Vector3(0.4f, 0.5f, 0.6f));
         var moved = original;
-        for (var move = 0; move < 50; move++) moved = moved.WithCamera(Pose(), Lens());
+        for (var move = 0; move < 50; move++)
+        {
+            moved = moved.WithCamera(Pose(), Lens());
+        }
 
         Assert.Equal(original.LightDirection, moved.LightDirection);
         Assert.Equal(original.LightIntensity, moved.LightIntensity);

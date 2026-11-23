@@ -32,7 +32,11 @@ internal static class FfmpegAnalysisIdentity
     {
         try
         {
-            if (!Path.IsPathFullyQualified(path)) return null;
+            if (!Path.IsPathFullyQualified(path))
+            {
+                return null;
+            }
+
             var file = new FileInfo(path);
             return file.Exists && file.Length is > 0 and <= MaximumExecutableBytes
                 ? (file.Length, file.LastWriteTimeUtc.Ticks)
@@ -62,34 +66,62 @@ internal static class FfmpegAnalysisIdentity
         (long Length, long WriteTicks)? admittedStamp, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (admittedStamp is null) return null;
+        if (admittedStamp is null)
+        {
+            return null;
+        }
+
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            if (CaptureExecutableStamp(executable) != admittedStamp || IsKnownShim(executable)) return null;
+            if (CaptureExecutableStamp(executable) != admittedStamp || IsKnownShim(executable))
+            {
+                return null;
+            }
+
             await using var binary = new FileStream(executable, FileMode.Open, FileAccess.Read, FileShare.Read,
                 64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-            if (binary.Length != admittedStamp.Value.Length) return null;
+            if (binary.Length != admittedStamp.Value.Length)
+            {
+                return null;
+            }
+
             var header = new byte[64];
             var read = await binary.ReadAtLeastAsync(header, header.Length, false, deadline.Token)
                 .ConfigureAwait(false);
-            if (!IsNativeImage(header.AsSpan(0, read))) return null;
+            if (!IsNativeImage(header.AsSpan(0, read)))
+            {
+                return null;
+            }
+
             binary.Position = 0;
             var fingerprint = await SHA256.HashDataAsync(binary, deadline.Token).ConfigureAwait(false);
             var result = await MediaProcessRunner.RunAsync(CreateStartInfo(executable), VersionOptions, deadline.Token)
                 .ConfigureAwait(false);
-            if (result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.StandardError)) return null;
+            if (result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.StandardError))
+            {
+                return null;
+            }
+
             var key = CreateCanonicalBytes(fingerprint, result.StandardOutput.Span,
                 RuntimeInformation.ProcessArchitecture.ToString(),
                 RuntimeInformation.OSArchitecture.ToString(), RuntimeInformation.OSDescription, recipe,
                 requiredLibraries);
-            if (key is null || CaptureExecutableStamp(executable) != admittedStamp) return null;
+            if (key is null || CaptureExecutableStamp(executable) != admittedStamp)
+            {
+                return null;
+            }
+
             // A second streamed hash also rejects in-place binary changes on systems whose file sharing is advisory.
             binary.Position = 0;
             var verified = await SHA256.HashDataAsync(binary, deadline.Token).ConfigureAwait(false);
             if (!fingerprint.AsSpan().SequenceEqual(verified) ||
-                CaptureExecutableStamp(executable) != admittedStamp) return null;
+                CaptureExecutableStamp(executable) != admittedStamp)
+            {
+                return null;
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             return key;
         }
@@ -109,7 +141,11 @@ internal static class FfmpegAnalysisIdentity
     /// <returns>Whether a complete fixed native-image header prefix is present for PE, ELF or Mach-O.</returns>
     internal static bool IsNativeImage(ReadOnlySpan<byte> header)
     {
-        if (header.Length < 64) return false;
+        if (header.Length < 64)
+        {
+            return false;
+        }
+
         return header[..2].SequenceEqual("MZ"u8) || header[..4].SequenceEqual("\u007fELF"u8)
                                                  || header[..4].SequenceEqual<byte>([0xfe, 0xed, 0xfa, 0xce]) ||
                                                  header[..4].SequenceEqual<byte>([0xce, 0xfa, 0xed, 0xfe])
@@ -124,8 +160,16 @@ internal static class FfmpegAnalysisIdentity
     /// <returns>Whether an adjacent target descriptor or native shim marker exists.</returns>
     internal static bool IsKnownShim(string executable)
     {
-        if (File.Exists(executable + ".shim") || File.Exists(Path.ChangeExtension(executable, ".shim"))) return true;
-        if (!OperatingSystem.IsWindows()) return false;
+        if (File.Exists(executable + ".shim") || File.Exists(Path.ChangeExtension(executable, ".shim")))
+        {
+            return true;
+        }
+
+        if (!OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+
         var version = FileVersionInfo.GetVersionInfo(executable);
         return IsShimMetadata(version.ProductName) || IsShimMetadata(version.FileDescription)
                                                    || IsShimMetadata(version.OriginalFilename) ||
@@ -162,7 +206,11 @@ internal static class FfmpegAnalysisIdentity
         if (executableHash.Length != 32 || versionOutput.IsEmpty || versionOutput.Length > MaximumVersionBytes
             || string.IsNullOrWhiteSpace(processArchitecture) || processArchitecture.Length > 32
             || string.IsNullOrWhiteSpace(osArchitecture) || osArchitecture.Length > 32
-            || string.IsNullOrWhiteSpace(operatingSystem) || operatingSystem.Length > 1024) return null;
+            || string.IsNullOrWhiteSpace(operatingSystem) || operatingSystem.Length > 1024)
+        {
+            return null;
+        }
+
         string text;
         try
         {
@@ -174,22 +222,41 @@ internal static class FfmpegAnalysisIdentity
         }
 
         var lines = text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        if (lines.Length == 0 || !lines[0].StartsWith("ffmpeg version ", StringComparison.Ordinal)) return null;
+        if (lines.Length == 0 || !lines[0].StartsWith("ffmpeg version ", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
         var configurations = lines.Where(line => line.StartsWith("configuration:", StringComparison.Ordinal)).ToArray();
-        if (configurations.Length != 1) return null;
+        if (configurations.Length != 1)
+        {
+            return null;
+        }
+
         var flags = configurations[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (!flags.Contains("--enable-static", StringComparer.Ordinal) || flags.Contains("--enable-shared",
                                                                            StringComparer.Ordinal)
                                                                        || flags.Contains("--disable-static",
-                                                                           StringComparer.Ordinal)) return null;
+                                                                           StringComparer.Ordinal))
+        {
+            return null;
+        }
+
         foreach (var library in requiredLibraries)
         {
             var versions = lines.Where(line => line.StartsWith(library + " ", StringComparison.Ordinal)).ToArray();
-            if (versions.Length != 1) return null;
+            if (versions.Length != 1)
+            {
+                return null;
+            }
+
             var fields = versions[0][library.Length..].Trim();
             var pair = fields.Split('/');
             if (pair.Length != 2 || !fields.All(value => char.IsAsciiDigit(value) || value is ' ' or '.' or '/')
-                                 || !pair.All(value => value.Any(char.IsAsciiDigit))) return null;
+                                 || !pair.All(value => value.Any(char.IsAsciiDigit)))
+            {
+                return null;
+            }
         }
 
         using var canonical = new MemoryStream();
@@ -212,7 +279,10 @@ internal static class FfmpegAnalysisIdentity
     internal static ProcessStartInfo CreateStartInfo(string executable)
     {
         if (!Path.IsPathFullyQualified(executable))
+        {
             throw new ArgumentException("FFmpeg identity requires an absolute executable.", nameof(executable));
+        }
+
         var start = new ProcessStartInfo(executable)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true

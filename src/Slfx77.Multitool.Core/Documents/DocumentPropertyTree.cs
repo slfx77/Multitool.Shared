@@ -5,17 +5,19 @@ using System.Globalization;
 namespace Slfx77.Multitool.Core.Documents;
 
 /// <summary>Retains bounded ordinal-path expansion and focus for one immutable structured document binding.</summary>
-/// <remarks>Use from one serialized presentation context. This controller owns no source, parser, native elements or navigation commands.</remarks>
+/// <remarks>
+///     Use from one serialized presentation context. This controller owns no source, parser, native elements or
+///     navigation commands.
+/// </remarks>
 public sealed class DocumentPropertyTree
 {
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private Dictionary<string, DocumentPropertyTreeRow> _byPath = new(StringComparer.Ordinal);
-    private Dictionary<string, int> _indices = new(StringComparer.Ordinal);
     private StructuredDocument? _document;
-    private IReadOnlyList<DocumentPropertyTreeRow> _rows = Array.Empty<DocumentPropertyTreeRow>();
+    private Dictionary<string, int> _indices = new(StringComparer.Ordinal);
 
     /// <summary>Gets every property occurrence in bounded depth-first order, including collapsed descendants.</summary>
-    public IReadOnlyList<DocumentPropertyTreeRow> Rows => _rows;
+    public IReadOnlyList<DocumentPropertyTreeRow> Rows { get; private set; } = Array.Empty<DocumentPropertyTreeRow>();
 
     /// <summary>Gets the last explicitly focused occurrence, independently of reference navigation.</summary>
     public string? FocusedPath { get; private set; }
@@ -31,14 +33,16 @@ public sealed class DocumentPropertyTree
     {
         ArgumentNullException.ThrowIfNull(document);
         var retain = preserveView && _document is { Target: { } previousTarget } previous &&
-            ReferenceEquals(previous.Domain, document.Domain) && previousTarget.Equals(document.Target);
+                     ReferenceEquals(previous.Domain, document.Domain) && previousTarget.Equals(document.Target);
         List<DocumentPropertyTreeRow> rows = [];
         AddRoots(rows, document.Facts, "facts");
         AddRoots(rows, document.Properties, "properties");
         for (var index = 0; index < document.Sections.Count; index++)
         {
-            AddRoots(rows, document.Sections[index].Properties, "sections." + index.ToString(CultureInfo.InvariantCulture));
+            AddRoots(rows, document.Sections[index].Properties,
+                "sections." + index.ToString(CultureInfo.InvariantCulture));
         }
+
         var byPath = rows.ToDictionary(row => row.Path, StringComparer.Ordinal);
         if (!retain)
         {
@@ -49,9 +53,11 @@ public sealed class DocumentPropertyTree
         {
             _expanded.RemoveWhere(path => !byPath.TryGetValue(path, out var row) || row.Property.Children.Count == 0);
         }
-        _rows = rows.AsReadOnly();
+
+        Rows = rows.AsReadOnly();
         _byPath = byPath;
-        _indices = rows.Select((row, index) => (row.Path, index)).ToDictionary(item => item.Path, item => item.index, StringComparer.Ordinal);
+        _indices = rows.Select((row, index) => (row.Path, index))
+            .ToDictionary(item => item.Path, item => item.index, StringComparer.Ordinal);
         _document = document;
         HasHierarchy = rows.Any(row => row.Property.Children.Count != 0);
         if (FocusedPath is { } focus && !IsVisible(focus))
@@ -64,7 +70,7 @@ public sealed class DocumentPropertyTree
     public void Clear()
     {
         _document = null;
-        _rows = Array.Empty<DocumentPropertyTreeRow>();
+        Rows = Array.Empty<DocumentPropertyTreeRow>();
         _byPath.Clear();
         _indices.Clear();
         _expanded.Clear();
@@ -84,7 +90,10 @@ public sealed class DocumentPropertyTree
     /// <summary>Reports current expansion for a current branch, never for a leaf or an obsolete path.</summary>
     /// <param name="path">The group-qualified ordinal occurrence.</param>
     /// <returns>Whether its children are expanded.</returns>
-    public bool IsExpanded(string path) => Find(path)?.Property.Children.Count > 0 && _expanded.Contains(path);
+    public bool IsExpanded(string path)
+    {
+        return Find(path)?.Property.Children.Count > 0 && _expanded.Contains(path);
+    }
 
     /// <summary>Changes one current branch and moves a hidden descendant focus back to its collapsing parent.</summary>
     /// <param name="path">The branch occurrence, independent of its display label.</param>
@@ -97,6 +106,7 @@ public sealed class DocumentPropertyTree
         {
             return false;
         }
+
         if (expanded)
         {
             _expanded.Add(path);
@@ -109,6 +119,7 @@ public sealed class DocumentPropertyTree
                 FocusedPath = path;
             }
         }
+
         return true;
     }
 
@@ -121,6 +132,7 @@ public sealed class DocumentPropertyTree
         {
             return false;
         }
+
         FocusedPath = path;
         return true;
     }
@@ -135,14 +147,17 @@ public sealed class DocumentPropertyTree
         {
             return false;
         }
+
         while (row.ParentPath is { } parent)
         {
             if (!_expanded.Contains(parent))
             {
                 return false;
             }
+
             row = _byPath[parent];
         }
+
         return true;
     }
 
@@ -156,11 +171,12 @@ public sealed class DocumentPropertyTree
         {
             yield break;
         }
+
         var first = _indices[path];
         var end = first + root.Property.RowCount;
         for (var index = first; index < end; index++)
         {
-            yield return _rows[index];
+            yield return Rows[index];
         }
     }
 
@@ -170,15 +186,17 @@ public sealed class DocumentPropertyTree
     {
         List<DocumentPropertyTreeRow> visible = [];
         var hiddenBelow = int.MaxValue;
-        foreach (var row in _rows)
+        foreach (var row in Rows)
         {
             if (row.Depth > hiddenBelow)
             {
                 continue;
             }
+
             visible.Add(row);
             hiddenBelow = IsExpanded(row.Path) ? int.MaxValue : row.Depth;
         }
+
         return visible.AsReadOnly();
     }
 
@@ -186,20 +204,24 @@ public sealed class DocumentPropertyTree
     /// <param name="rows">The document's bounded depth-first output.</param>
     /// <param name="roots">The immutable root collection for one group.</param>
     /// <param name="prefix">The invariant facts, properties or section ordinal prefix.</param>
-    private static void AddRoots(List<DocumentPropertyTreeRow> rows, IReadOnlyList<DocumentProperty> roots, string prefix)
+    private static void AddRoots(List<DocumentPropertyTreeRow> rows, IReadOnlyList<DocumentProperty> roots,
+        string prefix)
     {
         Stack<DocumentPropertyTreeRow> pending = new();
         for (var index = roots.Count - 1; index >= 0; index--)
         {
-            pending.Push(new DocumentPropertyTreeRow(roots[index], prefix + "." + index.ToString(CultureInfo.InvariantCulture), null, 0));
+            pending.Push(new DocumentPropertyTreeRow(roots[index],
+                prefix + "." + index.ToString(CultureInfo.InvariantCulture), null, 0));
         }
+
         while (pending.TryPop(out var row))
         {
             rows.Add(row);
             var children = row.Property.Children;
             for (var index = children.Count - 1; index >= 0; index--)
             {
-                pending.Push(new DocumentPropertyTreeRow(children[index], row.Path + "." + index.ToString(CultureInfo.InvariantCulture), row.Path, row.Depth + 1));
+                pending.Push(new DocumentPropertyTreeRow(children[index],
+                    row.Path + "." + index.ToString(CultureInfo.InvariantCulture), row.Path, row.Depth + 1));
             }
         }
     }

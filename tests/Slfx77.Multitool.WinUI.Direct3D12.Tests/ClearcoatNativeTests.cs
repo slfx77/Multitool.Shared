@@ -21,7 +21,9 @@ public sealed class ClearcoatNativeTests
             ClearcoatTexture = new SceneTextureBinding(0, 0)
                 { Transform = new SceneTextureTransform(new Vector2(2, -1), new Vector2(2, 3)) },
             ClearcoatRoughnessTexture = new SceneTextureBinding(0, 0)
-                { TextureCoordinateSet = 1, Transform = new SceneTextureTransform(new Vector2(-3, 4), new Vector2(-2, 1)) },
+            {
+                TextureCoordinateSet = 1, Transform = new SceneTextureTransform(new Vector2(-3, 4), new Vector2(-2, 1))
+            },
             ClearcoatNormalTexture = new SceneTextureBinding(0, 0)
             {
                 Transform = new SceneTextureTransform(new Vector2(7, -2), Vector2.One)
@@ -134,8 +136,11 @@ public sealed class ClearcoatNativeTests
         var multiply = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One,
             SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
-        var roles = new[] { SceneTextureLayerRole.Clearcoat, SceneTextureLayerRole.ClearcoatRoughness,
-            SceneTextureLayerRole.ClearcoatNormal };
+        var roles = new[]
+        {
+            SceneTextureLayerRole.Clearcoat, SceneTextureLayerRole.ClearcoatRoughness,
+            SceneTextureLayerRole.ClearcoatNormal
+        };
         var source = new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness,
             roles.Select(role => new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity,
                 multiply, multiply, Vector4.One, Vector4.One)),
@@ -143,9 +148,13 @@ public sealed class ClearcoatNativeTests
         var state = new SceneRenderState(new SceneBlendState(replace, replace, false),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
         var material = SceneMaterial.FromSource("coated", source, state);
-        NativeSceneMaterialAdmission.Validate(Document(material, Primitive(true)), 0, TestContext.Current.CancellationToken);
+        NativeSceneMaterialAdmission.Validate(Document(material, Primitive(true)), 0,
+            TestContext.Current.CancellationToken);
         for (var i = 0; i < roles.Length; i++)
+        {
             Assert.Equal(i, SceneAnimatedMaterialSource.ResolveLayer(material, binding, roles[i]));
+        }
+
         var mismatch = new SceneMaterial("mismatch", Vector4.One, unlit: false)
         {
             LightingModel = SceneLightingModel.MetallicRoughness, Source = source, RenderState = state,
@@ -156,25 +165,38 @@ public sealed class ClearcoatNativeTests
     }
 
     /// <summary>Creates a portable lit material without activating the coat implicitly.</summary>
-    private static SceneMaterial Material() => new("coat", Vector4.One, unlit: false)
-        { LightingModel = SceneLightingModel.MetallicRoughness };
+    private static SceneMaterial Material()
+    {
+        return new SceneMaterial("coat", Vector4.One, unlit: false)
+            { LightingModel = SceneLightingModel.MetallicRoughness };
+    }
 
     /// <summary>Creates a triangle with a distinct second UV domain and optional authored tangent basis.</summary>
     /// <param name="tangents">Whether the original vertices supply an authored basis.</param>
-    private static ScenePrimitive Primitive(bool tangents) => new("triangle",
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(.25f, .75f)),
-            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0,
-        tangents: tangents ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)) : null,
-        additionalTextureCoordinates: [new SceneTextureCoordinates(Enumerable.Repeat(new Vector2(2, 3), 3))]);
+    private static ScenePrimitive Primitive(bool tangents)
+    {
+        return new ScenePrimitive("triangle",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(.25f, .75f)),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], 0,
+            tangents: tangents ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)) : null,
+            additionalTextureCoordinates: [new SceneTextureCoordinates(Enumerable.Repeat(new Vector2(2, 3), 3))]);
+    }
 
     /// <summary>Builds a complete immutable scene; image bytes are not decoded by material admission.</summary>
     /// <param name="material">The exact source material to retain.</param>
     /// <param name="primitive">The complete source geometry and UV domains.</param>
-    private static ModelDocument Document(SceneMaterial material, ScenePrimitive primitive) => new("test", "coat",
-        [new SceneDefinition("scene", [0])], [new SceneNode("triangle", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [primitive])], [material],
-        [new SceneImage("pixel", Convert.FromBase64String(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=="))],
-        [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
+    private static ModelDocument Document(SceneMaterial material, ScenePrimitive primitive)
+    {
+        return new ModelDocument("test", "coat",
+            [new SceneDefinition("scene", [0])], [new SceneNode("triangle", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", [primitive])], [material],
+            [
+                new SceneImage("pixel", Convert.FromBase64String(
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=="))
+            ],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
+    }
 }

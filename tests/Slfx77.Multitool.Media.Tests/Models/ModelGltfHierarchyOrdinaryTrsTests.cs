@@ -58,15 +58,21 @@ public sealed class ModelGltfHierarchyOrdinaryTrsTests
             Check(pose.LocalMatrices.Span[0], proof.SourceLocal);
             Check(actual, Assert.Single(proof.DestinationFactors));
             for (var lane = 0; lane < 3; lane++)
+            {
                 Assert.InRange(Math.Abs((double)actual[3, lane] - pose.LocalMatrices.Span[0][3, lane]),
                     0, proof.MaximumLocalComponentError);
+            }
         }
+
         Assert.Collection(track.Times, static value => Assert.Equal(.125f, value),
             static value => Assert.Equal(.875f, value));
-        Assert.Equal(new float[] { 100, 200, 300, 100.125f, 199.75f, 300.0625f }, track.Values);
+        Assert.Equal(new[] { 100, 200, 300, 100.125f, 199.75f, 300.0625f }, track.Values);
     }
 
-    /// <summary>Different key domains, endpoint holds and quaternion signs retain complete local bounds without refitting keys.</summary>
+    /// <summary>
+    ///     Different key domains, endpoint holds and quaternion signs retain complete local bounds without refitting
+    ///     keys.
+    /// </summary>
     /// <param name="step">Uses held STEP values instead of moving LINEAR interpolation.</param>
     /// <param name="negativeLast">Stores the equivalent antipodal final quaternion without rewriting the source.</param>
     /// <param name="lastAngle">Selects the genuine sine branch or a near-collinear weighted branch.</param>
@@ -90,9 +96,12 @@ public sealed class ModelGltfHierarchyOrdinaryTrsTests
         [
             new(0, SceneTransformProperty.Translation, [.125f, .75f], [2, 3, 4, 2.25f, 2.75f, 4.125f], interpolation),
             new(0, SceneTransformProperty.Rotation, [.125f, .75f],
-                [firstRotation.X, firstRotation.Y, firstRotation.Z, firstRotation.W,
-                 lastRotation.X, lastRotation.Y, lastRotation.Z, lastRotation.W], interpolation),
-            new(0, SceneTransformProperty.Scale, [0, .5f, 1], [-1, 1.5f, .5f, -.75f, 1.25f, .625f, -1, 1.5f, .5f], interpolation)
+            [
+                firstRotation.X, firstRotation.Y, firstRotation.Z, firstRotation.W,
+                lastRotation.X, lastRotation.Y, lastRotation.Z, lastRotation.W
+            ], interpolation),
+            new(0, SceneTransformProperty.Scale, [0, .5f, 1], [-1, 1.5f, .5f, -.75f, 1.25f, .625f, -1, 1.5f, .5f],
+                interpolation)
         ];
         var clip = new SceneAnimation("ordinary", [], transformTracks: tracks, durationSeconds: 1);
         var written = ModelGltfTransformChannels.Lower(clip, token).ToArray();
@@ -120,17 +129,23 @@ public sealed class ModelGltfHierarchyOrdinaryTrsTests
             for (var row = 0; row < 4; row++)
             {
                 for (var column = 0; column < 4; column++)
+                {
                     Assert.InRange(Math.Abs((double)actual[row, column] - original[row, column]),
                         0, proof.MaximumLocalComponentError);
+                }
             }
         }
+
         Assert.Same(tracks[1], clip.TransformTracks[1]);
         Assert.Equal(firstRotation.X, tracks[1].Values[0]);
         Assert.Equal(lastRotation.W, tracks[1].Values[7]);
         Assert.Equal(rest, node.LocalTrs);
     }
 
-    /// <summary>Constant rotation compares its actual normalized output keys while keeping source values and authored duration.</summary>
+    /// <summary>
+    ///     Constant rotation compares its actual normalized output keys while keeping source values and authored
+    ///     duration.
+    /// </summary>
     [Fact]
     public void ConstantRotationKeepsOriginalPayloadAndNormalizedWrittenKeys()
     {
@@ -173,7 +188,7 @@ public sealed class ModelGltfHierarchyOrdinaryTrsTests
             for (var column = 0; column < 4; column++)
             {
                 var bound = envelope.Components[row * 4 + column];
-                Assert.InRange((double)actual[row, column], bound.Low, bound.High);
+                Assert.InRange(actual[row, column], bound.Low, bound.High);
             }
         }
     }

@@ -21,6 +21,7 @@ public sealed class ModelGltfAllLayerInstanceTests
     private static readonly float[] _secondMorph = [0.5f, 0.25f];
     private static readonly float[] _visibilityTimes = [0, 1, 2];
     private static readonly uint[] _visibilityValues = [1, 0, 1];
+
     private static readonly string[] _instanceCarriers =
     [
         "multitoolAffineTransforms", "multitoolGrannySrtSources", "multitoolMatrixSources",
@@ -35,12 +36,19 @@ public sealed class ModelGltfAllLayerInstanceTests
             TestContext.Current.CancellationToken);
         var unusedPng = PngExporter.Encode(new DecodedImage(1, 1, new byte[] { 199, 2, 7, 255 }),
             TestContext.Current.CancellationToken);
-        var source = Copy(Branches(), meshes: [new SceneMesh("used", [Triangle(0)]), new SceneMesh("unused", [Triangle(1)])],
-            materials: [new SceneMaterial("used", Vector4.One, new SceneTextureBinding(0, 0)),
-                new SceneMaterial("unused", Vector4.One, new SceneTextureBinding(1, 1))],
+        var source = Copy(Branches(),
+            meshes: [new SceneMesh("used", [Triangle(0)]), new SceneMesh("unused", [Triangle(1)])],
+            materials:
+            [
+                new SceneMaterial("used", Vector4.One, new SceneTextureBinding(0, 0)),
+                new SceneMaterial("unused", Vector4.One, new SceneTextureBinding(1, 1))
+            ],
             images: [new SceneImage("used", png), new SceneImage("unused", unusedPng)],
-            samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)]);
+            samplers:
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)
+            ]);
 
         var graph = await Export(source);
 
@@ -66,10 +74,15 @@ public sealed class ModelGltfAllLayerInstanceTests
     public async Task OwnMeshChoicePreservesTransformOnlyAncestor()
     {
         var source = Copy(Branches(), nodes:
-            [new SceneNode("root", new SceneTrs(new Vector3(3, 4, 5), Quaternion.Identity, Vector3.One), [1], 0),
-                new SceneNode("child", Matrix4x4.CreateTranslation(2, 0, 0), meshIndex: 0)],
-            layers: [new SceneLayerSet("A", "same", [0], true, "choice", "exclusive"),
-                new SceneLayerSet("B", "same", [1], false, "choice", "exclusive")]);
+            [
+                new SceneNode("root", new SceneTrs(new Vector3(3, 4, 5), Quaternion.Identity, Vector3.One), [1], 0),
+                new SceneNode("child", Matrix4x4.CreateTranslation(2, 0, 0), meshIndex: 0)
+            ],
+            layers:
+            [
+                new SceneLayerSet("A", "same", [0], true, "choice", "exclusive"),
+                new SceneLayerSet("B", "same", [1], false, "choice", "exclusive")
+            ]);
 
         var graph = await Export(source);
 
@@ -94,11 +107,18 @@ public sealed class ModelGltfAllLayerInstanceTests
     {
         var morph = new SceneMorphTarget("shape", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ]);
         var source = Copy(Branches(), meshes: [new SceneMesh("shared", [Triangle(morph: morph)])], animations:
-            [new SceneAnimation("duplicate", [new SceneMorphTrack(1, 1, _times, _firstMorph),
-                    new SceneMorphTrack(2, 1, _times, _secondMorph)],
-                transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, _times,
-                    [0, 0, 0, 2, 0, 0, 4, 0, 0, -2, 0, 0, 6, 0, 0, 0, 0, 0], SceneInterpolation.CubicSpline)],
-                durationSeconds: 2)]);
+        [
+            new SceneAnimation("duplicate", [
+                    new SceneMorphTrack(1, 1, _times, _firstMorph),
+                    new SceneMorphTrack(2, 1, _times, _secondMorph)
+                ],
+                transformTracks:
+                [
+                    new SceneTransformTrack(0, SceneTransformProperty.Translation, _times,
+                        [0, 0, 0, 2, 0, 0, 4, 0, 0, -2, 0, 0, 6, 0, 0, 0, 0, 0], SceneInterpolation.CubicSpline)
+                ],
+                durationSeconds: 2)
+        ]);
 
         var graph = await Export(source);
         var animation = Assert.Single(graph.LogicalAnimations);
@@ -133,18 +153,27 @@ public sealed class ModelGltfAllLayerInstanceTests
     public async Task VisibilityFansOutWithoutMultiplyingSharedMaterialChannels()
     {
         var source = Copy(Branches(), nodes:
-            [new SceneNode("root", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1, 2])
-                { Visible = false },
+            [
+                new SceneNode("root", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1, 2])
+                    { Visible = false },
                 new SceneNode("duplicate", Matrix4x4.CreateTranslation(2, 0, 0), meshIndex: 0),
-                new SceneNode("duplicate", Matrix4x4.CreateTranslation(-2, 0, 0), meshIndex: 0)],
+                new SceneNode("duplicate", Matrix4x4.CreateTranslation(-2, 0, 0), meshIndex: 0)
+            ],
             meshes: [new SceneMesh("shared", [Triangle(0)])],
-            materials: [new SceneMaterial("shared", new Vector4(0.125f, 0.25f, 0.375f, 0.5f),
-                alphaMode: SceneAlphaMode.Blend)], animations:
-            [new SceneAnimation("mixed", [], propertyTracks:
-                [new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
-                    new SceneCurve(1, _visibilityTimes, [1, 0, 1], SceneInterpolation.Step)),
+            materials:
+            [
+                new SceneMaterial("shared", new Vector4(0.125f, 0.25f, 0.375f, 0.5f),
+                    alphaMode: SceneAlphaMode.Blend)
+            ], animations:
+            [
+                new SceneAnimation("mixed", [], propertyTracks:
+                [
+                    new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                        new SceneCurve(1, _visibilityTimes, [1, 0, 1], SceneInterpolation.Step)),
                     new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0),
-                        new SceneCurve(1, _times, [0.25f, 0.75f]))])]);
+                        new SceneCurve(1, _times, [0.25f, 0.75f]))
+                ])
+            ]);
         var graph = await Export(source);
         Assert.Single(graph.LogicalAnimations);
         Assert.Single(graph.LogicalMaterials);
@@ -162,7 +191,8 @@ public sealed class ModelGltfAllLayerInstanceTests
             var root = Named(graph, scene, "root");
             Assert.True(root.TryGetVisibility(out var visible));
             Assert.False(visible);
-            var pointer = FormattableString.Invariant($"/nodes/{root.LogicalIndex}/extensions/KHR_node_visibility/visible");
+            var pointer =
+                FormattableString.Invariant($"/nodes/{root.LogicalIndex}/extensions/KHR_node_visibility/visible");
             var sampler = PointerSampler(clip, pointer);
             Assert.Equal("STEP", sampler["interpolation"]!.GetValue<string>());
             Assert.Equal(_visibilityTimes, graph.LogicalAccessors[sampler["input"]!.GetValue<int>()].AsScalarArray());
@@ -218,7 +248,10 @@ public sealed class ModelGltfAllLayerInstanceTests
         Assert.Contains("repeat a joint", error.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>Instanced affine helpers and Z-up unit conversion preserve the original world positions within the unchanged bound.</summary>
+    /// <summary>
+    ///     Instanced affine helpers and Z-up unit conversion preserve the original world positions within the unchanged
+    ///     bound.
+    /// </summary>
     [Fact]
     public async Task AffineAndCoordinateHelpersReachEverySceneChoice()
     {
@@ -226,9 +259,11 @@ public sealed class ModelGltfAllLayerInstanceTests
         var basis = new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.RightHanded,
             provenance: SceneValueProvenance.Authored);
         var source = Copy(Branches(), nodes:
-            [new SceneNode("root", shear, [1, 2]),
+            [
+                new SceneNode("root", shear, [1, 2]),
                 new SceneNode("duplicate", Matrix4x4.CreateTranslation(2, 0, 0), meshIndex: 0),
-                new SceneNode("duplicate", Matrix4x4.CreateTranslation(-2, 0, 0), meshIndex: 0)],
+                new SceneNode("duplicate", Matrix4x4.CreateTranslation(-2, 0, 0), meshIndex: 0)
+            ],
             units: new SceneUnits(0.25, SceneValueProvenance.Authored), basis: basis);
         var graph = await Export(source);
 
@@ -239,7 +274,8 @@ public sealed class ModelGltfAllLayerInstanceTests
             var local = Matrix4x4.CreateTranslation(scene == 2 ? -2 : 2, 0, 0);
             for (var vertex = 0; vertex < positions.Count; vertex++)
             {
-                var original = Vector3.Transform(source.Meshes[0].Primitives[0].Vertices[vertex].Position, local * shear);
+                var original = Vector3.Transform(source.Meshes[0].Primitives[0].Vertices[vertex].Position,
+                    local * shear);
                 var expected = new Vector3(original.X, original.Z, -original.Y) * 0.25f;
                 var actual = Vector3.Transform(positions[vertex], meshNode.WorldMatrix);
                 Assert.True(float.IsFinite(actual.X) && float.IsFinite(actual.Y) && float.IsFinite(actual.Z));
@@ -252,7 +288,8 @@ public sealed class ModelGltfAllLayerInstanceTests
     [Fact]
     public async Task SceneExpansionPreservesEmptyDefaultAndOriginalRootOrder()
     {
-        var source = Copy(Branches(), nodes: Branches().Nodes.Append(new SceneNode("base", Matrix4x4.Identity, meshIndex: 0)),
+        var source = Copy(Branches(),
+            nodes: Branches().Nodes.Append(new SceneNode("base", Matrix4x4.Identity, meshIndex: 0)),
             scenes: [new SceneDefinition("duplicate", [3, 0]), new SceneDefinition("duplicate", [])], defaultScene: 1);
         var graph = await Export(source);
 
@@ -276,7 +313,7 @@ public sealed class ModelGltfAllLayerInstanceTests
         var token = TestContext.Current.CancellationToken;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var writer = new ModelGlbWriter();
-        var options = AllOptions(overwrite: true);
+        var options = AllOptions(true);
         var environment = await writer.PreflightAsync(options.WriterOptions, token);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(Branches(), environment, options, token));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
@@ -301,7 +338,10 @@ public sealed class ModelGltfAllLayerInstanceTests
         }
     }
 
-    /// <summary>Oversized instance products and canceled public planning refuse without allocating a large source or mutating it.</summary>
+    /// <summary>
+    ///     Oversized instance products and canceled public planning refuse without allocating a large source or mutating
+    ///     it.
+    /// </summary>
     [Fact]
     public async Task FanoutBudgetAndPreCancellationPreserveSource()
     {
@@ -338,20 +378,26 @@ public sealed class ModelGltfAllLayerInstanceTests
         {
             var nodes = source.Nodes.ToArray();
             nodes[0] = new SceneNode(label, source.Nodes[0].LocalTrs!.Value, source.Nodes[0].Children);
-            source = Copy(source, nodes: nodes, layers: layers);
+            source = Copy(source, nodes, layers: layers);
         }
         else if (textDomain == "skin-name")
         {
             var skin = source.Skins[0];
-            source = Copy(source, skins: [new SceneSkin(label, skin.JointNodeIndices,
-                skin.InverseBindMatrices, skin.SkeletonRootNodeIndex, skin.ExtrasJson)], layers: layers);
+            source = Copy(source, skins:
+            [
+                new SceneSkin(label, skin.JointNodeIndices,
+                    skin.InverseBindMatrices, skin.SkeletonRootNodeIndex, skin.ExtrasJson)
+            ], layers: layers);
         }
         else
         {
             var scene = source.Scenes[0];
-            source = Copy(source, scenes: [new SceneDefinition(
-                textDomain == "scene-name" ? label : scene.Name, scene.RootNodeIndices,
-                textDomain == "scene-extras" ? "{\"payload\":\"" + label + "\"}" : null)], layers: layers);
+            source = Copy(source, scenes:
+            [
+                new SceneDefinition(
+                    textDomain == "scene-name" ? label : scene.Name, scene.RootNodeIndices,
+                    textDomain == "scene-extras" ? "{\"payload\":\"" + label + "\"}" : null)
+            ], layers: layers);
         }
 
         var original = Snapshot(source);
@@ -371,15 +417,20 @@ public sealed class ModelGltfAllLayerInstanceTests
     private static ModelDocument Branches()
     {
         return new ModelDocument("fixture", "shared roots", [new SceneDefinition("scene", [0])],
-            [new SceneNode("root", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1, 2]),
+            [
+                new SceneNode("root", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1, 2]),
                 new SceneNode("duplicate", Matrix4x4.CreateTranslation(2, 0, 0), meshIndex: 0),
-                new SceneNode("duplicate", Matrix4x4.CreateTranslation(-2, 0, 0), meshIndex: 0)],
+                new SceneNode("duplicate", Matrix4x4.CreateTranslation(-2, 0, 0), meshIndex: 0)
+            ],
             [new SceneMesh("shared", [Triangle()])], sourceIdentity: "fixture/shared-root-v1",
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored),
-            layerSets: [new SceneLayerSet("A", "same", [1], true, "choice", "exclusive"),
-                new SceneLayerSet("B", "same", [2], false, "choice", "exclusive")]);
+            layerSets:
+            [
+                new SceneLayerSet("A", "same", [1], true, "choice", "exclusive"),
+                new SceneLayerSet("B", "same", [2], false, "choice", "exclusive")
+            ]);
     }
 
     /// <summary>Builds cross-root skin dependencies whose palette order differs from source node order.</summary>
@@ -387,18 +438,26 @@ public sealed class ModelGltfAllLayerInstanceTests
     private static ModelDocument SkinnedBranches()
     {
         return Copy(Branches(), nodes:
-            [new SceneNode("skeleton", Matrix4x4.Identity, [1, 2]),
+            [
+                new SceneNode("skeleton", Matrix4x4.Identity, [1, 2]),
                 new SceneNode("joint A", Matrix4x4.CreateTranslation(1, 0, 0)) { Role = SceneNodeRole.Joint },
                 new SceneNode("joint B", Matrix4x4.CreateTranslation(2, 0, 0)) { Role = SceneNodeRole.Joint },
                 new SceneNode("root", Matrix4x4.Identity, [4, 5]),
                 new SceneNode("duplicate", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
-                new SceneNode("duplicate", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+                new SceneNode("duplicate", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
             meshes: [new SceneMesh("shared", [Triangle(influences: new SceneSkinInfluences(1, [1, 0, 1], [1, 1, 1]))])],
             scenes: [new SceneDefinition("scene", [0, 3])],
-            layers: [new SceneLayerSet("A", "same", [4], true, "choice", "exclusive"),
-                new SceneLayerSet("B", "same", [5], false, "choice", "exclusive")],
-            skins: [new SceneSkin("skin", [2, 1],
-                [Matrix4x4.CreateTranslation(-2, 0, 0), Matrix4x4.CreateTranslation(-1, 0, 0)], 0)]);
+            layers:
+            [
+                new SceneLayerSet("A", "same", [4], true, "choice", "exclusive"),
+                new SceneLayerSet("B", "same", [5], false, "choice", "exclusive")
+            ],
+            skins:
+            [
+                new SceneSkin("skin", [2, 1],
+                    [Matrix4x4.CreateTranslation(-2, 0, 0), Matrix4x4.CreateTranslation(-1, 0, 0)], 0)
+            ]);
     }
 
     /// <summary>Copies only explicitly replaced fixture fields while keeping the remaining immutable declarations.</summary>
@@ -424,7 +483,8 @@ public sealed class ModelGltfAllLayerInstanceTests
         SceneUnits? units = null, SceneSourceBasis? basis = null, int? defaultScene = null)
     {
         return new ModelDocument(source.SourceFormat, source.Name, scenes ?? source.Scenes, nodes ?? source.Nodes,
-            meshes ?? source.Meshes, materials ?? source.Materials, images ?? source.Images, samplers ?? source.Samplers,
+            meshes ?? source.Meshes, materials ?? source.Materials, images ?? source.Images,
+            samplers ?? source.Samplers,
             animations ?? source.Animations, defaultScene ?? source.DefaultSceneIndex, source.SourceIdentity,
             skins: skins ?? source.Skins, units: units ?? source.Units, sourceBasis: basis ?? source.SourceBasis,
             layerSets: layers ?? source.LayerSets);
@@ -439,9 +499,11 @@ public sealed class ModelGltfAllLayerInstanceTests
         SceneSkinInfluences? influences = null)
     {
         return new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
                 new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], material,
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], material,
             morphTargets: morph is null ? null : [morph], skinInfluences: influences);
     }
 
@@ -450,7 +512,8 @@ public sealed class ModelGltfAllLayerInstanceTests
     /// <returns>The public writer options.</returns>
     private static ModelConvertOptions AllOptions(bool overwrite = false)
     {
-        return new ModelConvertOptions(overwrite: overwrite, layers: new ModelLayerSelection(ModelLayerSelectionMode.All));
+        return new ModelConvertOptions(overwrite: overwrite,
+            layers: new ModelLayerSelection(ModelLayerSelectionMode.All));
     }
 
     /// <summary>Exports through the public writer and reopens the encoded file, checking the source remains byte-identical.</summary>
@@ -521,7 +584,8 @@ public sealed class ModelGltfAllLayerInstanceTests
                     if (node.Skin is { } skin)
                     {
                         Assert.InRange(skin.LogicalIndex, skinOffset, skinOffset + preparedSkins - 1);
-                        Assert.All(skin.Joints, joint => Assert.InRange(joint.LogicalIndex, offset, offset + preparedNodes - 1));
+                        Assert.All(skin.Joints,
+                            joint => Assert.InRange(joint.LogicalIndex, offset, offset + preparedNodes - 1));
                     }
                 }
             }

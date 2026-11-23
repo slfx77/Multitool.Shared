@@ -33,18 +33,33 @@ internal static class ModelGltfNormalCompanion
         token.ThrowIfCancellationRequested();
         packedLayer = null;
         channel = SceneTextureChannel.Alpha;
-        if (original.Source is not { } source) return null;
+        if (original.Source is not { } source)
+        {
+            return null;
+        }
+
         var summary = SceneMaterialSummary.Derive(original.Name, source, original.RenderState);
         var selected = -1;
         for (var index = 0; index < source.Layers.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (source.Layers[index].Role != SceneTextureLayerRole.Specular) continue;
-            if (selected >= 0) return summary;
+            if (source.Layers[index].Role != SceneTextureLayerRole.Specular)
+            {
+                continue;
+            }
+
+            if (selected >= 0)
+            {
+                return summary;
+            }
+
             selected = index;
         }
 
-        if (selected < 0 || source.Layers[selected].Swizzle.Alpha == SceneTextureChannel.Alpha) return summary;
+        if (selected < 0 || source.Layers[selected].Swizzle.Alpha == SceneTextureChannel.Alpha)
+        {
+            return summary;
+        }
 
         var layer = source.Layers[selected];
         var layers = source.Layers.ToArray();
@@ -54,7 +69,10 @@ internal static class ModelGltfNormalCompanion
         var feature = "layers/" + selected;
         if (candidate.Material.SpecularTexture != layer.Binding ||
             candidate.Issues.Any(issue => issue.Feature == feature))
+        {
             return summary;
+        }
+
         token.ThrowIfCancellationRequested();
         packedLayer = selected;
         channel = layer.Swizzle.Alpha;
@@ -84,6 +102,7 @@ internal static class ModelGltfNormalCompanion
             source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
             source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
             source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation,
-            source.TransmissionFactor, source.ClearcoatFactor, source.ClearcoatRoughnessFactor, source.ClearcoatNormalScale);
+            source.TransmissionFactor, source.ClearcoatFactor, source.ClearcoatRoughnessFactor,
+            source.ClearcoatNormalScale);
     }
 }

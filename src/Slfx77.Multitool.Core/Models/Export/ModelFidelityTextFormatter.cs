@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 
 namespace Slfx77.Multitool.Core.Models.Export;
@@ -28,16 +29,19 @@ internal static class ModelFidelityTextFormatter
                 $"{identity} | {row.FeatureId} | {row.Outcome?.ToString() ?? "pending"} | {row.ReasonCode} | {row.Description}",
                 cancellationToken);
             if (row.Bounds is { } bounds)
+            {
                 Line(destination, prefix + "bound",
                     $"{bounds.Domain} | observed {Number(bounds.ObservedError)} | maximum {Number(bounds.MaximumError)} {bounds.Unit}",
                     cancellationToken);
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Streams a complete escaped field using the caller's newline convention without flushing or truncating it.</summary>
-    /// <param name="destination">The borrowed output.</param><param name="key">The established field label.</param>
+    /// <param name="destination">The borrowed output.</param>
+    /// <param name="key">The established field label.</param>
     /// <param name="value">The original value, or null for an explicit question mark.</param>
     /// <param name="cancellationToken">Cancels before output and throughout long values.</param>
     internal static void Line(TextWriter destination, string key, string? value, CancellationToken cancellationToken)
@@ -52,6 +56,8 @@ internal static class ModelFidelityTextFormatter
     /// <summary>Preserves the inspection formatter's nullable invariant scalar representation.</summary>
     /// <param name="value">The original boxed scalar, or null for an unknown value.</param>
     /// <returns>The invariant scalar text or a question mark, without changing its precision policy.</returns>
-    private static string Number(object? value) =>
-        value is null ? "?" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "?";
+    private static string Number(object? value)
+    {
+        return value is null ? "?" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "?";
+    }
 }

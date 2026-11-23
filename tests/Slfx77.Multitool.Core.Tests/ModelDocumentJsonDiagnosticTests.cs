@@ -74,7 +74,10 @@ public sealed class ModelDocumentJsonDiagnosticTests
             ("uint128", "340282366920938463463374607431768211455"), ("nint", "-42"), ("nuint", "42")
         ];
         for (var index = 0; index < integers.Length; index++)
+        {
             Scalar(arguments[index + 4], integers[index].Tag, integers[index].Value);
+        }
+
         Scalar(arguments[16], "half", "NaN");
         Assert.Equal("7e35", arguments[16].GetProperty("bits").GetString());
         Scalar(arguments[17], "single", "NaN");
@@ -161,7 +164,10 @@ public sealed class ModelDocumentJsonDiagnosticTests
         Assert.Equal(value, argument.GetProperty("value").GetString());
     }
 
-    /// <summary>Asserts that an escaped text representation declares UTF-16LE and retains the exact base64-decoded code-unit bytes.</summary>
+    /// <summary>
+    ///     Asserts that an escaped text representation declares UTF-16LE and retains the exact base64-decoded code-unit
+    ///     bytes.
+    /// </summary>
     /// <param name="text">The serialized text object.</param>
     /// <param name="expected">The expected little-endian UTF-16 code units, including any unpaired surrogates.</param>
     private static void Utf16(JsonElement text, byte[] expected)

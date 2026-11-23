@@ -26,8 +26,12 @@ internal static class SceneSkinComposition
                 ? granny2.ComposeSkinMatrix(inverseBind, world, cancellationToken)
                 : inverseBind * world;
         }
+
         if (!SceneValidation.IsFiniteAffine(matrix))
+        {
             throw new ArithmeticException("A posed skin matrix is not finite and affine.");
+        }
+
         return matrix;
     }
 }

@@ -38,6 +38,20 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <summary>Gets the exclusively owned controller for same-assembly registered camera input.</summary>
     internal NativeSceneController CameraController { get; }
 
+    /// <summary>
+    ///     Gets the screen background frame counter this view hands to its scenes, or null until a host sets one; a scene
+    ///     with a screen background then draws its source's <see cref="IScreenBackgroundSource.FirstFrame" />.
+    /// </summary>
+    public long? BackgroundFrame => CameraController.BackgroundFrame;
+
+    /// <summary>Drains owned source/native work before the owning window destroys its native handle.</summary>
+    /// <returns>The shared active or successful shutdown, or an explicit attempt to release retained inputs after failure.</returns>
+    /// <remarks>Failure does not authorize releasing graphics prerequisites.</remarks>
+    public ValueTask DisposeAsync()
+    {
+        return CameraController.DisposeAsync();
+    }
+
     /// <summary>Identifies historical source-cleanup errors resolved by successful release of every exact claimed input.</summary>
     /// <param name="failure">The original typed cleanup error or aggregate containing only those errors.</param>
     /// <returns>True only after actual input release; unrelated, canceled or mixed errors remain unresolved.</returns>
@@ -47,14 +61,8 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     ///     and retire their native owners before releasing dependent sources. Original failures and tasks stay observable.
     /// </remarks>
     public static bool IsResolvedSourceCleanupFailure(Exception failure)
-        => NativeSceneInputRetirement.IsResolvedFailure(failure);
-
-    /// <summary>Drains owned source/native work before the owning window destroys its native handle.</summary>
-    /// <returns>The shared active or successful shutdown, or an explicit attempt to release retained inputs after failure.</returns>
-    /// <remarks>Failure does not authorize releasing graphics prerequisites.</remarks>
-    public ValueTask DisposeAsync()
     {
-        return CameraController.DisposeAsync();
+        return NativeSceneInputRetirement.IsResolvedFailure(failure);
     }
 
     /// <summary>Exposes the retained viewport as an accessible group while preserving native descendant peers.</summary>
@@ -277,7 +285,9 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <returns>The borrowed pending request, or null after cancellation or supersession.</returns>
     internal Task<NativeSceneRequest?> PrepareReplacementAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
         NativeScenePreparationOptions preparation, CancellationToken sourceCancellation = default)
-        => CameraController.PrepareReplacementAsync(acquire, preparation, sourceCancellation);
+    {
+        return CameraController.PrepareReplacementAsync(acquire, preparation, sourceCancellation);
+    }
 
     /// <summary>Promotes the exact prepared candidate and retires the previous viewport before native attachment.</summary>
     /// <param name="request">The candidate borrowed from this control's preparation task.</param>
@@ -285,12 +295,18 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <param name="limits">Independent native allocation limits.</param>
     /// <returns>Whether the candidate remained current through native attachment.</returns>
     internal Task<bool> CommitPreparedAsync(NativeSceneRequest request, NativeSceneAppearance appearance,
-        NativeSceneLimits limits) => CameraController.CommitPreparedAsync(request, appearance, limits);
+        NativeSceneLimits limits)
+    {
+        return CameraController.CommitPreparedAsync(request, appearance, limits);
+    }
 
     /// <summary>Drains an uncommitted candidate without clearing the current viewport.</summary>
     /// <param name="request">The borrowed candidate retained by the existing controller.</param>
     /// <returns>Complete source retirement, including any retained cleanup failure.</returns>
-    internal Task AbortPreparedAsync(NativeSceneRequest request) => CameraController.AbortPreparedAsync(request);
+    internal Task AbortPreparedAsync(NativeSceneRequest request)
+    {
+        return CameraController.AbortPreparedAsync(request);
+    }
 
     /// <summary>Clears the source and waits for native dependents and source retention to retire.</summary>
     /// <returns>The tracked clear operation, including any retained cleanup error.</returns>
@@ -313,12 +329,6 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     {
         CameraController.SetWireframe(wireframe);
     }
-
-    /// <summary>
-    ///     Gets the screen background frame counter this view hands to its scenes, or null until a host sets one; a scene
-    ///     with a screen background then draws its source's <see cref="IScreenBackgroundSource.FirstFrame" />.
-    /// </summary>
-    public long? BackgroundFrame => CameraController.BackgroundFrame;
 
     /// <summary>Sets the screen background frame counter of the shown scene and of every scene this view shows later.</summary>
     /// <param name="frame">The nonnegative counter, for example advanced at the source's frame rate while shown.</param>
@@ -427,7 +437,11 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
     /// <param name="args">Queued state notification after native work completes.</param>
     private void OnControllerStateChanged(object? sender, EventArgs args)
     {
-        if (StateChanged is not { } handlers) return;
+        if (StateChanged is not { } handlers)
+        {
+            return;
+        }
+
         foreach (EventHandler handler in handlers.GetInvocationList())
         {
             try

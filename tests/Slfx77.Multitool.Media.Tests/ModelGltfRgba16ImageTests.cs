@@ -53,8 +53,11 @@ public sealed class ModelGltfRgba16ImageTests
         Assert.Null(mips.Bounds);
         Assert.All(result.Fidelity, row => Assert.Equal(new SceneElementRef(SceneElementKind.Image, 5), row.Target));
         if (selection == "standard")
+        {
             Assert.Equal(ModelFidelityOutcome.Converted,
                 Assert.Single(result.Fidelity, row => row.FeatureId == "representation").Outcome);
+        }
+
         if (selection == "derived")
         {
             var derivation = Assert.Single(result.Fidelity, row => row.FeatureId == "derivation");
@@ -251,7 +254,10 @@ public sealed class ModelGltfRgba16ImageTests
         var temporary = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
         if (!string.Equals(Path.GetDirectoryName(resolved), temporary, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-model-dds16-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("Refusing to delete a directory outside this test's ownership.");
+        }
+
         Directory.Delete(resolved, true);
     }
 }

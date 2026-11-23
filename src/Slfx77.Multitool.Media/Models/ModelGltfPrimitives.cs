@@ -108,8 +108,13 @@ internal static class ModelGltfPrimitives
             ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex),
             ModelGltfMaterials.WritesUnitVertexColor(document, source.MaterialIndex), cancellationToken);
         var limitation = ModelGltfMaterials.ClearcoatBasisLimitation(document, source);
-        if (limitation is null) return plan;
-        var row = new ModelFidelityRow(primitiveTarget, "material/clearcoat-normal-basis", ModelFidelityOutcome.Degraded,
+        if (limitation is null)
+        {
+            return plan;
+        }
+
+        var row = new ModelFidelityRow(primitiveTarget, "material/clearcoat-normal-basis",
+            ModelFidelityOutcome.Degraded,
             "material.clearcoat-normal-basis-unsupported", limitation);
         return new ModelGltfPrimitivePlan([.. plan.Fidelity, row],
             plan.Limitation is null ? limitation : plan.Limitation + " " + limitation);
@@ -168,7 +173,9 @@ internal static class ModelGltfPrimitives
     /// <summary>
     ///     Composes color and geometry conversion with the consuming material's use of TANGENT and vertex alpha, matching
     ///     the rows of the document overload of
-    ///     <see cref="PlanDetailed(ModelDocument, ScenePrimitive, SceneElementRef, double, bool, SceneSkinLaneEvidence, CancellationToken)" />.
+    ///     <see
+    ///         cref="PlanDetailed(ModelDocument, ScenePrimitive, SceneElementRef, double, bool, SceneSkinLaneEvidence, CancellationToken)" />
+    ///     .
     /// </summary>
     /// <param name="document">The original document whose material the primitive's material index names.</param>
     /// <param name="source">The retained immutable source primitive.</param>
@@ -191,7 +198,10 @@ internal static class ModelGltfPrimitives
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
         if (ModelGltfMaterials.ClearcoatBasisLimitation(document, source) is { } limitation)
+        {
             throw new InvalidDataException(limitation);
+        }
+
         return ApplyCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
             ModelGltfMaterials.ReadsTangents(document, source.MaterialIndex),
             ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex),
@@ -227,9 +237,14 @@ internal static class ModelGltfPrimitives
 
         var colorRows = colors.Fidelity;
         if (unitColor && colors.IsSupported)
+        {
             colorRows = [.. colors.Fidelity, IgnoredColorRow(source, primitiveTarget, colors, cancellationToken)];
+        }
         else if (unitAlpha && colors.IsSupported)
+        {
             colorRows = [.. colors.Fidelity, UnitAlphaRow(source, primitiveTarget, colors, cancellationToken)];
+        }
+
         return new ModelGltfPrimitivePlan(Combine(geometry.Fidelity, colorRows, cancellationToken), limitation);
     }
 
@@ -254,14 +269,19 @@ internal static class ModelGltfPrimitives
         var colors = ModelGltfVertexColors.Apply(source, primitiveTarget.Index!.Value,
             primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
         if (!colors.IsSupported)
+        {
             throw new NotSupportedException(
                 $"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
+        }
+
         var geometry = ModelGltfGeometry.Apply(source, primitiveTarget, outputMetersPerUnit,
             colors.StorageFidelity, reverseWinding, signedLanes, tangentsRead, cancellationToken);
         var colorRows = colors.Fidelity;
         var replaceAlpha = false;
         if (unitColor)
+        {
             colorRows = [.. colors.Fidelity, IgnoredColorRow(source, primitiveTarget, colors, cancellationToken)];
+        }
         else if (unitAlpha)
         {
             var alphaRow = UnitAlphaRow(source, primitiveTarget, colors, cancellationToken);
@@ -270,10 +290,17 @@ internal static class ModelGltfPrimitives
         }
 
         var fidelity = Combine(geometry.Fidelity, colorRows, cancellationToken);
-        if (colors.Colors is null && !replaceAlpha && !unitColor) return new ModelGltfPrimitiveResult(geometry.Primitive, fidelity);
+        if (colors.Colors is null && !replaceAlpha && !unitColor)
+        {
+            return new ModelGltfPrimitiveResult(geometry.Primitive, fidelity);
+        }
+
         var lowered = geometry.Primitive;
         if (colors.Colors is not null && colors.Colors.Count != lowered.Vertices.Count)
+        {
             throw new InvalidDataException("Geometry and primary colors disagree about the retained vertex domain.");
+        }
+
         var result = new ScenePrimitive(lowered.Name,
             ReplaceColors(lowered.Vertices, colors.Colors, replaceAlpha, unitColor, cancellationToken),
             lowered.Indices, lowered.MaterialIndex, colors.ColorEncoding, lowered.MorphTargets, lowered.ExtrasJson,
@@ -298,8 +325,15 @@ internal static class ModelGltfPrimitives
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
         if (target.Kind != SceneElementKind.Primitive)
+        {
             throw new ArgumentException("Primitive composition requires an exact primitive target.", nameof(target));
-        if (!double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
+        if (!double.IsFinite(scale) || scale <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -322,7 +356,10 @@ internal static class ModelGltfPrimitives
     /// <param name="target">Its exact primitive identity.</param>
     /// <param name="colors">The supported color admission, selecting the primary stream or the legacy vertex colors.</param>
     /// <param name="cancellationToken">Cancels at bounded vertex intervals.</param>
-    /// <returns>Exact when every such alpha is already one; otherwise Dropped, naming the replaced count and largest difference.</returns>
+    /// <returns>
+    ///     Exact when every such alpha is already one; otherwise Dropped, naming the replaced count and largest
+    ///     difference.
+    /// </returns>
     /// <remarks>
     ///     glTF multiplies COLOR_0 alpha into base-color alpha, which Mask and Blend use as coverage. A source that
     ///     declares vertex alpha not to be opacity draws without it, so writing one keeps the drawn coverage and color; the
@@ -335,12 +372,19 @@ internal static class ModelGltfPrimitives
         double largest = 0;
         for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
         {
-            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((vertex & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var alpha = colors.SourceAttributeIndex is null
                 ? source.Vertices[vertex].Color.W
                 : Math.Clamp(ModelGltfVertexColors.ReadSourceColor(source, vertex).W, 0f, 1f);
 #pragma warning disable S1244 // Any stored alpha other than exact one is replaced and must be counted as dropped.
-            if (alpha == 1) continue;
+            if (alpha == 1)
+            {
+                continue;
+            }
 #pragma warning restore S1244
             replaced++;
             largest = Math.Max(largest, Math.Abs(1d - alpha));
@@ -369,11 +413,19 @@ internal static class ModelGltfPrimitives
         double largest = 0;
         for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
         {
-            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((vertex & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var color = colors.SourceAttributeIndex is null
                 ? source.Vertices[vertex].Color
                 : ModelGltfVertexColors.ReadSourceColor(source, vertex);
-            if (color == Vector4.One) continue;
+            if (color == Vector4.One)
+            {
+                continue;
+            }
+
             replaced++;
             largest = Math.Max(largest, Math.Max(Math.Max(Math.Abs(1d - color.X), Math.Abs(1d - color.Y)),
                 Math.Max(Math.Abs(1d - color.Z), Math.Abs(1d - color.W))));
@@ -400,7 +452,10 @@ internal static class ModelGltfPrimitives
         {
             cancellationToken.ThrowIfCancellationRequested();
             var color = colors?[index] ?? vertices[index].Color;
-            yield return vertices[index] with { Color = unitColor ? Vector4.One : unitAlpha ? color with { W = 1 } : color };
+            yield return vertices[index] with
+            {
+                Color = unitColor ? Vector4.One : unitAlpha ? color with { W = 1 } : color
+            };
         }
     }
 }

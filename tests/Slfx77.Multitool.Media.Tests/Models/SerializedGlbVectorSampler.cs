@@ -11,13 +11,22 @@ internal static class SerializedGlbVectorSampler
     /// <param name="keys">Complete accessor-backed keys in their original strictly increasing time order.</param>
     /// <param name="time">The destination time to inspect, including endpoint holds.</param>
     /// <returns>The duration-scaled Hermite vector, using double arithmetic before the final Float32 result.</returns>
-    internal static Vector3 SampleCubic((float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys,
+    internal static Vector3 SampleCubic(
+        (float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys,
         float time)
     {
-        if (time <= keys[0].Key) return keys[0].Value.Value;
+        if (time <= keys[0].Key)
+        {
+            return keys[0].Value.Value;
+        }
+
         for (var index = 1; index < keys.Length; index++)
         {
-            if (time > keys[index].Key) continue;
+            if (time > keys[index].Key)
+            {
+                continue;
+            }
+
             var previous = keys[index - 1];
             var next = keys[index];
             var duration = (double)next.Key - previous.Key;

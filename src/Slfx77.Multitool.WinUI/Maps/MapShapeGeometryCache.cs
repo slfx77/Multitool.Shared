@@ -69,7 +69,11 @@ internal sealed class MapShapeGeometryCache : IDisposable
     /// <summary>Releases every cached geometry and forgets every planned layer.</summary>
     public void Dispose()
     {
-        foreach (var layer in _layers.Values) Release(layer);
+        foreach (var layer in _layers.Values)
+        {
+            Release(layer);
+        }
+
         _layers.Clear();
         _bounds.Clear();
     }
@@ -92,7 +96,11 @@ internal sealed class MapShapeGeometryCache : IDisposable
     internal void Draw(CanvasDevice device, CanvasDrawingSession drawing, IReadOnlyList<MapShape> shapes,
         MapViewportState view, MapRectangle extent, CancellationToken token)
     {
-        if (shapes.Count == 0) return;
+        if (shapes.Count == 0)
+        {
+            return;
+        }
+
         var layer = GetLayer(shapes, token);
         var key = new RealizationKey(device, view.Scale, drawing.Dpi / 96d);
         var settled = Holds(layer.LastKey, key);
@@ -112,11 +120,18 @@ internal sealed class MapShapeGeometryCache : IDisposable
             token.ThrowIfCancellationRequested();
             if (layer.Batches[run] is { } batches)
             {
-                foreach (var batch in batches) DrawBatch(pass, batch);
+                foreach (var batch in batches)
+                {
+                    DrawBatch(pass, batch);
+                }
+
                 continue;
             }
 
-            for (var index = runs[run].Start; index < runs[run].End; index++) DrawShape(pass, index);
+            for (var index = runs[run].Start; index < runs[run].End; index++)
+            {
+                DrawShape(pass, index);
+            }
         }
     }
 
@@ -136,8 +151,12 @@ internal sealed class MapShapeGeometryCache : IDisposable
     {
         pass.Token.ThrowIfCancellationRequested();
         var view = pass.View;
-        if (!Reaches(batch.Extent, (double)batch.StrokeWidth * MapShapeBatchPlan.StrokeReachWidths, pass.Visible,
-                view.Scale)) return;
+        if (!Reaches(batch.Extent, batch.StrokeWidth * MapShapeBatchPlan.StrokeReachWidths, pass.Visible,
+                view.Scale))
+        {
+            return;
+        }
+
         if (pass.Key is { } key && GetRealization(pass.Device, pass.Shapes, batch, key, pass.Token) is { } realized)
         {
             var offset = new Vector2(
@@ -147,12 +166,22 @@ internal sealed class MapShapeGeometryCache : IDisposable
             pass.Drawing.Transform = Matrix3x2.CreateTranslation(offset);
             pass.Drawing.DrawGeometry(realized, batch.Color, batch.StrokeWidth);
             pass.Drawing.Transform = previous;
-            if (batch.Kind == MapShapeBatchPlan.RunKind.Merged) _mergedDraws++;
-            else _separateDraws++;
+            if (batch.Kind == MapShapeBatchPlan.RunKind.Merged)
+            {
+                _mergedDraws++;
+            }
+            else
+            {
+                _separateDraws++;
+            }
+
             return;
         }
 
-        foreach (var index in batch.Shapes) DrawShape(pass, index);
+        foreach (var index in batch.Shapes)
+        {
+            DrawShape(pass, index);
+        }
     }
 
     /// <summary>Culls and draws one shape through the per-frame path.</summary>
@@ -162,7 +191,11 @@ internal sealed class MapShapeGeometryCache : IDisposable
     {
         pass.Token.ThrowIfCancellationRequested();
         var shape = pass.Shapes[index];
-        if (!IsShapeVisible(shape, pass.Visible, pass.View.Scale, pass.Token)) return;
+        if (!IsShapeVisible(shape, pass.Visible, pass.View.Scale, pass.Token))
+        {
+            return;
+        }
+
         DrawPerFrame(pass.Device, pass.Drawing, shape, pass.View, pass.Token);
         _perFrameDraws++;
     }
@@ -177,13 +210,20 @@ internal sealed class MapShapeGeometryCache : IDisposable
     private CanvasGeometry? GetRealization(CanvasDevice device, IReadOnlyList<MapShape> shapes, Batch batch,
         RealizationKey key, CancellationToken token)
     {
-        if (batch.Realization is { } held) return held;
+        if (batch.Realization is { } held)
+        {
+            return held;
+        }
+
         var pixelsPerUnit = key.Scale * key.PixelsPerDip;
         var strokePixels = batch.StrokeWidth * key.PixelsPerDip;
         if (_realizations >= MaximumRealizations || _realizedSegments + batch.SegmentCount > MaximumRealizedSegments ||
             !MapShapeBatchPlan.FitsRealization(batch.Extent.HalfWidth, batch.Extent.HalfHeight, pixelsPerUnit,
                 strokePixels))
+        {
             return null;
+        }
+
         var realization = Realize(device, shapes, batch, key.Scale, token);
         batch.Realization = realization;
         _realizations++;
@@ -215,7 +255,11 @@ internal sealed class MapShapeGeometryCache : IDisposable
             builder.BeginFigure(Local(points[0].X, originX, dipsPerUnit), Local(points[0].Y, originY, dipsPerUnit));
             for (var point = 1; point < points.Count; point++)
             {
-                if ((point & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((point & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 builder.AddLine(Local(points[point].X, originX, dipsPerUnit),
                     Local(points[point].Y, originY, dipsPerUnit));
             }
@@ -243,10 +287,18 @@ internal sealed class MapShapeGeometryCache : IDisposable
     {
         foreach (var batches in layer.Batches)
         {
-            if (batches is null) continue;
+            if (batches is null)
+            {
+                continue;
+            }
+
             foreach (var batch in batches)
             {
-                if (batch.Realization is not { } realization) continue;
+                if (batch.Realization is not { } realization)
+                {
+                    continue;
+                }
+
                 realization.Dispose();
                 batch.Realization = null;
                 _realizations--;
@@ -263,13 +315,24 @@ internal sealed class MapShapeGeometryCache : IDisposable
     /// <returns>The layer's cached geometry state.</returns>
     private LayerGeometry GetLayer(IReadOnlyList<MapShape> shapes, CancellationToken token)
     {
-        if (_layers.TryGetValue(shapes, out var existing)) return existing;
+        if (_layers.TryGetValue(shapes, out var existing))
+        {
+            return existing;
+        }
+
         var styles = new MapShapeBatchPlan.ShapeStyle[shapes.Count];
-        for (var index = 0; index < styles.Length; index++) styles[index] = Style(shapes[index]);
+        for (var index = 0; index < styles.Length; index++)
+        {
+            styles[index] = Style(shapes[index]);
+        }
+
         var plan = MapShapeBatchPlan.Create(styles);
         var batches = new Batch[]?[plan.Runs.Count];
         for (var run = 0; run < batches.Length; run++)
+        {
             batches[run] = CreateBatches(shapes, plan, plan.Runs[run], styles, token);
+        }
+
         var layer = new LayerGeometry(plan, batches);
         _layers.Add(shapes, layer);
         return layer;
@@ -285,21 +348,34 @@ internal sealed class MapShapeGeometryCache : IDisposable
     private Batch[]? CreateBatches(IReadOnlyList<MapShape> shapes, MapShapeBatchPlan plan,
         MapShapeBatchPlan.Run run, MapShapeBatchPlan.ShapeStyle[] styles, CancellationToken token)
     {
-        if (run.Kind == MapShapeBatchPlan.RunKind.PerFrame) return null;
+        if (run.Kind == MapShapeBatchPlan.RunKind.PerFrame)
+        {
+            return null;
+        }
+
         var role = run.Kind == MapShapeBatchPlan.RunKind.Merged
             ? MapShapeBatchPlan.ShapeRole.Merged
             : MapShapeBatchPlan.ShapeRole.Separate;
         var members = new List<int>(run.Count);
         for (var index = run.Start; index < run.End; index++)
         {
-            if (plan.Roles[index] == role) members.Add(index);
+            if (plan.Roles[index] == role)
+            {
+                members.Add(index);
+            }
         }
 
         if (run.Kind == MapShapeBatchPlan.RunKind.Merged)
+        {
             return [CreateBatch(shapes, run.Kind, members.ToArray(), styles[members[0]], token)];
+        }
+
         var batches = new Batch[members.Count];
         for (var member = 0; member < batches.Length; member++)
+        {
             batches[member] = CreateBatch(shapes, run.Kind, [members[member]], styles[members[member]], token);
+        }
+
         return batches;
     }
 
@@ -368,16 +444,28 @@ internal sealed class MapShapeGeometryCache : IDisposable
                 Math.Abs(last.X - first.X), Math.Abs(last.Y - first.Y));
             if (shape.Kind == MapShapeKind.Rectangle)
             {
-                if (shape.Fill is { } fill) drawing.FillRectangle(rect, ToColor(fill));
-                if (width > 0) drawing.DrawRectangle(rect, stroke, width);
+                if (shape.Fill is { } fill)
+                {
+                    drawing.FillRectangle(rect, ToColor(fill));
+                }
+
+                if (width > 0)
+                {
+                    drawing.DrawRectangle(rect, stroke, width);
+                }
             }
             else
             {
                 var center = new Vector2((float)(rect.X + rect.Width / 2), (float)(rect.Y + rect.Height / 2));
                 if (shape.Fill is { } fill)
+                {
                     drawing.FillEllipse(center, (float)rect.Width / 2, (float)rect.Height / 2, ToColor(fill));
+                }
+
                 if (width > 0)
+                {
                     drawing.DrawEllipse(center, (float)rect.Width / 2, (float)rect.Height / 2, stroke, width);
+                }
             }
 
             return;
@@ -388,15 +476,26 @@ internal sealed class MapShapeGeometryCache : IDisposable
         builder.BeginFigure((float)start.X, (float)start.Y);
         for (var index = 1; index < shape.Points.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var point = view.ToScreen(shape.Points[index]);
             builder.AddLine((float)point.X, (float)point.Y);
         }
 
         builder.EndFigure(shape.Kind == MapShapeKind.Polygon ? CanvasFigureLoop.Closed : CanvasFigureLoop.Open);
         using var geometry = CanvasGeometry.CreatePath(builder);
-        if (shape.Fill is { } polygonFill) drawing.FillGeometry(geometry, ToColor(polygonFill));
-        if (width > 0) drawing.DrawGeometry(geometry, stroke, width);
+        if (shape.Fill is { } polygonFill)
+        {
+            drawing.FillGeometry(geometry, ToColor(polygonFill));
+        }
+
+        if (width > 0)
+        {
+            drawing.DrawGeometry(geometry, stroke, width);
+        }
     }
 
     /// <summary>Rejects offscreen shapes before allocating native geometry, from cached immutable point extents.</summary>
@@ -409,8 +508,12 @@ internal sealed class MapShapeGeometryCache : IDisposable
     private bool IsShapeVisible(MapShape shape, MapRectangle viewport, double scale, CancellationToken token)
     {
         var hasStroke = shape.StrokeWidth > 0 && shape.Stroke.W > 0;
-        if (!hasStroke && shape.Fill is not { W: > 0 }) return false;
-        var reach = hasStroke ? (double)shape.StrokeWidth * MapShapeBatchPlan.StrokeReachWidths : 0;
+        if (!hasStroke && shape.Fill is not { W: > 0 })
+        {
+            return false;
+        }
+
+        var reach = hasStroke ? shape.StrokeWidth * MapShapeBatchPlan.StrokeReachWidths : 0;
         return Reaches(Bounds(shape, token), reach, viewport, scale);
     }
 
@@ -433,12 +536,20 @@ internal sealed class MapShapeGeometryCache : IDisposable
     /// <returns>The extent in map units.</returns>
     private Extent Bounds(MapShape shape, CancellationToken token)
     {
-        if (_bounds.TryGetValue(shape, out var bounds)) return bounds;
+        if (_bounds.TryGetValue(shape, out var bounds))
+        {
+            return bounds;
+        }
+
         var first = shape.Points[0];
         var (minX, minY, maxX, maxY) = (first.X, first.Y, first.X, first.Y);
         for (var index = 1; index < shape.Points.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var point = shape.Points[index];
             minX = Math.Min(minX, point.X);
             minY = Math.Min(minY, point.Y);

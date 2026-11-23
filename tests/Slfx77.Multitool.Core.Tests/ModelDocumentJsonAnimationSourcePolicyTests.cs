@@ -48,8 +48,15 @@ public sealed class ModelDocumentJsonAnimationSourcePolicyTests
             policy.GetProperty("evidence").GetProperty("codeUnits").GetBytesFromBase64());
         var actualRoot = policy.GetProperty("accumulationRoot");
         Assert.Equal(" components\r\n ", actualRoot.GetProperty("sourceName").GetString());
-        if (resolved) Assert.Equal(1, actualRoot.GetProperty("nodeIndex").GetInt32());
-        else Assert.Equal(JsonValueKind.Null, actualRoot.GetProperty("nodeIndex").ValueKind);
+        if (resolved)
+        {
+            Assert.Equal(1, actualRoot.GetProperty("nodeIndex").GetInt32());
+        }
+        else
+        {
+            Assert.Equal(JsonValueKind.Null, actualRoot.GetProperty("nodeIndex").ValueKind);
+        }
+
         Assert.Equal("root evidence", actualRoot.GetProperty("evidence").GetString());
         Assert.Equal(3,
             animation.GetProperty("morphTracks")[0].GetProperty("sourcePolicy").GetProperty("priority").GetInt32());

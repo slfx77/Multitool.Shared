@@ -56,7 +56,10 @@ public sealed class AudioWaveformCacheRequest
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(preparedPath);
         if (!Path.IsPathFullyQualified(preparedPath))
+        {
             throw new ArgumentException("Prepared waveform input requires an absolute path.", nameof(preparedPath));
+        }
+
         return new AudioWaveformCacheRequest(directory, decoderRecipe,
             token => HashPreparedFileAsync(preparedPath, token), options);
     }
@@ -99,7 +102,10 @@ public sealed class AudioWaveformCacheRequest
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(preparedPath);
         if (!Path.IsPathFullyQualified(preparedPath))
+        {
             throw new ArgumentException("Prepared waveform input requires an absolute path.", nameof(preparedPath));
+        }
+
         var track = AudioWaveformPreparedMediaIdentity.Create(selectedAudio, description, sourceReference);
         return new AudioWaveformCacheRequest(directory, decoderRecipe,
             token => HashPreparedMediaFileAsync(preparedPath, track, additionalInputIdentity, token), options);
@@ -158,8 +164,11 @@ public sealed class AudioWaveformCacheRequest
     {
         AudioWaveformCacheKey? additional = null;
         if (additionalInput is not null)
+        {
             additional = await additionalInput(token).ConfigureAwait(false) ??
                          throw new NotSupportedException("The complete waveform dependency identity is unavailable.");
+        }
+
         token.ThrowIfCancellationRequested();
         var content = await HashPreparedFileAsync(path, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
@@ -170,7 +179,10 @@ public sealed class AudioWaveformCacheRequest
             writer.Write(content.Digest);
             writer.Write(track.Digest);
             writer.Write(additional is not null);
-            if (additional is not null) writer.Write(additional.Digest);
+            if (additional is not null)
+            {
+                writer.Write(additional.Digest);
+            }
         }
 
         return new AudioWaveformCacheKey(bytes.ToArray());

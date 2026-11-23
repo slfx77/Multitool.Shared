@@ -24,9 +24,15 @@ public readonly record struct CameraWalkerStep
         ArgumentNullException.ThrowIfNull(state);
         CameraMath.RequireFinite(facing, nameof(facing));
         if (facing == Vector3.Zero)
+        {
             throw new ArgumentOutOfRangeException(nameof(facing), "A walker facing must be nonzero.");
+        }
+
         if (!float.IsFinite(elapsedSeconds) || elapsedSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
+        }
+
         State = state;
         Facing = facing;
         ElapsedSeconds = elapsedSeconds;

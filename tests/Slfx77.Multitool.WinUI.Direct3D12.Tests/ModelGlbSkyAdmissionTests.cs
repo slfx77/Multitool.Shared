@@ -23,7 +23,10 @@ public sealed class ModelGlbSkyAdmissionTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-glb-sky-admission-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("Refusing to remove a directory outside this sky test's ownership.");
+        }
+
         Directory.Delete(resolved, true);
     }
 
@@ -99,7 +102,11 @@ public sealed class ModelGlbSkyAdmissionTests : IDisposable
         Assert.Equal(SceneAlphaMode.Additive, material.AlphaMode);
         Assert.Equal(vertices, source.Meshes[0].Primitives[0].Vertices);
         Assert.Equal(sourceNodes.Length, source.Nodes.Count);
-        for (var index = 0; index < sourceNodes.Length; index++) Assert.Same(sourceNodes[index], source.Nodes[index]);
+        for (var index = 0; index < sourceNodes.Length; index++)
+        {
+            Assert.Same(sourceNodes[index], source.Nodes[index]);
+        }
+
         Assert.Equal(isSky, source.Nodes[inherited ? 1 : 0].Presentation?.IsSky == true);
     }
 

@@ -24,8 +24,8 @@ namespace Slfx77.Multitool.Core.Lifetime;
 public sealed class ByteArenaAllocator
 {
     private readonly int _alignment;
-    private readonly List<List<ByteArenaFreeSpan>> _blocks = [];
     private readonly List<long> _blockSizes = [];
+    private readonly List<List<ByteArenaFreeSpan>> _blocks = [];
     private readonly Dictionary<(int Block, long Offset), ulong> _liveAllocations = [];
     private readonly int _threadId = Environment.CurrentManagedThreadId;
     private long _allocatedBytes;
@@ -43,11 +43,16 @@ public sealed class ByteArenaAllocator
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(blockSize);
         if (alignment <= 0 || (alignment & (alignment - 1)) != 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(alignment), "Alignment must be a positive power of two.");
+        }
+
         _alignment = alignment;
         BlockSize = blockSize & ~((long)alignment - 1);
         if (BlockSize == 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(blockSize), "The block size is smaller than its alignment.");
+        }
     }
 
     /// <summary>Gets or sets additional free-list overlap diagnostics; exact ownership validation is always enabled.</summary>
@@ -95,9 +100,11 @@ public sealed class ByteArenaAllocator
     /// <exception cref="ArgumentOutOfRangeException">The requested size is not positive.</exception>
     /// <exception cref="OverflowException">The aligned request would exceed Int64.</exception>
     /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    /// <remarks>The result remains valid only until the next mutation. This query takes O(B + F + 1) time
-    /// for B historical block slots and F free spans, including visits to full blocks. It allocates no storage
-    /// and changes no slots, counters, peaks or identities.</remarks>
+    /// <remarks>
+    ///     The result remains valid only until the next mutation. This query takes O(B + F + 1) time
+    ///     for B historical block slots and F free spans, including visits to full blocks. It allocates no storage
+    ///     and changes no slots, counters, peaks or identities.
+    /// </remarks>
     public (int BlockIndex, long BlockSize) PlanAllocation(long size)
     {
         VerifyAccess();
@@ -115,8 +122,10 @@ public sealed class ByteArenaAllocator
     /// <exception cref="ArgumentOutOfRangeException">The requested size is not positive.</exception>
     /// <exception cref="OverflowException">Alignment, total live bytes, metadata counts or allocation identities overflow.</exception>
     /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    /// <remarks>Equal-size spans prefer the earliest block and then its earliest offset. Rejected arithmetic
-    /// requests do not change counters, blocks, free spans or allocation identities.</remarks>
+    /// <remarks>
+    ///     Equal-size spans prefer the earliest block and then its earliest offset. Rejected arithmetic
+    ///     requests do not change counters, blocks, free spans or allocation identities.
+    /// </remarks>
     public ByteArenaAllocation Allocate(long size)
     {
         VerifyAccess();
@@ -138,6 +147,7 @@ public sealed class ByteArenaAllocator
             blockIndex = _blocks.Count;
             spanIndex = 0;
         }
+
         _liveAllocations.EnsureCapacity(allocationCount);
         var spans = appendedSpans ?? _blocks[blockIndex];
         var offset = spans[spanIndex].Offset;
@@ -148,6 +158,7 @@ public sealed class ByteArenaAllocator
             _blocks.Add(spans);
             _blockSizes.Add(newBlockSize);
         }
+
         TakeFromSpan(spans, spanIndex, alignedSize);
         _lastAllocationId = allocationId;
         Volatile.Write(ref _allocatedBytes, allocatedBytes);
@@ -160,36 +171,60 @@ public sealed class ByteArenaAllocator
     /// <summary>Returns one exact live range and coalesces its immediately adjacent free spans.</summary>
     /// <param name="allocation">Unmodified token issued by this allocator, after all users have retired.</param>
     /// <exception cref="ArgumentException">The token is default or belongs to another allocator.</exception>
-    /// <exception cref="InvalidOperationException">The range was already returned or recycled, diagnostics detect
-    /// overlapping free spans, or access is outside the creating thread.</exception>
-    /// <remarks>Invalid ownership is rejected without mutation regardless of StrictValidation. This method does
-    /// not establish GPU completion and does not release native backing.</remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     The range was already returned or recycled, diagnostics detect
+    ///     overlapping free spans, or access is outside the creating thread.
+    /// </exception>
+    /// <remarks>
+    ///     Invalid ownership is rejected without mutation regardless of StrictValidation. This method does
+    ///     not establish GPU completion and does not release native backing.
+    /// </remarks>
     public void Free(ByteArenaAllocation allocation)
     {
         VerifyAccess();
         ValidateOwner(allocation);
         var key = (allocation.BlockIndex, allocation.Offset);
         if (!_liveAllocations.TryGetValue(key, out var liveId) || liveId != allocation.AllocationId)
+        {
             throw new InvalidOperationException("The exact byte-arena allocation is no longer live.");
+        }
+
         var spans = _blocks[allocation.BlockIndex];
         var index = FindInsertionIndex(spans, allocation.Offset);
         var end = checked(allocation.Offset + allocation.AlignedSize);
         var allocatedBytes = checked(_allocatedBytes - allocation.AlignedSize);
-        if (_strictValidation) ValidateFreeSpans(spans, allocation.Offset, end);
+        if (_strictValidation)
+        {
+            ValidateFreeSpans(spans, allocation.Offset, end);
+        }
+
         var mergeLeft = index > 0 && checked(spans[index - 1].Offset + spans[index - 1].Length) == allocation.Offset;
         var mergeRight = index < spans.Count && spans[index].Offset == end;
         var mergedStart = mergeLeft ? spans[index - 1].Offset : allocation.Offset;
         var mergedEnd = mergeRight ? checked(spans[index].Offset + spans[index].Length) : end;
         var merged = new ByteArenaFreeSpan(mergedStart, checked(mergedEnd - mergedStart));
-        if (!mergeLeft && !mergeRight) spans.EnsureCapacity(checked(spans.Count + 1));
+        if (!mergeLeft && !mergeRight)
+        {
+            spans.EnsureCapacity(checked(spans.Count + 1));
+        }
 
         if (mergeLeft)
         {
             spans[index - 1] = merged;
-            if (mergeRight) spans.RemoveAt(index);
+            if (mergeRight)
+            {
+                spans.RemoveAt(index);
+            }
         }
-        else if (mergeRight) spans[index] = merged;
-        else spans.Insert(index, merged);
+        else if (mergeRight)
+        {
+            spans[index] = merged;
+        }
+        else
+        {
+            spans.Insert(index, merged);
+        }
+
         _liveAllocations.Remove(key);
         Volatile.Write(ref _allocatedBytes, allocatedBytes);
         Volatile.Write(ref _allocationCount, _liveAllocations.Count);
@@ -203,10 +238,17 @@ public sealed class ByteArenaAllocator
     public ByteArenaLiveness QueryLiveness(in ByteArenaAllocation allocation)
     {
         VerifyAccess();
-        if (allocation == default) return ByteArenaLiveness.Untracked;
+        if (allocation == default)
+        {
+            return ByteArenaLiveness.Untracked;
+        }
+
         ValidateOwner(allocation);
         if (!_liveAllocations.TryGetValue((allocation.BlockIndex, allocation.Offset), out var liveId))
+        {
             return ByteArenaLiveness.NotLive;
+        }
+
         return liveId == allocation.AllocationId ? ByteArenaLiveness.Live : ByteArenaLiveness.Recycled;
     }
 
@@ -220,7 +262,11 @@ public sealed class ByteArenaAllocator
         VerifyAccess();
         ValidateBlockIndex(blockIndex);
         long total = 0;
-        foreach (var span in _blocks[blockIndex]) total = checked(total + span.Length);
+        foreach (var span in _blocks[blockIndex])
+        {
+            total = checked(total + span.Length);
+        }
+
         return total;
     }
 
@@ -232,7 +278,11 @@ public sealed class ByteArenaAllocator
     public bool IsBlockEmpty(int blockIndex)
     {
         VerifyAccess();
-        if ((uint)blockIndex >= (uint)_blocks.Count) return false;
+        if ((uint)blockIndex >= (uint)_blocks.Count)
+        {
+            return false;
+        }
+
         var spans = _blocks[blockIndex];
         return spans.Count == 1 && spans[0].Offset == 0 && spans[0].Length == _blockSizes[blockIndex];
     }
@@ -245,18 +295,25 @@ public sealed class ByteArenaAllocator
     {
         blockIndex = -1;
         spanIndex = -1;
-        long bestLength = long.MaxValue;
+        var bestLength = long.MaxValue;
         for (var block = 0; block < _blocks.Count; block++)
         {
             var spans = _blocks[block];
             for (var span = 0; span < spans.Count; span++)
             {
                 var length = spans[span].Length;
-                if (length < alignedSize || (blockIndex >= 0 && length >= bestLength)) continue;
+                if (length < alignedSize || (blockIndex >= 0 && length >= bestLength))
+                {
+                    continue;
+                }
+
                 blockIndex = block;
                 spanIndex = span;
                 bestLength = length;
-                if (length == alignedSize) return;
+                if (length == alignedSize)
+                {
+                    return;
+                }
             }
         }
     }
@@ -268,8 +325,14 @@ public sealed class ByteArenaAllocator
     private static void TakeFromSpan(List<ByteArenaFreeSpan> spans, int index, long alignedSize)
     {
         var span = spans[index];
-        if (span.Length == alignedSize) spans.RemoveAt(index);
-        else spans[index] = new ByteArenaFreeSpan(span.Offset + alignedSize, span.Length - alignedSize);
+        if (span.Length == alignedSize)
+        {
+            spans.RemoveAt(index);
+        }
+        else
+        {
+            spans[index] = new ByteArenaFreeSpan(span.Offset + alignedSize, span.Length - alignedSize);
+        }
     }
 
     /// <summary>Finds the first free interval starting at or after an allocation's offset.</summary>
@@ -283,9 +346,16 @@ public sealed class ByteArenaAllocator
         while (first < end)
         {
             var middle = first + (end - first) / 2;
-            if (spans[middle].Offset < offset) first = middle + 1;
-            else end = middle;
+            if (spans[middle].Offset < offset)
+            {
+                first = middle + 1;
+            }
+            else
+            {
+                end = middle;
+            }
         }
+
         return first;
     }
 
@@ -297,15 +367,22 @@ public sealed class ByteArenaAllocator
     private static void ValidateFreeSpans(List<ByteArenaFreeSpan> spans, long start, long end)
     {
         foreach (var span in spans)
+        {
             if (start < checked(span.Offset + span.Length) && span.Offset < end)
+            {
                 throw new InvalidOperationException("The byte-arena range overlaps an existing free interval.");
+            }
+        }
     }
 
     /// <summary>Rounds a positive byte count up without permitting signed wraparound.</summary>
     /// <param name="value">Positive request already validated by Allocate.</param>
     /// <returns>The least alignment multiple at least as large as the request.</returns>
     /// <exception cref="OverflowException">The aligned range would exceed Int64.</exception>
-    private long AlignUp(long value) => checked(value + (_alignment - 1)) & ~((long)_alignment - 1);
+    private long AlignUp(long value)
+    {
+        return checked(value + (_alignment - 1)) & ~((long)_alignment - 1);
+    }
 
     /// <summary>Rejects default and foreign allocation tokens before touching the live map.</summary>
     /// <param name="allocation">Incoming immutable allocation token.</param>
@@ -313,8 +390,10 @@ public sealed class ByteArenaAllocator
     private void ValidateOwner(in ByteArenaAllocation allocation)
     {
         if (!allocation.BelongsTo(this))
+        {
             throw new ArgumentException("The byte-arena allocation belongs to another allocator or is default.",
                 nameof(allocation));
+        }
     }
 
     /// <summary>Rejects indexes outside the stable block table.</summary>
@@ -323,7 +402,9 @@ public sealed class ByteArenaAllocator
     private void ValidateBlockIndex(int blockIndex)
     {
         if ((uint)blockIndex >= (uint)_blocks.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(blockIndex));
+        }
     }
 
     /// <summary>Prevents concurrent mutation and liveness inspection from outside the creating thread.</summary>
@@ -331,6 +412,8 @@ public sealed class ByteArenaAllocator
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Byte-arena ownership is restricted to its creating thread.");
+        }
     }
 }

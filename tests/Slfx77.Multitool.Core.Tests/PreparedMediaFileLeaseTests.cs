@@ -39,9 +39,17 @@ public sealed class PreparedMediaFileLeaseTests
     {
         await using var prepared = await PreparedMediaFile.CreateAsync(new byte[] { 9 }, ".wav",
             TestContext.Current.CancellationToken);
-        await using (var first = prepared.AcquireLease()) await first.DisposeAsync();
+        await using (var first = prepared.AcquireLease())
+        {
+            await first.DisposeAsync();
+        }
+
         Assert.True(File.Exists(prepared.FilePath));
-        await using (var second = prepared.AcquireLease()) await second.DisposeAsync();
+        await using (var second = prepared.AcquireLease())
+        {
+            await second.DisposeAsync();
+        }
+
         Assert.True(File.Exists(prepared.FilePath));
         await prepared.DisposeAsync();
         Assert.False(File.Exists(prepared.FilePath));
@@ -68,13 +76,24 @@ public sealed class PreparedMediaFileLeaseTests
             Assert.True(Directory.Exists(directory));
             Assert.Throws<ObjectDisposedException>(() => prepared.AcquireLease());
             File.Delete(blocker);
-            if (retryThroughOwner) await prepared.DisposeAsync();
-            else await lease.DisposeAsync();
+            if (retryThroughOwner)
+            {
+                await prepared.DisposeAsync();
+            }
+            else
+            {
+                await lease.DisposeAsync();
+            }
+
             Assert.False(Directory.Exists(directory));
         }
         finally
         {
-            if (File.Exists(blocker)) File.Delete(blocker);
+            if (File.Exists(blocker))
+            {
+                File.Delete(blocker);
+            }
+
             await lease.DisposeAsync();
             await prepared.DisposeAsync();
         }

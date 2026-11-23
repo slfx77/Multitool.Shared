@@ -35,7 +35,8 @@ public sealed class ModelGltfWrittenHierarchyReuseTests
         {
             Assert.Same(first[0].DestinationFactors[factor], motion[0].DestinationFactors[factor]);
             Assert.Same(first[0].DestinationFactors[factor], ordinaryAgain[0].DestinationFactors[factor]);
-            Assert.Equal(fresh[0].DestinationFactors[factor].Components, motion[0].DestinationFactors[factor].Components);
+            Assert.Equal(fresh[0].DestinationFactors[factor].Components,
+                motion[0].DestinationFactors[factor].Components);
         }
 
         // A public consumer distinguishes fresh motion wrappers from a cached ordinary result.
@@ -71,7 +72,8 @@ public sealed class ModelGltfWrittenHierarchyReuseTests
             Assert.NotSame(first[0].DestinationFactors[factor], next[0].DestinationFactors[factor]);
             Assert.Same(next[0].DestinationFactors[factor], repeated[0].DestinationFactors[factor]);
             Assert.NotSame(first[0].DestinationFactors[factor], returned[0].DestinationFactors[factor]);
-            Assert.Equal(first[0].DestinationFactors[factor].Components, returned[0].DestinationFactors[factor].Components);
+            Assert.Equal(first[0].DestinationFactors[factor].Components,
+                returned[0].DestinationFactors[factor].Components);
             Assert.Equal(fresh[0].DestinationFactors[factor].Components, next[0].DestinationFactors[factor].Components);
         }
     }
@@ -99,7 +101,8 @@ public sealed class ModelGltfWrittenHierarchyReuseTests
         Assert.NotSame(original[0].DestinationFactors[0], candidate[0].DestinationFactors[0]);
         Assert.NotSame(original[0].DestinationFactors[0], clip[0].DestinationFactors[0]);
         Assert.NotSame(original[0].DestinationFactors[0], converted[0].DestinationFactors[0]);
-        Assert.NotEqual(original[0].DestinationFactors[0].Components[12], candidate[0].DestinationFactors[0].Components[12]);
+        Assert.NotEqual(original[0].DestinationFactors[0].Components[12],
+            candidate[0].DestinationFactors[0].Components[12]);
         Assert.NotEqual(original[0].DestinationFactors[0].Components[12], clip[0].DestinationFactors[0].Components[12]);
         Assert.Equal(original[0].DestinationFactors[0].Components, converted[0].DestinationFactors[0].Components);
     }
@@ -127,15 +130,24 @@ public sealed class ModelGltfWrittenHierarchyReuseTests
     private static ModelDocument Written(float distance)
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+
         // <summary>Creates one clip whose child translation distinguishes its immutable candidate.</summary>
         // <param name="move">The final X translation for the child; the helper scale is shared.</param>
         // <returns>Two ordinary keyed channels with privately owned values.</returns>
-        SceneAnimation Clip(float move) => new("same", [], transformTracks:
-            [new SceneTransformTrack(0, SceneTransformProperty.Translation, Times, [0, 0, 0, move, 0, 0]),
-                new SceneTransformTrack(1, SceneTransformProperty.Scale, Times, [1, 1, 1, 2, 1, 1])]);
+        SceneAnimation Clip(float move)
+        {
+            return new SceneAnimation("same", [], transformTracks:
+            [
+                new SceneTransformTrack(0, SceneTransformProperty.Translation, Times, [0, 0, 0, move, 0, 0]),
+                new SceneTransformTrack(1, SceneTransformProperty.Scale, Times, [1, 1, 1, 2, 1, 1])
+            ]);
+        }
+
         return new ModelDocument("fixture", "written reuse", [new SceneDefinition("scene", [2])],
-            [new SceneNode("child", identity), new SceneNode("helper", identity, [0]),
-                new SceneNode("coordinates", Matrix4x4.CreateScale(2), [1])], [], animations: [Clip(distance), Clip(-distance)]);
+        [
+            new SceneNode("child", identity), new SceneNode("helper", identity, [0]),
+            new SceneNode("coordinates", Matrix4x4.CreateScale(2), [1])
+        ], [], animations: [Clip(distance), Clip(-distance)]);
     }
 
     /// <summary>Creates an independent output owner with the exact fixture's matrix coordinate root.</summary>

@@ -19,7 +19,9 @@ public static class SceneBSplineTimeline
     {
         ArgumentNullException.ThrowIfNull(curve);
         if (!float.IsFinite(curve.StartSeconds) || !(curve.StopSeconds > curve.StartSeconds))
+        {
             throw new NotSupportedException("A spline timeline requires a finite increasing domain.");
+        }
     }
 
     /// <summary>Returns one rounded source boundary without accumulating successive interval additions.</summary>
@@ -48,7 +50,11 @@ public static class SceneBSplineTimeline
     public static bool IsExact(SceneBSplineCurve curve, float time, int numerator, int denominator)
     {
         RequireBoundary(curve, numerator, denominator);
-        if (!float.IsFinite(time)) throw new ArgumentOutOfRangeException(nameof(time));
+        if (!float.IsFinite(time))
+        {
+            throw new ArgumentOutOfRangeException(nameof(time));
+        }
+
         return Difference(curve, time, numerator, denominator).IsZero;
     }
 
@@ -62,7 +68,11 @@ public static class SceneBSplineTimeline
     public static double ErrorBound(SceneBSplineCurve curve, int numerator, int denominator)
     {
         var difference = Difference(curve, Time(curve, numerator, denominator), numerator, denominator);
-        if (difference.IsZero) return 0;
+        if (difference.IsZero)
+        {
+            return 0;
+        }
+
         // BigInteger-to-double, division and final scaling each receive an outward step. The integer
         // difference, rather than a subtraction of rounded knot calculations, is the exact numerator.
         var magnitude = Math.BitIncrement((double)BigInteger.Abs(difference));
@@ -77,7 +87,10 @@ public static class SceneBSplineTimeline
     {
         ArgumentNullException.ThrowIfNull(curve);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(denominator);
-        if (numerator < 0 || numerator > denominator) throw new ArgumentOutOfRangeException(nameof(numerator));
+        if (numerator < 0 || numerator > denominator)
+        {
+            throw new ArgumentOutOfRangeException(nameof(numerator));
+        }
     }
 
     /// <summary>Forms the exact signed error numerator in units of the smallest positive Float32 value.</summary>

@@ -19,20 +19,30 @@ internal static class BcUnormChannelBlock
         if (palette[0] > palette[1])
         {
             for (var index = 1; index <= 6; index++)
+            {
                 palette[index + 1] = (byte)(((7 - index) * palette[0] + index * palette[1]) / 7);
+            }
         }
         else
         {
             for (var index = 1; index <= 4; index++)
+            {
                 palette[index + 1] = (byte)(((5 - index) * palette[0] + index * palette[1]) / 5);
+            }
+
             palette[6] = 0;
             palette[7] = byte.MaxValue;
         }
 
         ulong indices = 0;
         for (var index = 0; index < 6; index++)
+        {
             indices |= (ulong)block[index + 2] << (index * 8);
+        }
+
         for (var pixel = 0; pixel < 16; pixel++)
+        {
             values[pixel] = palette[(int)((indices >> (pixel * 3)) & 7)];
+        }
     }
 }

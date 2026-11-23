@@ -51,7 +51,8 @@ public static class ScreenBackgroundClock
         if (rate <= 0)
         {
             throw new ArgumentException(
-                $"The screen background source {source.GetType().FullName} does not advance with time.", nameof(source));
+                $"The screen background source {source.GetType().FullName} does not advance with time.",
+                nameof(source));
         }
 
         return TimeSpan.FromSeconds(1 / rate);

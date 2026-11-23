@@ -15,9 +15,9 @@ internal sealed class PreparedScene : IAsyncDisposable
     private readonly SceneSampleEvaluator _evaluator;
     private readonly NativeSceneInput _input;
     private readonly SceneTexturePixels _pixels;
-    private readonly SceneSampleWorkspace _samples;
-    private readonly bool _previewBoundsMeasured;
     private readonly Bounds3? _previewBounds;
+    private readonly bool _previewBoundsMeasured;
+    private readonly SceneSampleWorkspace _samples;
     private int _disposed;
 
     /// <summary>Retains a claimed source only after its complete CPU preparation succeeded.</summary>
@@ -70,18 +70,6 @@ internal sealed class PreparedScene : IAsyncDisposable
         }
     }
 
-    /// <summary>Returns the immutable rest bounds already measured by staged CPU preparation.</summary>
-    /// <returns>Rest framing bounds, or null when no indexed non-sky geometry was frameable.</returns>
-    /// <exception cref="InvalidOperationException">This preparation did not request rest framing.</exception>
-    /// <exception cref="ObjectDisposedException">Source retirement has started.</exception>
-    internal Bounds3? GetPreviewBounds()
-    {
-        VerifyAlive();
-        if (!_previewBoundsMeasured)
-            throw new InvalidOperationException("This native scene preparation did not request preview bounds.");
-        return _previewBounds;
-    }
-
     /// <summary>Gets the evaluator borrowed by the controller until this result retires.</summary>
     internal SceneSampleEvaluator Evaluator
     {
@@ -130,6 +118,21 @@ internal sealed class PreparedScene : IAsyncDisposable
         return _input.ReleaseAsync();
     }
 
+    /// <summary>Returns the immutable rest bounds already measured by staged CPU preparation.</summary>
+    /// <returns>Rest framing bounds, or null when no indexed non-sky geometry was frameable.</returns>
+    /// <exception cref="InvalidOperationException">This preparation did not request rest framing.</exception>
+    /// <exception cref="ObjectDisposedException">Source retirement has started.</exception>
+    internal Bounds3? GetPreviewBounds()
+    {
+        VerifyAlive();
+        if (!_previewBoundsMeasured)
+        {
+            throw new InvalidOperationException("This native scene preparation did not request preview bounds.");
+        }
+
+        return _previewBounds;
+    }
+
     /// <summary>Acquires and claims one input, prepares both sample pairs, samples rest and admits actual PNG pixels.</summary>
     /// <param name="acquire">Invoked source factory; acquire/read/normalize and transfer a fresh input inside this callback.</param>
     /// <param name="options">Explicit CPU/image budgets and normal condition policy.</param>
@@ -153,7 +156,9 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// </remarks>
     internal static Task<PreparedScene> CreateAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
         NativeScenePreparationOptions options, CancellationToken cancellationToken)
-        => CreateAsync(acquire, options, false, cancellationToken);
+    {
+        return CreateAsync(acquire, options, false, cancellationToken);
+    }
 
     /// <summary>Optionally measures rest framing on the existing CPU worker before image decoding or native ownership.</summary>
     /// <param name="acquire">Creates one newly owned input only when invoked.</param>
@@ -175,15 +180,21 @@ internal sealed class PreparedScene : IAsyncDisposable
         try
         {
             input = await acquire(cancellationToken).ConfigureAwait(false);
-            if (input is null) throw new InvalidOperationException("The native scene factory returned no owned input.");
+            if (input is null)
+            {
+                throw new InvalidOperationException("The native scene factory returned no owned input.");
+            }
+
             input.Claim();
             claimed = true;
             cancellationToken.ThrowIfCancellationRequested();
-            var prepared = await Task.Run(() => PrepareSamples(input, options, measurePreviewBounds, cancellationToken), cancellationToken)
+            var prepared = await Task.Run(() => PrepareSamples(input, options, measurePreviewBounds, cancellationToken),
+                    cancellationToken)
                 .ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             var pixels = await SceneTexturePixels.PrepareAsync(prepared.Samples.Pose,
-                options.MaximumEncodedImageBytes, options.MaximumPixelBytes, options.DisplayFiltering, input.ApplicationTextures, cancellationToken).ConfigureAwait(false);
+                options.MaximumEncodedImageBytes, options.MaximumPixelBytes, options.DisplayFiltering,
+                input.ApplicationTextures, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             return new PreparedScene(input, prepared.Evaluator, prepared.Samples, pixels,
                 measurePreviewBounds, prepared.PreviewBounds);
@@ -194,8 +205,14 @@ internal sealed class PreparedScene : IAsyncDisposable
             {
                 try
                 {
-                    if (claimed) await input.ReleaseAsync().ConfigureAwait(false);
-                    else await input.DisposeAsync().ConfigureAwait(false);
+                    if (claimed)
+                    {
+                        await input.ReleaseAsync().ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        await input.DisposeAsync().ConfigureAwait(false);
+                    }
                 }
                 catch (Exception cleanupFailure)
                 {
@@ -213,19 +230,25 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <param name="measurePreviewBounds">Whether this worker must also measure the exact published rest sample.</param>
     /// <param name="cancellationToken">Cancellation observed by each existing CPU preparation/evaluation stage.</param>
     /// <returns>The evaluator and complete rest sample; partial managed allocations do not escape.</returns>
-    private static (SceneSampleEvaluator Evaluator, SceneSampleWorkspace Samples, Bounds3? PreviewBounds) PrepareSamples(
-        NativeSceneInput input, NativeScenePreparationOptions options, bool measurePreviewBounds,
-        CancellationToken cancellationToken)
+    private static (SceneSampleEvaluator Evaluator, SceneSampleWorkspace Samples, Bounds3? PreviewBounds)
+        PrepareSamples(
+            NativeSceneInput input, NativeScenePreparationOptions options, bool measurePreviewBounds,
+            CancellationToken cancellationToken)
     {
         try
         {
-            if (measurePreviewBounds) SceneValidation.RequirePreparedMaterials(input.Document, cancellationToken);
+            if (measurePreviewBounds)
+            {
+                SceneValidation.RequirePreparedMaterials(input.Document, cancellationToken);
+            }
+
             NativeSceneMaterialAdmission.Validate(input.Document, input.SceneIndex, cancellationToken);
             NativeSceneAnimationAdmission.Validate(input.Document, cancellationToken);
             var evaluator = input.CreateSampleEvaluator(options.MinimumReciprocalCondition, true, cancellationToken);
             var samples = evaluator.CreateWorkspace(input.SceneIndex, options.MaximumSampleBytes, cancellationToken);
             evaluator.EvaluateRest(samples, cancellationToken);
-            NativeSceneColorPolicy.ValidateMaterials(input.ColorDomain, samples.Pose, input.DrawSchedule, cancellationToken);
+            NativeSceneColorPolicy.ValidateMaterials(input.ColorDomain, samples.Pose, input.DrawSchedule,
+                cancellationToken);
             input.DisplayBlends?.ValidatePose(samples.Pose, input.ColorDomain, input.DrawSchedule, cancellationToken);
             Bounds3? previewBounds = null;
             if (measurePreviewBounds)
@@ -236,7 +259,10 @@ internal sealed class PreparedScene : IAsyncDisposable
             }
             // Typed declarations retain their existing pre-decoder check for explicit-camera capture and replacement.
             else if (input.Document.Nodes.Any(static node => node.Billboard is not null))
+            {
                 _ = ScenePresentationWorkspace.CreateForPose(samples.Pose, cancellationToken);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             return (evaluator, samples, previewBounds);
         }

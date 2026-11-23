@@ -48,7 +48,11 @@ internal sealed class NativeSceneInspectionState
     /// <returns>Whether publicly observable inspection state changed.</returns>
     internal bool SetSource(NativeSceneRequest? request)
     {
-        if (ReferenceEquals(_request, request)) return false;
+        if (ReferenceEquals(_request, request))
+        {
+            return false;
+        }
+
         var changed = _selection.Domain is not null;
         _selection.Bind(null);
         EvidenceClick = null;
@@ -76,14 +80,25 @@ internal sealed class NativeSceneInspectionState
     internal void EnsureProvider(NativeSceneRequest request, ScenePoseWorkspace pose,
         CancellationToken cancellationToken)
     {
-        if (!ReferenceEquals(_request, request)) throw new OperationCanceledException("The inspection source changed.");
+        if (!ReferenceEquals(_request, request))
+        {
+            throw new OperationCanceledException("The inspection source changed.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (_provider is not null) return;
+        if (_provider is not null)
+        {
+            return;
+        }
+
         var provider = new SceneTriangleInspectionProvider(_sourceIdentity, request.Identity, pose, _limits,
             cancellationToken);
         ScenePresentationWorkspace? presentation = null;
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
+        {
             presentation = ScenePresentationWorkspace.CreateForPose(pose, cancellationToken);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _selection.Bind(provider.Domain);
         _provider = provider;
@@ -102,7 +117,10 @@ internal sealed class NativeSceneInspectionState
     {
         EnsureProvider(request, pose, cancellationToken);
         if (_presentation is null)
+        {
             return ScenePlanMapPresentation.Create(_provider!, pose, coordinates, cancellationToken);
+        }
+
         _presentation.Update(pose, camera, cancellationToken);
         return ScenePlanMapPresentation.Create(_provider!, pose, coordinates, _presentation, cancellationToken);
     }
@@ -122,10 +140,16 @@ internal sealed class NativeSceneInspectionState
         cancellationToken.ThrowIfCancellationRequested();
         if (!ReferenceEquals(_request, request) || !ReferenceEquals(_selection.Domain, selected.Domain) ||
             !ReferenceEquals(_selection.SelectedTarget, selected.SelectedTarget))
+        {
             throw new OperationCanceledException("The inspection source or selection changed.", cancellationToken);
+        }
+
         if (_provider is null || selected.SelectedTarget is null || selected.SelectedNodeIndex is not { } node ||
             _provider.GetNodeIndex(selected.SelectedTarget) != node)
+        {
             throw new InvalidOperationException("Framing requires a selected placement in the current source.");
+        }
+
         _presentation?.Update(pose, frame, cancellationToken);
         return SceneSelectionFraming.Frame(pose, node, _presentation, camera, frame.AspectRatio, cancellationToken);
     }
@@ -139,7 +163,11 @@ internal sealed class NativeSceneInspectionState
     {
         if (!ReferenceEquals(_request, request) || request.Token.IsCancellationRequested ||
             !ReferenceEquals(domain, _selection.Domain) ||
-            (target is not null && !ReferenceEquals(target.Domain, domain))) return false;
+            (target is not null && !ReferenceEquals(target.Domain, domain)))
+        {
+            return false;
+        }
+
         _selection.Select(target);
         EvidenceClick = null;
         return true;
@@ -162,7 +190,11 @@ internal sealed class NativeSceneInspectionState
     {
         EnsureProvider(request, pose, cancellationToken);
         _presentation?.Update(pose, camera, cancellationToken);
-        if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
+        if (pose.Version != poseVersion)
+        {
+            throw new OperationCanceledException("The inspection sample changed.");
+        }
+
         var provider = _provider!;
         var location = new SceneInspectionLocation(position, width, height,
             request.Playback!.Appearance.PreferredAspectRatio);
@@ -173,7 +205,11 @@ internal sealed class NativeSceneInspectionState
         var results = SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, camera,
             location, _limits.MaximumResults, playback.UsesRasterInspectionDepth, playback.GetInspectionDrawOrder(),
             cancellationToken);
-        if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
+        if (pose.Version != poseVersion)
+        {
+            throw new OperationCanceledException("The inspection sample changed.");
+        }
+
         return results;
     }
 
@@ -189,7 +225,11 @@ internal sealed class NativeSceneInspectionState
         var query = _selection.BeginQuery();
         EvidenceClick = null;
         var applied = _selection.TryApply(query, results, missBehavior, cancellationToken);
-        if (applied) EvidenceClick = click;
+        if (applied)
+        {
+            EvidenceClick = click;
+        }
+
         return applied;
     }
 

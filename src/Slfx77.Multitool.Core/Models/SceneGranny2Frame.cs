@@ -5,12 +5,16 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains a qualified Granny 2 local frame with its matrix dispatch components and operation precision.</summary>
-/// <remarks>The transform remains in scene row-vector convention without decomposition or additional normalization.
-/// The default struct is invalid. Public composite construction and native world composition remain distinct operations.</remarks>
+/// <remarks>
+///     The transform remains in scene row-vector convention without decomposition or additional normalization.
+///     The default struct is invalid. Public composite construction and native world composition remain distinct
+///     operations.
+/// </remarks>
 public readonly record struct SceneGranny2Frame
 {
     private const SceneGranny2TransformComponents KnownComponents = SceneGranny2TransformComponents.Translation |
-        SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear;
+                                                                    SceneGranny2TransformComponents.Rotation |
+                                                                    SceneGranny2TransformComponents.ScaleShear;
 
     /// <summary>Retains a finite frame and explicit qualified Granny 2 matrix policy.</summary>
     /// <param name="transform">The complete finite frame, including raw quaternion amplitude and signed scale/shear.</param>
@@ -22,8 +26,16 @@ public readonly record struct SceneGranny2Frame
         SceneGranny2Precision precision)
     {
         SceneGrannySrt.Validate(transform, nameof(transform));
-        if ((components & ~KnownComponents) != 0) throw new ArgumentOutOfRangeException(nameof(components));
-        if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
+        if ((components & ~KnownComponents) != 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(components));
+        }
+
+        if (!Enum.IsDefined(precision))
+        {
+            throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
         Transform = transform;
         Components = components;
         Precision = precision;
@@ -45,8 +57,10 @@ public readonly record struct SceneGranny2Frame
     /// <exception cref="ArithmeticException">Required matrix arithmetic or storage cannot remain finite.</exception>
     /// <exception cref="OperationCanceledException">Matrix construction is canceled.</exception>
     /// <remarks>Time and auxiliary space are constant. This operation does not replace world-builder dispatch.</remarks>
-    public Matrix4x4 ToLocalMatrix(CancellationToken cancellationToken = default) =>
-        SceneGranny2TransformMath.BuildLocalComposite(Transform, Components, Precision, cancellationToken);
+    public Matrix4x4 ToLocalMatrix(CancellationToken cancellationToken = default)
+    {
+        return SceneGranny2TransformMath.BuildLocalComposite(Transform, Components, Precision, cancellationToken);
+    }
 
     /// <summary>Composes this frame with its parent using the qualified native component dispatch.</summary>
     /// <param name="parent">The finite affine parent or explicit model-root matrix in row-vector convention.</param>
@@ -56,8 +70,10 @@ public readonly record struct SceneGranny2Frame
     /// <exception cref="ArithmeticException">Required matrix arithmetic or storage cannot remain finite.</exception>
     /// <exception cref="OperationCanceledException">Matrix composition is canceled.</exception>
     /// <remarks>Time and auxiliary space are constant; no inverse bind, root correction or extra normalization is applied.</remarks>
-    public Matrix4x4 ComposeWorld(Matrix4x4 parent, CancellationToken cancellationToken = default) =>
-        SceneGranny2TransformMath.ComposeWorld(Transform, parent, Components, Precision, cancellationToken);
+    public Matrix4x4 ComposeWorld(Matrix4x4 parent, CancellationToken cancellationToken = default)
+    {
+        return SceneGranny2TransformMath.ComposeWorld(Transform, parent, Components, Precision, cancellationToken);
+    }
 
     /// <summary>Forms a skin matrix using this frame's retained native dispatch and operation precision.</summary>
     /// <param name="inverseBind">The original finite affine inverse bind.</param>
@@ -73,7 +89,8 @@ public readonly record struct SceneGranny2Frame
     {
         cancellationToken.ThrowIfCancellationRequested();
         Validate(this, nameof(SceneGranny2Frame));
-        return SceneGranny2TransformMath.ComposeSkinMatrix(inverseBind, world, Components, Precision, cancellationToken);
+        return SceneGranny2TransformMath.ComposeSkinMatrix(inverseBind, world, Components, Precision,
+            cancellationToken);
     }
 
     /// <summary>Validates even default-constructed frames before a consuming scene node retains them.</summary>
@@ -84,6 +101,9 @@ public readonly record struct SceneGranny2Frame
     {
         SceneGrannySrt.Validate(value.Transform, argumentName);
         if ((value.Components & ~KnownComponents) != 0 || !Enum.IsDefined(value.Precision))
-            throw new ArgumentException("A Granny 2 frame requires known component bits and an explicit operation precision.", argumentName);
+        {
+            throw new ArgumentException(
+                "A Granny 2 frame requires known component bits and an explicit operation precision.", argumentName);
+        }
     }
 }

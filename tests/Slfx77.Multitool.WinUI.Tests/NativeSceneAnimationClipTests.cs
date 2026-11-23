@@ -43,7 +43,11 @@ public sealed class NativeSceneAnimationClipTests
         Assert.Equal(float.MaxValue, large.IntervalEndSeconds);
         Assert.Equal(TimeSpan.FromTicks(1), new NativeSceneAnimationClip(0, .0000001f).GetDuration());
         var above = (float)(long.MaxValue / (double)TimeSpan.TicksPerSecond);
-        while ((double)above * TimeSpan.TicksPerSecond < 9223372036854775808d) above = MathF.BitIncrement(above);
+        while ((double)above * TimeSpan.TicksPerSecond < 9223372036854775808d)
+        {
+            above = MathF.BitIncrement(above);
+        }
+
         Assert.Throws<ArgumentException>(() => new NativeSceneAnimationClip(0, above).GetDuration());
         var below = new NativeSceneAnimationClip(0, MathF.BitDecrement(above));
         Assert.InRange(below.GetDuration().Ticks, 1, long.MaxValue);

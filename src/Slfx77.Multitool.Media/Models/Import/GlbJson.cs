@@ -11,8 +11,12 @@ internal static class GlbJson
     internal static IEnumerable<JsonElement> Array(JsonElement owner, string name)
     {
         if (owner.TryGetProperty(name, out var value))
+        {
             foreach (var item in value.EnumerateArray())
+            {
                 yield return item;
+            }
+        }
     }
 
     /// <summary>Returns the source member count without materializing its elements.</summary>
@@ -50,7 +54,10 @@ internal static class GlbJson
     {
         var number = value.GetSingle();
         if (!float.IsFinite(number))
+        {
             throw new InvalidDataException("GLB numeric values must be finite single-precision values.");
+        }
+
         return number;
     }
 
@@ -63,23 +70,43 @@ internal static class GlbJson
     /// <summary>Reads an optional three-component vector without coordinate conversion.</summary>
     internal static Vector3 Vector3(JsonElement owner, string name, Vector3 fallback)
     {
-        if (!owner.TryGetProperty(name, out var value)) return fallback;
-        if (value.GetArrayLength() != 3) throw new InvalidDataException($"GLB {name} requires three components.");
+        if (!owner.TryGetProperty(name, out var value))
+        {
+            return fallback;
+        }
+
+        if (value.GetArrayLength() != 3)
+        {
+            throw new InvalidDataException($"GLB {name} requires three components.");
+        }
+
         return new Vector3(Finite(value[0]), Finite(value[1]), Finite(value[2]));
     }
 
     /// <summary>Reads an optional four-component vector without color or quaternion normalization.</summary>
     internal static Vector4 Vector4(JsonElement owner, string name, Vector4 fallback)
     {
-        if (!owner.TryGetProperty(name, out var value)) return fallback;
-        if (value.GetArrayLength() != 4) throw new InvalidDataException($"GLB {name} requires four components.");
+        if (!owner.TryGetProperty(name, out var value))
+        {
+            return fallback;
+        }
+
+        if (value.GetArrayLength() != 4)
+        {
+            throw new InvalidDataException($"GLB {name} requires four components.");
+        }
+
         return new Vector4(Finite(value[0]), Finite(value[1]), Finite(value[2]), Finite(value[3]));
     }
 
     /// <summary>Copies an optional complete scalar vector under the import budget.</summary>
     internal static float[]? Weights(JsonElement owner, GlbImportContext context)
     {
-        if (!owner.TryGetProperty("weights", out var values)) return null;
+        if (!owner.TryGetProperty("weights", out var values))
+        {
+            return null;
+        }
+
         context.Budget.Add(checked(8L * values.GetArrayLength()));
         var result = new float[values.GetArrayLength()];
         for (var index = 0; index < result.Length; index++)

@@ -22,7 +22,8 @@ public sealed class OpenExrHalfEncoderTests
         var words = LiteralWords()[..(width * height * 4)];
         var pixels = Pixels(words);
         var original = pixels.ToArray();
-        var encoded = OpenExrHalfEncoder.EncodeRgbaHalf(width, height, pixels, length, TestContext.Current.CancellationToken);
+        var encoded =
+            OpenExrHalfEncoder.EncodeRgbaHalf(width, height, pixels, length, TestContext.Current.CancellationToken);
         Assert.Equal(length, encoded.Length);
         Require(encoded, width, height, words);
         Assert.Equal(original, pixels);
@@ -42,13 +43,22 @@ public sealed class OpenExrHalfEncoderTests
         var at = 0;
         for (var word = 0; word <= ushort.MaxValue; word++)
         {
-            if ((word & 0x7c00) == 0x7c00) continue;
-            for (var channel = 0; channel < 4; channel++) words[at++] = (ushort)word;
+            if ((word & 0x7c00) == 0x7c00)
+            {
+                continue;
+            }
+
+            for (var channel = 0; channel < 4; channel++)
+            {
+                words[at++] = (ushort)word;
+            }
         }
+
         Assert.Equal(words.Length, at);
         var pixels = Pixels(words);
         var original = pixels.ToArray();
-        var encoded = OpenExrHalfEncoder.EncodeRgbaHalf(256, 248, pixels, 520000, TestContext.Current.CancellationToken);
+        var encoded =
+            OpenExrHalfEncoder.EncodeRgbaHalf(256, 248, pixels, 520000, TestContext.Current.CancellationToken);
         Require(encoded, 256, 248, words);
         Assert.Equal(original, pixels);
     }
@@ -71,13 +81,17 @@ public sealed class OpenExrHalfEncoderTests
         if (overflow)
         {
             Assert.Throws<OverflowException>(() => OpenExrHalfEncoder.GetEncodedLength(width, height));
-            Assert.Throws<OverflowException>(() => OpenExrHalfEncoder.EncodeRgbaHalf(width, height, memory, cancellationToken: TestContext.Current.CancellationToken));
+            Assert.Throws<OverflowException>(() => OpenExrHalfEncoder.EncodeRgbaHalf(width, height, memory,
+                cancellationToken: TestContext.Current.CancellationToken));
         }
         else
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => OpenExrHalfEncoder.GetEncodedLength(width, height));
-            Assert.Throws<ArgumentOutOfRangeException>(() => OpenExrHalfEncoder.EncodeRgbaHalf(width, height, memory, cancellationToken: TestContext.Current.CancellationToken));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                OpenExrHalfEncoder.EncodeRgbaHalf(width, height, memory,
+                    cancellationToken: TestContext.Current.CancellationToken));
         }
+
         Assert.Equal(reads, owner.ReadCount);
         Assert.False(owner.IsDisposed);
     }
@@ -94,7 +108,8 @@ public sealed class OpenExrHalfEncoderTests
         using var owner = new RgbaMipChainTestMemory(new byte[length]);
         var memory = owner.Memory;
         var reads = owner.ReadCount;
-        Assert.Throws<ArgumentException>(() => OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(reads, owner.ReadCount);
         Assert.False(owner.IsDisposed);
     }
@@ -111,9 +126,16 @@ public sealed class OpenExrHalfEncoderTests
         var memory = owner.Memory;
         var reads = owner.ReadCount;
         if (budget <= 0)
-            Assert.Throws<ArgumentOutOfRangeException>(() => OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, budget, TestContext.Current.CancellationToken));
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, budget, TestContext.Current.CancellationToken));
+        }
         else
-            Assert.Throws<InvalidDataException>(() => OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, budget, TestContext.Current.CancellationToken));
+        {
+            Assert.Throws<InvalidDataException>(() =>
+                OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, budget, TestContext.Current.CancellationToken));
+        }
+
         Assert.Equal(reads, owner.ReadCount);
         Assert.False(owner.IsDisposed);
     }
@@ -136,7 +158,9 @@ public sealed class OpenExrHalfEncoderTests
         var pixels = Pixels(words);
         var original = pixels.ToArray();
         byte[]? published = null;
-        Assert.Throws<NotSupportedException>(() => published = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, pixels, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            published = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, pixels,
+                cancellationToken: TestContext.Current.CancellationToken));
         Assert.Null(published);
         Assert.Equal(original, pixels);
         Assert.Equal(word, BinaryPrimitives.ReadUInt16LittleEndian(pixels.AsSpan(pixels.Length - 2)));
@@ -151,7 +175,8 @@ public sealed class OpenExrHalfEncoderTests
         var reads = owner.ReadCount;
         using var cancel = new CancellationTokenSource();
         cancel.Cancel();
-        Assert.ThrowsAny<OperationCanceledException>(() => OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, cancellationToken: cancel.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            OpenExrHalfEncoder.EncodeRgbaHalf(1, 1, memory, cancellationToken: cancel.Token));
         Assert.Equal(reads, owner.ReadCount);
         Assert.False(owner.IsDisposed);
     }
@@ -172,15 +197,33 @@ public sealed class OpenExrHalfEncoderTests
         var failure = new IOException("Independent borrowed-memory failure.");
         owner.WhenRead = () =>
         {
-            if (owner.ReadCount <= reads + 2) return;
-            if (cancelAccess) cancel.Cancel();
-            else throw failure;
+            if (owner.ReadCount <= reads + 2)
+            {
+                return;
+            }
+
+            if (cancelAccess)
+            {
+                cancel.Cancel();
+            }
+            else
+            {
+                throw failure;
+            }
         };
         byte[]? published = null;
         if (cancelAccess)
-            Assert.ThrowsAny<OperationCanceledException>(() => published = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, memory, cancellationToken: cancel.Token));
+        {
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                published = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, memory, cancellationToken: cancel.Token));
+        }
         else
-            Assert.Same(failure, Assert.Throws<IOException>(() => published = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, memory, cancellationToken: cancel.Token)));
+        {
+            Assert.Same(failure,
+                Assert.Throws<IOException>(() =>
+                    published = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, memory, cancellationToken: cancel.Token)));
+        }
+
         Assert.Null(published);
         Assert.Equal(reads + 3, owner.ReadCount);
         Assert.False(owner.IsDisposed);
@@ -198,7 +241,8 @@ public sealed class OpenExrHalfEncoderTests
         pixels.CopyTo(source, 3);
         var original = source.ToArray();
         using var owner = new RgbaMipChainTestMemory(source);
-        var encoded = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, owner.Memory.Slice(3, pixels.Length), 427, TestContext.Current.CancellationToken);
+        var encoded = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, owner.Memory.Slice(3, pixels.Length), 427,
+            TestContext.Current.CancellationToken);
         Require(encoded, 4, 2, words);
         Assert.False(owner.IsDisposed);
         Assert.Equal(original, source);
@@ -208,7 +252,10 @@ public sealed class OpenExrHalfEncoderTests
         Assert.Equal((ushort)0, words[^1]);
     }
 
-    /// <summary>The independent reader passes the retained pristine fixture and detects each same-count or structural corruption.</summary>
+    /// <summary>
+    ///     The independent reader passes the retained pristine fixture and detects each same-count or structural
+    ///     corruption.
+    /// </summary>
     /// <param name="mutation">One independently located fault in the retained 4x2 EXR.</param>
     [Theory]
     [InlineData("rg-swap")]
@@ -229,7 +276,10 @@ public sealed class OpenExrHalfEncoderTests
         {
             case "rg-swap":
                 for (var index = 0; index < 8; index++)
+                {
                     (changed[371 + index], changed[379 + index]) = (changed[379 + index], changed[371 + index]);
+                }
+
                 break;
             case "byte-swap": (changed[379], changed[380]) = (changed[380], changed[379]); break;
             case "signed-zero":
@@ -238,7 +288,10 @@ public sealed class OpenExrHalfEncoderTests
                 break;
             case "rows":
                 for (var index = 0; index < 32; index++)
+                {
                     (changed[355 + index], changed[395 + index]) = (changed[395 + index], changed[355 + index]);
+                }
+
                 break;
             case "row-size": BinaryPrimitives.WriteInt32LittleEndian(changed.AsSpan(351), 24); break;
             case "offset": BinaryPrimitives.WriteUInt64LittleEndian(changed.AsSpan(339), 347); break;
@@ -246,6 +299,7 @@ public sealed class OpenExrHalfEncoderTests
             case "channel-type": changed[30] = 2; break;
             default: Assert.Fail("Unknown mutation."); break;
         }
+
         Assert.Throws<InvalidDataException>(() => Require(changed, 4, 2, words));
         Assert.Equal(Golden(), pristine);
     }
@@ -255,8 +309,10 @@ public sealed class OpenExrHalfEncoderTests
     public void RepeatedEncodingAndLengthPrepassAgree()
     {
         var pixels = Pixels(LiteralWords());
-        var first = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, pixels, cancellationToken: TestContext.Current.CancellationToken);
-        var second = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, pixels, cancellationToken: TestContext.Current.CancellationToken);
+        var first = OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, pixels,
+            cancellationToken: TestContext.Current.CancellationToken);
+        var second =
+            OpenExrHalfEncoder.EncodeRgbaHalf(4, 2, pixels, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(427, OpenExrHalfEncoder.GetEncodedLength(4, 2));
         Assert.Equal(first, second);
         Assert.NotSame(first, second);

@@ -36,7 +36,9 @@ public static class WaveContainerReader
     /// </remarks>
     public static Task<WaveContainerInfo> ReadAsync(Stream borrowedSource, long? expectedLength = null,
         CancellationToken cancellationToken = default)
-        => ReadWithPolicyAsync(borrowedSource, expectedLength, false, false, cancellationToken);
+    {
+        return ReadWithPolicyAsync(borrowedSource, expectedLength, false, false, cancellationToken);
+    }
 
     /// <summary>Inspects Xbox ADPCM with an explicit, optional short first-data compatibility policy.</summary>
     /// <param name="borrowedSource">Readable input at its RIFF header, borrowed and restored when seekable.</param>
@@ -45,13 +47,17 @@ public static class WaveContainerReader
     /// <param name="cancellationToken">Cancels the same bounded traversal and final verification as ordinary inspection.</param>
     /// <returns>Literal declarations beside verified available extents; no incomplete blocks are synthesized.</returns>
     /// <exception cref="NotSupportedException">The last format before first data is not Xbox ADPCM.</exception>
-    /// <remarks>All pre-data framing remains strict. Only a genuinely short data payload permits a RIFF endpoint
-    /// beyond EOF, and that endpoint must not exceed the declared data endpoint plus its ordinary word padding.
-    /// Complete data with an overlong RIFF declaration remains an error. Ordinary ReadAsync and exact copying
-    /// always retain their existing strict admission.</remarks>
+    /// <remarks>
+    ///     All pre-data framing remains strict. Only a genuinely short data payload permits a RIFF endpoint
+    ///     beyond EOF, and that endpoint must not exceed the declared data endpoint plus its ordinary word padding.
+    ///     Complete data with an overlong RIFF declaration remains an error. Ordinary ReadAsync and exact copying
+    ///     always retain their existing strict admission.
+    /// </remarks>
     public static Task<WaveContainerInfo> ReadXboxAdpcmAsync(Stream borrowedSource, bool allowShortDataChunk = false,
-        long? expectedLength = null, CancellationToken cancellationToken = default) =>
-        ReadWithPolicyAsync(borrowedSource, expectedLength, true, allowShortDataChunk, cancellationToken);
+        long? expectedLength = null, CancellationToken cancellationToken = default)
+    {
+        return ReadWithPolicyAsync(borrowedSource, expectedLength, true, allowShortDataChunk, cancellationToken);
+    }
 
     /// <summary>Shares source borrowing and cursor restoration across strict and explicit Xbox inspection.</summary>
     private static async Task<WaveContainerInfo> ReadWithPolicyAsync(Stream borrowedSource, long? expectedLength,
@@ -60,9 +66,14 @@ public static class WaveContainerReader
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(borrowedSource);
         if (!borrowedSource.CanRead)
+        {
             throw new ArgumentException("WAVE input must be readable.", nameof(borrowedSource));
+        }
+
         if (expectedLength is < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(expectedLength));
+        }
 
         long? start = borrowedSource.CanSeek ? borrowedSource.Position : null;
         try
@@ -74,7 +85,10 @@ public static class WaveContainerReader
         }
         finally
         {
-            if (start is { } origin) borrowedSource.Position = origin;
+            if (start is { } origin)
+            {
+                borrowedSource.Position = origin;
+            }
         }
     }
 
@@ -85,7 +99,10 @@ public static class WaveContainerReader
     /// <param name="token">Cancels source reads, staging writes and final validation.</param>
     /// <returns>Metadata only after every suffix byte and all framing and length checks finish.</returns>
     internal static Task<WaveContainerInfo> ReadAndCopyAsync(Stream source, Stream output, long? expectedLength,
-        CancellationToken token) => ReadContainerAsync(source, output, expectedLength, null, token);
+        CancellationToken token)
+    {
+        return ReadContainerAsync(source, output, expectedLength, null, token);
+    }
 
     /// <summary>Captures reliable seekable bounds or selects bounded draining when Length is unsupported.</summary>
     /// <param name="source">The exclusively borrowed input.</param>
@@ -94,8 +111,16 @@ public static class WaveContainerReader
     /// <exception cref="IOException">The reported seekable geometry is impossible or cannot be read.</exception>
     private static (long Start, long Length)? CaptureBounds(Stream source, long? start)
     {
-        if (start is not { } origin) return null;
-        if (origin < 0) throw new IOException("The WAVE source reports a negative cursor.");
+        if (start is not { } origin)
+        {
+            return null;
+        }
+
+        if (origin < 0)
+        {
+            throw new IOException("The WAVE source reports a negative cursor.");
+        }
+
         long length;
         try
         {
@@ -106,7 +131,11 @@ public static class WaveContainerReader
             return null;
         }
 
-        if (length < origin) throw new IOException("The WAVE source cursor exceeds its reported length.");
+        if (length < origin)
+        {
+            throw new IOException("The WAVE source cursor exceeds its reported length.");
+        }
+
         return (origin, length);
     }
 
@@ -127,7 +156,10 @@ public static class WaveContainerReader
         var total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 12), 0, expectedLength, token)
             .ConfigureAwait(false);
         if (!buffer.AsSpan(0, 4).SequenceEqual("RIFF"u8) || !buffer.AsSpan(8, 4).SequenceEqual("WAVE"u8))
+        {
             throw new InvalidWaveContainerException("The input does not contain a RIFF/WAVE header.");
+        }
+
         var riffEnd = (long)BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4, 4)) + 8;
         (ushort Tag, ushort Channels, int Rate, int ByteRate, ushort Align, ushort Bits) format = default;
         ushort? extraSize = null;
@@ -143,32 +175,43 @@ public static class WaveContainerReader
             if (isData)
             {
                 if (xboxAdpcmOnly && format.Tag != XboxImaAdpcm.FormatTag)
+                {
                     throw new NotSupportedException("The WAVE source does not declare Xbox ADPCM.");
+                }
+
                 if (allowShortDataChunk && format.Tag == XboxImaAdpcm.FormatTag)
                 {
                     var availableOffset = total;
                     total = await CompleteSourceAsync(source, output, buffer, total, expectedLength, bounds, token)
                         .ConfigureAwait(false);
-                    var available = Math.Min((long)size, total - availableOffset);
+                    var available = Math.Min(size, total - availableOffset);
                     ValidateFirstData(format.Tag > 0 && format.Channels > 0 && format.Rate > 0 && format.Align > 0,
                         (uint)available, availableOffset, riffEnd);
                     var shortData = available < size;
                     if (riffEnd > total && (!shortData || riffEnd > availableOffset + size + (size & 1)))
+                    {
                         throw new InvalidWaveContainerException("The declared RIFF extent exceeds actual EOF.");
+                    }
+
                     token.ThrowIfCancellationRequested();
                     return new WaveContainerInfo(format.Tag, format.Channels, format.Rate, format.ByteRate,
                         format.Align, format.Bits, (availableOffset, available, total), size, riffEnd,
                         extraSize, samplesPerBlock);
                 }
+
                 ValidateFirstData(format.Tag > 0 && format.Channels > 0 && format.Rate > 0 && format.Align > 0,
                     size, total, riffEnd);
                 var dataOffset = total;
-                total = await TransferRequiredAsync(source, output, buffer, (size, total), expectedLength, bounds, token)
+                total = await TransferRequiredAsync(source, output, buffer, (size, total), expectedLength, bounds,
+                        token)
                     .ConfigureAwait(false);
                 total = await CompleteSourceAsync(source, output, buffer, total, expectedLength, bounds, token)
                     .ConfigureAwait(false);
                 if (riffEnd > total)
+                {
                     throw new InvalidWaveContainerException("The declared RIFF extent exceeds actual EOF.");
+                }
+
                 token.ThrowIfCancellationRequested();
                 return new WaveContainerInfo(format.Tag, format.Channels, format.Rate, format.ByteRate,
                     format.Align, format.Bits, (dataOffset, size, total), size, riffEnd, extraSize, samplesPerBlock);
@@ -177,7 +220,10 @@ public static class WaveContainerReader
             if (isFormat)
             {
                 if (size < 16)
+                {
                     throw new InvalidWaveContainerException("A WAVE format chunk is shorter than its required fields.");
+                }
+
                 total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 16), total, expectedLength, token)
                     .ConfigureAwait(false);
                 format = ReadFormat(buffer);
@@ -185,7 +231,10 @@ public static class WaveContainerReader
                 samplesPerBlock = null;
                 var consumedFormatBytes = 16U;
                 if (xboxAdpcmOnly && format.Tag == XboxImaAdpcm.FormatTag && size == 17)
+                {
                     throw new InvalidWaveContainerException("The Xbox ADPCM format extension is truncated.");
+                }
+
                 if (xboxAdpcmOnly && format.Tag == XboxImaAdpcm.FormatTag && size >= 18)
                 {
                     total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 2), total, expectedLength, token)
@@ -193,27 +242,36 @@ public static class WaveContainerReader
                     extraSize = BinaryPrimitives.ReadUInt16LittleEndian(buffer);
                     consumedFormatBytes = 18;
                     if (extraSize.Value > size - 18)
+                    {
                         throw new InvalidWaveContainerException("The Xbox ADPCM format extension is truncated.");
+                    }
+
                     if (extraSize.Value >= 2)
                     {
-                        total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 2), total, expectedLength, token)
+                        total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 2), total, expectedLength,
+                                token)
                             .ConfigureAwait(false);
                         samplesPerBlock = BinaryPrimitives.ReadUInt16LittleEndian(buffer);
                         consumedFormatBytes = 20;
                     }
                 }
-                total = await TransferRequiredAsync(source, output, buffer, (size - consumedFormatBytes, total), expectedLength, bounds, token)
+
+                total = await TransferRequiredAsync(source, output, buffer, (size - consumedFormatBytes, total),
+                        expectedLength, bounds, token)
                     .ConfigureAwait(false);
             }
             else
             {
-                total = await TransferRequiredAsync(source, output, buffer, (size, total), expectedLength, bounds, token)
+                total = await TransferRequiredAsync(source, output, buffer, (size, total), expectedLength, bounds,
+                        token)
                     .ConfigureAwait(false);
             }
 
             if ((size & 1) != 0)
+            {
                 total = await TransferRequiredAsync(source, output, buffer, (1, total), expectedLength, bounds, token)
                     .ConfigureAwait(false);
+            }
         }
     }
 
@@ -221,13 +279,15 @@ public static class WaveContainerReader
     /// <param name="buffer">The just-read sixteen format bytes.</param>
     /// <returns>Raw format tag, channels, signed rates, alignment and bit-width fields.</returns>
     private static (ushort Tag, ushort Channels, int Rate, int ByteRate, ushort Align, ushort Bits)
-        ReadFormat(ReadOnlySpan<byte> buffer) =>
-        (BinaryPrimitives.ReadUInt16LittleEndian(buffer),
+        ReadFormat(ReadOnlySpan<byte> buffer)
+    {
+        return (BinaryPrimitives.ReadUInt16LittleEndian(buffer),
             BinaryPrimitives.ReadUInt16LittleEndian(buffer[2..]),
             BinaryPrimitives.ReadInt32LittleEndian(buffer[4..]),
             BinaryPrimitives.ReadInt32LittleEndian(buffer[8..]),
             BinaryPrimitives.ReadUInt16LittleEndian(buffer[12..]),
             BinaryPrimitives.ReadUInt16LittleEndian(buffer[14..]));
+    }
 
     /// <summary>Applies ordinary first-data admission independently of sample encoding.</summary>
     /// <param name="validFormat">Whether the latest format fields satisfy the four positive-field requirements.</param>
@@ -238,9 +298,15 @@ public static class WaveContainerReader
     private static void ValidateFirstData(bool validFormat, uint size, long total, long riffEnd)
     {
         if (!validFormat || size == 0)
-            throw new InvalidWaveContainerException("The first WAVE data chunk lacks valid format metadata or samples.");
+        {
+            throw new InvalidWaveContainerException(
+                "The first WAVE data chunk lacks valid format metadata or samples.");
+        }
+
         if (riffEnd < checked(total + size))
+        {
             throw new InvalidWaveContainerException("The declared RIFF extent ends before the first data payload.");
+        }
     }
 
     /// <summary>Copies or drains one required range, or skips it only inside verified metadata-inspection bounds.</summary>
@@ -253,13 +319,21 @@ public static class WaveContainerReader
     /// <param name="token">Cancels each fragment and both sides of a skip.</param>
     /// <returns>The updated relative source byte count.</returns>
     private static async Task<long> TransferRequiredAsync(Stream source, Stream? output, byte[] buffer,
-        (long Count, long Total) range, long? expectedLength, (long Start, long Length)? bounds, CancellationToken token)
+        (long Count, long Total) range, long? expectedLength, (long Start, long Length)? bounds,
+        CancellationToken token)
     {
         var count = range.Count;
         var total = range.Total;
-        if (count == 0) return total;
+        if (count == 0)
+        {
+            return total;
+        }
+
         if (bounds is { } known)
+        {
             return SkipRequired(source, count, total, expectedLength, known, token);
+        }
+
         while (count > 0)
         {
             var block = (int)Math.Min(buffer.Length, count);
@@ -285,7 +359,10 @@ public static class WaveContainerReader
         token.ThrowIfCancellationRequested();
         CheckStableBounds(source, bounds, expectedLength);
         if (source.Position != checked(bounds.Start + total))
+        {
             throw new IOException("The WAVE source cursor changed during inspection.");
+        }
+
         var next = checked(total + count);
         var available = bounds.Length - bounds.Start;
         if (next > available)
@@ -298,7 +375,10 @@ public static class WaveContainerReader
         var target = checked(bounds.Start + next);
         source.Position = target;
         if (source.Position != target)
+        {
             throw new IOException("The WAVE source did not reach the verified inspection position.");
+        }
+
         token.ThrowIfCancellationRequested();
         CheckStableBounds(source, bounds, expectedLength);
         return next;
@@ -324,12 +404,17 @@ public static class WaveContainerReader
             if (read == 0)
             {
                 CheckCapturedLength(total, expectedLength, true);
-                throw new InvalidWaveContainerException("A required WAVE header, payload or pre-data padding byte is truncated.");
+                throw new InvalidWaveContainerException(
+                    "A required WAVE header, payload or pre-data padding byte is truncated.");
             }
 
             total = checked(total + read);
             CheckCapturedLength(total, expectedLength, false);
-            if (output != null) await output.WriteAsync(buffer.Slice(offset, read), token).ConfigureAwait(false);
+            if (output != null)
+            {
+                await output.WriteAsync(buffer.Slice(offset, read), token).ConfigureAwait(false);
+            }
+
             offset += read;
         }
 
@@ -353,17 +438,26 @@ public static class WaveContainerReader
             token.ThrowIfCancellationRequested();
             CheckStableBounds(source, known, expectedLength);
             if (source.Position != checked(known.Start + total))
+            {
                 throw new IOException("The WAVE source cursor changed during inspection.");
+            }
+
             var endpoint = known.Length - 1;
             source.Position = endpoint;
             if (source.Position != endpoint)
+            {
                 throw new IOException("The WAVE source did not reach its verified final byte.");
+            }
+
             token.ThrowIfCancellationRequested();
             CheckStableBounds(source, known, expectedLength);
             total = await ReadRequiredAsync(source, null, buffer.AsMemory(0, 1),
                 endpoint - known.Start, expectedLength, token).ConfigureAwait(false);
             if (source.Position != known.Length)
+            {
                 throw new IOException("The WAVE source did not reach its verified EOF after the final byte.");
+            }
+
             token.ThrowIfCancellationRequested();
             CheckStableBounds(source, known, expectedLength);
             var read = await source.ReadAsync(buffer.AsMemory(0, 1), token).ConfigureAwait(false);
@@ -377,7 +471,10 @@ public static class WaveContainerReader
             token.ThrowIfCancellationRequested();
             CheckStableBounds(source, known, expectedLength);
             if (source.Position != known.Length)
+            {
                 throw new IOException("The WAVE source cursor changed at its verified EOF.");
+            }
+
             CheckCapturedLength(total, expectedLength, true);
             return total;
         }
@@ -395,7 +492,10 @@ public static class WaveContainerReader
 
             total = checked(total + read);
             CheckCapturedLength(total, expectedLength, false);
-            if (output != null) await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
+            if (output != null)
+            {
+                await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
+            }
         }
     }
 
@@ -407,7 +507,11 @@ public static class WaveContainerReader
     private static void CheckStableBounds(Stream source, (long Start, long Length) bounds, long? expectedLength)
     {
         var length = source.Length;
-        if (length == bounds.Length) return;
+        if (length == bounds.Length)
+        {
+            return;
+        }
+
         CheckCapturedLength(Math.Max(0, length - bounds.Start), expectedLength, true);
         throw new IOException("The WAVE source length changed during inspection.");
     }
@@ -419,7 +523,9 @@ public static class WaveContainerReader
     private static void ValidateReadCount(int read, int requested)
     {
         if (read < 0 || read > requested)
+        {
             throw new InvalidDataException("The source returned an invalid read count.");
+        }
     }
 
     /// <summary>Separates captured source-length changes from malformed-container diagnostics.</summary>
@@ -430,8 +536,19 @@ public static class WaveContainerReader
     /// <exception cref="EndOfStreamException">The source ends before its captured length.</exception>
     private static void CheckCapturedLength(long total, long? expectedLength, bool atEnd)
     {
-        if (expectedLength is not { } expected) return;
-        if (total > expected) throw new InvalidDataException("WAVE input exceeds its captured length.");
-        if (atEnd && total < expected) throw new EndOfStreamException("WAVE input ends before its captured length.");
+        if (expectedLength is not { } expected)
+        {
+            return;
+        }
+
+        if (total > expected)
+        {
+            throw new InvalidDataException("WAVE input exceeds its captured length.");
+        }
+
+        if (atEnd && total < expected)
+        {
+            throw new EndOfStreamException("WAVE input ends before its captured length.");
+        }
     }
 }

@@ -23,7 +23,11 @@ public sealed class SceneEmissiveStrengthTests
     {
         var bytes = GlbImportFixture.Encode(Document(1));
         Assert.DoesNotContain(Extension, ModelRoot.ParseGLB(bytes).ExtensionsUsed);
-        if (extensionJson is not null) bytes = EditExtension(bytes, JsonNode.Parse(extensionJson));
+        if (extensionJson is not null)
+        {
+            bytes = EditExtension(bytes, JsonNode.Parse(extensionJson));
+        }
+
         var restored = Import(bytes);
         Assert.Equal(1, restored.Materials[0].EmissiveStrength);
         Assert.Equal(new Vector3(.25f, .5f, .75f), restored.Materials[0].EmissiveFactor);
@@ -60,7 +64,10 @@ public sealed class SceneEmissiveStrengthTests
             Assert.Equal(SceneTextureWrap.MirroredRepeat, restored.Samplers[binding.SamplerIndex].WrapV);
             Assert.Equal(SceneTextureFilter.Nearest, restored.Samplers[binding.SamplerIndex].MagFilter);
         }
-        else Assert.Null(material.EmissiveTexture);
+        else
+        {
+            Assert.Null(material.EmissiveTexture);
+        }
 
         var secondPass = Import(GlbImportFixture.Encode(restored));
         Assert.Equal(strength, secondPass.Materials[0].EmissiveStrength);

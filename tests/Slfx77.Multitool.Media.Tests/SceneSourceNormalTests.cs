@@ -11,7 +11,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks opt-in source normals without changing shared unlit materials or the existing direction policy.</summary>
 public sealed class SceneSourceNormalTests
 {
-    /// <summary>Exact mesh/primitive selection transforms only the requested source despite a shared unlit material and equal labels.</summary>
+    /// <summary>
+    ///     Exact mesh/primitive selection transforms only the requested source despite a shared unlit material and equal
+    ///     labels.
+    /// </summary>
     /// <param name="meshIndex">The original reusable mesh ordinal.</param>
     /// <param name="primitiveIndex">The original primitive ordinal within that mesh.</param>
     /// <param name="selectedInstance">The expected original draw ordinal in the complete pose.</param>
@@ -54,7 +57,10 @@ public sealed class SceneSourceNormalTests
         }
     }
 
-    /// <summary>Changing the caller's selector after factory return cannot replace the evaluator's privately retained source choice.</summary>
+    /// <summary>
+    ///     Changing the caller's selector after factory return cannot replace the evaluator's privately retained source
+    ///     choice.
+    /// </summary>
     [Fact]
     public void CallerMutationDoesNotChangeTheSelectedSourcePrimitive()
     {
@@ -131,8 +137,8 @@ public sealed class SceneSourceNormalTests
         var document = mode switch
         {
             "flat" => SceneFlatNormalTestScenes.Create(unlit: true),
-            "singular" => Rigid(Matrix4x4.CreateScale(0, 1, 1), Vector3.UnitZ, unlit: true),
-            _ => Rigid(Matrix4x4.CreateScale(1, 1, MathF.ScaleB(1, -40)), Vector3.UnitZ, unlit: true)
+            "singular" => Rigid(Matrix4x4.CreateScale(0, 1, 1), Vector3.UnitZ, true),
+            _ => Rigid(Matrix4x4.CreateScale(1, 1, MathF.ScaleB(1, -40)), Vector3.UnitZ, true)
         };
         var normals = Evaluate(SceneNormalEvaluator.CreateForSourcePrimitives(document, [(0, 0)],
             cancellationToken: TestContext.Current.CancellationToken));
@@ -143,19 +149,25 @@ public sealed class SceneSourceNormalTests
         if (expected == SceneNormalStatus.IllConditionedMap)
         {
             var permitted = Evaluate(SceneNormalEvaluator.CreateForSourcePrimitives(document, [(0, 0)], 0,
-                cancellationToken: TestContext.Current.CancellationToken));
+                TestContext.Current.CancellationToken));
             Assert.Equal(SceneNormalStatus.Defined, permitted.GetStatus(0));
             Near(Vector3.UnitZ, permitted.GetWorldNormals(0).Span[0]);
         }
     }
 
-    /// <summary>Selected normals use the absolute morphed direction and completed skin palette without applying the mesh transform twice.</summary>
+    /// <summary>
+    ///     Selected normals use the absolute morphed direction and completed skin palette without applying the mesh
+    ///     transform twice.
+    /// </summary>
     [Fact]
     public void SelectedMorphAndSkinDirectionsFollowTheCurrentAbsolutePose()
     {
         var primitive = new ScenePrimitive("same", Vertices(Vector3.UnitX), [0, 1, 2], 0,
-            morphTargets: [new SceneMorphTarget("direction", new Vector3[3],
-                [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY])],
+            morphTargets:
+            [
+                new SceneMorphTarget("direction", new Vector3[3],
+                    [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY])
+            ],
             skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]));
         var document = new ModelDocument("fixture", "source normals", [new SceneDefinition("same", [0, 2])],
             [
@@ -204,7 +216,7 @@ public sealed class SceneSourceNormalTests
 
         Assert.Throws<ArgumentOutOfRangeException>("minimumReciprocalCondition", () =>
             SceneNormalEvaluator.CreateForSourcePrimitives(document, [(0, 0)], threshold,
-                cancellationToken: TestContext.Current.CancellationToken));
+                TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates three independently selectable source primitives sharing one unlit material and equal labels.</summary>
@@ -216,8 +228,10 @@ public sealed class SceneSourceNormalTests
         return new ModelDocument("fixture", "source normals", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", matrix, meshIndex: 0), new SceneNode("same", matrix, meshIndex: 1)],
             [
-                new SceneMesh("same", [new ScenePrimitive("same", Vertices(normal), [0, 1, 2], 0),
-                    new ScenePrimitive("same", Vertices(normal), [0, 1, 2], 0)]),
+                new SceneMesh("same", [
+                    new ScenePrimitive("same", Vertices(normal), [0, 1, 2], 0),
+                    new ScenePrimitive("same", Vertices(normal), [0, 1, 2], 0)
+                ]),
                 new SceneMesh("same", [new ScenePrimitive("same", Vertices(normal), [0, 1, 2], 0)])
             ],
             [new SceneMaterial("same", Vector4.One, unlit: true)]);
@@ -236,5 +250,4 @@ public sealed class SceneSourceNormalTests
         evaluator.Evaluate(pose, normals, token);
         return normals;
     }
-
 }

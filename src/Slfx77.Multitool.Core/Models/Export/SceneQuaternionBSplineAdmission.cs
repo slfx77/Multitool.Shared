@@ -59,12 +59,20 @@ public static class SceneQuaternionBSplineAdmission
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
         if (!double.IsFinite(absoluteComponentError) || absoluteComponentError < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(absoluteComponentError));
+        }
+
         if (curve.ComponentCount != 4)
+        {
             throw new NotSupportedException("Quaternion component admission requires four source components.");
+        }
+
         var spans = curve.ControlPointCount - curve.Degree;
         if (spans is < 1 or > MaximumSpans)
+        {
             throw new NotSupportedException("Quaternion component admission exceeds its source-span bound.");
+        }
 
         Span<double> centers = stackalloc double[16];
         Span<double> errors = stackalloc double[16];
@@ -77,7 +85,10 @@ public static class SceneQuaternionBSplineAdmission
             cancellationToken.ThrowIfCancellationRequested();
             SceneBSplineSegments.GetCubicBezierSpan(curve, span, centers, errors, cancellationToken);
             for (var component = 0; component < 16; component++)
+            {
                 controls[component] = Bounds.Around(centers[component], errors[component]);
+            }
+
             var result = Visit(controls, absoluteComponentError, 0, ref nodes, cancellationToken);
             minimum = Math.Min(minimum, result.Minimum);
             maximum = Math.Max(maximum, result.Maximum);

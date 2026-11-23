@@ -38,20 +38,6 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
     internal NativeFilePcmTrack Track =>
         _track ?? throw new InvalidOperationException("The native PCM source has not opened.");
 
-    /// <summary>Fingerprints only this negotiated reader before its first PCM request; unknown paths disable persistence.</summary>
-    /// <remarks>
-    ///     The owning decoded session serializes this call with reads and retirement, retaining native owners until
-    ///     hashing drains.
-    /// </remarks>
-    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (_reader == 0 || _source == 0 || _fileGuard is null || _callback is null || _callback.HasRequested ||
-            _retirement is not null)
-            return ValueTask.FromResult<AudioWaveformCacheKey?>(null);
-        return MfPcmAnalysisIdentity.ReadAsync(_source, _reader, _fileGuard, Track, cancellationToken);
-    }
-
     /// <inheritdoc />
     /// <summary>Gets the opened reader's audio description, source-origin timeline and declared duration.</summary>
     /// <exception cref="InvalidOperationException">The requested native metadata has not been initialized.</exception>
@@ -64,21 +50,49 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
     public DecodedMediaTrackSelection Selection =>
         _selection ?? throw new InvalidOperationException("The native PCM source has not opened.");
 
+    /// <summary>Fingerprints only this negotiated reader before its first PCM request; unknown paths disable persistence.</summary>
+    /// <remarks>
+    ///     The owning decoded session serializes this call with reads and retirement, retaining native owners until
+    ///     hashing drains.
+    /// </remarks>
+    public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_reader == 0 || _source == 0 || _fileGuard is null || _callback is null || _callback.HasRequested ||
+            _retirement is not null)
+        {
+            return ValueTask.FromResult<AudioWaveformCacheKey?>(null);
+        }
+
+        return MfPcmAnalysisIdentity.ReadAsync(_source, _reader, _fileGuard, Track, cancellationToken);
+    }
+
     /// <inheritdoc />
     /// <summary>Copies complete PCM frames from one retained native packet, requesting another packet when needed.</summary>
-    /// <param name="samples">Caller-owned writable interleaved memory with positive length divisible by the negotiated channels.</param>
-    /// <param name="cancellationToken">Checked before packet work and passed to the callback wait; failure cleanup uses the separate native flush path.</param>
+    /// <param name="samples">
+    ///     Caller-owned writable interleaved memory with positive length divisible by the negotiated
+    ///     channels.
+    /// </param>
+    /// <param name="cancellationToken">
+    ///     Checked before packet work and passed to the callback wait; failure cleanup uses the
+    ///     separate native flush path.
+    /// </param>
     /// <returns>The cumulative native frame offset, copied frame count and source timestamp; zero frames denotes EOF.</returns>
     /// <exception cref="ArgumentException">The output memory is empty or not aligned to complete frames.</exception>
-    /// <remarks>The owning decoded session serializes calls. A partly consumed packet stays owned for the next read;
-    /// its native buffer is released after the packet is consumed. The caller keeps output memory valid until completion.</remarks>
+    /// <remarks>
+    ///     The owning decoded session serializes calls. A partly consumed packet stays owned for the next read;
+    ///     its native buffer is released after the packet is consumed. The caller keeps output memory valid until completion.
+    /// </remarks>
     public async ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
         var channels = Track.Channels!.Value;
         var rate = Track.SampleRate!.Value;
         if (samples.Length == 0 || samples.Length % channels != 0)
+        {
             throw new ArgumentException("Native PCM reads require positive complete-frame memory.", nameof(samples));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _callback!.ThrowIfFailed();
         while (_packet is null && !_ended)
@@ -90,7 +104,11 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
             _callback.ThrowIfFailed();
         }
 
-        if (_packet is null) return new DecodedAudioReadResult(_framesRead, 0, TimeSpan.Zero);
+        if (_packet is null)
+        {
+            return new DecodedAudioReadResult(_framesRead, 0, TimeSpan.Zero);
+        }
+
         using var apartment = new MfComApartment();
         var packet = _packet;
         var timestamp =
@@ -133,7 +151,11 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
     {
         lock (_retirementGate)
         {
-            if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled) _retirement = RetireAsync();
+            if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
+            {
+                _retirement = RetireAsync();
+            }
+
             return new ValueTask(_retirement);
         }
     }
@@ -154,8 +176,8 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         catch (COMException error) when (IsUnsupported(error.HResult))
         {
             throw NativeMediaUnsupportedException.TryCreate(0, error,
-                "Media Foundation cannot open this native audio source.") ??
-                new NotSupportedException("Media Foundation cannot open this native audio source.", error);
+                      "Media Foundation cannot open this native audio source.") ??
+                  new NotSupportedException("Media Foundation cannot open this native audio source.", error);
         }
 
         token.ThrowIfCancellationRequested();
@@ -171,8 +193,11 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         }
 
         if (Track.SampleRate is not > 0 || Track.Channels is not > 0 or > AudioWaveformEnvelope.MaximumChannels)
+        {
             throw new NotSupportedException(
                 "The selected native source does not declare a supported fixed PCM geometry.");
+        }
+
         _callback = new MfSourceReaderCallback();
         _reader = MfNative.CreateReader(_source, _callback.Pointer);
         MfNative.Select(_reader, 0xfffffffe, false);
@@ -203,12 +228,14 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
             if (error.HResult == unchecked((int)0xC00D36B4))
             {
                 throw NativeMediaUnsupportedException.FromProfileConstraint("native-float-pcm-original-geometry",
-                    "Windows cannot negotiate float PCM at the selected track's original rate and channels.", error) ??
-                    (Exception)error;
+                          "Windows cannot negotiate float PCM at the selected track's original rate and channels.",
+                          error) ??
+                      (Exception)error;
             }
+
             throw NativeMediaUnsupportedException.TryCreate(0, error,
-                "Windows cannot negotiate float PCM for this selected audio track.") ??
-                new NotSupportedException("Windows cannot negotiate float PCM for this selected audio track.", error);
+                      "Windows cannot negotiate float PCM for this selected audio track.") ??
+                  new NotSupportedException("Windows cannot negotiate float PCM for this selected audio track.", error);
         }
         finally
         {
@@ -235,6 +262,7 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
             {
                 throw new NotSupportedException("Windows returned invalid native PCM output metadata.");
             }
+
             if (subtype != MfNative.FloatSubtype || actualRate != rate || actualChannels != channels ||
                 bits != 32 || alignment != channels * sizeof(float))
             {
@@ -266,9 +294,16 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         try
         {
             if (result.Stream != Track.SourceStreamIndex || (result.Flags & (1u | 4u)) != 0)
+            {
                 throw new InvalidDataException(FormattableString.Invariant(
                     $"The native PCM reader changed stream identity: expected {Track.SourceStreamIndex}, actual {result.Stream}, flags 0x{result.Flags:x}."));
-            if ((result.Flags & (16u | 32u)) != 0) ValidatePcm(Track.SampleRate!.Value, channels);
+            }
+
+            if ((result.Flags & (16u | 32u)) != 0)
+            {
+                ValidatePcm(Track.SampleRate!.Value, channels);
+            }
+
             if (result.Sample == 0)
             {
                 _ended = (result.Flags & 2) != 0;
@@ -281,7 +316,10 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         }
         finally
         {
-            if (!transferred) result.Dispose();
+            if (!transferred)
+            {
+                result.Dispose();
+            }
         }
     }
 
@@ -292,7 +330,10 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         if (_reader != 0 && _callback!.HasRequested)
         {
             await _callback.FlushAsync(_reader, (uint)Track.SourceStreamIndex).ConfigureAwait(false);
-            using (new MfComApartment()) _callback.DiscardDrainedRead();
+            using (new MfComApartment())
+            {
+                _callback.DiscardDrainedRead();
+            }
         }
 
         using (new MfComApartment())

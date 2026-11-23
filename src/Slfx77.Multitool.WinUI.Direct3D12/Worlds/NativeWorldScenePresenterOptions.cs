@@ -28,14 +28,17 @@ public sealed class NativeWorldScenePresenterOptions
 
     /// <summary>Creates an application route for the exact composed document on the existing native owner thread.</summary>
     /// <remarks>
-    /// The factory is retained without invocation during composition or CPU preparation. Each native presentation
-    /// receives a fresh resource-free owner, retired through the ordinary scene and source-generation lifetime.
-    /// It must return that exact document and cover every selected primitive for display-space output.
+    ///     The factory is retained without invocation during composition or CPU preparation. Each native presentation
+    ///     receives a fresh resource-free owner, retired through the ordinary scene and source-generation lifetime.
+    ///     It must return that exact document and cover every selected primitive for display-space output.
     /// </remarks>
     public Func<ModelDocument, INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
 
     /// <summary>Builds immutable scheduling data for each exact composed document inside its existing generation.</summary>
-    /// <remarks>The synchronous factory creates data only and acquires no source/native owner. Return null for a composition without transparent placements; transparent admission still requires complete coverage.</remarks>
+    /// <remarks>
+    ///     The synchronous factory creates data only and acquires no source/native owner. Return null for a composition
+    ///     without transparent placements; transparent admission still requires complete coverage.
+    /// </remarks>
     public Func<ModelDocument, NativeSceneDrawSchedule?>? DrawScheduleFactory { get; init; }
 
     /// <summary>Creates resource-free application texture declarations for each exact composed document.</summary>
@@ -50,41 +53,6 @@ public sealed class NativeWorldScenePresenterOptions
     /// <remarks>The resource-free synchronous factory returns null to retain <see cref="Background" />.</remarks>
     public Func<ModelDocument, Vector3?>? BackgroundFactory { get; init; }
 
-    /// <summary>Resolves and validates the current composition's clear without carrying appearance across sources.</summary>
-    /// <param name="document">The exact immutable composition being prepared.</param>
-    /// <returns>Finite linear RGB in the unit interval, or the configured ordinary fallback.</returns>
-    /// <exception cref="ArgumentNullException">The composition is absent.</exception>
-    /// <exception cref="InvalidOperationException">The factory returned invalid linear RGB.</exception>
-    internal Vector3 ResolveBackground(ModelDocument document)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        var value = BackgroundFactory?.Invoke(document) ?? Background;
-        return value.X is >= 0 and <= 1 && value.Y is >= 0 and <= 1 && value.Z is >= 0 and <= 1
-            ? value : throw new InvalidOperationException("The background factory must return finite linear RGB in the unit interval.");
-    }
-
-    /// <summary>Retains the ordinary composed source domain and defers application program creation until native preparation.</summary>
-    /// <param name="document">The complete immutable composition already retained by the existing presenter.</param>
-    /// <returns>A source-coordinate input that owns no additional source or native resource.</returns>
-    /// <exception cref="ArgumentNullException">The composed document is absent.</exception>
-    /// <exception cref="NotSupportedException">Display-space output lacks an application program.</exception>
-    internal NativeSceneInput CreateInput(ModelDocument document)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        _ = NativeSceneDepthPolicy.TargetFormat(DepthFormat);
-        var factory = DrawRouteFactory;
-        NativeSceneColorPolicy.ValidateProgram(ColorDomain, factory is not null);
-        if (factory is null && (DrawScheduleFactory is not null || ApplicationTexturesFactory is not null))
-            throw new NotSupportedException("World scheduling or textures require an application route.");
-        var schedule = DrawScheduleFactory?.Invoke(document);
-        var applicationTextures = ApplicationTexturesFactory?.Invoke(document);
-        var displayBlends = DisplayBlendsFactory?.Invoke(document);
-        return factory is null
-            ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex, depthFormat: DepthFormat, displayBlends: displayBlends)
-            : NativeSceneInput.CreateInSourceCoordinates(document, () => factory(document),
-                document.DefaultSceneIndex, ColorDomain, null, schedule, DepthFormat, applicationTextures, displayBlends);
-    }
-
     /// <summary>
     ///     Gets the mode a scene opens in; default Fly, the World tab's. Walk falls back to Fly when the scene offers no
     ///     ground queries.
@@ -93,7 +61,8 @@ public sealed class NativeWorldScenePresenterOptions
     public CameraMotionMode InitialMode
     {
         get => _initialMode;
-        init => _initialMode = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(InitialMode));
+        init => _initialMode =
+            Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(InitialMode));
     }
 
     /// <summary>Gets the most placements composed into one scene; default and largest 4,096.</summary>
@@ -167,7 +136,10 @@ public sealed class NativeWorldScenePresenterOptions
     public bool FilterDistantTextures { get; init; } = true;
 
     /// <summary>Gets whether this source requires its authored samplers and mip chains without display overrides.</summary>
-    /// <remarks>When true, both filtering overrides remain off and their existing controls are disabled. Defaults stay unchanged.</remarks>
+    /// <remarks>
+    ///     When true, both filtering overrides remain off and their existing controls are disabled. Defaults stay
+    ///     unchanged.
+    /// </remarks>
     public bool AuthoredFilteringRequired { get; init; }
 
     /// <summary>Gets whether a world's optional preferred aspect initially contains its view within black bars.</summary>
@@ -187,7 +159,11 @@ public sealed class NativeWorldScenePresenterOptions
         {
             ArgumentNullException.ThrowIfNull(value);
             var copy = value.ToArray();
-            if (copy.Any(static id => id is null)) throw new ArgumentNullException(nameof(HiddenLayerSets));
+            if (copy.Any(static id => id is null))
+            {
+                throw new ArgumentNullException(nameof(HiddenLayerSets));
+            }
+
             _hiddenLayerSets = Array.AsReadOnly(copy);
         }
     }
@@ -197,4 +173,46 @@ public sealed class NativeWorldScenePresenterOptions
         (IncludeDisabled ? WorldElementStates.None : WorldElementStates.Disabled) |
         (IncludeHelpers ? WorldElementStates.None : WorldElementStates.Helper) |
         (IncludeLodStandIns ? WorldElementStates.None : WorldElementStates.LodStandIn);
+
+    /// <summary>Resolves and validates the current composition's clear without carrying appearance across sources.</summary>
+    /// <param name="document">The exact immutable composition being prepared.</param>
+    /// <returns>Finite linear RGB in the unit interval, or the configured ordinary fallback.</returns>
+    /// <exception cref="ArgumentNullException">The composition is absent.</exception>
+    /// <exception cref="InvalidOperationException">The factory returned invalid linear RGB.</exception>
+    internal Vector3 ResolveBackground(ModelDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var value = BackgroundFactory?.Invoke(document) ?? Background;
+        return value.X is >= 0 and <= 1 && value.Y is >= 0 and <= 1 && value.Z is >= 0 and <= 1
+            ? value
+            : throw new InvalidOperationException(
+                "The background factory must return finite linear RGB in the unit interval.");
+    }
+
+    /// <summary>Retains the ordinary composed source domain and defers application program creation until native preparation.</summary>
+    /// <param name="document">The complete immutable composition already retained by the existing presenter.</param>
+    /// <returns>A source-coordinate input that owns no additional source or native resource.</returns>
+    /// <exception cref="ArgumentNullException">The composed document is absent.</exception>
+    /// <exception cref="NotSupportedException">Display-space output lacks an application program.</exception>
+    internal NativeSceneInput CreateInput(ModelDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        _ = NativeSceneDepthPolicy.TargetFormat(DepthFormat);
+        var factory = DrawRouteFactory;
+        NativeSceneColorPolicy.ValidateProgram(ColorDomain, factory is not null);
+        if (factory is null && (DrawScheduleFactory is not null || ApplicationTexturesFactory is not null))
+        {
+            throw new NotSupportedException("World scheduling or textures require an application route.");
+        }
+
+        var schedule = DrawScheduleFactory?.Invoke(document);
+        var applicationTextures = ApplicationTexturesFactory?.Invoke(document);
+        var displayBlends = DisplayBlendsFactory?.Invoke(document);
+        return factory is null
+            ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex, depthFormat: DepthFormat,
+                displayBlends: displayBlends)
+            : NativeSceneInput.CreateInSourceCoordinates(document, () => factory(document),
+                document.DefaultSceneIndex, ColorDomain, null, schedule, DepthFormat, applicationTextures,
+                displayBlends);
+    }
 }

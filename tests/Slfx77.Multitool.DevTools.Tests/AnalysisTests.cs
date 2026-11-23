@@ -78,69 +78,72 @@ public sealed class AnalysisTests
         Assert.All(ReviewChecks.Merge(inventory, null).Methods, review => Assert.Equal("unreviewed", review.Status));
     }
 
-    /// <summary>Accepts only adjacent structured local comments and reports compiler-invalid local XML without weakening member requirements.</summary>
+    /// <summary>
+    ///     Accepts only adjacent structured local comments and reports compiler-invalid local XML without weakening
+    ///     member requirements.
+    /// </summary>
     [Fact]
     public async Task LocalDocumentationPreservesCompilerValidityAndMemberRequirements()
     {
         using var fixture = new TemporaryRepository();
         fixture.Write("src/Fixture/Fixture.csproj", """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-            </Project>
-            """);
+                                                    <Project Sdk="Microsoft.NET.Sdk">
+                                                      <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+                                                    </Project>
+                                                    """);
         const string source = """
-            /// <summary>Documentation boundary fixture.</summary>
-            public static class Example
-            {
-                /// <summary>Calls the independently documented local functions.</summary>
-                public static int Run()
-                {
-                    // <summary>
-                    // Returns values from nested local functions.
-                    // </summary>
-                    int Documented()
-                    {
-                        // <summary>Returns the nested value.</summary>
-                        int Nested() => 2;
-                        int UndocumentedNested() => 3;
-                        return Nested() + UndocumentedNested();
-                    }
-                    int Undocumented() => 4;
-                    /// <summary>Invalid local XML placement.</summary>
-                    int InvalidXml() => 5;
-                    // <summary> </summary>
-                    int Empty() => 6;
-                    // <summary>Unclosed summary.
-                    int Malformed() => 7;
-                    // TODO: add a contract later.
-                    int Todo() => 8;
-                    // <summary>This is separated from its declaration.</summary>
+                              /// <summary>Documentation boundary fixture.</summary>
+                              public static class Example
+                              {
+                                  /// <summary>Calls the independently documented local functions.</summary>
+                                  public static int Run()
+                                  {
+                                      // <summary>
+                                      // Returns values from nested local functions.
+                                      // </summary>
+                                      int Documented()
+                                      {
+                                          // <summary>Returns the nested value.</summary>
+                                          int Nested() => 2;
+                                          int UndocumentedNested() => 3;
+                                          return Nested() + UndocumentedNested();
+                                      }
+                                      int Undocumented() => 4;
+                                      /// <summary>Invalid local XML placement.</summary>
+                                      int InvalidXml() => 5;
+                                      // <summary> </summary>
+                                      int Empty() => 6;
+                                      // <summary>Unclosed summary.
+                                      int Malformed() => 7;
+                                      // TODO: add a contract later.
+                                      int Todo() => 8;
+                                      // <summary>This is separated from its declaration.</summary>
 
-                    int Detached() => 9;
-                    // <summary>First.</summary><summary>Second.</summary>
-                    int Duplicate() => 10;
-                    int BodyOnly()
-                    {
-                        var text = "// <summary>String content is not documentation.</summary>";
-                        // <summary>Body content is not a leading contract.</summary>
-                        return text.Length;
-                    }
-                    // <!DOCTYPE summary [<!ENTITY text "Not a contract">]>
-                    // <summary>&text;</summary>
-                    int Dtd() => 11;
-                    // <summary>Separated by a directive.</summary>
-                    #region Barrier
-                    int DirectiveSeparated() => 12;
-                    #endregion
-                    return Documented() + Undocumented() + InvalidXml() + Empty() + Malformed() + Todo()
-                        + Detached() + Duplicate() + BodyOnly() + Dtd() + DirectiveSeparated();
-                }
-                // <summary>An ordinary member still requires actual XML documentation.</summary>
-                public static int Ordinary() => 13;
-                /// <summary>Documents its authored accessor.</summary>
-                public static int Value { get { return 14; } }
-            }
-            """;
+                                      int Detached() => 9;
+                                      // <summary>First.</summary><summary>Second.</summary>
+                                      int Duplicate() => 10;
+                                      int BodyOnly()
+                                      {
+                                          var text = "// <summary>String content is not documentation.</summary>";
+                                          // <summary>Body content is not a leading contract.</summary>
+                                          return text.Length;
+                                      }
+                                      // <!DOCTYPE summary [<!ENTITY text "Not a contract">]>
+                                      // <summary>&text;</summary>
+                                      int Dtd() => 11;
+                                      // <summary>Separated by a directive.</summary>
+                                      #region Barrier
+                                      int DirectiveSeparated() => 12;
+                                      #endregion
+                                      return Documented() + Undocumented() + InvalidXml() + Empty() + Malformed() + Todo()
+                                          + Detached() + Duplicate() + BodyOnly() + Dtd() + DirectiveSeparated();
+                                  }
+                                  // <summary>An ordinary member still requires actual XML documentation.</summary>
+                                  public static int Ordinary() => 13;
+                                  /// <summary>Documents its authored accessor.</summary>
+                                  public static int Value { get { return 14; } }
+                              }
+                              """;
         fixture.Write("src/Fixture/Source.cs", source);
         var inventory = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(),
             TestContext.Current.CancellationToken);
@@ -155,8 +158,11 @@ public sealed class AnalysisTests
             Assert.DoesNotContain(inventory.AuditIssues, issue => issue.Symbol == local.Symbol);
         }
 
-        foreach (var name in new[] { "UndocumentedNested", "Undocumented", "Empty", "Malformed", "Todo",
-                     "Detached", "Duplicate", "BodyOnly", "Dtd", "DirectiveSeparated" })
+        foreach (var name in new[]
+                 {
+                     "UndocumentedNested", "Undocumented", "Empty", "Malformed", "Todo",
+                     "Detached", "Duplicate", "BodyOnly", "Dtd", "DirectiveSeparated"
+                 })
         {
             var local = Assert.Single(locals, method => method.Symbol == name + "()");
             Assert.False(local.HasXmlDocumentation);
@@ -200,7 +206,7 @@ public sealed class AnalysisTests
             .Emit(Stream.Null, xmlDocumentationStream: Stream.Null,
                 cancellationToken: TestContext.Current.CancellationToken).Diagnostics;
         Assert.DoesNotContain(repaired, diagnostic => diagnostic.Id == "CS1587"
-                                                     || diagnostic.Severity == DiagnosticSeverity.Error);
+                                                      || diagnostic.Severity == DiagnosticSeverity.Error);
 
         var legacy = JsonSerializer.Deserialize<MethodRecord>(
             """{"Id":"old","Project":"p","Framework":"net10.0","Symbol":"M()","File":"a.cs","Line":1,"Kind":"MethodDeclaration","SourceHash":"h","FileHash":"h","HasXmlDocumentation":true,"BranchPoints":0}""");
@@ -243,7 +249,8 @@ public sealed class AnalysisTests
         Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
         Assert.DoesNotContain(inventory.AuditIssues,
             issue => issue.Rule == "NON_GENERATED_PARTIAL" && issue.Symbol == "Fixture.Control");
-        Assert.Equal(new[] { "src/Fixture/Controls.More.cs#Fixture.Control", "src/Fixture/Controls.cs#Fixture.Control" },
+        Assert.Equal(
+            new[] { "src/Fixture/Controls.More.cs#Fixture.Control", "src/Fixture/Controls.cs#Fixture.Control" },
             inventory.Exclusions.Where(exclusion => exclusion.Kind == "partial-exception")
                 .Select(exclusion => exclusion.Path).Order(StringComparer.Ordinal));
         var ordinaryIssues = inventory.AuditIssues.Where(issue => issue.Rule == "NON_GENERATED_PARTIAL").ToArray();
@@ -252,75 +259,78 @@ public sealed class AnalysisTests
             ordinaryIssues.Select(issue => issue.File).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>Recognizes unresolved WinRT markers on sibling declarations without accepting ordinary, foreign or alias-shadowed types.</summary>
+    /// <summary>
+    ///     Recognizes unresolved WinRT markers on sibling declarations without accepting ordinary, foreign or
+    ///     alias-shadowed types.
+    /// </summary>
     [Fact]
     public async Task PartialAuditKeepsUnresolvedWinRtMarkersScopedToTheirTypeAndNamespace()
     {
         using var fixture = new TemporaryRepository();
         fixture.Write("src/Fixture/Fixture.csproj", """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-            </Project>
-            """);
+                                                    <Project Sdk="Microsoft.NET.Sdk">
+                                                      <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+                                                    </Project>
+                                                    """);
         // Intentionally omit WinRT metadata, matching the portable inventory's unresolved target APIs.
         fixture.Write("src/Fixture/Controls.cs", """
-            using WinRT;
-            namespace Fixture;
-            [GeneratedWinRTExposedType]
-            public partial class Imported {}
-            [GeneratedWinRTExposedTypeAttribute]
-            public partial class ImportedLong {}
-            [global::WinRT.GeneratedWinRTExposedType]
-            public partial class Qualified {}
-            public partial class Ordinary {}
-            """);
+                                                 using WinRT;
+                                                 namespace Fixture;
+                                                 [GeneratedWinRTExposedType]
+                                                 public partial class Imported {}
+                                                 [GeneratedWinRTExposedTypeAttribute]
+                                                 public partial class ImportedLong {}
+                                                 [global::WinRT.GeneratedWinRTExposedType]
+                                                 public partial class Qualified {}
+                                                 public partial class Ordinary {}
+                                                 """);
         fixture.Write("src/Fixture/ForeignAttribute.cs", """
-            namespace Other;
-            public sealed class GeneratedWinRTExposedTypeAttribute : System.Attribute {}
-            """);
+                                                         namespace Other;
+                                                         public sealed class GeneratedWinRTExposedTypeAttribute : System.Attribute {}
+                                                         """);
         fixture.Write("src/Fixture/ForeignControls.cs", """
-            using Other;
-            using WinRT;
-            namespace Fixture;
-            [GeneratedWinRTExposedType]
-            public partial class ResolvedForeign {}
-            [Elsewhere.GeneratedWinRTExposedType]
-            public partial class UnresolvedForeign {}
-            """);
+                                                        using Other;
+                                                        using WinRT;
+                                                        namespace Fixture;
+                                                        [GeneratedWinRTExposedType]
+                                                        public partial class ResolvedForeign {}
+                                                        [Elsewhere.GeneratedWinRTExposedType]
+                                                        public partial class UnresolvedForeign {}
+                                                        """);
         fixture.Write("src/Fixture/AliasedControl.cs", """
-            using WinRT = MissingElsewhere;
-            namespace Fixture;
-            [WinRT.GeneratedWinRTExposedType]
-            public partial class AliasedForeign {}
-            """);
+                                                       using WinRT = MissingElsewhere;
+                                                       namespace Fixture;
+                                                       [WinRT.GeneratedWinRTExposedType]
+                                                       public partial class AliasedForeign {}
+                                                       """);
         fixture.Write("src/Fixture/Controls.More.cs", """
-            namespace Fixture;
-            public partial class Imported {}
-            public partial class ImportedLong {}
-            public partial class Qualified {}
-            public partial class Ordinary {}
-            public partial class ResolvedForeign {}
-            public partial class UnresolvedForeign {}
-            public partial class AliasedForeign {}
-            """);
+                                                      namespace Fixture;
+                                                      public partial class Imported {}
+                                                      public partial class ImportedLong {}
+                                                      public partial class Qualified {}
+                                                      public partial class Ordinary {}
+                                                      public partial class ResolvedForeign {}
+                                                      public partial class UnresolvedForeign {}
+                                                      public partial class AliasedForeign {}
+                                                      """);
         fixture.Write("src/Fixture/ForeignRelative.cs", """
-            namespace ForeignScope.WinRT {}
-            namespace ForeignScope
-            {
-                [WinRT.GeneratedWinRTExposedType]
-                public partial class RelativeQualified {}
-            }
-            namespace ForeignScope.Imported
-            {
-                using WinRT;
-                [GeneratedWinRTExposedType]
-                public partial class RelativeImported {}
-            }
-            """);
+                                                        namespace ForeignScope.WinRT {}
+                                                        namespace ForeignScope
+                                                        {
+                                                            [WinRT.GeneratedWinRTExposedType]
+                                                            public partial class RelativeQualified {}
+                                                        }
+                                                        namespace ForeignScope.Imported
+                                                        {
+                                                            using WinRT;
+                                                            [GeneratedWinRTExposedType]
+                                                            public partial class RelativeImported {}
+                                                        }
+                                                        """);
         fixture.Write("src/Fixture/ForeignRelative.More.cs", """
-            namespace ForeignScope { public partial class RelativeQualified {} }
-            namespace ForeignScope.Imported { public partial class RelativeImported {} }
-            """);
+                                                             namespace ForeignScope { public partial class RelativeQualified {} }
+                                                             namespace ForeignScope.Imported { public partial class RelativeImported {} }
+                                                             """);
         var inventory =
             await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(), TestContext.Current.CancellationToken);
         Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
@@ -356,16 +366,16 @@ public sealed class AnalysisTests
         // A global alias needs its own compilation so it cannot shadow the positive controls above.
         using var aliasFixture = new TemporaryRepository();
         aliasFixture.Write("src/Fixture/Fixture.csproj", """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-            </Project>
-            """);
+                                                         <Project Sdk="Microsoft.NET.Sdk">
+                                                           <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+                                                         </Project>
+                                                         """);
         aliasFixture.Write("src/Fixture/GlobalAlias.cs", "global using WinRT = MissingElsewhere;");
         aliasFixture.Write("src/Fixture/Control.cs", """
-            namespace Fixture;
-            [WinRT.GeneratedWinRTExposedType]
-            public partial class Control {}
-            """);
+                                                     namespace Fixture;
+                                                     [WinRT.GeneratedWinRTExposedType]
+                                                     public partial class Control {}
+                                                     """);
         aliasFixture.Write("src/Fixture/Control.More.cs", "namespace Fixture; public partial class Control {}");
         var aliased = await SourceAnalyzer.AnalyzeAsync(aliasFixture.Root, new SourcePolicy(),
             TestContext.Current.CancellationToken);
@@ -378,16 +388,16 @@ public sealed class AnalysisTests
         // The global qualifier bypasses aliases, but it can still name a type instead of a namespace.
         using var typeFixture = new TemporaryRepository();
         typeFixture.Write("src/Fixture/Fixture.csproj", """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-            </Project>
-            """);
+                                                        <Project Sdk="Microsoft.NET.Sdk">
+                                                          <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+                                                        </Project>
+                                                        """);
         typeFixture.Write("src/Fixture/GlobalType.cs", "public sealed class WinRT {}");
         typeFixture.Write("src/Fixture/Control.cs", """
-            namespace Fixture;
-            [global::WinRT.GeneratedWinRTExposedType]
-            public partial class Control {}
-            """);
+                                                    namespace Fixture;
+                                                    [global::WinRT.GeneratedWinRTExposedType]
+                                                    public partial class Control {}
+                                                    """);
         typeFixture.Write("src/Fixture/Control.More.cs", "namespace Fixture; public partial class Control {}");
         var typeQualified = await SourceAnalyzer.AnalyzeAsync(typeFixture.Root, new SourcePolicy(),
             TestContext.Current.CancellationToken);

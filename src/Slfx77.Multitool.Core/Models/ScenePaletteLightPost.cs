@@ -22,7 +22,10 @@ public sealed class ScenePaletteLightPost
         ArgumentException.ThrowIfNullOrWhiteSpace(table);
         ArgumentNullException.ThrowIfNull(level);
         if (evaluation is not (ScenePaletteLightEvaluation.Pixel or ScenePaletteLightEvaluation.Instance))
+        {
             throw new ArgumentOutOfRangeException(nameof(evaluation), "A post evaluates per Pixel or per Instance.");
+        }
+
         Table = table;
         Level = level;
         Evaluation = evaluation;

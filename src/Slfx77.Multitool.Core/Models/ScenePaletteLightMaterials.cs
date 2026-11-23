@@ -10,7 +10,8 @@ namespace Slfx77.Multitool.Core.Models;
 ///     the base binding (identity swizzle, unit constant and scale, sample-times-accumulator modulation) and the program;
 ///     its render state declares exact alpha: blending disabled with the alpha test disabled (Opaque), or blending
 ///     disabled with an alpha test GreaterEqual 0.5 (Mask) when the program keys a transparent index, so the fallback's
-///     tRNS keys the same texels. Culling is Back with counterclockwise winding, or None with no winding for a double-sided material.
+///     tRNS keys the same texels. Culling is Back with counterclockwise winding, or None with no winding for a
+///     double-sided material.
 /// </remarks>
 public static class ScenePaletteLightMaterials
 {

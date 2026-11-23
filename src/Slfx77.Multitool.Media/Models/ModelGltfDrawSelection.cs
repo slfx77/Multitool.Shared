@@ -35,8 +35,11 @@ internal static class ModelGltfDrawSelection
         ArgumentNullException.ThrowIfNull(layers);
         cancellationToken.ThrowIfCancellationRequested();
         if (!ReferenceEquals(document, layers.Source))
+        {
             throw new ArgumentException("The draw selection requires a layer plan bound to this exact document.",
                 nameof(layers));
+        }
+
         var reachable = ReachableNodes(document, layers, cancellationToken);
         var eligibleNodes = new bool[document.Nodes.Count];
         var usedMeshes = new bool[document.Meshes.Count];
@@ -45,11 +48,21 @@ internal static class ModelGltfDrawSelection
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
             if (node.Role is { } role && !Enum.IsDefined(role))
+            {
                 throw new InvalidDataException("Unknown source node role.");
-            if (node.MeshIndex is not { } mesh) continue;
+            }
+
+            if (node.MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
             RequireIndex(mesh, document.Meshes.Count, "node mesh");
             eligibleNodes[index] = reachable[index] && layers.Nodes[index].KeepMesh && Ordinary(node.Role);
-            if (eligibleNodes[index]) usedMeshes[mesh] = true;
+            if (eligibleNodes[index])
+            {
+                usedMeshes[mesh] = true;
+            }
         }
 
         var primitives = new IReadOnlyList<int>[document.Meshes.Count];
@@ -63,8 +76,15 @@ internal static class ModelGltfDrawSelection
                 cancellationToken.ThrowIfCancellationRequested();
                 var source = document.Meshes[mesh].Primitives[primitive];
                 if (!Enum.IsDefined(source.Purpose))
+                {
                     throw new InvalidDataException("Unknown source primitive purpose.");
-                if (!usedMeshes[mesh] || source.Purpose != ScenePrimitivePurpose.Render) continue;
+                }
+
+                if (!usedMeshes[mesh] || source.Purpose != ScenePrimitivePurpose.Render)
+                {
+                    continue;
+                }
+
                 selected.Add(primitive);
                 if (source.MaterialIndex is { } material)
                 {
@@ -81,7 +101,11 @@ internal static class ModelGltfDrawSelection
         for (var material = 0; material < document.Materials.Count; material++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!usedMaterials[material]) continue;
+            if (!usedMaterials[material])
+            {
+                continue;
+            }
+
             var source = document.Materials[material];
             Include(document, source.Texture, usedImages);
             Include(document, source.NormalTexture, usedImages);
@@ -96,7 +120,9 @@ internal static class ModelGltfDrawSelection
             Include(document, source.ClearcoatNormalTexture, usedImages);
             var companion = ModelGltfNormalCompanion.Derive(source, out var packedLayer, out _, cancellationToken);
             if (packedLayer is not null)
+            {
                 Include(document, companion!.Material.SpecularTexture, usedImages);
+            }
         }
 
         var meshMap = Map(usedMeshes, cancellationToken, out var meshIndices);
@@ -107,15 +133,20 @@ internal static class ModelGltfDrawSelection
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (eligibleNodes[node] && document.Nodes[node].MeshIndex is { } mesh && meshMap[mesh] >= 0)
+            {
                 nodeMeshes[node] = meshMap[mesh];
+            }
         }
 
         var limitation = layers.Limitation;
         var rows = new List<ModelFidelityRow>();
         if (limitation is not null)
+        {
             Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "draw/layer-selection",
                 ModelFidelityOutcome.Degraded,
                 "draw.layer-selection-unsupported", limitation));
+        }
+
         RecordOmissions(document, reachable, layers, primitives, meshMap, materialMap, imageMap, nodeMeshes, rows,
             cancellationToken);
         for (var animation = 0; animation < document.Animations.Count; animation++)
@@ -125,9 +156,16 @@ internal static class ModelGltfDrawSelection
                 cancellationToken.ThrowIfCancellationRequested();
                 var node = document.Animations[animation].MorphTracks[track].NodeIndex;
                 RequireIndex(node, nodeMeshes.Length, "morph track node");
-                if (nodeMeshes[node] is not null) continue;
-                if (RecordExclusiveOmission(document, layers, animation, node, "draw/morph-targets/" + track, rows))
+                if (nodeMeshes[node] is not null)
+                {
                     continue;
+                }
+
+                if (RecordExclusiveOmission(document, layers, animation, node, "draw/morph-targets/" + track, rows))
+                {
+                    continue;
+                }
+
                 limitation ??=
                     "Suppressing a mesh would invalidate an existing morph animation target. Draw selection cannot silently drop or redirect that track.";
                 Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, animation),
@@ -141,9 +179,17 @@ internal static class ModelGltfDrawSelection
                 cancellationToken.ThrowIfCancellationRequested();
                 var node = document.Animations[animation].MorphTargetTracks[track].NodeIndex;
                 RequireIndex(node, nodeMeshes.Length, "per-target morph track node");
-                if (nodeMeshes[node] is not null) continue;
+                if (nodeMeshes[node] is not null)
+                {
+                    continue;
+                }
+
                 if (RecordExclusiveOmission(document, layers, animation, node, "draw/morph-target-tracks/" + track,
-                        rows)) continue;
+                        rows))
+                {
+                    continue;
+                }
+
                 limitation ??=
                     "Suppressing a mesh would invalidate an existing per-target morph animation. Draw selection cannot silently drop or redirect that track.";
                 Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, animation),
@@ -169,7 +215,11 @@ internal static class ModelGltfDrawSelection
     private static bool RecordExclusiveOmission(ModelDocument source, ModelGltfLayerPlan layers, int animation,
         int node, string feature, List<ModelFidelityRow> rows)
     {
-        if (!ModelGltfExclusiveMorphs.Omits(layers, node)) return false;
+        if (!ModelGltfExclusiveMorphs.Omits(layers, node))
+        {
+            return false;
+        }
+
         Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, animation), feature,
             ModelFidelityOutcome.Dropped,
             "draw.exclusive-layer-morph-omitted", FormattableString.Invariant(
@@ -185,7 +235,10 @@ internal static class ModelGltfDrawSelection
     private static bool[] ReachableNodes(ModelDocument document, ModelGltfLayerPlan layers, CancellationToken token)
     {
         if (layers.Nodes.Count != document.Nodes.Count)
+        {
             throw new InvalidDataException("Layer node domain differs from its source.");
+        }
+
         var reachable = new bool[document.Nodes.Count];
         var queue = new Queue<int>();
         foreach (var scene in layers.Scenes)
@@ -193,7 +246,11 @@ internal static class ModelGltfDrawSelection
         {
             token.ThrowIfCancellationRequested();
             RequireIndex(root, reachable.Length, "selected root");
-            if (reachable[root]) continue;
+            if (reachable[root])
+            {
+                continue;
+            }
+
             reachable[root] = true;
             queue.Enqueue(root);
         }
@@ -205,7 +262,11 @@ internal static class ModelGltfDrawSelection
             {
                 token.ThrowIfCancellationRequested();
                 RequireIndex(child, reachable.Length, "selected child");
-                if (reachable[child]) continue;
+                if (reachable[child])
+                {
+                    continue;
+                }
+
                 reachable[child] = true;
                 queue.Enqueue(child);
             }
@@ -227,7 +288,11 @@ internal static class ModelGltfDrawSelection
         for (var index = 0; index < used.Length; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (!used[index]) continue;
+            if (!used[index])
+            {
+                continue;
+            }
+
             map[index] = selected.Count;
             selected.Add(index);
         }
@@ -246,9 +311,17 @@ internal static class ModelGltfDrawSelection
     /// </remarks>
     private static void Include(ModelDocument document, SceneTextureBinding? binding, bool[] images)
     {
-        if (binding is not { } value) return;
+        if (binding is not { } value)
+        {
+            return;
+        }
+
         RequireIndex(value.ImageIndex, images.Length, "sampled image");
-        if (ModelGltfImages.IsUnresolved(document.Images[value.ImageIndex])) return;
+        if (ModelGltfImages.IsUnresolved(document.Images[value.ImageIndex]))
+        {
+            return;
+        }
+
         images[value.ImageIndex] = true;
     }
 
@@ -271,7 +344,11 @@ internal static class ModelGltfDrawSelection
         {
             token.ThrowIfCancellationRequested();
             var source = document.Nodes[node];
-            if (source.MeshIndex is null || nodes[node] is not null) continue;
+            if (source.MeshIndex is null || nodes[node] is not null)
+            {
+                continue;
+            }
+
             var ordinary = Ordinary(source.Role);
             Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, node),
                 ordinary ? "draw/node-mesh" : "draw/node-role",
@@ -292,10 +369,13 @@ internal static class ModelGltfDrawSelection
         {
             token.ThrowIfCancellationRequested();
             if (meshes[mesh] < 0)
+            {
                 Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Mesh, mesh), "draw/mesh",
                     ModelFidelityOutcome.Dropped,
                     "draw.mesh-unused",
                     "No selected ordinary node instance retains a Render-purpose primitive from this source mesh."));
+            }
+
             var retainedIndex = 0;
             for (var primitive = 0; primitive < document.Meshes[mesh].Primitives.Count; primitive++)
             {
@@ -324,15 +404,18 @@ internal static class ModelGltfDrawSelection
         {
             token.ThrowIfCancellationRequested();
             if (materials[material] < 0)
+            {
                 Add(rows, new ModelFidelityRow(new SceneElementRef(SceneElementKind.Material, material),
                     "draw/material", ModelFidelityOutcome.Dropped,
                     "draw.material-unused", "No retained Render-purpose primitive samples this material."));
+            }
         }
 
         for (var image = 0; image < images.Length; image++)
         {
             token.ThrowIfCancellationRequested();
             if (images[image] < 0)
+            {
                 Add(rows, ModelGltfImages.IsUnresolved(document.Images[image])
                     ? new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, image), "draw/image",
                         ModelFidelityOutcome.Dropped, "draw.image-unresolved",
@@ -343,6 +426,7 @@ internal static class ModelGltfDrawSelection
                         ModelFidelityOutcome.Dropped,
                         "draw.image-unsampled",
                         "No retained ordinary material binding or recognized normal-companion recipe uses this image. Other unprojected source layers remain material-admission issues and their unsampled images are not embedded."));
+            }
         }
     }
 
@@ -369,9 +453,15 @@ internal static class ModelGltfDrawSelection
             {
                 token.ThrowIfCancellationRequested();
                 if (!Enum.IsDefined(primitive.Purpose))
+                {
                     throw new InvalidDataException("Unknown source primitive purpose.");
+                }
+
                 if (primitive.MaterialIndex is { } material)
+                {
                     RequireIndex(material, document.Materials.Count, "primitive material");
+                }
+
                 // Do not stop at the first Render: later source declarations still require validation.
                 hasRender[mesh] |= primitive.Purpose == ScenePrimitivePurpose.Render;
             }
@@ -383,8 +473,15 @@ internal static class ModelGltfDrawSelection
             token.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
             if (node.Role is { } role && !Enum.IsDefined(role))
+            {
                 throw new InvalidDataException("Unknown source node role.");
-            if (node.MeshIndex is not { } mesh) continue;
+            }
+
+            if (node.MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
             RequireIndex(mesh, document.Meshes.Count, "node mesh");
             eligible[index] = Ordinary(node.Role) && hasRender[mesh];
         }
@@ -398,7 +495,10 @@ internal static class ModelGltfDrawSelection
     private static void Add(List<ModelFidelityRow> rows, ModelFidelityRow row)
     {
         if (rows.Count == 65536)
+        {
             throw new InvalidDataException("Draw selection exceeds the bounded fidelity row budget.");
+        }
+
         rows.Add(row);
     }
 
@@ -408,6 +508,9 @@ internal static class ModelGltfDrawSelection
     /// <param name="role">The reference role for diagnostics.</param>
     private static void RequireIndex(int index, int count, string role)
     {
-        if ((uint)index >= (uint)count) throw new InvalidDataException("Invalid draw-selection " + role + " index.");
+        if ((uint)index >= (uint)count)
+        {
+            throw new InvalidDataException("Invalid draw-selection " + role + " index.");
+        }
     }
 }

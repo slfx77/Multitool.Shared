@@ -23,9 +23,14 @@ internal static class SourceAssemblyIdentity
         var identity = project.AssemblyIdentity ??
                        throw new InvalidDataException("Assembly identity inputs were not evaluated.");
         if (identity.Unsupported is not null)
+        {
             throw new InvalidDataException("Unsupported assembly identity: " + identity.Unsupported);
+        }
+
         if (identity.KeyContainer.Length > 0)
+        {
             throw new InvalidDataException("Machine signing key containers are not supported by source inventory.");
+        }
 
         if (identity.GenerateVersion)
         {
@@ -39,14 +44,20 @@ internal static class SourceAssemblyIdentity
         var attributes = compilation.Assembly.GetAttributes();
         if (attributes.Count(attribute =>
                 attribute.AttributeClass?.ToDisplayString() == "System.Reflection.AssemblyVersionAttribute") > 1)
+        {
             throw new InvalidDataException(
                 "Duplicate assembly-version attributes; source inventory will not choose one.");
+        }
+
         foreach (var attribute in attributes.Where(attribute =>
                      attribute.AttributeClass?.ToDisplayString() == "System.Reflection.AssemblyVersionAttribute"))
         {
             if (attribute.ConstructorArguments.Length != 1 ||
                 attribute.ConstructorArguments[0].Value is not string version)
+            {
                 throw new InvalidDataException("Assembly version attribute did not resolve to one constant string.");
+            }
+
             _ = Version(version, "");
         }
 
@@ -54,8 +65,10 @@ internal static class SourceAssemblyIdentity
                 attribute.AttributeClass?.ToDisplayString() is "System.Reflection.AssemblyKeyFileAttribute"
                     or "System.Reflection.AssemblyKeyNameAttribute"
                     or "System.Reflection.AssemblySignatureKeyAttribute"))
+        {
             throw new InvalidDataException(
                 "Source signing attributes require explicit unsupported key resolution; use evaluated project signing inputs.");
+        }
 
         if (identity.KeyFile.Length > 0)
         {
@@ -63,8 +76,11 @@ internal static class SourceAssemblyIdentity
             var key = SemanticReferenceProjects.RequireContainedFile(root, relative);
             if (!Path.GetExtension(key).Equals(".snk", StringComparison.OrdinalIgnoreCase)
                 && !Path.GetExtension(key).Equals(".pub", StringComparison.OrdinalIgnoreCase))
+            {
                 throw new InvalidDataException(
                     "Only explicit .snk/.pub signing key files are supported; certificate/password resolution is not evaluated.");
+            }
+
             var before = ReportJson.HashFile(key);
             var keyOptions = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
                 .WithCryptoKeyFile(key).WithStrongNameProvider(new DesktopStrongNameProvider());
@@ -73,9 +89,15 @@ internal static class SourceAssemblyIdentity
             var probe = CSharpCompilation.Create("SemanticKeyProbe", options: keyOptions);
             var publicKey = probe.Assembly.Identity.PublicKey;
             if (publicKey.IsDefaultOrEmpty)
+            {
                 throw new InvalidDataException("Roslyn could not read the declared signing key.");
+            }
+
             if (ReportJson.HashFile(key) != before)
+            {
                 throw new InvalidDataException("Signing key changed while its identity was captured.");
+            }
+
             compilation = compilation.WithOptions(compilation.Options.WithCryptoPublicKey(publicKey)
                 .WithPublicSign(identity.PublicSign).WithDelaySign(identity.DelaySign));
             inventory.Exclusions.Add(new ExcludedSource(relative,
@@ -85,12 +107,16 @@ internal static class SourceAssemblyIdentity
                 { SourceHash = before });
         }
         else if (identity.SignAssembly || identity.PublicSign || identity.DelaySign == true)
+        {
             throw new InvalidDataException("Signing was requested without an explicit supported key file.");
+        }
 
         foreach (var diagnostic in compilation.GetDeclarationDiagnostics(cancellationToken)
                      .Where(diagnostic => diagnostic.Id is "CS7034" or "CS7035" or "CS8357"))
+        {
             throw new InvalidDataException("Unsupported source assembly version: " +
                                            diagnostic.GetMessage(CultureInfo.InvariantCulture));
+        }
 
         var assemblyId = "source-assembly:" + projectId;
         inventory.Nodes.Add(new GraphNode(assemblyId, "assembly", compilation.Assembly.Identity.GetDisplayName()));
@@ -118,7 +144,10 @@ internal static class SourceAssemblyIdentity
             var releaseParts = buildParts[0].Split('-', 2);
             if (buildParts.Length > 2 || (buildParts.Length == 2 && !IsVersionSuffix(buildParts[1]))
                                       || (releaseParts.Length == 2 && !IsVersionSuffix(releaseParts[1])))
+            {
                 throw new InvalidDataException("Unsupported package-version spelling for SDK assembly identity.");
+            }
+
             value = releaseParts[0];
         }
 
@@ -129,8 +158,11 @@ internal static class SourceAssemblyIdentity
                                             || !System.Version.TryParse(value, out var parsed) ||
                                             parsed.Major >= ushort.MaxValue || parsed.Minor >= ushort.MaxValue
                                             || parsed.Build >= ushort.MaxValue || parsed.Revision >= ushort.MaxValue)
+        {
             throw new InvalidDataException(
                 "Assembly identity requires a finite numeric version; wildcard/invalid versions are unsupported.");
+        }
+
         return new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build), Math.Max(0, parsed.Revision))
             .ToString();
     }

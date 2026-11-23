@@ -2,14 +2,17 @@
 
 namespace Slfx77.Multitool.Core.Tests.IO;
 
-/// <summary>Injects actual partial-write or flush failures into the borrowed-output seam without replacing snapshot admission logic.</summary>
+/// <summary>
+///     Injects actual partial-write or flush failures into the borrowed-output seam without replacing snapshot
+///     admission logic.
+/// </summary>
 internal sealed class GeneratedSnapshotOutputTestStream : Stream
 {
-    private readonly IOException? _writeFailure;
     private readonly IOException? _flushFailure;
+    private readonly IOException? _writeFailure;
     private readonly int _writePrefixSize;
-    private long _written;
     private bool _disposed;
+    private long _written;
 
     /// <summary>Defines a partial-write failure or a flush failure for a tiny owned test stream.</summary>
     /// <param name="writeFailure">The original exception thrown after accepting the configured write prefix.</param>
@@ -47,17 +50,26 @@ internal sealed class GeneratedSnapshotOutputTestStream : Stream
     /// <param name="offset">The unsupported destination offset.</param>
     /// <param name="count">The unsupported read count.</param>
     /// <returns>No result because reading is unsupported.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects moving the output cursor.</summary>
     /// <param name="offset">The unsupported displacement.</param>
     /// <param name="origin">The unsupported seek origin.</param>
     /// <returns>No result because seeking is unsupported.</returns>
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects independent output resizing.</summary>
     /// <param name="value">The unsupported requested extent.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Delegates a validated array segment to the partial-write seam.</summary>
     /// <param name="buffer">The borrowed source array.</param>
@@ -79,6 +91,7 @@ internal sealed class GeneratedSnapshotOutputTestStream : Stream
             _written += Math.Min(buffer.Length, _writePrefixSize);
             throw _writeFailure;
         }
+
         _written += buffer.Length;
     }
 

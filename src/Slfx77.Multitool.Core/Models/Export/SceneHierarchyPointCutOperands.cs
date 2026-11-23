@@ -3,8 +3,10 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Fixed value-only copies behind one winning signed ancestor cut, with no retained proof owners.</summary>
-/// <remarks>At most four rows per selected axis are retained. These independent boxes do not certify shared
-/// parameters or allow source and destination execution losses to cancel. Default means unavailable.</remarks>
+/// <remarks>
+///     At most four rows per selected axis are retained. These independent boxes do not certify shared
+///     parameters or allow source and destination execution losses to cancel. Default means unavailable.
+/// </remarks>
 public readonly record struct SceneHierarchyPointCutOperands
 {
     /// <summary>Whether the selected signed ancestor cut supplied all four operand rows.</summary>

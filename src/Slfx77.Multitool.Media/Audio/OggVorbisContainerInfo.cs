@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Describes the declared timeline of one structurally admitted Ogg/Vorbis logical stream.</summary>

@@ -60,7 +60,10 @@ public sealed class ModelDocumentJsonWriterTests
                      "materials", "images", "samplers", "animations", "skins", "diagnostics", "nativeStates",
                      "layerSets"
                  })
+        {
             Assert.Empty(document.GetProperty(name).EnumerateArray());
+        }
+
         int[] expectedRootNodeIndices = [0];
         Assert.Equal(expectedRootNodeIndices,
             Integers(document.GetProperty("scenes")[0].GetProperty("rootNodeIndices")));
@@ -197,9 +200,11 @@ public sealed class ModelDocumentJsonWriterTests
     }
 
     /// <summary>Linear-slot components follow the null quaternion member with their exact stored bits and composite.</summary>
-    /// <remarks>Expected values are the constructor inputs and the hand products of the element rule: 2 * (.5, -0, 2),
-    /// -1 * (0, 1, 0) and 4 * (epsilon, 0, -4), where 4 * 2^-149 is the exact subnormal with bits 4. Values are compared
-    /// as Float32 bits, so the negative zeros and the subnormal cannot pass as other values.</remarks>
+    /// <remarks>
+    ///     Expected values are the constructor inputs and the hand products of the element rule: 2 * (.5, -0, 2),
+    ///     -1 * (0, 1, 0) and 4 * (epsilon, 0, -4), where 4 * 2^-149 is the exact subnormal with bits 4. Values are compared
+    ///     as Float32 bits, so the negative zeros and the subnormal cannot pass as other values.
+    /// </remarks>
     [Fact]
     public void WritesLinearSlotComponentsAfterTheNullQuaternionMember()
     {
@@ -229,8 +234,10 @@ public sealed class ModelDocumentJsonWriterTests
     }
 
     /// <summary>Matrix and quaternion nodes omit the linear-slot member, so their dumps keep the original member sequence.</summary>
-    /// <remarks>Control: writing the member as null on every node would add "localLinearTrs" to both sequences
-    /// (rejects "always write null"); the linear-slot case above pins where the member goes when present.</remarks>
+    /// <remarks>
+    ///     Control: writing the member as null on every node would add "localLinearTrs" to both sequences
+    ///     (rejects "always write null"); the linear-slot case above pins where the member goes when present.
+    /// </remarks>
     [Fact]
     public void OmitsLinearSlotComponentsFromMatrixAndQuaternionNodes()
     {

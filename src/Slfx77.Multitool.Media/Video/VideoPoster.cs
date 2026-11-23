@@ -101,12 +101,19 @@ public static class VideoPoster
         cancellationToken.ThrowIfCancellationRequested();
         var frame = await source.ReadAsync(cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
-        if (frame is null) return null;
+        if (frame is null)
+        {
+            return null;
+        }
+
         var image = frame.Image;
         if (image is null || image.Width <= 0 || image.Height <= 0 ||
             (long)image.Width * image.Height > MaximumSourcePixels ||
             (long)image.Width * image.Height * 4 != image.Pixels.Length)
+        {
             throw new InvalidDataException("Video poster frame exceeds the admitted RGBA bounds.");
+        }
+
         return VideoPosterPixels.Fit(image, maximumWidth, maximumHeight, cancellationToken);
     }
 }

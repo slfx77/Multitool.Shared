@@ -25,7 +25,10 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-glb-affine-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("Refusing to remove a directory outside this affine test's ownership.");
+        }
+
         Directory.Delete(resolved, true);
     }
 
@@ -34,10 +37,16 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
     void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
     {
         _phases.Add(value.Phase);
-        if (value.Phase == "stage") _cancelAtStage?.Cancel();
+        if (value.Phase == "stage")
+        {
+            _cancelAtStage?.Cancel();
+        }
     }
 
-    /// <summary>Actual validator-rejected matrices are lowered, measured and serialized as two TRS nodes without source changes.</summary>
+    /// <summary>
+    ///     Actual validator-rejected matrices are lowered, measured and serialized as two TRS nodes without source
+    ///     changes.
+    /// </summary>
     /// <param name="probeIndex">The node in the independently validated PSP matrix probe.</param>
     [Theory]
     [InlineData(21)]
@@ -155,7 +164,10 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         Assert.Equal(8, graph.LogicalNodes.Count);
         Assert.Single(graph.LogicalMeshes);
         foreach (var index in new[] { 1, 2, 3 })
+        {
             Assert.Same(graph.LogicalMeshes[0], graph.LogicalNodes[index].Mesh);
+        }
+
         Assert.Same(graph.LogicalNodes[4], graph.LogicalNodes[0].VisualParent);
         Assert.Same(graph.LogicalNodes[0], graph.LogicalNodes[5].VisualParent);
         Assert.Same(graph.LogicalNodes[5], graph.LogicalNodes[1].VisualParent);
@@ -289,9 +301,12 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         var positions = primitive.GetVertexAccessor("POSITION").AsVector3Array();
         var deltas = primitive.GetMorphTargetAccessors(0)["POSITION"].AsVector3Array();
         for (var vertex = 0; vertex < positions.Count; vertex++)
+        {
             AssertPosition(Vector3.Transform(mesh.Primitives[0].Vertices[vertex].Position + delta * 0.6f, Shear()),
                 Vector3.Transform(positions[vertex] + deltas[vertex] * 0.6f, graph.LogicalNodes[0].WorldMatrix),
                 0.0005);
+        }
+
         Assert.Equal(0, source.Animations[0].MorphTracks[0].NodeIndex);
         AssertCarriers(source, plan, graph);
     }
@@ -540,21 +555,30 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
             float[] values = [expected.Translation.X, expected.Translation.Y, expected.Translation.Z];
             Assert.Equal(values, translation.AsArray().Select(value => value!.GetValue<float>()));
         }
-        else Assert.Equal(Vector3.Zero, expected.Translation);
+        else
+        {
+            Assert.Equal(Vector3.Zero, expected.Translation);
+        }
 
         if (node["rotation"] is { } rotation)
         {
             float[] values = [expected.Rotation.X, expected.Rotation.Y, expected.Rotation.Z, expected.Rotation.W];
             Assert.Equal(values, rotation.AsArray().Select(value => value!.GetValue<float>()));
         }
-        else Assert.Equal(Quaternion.Identity, expected.Rotation);
+        else
+        {
+            Assert.Equal(Quaternion.Identity, expected.Rotation);
+        }
 
         if (node["scale"] is { } scale)
         {
             float[] values = [expected.Scale.X, expected.Scale.Y, expected.Scale.Z];
             Assert.Equal(values, scale.AsArray().Select(value => value!.GetValue<float>()));
         }
-        else Assert.Equal(Vector3.One, expected.Scale);
+        else
+        {
+            Assert.Equal(Vector3.One, expected.Scale);
+        }
     }
 
     /// <summary>Reads integer scene membership from the actual serialized JSON array.</summary>
@@ -590,8 +614,10 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         Assert.Equal(source.Primitives[0].Indices,
             primitive.GetIndexAccessor().AsIndicesArray().Select(index => checked((int)index)));
         for (var vertex = 0; vertex < positions.Count; vertex++)
+        {
             AssertPosition(Vector3.Transform(source.Primitives[0].Vertices[vertex].Position, expectedWorld),
                 Vector3.Transform(positions[vertex], node.WorldMatrix), maximumError);
+        }
     }
 
     /// <summary>Checks Euclidean output position error without accepting nonfinite arithmetic.</summary>

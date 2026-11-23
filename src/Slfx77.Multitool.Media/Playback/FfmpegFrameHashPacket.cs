@@ -74,11 +74,16 @@ internal sealed class FfmpegFrameHashPacket
     internal void VerifyPayload(ReadOnlySpan<byte> payload)
     {
         if (payload.Length != ByteCount)
+        {
             throw new InvalidDataException("FFmpeg raw packet length differs from framehash metadata.");
+        }
+
         Span<byte> actual = stackalloc byte[32];
         SHA256.HashData(payload, actual);
         if (!CryptographicOperations.FixedTimeEquals(actual, _digest))
+        {
             throw new InvalidDataException("FFmpeg raw packet checksum differs from framehash metadata.");
+        }
     }
 
     /// <summary>Performs exact intermediate arithmetic and rounds only at the presentation boundary.</summary>

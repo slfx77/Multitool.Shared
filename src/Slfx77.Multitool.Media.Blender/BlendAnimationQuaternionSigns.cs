@@ -90,11 +90,26 @@ internal static class BlendAnimationQuaternionSigns
         var negate = false;
         for (var key = 1; key < times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
-            if (Changes(times, values, interpolation, segments, key, stride)) negate = !negate;
-            if (!negate) continue;
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (Changes(times, values, interpolation, segments, key, stride))
+            {
+                negate = !negate;
+            }
+
+            if (!negate)
+            {
+                continue;
+            }
+
             result ??= values.ToArray();
-            for (var index = key * stride; index < (key + 1) * stride; index++) result[index] = -values[index];
+            for (var index = key * stride; index < (key + 1) * stride; index++)
+            {
+                result[index] = -values[index];
+            }
         }
 
         token.ThrowIfCancellationRequested();
@@ -116,8 +131,15 @@ internal static class BlendAnimationQuaternionSigns
         var count = 0;
         for (var key = 1; key < times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
-            if (Changes(times, values, interpolation, segments, key, stride)) count++;
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (Changes(times, values, interpolation, segments, key, stride))
+            {
+                count++;
+            }
         }
 
         return count;
@@ -149,7 +171,10 @@ internal static class BlendAnimationQuaternionSigns
     {
         var dot = 0d;
         for (var component = 0; component < 4; component++)
+        {
             dot += (double)values[first + component] * values[second + component];
+        }
+
         return dot;
     }
 
@@ -159,7 +184,11 @@ internal static class BlendAnimationQuaternionSigns
         IReadOnlyList<SceneInterpolation>? segments, int key, int stride)
     {
         var policy = segments is null ? interpolation : segments[key - 1];
-        if (policy != SceneInterpolation.Linear || !Adjacent(times[key - 1], times[key])) return false;
+        if (policy != SceneInterpolation.Linear || !Adjacent(times[key - 1], times[key]))
+        {
+            return false;
+        }
+
         var offset = stride == 12 ? 4 : 0;
         return Dot(values, (key - 1) * stride + offset, key * stride + offset) < 0;
     }
@@ -169,8 +198,11 @@ internal static class BlendAnimationQuaternionSigns
     {
         var stride = interpolation == SceneInterpolation.CubicSpline ? 12 : 4;
         if ((long)times.Count * stride != values.Count)
+        {
             throw new ArgumentException(
                 "A native quaternion channel requires four components per key in its declared layout.", nameof(values));
+        }
+
         return stride;
     }
 }

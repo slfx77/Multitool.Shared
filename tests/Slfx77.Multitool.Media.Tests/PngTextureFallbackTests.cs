@@ -127,6 +127,7 @@ public sealed class PngTextureFallbackTests
             using var complete = Image.Load<Rgba64>(png);
             Assert.Equal(2, complete.Frames.Count);
         }
+
         var source = new SceneImage("animated", png);
         Assert.Throws<NotSupportedException>(() => RgbaDdsMipChain.Encode(source, static _ => { }, Token));
         Assert.Equal(png, source.CopyContent());
@@ -149,8 +150,10 @@ public sealed class PngTextureFallbackTests
         Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Encode(source, static _ => { }, Token));
         Assert.Equal(png, source.CopyContent());
         if (frame == 0)
+        {
             Assert.ThrowsAny<ImageFormatException>(() => Image.Load<Rgba64>(
                 new DecoderOptions { SkipMetadata = true, MaxFrames = 2 }, png));
+        }
         else
         {
             using var bounded = Image.Load<Rgba64>(new DecoderOptions { SkipMetadata = true, MaxFrames = 2 }, png);
@@ -250,6 +253,7 @@ public sealed class PngTextureFallbackTests
             state ^= state << 5;
             samples[index] = (ushort)(state & 255);
         }
+
         var png = PngTextureFixture.Create(1024, 1, 6, 8, samples, idatPayloadBytes: 1);
         long start = -1, end = 0, compressed = 0;
         var chunks = 0;
@@ -258,7 +262,11 @@ public sealed class PngTextureFallbackTests
             var length = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(offset));
             if (png.AsSpan(offset + 4, 4).SequenceEqual("IDAT"u8))
             {
-                if (start < 0) start = offset;
+                if (start < 0)
+                {
+                    start = offset;
+                }
+
                 end = offset + length + 12;
                 compressed += length;
                 chunks++;
@@ -273,7 +281,8 @@ public sealed class PngTextureFallbackTests
         var allocated = GC.GetAllocatedBytesForCurrentThread();
         using var view = new PngFrameReadStream(source, prefix, start, end, compressed, false, Token);
         allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
-        Assert.True(allocated < 32768, $"Texture interval construction allocated {allocated} bytes for {chunks} chunks.");
+        Assert.True(allocated < 32768,
+            $"Texture interval construction allocated {allocated} bytes for {chunks} chunks.");
         var expected = Rgba16DdsFixture.Png(1024, 1, 6, 8, samples);
         var actual = new byte[checked((int)view.Length)];
         view.ReadExactly(actual);

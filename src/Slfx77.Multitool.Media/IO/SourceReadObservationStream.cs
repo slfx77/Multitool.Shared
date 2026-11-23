@@ -34,7 +34,10 @@ internal sealed class SourceReadObservationStream : Stream
         var length = _sequential ? knownLength!.Value : source.Length;
         var position = _sequential ? 0 : source.Position;
         if (knownLength is { } expected && length != expected)
+        {
             throw new IOException("The observed source length differs from its captured extent.");
+        }
+
         _knownLength = length;
         owner.CheckObservationLifetime();
         _owner = owner;
@@ -42,7 +45,11 @@ internal sealed class SourceReadObservationStream : Stream
         _identity = identity;
         _leaveOpen = leaveOpen;
         _cancellationToken = cancellationToken;
-        if (identity is null) return;
+        if (identity is null)
+        {
+            return;
+        }
+
         _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         try
         {
@@ -222,7 +229,10 @@ internal sealed class SourceReadObservationStream : Stream
         {
             CheckLifetime();
             if (_sequential)
+            {
                 throw new NotSupportedException("A forward-only source cannot seek through its observation.");
+            }
+
             var result = _source.Seek(offset, origin);
             RecordMetadata(3, result);
             return result;
@@ -258,16 +268,25 @@ internal sealed class SourceReadObservationStream : Stream
 
     /// <summary>Closes owned inputs and contributes one completed entry, including observations with no reads.</summary>
     /// <param name="disposing">True requests managed cleanup; there is no finalizer or implicit completion.</param>
-    /// <remarks>Cancellation or parent disposal never prevents cleanup. A source close failure propagates unchanged,
-    /// disables persistence, and retains the owned source and hash for an explicit disposal retry. No further IO
-    /// is admitted after the first close attempt, and observation completion waits until the source closes.</remarks>
+    /// <remarks>
+    ///     Cancellation or parent disposal never prevents cleanup. A source close failure propagates unchanged,
+    ///     disables persistence, and retains the owned source and hash for an explicit disposal retry. No further IO
+    ///     is admitted after the first close attempt, and observation completion waits until the source closes.
+    /// </remarks>
     protected override void Dispose(bool disposing)
     {
-        if (!disposing || _disposed) return;
+        if (!disposing || _disposed)
+        {
+            return;
+        }
+
         _disposeStarted = true;
         try
         {
-            if (!_leaveOpen) _source.Dispose();
+            if (!_leaveOpen)
+            {
+                _source.Dispose();
+            }
         }
         catch
         {
@@ -315,11 +334,18 @@ internal sealed class SourceReadObservationStream : Stream
         {
             if (bytes.Length > _knownLength - position ||
                 (bytes.IsEmpty && requestedCount > 0 && position != _knownLength))
+            {
                 throw new IOException("The forward-only observed source differs from its captured extent.");
+            }
+
             _sequentialPosition = position + bytes.Length;
         }
 
-        if (_hash is null) return;
+        if (_hash is null)
+        {
+            return;
+        }
+
         Span<byte> header = stackalloc byte[13];
         header[0] = 0;
         BinaryPrimitives.WriteInt64LittleEndian(header[1..], position);
@@ -344,7 +370,11 @@ internal sealed class SourceReadObservationStream : Stream
     private void RecordMetadata(byte kind, long value)
     {
         CheckLifetime();
-        if (_hash is null) return;
+        if (_hash is null)
+        {
+            return;
+        }
+
         Span<byte> bytes = stackalloc byte[9];
         bytes[0] = kind;
         BinaryPrimitives.WriteInt64LittleEndian(bytes[1..], value);

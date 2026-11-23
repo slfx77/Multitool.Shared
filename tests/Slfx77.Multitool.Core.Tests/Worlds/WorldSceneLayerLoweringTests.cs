@@ -86,8 +86,14 @@ public sealed class WorldSceneLayerLoweringTests
         // Only the suppressed nodes are copies; every other node, hidden by its reader or drawn, is shared.
         for (var node = 0; node < nodes.Count; node++)
         {
-            if (CopiedNodes.Contains(node)) Assert.NotSame(source.Nodes[node], nodes[node]);
-            else Assert.Same(source.Nodes[node], nodes[node]);
+            if (CopiedNodes.Contains(node))
+            {
+                Assert.NotSame(source.Nodes[node], nodes[node]);
+            }
+            else
+            {
+                Assert.Same(source.Nodes[node], nodes[node]);
+            }
         }
 
         Assert.Equal("lod1", nodes[Lod1].Name);
@@ -114,7 +120,8 @@ public sealed class WorldSceneLayerLoweringTests
     {
         var token = TestContext.Current.CancellationToken;
         var source = Fixture();
-        var refusal = Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, token));
+        var refusal =
+            Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, token));
         Assert.Equal(LegacyRefusal, refusal.Message);
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, token));
 
@@ -171,7 +178,7 @@ public sealed class WorldSceneLayerLoweringTests
         var token = TestContext.Current.CancellationToken;
         var policy = WorldSceneLayerLowering.Lower(Fixture(), "block", token);
         Assert.Equal(SetDrawn, policy.Sets.Select(static set => set.IsDrawn));
-        foreach (var hidden in new IReadOnlySet<string>?[] { null, new HashSet<string>(StringComparer.Ordinal) })
+        foreach (var hidden in new[] { null, new HashSet<string>(StringComparer.Ordinal) })
         {
             var lowering = WorldSceneLayerLowering.Lower(Fixture(), "block", hidden, token);
             Assert.Equal(SetDrawn, lowering.Sets.Select(static set => set.IsDrawn));
@@ -221,7 +228,7 @@ public sealed class WorldSceneLayerLoweringTests
                     { WorldComposition = SceneWorldComposition.Standard },
                 new SceneNode("matrix", Matrix4x4.CreateTranslation(7, 8, 9), meshIndex: 0)
             ],
-            [new SceneMesh("triangle", [Triangle(withMorph: true)])],
+            [new SceneMesh("triangle", [Triangle(true)])],
             layerSets:
             [
                 new SceneLayerSet("alt:0", "a", [0], true, "fixture.layer", "alt"),
@@ -268,10 +275,10 @@ public sealed class WorldSceneLayerLoweringTests
         var token = TestContext.Current.CancellationToken;
         var lowered = WorldSceneLayerLowering.Lower(Fixture(), cancellationToken: token).Document;
         var composition = ModelSceneComposer.Compose("world",
-            [
-                new ModelScenePlacement("a", lowered, Matrix4x4.Identity),
-                new ModelScenePlacement("b", lowered, Matrix4x4.CreateTranslation(50, 0, 0))
-            ], SceneUnits.Unknown, cancellationToken: token);
+        [
+            new ModelScenePlacement("a", lowered, Matrix4x4.Identity),
+            new ModelScenePlacement("b", lowered, Matrix4x4.CreateTranslation(50, 0, 0))
+        ], SceneUnits.Unknown, cancellationToken: token);
         Assert.Empty(composition.Document.LayerSets);
         var map = WorldSceneCompositionMap.Create(composition, [1UL, 2UL], [true, true], token);
         var evaluator = ScenePoseEvaluator.CreateInSourceCoordinates(composition.Document, token);
@@ -318,9 +325,12 @@ public sealed class WorldSceneLayerLoweringTests
             "quiet"
         ];
         for (var node = 1; node < nodes.Length; node++)
+        {
             nodes[node] = new SceneNode(names[node], Matrix4x4.CreateTranslation(node, 0, 0),
                     node == SkinA ? Children : null, 0)
                 { Visible = node is not (Veiled or Quiet) };
+        }
+
         return new ModelDocument("fixture", "block", [new SceneDefinition("main", [0])], nodes,
             [new SceneMesh("triangle", [Triangle()])], [new SceneMaterial("flat", Vector4.One)],
             sourceIdentity: "fixture:block", units: SceneUnits.Unknown,

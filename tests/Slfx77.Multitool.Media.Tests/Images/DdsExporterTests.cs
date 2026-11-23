@@ -68,7 +68,10 @@ public sealed class DdsExporterTests
         AssertBorrowed(output);
     }
 
-    /// <summary>Caller-owned dimension admission preserves raw signed words, overflowed pitch and count-below-one zero convention.</summary>
+    /// <summary>
+    ///     Caller-owned dimension admission preserves raw signed words, overflowed pitch and count-below-one zero
+    ///     convention.
+    /// </summary>
     [Fact]
     public void HeaderPreservesUncheckedDimensionsPitchAndNonMipCount()
     {
@@ -103,7 +106,10 @@ public sealed class DdsExporterTests
         AssertBorrowed(output);
     }
 
-    /// <summary>More than one output window appends exact little-endian values without mutating input or seeking/flushing output.</summary>
+    /// <summary>
+    ///     More than one output window appends exact little-endian values without mutating input or seeking/flushing
+    ///     output.
+    /// </summary>
     [Fact]
     public void PackedPixelsAppendExactLittleEndianWordsInBoundedWindows()
     {
@@ -124,6 +130,7 @@ public sealed class DdsExporterTests
             Assert.Equal((byte)expected, bytes[Prefix.Length + index * 2]);
             Assert.Equal((byte)(expected >> 8), bytes[Prefix.Length + index * 2 + 1]);
         }
+
         AssertBorrowed(output);
     }
 
@@ -156,7 +163,10 @@ public sealed class DdsExporterTests
         AssertBorrowed(output);
     }
 
-    /// <summary>Cancellation is checked for an empty pre-canceled payload and immediately after the first accepted output window.</summary>
+    /// <summary>
+    ///     Cancellation is checked for an empty pre-canceled payload and immediately after the first accepted output
+    ///     window.
+    /// </summary>
     /// <param name="beforeWrite">Whether cancellation already exists before the empty-input admission.</param>
     [Theory]
     [InlineData(true)]
@@ -193,6 +203,7 @@ public sealed class DdsExporterTests
         {
             pixels[index] = unchecked((ushort)(0xABCD + index * 73));
         }
+
         return pixels;
     }
 

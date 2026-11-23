@@ -42,6 +42,8 @@ public sealed class SceneImageMipLevel
     internal void ValidateHeader()
     {
         if (SceneImagePngHeader.Dimensions(_content) != (Width, Height))
+        {
             throw new InvalidDataException("Authored mip dimensions disagree with their encoded PNG header.");
+        }
     }
 }

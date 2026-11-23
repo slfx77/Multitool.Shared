@@ -35,7 +35,11 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
         var axis = Vector3.Normalize(new Vector3(1, -2, 3));
         var first = Quaternion.CreateFromAxisAngle(axis, .3f) * (nonunit ? 1.00004f : 1);
         var last = Quaternion.CreateFromAxisAngle(axis, .3001f) * (nonunit ? .99997f : 1);
-        if (antipodal) last = -last;
+        if (antipodal)
+        {
+            last = -last;
+        }
+
         (float First, float Last) keys = laterKeys ? (1, 1.9f) : (0, .9f);
         (float First, float Last) window = laterKeys ? (1.1f, 1.8f) : (.1f, .8f);
         Assert.True(MathF.Abs(Quaternion.Dot(first, last)) > 1f - 1e-6f);
@@ -51,7 +55,8 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
         var animation = Assert.Single(graph.LogicalAnimations);
         var saved = Assert.Single(animation.Channels).GetRotationSampler().GetLinearKeys().ToArray();
         Assert.Equal(track.Times, saved.Select(static key => key.Key));
-        Assert.Equal(track.Values, saved.SelectMany(static key => new[] { key.Value.X, key.Value.Y, key.Value.Z, key.Value.W }));
+        Assert.Equal(track.Values,
+            saved.SelectMany(static key => new[] { key.Value.X, key.Value.Y, key.Value.Z, key.Value.W }));
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         var local = ModelGltfHierarchyTrsLocals.Enclose(document.Nodes[0], [track], [track], null,
@@ -73,12 +78,18 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
             {
                 var original = pose.LocalMatrices.Span[0][lane / 4, lane % 4];
                 var written = destination.Matrix[lane / 4, lane % 4];
-                Assert.InRange((double)original, local.SourceLocal.Components[lane].Low, local.SourceLocal.Components[lane].High);
-                Assert.InRange((double)written, local.DestinationFactors[0].Components[lane].Low, local.DestinationFactors[0].Components[lane].High);
+                Assert.InRange(original, local.SourceLocal.Components[lane].Low,
+                    local.SourceLocal.Components[lane].High);
+                Assert.InRange(written, local.DestinationFactors[0].Components[lane].Low,
+                    local.DestinationFactors[0].Components[lane].High);
                 Assert.True(Math.Abs((double)written - original) <= local.MaximumLocalComponentErrors[lane]);
             }
         }
-        if (nonunit) Assert.True(normalizationDifferenceSeen);
+
+        if (nonunit)
+        {
+            Assert.True(normalizationDifferenceSeen);
+        }
     }
 
     /// <summary>Numeric helper inputs around the sanitation threshold retain the actual pinned runtime's two outcomes.</summary>
@@ -115,6 +126,7 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
             normalizedSeen |= !raw.Equals(destination);
             CheckError(destination, point, destinationError);
         }
+
         Assert.Equal(expectRaw, rawSeen);
         Assert.Equal(expectNormalized, normalizedSeen);
     }
@@ -143,10 +155,12 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
                 var point = ReferenceAt(first, last, amount);
                 CheckReference(point, reference);
                 CheckError(SourceAt(first, last, amount), point, sourceError);
-                CheckError(new AffineTransform(Vector3.One, Quaternion.Slerp(first, last, amount), Vector3.Zero).Rotation,
+                CheckError(
+                    new AffineTransform(Vector3.One, Quaternion.Slerp(first, last, amount), Vector3.Zero).Rotation,
                     point, destinationError);
             }
         }
+
         ((float First, float Last) Keys, (float First, float Last) Window)[] refused =
         [
             ((1, MathF.BitIncrement(2)), (1.25f, 1.75f)),
@@ -168,23 +182,24 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
     public void UnqualifiedInputsPreserveFallbackWithoutPartialEvidence()
     {
         var identity = Quaternion.Identity;
-        ((float First, float Last) Keys, (float First, float Last) Window, Quaternion First, Quaternion Last)[] invalid =
-        [
-            ((.1f, 1), (.25f, .75f), identity, identity),
-            ((0, 0), (0, 0), identity, identity),
-            ((0, 1), (.5f, .5f), identity, identity),
-            ((0, 1), (0, .75f), identity, identity),
-            ((0, 1), (.75f, .25f), identity, identity),
-            ((0, 1), (-.1f, .5f), identity, identity),
-            ((0, 1), (.5f, 1), identity, -identity),
-            ((0, float.PositiveInfinity), (.25f, .75f), identity, identity),
-            ((0, 1), (float.NaN, .75f), identity, identity),
-            ((0, 1), (.25f, .75f), identity, Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 1.2f)),
-            ((0, 1), (.25f, .75f), default, default),
-            ((0, 1), (.25f, .75f), identity * 2.5f, identity * 2.5f),
-            ((0, 1), (.25f, .75f), new Quaternion(float.NaN, 0, 0, 1), identity),
-            ((0, 1), (.25f, .75f), identity * float.MaxValue, identity * float.MaxValue)
-        ];
+        ((float First, float Last) Keys, (float First, float Last) Window, Quaternion First, Quaternion Last)[]
+            invalid =
+            [
+                ((.1f, 1), (.25f, .75f), identity, identity),
+                ((0, 0), (0, 0), identity, identity),
+                ((0, 1), (.5f, .5f), identity, identity),
+                ((0, 1), (0, .75f), identity, identity),
+                ((0, 1), (.75f, .25f), identity, identity),
+                ((0, 1), (-.1f, .5f), identity, identity),
+                ((0, 1), (.5f, 1), identity, -identity),
+                ((0, float.PositiveInfinity), (.25f, .75f), identity, identity),
+                ((0, 1), (float.NaN, .75f), identity, identity),
+                ((0, 1), (.25f, .75f), identity, Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 1.2f)),
+                ((0, 1), (.25f, .75f), default, default),
+                ((0, 1), (.25f, .75f), identity * 2.5f, identity * 2.5f),
+                ((0, 1), (.25f, .75f), new Quaternion(float.NaN, 0, 0, 1), identity),
+                ((0, 1), (.25f, .75f), identity * float.MaxValue, identity * float.MaxValue)
+            ];
         foreach (var item in invalid)
         {
             Assert.False(ModelGltfHierarchyWeightedRotation.TryEnclose(item.Keys, item.Window, item.First, item.Last,
@@ -195,7 +210,8 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
 
     /// <summary>Creates a structurally admitted ordinary rotation source without changing the two raw key amplitudes or signs.</summary>
     /// <param name="keys">The unchanged first and last key times; the clip ends at the last key.</param>
-    /// <param name="first">The retained first quaternion.</param><param name="last">The retained final quaternion.</param>
+    /// <param name="first">The retained first quaternion.</param>
+    /// <param name="last">The retained final quaternion.</param>
     /// <returns>A single-node rotation document with the specified authored keys.</returns>
     private static ModelDocument Document((float First, float Last) keys, Quaternion first, Quaternion last)
     {
@@ -212,18 +228,30 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
     private static IEnumerable<float> SampleTimes((float First, float Last) window)
     {
         for (var sample = 0; sample <= 64; sample++)
+        {
             yield return (float)(window.First + ((double)window.Last - window.First) * sample / 64);
+        }
+
         foreach (var fraction in InteriorFractions)
         {
             var center = (float)(window.First + ((double)window.Last - window.First) * fraction);
             var seconds = MathF.BitDecrement(MathF.BitDecrement(center));
             for (var sample = 0; sample < 5; sample++, seconds = MathF.BitIncrement(seconds))
-                if (seconds >= window.First && seconds <= window.Last) yield return seconds;
+            {
+                if (seconds >= window.First && seconds <= window.Last)
+                {
+                    yield return seconds;
+                }
+            }
         }
     }
 
-    /// <summary>Checks actual runtime fraction bits at one time; sampled agreement is not a replacement for the general theorem.</summary>
-    /// <param name="keys">The original retained key times.</param><param name="seconds">One stored sample time.</param>
+    /// <summary>
+    ///     Checks actual runtime fraction bits at one time; sampled agreement is not a replacement for the general
+    ///     theorem.
+    /// </summary>
+    /// <param name="keys">The original retained key times.</param>
+    /// <param name="seconds">One stored sample time.</param>
     /// <returns>The common stored fraction observed at this sample.</returns>
     private static float CheckFractions((float First, float Last) keys, float seconds)
     {
@@ -236,14 +264,25 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
     /// <summary>Evaluates the pointwise real weighted expression from retained keys and stored weights before normalization.</summary>
     private static double[] ReferenceAt(Quaternion first, Quaternion last, float amount)
     {
-        if (Quaternion.Dot(first, last) < 0) last = -last;
+        if (Quaternion.Dot(first, last) < 0)
+        {
+            last = -last;
+        }
+
         var complement = 1f - amount;
-        double[] value = [(double)complement * first.X + (double)amount * last.X,
+        double[] value =
+        [
+            (double)complement * first.X + (double)amount * last.X,
             (double)complement * first.Y + (double)amount * last.Y,
             (double)complement * first.Z + (double)amount * last.Z,
-            (double)complement * first.W + (double)amount * last.W];
+            (double)complement * first.W + (double)amount * last.W
+        ];
         var length = Math.Sqrt(value.Sum(static lane => lane * lane));
-        for (var lane = 0; lane < value.Length; lane++) value[lane] /= length;
+        for (var lane = 0; lane < value.Length; lane++)
+        {
+            value[lane] /= length;
+        }
+
         return value;
     }
 
@@ -252,7 +291,7 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
     {
         var raw = Quaternion.Slerp(first, last, amount);
         var length = Math.Sqrt((double)raw.X * raw.X + (double)raw.Y * raw.Y +
-            (double)raw.Z * raw.Z + (double)raw.W * raw.W);
+                               (double)raw.Z * raw.Z + (double)raw.W * raw.W);
         return new Quaternion((float)(raw.X / length), (float)(raw.Y / length),
             (float)(raw.Z / length), (float)(raw.W / length));
     }
@@ -261,7 +300,10 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
     private static void CheckReference(double[] point, B[] reference)
     {
         Assert.Equal(4, reference.Length);
-        for (var lane = 0; lane < point.Length; lane++) Assert.InRange(point[lane], reference[lane].Low, reference[lane].High);
+        for (var lane = 0; lane < point.Length; lane++)
+        {
+            Assert.InRange(point[lane], reference[lane].Low, reference[lane].High);
+        }
     }
 
     /// <summary>Measures actual quaternion-vector displacement from the moving reference at the same sample time.</summary>

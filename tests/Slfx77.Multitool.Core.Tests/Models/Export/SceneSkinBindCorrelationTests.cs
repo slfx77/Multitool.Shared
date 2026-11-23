@@ -25,7 +25,8 @@ public sealed class SceneSkinBindCorrelationTests
         var point = new Vector3(center + .5f, 0, 0);
         var palette = SceneSkinPositionCertificate.Prepare(hierarchy, [bind], cancellationToken: token);
         var near = SceneSkinPositionCertificate.Enclose(palette, [0], [1], [1], point, token);
-        var identityBind = SceneSkinPositionCertificate.Prepare(hierarchy, [Matrix4x4.Identity], cancellationToken: token);
+        var identityBind =
+            SceneSkinPositionCertificate.Prepare(hierarchy, [Matrix4x4.Identity], cancellationToken: token);
         var far = SceneSkinPositionCertificate.Enclose(identityBind, [0], [1], [1], point, token);
         var naiveInherited = ((double)point.X + center) * hierarchy[0].DestinationErrors[0];
         Assert.True(naiveInherited > 500, "The fixture must expose the independent palette sensitivity.");
@@ -35,7 +36,8 @@ public sealed class SceneSkinBindCorrelationTests
 
         Matrix4x4[] sourcePalette = [bind * sourceWorld];
         Matrix4x4[] destinationPalette = [bind * targetWorld];
-        var source = ScenePositionDeformation.Skin(point, new SceneSkinInfluences(1, [0], [1]), 0, sourcePalette, token);
+        var source =
+            ScenePositionDeformation.Skin(point, new SceneSkinInfluences(1, [0], [1]), 0, sourcePalette, token);
         Assert.Equal(.5f, source.X);
         AssertContained(near, [source.X, source.Y, source.Z], WeightedPoints(point, destinationPalette, [0], [1]));
         AssertContained(near, [source.X, source.Y, source.Z], WeightedMatrix(point, destinationPalette, [0], [1]));
@@ -56,13 +58,16 @@ public sealed class SceneSkinBindCorrelationTests
             Matrix4x4.CreateScale(.5f, 1.25f, -.75f) * Matrix4x4.CreateTranslation(3, 1, -2)
         ];
         Matrix4x4[] targets =
-        [worlds[0] with { M11 = 1.001f, M22 = .9995f }, worlds[1] with { M13 = .00075f, M42 = 1.03125f }];
+            [worlds[0] with { M11 = 1.001f, M22 = .9995f }, worlds[1] with { M13 = .00075f, M42 = 1.03125f }];
         Matrix4x4[] binds =
-        [Matrix4x4.CreateTranslation(-262144, 16384, -32768), Matrix4x4.CreateTranslation(-262143, 16383, -32768.5f)];
+        [
+            Matrix4x4.CreateTranslation(-262144, 16384, -32768), Matrix4x4.CreateTranslation(-262143, 16383, -32768.5f)
+        ];
         var root = convertOutput ? Matrix4x4.CreateScale(.5f, -.25f, 2) : Matrix4x4.Identity;
         var envelope = SceneAffineMatrixEnvelope.FromMatrix(root);
         var output = convertOutput ? new SceneHierarchyOutputTransform(envelope, envelope, new double[16]) : null;
-        var hierarchy = SceneHierarchyArithmeticCertificate.Enclose([Node(worlds[0], targets[0]), Node(worlds[1], targets[1])],
+        var hierarchy = SceneHierarchyArithmeticCertificate.Enclose(
+            [Node(worlds[0], targets[0]), Node(worlds[1], targets[1])],
             output, token);
         var palette = SceneSkinPositionCertificate.Prepare(hierarchy, binds, output, token);
         int[] indices = [0, 1, 0, 1, 0, 1];
@@ -77,17 +82,19 @@ public sealed class SceneSkinBindCorrelationTests
         var center = new Vector3(262144, -16384, 32768);
         var minimum = center - new Vector3(.5f, 1, 2);
         var maximum = center + new Vector3(.5f, 1, 2);
-        var proof = SceneSkinPositionCertificate.EncloseBox(palette, indices, original, written, minimum, maximum, token);
+        var proof = SceneSkinPositionCertificate.EncloseBox(palette, indices, original, written, minimum, maximum,
+            token);
         foreach (var x in new[] { minimum.X, center.X, maximum.X })
-            foreach (var y in new[] { minimum.Y, center.Y, maximum.Y })
-                foreach (var z in new[] { minimum.Z, center.Z, maximum.Z })
-                {
-                    var point = new Vector3(x, y, z);
-                    var source = ScenePositionDeformation.Skin(point, influences, 0, sourcePalette, token);
-                    double[] expected = [(double)source.X * root.M11, (double)source.Y * root.M22, (double)source.Z * root.M33];
-                    AssertContained(proof, expected, WeightedPoints(point, destinationPalette, indices, written));
-                    AssertContained(proof, expected, WeightedMatrix(point, destinationPalette, indices, written));
-                }
+        foreach (var y in new[] { minimum.Y, center.Y, maximum.Y })
+        foreach (var z in new[] { minimum.Z, center.Z, maximum.Z })
+        {
+            var point = new Vector3(x, y, z);
+            var source = ScenePositionDeformation.Skin(point, influences, 0, sourcePalette, token);
+            double[] expected = [(double)source.X * root.M11, (double)source.Y * root.M22, (double)source.Z * root.M33];
+            AssertContained(proof, expected, WeightedPoints(point, destinationPalette, indices, written));
+            AssertContained(proof, expected, WeightedMatrix(point, destinationPalette, indices, written));
+        }
+
         Assert.Contains(proof.WeightConversionAxisErrors, static value => value > 0);
         Assert.Equal(savedIndices, indices);
         Assert.Equal(savedOriginal, original);
@@ -120,7 +127,10 @@ public sealed class SceneSkinBindCorrelationTests
             [0], [1], [1], Vector3.Zero, canceled.Token));
     }
 
-    /// <summary>Stored zero and signed units avoid normal product rounding without erasing carried error, flushing, or finite admission.</summary>
+    /// <summary>
+    ///     Stored zero and signed units avoid normal product rounding without erasing carried error, flushing, or finite
+    ///     admission.
+    /// </summary>
     [Fact]
     public void StoredProductsRetainTheirExactnessPremisesAndOriginalFallback()
     {
@@ -144,11 +154,13 @@ public sealed class SceneSkinBindCorrelationTests
             Assert.Equal(originalInherited.Second, retained.Second);
 
             var tiny = 32 * float.Epsilon;
-            var subnormal = SceneSkinPositionArithmetic.MultiplyStoredFloat(Scalar.Constant(tiny), Scalar.Constant(sign));
-            Assert.InRange((double)(tiny * sign), subnormal.LowInclusive, subnormal.HighInclusive);
+            var subnormal =
+                SceneSkinPositionArithmetic.MultiplyStoredFloat(Scalar.Constant(tiny), Scalar.Constant(sign));
+            Assert.InRange(tiny * sign, subnormal.LowInclusive, subnormal.HighInclusive);
             Assert.InRange(0d, subnormal.LowInclusive, subnormal.HighInclusive);
             Assert.InRange(subnormal.Error, tiny, 3 * minimumNormal);
         }
+
         var zero = SceneSkinPositionArithmetic.MultiplyStoredFloat(normal, Scalar.Constant(0));
         Assert.InRange(0d, zero.LowInclusive, zero.HighInclusive);
         Assert.InRange(zero.Error, 0, double.Epsilon);
@@ -174,42 +186,53 @@ public sealed class SceneSkinBindCorrelationTests
     {
         var errors = new double[16];
         for (var lane = 0; lane < errors.Length; lane++)
+        {
             errors[lane] = Math.Abs((double)destination[lane / 4, lane % 4] - source[lane / 4, lane % 4]);
+        }
+
         return new SceneHierarchyConversionNode(null, SceneAffineMatrixEnvelope.FromMatrix(source), errors,
             [SceneAffineMatrixEnvelope.FromMatrix(destination)]);
     }
 
     /// <summary>Executes ordered Float32 point transformation, weighting, and accumulation independently of the certificate.</summary>
-    /// <param name="point">The unchanged stored vertex.</param><param name="palette">Actual stored destination palettes.</param>
-    /// <param name="indices">Every original joint slot.</param><param name="weights">Every actual written weight.</param>
+    /// <param name="point">The unchanged stored vertex.</param>
+    /// <param name="palette">Actual stored destination palettes.</param>
+    /// <param name="indices">Every original joint slot.</param>
+    /// <param name="weights">Every actual written weight.</param>
     /// <returns>The destination position with no weight normalization or mesh transform.</returns>
     private static Vector3 WeightedPoints(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights)
     {
         var result = Vector3.Zero;
         for (var slot = 0; slot < indices.Length; slot++)
-            for (var axis = 0; axis < 3; axis++)
-            {
-                var matrix = palette[indices[slot]];
-                var x = point.X * matrix[0, axis];
-                var y = point.Y * matrix[1, axis];
-                var z = point.Z * matrix[2, axis];
-                var transformed = ((x + y) + z) + matrix[3, axis];
-                result[axis] += weights[slot] * transformed;
-            }
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var matrix = palette[indices[slot]];
+            var x = point.X * matrix[0, axis];
+            var y = point.Y * matrix[1, axis];
+            var z = point.Z * matrix[2, axis];
+            var transformed = x + y + z + matrix[3, axis];
+            result[axis] += weights[slot] * transformed;
+        }
+
         return result;
     }
 
     /// <summary>Executes Float32 weighted matrix accumulation before the independent destination point transformation.</summary>
-    /// <param name="point">The unchanged stored vertex.</param><param name="palette">Actual stored destination palettes.</param>
-    /// <param name="indices">Every original joint slot.</param><param name="weights">Every actual written weight.</param>
+    /// <param name="point">The unchanged stored vertex.</param>
+    /// <param name="palette">Actual stored destination palettes.</param>
+    /// <param name="indices">Every original joint slot.</param>
+    /// <param name="weights">Every actual written weight.</param>
     /// <returns>The destination position under the matrix-weighted grouping.</returns>
     private static Vector3 WeightedMatrix(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights)
     {
         var matrix = new Matrix4x4();
         for (var slot = 0; slot < indices.Length; slot++)
-            for (var row = 0; row < 4; row++)
-                for (var axis = 0; axis < 3; axis++)
-                    matrix[row, axis] += weights[slot] * palette[indices[slot]][row, axis];
+        for (var row = 0; row < 4; row++)
+        for (var axis = 0; axis < 3; axis++)
+        {
+            matrix[row, axis] += weights[slot] * palette[indices[slot]][row, axis];
+        }
+
         return Vector3.Transform(point, matrix);
     }
 
@@ -226,12 +249,13 @@ public sealed class SceneSkinBindCorrelationTests
             var reference = proof.ReferencePosition[axis];
             Assert.InRange(source[axis], Math.BitDecrement(reference.Low - proof.SourceArithmeticErrors[axis]),
                 Math.BitIncrement(reference.High + proof.SourceArithmeticErrors[axis]));
-            Assert.InRange((double)destination[axis], Math.BitDecrement(reference.Low - proof.DestinationErrors[axis]),
+            Assert.InRange(destination[axis], Math.BitDecrement(reference.Low - proof.DestinationErrors[axis]),
                 Math.BitIncrement(reference.High + proof.DestinationErrors[axis]));
             var difference = source[axis] - destination[axis];
             Assert.InRange(Math.Abs(difference), 0, proof.MaximumAbsoluteAxisErrors[axis]);
             squared += difference * difference;
         }
+
         Assert.InRange(Math.Sqrt(squared), 0, result.MaximumEuclideanDisplacement);
     }
 }

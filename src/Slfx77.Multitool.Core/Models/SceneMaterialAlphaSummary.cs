@@ -47,14 +47,24 @@ public sealed class SceneMaterialAlphaSummary
     {
         SceneMaterialAlphaSummary result;
         if (state?.Blend is { Enabled: true } && state.AlphaTest is { Enabled: true })
+        {
             result = new SceneMaterialAlphaSummary(null, null, false, false,
                 "Blending and alpha testing are both enabled; no single portable alpha mode expresses their combined behavior.");
+        }
         else if (state?.AlphaTest is { Enabled: true } alphaTest)
+        {
             result = DeriveAlphaTest(alphaTest);
+        }
         else
+        {
             result = DeriveBlend(state?.Blend);
+        }
 
-        if (state?.Blend is not null && state.AlphaTest is not null) return result;
+        if (state?.Blend is not null && state.AlphaTest is not null)
+        {
+            return result;
+        }
+
         var missing = state?.Blend is null
             ? state?.AlphaTest is null ? "Blend and alpha-test state are undeclared." : "Blend state is undeclared."
             : "Alpha-test state is undeclared.";
@@ -68,24 +78,37 @@ public sealed class SceneMaterialAlphaSummary
     private static SceneMaterialAlphaSummary DeriveAlphaTest(SceneAlphaTest test)
     {
         if (test.Reference is < 0 or > 1)
+        {
             return new SceneMaterialAlphaSummary(null, null, false, false,
                 "The alpha-test reference is outside [0,1]; no normalized mask cutoff is available.");
+        }
+
         if (test.Compare is not (SceneCompareFunction.GreaterEqual or SceneCompareFunction.Greater))
+        {
             return new SceneMaterialAlphaSummary(null, null, false, false,
                 "The alpha comparison is not expressible by the portable greater-than-or-equal mask.");
+        }
 
         var cutoff = (float)test.Reference;
         if (test.Compare == SceneCompareFunction.GreaterEqual && cutoff == test.Reference)
+        {
             return new SceneMaterialAlphaSummary(SceneAlphaMode.Mask, cutoff, true, false,
                 "The enabled greater-than-or-equal test has an exactly representable normalized cutoff.");
+        }
 
         // Choose the first single at or above the reference (strictly above for Greater), without epsilon guesses.
         if (cutoff < test.Reference ||
             (test.Compare == SceneCompareFunction.Greater && cutoff == test.Reference))
+        {
             cutoff = float.BitIncrement(cutoff);
+        }
+
         if (cutoff > 1)
+        {
             return new SceneMaterialAlphaSummary(null, null, false, false,
                 "The strict alpha comparison has no portable normalized cutoff above its reference.");
+        }
+
         return new SceneMaterialAlphaSummary(SceneAlphaMode.Mask, cutoff, false, true,
             "Converted: the cutoff is the first representable single satisfying the source comparison. " +
             "This preserves comparison on single-precision alpha inputs, not equality over every real-valued alpha or GPU quantization.");
@@ -97,8 +120,10 @@ public sealed class SceneMaterialAlphaSummary
     private static SceneMaterialAlphaSummary DeriveBlend(SceneBlendState? blend)
     {
         if (blend is null || !blend.Enabled)
+        {
             return new SceneMaterialAlphaSummary(SceneAlphaMode.Opaque, null, true, false,
                 "No enabled blend or alpha test contributes to the declared alpha behavior.");
+        }
 
         SceneAlphaMode mode;
         bool expectedAlpha;
@@ -125,20 +150,33 @@ public sealed class SceneMaterialAlphaSummary
             ignoresSourceAlpha = true;
         }
         else
+        {
             return new SceneMaterialAlphaSummary(null, null, false, false,
                 "The RGB blend equations, including per-channel or destination-dependent factors, have no recognized portable alpha mode.");
+        }
 
         var issues = string.Empty;
         if (!expectedAlpha)
+        {
             issues += " The separate alpha equation does not match the candidate's alpha behavior.";
+        }
+
         if (blend.ColorEquation.Clamp != blend.AlphaEquation.Clamp)
+        {
             issues +=
                 " RGB and alpha declare different final clamping; the portable mode cannot retain that distinction.";
+        }
+
         if (mode == SceneAlphaMode.Additive && (!blend.ColorEquation.Clamp || !blend.AlphaEquation.Clamp))
+        {
             issues += " Unclamped additive output can exceed [0,1]; the portable normalized profile cannot retain it.";
+        }
+
         if (ignoresSourceAlpha)
+        {
             issues += " ONE/ONE ignores source alpha in RGB. The portable Additive profile multiplies RGB by alpha; " +
                       "premultiplied or alpha-independent input needs explicit lowering, whose availability is not established here.";
+        }
 
         return new SceneMaterialAlphaSummary(mode, null, issues.Length == 0, issues.Length != 0,
             issues.Length == 0
@@ -180,13 +218,23 @@ public sealed class SceneMaterialAlphaSummary
             var scale = SceneBlendTerm.GetComponent(factor.Scale, component);
             var alphaScale = 0d;
             if (factor.Input == SceneBlendInput.SourceAlphaSaturate && component == 3)
+            {
                 constant += scale;
+            }
             else if (factor.Input == SceneBlendInput.SourceAlpha ||
                      (factor.Input == SceneBlendInput.SourceColor && component == 3))
+            {
                 alphaScale = scale;
+            }
             else if (factor.Input != SceneBlendInput.Zero && scale != 0)
+            {
                 return false;
-            if (constant != expectedConstant || alphaScale != expectedAlphaScale) return false;
+            }
+
+            if (constant != expectedConstant || alphaScale != expectedAlphaScale)
+            {
+                return false;
+            }
         }
 
         return true;

@@ -19,9 +19,17 @@ internal static class ModelGltfExclusiveMorphs
         IReadOnlyList<int> selected, int[] roots, CancellationToken token)
     {
         var result = new string?[source.Nodes.Count];
-        if (selection.Mode == ModelLayerSelectionMode.All) return result;
+        if (selection.Mode == ModelLayerSelectionMode.All)
+        {
+            return result;
+        }
+
         var chosen = new bool[source.LayerSets.Count];
-        foreach (var index in selected) chosen[index] = true;
+        foreach (var index in selected)
+        {
+            chosen[index] = true;
+        }
+
         var blocked = new bool[result.Length];
         for (var index = 0; index < source.LayerSets.Count; index++)
         {
@@ -30,8 +38,14 @@ internal static class ModelGltfExclusiveMorphs
             foreach (var member in layer.Members)
             {
                 token.ThrowIfCancellationRequested();
-                if (chosen[index] || layer.ExclusiveGroup is null) blocked[member] = true;
-                else result[member] ??= layer.Id;
+                if (chosen[index] || layer.ExclusiveGroup is null)
+                {
+                    blocked[member] = true;
+                }
+                else
+                {
+                    result[member] ??= layer.Id;
+                }
             }
         }
 
@@ -46,7 +60,11 @@ internal static class ModelGltfExclusiveMorphs
         for (var index = 0; index < result.Length; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (result[index] is null) continue;
+            if (result[index] is null)
+            {
+                continue;
+            }
+
             var node = source.Nodes[index];
             if (blocked[index] || !sceneRoots[roots[index]] ||
                 node.Role is not (null or SceneNodeRole.Transform or SceneNodeRole.Joint) ||
@@ -57,7 +75,10 @@ internal static class ModelGltfExclusiveMorphs
             }
 
             if ((uint)mesh >= (uint)source.Meshes.Count)
+            {
                 throw new InvalidDataException("An exclusive layer member references an invalid mesh.");
+            }
+
             var hasRender = false;
             foreach (var primitive in source.Meshes[mesh].Primitives)
             {
@@ -65,7 +86,10 @@ internal static class ModelGltfExclusiveMorphs
                 hasRender |= primitive.Purpose == ScenePrimitivePurpose.Render;
             }
 
-            if (!hasRender) result[index] = null;
+            if (!hasRender)
+            {
+                result[index] = null;
+            }
         }
 
         return result;
@@ -89,17 +113,27 @@ internal static class ModelGltfExclusiveMorphs
     internal static bool Affects(SceneAnimation source, ModelGltfLayerPlan? layers, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (layers is null) return false;
+        if (layers is null)
+        {
+            return false;
+        }
+
         foreach (var track in source.MorphTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (Omits(layers, track.NodeIndex)) return true;
+            if (Omits(layers, track.NodeIndex))
+            {
+                return true;
+            }
         }
 
         foreach (var track in source.MorphTargetTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (Omits(layers, track.NodeIndex)) return true;
+            if (Omits(layers, track.NodeIndex))
+            {
+                return true;
+            }
         }
 
         return false;
@@ -113,19 +147,29 @@ internal static class ModelGltfExclusiveMorphs
     /// <remarks>Numeric lowering still receives the original clip so omitted alternatives cannot change its clock window.</remarks>
     internal static SceneAnimation Filter(SceneAnimation source, ModelGltfLayerPlan? layers, CancellationToken token)
     {
-        if (!Affects(source, layers, token)) return source;
+        if (!Affects(source, layers, token))
+        {
+            return source;
+        }
+
         var morphs = new List<SceneMorphTrack>();
         foreach (var track in source.MorphTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (!Omits(layers, track.NodeIndex)) morphs.Add(track);
+            if (!Omits(layers, track.NodeIndex))
+            {
+                morphs.Add(track);
+            }
         }
 
         var targets = new List<SceneMorphTargetTrack>();
         foreach (var track in source.MorphTargetTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (!Omits(layers, track.NodeIndex)) targets.Add(track);
+            if (!Omits(layers, track.NodeIndex))
+            {
+                targets.Add(track);
+            }
         }
 
         return new SceneAnimation(source.Name, morphs, source.ExtrasJson, source.TransformTracks, source.MatrixTracks,

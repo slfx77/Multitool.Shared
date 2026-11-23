@@ -42,7 +42,8 @@ public sealed class BlendMatrixAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(2, clip.GetProperty("durationSeconds").GetSingle());
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
@@ -60,7 +61,9 @@ public sealed class BlendMatrixAnimationTests
             var expected = Components(sampler.Sample(time));
             var actual = Sample(channel, outputTimes, outputValues, time);
             for (var component = 0; component < 16; component++)
+            {
                 Assert.InRange(actual[component], expected[component] - .00005, expected[component] + .00005);
+            }
         }
 
         var declaration = Assert.Single(clip.GetProperty("metadata").GetProperty("channels").EnumerateArray());
@@ -131,7 +134,8 @@ public sealed class BlendMatrixAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, Source(1));
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var error = await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, Source(0)));
         Assert.EndsWith(BlendAnimationPresentationAdmission.MatrixBasisReason, error.Message, StringComparison.Ordinal);
     }
@@ -176,11 +180,18 @@ public sealed class BlendMatrixAnimationTests
         var stride = cubic ? 48 : 16;
         var valueOffset = cubic ? 16 : 0;
         var left = 0;
-        while (left + 1 < times.Length && times[left + 1] <= time) left++;
+        while (left + 1 < times.Length && times[left + 1] <= time)
+        {
+            left++;
+        }
+
         var policy = channel.GetProperty("interpolation").GetString();
         if (left + 1 < times.Length && channel.TryGetProperty("segmentInterpolations", out var segments) &&
             segments.ValueKind == JsonValueKind.Array)
+        {
             policy = segments[left].GetString();
+        }
+
         var output = new double[16];
         for (var component = 0; component < 16; component++)
         {

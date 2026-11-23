@@ -145,7 +145,10 @@ public sealed class LatestOnlyJobTests
             releaseOld.Set();
             releaseNew.Set();
             await old;
-            if (current is not null) await current;
+            if (current is not null)
+            {
+                await current;
+            }
         }
     }
 
@@ -209,7 +212,10 @@ public sealed class LatestOnlyJobTests
         {
             release.TrySetResult(1);
             await direct.WaitAsync(WorkerStartTimeout, CancellationToken.None);
-            if (folder is not null) await folder.WaitAsync(WorkerStartTimeout, CancellationToken.None);
+            if (folder is not null)
+            {
+                await folder.WaitAsync(WorkerStartTimeout, CancellationToken.None);
+            }
         }
     }
 
@@ -242,7 +248,10 @@ public sealed class LatestOnlyJobTests
         {
             release.Set();
             await folder.WaitAsync(WorkerStartTimeout, CancellationToken.None);
-            if (direct is not null) await direct.WaitAsync(WorkerStartTimeout, CancellationToken.None);
+            if (direct is not null)
+            {
+                await direct.WaitAsync(WorkerStartTimeout, CancellationToken.None);
+            }
         }
     }
 
@@ -291,8 +300,15 @@ public sealed class LatestOnlyJobTests
         Task? next = null;
         try
         {
-            if (dispose) job.Dispose();
-            else job.Cancel();
+            if (dispose)
+            {
+                job.Dispose();
+            }
+            else
+            {
+                job.Cancel();
+            }
+
             release.SetResult(1);
             await run.WaitAsync(WorkerStartTimeout, token);
             Assert.Empty(applied);
@@ -304,14 +320,23 @@ public sealed class LatestOnlyJobTests
             }, applied.Enqueue, token);
             await next.WaitAsync(WorkerStartTimeout, token);
             Assert.Equal(!dispose, nextStarted);
-            if (dispose) Assert.Empty(applied);
-            else Assert.Equal([2], applied);
+            if (dispose)
+            {
+                Assert.Empty(applied);
+            }
+            else
+            {
+                Assert.Equal([2], applied);
+            }
         }
         finally
         {
             release.TrySetResult(1);
             await run.WaitAsync(WorkerStartTimeout, CancellationToken.None);
-            if (next is not null) await next.WaitAsync(WorkerStartTimeout, CancellationToken.None);
+            if (next is not null)
+            {
+                await next.WaitAsync(WorkerStartTimeout, CancellationToken.None);
+            }
         }
     }
 

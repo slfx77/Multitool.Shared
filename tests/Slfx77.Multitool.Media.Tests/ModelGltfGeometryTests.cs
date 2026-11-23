@@ -260,8 +260,11 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(normalDeltas, lowered.NormalDeltas);
         Assert.Equal(tangentDeltas, lowered.TangentDeltas);
         for (var index = 0; index < source.Vertices.Count; index++)
+        {
             Assert.Equal(absolute.AbsolutePositions![index],
                 source.Vertices[index].Position + lowered.PositionDeltas[index]);
+        }
+
         var identity = new SceneElementRef(SceneElementKind.MorphTarget, 7, 3, 1);
         var rows = result.Fidelity.Where(row => row.Target == identity).ToArray();
         Assert.Equal(2, rows.Length);

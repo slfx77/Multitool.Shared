@@ -10,21 +10,17 @@ internal sealed class CombinedMediaTestDecoder : IDecodedMediaDecoder
         DecodedMediaSeekKind seekKind = DecodedMediaSeekKind.Indexed)
     {
         Description = new DecodedMediaDescription(
-            [new DecodedMediaTrack(id, kind, "fixture", true,
-                Video: kind == DecodedMediaKind.Video ? new DecodedVideoFormat(1, 1, 1, 1) : null,
-                Audio: kind == DecodedMediaKind.Audio ? new DecodedAudioFormat(48000, 1) : null)],
+            [
+                new DecodedMediaTrack(id, kind, "fixture", true,
+                    Video: kind == DecodedMediaKind.Video ? new DecodedVideoFormat(1, 1, 1, 1) : null,
+                    Audio: kind == DecodedMediaKind.Audio ? new DecodedAudioFormat(48000, 1) : null)
+            ],
             origin, duration, seekKind);
         Selection = kind == DecodedMediaKind.Video
             ? new DecodedMediaTrackSelection(id, null)
             : new DecodedMediaTrackSelection(null, id);
         Position = origin;
     }
-
-    /// <summary>Metadata can be made invalid before constructor-admission tests.</summary>
-    public DecodedMediaDescription Description { get; set; }
-
-    /// <summary>The last child selection successfully returned by its controllable seek.</summary>
-    public DecodedMediaTrackSelection Selection { get; private set; }
 
     /// <summary>The most recently aligned child source timestamp.</summary>
     internal TimeSpan Position { get; private set; }
@@ -49,6 +45,12 @@ internal sealed class CombinedMediaTestDecoder : IDecodedMediaDecoder
 
     /// <summary>The number of explicit retirement attempts.</summary>
     internal int Retirements { get; private set; }
+
+    /// <summary>Metadata can be made invalid before constructor-admission tests.</summary>
+    public DecodedMediaDescription Description { get; set; }
+
+    /// <summary>The last child selection successfully returned by its controllable seek.</summary>
+    public DecodedMediaTrackSelection Selection { get; private set; }
 
     /// <summary>Returns a borrowed pixel with its current actual source position.</summary>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)

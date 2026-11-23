@@ -7,7 +7,10 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks signed local reference defects with separately retained execution rounding and original traversal guards.</summary>
+/// <summary>
+///     Checks signed local reference defects with separately retained execution rounding and original traversal
+///     guards.
+/// </summary>
 public sealed class SceneHierarchySignedLocalDefectTests
 {
     private static readonly double[] Sentinels = [7, 8, 9];
@@ -37,9 +40,11 @@ public sealed class SceneHierarchySignedLocalDefectTests
         sourceChild.M21 = -2 * h;
         var output = converted ? Output() : null;
         SceneAffineMatrixEnvelope[] factors = helper
-            ? [Envelope(local), Envelope(helperMatrix)] : [Envelope(local)];
+            ? [Envelope(local), Envelope(helperMatrix)]
+            : [Envelope(local)];
         var nodes = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([identity, Envelope(sourceChild)],
-            [new SceneHierarchyDestinationNode(null, [rootLocal]), new SceneHierarchyDestinationNode(0, factors)], output, token);
+            [new SceneHierarchyDestinationNode(null, [rootLocal]), new SceneHierarchyDestinationNode(0, factors)],
+            output, token);
         var child = nodes[1];
         var errors = new double[3];
         Assert.True(child.TryContractDestinationPoint(Point(), output, errors, token));
@@ -53,33 +58,44 @@ public sealed class SceneHierarchySignedLocalDefectTests
         // Its completed differences contain independent opposing ranges, so that cut alone still costs at least one.
         var folded = Envelope(local * helperMatrix);
         var legacy = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            child.ReferenceWorld, folded, nodes[0], output, Uniform(100)))
-            .WithCompletedDestinationComparison(child.ReferenceWorld, child.DestinationRuntimeWorld, output, child.DestinationErrors.ToArray());
+                child.ReferenceWorld, folded, nodes[0], output, Uniform(100)))
+            .WithCompletedDestinationComparison(child.ReferenceWorld, child.DestinationRuntimeWorld, output,
+                child.DestinationErrors.ToArray());
         var previous = new double[3];
         Assert.True(legacy.TryEnclose(Point(), output, previous, token));
         Assert.True(previous[0] > .9);
 
-        var actualRoot = converted ? Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(.125f, 0, 0) : Matrix4x4.Identity;
+        var actualRoot = converted
+            ? Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(.125f, 0, 0)
+            : Matrix4x4.Identity;
         foreach (var scale in ParentScales)
         {
             var parentWorld = Matrix4x4.CreateScale(scale, 1, 1) * actualRoot;
-            var actualChild = local * (helperMatrix * parentWorld);
+            var actualChild = local * helperMatrix * parentWorld;
             var actualPoint = Vector3.Transform(new Vector3(1, 1, 0), actualChild);
             var referencePoint = Vector3.Transform(new Vector3(1, 1, 0), sourceChild *
-                (converted ? Matrix4x4.CreateScale(2) : Matrix4x4.Identity));
+                                                                         (converted
+                                                                             ? Matrix4x4.CreateScale(2)
+                                                                             : Matrix4x4.Identity));
             for (var axis = 0; axis < 3; axis++)
+            {
                 Assert.InRange(Math.Abs((double)actualPoint[axis] - referencePoint[axis]), 0, errors[axis]);
+            }
         }
+
         if (helper)
         {
             var operand = converted ? 6f : 3f;
-            var actualRoundoff = Math.Abs((double)(operand * h) - (double)operand * h);
+            var actualRoundoff = Math.Abs(operand * h - (double)operand * h);
             Assert.True(actualRoundoff > 0);
             Assert.True(errors[0] >= rootLoss + 2 * actualRoundoff);
         }
     }
 
-    /// <summary>Local cancellation retains nonzero rounding, output-root losses and the qualified array mode through both copy paths.</summary>
+    /// <summary>
+    ///     Local cancellation retains nonzero rounding, output-root losses and the qualified array mode through both copy
+    ///     paths.
+    /// </summary>
     /// <param name="converted">Selects the ideal-output multiplication instead of the direct no-output root.</param>
     [Theory]
     [InlineData(false)]
@@ -128,7 +144,11 @@ public sealed class SceneHierarchySignedLocalDefectTests
             lanes[4] = Bound.FromBounds(-2, -1);
             local = new SceneAffineMatrixEnvelope(lanes);
         }
-        else point[0] = point[1] = Bound.FromBounds(1, 2);
+        else
+        {
+            point[0] = point[1] = Bound.FromBounds(1, 2);
+        }
+
         var rounding = new double[16];
         rounding[0] = rounding[4] = .125;
         var record = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
@@ -139,7 +159,10 @@ public sealed class SceneHierarchySignedLocalDefectTests
         Assert.InRange(errors[0], expected, expected + 1e-11);
     }
 
-    /// <summary>A qualified child preserves a legacy parent's complete contribution rather than reinterpreting that array as rounding.</summary>
+    /// <summary>
+    ///     A qualified child preserves a legacy parent's complete contribution rather than reinterpreting that array as
+    ///     rounding.
+    /// </summary>
     [Fact]
     public void MixedDestinationRecordsKeepTheLegacyParentLoss()
     {
@@ -147,8 +170,9 @@ public sealed class SceneHierarchySignedLocalDefectTests
         var parentLocal = Envelope(Matrix4x4.CreateTranslation(.5f, 0, 0));
         var parentLoss = new double[16];
         parentLoss[12] = .5;
-        var parentRecord = Assert.IsType<SceneHierarchyPointComparison>(SceneHierarchyPointComparison.TryCreateDestination(
-            reference, parentLocal, null, null, parentLoss));
+        var parentRecord = Assert.IsType<SceneHierarchyPointComparison>(
+            SceneHierarchyPointComparison.TryCreateDestination(
+                reference, parentLocal, null, null, parentLoss));
         var parent = new SceneHierarchyNodeError(reference, new double[16], parentLoss, reference,
             new double[16], reference, parentLocal) { DestinationPointComparison = parentRecord };
         var local = CancellationLocal();
@@ -192,11 +216,16 @@ public sealed class SceneHierarchySignedLocalDefectTests
             Assert.True(record.TryEnclose(Point(), null, errors, TestContext.Current.CancellationToken));
             Assert.Equal(expected, errors);
         }
+
         contributions[0] = double.PositiveInfinity;
-        Assert.Null(SceneHierarchyPointComparison.TryCreateDestination(reference, local, null, null, contributions, new double[16]));
+        Assert.Null(SceneHierarchyPointComparison.TryCreateDestination(reference, local, null, null, contributions,
+            new double[16]));
     }
 
-    /// <summary>Finite signed cancellation cannot authorize an overflowing original sum, a foreign output or canceled publication.</summary>
+    /// <summary>
+    ///     Finite signed cancellation cannot authorize an overflowing original sum, a foreign output or canceled
+    ///     publication.
+    /// </summary>
     [Fact]
     public void OriginalTraversalAndCancellationRemainMandatory()
     {
@@ -226,11 +255,21 @@ public sealed class SceneHierarchySignedLocalDefectTests
         var parentReference = parent?.ReferenceWorld ?? output?.IdealSourceTransform;
         var ideal = SceneHierarchyArithmetic.Nodes(local);
         if (parentReference is not null)
+        {
             ideal = SceneHierarchyArithmetic.ExactProduct(ideal, SceneHierarchyArithmetic.Nodes(parentReference));
+        }
+
         var result = new double[16];
         for (var lane = 0; lane < result.Length; lane++)
+        {
             if ((lane & 3) != 3)
-                result[lane] = SceneHierarchyArithmetic.Sum((ideal[lane].Value - reference.Components[lane]).Magnitude(), rounding[lane]);
+            {
+                result[lane] =
+                    SceneHierarchyArithmetic.Sum((ideal[lane].Value - reference.Components[lane]).Magnitude(),
+                        rounding[lane]);
+            }
+        }
+
         return result;
     }
 
@@ -256,7 +295,14 @@ public sealed class SceneHierarchySignedLocalDefectTests
     private static SceneAffineMatrixEnvelope BroadRuntime()
     {
         var lanes = new Bound[16];
-        for (var lane = 0; lane < lanes.Length; lane++) if ((lane & 3) != 3) lanes[lane] = Bound.FromBounds(-100, 100);
+        for (var lane = 0; lane < lanes.Length; lane++)
+        {
+            if ((lane & 3) != 3)
+            {
+                lanes[lane] = Bound.FromBounds(-100, 100);
+            }
+        }
+
         lanes[15] = Bound.Exact(1);
         return new SceneAffineMatrixEnvelope(lanes);
     }
@@ -265,13 +311,26 @@ public sealed class SceneHierarchySignedLocalDefectTests
     private static double[] Uniform(double value)
     {
         var result = new double[16];
-        for (var lane = 0; lane < result.Length; lane++) if ((lane & 3) != 3) result[lane] = value;
+        for (var lane = 0; lane < result.Length; lane++)
+        {
+            if ((lane & 3) != 3)
+            {
+                result[lane] = value;
+            }
+        }
+
         return result;
     }
 
     /// <summary>Creates the exact point selecting both opposing local-defect rows.</summary>
-    private static Bound[] Point() => [Bound.Exact(1), Bound.Exact(1), Bound.Exact(0), Bound.Exact(1)];
+    private static Bound[] Point()
+    {
+        return [Bound.Exact(1), Bound.Exact(1), Bound.Exact(0), Bound.Exact(1)];
+    }
 
     /// <summary>Owns one exact stored matrix image.</summary>
-    private static SceneAffineMatrixEnvelope Envelope(Matrix4x4 value) => SceneAffineMatrixEnvelope.FromMatrix(value);
+    private static SceneAffineMatrixEnvelope Envelope(Matrix4x4 value)
+    {
+        return SceneAffineMatrixEnvelope.FromMatrix(value);
+    }
 }

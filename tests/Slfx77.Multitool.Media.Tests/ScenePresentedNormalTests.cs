@@ -50,7 +50,7 @@ public sealed class ScenePresentedNormalTests
             evaluator.EvaluatePresentation(pose, presented, presentation, token);
             var normal = Vector3.Normalize(Vector3.One / scale);
             var tangent = new Vector3(scale.X, -scale.Y, 0) * tangentScale;
-            var bitangent = new Vector3(-scale.X, -scale.Y, 2 * scale.Z) * (localNormal.X * tangentScale);
+            var bitangent = new Vector3(-scale.X, -scale.Y, 2 * scale.Z) * localNormal.X * tangentScale;
             Near(Turn(normal, side), presented.GetWorldNormals(skin).Span[0]);
             Close(Turn(tangent, side), presented.GetWorldTangents(skin).Span[0]);
             Close(Turn(bitangent, side), presented.GetWorldBitangents(skin).Span[0]);
@@ -201,9 +201,17 @@ public sealed class ScenePresentedNormalTests
         var normals = evaluator.CreateWorkspace(pose, token);
         var presentation = new ScenePresentationWorkspace(source, 0, token);
         presentation.Update(pose, Camera(true), token);
-        for (var index = 0; index < 32; index++) evaluator.EvaluatePresentation(pose, normals, presentation, token);
+        for (var index = 0; index < 32; index++)
+        {
+            evaluator.EvaluatePresentation(pose, normals, presentation, token);
+        }
+
         var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var index = 0; index < 100; index++) evaluator.EvaluatePresentation(pose, normals, presentation, token);
+        for (var index = 0; index < 100; index++)
+        {
+            evaluator.EvaluatePresentation(pose, normals, presentation, token);
+        }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(0, allocated);
         Assert.Equal(132, normals.Version);
@@ -232,7 +240,10 @@ public sealed class ScenePresentedNormalTests
             }
         };
         for (var index = 1; index <= 5; index++)
+        {
             nodes.Add(new SceneNode("joint", Matrix4x4.CreateScale(index, index + 1, index + 2)));
+        }
+
         nodes.Add(new SceneNode("affected skin", Matrix4x4.CreateScale(7, 11, 13), meshIndex: 0, skinIndex: 0));
         nodes.Add(new SceneNode("rigid faced draw", Matrix4x4.CreateScale(2, 3, 4), meshIndex: 1));
         nodes.Add(new SceneNode("ordinary joint", Matrix4x4.CreateScale(2, 3, 4)));

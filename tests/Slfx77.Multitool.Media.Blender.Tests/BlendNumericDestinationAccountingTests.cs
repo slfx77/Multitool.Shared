@@ -98,14 +98,28 @@ public sealed class BlendNumericDestinationAccountingTests
             {
                 if (admitted + count == completeWork)
                 {
-                    if (cancel) cancellation.Cancel();
-                    else throw failure;
+                    if (cancel)
+                    {
+                        cancellation.Cancel();
+                    }
+                    else
+                    {
+                        throw failure;
+                    }
                 }
+
                 admitted += count;
             }));
         Assert.Null(published);
-        if (cancel) Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(error).CancellationToken);
-        else Assert.Same(failure, error);
+        if (cancel)
+        {
+            Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(error).CancellationToken);
+        }
+        else
+        {
+            Assert.Same(failure, error);
+        }
+
         Assert.Equal(cancel ? completeWork : completeWork - 1, admitted);
         Assert.Equal(expected, result.Enclose(0, result.PlaybackDurationSeconds, token));
     }
@@ -118,8 +132,12 @@ public sealed class BlendNumericDestinationAccountingTests
         for (var key = 0; key < keyCount; key++)
         {
             times[key] = key / 1024f;
-            for (var lane = 0; lane < Components; lane++) values[key * Components + lane] = (key + lane) / 4096f;
+            for (var lane = 0; lane < Components; lane++)
+            {
+                values[key * Components + lane] = (key + lane) / 4096f;
+            }
         }
+
         return BlendNumericDestinationCertificate.Prepare(times, values, Components, SceneInterpolation.Linear, null,
             TestContext.Current.CancellationToken);
     }

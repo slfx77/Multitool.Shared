@@ -86,8 +86,15 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         get
         {
             VerifyAccess();
-            if (_stopping || _colors is null || !_colors.TryAcquire(0, out var pin)) return null;
-            using (pin) return pin!.Resource.Color;
+            if (_stopping || _colors is null || !_colors.TryAcquire(0, out var pin))
+            {
+                return null;
+            }
+
+            using (pin)
+            {
+                return pin!.Resource.Color;
+            }
         }
     }
 
@@ -107,7 +114,11 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(graphics);
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_initializationAttempted) throw new InvalidOperationException("The sample renderer initializes once.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("The sample renderer initializes once.");
+        }
+
         _initializationAttempted = true;
         SetState(NativeViewportRenderState.Preparing);
         try
@@ -145,8 +156,15 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
     {
         VerifyAccess();
         if (_inCallback)
+        {
             throw new InvalidOperationException("The sample cannot dispose its pipelines inside a native callback.");
-        if (_stopping && !_resources.HasPending) return;
+        }
+
+        if (_stopping && !_resources.HasPending)
+        {
+            return;
+        }
+
         _stopping = true;
         _resources.Dispose();
         _descriptorHeaps = [];
@@ -182,13 +200,21 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         }
         catch
         {
-            if (_context!.IsFaulted) SetState(NativeViewportRenderState.Faulted);
+            if (_context!.IsFaulted)
+            {
+                SetState(NativeViewportRenderState.Faulted);
+            }
+
             throw;
         }
         finally
         {
             // Accepted submission publishes independently of a later presentation or observer failure.
-            if (_pendingColor?.State == ResourceResidencyState.Resident) _lastColor = _pendingColor;
+            if (_pendingColor?.State == ResourceResidencyState.Resident)
+            {
+                _lastColor = _pendingColor;
+            }
+
             _pendingColor = null;
         }
     }
@@ -219,7 +245,11 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         }
         catch
         {
-            if (_context!.IsFaulted) SetState(NativeViewportRenderState.Faulted);
+            if (_context!.IsFaulted)
+            {
+                SetState(NativeViewportRenderState.Faulted);
+            }
+
             throw;
         }
     }
@@ -282,8 +312,11 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         try
         {
             if (context.ColorFormat != Format.B8G8R8A8_UNorm)
+            {
                 throw new InvalidOperationException(
                     "This example pipeline requires the stock UNorm presentation format.");
+            }
+
             var resource = GetColor(in context, color);
             var descriptor = _descriptors!.Allocate();
             try
@@ -371,7 +404,11 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         catch
         {
             candidate.OnSubmissionOutcome(SubmissionOutcome.DefinitelyAbandoned);
-            if (!transferred) candidate.ReleaseAfterRetirement();
+            if (!transferred)
+            {
+                candidate.ReleaseAfterRetirement();
+            }
+
             throw;
         }
     }
@@ -382,14 +419,18 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (State != NativeViewportRenderState.Ready || _inCallback)
+        {
             throw new InvalidOperationException("The sample renderer is unavailable or already recording.");
+        }
     }
 
     /// <summary>Rejects access from another thread before changing readiness, callback state or resource ownership.</summary>
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("The sample renderer belongs to its creating thread.");
+        }
     }
 
     /// <summary>Publishes a readiness change without recreating the borrowed graphics or surface.</summary>

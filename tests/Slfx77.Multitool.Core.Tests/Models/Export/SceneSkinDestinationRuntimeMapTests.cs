@@ -10,7 +10,9 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks completed destination map inputs independently of the original source-relative position evidence.</summary>
 public sealed class SceneSkinDestinationRuntimeMapTests
 {
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private static readonly Bound[] UnitX = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)];
     private static readonly Bound[] UnitZ = [Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
 
@@ -38,10 +40,12 @@ public sealed class SceneSkinDestinationRuntimeMapTests
         Assert.NotEqual(first.LinearMap.Reference.Components[1], broad.LinearMap.Reference.Components[1]);
         Assert.True(broad.LinearMap.DestinationErrors[1] > first.LinearMap.DestinationErrors[1] + 1);
         AssertContained(runtime, target);
-        var aligned = SceneDirectionTransportCertificate.EncloseStoredNormalRange(UnitZ, runtime, new double[16], Vector3.UnitZ,
+        var aligned = SceneDirectionTransportCertificate.EncloseStoredNormalRange(UnitZ, runtime, new double[16],
+            Vector3.UnitZ,
             cancellationToken: token);
         Assert.InRange(aligned.MaximumErrorDegrees, 0, .01);
-        var changed = SceneDirectionTransportCertificate.EncloseStoredNormalRange(UnitX, runtime, new double[16], Vector3.UnitX,
+        var changed = SceneDirectionTransportCertificate.EncloseStoredNormalRange(UnitX, runtime, new double[16],
+            Vector3.UnitX,
             cancellationToken: token);
         // Solving [[1,.25],[.5,1]] * n = [1,0] gives a direction proportional to [1,-.5].
         var exactAngle = Math.Atan(.5) * 180 / Math.PI;
@@ -61,7 +65,10 @@ public sealed class SceneSkinDestinationRuntimeMapTests
         Assert.Equal(refinementBefore, first.RefinementMatrix.ToArray());
     }
 
-    /// <summary>Signed, duplicate and zero slots retain actual written weights under separate and fused destination reductions.</summary>
+    /// <summary>
+    ///     Signed, duplicate and zero slots retain actual written weights under separate and fused destination
+    ///     reductions.
+    /// </summary>
     [Fact]
     public void WrittenSlotArithmeticIsContainedWithoutRenormalization()
     {
@@ -75,13 +82,15 @@ public sealed class SceneSkinDestinationRuntimeMapTests
         int[] indices = [0, 1, 0, 1];
         float[] sourceWeights = [.5f, .25f, .25f, 0];
         float[] writtenWeights = [.75f, -.125f, .5f, -0f];
-        var owner = SceneSkinPositionCertificate.PrepareInfluences(palette, indices, sourceWeights, writtenWeights, token);
+        var owner = SceneSkinPositionCertificate.PrepareInfluences(palette, indices, sourceWeights, writtenWeights,
+            token);
         var runtime = Assert.IsType<SceneAffineMatrixEnvelope>(owner.DestinationRuntimeLinearMap);
         for (var order = 0; order < 2; order++)
         {
             AssertContained(runtime, Blend(targets, indices, writtenWeights, order != 0, false));
             AssertContained(runtime, Blend(targets, indices, writtenWeights, order != 0, true));
         }
+
         Assert.InRange(2.375, runtime.Components[0].Low, runtime.Components[0].High);
         Assert.InRange(3.5, runtime.Components[5].Low, runtime.Components[5].High);
         Assert.InRange(4.625, runtime.Components[10].Low, runtime.Components[10].High);
@@ -94,7 +103,10 @@ public sealed class SceneSkinDestinationRuntimeMapTests
         Assert.Throws<NotSupportedException>(() => ((IList<Bound>)runtime.Components)[0] = Bound.Exact(99));
     }
 
-    /// <summary>Bind and reflected output products are retained once in the destination hull and source conversion remains separate.</summary>
+    /// <summary>
+    ///     Bind and reflected output products are retained once in the destination hull and source conversion remains
+    ///     separate.
+    /// </summary>
     [Fact]
     public void OutputAndInverseBindAreAppliedExactlyOnce()
     {
@@ -130,7 +142,7 @@ public sealed class SceneSkinDestinationRuntimeMapTests
         var owner = SceneSkinPositionCertificate.PrepareInfluences(palette, [0, 0], [1, 0], [1, 0], token);
         var runtime = Assert.IsType<SceneAffineMatrixEnvelope>(owner.DestinationRuntimeLinearMap);
         Assert.InRange(0d, runtime.Components[1].Low, runtime.Components[1].High);
-        Assert.InRange((double)target.M12, runtime.Components[1].Low, runtime.Components[1].High);
+        Assert.InRange(target.M12, runtime.Components[1].Low, runtime.Components[1].High);
         Assert.Equal(2, owner.InfluenceCount);
         Assert.Equal(Bound.Exact(0), runtime.Components[12]);
         Assert.Equal(Bound.Exact(1), runtime.Components[15]);
@@ -155,8 +167,10 @@ public sealed class SceneSkinDestinationRuntimeMapTests
     }
 
     /// <summary>Creates destination root images and unrelated identity source references for each exact phase.</summary>
-    /// <param name="targets">Actual stored destination roots.</param><param name="output">Optional output-root context.</param>
-    /// <param name="token">Cancellation for preparation.</param><returns>The unchanged source/destination palette owner.</returns>
+    /// <param name="targets">Actual stored destination roots.</param>
+    /// <param name="output">Optional output-root context.</param>
+    /// <param name="token">Cancellation for preparation.</param>
+    /// <returns>The unchanged source/destination palette owner.</returns>
     private static SceneSkinPositionPalette Palette(Matrix4x4[] targets, SceneHierarchyOutputTransform? output,
         CancellationToken token)
     {
@@ -166,16 +180,20 @@ public sealed class SceneSkinDestinationRuntimeMapTests
         for (var index = 0; index < targets.Length; index++)
         {
             worlds[index] = Identity;
-            nodes[index] = new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(targets[index])]);
+            nodes[index] =
+                new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(targets[index])]);
             binds[index] = Matrix4x4.Identity;
         }
+
         var joints = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, false, output, token);
         return SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, worlds, output, token);
     }
 
     /// <summary>Executes an independent ordered or reversed Float32 weighted matrix with optional fused multiply-adds.</summary>
-    /// <param name="palette">Concrete stored destination matrices.</param><param name="indices">All ordered slots.</param>
-    /// <param name="weights">Actual stored written weights.</param><param name="reverse">Reverses reduction order.</param>
+    /// <param name="palette">Concrete stored destination matrices.</param>
+    /// <param name="indices">All ordered slots.</param>
+    /// <param name="weights">Actual stored written weights.</param>
+    /// <param name="reverse">Reverses reduction order.</param>
     /// <param name="fused">Selects fused arithmetic instead of separately rounded products and sums.</param>
     /// <returns>A completed linear map without weight normalization or another output transform.</returns>
     private static Matrix4x4 Blend(Matrix4x4[] palette, int[] indices, float[] weights, bool reverse, bool fused)
@@ -192,14 +210,17 @@ public sealed class SceneSkinDestinationRuntimeMapTests
                     var value = palette[indices[slot]][row, axis];
                     sum = fused ? MathF.FusedMultiplyAdd(weights[slot], value, sum) : sum + weights[slot] * value;
                 }
+
                 result[row, axis] = sum;
             }
         }
+
         return result;
     }
 
     /// <summary>Checks a concrete destination matrix against every published linear lane and structural affine constant.</summary>
-    /// <param name="runtime">The completed destination input domain.</param><param name="actual">An independently evaluated matrix.</param>
+    /// <param name="runtime">The completed destination input domain.</param>
+    /// <param name="actual">An independently evaluated matrix.</param>
     private static void AssertContained(SceneAffineMatrixEnvelope runtime, Matrix4x4 actual)
     {
         for (var row = 0; row < 3; row++)
@@ -207,10 +228,12 @@ public sealed class SceneSkinDestinationRuntimeMapTests
             for (var axis = 0; axis < 3; axis++)
             {
                 var value = runtime.Components[row * 4 + axis];
-                Assert.InRange((double)actual[row, axis], value.Low, value.High);
+                Assert.InRange(actual[row, axis], value.Low, value.High);
             }
+
             Assert.Equal(Bound.Exact(0), runtime.Components[row * 4 + 3]);
         }
+
         Assert.Equal(Bound.Exact(0), runtime.Components[12]);
         Assert.Equal(Bound.Exact(0), runtime.Components[13]);
         Assert.Equal(Bound.Exact(0), runtime.Components[14]);

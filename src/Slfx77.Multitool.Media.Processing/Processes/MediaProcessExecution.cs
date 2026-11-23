@@ -7,16 +7,16 @@ namespace Slfx77.Multitool.Media.Processes;
 /// <summary>Owns optional execution observation and either owns or borrows the runner's Windows process job.</summary>
 internal sealed class MediaProcessExecution : IAsyncDisposable
 {
+    private readonly SystemMemoryCapacity _admissionCapacity;
     private readonly CancellationTokenSource _deadline;
     private readonly CancellationTokenSource _execution;
     private readonly TaskCompletionSource _failure = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly MediaProcessExecutionLimits _limits;
-    private readonly SystemMemoryCapacity _admissionCapacity;
     private readonly CancellationTokenSource _monitorCancellation;
     private readonly ProcessMemoryWatchdog _watchdog;
     private WindowsJobObject? _job;
-    private bool _ownsJob;
     private Task? _monitor;
+    private bool _ownsJob;
 
     /// <summary>Checks the OS capacity policy before starting the operation deadline.</summary>
     /// <param name="limits">Validated immutable execution policy.</param>
@@ -25,7 +25,7 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
     /// <exception cref="ProcessMemoryLimitException">Available memory is below the fixed admission requirement.</exception>
     public MediaProcessExecution(MediaProcessExecutionLimits limits, string diagnosticName,
         CancellationToken cancellationToken) : this(limits, diagnosticName, SystemAvailableMemory.CaptureCapacity,
-            cancellationToken)
+        cancellationToken)
     {
     }
 
@@ -40,15 +40,19 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(capture);
         cancellationToken.ThrowIfCancellationRequested();
-        var capacity = capture() ?? throw new IOException("The process admission observer returned no system-capacity observation.");
+        var capacity = capture() ??
+                       throw new IOException("The process admission observer returned no system-capacity observation.");
         cancellationToken.ThrowIfCancellationRequested();
         if (!capacity.MeetsRequirement(limits.RequiredAvailableCapacityBytes))
+        {
             throw new ProcessMemoryLimitException(
                 $"{diagnosticName} process was not started: available physical memory " +
                 $"{capacity.AvailablePhysicalBytes} bytes; required physical memory " +
                 $"{capacity.GetRequiredPhysicalBytes(limits.RequiredAvailableCapacityBytes)} bytes; " +
                 $"current commit headroom {capacity.AvailableCommitBytes?.ToString(CultureInfo.InvariantCulture) ?? "not applicable"}; " +
                 $"required capacity {limits.RequiredAvailableCapacityBytes} bytes under {capacity.PolicyId}.");
+        }
+
         _limits = limits;
         _admissionCapacity = capacity;
         _watchdog = new ProcessMemoryWatchdog(capacity.PolicyId);
@@ -79,7 +83,11 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
     /// <param name="process">The exact process just started by the runner.</param>
     public void Attach(Process process)
     {
-        if (OperatingSystem.IsWindows()) _job = WindowsJobObject.Assign(process, _limits.MaximumMemoryBytes);
+        if (OperatingSystem.IsWindows())
+        {
+            _job = WindowsJobObject.Assign(process, _limits.MaximumMemoryBytes);
+        }
+
         _ownsJob = true;
         _monitor = ObserveAsync(process);
     }
@@ -101,8 +109,16 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
     public async Task<MediaProcessMemoryUsage> CompleteObservationsAsync()
     {
         await _monitorCancellation.CancelAsync().ConfigureAwait(false);
-        if (_monitor is not null) await _monitor.ConfigureAwait(false);
-        if (_failure.Task.IsCompleted) await _failure.Task.ConfigureAwait(false);
+        if (_monitor is not null)
+        {
+            await _monitor.ConfigureAwait(false);
+        }
+
+        if (_failure.Task.IsCompleted)
+        {
+            await _failure.Task.ConfigureAwait(false);
+        }
+
         var sampled = _watchdog.LastSnapshot.HasValue;
         return new MediaProcessMemoryUsage(sampled ? _watchdog.PeakPrivateMemoryBytes : null,
             sampled ? _watchdog.PeakWorkingSetBytes : null, _watchdog.MinimumAvailablePhysicalMemoryBytes,
@@ -111,7 +127,8 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
             AdmissionCapacity = _admissionCapacity,
             LastCapacity = _watchdog.LastSnapshot?.Capacity ?? _admissionCapacity,
             MinimumAvailableCommitBytes = _admissionCapacity.AvailableCommitBytes is { } admittedCommit
-                ? Math.Min(admittedCommit, _watchdog.MinimumAvailableCommitBytes ?? admittedCommit) : null,
+                ? Math.Min(admittedCommit, _watchdog.MinimumAvailableCommitBytes ?? admittedCommit)
+                : null,
             RequiredAvailableCapacityBytes = _limits.RequiredAvailableCapacityBytes
         };
     }
@@ -119,9 +136,17 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
     /// <summary>Closes only a legacy owned job, then joins observation while leaving a borrowed job to its lifecycle owner.</summary>
     public async Task StopAsync()
     {
-        if (_ownsJob && OperatingSystem.IsWindows()) _job?.Dispose();
+        if (_ownsJob && OperatingSystem.IsWindows())
+        {
+            _job?.Dispose();
+        }
+
         await _monitorCancellation.CancelAsync().ConfigureAwait(false);
-        if (_monitor is not null) await _monitor.ConfigureAwait(false);
+        if (_monitor is not null)
+        {
+            await _monitor.ConfigureAwait(false);
+        }
+
         _ = _failure.Task.Exception;
     }
 

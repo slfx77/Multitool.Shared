@@ -13,7 +13,10 @@ public sealed class MapRasterTileLeaseTests
     /// <summary>Supplies a nonzero-origin placement independent of the pixel dimensions used by these lease tests.</summary>
     private static MapRectangle Bounds => new(-2, 7, 3, 4);
 
-    /// <summary>Checks all declared alpha modes preserve placement and expose only the logical image prefix of the original array until one owner release.</summary>
+    /// <summary>
+    ///     Checks all declared alpha modes preserve placement and expose only the logical image prefix of the original
+    ///     array until one owner release.
+    /// </summary>
     /// <param name="alpha">The supported alpha declaration to retain unchanged.</param>
     [Theory]
     [InlineData(MapRasterAlpha.Straight)]
@@ -37,6 +40,7 @@ public sealed class MapRasterTileLeaseTests
             Assert.Equal(0, segment.Offset);
             Assert.Equal(8, segment.Count);
         }
+
         Assert.Equal(1, owner.DisposeCount);
     }
 
@@ -67,7 +71,8 @@ public sealed class MapRasterTileLeaseTests
     public void InvalidDimensionsDoNotReadOrAcquireOwner(int width, int height)
     {
         using var owner = new TrackedOwner(new byte[4]);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterTileLease(owner, width, height, Bounds, MapRasterAlpha.Straight));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapRasterTileLease(owner, width, height, Bounds, MapRasterAlpha.Straight));
         Assert.Equal(0, owner.MemoryReads);
         Assert.Equal(0, owner.DisposeCount);
     }
@@ -77,18 +82,23 @@ public sealed class MapRasterTileLeaseTests
     public void ByteCountOverflowDoesNotReadOrAcquireOwner()
     {
         using var owner = new TrackedOwner(new byte[4]);
-        Assert.Throws<OverflowException>(() => new MapRasterTileLease(owner, int.MaxValue, int.MaxValue, Bounds, MapRasterAlpha.Straight));
+        Assert.Throws<OverflowException>(() =>
+            new MapRasterTileLease(owner, int.MaxValue, int.MaxValue, Bounds, MapRasterAlpha.Straight));
         Assert.Equal(0, owner.MemoryReads);
         Assert.Equal(0, owner.DisposeCount);
     }
 
-    /// <summary>Checks an image exceeding the map byte budget is refused while its tiny supplied owner remains unread and caller-owned.</summary>
+    /// <summary>
+    ///     Checks an image exceeding the map byte budget is refused while its tiny supplied owner remains unread and
+    ///     caller-owned.
+    /// </summary>
     [Fact]
     public void OverMapBudgetIsRejectedBeforeMemoryAccessOrLargeAllocation()
     {
         using var owner = new TrackedOwner(new byte[4]);
         var width = checked((int)(MapLimits.MaximumRasterBytes / 4 + 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterTileLease(owner, width, 1, Bounds, MapRasterAlpha.Straight));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapRasterTileLease(owner, width, 1, Bounds, MapRasterAlpha.Straight));
         Assert.Equal(0, owner.MemoryReads);
         Assert.Equal(0, owner.DisposeCount);
     }
@@ -98,7 +108,8 @@ public sealed class MapRasterTileLeaseTests
     public void DefaultRectangleDoesNotReadOrAcquireOwner()
     {
         using var owner = new TrackedOwner(new byte[4]);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterTileLease(owner, 1, 1, default, MapRasterAlpha.Straight));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapRasterTileLease(owner, 1, 1, default, MapRasterAlpha.Straight));
         Assert.Equal(0, owner.MemoryReads);
         Assert.Equal(0, owner.DisposeCount);
     }
@@ -111,17 +122,23 @@ public sealed class MapRasterTileLeaseTests
     public void UnknownAlphaDoesNotReadOrAcquireOwner(int alpha)
     {
         using var owner = new TrackedOwner(new byte[4]);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterTileLease(owner, 1, 1, Bounds, (MapRasterAlpha)alpha));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapRasterTileLease(owner, 1, 1, Bounds, (MapRasterAlpha)alpha));
         Assert.Equal(0, owner.MemoryReads);
         Assert.Equal(0, owner.DisposeCount);
     }
 
-    /// <summary>Checks insufficient storage is reported against the owner argument after one memory read without acquiring disposal ownership.</summary>
+    /// <summary>
+    ///     Checks insufficient storage is reported against the owner argument after one memory read without acquiring
+    ///     disposal ownership.
+    /// </summary>
     [Fact]
     public void ShortStorageRemainsCallerOwned()
     {
         using var owner = new TrackedOwner(new byte[3]);
-        var failure = Assert.Throws<ArgumentException>(() => new MapRasterTileLease(owner, 1, 1, Bounds, MapRasterAlpha.Straight));
+        var failure =
+            Assert.Throws<ArgumentException>(() =>
+                new MapRasterTileLease(owner, 1, 1, Bounds, MapRasterAlpha.Straight));
         Assert.Equal("owner", failure.ParamName);
         Assert.Equal(1, owner.MemoryReads);
         Assert.Equal(0, owner.DisposeCount);
@@ -131,7 +148,8 @@ public sealed class MapRasterTileLeaseTests
     [Fact]
     public void NullOwnerIsRefused()
     {
-        Assert.Throws<ArgumentNullException>(() => new MapRasterTileLease(null!, 1, 1, Bounds, MapRasterAlpha.Straight));
+        Assert.Throws<ArgumentNullException>(() =>
+            new MapRasterTileLease(null!, 1, 1, Bounds, MapRasterAlpha.Straight));
     }
 
     /// <summary>Checks an exception from the owner memory getter propagates without transferring disposal ownership.</summary>
@@ -139,12 +157,16 @@ public sealed class MapRasterTileLeaseTests
     public void ThrowingMemoryGetterDoesNotTransferOwnership()
     {
         using var owner = new TrackedOwner(new byte[4]) { ThrowOnMemory = true };
-        Assert.Throws<InvalidOperationException>(() => new MapRasterTileLease(owner, 1, 1, Bounds, MapRasterAlpha.Straight));
+        Assert.Throws<InvalidOperationException>(() =>
+            new MapRasterTileLease(owner, 1, 1, Bounds, MapRasterAlpha.Straight));
         Assert.Equal(1, owner.MemoryReads);
         Assert.Equal(0, owner.DisposeCount);
     }
 
-    /// <summary>Checks the raster becomes inaccessible before a reentrant release callback and repeated disposal never releases the owner twice.</summary>
+    /// <summary>
+    ///     Checks the raster becomes inaccessible before a reentrant release callback and repeated disposal never
+    ///     releases the owner twice.
+    /// </summary>
     [Fact]
     public void ReentrantDisposerSeesInvalidRasterAndCannotReleaseTwice()
     {
@@ -161,7 +183,10 @@ public sealed class MapRasterTileLeaseTests
         Assert.Throws<ObjectDisposedException>(() => lease.Raster);
     }
 
-    /// <summary>Holds the original release callback open while a second disposal verifies raster invalidation and exactly one owner-release attempt.</summary>
+    /// <summary>
+    ///     Holds the original release callback open while a second disposal verifies raster invalidation and exactly one
+    ///     owner-release attempt.
+    /// </summary>
     /// <returns>Completion after the test releases the barrier and the original disposal returns.</returns>
     [Fact]
     public async Task ConcurrentDisposalAttemptsReleaseOnceWhileTheOwnerIsStillReturning()
@@ -184,16 +209,24 @@ public sealed class MapRasterTileLeaseTests
             Assert.False(first.IsCompleted);
             Assert.Throws<ObjectDisposedException>(() => lease.Raster);
         }
-        finally { release.Set(); }
+        finally
+        {
+            release.Set();
+        }
+
         await first;
         Assert.Equal(1, owner.DisposeCount);
     }
 
-    /// <summary>Checks a throwing owner release remains observable on the first disposal and is not retried by later disposal calls.</summary>
+    /// <summary>
+    ///     Checks a throwing owner release remains observable on the first disposal and is not retried by later disposal
+    ///     calls.
+    /// </summary>
     [Fact]
     public void AThrowingReleaseIsObservableAndNeverRetriedImplicitly()
     {
-        var owner = new TrackedOwner(new byte[4]) { OnDispose = () => throw new InvalidOperationException("release failed") };
+        var owner = new TrackedOwner(new byte[4])
+            { OnDispose = () => throw new InvalidOperationException("release failed") };
         var lease = new MapRasterTileLease(owner, 1, 1, Bounds, MapRasterAlpha.Straight);
         Assert.Throws<InvalidOperationException>(lease.Dispose);
         lease.Dispose();
@@ -201,29 +234,44 @@ public sealed class MapRasterTileLeaseTests
         Assert.Throws<ObjectDisposedException>(() => lease.Raster);
     }
 
-    /// <summary>Wraps caller-supplied storage with observable memory reads, release attempts and an optional reentrant release callback.</summary>
+    /// <summary>
+    ///     Wraps caller-supplied storage with observable memory reads, release attempts and an optional reentrant release
+    ///     callback.
+    /// </summary>
     /// <param name="memory">The test storage exposed before release.</param>
     private sealed class TrackedOwner(Memory<byte> memory) : IMemoryOwner<byte>
     {
         private int _disposed;
+
         /// <summary>Reads the release-attempt count with volatile visibility for the concurrent disposal test.</summary>
         internal int DisposeCount => Volatile.Read(ref _disposed);
+
         internal int MemoryReads { get; private set; }
         internal bool ThrowOnMemory { get; init; }
         internal Action? OnDispose { get; set; }
+
         /// <summary>Counts each memory access, optionally injects a getter failure and rejects access after any release attempt.</summary>
         public Memory<byte> Memory
         {
             get
             {
                 MemoryReads++;
-                if (ThrowOnMemory) throw new InvalidOperationException("memory failed");
+                if (ThrowOnMemory)
+                {
+                    throw new InvalidOperationException("memory failed");
+                }
+
                 ObjectDisposedException.ThrowIf(DisposeCount != 0, this);
                 return memory;
             }
         }
+
         /// <summary>Atomically counts a release attempt before invoking the configured failure or reentrancy callback.</summary>
-        public void Dispose() { Interlocked.Increment(ref _disposed); OnDispose?.Invoke(); }
+        public void Dispose()
+        {
+            Interlocked.Increment(ref _disposed);
+            OnDispose?.Invoke();
+        }
     }
 
     /// <summary>Exposes managed test pixels through a custom memory manager rather than array-backed Memory.</summary>
@@ -232,16 +280,29 @@ public sealed class MapRasterTileLeaseTests
     {
         /// <summary>Returns the fixture pixel span without allocating or copying the payload.</summary>
         /// <returns>The original managed pixel storage.</returns>
-        public override Span<byte> GetSpan() => pixels;
+        public override Span<byte> GetSpan()
+        {
+            return pixels;
+        }
+
         /// <summary>Rejects pinning because these borrowed-memory tests require only span access.</summary>
         /// <param name="elementIndex">The unused requested pin offset.</param>
         /// <returns>No handle; pinning always throws.</returns>
         /// <exception cref="NotSupportedException">This fixture does not support pinning.</exception>
-        public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+        public override MemoryHandle Pin(int elementIndex = 0)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Performs no work because the fixture never creates a pin.</summary>
-        public override void Unpin() { }
+        public override void Unpin()
+        {
+        }
+
         /// <summary>Leaves the caller-supplied managed pixel array intact when the memory-manager facade is disposed.</summary>
         /// <param name="disposing">The disposal mode, which does not change this fixture behavior.</param>
-        protected override void Dispose(bool disposing) { }
+        protected override void Dispose(bool disposing)
+        {
+        }
     }
 }

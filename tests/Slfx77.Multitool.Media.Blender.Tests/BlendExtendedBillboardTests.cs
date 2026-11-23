@@ -202,7 +202,9 @@ public sealed class BlendExtendedBillboardTests
                      "lockedAxisFrame", "reflection", "planeFallbackCosine", "unfacedDistanceSquared",
                      "planeFallbackEdge", "facingProvenance", "facingEvidence", "scheduleProvenance", "scheduleEvidence"
                  })
+        {
             Assert.False(billboard.TryGetProperty(name, out _), name);
+        }
     }
 
     /// <summary>Checks source vector magnitudes and components survive JSON serialization unchanged.</summary>

@@ -9,10 +9,12 @@ using WinRT;
 namespace Slfx77.Multitool.WinUI.Settings;
 
 /// <summary>Presents workflow-owned path content with retained native browse and reset commands.</summary>
-/// <remarks>The host owns path state, pickers, settings, jobs and the existing window localization controller.
-/// This control retains its native elements while language and path-state bindings change in place.
-/// Optional editor and action content remains host-owned, including its native parenting, focus, accessibility,
-/// localization, events and application lifetime. Supplying content never applies a path or starts a job.</remarks>
+/// <remarks>
+///     The host owns path state, pickers, settings, jobs and the existing window localization controller.
+///     This control retains its native elements while language and path-state bindings change in place.
+///     Optional editor and action content remains host-owned, including its native parenting, focus, accessibility,
+///     localization, events and application lifetime. Supplying content never applies a path or starts a job.
+/// </remarks>
 [GeneratedWinRTExposedType]
 public sealed partial class WorkflowPathSelector : UserControl
 {
@@ -26,19 +28,20 @@ public sealed partial class WorkflowPathSelector : UserControl
         nameof(WorkflowActionContent), typeof(UIElement), typeof(WorkflowPathSelector),
         new PropertyMetadata(null, OnWorkflowActionContentChanged));
 
-    /// <summary>The retained visible field label, which can be supplied by a parent expander instead.</summary>
-    private readonly TextBlock _label = new() { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
+    /// <summary>The native browse command, with inherited theme and keyboard behavior.</summary>
+    private readonly Button _browse = new()
+    {
+        MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch
+    };
+
+    /// <summary>The wrapping browse caption within the retained native button.</summary>
+    private readonly TextBlock _browseCaption = new() { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
 
     /// <summary>The optional retained workflow description.</summary>
     private readonly TextBlock _description = new()
     {
         MinWidth = 0, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed
-    };
-
-    /// <summary>The application-bound path or localized path-state presentation.</summary>
-    private readonly TextBlock _status = new()
-    {
-        MinWidth = 0, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true
     };
 
     /// <summary>The retained native slot whose actual editor owns keyboard focus and value changes.</summary>
@@ -48,25 +51,8 @@ public sealed partial class WorkflowPathSelector : UserControl
         IsTabStop = false, Visibility = Visibility.Collapsed
     };
 
-    /// <summary>The retained native slot for host-owned Apply or other workflow-specific commands.</summary>
-    private readonly ContentControl _workflowActions = new()
-    {
-        MinWidth = 0, HorizontalContentAlignment = HorizontalAlignment.Stretch,
-        IsTabStop = false, Visibility = Visibility.Collapsed
-    };
-
-    /// <summary>The wrapping browse caption within the retained native button.</summary>
-    private readonly TextBlock _browseCaption = new() { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
-
-    /// <summary>The wrapping reset caption within the retained native button.</summary>
-    private readonly TextBlock _resetCaption = new() { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
-
-    /// <summary>The native browse command, with inherited theme and keyboard behavior.</summary>
-    private readonly Button _browse = new()
-    {
-        MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
-        HorizontalContentAlignment = HorizontalAlignment.Stretch
-    };
+    /// <summary>The retained visible field label, which can be supplied by a parent expander instead.</summary>
+    private readonly TextBlock _label = new() { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
 
     /// <summary>The native reset command, enabled only by the application's path-state presentation.</summary>
     private readonly Button _reset = new()
@@ -75,12 +61,30 @@ public sealed partial class WorkflowPathSelector : UserControl
         HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = false
     };
 
+    /// <summary>The wrapping reset caption within the retained native button.</summary>
+    private readonly TextBlock _resetCaption = new() { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
+
+    /// <summary>The application-bound path or localized path-state presentation.</summary>
+    private readonly TextBlock _status = new()
+    {
+        MinWidth = 0, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true
+    };
+
+    /// <summary>The retained native slot for host-owned Apply or other workflow-specific commands.</summary>
+    private readonly ContentControl _workflowActions = new()
+    {
+        MinWidth = 0, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        IsTabStop = false, Visibility = Visibility.Collapsed
+    };
+
+    private string? _browseAutomationId;
+
     /// <summary>Whether captions and stable automation identities have already been initialized.</summary>
     private bool _initialized;
 
-    private string? _statusAutomationId;
-    private string? _browseAutomationId;
     private string? _resetAutomationId;
+
+    private string? _statusAutomationId;
 
     /// <summary>Creates retained, vertically arranged native elements using inherited typography and styles.</summary>
     public WorkflowPathSelector()
@@ -103,15 +107,15 @@ public sealed partial class WorkflowPathSelector : UserControl
     }
 
     /// <summary>Gets the retained status element for the host's immutable localized path-state binding.</summary>
-    /// <remarks>The element stays retained but is collapsed while <see cref="EditorContent"/> is nonnull.</remarks>
+    /// <remarks>The element stays retained but is collapsed while <see cref="EditorContent" /> is nonnull.</remarks>
     public TextBlock StatusElement => _status;
 
     /// <summary>Gets or sets the optional native editor; null restores the retained read-only status.</summary>
     /// <remarks>
-    /// Supply an unparented native element, or the element already in this slot. The host owns its value,
-    /// events, automation identity, visible label and live localization through the existing window controller.
-    /// The slot adds no tab stop, changes no path state and does not replace content during language updates.
-    /// Moving or replacing the editor is an explicit host action subject to normal WinUI parent/focus rules.
+    ///     Supply an unparented native element, or the element already in this slot. The host owns its value,
+    ///     events, automation identity, visible label and live localization through the existing window controller.
+    ///     The slot adds no tab stop, changes no path state and does not replace content during language updates.
+    ///     Moving or replacing the editor is an explicit host action subject to normal WinUI parent/focus rules.
     /// </remarks>
     public UIElement? EditorContent
     {
@@ -121,9 +125,9 @@ public sealed partial class WorkflowPathSelector : UserControl
 
     /// <summary>Gets or sets optional native workflow actions, such as the host's retained Apply button.</summary>
     /// <remarks>
-    /// Content follows Browse and precedes Reset in native tab order. Supply an unparented element or the
-    /// current slot content; a native panel may contain several actions. The host owns command handlers,
-    /// enablement, automation identities, localization and lifetime. Null hides only this slot.
+    ///     Content follows Browse and precedes Reset in native tab order. Supply an unparented element or the
+    ///     current slot content; a native panel may contain several actions. The host owns command handlers,
+    ///     enablement, automation identities, localization and lifetime. Null hides only this slot.
     /// </remarks>
     public UIElement? WorkflowActionContent
     {
@@ -197,8 +201,10 @@ public sealed partial class WorkflowPathSelector : UserControl
     /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
     /// <exception cref="ArgumentException">A required prefix, resource key or supplied automation ID override is blank.</exception>
     /// <exception cref="InvalidOperationException">This selector has already been initialized.</exception>
-    /// <remarks>Call on the owning UI thread after configuring any stable ID overrides. Native slot content remains
-    /// mounted and host-localized. This does not initialize a picker, read a path or change path preferences.</remarks>
+    /// <remarks>
+    ///     Call on the owning UI thread after configuring any stable ID overrides. Native slot content remains
+    ///     mounted and host-localized. This does not initialize a picker, read a path or change path preferences.
+    /// </remarks>
     public void Initialize(LocalizationController localization, string automationPrefix, string labelKey,
         string browseKey, string resetKey, string? descriptionKey = null)
     {
@@ -211,6 +217,7 @@ public sealed partial class WorkflowPathSelector : UserControl
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(descriptionKey);
         }
+
         if (_initialized)
         {
             throw new InvalidOperationException("Workflow path selector is already initialized.");
@@ -231,6 +238,7 @@ public sealed partial class WorkflowPathSelector : UserControl
             localization.Bind(_description, TextBlock.TextProperty, descriptionKey);
             _description.Visibility = Visibility.Visible;
         }
+
         AutomationProperties.SetAutomationId(_status, _statusAutomationId ?? automationPrefix + ".Status");
         AutomationProperties.SetAutomationId(_browse, _browseAutomationId ?? automationPrefix + ".Browse");
         AutomationProperties.SetAutomationId(_reset, _resetAutomationId ?? automationPrefix + ".Reset");
@@ -256,16 +264,23 @@ public sealed partial class WorkflowPathSelector : UserControl
     {
         var selector = (WorkflowPathSelector)sender;
         selector._workflowActions.Content = args.NewValue;
-        selector._workflowActions.Visibility = selector.WorkflowActionContent is null ? Visibility.Collapsed : Visibility.Visible;
+        selector._workflowActions.Visibility =
+            selector.WorkflowActionContent is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Accepts a valid explicit ID only before native automation identities are initialized.</summary>
-    /// <param name="current">The selected optional ID field.</param><param name="value">An exact nonblank ID, or null for defaults.</param>
+    /// <param name="current">The selected optional ID field.</param>
+    /// <param name="value">An exact nonblank ID, or null for defaults.</param>
     /// <exception cref="InvalidOperationException">Initialization has already made the automation IDs stable.</exception>
     /// <exception cref="ArgumentException">The supplied nonnull ID is blank.</exception>
     private void SetAutomationIdOverride(ref string? current, string? value)
     {
-        if (_initialized) throw new InvalidOperationException("Workflow path automation IDs must be configured before initialization.");
+        if (_initialized)
+        {
+            throw new InvalidOperationException(
+                "Workflow path automation IDs must be configured before initialization.");
+        }
+
         ValidateAutomationIdOverride(value);
         current = value;
     }
@@ -275,7 +290,10 @@ public sealed partial class WorkflowPathSelector : UserControl
     /// <exception cref="ArgumentException">The supplied nonnull ID is blank.</exception>
     private static void ValidateAutomationIdOverride(string? value)
     {
-        if (value is not null) ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        if (value is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        }
     }
 
     /// <summary>Forwards the native click without starting or owning an asynchronous picker operation.</summary>

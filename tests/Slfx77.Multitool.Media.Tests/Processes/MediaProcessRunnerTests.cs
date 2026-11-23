@@ -198,7 +198,11 @@ public sealed class MediaProcessRunnerTests
         }
         finally
         {
-            if (!process.HasExited) process.Kill(true);
+            if (!process.HasExited)
+            {
+                process.Kill(true);
+            }
+
             await process.WaitForExitAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3));
             await CancelAndObserveAsync(cancellation, Task.WhenAll(stdout, stderr));
         }
@@ -291,9 +295,11 @@ public sealed class MediaProcessRunnerTests
         catch (Exception error) when (error is OperationCanceledException or InvalidDataException or TimeoutException)
         {
             if (!operation.IsCompleted)
+            {
                 _ = operation.ContinueWith(task => { _ = task.Exception; }, CancellationToken.None,
                     TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
                     TaskScheduler.Default);
+            }
         }
     }
 }

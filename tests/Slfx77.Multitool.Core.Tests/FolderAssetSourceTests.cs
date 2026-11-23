@@ -33,7 +33,10 @@ public sealed class FolderAssetSourceTests : IDisposable
         await using var source = new FolderAssetSource(Path.Combine(_root, "source"));
         var entries = new List<AssetEntry>();
         await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken))
+        {
             entries.Add(entry);
+        }
+
         Assert.Equal(2, entries.Count);
         Assert.Contains(entries, entry => entry.Reference.Path == "same.txt" && entry.Length == 3);
         Assert.Contains(entries, entry => entry.Reference.Path == "nested/same.txt" && entry.Length == 6);
@@ -117,7 +120,10 @@ public sealed class FolderAssetSourceTests : IDisposable
             TestContext.Current.CancellationToken);
         await using var source = new FolderAssetSource(Path.Combine(_root, "source"));
         await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken))
+        {
             Assert.DoesNotContain("linked", entry.Reference.Path, StringComparison.Ordinal);
+        }
+
         await Assert.ThrowsAsync<IOException>(async () =>
             await source.OpenReadAsync(new AssetReference(source.Id, "linked/outside.txt"),
                 TestContext.Current.CancellationToken));

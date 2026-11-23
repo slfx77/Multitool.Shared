@@ -37,7 +37,11 @@ public sealed class NativePlayerReplacementNotificationTests
         var calls = 0;
         EventHandler observers = (_, _) =>
         {
-            if (failure) throw new IOException("Subscriber failed.");
+            if (failure)
+            {
+                throw new IOException("Subscriber failed.");
+            }
+
             current = false;
         };
         observers += (_, _) => calls++;

@@ -16,14 +16,14 @@ internal static class SceneGranny1SrtCertificateLinear
     /// <param name="original">The existing reference, derivatives and complete independently propagated error.</param>
     /// <returns>The unchanged Taylor reference and derivatives with no larger runtime-error bound.</returns>
     /// <remarks>
-    /// Let u be the ideal coefficient, r its actual binary64 result, and A/B the retained controls. The exact-real
-    /// expression evaluated at r differs from the ideal at u by (B-A)*(r-u), including extrapolation and padding.
-    /// The one subtraction, two products and sum of the actual (1-r)*A+r*B schedule are charged separately with
-    /// the existing binary64 arithmetic. Their input has zero error because its interval already encloses every r;
-    /// this keeps those rounding charges distinct from the single correlated coefficient perturbation.
-    /// The final Float32 store uses the correlated ideal affine hull plus both preceding errors. No arithmetic is
-    /// reassociated in the source sampler, no controls are normalized, and no sampled residual enters the proof.
-    /// Work and auxiliary storage are constant. A nonfinite alternative retains the original finite certificate.
+    ///     Let u be the ideal coefficient, r its actual binary64 result, and A/B the retained controls. The exact-real
+    ///     expression evaluated at r differs from the ideal at u by (B-A)*(r-u), including extrapolation and padding.
+    ///     The one subtraction, two products and sum of the actual (1-r)*A+r*B schedule are charged separately with
+    ///     the existing binary64 arithmetic. Their input has zero error because its interval already encloses every r;
+    ///     this keeps those rounding charges distinct from the single correlated coefficient perturbation.
+    ///     The final Float32 store uses the correlated ideal affine hull plus both preceding errors. No arithmetic is
+    ///     reassociated in the source sampler, no controls are normalized, and no sampled residual enters the proof.
+    ///     Work and auxiliary storage are constant. A nonfinite alternative retains the original finite certificate.
     /// </remarks>
     internal static Node Refine(Node amount, double first, double last, Node original)
     {
@@ -35,7 +35,7 @@ internal static class SceneGranny1SrtCertificateLinear
                 Multiply(actualAmount, Node.Constant(last)));
             var difference = Bound.Exact(last) - Bound.Exact(first);
             var carried = (Bound.Exact(difference.Magnitude()) * Bound.Exact(amount.Error) +
-                Bound.Exact(arithmetic.Error)).High;
+                           Bound.Exact(arithmetic.Error)).High;
             var reference = Bound.Exact(first) + difference * amount.Value;
             // Use the same complete-input spacing and unique-image proof as quadratic curves.
             // A constant linear channel can otherwise retain a fictitious relative store error.

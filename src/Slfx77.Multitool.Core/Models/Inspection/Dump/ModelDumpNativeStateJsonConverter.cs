@@ -33,8 +33,15 @@ internal sealed class ModelDumpNativeStateJsonConverter : JsonConverter<SceneNat
         writer.WriteBoolean("hasRawContent", value.HasRawContent);
         writer.WriteNumber("rawByteLength", value.RawByteLength);
         writer.WritePropertyName("rawContent");
-        if (value.HasRawContent) session.WriteBytes(writer, value.RawContent);
-        else writer.WriteNullValue();
+        if (value.HasRawContent)
+        {
+            session.WriteBytes(writer, value.RawContent);
+        }
+        else
+        {
+            writer.WriteNullValue();
+        }
+
         writer.WriteEndObject();
         session.Check(writer);
     }

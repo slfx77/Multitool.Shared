@@ -58,10 +58,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     private GridLength _initialInspectorWidth;
     private GridLength _initialPreviewWidth;
     private double _inspectorMinimumWidth;
-    private CollapsiblePanel? _lastExpandedSide;
     private string? _inspectorPanelAutomationId;
     private string? _inspectorSplitterAutomationId;
     private string? _inspectorTitleKey;
+    private CollapsiblePanel? _lastExpandedSide;
     private LocalizationController? _localization;
     private double _previewMinimumWidth;
     private string? _previewPanelAutomationId;
@@ -124,7 +124,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     /// <summary>The browser panel's existing collapse commands and notification, owned by this workspace.</summary>
     public CollapsiblePanel BrowserPanel => LeftPanel;
 
-    /// <summary>The middle panel; collapse commands are initialized only when both <see cref="HasPreview" /> and <see cref="HasCollapsiblePreview" /> are true.</summary>
+    /// <summary>
+    ///     The middle panel; collapse commands are initialized only when both <see cref="HasPreview" /> and
+    ///     <see cref="HasCollapsiblePreview" /> are true.
+    /// </summary>
     public CollapsiblePanel PreviewPanel => CenterPanel;
 
     /// <summary>
@@ -134,9 +137,11 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     public CollapsiblePanel InspectorPanel => RightPanel;
 
     /// <summary>Whether the workflow includes a middle preview; true by default and configurable before initialization.</summary>
-    /// <remarks>Without a preview, the browser and required inspector share one boundary; <see cref="FillPanel" />
-    /// must select Browser or Inspector and preview collapse commands must be disabled. The preview's retained
-    /// content and header reserve no width, gap, card or collapse strip and remain application-owned.</remarks>
+    /// <remarks>
+    ///     Without a preview, the browser and required inspector share one boundary; <see cref="FillPanel" />
+    ///     must select Browser or Inspector and preview collapse commands must be disabled. The preview's retained
+    ///     content and header reserve no width, gap, card or collapse strip and remain application-owned.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">The workspace has already initialized its window layout.</exception>
     /// <exception cref="ObjectDisposedException">The workspace has retired.</exception>
     public bool HasPreview
@@ -145,13 +150,20 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         set
         {
             EnsureLayoutConfigurable();
-            if (_hasPreview == value) return;
+            if (_hasPreview == value)
+            {
+                return;
+            }
+
             _hasPreview = value;
             ApplyPreviewComposition();
         }
     }
 
-    /// <summary>Whether an existing middle preview has a retained header and native collapse strip; configure before initialization.</summary>
+    /// <summary>
+    ///     Whether an existing middle preview has a retained header and native collapse strip; configure before
+    ///     initialization.
+    /// </summary>
     public bool HasCollapsiblePreview
     {
         get => _hasCollapsiblePreview;
@@ -173,7 +185,11 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         set
         {
             EnsureLayoutConfigurable();
-            if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _fillPanel = value;
         }
     }
@@ -187,7 +203,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         {
             ValidateInitialDimension(value.Value);
             _initialPreviewWidth = value;
-            if (_hasPreview) CenterColumn.Width = value;
+            if (_hasPreview)
+            {
+                CenterColumn.Width = value;
+            }
         }
     }
 
@@ -268,7 +287,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         {
             ValidateInitialDimension(value);
             _previewMinimumWidth = value;
-            if (_hasPreview) CenterColumn.MinWidth = value;
+            if (_hasPreview)
+            {
+                CenterColumn.MinWidth = value;
+            }
         }
     }
 
@@ -280,7 +302,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         {
             ValidateInitialDimension(value.Value);
             _initialInspectorWidth = value;
-            if (_hasInspector) RightColumn.Width = value;
+            if (_hasInspector)
+            {
+                RightColumn.Width = value;
+            }
         }
     }
 
@@ -292,7 +317,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         {
             ValidateInitialDimension(value);
             _inspectorMinimumWidth = value;
-            if (_hasInspector) RightColumn.MinWidth = value;
+            if (_hasInspector)
+            {
+                RightColumn.MinWidth = value;
+            }
         }
     }
 
@@ -304,7 +332,11 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         set
         {
             EnsureLayoutConfigurable();
-            if (value is not null) ArgumentException.ThrowIfNullOrWhiteSpace(value);
+            if (value is not null)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(value);
+            }
+
             _browserSplitterAutomationId = value;
         }
     }
@@ -339,7 +371,11 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     /// <remarks>Retirement is idempotent and must run on the control's owning UI thread.</remarks>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         LeftPanel.CollapsedChanged -= OnContentPanelCollapsedChanged;
         CenterPanel.CollapsedChanged -= OnContentPanelCollapsedChanged;
@@ -393,8 +429,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     /// <param name="previewTitleKey">The middle-pane title resource, required only for a collapsible preview.</param>
     /// <exception cref="ArgumentNullException">The localization owner is null.</exception>
     /// <exception cref="ArgumentException">A title key or automation prefix is blank.</exception>
-    /// <exception cref="InvalidOperationException">Initialization replaces the bound owner or identities, selects a missing fill pane,
-    /// or requests an absent preview without an inspector or with preview collapse commands.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Initialization replaces the bound owner or identities, selects a missing fill pane,
+    ///     or requests an absent preview without an inspector or with preview collapse commands.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The workspace has been retired.</exception>
     /// <remarks>
     ///     Repeating the same initialization does nothing, retaining widths, focus, collapse state and content.
@@ -406,25 +444,52 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(localization);
         ArgumentException.ThrowIfNullOrWhiteSpace(browserTitleKey);
-        if (_hasInspector) ArgumentException.ThrowIfNullOrWhiteSpace(inspectorTitleKey);
-        if (_hasPreview && _hasCollapsiblePreview) ArgumentException.ThrowIfNullOrWhiteSpace(previewTitleKey);
+        if (_hasInspector)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(inspectorTitleKey);
+        }
+
+        if (_hasPreview && _hasCollapsiblePreview)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(previewTitleKey);
+        }
+
         if (_fillPanel == BrowserWorkspaceFillPanel.Inspector && !_hasInspector)
+        {
             throw new InvalidOperationException("The inspector cannot fill a workspace without an inspector.");
-        if (!_hasPreview && (!_hasInspector || _fillPanel == BrowserWorkspaceFillPanel.Preview || _hasCollapsiblePreview))
-            throw new InvalidOperationException("A workspace without a preview requires an inspector, browser or inspector fill, and no preview collapse commands.");
+        }
+
+        if (!_hasPreview &&
+            (!_hasInspector || _fillPanel == BrowserWorkspaceFillPanel.Preview || _hasCollapsiblePreview))
+        {
+            throw new InvalidOperationException(
+                "A workspace without a preview requires an inspector, browser or inspector fill, and no preview collapse commands.");
+        }
+
         if (_hasPreview && _fillPanel == BrowserWorkspaceFillPanel.Browser)
+        {
             throw new InvalidOperationException("Browser fill is available only in a workspace without a preview.");
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
         if (_localization is not null)
         {
             if (ReferenceEquals(_localization, localization) && _browserTitleKey == browserTitleKey &&
                 _inspectorTitleKey == inspectorTitleKey && _automationPrefix == automationPrefix &&
-                _previewTitleKey == previewTitleKey) return;
+                _previewTitleKey == previewTitleKey)
+            {
+                return;
+            }
+
             throw new InvalidOperationException(
                 "The browser workspace is already bound to a window and its identities.");
         }
 
-        if (!_hasPreview) ApplyPreviewComposition();
+        if (!_hasPreview)
+        {
+            ApplyPreviewComposition();
+        }
+
         Localization.Localization.SetContext(this, localization);
         AutomationProperties.SetAutomationId(this, automationPrefix + ".Workspace");
         AutomationProperties.SetAutomationId(LeftSplitter,
@@ -447,10 +512,16 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
             }
 
             if (_hasInspector)
+            {
                 RightPanel.Initialize(RightColumn, null, localization, inspectorTitleKey!,
                     _inspectorPanelAutomationId ?? automationPrefix + ".InspectorPanel", true);
+            }
+
             if (_hasPreview)
+            {
                 CenterPanel.CollapsedChanged += OnContentPanelCollapsedChanged;
+            }
+
             LeftPanel.CollapsedChanged += OnContentPanelCollapsedChanged;
             RightPanel.CollapsedChanged += OnContentPanelCollapsedChanged;
             _lastExpandedSide = _fillPanel == BrowserWorkspaceFillPanel.Inspector ? RightPanel : LeftPanel;
@@ -473,10 +544,17 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     /// <param name="args">The completed state notification.</param>
     private void OnContentPanelCollapsedChanged(object? sender, EventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (sender is CollapsiblePanel { IsCollapsed: false } panel &&
             (ReferenceEquals(panel, LeftPanel) || ReferenceEquals(panel, RightPanel)))
+        {
             _lastExpandedSide = panel;
+        }
+
         UpdateFillLayout();
     }
 
@@ -486,13 +564,21 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     /// <remarks>Collapsed content and focus remain owned by the existing panels; growing the window never reopens them.</remarks>
     private void OnMinimumWidthExceeded(object? sender, EventArgs args)
     {
-        if (_disposed || !ReferenceEquals(sender, _clamp)) return;
+        if (_disposed || !ReferenceEquals(sender, _clamp))
+        {
+            return;
+        }
+
         var browserOpen = !LeftPanel.IsCollapsed;
         var inspectorOpen = _hasInspector && !RightPanel.IsCollapsed;
         if (browserOpen && (!inspectorOpen || ReferenceEquals(_lastExpandedSide, RightPanel)))
+        {
             LeftPanel.SetCollapsed(true);
+        }
         else if (inspectorOpen)
+        {
             RightPanel.SetCollapsed(true);
+        }
     }
 
     /// <summary>Lends remaining width to the expanded neighbor and restores its prior width after the primary pane returns.</summary>
@@ -531,7 +617,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         }
 
         if (!primaryCollapsed && !primary.Width.IsStar)
+        {
             primary.Width = new GridLength(1, GridUnitType.Star);
+        }
+
         RightSplitter.Visibility = !previewCollapsed && !inspectorCollapsed
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -547,9 +636,14 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         _clamp.MinimumWidthExceeded += OnMinimumWidthExceeded;
     }
 
-    /// <summary>Places the retained browser and inspector directly beside their one native splitter when no preview is present.</summary>
-    /// <remarks>Runs only before initialization. The same column definitions, presenters and content remain retained;
-    /// restoring a preview restores the original three-column order before native layout ownership begins.</remarks>
+    /// <summary>
+    ///     Places the retained browser and inspector directly beside their one native splitter when no preview is
+    ///     present.
+    /// </summary>
+    /// <remarks>
+    ///     Runs only before initialization. The same column definitions, presenters and content remain retained;
+    ///     restoring a preview restores the original three-column order before native layout ownership begins.
+    /// </remarks>
     private void ApplyPreviewComposition()
     {
         // PreviousAndNext splitter resizing requires the two live columns to be adjacent to the boundary.
@@ -571,8 +665,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     }
 
     /// <summary>Lends remaining width between the retained browser and inspector while preserving either collapse order.</summary>
-    /// <remarks>The primary pane fills while expanded. Its neighbor's exact prior width returns after both panes expand;
-    /// collapsed strips keep their controller-owned bounds and no absent preview boundary reserves space.</remarks>
+    /// <remarks>
+    ///     The primary pane fills while expanded. Its neighbor's exact prior width returns after both panes expand;
+    ///     collapsed strips keep their controller-owned bounds and no absent preview boundary reserves space.
+    /// </remarks>
     private void UpdateNoPreviewFillLayout()
     {
         var browserCollapsed = LeftPanel.IsCollapsed;
@@ -598,7 +694,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         }
 
         if (!primaryCollapsed && !primary.Width.IsStar)
+        {
             primary.Width = new GridLength(1, GridUnitType.Star);
+        }
+
         var boundaryVisible = !browserCollapsed && !inspectorCollapsed;
         LeftSplitter.Visibility = boundaryVisible ? Visibility.Visible : Visibility.Collapsed;
         LeftGapColumn.Width = new GridLength(boundaryVisible ? 8 : 0);
@@ -622,7 +721,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     private void ValidateOptionalIdentity(string? value)
     {
         EnsureLayoutConfigurable();
-        if (value is not null) ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        if (value is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        }
     }
 
     /// <summary>Validates native layout defaults without overwriting a user's initialized session state.</summary>
@@ -633,7 +735,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     private void ValidateInitialDimension(double value)
     {
         EnsureLayoutConfigurable();
-        if (!double.IsFinite(value) || value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+        if (!double.IsFinite(value) || value < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
     }
 
     /// <summary>Prevents composition changes from replacing an initialized session's native layout state.</summary>
@@ -643,6 +748,8 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_localization is not null)
+        {
             throw new InvalidOperationException("Configure layout defaults before initialization.");
+        }
     }
 }

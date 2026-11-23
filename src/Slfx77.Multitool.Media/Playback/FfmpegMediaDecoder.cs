@@ -45,6 +45,12 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         Description = new DecodedMediaDescription([], TimeSpan.Zero, probe.Duration, DecodedMediaSeekKind.Replay);
     }
 
+    /// <inheritdoc />
+    public DecodedMediaDescription Description { get; private set; }
+
+    /// <inheritdoc />
+    public DecodedMediaTrackSelection Selection { get; private set; }
+
     /// <summary>
     ///     Optionally fingerprints this admitted static executable and self-contained source format without reading or
     ///     seeking media.
@@ -59,16 +65,13 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (_disposed || !_ready || Selection.AudioTrackId is null)
+        {
             return ValueTask.FromResult<AudioWaveformCacheKey?>(null);
+        }
+
         return FfmpegAudioAnalysisIdentity.ReadAsync(_executable, _analysisFormatName, _analysisExecutableStamp,
             cancellationToken);
     }
-
-    /// <inheritdoc />
-    public DecodedMediaDescription Description { get; private set; }
-
-    /// <inheritdoc />
-    public DecodedMediaTrackSelection Selection { get; private set; }
 
     /// <inheritdoc />
     /// <summary>Returns the pending or next normalized video packet with its source presentation time and duration.</summary>
@@ -78,10 +81,18 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     public async ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         VerifyReady(cancellationToken);
-        if (_video is null) return null;
+        if (_video is null)
+        {
+            return null;
+        }
+
         var packet = _pendingVideo ?? await _video.ReadAsync(cancellationToken).ConfigureAwait(false);
         _pendingVideo = null;
-        if (packet is null) return null;
+        if (packet is null)
+        {
+            return null;
+        }
+
         var header = packet.Metadata.Header;
         return new VideoFrame(new DecodedImage(header.Width!.Value, header.Height!.Value, packet.Bytes),
             packet.Metadata.GetPresentationTime(), packet.Metadata.GetDuration());
@@ -92,17 +103,31 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     /// <param name="samples">A nonempty destination aligned to the selected audio channel count.</param>
     /// <param name="cancellationToken">Checked before reading and passed to the selected audio track.</param>
     /// <returns>The decoded frame range and packet-derived timestamp, or a zero count when no audio remains.</returns>
-    /// <remarks>No selected audio returns a zero count before destination validation; packet offsets advance only for copied frames.</remarks>
+    /// <remarks>
+    ///     No selected audio returns a zero count before destination validation; packet offsets advance only for copied
+    ///     frames.
+    /// </remarks>
     public async ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
         VerifyReady(cancellationToken);
-        if (_audio is null) return new DecodedAudioReadResult(0, 0, Description.TimelineOrigin);
+        if (_audio is null)
+        {
+            return new DecodedAudioReadResult(0, 0, Description.TimelineOrigin);
+        }
+
         var format = AudioFormat();
         if (samples.Length == 0 || samples.Length % format.Channels != 0)
+        {
             throw new ArgumentException("Audio reads require a nonempty complete-channel buffer.", nameof(samples));
+        }
+
         _pendingAudio ??= await _audio.ReadAsync(cancellationToken).ConfigureAwait(false);
-        if (_pendingAudio is null) return new DecodedAudioReadResult(_audioFrames, 0, Description.TimelineOrigin);
+        if (_pendingAudio is null)
+        {
+            return new DecodedAudioReadResult(_audioFrames, 0, Description.TimelineOrigin);
+        }
+
         var packet = _pendingAudio;
         var packetFrames = AudioFrameCount(packet, format);
         var count = Math.Min(samples.Length / format.Channels, packetFrames - _audioOffset);
@@ -110,8 +135,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         var source = packet.Bytes.AsSpan(_audioOffset * format.Channels * sizeof(float),
             count * format.Channels * sizeof(float));
         for (var index = 0; index < count * format.Channels; index++)
+        {
             samples.Span[index] =
                 BinaryPrimitives.ReadSingleLittleEndian(source.Slice(index * sizeof(float), sizeof(float)));
+        }
+
         var result = new DecodedAudioReadResult(_audioFrames, count, timestamp);
         _audioFrames = checked(_audioFrames + count);
         _audioOffset += count;
@@ -129,14 +157,21 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     /// <param name="request">The admitted tracks and requested position at or after the timeline origin.</param>
     /// <param name="cancellationToken">Cancels replacement admission and replay after the previous tracks retire.</param>
     /// <returns>The aligned position, including complete-PCM-frame rounding, and the successfully selected tracks.</returns>
-    /// <remarks>A failed seek leaves the decoder unready and retains any process owner whose cleanup failed for later retirement.</remarks>
+    /// <remarks>
+    ///     A failed seek leaves the decoder unready and retains any process owner whose cleanup failed for later
+    ///     retirement.
+    /// </remarks>
     public async ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(request);
         DecodedMediaDescriptionValidation.Selection(Description, request.Selection);
-        if (request.Position < Description.TimelineOrigin) throw new ArgumentOutOfRangeException(nameof(request));
+        if (request.Position < Description.TimelineOrigin)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request));
+        }
+
         _ready = false;
         try
         {
@@ -175,7 +210,9 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
 
             // PCM rounding can cross a video boundary, so select the covering frame after establishing the clock.
             while (_pendingVideo is { } video && video.Metadata.GetEndTime() <= actualPosition)
+            {
                 _pendingVideo = await _video!.ReadAsync(cancellationToken).ConfigureAwait(false);
+            }
 
             cancellationToken.ThrowIfCancellationRequested();
             Selection = request.Selection;
@@ -204,7 +241,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     public ValueTask DisposeAsync()
     {
         _disposed = true;
-        if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled) _retirement = CloseTracksAsync();
+        if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
+        {
+            _retirement = CloseTracksAsync();
+        }
+
         return new ValueTask(_retirement);
     }
 
@@ -221,7 +262,10 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (_disposed || !_ready || Selection.VideoTrackId is null)
+        {
             return ValueTask.FromResult<ThumbnailCacheKey?>(null);
+        }
+
         return FfmpegVideoAnalysisIdentity.ReadAsync(_executable, _analysisFormatName, _analysisExecutableStamp,
             cancellationToken);
     }
@@ -244,7 +288,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (decoder.Selection.VideoTrackId is null && decoder.Selection.AudioTrackId is null) return null;
+            if (decoder.Selection.VideoTrackId is null && decoder.Selection.AudioTrackId is null)
+            {
+                return null;
+            }
+
             await decoder.AdmitTracksAsync(probe, cancellationToken).ConfigureAwait(false);
             decoder.Description = decoder.Describe(probe);
             // Reuse the session's admission rather than maintaining a second format-validation policy.
@@ -256,7 +304,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         catch (FfmpegDecoderUnavailableException unavailable)
         {
             await decoder.RetireAfterFailureAsync(unavailable).ConfigureAwait(false);
-            if (unavailable.Data.Contains(IMediaDecoderProvider.PartialDecoderDataKey)) throw;
+            if (unavailable.Data.Contains(IMediaDecoderProvider.PartialDecoderDataKey))
+            {
+                throw;
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             return null;
         }
@@ -290,13 +342,23 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         var candidates = probe.Tracks.Where(static item => item.Kind is not null).ToArray();
         // Detect ambiguous native identities before retaining or starting any process.
         foreach (var track in candidates)
+        {
             if (!_tracks.TryAdd(Id(track)!,
                     new FfmpegAdmittedTrack(track, null, null, "Track admission has not completed.")))
+            {
                 throw new InvalidDataException("FFmpeg source stream identities are not unique.");
+            }
+        }
+
         foreach (var track in candidates.Where(track => !IsSelected(track, Selection)))
+        {
             await AdmitTrackAsync(track, false, cancellationToken).ConfigureAwait(false);
+        }
+
         foreach (var track in candidates.Where(track => IsSelected(track, Selection)))
+        {
             await AdmitTrackAsync(track, true, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -353,7 +415,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         }
         catch (Exception failure)
         {
-            if (cursor is not null) _failedTrackRetirement = cursor;
+            if (cursor is not null)
+            {
+                _failedTrackRetirement = cursor;
+            }
+
             RetainFailedTrack(failure);
             throw;
         }
@@ -370,7 +436,10 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
             _video = await FfmpegDecodedTrack.OpenAsync(_executable, _inputPath, admitted.Source, MaximumVideoBytes,
                 cancellationToken).ConfigureAwait(false);
             if (_video.Header != admitted.Header)
+            {
                 throw new InvalidDataException("The admitted video output format changed during replay.");
+            }
+
             _pendingVideo = await _video.ReadAsync(cancellationToken).ConfigureAwait(false);
         }
 
@@ -380,7 +449,10 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
             _audio = await FfmpegDecodedTrack.OpenAsync(_executable, _inputPath, admitted.Source, MaximumAudioBytes,
                 cancellationToken).ConfigureAwait(false);
             if (_audio.Header != admitted.Header)
+            {
                 throw new InvalidDataException("The admitted audio output format changed during replay.");
+            }
+
             _pendingAudio = await _audio.ReadAsync(cancellationToken).ConfigureAwait(false);
         }
     }
@@ -390,7 +462,9 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     private void RetainFailedTrack(Exception failure)
     {
         if (failure.Data["FfmpegDecodedTrack.Retirement"] is IAsyncDisposable partial)
+        {
             _failedTrackRetirement ??= partial;
+        }
     }
 
     /// <summary>Drains both selected processes before releasing any borrowed input or buffered packet.</summary>
@@ -399,7 +473,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         List<Exception>? failures = null;
         try
         {
-            if (_failedTrackRetirement is not null) await _failedTrackRetirement.DisposeAsync().ConfigureAwait(false);
+            if (_failedTrackRetirement is not null)
+            {
+                await _failedTrackRetirement.DisposeAsync().ConfigureAwait(false);
+            }
+
             _failedTrackRetirement = null;
         }
         catch (Exception error)
@@ -409,7 +487,10 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
 
         try
         {
-            if (_video is not null) await _video.DisposeAsync().ConfigureAwait(false);
+            if (_video is not null)
+            {
+                await _video.DisposeAsync().ConfigureAwait(false);
+            }
         }
         catch (Exception error)
         {
@@ -418,14 +499,21 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
 
         try
         {
-            if (_audio is not null) await _audio.DisposeAsync().ConfigureAwait(false);
+            if (_audio is not null)
+            {
+                await _audio.DisposeAsync().ConfigureAwait(false);
+            }
         }
         catch (Exception error)
         {
             (failures ??= []).Add(error);
         }
 
-        if (failures is not null) throw new AggregateException(failures);
+        if (failures is not null)
+        {
+            throw new AggregateException(failures);
+        }
+
         _video = null;
         _audio = null;
         _pendingVideo = null;
@@ -471,7 +559,10 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         var width = header.Width!.Value;
         var height = header.Height!.Value;
         if (header.SampleAspectNumerator is not > 0 || header.SampleAspectDenominator is not > 0)
+        {
             return new DecodedVideoFormat(width, height, width, height);
+        }
+
         var numerator = header.SampleAspectNumerator.Value;
         var denominator = header.SampleAspectDenominator.Value;
         var displayWidth = checked((long)width * numerator);
@@ -499,11 +590,17 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     {
         var stride = checked(format.Channels * sizeof(float));
         if (packet.Bytes.Length % stride != 0)
+        {
             throw new InvalidDataException("FFmpeg PCM packet has a partial channel frame.");
+        }
+
         var count = packet.Bytes.Length / stride;
         if ((Int128)packet.Metadata.Duration * packet.Metadata.Header.TimeBaseNumerator * format.SampleRate !=
             (Int128)count * packet.Metadata.Header.TimeBaseDenominator)
+        {
             throw new InvalidDataException("FFmpeg PCM packet duration differs from its complete sample count.");
+        }
+
         return count;
     }
 
@@ -541,7 +638,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     /// <summary>Reduces positive display dimensions without floating-point rounding.</summary>
     private static long GreatestCommonDivisor(long left, long right)
     {
-        while (right != 0) (left, right) = (right, left % right);
+        while (right != 0)
+        {
+            (left, right) = (right, left % right);
+        }
+
         return left;
     }
 
@@ -550,6 +651,9 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!_ready) throw new InvalidOperationException("A successful coordinated seek is required before reading.");
+        if (!_ready)
+        {
+            throw new InvalidOperationException("A successful coordinated seek is required before reading.");
+        }
     }
 }

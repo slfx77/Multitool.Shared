@@ -13,28 +13,44 @@ public static class AssetPath
         var normalized = path.Replace('\\', '/');
         if (normalized.StartsWith('/') || normalized.Contains('\0') ||
             (normalized.Length >= 2 && char.IsAsciiLetter(normalized[0]) && normalized[1] == ':'))
+        {
             throw new ArgumentException("Asset paths must be relative to their source.", nameof(path));
+        }
 
         var canonical = true;
         var segmentStart = 0;
         for (var index = 0; index <= normalized.Length; index++)
         {
-            if (index < normalized.Length && normalized[index] != '/') continue;
+            if (index < normalized.Length && normalized[index] != '/')
+            {
+                continue;
+            }
 
             var length = index - segmentStart;
             if (length == 2 && normalized[segmentStart] == '.' && normalized[segmentStart + 1] == '.')
+            {
                 throw new ArgumentException("Asset paths cannot traverse outside their source.", nameof(path));
+            }
 
-            if (length == 0 || (length == 1 && normalized[segmentStart] == '.')) canonical = false;
+            if (length == 0 || (length == 1 && normalized[segmentStart] == '.'))
+            {
+                canonical = false;
+            }
+
             segmentStart = index + 1;
         }
 
-        if (canonical || normalized.Length == 0) return normalized;
+        if (canonical || normalized.Length == 0)
+        {
+            return normalized;
+        }
 
         var segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
         var result = string.Join('/', segments.Where(static segment => segment != "."));
         if (result.Length >= 2 && char.IsAsciiLetter(result[0]) && result[1] == ':')
+        {
             throw new ArgumentException("Asset paths must be relative to their source.", nameof(path));
+        }
 
         return result;
     }
@@ -49,7 +65,10 @@ public static class AssetPath
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(directory);
         ArgumentNullException.ThrowIfNull(comparer);
-        if (directory.Length == 0 || comparer.Equals(path, directory)) return true;
+        if (directory.Length == 0 || comparer.Equals(path, directory))
+        {
+            return true;
+        }
 
         if (ReferenceEquals(comparer, StringComparer.Ordinal) ||
             ReferenceEquals(comparer, StringComparer.OrdinalIgnoreCase))
@@ -68,7 +87,10 @@ public static class AssetPath
         {
             var separator = current.LastIndexOf('/');
             current = separator >= 0 ? current[..separator] : string.Empty;
-            if (comparer.Equals(current, directory)) return true;
+            if (comparer.Equals(current, directory))
+            {
+                return true;
+            }
         }
 
         return false;

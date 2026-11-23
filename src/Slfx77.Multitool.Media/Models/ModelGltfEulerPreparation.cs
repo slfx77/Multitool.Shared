@@ -32,18 +32,30 @@ internal sealed class ModelGltfEulerPreparation
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(track);
         if (track.Order != SceneEulerOrder.Xyz)
+        {
             throw new NotSupportedException("Only explicitly declared XYZ Euler composition is supported.");
+        }
+
         SceneCurve[] axes = [track.X, track.Y, track.Z];
         var start = float.PositiveInfinity;
         foreach (var axis in axes)
         {
             if (axis.ComponentCount != 1)
+            {
                 throw new InvalidDataException("Euler axes require one numeric component each.");
+            }
+
             if (axis.State == SceneAnimationChannelState.Keyed)
+            {
                 start = Math.Min(start, axis.Spline?.StartSeconds ?? axis.Times[0]);
+            }
         }
 
-        if (float.IsPositiveInfinity(start)) start = 0;
+        if (float.IsPositiveInfinity(start))
+        {
+            start = 0;
+        }
+
         var sources = new ModelGltfNumericComponent[3];
         var sourceError = Bound.Exact(0);
         for (var axis = 0; axis < 3; axis++)
@@ -79,10 +91,16 @@ internal sealed class ModelGltfEulerPreparation
         token.ThrowIfCancellationRequested();
         error = 0;
         if (source.State == SceneAnimationChannelState.Constant)
+        {
             return new ModelGltfNumericCurve([constantTime], source.StaticValue!, 1, SceneInterpolation.Step);
+        }
+
         var count = source.Spline?.ControlPointCount ?? source.Times.Count;
         if (count > ModelGltfPropertyCurves.MaximumKeys)
+        {
             throw new NotSupportedException("An Euler axis exceeds the 65,536-key numeric preparation limit.");
+        }
+
         if (source.Spline is { } spline)
         {
             error = ModelGltfBSpline.AnalyzeNumeric(spline, token).Error;
@@ -94,8 +112,11 @@ internal sealed class ModelGltfEulerPreparation
         {
             if (!ModelGltfSourceTangentBounds.TryError(source.Times, source.Values, 1, source.Interpolation,
                     source.TbcParameters, source.TbcEndpoints, false, out error, out _, token))
+            {
                 throw new NotSupportedException(
                     "Euler source tangent conversion has no finite continuous component certificate.");
+            }
+
             var lowered = ModelGltfSourceCurves.Lower(source.Times, source.Values, 1, source.Interpolation,
                 source.TbcParameters, source.TbcEndpoints, token);
             return new ModelGltfNumericCurve(source.Times, lowered.Values, 1, lowered.Interpolation);
@@ -121,7 +142,10 @@ internal sealed class ModelGltfEulerPreparation
     {
         if (source.State == SceneAnimationChannelState.Constant || source.Interpolation == SceneInterpolation.Step ||
             source.Spline?.Degree == 0)
+        {
             return 0;
+        }
+
         var magnitude = 0d;
         if (source.Spline is { } spline)
         {
@@ -141,7 +165,11 @@ internal sealed class ModelGltfEulerPreparation
             token.ThrowIfCancellationRequested();
             var value = Bound.Exact(lowered.Values[key * (cubic ? 3 : 1) + (cubic ? 1 : 0)]);
             magnitude = Math.Max(magnitude, value.Magnitude());
-            if (!cubic || key + 1 == lowered.Times.Count) continue;
+            if (!cubic || key + 1 == lowered.Times.Count)
+            {
+                continue;
+            }
+
             var third = (Bound.Exact(lowered.Times[key + 1]) - Bound.Exact(lowered.Times[key])) / Bound.Exact(3);
             magnitude = Math.Max(magnitude, (value + third * Bound.Exact(lowered.Values[key * 3 + 2])).Magnitude());
             magnitude = Math.Max(magnitude, (Bound.Exact(lowered.Values[(key + 1) * 3 + 1]) -

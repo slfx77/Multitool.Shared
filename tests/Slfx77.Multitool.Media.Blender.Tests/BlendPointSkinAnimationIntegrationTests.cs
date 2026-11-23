@@ -137,7 +137,10 @@ public sealed class BlendPointSkinAnimationIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender point skin readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -268,7 +271,10 @@ public sealed class BlendPointSkinAnimationIntegrationTests
                 for (var lane = 0; lane < influence.InfluencesPerVertex; lane++)
                 {
                     var offset = sourceVertex * influence.InfluencesPerVertex + lane;
-                    if (influence.JointIndices[offset] == joint) expected += influence.Weights[offset];
+                    if (influence.JointIndices[offset] == joint)
+                    {
+                        expected += influence.Weights[offset];
+                    }
                 }
 
                 Assert.Equal(expected, entry.GetProperty("weight").GetSingle());

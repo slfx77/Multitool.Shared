@@ -16,7 +16,8 @@ public sealed class ScenePaletteLightBakeTests
     public void ConstantRowsSplitPerRow()
     {
         var (png, image, digest) = Png(2, 2, static (_, _) => 0);
-        var input = new ScenePaletteLightInput("row", ScenePaletteLightInputDomain.Face, SceneAttributeComponentType.Int32);
+        var input = new ScenePaletteLightInput("row", ScenePaletteLightInputDomain.Face,
+            SceneAttributeComponentType.Int32);
         var document = Document(png, ConstantProgram(digest, ScenePaletteLightValue.FromInput(input)),
             [Ints("row", SceneAttributeDomain.Face, 1, 2, 5)], faces: true);
         var environment = FixtureEnvironment([ShiftTable("shift", 8)], images: [image]);

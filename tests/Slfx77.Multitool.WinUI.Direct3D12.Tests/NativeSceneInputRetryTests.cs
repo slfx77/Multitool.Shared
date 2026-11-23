@@ -13,7 +13,8 @@ public sealed class NativeSceneInputRetryTests
     /// <summary>A root retry preserves completed stages and retains the source until the failed prerequisite drains.</summary>
     [Fact]
     [SuppressMessage("Reliability", "S5034:ValueTask should be consumed correctly",
-        Justification = "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
+        Justification =
+            "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
     public async Task ClaimedRootRetriesOnlyUnfinishedPrerequisitesBeforeReleasingSource()
     {
         var token = TestContext.Current.CancellationToken;
@@ -24,7 +25,11 @@ public sealed class NativeSceneInputRetryTests
         var decoder = new NativeSceneInputRetryOwner("decoder", history);
         var prepared = new NativeSceneInputRetryOwner("prepared", history, attempt =>
         {
-            if (attempt == 1) return ValueTask.FromException(failure);
+            if (attempt == 1)
+            {
+                return ValueTask.FromException(failure);
+            }
+
             entered.SetResult();
             return new ValueTask(drain.Task);
         });
@@ -122,7 +127,8 @@ public sealed class NativeSceneInputRetryTests
     /// <summary>Retention of an arbitrary disposable never authorizes a second release or substitutes its original failure.</summary>
     [Fact]
     [SuppressMessage("Reliability", "S5034:ValueTask should be consumed correctly",
-        Justification = "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
+        Justification =
+            "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
     public async Task ArbitraryClaimedOwnerRetainsTheExactOriginalFailureWithoutRetry()
     {
         var history = new List<string>();
@@ -147,7 +153,8 @@ public sealed class NativeSceneInputRetryTests
     /// <summary>Concurrent and reentrant claimant calls share the published attempt until the actual prerequisite drains.</summary>
     [Fact]
     [SuppressMessage("Reliability", "S5034:ValueTask should be consumed correctly",
-        Justification = "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
+        Justification =
+            "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
     public async Task ConcurrentAndReentrantReleasesShareOnePendingAttempt()
     {
         var token = TestContext.Current.CancellationToken;
@@ -197,7 +204,8 @@ public sealed class NativeSceneInputRetryTests
     [InlineData(false)]
     [InlineData(true)]
     [SuppressMessage("Reliability", "S5034:ValueTask should be consumed correctly",
-        Justification = "Each disposal call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
+        Justification =
+            "Each disposal call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
     public async Task PublicUnclaimedDisposalDoesNotRetryKnownOwners(bool useFinalLease)
     {
         var history = new List<string>();
@@ -206,7 +214,11 @@ public sealed class NativeSceneInputRetryTests
             attempt => attempt == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
         var owner = new MediaInputOwner(prerequisite);
         IAsyncDisposable retainedOwner = useFinalLease ? owner.AcquireLease() : owner;
-        if (useFinalLease) await owner.DisposeAsync();
+        if (useFinalLease)
+        {
+            await owner.DisposeAsync();
+        }
+
         var input = new NativeSceneInput(Document(), 0, retainedOwner);
         var first = input.DisposeAsync().AsTask();
         var original = await Assert.ThrowsAsync<NativeSceneCleanupException>(() => first);
@@ -229,7 +241,8 @@ public sealed class NativeSceneInputRetryTests
     [InlineData(false)]
     [InlineData(true)]
     [SuppressMessage("Reliability", "S5034:ValueTask should be consumed correctly",
-        Justification = "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
+        Justification =
+            "Each release call returns a fresh Task-backed ValueTask consumed once. Identity assertions and repeated observations use its reusable Task.")]
     public async Task ClaimantCanRetryCanceledKnownOwner(bool useFinalLease)
     {
         using var canceled = new CancellationTokenSource();
@@ -240,7 +253,11 @@ public sealed class NativeSceneInputRetryTests
         var source = new NativeSceneInputRetryOwner("source", history);
         var owner = new MediaInputOwner(prerequisite, source);
         IAsyncDisposable retainedOwner = useFinalLease ? owner.AcquireLease() : owner;
-        if (useFinalLease) await owner.DisposeAsync();
+        if (useFinalLease)
+        {
+            await owner.DisposeAsync();
+        }
+
         var input = new NativeSceneInput(Document(), 0, retainedOwner);
         input.Claim();
         var first = input.ReleaseAsync().AsTask();

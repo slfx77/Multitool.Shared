@@ -98,9 +98,11 @@ public sealed class ModelGltfDrawSelectionTests
         Assert.Equal(ordinary ? 1 : 0, plan.NodeMeshIndices[1]);
         Assert.Equal([1], plan.Layers.Nodes[0].Children);
         if (!ordinary)
+        {
             Assert.Contains(plan.Fidelity, row => row.Target == new SceneElementRef(SceneElementKind.Node, 0) &&
                                                   row.FeatureId == "draw/node-role" &&
                                                   row.ReasonCode == "draw.node-role-suppressed");
+        }
     }
 
     /// <summary>All seven current standard bindings are retained, while unprojected source-layer images remain unembedded.</summary>

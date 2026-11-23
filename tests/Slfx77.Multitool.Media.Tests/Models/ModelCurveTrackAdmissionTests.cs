@@ -35,7 +35,11 @@ public sealed class ModelCurveTrackAdmissionTests
             new ModelGlbEnvironment(new ModelGlbWriter(imageBudget), imageBudget), new ModelConvertOptions(), token);
 
         Assert.Equal(collection is "euler" or "morph", plan.IsSupported);
-        if (collection is not ("euler" or "morph")) Assert.NotEmpty(plan.Limitations);
+        if (collection is not ("euler" or "morph"))
+        {
+            Assert.NotEmpty(plan.Limitations);
+        }
+
         string[] features = collection switch
         {
             "euler" => [],
@@ -63,7 +67,11 @@ public sealed class ModelCurveTrackAdmissionTests
         var evaluator = new SceneSampleEvaluator(source, cancellationToken: token);
         var sample = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(sample, mixed ? 1 : 0, 1, token);
-        if (collection is "property" or "all") Assert.False(sample.Pose.IsNodeVisible(0));
+        if (collection is "property" or "all")
+        {
+            Assert.False(sample.Pose.IsNodeVisible(0));
+        }
+
         Assert.Equal(mixed ? 1 : 0, source.Animations[^1].TransformTracks.Count);
         SceneValidation.ValidateStructure(source, token);
     }

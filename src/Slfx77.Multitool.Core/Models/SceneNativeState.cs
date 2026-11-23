@@ -37,13 +37,22 @@ public sealed class SceneNativeState
             kind.Contains("..", StringComparison.Ordinal) ||
             kind.Any(character =>
                 !char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-'))
+        {
             throw new ArgumentException("Native state requires a bounded namespaced machine kind.", nameof(kind));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegative(version);
         if (payloadJson.Length > MaximumPayloadCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(payloadJson),
                 "The native-state JSON exceeds its text budget.");
+        }
+
         if (rawBytes is { Length: > MaximumRawBytes })
+        {
             throw new ArgumentOutOfRangeException(nameof(rawBytes), "The native-state block exceeds its byte budget.");
+        }
+
         Target = target;
         Kind = kind;
         Version = version;

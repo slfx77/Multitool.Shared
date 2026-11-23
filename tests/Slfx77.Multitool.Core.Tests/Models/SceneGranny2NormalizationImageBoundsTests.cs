@@ -32,7 +32,10 @@ public sealed class SceneGranny2NormalizationImageBoundsTests
         Assert.Equal(precision, result.Precision);
     }
 
-    /// <summary>Adjacent stored clocks on opposite threshold branches retain both outputs and a nearby reciprocal-only control.</summary>
+    /// <summary>
+    ///     Adjacent stored clocks on opposite threshold branches retain both outputs and a nearby reciprocal-only
+    ///     control.
+    /// </summary>
     /// <param name="precision">The original arithmetic precision.</param>
     /// <param name="upper">Selects the upper rather than lower stored-norm threshold.</param>
     [Theory]
@@ -81,8 +84,12 @@ public sealed class SceneGranny2NormalizationImageBoundsTests
         {
             var result = SceneGranny2SrtBounds.EncloseDefined(source, 0, last, token);
             float[] samples = [0, float.Epsilon, last];
-            foreach (var seconds in samples) AssertFrameContained(source.SampleFrame(seconds, token), result);
+            foreach (var seconds in samples)
+            {
+                AssertFrameContained(source.SampleFrame(seconds, token), result);
+            }
         }
+
         // Both successful endpoints still execute the original singleton graph and retain every stored bit.
         AssertSingleton(source, 0);
         AssertSingleton(source, last);
@@ -100,9 +107,16 @@ public sealed class SceneGranny2NormalizationImageBoundsTests
             Assert.True(steps < 31);
             steps++;
             var middle = firstBits + (lastBits - firstBits) / 2;
-            if (UsesPolynomial(source, BitConverter.Int32BitsToSingle(middle)) == firstBranch) firstBits = middle;
-            else lastBits = middle;
+            if (UsesPolynomial(source, BitConverter.Int32BitsToSingle(middle)) == firstBranch)
+            {
+                firstBits = middle;
+            }
+            else
+            {
+                lastBits = middle;
+            }
         }
+
         return (BitConverter.Int32BitsToSingle(firstBits), BitConverter.Int32BitsToSingle(lastBits));
     }
 
@@ -117,16 +131,21 @@ public sealed class SceneGranny2NormalizationImageBoundsTests
     }
 
     /// <summary>Checks actual full native frames and exact singleton controls inside one admitted source interval.</summary>
-    private static SceneGranny2FrameBounds AssertWindow(SceneGranny2SrtCurve source, float first, float last, int intervals)
+    private static SceneGranny2FrameBounds AssertWindow(SceneGranny2SrtCurve source, float first, float last,
+        int intervals)
     {
         var token = TestContext.Current.CancellationToken;
         var result = SceneGranny2SrtBounds.EncloseDefined(source, first, last, token);
         for (var index = 0; index <= intervals; index++)
         {
-            var seconds = (float)((double)first + ((double)last - first) * index / intervals);
+            var seconds = (float)(first + ((double)last - first) * index / intervals);
             AssertFrameContained(source.SampleFrame(seconds, token), result);
-            if (index == 0 || index * 2 == intervals || index == intervals) AssertSingleton(source, seconds);
+            if (index == 0 || index * 2 == intervals || index == intervals)
+            {
+                AssertSingleton(source, seconds);
+            }
         }
+
         return result;
     }
 
@@ -135,7 +154,9 @@ public sealed class SceneGranny2NormalizationImageBoundsTests
     {
         var actual = SceneGranny2FrameBounds.FromFrame(frame, TestContext.Current.CancellationToken);
         for (var lane = 0; lane < actual.Lanes.Count; lane++)
+        {
             Assert.InRange(actual.Lanes[lane].Low, bounds.Lanes[lane].Low, bounds.Lanes[lane].High);
+        }
     }
 
     /// <summary>Singleton calls retain exact stored bits, including signed zero, without using the optional contraction.</summary>
@@ -155,11 +176,16 @@ public sealed class SceneGranny2NormalizationImageBoundsTests
     }
 
     /// <summary>Retains a concrete scalar-only native curve without exact quaternion normalization.</summary>
-    private static SceneGranny2SrtCurve ScalarSource(SceneGranny2Precision precision, float first, float last) =>
-        Source(precision, new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, first, 0, 0, 0, last]));
+    private static SceneGranny2SrtCurve ScalarSource(SceneGranny2Precision precision, float first, float last)
+    {
+        return Source(precision, new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, first, 0, 0, 0, last]));
+    }
 
     /// <summary>Prepares only the original source binding and operation policies.</summary>
-    private static SceneGranny2SrtCurve Source(SceneGranny2Precision precision, SceneGrannyCurve rotation) =>
-        new(SceneGrannySrt.Identity, null, rotation, null, SceneGranny2Precision.Pc53, precision,
+    private static SceneGranny2SrtCurve Source(SceneGranny2Precision precision, SceneGrannyCurve rotation)
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, rotation, null, SceneGranny2Precision.Pc53,
+            precision,
             TestContext.Current.CancellationToken);
+    }
 }

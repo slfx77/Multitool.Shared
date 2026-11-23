@@ -16,7 +16,9 @@ internal static class ModelGltfHierarchyTrsImages
     /// <returns>Whether every declared polynomial and scale schedule has a finite stored image.</returns>
     internal static bool TryEnclose(IReadOnlyList<B> rotation, IReadOnlyList<B> translation,
         IReadOnlyList<B> scale, out B[] images)
-        => SceneTrsLocalImages.TryEnclose(rotation, translation, scale, out images);
+    {
+        return SceneTrsLocalImages.TryEnclose(rotation, translation, scale, out images);
+    }
 
     /// <summary>Refines an admitted source local image while retaining normalization dependencies through matrix construction.</summary>
     /// <param name="original">Sixteen finite source local images already admitted by the original proof.</param>
@@ -26,16 +28,22 @@ internal static class ModelGltfHierarchyTrsImages
     /// <param name="token">Cancels the bounded tuple enumeration before a result is returned.</param>
     /// <returns>A complete no-wider source image, or the unchanged original on unsupported arithmetic or tuple counts.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    /// <remarks>The destination, reference-relative losses and previous branches are not modified. The capped
-    /// enumeration uses constant work and storage per local. No partial intersection is published.</remarks>
+    /// <remarks>
+    ///     The destination, reference-relative losses and previous branches are not modified. The capped
+    ///     enumeration uses constant work and storage per local. No partial intersection is published.
+    /// </remarks>
     internal static B[] RefineNormalizedSource(B[] original, IReadOnlyList<B> raw,
         IReadOnlyList<B> translation, IReadOnlyList<B> scale, CancellationToken token)
-        => SceneTrsLocalImages.RefineNormalizedSource(original, raw, translation, scale, token);
+    {
+        return SceneTrsLocalImages.RefineNormalizedSource(original, raw, translation, scale, token);
+    }
 
     /// <summary>Expands a retained rotation reference by its independently qualified Euclidean runtime error.</summary>
     /// <param name="reference">The unchanged four-component reference enclosure.</param>
     /// <param name="error">Complete nonnegative runtime vector error, hence a bound on every component.</param>
     /// <returns>Conservative actual component envelopes, without another normalization or sample evaluation.</returns>
     internal static B[] RotationBox(IReadOnlyList<B> reference, double error)
-        => SceneTrsLocalImages.RotationBox(reference, error);
+    {
+        return SceneTrsLocalImages.RotationBox(reference, error);
+    }
 }

@@ -32,7 +32,10 @@ public sealed class DdsBc5SnormTests
         decimal[] red = [100m / 127, -33m / 127, 567m / 889, 434m / 889, 301m / 889, 168m / 889, 35m / 889, -98m / 889];
         decimal[] green = [-1, 64m / 127, -444m / 635, -253m / 635, -62m / 635, 129m / 635, -1, 1];
         for (var pixel = 0; pixel < 16; pixel++)
+        {
             AssertPixel(image, pixel, (float)red[pixel % 8], (float)green[7 - pixel % 8]);
+        }
+
         Assert.Equal(dx10 ? DdsImageFormatIds.Bc5Snorm : DdsImageFormatIds.Bc5S, metadata.FormatId);
         Assert.Equal("RG", metadata.StoredChannels);
         Assert.Equal("BC5", metadata.Compression);
@@ -53,7 +56,9 @@ public sealed class DdsBc5SnormTests
         byte[] bytes = [.. Header(4, 4, false), .. Block(-127, -128, -128, -127, p => p % 8, p => p % 8)];
         var image = DdsImageDecoder.DecodeRgbaFloat(bytes, 256, TestContext.Current.CancellationToken);
         for (var pixel = 0; pixel < 16; pixel++)
+        {
             AssertPixel(image, pixel, -1, pixel % 8 == 7 ? 1 : -1);
+        }
     }
 
     /// <summary>The shared source-equation kernel requires exact separate buffers and leaves them untouched on early refusal.</summary>
@@ -96,14 +101,19 @@ public sealed class DdsBc5SnormTests
             .ToArray();
         byte[] bytes = [.. Header(5, 5, false), .. blocks];
         var image = DdsImageDecoder.DecodeRgbaFloat(bytes, 400, TestContext.Current.CancellationToken);
-        float[] red = [1, -1, (float)(5m / 7), (float)(3m / 7), (float)(1m / 7), (float)(-1m / 7), (float)(-3m / 7), (float)(-5m / 7)];
+        float[] red =
+        [
+            1, -1, (float)(5m / 7), (float)(3m / 7), (float)(1m / 7), (float)(-1m / 7), (float)(-3m / 7),
+            (float)(-5m / 7)
+        ];
         float[] green = [-1, 1, -0.6f, -0.2f, 0.2f, 0.6f, -1, 1];
         for (var y = 0; y < 5; y++)
         for (var x = 0; x < 5; x++)
         {
             var block = y / 4 * 2 + x / 4;
             var selectorPosition = y % 4 * 4 + x % 4;
-            AssertPixel(image, y * 5 + x, red[(selectorPosition + block) % 8], green[(selectorPosition * 3 + block) % 8]);
+            AssertPixel(image, y * 5 + x, red[(selectorPosition + block) % 8],
+                green[(selectorPosition * 3 + block) % 8]);
         }
     }
 
@@ -179,7 +189,8 @@ public sealed class DdsBc5SnormTests
         Assert.Equal(0, missing.Position);
 
         var last = Block(127, -127, -127, 127, _ => 0, _ => 1);
-        using var complete = new DdsMipReadStream(7 + 128 + 80, (7, Header(8, 4, false, 4)), (7 + 192, last)) { Position = 7 };
+        using var complete = new DdsMipReadStream(7 + 128 + 80, (7, Header(8, 4, false, 4)), (7 + 192, last))
+            { Position = 7 };
         var chain = DdsImageDecoder.InspectBc5SnormMipChain(complete, token);
         Assert.Equal(new long[] { 128, 160, 176, 192 }, chain.Levels.Select(level => level.EncodedOffset));
         Assert.Equal(new long[] { 32, 16, 16, 16 }, chain.Levels.Select(level => level.EncodedLength));
@@ -224,7 +235,8 @@ public sealed class DdsBc5SnormTests
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<ArgumentOutOfRangeException>(() => DdsImageDecoder.DecodeRgbaFloat(bytes, 0, token));
         Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeRgbaFloat(bytes, 15, token));
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeRgbaFloat(bytes.AsSpan(0, bytes.Length - 1), 16, token));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.DecodeRgbaFloat(bytes.AsSpan(0, bytes.Length - 1), 16, token));
         using var stream = new DdsMipReadStream(bytes.Length + 3, (3, bytes)) { Position = 3 };
         Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeRgbaFloat(stream, 15, token));
         Assert.Equal(148, stream.Reads.Sum(read => read.Count));
@@ -288,13 +300,25 @@ public sealed class DdsBc5SnormTests
         byte[] bytes = [.. Header(4, 4, true), .. new byte[16]];
         using var cancellation = new CancellationTokenSource();
         using var stream = new DdsMipReadStream(bytes.Length + 5, (5, bytes)) { Position = 5 };
-        stream.AfterRead = () => { if (stream.Reads.Count == afterReads) cancellation.Cancel(); };
-        if (afterReads == 0) cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.DecodeRgbaFloat(stream, 256, cancellation.Token));
+        stream.AfterRead = () =>
+        {
+            if (stream.Reads.Count == afterReads)
+            {
+                cancellation.Cancel();
+            }
+        };
+        if (afterReads == 0)
+        {
+            cancellation.Cancel();
+        }
+
+        Assert.Throws<OperationCanceledException>(() =>
+            DdsImageDecoder.DecodeRgbaFloat(stream, 256, cancellation.Token));
         Assert.Equal(afterReads, stream.Reads.Count);
         Assert.Equal(5, stream.Position);
         Assert.False(stream.Disposed);
-        Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.DecodeRgbaFloat(bytes, 256, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            DdsImageDecoder.DecodeRgbaFloat(bytes, 256, cancellation.Token));
     }
 
     /// <summary>Writes an independently specified single-surface BC5 header, optionally declaring authored lower levels.</summary>
@@ -351,6 +375,8 @@ public sealed class DdsBc5SnormTests
     }
 
     /// <summary>Stores one independent little-endian header field.</summary>
-    private static void Write(byte[] bytes, int offset, uint value) =>
+    private static void Write(byte[] bytes, int offset, uint value)
+    {
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    }
 }

@@ -39,7 +39,10 @@ internal static class ModelGltfBlendPreparation
                 var input = plan.Document.Meshes[sourceMesh].Primitives[sourcePrimitive];
                 if (input.MaterialIndex is not { } sourceMaterial ||
                     plan.Materials[sourceMaterial].BlendPlan is not { } blend)
+                {
                     continue;
+                }
+
                 var materialIndex = plan.Draw.MaterialMap[sourceMaterial];
                 var first = !originals.TryGetValue(sourceMaterial, out var original);
                 if (first)
@@ -48,7 +51,10 @@ internal static class ModelGltfBlendPreparation
                     originals.Add(sourceMaterial, original);
                     descriptions.Add(sourceMaterial, new HashSet<string>(StringComparer.Ordinal));
                 }
-                else materialIndex = materials.Count;
+                else
+                {
+                    materialIndex = materials.Count;
+                }
 
                 var value = primitives[ordinal];
                 var vertexColor = UniformColor(value, token, out var uniformRgb, out var uniformAlpha);
@@ -85,14 +91,24 @@ internal static class ModelGltfBlendPreparation
                 }
 
                 descriptions[sourceMaterial].Add(description);
-                if (first) materials[materialIndex] = material;
-                else materials.Add(material);
+                if (first)
+                {
+                    materials[materialIndex] = material;
+                }
+                else
+                {
+                    materials.Add(material);
+                }
+
                 primitives[ordinal] = Copy(value, materialIndex, fallback ? null : blend, original.BaseColor.W,
                     sourceBinding is not null, token);
                 changed = true;
             }
 
-            if (changed) meshes[meshIndex] = new SceneMesh(mesh.Name, primitives, morphWeights: mesh.MorphWeights);
+            if (changed)
+            {
+                meshes[meshIndex] = new SceneMesh(mesh.Name, primitives, morphWeights: mesh.MorphWeights);
+            }
         }
 
         foreach (var (index, details) in descriptions)
@@ -140,7 +156,10 @@ internal static class ModelGltfBlendPreparation
     {
         var texture = original.Texture;
         if (sourceBinding is { } source && texture is { } mapped)
+        {
             texture = mapped with { ImageIndex = images.AddBrightnessAlphaImage(source.ImageIndex, token) };
+        }
+
         return ModelGltfMaterials.BrightnessAlphaFallback(original, texture, token);
     }
 
@@ -198,11 +217,17 @@ internal static class ModelGltfBlendPreparation
         description =
             "The separable RGB equation is encoded as emission plus transmission times background, with transmission=1, IOR=1, roughness=0 and specular=0. Actual renderer retention, overlap ordering and rendered parity remain unverified.";
         if (blend.ClampsOutput)
+        {
             description +=
                 " The source clamps its final RGB sum; the output material has no equivalent framebuffer clamp.";
+        }
+
         if (baked)
+        {
             description += FormattableString.Invariant(
                 $" Derived PNGs have maximum stored-texel linear error {maximumError:R}. This is not a rendered bound: filtering and mip generation after a nonlinear bake can change interpolation.");
+        }
+
         return new SceneMaterial(source.Name, new Vector4(baseColor, 1), texture,
             doubleSided: source.DoubleSided, unlit: false)
         {
@@ -227,9 +252,10 @@ internal static class ModelGltfBlendPreparation
         return new ScenePrimitive(source.Name,
             blend is null ? source.Vertices : Colors(source, blend, baseAlpha, hasBaseTexture, token), source.Indices,
             material,
-            blend is null ? source.ColorEncoding : SceneColorEncoding.FloatingPoint, source.MorphTargets, source.ExtrasJson,
-            skinInfluences: source.SkinInfluences, tangents: source.Tangents,
-            additionalTextureCoordinates: source.AdditionalTextureCoordinates, normalMode: source.NormalMode) { Attributes = source.Attributes };
+            blend is null ? source.ColorEncoding : SceneColorEncoding.FloatingPoint, source.MorphTargets,
+            source.ExtrasJson,
+            source.SkinInfluences, source.Tangents,
+            source.AdditionalTextureCoordinates, source.NormalMode) { Attributes = source.Attributes };
     }
 
     /// <summary>Streams transmission tint to the primitive's owned output without retaining a second color array.</summary>
@@ -248,7 +274,10 @@ internal static class ModelGltfBlendPreparation
             var rgb = blend.Destination == ModelGltfBlendDestinationTerm.Color ? Rgb(vertex.Color) : Vector3.One;
             // Textured inverse alpha includes the uniform vertex alpha in its prepared image.
             if (blend.Destination == ModelGltfBlendDestinationTerm.OneMinusAlpha && !hasBaseTexture)
+            {
                 rgb *= 1 - baseAlpha * vertex.Color.W;
+            }
+
             yield return vertex with { Color = new Vector4(rgb, 1) };
         }
     }

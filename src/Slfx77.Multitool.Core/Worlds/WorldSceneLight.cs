@@ -29,13 +29,31 @@ public sealed class WorldSceneLight
     {
         WorldValidation.Flags(flags, nameof(flags));
         CameraMath.RequireFinite(color, nameof(color));
-        if (color.X < 0 || color.Y < 0 || color.Z < 0) throw new ArgumentOutOfRangeException(nameof(color));
-        if (!float.IsFinite(intensity) || intensity < 0) throw new ArgumentOutOfRangeException(nameof(intensity));
-        if (position is { } point) CameraMath.RequireFinite(point, nameof(position));
+        if (color.X < 0 || color.Y < 0 || color.Z < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(color));
+        }
+
+        if (!float.IsFinite(intensity) || intensity < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(intensity));
+        }
+
+        if (position is { } point)
+        {
+            CameraMath.RequireFinite(point, nameof(position));
+        }
+
         if (range is { } reach && (!float.IsFinite(reach) || reach <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(range));
+        }
+
         if (coneAngle is { } cone && (!float.IsFinite(cone) || cone <= 0 || cone >= MathF.PI))
+        {
             throw new ArgumentOutOfRangeException(nameof(coneAngle));
+        }
+
         Id = id;
         Kind = kind;
         Color = color;

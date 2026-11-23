@@ -28,10 +28,12 @@ internal sealed class BlendWriteRetirement(string? stagedPath, string? temporary
                 File.Delete(stagedPath);
             }
         }
+
         if (temporaryDirectory is not null && Directory.Exists(temporaryDirectory))
         {
             Directory.Delete(temporaryDirectory, true);
         }
+
         return ValueTask.CompletedTask;
     }
 }

@@ -30,9 +30,15 @@ public sealed class ScenePaletteTable
                          ScenePaletteValidation.Location(location, content.Length) +
                          (interpretation?.RetainedTextCharacters ?? 0);
         if (content.Length > ScenePalette.MaximumRawBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(content), "The palette table exceeds its byte budget.");
+        }
+
         if (characters > ScenePalette.MaximumTextCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(name), "The palette table exceeds its text budget.");
+        }
+
         Name = name;
         Encoding = encoding;
         Container = container;

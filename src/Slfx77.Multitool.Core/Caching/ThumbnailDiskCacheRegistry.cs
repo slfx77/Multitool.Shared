@@ -28,17 +28,31 @@ internal static class ThumbnailDiskCacheRegistry
         var path = Path.GetFullPath(directory);
         lock (Gate)
         {
-            if (Instances.TryGetValue(path, out var weak) && weak.TryGetTarget(out var existing)) return existing;
+            if (Instances.TryGetValue(path, out var weak) && weak.TryGetTarget(out var existing))
+            {
+                return existing;
+            }
         }
 
         var opened = ThumbnailDiskCache.Open(path, cancellationToken);
-        if (opened is null) return null;
+        if (opened is null)
+        {
+            return null;
+        }
+
         lock (Gate)
         {
-            if (Instances.TryGetValue(path, out var weak) && weak.TryGetTarget(out var existing)) return existing;
+            if (Instances.TryGetValue(path, out var weak) && weak.TryGetTarget(out var existing))
+            {
+                return existing;
+            }
+
             foreach (var dead in Instances.Where(pair => !pair.Value.TryGetTarget(out _)).Select(pair => pair.Key)
                          .ToArray())
+            {
                 Instances.Remove(dead);
+            }
+
             Instances[path] = new WeakReference<ThumbnailDiskCache>(opened);
             return opened;
         }

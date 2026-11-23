@@ -23,8 +23,11 @@ internal static class GlbMeshQuantizationAdmission
         var used = IsDeclared(root, "extensionsUsed", cancellationToken);
         var required = IsDeclared(root, "extensionsRequired", cancellationToken);
         if (used != required)
+        {
             throw new InvalidDataException(
                 "KHR_mesh_quantization must occur in both extensionsUsed and extensionsRequired.");
+        }
+
         root.TryGetProperty("accessors", out var accessors);
         foreach (var mesh in GlbJson.Array(root, "meshes"))
         {
@@ -37,7 +40,9 @@ internal static class GlbMeshQuantizationAdmission
                 var count = position.GetProperty("count").GetInt32();
                 ValidateAttributes(root, accessors, attributes, required, false, count, cancellationToken);
                 foreach (var target in GlbJson.Array(primitive, "targets"))
+                {
                     ValidateAttributes(root, accessors, target, required, true, count, cancellationToken);
+                }
             }
         }
     }
@@ -54,8 +59,16 @@ internal static class GlbMeshQuantizationAdmission
         foreach (var extension in GlbJson.Array(root, list))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (extension.GetString() != ExtensionName) continue;
-            if (found) throw new InvalidDataException("KHR_mesh_quantization cannot be repeated in an extension list.");
+            if (extension.GetString() != ExtensionName)
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                throw new InvalidDataException("KHR_mesh_quantization cannot be repeated in an extension list.");
+            }
+
             found = true;
         }
 
@@ -78,16 +91,26 @@ internal static class GlbMeshQuantizationAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var semantic = attribute.Name;
             if (morph && semantic is not ("POSITION" or "NORMAL" or "TANGENT"))
+            {
                 throw new NotSupportedException(
                     $"Morph attribute '{semantic}' is not represented by SceneMorphTarget.");
+            }
+
             var texture = semantic.StartsWith("TEXCOORD_", StringComparison.Ordinal);
-            if (semantic is not ("POSITION" or "NORMAL" or "TANGENT") && !texture) continue;
+            if (semantic is not ("POSITION" or "NORMAL" or "TANGENT") && !texture)
+            {
+                continue;
+            }
+
             var accessor = GetAccessor(accessors, attribute.Value);
             var expectedShape = texture ? "VEC2" : semantic == "TANGENT" && !morph ? "VEC4" : "VEC3";
             if (accessor.GetProperty("type").GetString() != expectedShape ||
                 accessor.GetProperty("count").GetInt32() != vertexCount)
+            {
                 throw new InvalidDataException(
                     $"glTF {semantic} must use {expectedShape} and match the primitive's vertex count.");
+            }
+
             var component = accessor.GetProperty("componentType").GetInt32();
             var normalized = GlbJson.Bool(accessor, "normalized");
             var floating = component == 5126 && !normalized;
@@ -100,9 +123,15 @@ internal static class GlbMeshQuantizationAdmission
                 _ => floating || (unsigned && normalized) || (quantized && (signed || unsigned))
             };
             if (!valid)
+            {
                 throw new InvalidDataException(
                     $"glTF {semantic} uses an invalid or undeclared quantized component encoding.");
-            if (quantized) ValidateAlignment(root, accessor, expectedShape, component);
+            }
+
+            if (quantized)
+            {
+                ValidateAlignment(root, accessor, expectedShape, component);
+            }
         }
     }
 
@@ -115,7 +144,10 @@ internal static class GlbMeshQuantizationAdmission
     {
         if (accessors.ValueKind != JsonValueKind.Array || !reference.TryGetInt32(out var index) || index < 0 ||
             index >= accessors.GetArrayLength() || accessors[index].ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("A glTF mesh attribute must reference an existing accessor object.");
+        }
+
         return accessors[index];
     }
 
@@ -134,7 +166,11 @@ internal static class GlbMeshQuantizationAdmission
     /// </remarks>
     private static void ValidateAlignment(JsonElement root, JsonElement accessor, string shape, int component)
     {
-        if (!accessor.TryGetProperty("bufferView", out var reference)) return;
+        if (!accessor.TryGetProperty("bufferView", out var reference))
+        {
+            return;
+        }
+
         var view = GlbJson.At(root, "bufferViews", reference.GetInt32());
         var componentBytes = component == 5126 ? 4 : component is 5122 or 5123 ? 2 : 1;
         var elementBytes = componentBytes * (shape == "VEC2" ? 2 : shape == "VEC3" ? 3 : 4);
@@ -144,7 +180,9 @@ internal static class GlbMeshQuantizationAdmission
         if (accessorOffset < 0 || (accessorOffset & 3) != 0 || bufferOffset < 0 || bufferOffset % componentBytes != 0 ||
             stride < elementBytes || (stride & 3) != 0 ||
             (view.TryGetProperty("target", out var target) && target.GetInt32() != 34962))
+        {
             throw new InvalidDataException(
                 "Quantized mesh attributes require aligned vertex offsets and four-byte element strides.");
+        }
     }
 }

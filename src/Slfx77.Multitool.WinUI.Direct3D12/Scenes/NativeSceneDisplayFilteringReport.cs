@@ -16,7 +16,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         fallback to declared levels. Sampler fallback is a separate, overlapping census: an RGBA8 image may have
 ///         both declared and filtered bindings and is then excluded from the fully filtered count. The class counts
 ///         (<see cref="PlainImageCount" />, <see cref="AlphaWeightedImageCount" />, <see cref="CoverageImageCount" />),
-///         <see cref="WindowedImageCount" />, <see cref="MixedUseImageCount" /> and <see cref="MultipleCutoffImageCount" />
+///         <see cref="WindowedImageCount" />, <see cref="MixedUseImageCount" /> and
+///         <see cref="MultipleCutoffImageCount" />
 ///         describe the chains preparation generated.
 ///     </para>
 /// </remarks>
@@ -43,7 +44,10 @@ public sealed record NativeSceneDisplayFilteringReport(NativeSceneDisplayFilteri
     /// <summary>Gets the images left at their declared levels because the display chain did not fit the pixel budget.</summary>
     public int PixelBudgetImageCount { get; init; }
 
-    /// <summary>Gets images left at their declared levels because display chains exceeded texture allocation or descriptor budgets.</summary>
+    /// <summary>
+    ///     Gets images left at their declared levels because display chains exceeded texture allocation or descriptor
+    ///     budgets.
+    /// </summary>
     public int TextureBudgetImageCount { get; init; }
 
     /// <summary>Gets the generated chains averaged plainly: opaque images, data maps and images of mixed uses.</summary>
@@ -96,7 +100,10 @@ public sealed record NativeSceneDisplayFilteringReport(NativeSceneDisplayFilteri
     /// <summary>Gets declared source maxima by sampler identity; a present null value means the source stored no maximum.</summary>
     public IReadOnlyDictionary<int, int?> RequestedAuthoredAnisotropy { get; init; } = new Dictionary<int, int?>();
 
-    /// <summary>Gets the actual native maximum for each filtered sampler identity; one is trilinear, absent is ordinary declared.</summary>
+    /// <summary>
+    ///     Gets the actual native maximum for each filtered sampler identity; one is trilinear, absent is ordinary
+    ///     declared.
+    /// </summary>
     /// <remarks>An unspecified authored maximum resolves to sixteen without claiming that sixteen was authored.</remarks>
     public IReadOnlyDictionary<int, int> EffectiveMaximumAnisotropy { get; init; } = new Dictionary<int, int>();
 

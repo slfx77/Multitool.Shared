@@ -12,7 +12,10 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Prevents raw Granny 2 animation or direct graph construction from bypassing qualified writer lowering.</summary>
 public sealed class ModelGlbGranny2AdmissionTests
 {
-    /// <summary>Registered lowering retains both original clips and raw source data beside independently checked ordinary playback.</summary>
+    /// <summary>
+    ///     Registered lowering retains both original clips and raw source data beside independently checked ordinary
+    ///     playback.
+    /// </summary>
     /// <param name="kind">A present empty track or raw driven channels beside ordinary animation.</param>
     [Theory]
     [InlineData("empty")]
@@ -52,6 +55,7 @@ public sealed class ModelGlbGranny2AdmissionTests
                     Assert.InRange(Vector3.Distance(pose.GetWorldPositions(0).Span[0], written.Translation), 0, .0005);
                 }
             }
+
             var metadata = graph.Extras[ModelGltfGranny2StaticMetadata.ExtrasName]!;
             Assert.Equal(2, metadata["sourceAnimationCount"]!.GetValue<int>());
             var clips = metadata["clips"]!.AsArray();
@@ -64,20 +68,26 @@ public sealed class ModelGlbGranny2AdmissionTests
         {
             DeleteTestDirectory(directory);
         }
+
         Assert.Equal(2, source.Animations.Count);
         Assert.Single(source.Animations[1].TransformTracks);
         Assert.NotNull(Assert.Single(source.Animations[1].MatrixTracks).Granny2Srt);
     }
 
-    /// <summary>Adds a drawn ordinary triangle so writer preservation is tested by publication rather than an empty-scene skip.</summary>
+    /// <summary>
+    ///     Adds a drawn ordinary triangle so writer preservation is tested by publication rather than an empty-scene
+    ///     skip.
+    /// </summary>
     private static ModelDocument WithOrdinaryGeometry(ModelDocument source)
     {
         var nodes = source.Nodes.ToArray();
         nodes[1] = new SceneNode(nodes[1].Name, nodes[1].LocalTrs!.Value, meshIndex: 0);
         var primitive = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2]);
         return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, nodes,
             [new SceneMesh("mesh", [primitive])], animations: source.Animations);
     }
@@ -89,8 +99,14 @@ public sealed class ModelGlbGranny2AdmissionTests
         var temporaryRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
         if (!string.Equals(Path.GetDirectoryName(resolved), temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-granny2-admission-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The Granny 2 admission test does not own this temporary directory.");
-        if (Directory.Exists(resolved)) Directory.Delete(resolved, true);
+        }
+
+        if (Directory.Exists(resolved))
+        {
+            Directory.Delete(resolved, true);
+        }
     }
 
     /// <summary>Viewer metadata and both interchange modes must reject the same raw source before building a graph.</summary>
@@ -113,8 +129,9 @@ public sealed class ModelGlbGranny2AdmissionTests
     [Fact]
     public void WriterGraphWithoutAnimationsStillRefusesTypedRest()
     {
-        var error = Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.BuildForModelWriter(Document("channels"),
-            GltfExportIntent.Interchange, TestContext.Current.CancellationToken, includeAnimations: false));
+        var error = Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.BuildForModelWriter(
+            Document("channels"),
+            GltfExportIntent.Interchange, TestContext.Current.CancellationToken, false));
         Assert.Contains("Granny 2", error.Message, StringComparison.Ordinal);
     }
 
@@ -140,18 +157,22 @@ public sealed class ModelGlbGranny2AdmissionTests
         if (kind == "skin")
         {
             var primitive = new ScenePrimitive("triangle",
-                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                [
+                    new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
                     new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                    new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2],
+                    new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+                ], [0, 1, 2],
                 skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(
                     new int[12], [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]));
             return new ModelDocument("granny2", "source skin", [new SceneDefinition("scene", [0])],
                 [new SceneNode("mesh and joint", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
                 [new SceneMesh("mesh", [primitive])], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity])]);
         }
+
         var bind = new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(.1f, -.2f, .3f, .75f), Matrix4x4.Identity);
         var rest = new SceneGranny2Frame(bind, SceneGranny2TransformComponents.Translation |
-            SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);
+                                               SceneGranny2TransformComponents.Rotation |
+                                               SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);
         var ordinary = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0]);
         var clips = new List<SceneAnimation>();
         if (kind != "rest")
@@ -164,8 +185,12 @@ public sealed class ModelGlbGranny2AdmissionTests
             clips.Add(new SceneAnimation("mixed", [], transformTracks: [ordinary],
                 matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1));
         }
+
         return new ModelDocument("granny2", "source admission", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("raw", rest), new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))],
+            [
+                new SceneNode("raw", rest),
+                new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+            ],
             [], animations: clips);
     }
 }

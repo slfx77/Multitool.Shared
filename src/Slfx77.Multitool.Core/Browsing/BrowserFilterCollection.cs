@@ -17,11 +17,23 @@ internal sealed class BrowserFilterCollection<TItem> : ObservableCollection<TIte
     /// <param name="replacement">The evaluated items in their final display order.</param>
     internal void ReplaceContents(IReadOnlyList<TItem> replacement)
     {
-        if (TryReplaceSlots(replacement)) return;
+        if (TryReplaceSlots(replacement))
+        {
+            return;
+        }
+
         var countChanged = Count != replacement.Count;
         Items.Clear();
-        foreach (var item in replacement) Items.Add(item);
-        if (countChanged) OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+        foreach (var item in replacement)
+        {
+            Items.Add(item);
+        }
+
+        if (countChanged)
+        {
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+        }
+
         OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
         OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
     }
@@ -29,28 +41,54 @@ internal sealed class BrowserFilterCollection<TItem> : ObservableCollection<TIte
     /// <summary>Replaces immutable presentation items without resetting unchanged positions or their native scroll anchors.</summary>
     /// <param name="replacement">The fully evaluated final sequence.</param>
     /// <returns>Whether equal-sized contents were published without moving a retained object reference.</returns>
-    /// <remarks>Moved or duplicated retained references conservatively require a reset. All changed slots commit
-    /// before the first notification. Observer failures leave that complete result committed and may interrupt
-    /// subsequent notifications, matching the structural publication contract.</remarks>
+    /// <remarks>
+    ///     Moved or duplicated retained references conservatively require a reset. All changed slots commit
+    ///     before the first notification. Observer failures leave that complete result committed and may interrupt
+    ///     subsequent notifications, matching the structural publication contract.
+    /// </remarks>
     private bool TryReplaceSlots(IReadOnlyList<TItem> replacement)
     {
-        if (Count != replacement.Count) return false;
+        if (Count != replacement.Count)
+        {
+            return false;
+        }
+
         var previousItems = new HashSet<TItem>(Items, ReferenceEqualityComparer.Instance);
         var changes = new List<(int Index, TItem Previous, TItem Next)>();
         for (var index = 0; index < replacement.Count; index++)
         {
             var previous = Items[index];
             var next = replacement[index];
-            if (ReferenceEquals(previous, next)) continue;
-            if (previousItems.Contains(next)) return false;
+            if (ReferenceEquals(previous, next))
+            {
+                continue;
+            }
+
+            if (previousItems.Contains(next))
+            {
+                return false;
+            }
+
             changes.Add((index, previous, next));
         }
-        if (changes.Count == 0) return true;
-        foreach (var change in changes) Items[change.Index] = change.Next;
+
+        if (changes.Count == 0)
+        {
+            return true;
+        }
+
+        foreach (var change in changes)
+        {
+            Items[change.Index] = change.Next;
+        }
+
         OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
         foreach (var change in changes)
+        {
             OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Replace,
                 change.Next, change.Previous, change.Index));
+        }
+
         return true;
     }
 }

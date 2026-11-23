@@ -24,13 +24,36 @@ public sealed class ScenePaletteLight
         double slope = 0, ScenePaletteLightAttachment attachment = ScenePaletteLightAttachment.Fixed)
     {
         if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z))
+        {
             throw new ArgumentOutOfRangeException(nameof(position));
-        if (!double.IsFinite(radius) || radius < 0) throw new ArgumentOutOfRangeException(nameof(radius));
+        }
+
+        if (!double.IsFinite(radius) || radius < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(radius));
+        }
+
         var squared = radiusSquared ?? radius * radius;
-        if (!double.IsFinite(squared) || squared < 0) throw new ArgumentOutOfRangeException(nameof(radiusSquared));
-        if (!double.IsFinite(intensity)) throw new ArgumentOutOfRangeException(nameof(intensity));
-        if (!double.IsFinite(slope)) throw new ArgumentOutOfRangeException(nameof(slope));
-        if (!Enum.IsDefined(attachment)) throw new ArgumentOutOfRangeException(nameof(attachment));
+        if (!double.IsFinite(squared) || squared < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(radiusSquared));
+        }
+
+        if (!double.IsFinite(intensity))
+        {
+            throw new ArgumentOutOfRangeException(nameof(intensity));
+        }
+
+        if (!double.IsFinite(slope))
+        {
+            throw new ArgumentOutOfRangeException(nameof(slope));
+        }
+
+        if (!Enum.IsDefined(attachment))
+        {
+            throw new ArgumentOutOfRangeException(nameof(attachment));
+        }
+
         Position = position;
         Radius = radius;
         RadiusSquared = squared;

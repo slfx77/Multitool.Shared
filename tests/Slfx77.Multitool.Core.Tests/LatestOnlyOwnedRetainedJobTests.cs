@@ -70,7 +70,10 @@ public sealed class LatestOnlyOwnedRetainedJobTests
     }
 
     /// <summary>An actual final browser lease remains reachable after cleanup failure without replaying model preparation.</summary>
-    /// <returns>Completion after explicit source cleanup retry succeeds while original request and shutdown failures remain unchanged.</returns>
+    /// <returns>
+    ///     Completion after explicit source cleanup retry succeeds while original request and shutdown failures remain
+    ///     unchanged.
+    /// </returns>
     [Fact]
     public async Task FinalBrowserLeaseFailureRequiresExplicitRetry()
     {
@@ -90,8 +93,8 @@ public sealed class LatestOnlyOwnedRetainedJobTests
             actions++;
             return releaseAction.Task;
         }, lease, lease.Snapshot.CancellationToken);
-        Task shutdown = Task.CompletedTask;
-        Task retry = Task.CompletedTask;
+        var shutdown = Task.CompletedTask;
+        var retry = Task.CompletedTask;
         try
         {
             await session.ReplaceAsync(new BrowserSessionRetirementTestSource("replacement"), token);
@@ -145,7 +148,7 @@ public sealed class LatestOnlyOwnedRetainedJobTests
         var context = SynchronizationContext.Current;
         var releaseCleanup = Signal();
         var failure = new IOException("Original closed-input cleanup failure.");
-        Task drain = Task.CompletedTask;
+        var drain = Task.CompletedTask;
         var owner = new MediaInputLeaseTestResource("closed", new List<string>(), async attempt =>
         {
             Assert.Same(context, SynchronizationContext.Current);
@@ -153,6 +156,7 @@ public sealed class LatestOnlyOwnedRetainedJobTests
             {
                 drain = job.CancelAndDrainAsync();
             }
+
             await releaseCleanup.Task.WaitAsync(token);
             Assert.Same(context, SynchronizationContext.Current);
             if (failCleanup && attempt == 1)
@@ -165,7 +169,7 @@ public sealed class LatestOnlyOwnedRetainedJobTests
         {
             actions++;
             return Task.CompletedTask;
-        }, owner, new CancellationToken(canceled: true));
+        }, owner, new CancellationToken(true));
         try
         {
             Assert.Equal(0, actions);
@@ -192,6 +196,7 @@ public sealed class LatestOnlyOwnedRetainedJobTests
                 await drain.WaitAsync(Deadline, token);
                 Assert.Equal(1, owner.Calls);
             }
+
             Assert.False(job.HasRetainedInputs);
             Assert.Equal(0, actions);
             Assert.Same(shutdown, CaptureShutdown(job));
@@ -230,16 +235,18 @@ public sealed class LatestOnlyOwnedRetainedJobTests
             retainedToken = selection;
             return releaseAction.Task;
         }, owner, token);
-        Task shutdown = Task.CompletedTask;
+        var shutdown = Task.CompletedTask;
         try
         {
             if (closeFirst)
             {
                 shutdown = CaptureShutdown(job);
             }
+
             Assert.Throws<ArgumentException>(() =>
             {
-                _ = job.RunOwnedRetainedOnContextAsync(_ => throw new InvalidOperationException("Unexpected duplicate action."),
+                _ = job.RunOwnedRetainedOnContextAsync(
+                    _ => throw new InvalidOperationException("Unexpected duplicate action."),
                     owner, token);
             });
             Assert.Equal(closeFirst, retainedToken.IsCancellationRequested);
@@ -252,6 +259,7 @@ public sealed class LatestOnlyOwnedRetainedJobTests
                     _ = job.RunRetainedOnContextAsync(_ => Task.CompletedTask, owner, token);
                 });
             }
+
             releaseAction.TrySetResult();
             await run.WaitAsync(Deadline, token);
             await shutdown.WaitAsync(Deadline, token);
@@ -295,14 +303,16 @@ public sealed class LatestOnlyOwnedRetainedJobTests
             {
                 return ValueTask.FromException(failure);
             }
+
             retryEntered.TrySetResult();
             return new ValueTask(releaseRetry.Task);
         });
-        var closedOwner = new MediaInputLeaseTestResource("closed", new List<string>(), _ => new ValueTask(releaseClosed.Task));
-        Task initial = Task.CompletedTask;
-        Task retry = Task.CompletedTask;
-        Task closed = Task.CompletedTask;
-        Task drain = Task.CompletedTask;
+        var closedOwner =
+            new MediaInputLeaseTestResource("closed", new List<string>(), _ => new ValueTask(releaseClosed.Task));
+        var initial = Task.CompletedTask;
+        var retry = Task.CompletedTask;
+        var closed = Task.CompletedTask;
+        var drain = Task.CompletedTask;
         try
         {
             initial = job.RunOwnedRetainedOnContextAsync(_ => Task.CompletedTask, firstOwner, token);
@@ -311,7 +321,8 @@ public sealed class LatestOnlyOwnedRetainedJobTests
             Assert.Same(failure, await Record.ExceptionAsync(() => shutdown));
             retry = job.RetryRetainedInputCleanupAsync();
             await retryEntered.Task.WaitAsync(Deadline, token);
-            closed = job.RunOwnedRetainedOnContextAsync(_ => throw new InvalidOperationException("Unexpected closed action."),
+            closed = job.RunOwnedRetainedOnContextAsync(
+                _ => throw new InvalidOperationException("Unexpected closed action."),
                 closedOwner, token);
             drain = job.CancelAndDrainAsync();
             Assert.True(job.HasRetainedInputs);
@@ -359,7 +370,10 @@ public sealed class LatestOnlyOwnedRetainedJobTests
 
     /// <summary>Creates a deterministic suspension without inline continuation reentrancy from the test signal itself.</summary>
     /// <returns>A fresh asynchronously continued completion signal.</returns>
-    private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource Signal()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 
     /// <summary>Converts one fresh disposal value to its stable historical shutdown task exactly once.</summary>
     /// <param name="job">The existing scheduler whose shutdown result is being compared.</param>

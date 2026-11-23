@@ -54,7 +54,11 @@ public static class ThumbnailCachePresentation
     public static string FormatUsage(ThumbnailCacheUsage? usage, IStringCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        if (usage is null) return catalog.GetString("Settings.ThumbnailCache.Measuring");
+        if (usage is null)
+        {
+            return catalog.GetString("Settings.ThumbnailCache.Measuring");
+        }
+
         var count = usage.PictureCount.ToString("N0", catalog.Culture);
         return usage.State == ThumbnailCacheState.Off
             ? catalog.Format("Settings.ThumbnailCache.InUseOff", FormatSize(usage.PictureBytes, catalog), count)
@@ -87,14 +91,20 @@ public static class ThumbnailCachePresentation
     {
         ArgumentNullException.ThrowIfNull(catalog);
         if (usage?.State == ThumbnailCacheState.Unavailable)
+        {
             return catalog.Format("Settings.ThumbnailCache.StatusUnavailable", usage.Error ?? string.Empty);
+        }
+
         if (action is { Failed: true })
+        {
             return catalog.Format(action.Kind switch
             {
                 ThumbnailCacheActionKind.ApplyFailed => "Settings.ThumbnailCache.ApplyFailed",
                 ThumbnailCacheActionKind.ClearFailed => "Settings.ThumbnailCache.ClearFailedWithReason",
                 _ => "Settings.ThumbnailCache.OpenFailed"
             }, action.Error ?? string.Empty);
+        }
+
         switch (usage?.State)
         {
             case ThumbnailCacheState.Off: return catalog.GetString("Settings.ThumbnailCache.StatusOff");

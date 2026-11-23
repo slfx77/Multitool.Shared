@@ -93,7 +93,11 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
         TaskCompletionSource completion;
         lock (_gate)
         {
-            if (_disposal is not null) return new ValueTask(_disposal);
+            if (_disposal is not null)
+            {
+                return new ValueTask(_disposal);
+            }
+
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _disposal = completion.Task;
             retirements = [.. _retirements];
@@ -113,7 +117,10 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(_disposal is not null, this);
             if (_sourceLifetimeBound)
+            {
                 throw new InvalidOperationException("The decoded presentation lifetime is already bound.");
+            }
+
             SourceLifetime = sourceLifetime;
             _sourceLifetimeBound = true;
         }
@@ -136,8 +143,11 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
                 var track = Session.Description.Tracks.SingleOrDefault(track =>
                     track.Id == id && track.Kind == DecodedMediaKind.Video);
                 if (track is not { IsSupported: true, Video: { } selected })
+                {
                     throw new InvalidDataException(
                         "The selected decoded video track has no supported presentation geometry.");
+                }
+
                 format = selected;
             }
 
@@ -157,8 +167,15 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposal is not null, this);
-            foreach (var retirement in _retirements) RequireSuccessfulRetirement(retirement);
-            foreach (var getRetirement in _deferredRetirements) RequireSuccessfulRetirement(getRetirement());
+            foreach (var retirement in _retirements)
+            {
+                RequireSuccessfulRetirement(retirement);
+            }
+
+            foreach (var getRetirement in _deferredRetirements)
+            {
+                RequireSuccessfulRetirement(getRetirement());
+            }
         }
     }
 
@@ -167,8 +184,10 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     private static void RequireSuccessfulRetirement(Task? retirement)
     {
         if (retirement?.IsCompletedSuccessfully != true)
+        {
             throw new InvalidOperationException("A decoded reader has not retired successfully.",
                 retirement?.Exception);
+        }
     }
 
     /// <summary>Records the retirement of a bridge that read from the session so disposal can wait for it to drain.</summary>
@@ -219,10 +238,15 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
             {
                 try
                 {
-                    if (getRetirement() is { } retirement) started.Add(retirement);
+                    if (getRetirement() is { } retirement)
+                    {
+                        started.Add(retirement);
+                    }
                     else
+                    {
                         (failures ??= []).Add(
                             new InvalidOperationException("A decoded input has not started retirement."));
+                    }
                 }
                 catch (Exception error)
                 {

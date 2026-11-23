@@ -35,7 +35,10 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     /// <summary>Cancels synchronously at the writer's lowering boundary.</summary>
     void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
     {
-        if (value.Phase == "lower") _cancelAtLower?.Cancel();
+        if (value.Phase == "lower")
+        {
+            _cancelAtLower?.Cancel();
+        }
     }
 
     /// <summary>Each polynomial degree uses its matching GLB interpolation and retains nonuniformly rounded span times.</summary>
@@ -338,7 +341,11 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
             Assert.Equal(curve.StartSeconds, times[0]);
             Assert.Equal(curve.StopSeconds, times[^1]);
             Assert.Equal(curve.StopSeconds, animation.Duration);
-            for (var key = 1; key < times.Length; key++) Assert.True(times[key] > times[key - 1]);
+            for (var key = 1; key < times.Length; key++)
+            {
+                Assert.True(times[key] > times[key - 1]);
+            }
+
             var sample = new float[3];
             var scaleDomain = property == SceneTransformProperty.Scale
                 ? Math.Max(1, curve.ControlPoints.Max(value => Math.Abs(value)))
@@ -415,10 +422,18 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     /// <summary>Evaluates actual serialized STEP or LINEAR vectors with right-continuous source jumps.</summary>
     private static Vector3 SampleLinear((float Key, Vector3 Value)[] keys, float time, bool step)
     {
-        if (time <= keys[0].Key) return keys[0].Value;
+        if (time <= keys[0].Key)
+        {
+            return keys[0].Value;
+        }
+
         for (var index = 1; index < keys.Length; index++)
         {
-            if (time >= keys[index].Key) continue;
+            if (time >= keys[index].Key)
+            {
+                continue;
+            }
+
             var previous = keys[index - 1];
             return step
                 ? previous.Value
@@ -432,10 +447,18 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     /// <summary>Evaluates GLB quaternion STEP or shortest-path LINEAR orientation without using the writer's evaluator.</summary>
     private static Quaternion SampleRotation((float Key, Quaternion Value)[] keys, float time, bool step)
     {
-        if (time <= keys[0].Key) return keys[0].Value;
+        if (time <= keys[0].Key)
+        {
+            return keys[0].Value;
+        }
+
         for (var index = 1; index < keys.Length; index++)
         {
-            if (time >= keys[index].Key) continue;
+            if (time >= keys[index].Key)
+            {
+                continue;
+            }
+
             var previous = keys[index - 1];
             return step
                 ? previous.Value

@@ -20,7 +20,8 @@ internal static class ScenePaletteLightFixtures
     /// <returns>The palette.</returns>
     internal static ScenePalette GrayPalette()
     {
-        return Palette(Enumerable.Range(0, 256).Select(static i => new ScenePaletteEntry((byte)i, (byte)i, (byte)i, 255)));
+        return Palette(Enumerable.Range(0, 256)
+            .Select(static i => new ScenePaletteEntry((byte)i, (byte)i, (byte)i, 255)));
     }
 
     /// <summary>A palette of explicit entries.</summary>
@@ -56,7 +57,10 @@ internal static class ScenePaletteLightFixtures
         var bytes = new byte[rows * 256];
         for (var row = 0; row < rows; row++)
         {
-            for (var index = 0; index < 256; index++) bytes[row * 256 + index] = (byte)((index + row) & 0xFF);
+            for (var index = 0; index < 256; index++)
+            {
+                bytes[row * 256 + index] = (byte)((index + row) & 0xFF);
+            }
         }
 
         return Table(id, ScenePaletteLightTableLayout.IndexRemap, bytes);
@@ -74,7 +78,10 @@ internal static class ScenePaletteLightFixtures
         var indices = new byte[width * height];
         for (var y = 0; y < height; y++)
         {
-            for (var x = 0; x < width; x++) indices[y * width + x] = (byte)index(x, y);
+            for (var x = 0; x < width; x++)
+            {
+                indices[y * width + x] = (byte)index(x, y);
+            }
         }
 
         var palette = Enumerable.Range(0, 256)
@@ -182,7 +189,10 @@ internal static class ScenePaletteLightFixtures
     {
         var bytes = new byte[values.Length * 4];
         for (var index = 0; index < values.Length; index++)
+        {
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(index * 4), values[index]);
+        }
+
         return new SceneAttributeStream(name, "fixture." + name, domain, SceneAttributeComponentType.Int32, components,
             values.Length / components, bytes);
     }

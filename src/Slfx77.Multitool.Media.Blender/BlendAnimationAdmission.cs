@@ -48,21 +48,35 @@ internal static class BlendAnimationAdmission
     /// <param name="clip">The exact source clip to classify as a whole.</param>
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal.</param>
-    /// <param name="requireDrivenChannel">Whether an empty numeric clip is unsupported; native preparation retains metadata-only and reset phases.</param>
+    /// <param name="requireDrivenChannel">
+    ///     Whether an empty numeric clip is unsupported; native preparation retains
+    ///     metadata-only and reset phases.
+    /// </param>
     /// <returns>The unsupported behavior the base admission already reported, or null.</returns>
     private static string? OrdinaryReason(ModelDocument document, SceneAnimation clip,
         BlendAnimationSkinAdmission? skins,
         CancellationToken token, bool requireDrivenChannel = true)
     {
-        if (skins?.UnsupportedReason is { } skinReason) return skinReason;
+        if (skins?.UnsupportedReason is { } skinReason)
+        {
+            return skinReason;
+        }
+
         if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null &&
             SceneClockConversion.PlaybackWindowFailure(SceneClockConversion.PlaybackWindow(clip, token)) is
                 { } windowReason)
+        {
             return windowReason;
+        }
+
         var driven = false;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
         {
-            if (curve.State == SceneAnimationChannelState.NotDriven) continue;
+            if (curve.State == SceneAnimationChannelState.NotDriven)
+            {
+                continue;
+            }
+
             driven = true;
             if (curve.Property == "Rotation" && curve.State == SceneAnimationChannelState.Keyed &&
                 curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear
@@ -70,10 +84,16 @@ internal static class BlendAnimationAdmission
                     SceneInterpolation.CubicSpline or SceneInterpolation.Hermite
                     or SceneInterpolation.GamebryoCounterWarpedNlerp or
                     SceneInterpolation.GamebryoSquad))
+            {
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
+            }
+
             if (curve.Target is { } target)
             {
-                if (BlendAnimationPropertyAdmission.Unsupported(document, target) is { } reason) return reason;
+                if (BlendAnimationPropertyAdmission.Unsupported(document, target) is { } reason)
+                {
+                    return reason;
+                }
             }
             else
             {
@@ -81,21 +101,33 @@ internal static class BlendAnimationAdmission
                 // object's TRS (SceneLinearRestFidelity.WrittenComponents), so channels key the object as for TRS.
                 if (curve.Property is not ("MorphWeights" or "LocalMatrix") &&
                     document.Nodes[curve.Node].LocalTrs is null && document.Nodes[curve.Node].LocalLinearTrs is null)
+                {
                     return "Animated native components require an authored local TRS basis.";
+                }
             }
 
             if (curve.State == SceneAnimationChannelState.Keyed && !BlendAnimationGamebryoSquadCurves.IsSquad(curve) &&
                 curve.Interpolation is not
                     (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline
-                    or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline or SceneInterpolation.Granny
+                    or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline
+                    or SceneInterpolation.Granny
                     or SceneInterpolation.GamebryoCounterWarpedNlerp))
+            {
                 return "This source curve policy requires native Blender conversion.";
+            }
+
             if (BlendAnimationGamebryoSquadCurves.IsSquad(curve) &&
                 BlendAnimationGamebryoSquadCurves.Unsupported(curve, token) is { } squadReason)
+            {
                 return squadReason;
+            }
         }
 
-        if (driven && ReflectedLinearSlotReason(document, clip, token) is { } reflectedReason) return reflectedReason;
+        if (driven && ReflectedLinearSlotReason(document, clip, token) is { } reflectedReason)
+        {
+            return reflectedReason;
+        }
+
         return driven || !requireDrivenChannel ? null : "The clip has no implemented driven numeric channels.";
     }
 
@@ -119,28 +151,54 @@ internal static class BlendAnimationAdmission
         {
             token.ThrowIfCancellationRequested();
             if (track.State == SceneAnimationChannelState.NotDriven ||
-                document.Nodes[track.NodeIndex].LocalLinearTrs is null) continue;
+                document.Nodes[track.NodeIndex].LocalLinearTrs is null)
+            {
+                continue;
+            }
+
             (nodes ??= []).Add(track.NodeIndex);
-            if (track.Property == SceneTransformProperty.Rotation) (replaced ??= []).Add(track.NodeIndex);
-            else if (track.Property == SceneTransformProperty.Scale) (scaled ??= []).Add(track.NodeIndex);
+            if (track.Property == SceneTransformProperty.Rotation)
+            {
+                (replaced ??= []).Add(track.NodeIndex);
+            }
+            else if (track.Property == SceneTransformProperty.Scale)
+            {
+                (scaled ??= []).Add(track.NodeIndex);
+            }
         }
 
         foreach (var nodeIndex in clip.EulerRotationTracks.Select(static track => track.NodeIndex))
         {
             token.ThrowIfCancellationRequested();
-            if (document.Nodes[nodeIndex].LocalLinearTrs is null) continue;
+            if (document.Nodes[nodeIndex].LocalLinearTrs is null)
+            {
+                continue;
+            }
+
             (nodes ??= []).Add(nodeIndex);
             (replaced ??= []).Add(nodeIndex);
         }
 
-        if (nodes is null) return null;
+        if (nodes is null)
+        {
+            return null;
+        }
+
         foreach (var node in nodes)
         {
             token.ThrowIfCancellationRequested();
             var replaces = replaced?.Contains(node) == true;
-            if (replaces == (scaled?.Contains(node) == true)) continue;
+            if (replaces == scaled?.Contains(node) == true)
+            {
+                continue;
+            }
+
             var linear = document.Nodes[node].LocalLinearTrs!.Value;
-            if (SceneLinearRestFidelity.WrittenComponents(linear).Scale == linear.Scale) continue;
+            if (SceneLinearRestFidelity.WrittenComponents(linear).Scale == linear.Scale)
+            {
+                continue;
+            }
+
             return replaces
                 ? $"Linear-slot node {node} has a reflected slot whose written scale carries the reflection; this clip replaces the slot without driving scale, and the Blender package cannot yet key the stored scale beside the rotation."
                 : $"Linear-slot node {node} has a reflected slot whose written rotation stands in for the negated slot; this clip drives scale without replacing the slot, and the Blender package cannot yet negate its scale keys.";
@@ -150,13 +208,15 @@ internal static class BlendAnimationAdmission
     }
 
     /// <summary>Classifies a complete original clip for the explicit native geometry path, including metadata-only phases.</summary>
-    /// <remarks>The layout authorizes only preparation. Execution separately requires exact complete geometry;
-    /// ordinary near-one skin-weight admission is replaced by that complete raw position and normal comparison.</remarks>
+    /// <remarks>
+    ///     The layout authorizes only preparation. Execution separately requires exact complete geometry;
+    ///     ordinary near-one skin-weight admission is replaced by that complete raw position and normal comparison.
+    /// </remarks>
     internal static string? UnsupportedForNative(ModelDocument document, SceneAnimation clip,
         BlendNativeHierarchyLayout layout, BlendAnimationPresentationAdmission presentation, CancellationToken token)
     {
         layout.RequireSource(document);
-        return OrdinaryReason(document, clip, null, token, requireDrivenChannel: false) ?? presentation.Unsupported(clip, token);
+        return OrdinaryReason(document, clip, null, token, false) ?? presentation.Unsupported(clip, token);
     }
 
     /// <summary>
@@ -176,7 +236,10 @@ internal static class BlendAnimationAdmission
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.MeshIndex is { } mesh) instances = checked(instances + document.Meshes[mesh].Primitives.Count);
+            if (node.MeshIndex is { } mesh)
+            {
+                instances = checked(instances + document.Meshes[mesh].Primitives.Count);
+            }
         }
 
         return checked(80 * (3L * document.Nodes.Count + 4L * instances));
@@ -196,10 +259,13 @@ internal static class BlendAnimationAdmission
             {
                 token.ThrowIfCancellationRequested();
                 if (document.Meshes[mesh].Primitives[primitive].SkinInfluences?.Granny2FourWeightBytes is not null)
+                {
                     throw new NotSupportedException(
                         $"Mesh {mesh} primitive {primitive} declares raw Granny 2 four-weight SSE skin arithmetic without a Blender lowering. The complete output is refused.");
+                }
             }
         }
+
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -207,19 +273,27 @@ internal static class BlendAnimationAdmission
             {
                 token.ThrowIfCancellationRequested();
                 if (track.Granny2Srt is not null || track.Interpolation == SceneMatrixInterpolation.Granny2Srt)
+                {
                     throw new NotSupportedException(
                         $"Animation {index} declares raw Granny 2 SRT without a Blender lowering. The complete output is refused; no channels are dropped or routed through Granny 1 conversion.");
+                }
             }
         }
+
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (document.Nodes[index].RigidSkinBinding is not null)
+            {
                 throw new NotSupportedException(
                     $"Node {index} declares a rigid palette world without a Blender lowering. The complete output is refused.");
+            }
+
             if (document.Nodes[index].Granny2Transform is not null)
+            {
                 throw new NotSupportedException(
                     $"Node {index} declares raw Granny 2 rest arithmetic without a Blender lowering. The complete output is refused.");
+            }
         }
     }
 
@@ -235,7 +309,8 @@ internal static class BlendAnimationAdmission
     ///     <see cref="BlendAnimationPresentationAdmission" />
     ///     refuses (whatever the clip's track kinds: that refusal never drops a clip).
     /// </exception>
-    internal static bool Validate(ModelDocument document, CancellationToken token, BlendGrannySrtPreparation? preparation = null,
+    internal static bool Validate(ModelDocument document, CancellationToken token,
+        BlendGrannySrtPreparation? preparation = null,
         BlendNativeSceneGeometryResult? nativeGeometryResult = null)
     {
         if (nativeGeometryResult is null)
@@ -243,8 +318,13 @@ internal static class BlendAnimationAdmission
             RequireSupportedGranny2Source(document, token);
             return ValidateCore(document, preparation, null, token);
         }
+
         if (preparation is null)
-            throw new ArgumentException("Completed native animation requires its exact candidate owner.", nameof(preparation));
+        {
+            throw new ArgumentException("Completed native animation requires its exact candidate owner.",
+                nameof(preparation));
+        }
+
         nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
         var result = ValidateCore(document, preparation, nativeGeometryResult.Hierarchy.Layout, token);
         nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
@@ -289,24 +369,41 @@ internal static class BlendAnimationAdmission
                 ? OrdinaryReason(document, clip, skins, token)
                 : UnsupportedForNative(document, clip, nativeLayout, presentation, token);
             if (reason is null && presentation.Unsupported(clip, token) is { } presentationReason)
+            {
                 throw new NotSupportedException(
                     $"Animation {index} animates camera-facing presentation that cannot be published: {presentationReason}");
+            }
+
             if (reason is not null)
             {
                 if (nativeLayout is not null)
-                    throw new NotSupportedException($"Original native animation {index} cannot be published completely: {reason}");
+                {
+                    throw new NotSupportedException(
+                        $"Original native animation {index} cannot be published completely: {reason}");
+                }
+
                 if (clip.TransformTracks.Any(static track => track.GrannyCurve is not null) ||
                     clip.MatrixTracks.Any(static track => track.GrannySrt is not null))
-                    throw new NotSupportedException($"Animation {index} declares Granny controls that cannot be published: {reason}");
+                {
+                    throw new NotSupportedException(
+                        $"Animation {index} declares Granny controls that cannot be published: {reason}");
+                }
+
                 // A Squad clip is typed like Euler, property and per-target morph clips: the certificate's own refusal reason,
                 // under either normalization policy, refuses the whole export instead of silently dropping the clip.
                 if (clip.TransformTracks.Any(static t => t.Interpolation == SceneInterpolation.GamebryoSquad))
+                {
                     throw new NotSupportedException(
                         $"Animation {index} declares Gamebryo Squad that cannot be published: {reason}");
+                }
+
                 if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 ||
                     clip.MorphTargetTracks.Count != 0)
+                {
                     throw new NotSupportedException(
                         $"Animation {index} declares Euler rotation, property or per-target morph tracks that cannot be published: {reason}");
+                }
+
                 continue;
             }
 
@@ -314,16 +411,26 @@ internal static class BlendAnimationAdmission
             hasNativeClips = true;
             nativeClipCount++;
             if (duration > MaximumDurationSeconds)
+            {
                 throw new NotSupportedException("The Blender animation exceeds the supported native frame domain.");
+            }
+
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {
                 token.ThrowIfCancellationRequested();
-                if (curve.State == SceneAnimationChannelState.NotDriven) continue;
+                if (curve.State == SceneAnimationChannelState.NotDriven)
+                {
+                    continue;
+                }
+
                 if (curve.Property is "Rotation" or "EulerRotation")
                 {
                     if (rotationModes.TryGetValue(curve.Node, out var mode) && mode != curve.Property)
+                    {
                         throw new NotSupportedException(
                             "A Blender action owner cannot mix native Euler and quaternion rotation modes across clips.");
+                    }
+
                     rotationModes[curve.Node] = curve.Property;
                 }
 
@@ -343,17 +450,28 @@ internal static class BlendAnimationAdmission
                 nativeBytes += checked(count * (long)curve.Width * fanout * 80);
                 if (curve.Target is { } propertyTarget)
                 {
-                    if (propertyOwners.Add(propertyTarget)) restBytes += checked(curve.Width * (long)fanout * 80);
+                    if (propertyOwners.Add(propertyTarget))
+                    {
+                        restBytes += checked(curve.Width * (long)fanout * 80);
+                    }
                 }
                 else if (owners.Add((curve.Node, morph)))
+                {
                     restBytes += (morph ? mesh!.Primitives[0].MorphTargets.Count * (long)fanout : 26) * 80;
+                }
 
                 if (curve.Target is { Kind: ScenePropertyKind.NodeVisibility } && visibilityBytes == 0)
+                {
                     visibilityBytes = VisibilityDriverBytes(document, token);
+                }
+
                 if (keys > MaximumKeys ||
                     bytes + nativeBytes + restBytes * nativeClipCount + visibilityBytes > MaximumBytes)
+                {
                     throw new NotSupportedException(
                         "The aggregate Blender animation payload exceeds its bounded key or byte budget.");
+                }
+
                 BlendAnimationNativeCurve.Validate(curve, times, values, interpolation, segments, token);
                 // The importer proves rotation amplitudes on these exact packaged keys, including the bridges the
                 // destination adds after Core's source certificate; refuse here what it would refuse there.
@@ -363,36 +481,50 @@ internal static class BlendAnimationAdmission
                     var node = document.Nodes[curve.Node];
                     var defaults = node.MorphWeights ?? document.Meshes[node.MeshIndex!.Value].MorphWeights;
                     if (defaults is not null)
+                    {
                         foreach (var value in defaults)
                         {
                             token.ThrowIfCancellationRequested();
                             if (value is < -10 or > 10)
+                            {
                                 throw new NotSupportedException(
                                     "Animated morph defaults exceed Blender's shape-key hard domain [-10, 10].");
+                            }
                         }
+                    }
                 }
             }
 
             metadataBytes += Encoding.UTF8.GetByteCount(BlendAnimationMetadata.Create(clip, token));
             metadataBytes += Encoding.UTF8.GetByteCount(clip.ExtrasJson ?? string.Empty);
             if (metadataBytes > 4 * 1024 * 1024)
+            {
                 throw new NotSupportedException(
                     "Aggregate Blender animation metadata exceeds its bounded JSON budget.");
+            }
         }
 
         if (hasNativeClips)
+        {
             foreach (var node in document.Nodes)
             {
                 token.ThrowIfCancellationRequested();
-                if (node.MorphWeights is not { } weights) continue;
+                if (node.MorphWeights is not { } weights)
+                {
+                    continue;
+                }
+
                 foreach (var value in weights)
                 {
                     token.ThrowIfCancellationRequested();
                     if (value is < -10 or > 10)
+                    {
                         throw new NotSupportedException(
                             "Per-instance morph defaults exceed Blender's shape-key hard domain [-10, 10].");
+                    }
                 }
             }
+        }
 
         return hasNativeClips;
     }
@@ -405,51 +537,92 @@ internal static class BlendAnimationAdmission
     ///     <see cref="SceneClockConversion.PlaybackWindow" /> rounded to Float32 (the clocks' own declared interval, the same
     ///     window the GLB writer uses); otherwise the largest ordinary authored duration and keyed endpoint in seconds.
     /// </returns>
-    /// <remarks>Without authored duration, matrix sources use Core's shared extent policy. A raw Granny 2 extent
-    /// is a candidate playback endpoint, not proof that all channels can sample the whole window. This does not
-    /// add endpoint holds, change source controls, or bypass the complete raw-source writer refusal.</remarks>
+    /// <remarks>
+    ///     Without authored duration, matrix sources use Core's shared extent policy. A raw Granny 2 extent
+    ///     is a candidate playback endpoint, not proof that all channels can sample the whole window. This does not
+    ///     add endpoint holds, change source controls, or bypass the complete raw-source writer refusal.
+    /// </remarks>
     internal static float Duration(SceneAnimation clip, CancellationToken token = default)
     {
         if (BlendAnimationClockCurves.HasClock(clip))
+        {
             return clip.DurationSeconds ?? (float)SceneClockConversion.PlaybackWindow(clip, token).Seconds;
+        }
+
         var result = clip.DurationSeconds ?? 0;
         foreach (var track in clip.TransformTracks)
         {
             if (track.State == SceneAnimationChannelState.Keyed && track.Times.Count > 0)
+            {
                 result = Math.Max(result, track.Times[^1]);
-            if (track.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+            }
+
+            if (track.Spline is { } spline)
+            {
+                result = Math.Max(result, spline.StopSeconds);
+            }
+
             if (track.GrannyCurve is { } granny && clip.DurationSeconds is null)
+            {
                 result = Math.Max(result, Math.Max(granny.Times[^1], granny.CurveDurationSeconds));
+            }
         }
 
         foreach (var track in clip.EulerRotationTracks)
         foreach (var axis in new[] { track.X, track.Y, track.Z })
         {
             if (axis.State == SceneAnimationChannelState.Keyed && axis.Times.Count > 0)
+            {
                 result = Math.Max(result, axis.Times[^1]);
-            if (axis.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+            }
+
+            if (axis.Spline is { } spline)
+            {
+                result = Math.Max(result, spline.StopSeconds);
+            }
         }
 
         foreach (var track in clip.MorphTracks)
+        {
             if (track.Times.Count > 0)
+            {
                 result = Math.Max(result, track.Times[^1]);
+            }
+        }
+
         foreach (var track in clip.MorphTargetTracks)
         {
             if (track.Weight.State == SceneAnimationChannelState.Keyed && track.Weight.Times.Count > 0)
+            {
                 result = Math.Max(result, track.Weight.Times[^1]);
-            if (track.Weight.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+            }
+
+            if (track.Weight.Spline is { } spline)
+            {
+                result = Math.Max(result, spline.StopSeconds);
+            }
         }
 
         foreach (var track in clip.PropertyTracks)
         {
             if (track.Curve.State == SceneAnimationChannelState.Keyed && track.Curve.Times.Count > 0)
+            {
                 result = Math.Max(result, track.Curve.Times[^1]);
-            if (track.Curve.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+            }
+
+            if (track.Curve.Spline is { } spline)
+            {
+                result = Math.Max(result, spline.StopSeconds);
+            }
         }
 
         if (clip.DurationSeconds is null)
+        {
             foreach (var track in clip.MatrixTracks)
+            {
                 result = Math.Max(result, (float)SceneClockConversion.MatrixSourceExtent(track, token));
+            }
+        }
 
         return result;
     }

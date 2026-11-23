@@ -15,16 +15,24 @@ internal static class BlenderPackageNumberWriter
     /// <exception cref="ArgumentException">A nonfinite value cannot be represented by a JSON number.</exception>
     internal static void Write(Utf8JsonWriter writer, double value, ReadOnlySpan<char> format)
     {
-        if (!double.IsFinite(value)) throw new ArgumentException("Package numbers must be finite.", nameof(value));
+        if (!double.IsFinite(value))
+        {
+            throw new ArgumentException("Package numbers must be finite.", nameof(value));
+        }
+
         if (BitConverter.DoubleToInt64Bits(value) == long.MinValue)
         {
             // A bare -0 becomes an integer zero in Python and loses its sign before conversion to a float.
             writer.WriteRawValue("-0.0");
             return;
         }
+
         Span<char> text = stackalloc char[32];
         if (!value.TryFormat(text, out var written, format, CultureInfo.InvariantCulture))
+        {
             throw new InvalidOperationException("A package number exceeded its fixed formatting buffer.");
+        }
+
         writer.WriteRawValue(text[..written]);
     }
 }

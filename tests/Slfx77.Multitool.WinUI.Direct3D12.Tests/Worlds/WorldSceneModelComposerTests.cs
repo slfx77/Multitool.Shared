@@ -120,7 +120,10 @@ public sealed class WorldSceneModelComposerTests
         Assert.True(map.MatchesPickDomain(picker.Domain));
         var placements = new int[map.PickOccurrenceCount];
         for (var occurrence = 0; occurrence < placements.Length; occurrence++)
+        {
             Assert.True(map.TryGetPlacementOfPickOccurrence(occurrence, out placements[occurrence]));
+        }
+
         Assert.Equal(OccurrencePlacements, placements);
     }
 
@@ -135,7 +138,7 @@ public sealed class WorldSceneModelComposerTests
     {
         var token = TestContext.Current.CancellationToken;
         var content = new TestContent();
-        var (presentation, plan) = Plan(SourcedKey);
+        var (presentation, plan) = Plan();
         var composition = await WorldSceneModelComposer.ComposeAsync(presentation, plan, content, token);
 
         var map = Assert.IsType<WorldSceneCompositionMap>(composition.Map);
@@ -225,7 +228,7 @@ public sealed class WorldSceneModelComposerTests
     public async Task FaithfulFilteringPointSamplesTheComposedScene()
     {
         var token = TestContext.Current.CancellationToken;
-        var (presentation, plan) = Plan(SourcedKey);
+        var (presentation, plan) = Plan();
 
         var faithful = await WorldSceneModelComposer.ComposeAsync(presentation, plan, new TestContent(), null, true,
             null, token);
@@ -296,6 +299,83 @@ public sealed class WorldSceneModelComposerTests
     /// <summary>Resolves the plain and the layered model, counting loads, and reports configured keys missing.</summary>
     private sealed class TestContent : IWorldSceneContentProvider
     {
+        /// <summary>Gets the one-node model without layer sets.</summary>
+        internal ModelDocument Plain { get; } = new("fixture", "plain", [new SceneDefinition("main", [0])],
+            [new SceneNode("plain", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("triangle", [Triangle()])]);
+
+        /// <summary>
+        ///     Gets the model with a body, a ground in a default-off terrain set and two alternatives of an exclusive
+        ///     group, the first default-on.
+        /// </summary>
+        internal ModelDocument Layered { get; } = new("fixture", "layered", [new SceneDefinition("main", [0])],
+            [
+                new SceneNode("root", Matrix4x4.Identity, [1, 2, 3, 4]),
+                new SceneNode("body", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("ground", Matrix4x4.CreateTranslation(0, 0, -1), meshIndex: 0),
+                new SceneNode("variant-a", Matrix4x4.CreateTranslation(3, 0, 0), meshIndex: 0),
+                new SceneNode("variant-b", Matrix4x4.CreateTranslation(-3, 0, 0), meshIndex: 0)
+            ], [new SceneMesh("triangle", [Triangle()])],
+            layerSets:
+            [
+                new SceneLayerSet("scene.terrain", "terrain", [2], false, "fixture.scene"),
+                new SceneLayerSet("variant:0", "A", [3], true, "fixture.variant", "variant"),
+                new SceneLayerSet("variant:1", "B", [4], false, "fixture.variant", "variant")
+            ]);
+
+        /// <summary>
+        ///     Gets the one-node model with source geometry forms, quantized normals, composition-shaped extras and two
+        ///     materials bound to two equal samplers, as a classic reader keeps one per sub-model.
+        /// </summary>
+        internal ModelDocument Sourced { get; } = new("fixture", "sourced", [new SceneDefinition("main", [0])],
+            [new SceneNode("sourced", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("plane", [Quantized()])],
+            [
+                new SceneMaterial("a", Vector4.One, new SceneTextureBinding(0, 0)),
+                new SceneMaterial("b", Vector4.One, new SceneTextureBinding(0, 1))
+            ],
+            [SourceImage()],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            ], extrasJson: SourcedExtras);
+
+        /// <summary>Gets the loads per key.</summary>
+        internal Dictionary<string, int> Loads { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Gets or sets the keys that resolve to nothing.</summary>
+        internal string[] MissingKeys { get; init; } = [];
+
+        /// <summary>Loads a model.</summary>
+        /// <param name="modelKey">The key.</param>
+        /// <param name="cancellationToken">Checked before loading.</param>
+        /// <returns>The model, or null for an unknown or missing key.</returns>
+        public ValueTask<ModelDocument?> LoadModelAsync(string modelKey, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Loads[modelKey] = Loads.GetValueOrDefault(modelKey) + 1;
+            if (MissingKeys.Contains(modelKey, StringComparer.Ordinal))
+            {
+                return ValueTask.FromResult<ModelDocument?>(null);
+            }
+
+            return ValueTask.FromResult<ModelDocument?>(modelKey switch
+            {
+                PlainKey => Plain,
+                LayeredKey => Layered,
+                SourcedKey => Sourced,
+                _ => null
+            });
+        }
+
+        /// <summary>Resolves no sprites.</summary>
+        /// <param name="spriteKey">The key.</param>
+        /// <param name="cancellationToken">Checked before loading.</param>
+        /// <returns>Null.</returns>
+        public ValueTask<DecodedImage?> LoadSpriteAsync(string spriteKey, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return ValueTask.FromResult<DecodedImage?>(null);
+        }
+
         /// <summary>One counterclockwise triangle.</summary>
         /// <returns>The primitive.</returns>
         private static ScenePrimitive Triangle()
@@ -345,82 +425,6 @@ public sealed class WorldSceneModelComposerTests
             return new SceneImage("texture", new SceneImageSource("fixture.texture", descriptor,
                 new SceneImagePayload("fixture.texture", [1, 2]), standardPayload: standard,
                 origin: SceneImageOrigin.SourceReference));
-        }
-
-        /// <summary>Gets the one-node model without layer sets.</summary>
-        internal ModelDocument Plain { get; } = new("fixture", "plain", [new SceneDefinition("main", [0])],
-            [new SceneNode("plain", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("triangle", [Triangle()])]);
-
-        /// <summary>
-        ///     Gets the model with a body, a ground in a default-off terrain set and two alternatives of an exclusive
-        ///     group, the first default-on.
-        /// </summary>
-        internal ModelDocument Layered { get; } = new("fixture", "layered", [new SceneDefinition("main", [0])],
-            [
-                new SceneNode("root", Matrix4x4.Identity, [1, 2, 3, 4]),
-                new SceneNode("body", Matrix4x4.Identity, meshIndex: 0),
-                new SceneNode("ground", Matrix4x4.CreateTranslation(0, 0, -1), meshIndex: 0),
-                new SceneNode("variant-a", Matrix4x4.CreateTranslation(3, 0, 0), meshIndex: 0),
-                new SceneNode("variant-b", Matrix4x4.CreateTranslation(-3, 0, 0), meshIndex: 0)
-            ], [new SceneMesh("triangle", [Triangle()])],
-            layerSets:
-            [
-                new SceneLayerSet("scene.terrain", "terrain", [2], false, "fixture.scene"),
-                new SceneLayerSet("variant:0", "A", [3], true, "fixture.variant", "variant"),
-                new SceneLayerSet("variant:1", "B", [4], false, "fixture.variant", "variant")
-            ]);
-
-        /// <summary>
-        ///     Gets the one-node model with source geometry forms, quantized normals, composition-shaped extras and two
-        ///     materials bound to two equal samplers, as a classic reader keeps one per sub-model.
-        /// </summary>
-        internal ModelDocument Sourced { get; } = new("fixture", "sourced", [new SceneDefinition("main", [0])],
-            [new SceneNode("sourced", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("plane", [Quantized()])],
-            materials:
-            [
-                new SceneMaterial("a", Vector4.One, new SceneTextureBinding(0, 0)),
-                new SceneMaterial("b", Vector4.One, new SceneTextureBinding(0, 1))
-            ],
-            images: [SourceImage()],
-            samplers:
-            [
-                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
-            ], extrasJson: SourcedExtras);
-
-        /// <summary>Gets the loads per key.</summary>
-        internal Dictionary<string, int> Loads { get; } = new(StringComparer.Ordinal);
-
-        /// <summary>Gets or sets the keys that resolve to nothing.</summary>
-        internal string[] MissingKeys { get; init; } = [];
-
-        /// <summary>Loads a model.</summary>
-        /// <param name="modelKey">The key.</param>
-        /// <param name="cancellationToken">Checked before loading.</param>
-        /// <returns>The model, or null for an unknown or missing key.</returns>
-        public ValueTask<ModelDocument?> LoadModelAsync(string modelKey, CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            Loads[modelKey] = Loads.GetValueOrDefault(modelKey) + 1;
-            if (MissingKeys.Contains(modelKey, StringComparer.Ordinal))
-                return ValueTask.FromResult<ModelDocument?>(null);
-            return ValueTask.FromResult<ModelDocument?>(modelKey switch
-            {
-                PlainKey => Plain,
-                LayeredKey => Layered,
-                SourcedKey => Sourced,
-                _ => null
-            });
-        }
-
-        /// <summary>Resolves no sprites.</summary>
-        /// <param name="spriteKey">The key.</param>
-        /// <param name="cancellationToken">Checked before loading.</param>
-        /// <returns>Null.</returns>
-        public ValueTask<DecodedImage?> LoadSpriteAsync(string spriteKey, CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return ValueTask.FromResult<DecodedImage?>(null);
         }
     }
 }

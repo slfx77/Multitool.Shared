@@ -61,14 +61,23 @@ public sealed class SceneClockKeyList
         SceneInterpolation? outgoingInterpolation = null, float? emittedTime = null)
     {
         if (!double.IsFinite(exact) || exact < 0 || exact > float.MaxValue)
+        {
             throw new NotSupportedException("A retimed key time is not a finite nonnegative Float32 time.");
+        }
+
         var policy = outgoingInterpolation ?? SceneInterpolation.CubicSpline;
         if (_segmentPolicies is not null && policy is not (SceneInterpolation.Linear or SceneInterpolation.CubicSpline))
+        {
             throw new NotSupportedException(
                 "A cubic key collector supports only LINEAR/CUBICSPLINE interval policies.");
+        }
+
         var time = emittedTime ?? (float)exact;
         if (!float.IsFinite(time) || time < 0)
+        {
             throw new NotSupportedException("An explicitly sampled key time is not a finite nonnegative Float32 time.");
+        }
+
         var last = _times.Count - 1;
         if (last < 0 || time > _times[last])
         {
@@ -76,11 +85,19 @@ public sealed class SceneClockKeyList
             return;
         }
 
-        if (time < _times[last]) throw new InvalidOperationException("Retimed key times must not decrease.");
+        if (time < _times[last])
+        {
+            throw new InvalidOperationException("Retimed key times must not decrease.");
+        }
+
         if (SameFloat(_values[last], value))
         {
             _outgoing[last] = _cubic ? outgoing : null;
-            if (_segmentPolicies is not null) _segmentPolicies[last] = policy;
+            if (_segmentPolicies is not null)
+            {
+                _segmentPolicies[last] = policy;
+            }
+
             _inserted[last] &= inserted;
             Note(Ulp(time, exact));
             return;
@@ -101,8 +118,11 @@ public sealed class SceneClockKeyList
         }
 
         if (moved < 0 || (last > 0 && _times[last - 1] >= moved))
+        {
             throw new NotSupportedException(
                 "Retimed keys with different values meet within one Float32 step of output time, so they cannot be kept apart.");
+        }
+
         _times[last] = moved;
         if (_segmentPolicies is not null)
         {
@@ -123,10 +143,16 @@ public sealed class SceneClockKeyList
         var end = _times.Count;
         while (end - first >= 2 && SameFloat(_values[first], _values[first + 1], token)
                                 && HasHeldTangents(first, token))
+        {
             first++;
+        }
+
         while (end - first >= 2 && SameFloat(_values[end - 1], _values[end - 2], token)
                                 && HasHeldTangents(end - 2, token))
+        {
             end--;
+        }
+
         token.ThrowIfCancellationRequested();
         // Remove each range once: repeatedly removing the first key shifts every remaining list entry.
         RemoveRange(end, _times.Count - end);
@@ -168,10 +194,15 @@ public sealed class SceneClockKeyList
                 Write(values, offset + _width, _values[key], token);
                 Write(values, offset + 2 * _width, outgoing, token);
                 if (rotation && _inserted[key] && Math.Abs(Length(_values[key]) - 1) > unitTolerance)
+                {
                     throw new NotSupportedException(
                         "A CUBICSPLINE rotation cannot be divided at a clock boundary without a non-unit key value.");
+                }
             }
-            else Write(values, offset, _values[key], token);
+            else
+            {
+                Write(values, offset, _values[key], token);
+            }
         }
 
         token.ThrowIfCancellationRequested();
@@ -184,19 +215,35 @@ public sealed class SceneClockKeyList
     public SceneInterpolation[]? SegmentInterpolations(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (_segmentPolicies is null || _times.Count <= 1) return null;
+        if (_segmentPolicies is null || _times.Count <= 1)
+        {
+            return null;
+        }
+
         var overrides = false;
         for (var index = 0; index + 1 < _times.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             overrides |= _segmentPolicies[index] != SceneInterpolation.CubicSpline;
         }
 
-        if (!overrides) return null;
+        if (!overrides)
+        {
+            return null;
+        }
+
         var result = new SceneInterpolation[_times.Count - 1];
         for (var index = 0; index < result.Length; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             result[index] = _segmentPolicies[index];
         }
 
@@ -208,7 +255,9 @@ public sealed class SceneClockKeyList
     private void MarkAdjacentBridge(int key)
     {
         if (_segmentPolicies is not null && key > 0 && MathF.BitIncrement(_times[key - 1]).Equals(_times[key]))
+        {
             _segmentPolicies[key - 1] = SceneInterpolation.Linear;
+        }
     }
 
     /// <summary>Checks whether an equal-endpoint interval can be trimmed without changing its curve.</summary>
@@ -239,7 +288,11 @@ public sealed class SceneClockKeyList
     /// <summary>Removes one contiguous range from every parallel list with a single shift per list.</summary>
     private void RemoveRange(int index, int count)
     {
-        if (count == 0) return;
+        if (count == 0)
+        {
+            return;
+        }
+
         _exact.RemoveRange(index, count);
         _times.RemoveRange(index, count);
         _values.RemoveRange(index, count);
@@ -260,7 +313,10 @@ public sealed class SceneClockKeyList
     {
         var difference = Math.Abs(time - exact);
 #pragma warning disable S1244 // An exactly representable instant has no displacement; any tolerance would hide one.
-        if (difference == 0) return 0;
+        if (difference == 0)
+        {
+            return 0;
+        }
 #pragma warning restore S1244
         var magnitude = MathF.Abs(time);
         var unit = (double)MathF.BitIncrement(magnitude) - magnitude;
@@ -272,9 +328,16 @@ public sealed class SceneClockKeyList
     {
         for (var component = 0; component < left.Length; component++)
         {
-            if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((component & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             if (BitConverter.SingleToInt32Bits((float)left[component]) !=
-                BitConverter.SingleToInt32Bits((float)right[component])) return false;
+                BitConverter.SingleToInt32Bits((float)right[component]))
+            {
+                return false;
+            }
         }
 
         return true;
@@ -283,11 +346,22 @@ public sealed class SceneClockKeyList
     /// <summary>Whether a tangent is absent or rounds to zero in every component.</summary>
     private static bool IsZero(double[]? tangent, CancellationToken token)
     {
-        if (tangent is null) return true;
+        if (tangent is null)
+        {
+            return true;
+        }
+
         for (var component = 0; component < tangent.Length; component++)
         {
-            if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
-            if (BitConverter.SingleToInt32Bits(MathF.Abs((float)tangent[component])) != 0) return false;
+            if ((component & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (BitConverter.SingleToInt32Bits(MathF.Abs((float)tangent[component])) != 0)
+            {
+                return false;
+            }
         }
 
         return true;
@@ -297,7 +371,11 @@ public sealed class SceneClockKeyList
     private static double Length(double[] value)
     {
         double squared = 0;
-        foreach (var component in value) squared += component * component;
+        foreach (var component in value)
+        {
+            squared += component * component;
+        }
+
         return Math.Sqrt(squared);
     }
 
@@ -306,10 +384,17 @@ public sealed class SceneClockKeyList
     {
         for (var component = 0; component < _width; component++)
         {
-            if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((component & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var value = source is null ? 0f : (float)source[component];
             if (!float.IsFinite(value))
+            {
                 throw new NotSupportedException("A retimed key value is not a finite Float32 value.");
+            }
+
             destination[offset + component] = value;
         }
     }

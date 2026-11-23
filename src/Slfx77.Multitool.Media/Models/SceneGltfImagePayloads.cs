@@ -24,7 +24,11 @@ internal sealed class SceneGltfImagePayloads
     {
         cancellationToken.ThrowIfCancellationRequested();
         // Preserve the original rejection of source-form images requiring explicit lowering.
-        if (source.Source is not null) return source.CopyContent();
+        if (source.Source is not null)
+        {
+            return source.CopyContent();
+        }
+
         return GetOrAdd(source.LegacyContent, null, cancellationToken);
     }
 
@@ -46,8 +50,15 @@ internal sealed class SceneGltfImagePayloads
     {
         var key = Hash(content, cancellationToken);
         if (_payloads.TryGetValue(key, out var candidates))
+        {
             foreach (var candidate in candidates)
-                if (Equal(content, candidate, cancellationToken)) return candidate;
+            {
+                if (Equal(content, candidate, cancellationToken))
+                {
+                    return candidate;
+                }
+            }
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         var result = owned ?? content.ToArray();
@@ -57,6 +68,7 @@ internal sealed class SceneGltfImagePayloads
             candidates = [];
             _payloads.Add(key, candidates);
         }
+
         candidates.Add(result);
         return result;
     }
@@ -75,6 +87,7 @@ internal sealed class SceneGltfImagePayloads
             hash.AppendData(content[..count]);
             content = content[count..];
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return Convert.ToHexString(hash.GetHashAndReset());
     }
@@ -87,15 +100,24 @@ internal sealed class SceneGltfImagePayloads
     private static bool Equal(ReadOnlySpan<byte> left, ReadOnlySpan<byte> right,
         CancellationToken cancellationToken)
     {
-        if (left.Length != right.Length) return false;
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
         while (!left.IsEmpty)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var count = Math.Min(ChunkBytes, left.Length);
-            if (!left[..count].SequenceEqual(right[..count])) return false;
+            if (!left[..count].SequenceEqual(right[..count]))
+            {
+                return false;
+            }
+
             left = left[count..];
             right = right[count..];
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return true;
     }

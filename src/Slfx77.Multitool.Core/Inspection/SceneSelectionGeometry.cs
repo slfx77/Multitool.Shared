@@ -51,18 +51,31 @@ public static class SceneSelectionGeometry
         bounds = null;
         ArgumentNullException.ThrowIfNull(pose);
         if ((uint)nodeIndex >= (uint)pose.Document.Nodes.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var poseVersion = pose.Version;
         var presentationVersion = presentation?.Version ?? 0;
         RequireCurrent(pose, poseVersion, presentation, presentationVersion);
         var firstInstance = FindFirstInstance(pose, nodeIndex, cancellationToken);
-        if (firstInstance < 0) return false;
+        if (firstInstance < 0)
+        {
+            return false;
+        }
+
         if (presentation is not null)
         {
-            if (presentation.IsSky(nodeIndex) || !presentation.IsVisible(nodeIndex)) return false;
+            if (presentation.IsSky(nodeIndex) || !presentation.IsVisible(nodeIndex))
+            {
+                return false;
+            }
         }
-        else if (IsSkyWithoutPresentation(pose, nodeIndex, cancellationToken)) return false;
+        else if (IsSkyWithoutPresentation(pose, nodeIndex, cancellationToken))
+        {
+            return false;
+        }
 
         var correction = presentation?.GetWorldCorrection(nodeIndex) ?? Matrix4x4.Identity;
         var accumulated = new SceneSelectionBoundsAccumulator(pose.WorldMatrices.Span[nodeIndex], correction);
@@ -70,13 +83,21 @@ public static class SceneSelectionGeometry
         {
             cancellationToken.ThrowIfCancellationRequested();
             var instance = pose.Instances[instanceIndex];
-            if (instance.NodeIndex != nodeIndex) break;
+            if (instance.NodeIndex != nodeIndex)
+            {
+                break;
+            }
+
             var indices = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
             var positions = (presentation?.GetWorldPositions(instanceIndex) ?? pose.GetWorldPositions(instanceIndex))
                 .Span;
             for (var index = 0; index < indices.Count; index++)
             {
-                if ((index & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 255) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 accumulated.Add(positions[indices[index]]);
             }
         }
@@ -99,17 +120,25 @@ public static class SceneSelectionGeometry
     {
         ArgumentNullException.ThrowIfNull(bounds);
         if (destination.Length < EdgeVertexCount)
+        {
             throw new ArgumentException("Selection edges require 24 vertices.", nameof(destination));
+        }
+
         Span<Vector3> corners = stackalloc Vector3[8];
         for (var index = 0; index < corners.Length; index++)
         {
             corners[index] = Vector3.Transform(Corner(bounds.Bounds.Minimum, bounds.Bounds.Maximum, index),
                 bounds.Transform);
             if (!SceneSelectionBounds.IsFinite(corners[index]))
+            {
                 throw new ArithmeticException("Selection box corners are not representable.");
+            }
         }
 
-        for (var index = 0; index < EdgeVertexCount; index++) destination[index] = corners[BoxEdges[index]];
+        for (var index = 0; index < EdgeVertexCount; index++)
+        {
+            destination[index] = corners[BoxEdges[index]];
+        }
     }
 
     /// <summary>Checks the finite eight-corner envelope before publishing an oriented selection result.</summary>
@@ -120,8 +149,13 @@ public static class SceneSelectionGeometry
     internal static bool CanTransformCorners(Vector3 minimum, Vector3 maximum, Matrix4x4 transform)
     {
         for (var index = 0; index < 8; index++)
+        {
             if (!SceneSelectionBounds.IsFinite(Vector3.Transform(Corner(minimum, maximum, index), transform)))
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -151,8 +185,14 @@ public static class SceneSelectionGeometry
         {
             token.ThrowIfCancellationRequested();
             var middle = low + (high - low) / 2;
-            if (pose.Instances[middle].NodeIndex < nodeIndex) low = middle + 1;
-            else high = middle;
+            if (pose.Instances[middle].NodeIndex < nodeIndex)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
         }
 
         return low < pose.Instances.Count && pose.Instances[low].NodeIndex == nodeIndex ? low : -1;
@@ -168,13 +208,22 @@ public static class SceneSelectionGeometry
         long presentationVersion)
     {
         if (!pose.HasPose || pose.Version != poseVersion)
+        {
             throw new InvalidOperationException("Selection bounds require a complete unchanged pose.");
-        if (presentation is null) return;
+        }
+
+        if (presentation is null)
+        {
+            return;
+        }
+
         presentation.RequireCurrent();
         if (!ReferenceEquals(presentation.Pose, pose) || presentation.PoseVersion != poseVersion ||
             presentation.Version != presentationVersion)
+        {
             throw new InvalidOperationException(
                 "Selection bounds require the exact current pose and camera presentation.");
+        }
     }
 
     /// <summary>
@@ -192,7 +241,11 @@ public static class SceneSelectionGeometry
         {
             token.ThrowIfCancellationRequested();
             var flags = pose.Document.Nodes[index].Presentation;
-            if (flags?.IsSky == true) return true;
+            if (flags?.IsSky == true)
+            {
+                return true;
+            }
+
             requiresPresentation |= pose.Document.Nodes[index].Billboard is not null || flags?.Flipbook is not null ||
                                     flags?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane;
         }
@@ -200,6 +253,7 @@ public static class SceneSelectionGeometry
         if (pose.Document.Nodes[nodeIndex].SkinIndex is { } skin)
         {
             foreach (var joint in pose.Document.Skins[skin].JointNodeIndices)
+            {
                 for (var index = joint; index >= 0; index = pose.Owner.GetParentIndex(index))
                 {
                     token.ThrowIfCancellationRequested();
@@ -208,11 +262,15 @@ public static class SceneSelectionGeometry
                                                                            (effect.IsSky || effect.Billboard !=
                                                                                SceneBillboardMode.None));
                 }
+            }
         }
 
         if (requiresPresentation)
+        {
             throw new InvalidOperationException(
                 "Camera-dependent selection bounds require the current presentation workspace.");
+        }
+
         return false;
     }
 }

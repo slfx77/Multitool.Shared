@@ -13,7 +13,11 @@ public sealed record ModelWriteProgress
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(phase);
         ArgumentException.ThrowIfNullOrWhiteSpace(unit);
-        if (completed < 0 || total < completed) throw new ArgumentOutOfRangeException(nameof(completed));
+        if (completed < 0 || total < completed)
+        {
+            throw new ArgumentOutOfRangeException(nameof(completed));
+        }
+
         Phase = phase;
         Unit = unit;
         Completed = completed;

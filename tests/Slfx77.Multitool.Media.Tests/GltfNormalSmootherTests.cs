@@ -35,7 +35,11 @@ public sealed class GltfNormalSmootherTests
 
         var normals = primitive.GetVertexAccessor("NORMAL").AsVector3Array();
         var expected = Vector3.Normalize(new Vector3(1, 2, 0));
-        for (var index = 0; index < 3; index++) Near(expected, normals[index]);
+        for (var index = 0; index < 3; index++)
+        {
+            Near(expected, normals[index]);
+        }
+
         Assert.Equal(Vector3.UnitZ, normals[3]);
         Assert.Equal(4, primitive.GetVertexAccessor("POSITION").Count);
         Assert.Equal(positionBytes, Bytes(primitive.GetVertexAccessor("POSITION")));

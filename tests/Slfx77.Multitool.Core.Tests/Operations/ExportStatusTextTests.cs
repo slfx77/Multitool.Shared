@@ -65,8 +65,16 @@ public sealed class ExportStatusTextTests
         Assert.DoesNotContain("Operation.Export.", localized);
         Assert.Contains("[", preparing(language.Catalog, language.IsPseudoLocalized));
         Assert.Contains("[", progress(language.Catalog, language.IsPseudoLocalized));
-        if (outcome != "completed") Assert.Contains("cannot read {source}", localized);
-        if (outcome == "recoverable") Assert.Contains("second{0}.bin", localized);
+        if (outcome != "completed")
+        {
+            Assert.Contains("cannot read {source}", localized);
+        }
+
+        if (outcome == "recoverable")
+        {
+            Assert.Contains("second{0}.bin", localized);
+        }
+
         language.SetLanguage("en-US");
         Assert.Equal(expected, terminal(language.Catalog, language.IsPseudoLocalized));
         Assert.Equal(2, operationCalls);

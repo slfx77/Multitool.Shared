@@ -42,7 +42,11 @@ internal sealed class SceneMissingNormalAccumulator
         var x = uy * vz - uz * vy;
         var y = uz * vx - ux * vz;
         var z = ux * vy - uy * vx;
-        if (x == 0 && y == 0 && z == 0) return;
+        if (x == 0 && y == 0 && z == 0)
+        {
+            return;
+        }
+
         if (_reverseWinding)
         {
             x = -x;
@@ -64,7 +68,11 @@ internal sealed class SceneMissingNormalAccumulator
     {
         var sum = _sums[vertex];
         normal = Vector3.Zero;
-        if (sum.X == 0 && sum.Y == 0 && sum.Z == 0) return false;
+        if (sum.X == 0 && sum.Y == 0 && sum.Z == 0)
+        {
+            return false;
+        }
+
         normal = Normalize(sum.X, sum.Y, sum.Z);
         return true;
     }
@@ -79,7 +87,10 @@ internal sealed class SceneMissingNormalAccumulator
     {
         var scale = Math.Max(Math.Abs(x), Math.Max(Math.Abs(y), Math.Abs(z)));
         if (scale == 0 || !double.IsFinite(scale))
+        {
             throw new InvalidDataException("Vertex normal preparation did not produce a finite nonzero direction.");
+        }
+
         x /= scale;
         y /= scale;
         z /= scale;
@@ -95,7 +106,11 @@ internal sealed class SceneMissingNormalAccumulator
     /// <param name="z">Triangle area-vector Z.</param>
     private void Add(int vertex, Vector3 normal, double x, double y, double z)
     {
-        if (normal != Vector3.Zero) return;
+        if (normal != Vector3.Zero)
+        {
+            return;
+        }
+
         ref var sum = ref _sums[vertex];
         sum.X += x;
         sum.Y += y;

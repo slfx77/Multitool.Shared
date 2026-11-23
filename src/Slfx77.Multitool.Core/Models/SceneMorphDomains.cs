@@ -39,7 +39,10 @@ public static class SceneMorphDomains
             minimum = Math.Min(minimum, count);
         }
 
-        if (maximum == 0 || minimum == maximum) return mesh;
+        if (maximum == 0 || minimum == maximum)
+        {
+            return mesh;
+        }
 
         var names = new string[maximum];
         var namedCount = 0;
@@ -102,7 +105,11 @@ public static class SceneMorphDomains
     {
         for (var index = 0; index < count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             yield return Vector3.Zero;
         }
 

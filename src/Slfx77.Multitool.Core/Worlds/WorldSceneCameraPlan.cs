@@ -10,11 +10,14 @@ namespace Slfx77.Multitool.Core.Worlds;
 /// <remarks>
 ///     <see cref="CameraMotionOptions" />' defaults are the World tab's flythrough constants in Bethesda units (eye height
 ///     112, fly speed 4,096, walk speed 100, at 128 units per 6 feet). A document whose units carry provenance is
-///     scaled so those constants keep their physical size: unit scale = units per meter / <see cref="ReferenceUnitsPerMeter" />,
+///     scaled so those constants keep their physical size: unit scale = units per meter /
+///     <see cref="ReferenceUnitsPerMeter" />,
 ///     exactly 1 for a Bethesda document. A document whose units are unknown is scaled by its size instead, as the shared
 ///     scene preview does (eye height 3.4 percent of the bounds radius). The lens uses the document's vertical field
-///     of view, otherwise 60 degrees, and a near plane of 16 scaled units; the far plane reaches twice past the scene from the
-///     camera. Cameras face their pivot with the given world up, as <see cref="CameraNavigationState" /> requires, and keep
+///     of view, otherwise 60 degrees, and a near plane of 16 scaled units; the far plane reaches twice past the scene from
+///     the
+///     camera. Cameras face their pivot with the given world up, as <see cref="CameraNavigationState" /> requires, and
+///     keep
 ///     their view direction at least <see cref="PolarMargin" /> radians from either pole so camera input admits them.
 /// </remarks>
 public static class WorldSceneCameraPlan
@@ -94,7 +97,8 @@ public static class WorldSceneCameraPlan
         var reach = Math.Sqrt(CameraMath.Dot(eye - center, eye - center)) + document.Bounds.Radius;
         var far = Math.Max(reach * 2, near * 1024);
         near = Math.Max(near, far / MaximumDepthRatio);
-        return CameraLens.Perspective(document.VerticalFieldOfViewRadians ?? FieldOfViewRadians, (float)near, (float)far);
+        return CameraLens.Perspective(document.VerticalFieldOfViewRadians ?? FieldOfViewRadians, (float)near,
+            (float)far);
     }
 
     /// <summary>Creates the camera a scene opens with.</summary>
@@ -115,7 +119,11 @@ public static class WorldSceneCameraPlan
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(motion);
-        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0) throw new ArgumentOutOfRangeException(nameof(aspectRatio));
+        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(aspectRatio));
+        }
+
         var up = CameraMath.Unit(worldUp.X, worldUp.Y, worldUp.Z, nameof(worldUp));
         var limits = CreateLimits(document, motion);
         Vector3 eye;
@@ -156,7 +164,11 @@ public static class WorldSceneCameraPlan
     {
         ArgumentNullException.ThrowIfNull(document);
         var up = CameraMath.Unit(worldUp.X, worldUp.Y, worldUp.Z, nameof(worldUp));
-        if (document.Coordinates.VerticalAxis is { } vertical && TryFlatten(-vertical, up, out var north)) return north;
+        if (document.Coordinates.VerticalAxis is { } vertical && TryFlatten(-vertical, up, out var north))
+        {
+            return north;
+        }
+
         var axis = Math.Abs(up.Y) < Math.Abs(up.X) ? Vector3.UnitY : Vector3.UnitX;
         return TryFlatten(axis, up, out var front) ? front : Vector3.Normalize(Vector3.Cross(up, Vector3.UnitZ));
     }
@@ -187,14 +199,24 @@ public static class WorldSceneCameraPlan
     public static Vector3 ClampForward(Vector3 forward, Vector3 worldUp, Vector3 fallbackFront, double margin)
     {
         if (!double.IsFinite(margin) || margin <= 0 || margin >= Math.PI / 2)
+        {
             throw new ArgumentOutOfRangeException(nameof(margin));
+        }
+
         var direction = CameraMath.Unit(forward.X, forward.Y, forward.Z, nameof(forward));
         var up = CameraMath.Unit(worldUp.X, worldUp.Y, worldUp.Z, nameof(worldUp));
         var angle = Math.Acos(Math.Clamp(CameraMath.Dot(direction, up), -1, 1));
-        if (angle >= margin && angle <= Math.PI - margin) return direction;
+        if (angle >= margin && angle <= Math.PI - margin)
+        {
+            return direction;
+        }
+
         var clamped = Math.Clamp(angle, margin, Math.PI - margin);
         if (!TryFlatten(direction, up, out var horizontal) && !TryFlatten(fallbackFront, up, out horizontal))
+        {
             throw new ArgumentException("The fallback front must not be parallel to world up.", nameof(fallbackFront));
+        }
+
         return CameraMath.Unit(up.X * Math.Cos(clamped) + horizontal.X * Math.Sin(clamped),
             up.Y * Math.Cos(clamped) + horizontal.Y * Math.Sin(clamped),
             up.Z * Math.Cos(clamped) + horizontal.Z * Math.Sin(clamped), nameof(forward));
@@ -211,8 +233,16 @@ public static class WorldSceneCameraPlan
     /// <exception cref="ArgumentOutOfRangeException">The scale is not positive and finite.</exception>
     public static Bounds3 ResolveElementBounds(WorldSceneInstance instance, float unitScale)
     {
-        if (!instance.IsInitialized) throw new ArgumentException("The instance is uninitialized.", nameof(instance));
-        if (!float.IsFinite(unitScale) || unitScale <= 0) throw new ArgumentOutOfRangeException(nameof(unitScale));
+        if (!instance.IsInitialized)
+        {
+            throw new ArgumentException("The instance is uninitialized.", nameof(instance));
+        }
+
+        if (!float.IsFinite(unitScale) || unitScale <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(unitScale));
+        }
+
         if (instance.LocalBounds is not { } local)
         {
             var origin = instance.Transform.Translation;

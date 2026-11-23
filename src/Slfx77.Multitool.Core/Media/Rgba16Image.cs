@@ -21,7 +21,9 @@ public sealed class Rgba16Image
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         if (checked((long)width * height * 8) != rgba.Length)
+        {
             throw new ArgumentException("The RGBA16 buffer does not match the image dimensions.", nameof(rgba));
+        }
 
         Width = width;
         Height = height;

@@ -72,7 +72,10 @@ public sealed class SequentialResourceOwner<TKey, TResource> : IDisposable, IAsy
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
         ArgumentNullException.ThrowIfNull(key);
-        if (_hasKey && _comparer.Equals(_key!, key)) return _resource!;
+        if (_hasKey && _comparer.Equals(_key!, key))
+        {
+            return _resource!;
+        }
 
         _hasKey = false;
         _key = default;
@@ -89,7 +92,11 @@ public sealed class SequentialResourceOwner<TKey, TResource> : IDisposable, IAsy
     /// <returns>The cached completion, or an already completed task when no resource was opened.</returns>
     private Task Retire()
     {
-        if (_retirement is not null) return _retirement;
+        if (_retirement is not null)
+        {
+            return _retirement;
+        }
+
         IsDisposed = true;
         _hasKey = false;
         _key = default;

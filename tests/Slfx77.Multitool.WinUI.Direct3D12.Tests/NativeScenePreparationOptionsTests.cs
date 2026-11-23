@@ -1,5 +1,6 @@
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
@@ -21,7 +22,7 @@ public sealed class NativeScenePreparationOptionsTests
     {
         Assert.Same(NativeSceneDisplayFiltering.Declared, Options().DisplayFiltering);
         Assert.False(Options().DisplayFiltering.FiltersDistance);
-        var world = new Slfx77.Multitool.WinUI.Direct3D12.Worlds.NativeWorldScenePresenterOptions();
+        var world = new NativeWorldScenePresenterOptions();
         Assert.True(world.FilterDistantTextures);
         Assert.False(world.PointSampledTextures);
         var filtered = new NativeScenePreparationOptions(11, 22, 33)
@@ -34,7 +35,10 @@ public sealed class NativeScenePreparationOptionsTests
             { DisplayFiltering = null! });
     }
 
-    /// <summary>Creates preparation options with independently selectable byte budgets and the shared default normal threshold.</summary>
+    /// <summary>
+    ///     Creates preparation options with independently selectable byte budgets and the shared default normal
+    ///     threshold.
+    /// </summary>
     /// <param name="sampleBytes">Maximum sample storage bytes.</param>
     /// <param name="encodedImageBytes">Maximum bytes for one encoded image.</param>
     /// <param name="pixelBytes">Maximum decoded pixel storage bytes.</param>

@@ -49,12 +49,13 @@ public sealed class SceneGranny2PointImageTests
         Assert.Equal(CompleteCharges, calls);
         Assert.Equal(Bound.Exact(73), refined[3]);
         Assert.Contains(Enumerable.Range(0, 3), axis => refined[axis].Low > original[axis].Low ||
-            refined[axis].High < original[axis].High);
+                                                        refined[axis].High < original[axis].High);
         for (var axis = 0; axis < 3; axis++)
         {
             Assert.True(refined[axis].Low >= original[axis].Low);
             Assert.True(refined[axis].High <= original[axis].High);
         }
+
         var count = 0;
         foreach (var actualPalette in ActualPalettes(pose))
         {
@@ -62,18 +63,31 @@ public sealed class SceneGranny2PointImageTests
                 [actualPalette, Matrix4x4.Identity], token);
             // The output conversion is ideal arithmetic after the stored native point, without another Float32 store.
             double[] expected = [.25 * actual.X, .125 * actual.X + 2d * actual.Y, -.5 * actual.Z];
-            for (var axis = 0; axis < 3; axis++) Assert.InRange(expected[axis], refined[axis].Low, refined[axis].High);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                Assert.InRange(expected[axis], refined[axis].Low, refined[axis].High);
+            }
+
             count++;
         }
+
         Assert.Equal(16, count);
         Assert.Same(originalPalette, pose.SkinMatrices[0]);
         for (var joint = 0; joint < originalLanes.Length; joint++)
+        {
             Assert.Equal(originalLanes[joint], pose.SkinMatrices[0][joint].Components);
+        }
+
         for (var node = 0; node < originalFrames.Length; node++)
+        {
             Assert.Equal(originalFrames[node], pose.NativeFrames[node]?.Lanes);
+        }
     }
 
-    /// <summary>Missing ownership, unsupported weights, tuple caps and insufficient optional work cannot replace prior evidence.</summary>
+    /// <summary>
+    ///     Missing ownership, unsupported weights, tuple caps and insufficient optional work cannot replace prior
+    ///     evidence.
+    /// </summary>
     /// <param name="reason">The independently refused optional-image prerequisite.</param>
     [Theory]
     [InlineData("owner")]
@@ -86,7 +100,7 @@ public sealed class SceneGranny2PointImageTests
         var token = TestContext.Current.CancellationToken;
         var pose = Create(reason == "cap" ? 33 : 2);
         var palette = Prepare(pose, retainOwner: reason != "owner");
-        byte[] bytes = reason == "weights" ? [128, 127, 0, 0] : SourceWeights;
+        var bytes = reason == "weights" ? [128, 127, 0, 0] : SourceWeights;
         var maximumWork = reason switch { "zero-budget" => 0, "small-budget" => 200, _ => 100_000 };
         var original = BroadReference();
         var before = original.ToArray();
@@ -151,14 +165,27 @@ public sealed class SceneGranny2PointImageTests
         var calls = new List<int>();
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() =>
             SceneSkinPositionCertificate.TryRefineGranny2SourcePoint(palette, JointSlots, SourceWeights, Position,
-                original, 1024, work => { calls.Add(work); if (work != 9) throw failure; },
+                original, 1024, work =>
+                {
+                    calls.Add(work);
+                    if (work != 9)
+                    {
+                        throw failure;
+                    }
+                },
                 TestContext.Current.CancellationToken)));
         Assert.Equal(CompleteCharges, calls);
 
         using var during = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         Assert.Equal(during.Token, Assert.Throws<OperationCanceledException>(() =>
             SceneSkinPositionCertificate.TryRefineGranny2SourcePoint(palette, JointSlots, SourceWeights, Position,
-                original, 1024, work => { if (work != 9) during.Cancel(); }, during.Token)).CancellationToken);
+                original, 1024, work =>
+                {
+                    if (work != 9)
+                    {
+                        during.Cancel();
+                    }
+                }, during.Token)).CancellationToken);
         Assert.Equal(before, original);
     }
 
@@ -172,19 +199,29 @@ public sealed class SceneGranny2PointImageTests
         const SceneGranny2Precision precision = SceneGranny2Precision.Pc53;
         const SceneGranny2TransformComponents flags = (SceneGranny2TransformComponents)7;
         var seed = Matrix4x4.CreateTranslation(2, 3, 4);
-        var rotation = SceneGranny2PoseMath.NormalizeAccumulatedRotation(new Quaternion(.2f, .3f, .1f, .9f), precision, token);
-        var parent = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(1, -2, 3), rotation, Matrix4x4.Identity), flags, precision);
-        var leaf = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(-2, 1, .5f), rotation, Matrix4x4.Identity), flags, precision);
+        var rotation =
+            SceneGranny2PoseMath.NormalizeAccumulatedRotation(new Quaternion(.2f, .3f, .1f, .9f), precision, token);
+        var parent = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(1, -2, 3), rotation, Matrix4x4.Identity),
+            flags, precision);
+        var leaf = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(-2, 1, .5f), rotation, Matrix4x4.Identity),
+            flags, precision);
         var unused = Matrix4x4.CreateScale(unusedScale, 1, 1);
-        SceneGranny2FrameBounds?[] frames = [null, Range(parent, quaternionValues), Range(leaf, quaternionValues), null];
+        SceneGranny2FrameBounds?[] frames =
+            [null, Range(parent, quaternionValues), Range(leaf, quaternionValues), null];
         var bind = Matrix4x4.CreateScale(.5f, 2, 1) * Matrix4x4.CreateTranslation(-1, 2, -3);
         var document = new ModelDocument("synthetic", "native point image", [new SceneDefinition("scene", [0, 3])],
-            [new SceneNode("boundary", seed, [1]), new SceneNode("parent", parent, [2]),
-                new SceneNode("joint", leaf), new SceneNode("unused", unused)], [],
+            [
+                new SceneNode("boundary", seed, [1]), new SceneNode("parent", parent, [2]),
+                new SceneNode("joint", leaf), new SceneNode("unused", unused)
+            ], [],
             skins: [new SceneSkin("skin", [2, 3], [bind, Matrix4x4.Identity])]);
-        SceneAffineMatrixEnvelope[] locals = [SceneAffineMatrixEnvelope.FromMatrix(seed),
+        SceneAffineMatrixEnvelope[] locals =
+        [
+            SceneAffineMatrixEnvelope.FromMatrix(seed),
             SceneGranny2TransformBounds.BuildLocalComposite(frames[1]!, token),
-            SceneGranny2TransformBounds.BuildLocalComposite(frames[2]!, token), SceneAffineMatrixEnvelope.FromMatrix(unused)];
+            SceneGranny2TransformBounds.BuildLocalComposite(frames[2]!, token),
+            SceneAffineMatrixEnvelope.FromMatrix(unused)
+        ];
         var worlds = new SceneAffineMatrixEnvelope[4];
         worlds[0] = locals[0];
         worlds[1] = SceneGranny2TransformBounds.ComposeWorld(frames[1]!, worlds[0], token);
@@ -196,7 +233,8 @@ public sealed class SceneGranny2PointImageTests
     }
 
     /// <summary>Prepares actual source ownership against independent identity destination worlds in the same output context.</summary>
-    /// <param name="pose">Original completed native enclosure.</param><param name="output">Optional ideal output conversion.</param>
+    /// <param name="pose">Original completed native enclosure.</param>
+    /// <param name="output">Optional ideal output conversion.</param>
     /// <param name="retainOwner">Selects typed ownership or the existing matrix-only compatibility overload.</param>
     /// <returns>A palette with unchanged source ranges and destination inverse binds.</returns>
     private static SceneSkinPositionPalette Prepare(SceneSourcePoseEnclosure pose,
@@ -216,23 +254,28 @@ public sealed class SceneGranny2PointImageTests
 
     /// <summary>Provides broad existing point evidence and an extra sentinel lane for atomic-write assertions.</summary>
     /// <returns>Three enclosing axes followed by a lane outside the point output.</returns>
-    private static Bound[] BroadReference() =>
-        [Bound.FromBounds(-1e6, 1e6), Bound.FromBounds(-1e6, 1e6), Bound.FromBounds(-1e6, 1e6), Bound.Exact(73)];
+    private static Bound[] BroadReference()
+    {
+        return [Bound.FromBounds(-1e6, 1e6), Bound.FromBounds(-1e6, 1e6), Bound.FromBounds(-1e6, 1e6), Bound.Exact(73)];
+    }
 
     /// <summary>Retains the whole two-value translation domain and requested stored rotation lattice.</summary>
-    /// <param name="frame">Final native frame.</param><param name="quaternionValues">Stored rotation-x count.</param>
+    /// <param name="frame">Final native frame.</param>
+    /// <param name="quaternionValues">Stored rotation-x count.</param>
     /// <returns>Final frame bounds before any matrix composition.</returns>
     private static SceneGranny2FrameBounds Range(SceneGranny2Frame frame, int quaternionValues)
     {
         var lanes = SceneGranny2FrameBounds.FromFrame(frame, TestContext.Current.CancellationToken).Lanes.ToArray();
         lanes[0] = Bound.FromBounds(frame.Transform.Translation.X, MathF.BitIncrement(frame.Transform.Translation.X));
         var bits = BitConverter.SingleToInt32Bits(frame.Transform.Rotation.X);
-        lanes[3] = Bound.FromBounds(frame.Transform.Rotation.X, BitConverter.Int32BitsToSingle(bits + quaternionValues - 1));
+        lanes[3] = Bound.FromBounds(frame.Transform.Rotation.X,
+            BitConverter.Int32BitsToSingle(bits + quaternionValues - 1));
         return new SceneGranny2FrameBounds(lanes, frame.Components, frame.Precision);
     }
 
     /// <summary>Executes all sixteen admitted source tuples without combining matrix components from different executions.</summary>
-    /// <param name="pose">Two-node native fixture.</param><returns>Actual stored skin palettes.</returns>
+    /// <param name="pose">Two-node native fixture.</param>
+    /// <returns>Actual stored skin palettes.</returns>
     private static IEnumerable<Matrix4x4> ActualPalettes(SceneSourcePoseEnclosure pose)
     {
         var token = TestContext.Current.CancellationToken;
@@ -246,14 +289,25 @@ public sealed class SceneGranny2PointImageTests
     }
 
     /// <summary>Selects one final stored frame tuple with the original native flags and precision.</summary>
-    /// <param name="range">Final frame ranges.</param><param name="highTranslation">Selects the second translation.</param>
-    /// <param name="highRotation">Selects the second rotation.</param><returns>Independently executed frame input.</returns>
+    /// <param name="range">Final frame ranges.</param>
+    /// <param name="highTranslation">Selects the second translation.</param>
+    /// <param name="highRotation">Selects the second rotation.</param>
+    /// <returns>Independently executed frame input.</returns>
     private static SceneGranny2Frame Frame(SceneGranny2FrameBounds range, bool highTranslation, bool highRotation)
     {
         var values = range.Lanes.Select(lane => (float)lane.Low).ToArray();
-        if (highTranslation) values[0] = (float)range.Lanes[0].High;
-        if (highRotation) values[3] = (float)range.Lanes[3].High;
+        if (highTranslation)
+        {
+            values[0] = (float)range.Lanes[0].High;
+        }
+
+        if (highRotation)
+        {
+            values[3] = (float)range.Lanes[3].High;
+        }
+
         return new SceneGranny2Frame(new SceneGrannySrt(new Vector3(values[0], values[1], values[2]),
-            new Quaternion(values[3], values[4], values[5], values[6]), Matrix4x4.Identity), range.Components, range.Precision);
+                new Quaternion(values[3], values[4], values[5], values[6]), Matrix4x4.Identity), range.Components,
+            range.Precision);
     }
 }

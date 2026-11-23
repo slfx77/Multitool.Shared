@@ -27,7 +27,8 @@ public sealed class SceneHierarchyFloatCopyTests
         var parent = SceneHierarchyArithmetic.Identity();
         var unitReference = sign * (1 + Math.ScaleB(1d, -28));
         var unit = new Scalar(Bound.Exact(unitReference), Bound.Exact(0), Bound.Exact(0), Math.ScaleB(1d, -27));
-        var variable = new Scalar(Bound.FromBounds(1.25, 1.75), Bound.Exact(.5), Bound.Exact(-.25), Math.ScaleB(1d, -22));
+        var variable = new Scalar(Bound.FromBounds(1.25, 1.75), Bound.Exact(.5), Bound.Exact(-.25),
+            Math.ScaleB(1d, -22));
         local[0] = unitOnLeft ? unit : variable;
         parent[0] = unitOnLeft ? variable : unit;
         local[1] = Scalar.Constant(Math.ScaleB(1d, -16));
@@ -49,8 +50,16 @@ public sealed class SceneHierarchyFloatCopyTests
             for (var direction = -1; direction <= 1; direction++)
             {
                 var actualVariable = idealVariable;
-                if (direction < 0) actualVariable = MathF.BitDecrement(MathF.BitDecrement(actualVariable));
-                if (direction > 0) actualVariable = MathF.BitIncrement(MathF.BitIncrement(actualVariable));
+                if (direction < 0)
+                {
+                    actualVariable = MathF.BitDecrement(MathF.BitDecrement(actualVariable));
+                }
+
+                if (direction > 0)
+                {
+                    actualVariable = MathF.BitIncrement(MathF.BitIncrement(actualVariable));
+                }
+
                 float[] left = [unitOnLeft ? sign : actualVariable, MathF.ScaleB(1, -16), MathF.ScaleB(1, -16), 0];
                 float[] right = [unitOnLeft ? actualVariable : sign, MathF.ScaleB(1, -16), -MathF.ScaleB(1, -17), 0];
                 var expected = sign * actualVariable;
@@ -78,14 +87,20 @@ public sealed class SceneHierarchyFloatCopyTests
         CheckOrders([1, float.Epsilon, (float)MinimumNormal, 0], [-1.5f, .5f, MathF.ScaleB(1, -24), 0], -1.5f);
     }
 
-    /// <summary>Repeated near-identity references retain their small ideal discrepancy without inventing a fresh full-ULP error.</summary>
+    /// <summary>
+    ///     Repeated near-identity references retain their small ideal discrepancy without inventing a fresh full-ULP
+    ///     error.
+    /// </summary>
     [Fact]
     public void NearIdentityChainRetainsReferenceDriftAndActualUnchangedMatrix()
     {
         var local = SceneHierarchyArithmetic.Identity();
         var deviation = Math.ScaleB(1d, -40);
         for (var lane = 0; lane < 3; lane++)
+        {
             local[lane * 5] = new Scalar(Bound.Exact(1 + deviation), Bound.Exact(0), Bound.Exact(0), 2 * deviation);
+        }
+
         var actual = Matrix4x4.CreateScale(1.5f, 1.25f, .75f) * Matrix4x4.CreateTranslation(3, -2, .5f);
         var world = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(actual));
         for (var step = 0; step < 32; step++)
@@ -96,6 +111,7 @@ public sealed class SceneHierarchyFloatCopyTests
             Assert.InRange(actual.M22, world[5].LowInclusive, world[5].HighInclusive);
             Assert.InRange(actual.M33, world[10].LowInclusive, world[10].HighInclusive);
         }
+
         Assert.True(world[0].Value.Low > actual.M11);
         Assert.InRange(world[0].Error, double.Epsilon, 1e-8);
     }
@@ -135,7 +151,10 @@ public sealed class SceneHierarchyFloatCopyTests
             _ => Scalar.Constant(1.5)
         };
         if (scenario == 3)
+        {
             local[0] = new Scalar(Bound.FromBounds(1, MathF.BitIncrement(1)), Bound.Exact(0), Bound.Exact(0), 0);
+        }
+
         Assert.False(SceneHierarchyFloatCopy.TryEnclose(local, parent, 0, 0,
             SceneHierarchyArithmetic.ExactProduct(local, parent)[0], out _));
         Assert.True(SceneHierarchyArithmetic.FloatProduct(local, parent)[0].IsFinite);
@@ -169,10 +188,18 @@ public sealed class SceneHierarchyFloatCopyTests
             {
                 for (var b = 0; b < 4; b++)
                 {
-                    if (b == a) continue;
+                    if (b == a)
+                    {
+                        continue;
+                    }
+
                     for (var c = 0; c < 4; c++)
                     {
-                        if (c == a || c == b) continue;
+                        if (c == a || c == b)
+                        {
+                            continue;
+                        }
+
                         var d = 6 - a - b - c;
                         var pa = Flush(Flush(left[a], daz) * Flush(right[a], daz), ftz);
                         var pb = Flush(Flush(left[b], daz) * Flush(right[b], daz), ftz);
@@ -195,22 +222,34 @@ public sealed class SceneHierarchyFloatCopyTests
     }
 
     /// <summary>Executes one actual binary32 sum with the chosen independent input/output denormal policy.</summary>
-    /// <param name="first">The first stored operand.</param><param name="second">The second stored operand.</param>
-    /// <param name="daz">Whether subnormal inputs become zero.</param><param name="ftz">Whether subnormal outputs become zero.</param>
+    /// <param name="first">The first stored operand.</param>
+    /// <param name="second">The second stored operand.</param>
+    /// <param name="daz">Whether subnormal inputs become zero.</param>
+    /// <param name="ftz">Whether subnormal outputs become zero.</param>
     /// <returns>The actual stored binary32 sum.</returns>
-    private static float Add(float first, float second, bool daz, bool ftz) => Flush(Flush(first, daz) + Flush(second, daz), ftz);
+    private static float Add(float first, float second, bool daz, bool ftz)
+    {
+        return Flush(Flush(first, daz) + Flush(second, daz), ftz);
+    }
 
     /// <summary>Executes one correctly rounded fused multiply-add with explicit denormal handling.</summary>
-    /// <param name="first">The first product operand.</param><param name="second">The second product operand.</param>
+    /// <param name="first">The first product operand.</param>
+    /// <param name="second">The second product operand.</param>
     /// <param name="third">The independently stored addend.</param>
-    /// <param name="daz">Whether subnormal inputs become zero.</param><param name="ftz">Whether subnormal outputs become zero.</param>
+    /// <param name="daz">Whether subnormal inputs become zero.</param>
+    /// <param name="ftz">Whether subnormal outputs become zero.</param>
     /// <returns>The fused stored binary32 value.</returns>
-    private static float Fused(float first, float second, float third, bool daz, bool ftz) =>
-        Flush(MathF.FusedMultiplyAdd(Flush(first, daz), Flush(second, daz), Flush(third, daz)), ftz);
+    private static float Fused(float first, float second, float third, bool daz, bool ftz)
+    {
+        return Flush(MathF.FusedMultiplyAdd(Flush(first, daz), Flush(second, daz), Flush(third, daz)), ftz);
+    }
 
     /// <summary>Models a numerical denormal flush without changing the test process's floating-point mode.</summary>
     /// <param name="value">The stored binary32 input or result.</param>
     /// <param name="enabled">Whether this boundary flushes subnormal numbers.</param>
     /// <returns>The unchanged normal value, or numeric zero for a flushed subnormal.</returns>
-    private static float Flush(float value, bool enabled) => enabled && Math.Abs(value) < MinimumNormal ? 0 : value;
+    private static float Flush(float value, bool enabled)
+    {
+        return enabled && Math.Abs(value) < MinimumNormal ? 0 : value;
+    }
 }

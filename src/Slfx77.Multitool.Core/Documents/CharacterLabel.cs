@@ -18,11 +18,26 @@ public static class CharacterLabel
     public static DocumentText Select(string? displayName = null, string? editorId = null,
         string? nativeId = null, ulong? dumpOffset = null)
     {
-        if (!string.IsNullOrWhiteSpace(displayName)) return DocumentText.Raw(displayName);
-        if (!string.IsNullOrWhiteSpace(editorId)) return DocumentText.Raw(editorId);
-        if (!string.IsNullOrWhiteSpace(nativeId)) return DocumentText.Raw(nativeId);
+        if (!string.IsNullOrWhiteSpace(displayName))
+        {
+            return DocumentText.Raw(displayName);
+        }
+
+        if (!string.IsNullOrWhiteSpace(editorId))
+        {
+            return DocumentText.Raw(editorId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(nativeId))
+        {
+            return DocumentText.Raw(nativeId);
+        }
+
         if (dumpOffset is { } offset)
+        {
             return DocumentText.Raw("0x" + offset.ToString("X", CultureInfo.InvariantCulture));
+        }
+
         return DocumentText.Resource("Characters.Unnamed");
     }
 }

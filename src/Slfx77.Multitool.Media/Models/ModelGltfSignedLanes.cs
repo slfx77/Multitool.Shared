@@ -82,7 +82,10 @@ internal static class ModelGltfSignedLanes
             var weight = skin.Weights[offset + slot];
             var joint = skin.JointIndices[offset + slot];
             valid &= float.IsFinite(weight) && joint >= 0 && (weight <= 0 || positiveJoints.Add(joint));
-            if (weight > 0) positiveSum += weight;
+            if (weight > 0)
+            {
+                positiveSum += weight;
+            }
             else if (weight < 0)
             {
                 signed = true;
@@ -95,8 +98,12 @@ internal static class ModelGltfSignedLanes
         if (valid && signed)
         {
             for (var slot = 0; slot < stride; slot++)
+            {
                 if (skin.Weights[offset + slot] < 0 && positiveJoints.Contains(skin.JointIndices[offset + slot]))
+                {
                     valid = false;
+                }
+            }
         }
 
         valid &= double.IsFinite(sum) && (signed ? positiveSum > 0 : sum > 0);
@@ -120,7 +127,11 @@ internal static class ModelGltfSignedLanes
     /// <returns>The writer's Float32 value; unchanged unit sums retain their exact original value.</returns>
     internal static float WrittenWeight(float weight, bool signed, double sum, double positiveSum)
     {
-        if (signed) return Lowered(weight, positiveSum);
+        if (signed)
+        {
+            return Lowered(weight, positiveSum);
+        }
+
         return sum.Equals(1d) ? weight : (float)(weight / sum);
     }
 
@@ -158,41 +169,69 @@ internal static class ModelGltfSignedLanes
         ArgumentNullException.ThrowIfNull(merged);
         var stride = skin.InfluencesPerVertex;
         if (merged.Length < stride)
+        {
             throw new ArgumentException("The merge buffer is shorter than one vertex's lanes.", nameof(merged));
+        }
+
         roundingError = 0;
         var offset = vertex * stride;
         double sum = 0;
         for (var slot = 0; slot < stride; slot++)
         {
             var weight = skin.Weights[offset + slot];
-            if (!float.IsFinite(weight) || weight < 0 || skin.JointIndices[offset + slot] < 0) return false;
+            if (!float.IsFinite(weight) || weight < 0 || skin.JointIndices[offset + slot] < 0)
+            {
+                return false;
+            }
+
             merged[slot] = weight;
             sum += weight;
         }
 
-        if (!double.IsFinite(sum) || sum <= 0) return false;
+        if (!double.IsFinite(sum) || sum <= 0)
+        {
+            return false;
+        }
+
         var duplicated = false;
         for (var slot = 0; slot < stride; slot++)
         {
-            if (merged[slot] <= 0) continue;
+            if (merged[slot] <= 0)
+            {
+                continue;
+            }
+
             var joint = skin.JointIndices[offset + slot];
             for (var later = slot + 1; later < stride; later++)
             {
-                if (skin.JointIndices[offset + later] != joint || merged[later] <= 0) continue;
+                if (skin.JointIndices[offset + later] != joint || merged[later] <= 0)
+                {
+                    continue;
+                }
+
                 merged[slot] += merged[later];
                 merged[later] = 0;
                 duplicated = true;
             }
         }
 
-        if (!duplicated) return false;
+        if (!duplicated)
+        {
+            return false;
+        }
+
         for (var slot = 0; slot < stride; slot++)
         {
             var normalized = sum.Equals(1d) ? merged[slot] : merged[slot] / sum;
             var rounded = MergedWeight(merged[slot], sum);
-            if (!float.IsFinite(rounded)) return false;
+            if (!float.IsFinite(rounded))
+            {
+                return false;
+            }
+
             roundingError = Math.Max(roundingError, Math.Abs(rounded - normalized));
         }
+
         return true;
     }
 
@@ -227,13 +266,21 @@ internal static class ModelGltfSignedLanes
                 token.ThrowIfCancellationRequested();
                 var primitive = source.Meshes[meshIndex].Primitives[primitiveIndex];
                 if (primitive.SkinInfluences is not { } skin || skin.InfluencesPerVertex <= 0 ||
-                    (long)skin.InfluencesPerVertex * primitive.Vertices.Count != skin.Weights.Count) continue;
+                    (long)skin.InfluencesPerVertex * primitive.Vertices.Count != skin.Weights.Count)
+                {
+                    continue;
+                }
+
                 float[]? lowered = null;
                 var vertices = new List<int>();
                 for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
                 {
                     var (valid, signed, _, positiveSum, _) = Classify(skin, vertex, scratch);
-                    if (!valid || !signed) continue;
+                    if (!valid || !signed)
+                    {
+                        continue;
+                    }
+
                     lowered ??= skin.Weights.ToArray();
                     for (var slot = 0; slot < skin.InfluencesPerVertex; slot++)
                     {
@@ -244,7 +291,11 @@ internal static class ModelGltfSignedLanes
                     vertices.Add(vertex);
                 }
 
-                if (lowered is null) continue;
+                if (lowered is null)
+                {
+                    continue;
+                }
+
                 keys.Add((meshIndex, primitiveIndex));
                 replacements.Add(new SceneSkinLaneReplacement(meshIndex, primitiveIndex,
                     new SceneSkinInfluences(skin.InfluencesPerVertex, skin.JointIndices, lowered), vertices, false));
@@ -252,7 +303,11 @@ internal static class ModelGltfSignedLanes
         }
 
         var result = new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
-        if (replacements.Count == 0) return result;
+        if (replacements.Count == 0)
+        {
+            return result;
+        }
+
         var poses = Poses(source, token);
         var drawn = DefaultSceneDraws(source, draw, token);
         var evidence = poses is null
@@ -260,7 +315,11 @@ internal static class ModelGltfSignedLanes
                 $"the clips need more than {MaximumPoses} measured poses")), keys.Count).ToArray()
             : SceneSkinLaneDisplacement.Measure(source, replacements, poses, MaximumWork,
                 (node, primitive) => drawn.Contains((node, primitive)), token);
-        for (var index = 0; index < keys.Count; index++) result.Add(keys[index], evidence[index]);
+        for (var index = 0; index < keys.Count; index++)
+        {
+            result.Add(keys[index], evidence[index]);
+        }
+
         return result;
     }
 
@@ -289,12 +348,20 @@ internal static class ModelGltfSignedLanes
         ArgumentNullException.ThrowIfNull(draw);
         var drawn = new HashSet<(int Node, int Primitive)>();
         var layers = draw.Layers;
-        if ((uint)source.DefaultSceneIndex >= (uint)layers.Scenes.Count) return drawn;
+        if ((uint)source.DefaultSceneIndex >= (uint)layers.Scenes.Count)
+        {
+            return drawn;
+        }
+
         var reached = new bool[source.Nodes.Count];
         var queue = new Queue<int>();
         foreach (var root in layers.Scenes[source.DefaultSceneIndex].RootNodeIndices)
         {
-            if ((uint)root >= (uint)reached.Length || reached[root]) continue;
+            if ((uint)root >= (uint)reached.Length || reached[root])
+            {
+                continue;
+            }
+
             reached[root] = true;
             queue.Enqueue(root);
         }
@@ -303,11 +370,20 @@ internal static class ModelGltfSignedLanes
         {
             token.ThrowIfCancellationRequested();
             if (draw.NodeMeshIndices[node] is not null && source.Nodes[node].MeshIndex is { } mesh)
+            {
                 foreach (var primitive in draw.KeptPrimitiveIndices[mesh])
+                {
                     drawn.Add((node, primitive));
+                }
+            }
+
             foreach (var child in layers.Nodes[node].Children)
             {
-                if ((uint)child >= (uint)reached.Length || reached[child]) continue;
+                if ((uint)child >= (uint)reached.Length || reached[child])
+                {
+                    continue;
+                }
+
                 reached[child] = true;
                 queue.Enqueue(child);
             }
@@ -328,16 +404,44 @@ internal static class ModelGltfSignedLanes
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[clipIndex];
             var window = clip.DurationSeconds ?? SceneClockConversion.PlaybackWindow(clip, token).Seconds;
-            if (!double.IsFinite(window) || window < 0 || window > float.MaxValue) continue;
+            if (!double.IsFinite(window) || window < 0 || window > float.MaxValue)
+            {
+                continue;
+            }
+
             var duration = (float)window;
             var samples = (long)Math.Floor(duration * (double)SamplesPerSecond);
-            if (poses.Count + samples + 1 > MaximumPoses) return null;
+            if (poses.Count + samples + 1 > MaximumPoses)
+            {
+                return null;
+            }
+
             var times = new SortedSet<float> { duration };
-            for (var sample = 0; sample <= samples; sample++) times.Add((float)sample / SamplesPerSecond);
-            foreach (var track in clip.TransformTracks) AddKeys(times, track.Times, duration);
-            foreach (var track in clip.MatrixTracks) AddKeys(times, track.Times, duration);
-            foreach (var track in clip.MorphTracks) AddKeys(times, track.Times, duration);
-            foreach (var track in clip.MorphTargetTracks) AddKeys(times, track.Weight.Times, duration);
+            for (var sample = 0; sample <= samples; sample++)
+            {
+                times.Add((float)sample / SamplesPerSecond);
+            }
+
+            foreach (var track in clip.TransformTracks)
+            {
+                AddKeys(times, track.Times, duration);
+            }
+
+            foreach (var track in clip.MatrixTracks)
+            {
+                AddKeys(times, track.Times, duration);
+            }
+
+            foreach (var track in clip.MorphTracks)
+            {
+                AddKeys(times, track.Times, duration);
+            }
+
+            foreach (var track in clip.MorphTargetTracks)
+            {
+                AddKeys(times, track.Weight.Times, duration);
+            }
+
             foreach (var track in clip.EulerRotationTracks)
             {
                 AddKeys(times, track.X.Times, duration);
@@ -345,8 +449,15 @@ internal static class ModelGltfSignedLanes
                 AddKeys(times, track.Z.Times, duration);
             }
 
-            if (poses.Count + times.Count > MaximumPoses) return null;
-            foreach (var time in times) poses.Add(new SceneSkinPoseSample(clipIndex, time));
+            if (poses.Count + times.Count > MaximumPoses)
+            {
+                return null;
+            }
+
+            foreach (var time in times)
+            {
+                poses.Add(new SceneSkinPoseSample(clipIndex, time));
+            }
         }
 
         return poses;
@@ -356,7 +467,11 @@ internal static class ModelGltfSignedLanes
     private static void AddKeys(SortedSet<float> times, IReadOnlyList<float> keys, float duration)
     {
         foreach (var time in keys)
+        {
             if (float.IsFinite(time) && time >= 0 && time <= duration)
+            {
                 times.Add(time);
+            }
+        }
     }
 }

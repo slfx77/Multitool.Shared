@@ -29,7 +29,11 @@ internal static class SceneMaterialSummaryLayers
         for (var index = 0; index < source.Layers.Count; index++)
         {
             var layer = source.Layers[index];
-            if (layer.Role != role) continue;
+            if (layer.Role != role)
+            {
+                continue;
+            }
+
             if (selected is not null)
             {
                 issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
@@ -41,37 +45,66 @@ internal static class SceneMaterialSummaryLayers
             selectedIndex = index;
         }
 
-        if (selected is null) return (null, factor);
+        if (selected is null)
+        {
+            return (null, factor);
+        }
+
         // The summary's layer loop reports these layers; no ordinary binding reproduces a generator, factor or clamp.
         if (selected.CoordinateGenerator is not null || selected.VertexFactor is not null || selected.ClampSample)
+        {
             return (null, factor);
+        }
+
         var projected = factor;
         for (var channel = 0; channel < 4; channel++)
         {
-            if ((channels & (1 << channel)) == 0) continue;
+            if ((channels & (1 << channel)) == 0)
+            {
+                continue;
+            }
+
             if (!SceneTextureLayerProjection.IsIdentitySwizzle(selected.Swizzle, channel))
+            {
                 return Unavailable(selectedIndex, factor, issues,
                     "Channel selection requires an explicitly derived texture or a richer material binding.");
+            }
+
             var equation = channel == 3 ? selected.AlphaOp : selected.ColorOp;
             if (!SceneTextureLayerProjection.TrySourceParticipation(equation, channel, out var usesSource))
+            {
                 return Unavailable(selectedIndex, factor, issues,
                     "This layer equation is not a single sampled-channel multiplication.");
+            }
+
             var accumulator = usesSource ? Component(factor, channel) : 1;
             var beforeScale = accumulator * Component(selected.Constant, channel);
             if (equation.Clamp && (beforeScale < 0 || beforeScale > 1))
+            {
                 return Unavailable(selectedIndex, factor, issues,
                     "Intermediate clamping changes the sampled-channel response and requires layer lowering.");
+            }
+
             var value = beforeScale * Component(selected.ResultScale, channel);
             if (selected.ClampResult && (value < 0 || value > 1))
+            {
                 return Unavailable(selectedIndex, factor, issues,
                     "Final clamping changes the sampled-channel response and requires layer lowering.");
+            }
+
             var rounded = (float)value;
             if (!double.IsFinite(value) || !float.IsFinite(rounded))
+            {
                 return Unavailable(selectedIndex, factor, issues,
                     "The layer multiplier exceeds the finite portable scalar domain.");
+            }
+
             if (!allowTint && rounded != 1)
+            {
                 return Unavailable(selectedIndex, factor, issues,
                     "This data-map role cannot fold encoded-channel tint into its existing material control.");
+            }
+
             projected = SetComponent(projected, channel, rounded);
         }
 

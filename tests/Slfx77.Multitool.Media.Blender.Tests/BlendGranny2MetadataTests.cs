@@ -14,8 +14,12 @@ public sealed class BlendGranny2MetadataTests
     private static readonly float[] PointTime = [0];
     private static readonly float[] RotationTimes = [NegativeZero, 1];
     private static readonly float[] ScaleTimes = [NegativeZero, .5f, 1];
+
     private static readonly string[] Granny1Properties =
-        ["version", "policy", "matrixConvention", "scalarEncoding", "bindFrameBits", "translation", "rotation", "scaleRows"];
+    [
+        "version", "policy", "matrixConvention", "scalarEncoding", "bindFrameBits", "translation", "rotation",
+        "scaleRows"
+    ];
 
     /// <summary>Every raw source bit and independent precision/sign policy survives beside exact nested clock declarations.</summary>
     /// <param name="binding">The original binding arithmetic precision.</param>
@@ -33,14 +37,16 @@ public sealed class BlendGranny2MetadataTests
         var source = RichSource(binding, sampling, mode, token);
         var controls = source.Rotation!.ControlPoints.Select(BitConverter.SingleToInt32Bits).ToArray();
         var originalBind = FrameBits(source.BindFrame);
-        var outer = new SceneAnimationClock(NegativeZero, MathF.BitIncrement(.25f), NegativeZero, 1, SceneAnimationCycle.Reverse);
+        var outer = new SceneAnimationClock(NegativeZero, MathF.BitIncrement(.25f), NegativeZero, 1,
+            SceneAnimationCycle.Reverse);
         var inner = new SceneAnimationClock(-1, NegativeZero, -2, 0, SceneAnimationCycle.Loop);
         var track = new SceneMatrixTrack(3, source, inner,
             new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored, "raw evidence\r\nΩ"));
         var ordinary = new SceneMatrixTrack(1, PointTime, [Matrix4x4.Identity], SceneMatrixInterpolation.LinearClamped,
-            curveDurationSeconds: NegativeZero);
+            NegativeZero);
         var clip = new SceneAnimation("same name", [], matrixTracks: [ordinary, track], durationSeconds: NegativeZero,
-            clock: outer, sourcePolicy: new SceneAnimationSourcePolicy(NegativeZero, provenance: SceneValueProvenance.Authored),
+            clock: outer,
+            sourcePolicy: new SceneAnimationSourcePolicy(NegativeZero, provenance: SceneValueProvenance.Authored),
             events: [new SceneAnimationEvent(NegativeZero, "original event\r\nΩ")]);
 
         using var json = JsonDocument.Parse(BlendAnimationMetadata.Create(clip, token));
@@ -64,7 +70,8 @@ public sealed class BlendGranny2MetadataTests
         Assert.Equal("Granny2Srt", channel.GetProperty("interpolation").GetString());
         AssertClock(inner, channel.GetProperty("clock"));
         Assert.Equal(7, channel.GetProperty("sourcePolicy").GetProperty("priority").GetInt32());
-        Assert.Equal(track.SourcePolicy!.Evidence, channel.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
+        Assert.Equal(track.SourcePolicy!.Evidence,
+            channel.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
         var encoded = channel.GetProperty("granny2Srt");
         Assert.Equal(1, encoded.GetProperty("version").GetInt32());
         Assert.Equal("GRANNY2_2_4_0_10_NONCYCLING_UNIT_WEIGHT", encoded.GetProperty("policy").GetString());
@@ -76,13 +83,19 @@ public sealed class BlendGranny2MetadataTests
         Assert.Equal(sampling.ToString(), encoded.GetProperty("samplingPrecision").GetString());
         Assert.Equal(mode, source.QuaternionMode);
         Assert.Equal(mode.ToString(), encoded.GetProperty("quaternionMode").GetString());
-        Assert.Equal("NativeNearUnitPolynomialOrReciprocalSquareRoot", encoded.GetProperty("quaternionNormalization").GetString());
-        Assert.Equal(originalBind, encoded.GetProperty("bindFrameBits").EnumerateArray().Select(static value => value.GetInt32()));
+        Assert.Equal("NativeNearUnitPolynomialOrReciprocalSquareRoot",
+            encoded.GetProperty("quaternionNormalization").GetString());
+        Assert.Equal(originalBind,
+            encoded.GetProperty("bindFrameBits").EnumerateArray().Select(static value => value.GetInt32()));
         AssertNumeric(source.Translation, encoded.GetProperty("translation"));
         AssertNumeric(source.Rotation, encoded.GetProperty("rotation"));
         var rows = encoded.GetProperty("scaleRows");
         Assert.Equal(3, rows.GetArrayLength());
-        for (var row = 0; row < 3; row++) AssertNumeric(source.ScaleRows[row], rows[row]);
+        for (var row = 0; row < 3; row++)
+        {
+            AssertNumeric(source.ScaleRows[row], rows[row]);
+        }
+
         Assert.Same(source, clip.MatrixTracks[1].Granny2Srt);
         Assert.Same(track, clip.MatrixTracks[1]);
         Assert.Same(inner, track.Clock);
@@ -103,9 +116,11 @@ public sealed class BlendGranny2MetadataTests
     {
         var token = TestContext.Current.CancellationToken;
         var translation = components == SceneGranny2TransformComponents.Translation
-            ? new SceneGrannyCurve(0, 3, [NegativeZero], [NegativeZero, 0, 0], NegativeZero) : null;
+            ? new SceneGrannyCurve(0, 3, [NegativeZero], [NegativeZero, 0, 0], NegativeZero)
+            : null;
         var rotation = components == SceneGranny2TransformComponents.Rotation
-            ? new SceneGrannyCurve(0, 4, [NegativeZero], [NegativeZero, 0, 0, 1], NegativeZero) : null;
+            ? new SceneGrannyCurve(0, 4, [NegativeZero], [NegativeZero, 0, 0, 1], NegativeZero)
+            : null;
         var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, translation, rotation, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var clip = Clip(source);
@@ -123,7 +138,10 @@ public sealed class BlendGranny2MetadataTests
         Assert.Empty(encoded.GetProperty("scaleRows").EnumerateArray());
     }
 
-    /// <summary>Even controls with an undefined native quaternion remain preservable because metadata never evaluates playback.</summary>
+    /// <summary>
+    ///     Even controls with an undefined native quaternion remain preservable because metadata never evaluates
+    ///     playback.
+    /// </summary>
     [Fact]
     public void UnsampleableQuaternionIsRetainedWithoutNormalizationOrSampling()
     {
@@ -133,11 +151,15 @@ public sealed class BlendGranny2MetadataTests
             SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53, token);
         Assert.Throws<ArithmeticException>(() => source.SampleFrame(0, token));
         using var json = JsonDocument.Parse(BlendAnimationMetadata.Create(Clip(source), token));
-        AssertNumeric(rotation, json.RootElement.GetProperty("channels")[0].GetProperty("granny2Srt").GetProperty("rotation"));
+        AssertNumeric(rotation,
+            json.RootElement.GetProperty("channels")[0].GetProperty("granny2Srt").GetProperty("rotation"));
         Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(source.Rotation!.ControlPoints[0]));
     }
 
-    /// <summary>The established Granny 1 object retains its exact fields and encoding beside a separately named Granny 2 object.</summary>
+    /// <summary>
+    ///     The established Granny 1 object retains its exact fields and encoding beside a separately named Granny 2
+    ///     object.
+    /// </summary>
     [Fact]
     public void Granny1SerializationRemainsSeparateAndUnchanged()
     {
@@ -154,7 +176,8 @@ public sealed class BlendGranny2MetadataTests
         Assert.Equal(Granny1Properties, original.EnumerateObject().Select(static property => property.Name));
         Assert.Equal(1, original.GetProperty("version").GetInt32());
         Assert.Equal("GRANNY1_1_2B_PC53_DEFAULT", original.GetProperty("policy").GetString());
-        Assert.Equal(FrameBits(first.BindFrame), original.GetProperty("bindFrameBits").EnumerateArray().Select(static value => value.GetInt32()));
+        Assert.Equal(FrameBits(first.BindFrame),
+            original.GetProperty("bindFrameBits").EnumerateArray().Select(static value => value.GetInt32()));
         AssertNumeric(first.Translation, original.GetProperty("translation"));
         Assert.Equal(JsonValueKind.Null, original.GetProperty("rotation").ValueKind);
         Assert.Empty(original.GetProperty("scaleRows").EnumerateArray());
@@ -180,7 +203,8 @@ public sealed class BlendGranny2MetadataTests
             BlendAnimationMetadata.Create(new SceneAnimation("empty", []), canceled.Token)).CancellationToken);
         var malformed = new SceneAnimation("\ud800", [], matrixTracks: [new SceneMatrixTrack(0, source)]);
         Assert.Throws<NotSupportedException>(() => BlendAnimationMetadata.Create(malformed, token));
-        var tooMuchText = new SceneAnimation(new string('x', 700_000), [], matrixTracks: [new SceneMatrixTrack(0, source)]);
+        var tooMuchText =
+            new SceneAnimation(new string('x', 700_000), [], matrixTracks: [new SceneMatrixTrack(0, source)]);
         Assert.Throws<NotSupportedException>(() => BlendAnimationMetadata.Create(tooMuchText, token));
 
         const int count = 160_000;
@@ -189,14 +213,18 @@ public sealed class BlendGranny2MetadataTests
         var largeSource = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, large, null, null,
             SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53, token);
         string? incomplete = null;
-        Assert.Throws<NotSupportedException>(() => incomplete = BlendAnimationMetadata.Create(Clip(largeSource), token));
+        Assert.Throws<NotSupportedException>(() =>
+            incomplete = BlendAnimationMetadata.Create(Clip(largeSource), token));
         Assert.Null(incomplete);
         Assert.Equal(count, largeSource.Translation!.ControlPointCount);
         Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(largeSource.Translation.ControlPoints[^1]));
         Assert.Equal(expected, BlendAnimationMetadata.Create(small, token));
     }
 
-    /// <summary>Builds distinct degree, selector, signed-zero, nonunit quaternion and shear declarations without sampling them.</summary>
+    /// <summary>
+    ///     Builds distinct degree, selector, signed-zero, nonunit quaternion and shear declarations without sampling
+    ///     them.
+    /// </summary>
     private static SceneGranny2SrtCurve RichSource(SceneGranny2Precision binding, SceneGranny2Precision sampling,
         SceneGranny2QuaternionMode mode, CancellationToken token)
     {
@@ -220,8 +248,10 @@ public sealed class BlendGranny2MetadataTests
     }
 
     /// <summary>Creates a metadata-only caller around a raw source, without authoring clocks or a clip duration.</summary>
-    private static SceneAnimation Clip(SceneGranny2SrtCurve source) =>
-        new("raw", [], matrixTracks: [new SceneMatrixTrack(0, source)]);
+    private static SceneAnimation Clip(SceneGranny2SrtCurve source)
+    {
+        return new SceneAnimation("raw", [], matrixTracks: [new SceneMatrixTrack(0, source)]);
+    }
 
     /// <summary>Checks each source operand against both its readable declaration and explicit Float32 bit field.</summary>
     private static void AssertClock(SceneAnimationClock source, JsonElement encoded)
@@ -231,22 +261,33 @@ public sealed class BlendGranny2MetadataTests
         Assert.Equal(source.StartSeconds, encoded.GetProperty("startSeconds").GetSingle());
         Assert.Equal(source.StopSeconds, encoded.GetProperty("stopSeconds").GetSingle());
         Assert.Equal(BitConverter.SingleToInt32Bits(source.Frequency), encoded.GetProperty("frequencyBits").GetInt32());
-        Assert.Equal(BitConverter.SingleToInt32Bits(source.PhaseSeconds), encoded.GetProperty("phaseSecondsBits").GetInt32());
-        Assert.Equal(BitConverter.SingleToInt32Bits(source.StartSeconds), encoded.GetProperty("startSecondsBits").GetInt32());
-        Assert.Equal(BitConverter.SingleToInt32Bits(source.StopSeconds), encoded.GetProperty("stopSecondsBits").GetInt32());
+        Assert.Equal(BitConverter.SingleToInt32Bits(source.PhaseSeconds),
+            encoded.GetProperty("phaseSecondsBits").GetInt32());
+        Assert.Equal(BitConverter.SingleToInt32Bits(source.StartSeconds),
+            encoded.GetProperty("startSecondsBits").GetInt32());
+        Assert.Equal(BitConverter.SingleToInt32Bits(source.StopSeconds),
+            encoded.GetProperty("stopSecondsBits").GetInt32());
         Assert.Equal(source.Cycle.ToString(), encoded.GetProperty("cycle").GetString());
     }
 
     /// <summary>Checks complete curve identity, inactive terminal metadata, and every original knot and control bit.</summary>
     private static void AssertNumeric(SceneGrannyCurve? source, JsonElement encoded)
     {
-        if (source is null) { Assert.Equal(JsonValueKind.Null, encoded.ValueKind); return; }
+        if (source is null)
+        {
+            Assert.Equal(JsonValueKind.Null, encoded.ValueKind);
+            return;
+        }
+
         Assert.Equal(source.Degree, encoded.GetProperty("degree").GetInt32());
         Assert.Equal(source.ComponentCount, encoded.GetProperty("componentCount").GetInt32());
         Assert.Equal(source.KnotSelection.ToString(), encoded.GetProperty("knotSelection").GetString());
-        Assert.Equal(BitConverter.SingleToInt32Bits(source.CurveDurationSeconds), encoded.GetProperty("curveDurationBits").GetInt32());
-        Assert.Equal(source.Times.Select(BitConverter.SingleToInt32Bits), encoded.GetProperty("timeBits").EnumerateArray().Select(static value => value.GetInt32()));
-        Assert.Equal(source.ControlPoints.Select(BitConverter.SingleToInt32Bits), encoded.GetProperty("controlBits").EnumerateArray().Select(static value => value.GetInt32()));
+        Assert.Equal(BitConverter.SingleToInt32Bits(source.CurveDurationSeconds),
+            encoded.GetProperty("curveDurationBits").GetInt32());
+        Assert.Equal(source.Times.Select(BitConverter.SingleToInt32Bits),
+            encoded.GetProperty("timeBits").EnumerateArray().Select(static value => value.GetInt32()));
+        Assert.Equal(source.ControlPoints.Select(BitConverter.SingleToInt32Bits),
+            encoded.GetProperty("controlBits").EnumerateArray().Select(static value => value.GetInt32()));
     }
 
     /// <summary>Copies the original sixteen SRT fields in the existing metadata's scene-row convention.</summary>
@@ -255,8 +296,11 @@ public sealed class BlendGranny2MetadataTests
         var p = frame.Translation;
         var q = frame.Rotation;
         var s = frame.ScaleShear;
-        float[] values = [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
-            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33];
+        float[] values =
+        [
+            p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
+            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33
+        ];
         return values.Select(BitConverter.SingleToInt32Bits).ToArray();
     }
 }

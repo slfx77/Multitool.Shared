@@ -61,7 +61,11 @@ public sealed class ByteLineReaderTests
             using var stream = new MemoryStream(input, false);
             var actual = ByteLineReader.ReadLines(stream, TestContext.Current.CancellationToken).ToArray();
             Assert.Equal(expected.Length, actual.Length);
-            for (var index = 0; index < expected.Length; index++) Assert.Equal(expected[index], actual[index]);
+            for (var index = 0; index < expected.Length; index++)
+            {
+                Assert.Equal(expected[index], actual[index]);
+            }
+
             Assert.True(stream.CanRead);
         }
     }
@@ -145,12 +149,22 @@ public sealed class ByteLineReaderTests
         }
 
         var sequence = ByteLineReader.ReadLines(stream, cancellation.Token);
-        if (stage == "before-move") cancellation.Cancel();
+        if (stage == "before-move")
+        {
+            cancellation.Cancel();
+        }
+
         if (stage is "after-read" or "long-line")
+        {
             stream.AfterRead = count =>
             {
-                if (count == (stage == "long-line" ? 3 : 1)) cancellation.Cancel();
+                if (count == (stage == "long-line" ? 3 : 1))
+                {
+                    cancellation.Cancel();
+                }
             };
+        }
+
         using var lines = sequence.GetEnumerator();
         if (stage == "between-yields")
         {
@@ -176,7 +190,10 @@ public sealed class ByteLineReaderTests
         {
             AfterRead = count =>
             {
-                if (count == 2) throw failure;
+                if (count == 2)
+                {
+                    throw failure;
+                }
             }
         };
         using var lines = ByteLineReader.ReadLines(stream, TestContext.Current.CancellationToken).GetEnumerator();
@@ -197,7 +214,11 @@ public sealed class ByteLineReaderTests
         foreach (var line in ByteLineReader.ReadLines(stream, TestContext.Current.CancellationToken))
         {
             Assert.Equal(count == lineCount ? 0 : 16, line.Length);
-            for (var index = 0; index < line.Length; index++) Assert.Equal((byte)'q', line[index]);
+            for (var index = 0; index < line.Length; index++)
+            {
+                Assert.Equal((byte)'q', line[index]);
+            }
+
             count++;
         }
 
@@ -266,7 +287,11 @@ public sealed class ByteLineReaderTests
             ReadCalls++;
             MaximumRequested = Math.Max(MaximumRequested, count);
             var copied = checked((int)Math.Min(Math.Min(count, maximumChunk), length - BytesRead));
-            for (var index = 0; index < copied; index++) buffer[offset + index] = value(BytesRead + index);
+            for (var index = 0; index < copied; index++)
+            {
+                buffer[offset + index] = value(BytesRead + index);
+            }
+
             BytesRead += copied;
             AfterRead?.Invoke(ReadCalls);
             return copied;

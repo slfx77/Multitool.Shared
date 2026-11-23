@@ -31,7 +31,7 @@ def load_functions():
     model = SimpleNamespace(**{name: namespace[name] for name in required})
 
     path = directory / "prepare_armatures.py"
-    parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+    parsed = parse_source(path)
     required = {"_object", "_index", "_validate", "_validate_local", "_parents", "_lanes",
                 "prepare", "_prepare_channels", "main"}
     selected = [node for node in parsed.body if isinstance(node, ast.FunctionDef) and node.name in required]
@@ -142,13 +142,17 @@ class ArmaturePreparationRequestTests(unittest.TestCase):
         with self.assertRaises(self.error):
             self.validate()
 
-    def test_version_requires_integer_one_and_a_request_object(self):
+    def test_version_requires_a_supported_integer_and_a_request_object(self):
         """JSON numeric coercions and missing versions cannot select a different protocol implicitly."""
-        for version in (None, True, False, 1.0, "1", 0, 3, [], {}):
+        for version in (None, True, False, 1.0, "1", 0, 4, [], {}):
             source = request()
             source["version"] = version
-            with self.subTest(version=version), self.assertRaisesRegex(self.error, "version 1"):
+            with self.subTest(version=version), self.assertRaisesRegex(self.error, "Unknown armature preparation request version"):
                 self.validate(source)
+        source = request()
+        source["version"] = 3
+        with self.assertRaisesRegex(self.error, "original inverse-bind palette"):
+            self.validate(source)
         source = request()
         source.pop("version")
         for value in (source, [], "request", 1, False):

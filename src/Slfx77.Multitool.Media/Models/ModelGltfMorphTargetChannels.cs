@@ -36,7 +36,9 @@ internal static class ModelGltfMorphTargetChannels
         {
             token.ThrowIfCancellationRequested();
             if (clip.MorphTargetTracks[index].Weight.Spline is { } spline)
+            {
                 yield return PlanSpline(spline, clipIndex, index, limitations, token);
+            }
         }
 
         long retainedBytes = 0;
@@ -56,8 +58,11 @@ internal static class ModelGltfMorphTargetChannels
                     node.MorphWeights ?? mesh.MorphWeights, false, token, out var keys, out var bytes, out var error);
                 retainedBytes = checked(retainedBytes + bytes);
                 if (retainedBytes > MaximumWorkingBytes)
+                {
                     throw new NotSupportedException(
                         "Packed scalar morph channels exceed the clip's 128 MiB numeric working budget.");
+                }
+
                 budget.Reserve(keys);
                 budget.ReserveMorphBytes(bytes);
                 row = new ModelFidelityRow(target, feature, ModelFidelityOutcome.Converted,
@@ -105,7 +110,11 @@ internal static class ModelGltfMorphTargetChannels
         foreach (var group in Groups(clip, token))
         {
             token.ThrowIfCancellationRequested();
-            if (ModelGltfExclusiveMorphs.Omits(layers, group[0].NodeIndex)) continue;
+            if (ModelGltfExclusiveMorphs.Omits(layers, group[0].NodeIndex))
+            {
+                continue;
+            }
+
             var scalars = LowerGroup(clip, group, token);
             var node = source.Nodes[group[0].NodeIndex];
             var mesh = source.Meshes[node.MeshIndex!.Value];
@@ -113,8 +122,11 @@ internal static class ModelGltfMorphTargetChannels
                 node.MorphWeights ?? mesh.MorphWeights, true, token, out _, out var bytes, out _)!;
             retainedBytes = checked(retainedBytes + bytes);
             if (retainedBytes > MaximumWorkingBytes)
+            {
                 throw new NotSupportedException(
                     "Packed scalar morph channels exceed the clip's 128 MiB numeric working budget.");
+            }
+
             yield return track;
         }
     }
@@ -130,7 +142,11 @@ internal static class ModelGltfMorphTargetChannels
         foreach (var track in clip.MorphTargetTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (!nodes.TryGetValue(track.NodeIndex, out var group)) nodes.Add(track.NodeIndex, group = []);
+            if (!nodes.TryGetValue(track.NodeIndex, out var group))
+            {
+                nodes.Add(track.NodeIndex, group = []);
+            }
+
             group.Add(track);
         }
 
@@ -158,10 +174,16 @@ internal static class ModelGltfMorphTargetChannels
             var lowered = LowerScalarWithBudget(track, clip.DurationSeconds, preparationBytes, token);
             if (track.Weight.State == SceneAnimationChannelState.Keyed && window is { } timeline &&
                 (clip.Clock is not null || track.Clock is not null))
+            {
                 lowered = ModelGltfClockLowering.RetimeScalar(lowered, clip, track, timeline, token);
+            }
+
             bytes = checked(bytes + 2L * sizeof(float) * (lowered.Times.Count + (long)lowered.Weights.Count));
             if (bytes > MaximumWorkingBytes / 2)
+            {
                 throw new NotSupportedException("Scalar morph preparation exceeds its 64 MiB numeric working budget.");
+            }
+
             result.Add(lowered);
         }
 
@@ -175,8 +197,11 @@ internal static class ModelGltfMorphTargetChannels
     {
         var curve = track.Weight;
         if (curve.State != SceneAnimationChannelState.Keyed || curve.Spline is not null)
+        {
             throw new NotSupportedException(
                 "A scalar source view requires ordinary keyed data; B-splines use numeric span lowering.");
+        }
+
         return new SceneMorphTrack(track.NodeIndex, 1, curve.Times, curve.Values, curve.Interpolation, track.Clock,
             curve.TbcParameters, curve.TbcEndpoints, track.SourcePolicy);
     }
@@ -203,10 +228,13 @@ internal static class ModelGltfMorphTargetChannels
         token.ThrowIfCancellationRequested();
         var curve = track.Weight;
         if (curve.State == SceneAnimationChannelState.Constant)
+        {
             return duration is > 0
                 ? new SceneMorphTrack(track.NodeIndex, 1, [0, duration.Value],
                     [curve.StaticValue![0], curve.StaticValue[0]], SceneInterpolation.Step)
                 : new SceneMorphTrack(track.NodeIndex, 1, [0], [curve.StaticValue![0]], SceneInterpolation.Step);
+        }
+
         if (curve.Spline is { } spline)
         {
             _ = AnalyzeSpline(spline, preparationBytes, token);
@@ -217,12 +245,18 @@ internal static class ModelGltfMorphTargetChannels
         // Reserve source views, normalized tangent arrays and immutable copies before any conversion allocation.
         if (curve.Times.Count > ModelGltfSplineBudget.MaximumKeys ||
             32L * (curve.Times.Count + (long)curve.Values.Count) > preparationBytes)
+        {
             throw new NotSupportedException("The source scalar curve exceeds the bounded GLB preparation extent.");
+        }
+
         if (ModelGltfSourceCurves.IsSource(curve.Interpolation) &&
             (!ModelGltfSourceTangentBounds.TryError(curve.Times, curve.Values, 1, curve.Interpolation,
                 curve.TbcParameters, curve.TbcEndpoints, false, out var error, out _, token) || error > StageAllowance))
+        {
             throw new NotSupportedException(
                 "Scalar tangent conversion exceeds the reserved component allowance before packing.");
+        }
+
         return ModelGltfMorphChannels.LowerOne(ModelGltfClockLowering.WithoutClock(SourceScalar(track)), token);
     }
 
@@ -271,11 +305,17 @@ internal static class ModelGltfMorphTargetChannels
         var count = checked(spline.ControlPointCount - spline.Degree + 1);
         var values = (long)count * spline.ComponentCount * (spline.Degree >= 2 ? 3 : 1);
         if (count > ModelGltfSplineBudget.MaximumKeys || 32L * (count + values) > preparationBytes)
+        {
             throw new NotSupportedException("Scalar B-spline expansion exceeds the bounded GLB preparation extent.");
+        }
+
         var analysis = ModelGltfBSpline.AnalyzeNumeric(spline, token);
         if (!double.IsFinite(analysis.Error) || analysis.Error > StageAllowance)
+        {
             throw new NotSupportedException(
                 "Scalar B-spline conversion exceeds the reserved component allowance before clocks and packing.");
+        }
+
         return analysis;
     }
 }

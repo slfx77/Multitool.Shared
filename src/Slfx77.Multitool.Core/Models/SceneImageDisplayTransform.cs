@@ -10,7 +10,11 @@ public abstract class SceneImageDisplayTransform
     /// <exception cref="ArgumentOutOfRangeException">The provenance value is undefined.</exception>
     private protected SceneImageDisplayTransform(SceneValueProvenance provenance, string? evidence)
     {
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         Provenance = provenance;
         Evidence = evidence;
     }

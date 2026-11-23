@@ -12,10 +12,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         exports, native rows and every caller that keeps the default (<see cref="Declared" />) are untouched.
 ///     </para>
 ///     <para>
-///         Under <see cref="FilteredDistance" /> each RGBA8 image that has no lower levels for a role it is bound in gets a
+///         Under <see cref="FilteredDistance" /> each RGBA8 image that has no lower levels for a role it is bound in gets
+///         a
 ///         display chain built at preparation (color averaged in linear light and weighted by alpha, cutout coverage kept,
 ///         texels outside the addressed window replaced first), and a partial authored chain is completed from its last
-///         level. Eligible samplers then filter minification linearly within and between levels and keep their declared wrap
+///         level. Eligible samplers then filter minification linearly within and between levels and keep their declared
+///         wrap
 ///         modes and magnification: point stays point up close, bilinear stays bilinear. An image whose chain does not fit
 ///         the retained-pixel or texture budget keeps its declared levels rather than causing an extra budget refusal.
 ///         Transient allocation or cancellation can still fail preparation. Sixteen-bit images keep their declared
@@ -36,7 +38,10 @@ public sealed record NativeSceneDisplayFiltering
     public const int RecommendedMaximumAnisotropy = 1;
 
     /// <summary>Retains a validated maximum anisotropy, or zero for the declared policy.</summary>
-    /// <param name="maximumAnisotropy">Zero for declared sampling, one for trilinear or up to sixteen for anisotropic minification.</param>
+    /// <param name="maximumAnisotropy">
+    ///     Zero for declared sampling, one for trilinear or up to sixteen for anisotropic
+    ///     minification.
+    /// </param>
     private NativeSceneDisplayFiltering(int maximumAnisotropy)
     {
         MaximumAnisotropy = maximumAnisotropy;
@@ -48,7 +53,10 @@ public sealed record NativeSceneDisplayFiltering
     /// <summary>Gets the distance filtering the shared world viewer uses by default.</summary>
     public static NativeSceneDisplayFiltering Recommended { get; } = new(RecommendedMaximumAnisotropy);
 
-    /// <summary>Gets the maximum anisotropy: zero for <see cref="Declared" />, one for trilinear or up to sixteen for anisotropy.</summary>
+    /// <summary>
+    ///     Gets the maximum anisotropy: zero for <see cref="Declared" />, one for trilinear or up to sixteen for
+    ///     anisotropy.
+    /// </summary>
     public int MaximumAnisotropy { get; }
 
     /// <summary>Gets whether minification is filtered across display mip chains.</summary>
@@ -57,7 +65,10 @@ public sealed record NativeSceneDisplayFiltering
     /// <summary>Creates a distance filtering policy.</summary>
     /// <param name="maximumAnisotropy">One for trilinear filtering, or up to <see cref="MaximumSupportedAnisotropy" />.</param>
     /// <returns>The policy.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The requested anisotropy is outside the implemented range one through sixteen.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     The requested anisotropy is outside the implemented range one through
+    ///     sixteen.
+    /// </exception>
     public static NativeSceneDisplayFiltering FilteredDistance(int maximumAnisotropy)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumAnisotropy, 1);

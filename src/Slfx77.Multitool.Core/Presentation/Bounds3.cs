@@ -14,7 +14,10 @@ public sealed class Bounds3
         CameraMath.RequireFinite(minimum, nameof(minimum));
         CameraMath.RequireFinite(maximum, nameof(maximum));
         if (minimum.X > maximum.X || minimum.Y > maximum.Y || minimum.Z > maximum.Z)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximum));
+        }
+
         Minimum = minimum;
         Maximum = maximum;
         Center = new Vector3((float)(((double)minimum.X + maximum.X) / 2),

@@ -25,8 +25,12 @@ public sealed class Bc7DecoderTests
         block[0] = (byte)(1 << mode);
         var expected = new byte[64];
         if (mode < 4)
+        {
             for (var pixel = 0; pixel < 16; pixel++)
+            {
                 expected[pixel * 4 + 3] = 255;
+            }
+        }
 
         var image = Bc7Decoder.Decode(block, 4, 4, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -100,14 +104,20 @@ public sealed class Bc7DecoderTests
     public void ReservedPrefixProducesTransparentZeroAfterAnotherBlock(bool nonzeroRemainder)
     {
         byte[] encoded = [.. Convert.FromHexString(Bc7TestInputs.First), .. new byte[16]];
-        if (nonzeroRemainder) encoded.AsSpan(17).Fill(255);
+        if (nonzeroRemainder)
+        {
+            encoded.AsSpan(17).Fill(255);
+        }
 
         var image = Bc7Decoder.Decode(encoded, 5, 4, cancellationToken: TestContext.Current.CancellationToken);
 
         for (var y = 0; y < 4; y++)
         {
             for (var x = 0; x < 4; x++)
+            {
                 Assert.Equal<byte>([10, 20, 30, 40], image.Pixels.Slice((y * 5 + x) * 4, 4).ToArray());
+            }
+
             Assert.Equal<byte>([0, 0, 0, 0], image.Pixels.Slice((y * 5 + 4) * 4, 4).ToArray());
         }
     }

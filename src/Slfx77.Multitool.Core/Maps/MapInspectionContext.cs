@@ -16,15 +16,26 @@ public sealed class MapInspectionContext
     public MapInspectionContext(MapPoint point, double tolerance, IReadOnlySet<string> visibleLayers)
     {
         MapValidation.Point(point, nameof(point));
-        if (!double.IsFinite(tolerance) || tolerance < 0) throw new ArgumentOutOfRangeException(nameof(tolerance));
+        if (!double.IsFinite(tolerance) || tolerance < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(tolerance));
+        }
+
         ArgumentNullException.ThrowIfNull(visibleLayers);
-        if (visibleLayers.Count > MapLimits.MaximumLayers) throw new ArgumentOutOfRangeException(nameof(visibleLayers));
+        if (visibleLayers.Count > MapLimits.MaximumLayers)
+        {
+            throw new ArgumentOutOfRangeException(nameof(visibleLayers));
+        }
+
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in visibleLayers)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(id);
             if (ids.Count >= MapLimits.MaximumLayers && !ids.Contains(id))
+            {
                 throw new ArgumentOutOfRangeException(nameof(visibleLayers));
+            }
+
             ids.Add(id);
         }
 

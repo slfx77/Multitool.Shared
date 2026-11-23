@@ -36,7 +36,8 @@ public sealed class BlendBSplineAnimationTests
             Document([new SceneAnimation("spline", [], transformTracks: [track, scale])]));
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(spline.StopSeconds, clip.GetProperty("durationSeconds").GetSingle());
         var channels = clip.GetProperty("channels").EnumerateArray().ToArray();
@@ -221,7 +222,11 @@ public sealed class BlendBSplineAnimationTests
     {
         var count = (degree + 4) * 3;
         var compact = new short[count];
-        for (var index = 0; index < count; index++) compact[index] = (short)(index * 4093 % 50000 - 25000);
+        for (var index = 0; index < count; index++)
+        {
+            compact[index] = (short)(index * 4093 % 50000 - 25000);
+        }
+
         compact[0] = short.MinValue;
         return quantized
             ? new SceneBSplineCurve(degree, 3, .25f, 2.25f, compact, .25f, -1.5f)
@@ -314,7 +319,11 @@ public sealed class BlendBSplineAnimationTests
         var stride = width * (cubic ? 3 : 1);
         var offset = cubic ? width : 0;
         var left = 0;
-        while (left + 1 < times.Length && times[left + 1] <= time) left++;
+        while (left + 1 < times.Length && times[left + 1] <= time)
+        {
+            left++;
+        }
+
         var output = new double[width];
         for (var component = 0; component < width; component++)
         {
@@ -344,7 +353,9 @@ public sealed class BlendBSplineAnimationTests
     {
         Assert.Equal(expected.Length, actual.Length);
         for (var component = 0; component < expected.Length; component++)
+        {
             Assert.InRange(actual[component], expected[component] - tolerance, expected[component] + tolerance);
+        }
     }
 
     /// <summary>Measures angular orientation error after independent double-precision normalization.</summary>

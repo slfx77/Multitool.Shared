@@ -11,14 +11,16 @@ namespace Slfx77.Multitool.Core.Tests.Maps;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         The ladder is the design's 128 x 128 Arena level (16,384 x 16,384 native units, the map unit here): 128, 64, 32,
+///         The ladder is the design's 128 x 128 Arena level (16,384 x 16,384 native units, the map unit here): 128, 64,
+///         32,
 ///         16, 8 and 4 pixels a voxel in 512-pixel tiles (32, 16, 8, 4, 2 and 1 across), then 2 and 1 pixels a voxel as
 ///         one 256- and one 128-pixel tile. Its source selects the 128 level at a device density of 1 and above, else the
 ///         coarsest covering level from the 64 level down (the design's rule).
 ///     </para>
 ///     <para>
 ///         Expected counts are worked by hand. A viewport of L tiles overlaps at most ceil(L) + 1 of them, when neither
-///         edge lies on a tile edge; the areas below put the left edge 0.75 of a tile and the top edge 0.9 of a tile into a
+///         edge lies on a tile edge; the areas below put the left edge 0.75 of a tile and the top edge 0.9 of a tile into
+///         a
 ///         tile, which reaches that worst case on both axes. At 2x shrink a 512-pixel tile covers 256 device pixels:
 ///         1920 / 256 = 7.5 tiles (9 overlapped), 1080 / 256 = 4.22 (6), so 54 visible and 11 x 8 = 88 with the margin;
 ///         3840 x 2160 gives 16 x 10 = 160 and 18 x 12 = 216. At 1x, 1920 / 512 = 3.75 (5) and 1080 / 512 = 2.11 (4): 20
@@ -125,7 +127,8 @@ public sealed class MapTileStreamPlannerTests
         Assert.Equal(54, visible);
         Assert.Equal(88, tiles.Count);
         Assert.Equal(88, tiles.Distinct().Count());
-        Assert.All(tiles.Take(visible), key => Assert.True(key.Column is >= 10 and <= 18 && key.Row is >= 10 and <= 15));
+        Assert.All(tiles.Take(visible),
+            key => Assert.True(key.Column is >= 10 and <= 18 && key.Row is >= 10 and <= 15));
         Assert.All(tiles.Skip(visible), key =>
         {
             Assert.False(key.Column is >= 10 and <= 18 && key.Row is >= 10 and <= 15);
@@ -360,7 +363,10 @@ public sealed class MapTileStreamPlannerTests
         /// <inheritdoc />
         /// <summary>Records the requested density and selects either the injected answer or the fixture ladder covering level.</summary>
         /// <param name="pixelsPerMapUnit">The density supplied by the planner.</param>
-        /// <returns>The explicit answer when configured; otherwise the finest level at density one or above, or a covering coarser level.</returns>
+        /// <returns>
+        ///     The explicit answer when configured; otherwise the finest level at density one or above, or a covering coarser
+        ///     level.
+        /// </returns>
         public int SelectLevel(double pixelsPerMapUnit)
         {
             LastDensity = pixelsPerMapUnit;

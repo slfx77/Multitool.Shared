@@ -7,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Lifetime;
 
-/// <summary>Checks passive resource retention, independent cleanup and explicit failed-only retry through real disposal handles.</summary>
+/// <summary>
+///     Checks passive resource retention, independent cleanup and explicit failed-only retry through real disposal
+///     handles.
+/// </summary>
 public sealed class RetainedAsyncDisposalTests
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(30);
@@ -76,8 +79,9 @@ public sealed class RetainedAsyncDisposalTests
         var token = TestContext.Current.CancellationToken;
         using var canceled = new CancellationTokenSource();
         await canceled.CancelAsync();
-        Exception failure = cancelCleanup ? new OperationCanceledException(canceled.Token) :
-            new IOException("Original resource cleanup failed.");
+        Exception failure = cancelCleanup
+            ? new OperationCanceledException(canceled.Token)
+            : new IOException("Original resource cleanup failed.");
         var resource = new RetainedAsyncDisposalTestResource(attempt =>
             attempt == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
         var retained = new RetainedAsyncDisposal();
@@ -98,7 +102,10 @@ public sealed class RetainedAsyncDisposalTests
         Assert.Same(failure, await Record.ExceptionAsync(() => initial));
     }
 
-    /// <summary>A resource callback joining its own handle sees the already published attempt instead of starting duplicate cleanup.</summary>
+    /// <summary>
+    ///     A resource callback joining its own handle sees the already published attempt instead of starting duplicate
+    ///     cleanup.
+    /// </summary>
     /// <returns>Completion after reentrant and concurrent callers observe one actual release.</returns>
     [Fact]
     public async Task ReentrantAndConcurrentHandleCallsJoinThePublishedAttempt()
@@ -133,10 +140,14 @@ public sealed class RetainedAsyncDisposalTests
             release.TrySetResult();
             await Task.WhenAll(first, concurrent, reentrant ?? Task.CompletedTask).WaitAsync(Deadline, token);
         }
+
         Assert.False(retained.HasPending);
     }
 
-    /// <summary>Failed-only retry is published before callbacks and excludes both existing active resources and newly owned resources.</summary>
+    /// <summary>
+    ///     Failed-only retry is published before callbacks and excludes both existing active resources and newly owned
+    ///     resources.
+    /// </summary>
     /// <returns>Completion after the retry and separately requested active-resource releases settle.</returns>
     [Fact]
     public async Task RetryJoinsReentrantlyAndDoesNotReleaseActiveOrNewResources()
@@ -156,6 +167,7 @@ public sealed class RetainedAsyncDisposalTests
             {
                 return ValueTask.FromException(failure);
             }
+
             newHandle = retained.Own(added);
             reentrantRetry = retained.RetryFailedAsync();
             return new ValueTask(releaseRetry.Task);
@@ -183,6 +195,7 @@ public sealed class RetainedAsyncDisposalTests
                 await newHandle.DisposeAsync();
             }
         }
+
         Assert.False(retained.HasPending);
         Assert.Equal(1, active.Calls);
         Assert.Equal(1, added.Calls);
@@ -281,7 +294,7 @@ public sealed class RetainedAsyncDisposalTests
         var replacement = new BrowserSessionRetirementTestSource("replacement");
         await session.ReplaceAsync(replacement, token);
         var cleanup = handle.DisposeAsync().AsTask();
-        Task retry = Task.CompletedTask;
+        var retry = Task.CompletedTask;
         try
         {
             await firstAttempt.Entered.WaitAsync(Deadline, token);
@@ -312,7 +325,10 @@ public sealed class RetainedAsyncDisposalTests
         }
     }
 
-    /// <summary>The original action starts immediately on its caller context and retains its input through the complete asynchronous body.</summary>
+    /// <summary>
+    ///     The original action starts immediately on its caller context and retains its input through the complete
+    ///     asynchronous body.
+    /// </summary>
     /// <returns>Completion after the body and its one actual cleanup have settled.</returns>
     [Fact]
     public async Task OwnedActionRunsImmediatelyAndCleanupWaitsForItsCompleteBody()
@@ -350,6 +366,7 @@ public sealed class RetainedAsyncDisposalTests
             release.TrySetResult();
             await execution.WaitAsync(Deadline, token);
         }
+
         Assert.False(retained.HasPending);
         Assert.Equal(1, resource.Calls);
         Assert.Equal(1, actions);
@@ -393,7 +410,8 @@ public sealed class RetainedAsyncDisposalTests
         var bodyFailure = new IOException("Original body failed.");
         var cleanupFailure = new OperationCanceledException(cancellation.Token);
         var resource = new RetainedAsyncDisposalTestResource(attempt => attempt == 1
-            ? ValueTask.FromException(cleanupFailure) : ValueTask.CompletedTask);
+            ? ValueTask.FromException(cleanupFailure)
+            : ValueTask.CompletedTask);
         var actions = 0;
 
         var execution = retained.RunOwnedAsync(() =>
@@ -422,7 +440,8 @@ public sealed class RetainedAsyncDisposalTests
         var retained = new RetainedAsyncDisposal();
         var failure = new IOException("Original cleanup failed.");
         var resource = new RetainedAsyncDisposalTestResource(attempt => attempt == 1
-            ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
+            ? ValueTask.FromException(failure)
+            : ValueTask.CompletedTask);
         var actions = 0;
 
         var execution = retained.RunOwnedAsync(() =>
@@ -447,10 +466,7 @@ public sealed class RetainedAsyncDisposalTests
         var retained = new RetainedAsyncDisposal();
         var resource = new RetainedAsyncDisposalTestResource();
 
-        Assert.Throws<ArgumentNullException>(() =>
-        {
-            _ = retained.RunOwnedAsync(null!, resource);
-        });
+        Assert.Throws<ArgumentNullException>(() => { _ = retained.RunOwnedAsync(null!, resource); });
 
         Assert.Equal(0, resource.Calls);
         Assert.False(retained.HasPending);
@@ -460,7 +476,10 @@ public sealed class RetainedAsyncDisposalTests
     }
 
     /// <summary>An externally failed ordered owner transfers passively and retries its real cursor before its source.</summary>
-    /// <returns>Completion after one explicit retry retires the original dependency graph without replaying successful cleanup.</returns>
+    /// <returns>
+    ///     Completion after one explicit retry retires the original dependency graph without replaying successful
+    ///     cleanup.
+    /// </returns>
     [Fact]
     public async Task ExternallyFailedOwnerTransfersPassivelyAndRetriesSourceLast()
     {
@@ -503,7 +522,10 @@ public sealed class RetainedAsyncDisposalTests
         Assert.Same(failure, await Record.ExceptionAsync(() => externalAttempt));
     }
 
-    /// <summary>Both admission routes reject the same retained identity without cleanup or replacing its original registration.</summary>
+    /// <summary>
+    ///     Both admission routes reject the same retained identity without cleanup or replacing its original
+    ///     registration.
+    /// </summary>
     /// <param name="failedAdmission">Whether the externally failed resource enters the failed-only retry snapshot immediately.</param>
     /// <returns>Completion after the valid original route releases the resource without duplicate attempts.</returns>
     [Theory]
@@ -538,6 +560,7 @@ public sealed class RetainedAsyncDisposalTests
         {
             await handle.DisposeAsync();
         }
+
         Assert.Equal(2, resource.Calls);
         Assert.False(retained.HasPending);
     }
@@ -553,7 +576,10 @@ public sealed class RetainedAsyncDisposalTests
         Assert.False(retained.HasPending);
     }
 
-    /// <summary>A failure transferred during an active retry waits for the next snapshot while existing active ownership stays untouched.</summary>
+    /// <summary>
+    ///     A failure transferred during an active retry waits for the next snapshot while existing active ownership stays
+    ///     untouched.
+    /// </summary>
     /// <returns>Completion after two explicit retry passes and the separately requested active-resource cleanup.</returns>
     [Fact]
     public async Task FailedTransferDuringRetryWaitsForNextSnapshotAndLeavesActiveInputAlone()
@@ -574,6 +600,7 @@ public sealed class RetainedAsyncDisposalTests
             {
                 return ValueTask.FromException(failure);
             }
+
             retained.RetainFailed(added);
             reentrantRetry = retained.RetryFailedAsync();
             return new ValueTask(releaseRetry.Task);
@@ -597,6 +624,7 @@ public sealed class RetainedAsyncDisposalTests
             releaseRetry.TrySetResult();
             await ObserveAsync(retry.WaitAsync(Deadline, token));
         }
+
         await retry.WaitAsync(Deadline, token);
         Assert.Equal(2, first.Calls);
         Assert.Equal(1, added.Calls);
@@ -614,7 +642,10 @@ public sealed class RetainedAsyncDisposalTests
 
     /// <summary>Creates an asynchronous cleanup gate without timing-dependent sleeps or additional resource abstractions.</summary>
     /// <returns>A completion marker controlled by the current test.</returns>
-    private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource Signal()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 
     /// <summary>Drains a test-controlled task during finally while preserving the primary assertion failure.</summary>
     /// <param name="task">The already-started cleanup that must finish before the test exits.</param>

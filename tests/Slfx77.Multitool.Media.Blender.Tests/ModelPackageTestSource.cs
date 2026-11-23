@@ -43,7 +43,9 @@ internal sealed class ModelPackageTestSource : IAssetSource
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (AssetPath.IsWithin(reference.Path, prefix ?? "", PathComparer))
+            {
                 yield return new AssetEntry(reference, payload.Length);
+            }
         }
 
         await Task.CompletedTask;

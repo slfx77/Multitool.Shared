@@ -7,8 +7,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="IllConditionedVertexCount">Referenced vertices rejected by the explicit condition threshold.</param>
 /// <param name="UndefinedVectorVertexCount">Referenced vertices without a finite nonzero transformed direction.</param>
 /// <param name="FirstAffectedVertexIndex">The first failing original vertex index, or -1 when none failed.</param>
-/// <remarks>Counts exclude unused vertices and repeated indices. Any failure zeros the entire draw's normal buffer.
-/// Unsupported source policies affect all referenced vertices without classifying their maps or vectors as invalid.</remarks>
+/// <remarks>
+///     Counts exclude unused vertices and repeated indices. Any failure zeros the entire draw's normal buffer.
+///     Unsupported source policies affect all referenced vertices without classifying their maps or vectors as invalid.
+/// </remarks>
 public readonly record struct SceneNormalDiagnostic(
     SceneNormalStatus Status,
     int ReferencedVertexCount,

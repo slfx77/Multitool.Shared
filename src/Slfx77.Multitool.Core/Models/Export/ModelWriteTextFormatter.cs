@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 
 namespace Slfx77.Multitool.Core.Models.Export;
@@ -14,8 +15,11 @@ public static class ModelWriteTextFormatter
     /// <exception cref="OperationCanceledException">Output was canceled; already written text remains.</exception>
     /// <exception cref="IOException">The destination cannot accept text.</exception>
     /// <exception cref="ObjectDisposedException">The destination has been closed by its owner.</exception>
-    /// <remarks>Numbers are invariant; unknown values remain question marks and unresolved outcomes remain pending.
-    /// Source controls are escaped without truncation. Formatting neither changes the result nor takes ownership of output.</remarks>
+    /// <remarks>
+    ///     Numbers are invariant; unknown values remain question marks and unresolved outcomes remain pending.
+    ///     Source controls are escaped without truncation. Formatting neither changes the result nor takes ownership of
+    ///     output.
+    /// </remarks>
     public static void Write(TextWriter destination, ModelWriteResult result,
         CancellationToken cancellationToken = default)
     {
@@ -24,7 +28,8 @@ public static class ModelWriteTextFormatter
         cancellationToken.ThrowIfCancellationRequested();
         ModelFidelityTextFormatter.Line(destination, "outcome", result.Outcome.ToString(), cancellationToken);
         ModelFidelityTextFormatter.Line(destination, "outputPath", result.OutputPath, cancellationToken);
-        ModelFidelityTextFormatter.Line(destination, "bytesWritten", result.BytesWritten.ToString(CultureInfo.InvariantCulture),
+        ModelFidelityTextFormatter.Line(destination, "bytesWritten",
+            result.BytesWritten.ToString(CultureInfo.InvariantCulture),
             cancellationToken);
         ModelFidelityTextFormatter.Line(destination, "reason", result.Reason, cancellationToken);
         ModelFidelityTextFormatter.Write(destination, result.Fidelity, "", cancellationToken);

@@ -54,10 +54,21 @@ public sealed class SceneCaptureState
         IEnumerable<SceneAnimationLayer>? animationLayers = null, double? preferredAspectRatio = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(sceneIndex);
-        if (width is <= 0 or > MaximumDimension) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height is <= 0 or > MaximumDimension) throw new ArgumentOutOfRangeException(nameof(height));
+        if (width is <= 0 or > MaximumDimension)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
+        if (height is <= 0 or > MaximumDimension)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
         if ((long)width * height * 4 > MaximumPixelBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(width), "Capture pixels exceed the bounded image payload.");
+        }
+
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(lens);
         var framing = SceneViewportFraming.Resolve((uint)width, (uint)height, preferredAspectRatio);
@@ -65,22 +76,45 @@ public sealed class SceneCaptureState
         CameraMath.RequireFinite(background, nameof(background));
         if (background.X < 0 || background.Y < 0 || background.Z < 0 || background.X > 1 || background.Y > 1 ||
             background.Z > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(background));
+        }
+
         CameraMath.RequireFinite(lightDirection, nameof(lightDirection));
         ArgumentOutOfRangeException.ThrowIfEqual(lightDirection, Vector3.Zero);
         CameraMath.RequireFinite(ambient, nameof(ambient));
-        if (ambient.X < 0 || ambient.Y < 0 || ambient.Z < 0) throw new ArgumentOutOfRangeException(nameof(ambient));
+        if (ambient.X < 0 || ambient.Y < 0 || ambient.Z < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(ambient));
+        }
+
         if (!float.IsFinite(lightIntensity) || lightIntensity < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(lightIntensity));
-        if (clipIndex < 0) throw new ArgumentOutOfRangeException(nameof(clipIndex));
+        }
+
+        if (clipIndex < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(clipIndex));
+        }
+
         if (!float.IsFinite(clipTimeSeconds) || clipTimeSeconds < 0 || (clipIndex is null && clipTimeSeconds != 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(clipTimeSeconds));
+        }
+
         if (!double.IsFinite(presentationTimeSeconds) || presentationTimeSeconds < 0 ||
             presentationTimeSeconds > float.MaxValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(presentationTimeSeconds));
+        }
+
         if (animationLayers is not null && clipIndex is not null)
+        {
             throw new ArgumentException("A capture selects a legacy clip or explicit animation layers, not both.",
                 nameof(animationLayers));
+        }
+
         AnimationLayers = animationLayers is null ? null : CopyLayers(animationLayers);
         SceneIndex = sceneIndex;
         Width = width;
@@ -158,11 +192,17 @@ public sealed class SceneCaptureState
         foreach (var layer in layers)
         {
             if (copy.Count == MaximumAnimationLayers)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layers), "The capture exceeds its animation layer limit.");
+            }
+
             if (layer.ClipIndex < 0 || !float.IsFinite(layer.TimeSeconds) || layer.TimeSeconds < 0 ||
                 !float.IsFinite(layer.Weight) || layer.Weight < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layers),
                     "Capture layers require valid indices, finite nonnegative times and weights.");
+            }
+
             copy.Add(layer);
         }
 

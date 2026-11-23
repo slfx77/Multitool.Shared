@@ -27,8 +27,11 @@ internal static class ModelGltfBSpline
             {
                 var analysis = ModelGltfQuaternionSpline.Analyze(curve, token);
                 if (!analysis.IsSupported)
+                {
                     throw new NotSupportedException(analysis.Reason ??
                                                     "Spline rotation conversion has no supported continuous error bound.");
+                }
+
                 error = analysis.MaximumErrorDegrees;
                 keyCount = analysis.KeyCount;
                 bounds = new ModelFidelityBounds("normalized spline rotation", "degrees", 0.1, error);
@@ -54,8 +57,11 @@ internal static class ModelGltfBSpline
             }
 
             if (!bounds.IsWithinLimit)
+            {
                 throw new NotSupportedException(
                     "Spline conversion exceeds its declared local-component precision bound.");
+            }
+
             splineBudget.Reserve(keyCount);
 #pragma warning disable S1244 // Exact zero distinguishes algebraically unchanged output from a declared nonzero precision bound.
             return new ModelFidelityRow(target, feature,

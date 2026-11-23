@@ -92,8 +92,10 @@ public sealed class ModelBlendWriterPlanTests
         Assert.Throws<ArgumentException>(() =>
             new ModelWriteResult(ModelItemOutcome.Skipped, output, 0, plan.Fidelity));
         if (plan.Fidelity.PendingCount > 0)
+        {
             Assert.Throws<ArgumentException>(() =>
                 new ModelWriteResult(ModelItemOutcome.Converted, output, 1, plan.Fidelity));
+        }
     }
 
     /// <summary>Without a located Blender, WriteAsync fails before creating the output tree or invoking Blender.</summary>

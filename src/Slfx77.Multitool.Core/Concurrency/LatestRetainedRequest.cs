@@ -9,16 +9,19 @@ internal sealed class LatestRetainedRequest
 {
     private readonly Lock _gate = new();
     private readonly TaskCompletionSource _preparation = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private CancellationTokenRegistration _sourceRegistration;
     private TaskCompletionSource? _cancellation;
-    private TaskCompletionSource? _retirement;
     private Exception? _cleanupFailure;
+    private TaskCompletionSource? _retirement;
+    private CancellationTokenRegistration _sourceRegistration;
 
     /// <summary>Creates the token and optional ownership record before admission is published.</summary>
     /// <param name="inputOwner">An optional preparation input; ownership transfers only when admission is published.</param>
     internal LatestRetainedRequest(IAsyncDisposable? inputOwner)
     {
-        if (inputOwner is not null) Ownership = new RetainedAsyncDisposalAttempt(inputOwner);
+        if (inputOwner is not null)
+        {
+            Ownership = new RetainedAsyncDisposalAttempt(inputOwner);
+        }
     }
 
     /// <summary>Gets the selection token source, retained after preparation until retirement drains.</summary>
@@ -48,7 +51,11 @@ internal sealed class LatestRetainedRequest
     {
         lock (_gate)
         {
-            if (_cancellation is not null) return _cancellation.Task;
+            if (_cancellation is not null)
+            {
+                return _cancellation.Task;
+            }
+
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _cancellation = completion;
             _ = CompleteCancellationAsync(completion);
@@ -73,7 +80,11 @@ internal sealed class LatestRetainedRequest
     {
         lock (_gate)
         {
-            if (_retirement is not null) return _retirement.Task;
+            if (_retirement is not null)
+            {
+                return _retirement.Task;
+            }
+
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _retirement = completion;
             _ = CompleteRetirementAsync(CancelAsync(), completion);
@@ -117,9 +128,20 @@ internal sealed class LatestRetainedRequest
         await _sourceRegistration.DisposeAsync().ConfigureAwait(false);
         Source.Dispose();
         if (cancellationFailure is not null && _cleanupFailure is not null)
+        {
             completion.SetException(new AggregateException(cancellationFailure, _cleanupFailure));
-        else if (cancellationFailure is not null) completion.SetException(cancellationFailure);
-        else if (_cleanupFailure is not null) completion.SetException(_cleanupFailure);
-        else completion.SetResult();
+        }
+        else if (cancellationFailure is not null)
+        {
+            completion.SetException(cancellationFailure);
+        }
+        else if (_cleanupFailure is not null)
+        {
+            completion.SetException(_cleanupFailure);
+        }
+        else
+        {
+            completion.SetResult();
+        }
     }
 }

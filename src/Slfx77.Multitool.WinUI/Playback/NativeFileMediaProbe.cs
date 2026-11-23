@@ -6,7 +6,10 @@ namespace Slfx77.Multitool.WinUI.Playback;
 public static class NativeFileMediaProbe
 {
     /// <summary>Opens a muted offscreen player and returns owned metadata after releasing all native source owners.</summary>
-    /// <param name="borrowedImmutablePath">An absolute local file path kept unchanged until completion and any marked native retirement succeeds.</param>
+    /// <param name="borrowedImmutablePath">
+    ///     An absolute local file path kept unchanged until completion and any marked native
+    ///     retirement succeeds.
+    /// </param>
     /// <param name="cancellationToken">Cancels opening and prevents publication after source retirement.</param>
     /// <returns>Duration when known, actual resolved audio/video track counts and available natural video dimensions.</returns>
     /// <exception cref="ArgumentException">The path is blank, relative or is not a file URI.</exception>

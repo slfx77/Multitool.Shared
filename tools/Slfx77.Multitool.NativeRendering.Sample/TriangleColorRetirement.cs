@@ -20,7 +20,10 @@ internal sealed class TriangleColorRetirement : IDisposable
         ResourceResidencyEntry<int, TriangleColorResource>? previous)
     {
         _resources.Add(() => ReleaseRetiring(candidate), "replacement color");
-        if (previous is not null) _resources.Add(() => ReleaseRetiring(previous), "previous color");
+        if (previous is not null)
+        {
+            _resources.Add(() => ReleaseRetiring(previous), "previous color");
+        }
     }
 
     /// <summary>Attempts independent retired releases and preserves failures for the frame owner's retry.</summary>
@@ -33,6 +36,9 @@ internal sealed class TriangleColorRetirement : IDisposable
     /// <param name="entry">Exact allocation identity whose relevant GPU uses have now retired.</param>
     private static void ReleaseRetiring(ResourceResidencyEntry<int, TriangleColorResource> entry)
     {
-        if (entry.State == ResourceResidencyState.Retiring) entry.ReleaseAfterRetirement();
+        if (entry.State == ResourceResidencyState.Retiring)
+        {
+            entry.ReleaseAfterRetirement();
+        }
     }
 }

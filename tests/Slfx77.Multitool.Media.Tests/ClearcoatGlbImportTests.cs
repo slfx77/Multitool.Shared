@@ -25,7 +25,11 @@ public sealed class ClearcoatGlbImportTests
     {
         var bytes = GlbImportFixture.Encode(Document(OrdinaryMaterial()));
         Assert.DoesNotContain(Extension, ModelRoot.ParseGLB(bytes).ExtensionsUsed);
-        if (payload is not null) bytes = EditExtension(bytes, JsonNode.Parse(payload));
+        if (payload is not null)
+        {
+            bytes = EditExtension(bytes, JsonNode.Parse(payload));
+        }
+
         var restored = Read(bytes);
         var material = restored.Materials[0];
         Assert.Equal(0f, material.ClearcoatFactor);
@@ -46,7 +50,10 @@ public sealed class ClearcoatGlbImportTests
         var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(source), root =>
         {
             var required = (root["extensionsRequired"] ??= new JsonArray()).AsArray();
-            if (!required.Any(item => item?.GetValue<string>() == Extension)) required.Add(JsonValue.Create(Extension));
+            if (!required.Any(item => item?.GetValue<string>() == Extension))
+            {
+                required.Add(JsonValue.Create(Extension));
+            }
         });
         var restored = Read(bytes);
         Array.Fill(bytes, (byte)0);
@@ -130,7 +137,8 @@ public sealed class ClearcoatGlbImportTests
         var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(Document(CoatedMaterial())), root =>
         {
             root["meshes"]![0]!["primitives"]![0]!["attributes"]!.AsObject().Remove("TANGENT");
-            var baseTexture = root["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!["index"]!.GetValue<int>();
+            var baseTexture = root["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!["index"]!
+                .GetValue<int>();
             root["materials"]![0]!["normalTexture"] = new JsonObject { ["index"] = baseTexture, ["scale"] = .75f };
         });
         var restored = Read(bytes);
@@ -144,14 +152,19 @@ public sealed class ClearcoatGlbImportTests
 
     /// <summary>Creates a lit base appearance without declaring any clearcoat values.</summary>
     /// <returns>The unchanged ordinary material used for malformed and default GLB fixtures.</returns>
-    internal static SceneMaterial OrdinaryMaterial() =>
-        new("ordinary", new Vector4(.25f, .5f, .75f, .875f), new SceneTextureBinding(0, 0), unlit: false)
-        { LightingModel = SceneLightingModel.MetallicRoughness, RoughnessFactor = .75f };
+    internal static SceneMaterial OrdinaryMaterial()
+    {
+        return new SceneMaterial("ordinary", new Vector4(.25f, .5f, .75f, .875f), new SceneTextureBinding(0, 0),
+                unlit: false)
+            { LightingModel = SceneLightingModel.MetallicRoughness, RoughnessFactor = .75f };
+    }
 
     /// <summary>Creates all six clearcoat fields with distinct images, samplers, coordinate selections and transforms.</summary>
     /// <returns>A complete portable clearcoat material with an independently authored base surface.</returns>
-    internal static SceneMaterial CoatedMaterial() =>
-        new("coated", new Vector4(.25f, .5f, .75f, .875f), new SceneTextureBinding(0, 0), unlit: false)
+    internal static SceneMaterial CoatedMaterial()
+    {
+        return new SceneMaterial("coated", new Vector4(.25f, .5f, .75f, .875f), new SceneTextureBinding(0, 0),
+            unlit: false)
         {
             LightingModel = SceneLightingModel.MetallicRoughness, RoughnessFactor = .75f,
             ClearcoatFactor = .625f, ClearcoatRoughnessFactor = .375f, ClearcoatNormalScale = -2,
@@ -172,6 +185,7 @@ public sealed class ClearcoatGlbImportTests
                     { TextureCoordinateOverride = 1 }
             }
         };
+    }
 
     /// <summary>Creates a complete UV0/UV1 triangle with authored tangent evidence and four distinct encoded images.</summary>
     /// <param name="material">The immutable appearance to use.</param>
@@ -191,42 +205,59 @@ public sealed class ClearcoatGlbImportTests
         return new ModelDocument("fixture", "clearcoat", [new SceneDefinition("scene", [0])],
             [new SceneNode("triangle", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
             [material],
-            [new SceneImage("base", PngExporter.WritePngToMemory(1, 1, [17, 29, 43, 255])),
+            [
+                new SceneImage("base", PngExporter.WritePngToMemory(1, 1, [17, 29, 43, 255])),
                 new SceneImage("intensity", PngExporter.WritePngToMemory(1, 1, [61, 79, 97, 255])),
                 new SceneImage("roughness", PngExporter.WritePngToMemory(1, 1, [109, 127, 149, 255])),
-                new SceneImage("normal", PngExporter.WritePngToMemory(1, 1, [131, 139, 251, 255]))],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneImage("normal", PngExporter.WritePngToMemory(1, 1, [131, 139, 251, 255]))
+            ],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
                 new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat),
                 new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge),
-                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat)],
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat)
+            ],
             animation is null ? [] : [animation]);
     }
 
     /// <summary>Reads through the application-facing importer with owned bytes and stable source provenance.</summary>
     /// <param name="bytes">The complete GLB framing and content.</param>
     /// <returns>The independently owned imported scene.</returns>
-    internal static ModelDocument Read(byte[] bytes) => SceneGlbImporter.Read(bytes, "clearcoat", "fixture:clearcoat",
-        cancellationToken: TestContext.Current.CancellationToken);
+    internal static ModelDocument Read(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "clearcoat", "fixture:clearcoat",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Changes only the material extension and its used declaration while preserving binary storage.</summary>
     /// <param name="bytes">The baseline actual GLB.</param>
     /// <param name="payload">The exact valid or malformed extension value.</param>
     /// <returns>A freshly framed GLB retaining every unrelated source field.</returns>
-    internal static byte[] EditExtension(byte[] bytes, JsonNode? payload) => GlbImportFixture.Edit(bytes, root =>
+    internal static byte[] EditExtension(byte[] bytes, JsonNode? payload)
     {
-        var material = root["materials"]![0]!;
-        var extensions = (material["extensions"] ??= new JsonObject()).AsObject();
-        extensions[Extension] = payload;
-        var used = (root["extensionsUsed"] ??= new JsonArray()).AsArray();
-        if (!used.Any(value => value?.GetValue<string>() == Extension)) used.Add(JsonValue.Create(Extension));
-    });
+        return GlbImportFixture.Edit(bytes, root =>
+        {
+            var material = root["materials"]![0]!;
+            var extensions = (material["extensions"] ??= new JsonObject()).AsObject();
+            extensions[Extension] = payload;
+            var used = (root["extensionsUsed"] ??= new JsonArray()).AsArray();
+            if (!used.Any(value => value?.GetValue<string>() == Extension))
+            {
+                used.Add(JsonValue.Create(Extension));
+            }
+        });
+    }
 
-    /// <summary>Checks material values and bound payload identities without assuming resource-array numbering survives lowering.</summary>
+    /// <summary>
+    ///     Checks material values and bound payload identities without assuming resource-array numbering survives
+    ///     lowering.
+    /// </summary>
     /// <param name="expected">The original scene.</param>
     /// <param name="expectedIndex">Its original material index.</param>
     /// <param name="actual">The imported scene.</param>
     /// <param name="actualIndex">The corresponding output material index.</param>
-    internal static void AssertAppearance(ModelDocument expected, int expectedIndex, ModelDocument actual, int actualIndex)
+    internal static void AssertAppearance(ModelDocument expected, int expectedIndex, ModelDocument actual,
+        int actualIndex)
     {
         var left = expected.Materials[expectedIndex];
         var right = actual.Materials[actualIndex];
@@ -239,6 +270,7 @@ public sealed class ClearcoatGlbImportTests
         AssertBinding(left.ClearcoatTexture, right.ClearcoatTexture);
         AssertBinding(left.ClearcoatRoughnessTexture, right.ClearcoatRoughnessTexture);
         AssertBinding(left.ClearcoatNormalTexture, right.ClearcoatNormalTexture);
+
         // <summary>Checks optional binding presence and equivalent UV transforms, image bytes and sampler values across the captured source and imported documents.</summary>
         // <param name="original">The optional source material binding.</param>
         // <param name="restored">The corresponding optional imported binding; image and sampler indices are resolved in its own document.</param>
@@ -246,7 +278,11 @@ public sealed class ClearcoatGlbImportTests
         void AssertBinding(SceneTextureBinding? original, SceneTextureBinding? restored)
         {
             Assert.Equal(original.HasValue, restored.HasValue);
-            if (original is not { } a || restored is not { } b) return;
+            if (original is not { } a || restored is not { } b)
+            {
+                return;
+            }
+
             Assert.Equal(a.TextureCoordinateSet, b.TextureCoordinateSet);
             Assert.Equal(a.Transform ?? SceneTextureTransform.Identity, b.Transform ?? SceneTextureTransform.Identity);
             Assert.Equal(expected.Images[a.ImageIndex].CopyContent(), actual.Images[b.ImageIndex].CopyContent());

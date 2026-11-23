@@ -34,8 +34,12 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         for (var key = 0; key < times.Length; key++)
         {
             var matrix = source.SampleFrame(times[key], token).ComposeWorld(Matrix4x4.Identity, token);
-            for (var lane = 0; lane < 16; lane++) values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+            for (var lane = 0; lane < 16; lane++)
+            {
+                values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+            }
         }
+
         var input = new ModelGltfAnimatedAffineInput(track, times, values, token);
 
         var result = ModelGltfAnimatedAffineConversion.Lower(input, token);
@@ -79,7 +83,10 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         float[] translations = largeFirst ? [1000, 0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 1000, 0, 0];
         var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, [0, 1, 2], translations), null,
-            [new(0, 3, [0], [1, .0001f, 0]), new(0, 3, [0], [0, 1, 0]), new(0, 3, [0], [0, 0, 1])], token);
+            [
+                new SceneGrannyCurve(0, 3, [0], [1, .0001f, 0]), new SceneGrannyCurve(0, 3, [0], [0, 1, 0]),
+                new SceneGrannyCurve(0, 3, [0], [0, 0, 1])
+            ], token);
         var local = SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 2, token);
         var minimumMagnitude = local.Segments.Min(static segment => segment.ReferenceMagnitude);
         Assert.True(minimumMagnitude < local.Magnitude / 10);
@@ -95,7 +102,10 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         AssertBounds(result, token);
     }
 
-    /// <summary>Real varying reflected shear requires helper refinement and retains original quaternion amplitudes and all prior bounds.</summary>
+    /// <summary>
+    ///     Real varying reflected shear requires helper refinement and retains original quaternion amplitudes and all
+    ///     prior bounds.
+    /// </summary>
     [Fact]
     public void AnimatedShearRetainsCompleteSourceAndCertifiedHelperMotion()
     {
@@ -115,7 +125,8 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         Assert.Equal(local.Times[0], result.Times[0]);
         Assert.Equal(local.Times[^1], result.Times[^1]);
         Assert.Equal(result.Times.Count - 1, result.Segments.Count);
-        Assert.All(result.Parents, static factor => Assert.True((double)factor.Scale.X * factor.Scale.Y * factor.Scale.Z < 0));
+        Assert.All(result.Parents,
+            static factor => Assert.True((double)factor.Scale.X * factor.Scale.Y * factor.Scale.Z < 0));
         AssertChordBounds(result, token);
         AssertBounds(result, token);
     }
@@ -156,8 +167,11 @@ public sealed class ModelGltfAnimatedAffineConversionTests
     public void DegenerateEndpointsChargeDiscardedResidualWithoutChangingStaticAdmission(float small)
     {
         var token = TestContext.Current.CancellationToken;
-        SceneGrannyCurve[] rows = [new(0, 3, [0], [small, 0, 0]), new(0, 3, [0], [0, 2, 0]),
-            new(0, 3, [0], [0, 0, 3])];
+        SceneGrannyCurve[] rows =
+        [
+            new(0, 3, [0], [small, 0, 0]), new(0, 3, [0], [0, 2, 0]),
+            new(0, 3, [0], [0, 0, 3])
+        ];
         var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity, null, null, rows, token);
         var local = SceneGranny1SrtComponentConversion.LowerWindow(source, .25f, .75f, token);
         Assert.False(ModelGltfAffineFactorization.TryFactor(Matrix4x4.CreateScale(small, 2, 3), out _, out _, out _));
@@ -169,7 +183,10 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         AssertBounds(result, token);
     }
 
-    /// <summary>Selector spans remain STEP with their complete bridge error, rather than silently becoming smooth quaternion playback.</summary>
+    /// <summary>
+    ///     Selector spans remain STEP with their complete bridge error, rather than silently becoming smooth quaternion
+    ///     playback.
+    /// </summary>
     [Fact]
     public void SelectorBridgeRetainsPolicyAndSeparateError()
     {
@@ -210,7 +227,10 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         Assert.Equal(2f, source.Rotation!.ControlPoints[3]);
     }
 
-    /// <summary>The ordinary GLB encoder retains certified factor key values and helper identity without native matrix extensions.</summary>
+    /// <summary>
+    ///     The ordinary GLB encoder retains certified factor key values and helper identity without native matrix
+    ///     extensions.
+    /// </summary>
     [Fact]
     public void ActualStandardGlbChannelsRetainCertifiedStoredFactors()
     {
@@ -220,12 +240,16 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         Assert.All(result.Segments, static segment => Assert.Equal(SceneInterpolation.Linear, segment.Interpolation));
         var tracks = Tracks(result);
         var primitive = new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ], [0, 1, 2]);
         var document = new ModelDocument("fixture", "animated affine", [new SceneDefinition("scene", [1])],
-            [new SceneNode("original", result.Children[0], meshIndex: 0),
-             new SceneNode("helper", result.Parents[0], [0])], [new SceneMesh("mesh", [primitive])],
+            [
+                new SceneNode("original", result.Children[0], meshIndex: 0),
+                new SceneNode("helper", result.Parents[0], [0])
+            ], [new SceneMesh("mesh", [primitive])],
             animations: [new SceneAnimation("motion", [], transformTracks: tracks)]);
 
         var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
@@ -247,11 +271,17 @@ public sealed class ModelGltfAnimatedAffineConversionTests
     }
 
     /// <summary>Constructs a complete qualified source whose ordinary affine chord contains reflected varying shear.</summary>
-    private static SceneGranny1SrtCurve ShearSource(CancellationToken token) => new(SceneGrannySrt.Identity,
-        new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 2, 3]),
-        new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 2, 0, 0, 0, 1.5f]),
-        [new(1, 3, [0, 1], [2, .125f, 0, 2, .375f, 0]),
-         new(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]), new(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])], token);
+    private static SceneGranny1SrtCurve ShearSource(CancellationToken token)
+    {
+        return new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 2, 3]),
+            new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 2, 0, 0, 0, 1.5f]),
+            [
+                new SceneGrannyCurve(1, 3, [0, 1], [2, .125f, 0, 2, .375f, 0]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])
+            ], token);
+    }
 
     /// <summary>Checks every factor segment at endpoints and interior real times against the unchanged original matrix chord.</summary>
     private static void AssertChordBounds(ModelGltfAnimatedAffineResult result, CancellationToken token)
@@ -265,13 +295,20 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         var first = Multiply(Ideal(result.Children[0], result.Children[0], 0),
             Ideal(result.Parents[0], result.Parents[0], 0));
         for (var lane = 0; lane < 16; lane++)
+        {
             Assert.InRange(Math.Abs(first[lane] - input.Values[lane]), 0, result.FirstPoint.MaximumAbsoluteFactorError);
+        }
+
         var original = 0;
         for (var leaf = 0; leaf < result.Segments.Count; leaf++)
         {
             token.ThrowIfCancellationRequested();
             var segment = result.Segments[leaf];
-            while (original + 1 < input.Segments.Count && segment.StartSeconds >= input.Times[original + 1]) original++;
+            while (original + 1 < input.Segments.Count && segment.StartSeconds >= input.Times[original + 1])
+            {
+                original++;
+            }
+
             Assert.InRange(segment.StartSeconds, input.Times[original], input.Times[original + 1]);
             Assert.InRange(segment.StopSeconds, segment.StartSeconds, input.Times[original + 1]);
             Assert.Equal(input.Segments[original].ReferenceMagnitude, segment.ReferenceMagnitude);
@@ -281,7 +318,8 @@ public sealed class ModelGltfAnimatedAffineConversionTests
             {
                 var u = step / 8d;
                 var time = (1 - u) * segment.StartSeconds + u * segment.StopSeconds;
-                var sourceU = (time - input.Times[original]) / ((double)input.Times[original + 1] - input.Times[original]);
+                var sourceU = (time - input.Times[original]) /
+                              ((double)input.Times[original + 1] - input.Times[original]);
                 var child = Ideal(result.Children[leaf], result.Children[leaf + 1], u);
                 var parent = Ideal(result.Parents[leaf], result.Parents[leaf + 1], u);
                 var actual = Multiply(child, parent);
@@ -291,8 +329,10 @@ public sealed class ModelGltfAnimatedAffineConversionTests
                     var stop = input.Values[(original + 1) * 16 + lane];
                     var expected = (1 - sourceU) * start + sourceU * stop;
                     Assert.InRange(Math.Abs(actual[lane] - expected), 0, segment.MaximumAbsoluteFactorError);
-                    Assert.InRange(child[lane], segment.ChildMatrixEnclosure[lane].Low, segment.ChildMatrixEnclosure[lane].High);
-                    Assert.InRange(parent[lane], segment.ParentMatrixEnclosure[lane].Low, segment.ParentMatrixEnclosure[lane].High);
+                    Assert.InRange(child[lane], segment.ChildMatrixEnclosure[lane].Low,
+                        segment.ChildMatrixEnclosure[lane].High);
+                    Assert.InRange(parent[lane], segment.ParentMatrixEnclosure[lane].Low,
+                        segment.ParentMatrixEnclosure[lane].High);
                 }
             }
         }
@@ -310,20 +350,28 @@ public sealed class ModelGltfAnimatedAffineConversionTests
                 ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * segment.ReferenceMagnitude);
             for (var step = 0; step <= 8; step++)
             {
-                var time = (float)(segment.StartSeconds + ((double)segment.StopSeconds - segment.StartSeconds) * step / 8);
+                var time = (float)(segment.StartSeconds +
+                                   ((double)segment.StopSeconds - segment.StartSeconds) * step / 8);
                 var u = ((double)time - segment.StartSeconds) / ((double)segment.StopSeconds - segment.StartSeconds);
-                if (segment.Interpolation == SceneInterpolation.Step && time < segment.StopSeconds) u = 0;
+                if (segment.Interpolation == SceneInterpolation.Step && time < segment.StopSeconds)
+                {
+                    u = 0;
+                }
+
                 var child = Ideal(result.Children[leaf], result.Children[leaf + 1], u);
                 var parent = Ideal(result.Parents[leaf], result.Parents[leaf + 1], u);
                 var actual = Multiply(child, parent);
                 var expected = result.Source.Source.Sample(time, token);
                 var bound = segment.MaximumBoundaryShiftSeconds > 0
-                    ? segment.MaximumAbsoluteBridgedComponentError : segment.MaximumAbsoluteComponentError;
+                    ? segment.MaximumAbsoluteBridgedComponentError
+                    : segment.MaximumAbsoluteComponentError;
                 for (var lane = 0; lane < 16; lane++)
                 {
                     Assert.InRange(Math.Abs(actual[lane] - expected[lane / 4, lane % 4]), 0, bound);
-                    Assert.InRange(child[lane], segment.ChildMatrixEnclosure[lane].Low, segment.ChildMatrixEnclosure[lane].High);
-                    Assert.InRange(parent[lane], segment.ParentMatrixEnclosure[lane].Low, segment.ParentMatrixEnclosure[lane].High);
+                    Assert.InRange(child[lane], segment.ChildMatrixEnclosure[lane].Low,
+                        segment.ChildMatrixEnclosure[lane].High);
+                    Assert.InRange(parent[lane], segment.ParentMatrixEnclosure[lane].Low,
+                        segment.ParentMatrixEnclosure[lane].High);
                 }
             }
         }
@@ -332,30 +380,51 @@ public sealed class ModelGltfAnimatedAffineConversionTests
     /// <summary>Evaluates independent binary64 shortest-arc normalized quaternion interpolation and affine composition.</summary>
     private static double[] Ideal(SceneTrs first, SceneTrs last, double u)
     {
-        var a = Unit(first.Rotation); var b = Unit(last.Rotation);
+        var a = Unit(first.Rotation);
+        var b = Unit(last.Rotation);
         var dot = a.Zip(b, static (x, y) => x * y).Sum();
         if (dot < 0)
         {
-            for (var lane = 0; lane < 4; lane++) b[lane] = -b[lane];
+            for (var lane = 0; lane < 4; lane++)
+            {
+                b[lane] = -b[lane];
+            }
+
             dot = -dot;
         }
+
         var angle = Math.Acos(Math.Clamp(dot, 0, 1));
         var left = angle < 1e-12 ? 1 - u : Math.Sin((1 - u) * angle) / Math.Sin(angle);
         var right = angle < 1e-12 ? u : Math.Sin(u * angle) / Math.Sin(angle);
         var q = a.Zip(b, (x, y) => left * x + right * y).ToArray();
         var norm = Math.Sqrt(q.Sum(static value => value * value));
-        for (var lane = 0; lane < 4; lane++) q[lane] /= norm;
-        var x = q[0]; var y = q[1]; var z = q[2]; var w = q[3];
-        double[] matrix = [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
+        for (var lane = 0; lane < 4; lane++)
+        {
+            q[lane] /= norm;
+        }
+
+        var x = q[0];
+        var y = q[1];
+        var z = q[2];
+        var w = q[3];
+        double[] matrix =
+        [
+            1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
             2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
             2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0,
-            0, 0, 0, 1];
+            0, 0, 0, 1
+        ];
         for (var row = 0; row < 3; row++)
         {
             var scale = (1 - u) * first.Scale[row] + u * last.Scale[row];
-            for (var column = 0; column < 3; column++) matrix[row * 4 + column] *= scale;
+            for (var column = 0; column < 3; column++)
+            {
+                matrix[row * 4 + column] *= scale;
+            }
+
             matrix[12 + row] = (1 - u) * first.Translation[row] + u * last.Translation[row];
         }
+
         return matrix;
     }
 
@@ -364,7 +433,11 @@ public sealed class ModelGltfAnimatedAffineConversionTests
     {
         double[] result = [value.X, value.Y, value.Z, value.W];
         var norm = Math.Sqrt(result.Sum(static component => component * component));
-        for (var lane = 0; lane < result.Length; lane++) result[lane] /= norm;
+        for (var lane = 0; lane < result.Length; lane++)
+        {
+            result[lane] /= norm;
+        }
+
         return result;
     }
 
@@ -377,25 +450,38 @@ public sealed class ModelGltfAnimatedAffineConversionTests
             for (var column = 0; column < 4; column++)
             {
                 for (var inner = 0; inner < 4; inner++)
+                {
                     result[row * 4 + column] += first[row * 4 + inner] * second[inner * 4 + column];
+                }
             }
         }
+
         return result;
     }
 
     /// <summary>Builds ordinary channels from exactly the certified stored factors for the serialization boundary check.</summary>
-    private static SceneTransformTrack[] Tracks(ModelGltfAnimatedAffineResult result) =>
-    [
-        new(0, SceneTransformProperty.Rotation, result.Times, result.Children.SelectMany(static value =>
-            new[] { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })),
-        new(1, SceneTransformProperty.Rotation, result.Times, result.Parents.SelectMany(static value =>
-            new[] { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })),
-        new(1, SceneTransformProperty.Scale, result.Times, result.Parents.SelectMany(static value =>
-            new[] { value.Scale.X, value.Scale.Y, value.Scale.Z })),
-        new(1, SceneTransformProperty.Translation, result.Times, result.Parents.SelectMany(static value =>
-            new[] { value.Translation.X, value.Translation.Y, value.Translation.Z }))
-    ];
+    private static SceneTransformTrack[] Tracks(ModelGltfAnimatedAffineResult result)
+    {
+        return
+        [
+            new SceneTransformTrack(0, SceneTransformProperty.Rotation, result.Times,
+                result.Children.SelectMany(static value =>
+                    new[] { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })),
+            new SceneTransformTrack(1, SceneTransformProperty.Rotation, result.Times,
+                result.Parents.SelectMany(static value =>
+                    new[] { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })),
+            new SceneTransformTrack(1, SceneTransformProperty.Scale, result.Times,
+                result.Parents.SelectMany(static value =>
+                    new[] { value.Scale.X, value.Scale.Y, value.Scale.Z })),
+            new SceneTransformTrack(1, SceneTransformProperty.Translation, result.Times,
+                result.Parents.SelectMany(static value =>
+                    new[] { value.Translation.X, value.Translation.Y, value.Translation.Z }))
+        ];
+    }
 
     /// <summary>Reads a stored signed diagonal determinant without quaternion decomposition.</summary>
-    private static double Determinant(Vector3 scale) => (double)scale.X * scale.Y * scale.Z;
+    private static double Determinant(Vector3 scale)
+    {
+        return (double)scale.X * scale.Y * scale.Z;
+    }
 }

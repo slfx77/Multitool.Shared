@@ -27,10 +27,11 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
         for (var row = 0; row < 3; row++)
         {
             var lane = row * 5;
-            Assert.Equal((double)actual[row, row], factor.Components[lane].Low);
-            Assert.Equal((double)actual[row, row], factor.Components[lane].High);
+            Assert.Equal(actual[row, row], factor.Components[lane].Low);
+            Assert.Equal(actual[row, row], factor.Components[lane].High);
             Assert.InRange(local.MaximumLocalComponentErrors[lane], 0, 1e-20);
         }
+
         Assert.Equal(trs, node.LocalTrs);
         Assert.Equal(trs.ToMatrix(), node.LocalTransform);
     }
@@ -59,6 +60,7 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
             // The existing outward subtraction may contribute binary64 enclosure width, but no rotation allowance.
             Assert.InRange(local.MaximumLocalComponentErrors[lane], 0, 1e-12);
         }
+
         AssertAffineBorder(local.MaximumLocalComponentErrors);
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([local], token));
         AssertLocalDifference(actual, node.LocalTransform, hierarchy.DestinationErrors);
@@ -66,11 +68,15 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
         {
             Assert.InRange(hierarchy.DestinationErrors[lane], 0, 1e-12);
         }
+
         Assert.Equal(trs, node.LocalTrs);
         Assert.Equal(trs.ToMatrix(), node.LocalTransform);
     }
 
-    /// <summary>Each helper-product component encloses real reconstruction while hierarchy arithmetic remains separately charged.</summary>
+    /// <summary>
+    ///     Each helper-product component encloses real reconstruction while hierarchy arithmetic remains separately
+    ///     charged.
+    /// </summary>
     [Fact]
     public void EncodedShearHelpersRetainIndependentReconstructionAndRuntimeBounds()
     {
@@ -84,7 +90,8 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
         var recipe = new ModelGltfAffineNode(1, child, parent, measured, measured / 3);
         var local = ModelGltfHierarchyLocals.Rest(node, recipe, null, token);
         var source = Document(node);
-        var lowered = ModelGltfAffineLowering.Apply(source, new Dictionary<int, ModelGltfAffineNode> { [0] = recipe }, token);
+        var lowered =
+            ModelGltfAffineLowering.Apply(source, new Dictionary<int, ModelGltfAffineNode> { [0] = recipe }, token);
         var model = Encode(lowered, token);
         var actualChild = model.LogicalNodes[0].LocalMatrix;
         var actualParent = model.LogicalNodes[1].LocalMatrix;
@@ -99,14 +106,17 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
                 {
                     product += (double)actualChild[row, inner] * actualParent[inner, column];
                 }
+
                 Assert.InRange(Math.Abs(product - matrix[row, column]), 0,
                     local.MaximumLocalComponentErrors[row * 4 + column]);
             }
         }
+
         for (var lane = 12; lane < 15; lane++)
         {
             Assert.InRange(local.MaximumLocalComponentErrors[lane], 0, 1e-12);
         }
+
         AssertAffineBorder(local.MaximumLocalComponentErrors);
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([local], token));
         Assert.All(hierarchy.SourceArithmeticErrors, static error => Assert.Equal(0d, error));
@@ -140,12 +150,16 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
     }
 
     /// <summary>Creates one source root without changing its original representation.</summary>
-    /// <param name="node">Immutable source node.</param><returns>A minimal document for production encoding.</returns>
-    private static ModelDocument Document(SceneNode node) =>
-        new("fixture", "rest component bounds", [new SceneDefinition("scene", [0])], [node], []);
+    /// <param name="node">Immutable source node.</param>
+    /// <returns>A minimal document for production encoding.</returns>
+    private static ModelDocument Document(SceneNode node)
+    {
+        return new ModelDocument("fixture", "rest component bounds", [new SceneDefinition("scene", [0])], [node], []);
+    }
 
     /// <summary>Runs the production scene builder and binary encoder before reading the actual pinned destination matrices.</summary>
-    /// <param name="document">Ordinary or helper-lowered graph.</param><param name="token">Cancels production preparation.</param>
+    /// <param name="document">Ordinary or helper-lowered graph.</param>
+    /// <param name="token">Cancels production preparation.</param>
     /// <returns>The decoded GLB graph.</returns>
     private static ModelRoot Encode(ModelDocument document, CancellationToken token)
     {
@@ -155,7 +169,8 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
     }
 
     /// <summary>Checks each actual runtime difference against its own allowance, including exact structural lanes.</summary>
-    /// <param name="actual">Destination matrix.</param><param name="source">Unchanged stored source matrix.</param>
+    /// <param name="actual">Destination matrix.</param>
+    /// <param name="source">Unchanged stored source matrix.</param>
     /// <param name="errors">Sixteen finite row-major component allowances.</param>
     private static void AssertLocalDifference(Matrix4x4 actual, Matrix4x4 source, IReadOnlyList<double> errors)
     {

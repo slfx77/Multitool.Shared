@@ -14,7 +14,8 @@ public sealed class ProcessMemoryWatchdogTests
     [Fact]
     public async Task WindowsCommitReserveReplacesPhysicalReserveAndRetainsPressureEvidence()
     {
-        var admitted = new ProcessMemorySnapshot(new SystemMemoryCapacity(767180800L, 8 * Gibibyte, 10 * Gibibyte), 50, 60);
+        var admitted =
+            new ProcessMemorySnapshot(new SystemMemoryCapacity(767180800L, 8 * Gibibyte, 10 * Gibibyte), 50, 60);
         var refused = new ProcessMemorySnapshot(new SystemMemoryCapacity(0L, 8 * Gibibyte + 1, 10 * Gibibyte), 55, 65);
         var samples = new Queue<ProcessMemorySnapshot>([admitted, refused]);
         var watchdog = new ProcessMemoryWatchdog();

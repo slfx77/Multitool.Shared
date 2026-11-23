@@ -68,7 +68,11 @@ public sealed class DisplayLanguage : IStringCatalog
     public void SetLanguage(string language)
     {
         var normalized = Normalize(language);
-        if (string.Equals(_state.Language, normalized, StringComparison.OrdinalIgnoreCase)) return;
+        if (string.Equals(_state.Language, normalized, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         var next = CreateState(normalized);
         _state = next;
         Changed?.Invoke(this, EventArgs.Empty);
@@ -80,7 +84,11 @@ public sealed class DisplayLanguage : IStringCatalog
     private static string Normalize(string language)
     {
         ArgumentNullException.ThrowIfNull(language);
-        if (language.Length == 0) return string.Empty;
+        if (language.Length == 0)
+        {
+            return string.Empty;
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(language);
         return string.Equals(language, PseudoLanguage, StringComparison.OrdinalIgnoreCase)
             ? PseudoLanguage

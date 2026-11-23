@@ -16,9 +16,12 @@ public sealed class NativeSceneCaptureRequest
 
     private const long Mebibyte = 1024L * 1024;
     private readonly IReadOnlyList<SceneAnimationLayer>? _animationLayers;
+    private readonly string? _applicationTextureDigest;
     private readonly float _backgroundAlpha = 1;
     private readonly long? _backgroundFrame;
     private readonly int? _clipIndex;
+    private readonly string? _displayBlendsDigest;
+    private readonly string? _drawScheduleDigest;
     private readonly NativeSceneLimits _limits = new(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024);
     private readonly long _maximumReadbackBytes = 512 * Mebibyte;
     private readonly long _maximumTargetBytes = 256 * Mebibyte;
@@ -27,9 +30,6 @@ public sealed class NativeSceneCaptureRequest
         256 * Mebibyte);
 
     private readonly double _timeSeconds;
-    private readonly string? _drawScheduleDigest;
-    private readonly string? _applicationTextureDigest;
-    private readonly string? _displayBlendsDigest;
 
     /// <summary>Validates the output size and the lighting/background profile.</summary>
     /// <param name="width">Positive pixel width, at most <see cref="MaximumDimension" />.</param>
@@ -39,8 +39,16 @@ public sealed class NativeSceneCaptureRequest
     /// <exception cref="ArgumentNullException">The appearance is null.</exception>
     public NativeSceneCaptureRequest(int width, int height, NativeSceneAppearance appearance)
     {
-        if (width is <= 0 or > MaximumDimension) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height is <= 0 or > MaximumDimension) throw new ArgumentOutOfRangeException(nameof(height));
+        if (width is <= 0 or > MaximumDimension)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
+        if (height is <= 0 or > MaximumDimension)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
         ArgumentNullException.ThrowIfNull(appearance);
         Width = width;
         Height = height;
@@ -110,8 +118,8 @@ public sealed class NativeSceneCaptureRequest
 
     /// <summary>Gets the scene color contract included in capture identity and checked against the acquired source.</summary>
     /// <remarks>
-    /// Display-space capture requires BackgroundAlpha equal to one, IgnoreOutputAlpha true and no screen background.
-    /// Unsupported requests are refused before source acquisition; no background or alpha option is silently changed.
+    ///     Display-space capture requires BackgroundAlpha equal to one, IgnoreOutputAlpha true and no screen background.
+    ///     Unsupported requests are refused before source acquisition; no background or alpha option is silently changed.
     /// </remarks>
     public NativeSceneColorDomain ColorDomain { get; init; }
 
@@ -128,7 +136,10 @@ public sealed class NativeSceneCaptureRequest
         {
             if (value is not null && (value.Length != 64 || !value.All(static digit =>
                     digit is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F')))
+            {
                 throw new ArgumentException("A scheduling digest must be a complete SHA-256 value.", nameof(value));
+            }
+
             _drawScheduleDigest = value?.ToUpperInvariant();
         }
     }
@@ -143,8 +154,10 @@ public sealed class NativeSceneCaptureRequest
             if (value is not null && (value.Length != 64 || !value.All(static digit =>
                     digit is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F')))
             {
-                throw new ArgumentException("An application texture digest must be a complete SHA-256 value.", nameof(value));
+                throw new ArgumentException("An application texture digest must be a complete SHA-256 value.",
+                    nameof(value));
             }
+
             _applicationTextureDigest = value?.ToUpperInvariant();
         }
     }
@@ -162,6 +175,7 @@ public sealed class NativeSceneCaptureRequest
             {
                 throw new ArgumentException("A display-blend digest must be a complete SHA-256 value.", nameof(value));
             }
+
             _displayBlendsDigest = value?.ToUpperInvariant();
         }
     }
@@ -173,9 +187,16 @@ public sealed class NativeSceneCaptureRequest
         get => _clipIndex;
         init
         {
-            if (value < 0) throw new ArgumentOutOfRangeException(nameof(ClipIndex));
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(ClipIndex));
+            }
+
             if (value is not null && _animationLayers is not null)
+            {
                 throw new ArgumentException("A capture selects a single clip or explicit animation layers, not both.");
+            }
+
             _clipIndex = value;
         }
     }
@@ -193,7 +214,10 @@ public sealed class NativeSceneCaptureRequest
         init
         {
             if (value is not null && _clipIndex is not null)
+            {
                 throw new ArgumentException("A capture selects a single clip or explicit animation layers, not both.");
+            }
+
             _animationLayers = value is null ? null : Array.AsReadOnly(value.ToArray());
         }
     }

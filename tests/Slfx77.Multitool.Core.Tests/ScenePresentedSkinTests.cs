@@ -59,11 +59,18 @@ public sealed class ScenePresentedSkinTests
         var turned = TurnedCamera();
         presentation.Update(pose, turned, TestContext.Current.CancellationToken);
         var first = presentation.GetWorldPositions(0).ToArray();
-        foreach (var point in first) Inside(envelope, point);
+        foreach (var point in first)
+        {
+            Inside(envelope, point);
+        }
 
         presentation.Update(pose, StraightCamera(), TestContext.Current.CancellationToken);
         Near(StraightPositions, presentation.GetWorldPositions(0).Span);
-        foreach (var point in presentation.GetWorldPositions(0).Span) Inside(envelope, point);
+        foreach (var point in presentation.GetWorldPositions(0).Span)
+        {
+            Inside(envelope, point);
+        }
+
         presentation.Update(pose, turned, TestContext.Current.CancellationToken);
 
         Assert.Equal(first, presentation.GetWorldPositions(0).ToArray());
@@ -292,8 +299,11 @@ public sealed class ScenePresentedSkinTests
     {
         var nodes = new List<SceneNode> { new("skeleton", Matrix4x4.Identity, Enumerable.Range(1, 9)) };
         for (var index = 1; index <= 9; index++)
+        {
             nodes.Add(new SceneNode("joint", index == 9 ? Matrix4x4.CreateTranslation(4, 0, 0) : Matrix4x4.Identity)
                 { Billboard = index == 9 ? Plane() : null });
+        }
+
         nodes.Add(new SceneNode("skin", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0));
         float[] weights = [signed ? -.0625f : .0625f, .0625f, .0625f, .0625f, .0625f, .0625f, .0625f, .0625f, .5f];
         return new ModelDocument("fixture", "complete slots", [new SceneDefinition("scene", [0, 10])], nodes,
@@ -340,7 +350,10 @@ public sealed class ScenePresentedSkinTests
     private static void Near(Vector3[] expected, ReadOnlySpan<Vector3> actual)
     {
         Assert.Equal(expected.Length, actual.Length);
-        for (var index = 0; index < expected.Length; index++) Near(expected[index], actual[index]);
+        for (var index = 0; index < expected.Length; index++)
+        {
+            Near(expected[index], actual[index]);
+        }
     }
 
     /// <summary>Checks the independently presented position against the finite camera-independent framing envelope.</summary>

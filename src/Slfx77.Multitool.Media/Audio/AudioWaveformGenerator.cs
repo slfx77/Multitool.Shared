@@ -40,7 +40,10 @@ public static class AudioWaveformGenerator
             var count = await source.ReadAsync(samples, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (count < 0 || count > samples.Length || count % builder.Channels != 0)
+            {
                 throw new InvalidDataException("The decoder returned an invalid PCM sample count.");
+            }
+
             if (count == 0)
             {
                 var final = builder.Complete();

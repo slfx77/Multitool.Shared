@@ -11,23 +11,23 @@ namespace Slfx77.Multitool.WinUI.Operations;
 /// <typeparam name="TInput">The application adapter's captured input and output plan type.</typeparam>
 /// <typeparam name="TResult">The adapter's result, including any application-specific failure details.</typeparam>
 /// <remarks>
-/// Admission, cancellation and disposal belong to the window's UI thread. Processing uses the existing owned
-/// sequential job; adapters still move blocking work off that thread. The native display implementation is also
-/// available to application-owned parallel jobs without sharing this scheduler or transferring their ownership.
+///     Admission, cancellation and disposal belong to the window's UI thread. Processing uses the existing owned
+///     sequential job; adapters still move blocking work off that thread. The native display implementation is also
+///     available to application-owned parallel jobs without sharing this scheduler or transferring their ownership.
 /// </remarks>
 public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
 {
     private readonly DispatcherQueue _dispatcher;
+    private readonly NativeExportJobStatus _display;
     private readonly object _gate = new();
     private readonly Func<TResult, bool> _isWritten;
     private readonly OwnedSequentialJob<TInput, TResult> _job;
-    private readonly NativeExportJobStatus _display;
     private long _admissionRevision;
     private long _countedJobId;
     private long? _displayJobId;
     private long? _displayRevision;
-    private ExportProgressSummary? _latestProgress;
     private bool _disposed;
+    private ExportProgressSummary? _latestProgress;
     private Task? _shutdown;
     private int _writtenCount;
 
@@ -35,7 +35,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
     /// <param name="handler">The borrowed executable writer; its result is retained without conversion.</param>
     /// <param name="progress">The existing determinate progress bar.</param>
     /// <param name="status">The existing wrapping status field.</param>
-    /// <param name="cancel">The pane's existing cancel button; its handler calls <see cref="Cancel"/>.</param>
+    /// <param name="cancel">The pane's existing cancel button; its handler calls <see cref="Cancel" />.</param>
     /// <param name="localization">The existing window display owner, retained through asynchronous disposal.</param>
     /// <param name="isWritten">A pure thread-safe classifier, called before coalescing and for default terminal counts.</param>
     /// <exception cref="ArgumentNullException">A required adapter or control is null.</exception>
@@ -70,6 +70,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
         {
             return new ValueTask(_shutdown);
         }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _shutdown = completion.Task;
         lock (_gate)
@@ -78,10 +79,18 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
             _displayRevision = null;
             _latestProgress = null;
         }
+
         _job.ProgressChanged -= OnProgressChanged;
         Exception? presentationFailure = null;
-        try { _display.Dispose(); }
-        catch (Exception error) { presentationFailure = error; }
+        try
+        {
+            _display.Dispose();
+        }
+        catch (Exception error)
+        {
+            presentationFailure = error;
+        }
+
         _ = DrainAsync(_job.DisposeAsync(), presentationFailure, completion);
         return new ValueTask(_shutdown);
     }
@@ -116,8 +125,10 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
             {
                 _admissionRevision = previousRevision;
             }
+
             throw;
         }
+
         List<Exception> failures = [];
         long? nativeRevision = null;
         if (CanPresent(revision))
@@ -127,6 +138,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
                 _displayJobId = _job.CurrentJobId;
                 _displayRevision = null;
             }
+
             try
             {
                 nativeRevision = _display.Begin(request.Items.Count, failures.Add,
@@ -140,6 +152,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
                         _displayRevision = nativeRevision;
                         initial = _countedJobId == _displayJobId ? _latestProgress : null;
                     }
+
                     if (initial is not null)
                     {
                         _display.Report(nativeRevision.Value, initial.ConfirmedCount, initial.WrittenCount);
@@ -152,6 +165,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
                 failures.Add(error);
             }
         }
+
         return CompleteAsync(execution, request.Items.Count, revision, nativeRevision, statusText, failures);
     }
 
@@ -178,12 +192,14 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
         {
             return;
         }
+
         _admissionRevision = checked(_admissionRevision + 1);
         lock (_gate)
         {
             _displayRevision = null;
             _displayJobId = null;
         }
+
         _display.Clear();
     }
 
@@ -216,6 +232,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
                 failures.Add(error);
             }
         }
+
         return new ExportPresentationResult<TInput, TResult>(result, failures);
     }
 
@@ -231,6 +248,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
                 return;
             }
         }
+
         var written = update.HasResult && _isWritten(update.Result!);
         long? displayRevision;
         ExportProgressSummary summary;
@@ -240,19 +258,23 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
             {
                 return;
             }
+
             if (update.JobId != _countedJobId)
             {
                 _countedJobId = update.JobId;
                 _writtenCount = 0;
             }
+
             if (written)
             {
                 _writtenCount++;
             }
+
             summary = new ExportProgressSummary(update.PlannedCount, update.ConfirmedCount, _writtenCount);
             _latestProgress = summary;
             displayRevision = update.JobId == _displayJobId ? _displayRevision : null;
         }
+
         if (displayRevision is { } display)
         {
             _display.Report(display, summary.ConfirmedCount, summary.WrittenCount);
@@ -262,20 +284,37 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
     /// <summary>Rejects adapter setup or completion superseded by callback reentry or shutdown.</summary>
     /// <param name="revision">The originating adapter admission.</param>
     /// <returns>Whether this adapter admission still owns native presentation.</returns>
-    private bool CanPresent(long revision) => !_disposed && revision == _admissionRevision;
+    private bool CanPresent(long revision)
+    {
+        return !_disposed && revision == _admissionRevision;
+    }
 
     /// <summary>Drains the existing job owner even when native detachment failed.</summary>
     /// <param name="retirement">The already-started owned-job shutdown.</param>
     /// <param name="presentationFailure">Any earlier native detach failure.</param>
     /// <param name="completion">The shutdown marker published before callback reentry.</param>
     /// <returns>Completion after job drainage and failure publication.</returns>
-    private static async Task DrainAsync(ValueTask retirement, Exception? presentationFailure, TaskCompletionSource completion)
+    private static async Task DrainAsync(ValueTask retirement, Exception? presentationFailure,
+        TaskCompletionSource completion)
     {
         var failure = presentationFailure;
-        try { await retirement.ConfigureAwait(false); }
-        catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
-        if (failure is null) { completion.TrySetResult(); }
-        else { completion.TrySetException(failure); }
+        try
+        {
+            await retirement.ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            failure = failure is null ? error : new AggregateException(failure, error);
+        }
+
+        if (failure is null)
+        {
+            completion.TrySetResult();
+        }
+        else
+        {
+            completion.TrySetException(failure);
+        }
     }
 
     /// <summary>Rejects admission and ownership mutations outside the controls' native context.</summary>

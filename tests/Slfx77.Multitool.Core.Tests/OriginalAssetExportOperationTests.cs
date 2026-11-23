@@ -68,7 +68,8 @@ public sealed class OriginalAssetExportOperationTests
             Request(source, folder, 3, "\u00a0"), TestContext.Current.CancellationToken);
         Assert.Equal("\u00a0", result.RelativePath);
         Assert.Equal(Path.Combine(folder.Output, "\u00a0"), result.OutputPath);
-        Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(result.OutputPath, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 1, 2, 3 },
+            await File.ReadAllBytesAsync(result.OutputPath, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Both truncated and excess source data are refused without publishing a partial final file.</summary>
@@ -157,9 +158,11 @@ public sealed class OriginalAssetExportOperationTests
             TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<InvalidDataException>(() => operation.ExecuteAsync(
             Request(source, folder, 3, "second.bin"), TestContext.Current.CancellationToken));
-        Assert.Equal(new byte[] { 11, 22, 33 }, await File.ReadAllBytesAsync(completed.OutputPath, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 11, 22, 33 },
+            await File.ReadAllBytesAsync(completed.OutputPath, TestContext.Current.CancellationToken));
         Assert.Equal(completed.Sha256,
-            Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(completed.OutputPath, TestContext.Current.CancellationToken))));
+            Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(completed.OutputPath,
+                TestContext.Current.CancellationToken))));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(2, source.Opens);
         Assert.Equal(0, source.Disposals);
@@ -271,7 +274,8 @@ public sealed class OriginalAssetExportOperationTests
             Assert.Equal(0, source.Disposals);
             gate.SetResult();
             var result = await running;
-            Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(result.OutputPath, TestContext.Current.CancellationToken));
+            Assert.Equal(new byte[] { 1, 2, 3 },
+                await File.ReadAllBytesAsync(result.OutputPath, TestContext.Current.CancellationToken));
             Assert.Equal(0, source.Disposals);
             Assert.Equal(0, replacement.Opens);
         }
@@ -280,7 +284,12 @@ public sealed class OriginalAssetExportOperationTests
             gate.TrySetResult();
             // Drain the owned operation before releasing its source even if an assertion failed.
             // Its success is checked above; cleanup must preserve the original assertion failure.
-            if (running is not null) await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            if (running is not null)
+            {
+                await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing |
+                                                     ConfigureAwaitOptions.ContinueOnCapturedContext);
+            }
+
             await lease.DisposeAsync();
         }
 
@@ -392,7 +401,8 @@ public sealed class OriginalAssetExportOperationTests
         finally
         {
             release.TrySetResult();
-            await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing |
+                                                 ConfigureAwaitOptions.ContinueOnCapturedContext);
         }
     }
 
@@ -420,7 +430,8 @@ public sealed class OriginalAssetExportOperationTests
             Assert.Same(retained, StagedStreamExport.GetInputRetirement(failure));
             if (truncated)
             {
-                var original = Assert.IsType<EndOfStreamException>(Assert.IsType<InvalidDataException>(failure).InnerException);
+                var original =
+                    Assert.IsType<EndOfStreamException>(Assert.IsType<InvalidDataException>(failure).InnerException);
                 Assert.Same(closeFailure, failure.Data[StagedStreamExport.InputCleanupFailureDataKey]);
                 Assert.Same(closeFailure, original.Data[StagedStreamExport.InputCleanupFailureDataKey]);
                 Assert.Same(original.Data[StagedStreamExport.InputRetirementDataKey],
@@ -431,6 +442,7 @@ public sealed class OriginalAssetExportOperationTests
                 Assert.Same(closeFailure, failure);
                 Assert.Null(failure.Data[StagedStreamExport.InputCleanupFailureDataKey]);
             }
+
             Assert.Empty(Directory.GetFiles(folder.Output));
             Assert.Equal(1, stream.DisposalAttempts);
             Assert.Equal(0, stream.Disposals);
@@ -526,7 +538,8 @@ public sealed class OriginalAssetExportOperationTests
             Assert.Equal(1, stream.ReadCalls);
             Assert.Equal(1, stream.DisposalAttempts);
             Assert.Equal(0, stream.Disposals);
-            Assert.Equal(new byte[] { 77 }, await File.ReadAllBytesAsync(previous, TestContext.Current.CancellationToken));
+            Assert.Equal(new byte[] { 77 },
+                await File.ReadAllBytesAsync(previous, TestContext.Current.CancellationToken));
             Assert.Equal(previous, Assert.Single(Directory.GetFiles(folder.Output)));
             await retained.DisposeAsync();
             Assert.Equal(2, stream.DisposalAttempts);
@@ -583,8 +596,9 @@ public sealed class OriginalAssetExportOperationTests
         IAsyncDisposable? retained = null;
         try
         {
-            var failure = await Assert.ThrowsAsync<EndOfStreamException>(() => new OriginalAssetExportOperation().ExecuteAsync(
-                Request(source, folder, 3), TestContext.Current.CancellationToken));
+            var failure = await Assert.ThrowsAsync<EndOfStreamException>(() =>
+                new OriginalAssetExportOperation().ExecuteAsync(
+                    Request(source, folder, 3), TestContext.Current.CancellationToken));
             retained = Assert.IsAssignableFrom<IAsyncDisposable>(StagedStreamExport.GetInputRetirement(failure));
             Assert.Same(closeFailure, failure);
             Assert.Null(failure.Data[StagedStreamExport.InputCleanupFailureDataKey]);
@@ -618,16 +632,19 @@ public sealed class OriginalAssetExportOperationTests
         {
             await cancellation.CancelAsync();
         }
+
         var failure = await Assert.ThrowsAnyAsync<Exception>(() => StagedStreamExport.WriteOwnedAsync(stream,
             Path.Combine(folder.Output, "original.bin"), -1, cancellationToken: cancellation.Token));
         if (preCanceled)
         {
-            Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+            Assert.Equal(cancellation.Token,
+                Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
         }
         else
         {
             Assert.IsType<ArgumentOutOfRangeException>(failure);
         }
+
         Assert.Null(StagedStreamExport.GetInputRetirement(failure));
         Assert.Equal(0, stream.ReadCalls);
         Assert.Equal(1, stream.DisposalAttempts);
@@ -656,7 +673,10 @@ public sealed class OriginalAssetExportOperationTests
     }
 
     /// <summary>The actual original-export boundary preserves nested pending output across EOF translation and close-only EOF.</summary>
-    /// <param name="truncatedRead">Whether EOF is an original producer failure with independent close failure, rather than output-close-only EOF.</param>
+    /// <param name="truncatedRead">
+    ///     Whether EOF is an original producer failure with independent close failure, rather than
+    ///     output-close-only EOF.
+    /// </param>
     /// <returns>Completion after the exact nested output closes and deletes through the final original-export marker.</returns>
     [Theory]
     [InlineData(false)]
@@ -679,11 +699,13 @@ public sealed class OriginalAssetExportOperationTests
                 {
                     throw readFailure;
                 }
+
                 return 2;
             }, null, token, storage: storage));
         Assert.Same(truncatedRead ? readFailure : closeFailure, stagedFailure);
         Assert.NotNull(stagedFailure);
-        var pending = Assert.IsAssignableFrom<IAsyncDisposable>(stagedFailure.Data[StagedStreamExport.OutputRetirementDataKey]);
+        var pending =
+            Assert.IsAssignableFrom<IAsyncDisposable>(stagedFailure.Data[StagedStreamExport.OutputRetirementDataKey]);
         var input = new OriginalExportTestStream([3], failAfterBytes: 0) { ReadFailure = stagedFailure };
         await using var source = new OriginalExportTestSource(_ => input);
         var failure = await Record.ExceptionAsync(() => new OriginalAssetExportOperation().ExecuteAsync(
@@ -700,6 +722,7 @@ public sealed class OriginalAssetExportOperationTests
             Assert.Same(stagedFailure, failure);
             Assert.False(failure.Data.Contains(StagedStreamExport.OutputCleanupFailureDataKey));
         }
+
         Assert.Same(pending, failure.Data[StagedStreamExport.OutputRetirementDataKey]);
         Assert.Equal(1, source.Opens);
         Assert.Equal(0, source.Disposals);

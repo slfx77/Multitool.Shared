@@ -44,9 +44,21 @@ internal static class ModelGltfAdmission
         var materials = new Dictionary<int, ModelGltfMaterialPlan>();
         var images = new Dictionary<int, ModelGltfImagePlan>();
         var limitations = new List<string>();
-        if (!coordinates.IsSupported) limitations.Add(coordinates.Description);
-        if (!layers.IsSupported) limitations.Add(layers.Limitation!);
-        if (!draw.IsSupported) limitations.Add(draw.Limitation!);
+        if (!coordinates.IsSupported)
+        {
+            limitations.Add(coordinates.Description);
+        }
+
+        if (!layers.IsSupported)
+        {
+            limitations.Add(layers.Limitation!);
+        }
+
+        if (!draw.IsSupported)
+        {
+            limitations.Add(draw.Limitation!);
+        }
+
         var granny2Rows =
             new ModelFidelityReport(ModelGltfGranny2Admission.Rows(source, cancellationToken), cancellationToken);
         ModelDocument? granny2Static = null;
@@ -62,8 +74,10 @@ internal static class ModelGltfAdmission
             }
 
             if (granny2Static is null)
+            {
                 return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images,
                     new Dictionary<int, ModelGltfAffineNode>(), granny2Rows, limitations, cancellationToken);
+            }
         }
 
         var representation = granny2Static ?? source;
@@ -103,7 +117,9 @@ internal static class ModelGltfAdmission
             }
         }
         else if (granny2Static is not null && linearTargets.Count != 0)
+        {
             limitations.Add(LinearRestHierarchyLimitation);
+        }
 
         var storedScales = new Dictionary<(int Clip, int Node), Vector3>();
         var negatedScales = new HashSet<(int Clip, int Node)>();
@@ -116,7 +132,10 @@ internal static class ModelGltfAdmission
             affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, representation,
             linearTargetSet, linearRest, cancellationToken);
         if (granny2Static is not null)
+        {
             featureRows = featureRows.Concat(ModelGltfGranny2StaticLowering.Rows(source, cancellationToken));
+        }
+
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,
@@ -151,10 +170,16 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             if (source.Nodes[target].LocalLinearTrs is { } linear &&
                 SceneLinearRestFidelity.WrittenComponents(linear).Scale != linear.Scale)
+            {
                 reflected.Add(target, linear.Scale);
+            }
         }
 
-        if (reflected.Count == 0) return;
+        if (reflected.Count == 0)
+        {
+            return;
+        }
+
         var replaced = new HashSet<int>();
         var scaled = new HashSet<int>();
         for (var clip = 0; clip < source.Animations.Count; clip++)
@@ -167,21 +192,39 @@ internal static class ModelGltfAdmission
             {
                 token.ThrowIfCancellationRequested();
                 if (track.State == SceneAnimationChannelState.NotDriven || !reflected.ContainsKey(track.NodeIndex))
+                {
                     continue;
-                if (track.Property == SceneTransformProperty.Rotation) replaced.Add(track.NodeIndex);
-                else if (track.Property == SceneTransformProperty.Scale) scaled.Add(track.NodeIndex);
+                }
+
+                if (track.Property == SceneTransformProperty.Rotation)
+                {
+                    replaced.Add(track.NodeIndex);
+                }
+                else if (track.Property == SceneTransformProperty.Scale)
+                {
+                    scaled.Add(track.NodeIndex);
+                }
             }
 
             foreach (var nodeIndex in animation.EulerRotationTracks.Select(static track => track.NodeIndex))
             {
                 token.ThrowIfCancellationRequested();
-                if (reflected.ContainsKey(nodeIndex)) replaced.Add(nodeIndex);
+                if (reflected.ContainsKey(nodeIndex))
+                {
+                    replaced.Add(nodeIndex);
+                }
             }
 
             foreach (var (node, scale) in reflected)
             {
-                if (replaced.Contains(node) && !scaled.Contains(node)) storedScales.Add((clip, node), scale);
-                else if (scaled.Contains(node) && !replaced.Contains(node)) negatedScales.Add((clip, node));
+                if (replaced.Contains(node) && !scaled.Contains(node))
+                {
+                    storedScales.Add((clip, node), scale);
+                }
+                else if (scaled.Contains(node) && !replaced.Contains(node))
+                {
+                    negatedScales.Add((clip, node));
+                }
             }
         }
     }
@@ -201,15 +244,19 @@ internal static class ModelGltfAdmission
             var target = new SceneElementRef(SceneElementKind.Animation, key.Clip);
             var feature = LinearRestScaleFeature + key.Node.ToString(CultureInfo.InvariantCulture);
             if (storedScales.TryGetValue(key, out var scale))
+            {
                 yield return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Converted,
                     "animation.linear-rest-stored-scale",
                     string.Create(CultureInfo.InvariantCulture,
                         $"Linear-slot node {key.Node} has a reflected slot, so its written scale carries the reflection. This clip replaces the slot without driving scale, so one derived STEP key at time zero holds the stored scale ({scale.X:R}, {scale.Y:R}, {scale.Z:R}) and each rotation sample composes with the source's own scale. No source key changes."));
+            }
             else
+            {
                 yield return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Converted,
                     "animation.linear-rest-negated-scale",
                     string.Create(CultureInfo.InvariantCulture,
                         $"Linear-slot node {key.Node} has a reflected slot, so its written rotation stands in for the negated slot. This clip drives scale without replacing the slot, so every scale key, tangents included, is negated to compose with that rotation; the node's linear-rest row bounds these poses."));
+            }
         }
     }
 
@@ -246,20 +293,64 @@ internal static class ModelGltfAdmission
         ModelConvertOptions options, List<string> limitations, ModelDocument representation,
         HashSet<int> linearTargets, IEnumerable<ModelFidelityRow> linearRest, CancellationToken token)
     {
-        foreach (var row in coordinates.Fidelity) yield return row;
-        foreach (var row in layers.Fidelity) yield return row;
-        foreach (var row in draw.Fidelity) yield return row;
-        foreach (var row in grannySrt.Fidelity) yield return row;
-        if (hierarchy is not null)
-            foreach (var row in hierarchy.Rows(options, token))
-                yield return row;
-        foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
-        foreach (var row in ModelGltfSamplerFidelity.Rows(source, token)) yield return row;
-        foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
+        foreach (var row in coordinates.Fidelity)
+        {
             yield return row;
-        foreach (var row in SceneBillboardSourceScaleFidelity.CreateRows(source, token)) yield return row;
-        foreach (var row in linearRest) yield return row;
-        foreach (var row in ModelGltfReflectedFaces.Plan(source, draw, token)) yield return row;
+        }
+
+        foreach (var row in layers.Fidelity)
+        {
+            yield return row;
+        }
+
+        foreach (var row in draw.Fidelity)
+        {
+            yield return row;
+        }
+
+        foreach (var row in grannySrt.Fidelity)
+        {
+            yield return row;
+        }
+
+        if (hierarchy is not null)
+        {
+            foreach (var row in hierarchy.Rows(options, token))
+            {
+                yield return row;
+            }
+        }
+
+        foreach (var row in ModelGltfCarriers.Plan(source, token))
+        {
+            yield return row;
+        }
+
+        foreach (var row in ModelGltfSamplerFidelity.Rows(source, token))
+        {
+            yield return row;
+        }
+
+        foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
+        {
+            yield return row;
+        }
+
+        foreach (var row in SceneBillboardSourceScaleFidelity.CreateRows(source, token))
+        {
+            yield return row;
+        }
+
+        foreach (var row in linearRest)
+        {
+            yield return row;
+        }
+
+        foreach (var row in ModelGltfReflectedFaces.Plan(source, draw, token))
+        {
+            yield return row;
+        }
+
         foreach (var meshIndex in draw.UsedMeshIndices)
         {
             token.ThrowIfCancellationRequested();
@@ -273,8 +364,15 @@ internal static class ModelGltfAdmission
                 var primitive = ModelGltfPrimitives.PlanDetailed(source, mesh.Primitives[primitiveIndex], target,
                     coordinates.IsSupported ? coordinates.RequestedFactor : 1, reverse,
                     signedLanes.GetValueOrDefault((meshIndex, primitiveIndex)), token);
-                if (!primitive.IsSupported) limitations.Add(primitive.Limitation!);
-                foreach (var row in primitive.Fidelity) yield return ModelGltfWinding.Classify(row, reverse);
+                if (!primitive.IsSupported)
+                {
+                    limitations.Add(primitive.Limitation!);
+                }
+
+                foreach (var row in primitive.Fidelity)
+                {
+                    yield return ModelGltfWinding.Classify(row, reverse);
+                }
             }
         }
 
@@ -285,22 +383,39 @@ internal static class ModelGltfAdmission
             var material = ModelGltfMaterials.PlanForWriter(source, index, true, token);
             materials.Add(index, material);
             sourceLighting |= material.RequiresDocumentLightingApproximation;
-            foreach (var limitation in material.Limitations) limitations.Add(limitation.Description);
-            foreach (var row in material.Fidelity) yield return row;
+            foreach (var limitation in material.Limitations)
+            {
+                limitations.Add(limitation.Description);
+            }
+
+            foreach (var row in material.Fidelity)
+            {
+                yield return row;
+            }
         }
 
         if (sourceLighting)
+        {
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "lighting/model",
                 ModelFidelityOutcome.Degraded,
                 "lighting.blinn-phong-to-pbr",
                 "The source Phong/Blinn-Phong lighting response has no established equivalent metallic-roughness response. Gloss-to-roughness conversion and retained maps do not establish lighting parity.");
+        }
+
         foreach (var index in draw.UsedImageIndices)
         {
             token.ThrowIfCancellationRequested();
             var image = ModelGltfImages.Plan(source.Images[index], index, token);
             images.Add(index, image);
-            if (!image.IsSupported) limitations.Add(image.Description);
-            foreach (var row in image.Fidelity) yield return row;
+            if (!image.IsSupported)
+            {
+                limitations.Add(image.Description);
+            }
+
+            foreach (var row in image.Fidelity)
+            {
+                yield return row;
+            }
         }
 
         foreach (var material in materials.Values)
@@ -309,29 +424,55 @@ internal static class ModelGltfAdmission
             if (material.ScalarAlphaPlan is { } scalar)
             {
                 if (!images.TryGetValue(scalar.Binding.ImageIndex, out var scalarImage))
+                {
                     limitations.Add("The scalar-alpha conversion requires a resolved source image.");
+                }
                 else if (scalarImage.Recipe == "dds-snorm-normal-to-png16")
-                    limitations.Add("Signed normal reconstruction cannot represent an independent signed scalar in unsigned alpha.");
+                {
+                    limitations.Add(
+                        "Signed normal reconstruction cannot represent an independent signed scalar in unsigned alpha.");
+                }
                 else if (!scalarImage.CanPrepareNormalPixels)
-                    limitations.Add("The scalar-alpha conversion requires pixels at a precision this writer cannot yet prepare.");
+                {
+                    limitations.Add(
+                        "The scalar-alpha conversion requires pixels at a precision this writer cannot yet prepare.");
+                }
             }
-            if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
+
+            if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal)
+            {
+                continue;
+            }
+
             // Draw selection plans no image whose content is unresolved. Material planning omits every binding to such
             // an image, and a packed scalar companion keeps its packing only while both of its images exist, so the two
             // unresolved-image limitations below (normal and companion) restate that invariant and are not expected to
             // fire; the two pixel-precision limitations still apply.
             if (!images.TryGetValue(normal.Normal.ImageIndex, out var normalImage))
+            {
                 limitations.Add("The normal-map conversion requires a normal image whose content is unresolved.");
+            }
             else if (!normalImage.CanPrepareNormalPixels)
+            {
                 limitations.Add(
                     "The normal-map conversion requires pixels at a precision this writer cannot yet prepare.");
-            if (normal.Specular is not { } companion) continue;
+            }
+
+            if (normal.Specular is not { } companion)
+            {
+                continue;
+            }
+
             if (!images.TryGetValue(companion.ImageIndex, out var companionImage))
+            {
                 limitations.Add(
                     "The normal-map scalar companion requires an image whose content is unresolved.");
+            }
             else if (!companionImage.CanPrepareNormalPixels)
+            {
                 limitations.Add(
                     "The normal-map scalar companion requires pixels at a precision this writer cannot yet prepare.");
+            }
         }
 
         for (var index = 0; index < source.Nodes.Count; index++)
@@ -341,10 +482,12 @@ internal static class ModelGltfAdmission
             if (node.WorldComposition != SceneWorldComposition.Standard || grannySrt.Targets.Contains(index))
             {
                 if (!ReferenceEquals(source, representation))
+                {
                     yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                         "transform/world-composition", ModelFidelityOutcome.Converted,
                         "node.world-composition-geometry-bound",
                         "Ordinary rest and animation helpers retain original node identities. Separate complete rest and clip geometry rows bound the retained drawn placements against original native worlds; they do not establish independent matrix equality or geometry fidelity for detached nodes. Original policies and controls remain source metadata.");
+                }
                 else if (hierarchy is null)
                 {
                     var reason = hierarchyFailure ??
@@ -355,17 +498,22 @@ internal static class ModelGltfAdmission
                         "node.world-composition-unsupported", reason);
                 }
                 else if (!hierarchy.Contains(index))
+                {
                     yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                         "transform/world-composition", ModelFidelityOutcome.Metadata,
                         "node.world-composition-unselected",
                         "The node is outside all selected scenes. Its original policy is retained as nonexecuting source metadata; no output-space hierarchy or position bound is claimed for this detached node.");
+                }
             }
 
             if (!node.Visible)
+            {
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "visibility/rest",
                     ModelFidelityOutcome.Converted,
                     "node.visibility-extension",
                     "KHR_node_visibility retains the authored hidden rest state and hides descendants without deleting geometry, transforms or animation targets. The extension is declared used; a viewer without it displays this subtree.");
+            }
+
             // A linear-slot target is written as components and reported by its linear-rest row, never as a matrix.
             if (!linearTargets.Contains(index) && ModelGltfAffineLowering.RequiresLowering(node))
             {
@@ -376,10 +524,13 @@ internal static class ModelGltfAdmission
 
             if (node.Billboard is not null || node.Presentation is { IsSky: true } ||
                 node.Presentation?.Billboard is not (null or SceneBillboardMode.None))
+            {
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                     "presentation/static", ModelFidelityOutcome.Degraded,
                     "presentation.static-source-pose",
                     "The original rest transform is retained. Camera-facing billboard and camera-centered sky behavior is not reproduced by ordinary static GLB presentation. Declared billboard state is retained separately in multitoolBillboard without claiming dynamic behavior.");
+            }
+
             if (node.Presentation?.Flipbook is not null)
             {
                 const string reason =
@@ -391,13 +542,19 @@ internal static class ModelGltfAdmission
             }
         }
 
-        if (affineNodes.Count != 0) yield return ModelGltfAffineLowering.PositionRow(options);
+        if (affineNodes.Count != 0)
+        {
+            yield return ModelGltfAffineLowering.PositionRow(options);
+        }
+
         var usedSkins = new bool[source.Skins.Count];
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (draw.NodeMeshIndices[index] is not null && source.Nodes[index].SkinIndex is { } skin)
+            {
                 usedSkins[skin] = true;
+            }
         }
 
         for (var index = 0; index < source.Skins.Count; index++)
@@ -407,14 +564,19 @@ internal static class ModelGltfAdmission
             if (!usedSkins[index])
             {
                 if (!ReferenceEquals(source, representation) && source.Animations.Count != 0)
+                {
                     yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, index), "skin/bind",
                         ModelFidelityOutcome.Metadata, "skin.unbound-palette-metadata",
                         "No selected draw node binds this palette. Original joint order, inverse-bind bits and binding policy remain in the native animation source carrier without an executing output skin.");
+                }
                 else
+                {
                     yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, index), "skin/bind",
                         ModelFidelityOutcome.Dropped,
                         "skin.unbound-palette-omitted",
                         "No selected draw node binds this palette, so its inverse-bind payload is excluded from GLB.");
+                }
+
                 continue;
             }
 
@@ -470,10 +632,18 @@ internal static class ModelGltfAdmission
             }
 
             foreach (var row in ModelGltfMorphTargetChannels.Plan(source, animation, index, splineBudget, limitations,
-                         token)) yield return row;
+                         token))
+            {
+                yield return row;
+            }
+
             foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index,
                          coordinates.IsSupported ? coordinates.RequestedFactor : 1, splineBudget, limitations,
-                         token)) yield return row;
+                         token))
+            {
+                yield return row;
+            }
+
             var clocked = ModelGltfClockLowering.HasClock(animation, token);
             var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token) ||
                                    animation.Clock is not null;
@@ -510,8 +680,11 @@ internal static class ModelGltfAdmission
                               animation.TransformBases.Count != 0 ||
                               (!playback && !metadataOnly);
             if (unsupported)
+            {
                 limitations.Add(
                     "Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
+            }
+
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, index),
                 "animation/channels",
                 unsupported ? ModelFidelityOutcome.Degraded :
@@ -564,7 +737,11 @@ internal static class ModelGltfAdmission
             }
         }
 
-        foreach (var row in ScenePaletteFidelity.CreateOmissionRows(source, token)) yield return row;
+        foreach (var row in ScenePaletteFidelity.CreateOmissionRows(source, token))
+        {
+            yield return row;
+        }
+
         yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "source/opaque-metadata",
             ModelFidelityOutcome.Dropped,
             "source.opaque-payloads-omitted",
@@ -592,43 +769,76 @@ internal static class ModelGltfAdmission
         foreach (var track in animation.MorphTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
+            if (track.Times.Count != 0)
+            {
+                end = Math.Max(end, track.Times[^1]);
+            }
         }
 
         foreach (var track in animation.MorphTargetTracks)
         {
             token.ThrowIfCancellationRequested();
             var curve = track.Weight;
-            if (curve.Times.Count != 0) end = Math.Max(end, curve.Times[^1]);
-            if (curve.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
+            if (curve.Times.Count != 0)
+            {
+                end = Math.Max(end, curve.Times[^1]);
+            }
+
+            if (curve.Spline is { } spline)
+            {
+                end = Math.Max(end, spline.StopSeconds);
+            }
         }
 
         foreach (var track in animation.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
-            if (track.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
+            if (track.Times.Count != 0)
+            {
+                end = Math.Max(end, track.Times[^1]);
+            }
+
+            if (track.Spline is { } spline)
+            {
+                end = Math.Max(end, spline.StopSeconds);
+            }
+
             // Granny lowering explicitly covers the authored closed interval, including extrapolated endpoints.
             if (track.GrannyCurve is { } granny)
+            {
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, granny.Times[^1]));
+            }
         }
 
         foreach (var track in animation.MatrixTracks)
         {
             token.ThrowIfCancellationRequested();
             if (track.GrannySrt is { } source)
+            {
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, source.StopSeconds));
+            }
             else if (track.Granny2Srt is not null)
+            {
                 end = Math.Max(end, (float)ModelGltfGrannySrtInput.Window(animation, token).Seconds);
+            }
             else if (ModelGltfSingletonMatrix.IsSupported(track))
+            {
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, track.Times[0]));
+            }
         }
 
         foreach (var track in animation.PropertyTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Curve.Times.Count != 0) end = Math.Max(end, track.Curve.Times[^1]);
-            if (track.Curve.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
+            if (track.Curve.Times.Count != 0)
+            {
+                end = Math.Max(end, track.Curve.Times[^1]);
+            }
+
+            if (track.Curve.Spline is { } spline)
+            {
+                end = Math.Max(end, spline.StopSeconds);
+            }
         }
 
         foreach (var track in animation.EulerRotationTracks)

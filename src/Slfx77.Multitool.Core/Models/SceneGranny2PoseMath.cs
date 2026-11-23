@@ -5,11 +5,17 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Evaluates qualified Granny 2.4.0.10 local-pose quaternion contribution and finalization stages.</summary>
-/// <remarks>Contribution signs and normalization remain explicit operations. Curve interpolation, general weighted
-/// accumulation, matrix construction and playback clocks are separate. The policy does not change the process FPU mode.</remarks>
+/// <remarks>
+///     Contribution signs and normalization remain explicit operations. Curve interpolation, general weighted
+///     accumulation, matrix construction and playback clocks are separate. The policy does not change the process FPU
+///     mode.
+/// </remarks>
 public static class SceneGranny2PoseMath
 {
-    /// <summary>Selects the original binding's quaternion sign mode from unchanged endpoint controls and the target rest frame.</summary>
+    /// <summary>
+    ///     Selects the original binding's quaternion sign mode from unchanged endpoint controls and the target rest
+    ///     frame.
+    /// </summary>
     /// <param name="firstControl">The first raw quaternion control; an absent orientation curve supplies identity.</param>
     /// <param name="lastControl">The last raw quaternion control; an absent orientation curve supplies identity.</param>
     /// <param name="rest">The target bone's original rest quaternion, without normalization.</param>
@@ -20,27 +26,50 @@ public static class SceneGranny2PoseMath
     /// <exception cref="ArgumentOutOfRangeException">The precision is undefined.</exception>
     /// <exception cref="ArithmeticException">A binding dot product exceeds the supported arithmetic domain.</exception>
     /// <exception cref="OperationCanceledException">Binding is canceled.</exception>
-    /// <remarks>Time and auxiliary space are constant. Unlike contribution alignment, the binding uses z, y, w, x
-    /// dot reduction. Opposed endpoint signs require per-sample rest alignment; otherwise the first control
-    /// determines the fixed sign. No controls are rewritten and zero dot products do not select negation.</remarks>
+    /// <remarks>
+    ///     Time and auxiliary space are constant. Unlike contribution alignment, the binding uses z, y, w, x
+    ///     dot reduction. Opposed endpoint signs require per-sample rest alignment; otherwise the first control
+    ///     determines the fixed sign. No controls are rewritten and zero dot products do not select negation.
+    /// </remarks>
     public static SceneGranny2QuaternionMode SelectQuaternionMode(Quaternion firstControl, Quaternion lastControl,
         Quaternion rest, SceneGranny2Precision precision, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!SceneGrannySrt.IsFinite(firstControl))
+        {
             throw new ArgumentException("First control quaternion components must be finite.", nameof(firstControl));
+        }
+
         if (!SceneGrannySrt.IsFinite(lastControl))
+        {
             throw new ArgumentException("Last control quaternion components must be finite.", nameof(lastControl));
+        }
+
         if (!SceneGrannySrt.IsFinite(rest))
+        {
             throw new ArgumentException("Rest quaternion components must be finite.", nameof(rest));
-        if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
+        if (!Enum.IsDefined(precision))
+        {
+            throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
         SceneGranny2QuaternionMode mode;
         if (BindingDot(lastControl, firstControl, arithmetic) < 0)
+        {
             mode = SceneGranny2QuaternionMode.RestRelative;
+        }
         else if (BindingDot(rest, firstControl, arithmetic) < 0)
+        {
             mode = SceneGranny2QuaternionMode.Negate;
-        else mode = SceneGranny2QuaternionMode.Keep;
+        }
+        else
+        {
+            mode = SceneGranny2QuaternionMode.Keep;
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return mode;
     }
@@ -56,20 +85,36 @@ public static class SceneGranny2PoseMath
     /// <exception cref="ArgumentOutOfRangeException">The precision or sign policy is undefined.</exception>
     /// <exception cref="ArithmeticException">The ordered dot product exceeds the supported arithmetic domain.</exception>
     /// <exception cref="OperationCanceledException">Accumulation is canceled.</exception>
-    /// <remarks>Time and auxiliary space are constant. The native dot reduction is w, z, y, x, with no Float32
-    /// spill before the strict-negative comparison. Multiplication by the resulting unit weight changes only
-    /// signs. This does not implement multiple contributions, fractional weights, rest fill or normalization.</remarks>
+    /// <remarks>
+    ///     Time and auxiliary space are constant. The native dot reduction is w, z, y, x, with no Float32
+    ///     spill before the strict-negative comparison. Multiplication by the resulting unit weight changes only
+    ///     signs. This does not implement multiple contributions, fractional weights, rest fill or normalization.
+    /// </remarks>
     public static Quaternion AccumulateSingleRotation(Quaternion sample, Quaternion rest,
         SceneGranny2QuaternionMode mode, SceneGranny2Precision precision,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!SceneGrannySrt.IsFinite(sample))
+        {
             throw new ArgumentException("Sample quaternion components must be finite.", nameof(sample));
+        }
+
         if (!SceneGrannySrt.IsFinite(rest))
+        {
             throw new ArgumentException("Rest quaternion components must be finite.", nameof(rest));
-        if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
-        if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
+        if (!Enum.IsDefined(mode))
+        {
+            throw new ArgumentOutOfRangeException(nameof(mode));
+        }
+
+        if (!Enum.IsDefined(precision))
+        {
+            throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
         var negate = mode == SceneGranny2QuaternionMode.Negate;
         if (mode == SceneGranny2QuaternionMode.RestRelative)
         {
@@ -106,25 +151,40 @@ public static class SceneGranny2PoseMath
     /// <exception cref="ArgumentOutOfRangeException">The arithmetic precision is not defined.</exception>
     /// <exception cref="ArithmeticException">The quaternion is zero or required arithmetic cannot remain finite.</exception>
     /// <exception cref="OperationCanceledException">Finalization is canceled.</exception>
-    /// <remarks>Time and auxiliary space are constant. The stored norm selects the branch and supplies the polynomial;
-    /// the reciprocal-square-root branch retains the pre-store norm. A stored norm may overflow Float32 while its
-    /// retained intermediate and normalized output remain finite. No exact unit projection is added.</remarks>
+    /// <remarks>
+    ///     Time and auxiliary space are constant. The stored norm selects the branch and supplies the polynomial;
+    ///     the reciprocal-square-root branch retains the pre-store norm. A stored norm may overflow Float32 while its
+    ///     retained intermediate and normalized output remain finite. No exact unit projection is added.
+    /// </remarks>
     public static Quaternion NormalizeAccumulatedRotation(Quaternion rotation, SceneGranny2Precision precision,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!SceneGrannySrt.IsFinite(rotation))
+        {
             throw new ArgumentException("Quaternion components must be finite.", nameof(rotation));
-        if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
+        if (!Enum.IsDefined(precision))
+        {
+            throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
-        var norm = arithmetic.Add(arithmetic.Multiply(rotation.Z, rotation.Z), arithmetic.Multiply(rotation.Y, rotation.Y));
+        var norm = arithmetic.Add(arithmetic.Multiply(rotation.Z, rotation.Z),
+            arithmetic.Multiply(rotation.Y, rotation.Y));
         norm = arithmetic.Add(norm, arithmetic.Multiply(rotation.X, rotation.X));
         norm = arithmetic.Add(norm, arithmetic.Multiply(rotation.W, rotation.W));
         var storedNorm = (float)norm;
         double factor;
         if (storedNorm >= .9f && storedNorm <= 1.1f)
+        {
             factor = PolynomialNormalizationFactor(storedNorm, arithmetic);
-        else factor = arithmetic.Divide(1, arithmetic.SquareRoot(norm));
+        }
+        else
+        {
+            factor = arithmetic.Divide(1, arithmetic.SquareRoot(norm));
+        }
 
         var result = new Quaternion(
             SceneGrannyCurveArithmetic.Store(arithmetic.Multiply(factor, rotation.X)),
@@ -140,8 +200,10 @@ public static class SceneGranny2PoseMath
     /// <param name="arithmetic">The unchanged PC24 or PC53 operation policy.</param>
     /// <returns>The retained finite factor without adding a Float32 store.</returns>
     /// <exception cref="ArithmeticException">A required operation cannot remain finite in the selected policy.</exception>
-    /// <remarks>The caller owns branch selection and prior source admission. This constant-time scalar kernel is
-    /// shared by native execution and complete stored-norm images; it does not recompute a norm or normalize inputs.</remarks>
+    /// <remarks>
+    ///     The caller owns branch selection and prior source admission. This constant-time scalar kernel is
+    ///     shared by native execution and complete stored-norm images; it does not recompute a norm or normalize inputs.
+    /// </remarks>
     internal static double PolynomialNormalizationFactor(float storedNorm, SceneGrannyCurveArithmetic arithmetic)
     {
         var residual = arithmetic.Subtract(3, storedNorm);

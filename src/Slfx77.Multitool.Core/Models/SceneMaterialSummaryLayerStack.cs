@@ -32,8 +32,11 @@ internal static class SceneMaterialSummaryLayerStack
         SceneAlphaMode alphaMode, List<SceneMaterialSummaryIssue> issues)
     {
         if (source.Layers.Count != 0)
+        {
             issues.Add(new SceneMaterialSummaryIssue("layer-stack/texture-program",
                 "The source declares both a texture program and a layer stack; the stack defines the surface and scene validation rejects the pair."));
+        }
+
         ReportSourceFactors(source, issues);
         var layer = stack.Layers[0];
         var (baseTexture, baseColor) = ProjectBaseColor(source, layer, issues);
@@ -42,12 +45,18 @@ internal static class SceneMaterialSummaryLayerStack
         var occlusionTexture = ProjectOcclusion(layer, issues);
         ReportUnprojected(layer, issues);
         if (alphaMode != SceneAlphaMode.Opaque && !CoverageIsPortable(stack, layer, baseTexture))
+        {
             issues.Add(new SceneMaterialSummaryIssue("layer-stack/opacity",
                 "The stack's coverage is not the base color's alpha; it requires packing into the base color image or a layered lowering."));
+        }
+
         ReportBlends(stack, issues);
         ReportUnused(stack, issues);
         foreach (var feature in stack.UntypedFeatures)
+        {
             issues.Add(new SceneMaterialSummaryIssue("layer-stack/untyped/" + feature.Feature, feature.Description));
+        }
+
         return new Projection
         {
             BaseTexture = baseTexture,
@@ -82,8 +91,10 @@ internal static class SceneMaterialSummaryLayerStack
     private static void ReportSourceFactor(bool declared, string factor, List<SceneMaterialSummaryIssue> issues)
     {
         if (declared)
+        {
             issues.Add(new SceneMaterialSummaryIssue("layer-stack/source-factors/" + factor,
                 "This source factor has no defined combination with the layer stack's channel; the ordinary field takes the stack's value."));
+        }
     }
 
     /// <summary>Projects layer 0's base color.</summary>
@@ -94,22 +105,38 @@ internal static class SceneMaterialSummaryLayerStack
     private static (SceneTextureBinding? Texture, Vector4 Factor) ProjectBaseColor(SceneMaterialSource source,
         SceneMaterialLayer layer, List<SceneMaterialSummaryIssue> issues)
     {
-        if (layer.Find(SceneMaterialLayerInputRole.BaseColor) is not { } input) return (null, source.BaseColor);
+        if (layer.Find(SceneMaterialLayerInputRole.BaseColor) is not { } input)
+        {
+            return (null, source.BaseColor);
+        }
+
         if (input.Mask is not null)
+        {
             return Unavailable(issues, Layer0 + "base-color/mask", source.BaseColor, Masked);
+        }
+
         var tint = layer.Tint;
         if (tint is not null && (tint.VertexColor is not null ||
                                  (tint.Operation == SceneMaterialLayerTintOperation.Lerp && !tint.Color.W.Equals(0f))))
+        {
             return Unavailable(issues, Layer0 + "tint", source.BaseColor,
                 "A vertex tint or an interpolating tint has no ordinary base-color factor; the base texture is not projected.");
+        }
+
         var multiply = tint is { Operation: SceneMaterialLayerTintOperation.Multiply } ? tint.Color : Vector4.One;
         if (input.Sample.Swizzle is { } swizzle)
+        {
             return IsColorIdentity(swizzle)
                 ? (input.Sample.Binding, Factor(source.BaseColor, multiply, 1, 1, 1))
                 : Unavailable(issues, Layer0 + "base-color", source.BaseColor,
                     "Channel selection requires an explicitly derived base color image.");
+        }
+
         if (input.Sample.ValueSpace == SceneColorSpace.Unknown)
+        {
             return Unavailable(issues, Layer0 + "base-color", source.BaseColor, UnknownSpace);
+        }
+
         var value = SceneMaterialLayerStackEvaluator.ConstantValue(input.Sample);
         return (null, Factor(source.BaseColor, multiply, value[0], value[1], value[2]));
     }
@@ -123,9 +150,9 @@ internal static class SceneMaterialSummaryLayerStack
     /// <returns>The projected factor.</returns>
     private static Vector4 Factor(Vector4 factor, Vector4 tint, double red, double green, double blue)
     {
-        return new Vector4(SceneBlendTerm.ToSingle((double)factor.X * red * tint.X),
-            SceneBlendTerm.ToSingle((double)factor.Y * green * tint.Y),
-            SceneBlendTerm.ToSingle((double)factor.Z * blue * tint.Z), factor.W);
+        return new Vector4(SceneBlendTerm.ToSingle(factor.X * red * tint.X),
+            SceneBlendTerm.ToSingle(factor.Y * green * tint.Y),
+            SceneBlendTerm.ToSingle(factor.Z * blue * tint.Z), factor.W);
     }
 
     /// <summary>Projects layer 0's normal.</summary>
@@ -136,11 +163,18 @@ internal static class SceneMaterialSummaryLayerStack
         List<SceneMaterialSummaryIssue> issues)
     {
         var scale = layer.NormalScale;
-        if (layer.Find(SceneMaterialLayerInputRole.Normal) is not { } input) return (null, scale);
+        if (layer.Find(SceneMaterialLayerInputRole.Normal) is not { } input)
+        {
+            return (null, scale);
+        }
+
         if (input.Sample.Swizzle is { } swizzle)
         {
             if (input.NormalEncoding == SceneNormalEncoding.UnsignedXyz && IsColorIdentity(swizzle))
+            {
                 return (input.Sample.Binding, scale);
+            }
+
             issues.Add(input.NormalEncoding == SceneNormalEncoding.UnsignedXyz
                 ? new SceneMaterialSummaryIssue(Layer0 + "normal",
                     "Channel selection requires an explicitly derived normal image.")
@@ -150,10 +184,15 @@ internal static class SceneMaterialSummaryLayerStack
         }
 
         if (input.Sample.ValueSpace == SceneColorSpace.Unknown)
+        {
             issues.Add(new SceneMaterialSummaryIssue(Layer0 + "normal", UnknownSpace));
+        }
         else if (!IsFlat(input, scale))
+        {
             issues.Add(new SceneMaterialSummaryIssue(Layer0 + "normal",
                 "A constant tilted normal has no ordinary material field."));
+        }
+
         return (null, scale);
     }
 
@@ -181,14 +220,23 @@ internal static class SceneMaterialSummaryLayerStack
         var metalness = Scalar(metalnessInput, "metalness", 0, issues);
         var roughnessMap = MapBinding(roughnessInput);
         var metalnessMap = MapBinding(metalnessInput);
-        if (roughnessMap is null && metalnessMap is null) return (null, roughness, metalness);
+        if (roughnessMap is null && metalnessMap is null)
+        {
+            return (null, roughness, metalness);
+        }
+
         if (roughnessMap is { } rough && roughnessInput!.Sample.Swizzle!.Red == SceneTextureChannel.Green)
         {
             // Without a metalness map glTF multiplies the map's blue by a zero factor, so only zero metalness is exact.
             if (metalnessMap is null && metalnessInput?.Mask is null && metalness.Equals(0f))
+            {
                 return (rough, 1, 0);
+            }
+
             if (metalnessMap == rough && metalnessInput!.Sample.Swizzle!.Red == SceneTextureChannel.Blue)
+            {
                 return (rough, 1, 1);
+            }
         }
 
         issues.Add(new SceneMaterialSummaryIssue(Layer0 + "orm",
@@ -205,16 +253,27 @@ internal static class SceneMaterialSummaryLayerStack
     private static float Scalar(SceneMaterialLayerInput? input, string key, float absent,
         List<SceneMaterialSummaryIssue> issues)
     {
-        if (input is null) return absent;
+        if (input is null)
+        {
+            return absent;
+        }
+
         if (input.Mask is not null)
         {
             issues.Add(new SceneMaterialSummaryIssue(Layer0 + key + "/mask", Masked));
             return absent;
         }
 
-        if (input.Sample.Swizzle is not null) return absent;
+        if (input.Sample.Swizzle is not null)
+        {
+            return absent;
+        }
+
         if (input.Sample.ValueSpace != SceneColorSpace.Unknown)
+        {
             return SceneBlendTerm.ToSingle(SceneMaterialLayerStackEvaluator.ConstantValue(input.Sample)[0]);
+        }
+
         issues.Add(new SceneMaterialSummaryIssue(Layer0 + key, UnknownSpace));
         return absent;
     }
@@ -234,7 +293,11 @@ internal static class SceneMaterialSummaryLayerStack
     private static SceneTextureBinding? ProjectOcclusion(SceneMaterialLayer layer,
         List<SceneMaterialSummaryIssue> issues)
     {
-        if (layer.Find(SceneMaterialLayerInputRole.Occlusion) is not { } input) return null;
+        if (layer.Find(SceneMaterialLayerInputRole.Occlusion) is not { } input)
+        {
+            return null;
+        }
+
         if (input.Mask is not null)
         {
             issues.Add(new SceneMaterialSummaryIssue(Layer0 + "occlusion/mask", Masked));
@@ -243,18 +306,27 @@ internal static class SceneMaterialSummaryLayerStack
 
         if (input.Sample.Swizzle is { } swizzle)
         {
-            if (swizzle.Red == SceneTextureChannel.Red) return input.Sample.Binding;
+            if (swizzle.Red == SceneTextureChannel.Red)
+            {
+                return input.Sample.Binding;
+            }
+
             issues.Add(new SceneMaterialSummaryIssue(Layer0 + "occlusion",
                 "Channel selection requires an explicitly derived occlusion image read through red."));
             return null;
         }
 
         if (input.Sample.ValueSpace == SceneColorSpace.Unknown)
+        {
             issues.Add(new SceneMaterialSummaryIssue(Layer0 + "occlusion", UnknownSpace));
+        }
         else if (BitConverter.DoubleToInt64Bits(SceneMaterialLayerStackEvaluator.ConstantValue(input.Sample)[0]) !=
                  BitConverter.DoubleToInt64Bits(1d))
+        {
             issues.Add(new SceneMaterialSummaryIssue(Layer0 + "occlusion",
                 "A constant occlusion other than one has no ordinary material field."));
+        }
+
         return null;
     }
 
@@ -274,8 +346,10 @@ internal static class SceneMaterialSummaryLayerStack
                 _ => null
             };
             if (key is not null)
+            {
                 issues.Add(new SceneMaterialSummaryIssue(Layer0 + key,
                     "This input has no ordinary material field; the original stays available to the writer."));
+            }
         }
     }
 
@@ -290,17 +364,33 @@ internal static class SceneMaterialSummaryLayerStack
         if (stack.Opacity is { } opacity)
         {
             if (opacity.SourceLayer != 0 || opacity.Vertex is not null || opacity.VertexShift is not null ||
-                opacity.Remap != SceneMaterialLayerMaskRemap.Identity) return false;
+                opacity.Remap != SceneMaterialLayerMaskRemap.Identity)
+            {
+                return false;
+            }
         }
         else if (stack.Blends.Any(static blend =>
                      blend.Channels.Any(static channel => channel.Channel == SceneMaterialLayerChannel.Opacity)))
+        {
             return false;
+        }
 
-        if (layer.Find(SceneMaterialLayerInputRole.Opacity) is not { } input) return baseTexture is null;
-        if (input.Mask is not null) return false;
+        if (layer.Find(SceneMaterialLayerInputRole.Opacity) is not { } input)
+        {
+            return baseTexture is null;
+        }
+
+        if (input.Mask is not null)
+        {
+            return false;
+        }
+
         if (input.Sample.Swizzle is { } swizzle)
+        {
             return baseTexture is { } texture && input.Sample.Binding == texture &&
                    swizzle.Red == SceneTextureChannel.Alpha;
+        }
+
         return baseTexture is null && input.Sample.ValueSpace != SceneColorSpace.Unknown &&
                BitConverter.DoubleToInt64Bits(SceneMaterialLayerStackEvaluator.ConstantValue(input.Sample)[0]) ==
                BitConverter.DoubleToInt64Bits(1d);
@@ -327,13 +417,19 @@ internal static class SceneMaterialSummaryLayerStack
     private static void ReportUnused(SceneMaterialLayerStack stack, List<SceneMaterialSummaryIssue> issues)
     {
         var used = stack.Blends.Select(static blend => blend.LayerIndex).ToHashSet();
-        if (stack.Opacity is { } opacity) used.Add(opacity.SourceLayer);
+        if (stack.Opacity is { } opacity)
+        {
+            used.Add(opacity.SourceLayer);
+        }
+
         for (var index = 1; index < stack.Layers.Count; index++)
         {
             if (!used.Contains(index))
+            {
                 issues.Add(new SceneMaterialSummaryIssue(
                     string.Create(CultureInfo.InvariantCulture, $"layer-stack/layers/{index}/unused"),
                     "This layer is referenced by no blend and no coverage declaration and contributes nothing."));
+            }
         }
     }
 

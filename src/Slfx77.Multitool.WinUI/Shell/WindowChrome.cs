@@ -27,9 +27,14 @@ public sealed class WindowChrome : IDisposable
         _window = window;
         _shell = shell;
         if (MicaController.IsSupported())
+        {
             window.SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+        }
         else if (DesktopAcrylicController.IsSupported())
+        {
             window.SystemBackdrop = new DesktopAcrylicBackdrop();
+        }
+
         window.ExtendsContentIntoTitleBar = true;
         window.SetTitleBar(shell.TitleBar);
         shell.ActualThemeChanged += OnThemeChanged;
@@ -75,17 +80,27 @@ public sealed class WindowChrome : IDisposable
     private void UpdateCaptionHeight()
     {
         if (_window is null || _shell is null || _shell.TitleBar.ActualHeight <= 0
-            || !AppWindowTitleBar.IsCustomizationSupported()) return;
+            || !AppWindowTitleBar.IsCustomizationSupported())
+        {
+            return;
+        }
+
         var height = _shell.TitleBar.ActualHeight > 32 ? TitleBarHeightOption.Tall : TitleBarHeightOption.Standard;
         if (_window.AppWindow.TitleBar.PreferredHeightOption != height)
+        {
             _window.AppWindow.TitleBar.PreferredHeightOption = height;
+        }
     }
 
     /// <summary>Uses the current theme for caption foregrounds while allowing the shared backdrop through.</summary>
     /// <remarks>WinUI TitleBar themes its own content; system caption buttons remain AppWindowTitleBar's responsibility.</remarks>
     private void UpdateCaptionColors()
     {
-        if (_window is null || _shell is null) return;
+        if (_window is null || _shell is null)
+        {
+            return;
+        }
+
         var dark = _shell.ActualTheme == ElementTheme.Dark
                    || (_shell.ActualTheme == ElementTheme.Default &&
                        Application.Current.RequestedTheme == ApplicationTheme.Dark);

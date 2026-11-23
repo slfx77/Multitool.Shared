@@ -52,7 +52,11 @@ public sealed class ImageThumbnailDecoderTests
             44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 68, 1, 0,
             44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 76, 1, 0, 59
         ];
-        if (breakLaterFrame) encoded[39] = 0;
+        if (breakLaterFrame)
+        {
+            encoded[39] = 0;
+        }
+
         using var input = new MemoryStream(encoded, false);
 
         Assert.True(ImageThumbnailDecoder.Fits(input, 1, 1, TestContext.Current.CancellationToken));
@@ -109,11 +113,15 @@ public sealed class ImageThumbnailDecoderTests
         using var input = new ThumbnailCancelAfterReadStream(BitmapHeader(2, 2), cancellation);
 
         if (identifyOnly)
+        {
             Assert.ThrowsAny<OperationCanceledException>(() =>
                 ImageThumbnailDecoder.Fits(input, 4, 2, cancellation.Token));
+        }
         else
+        {
             Assert.ThrowsAny<OperationCanceledException>(() =>
                 ImageThumbnailDecoder.Decode(input, 4, 2, cancellation.Token));
+        }
 
         Assert.True(input.ReadCount > 0);
         Assert.Equal(0, input.Position);

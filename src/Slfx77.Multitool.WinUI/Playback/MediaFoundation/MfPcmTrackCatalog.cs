@@ -15,7 +15,10 @@ internal static class MfPcmTrackCatalog
             duration = ReadDuration(presentation);
             var count = MfNative.StreamCount(presentation);
             if (count > 256)
+            {
                 throw new NotSupportedException("The native PCM reader supports at most 256 source streams.");
+            }
+
             var tracks = new List<NativeFilePcmTrack>();
             for (uint index = 0; index < count; index++)
             {
@@ -25,7 +28,11 @@ internal static class MfPcmTrackCatalog
                 {
                     handler = MfNative.MediaTypeHandler(descriptor);
                     type = ReadOriginalType(handler);
-                    if (MfNative.GetGuid(type, MfNative.MajorType) != MfNative.AudioMajor) continue;
+                    if (MfNative.GetGuid(type, MfNative.MajorType) != MfNative.AudioMajor)
+                    {
+                        continue;
+                    }
+
                     tracks.Add(new NativeFilePcmTrack(
                         MfNative.StreamId(descriptor).ToString(CultureInfo.InvariantCulture), (int)index,
                         ReadLanguage(descriptor), MfNative.GetGuid(type, MfNative.Subtype),
@@ -33,8 +40,16 @@ internal static class MfPcmTrackCatalog
                 }
                 finally
                 {
-                    if (type != 0) MfNative.Release(type);
-                    if (handler != 0) MfNative.Release(handler);
+                    if (type != 0)
+                    {
+                        MfNative.Release(type);
+                    }
+
+                    if (handler != 0)
+                    {
+                        MfNative.Release(handler);
+                    }
+
                     MfNative.Release(descriptor);
                 }
             }
@@ -65,9 +80,12 @@ internal static class MfPcmTrackCatalog
         {
             var count = MfNative.OfferedTypeCount(handler);
             if (count != 1)
+            {
                 throw new NotSupportedException(FormattableString.Invariant(
                         $"The native source has no current media type and offers {count} alternatives; its original format is not uniquely identified."),
                     error);
+            }
+
             return MfNative.OfferedType(handler, 0);
         }
     }
@@ -79,7 +97,10 @@ internal static class MfPcmTrackCatalog
         {
             var ticks = MfNative.GetUInt64(presentation, MfNative.Duration);
             if (ticks > long.MaxValue)
+            {
                 throw new InvalidDataException("Native source duration exceeds the supported timeline.");
+            }
+
             return TimeSpan.FromTicks((long)ticks);
         }
         catch (COMException error) when (error.HResult == unchecked((int)0xC00D36E6))

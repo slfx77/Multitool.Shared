@@ -33,14 +33,23 @@ public sealed class ScenePaletteLightPlacement
         ArgumentOutOfRangeException.ThrowIfNegative(ordinal);
         var copy = (lights ?? []).Take(MaximumLights + 1).ToArray();
         if (copy.Length > MaximumLights || copy.Any(static light => light is null))
+        {
             throw new ArgumentException("A placement lists at most 4,096 non-null lights.", nameof(lights));
+        }
+
         var faces = (streams ?? []).ToArray();
         var keys = new HashSet<(string, int, string)>();
         foreach (var stream in faces)
         {
-            if (stream is null) throw new ArgumentException("A placement stream cannot be null.", nameof(streams));
+            if (stream is null)
+            {
+                throw new ArgumentException("A placement stream cannot be null.", nameof(streams));
+            }
+
             if (!keys.Add((stream.MeshName, stream.PrimitiveIndex, stream.Name)))
+            {
                 throw new ArgumentException("A placement stream key repeats.", nameof(streams));
+            }
         }
 
         InstanceId = instanceId;
@@ -73,7 +82,9 @@ public sealed class ScenePaletteLightPlacement
             if (stream.PrimitiveIndex == primitiveIndex &&
                 string.Equals(stream.MeshName, meshName, StringComparison.Ordinal) &&
                 string.Equals(stream.Name, name, StringComparison.Ordinal))
+            {
                 return stream;
+            }
         }
 
         return null;
@@ -87,8 +98,15 @@ public sealed class ScenePaletteLightPlacement
         writer.WriteUInt64(InstanceId);
         writer.WriteInt32(Ordinal);
         writer.WriteInt32(Lights.Count);
-        foreach (var light in Lights) light.Write(writer);
+        foreach (var light in Lights)
+        {
+            light.Write(writer);
+        }
+
         writer.WriteInt32(Streams.Count);
-        foreach (var stream in Streams) stream.Write(writer);
+        foreach (var stream in Streams)
+        {
+            stream.Write(writer);
+        }
     }
 }

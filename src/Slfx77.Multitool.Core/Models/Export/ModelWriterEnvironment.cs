@@ -22,8 +22,11 @@ public abstract class ModelWriterEnvironment
     {
         ModelWriterRegistry.ValidateFormat(format);
         if (executablePath is not null && !Path.IsPathFullyQualified(executablePath))
+        {
             throw new ArgumentException("A resolved writer executable must have an absolute path.",
                 nameof(executablePath));
+        }
+
         Format = format;
         Options = ModelOptionBag.Copy(validatedOptions);
         ExecutablePath = executablePath is null ? null : Path.GetFullPath(executablePath);

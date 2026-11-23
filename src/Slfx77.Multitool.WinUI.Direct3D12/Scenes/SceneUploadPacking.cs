@@ -48,16 +48,26 @@ internal static class SceneUploadPacking
         ArgumentNullException.ThrowIfNull(lengths);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageBytes);
         if (alignment <= 0 || (alignment & (alignment - 1)) != 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(alignment), "The alignment must be a positive power of two.");
+        }
+
         var ranges = new PackedRange[lengths.Count];
         var pages = new List<int>();
         var capacity = 0;
         for (var index = 0; index < ranges.Length; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var length = lengths[index];
             if (length <= 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(lengths), "Every range length must be positive.");
+            }
+
             // Aligned in 64 bits: a page ending near Int32.MaxValue closes instead of overflowing, and a range that
             // stays on its page ends at or below the page capacity, so the narrowing below is exact.
             var offset = pages.Count == 0 ? 0L : ((long)pages[^1] + alignment - 1) & -(long)alignment;
@@ -108,7 +118,11 @@ internal static class SceneUploadPacking
         ArgumentNullException.ThrowIfNull(pageLengths);
         ArgumentNullException.ThrowIfNull(pageAllocationBytes);
         ulong total = 0;
-        foreach (var length in pageLengths) total = checked(total + pageAllocationBytes(length));
+        foreach (var length in pageLengths)
+        {
+            total = checked(total + pageAllocationBytes(length));
+        }
+
         return total;
     }
 

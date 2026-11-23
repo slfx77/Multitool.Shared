@@ -25,7 +25,10 @@ internal sealed class ScenePlanMapTriangle
     {
         if (!coordinates.TryFromWorld(a, out var pa) || !coordinates.TryFromWorld(b, out var pb) ||
             !coordinates.TryFromWorld(c, out var pc))
+        {
             throw new ArithmeticException("Scene geometry cannot be represented in the map coordinate frame.");
+        }
+
         OccurrenceIndex = occurrence;
         PrimitiveIndex = primitive;
         TriangleIndex = triangle;
@@ -89,18 +92,30 @@ internal sealed class ScenePlanMapTriangle
         if (IsBoundsFallback)
         {
             if (point.X < Bounds.X - context.Tolerance || point.X > Bounds.Right + context.Tolerance ||
-                point.Y < Bounds.Y - context.Tolerance || point.Y > Bounds.Bottom + context.Tolerance) return false;
+                point.Y < Bounds.Y - context.Tolerance || point.Y > Bounds.Bottom + context.Tolerance)
+            {
+                return false;
+            }
+
             depth = Math.Max(_depthA, Math.Max(_depthB, _depthC));
             return true;
         }
 
-        if (!Bounds.Contains(point)) return false;
+        if (!Bounds.Contains(point))
+        {
+            return false;
+        }
+
         var px = (point.X - _origin.X) / _scale;
         var py = (point.Y - _origin.Y) / _scale;
         var b = (px * _cy - py * _cx) / _area;
         var c = (_bx * py - _by * px) / _area;
         var a = 1 - b - c;
-        if (a < -1e-12 || b < -1e-12 || c < -1e-12) return false;
+        if (a < -1e-12 || b < -1e-12 || c < -1e-12)
+        {
+            return false;
+        }
+
         a = Math.Clamp(a, 0, 1);
         b = Math.Clamp(b, 0, 1);
         c = Math.Clamp(c, 0, 1);

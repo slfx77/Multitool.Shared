@@ -44,7 +44,10 @@ public readonly struct SceneTextureLayerProjection
     public SceneTextureLayerComponentProjection GetComponent(int channel)
     {
         if ((uint)channel >= 4 || (ConsumedChannels & (1 << channel)) == 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(channel));
+        }
+
         return channel switch { 0 => _red, 1 => _green, 2 => _blue, _ => _alpha };
     }
 
@@ -76,15 +79,27 @@ public readonly struct SceneTextureLayerProjection
         ArgumentNullException.ThrowIfNull(layer);
         ValidateMask(consumedChannels);
         projection = default;
-        if (layer.ClampResult) return false;
+        if (layer.ClampResult)
+        {
+            return false;
+        }
+
         Span<SceneTextureLayerComponentProjection> components = stackalloc SceneTextureLayerComponentProjection[4];
         components.Clear();
         for (var channel = 0; channel < 4; channel++)
         {
-            if ((consumedChannels & (1 << channel)) == 0) continue;
+            if ((consumedChannels & (1 << channel)) == 0)
+            {
+                continue;
+            }
+
             var equation = channel == 3 ? layer.AlphaOp : layer.ColorOp;
             if (equation.Clamp || !IsIdentitySwizzle(layer.Swizzle, channel) ||
-                !TrySourceParticipation(equation, channel, out var usesSource)) return false;
+                !TrySourceParticipation(equation, channel, out var usesSource))
+            {
+                return false;
+            }
+
             var multiplier = Component(layer.Constant, channel) * Component(layer.ResultScale, channel);
             components[channel] = new SceneTextureLayerComponentProjection(usesSource, multiplier);
         }
@@ -102,7 +117,11 @@ public readonly struct SceneTextureLayerProjection
     internal static bool TrySourceParticipation(SceneBlendEquation equation, int channel, out bool usesSource)
     {
         usesSource = true;
-        if (equation.Operation != SceneBlendOperation.Add) return false;
+        if (equation.Operation != SceneBlendOperation.Add)
+        {
+            return false;
+        }
+
         if (IsFactor(equation.SourceFactor, channel, 1, 0, SceneBlendInput.Zero) &&
             IsFactor(equation.DestinationFactor, channel, 0, 0, SceneBlendInput.Zero))
         {
@@ -162,6 +181,9 @@ public readonly struct SceneTextureLayerProjection
     /// <exception cref="ArgumentOutOfRangeException">The mask does not select one or more RGBA components.</exception>
     private static void ValidateMask(int mask)
     {
-        if (mask is < 1 or > 15) throw new ArgumentOutOfRangeException(nameof(mask));
+        if (mask is < 1 or > 15)
+        {
+            throw new ArgumentOutOfRangeException(nameof(mask));
+        }
     }
 }

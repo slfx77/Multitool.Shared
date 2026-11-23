@@ -391,7 +391,11 @@ public sealed class MapMarkerInspectionProviderTests
         bool IWorldElementTargets.TryGetTarget(ulong elementId, [NotNullWhen(true)] out InspectionTarget? target)
         {
             target = null;
-            if (elementId == skipped || !inner.TryGetTarget(elementId, out var resolved)) return false;
+            if (elementId == skipped || !inner.TryGetTarget(elementId, out var resolved))
+            {
+                return false;
+            }
+
             target = foreign is null ? resolved : new InspectionTarget(foreign, resolved.OccurrenceIndex);
             return true;
         }
@@ -424,15 +428,6 @@ public sealed class MapMarkerInspectionProviderTests
         /// <summary>Gets zero, as lattice markers have no footprint.</summary>
         public double MaximumFootprintRadius => 0;
 
-        /// <summary>Encodes a lattice point's identity.</summary>
-        /// <param name="column">The column.</param>
-        /// <param name="row">The row.</param>
-        /// <returns>The identity, always above <see cref="int.MaxValue" />.</returns>
-        internal static ulong Encode(int column, int row)
-        {
-            return (1UL << 63) | ((ulong)column << 20) | (uint)row;
-        }
-
         /// <summary>Appends the lattice points inside the area.</summary>
         /// <param name="area">The queried area.</param>
         /// <param name="results">The caller's collection.</param>
@@ -451,6 +446,15 @@ public sealed class MapMarkerInspectionProviderTests
                 results.Add(new MapMarker(Encode(column, row), new MapPoint(column * 10, row * 10), ""));
                 Returned++;
             }
+        }
+
+        /// <summary>Encodes a lattice point's identity.</summary>
+        /// <param name="column">The column.</param>
+        /// <param name="row">The row.</param>
+        /// <returns>The identity, always above <see cref="int.MaxValue" />.</returns>
+        internal static ulong Encode(int column, int row)
+        {
+            return (1UL << 63) | ((ulong)column << 20) | (uint)row;
         }
     }
 
@@ -477,7 +481,11 @@ public sealed class MapMarkerInspectionProviderTests
             target = null;
             var column = (elementId >> 20) & 0x7FF_FFFF_FFFF;
             var row = elementId & 0xF_FFFF;
-            if ((elementId >> 63) == 0 || column >= LatticeSource.Side || row >= LatticeSource.Side) return false;
+            if (elementId >> 63 == 0 || column >= LatticeSource.Side || row >= LatticeSource.Side)
+            {
+                return false;
+            }
+
             target = new InspectionTarget(domain, (int)(row * LatticeSource.Side + column));
             return true;
         }
@@ -489,7 +497,11 @@ public sealed class MapMarkerInspectionProviderTests
         public bool TryGetElementId(InspectionTarget? target, out ulong elementId)
         {
             elementId = 0;
-            if (target is null || !ReferenceEquals(target.Domain, domain)) return false;
+            if (target is null || !ReferenceEquals(target.Domain, domain))
+            {
+                return false;
+            }
+
             elementId = LatticeSource.Encode(target.OccurrenceIndex % LatticeSource.Side,
                 target.OccurrenceIndex / LatticeSource.Side);
             return true;

@@ -58,10 +58,13 @@ internal static class ModelGltfCoordinates
             establishedUnits ? "coordinates.units-float32" : "coordinates.units-unknown", unitDescription);
         var orientation = Orientation(basis, out var limitation, out var basisDescription);
         if (limitation is not null)
+        {
             return new ModelGltfCoordinateResult(units, basis, options.Scale, factor, rounded, Matrix4x4.Identity,
                 establishedUnits, establishedBasis,
                 limitation, basisDescription,
                 [unitRow, Row("basis", ModelFidelityOutcome.Degraded, limitation, basisDescription)]);
+        }
+
         var reflected = basis?.Handedness == SceneHandedness.LeftHanded;
         var basisRow = Row("basis", !establishedBasis ? ModelFidelityOutcome.Degraded :
             reflected ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
@@ -103,11 +106,18 @@ internal static class ModelGltfCoordinates
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(plan);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!plan.IsSupported) throw new NotSupportedException(plan.Description);
+        if (!plan.IsSupported)
+        {
+            throw new NotSupportedException(plan.Description);
+        }
+
         if (!ReferenceEquals(document.Units, plan.SourceUnits) ||
             !ReferenceEquals(document.SourceBasis, plan.SourceBasis))
+        {
             throw new ArgumentException("Coordinate planning and application require the same source declarations.",
                 nameof(document));
+        }
+
         ValidateRoots(document, cancellationToken);
         var wrappers = new Dictionary<int, int>();
         var nodes = new List<SceneNode>(document.Nodes);
@@ -179,7 +189,10 @@ internal static class ModelGltfCoordinates
         }
 
         Matrix4x4 rotation;
-        if (up == Vector3.UnitY) rotation = Matrix4x4.Identity;
+        if (up == Vector3.UnitY)
+        {
+            rotation = Matrix4x4.Identity;
+        }
         else if (up == -Vector3.UnitY)
         {
             var axis = basis.Right ?? forward;
@@ -199,12 +212,22 @@ internal static class ModelGltfCoordinates
             ? "Exact cardinal half-turn about the authored right axis, or forward when right is absent, maps source up to +Y."
             : "Exact minimum cardinal rotation maps source up to +Y while preserving source heading; no universal front is invented.";
         if (basis.NormalizedByReader)
+        {
             description +=
                 " Reader normalization is recorded; actual declared axes determine this remaining conversion.";
+        }
+
         if (basis.Handedness == SceneHandedness.Unknown || basis.Provenance == SceneValueProvenance.Unknown)
+        {
             description +=
                 " Source orientation evidence remains Unknown; this does not establish the game's coordinate interpretation.";
-        if (basis.Handedness != SceneHandedness.LeftHanded) return rotation;
+        }
+
+        if (basis.Handedness != SceneHandedness.LeftHanded)
+        {
+            return rotation;
+        }
+
         description +=
             " The declared left-handed domain is reflected along its authored forward axis before rotation, an explicit writer convention requiring reader parity evidence.";
         var reflection = Matrix4x4.CreateScale(1 - 2 * forward.X * forward.X, 1 - 2 * forward.Y * forward.Y,
@@ -252,7 +275,10 @@ internal static class ModelGltfCoordinates
     private static void ValidateRoots(ModelDocument document, CancellationToken cancellationToken)
     {
         if ((uint)document.DefaultSceneIndex >= (uint)document.Scenes.Count)
+        {
             throw new InvalidDataException("Coordinate conversion requires a valid default scene.");
+        }
+
         var parents = new int[document.Nodes.Count];
         Array.Fill(parents, -1);
         for (var node = 0; node < document.Nodes.Count; node++)
@@ -262,8 +288,11 @@ internal static class ModelGltfCoordinates
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if ((uint)child >= (uint)parents.Length || parents[child] >= 0)
+                {
                     throw new InvalidDataException(
                         "Coordinate conversion requires valid children with exactly one parent.");
+                }
+
                 parents[child] = node;
             }
         }
@@ -275,8 +304,10 @@ internal static class ModelGltfCoordinates
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if ((uint)root >= (uint)parents.Length || parents[root] >= 0 || !roots.Add(root))
+                {
                     throw new InvalidDataException(
                         "Coordinate conversion requires distinct topological scene roots; parented roots cannot be flattened.");
+                }
             }
         }
 
@@ -284,7 +315,10 @@ internal static class ModelGltfCoordinates
         for (var node = 0; node < parents.Length; node++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (parents[node] < 0) pending.Push(node);
+            if (parents[node] < 0)
+            {
+                pending.Push(node);
+            }
         }
 
         var visited = 0;
@@ -292,10 +326,15 @@ internal static class ModelGltfCoordinates
         {
             cancellationToken.ThrowIfCancellationRequested();
             visited++;
-            foreach (var child in document.Nodes[node].Children) pending.Push(child);
+            foreach (var child in document.Nodes[node].Children)
+            {
+                pending.Push(child);
+            }
         }
 
         if (visited != document.Nodes.Count)
+        {
             throw new InvalidDataException("Coordinate conversion cannot preserve a cyclic source hierarchy.");
+        }
     }
 }

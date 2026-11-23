@@ -164,7 +164,10 @@ public sealed class GltfValidatorPinTests
         {
             var candidate = Path.Combine(directory.FullName, "tools", "vendor", "gltf-validator",
                 "gltf-validator.json");
-            if (File.Exists(candidate)) return candidate;
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
         }
 
         Assert.Fail("tools/vendor/gltf-validator/gltf-validator.json was not found above " + AppContext.BaseDirectory);

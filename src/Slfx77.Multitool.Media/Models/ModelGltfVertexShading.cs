@@ -48,25 +48,40 @@ internal static class ModelGltfVertexShading
         ArgumentNullException.ThrowIfNull(primitive);
         ArgumentNullException.ThrowIfNull(target);
         if (target.Kind != SceneElementKind.Primitive)
+        {
             throw new ArgumentException("Vertex shading evidence requires an exact primitive identity.",
                 nameof(target));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (primitive.PrimaryColorAttributeIndex is null) return null;
+        if (primitive.PrimaryColorAttributeIndex is null)
+        {
+            return null;
+        }
+
         var admission = ModelGltfVertexColors.Plan(primitive, target.Index!.Value, target.PrimitiveIndex!.Value,
             cancellationToken);
         if (!admission.IsSupported)
+        {
             return Row(target, ModelFidelityOutcome.Degraded, "colors.shading-source-unsupported",
                 "Source color admission failed (" + admission.LimitationCode + "): " +
                 admission.StorageFidelity!.Description, null);
+        }
+
         if (admission.ClippedComponentCount > 0)
+        {
             return Row(target, ModelFidelityOutcome.Degraded, "colors.shading-clipped-source",
                 "Finite source RGBA components were clipped for unit-range output. Source clipping order and its interaction with material operations are not established; no shading-error bound or rendering equivalence is asserted.",
                 null);
+        }
+
         var stream = primitive.Attributes[primitive.PrimaryColorAttributeIndex.Value];
         if (stream.ColorSpace == SceneColorSpace.Linear)
+        {
             return Row(target, ModelFidelityOutcome.Metadata, "colors.shading-linear-source",
                 "The source declares linear RGB, so no gamma-space multiplication comparison applies. FLOAT representation evidence remains in the separate color-storage row.",
                 null);
+        }
 
         Span<byte> channelValues = stackalloc byte[3 * 256];
         Span<int> channelCounts = stackalloc int[3];
@@ -75,13 +90,19 @@ internal static class ModelGltfVertexShading
         cancellationToken.ThrowIfCancellationRequested();
         var evaluations = (long)primitive.Vertices.Count * (channelCounts[0] + channelCounts[1] + channelCounts[2]);
         if (evaluations > MaximumPairEvaluations)
+        {
             return Row(target, ModelFidelityOutcome.Degraded, "colors.shading-work-budget",
                 FormattableString.Invariant(
                     $"The stored-value domain needs {evaluations} pair evaluations, exceeding the {MaximumPairEvaluations} limit. No measured error is asserted."),
                 null);
+        }
 
         Span<double> textureLinear = stackalloc double[256];
-        for (var value = 0; value < textureLinear.Length; value++) textureLinear[value] = TextureToLinear(value / 255d);
+        for (var value = 0; value < textureLinear.Length; value++)
+        {
+            textureLinear[value] = TextureToLinear(value / 255d);
+        }
+
         double observed = 0;
         long completed = 0;
         for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
@@ -94,7 +115,11 @@ internal static class ModelGltfVertexShading
                 var emittedLinear = ModelGltfVertexColors.ToLinear(gammaColor);
                 for (var index = 0; index < channelCounts[channel]; index++)
                 {
-                    if ((completed++ & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    if ((completed++ & 1023) == 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                    }
+
                     var value = channelValues[channel * 256 + index];
                     var emittedDisplay = ToDisplay(textureLinear[value] * emittedLinear);
                     var sourceDisplay = value / 255d * gammaColor;
@@ -137,17 +162,28 @@ internal static class ModelGltfVertexShading
         var pixels = image.Pixels.Span;
         for (var offset = 0; offset < pixels.Length; offset += 4)
         {
-            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             for (var channel = 0; channel < 3; channel++)
             {
                 var value = pixels[offset + channel];
                 var key = channel * 256 + value;
-                if (seen[key]) continue;
+                if (seen[key])
+                {
+                    continue;
+                }
+
                 seen[key] = true;
                 values[channel * 256 + counts[channel]++] = value;
             }
 
-            if (counts[0] + counts[1] + counts[2] == 3 * 256) return;
+            if (counts[0] + counts[1] + counts[2] == 3 * 256)
+            {
+                return;
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();

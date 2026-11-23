@@ -24,7 +24,9 @@ public sealed class SceneImagePayload
         ArgumentException.ThrowIfNullOrWhiteSpace(container);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
         if (content.Length > maximumBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(content), "The image payload exceeds its byte budget.");
+        }
 
         Container = container;
         _content = content.ToArray();

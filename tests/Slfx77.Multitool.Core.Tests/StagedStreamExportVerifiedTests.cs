@@ -113,8 +113,14 @@ public sealed class StagedStreamExportVerifiedTests
         var pending = StagedStreamExport.WriteVerifiedAsync(source, destination, shortSource ? 4 : 2, expected,
             true, cancellationToken: TestContext.Current.CancellationToken);
 
-        if (shortSource) await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
-        else await Assert.ThrowsAsync<InvalidDataException>(() => pending);
+        if (shortSource)
+        {
+            await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => pending);
+        }
 
         Assert.Equal("keep", File.ReadAllText(destination));
         Assert.Single(Directory.GetFiles(folder.Output));

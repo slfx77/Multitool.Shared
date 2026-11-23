@@ -81,7 +81,10 @@ public sealed class NativeSceneAnimatedTextureTests
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         var rest = new SceneTextureCoordinateSelection(primitive, material, pose, 0).Read(0,
             primitive.Vertices[0].TexCoord);
-        foreach (var role in roles) Assert.Equal(new Vector2(5, -5), Coordinate(rest, role));
+        foreach (var role in roles)
+        {
+            Assert.Equal(new Vector2(5, -5), Coordinate(rest, role));
+        }
 
         evaluator.EvaluateClip(pose, 0, 2, TestContext.Current.CancellationToken);
         var selection = new SceneTextureCoordinateSelection(primitive, material, pose, 0);

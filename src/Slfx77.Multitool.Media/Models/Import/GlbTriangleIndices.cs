@@ -19,7 +19,11 @@ internal static class GlbTriangleIndices
         GlbImportBudget budget, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (vertexCount < 0) throw new InvalidDataException("A glTF primitive has a negative vertex count.");
+        if (vertexCount < 0)
+        {
+            throw new InvalidDataException("A glTF primitive has a negative vertex count.");
+        }
+
         var count = source?.Count ?? vertexCount;
         var expandedCount = topology switch
         {
@@ -32,15 +36,24 @@ internal static class GlbTriangleIndices
                 $"glTF {topology} topology is not represented by triangle scene primitives.")
         };
         if (expandedCount > Array.MaxLength)
+        {
             throw new InvalidDataException("The glTF triangle expansion exceeds the native index array domain.");
+        }
+
         budget.Add(checked(expandedCount * 8));
         if (source is not null)
         {
             for (var index = 0; index < count; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 if (source[index] >= (uint)vertexCount)
+                {
                     throw new InvalidDataException("A glTF triangle index is outside its source vertex domain.");
+                }
             }
         }
 
@@ -50,7 +63,11 @@ internal static class GlbTriangleIndices
         {
             for (var index = 0; index < result.Length; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 result[index] = source is null ? index : (int)source[index];
             }
         }
@@ -58,7 +75,11 @@ internal static class GlbTriangleIndices
         {
             for (var triangle = 0; triangle < count - 2; triangle++)
             {
-                if ((triangle & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((triangle & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var first = topology == PrimitiveType.TRIANGLE_FAN ? 0 :
                     (triangle & 1) == 0 ? triangle : triangle + 2;
                 var middle = triangle + 1;

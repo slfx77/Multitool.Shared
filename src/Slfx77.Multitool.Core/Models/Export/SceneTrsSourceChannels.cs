@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using A = Slfx77.Multitool.Core.Models.Export.SceneTrsBoundArithmetic;
@@ -7,8 +8,10 @@ using A = Slfx77.Multitool.Core.Models.Export.SceneTrsBoundArithmetic;
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Shared ordinary source channel bounds on one previously admitted stable key branch.</summary>
-/// <remarks>Callers admit LINEAR, STEP or constant policies and split at original keys. These kernels do not
-/// select a writer playback extent, lower channels or sanitize destination quaternions.</remarks>
+/// <remarks>
+///     Callers admit LINEAR, STEP or constant policies and split at original keys. These kernels do not
+///     select a writer playback extent, lower channels or sanitize destination quaternions.
+/// </remarks>
 public static class SceneTrsSourceChannels
 {
     /// <summary>Retains a moving vector reference and source binary64 interpolation/store evidence.</summary>
@@ -25,21 +28,36 @@ public static class SceneTrsSourceChannels
         var errors = new double[3];
         if (track is null)
         {
-            for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(rest[lane]);
+            for (var lane = 0; lane < 3; lane++)
+            {
+                values[lane] = B.Exact(rest[lane]);
+            }
+
             return (values, errors, values);
         }
+
         if (track.State == SceneAnimationChannelState.Constant)
         {
-            for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(track.StaticValue![lane]);
+            for (var lane = 0; lane < 3; lane++)
+            {
+                values[lane] = B.Exact(track.StaticValue![lane]);
+            }
+
             return (values, errors, values);
         }
+
         var upper = Upper(track.Times, first);
         var lower = Math.Max(0, upper - 1);
         if (upper == 0 || upper == track.Times.Count || track.Interpolation == SceneInterpolation.Step)
         {
-            for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(track.Values[lower * 3 + lane]);
+            for (var lane = 0; lane < 3; lane++)
+            {
+                values[lane] = B.Exact(track.Values[lower * 3 + lane]);
+            }
+
             return (values, errors, values);
         }
+
         var amount = Fraction(track.Times[lower], track.Times[upper], first, last);
         var images = new B[3];
         for (var lane = 0; lane < 3; lane++)
@@ -58,6 +76,7 @@ public static class SceneTrsSourceChannels
                 errors[lane] = Math.Min(errors[lane], (images[lane] - values[lane]).Magnitude());
             }
         }
+
         return (values, errors, images);
     }
 
@@ -68,7 +87,7 @@ public static class SceneTrsSourceChannels
     /// <param name="last">Last included stored time on the same branch.</param>
     /// <returns>Common reference, source vector error, pointwise reference norm and optional normalized/raw images.</returns>
     /// <exception cref="NotSupportedException">The source interpolation or normalization profile cannot be proved.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    [SuppressMessage("Sonar", "S1244", Justification =
         "Only equal stored endpoints select a held source sample; a tolerance could erase an interpolation interval.")]
     public static (B[] Reference, double Error, double ReferenceNorm, B[]? Images, B[] Raw) Rotation(
         SceneTransformTrack? track, Quaternion rest, float first, float last)
@@ -81,6 +100,7 @@ public static class SceneTrsSourceChannels
             B[] reference = [B.Exact(held.X), B.Exact(held.Y), B.Exact(held.Z), B.Exact(held.W)];
             return (reference, 0, SceneQuaternionGeometry.Norm(reference).High, reference, []);
         }
+
         var lower = upper - 1;
         var amount = Fraction(track.Times[lower], track.Times[upper], first, last);
         var error = A.FractionError(track.Times[lower], track.Times[upper]);
@@ -89,7 +109,10 @@ public static class SceneTrsSourceChannels
         var result = SceneTrsRotationBounds.Linear(firstKey, lastKey, amount, error);
         if (SceneTrsRotationImages.TryEncloseSource((track.Times[lower], track.Times[upper]),
                 (first, last), firstKey, lastKey, out var images, out var raw))
+        {
             return (result.Reference, result.SourceError, 1, images, raw);
+        }
+
         return (result.Reference, result.SourceError, 1, null, []);
     }
 
@@ -100,15 +123,29 @@ public static class SceneTrsSourceChannels
     /// <returns>The raw stored quaternion with its original amplitude retained.</returns>
     public static Quaternion SampleRotation(SceneTransformTrack track, float seconds, bool binary32Time)
     {
-        if (track.State == SceneAnimationChannelState.Constant) return ReadRotationKey(track.StaticValue!, 0);
+        if (track.State == SceneAnimationChannelState.Constant)
+        {
+            return ReadRotationKey(track.StaticValue!, 0);
+        }
+
         var upper = Upper(track.Times, seconds);
         var lower = Math.Max(0, upper - 1);
         var first = ReadRotationKey(track.Values, lower);
-        if (track.Interpolation != SceneInterpolation.Linear || track.Times.Count == 1) return first;
+        if (track.Interpolation != SceneInterpolation.Linear || track.Times.Count == 1)
+        {
+            return first;
+        }
+
         if (upper == 0)
+        {
             return binary32Time ? Quaternion.Slerp(first, ReadRotationKey(track.Values, 1), 0) : first;
+        }
+
         if (upper == track.Times.Count)
+        {
             return binary32Time ? Quaternion.Slerp(first, first, 0) : first;
+        }
+
         var last = ReadRotationKey(track.Values, upper);
         var amount = binary32Time
             ? (seconds - track.Times[lower]) / (track.Times[upper] - track.Times[lower])
@@ -117,32 +154,48 @@ public static class SceneTrsSourceChannels
     }
 
     /// <summary>Constructs an outward exact-time fraction without inferring clock conversion.</summary>
-    /// <param name="firstKey">Original earlier key.</param><param name="lastKey">Original later key.</param>
-    /// <param name="first">First included time.</param><param name="last">Final included time.</param>
+    /// <param name="firstKey">Original earlier key.</param>
+    /// <param name="lastKey">Original later key.</param>
+    /// <param name="first">First included time.</param>
+    /// <param name="last">Final included time.</param>
     /// <returns>The complete exact-real stored-time fraction interval.</returns>
-    public static B Fraction(float firstKey, float lastKey, float first, float last) =>
-        (SceneTrsRotationBounds.Hull(first, last) - B.Exact(firstKey)) / (B.Exact(lastKey) - B.Exact(firstKey));
+    public static B Fraction(float firstKey, float lastKey, float first, float last)
+    {
+        return (SceneTrsRotationBounds.Hull(first, last) - B.Exact(firstKey)) / (B.Exact(lastKey) - B.Exact(firstKey));
+    }
 
     /// <summary>Finds the first strictly later retained key, preserving STEP ownership and endpoint holds.</summary>
-    /// <param name="times">Original strictly increasing key seconds.</param><param name="seconds">Stored playback time.</param>
+    /// <param name="times">Original strictly increasing key seconds.</param>
+    /// <param name="seconds">Stored playback time.</param>
     /// <returns>The first later index, or the count for a terminal hold.</returns>
     public static int Upper(IReadOnlyList<float> times, float seconds)
     {
-        var lower = 0; var upper = times.Count;
+        var lower = 0;
+        var upper = times.Count;
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (times[middle] <= seconds) lower = middle + 1;
-            else upper = middle;
+            if (times[middle] <= seconds)
+            {
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
+            }
         }
+
         return lower;
     }
 
     /// <summary>Reads one retained XYZW key without normalization or sign rewriting.</summary>
-    /// <param name="values">Original key-major components.</param><param name="key">Admitted original key index.</param>
+    /// <param name="values">Original key-major components.</param>
+    /// <param name="key">Admitted original key index.</param>
     /// <returns>The exact raw quaternion.</returns>
-    public static Quaternion ReadRotationKey(IReadOnlyList<float> values, int key) =>
-        new(values[key * 4], values[key * 4 + 1], values[key * 4 + 2], values[key * 4 + 3]);
+    public static Quaternion ReadRotationKey(IReadOnlyList<float> values, int key)
+    {
+        return new Quaternion(values[key * 4], values[key * 4 + 1], values[key * 4 + 2], values[key * 4 + 3]);
+    }
 
     /// <summary>Intersects optional evidence while preserving the original proof on contradictory bounds.</summary>
     internal static B Intersect(B original, B candidate)

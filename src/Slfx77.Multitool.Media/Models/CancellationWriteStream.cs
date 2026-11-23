@@ -82,7 +82,10 @@ internal sealed class CancellationWriteStream : Stream
     /// <summary>Disposes the destination only when this operation was given ownership.</summary>
     protected override void Dispose(bool disposing)
     {
-        if (disposing && !_leaveOpen) _destination.Dispose();
+        if (disposing && !_leaveOpen)
+        {
+            _destination.Dispose();
+        }
 
         base.Dispose(disposing);
     }

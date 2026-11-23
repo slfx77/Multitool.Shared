@@ -7,64 +7,71 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Retains constant-space progress for an interrupted hierarchy proof without publishing partial evidence.</summary>
-/// <remarks>Only scalar counters, one current interval and the most recent refusal are retained. Timings are
-/// diagnostic wall time, not a change to work admission, numerical limits, output or cancellation ownership.</remarks>
+/// <remarks>
+///     Only scalar counters, one current interval and the most recent refusal are retained. Timings are
+///     diagnostic wall time, not a change to work admission, numerical limits, output or cancellation ownership.
+/// </remarks>
 /// <param name="work">The existing per-plan work budget, whose completed charges remain authoritative.</param>
 internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget work)
 {
     internal const string DataKey = "Slfx77.Multitool.Media.Models.HierarchyProgress";
-    private long _stamp = Stopwatch.GetTimestamp();
-    private long _localTicks;
-    private long _geometryTicks;
-    private long _sourceTicks;
-    private long _destinationTicks;
-    private long _paletteTicks;
-    private long _otherTicks;
-    private int _remainingSourceWork = SceneSourcePoseBounds.MaximumWorkItems;
-    private int _partitionSourceWork;
-    private int _refinementSourceWork;
-    private int _localSourceWork;
-    private int _geometrySourceWork;
-    private int _sourceSourceWork;
-    private int _destinationSourceWork;
-    private int _paletteSourceWork;
-    private int _otherSourceWork;
-    private string _stage = "preparation";
-    private int _clip = -1;
-    private (float First, float Last)? _window;
-    private int _pending;
-    private int _accepted;
-    private int _refined;
-    private int _requestedKeys;
-    private int _refinementPasses;
-    private int? _acceptedClip;
-    private (float First, float Last)? _acceptedWindow;
-    private string? _lastRefusal;
-    private int? _refusedClip;
-    private (float First, float Last)? _refusedWindow;
-    private int? _refusedNode;
-    private int? _refusedVertex;
-    private double? _refusedBound;
-    private double? _refusedPosition;
-    private double? _refusedNormal;
-    private double? _refusedLength;
-    private int? _node;
-    private int? _primitive;
-    private int? _vertex;
-    private long _visitedVertices;
-    private double? _declinedPosition;
-    private double? _declinedNormal;
-    private double? _declinedLength;
-    private (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? _nativeNormal;
-    private (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? _refusedNativeNormal;
+
     private readonly (Bound Source, Bound Witness, double Difference, double Residual)[] _nativePositionAxes =
         new (Bound, Bound, double, double)[3];
-    private double? _nativePositionOriginal;
-    private double? _nativePositionOptional;
-    private double? _nativePositionSelected;
+
+    private int _accepted;
+    private int? _acceptedClip;
+    private (float First, float Last)? _acceptedWindow;
+    private int _clip = -1;
+    private double? _declinedLength;
+    private double? _declinedNormal;
+    private double? _declinedPosition;
+    private int _destinationSourceWork;
+    private long _destinationTicks;
+    private int _geometrySourceWork;
+    private long _geometryTicks;
+    private string? _lastRefusal;
+    private int _localSourceWork;
+    private long _localTicks;
+    private (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? _nativeNormal;
     private SceneSkinDestinationAttribution? _nativePositionAttribution;
+    private double? _nativePositionOptional;
+    private double? _nativePositionOriginal;
     private (double X, double Y, double Z)? _nativePositionReferenceErrors;
     private bool _nativePositionReferenceWeightsAdjusted;
+    private double? _nativePositionSelected;
+    private int? _node;
+    private int _otherSourceWork;
+    private long _otherTicks;
+    private int _paletteSourceWork;
+    private long _paletteTicks;
+    private int _partitionSourceWork;
+    private int _pending;
+    private int? _primitive;
+    private int _refined;
+    private int _refinementPasses;
+    private int _refinementSourceWork;
+    private double? _refusedBound;
+    private int? _refusedClip;
+    private double? _refusedLength;
+
+    private (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)?
+        _refusedNativeNormal;
+
+    private int? _refusedNode;
+    private double? _refusedNormal;
+    private double? _refusedPosition;
+    private int? _refusedVertex;
+    private (float First, float Last)? _refusedWindow;
+    private int _remainingSourceWork = SceneSourcePoseBounds.MaximumWorkItems;
+    private int _requestedKeys;
+    private int _sourceSourceWork;
+    private long _sourceTicks;
+    private string _stage = "preparation";
+    private long _stamp = Stopwatch.GetTimestamp();
+    private int? _vertex;
+    private long _visitedVertices;
+    private (float First, float Last)? _window;
 
     /// <summary>Records the next proof domain before its unchanged work admission and execution.</summary>
     /// <param name="clip">Original clip index, or minus one for rest.</param>
@@ -80,9 +87,11 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     }
 
     /// <summary>Starts fresh current-pass diagnostics without discarding the window, history or cumulative work.</summary>
-    /// <remarks>A completed motion retry must not expose its first pass's declined prefix as current evidence.
-    /// Historical refusals remain separate. This clears fixed scalar fields in constant time and space and
-    /// does not alter source work, attempt counts, elapsed-stage accounting or numerical admission.</remarks>
+    /// <remarks>
+    ///     A completed motion retry must not expose its first pass's declined prefix as current evidence.
+    ///     Historical refusals remain separate. This clears fixed scalar fields in constant time and space and
+    ///     does not alter source work, attempt counts, elapsed-stage accounting or numerical admission.
+    /// </remarks>
     internal void BeginGeometryPass()
     {
         _declinedPosition = null;
@@ -94,8 +103,10 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
 
     /// <summary>Accumulates elapsed time and completed source-work charges under the preceding stage.</summary>
     /// <param name="stage">Local construction, geometry proof, or another planner stage.</param>
-    /// <remarks>Charges predating this progress owner belong to preparation/other. Only observed budget
-    /// consumption is attributed; refused charges never enter these diagnostic counters.</remarks>
+    /// <remarks>
+    ///     Charges predating this progress owner belong to preparation/other. Only observed budget
+    ///     consumption is attributed; refused charges never enter these diagnostic counters.
+    /// </remarks>
     internal void SetStage(string stage)
     {
         var remaining = work.RemainingSourceWork;
@@ -111,33 +122,59 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             case "palette": _paletteSourceWork += charged; break;
             default: _otherSourceWork += charged; break;
         }
+
         _remainingSourceWork = remaining;
         var now = Stopwatch.GetTimestamp();
         var elapsed = now - _stamp;
-        if (_stage == "locals") _localTicks += elapsed;
-        else if (_stage == "geometry") _geometryTicks += elapsed;
-        else if (_stage == "source") _sourceTicks += elapsed;
-        else if (_stage == "destination") _destinationTicks += elapsed;
-        else if (_stage == "palette") _paletteTicks += elapsed;
-        else _otherTicks += elapsed;
+        if (_stage == "locals")
+        {
+            _localTicks += elapsed;
+        }
+        else if (_stage == "geometry")
+        {
+            _geometryTicks += elapsed;
+        }
+        else if (_stage == "source")
+        {
+            _sourceTicks += elapsed;
+        }
+        else if (_stage == "destination")
+        {
+            _destinationTicks += elapsed;
+        }
+        else if (_stage == "palette")
+        {
+            _paletteTicks += elapsed;
+        }
+        else
+        {
+            _otherTicks += elapsed;
+        }
+
         _stamp = now;
         _stage = stage;
-        if (stage != "geometry") ClearNativePosition();
+        if (stage != "geometry")
+        {
+            ClearNativePosition();
+        }
     }
 
     /// <summary>Copies the fixed source-work buckets after the current stage has been flushed.</summary>
     /// <returns>Eight owned counters whose sum equals the authoritative completed source-work total.</returns>
-    private Dictionary<string, int> SourceWorkSnapshot() => new(StringComparer.Ordinal)
+    private Dictionary<string, int> SourceWorkSnapshot()
     {
-        ["partition"] = _partitionSourceWork,
-        ["refinement"] = _refinementSourceWork,
-        ["locals"] = _localSourceWork,
-        ["geometry"] = _geometrySourceWork,
-        ["source"] = _sourceSourceWork,
-        ["destination"] = _destinationSourceWork,
-        ["palette"] = _paletteSourceWork,
-        ["other"] = _otherSourceWork
-    };
+        return new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["partition"] = _partitionSourceWork,
+            ["refinement"] = _refinementSourceWork,
+            ["locals"] = _localSourceWork,
+            ["geometry"] = _geometrySourceWork,
+            ["source"] = _sourceSourceWork,
+            ["destination"] = _destinationSourceWork,
+            ["palette"] = _paletteSourceWork,
+            ["other"] = _otherSourceWork
+        };
+    }
 
     /// <summary>Records an original node before its work and clears identities from the preceding placement.</summary>
     /// <param name="node">Original node index, or null outside a particular placement.</param>
@@ -172,11 +209,17 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <param name="idealDegrees">The completed proof's ideal source-to-destination direction error.</param>
     /// <param name="destinationDegrees">The same proof's destination arithmetic error radius.</param>
     /// <param name="maximumDegrees">The same proof's already computed combined angular bound.</param>
-    /// <remarks>Equal maxima retain the first visited source identity. This diagnostic does not retain the proof,
-    /// change its numerical bounds or claim that the current visited prefix covers the complete window.</remarks>
+    /// <remarks>
+    ///     Equal maxima retain the first visited source identity. This diagnostic does not retain the proof,
+    ///     change its numerical bounds or claim that the current visited prefix covers the complete window.
+    /// </remarks>
     internal void NativeNormalCompleted(double idealDegrees, double destinationDegrees, double maximumDegrees)
     {
-        if (_nativeNormal is { } previous && maximumDegrees <= previous.Maximum) return;
+        if (_nativeNormal is { } previous && maximumDegrees <= previous.Maximum)
+        {
+            return;
+        }
+
         _nativeNormal = (idealDegrees, destinationDegrees, maximumDegrees, _node, _primitive, _vertex);
     }
 
@@ -184,16 +227,20 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <param name="normal">Current-window or last-refused attribution, or null when none remains applicable.</param>
     /// <returns>A scalar-only diagnostic dictionary, or null; no proof or source buffer is retained.</returns>
     private static Dictionary<string, object?>? NativeNormalSnapshot(
-        (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? normal) =>
-        normal is { } value ? new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["idealDirectionErrorDegrees"] = value.Ideal,
-            ["destinationArithmeticErrorDegrees"] = value.Destination,
-            ["maximumErrorDegrees"] = value.Maximum,
-            ["node"] = value.Node,
-            ["primitive"] = value.Primitive,
-            ["vertex"] = value.Vertex
-        } : null;
+        (double Ideal, double Destination, double Maximum, int? Node, int? Primitive, int? Vertex)? normal)
+    {
+        return normal is { } value
+            ? new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["idealDirectionErrorDegrees"] = value.Ideal,
+                ["destinationArithmeticErrorDegrees"] = value.Destination,
+                ["maximumErrorDegrees"] = value.Maximum,
+                ["node"] = value.Node,
+                ["primitive"] = value.Primitive,
+                ["vertex"] = value.Vertex
+            }
+            : null;
+    }
 
     /// <summary>Copies the completed authoritative point reference without retaining its proof or source buffers.</summary>
     /// <param name="source">Three reference intervals from the mandatory native position proof.</param>
@@ -207,7 +254,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _nativePositionSelected = originalBound;
         _nativePositionAttribution = null;
         for (var axis = 0; axis < _nativePositionAxes.Length; axis++)
+        {
             _nativePositionAxes[axis].Source = source[axis];
+        }
     }
 
     /// <summary>Copies one axis while the existing optional subtraction and residual are already available.</summary>
@@ -225,7 +274,10 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     }
 
     /// <summary>Identifies a winning common-reference comparison without relabeling the independently computed box difference.</summary>
-    /// <param name="sourceErrors">Three completed native errors against the written-weight source-world reference, including any signed weight correction.</param>
+    /// <param name="sourceErrors">
+    ///     Three completed native errors against the written-weight source-world reference, including
+    ///     any signed weight correction.
+    /// </param>
     /// <param name="weightsAdjusted">Whether the query explicitly bounded a difference between native and written weights.</param>
     /// <remarks>Copies three scalars only; the preceding interval diagnostics retain their existing meaning.</remarks>
     internal void NativePositionCommonReference(ReadOnlySpan<double> sourceErrors, bool weightsAdjusted = false)
@@ -237,14 +289,17 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <summary>Records the completed optional bound and the unchanged minimum selected for this same point.</summary>
     /// <param name="optionalBound">The existing optional displacement bound; nonfinite attempts are not completed proof.</param>
     /// <param name="selectedBound">The original comparison's selected finite result.</param>
-    internal void NativePositionCompleted(double optionalBound, double selectedBound) =>
+    internal void NativePositionCompleted(double optionalBound, double selectedBound)
+    {
         NativePositionCompleted(optionalBound, selectedBound, null);
+    }
 
     /// <summary>Records the completed optional bound, the selected minimum and the witness's destination attribution.</summary>
     /// <param name="optionalBound">The existing optional displacement bound; nonfinite attempts are not completed proof.</param>
     /// <param name="selectedBound">The original comparison's selected finite result.</param>
     /// <param name="attribution">The witness's already evaluated destination terms, or null when none were supplied.</param>
-    internal void NativePositionCompleted(double optionalBound, double selectedBound, SceneSkinDestinationAttribution? attribution)
+    internal void NativePositionCompleted(double optionalBound, double selectedBound,
+        SceneSkinDestinationAttribution? attribution)
     {
         _nativePositionOptional = double.IsFinite(optionalBound) ? optionalBound : null;
         _nativePositionSelected = selectedBound;
@@ -266,15 +321,24 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <returns>Owned scalar arrays for this current point, or null when no mandatory position proof completed.</returns>
     private Dictionary<string, object?>? NativePositionSnapshot()
     {
-        if (_nativePositionOriginal is not { } original) return null;
+        if (_nativePositionOriginal is not { } original)
+        {
+            return null;
+        }
+
         var completed = _nativePositionOptional.HasValue;
         string? comparisonKind = null;
         if (completed)
         {
             comparisonKind = "independent-reference-intervals";
             if (_nativePositionReferenceErrors.HasValue)
-                comparisonKind = _nativePositionReferenceWeightsAdjusted ? "common-source-world-weight-adjusted" : "common-source-world";
+            {
+                comparisonKind = _nativePositionReferenceWeightsAdjusted
+                    ? "common-source-world-weight-adjusted"
+                    : "common-source-world";
+            }
         }
+
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["originalBound"] = original,
@@ -282,29 +346,40 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["refinedBound"] = _nativePositionSelected,
             ["optionalProofCompleted"] = completed,
             ["optionalProofUsed"] = _nativePositionOptional is { } optional && optional < original,
-            ["sourceReference"] = _nativePositionAxes.Select(static axis => new[] { axis.Source.Low, axis.Source.High }).ToArray(),
-            ["witnessReference"] = completed ? _nativePositionAxes.Select(static axis => new[] { axis.Witness.Low, axis.Witness.High }).ToArray() : null,
-            ["referenceDifference"] = completed ? _nativePositionAxes.Select(static axis => axis.Difference).ToArray() : null,
+            ["sourceReference"] = _nativePositionAxes.Select(static axis => new[] { axis.Source.Low, axis.Source.High })
+                .ToArray(),
+            ["witnessReference"] = completed
+                ? _nativePositionAxes.Select(static axis => new[] { axis.Witness.Low, axis.Witness.High }).ToArray()
+                : null,
+            ["referenceDifference"] =
+                completed ? _nativePositionAxes.Select(static axis => axis.Difference).ToArray() : null,
             ["comparisonKind"] = comparisonKind,
             ["nativeReferenceErrors"] = completed && _nativePositionReferenceErrors is { } referenceErrors
-                ? new[] { referenceErrors.X, referenceErrors.Y, referenceErrors.Z } : null,
-            ["nativeReferenceWeightAdjusted"] = completed && _nativePositionReferenceErrors.HasValue && _nativePositionReferenceWeightsAdjusted,
-            ["destinationResidual"] = completed ? _nativePositionAxes.Select(static axis => axis.Residual).ToArray() : null,
-            ["destinationAttribution"] = completed && _nativePositionAttribution is { } attribution ? AttributionSnapshot(attribution) : null
+                ? new[] { referenceErrors.X, referenceErrors.Y, referenceErrors.Z }
+                : null,
+            ["nativeReferenceWeightAdjusted"] = completed && _nativePositionReferenceErrors.HasValue &&
+                                                _nativePositionReferenceWeightsAdjusted,
+            ["destinationResidual"] =
+                completed ? _nativePositionAxes.Select(static axis => axis.Residual).ToArray() : null,
+            ["destinationAttribution"] = completed && _nativePositionAttribution is { } attribution
+                ? AttributionSnapshot(attribution)
+                : null
         };
     }
 
     /// <summary>Copies one completed destination attribution into serializable scalars and short arrays.</summary>
     /// <param name="attribution">The witness's destination attribution for the current point.</param>
     /// <returns>Owned arrays and scalars; no proof, palette or source buffer is referenced.</returns>
-    private static Dictionary<string, object?> AttributionSnapshot(SceneSkinDestinationAttribution attribution) =>
-        new(StringComparer.Ordinal)
+    private static Dictionary<string, object?> AttributionSnapshot(SceneSkinDestinationAttribution attribution)
+    {
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["refinementRan"] = attribution.RefinementRan,
             ["influenceCount"] = attribution.InfluenceCount,
             ["activeCount"] = attribution.ActiveCount,
             ["hasSingleUnitInfluence"] = attribution.HasSingleUnitInfluence,
-            ["slotJoints"] = new[] { attribution.Slot0.Joint, attribution.Slot1.Joint, attribution.Slot2.Joint, attribution.Slot3.Joint },
+            ["slotJoints"] = new[]
+                { attribution.Slot0.Joint, attribution.Slot1.Joint, attribution.Slot2.Joint, attribution.Slot3.Joint },
             ["writtenWeights"] = new[]
             {
                 attribution.Slot0.WrittenWeight, attribution.Slot1.WrittenWeight, attribution.Slot2.WrittenWeight,
@@ -318,7 +393,8 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["paletteRoundoff"] = attribution.PaletteRoundoff.ToArray(),
             ["contractedSlots"] = attribution.ContractedSlots,
             ["singleUnitCutDepth"] = attribution.SingleUnitCutDepth.ToArray(),
-            ["singleUnitHierarchyAttribution"] = HierarchyAttributionSnapshot(attribution.SingleUnitHierarchyAttribution),
+            ["singleUnitHierarchyAttribution"] =
+                HierarchyAttributionSnapshot(attribution.SingleUnitHierarchyAttribution),
             ["weightConversion"] = attribution.WeightConversion.ToArray(),
             ["weightedPointRounding"] = attribution.WeightedPointRounding.ToArray(),
             ["groupedMatrixRounding"] = attribution.GroupedMatrixRounding.ToArray(),
@@ -326,12 +402,20 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["pointRounding"] = attribution.PointRounding.ToArray(),
             ["pointRoundingSource"] = attribution.PointRoundingSource.ToArray()
         };
+    }
 
     /// <summary>Copies completed hierarchy selections in X, Y, Z order only while creating a terminal snapshot.</summary>
     /// <param name="attribution">Fixed value-only hierarchy attribution; default lanes explicitly have no selection.</param>
     /// <returns>Owned scalar dictionaries with null terms when no known candidate completed.</returns>
-    private static Dictionary<string, object?>[] HierarchyAttributionSnapshot(SceneHierarchyPointAttribution attribution) =>
-        [HierarchyAxisSnapshot(attribution.X), HierarchyAxisSnapshot(attribution.Y), HierarchyAxisSnapshot(attribution.Z)];
+    private static Dictionary<string, object?>[] HierarchyAttributionSnapshot(
+        SceneHierarchyPointAttribution attribution)
+    {
+        return
+        [
+            HierarchyAxisSnapshot(attribution.X), HierarchyAxisSnapshot(attribution.Y),
+            HierarchyAxisSnapshot(attribution.Z)
+        ];
+    }
 
     /// <summary>Serializes one completed candidate without inferring a signed interval from absent evidence.</summary>
     /// <param name="axis">The copied per-axis candidate and executed-rounding diagnostics.</param>
@@ -349,7 +433,8 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["descendantRoundoff"] = available ? axis.DescendantRoundoff : null,
             ["hasSignedDifference"] = available && axis.HasSignedDifference,
             ["signedDifference"] = available && axis.HasSignedDifference
-                ? new[] { axis.SignedDifferenceLow, axis.SignedDifferenceHigh } : null,
+                ? new[] { axis.SignedDifferenceLow, axis.SignedDifferenceHigh }
+                : null,
             ["cutOperands"] = available && axis.CutOperands.Available ? CutOperandsSnapshot(axis.CutOperands) : null,
             ["largestLocalRoundoff"] = available ? axis.LargestLocalRoundoff : null,
             ["largestLocalRoundoffDepth"] = available ? axis.LargestLocalRoundoffDepth : null
@@ -374,6 +459,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             reference[row] = [rows[row].Reference.Low, rows[row].Reference.High];
             componentError[row] = rows[row].ComponentError;
         }
+
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["nativePredecessor"] = NativePredecessorSnapshot(operands.NativePredecessor),
@@ -389,7 +475,11 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     /// <summary>Copies only the selected edge's values and original source-owner labels; no owner escapes.</summary>
     private static object? NativePredecessorSnapshot(SceneHierarchyPointNativePredecessor value)
     {
-        if (!value.Available) return null;
+        if (!value.Available)
+        {
+            return null;
+        }
+
         ReadOnlySpan<SceneHierarchyPointNativePredecessorRow> rows = [value.Row0, value.Row1, value.Row2, value.Row3];
         var point = new double[4][];
         var written = new double[4][][];
@@ -405,20 +495,25 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             runtime[row] = Pair(item.Runtime);
             reference[row] = Pair(item.Reference);
         }
+
         return new
         {
             value.Node, value.ParentNode, value.Depth, value.AnimationIndex, value.StartSeconds, value.StopSeconds,
             value.HasOutputTransform, value.FramePrecision, value.FrameComponents, value.FrameRotationSigns,
             value.HasNormalizedRotationEvidence, value.HasWrittenPointEvidence, value.HasWrittenFactorEvidence,
             signedPrefixBefore = Pair(value.SignedPrefixBefore), point, written, native, runtime, reference,
-            scope = "Same admitted pose/frame/parent/output owners; repeated operands only, no inferred source/written clock correlation."
+            scope =
+                "Same admitted pose/frame/parent/output owners; repeated operands only, no inferred source/written clock correlation."
         };
     }
 
     /// <summary>Copies an existing interval's lower and upper endpoints into a new two-element diagnostic array.</summary>
     /// <param name="value">The interval already enclosed by the proof; no bounds are recomputed.</param>
     /// <returns>Owned storage in lower-then-upper order, with both double values unchanged.</returns>
-    private static double[] Pair(Bound value) => [value.Low, value.High];
+    private static double[] Pair(Bound value)
+    {
+        return [value.Low, value.High];
+    }
 
     /// <summary>Counts only a complete admitted window after its maxima have been retained.</summary>
     internal void Accepted()
@@ -429,17 +524,25 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
     }
 
     /// <summary>Counts a distinct native sample request in its candidate pass, including abandoned passes.</summary>
-    internal void RequestedKey() => _requestedKeys++;
+    internal void RequestedKey()
+    {
+        _requestedKeys++;
+    }
 
     /// <summary>Counts a completed native factor refinement and matching destination replacement before full-clip retry.</summary>
-    internal void RefinementCompleted() => _refinementPasses++;
+    internal void RefinementCompleted()
+    {
+        _refinementPasses++;
+    }
 
     /// <summary>Retains the incomplete finite maxima that caused the current geometry attempt to stop early.</summary>
     /// <param name="position">Largest visited output-position bound, in output coordinate units.</param>
     /// <param name="normal">Largest visited normal-direction bound, in degrees.</param>
     /// <param name="length">Largest visited raw normal length-to-unit change.</param>
-    /// <remarks>These scalars describe the current window and visited prefix only. They are cleared at
-    /// the next attempt and never participate in acceptance or published fidelity evidence.</remarks>
+    /// <remarks>
+    ///     These scalars describe the current window and visited prefix only. They are cleared at
+    ///     the next attempt and never participate in acceptance or published fidelity evidence.
+    /// </remarks>
     internal void Declined(double position, double normal, double length)
     {
         _declinedPosition = position;
@@ -457,16 +560,33 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         _refusedNativeNormal = null;
         _refusedNode = null;
         _refusedVertex = null;
-        if (failure.Data[ModelGltfSkinPositionFailure.DataKey] is not IReadOnlyDictionary<string, object> point) return;
-        if (point.TryGetValue("node", out var node) && node is int nodeIndex) _refusedNode = nodeIndex;
-        if (point.TryGetValue("vertex", out var vertex) && vertex is int vertexIndex) _refusedVertex = vertexIndex;
-        if (point.TryGetValue("vertexBound", out var bound) && bound is double displacement) _refusedBound = displacement;
+        if (failure.Data[ModelGltfSkinPositionFailure.DataKey] is not IReadOnlyDictionary<string, object> point)
+        {
+            return;
+        }
+
+        if (point.TryGetValue("node", out var node) && node is int nodeIndex)
+        {
+            _refusedNode = nodeIndex;
+        }
+
+        if (point.TryGetValue("vertex", out var vertex) && vertex is int vertexIndex)
+        {
+            _refusedVertex = vertexIndex;
+        }
+
+        if (point.TryGetValue("vertexBound", out var bound) && bound is double displacement)
+        {
+            _refusedBound = displacement;
+        }
     }
 
     /// <summary>Records a measured-window rejection and its incomplete maxima before the next attempt clears them.</summary>
     /// <param name="reason">Bounded diagnostic reason; it does not change the coordinator's admission decision.</param>
-    /// <remarks>The last rejected prefix remains diagnostic only and cannot contribute to accepted evidence.
-    /// Its stopping vertex is separate from the vertex with the largest completed normal bound.</remarks>
+    /// <remarks>
+    ///     The last rejected prefix remains diagnostic only and cannot contribute to accepted evidence.
+    ///     Its stopping vertex is separate from the vertex with the largest completed normal bound.
+    /// </remarks>
     internal void Refined(string reason)
     {
         _refined++;
@@ -484,15 +604,17 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
 
     /// <summary>Adds an owned snapshot to the original terminal failure without replacing it or its cancellation token.</summary>
     /// <param name="failure">The original cancellation or terminal refusal, subsequently rethrown unchanged.</param>
-    /// <remarks>The dictionary and interval arrays are allocated only on terminal failure. No animation keys,
-    /// source paths, source objects or partial successful proof are added to serialized output.</remarks>
+    /// <remarks>
+    ///     The dictionary and interval arrays are allocated only on terminal failure. No animation keys,
+    ///     source paths, source objects or partial successful proof are added to serialized output.
+    /// </remarks>
     internal void Attach(Exception failure)
     {
         SetStage(_stage);
         failure.Data[DataKey] = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["attempts"] = work.Attempts,
-            ["sourceWork"] = Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems - work.RemainingSourceWork,
+            ["sourceWork"] = SceneSourcePoseBounds.MaximumWorkItems - work.RemainingSourceWork,
             ["sourceWorkByStage"] = SourceWorkSnapshot(),
             ["acceptedWindows"] = _accepted,
             ["refinedAttempts"] = _refined,

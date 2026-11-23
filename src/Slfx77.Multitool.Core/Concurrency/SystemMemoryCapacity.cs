@@ -3,11 +3,13 @@
 namespace Slfx77.Multitool.Core.Concurrency;
 
 /// <summary>Retains measured system capacity and its explicit portable admission policy.</summary>
-/// <remarks>Observations do not reserve memory. Windows capacity uses the current commit limit,
-/// not configured pagefile growth. Pageable model preparation and bounded media processes do not require
-/// their committed pages to remain resident; physical availability is retained as telemetry, not a second
-/// capacity veto. This policy does not admit GPU allocations, locked pages or other nonpageable memory.
-/// Physical-only observations retain their original interpretation.</remarks>
+/// <remarks>
+///     Observations do not reserve memory. Windows capacity uses the current commit limit,
+///     not configured pagefile growth. Pageable model preparation and bounded media processes do not require
+///     their committed pages to remain resident; physical availability is retained as telemetry, not a second
+///     capacity veto. This policy does not admit GPU allocations, locked pages or other nonpageable memory.
+///     Physical-only observations retain their original interpretation.
+/// </remarks>
 public sealed record SystemMemoryCapacity
 {
     /// <summary>No independent resident-memory floor is imposed on validated Windows pageable capacity.</summary>

@@ -29,13 +29,14 @@ public sealed class ModelGltfHierarchyTrsImageTests
         Check(new SceneTrs(translation, rotation, scale).ToMatrix(), sourceImages);
 
         var destination = new AffineTransform(scale, rotation, translation);
-        Assert.True(ModelGltfHierarchyTrsImages.TryEnclose(Values(destination.Rotation), Values(translation), Values(scale),
+        Assert.True(ModelGltfHierarchyTrsImages.TryEnclose(Values(destination.Rotation), Values(translation),
+            Values(scale),
             out var destinationImages));
         Check(destination.Matrix, destinationImages);
         for (var axis = 0; axis < 3; axis++)
         {
-            Assert.Equal((double)translation[axis], sourceImages[12 + axis].Low);
-            Assert.Equal((double)translation[axis], sourceImages[12 + axis].High);
+            Assert.Equal(translation[axis], sourceImages[12 + axis].Low);
+            Assert.Equal(translation[axis], sourceImages[12 + axis].High);
             Assert.Equal(sourceImages[12 + axis], destinationImages[12 + axis]);
         }
     }
@@ -56,7 +57,8 @@ public sealed class ModelGltfHierarchyTrsImageTests
                 Corner(rotations, 2, quaternionCorner), Corner(rotations, 3, quaternionCorner));
             for (var scaleCorner = 0; scaleCorner < 8; scaleCorner++)
             {
-                var s = new Vector3(Corner(scales, 0, scaleCorner), Corner(scales, 1, scaleCorner), Corner(scales, 2, scaleCorner));
+                var s = new Vector3(Corner(scales, 0, scaleCorner), Corner(scales, 1, scaleCorner),
+                    Corner(scales, 2, scaleCorner));
                 Check(new SceneTrs(translation, q, s).ToMatrix(), images);
                 var destination = new AffineTransform(s, q, translation);
                 Assert.Equal(q, destination.Rotation);
@@ -102,11 +104,18 @@ public sealed class ModelGltfHierarchyTrsImageTests
                 var difference = Math.Abs((double)source[row, column] - destination.Matrix[row, column]);
                 maximumDifference = Math.Max(maximumDifference, difference);
                 Assert.InRange(difference, 0, proof.MaximumLocalComponentErrors[lane]);
-                Assert.InRange(destinationEnvelope.Components[lane].High - destinationEnvelope.Components[lane].Low, 0, .00002);
+                Assert.InRange(destinationEnvelope.Components[lane].High - destinationEnvelope.Components[lane].Low, 0,
+                    .00002);
             }
         }
-        Assert.True(maximumDifference > .00001, "The fixture must retain an actual source/destination normalization difference.");
-        for (var lane = 12; lane < 16; lane++) Assert.Equal(0d, proof.MaximumLocalComponentErrors[lane]);
+
+        Assert.True(maximumDifference > .00001,
+            "The fixture must retain an actual source/destination normalization difference.");
+        for (var lane = 12; lane < 16; lane++)
+        {
+            Assert.Equal(0d, proof.MaximumLocalComponentErrors[lane]);
+        }
+
         Assert.Equal(rotation.W, track.Values[3]);
         Assert.Equal(times, track.Times);
     }
@@ -128,7 +137,7 @@ public sealed class ModelGltfHierarchyTrsImageTests
         rotation[0] = B.Exact(double.NaN);
         Assert.False(ModelGltfHierarchyTrsImages.TryEnclose(rotation, translation, scale, out images));
         Assert.Empty(images);
-        rotation[0] = B.FromBounds(Math.BitIncrement(1d), Math.BitDecrement((double)MathF.BitIncrement(1f)));
+        rotation[0] = B.FromBounds(Math.BitIncrement(1d), Math.BitDecrement(MathF.BitIncrement(1f)));
         Assert.False(ModelGltfHierarchyTrsImages.TryEnclose(rotation, translation, scale, out images));
         Assert.Empty(images);
         rotation = Values(new Quaternion(0, 0, 1, 1));
@@ -139,32 +148,44 @@ public sealed class ModelGltfHierarchyTrsImageTests
         var token = TestContext.Current.CancellationToken;
         var node = new SceneNode("overflow", new SceneTrs(Vector3.Zero, new Quaternion(0, 0, 1, 1),
             new Vector3(float.MaxValue, 1, 1)));
-        Assert.Throws<NotSupportedException>(() => ModelGltfHierarchyTrsLocals.Enclose(node, [], [], null, 0, 0, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfHierarchyTrsLocals.Enclose(node, [], [], null, 0, 0, token));
     }
 
     /// <summary>Copies actual stored quaternion components without normalizing or recentering them.</summary>
     /// <param name="value">The exact runtime quaternion.</param>
     /// <returns>Four singleton XYZW component intervals.</returns>
-    private static B[] Values(Quaternion value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+    private static B[] Values(Quaternion value)
+    {
+        return [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+    }
 
     /// <summary>Copies actual stored vector components without adding arithmetic error.</summary>
     /// <param name="value">The exact runtime vector.</param>
     /// <returns>Three singleton XYZ component intervals.</returns>
-    private static B[] Values(Vector3 value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z)];
+    private static B[] Values(Vector3 value)
+    {
+        return [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z)];
+    }
 
     /// <summary>Builds a nondegenerate box containing each stored input and its neighboring Float32 values.</summary>
     /// <param name="values">Singleton stored components.</param>
     /// <returns>Independent closed component ranges around the original operands.</returns>
-    private static B[] Adjacent(IReadOnlyList<B> values) => values.Select(static value =>
-        B.FromBounds(MathF.BitDecrement((float)value.Low), MathF.BitIncrement((float)value.High))).ToArray();
+    private static B[] Adjacent(IReadOnlyList<B> values)
+    {
+        return values.Select(static value =>
+            B.FromBounds(MathF.BitDecrement((float)value.Low), MathF.BitIncrement((float)value.High))).ToArray();
+    }
 
     /// <summary>Selects one endpoint of a component box for independently executed runtime samples.</summary>
     /// <param name="values">The component box.</param>
     /// <param name="lane">The selected component index.</param>
     /// <param name="corner">A bit mask choosing upper rather than lower endpoints.</param>
     /// <returns>The selected exact Float32 component.</returns>
-    private static float Corner(B[] values, int lane, int corner) =>
-        (float)((corner & (1 << lane)) == 0 ? values[lane].Low : values[lane].High);
+    private static float Corner(B[] values, int lane, int corner)
+    {
+        return (float)((corner & (1 << lane)) == 0 ? values[lane].Low : values[lane].High);
+    }
 
     /// <summary>Checks all affine components of an actual runtime matrix against the retained same-runtime image.</summary>
     /// <param name="actual">An independently executed source or destination transform.</param>
@@ -177,7 +198,7 @@ public sealed class ModelGltfHierarchyTrsImageTests
             for (var column = 0; column < 4; column++)
             {
                 var bound = images[row * 4 + column];
-                Assert.InRange((double)actual[row, column], bound.Low, bound.High);
+                Assert.InRange(actual[row, column], bound.Low, bound.High);
             }
         }
     }

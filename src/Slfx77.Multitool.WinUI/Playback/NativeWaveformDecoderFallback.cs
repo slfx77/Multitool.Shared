@@ -6,8 +6,12 @@ using Slfx77.Multitool.Media.Playback;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Opens independent waveform PCM using native admission before the existing ordered decoded providers.</summary>
-/// <remarks>This has no player, clock, scheduler or source owner. A fallback session owns only a fresh lease over the same bytes.
-/// Native waveform cache factories intentionally leave fallback sources uncached rather than attach a native decoder identity.</remarks>
+/// <remarks>
+///     This has no player, clock, scheduler or source owner. A fallback session owns only a fresh lease over the same
+///     bytes.
+///     Native waveform cache factories intentionally leave fallback sources uncached rather than attach a native decoder
+///     identity.
+/// </remarks>
 internal static class NativeWaveformDecoderFallback
 {
     private static readonly string[] UnsafeNativeKeys =
@@ -21,14 +25,23 @@ internal static class NativeWaveformDecoderFallback
     /// <summary>Opens one native PCM cursor or a corresponding independently owned decoded cursor after clean native refusal.</summary>
     /// <param name="input">The same immutable prepared input and original occurrence identity.</param>
     /// <param name="inputOwner">Borrowed existing root; each attempt acquires an independent exact input lease.</param>
-    /// <param name="providers">Existing optional FFmpeg then application provider order; only explicit provider decline falls through.</param>
+    /// <param name="providers">
+    ///     Existing optional FFmpeg then application provider order; only explicit provider decline falls
+    ///     through.
+    /// </param>
     /// <param name="selectedAudio">The selected original audio occurrence, never its index or label.</param>
     /// <param name="nativeCatalog">Complete original observations, copied before the first yield.</param>
-    /// <param name="openNative">Consumes its supplied lease on entry, including failure; returns only after native cleanup or marked retirement.</param>
+    /// <param name="openNative">
+    ///     Consumes its supplied lease on entry, including failure; returns only after native cleanup or
+    ///     marked retirement.
+    /// </param>
     /// <param name="cancellationToken">Cancels preparation/alignment with the original source lifetime.</param>
     /// <returns>Native PCM unchanged, or bounded decoded PCM for the exact corresponding occurrence at source origin.</returns>
-    /// <remarks>Only a structured unsupported/profile refusal with no pending cleanup permits fallback. I/O, malformed input,
-    /// ambiguous correspondence and cancellation remain errors. The active native player and its selected tracks are never touched.</remarks>
+    /// <remarks>
+    ///     Only a structured unsupported/profile refusal with no pending cleanup permits fallback. I/O, malformed input,
+    ///     ambiguous correspondence and cancellation remain errors. The active native player and its selected tracks are never
+    ///     touched.
+    /// </remarks>
     internal static async ValueTask<IAudioSource> OpenAsync(MediaDecoderInput input, MediaInputOwner inputOwner,
         DecodedMediaProviderChain providers, DecodedMediaTrack selectedAudio,
         IReadOnlyList<DecodedMediaTrack> nativeCatalog,
@@ -78,6 +91,7 @@ internal static class NativeWaveformDecoderFallback
             {
                 await RetireAfterFailureAsync(retained, failure).ConfigureAwait(false);
             }
+
             throw;
         }
     }
@@ -106,7 +120,9 @@ internal static class NativeWaveformDecoderFallback
             audio.Channels == fallbackAudio.Channels &&
             NativeMediaTrackLanguage.Normalize(original.Language) ==
             NativeMediaTrackLanguage.Normalize(replacement.Language))
+        {
             return replacement.Id;
+        }
 
         return selection.Resolve(decoded).AudioTrackId!;
     }
@@ -128,9 +144,11 @@ internal static class NativeWaveformDecoderFallback
         if (failure.Data[DecodedMediaProviderChain.RetirementDataKey] is IAsyncDisposable pending)
         {
             failure.Data[DecodedMediaProviderChain.RetirementDataKey] = ReferenceEquals(pending, retained)
-                ? retained : new MediaInputOwner(pending, retained);
+                ? retained
+                : new MediaInputOwner(pending, retained);
             return;
         }
+
         try
         {
             await retained.DisposeAsync().ConfigureAwait(false);
@@ -140,7 +158,8 @@ internal static class NativeWaveformDecoderFallback
             failure.Data[DecodedMediaProviderChain.RetirementDataKey] = retained;
             var previous = failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey] as Exception;
             failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey] = previous is null
-                ? cleanup : new AggregateException(previous, cleanup);
+                ? cleanup
+                : new AggregateException(previous, cleanup);
         }
     }
 }

@@ -8,8 +8,11 @@ namespace Slfx77.Multitool.Media.RenderWare;
 /// <param name="UvSetCount">The nonnegative number of complete, source-ordered UV arrays.</param>
 /// <param name="TriangleOrder">The explicit triangle field order; the default retains legacy material-first storage.</param>
 /// <remarks>
-/// Callers select this layout from their supported format evidence. It does not interpret game flags
-/// or library versions. The reader validates the UV count against the available payload bytes.
+///     Callers select this layout from their supported format evidence. It does not interpret game flags
+///     or library versions. The reader validates the UV count against the available payload bytes.
 /// </remarks>
-public readonly record struct RenderWareWorldSectorLayout(bool HasPackedNormals, bool HasColors, int UvSetCount,
+public readonly record struct RenderWareWorldSectorLayout(
+    bool HasPackedNormals,
+    bool HasColors,
+    int UvSetCount,
     RenderWareWorldTriangleOrder TriangleOrder = RenderWareWorldTriangleOrder.MaterialFirst);

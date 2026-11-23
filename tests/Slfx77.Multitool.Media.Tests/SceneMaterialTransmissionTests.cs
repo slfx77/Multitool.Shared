@@ -26,7 +26,11 @@ public sealed class SceneMaterialTransmissionTests
     {
         var bytes = GlbImportFixture.Encode(Document());
         Assert.DoesNotContain(Extension, ModelRoot.ParseGLB(bytes).ExtensionsUsed);
-        if (payload is not null) bytes = EditExtension(bytes, JsonNode.Parse(payload));
+        if (payload is not null)
+        {
+            bytes = EditExtension(bytes, JsonNode.Parse(payload));
+        }
+
         var restored = Import(bytes);
         Assert.Equal(0, restored.Materials[0].TransmissionFactor);
         Assert.Null(restored.Materials[0].TransmissionTexture);
@@ -206,11 +210,22 @@ public sealed class SceneMaterialTransmissionTests
         {
             var material = root["materials"]![0]!.AsObject();
             var extensions = material["extensions"]?.AsObject() ?? new JsonObject();
-            if (material["extensions"] is null) material["extensions"] = extensions;
+            if (material["extensions"] is null)
+            {
+                material["extensions"] = extensions;
+            }
+
             extensions[Extension] = payload;
             var used = root["extensionsUsed"]?.AsArray() ?? new JsonArray();
-            if (root["extensionsUsed"] is null) root["extensionsUsed"] = used;
-            if (!used.Any(value => value?.GetValue<string>() == Extension)) used.Add(JsonValue.Create(Extension));
+            if (root["extensionsUsed"] is null)
+            {
+                root["extensionsUsed"] = used;
+            }
+
+            if (!used.Any(value => value?.GetValue<string>() == Extension))
+            {
+                used.Add(JsonValue.Create(Extension));
+            }
         });
     }
 

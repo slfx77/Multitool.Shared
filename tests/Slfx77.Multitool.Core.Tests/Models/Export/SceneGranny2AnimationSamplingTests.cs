@@ -7,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Models.Export;
 
-/// <summary>Checks shared native candidate samples without treating sampled keys as interpolation or source-domain evidence.</summary>
+/// <summary>
+///     Checks shared native candidate samples without treating sampled keys as interpolation or source-domain
+///     evidence.
+/// </summary>
 public sealed class SceneGranny2AnimationSamplingTests
 {
     private static readonly float[] SourceTimes = [0, 1, 2];
@@ -20,16 +23,22 @@ public sealed class SceneGranny2AnimationSamplingTests
     private static readonly float[] PlateauTimes = [0, 1, 2, 3, 4];
     private static readonly float[] PlateauTranslations = [0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0, 4, 0, 0];
     private static readonly float[] ExpectedPlateauKeys = [0, 1, MathF.BitIncrement(1), 2, MathF.BitDecrement(3), 3, 4];
+
     private static readonly float[] InvalidExtents =
         [float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1, BitConverter.Int32BitsToSingle(int.MinValue)];
+
     private static readonly float[][] InvalidRefinements =
         [[float.NaN], [float.PositiveInfinity], [-1], [BitConverter.Int32BitsToSingle(int.MinValue)], [3]];
+
     private static readonly float[] ShortTimes = [0, 1];
     private static readonly float[] ShortRotations = [0, 0, 0, 1, 0, 0, 0, 1];
     private static readonly float[] ZeroRotation = [0, 0, 0, 0];
     private static readonly Matrix4x4[] IdentityMatrix = [Matrix4x4.Identity];
 
-    /// <summary>Explicit extent and refinement retain exact native matrix bits, original owners and immutable copied output arrays.</summary>
+    /// <summary>
+    ///     Explicit extent and refinement retain exact native matrix bits, original owners and immutable copied output
+    ///     arrays.
+    /// </summary>
     /// <param name="precision">The retained native arithmetic precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -80,14 +89,26 @@ public sealed class SceneGranny2AnimationSamplingTests
         var track = new SceneMatrixTrack(0, Source());
         var clip = new SceneAnimation("validation", [], matrixTracks: [track]);
         foreach (var duration in InvalidExtents)
-            Assert.Throws<NotSupportedException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, duration, cancellationToken: token));
+        {
+            Assert.Throws<NotSupportedException>(() =>
+                SceneGranny2AnimationSampling.Prepare(clip, track, duration, cancellationToken: token));
+        }
+
         foreach (var times in InvalidRefinements)
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, 2, times, cancellationToken: token));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2AnimationSampling.Prepare(null!, track, 2, cancellationToken: token));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2AnimationSampling.Prepare(clip, null!, 2, cancellationToken: token));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, null!, cancellationToken: token));
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneGranny2AnimationSampling.Prepare(clip, track, 2, times, cancellationToken: token));
+        }
+
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2AnimationSampling.Prepare(null!, track, 2, cancellationToken: token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2AnimationSampling.Prepare(clip, null!, 2, cancellationToken: token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2AnimationSampling.Prepare(clip, track, null!, cancellationToken: token));
         var ordinary = new SceneMatrixTrack(0, PointTime, IdentityMatrix, SceneMatrixInterpolation.LinearClamped);
-        Assert.Throws<ArgumentException>(() => SceneGranny2AnimationSampling.Prepare(clip, ordinary, 2, cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2AnimationSampling.Prepare(clip, ordinary, 2, cancellationToken: token));
         Assert.Throws<ArgumentException>(() => SceneGranny2AnimationSampling.Prepare(clip,
             new SceneMatrixTrack(0, track.Granny2Srt!), 2, cancellationToken: token));
         var shortTrack = new SceneMatrixTrack(0, Source(new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations),
@@ -96,10 +117,12 @@ public sealed class SceneGranny2AnimationSamplingTests
         var failure = Assert.Throws<NotSupportedException>(() =>
             SceneGranny2AnimationSampling.Prepare(shortClip, shortTrack, 2, cancellationToken: token));
         Assert.IsType<ArgumentOutOfRangeException>(failure.InnerException);
-        AssertNativeSamples(SceneGranny2AnimationSampling.Prepare(shortClip, shortTrack, 1, cancellationToken: token), token);
+        AssertNativeSamples(SceneGranny2AnimationSampling.Prepare(shortClip, shortTrack, 1, cancellationToken: token),
+            token);
         var zeroTrack = new SceneMatrixTrack(0, Source(rotation: new SceneGrannyCurve(0, 4, PointTime, ZeroRotation)));
         var zeroClip = new SceneAnimation("zero norm", [], matrixTracks: [zeroTrack]);
-        Assert.Throws<ArithmeticException>(() => SceneGranny2AnimationSampling.Prepare(zeroClip, zeroTrack, 1, cancellationToken: token));
+        Assert.Throws<ArithmeticException>(() =>
+            SceneGranny2AnimationSampling.Prepare(zeroClip, zeroTrack, 1, cancellationToken: token));
         var point = SceneGranny2AnimationSampling.Prepare(clip, track, 0, cancellationToken: token);
         Assert.Equal(0, Assert.Single(point.Times));
         AssertNativeSamples(point, token);
@@ -113,20 +136,30 @@ public sealed class SceneGranny2AnimationSamplingTests
         var track = new SceneMatrixTrack(0, Source());
         var clip = new SceneAnimation("preflight", [], matrixTracks: [track]);
         var calls = 0;
-        Func<float> duration = () => { calls++; return 2; };
+        Func<float> duration = () =>
+        {
+            calls++;
+            return 2;
+        };
         Assert.Throws<NotSupportedException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, duration,
             retainedBytes: SceneGranny2AnimationSampling.MaximumWorkingBytes, cancellationToken: token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, duration,
             retainedBytes: -1, cancellationToken: token));
         var excessive = new float[SceneGranny2AnimationSampling.MaximumKeys + 1];
-        Assert.Throws<NotSupportedException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, duration, excessive,
+        Assert.Throws<NotSupportedException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, duration,
+            excessive,
             cancellationToken: token));
         Assert.Throws<ArgumentException>(() => SceneGranny2AnimationSampling.Prepare(clip,
             new SceneMatrixTrack(0, track.Granny2Srt!), duration, cancellationToken: token));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var charged = 0;
-        var error = Assert.Throws<OperationCanceledException>(() => SceneGranny2AnimationSampling.Prepare(clip, track, duration,
-            chargeWork: count => { charged += count; cancellation.Cancel(); }, cancellationToken: cancellation.Token));
+        var error = Assert.Throws<OperationCanceledException>(() => SceneGranny2AnimationSampling.Prepare(clip, track,
+            duration,
+            chargeWork: count =>
+            {
+                charged += count;
+                cancellation.Cancel();
+            }, cancellationToken: cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.True(charged > 0);
         Assert.Equal(0, calls);
@@ -149,31 +182,44 @@ public sealed class SceneGranny2AnimationSamplingTests
         var durationCalls = 0;
         var durationFailure = new InvalidDataException("Fixture writer refuses its extent.");
         SceneGranny2AnimationSamples? published = null;
-        Assert.Same(durationFailure, Assert.Throws<InvalidDataException>(() => published = SceneGranny2AnimationSampling.Prepare(
-            clip, track, () => { durationCalls++; throw durationFailure; },
-            chargeWork: count => charged += count, cancellationToken: token)));
+        Assert.Same(durationFailure, Assert.Throws<InvalidDataException>(() => published =
+            SceneGranny2AnimationSampling.Prepare(
+                clip, track, () =>
+                {
+                    durationCalls++;
+                    throw durationFailure;
+                },
+                chargeWork: count => charged += count, cancellationToken: token)));
         Assert.Equal(1, durationCalls);
         Assert.True(charged > 0);
         var previousCharge = charged;
         var visits = 0;
         var workFailure = new ArgumentOutOfRangeException("fixtureBudget");
-        Assert.Same(workFailure, Assert.Throws<ArgumentOutOfRangeException>(() => published = SceneGranny2AnimationSampling.Prepare(
-            clip, track, 2, chargeWork: count =>
-            {
-                charged += count;
-                if (++visits == 2) throw workFailure;
-            }, cancellationToken: token)));
+        Assert.Same(workFailure, Assert.Throws<ArgumentOutOfRangeException>(() => published =
+            SceneGranny2AnimationSampling.Prepare(
+                clip, track, 2, chargeWork: count =>
+                {
+                    charged += count;
+                    if (++visits == 2)
+                    {
+                        throw workFailure;
+                    }
+                }, cancellationToken: token)));
         Assert.Equal(2, visits);
         Assert.True(charged > previousCharge);
         previousCharge = charged;
         visits = 0;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
-        var canceled = Assert.Throws<OperationCanceledException>(() => published = SceneGranny2AnimationSampling.Prepare(
-            clip, track, 2, chargeWork: count =>
-            {
-                charged += count;
-                if (++visits == 2) cancellation.Cancel();
-            }, cancellationToken: cancellation.Token));
+        var canceled = Assert.Throws<OperationCanceledException>(() => published =
+            SceneGranny2AnimationSampling.Prepare(
+                clip, track, 2, chargeWork: count =>
+                {
+                    charged += count;
+                    if (++visits == 2)
+                    {
+                        cancellation.Cancel();
+                    }
+                }, cancellationToken: cancellation.Token));
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
         Assert.True(charged > previousCharge);
         Assert.Null(published);
@@ -190,11 +236,12 @@ public sealed class SceneGranny2AnimationSamplingTests
         var clip = new SceneAnimation("retained buffers", [], matrixTracks: [track]);
         var expected = SceneGranny2AnimationSampling.Prepare(clip, track, 2, Refinements, cancellationToken: token);
         var actual = SceneGranny2AnimationSampling.Prepare(clip, track, 2, Refinements,
-            retainedBytes: 120L * 1024 * 1024, cancellationToken: token);
+            120L * 1024 * 1024, cancellationToken: token);
         Assert.Same(clip, actual.Clip);
         Assert.Same(track, actual.Track);
         Assert.Equal(expected.Times, actual.Times);
-        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits), actual.Values.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits),
+            actual.Values.Select(BitConverter.SingleToInt32Bits));
         AssertNativeSamples(actual, token);
     }
 
@@ -214,7 +261,11 @@ public sealed class SceneGranny2AnimationSamplingTests
         var retainedBytes = SceneGranny2AnimationSampling.MaximumWorkingBytes - 256L * 1024;
         var calls = 0;
         var charged = 0;
-        Func<float> duration = () => { calls++; return times[^1]; };
+        var duration = () =>
+        {
+            calls++;
+            return times[^1];
+        };
         SceneGranny2AnimationSamples? published = null;
         var failure = Assert.Throws<NotSupportedException>(() => published = SceneGranny2AnimationSampling.Prepare(
             clip, track, duration, refinements, retainedBytes, count => charged += count, token));
@@ -222,8 +273,9 @@ public sealed class SceneGranny2AnimationSamplingTests
         Assert.Equal(1, calls);
         Assert.InRange(charged, 2, times.Length);
         Assert.Null(published);
-        var withoutCallback = Assert.Throws<NotSupportedException>(() => published = SceneGranny2AnimationSampling.Prepare(
-            clip, track, duration, refinements, retainedBytes, cancellationToken: token));
+        var withoutCallback = Assert.Throws<NotSupportedException>(() => published =
+            SceneGranny2AnimationSampling.Prepare(
+                clip, track, duration, refinements, retainedBytes, cancellationToken: token));
         Assert.Equal(failure.Message, withoutCallback.Message);
         Assert.Equal(2, calls);
         Assert.Null(published);
@@ -245,20 +297,27 @@ public sealed class SceneGranny2AnimationSamplingTests
         var actual = SceneGranny2AnimationSampling.Prepare(clip, track, 2, requested, retainedBytes,
             count => repeatedWork += count, token);
         Assert.Equal(expected.Times, actual.Times);
-        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits), actual.Values.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits),
+            actual.Values.Select(BitConverter.SingleToInt32Bits));
         Assert.Equal(requested.Length - SingleRefinement.Length, repeatedWork - singleWork);
         AssertNativeSamples(actual, token);
     }
 
     /// <summary>Creates immutable native controls with explicit source arithmetic policy.</summary>
-    /// <param name="translation">Optional original translation.</param><param name="rotation">Optional original raw quaternion controls.</param>
-    /// <param name="precision">Native sampling and binding precision.</param><returns>The exact native source owner.</returns>
+    /// <param name="translation">Optional original translation.</param>
+    /// <param name="rotation">Optional original raw quaternion controls.</param>
+    /// <param name="precision">Native sampling and binding precision.</param>
+    /// <returns>The exact native source owner.</returns>
     private static SceneGranny2SrtCurve Source(SceneGrannyCurve? translation = null, SceneGrannyCurve? rotation = null,
-        SceneGranny2Precision precision = SceneGranny2Precision.Pc53) => new(SceneGrannySrt.Identity,
-        translation, rotation, null, precision, precision, TestContext.Current.CancellationToken);
+        SceneGranny2Precision precision = SceneGranny2Precision.Pc53)
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            translation, rotation, null, precision, precision, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Checks every stored matrix bit against nested clock stores followed by native frame dispatch at identity.</summary>
-    /// <param name="samples">The completed shared candidate samples.</param><param name="token">Cancels direct native evaluation.</param>
+    /// <param name="samples">The completed shared candidate samples.</param>
+    /// <param name="token">Cancels direct native evaluation.</param>
     private static void AssertNativeSamples(SceneGranny2AnimationSamples samples, CancellationToken token)
     {
         Assert.Equal(samples.Times.Count * 16, samples.Values.Count);
@@ -266,11 +325,18 @@ public sealed class SceneGranny2AnimationSamplingTests
         {
             var clipSeconds = samples.Clip.Clock?.Map(samples.Times[key]) ?? samples.Times[key];
             var sourceSeconds = samples.Track.Clock?.Map(clipSeconds) ?? clipSeconds;
-            var expected = samples.Track.Granny2Srt!.SampleFrame(sourceSeconds, token).ComposeWorld(Matrix4x4.Identity, token);
+            var expected = samples.Track.Granny2Srt!.SampleFrame(sourceSeconds, token)
+                .ComposeWorld(Matrix4x4.Identity, token);
             for (var lane = 0; lane < 16; lane++)
+            {
                 Assert.Equal(BitConverter.SingleToInt32Bits(expected[lane / 4, lane % 4]),
                     BitConverter.SingleToInt32Bits(samples.Values[key * 16 + lane]));
-            if (key > 0) Assert.True(samples.Times[key] > samples.Times[key - 1]);
+            }
+
+            if (key > 0)
+            {
+                Assert.True(samples.Times[key] > samples.Times[key - 1]);
+            }
         }
     }
 }

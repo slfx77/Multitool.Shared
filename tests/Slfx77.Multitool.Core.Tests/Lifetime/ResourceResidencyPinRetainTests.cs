@@ -23,7 +23,11 @@ public sealed class ResourceResidencyPinRetainTests
         var originalResource = new ResourceResidencyTestResource();
         var original = Prepare(cache, "mesh", 20, originalResource);
         var source = Acquire(cache, original, publishFirst);
-        if (removeFirst) Assert.True(cache.Remove("mesh"));
+        if (removeFirst)
+        {
+            Assert.True(cache.Remove("mesh"));
+        }
+
         var replacementResource = new ResourceResidencyTestResource();
         var replacement = Prepare(cache, "mesh", 30, replacementResource);
         replacement.PublishPrepared();
@@ -223,7 +227,8 @@ public sealed class ResourceResidencyPinRetainTests
     /// <summary>Unpinned entries allocate no callback bundle, and returning every pin preserves callback reuse.</summary>
     [Fact]
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
-        Justification = "Prepare transfers both resources to the cache; its using lifetime releases them after the pins return.")]
+        Justification =
+            "Prepare transfers both resources to the cache; its using lifetime releases them after the pins return.")]
     public void CallbacksAreLazyAndReusableAfterEveryPinReturns()
     {
         using var cache = new ResourceResidencyCache<string, ResourceResidencyTestResource>(100, 2);
@@ -266,7 +271,8 @@ public sealed class ResourceResidencyPinRetainTests
     [InlineData(false)]
     [InlineData(true)]
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
-        Justification = "Prepare transfers the resource to the cache; its using lifetime releases it after the source pin returns.")]
+        Justification =
+            "Prepare transfers the resource to the cache; its using lifetime releases it after the source pin returns.")]
     public void WarmRetainAndReturnAllocatesOnlyIndependentPins(bool publishFirst)
     {
         using var cache = new ResourceResidencyCache<string, ResourceResidencyTestResource>(100, 2);
@@ -283,7 +289,7 @@ public sealed class ResourceResidencyPinRetainTests
         // A pin has four references and one bool: 56 bytes on x64. Allow 96 bytes per pin
         // plus 4 KiB slack, still below a pin plus the former closure and captured delegates.
         // The preallocated array makes every pin escape; neither assertions nor setup enter the counter.
-        Assert.InRange(allocated, 0L, (96L * retained.Length) + 4096);
+        Assert.InRange(allocated, 0L, 96L * retained.Length + 4096);
         Assert.NotSame(source, retained[0]);
         Assert.NotSame(retained[0], retained[^1]);
         Assert.Equal(1, entry.PinCount);
@@ -315,7 +321,11 @@ public sealed class ResourceResidencyPinRetainTests
         ResourceResidencyCache<string, ResourceResidencyTestResource> cache,
         ResourceResidencyEntry<string, ResourceResidencyTestResource> entry, bool publishFirst)
     {
-        if (!publishFirst) return entry.AcquirePreparedPin();
+        if (!publishFirst)
+        {
+            return entry.AcquirePreparedPin();
+        }
+
         entry.PublishPrepared();
         Assert.True(cache.TryAcquire(entry.Key, out var pin));
         return pin!;

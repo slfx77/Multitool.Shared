@@ -199,7 +199,11 @@ public sealed class BrowserHierarchyFilterTests
         var nodes = Enumerable.Range(0, 10000)
             .Select(index => new BrowserHierarchyFilterTestItem(index == 9999 ? "match" : "context")
                 { Expanded = true }).ToArray();
-        for (var index = 0; index < nodes.Length - 1; index++) nodes[index].Children = [nodes[index + 1]];
+        for (var index = 0; index < nodes.Length - 1; index++)
+        {
+            nodes[index].Children = [nodes[index + 1]];
+        }
+
         using var controller = Create();
         controller.ReplaceItems([nodes[0]]);
         controller.SetFilter("match");

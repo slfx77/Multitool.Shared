@@ -28,11 +28,17 @@ internal sealed class ModelOutputTestReader : IModelSourceReader
     {
         ProbeCalls++;
         if (candidate.Content.StartsWith("MDL1"u8))
+        {
             return new ModelProbeResult(ModelProbeKind.Supported, ModelProbeConfidence.Confirmed,
                 new ModelProbeEvidence(0, 4, "MDL1 content signature"));
+        }
+
         if (candidate.Content.StartsWith("UNS1"u8))
+        {
             return new ModelProbeResult(ModelProbeKind.Unsupported, ModelProbeConfidence.Confirmed,
                 new ModelProbeEvidence(0, 4, "UNS1 content signature"), "Revision UNS1 is unsupported.");
+        }
+
         return ModelProbeResult.NotAModel;
     }
 

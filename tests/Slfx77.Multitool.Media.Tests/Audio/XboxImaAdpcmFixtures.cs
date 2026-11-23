@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 
 namespace Slfx77.Multitool.Media.Tests;
@@ -11,12 +12,20 @@ internal static class XboxImaAdpcmFixtures
     {
         var bytes = new byte[36 * channels];
         BinaryPrimitives.WriteInt16LittleEndian(bytes, 1000);
-        if (channels == 2) BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(4), -1000);
+        if (channels == 2)
+        {
+            BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(4), -1000);
+        }
+
         for (var word = 0; word < 8; word++)
         {
             bytes.AsSpan(4 * channels + word * 4 * channels, 4).Fill(0x11);
-            if (channels == 2) bytes.AsSpan(12 + word * 8, 4).Fill(0x99);
+            if (channels == 2)
+            {
+                bytes.AsSpan(12 + word * 8, 4).Fill(0x99);
+            }
         }
+
         return bytes;
     }
 
@@ -25,7 +34,8 @@ internal static class XboxImaAdpcmFixtures
     {
         var bytes = new byte[48 + payload.Length];
         "RIFF"u8.CopyTo(bytes);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), checked((uint)((declaredRiffEnd ?? bytes.Length) - 8)));
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4),
+            checked((uint)((declaredRiffEnd ?? bytes.Length) - 8)));
         "WAVEfmt "u8.CopyTo(bytes.AsSpan(8));
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16), 20);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(20), 0x69);

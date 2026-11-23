@@ -7,7 +7,10 @@ using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>An owned scene with explicit coordinate interpretation and optional source retention for one preparation request.</summary>
+/// <summary>
+///     An owned scene with explicit coordinate interpretation and optional source retention for one preparation
+///     request.
+/// </summary>
 /// <remarks>
 ///     Create this input inside the invoked preparation factory, after acquiring its exact source lease.
 ///     A canceled request can skip its factory entirely. Do not capture an already acquired lease in an untracked
@@ -35,11 +38,109 @@ public sealed class NativeSceneInput : IAsyncDisposable
     {
     }
 
+    /// <summary>Shares exact source ownership while recording an explicit coordinate policy.</summary>
+    /// <param name="document">The immutable source retained by identity.</param>
+    /// <param name="sceneIndex">The selected source scene.</param>
+    /// <param name="sourceOwner">The optional source lease adopted after validation.</param>
+    /// <param name="useSourceCoordinates">Whether preparation preserves source unit and basis interpretation.</param>
+    private NativeSceneInput(ModelDocument document, int sceneIndex, IAsyncDisposable? sourceOwner,
+        bool useSourceCoordinates)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if ((uint)sceneIndex >= (uint)document.Scenes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        }
+
+        Document = document;
+        SceneIndex = sceneIndex;
+        UsesSourceCoordinates = useSourceCoordinates;
+        _sourceOwner = sourceOwner;
+    }
+
+    /// <summary>Gets the exact immutable document retained by this input, including after source release.</summary>
+    public ModelDocument Document { get; }
+
+    /// <summary>Gets the exact original scene index, independently of names or display labels.</summary>
+    public int SceneIndex { get; }
+
+    /// <summary>Whether the owner explicitly supplies native camera and query values in unchanged source coordinates.</summary>
+    public bool UsesSourceCoordinates { get; }
+
+    /// <summary>Gets an optional application route factory for this exact input and its retained source lifetime.</summary>
+    /// <remarks>
+    ///     CPU preparation never invokes this factory. The native owner calls it to obtain a fresh resource-free,
+    ///     uninitialized owner, retains that owner before initialization, and disposes it after GPU retirement.
+    ///     A factory opts into structurally validated source-geometry retention, not additional renderer capabilities.
+    /// </remarks>
+    public Func<INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
+
+    /// <summary>Gets the immutable whole-scene color contract; existing inputs retain linear-light sRGB behavior.</summary>
+    /// <remarks>Display-space output requires complete application route coverage and opaque presentation/capture.</remarks>
+    public NativeSceneColorDomain ColorDomain { get; init; }
+
+    /// <summary>Gets the immutable depth representation shared by color rendering and integer inspection.</summary>
+    public NativeSceneDepthFormat DepthFormat { get; init; }
+
+    /// <summary>Gets an optional immutable schedule bound to this exact static placement domain.</summary>
+    /// <remarks>
+    ///     Admission validates complete transparent coverage before native allocation; initialization alone grants no
+    ///     support.
+    /// </remarks>
+    public NativeSceneDrawSchedule? DrawSchedule { get; init; }
+
+    /// <summary>Gets exact additional image/sampler uses for application-owned selected primitives.</summary>
+    public NativeSceneTextureDeclarations? ApplicationTextures { get; init; }
+
+    /// <summary>Gets optional stock display-blend materials bound to this exact source and scene.</summary>
+    public NativeSceneDisplayBlends? DisplayBlends { get; init; }
+
+    /// <summary>Gets the still-retained source owner for internal failure registration, never for duplicate release.</summary>
+    internal IAsyncDisposable? RetainedSourceOwner
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _sourceOwner;
+            }
+        }
+    }
+
+    /// <summary>Gets actual successful claimant release, independently of an earlier retained cleanup exception.</summary>
+    /// <remarks>This monotonic diagnostic does not grant native retirement or permission to dispose another owner.</remarks>
+    internal bool IsSourceReleaseComplete
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _claimed && _disposal?.IsCompletedSuccessfully == true && _sourceOwner is null;
+            }
+        }
+    }
+
+    /// <summary>Releases an unclaimed input once; a transferred handle no longer controls its source lifetime.</summary>
+    /// <returns>The same release operation for repeated unclaimed disposal, or completion after ownership transfer.</returns>
+    /// <exception cref="NativeSceneCleanupException">Source cleanup failed; the exception retains this input and source owner.</exception>
+    /// <remarks>
+    ///     Source cleanup exceptions remain observable. A failed owner is retained by this handle;
+    ///     public disposal does not retry it. Prepared results use their own internal release route after GPU retirement;
+    ///     that route may retry the existing ordered media owners that explicitly support failed-release retries.
+    /// </remarks>
+    public ValueTask DisposeAsync()
+    {
+        return StartDisposal(false);
+    }
+
     /// <summary>Acquires the exact browser source only inside an invoked scene-preparation factory.</summary>
     /// <param name="document">The admitted immutable document; rejected inputs leave no untracked source lease.</param>
     /// <param name="sceneIndex">The exact original scene ordinal.</param>
     /// <param name="snapshot">The borrowed browser snapshot, or null for independently prepared arrays.</param>
-    /// <param name="failedAcquisitionCleanup">The presenter's existing collection retaining rejected-input cleanup for explicit retry.</param>
+    /// <param name="failedAcquisitionCleanup">
+    ///     The presenter's existing collection retaining rejected-input cleanup for
+    ///     explicit retry.
+    /// </param>
     /// <param name="trace">Optional ownership observations; observation failures preserve their original cause.</param>
     /// <param name="token">Cancellation checked before acquiring a source lease.</param>
     /// <param name="drawRouteFactory">Optional resource-free route factory retained without invoking it during acquisition.</param>
@@ -50,15 +151,19 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <param name="displayBlends">Optional stock display-blend declaration for the exact scene.</param>
     /// <returns>An input owning its observed lease after successful validation; direct arrays acquire no lease.</returns>
     /// <exception cref="AggregateException">Input construction and its first source-cleanup attempt both failed.</exception>
-    /// <remarks>Only failed acquisition cleanup enters the collection. Successful inputs retain their ordinary
-    /// preparation/native ownership chain. The caller drains preparation before explicitly retrying the collection.</remarks>
+    /// <remarks>
+    ///     Only failed acquisition cleanup enters the collection. Successful inputs retain their ordinary
+    ///     preparation/native ownership chain. The caller drains preparation before explicitly retrying the collection.
+    /// </remarks>
     [SuppressMessage("Design", "CA1068:CancellationToken parameters must come last",
-        Justification = "Existing internal positional callers retain their token position; optional program and color declarations are appended.")]
+        Justification =
+            "Existing internal positional callers retain their token position; optional program and color declarations are appended.")]
     internal static async Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex,
         BrowserSnapshot? snapshot, RetainedAsyncDisposal failedAcquisitionCleanup,
         Action<string, object>? trace, CancellationToken token, Func<INativeSceneDrawRoute>? drawRouteFactory = null,
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
-        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+        NativeSceneDrawSchedule? drawSchedule = null,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
         NativeSceneTextureDeclarations? applicationTextures = null, NativeSceneDisplayBlends? displayBlends = null)
     {
         token.ThrowIfCancellationRequested();
@@ -67,18 +172,31 @@ public sealed class NativeSceneInput : IAsyncDisposable
         applicationTextures?.ValidateBinding(document, sceneIndex);
         displayBlends?.ValidateBinding(document, sceneIndex);
         if ((drawSchedule is not null || applicationTextures is not null) && drawRouteFactory is null)
+        {
             throw new NotSupportedException("Application scheduling or textures require an application route.");
+        }
+
         ArgumentNullException.ThrowIfNull(failedAcquisitionCleanup);
         NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
-        if (snapshot is null) return new NativeSceneInput(document, sceneIndex)
-        { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule, DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends };
+        if (snapshot is null)
+        {
+            return new NativeSceneInput(document, sceneIndex)
+            {
+                DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
+                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends
+            };
+        }
+
         var lease = snapshot.AcquireLease();
         ObservedBrowserLease? observed = null;
         try
         {
             observed = new ObservedBrowserLease(lease, trace);
             return new NativeSceneInput(document, sceneIndex, observed)
-            { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule, DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends };
+            {
+                DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
+                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends
+            };
         }
         catch (Exception failure)
         {
@@ -107,7 +225,8 @@ public sealed class NativeSceneInput : IAsyncDisposable
     {
         _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
         displayBlends?.ValidateBinding(document, sceneIndex);
-        return new NativeSceneInput(document, sceneIndex, sourceOwner, true) { DepthFormat = depthFormat, DisplayBlends = displayBlends };
+        return new NativeSceneInput(document, sceneIndex, sourceOwner, true)
+            { DepthFormat = depthFormat, DisplayBlends = displayBlends };
     }
 
     /// <summary>Retains unchanged source coordinates with an explicitly supplied application draw-route factory.</summary>
@@ -169,58 +288,11 @@ public sealed class NativeSceneInput : IAsyncDisposable
         applicationTextures?.ValidateBinding(document, sceneIndex);
         displayBlends?.ValidateBinding(document, sceneIndex);
         return new NativeSceneInput(document, sceneIndex, sourceOwner, true)
-        { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule, DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends };
+        {
+            DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
+            DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends
+        };
     }
-
-    /// <summary>Shares exact source ownership while recording an explicit coordinate policy.</summary>
-    /// <param name="document">The immutable source retained by identity.</param>
-    /// <param name="sceneIndex">The selected source scene.</param>
-    /// <param name="sourceOwner">The optional source lease adopted after validation.</param>
-    /// <param name="useSourceCoordinates">Whether preparation preserves source unit and basis interpretation.</param>
-    private NativeSceneInput(ModelDocument document, int sceneIndex, IAsyncDisposable? sourceOwner,
-        bool useSourceCoordinates)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        if ((uint)sceneIndex >= (uint)document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
-        Document = document;
-        SceneIndex = sceneIndex;
-        UsesSourceCoordinates = useSourceCoordinates;
-        _sourceOwner = sourceOwner;
-    }
-
-    /// <summary>Gets the exact immutable document retained by this input, including after source release.</summary>
-    public ModelDocument Document { get; }
-
-    /// <summary>Gets the exact original scene index, independently of names or display labels.</summary>
-    public int SceneIndex { get; }
-
-    /// <summary>Whether the owner explicitly supplies native camera and query values in unchanged source coordinates.</summary>
-    public bool UsesSourceCoordinates { get; }
-
-    /// <summary>Gets an optional application route factory for this exact input and its retained source lifetime.</summary>
-    /// <remarks>
-    ///     CPU preparation never invokes this factory. The native owner calls it to obtain a fresh resource-free,
-    ///     uninitialized owner, retains that owner before initialization, and disposes it after GPU retirement.
-    ///     A factory opts into structurally validated source-geometry retention, not additional renderer capabilities.
-    /// </remarks>
-    public Func<INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
-
-    /// <summary>Gets the immutable whole-scene color contract; existing inputs retain linear-light sRGB behavior.</summary>
-    /// <remarks>Display-space output requires complete application route coverage and opaque presentation/capture.</remarks>
-    public NativeSceneColorDomain ColorDomain { get; init; }
-
-    /// <summary>Gets the immutable depth representation shared by color rendering and integer inspection.</summary>
-    public NativeSceneDepthFormat DepthFormat { get; init; }
-
-    /// <summary>Gets an optional immutable schedule bound to this exact static placement domain.</summary>
-    /// <remarks>Admission validates complete transparent coverage before native allocation; initialization alone grants no support.</remarks>
-    public NativeSceneDrawSchedule? DrawSchedule { get; init; }
-
-    /// <summary>Gets exact additional image/sampler uses for application-owned selected primitives.</summary>
-    public NativeSceneTextureDeclarations? ApplicationTextures { get; init; }
-
-    /// <summary>Gets optional stock display-blend materials bound to this exact source and scene.</summary>
-    public NativeSceneDisplayBlends? DisplayBlends { get; init; }
 
     /// <summary>Creates the coherent evaluator selected by this input without changing native capability admission.</summary>
     /// <param name="minimumReciprocalCondition">The preparation's explicit normal condition policy.</param>
@@ -247,53 +319,26 @@ public sealed class NativeSceneInput : IAsyncDisposable
         ApplicationTextures?.ValidateBinding(Document, SceneIndex);
         DisplayBlends?.ValidateBinding(Document, SceneIndex);
         if ((DrawSchedule is not null || ApplicationTextures is not null) && DrawRouteFactory is null)
+        {
             throw new NotSupportedException("Application scheduling or textures require an application route.");
+        }
+
         if (DrawRouteFactory is not null)
         {
             return SceneSampleEvaluator.CreateRetainingSourceGeometry(Document, UsesSourceCoordinates,
                 minimumReciprocalCondition, cancellationToken);
         }
+
         if (UsesSourceCoordinates)
         {
             return SceneSampleEvaluator.CreateInSourceCoordinates(Document, retainSourceMaterials,
                 minimumReciprocalCondition, cancellationToken);
         }
+
         return retainSourceMaterials
-            ? SceneSampleEvaluator.CreateRetainingSourceMaterials(Document, minimumReciprocalCondition, cancellationToken)
+            ? SceneSampleEvaluator.CreateRetainingSourceMaterials(Document, minimumReciprocalCondition,
+                cancellationToken)
             : new SceneSampleEvaluator(Document, minimumReciprocalCondition, cancellationToken);
-    }
-
-    /// <summary>Gets the still-retained source owner for internal failure registration, never for duplicate release.</summary>
-    internal IAsyncDisposable? RetainedSourceOwner
-    {
-        get
-        {
-            lock (_gate) return _sourceOwner;
-        }
-    }
-
-    /// <summary>Gets actual successful claimant release, independently of an earlier retained cleanup exception.</summary>
-    /// <remarks>This monotonic diagnostic does not grant native retirement or permission to dispose another owner.</remarks>
-    internal bool IsSourceReleaseComplete
-    {
-        get
-        {
-            lock (_gate)
-                return _claimed && _disposal?.IsCompletedSuccessfully == true && _sourceOwner is null;
-        }
-    }
-
-    /// <summary>Releases an unclaimed input once; a transferred handle no longer controls its source lifetime.</summary>
-    /// <returns>The same release operation for repeated unclaimed disposal, or completion after ownership transfer.</returns>
-    /// <exception cref="NativeSceneCleanupException">Source cleanup failed; the exception retains this input and source owner.</exception>
-    /// <remarks>
-    ///     Source cleanup exceptions remain observable. A failed owner is retained by this handle;
-    ///     public disposal does not retry it. Prepared results use their own internal release route after GPU retirement;
-    ///     that route may retry the existing ordered media owners that explicitly support failed-release retries.
-    /// </remarks>
-    public ValueTask DisposeAsync()
-    {
-        return StartDisposal(false);
     }
 
     /// <summary>Admits this exact input to one preparation without invoking any external callback.</summary>
@@ -304,7 +349,11 @@ public sealed class NativeSceneInput : IAsyncDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposal is not null, this);
-            if (_claimed) throw new InvalidOperationException("A native scene input can be transferred only once.");
+            if (_claimed)
+            {
+                throw new InvalidOperationException("A native scene input can be transferred only once.");
+            }
+
             _claimed = true;
         }
     }
@@ -330,11 +379,18 @@ public sealed class NativeSceneInput : IAsyncDisposable
         IAsyncDisposable? owner;
         lock (_gate)
         {
-            if (_claimed && !allowClaimed) return ValueTask.CompletedTask;
+            if (_claimed && !allowClaimed)
+            {
+                return ValueTask.CompletedTask;
+            }
+
             if (_disposal is not null &&
                 (!allowClaimed || !_claimed || (!_disposal.IsFaulted && !_disposal.IsCanceled) ||
                  _sourceOwner is not (MediaInputOwner or MediaInputLease)))
+            {
                 return new ValueTask(_disposal);
+            }
+
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _disposal = completion.Task;
             owner = _sourceOwner;
@@ -351,8 +407,16 @@ public sealed class NativeSceneInput : IAsyncDisposable
     {
         try
         {
-            if (owner is not null) await owner.DisposeAsync().ConfigureAwait(false);
-            lock (_gate) _sourceOwner = null;
+            if (owner is not null)
+            {
+                await owner.DisposeAsync().ConfigureAwait(false);
+            }
+
+            lock (_gate)
+            {
+                _sourceOwner = null;
+            }
+
             completion.TrySetResult();
         }
         catch (Exception exception)

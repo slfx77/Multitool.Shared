@@ -38,10 +38,16 @@ public sealed class SceneAnimationTimeline
             cancellationToken.ThrowIfCancellationRequested();
             ArgumentNullException.ThrowIfNull(clip);
             if (copy.Count == MaximumClips)
+            {
                 throw new ArgumentOutOfRangeException(nameof(clips), "The animation timeline exceeds its clip limit.");
+            }
+
             if (clip.ClipIndex >= document.Animations.Count || !indices.Add(clip.ClipIndex))
+            {
                 throw new ArgumentException("Timeline clips require distinct original document animation indices.",
                     nameof(clips));
+            }
+
             copy.Add(clip);
         }
 
@@ -72,15 +78,24 @@ public sealed class SceneAnimationTimeline
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!double.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         if (destination.Length != Clips.Count)
+        {
             throw new ArgumentException("The layer buffer must match the selected clip count.", nameof(destination));
+        }
+
         foreach (var clip in Clips)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (LocalTime(clip, seconds) > float.MaxValue)
+            {
                 throw new ArgumentOutOfRangeException(nameof(seconds),
                     "An unrestricted clip time exceeds the sampler's range.");
+            }
         }
 
         for (var index = 0; index < Clips.Count; index++)
@@ -89,7 +104,10 @@ public sealed class SceneAnimationTimeline
             var clip = Clips[index];
             var local = (float)LocalTime(clip, seconds);
             if (clip.Loop && local >= clip.IntervalEndSeconds!.Value)
+            {
                 local = MathF.BitDecrement(clip.IntervalEndSeconds.Value);
+            }
+
             destination[index] = new SceneAnimationLayer(clip.ClipIndex, local, clip.Weight);
         }
 

@@ -24,8 +24,11 @@ internal sealed class ModelDumpDisplayTransformJsonConverter : JsonConverter<Sce
     public override void Write(Utf8JsonWriter writer, SceneImageDisplayTransform value, JsonSerializerOptions options)
     {
         if (value is not SceneNormalZReconstruction normal)
+        {
             throw new NotSupportedException(
                 $"No exact model dump contract exists for display transform {value.GetType().FullName}.");
+        }
+
         var session = ModelDumpJsonSession.Get(options);
         session.Check(writer);
         writer.WriteStartObject();

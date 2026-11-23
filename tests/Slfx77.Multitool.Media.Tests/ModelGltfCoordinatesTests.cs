@@ -181,7 +181,11 @@ public sealed class ModelGltfCoordinatesTests
         var converted = ModelGltfCoordinates.Apply(source, plan, TestContext.Current.CancellationToken);
 
         Assert.Equal(5, converted.Nodes.Count);
-        for (var index = 0; index < nodes.Length; index++) Assert.Same(nodes[index], converted.Nodes[index]);
+        for (var index = 0; index < nodes.Length; index++)
+        {
+            Assert.Same(nodes[index], converted.Nodes[index]);
+        }
+
         Assert.Equal([3], converted.Scenes[0].RootNodeIndices);
         Assert.Equal([4, 3], converted.Scenes[1].RootNodeIndices);
         Assert.Empty(converted.Scenes[2].RootNodeIndices);

@@ -17,8 +17,12 @@ internal sealed class SnapshotTemporaryFileTracker
     internal void Observe()
     {
         foreach (var path in Paths())
+        {
             if (!_existing.Contains(path))
+            {
                 _observed.Add(path);
+            }
+        }
     }
 
     /// <summary>Lists only this implementation's distinctive temporary-file prefix.</summary>

@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>Checks palette light programs against their materials, documents and environments.</summary>
 /// <remarks>
 ///     <para>
-///         The rules (docs/palette-light-tables.md): V2 the portable material, V3 the base PNG, V4 the inputs, V5 the table
+///         The rules (docs/palette-light-tables.md): V2 the portable material, V3 the base PNG, V4 the inputs, V5 the
+///         table
 ///         chains and every state's reachable rows, V6 the integer bounds, V9 the environment id. V7 (sky and billboard
 ///         nodes) and the per-placement half of V4 need the composed node graph and are checked by the route's plan; V8's
 ///         arena budget is the route's.
@@ -31,6 +32,9 @@ public static class ScenePaletteLightValidation
     /// <summary>The most Int32 Vertex streams one program binds.</summary>
     public const int MaximumIntegerVertexStreams = 2;
 
+    /// <summary>An unbounded range.</summary>
+    private static (double Low, double High) Unbounded => (double.NegativeInfinity, double.PositiveInfinity);
+
     /// <summary>Runs every document rule, reading the selected streams, and throws on the first problems.</summary>
     /// <param name="document">The document.</param>
     /// <param name="resolve">Resolves an environment id.</param>
@@ -38,7 +42,10 @@ public static class ScenePaletteLightValidation
     public static void Validate(ModelDocument document, Func<string, ScenePaletteLightEnvironment?> resolve)
     {
         var problems = CheckDocument(document, resolve);
-        if (problems.Count != 0) throw new InvalidDataException(string.Join(" ", problems));
+        if (problems.Count != 0)
+        {
+            throw new InvalidDataException(string.Join(" ", problems));
+        }
     }
 
     /// <summary>Runs every document rule, reading the selected streams.</summary>
@@ -68,21 +75,33 @@ public static class ScenePaletteLightValidation
     {
         ArgumentNullException.ThrowIfNull(environment);
         var problems = new List<string>();
-        foreach (var (key, value) in environment.Scalars) CheckValue(value, $"scalar {key}", problems);
+        foreach (var (key, value) in environment.Scalars)
+        {
+            CheckValue(value, $"scalar {key}", problems);
+        }
+
         foreach (var state in environment.States)
         {
-            foreach (var (key, value) in state.Scalars) CheckValue(value, $"state {state.Id} scalar {key}", problems);
+            foreach (var (key, value) in state.Scalars)
+            {
+                CheckValue(value, $"state {state.Id} scalar {key}", problems);
+            }
         }
 
         foreach (var set in environment.LightSets)
         {
-            foreach (var light in set.Lights) CheckLight(light, $"light set {set.Id}", problems);
+            foreach (var light in set.Lights)
+            {
+                CheckLight(light, $"light set {set.Id}", problems);
+            }
         }
 
         foreach (var placement in environment.Placements)
         {
             foreach (var light in placement.Lights)
+            {
                 CheckLight(light, $"placement {placement.InstanceId:X16}#{placement.Ordinal}", problems);
+            }
         }
 
         return problems;
@@ -103,7 +122,11 @@ public static class ScenePaletteLightValidation
         for (var materialIndex = 0; materialIndex < document.Materials.Count; materialIndex++)
         {
             var material = document.Materials[materialIndex];
-            if (material.Source?.PaletteLight is not { } program) continue;
+            if (material.Source?.PaletteLight is not { } program)
+            {
+                continue;
+            }
+
             var label = $"Palette light material {materialIndex} ({material.Name})";
             var environment = resolve(program.Environment);
             if (environment is null)
@@ -112,7 +135,11 @@ public static class ScenePaletteLightValidation
                 continue;
             }
 
-            if (contents && checkedEnvironments.Add(environment)) problems.AddRange(CheckEnvironment(environment));
+            if (contents && checkedEnvironments.Add(environment))
+            {
+                problems.AddRange(CheckEnvironment(environment));
+            }
+
             CheckMaterial(document, material, program, label, contents, problems);
             CheckProgram(program, environment, label, problems);
             var primitives = new List<ScenePrimitive>();
@@ -120,13 +147,20 @@ public static class ScenePaletteLightValidation
             {
                 foreach (var primitive in mesh.Primitives)
                 {
-                    if (primitive.MaterialIndex != materialIndex) continue;
+                    if (primitive.MaterialIndex != materialIndex)
+                    {
+                        continue;
+                    }
+
                     primitives.Add(primitive);
                     CheckPrimitive(primitive, program, $"{label}, mesh {mesh.Name}", problems);
                 }
             }
 
-            if (contents) CheckReach(program, environment, primitives, label, problems);
+            if (contents)
+            {
+                CheckReach(program, environment, primitives, label, problems);
+            }
         }
 
         return problems;
@@ -140,8 +174,11 @@ public static class ScenePaletteLightValidation
         if (!material.Unlit || material.BaseColor != Vector4.One ||
             material.AlphaMode != (keyed ? SceneAlphaMode.Mask : SceneAlphaMode.Opaque) ||
             material.RenderState?.ViewDepthOffset is not null)
+        {
             problems.Add(
                 $"{label} must be unlit with base color one, {(keyed ? "Mask" : "Opaque")} alpha and no view-depth offset.");
+        }
+
         if (material.Texture is not { } texture || texture.ImageIndex >= document.Images.Count)
         {
             problems.Add($"{label} has no base texture.");
@@ -151,12 +188,22 @@ public static class ScenePaletteLightValidation
         // The route samples UV0 untransformed through the factory's one layer; any other binding or source shape would
         // let the route and the stock fallback (and every writer) sample different texels.
         if (texture.TextureCoordinateSet != 0 || texture.Transform is not null)
+        {
             problems.Add($"{label}'s base texture must read texture coordinate set 0 with no transform.");
+        }
+
         if (material.Source is not { } source || source.LayerStack is not null || source.Layers.Count != 1 ||
             source.Layers[0] != ScenePaletteLightMaterials.BaseLayer(texture))
-            problems.Add($"{label}'s source must be the factory's: one identity BaseColor layer over the base binding.");
+        {
+            problems.Add(
+                $"{label}'s source must be the factory's: one identity BaseColor layer over the base binding.");
+        }
 
-        if (!contents) return;
+        if (!contents)
+        {
+            return;
+        }
+
         var image = document.Images[texture.ImageIndex];
         var bytes = image.LegacyContent;
         if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != program.BaseImageDigest)
@@ -173,7 +220,7 @@ public static class ScenePaletteLightValidation
                 for (var index = 0; index < decoded.Palette.Count; index++)
                 {
                     var alpha = decoded.Palette[index].A;
-                    if ((index == transparent) != (alpha == 0) || (alpha != 0 && alpha != 255))
+                    if (index == transparent != (alpha == 0) || (alpha != 0 && alpha != 255))
                     {
                         problems.Add($"{label}'s base PNG tRNS does not key exactly index {transparent}.");
                         break;
@@ -192,48 +239,78 @@ public static class ScenePaletteLightValidation
         string label, List<string> problems)
     {
         if (!environment.Images.ContainsKey(program.BaseImageDigest))
+        {
             problems.Add($"{label}'s environment holds no decoded index image {program.BaseImageDigest}.");
+        }
+
         var row = program.Row;
         var evaluation = row.Evaluation;
         foreach (var value in program.Values())
         {
-            if (value.Literal is { } literal) CheckValue(literal, $"{label} literal", problems);
+            if (value.Literal is { } literal)
+            {
+                CheckValue(literal, $"{label} literal", problems);
+            }
+
             if (value.Scalar is { } scalar)
             {
                 for (var state = 0; state < environment.States.Count; state++)
                 {
                     if (!environment.TryGetScalar(scalar, state, out _))
-                        problems.Add($"{label} reads the scalar {scalar}, which does not resolve in state {environment.States[state].Id}.");
+                    {
+                        problems.Add(
+                            $"{label} reads the scalar {scalar}, which does not resolve in state {environment.States[state].Id}.");
+                    }
                 }
             }
         }
 
         if (program.Post is { } post && post.Level.Values().Any(static value => value.Input is not null))
+        {
             problems.Add($"{label}'s post reads an input; posts read literals and scalars.");
+        }
+
         foreach (var term in row.Terms)
         {
             if (term.LightSet is { } set && !environment.TryGetLightSet(set, 0, out _))
+            {
                 problems.Add($"{label} reads the light set {set}, which does not resolve.");
+            }
+
             if (term.Kind == ScenePaletteLightTermKind.OctagonalRampRow && term.LightSet is { } ramp &&
                 environment.LightSets.FirstOrDefault(found => found.Id == ramp) is { } rampSet &&
                 rampSet.Lights.Any(static light => Math.Floor(light.Radius) < 2))
+            {
                 problems.Add($"{label}'s ramp row reads a light with radius below 2 (h = 0).");
+            }
+
             for (var state = 0; state < environment.States.Count; state++)
             {
                 if (term.Kind == ScenePaletteLightTermKind.ViewDepthLinear &&
                     Resolved(term.Denominator!, environment, state) is 0)
+                {
                     problems.Add($"{label}'s view-depth term divides by zero.");
+                }
+
                 if (term.Kind == ScenePaletteLightTermKind.ChebyshevGridBonus &&
                     Resolved(term.CellSize!, environment, state) is <= 0)
+                {
                     problems.Add($"{label}'s grid bonus needs a positive cell size.");
+                }
             }
         }
 
         if (evaluation == ScenePaletteLightEvaluation.Instance && program.Inputs().Any())
+        {
             problems.Add($"{label}: Instance evaluation reads literals and scalars only.");
+        }
+
         if (program.Post?.Evaluation == ScenePaletteLightEvaluation.Instance &&
             evaluation != ScenePaletteLightEvaluation.Instance && evaluation != ScenePaletteLightEvaluation.Constant)
+        {
             problems.Add($"{label}: an Instance post needs Instance or Constant row evaluation.");
+        }
+
         CheckChains(program, environment, label, problems);
     }
 
@@ -260,7 +337,8 @@ public static class ScenePaletteLightValidation
                 : rowTable.Layout switch
                 {
                     ScenePaletteLightTableLayout.IndexRemap => 0,
-                    ScenePaletteLightTableLayout.ColorCodes when rowTable.CodeFormat == ScenePaletteLightCodeFormat.X555 => 1,
+                    ScenePaletteLightTableLayout.ColorCodes when rowTable.CodeFormat == ScenePaletteLightCodeFormat.X555
+                        => 1,
                     ScenePaletteLightTableLayout.ColorCodes => 2,
                     _ => -1
                 };
@@ -280,9 +358,13 @@ public static class ScenePaletteLightValidation
                     _ => (ScenePaletteLightPostKind.PackedCodes, ScenePaletteLightTableLayout.PackedCodes)
                 };
                 if (postTable is null)
+                {
                     problems.Add($"{stateLabel} names the post table {post.Table}, which does not resolve.");
+                }
                 else if (post.Kind != expected.Item1 || postTable.Layout != expected.Item2)
+                {
                     problems.Add($"{stateLabel}'s post does not chain from its row table's code domain.");
+                }
             }
 
             var output = domain switch
@@ -292,10 +374,14 @@ public static class ScenePaletteLightValidation
                 _ => ScenePaletteLightOutputKind.Rgb444Times17
             };
             if (program.Output.Kind != output)
+            {
                 problems.Add($"{stateLabel}'s output does not decode its code domain ({output} expected).");
+            }
             else if (output == ScenePaletteLightOutputKind.PaletteEntries &&
                      environment.FindPalette(program.Output.Palette!) is null)
+            {
                 problems.Add($"{stateLabel} names the palette {program.Output.Palette}, which does not resolve.");
+            }
         }
     }
 
@@ -310,16 +396,25 @@ public static class ScenePaletteLightValidation
         var preClamp = new HashSet<ScenePaletteLightInput>(ReferenceEqualityComparer.Instance);
         foreach (var term in program.Row.Base)
         {
-            if (term.Value.Input is { } input) preClamp.Add(input);
+            if (term.Value.Input is { } input)
+            {
+                preClamp.Add(input);
+            }
         }
 
         foreach (var term in program.Row.Terms)
         {
-            foreach (var input in term.Inputs()) preClamp.Add(input);
+            foreach (var input in term.Inputs())
+            {
+                preClamp.Add(input);
+            }
         }
 
         if (primitive.SkinInfluences is not null || primitive.MorphTargets.Count != 0)
+        {
             problems.Add($"{label}: skinned and morphed primitives are refused.");
+        }
+
         foreach (var input in program.Inputs())
         {
             var position = program.Row.Terms.Any(term => ReferenceEquals(term.Position, input));
@@ -329,7 +424,10 @@ public static class ScenePaletteLightValidation
                     if (position)
                     {
                         if (evaluation is not (ScenePaletteLightEvaluation.Pixel or ScenePaletteLightEvaluation.Vertex))
+                        {
                             problems.Add($"{label}: a mesh-frame position needs Pixel or Vertex evaluation.");
+                        }
+
                         positionStreams.Add(input.Name);
                     }
                     else if (evaluation != ScenePaletteLightEvaluation.Vertex ||
@@ -348,24 +446,35 @@ public static class ScenePaletteLightValidation
                     break;
                 case ScenePaletteLightInputDomain.Face:
                     if (evaluation == ScenePaletteLightEvaluation.Vertex && preClamp.Contains(input))
+                    {
                         problems.Add(
                             $"{label}: under Vertex evaluation the Face input {input.Name} is admitted only after the clamp.");
+                    }
+
                     RequireStream(primitive, input, SceneAttributeDomain.Face, triangles, label, problems);
                     if (primitive.Faces is not { } faces || faces.FaceCount != triangles ||
                         faces.FaceSizes.Any(static size => size != 3) ||
                         !faces.CornerIndices.SequenceEqual(primitive.Indices))
+                    {
                         problems.Add($"{label}: a Face input needs a face list that is exactly the triangle list.");
+                    }
+
                     break;
                 default:
                     if (evaluation == ScenePaletteLightEvaluation.Vertex && preClamp.Contains(input))
+                    {
                         problems.Add(
                             $"{label}: under Vertex evaluation the PlacementFace input {input.Name} is admitted only after the clamp.");
+                    }
+
                     break;
             }
         }
 
         if (integerStreams.Count > MaximumIntegerVertexStreams || positionStreams.Count > 1)
+        {
             problems.Add($"{label} binds more than two Int32 Vertex streams or more than one position stream.");
+        }
     }
 
     /// <summary>Requires exactly one raw stream for an input.</summary>
@@ -376,48 +485,85 @@ public static class ScenePaletteLightValidation
             string.Equals(stream.Name, input.Name, StringComparison.Ordinal) && stream.Domain == domain).ToArray();
         if (matches.Length != 1)
         {
-            problems.Add($"{label}: the {input.Domain} input {input.Name} needs exactly one {domain}-domain stream of that name.");
+            problems.Add(
+                $"{label}: the {input.Domain} input {input.Name} needs exactly one {domain}-domain stream of that name.");
             return;
         }
 
         var stream = matches[0];
         if (stream.ComponentType != input.ComponentType || stream.Normalized ||
             stream.Components < input.FirstComponent + input.ComponentCount || stream.Count != count ||
-            (domain == SceneAttributeDomain.Vertex && stream.Components > ScenePaletteLightInput.MaximumVertexComponents))
+            (domain == SceneAttributeDomain.Vertex &&
+             stream.Components > ScenePaletteLightInput.MaximumVertexComponents))
+        {
             problems.Add(
                 $"{label}: the stream {input.Name} must be a raw {input.ComponentType} stream with the selected components and one tuple per {(domain == SceneAttributeDomain.Vertex ? "vertex" : "triangle")}.");
+        }
     }
 
     /// <summary>V5 reach: every state's rows below RawFrom lie inside the row table.</summary>
     private static void CheckReach(ScenePaletteLightProgram program, ScenePaletteLightEnvironment environment,
         List<ScenePrimitive> primitives, string label, List<string> problems)
     {
-        if (program.RowTable is null) return;
+        if (program.RowTable is null)
+        {
+            return;
+        }
+
         var row = program.Row;
         for (var state = 0; state < environment.States.Count; state++)
         {
             var table = environment.FindTable(program.RowTable, state);
-            if (table is null) continue;
+            if (table is null)
+            {
+                continue;
+            }
+
             var light = Sum(row.Base.Select(term => Shift(Range(term.Value, environment, state, primitives),
                 term.Shift)));
-            if (row.BaseMaximum is { } cap) light = (Math.Min(light.Low, cap), Math.Min(light.High, cap));
-            foreach (var term in row.Terms) light = Add(light, TermRange(term, environment, state));
-            if (row.Minimum is { } low) light = (Math.Max(light.Low, low), Math.Max(light.High, low));
-            if (row.Maximum is { } high) light = (Math.Min(light.Low, high), Math.Min(light.High, high));
+            if (row.BaseMaximum is { } cap)
+            {
+                light = (Math.Min(light.Low, cap), Math.Min(light.High, cap));
+            }
+
+            foreach (var term in row.Terms)
+            {
+                light = Add(light, TermRange(term, environment, state));
+            }
+
+            if (row.Minimum is { } low)
+            {
+                light = (Math.Max(light.Low, low), Math.Max(light.High, low));
+            }
+
+            if (row.Maximum is { } high)
+            {
+                light = (Math.Min(light.Low, high), Math.Min(light.High, high));
+            }
+
             var offset = Range(row.Offset, environment, state, primitives);
-            var rows = Add((Math.Floor(light.Low / Math.Pow(2, row.Shift)), Math.Floor(light.High / Math.Pow(2, row.Shift))),
+            var rows = Add(
+                (Math.Floor(light.Low / Math.Pow(2, row.Shift)), Math.Floor(light.High / Math.Pow(2, row.Shift))),
                 offset);
             if (row.RawFrom is { } raw)
             {
-                if (rows.Low >= raw) continue;
+                if (rows.Low >= raw)
+                {
+                    continue;
+                }
+
                 rows = (rows.Low, Math.Min(rows.High, raw - 1));
             }
 
             if (!double.IsFinite(rows.Low) || !double.IsFinite(rows.High))
+            {
                 problems.Add($"{label} has unbounded rows in state {environment.States[state].Id}; declare the clamp.");
+            }
             else if (rows.Low < 0 || rows.High >= table.Rows)
+            {
                 problems.Add(
                     $"{label} reaches rows {rows.Low} to {rows.High} of {table.Rows} in state {environment.States[state].Id}.");
+            }
         }
     }
 
@@ -425,9 +571,16 @@ public static class ScenePaletteLightValidation
     private static (double Low, double High) Range(ScenePaletteLightValue value,
         ScenePaletteLightEnvironment environment, int state, List<ScenePrimitive> primitives)
     {
-        if (value.Literal is { } literal) return (literal, literal);
+        if (value.Literal is { } literal)
+        {
+            return (literal, literal);
+        }
+
         if (value.Scalar is { } scalar)
+        {
             return environment.TryGetScalar(scalar, state, out var resolved) ? (resolved, resolved) : Unbounded;
+        }
+
         var input = value.Input!;
         double low = double.PositiveInfinity, high = double.NegativeInfinity;
         if (input.Domain == ScenePaletteLightInputDomain.PlacementFace)
@@ -453,11 +606,19 @@ public static class ScenePaletteLightValidation
             {
                 foreach (var stream in primitive.Attributes)
                 {
-                    if (stream.Name != input.Name || stream.Domain != domain) continue;
+                    if (stream.Name != input.Name || stream.Domain != domain)
+                    {
+                        continue;
+                    }
+
                     for (var tuple = 0; tuple < stream.Count; tuple++)
                     {
                         var bytes = stream.GetTupleBytes(tuple);
-                        if (bytes.Length < (input.FirstComponent + 1) * 4) continue;
+                        if (bytes.Length < (input.FirstComponent + 1) * 4)
+                        {
+                            continue;
+                        }
+
                         double component = stream.ComponentType == SceneAttributeComponentType.Int32
                             ? BinaryPrimitives.ReadInt32LittleEndian(bytes[(input.FirstComponent * 4)..])
                             : Math.Floor(BinaryPrimitives.ReadSingleLittleEndian(bytes[(input.FirstComponent * 4)..]));
@@ -488,7 +649,11 @@ public static class ScenePaletteLightValidation
                 var initial = Resolved(term.Initial!, environment, state) ?? double.NaN;
                 var cap = Resolved(term.Cap!, environment, state) ?? double.NaN;
                 var scale = Resolved(term.Scale!, environment, state) ?? double.NaN;
-                if (double.IsNaN(initial) || double.IsNaN(cap) || double.IsNaN(scale) || scale < 0) return Unbounded;
+                if (double.IsNaN(initial) || double.IsNaN(cap) || double.IsNaN(scale) || scale < 0)
+                {
+                    return Unbounded;
+                }
+
                 var high = Math.Min(initial, cap);
                 return (Math.Min(0, high), Math.Max(0, high));
             }
@@ -499,14 +664,19 @@ public static class ScenePaletteLightValidation
         }
     }
 
-    /// <summary>An unbounded range.</summary>
-    private static (double Low, double High) Unbounded => (double.NegativeInfinity, double.PositiveInfinity);
-
     /// <summary>Resolves a literal or scalar, or null for an input.</summary>
     private static double? Resolved(ScenePaletteLightValue value, ScenePaletteLightEnvironment environment, int state)
     {
-        if (value.Literal is { } literal) return literal;
-        if (value.Scalar is { } scalar && environment.TryGetScalar(scalar, state, out var resolved)) return resolved;
+        if (value.Literal is { } literal)
+        {
+            return literal;
+        }
+
+        if (value.Scalar is { } scalar && environment.TryGetScalar(scalar, state, out var resolved))
+        {
+            return resolved;
+        }
+
         return null;
     }
 
@@ -520,7 +690,11 @@ public static class ScenePaletteLightValidation
     private static (double Low, double High) Sum(IEnumerable<(double Low, double High)> ranges)
     {
         (double Low, double High) total = (0, 0);
-        foreach (var range in ranges) total = Add(total, range);
+        foreach (var range in ranges)
+        {
+            total = Add(total, range);
+        }
+
         return total;
     }
 
@@ -534,7 +708,10 @@ public static class ScenePaletteLightValidation
     /// <summary>Checks a 32-bit value.</summary>
     private static void CheckValue(long value, string label, List<string> problems)
     {
-        if (value is > ValueBound or < -ValueBound) problems.Add($"The {label} exceeds the 32-bit evaluation range.");
+        if (value is > ValueBound or < -ValueBound)
+        {
+            problems.Add($"The {label} exceeds the 32-bit evaluation range.");
+        }
     }
 
     /// <summary>Checks a light's coordinate and radius bounds.</summary>
@@ -544,6 +721,8 @@ public static class ScenePaletteLightValidation
             Math.Abs(light.Position.Z) >= CoordinateBound || light.Radius >= CoordinateBound ||
             Math.Abs(light.RadiusSquared) >= float.MaxValue || Math.Abs(light.Intensity) >= float.MaxValue ||
             Math.Abs(light.Slope) >= float.MaxValue)
+        {
             problems.Add($"A light of {label} exceeds the integer bound 2^24 or the float32 range.");
+        }
     }
 }

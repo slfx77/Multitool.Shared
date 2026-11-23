@@ -55,12 +55,17 @@ internal static class OggVorbisContainerFixtures
                 laces.Add(255);
                 remaining -= 255;
             }
+
             laces.Add((byte)remaining);
         }
+
         return Page(flags, sequence, granule, laces.ToArray(), Join(packets));
     }
 
-    /// <summary>Builds one page from explicit lacing and payload so continuation and malformed cases remain independently controllable.</summary>
+    /// <summary>
+    ///     Builds one page from explicit lacing and payload so continuation and malformed cases remain independently
+    ///     controllable.
+    /// </summary>
     /// <param name="flags">The exact header-type byte.</param>
     /// <param name="sequence">The exact page sequence.</param>
     /// <param name="granule">The exact granule position.</param>
@@ -84,12 +89,15 @@ internal static class OggVorbisContainerFixtures
 
     /// <summary>Gets three fresh pages declaring 24 kHz stereo and exactly 48,000 sample frames.</summary>
     /// <returns>Identification, opaque comment/setup identities and one opaque audio packet.</returns>
-    internal static byte[][] ValidPages() =>
-    [
-        Packets(2, 0, 0, Identification()),
-        Packets(0, 1, 0, Header(3), Header(5)),
-        Packets(4, 2, 48000, [0x11])
-    ];
+    internal static byte[][] ValidPages()
+    {
+        return
+        [
+            Packets(2, 0, 0, Identification()),
+            Packets(0, 1, 0, Header(3), Header(5)),
+            Packets(4, 2, 48000, [0x11])
+        ];
+    }
 
     /// <summary>Concatenates fixture pages or packet fragments without invoking container parsing.</summary>
     /// <param name="parts">Ordered byte sequences.</param>
@@ -103,17 +111,26 @@ internal static class OggVorbisContainerFixtures
             part.CopyTo(bytes, offset);
             offset += part.Length;
         }
+
         return bytes;
     }
 
     /// <summary>Updates only a page's checksum after a deliberate field mutation.</summary>
     /// <param name="page">The independently authored mutable fixture.</param>
-    internal static void Seal(byte[] page) =>
+    internal static void Seal(byte[] page)
+    {
         BinaryPrimitives.WriteUInt32LittleEndian(page.AsSpan(22), ReferenceChecksum(page));
+    }
 
-    /// <summary>Divides the message polynomial with four appended zero bytes, independently of the production byte-table or CRC recurrence.</summary>
+    /// <summary>
+    ///     Divides the message polynomial with four appended zero bytes, independently of the production byte-table or
+    ///     CRC recurrence.
+    /// </summary>
     /// <param name="message">The message; the four Ogg checksum positions contribute zero coefficients.</param>
-    /// <returns>The remainder for polynomial x^32 + x^26 + x^23 + x^22 + x^16 + x^12 + x^11 + x^10 + x^8 + x^7 + x^5 + x^4 + x^2 + x + 1.</returns>
+    /// <returns>
+    ///     The remainder for polynomial x^32 + x^26 + x^23 + x^22 + x^16 + x^12 + x^11 + x^10 + x^8 + x^7 + x^5 + x^4 +
+    ///     x^2 + x + 1.
+    /// </returns>
     internal static uint ReferenceChecksum(ReadOnlySpan<byte> message)
     {
         ulong remainder = 0;
@@ -130,6 +147,7 @@ internal static class OggVorbisContainerFixtures
                 }
             }
         }
+
         return (uint)remainder;
     }
 
@@ -152,7 +170,9 @@ internal static class OggVorbisContainerFixtures
             case "initial-sequence": BinaryPrimitives.WriteUInt32LittleEndian(pages[0].AsSpan(18), 1); break;
             case "sequence-gap": BinaryPrimitives.WriteUInt32LittleEndian(pages[1].AsSpan(18), 3); break;
             case "sequence-repeat": BinaryPrimitives.WriteUInt32LittleEndian(pages[2].AsSpan(18), 1); break;
-            case "crc": pages[2][^1] ^= 1; return Join(pages);
+            case "crc":
+                pages[2][^1] ^= 1;
+                return Join(pages);
             case "missing-eos": pages[2][5] = 0; break;
             case "premature-eos": pages[0][5] = 6; break;
             case "chained": return Join(Join(pages), Join(ValidPages()));
@@ -192,10 +212,12 @@ internal static class OggVorbisContainerFixtures
             case "setup-short": return Join(pages[0], Packets(0, 1, 0, Header(3), Header(5)[..6]), pages[2]);
             default: throw new ArgumentException("Unknown malformed Ogg fixture.", nameof(kind));
         }
+
         foreach (var page in pages)
         {
             Seal(page);
         }
+
         return Join(pages);
     }
 }

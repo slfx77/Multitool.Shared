@@ -16,7 +16,7 @@ public sealed class SceneAttributeVertexPackingTests
     {
         byte[] bytes = [0, 0x80, 0xA1, 0xB1, 0xFF, 0x7F, 0xA2, 0xB2, 0x34, 0x12, 0xA3, 0xB3];
         var primitive = Primitive(3, new SceneAttributeStream("raw", "source.integer", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.Int16, 1, 3, bytes, normalized: true, byteStride: 4));
+            SceneAttributeComponentType.Int16, 1, 3, bytes, true, byteStride: 4));
         byte[] output = [99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99];
         var token = TestContext.Current.CancellationToken;
 
@@ -37,7 +37,7 @@ public sealed class SceneAttributeVertexPackingTests
         byte[] bytes = [10, 0xA0, 0xB0, 11, 0xA1, 0xB1, 12, 0xA2, 0xB2, 13, 0xA3, 0xB3, 14, 0xA4, 0xB4];
         var primitive = Primitive(4, new SceneAttributeStream("same", "source.point", SceneAttributeDomain.Point,
             SceneAttributeComponentType.UInt8, 1, 5, bytes, byteStride: 3), new ScenePointIndices(5, [4, 1, 4, 0]));
-        byte[] output = new byte[12];
+        var output = new byte[12];
         byte[] expected = [14, 0xA4, 0xB4, 11, 0xA1, 0xB1, 14, 0xA4, 0xB4, 10, 0xA0, 0xB0];
         int[] originalPoints = [4, 1, 4, 0];
 
@@ -60,7 +60,7 @@ public sealed class SceneAttributeVertexPackingTests
         var second = new SceneAttributeStream("same", "same", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.UInt8, 1, 1, new byte[] { 17 });
         var primitive = new ScenePrimitive("same", [Vertex()], [0, 0, 0]) { Attributes = [first, second] };
-        byte[] output = new byte[1];
+        var output = new byte[1];
 
         SceneAttributeVertexPacking.CopyVertices(primitive, 1, 0, output,
             TestContext.Current.CancellationToken);
@@ -123,8 +123,8 @@ public sealed class SceneAttributeVertexPackingTests
     public void PreCancellationNeverModifiesTheBorrowedChunk(bool pointDomain)
     {
         var primitive = Primitive(1, new SceneAttributeStream("raw", "source.byte",
-            pointDomain ? SceneAttributeDomain.Point : SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 1, 1, new byte[] { 17 }),
+                pointDomain ? SceneAttributeDomain.Point : SceneAttributeDomain.Vertex,
+                SceneAttributeComponentType.UInt8, 1, 1, new byte[] { 17 }),
             pointDomain ? new ScenePointIndices(1, [0]) : null);
         byte[] output = [99];
         using var canceled = new CancellationTokenSource();
@@ -152,10 +152,17 @@ public sealed class SceneAttributeVertexPackingTests
     /// <param name="attribute">The original immutable stream retained by ordinal zero.</param>
     /// <param name="points">Optional original point identity mapping.</param>
     /// <returns>A primitive whose repeated positions deliberately cannot identify source tuples.</returns>
-    private static ScenePrimitive Primitive(int vertices, SceneAttributeStream attribute, ScenePointIndices? points = null)
-        => new("same", Enumerable.Repeat(Vertex(), vertices), [0, 0, 0]) { Attributes = [attribute], PointIndices = points };
+    private static ScenePrimitive Primitive(int vertices, SceneAttributeStream attribute,
+        ScenePointIndices? points = null)
+    {
+        return new ScenePrimitive("same", Enumerable.Repeat(Vertex(), vertices), [0, 0, 0])
+            { Attributes = [attribute], PointIndices = points };
+    }
 
     /// <summary>Supplies a finite ordinary vertex independent of all raw auxiliary values.</summary>
     /// <returns>A vertex whose position never participates in attribute identity.</returns>
-    private static SceneVertex Vertex() => new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero);
+    private static SceneVertex Vertex()
+    {
+        return new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero);
+    }
 }

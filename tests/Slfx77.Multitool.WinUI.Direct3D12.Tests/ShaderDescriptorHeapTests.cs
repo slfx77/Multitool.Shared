@@ -30,7 +30,10 @@ public sealed class ShaderDescriptorHeapTests
     {
         using var device = ShaderPipelineGpuFixture.CreateDevice();
         foreach (var capacity in new[] { -1, 0, 1_000_001 })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => new ShaderDescriptorHeap(device, ResourceType, capacity));
+        }
+
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new ShaderDescriptorHeap(device, DescriptorHeapType.Sampler, 2049));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -242,11 +245,16 @@ public sealed class ShaderDescriptorHeapTests
         var worker = new Thread(() =>
         {
             for (var index = 0; index < operations.Length; index++)
+            {
                 failures[index] = Record.Exception(operations[index]);
+            }
         }) { IsBackground = true };
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(10)),
             "The bounded foreign-thread descriptor checks did not finish.");
-        foreach (var failure in failures) Assert.IsType<InvalidOperationException>(failure);
+        foreach (var failure in failures)
+        {
+            Assert.IsType<InvalidOperationException>(failure);
+        }
     }
 }

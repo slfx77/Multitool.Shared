@@ -16,12 +16,26 @@ internal static class GlbNodeVisibilityReader
     internal static bool Read(JsonElement node)
     {
         if (!node.TryGetProperty("extensions", out var extensions) ||
-            !extensions.TryGetProperty(ExtensionName, out var extension)) return true;
+            !extensions.TryGetProperty(ExtensionName, out var extension))
+        {
+            return true;
+        }
+
         if (extension.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("KHR_node_visibility must be an object.");
-        if (!extension.TryGetProperty("visible", out var visible)) return true;
+        }
+
+        if (!extension.TryGetProperty("visible", out var visible))
+        {
+            return true;
+        }
+
         if (visible.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+        {
             throw new InvalidDataException("KHR_node_visibility.visible must be a boolean.");
+        }
+
         return visible.GetBoolean();
     }
 }

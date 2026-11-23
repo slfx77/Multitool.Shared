@@ -11,7 +11,8 @@ public sealed class NativeBufferBudgetExceededException : InvalidOperationExcept
     /// <param name="maximumBytes">Positive configured physical ceiling, including allocations awaiting release.</param>
     /// <exception cref="ArgumentOutOfRangeException">Either count is not positive.</exception>
     public NativeBufferBudgetExceededException(long requestedBytes, long maximumBytes)
-        : base($"A native buffer allocation of {requestedBytes} bytes cannot fit the remaining capacity within the {maximumBytes}-byte budget.")
+        : base(
+            $"A native buffer allocation of {requestedBytes} bytes cannot fit the remaining capacity within the {maximumBytes}-byte budget.")
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(requestedBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);

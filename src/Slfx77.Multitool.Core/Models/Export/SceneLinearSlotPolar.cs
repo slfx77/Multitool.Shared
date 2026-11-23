@@ -43,13 +43,29 @@ internal static class SceneLinearSlotPolar
         Span<double> v)
     {
         RequireEntries(matrix);
-        if (u.Length != 9) throw new ArgumentException(EntriesMessage, nameof(u));
-        if (singularValues.Length != 3) throw new ArgumentException(EntriesMessage, nameof(singularValues));
-        if (v.Length != 9) throw new ArgumentException(EntriesMessage, nameof(v));
+        if (u.Length != 9)
+        {
+            throw new ArgumentException(EntriesMessage, nameof(u));
+        }
+
+        if (singularValues.Length != 3)
+        {
+            throw new ArgumentException(EntriesMessage, nameof(singularValues));
+        }
+
+        if (v.Length != 9)
+        {
+            throw new ArgumentException(EntriesMessage, nameof(v));
+        }
+
         Span<double> work = stackalloc double[9];
         Span<double> rotations = stackalloc double[9];
         var exponent = Exponent(matrix);
-        for (var index = 0; index < 9; index++) work[index] = Math.ScaleB(matrix[index], -exponent);
+        for (var index = 0; index < 9; index++)
+        {
+            work[index] = Math.ScaleB(matrix[index], -exponent);
+        }
+
         rotations.Clear();
         rotations[0] = 1;
         rotations[4] = 1;
@@ -59,13 +75,19 @@ internal static class SceneLinearSlotPolar
             var rotated = Rotate(work, rotations, 0, 1);
             rotated |= Rotate(work, rotations, 0, 2);
             rotated |= Rotate(work, rotations, 1, 2);
-            if (!rotated) break;
+            if (!rotated)
+            {
+                break;
+            }
         }
 
         Span<double> norms = stackalloc double[3];
         for (var column = 0; column < 3; column++)
+        {
             norms[column] = Math.Sqrt(work[column] * work[column] + work[3 + column] * work[3 + column] +
                                       work[6 + column] * work[6 + column]);
+        }
+
         Span<int> order = stackalloc int[3];
         Order(norms, order);
         var present = 0;
@@ -79,9 +101,16 @@ internal static class SceneLinearSlotPolar
                 u[3 * row + rank] = 0;
             }
 
-            if (!(norms[column] > 0)) continue;
+            if (!(norms[column] > 0))
+            {
+                continue;
+            }
+
             present++;
-            for (var row = 0; row < 3; row++) u[3 * row + rank] = work[3 * row + column] / norms[column];
+            for (var row = 0; row < 3; row++)
+            {
+                u[3 * row + rank] = work[3 * row + column] / norms[column];
+            }
         }
 
         Complete(u, present);
@@ -105,8 +134,16 @@ internal static class SceneLinearSlotPolar
     internal static bool ProperPolar(ReadOnlySpan<double> matrix, Span<double> rotation, Span<double> singularValues)
     {
         RequireEntries(matrix);
-        if (rotation.Length != 9) throw new ArgumentException(EntriesMessage, nameof(rotation));
-        if (singularValues.Length != 3) throw new ArgumentException(EntriesMessage, nameof(singularValues));
+        if (rotation.Length != 9)
+        {
+            throw new ArgumentException(EntriesMessage, nameof(rotation));
+        }
+
+        if (singularValues.Length != 3)
+        {
+            throw new ArgumentException(EntriesMessage, nameof(singularValues));
+        }
+
         Span<double> u = stackalloc double[9];
         Span<double> v = stackalloc double[9];
         Decompose(matrix, u, singularValues, v);
@@ -150,10 +187,18 @@ internal static class SceneLinearSlotPolar
     /// <exception cref="ArgumentException">The span does not hold nine finite entries.</exception>
     private static void RequireEntries(ReadOnlySpan<double> matrix)
     {
-        if (matrix.Length != 9) throw new ArgumentException(EntriesMessage, nameof(matrix));
+        if (matrix.Length != 9)
+        {
+            throw new ArgumentException(EntriesMessage, nameof(matrix));
+        }
+
         foreach (var value in matrix)
+        {
             if (!double.IsFinite(value))
+            {
                 throw new ArgumentException(EntriesMessage, nameof(matrix));
+            }
+        }
     }
 
     /// <summary>Finds the binary exponent of the largest magnitude, so scaling by its negation is exact.</summary>
@@ -162,7 +207,11 @@ internal static class SceneLinearSlotPolar
     private static int Exponent(ReadOnlySpan<double> matrix)
     {
         var maximum = 0d;
-        foreach (var value in matrix) maximum = Math.Max(maximum, Math.Abs(value));
+        foreach (var value in matrix)
+        {
+            maximum = Math.Max(maximum, Math.Abs(value));
+        }
+
         return maximum > 0 ? Math.ILogB(maximum) : 0;
     }
 
@@ -178,7 +227,11 @@ internal static class SceneLinearSlotPolar
         var b = work[q] * work[q] + work[3 + q] * work[3 + q] + work[6 + q] * work[6 + q];
         var c = work[p] * work[q] + work[3 + p] * work[3 + q] + work[6 + p] * work[6 + q];
         var product = a * b;
-        if (!(product > 0) || Math.Abs(c) <= ColumnTolerance * Math.Sqrt(product)) return false;
+        if (!(product > 0) || Math.Abs(c) <= ColumnTolerance * Math.Sqrt(product))
+        {
+            return false;
+        }
+
         var zeta = (b - a) / (2 * c);
         var magnitude = Math.Abs(zeta);
         var root = magnitude < LargeZeta ? Math.Sqrt(1 + zeta * zeta) : magnitude;
@@ -218,7 +271,9 @@ internal static class SceneLinearSlotPolar
         for (var index = 1; index < 3; index++)
         {
             for (var position = index; position > 0 && norms[order[position - 1]] < norms[order[position]]; position--)
+            {
                 (order[position - 1], order[position]) = (order[position], order[position - 1]);
+            }
         }
     }
 
@@ -251,7 +306,11 @@ internal static class SceneLinearSlotPolar
                 }
 
                 var squared = x * x + y * y + z * z;
-                if (squared < 0.5) continue;
+                if (squared < 0.5)
+                {
+                    continue;
+                }
+
                 var length = Math.Sqrt(squared);
                 u[rank] = x / length;
                 u[3 + rank] = y / length;

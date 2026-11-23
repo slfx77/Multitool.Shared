@@ -30,11 +30,17 @@ internal static class SceneAuthoredMipAdmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (width == 0 || height == 0 || (width == 1 && height == 1))
+            {
                 throw new InvalidDataException("Authored mip dimensions have no smaller valid level.");
+            }
+
             width = Math.Max(1u, width / 2);
             height = Math.Max(1u, height / 2);
             if (level.Width != width || level.Height != height)
+            {
                 throw new InvalidDataException("Authored mip dimensions must halve each preceding axis.");
+            }
+
             encodedBytes = checked(encodedBytes + level.ByteLength);
             // Minimum integer storage rejects impossible budgets before copying. PNG admission below
             // charges each actual RGBA8/RGBA16 size before any native decoder runs.
@@ -42,7 +48,10 @@ internal static class SceneAuthoredMipAdmission
         }
 
         if (encodedBytes > maximumEncodedBytes || pixelBytes > remainingPixelBytes)
+        {
             throw new InvalidDataException("The authored mip chain exceeds its encoded or retained pixel budget.");
+        }
+
         var levels = new SceneEncodedMipLevel[image.MipLevels.Count];
         for (var index = 0; index < levels.Length; index++)
         {
@@ -52,7 +61,10 @@ internal static class SceneAuthoredMipAdmission
             var (actualWidth, actualHeight, bytes) =
                 ScenePngAdmission.Validate(encoded, remainingPixelBytes, cancellationToken);
             if (actualWidth != source.Width || actualHeight != source.Height)
+            {
                 throw new InvalidDataException("Authored mip dimensions disagree with their encoded image.");
+            }
+
             levels[index] = new SceneEncodedMipLevel(encoded, actualWidth, actualHeight, bytes);
             remainingPixelBytes -= bytes;
         }

@@ -35,7 +35,12 @@ internal static class ModelGltfAffineLowering
                 limitations.Add(ModelGltfGranny2Admission.Limitation);
                 continue;
             }
-            if (animatedNodes?.Contains(index) == true || !RequiresLowering(source.Nodes[index])) continue;
+
+            if (animatedNodes?.Contains(index) == true || !RequiresLowering(source.Nodes[index]))
+            {
+                continue;
+            }
+
             if (source.Nodes.Count + (long)result.Count >= 65536)
             {
                 limitations.Add("Static affine lowering exceeds its 65,536-node measurement domain.");
@@ -119,7 +124,11 @@ internal static class ModelGltfAffineLowering
     internal static ModelDocument Apply(ModelDocument source, IReadOnlyDictionary<int, ModelGltfAffineNode> recipes,
         CancellationToken token)
     {
-        if (recipes.Count == 0) return source;
+        if (recipes.Count == 0)
+        {
+            return source;
+        }
+
         var nodes = new List<SceneNode>(checked(source.Nodes.Count + recipes.Count));
         for (var index = 0; index < source.Nodes.Count; index++)
         {
@@ -127,34 +136,57 @@ internal static class ModelGltfAffineLowering
             var node = source.Nodes[index];
             var children = Map(node.Children, recipes, token);
             if (node.RigidSkinBinding is not null && recipes.ContainsKey(index))
-                throw new NotSupportedException("An affine helper cannot replace an explicit rigid palette binding before source lowering.");
+            {
+                throw new NotSupportedException(
+                    "An affine helper cannot replace an explicit rigid palette binding before source lowering.");
+            }
+
             if (node.Granny2Transform is { } granny2)
             {
-                if (recipes.ContainsKey(index)) throw new NotSupportedException(ModelGltfGranny2Admission.Limitation);
+                if (recipes.ContainsKey(index))
+                {
+                    throw new NotSupportedException(ModelGltfGranny2Admission.Limitation);
+                }
+
                 nodes.Add(new SceneNode(node.Name, granny2, children, node.MeshIndex, node.ExtrasJson,
                     node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
                 {
                     Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                    RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding
+                    RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition,
+                    RigidSkinBinding = node.RigidSkinBinding
                 });
                 continue;
             }
+
             var trs = recipes.TryGetValue(index, out var recipe) ? recipe.Child : node.LocalTrs;
             nodes.Add(trs is { } value
                 ? new SceneNode(node.Name, value, children, node.MeshIndex, node.ExtrasJson,
-                        node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
-                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding }
+                    node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
+                {
+                    Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                    WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding
+                }
                 : new SceneNode(node.Name, node.LocalTransform, children, node.MeshIndex, node.ExtrasJson,
-                        node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
-                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
+                    node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
+                {
+                    Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                    WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding
+                });
         }
 
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (!recipes.TryGetValue(index, out var recipe)) continue;
+            if (!recipes.TryGetValue(index, out var recipe))
+            {
+                continue;
+            }
+
             if (recipe.HelperNodeIndex != nodes.Count)
+            {
                 throw new InvalidDataException("Affine helper indices do not match their planned source domain.");
+            }
+
             nodes.Add(new SceneNode("multitool affine/" + index.ToString(CultureInfo.InvariantCulture), recipe.Parent,
                 [index]));
         }
@@ -204,7 +236,11 @@ internal static class ModelGltfAffineLowering
             matrix.M31, matrix.M32, matrix.M33
         };
         double maximum = 0;
-        foreach (var value in values) maximum = Math.Max(maximum, Math.Abs((double)value));
+        foreach (var value in values)
+        {
+            maximum = Math.Max(maximum, Math.Abs((double)value));
+        }
+
         return maximum;
     }
 }

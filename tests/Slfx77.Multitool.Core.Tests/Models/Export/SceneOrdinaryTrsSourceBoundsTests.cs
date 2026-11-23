@@ -13,7 +13,10 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
     private static readonly HashSet<int> FirstNode = [0];
     private static readonly float[] KeyTimes = [1, 2];
     private static readonly float[] ExpectedBoundaries = [0, 1, 2, 3];
-    private static readonly float[] TranslationValues = [4096.125f, -8192.5f, -float.Epsilon, -2048.25f, 4096.75f, float.Epsilon];
+
+    private static readonly float[] TranslationValues =
+        [4096.125f, -8192.5f, -float.Epsilon, -2048.25f, 4096.75f, float.Epsilon];
+
     private static readonly float[] ScaleValues = [-1.25f, .75f, 1.5f, -.5f, 1.125f, .25f];
     private static readonly float[] EulerValues = [.25f, .75f];
     private static readonly float[] ConstantEulerValue = [.25f];
@@ -33,10 +36,16 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         var axis = Vector3.Normalize(new Vector3(1, -2, 3));
         var firstRotation = Quaternion.CreateFromAxisAngle(axis, .3f) * 1.000025f;
         var lastRotation = Quaternion.CreateFromAxisAngle(axis, weighted ? .3001f : 1.1f) * 1.000025f;
-        if (oppositeSign) lastRotation = -lastRotation;
+        if (oppositeSign)
+        {
+            lastRotation = -lastRotation;
+        }
+
         var rotation = new SceneTransformTrack(0, SceneTransformProperty.Rotation, KeyTimes,
-            [firstRotation.X, firstRotation.Y, firstRotation.Z, firstRotation.W,
-                lastRotation.X, lastRotation.Y, lastRotation.Z, lastRotation.W]);
+        [
+            firstRotation.X, firstRotation.Y, firstRotation.Z, firstRotation.W,
+            lastRotation.X, lastRotation.Y, lastRotation.Z, lastRotation.W
+        ]);
         var clip = new SceneAnimation("moving source", [], transformTracks:
         [
             new SceneTransformTrack(0, SceneTransformProperty.Translation, KeyTimes, TranslationValues),
@@ -114,8 +123,10 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
             state: SceneAnimationChannelState.Constant, staticValue: [23, -11, 5]);
         var clip = new SceneAnimation("same label", [], transformTracks: [firstTrack, secondTrack], durationSeconds: 3);
         var source = new ModelDocument("fixture", "ordinary identity", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same label", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
-                new SceneNode("same label", new SceneTrs(Vector3.One, Quaternion.Identity, Vector3.One))], [],
+            [
+                new SceneNode("same label", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
+                new SceneNode("same label", new SceneTrs(Vector3.One, Quaternion.Identity, Vector3.One))
+            ], [],
             animations: [clip]);
         var selected = new HashSet<int> { 1 };
         var bounds = SceneOrdinaryTrsSourceBounds.Prepare(source, clip, selected, 3, token);
@@ -129,7 +140,8 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => bounds.EncloseLocal(-1, 0, 3, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => bounds.EncloseLocal(2, 0, 3, token));
         var foreign = new SceneAnimation(clip.Name, [], transformTracks: clip.TransformTracks, durationSeconds: 3);
-        Assert.Throws<ArgumentException>(() => SceneOrdinaryTrsSourceBounds.Prepare(source, foreign, selected, 3, token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneOrdinaryTrsSourceBounds.Prepare(source, foreign, selected, 3, token));
     }
 
     /// <summary>Undriven and unselected source channels do not claim ordinary coverage or contribute key boundaries.</summary>
@@ -142,8 +154,10 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         var track = new SceneTransformTrack(1, SceneTransformProperty.Translation, KeyTimes, TranslationValues);
         var clip = new SceneAnimation("selected empty", [], transformTracks: [undriven, track], durationSeconds: 3);
         var source = new ModelDocument("fixture", "empty ordinary selection", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("undriven", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
-                new SceneNode("unselected", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
+            [
+                new SceneNode("undriven", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
+                new SceneNode("unselected", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+            ], [],
             animations: [clip]);
         var bounds = SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token);
 
@@ -154,7 +168,10 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         Assert.Throws<NotSupportedException>(() => bounds.EncloseLocal(1, 0, 3, token));
     }
 
-    /// <summary>Clocks, unsupported keyed interpolation, matrix-only rest and simultaneous matrix channels need separate policies.</summary>
+    /// <summary>
+    ///     Clocks, unsupported keyed interpolation, matrix-only rest and simultaneous matrix channels need separate
+    ///     policies.
+    /// </summary>
     /// <param name="policy">The unsupported source feature introduced into the fixture.</param>
     [Theory]
     [InlineData(0)]
@@ -171,13 +188,19 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, KeyTimes,
             policy == 2 ? new float[18] : TranslationValues,
             policy == 2 ? SceneInterpolation.CubicSpline : SceneInterpolation.Linear,
-            clock: policy == 1 ? clock : null);
+            policy == 1 ? clock : null);
         if (policy == 5)
+        {
             track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.BSpline,
                 spline: new SceneBSplineCurve(1, 3, 1, 2, TranslationValues));
+        }
+
         if (policy == 6)
+        {
             track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.Granny,
                 grannyCurve: new SceneGrannyCurve(1, 3, KeyTimes, TranslationValues));
+        }
+
         var matrix = new SceneMatrixTrack(0, KeyTimes, [Matrix4x4.Identity, Matrix4x4.Identity],
             SceneMatrixInterpolation.LinearClamped);
         var clip = new SceneAnimation("unsupported", [], transformTracks: [track], durationSeconds: 3,
@@ -185,7 +208,8 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         var node = policy == 3 ? new SceneNode("matrix-only rest", Matrix4x4.Identity) : null;
         var source = Document(clip, node);
 
-        Assert.Throws<NotSupportedException>(() => SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token));
     }
 
     /// <summary>A selected component group cannot omit a same-node Euler rotation, whether held or sampled from keys.</summary>
@@ -204,7 +228,8 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
             eulerRotationTracks: [new SceneEulerRotationTrack(0, SceneEulerOrder.Xyz, axis, axis, axis)]);
         var source = Document(clip);
 
-        Assert.Throws<NotSupportedException>(() => SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token));
     }
 
     /// <summary>Any same-node post-transform declaration needs its own source composition policy, including identity.</summary>
@@ -221,10 +246,14 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
             transformBases: [new SceneTransformBasis(0, postTransform)]);
         var source = Document(clip);
 
-        Assert.Throws<NotSupportedException>(() => SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token));
     }
 
-    /// <summary>Other original nodes may retain Euler and post-transform declarations without changing ordinary local coverage.</summary>
+    /// <summary>
+    ///     Other original nodes may retain Euler and post-transform declarations without changing ordinary local
+    ///     coverage.
+    /// </summary>
     [Fact]
     public void OtherNodeEulerAndBasisDeclarationsDoNotRejectSelectedOrdinaryChannels()
     {
@@ -235,8 +264,10 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
             transformBases: [new SceneTransformBasis(1, Matrix4x4.CreateTranslation(7, -3, 5))],
             eulerRotationTracks: [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, axis, axis, axis)]);
         var source = new ModelDocument("fixture", "separate source policies", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same label", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
-                new SceneNode("same label", new SceneTrs(Vector3.One, Quaternion.Identity, Vector3.One))], [],
+            [
+                new SceneNode("same label", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
+                new SceneNode("same label", new SceneTrs(Vector3.One, Quaternion.Identity, Vector3.One))
+            ], [],
             animations: [clip]);
         var bounds = SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 3, token);
 
@@ -254,11 +285,14 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, KeyTimes, TranslationValues);
         var clip = new SceneAnimation("extent", [], transformTracks: [track], durationSeconds: 3);
         var source = Document(clip);
-        Assert.Throws<NotSupportedException>(() => SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 1.5f, token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneOrdinaryTrsSourceBounds.Prepare(source, clip, FirstNode, 1.5f, token));
 
         var times = Enumerable.Range(0, 65_537).Select(static index => (float)index).ToArray();
-        var oversized = new SceneTransformTrack(0, SceneTransformProperty.Translation, times, new float[times.Length * 3]);
-        var oversizedClip = new SceneAnimation("oversized", [], transformTracks: [oversized], durationSeconds: times[^1]);
+        var oversized =
+            new SceneTransformTrack(0, SceneTransformProperty.Translation, times, new float[times.Length * 3]);
+        var oversizedClip =
+            new SceneAnimation("oversized", [], transformTracks: [oversized], durationSeconds: times[^1]);
         var oversizedSource = Document(oversizedClip);
         Assert.Throws<NotSupportedException>(() =>
             SceneOrdinaryTrsSourceBounds.Prepare(oversizedSource, oversizedClip, FirstNode, times[^1], token));
@@ -291,10 +325,12 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
     /// <param name="clip">The exact animation owner retained by the document.</param>
     /// <param name="node">An optional original node with the rest policy under test.</param>
     /// <returns>The immutable single-node source document.</returns>
-    private static ModelDocument Document(SceneAnimation clip, SceneNode? node = null) =>
-        new("fixture", "ordinary source bounds", [new SceneDefinition("scene", [0])],
+    private static ModelDocument Document(SceneAnimation clip, SceneNode? node = null)
+    {
+        return new ModelDocument("fixture", "ordinary source bounds", [new SceneDefinition("scene", [0])],
             [node ?? new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
             animations: [clip]);
+    }
 
     /// <summary>Checks independently sampled stored matrices across a closed interval, including its exact endpoints.</summary>
     /// <param name="evaluator">The actual original source evaluator.</param>
@@ -310,7 +346,7 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         var pose = evaluator.CreateWorkspace(0, token);
         for (var sample = 0; sample <= 64; sample++)
         {
-            var seconds = (float)((double)first + ((double)last - first) * sample / 64);
+            var seconds = (float)(first + ((double)last - first) * sample / 64);
             evaluator.EvaluateClip(pose, 0, seconds, token);
             var actual = pose.LocalMatrices.Span[node];
             for (var row = 0; row < 4; row++)
@@ -318,7 +354,7 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
                 for (var column = 0; column < 4; column++)
                 {
                     var component = enclosure.Components[row * 4 + column];
-                    Assert.InRange((double)actual[row, column], component.Low, component.High);
+                    Assert.InRange(actual[row, column], component.Low, component.High);
                 }
             }
         }
@@ -334,8 +370,8 @@ public sealed class SceneOrdinaryTrsSourceBoundsTests
         var expected = new Vector3(x, y, z);
         for (var axis = 0; axis < 3; axis++)
         {
-            Assert.Equal((double)expected[axis], bounds.Components[12 + axis].Low);
-            Assert.Equal((double)expected[axis], bounds.Components[12 + axis].High);
+            Assert.Equal(expected[axis], bounds.Components[12 + axis].Low);
+            Assert.Equal(expected[axis], bounds.Components[12 + axis].High);
         }
     }
 }

@@ -32,7 +32,10 @@ public sealed class ViewportClickEventArgs : EventArgs
     {
         ArgumentNullException.ThrowIfNull(camera);
         if (!ViewportCameraInputPolicy.IsInside(position.X, position.Y, viewportSize.Width, viewportSize.Height))
+        {
             throw new ArgumentOutOfRangeException(nameof(position));
+        }
+
         Position = position;
         ViewportSize = viewportSize;
         NormalizedPosition = new Vector2((float)(position.X / viewportSize.Width),

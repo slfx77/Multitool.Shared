@@ -74,7 +74,11 @@ public sealed class ModelGltfNormalOutputTests
     private static ModelDocument Fixture(bool includeBaseColor)
     {
         var layers = new List<SceneTextureLayer>();
-        if (includeBaseColor) layers.Add(Layer(SceneTextureLayerRole.BaseColor));
+        if (includeBaseColor)
+        {
+            layers.Add(Layer(SceneTextureLayerRole.BaseColor));
+        }
+
         layers.Add(Layer(SceneTextureLayerRole.Normal));
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
         var state = new SceneRenderState(new SceneBlendState(replace, replace, false),

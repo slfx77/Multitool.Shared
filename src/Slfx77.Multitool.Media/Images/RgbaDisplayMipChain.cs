@@ -325,7 +325,8 @@ public static class RgbaDisplayMipChain
     /// <param name="additionalBytes">The admitted payload, zero for a 1 x 1 base.</param>
     /// <param name="cancellationToken">Checked on every level, row and group of 128 texels.</param>
     /// <returns>The read-only chain.</returns>
-    private static ReadOnlyCollection<DecodedImage> CreateWeighted(DecodedImage source, bool srgb, CoverageTarget? coverage,
+    private static ReadOnlyCollection<DecodedImage> CreateWeighted(DecodedImage source, bool srgb,
+        CoverageTarget? coverage,
         long additionalBytes, CancellationToken cancellationToken)
     {
         var levels = new List<DecodedImage> { source };
@@ -594,7 +595,10 @@ public static class RgbaDisplayMipChain
         return colorLookup is null ? value / 255.0 : colorLookup[value];
     }
 
-    /// <summary>Encodes a filtered linear channel exactly as <see cref="RgbaMipChain" /> does: nearest byte, halves up, clamped.</summary>
+    /// <summary>
+    ///     Encodes a filtered linear channel exactly as <see cref="RgbaMipChain" /> does: nearest byte, halves up,
+    ///     clamped.
+    /// </summary>
     /// <param name="value">The finite normalized average.</param>
     /// <param name="srgb">Whether this RGB channel requires sRGB encoding.</param>
     /// <returns>The byte.</returns>

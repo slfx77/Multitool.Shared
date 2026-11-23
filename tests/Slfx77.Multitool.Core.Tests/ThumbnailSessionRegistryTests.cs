@@ -19,7 +19,9 @@ public sealed class ThumbnailSessionRegistryTests
             entered.TrySetResult();
             // Keep the detached source blocked despite its retirement token until cleanup releases it.
             if (!release.Wait(TimeSpan.FromSeconds(10), CancellationToken.None))
+            {
                 throw new TimeoutException("The retained source worker was not released.");
+            }
         });
         await using var current = CreateSession();
         var registry = new ThumbnailSessionRegistry<int>();
@@ -47,7 +49,10 @@ public sealed class ThumbnailSessionRegistryTests
         {
             release.Set();
             // Cancellation of the test does not release its ownership of the source drain.
-            if (retirement is not null) await retirement.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+            if (retirement is not null)
+            {
+                await retirement.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+            }
         }
 
         registry.CompleteRetirement(older);
@@ -87,7 +92,9 @@ public sealed class ThumbnailSessionRegistryTests
                 {
                     Assert.True(start.SignalAndWait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
                     for (var sample = 0; sample < 256; sample++)
+                    {
                         Assert.Equal(expected, registry.Statistics);
+                    }
                 }, TestContext.Current.CancellationToken);
                 var retire = Task.Run(() =>
                 {
@@ -105,7 +112,10 @@ public sealed class ThumbnailSessionRegistryTests
         }
         finally
         {
-            foreach (var source in sources) await source.DisposeAsync();
+            foreach (var source in sources)
+            {
+                await source.DisposeAsync();
+            }
         }
     }
 

@@ -61,6 +61,7 @@ public sealed class ExactPcm16WaveExporterTests
         {
             samples[index] = unchecked((short)(index * 257));
         }
+
         using var output = new ForwardOnlyOutput();
 
         WaveExporter.WritePcm16(output, 22_050, 1, samples);
@@ -74,6 +75,7 @@ public sealed class ExactPcm16WaveExporterTests
         {
             Assert.Equal(samples[index], BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(44 + index * 2)));
         }
+
         output.WriteByte(0xA5);
         Assert.Equal((byte)0xA5, output.ToArray()[^1]);
     }
@@ -131,7 +133,7 @@ public sealed class ExactPcm16WaveExporterTests
     {
         using var output = new ForwardOnlyOutput();
         Assert.Equal("destination", Assert.Throws<ArgumentNullException>(() =>
-            WaveExporter.WritePcm16((Stream)null!, 0, 0, [])).ParamName);
+            WaveExporter.WritePcm16(null!, 0, 0, [])).ParamName);
         Assert.Equal("sampleRate", Assert.Throws<ArgumentOutOfRangeException>(() =>
             WaveExporter.WritePcm16(output, 0, 0, [])).ParamName);
         var channels = Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -197,7 +199,10 @@ public sealed class ExactPcm16WaveExporterTests
 
         /// <summary>Copies accepted bytes for assertions without exposing stream positioning.</summary>
         /// <returns>The bytes accepted before any injected output failure.</returns>
-        internal byte[] ToArray() => _bytes.ToArray();
+        internal byte[] ToArray()
+        {
+            return _bytes.ToArray();
+        }
 
         /// <summary>Records the leave-open writer's flush without retiring the underlying destination.</summary>
         public override void Flush()
@@ -210,7 +215,10 @@ public sealed class ExactPcm16WaveExporterTests
         /// <param name="buffer">The caller's output bytes.</param>
         /// <param name="offset">The start of the requested byte range.</param>
         /// <param name="count">The requested byte count.</param>
-        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            Write(buffer.AsSpan(offset, count));
+        }
 
         /// <summary>Accepts a forward write or raises the original configured error before changing the output.</summary>
         /// <param name="buffer">The bytes requested by the production writer.</param>
@@ -222,6 +230,7 @@ public sealed class ExactPcm16WaveExporterTests
             {
                 throw WriteFailure ?? new IOException("Configured output boundary exceeded.");
             }
+
             _bytes.Write(buffer);
         }
 
@@ -230,17 +239,26 @@ public sealed class ExactPcm16WaveExporterTests
         /// <param name="offset">Unused buffer offset.</param>
         /// <param name="count">Unused byte count.</param>
         /// <returns>No result because reads are unsupported.</returns>
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
 
         /// <summary>Rejects seeking, including attempts to patch RIFF lengths after writing samples.</summary>
         /// <param name="offset">Unused seek offset.</param>
         /// <param name="origin">Unused seek origin.</param>
         /// <returns>No result because seeking is unsupported.</returns>
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
 
         /// <summary>Rejects attempts to resize the caller's output.</summary>
         /// <param name="value">Unused requested length.</param>
-        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
 
         /// <summary>Retires managed capture storage only when the test owner explicitly disposes this stream.</summary>
         /// <param name="disposing">Whether owned managed storage should be released.</param>
@@ -251,6 +269,7 @@ public sealed class ExactPcm16WaveExporterTests
                 _disposed = true;
                 _bytes.Dispose();
             }
+
             base.Dispose(disposing);
         }
     }

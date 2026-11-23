@@ -30,13 +30,19 @@ public static class FfmpegVideoProbe
                      "-v", "error", "-select_streams", "v:0", "-show_entries",
                      "stream=index,width,height,duration:format=duration", "-of", "json", input.Path
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var result = await MediaProcessRunner.RunAsync(start,
                 new MediaProcessOptions(MaximumJsonBytes, diagnosticName: "Video probe"), cancellationToken)
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (result.ExitCode != 0)
+        {
             throw new InvalidDataException($"Video probe exited with code {result.ExitCode}. {result.StandardError}");
+        }
+
         return Parse(result.StandardOutput, cancellationToken);
     }
 
@@ -50,30 +56,49 @@ public static class FfmpegVideoProbe
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (utf8.IsEmpty || utf8.Length > MaximumJsonBytes)
+        {
             throw new InvalidDataException("Video probe JSON is empty or exceeds its byte limit.");
+        }
+
         try
         {
             using var document = JsonDocument.Parse(utf8, new JsonDocumentOptions { MaxDepth = 8 });
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !Property(root, "streams", out var streams) ||
                 streams.ValueKind != JsonValueKind.Array || streams.GetArrayLength() > 1)
+            {
                 throw new InvalidDataException("Video probe must identify one selected-video array.");
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
-            if (streams.GetArrayLength() == 0) return null;
+            if (streams.GetArrayLength() == 0)
+            {
+                return null;
+            }
+
             var stream = streams[0];
             if (stream.ValueKind != JsonValueKind.Object)
+            {
                 throw new InvalidDataException("Video probe stream metadata must be an object.");
+            }
+
             var index = Integer(stream, "index");
             var width = Integer(stream, "width");
             var height = Integer(stream, "height");
             if (index < 0 || width <= 0 || height <= 0 || (long)width * height > VideoPoster.MaximumSourcePixels)
+            {
                 throw new InvalidDataException(
                     "Video probe stream identity or dimensions exceed the admitted profile.");
+            }
+
             var duration = Duration(stream);
             if (Property(root, "format", out var format))
             {
                 if (format.ValueKind != JsonValueKind.Object)
+                {
                     throw new InvalidDataException("Video probe container metadata must be an object.");
+                }
+
                 var containerDuration = Duration(format);
                 duration ??= containerDuration;
             }
@@ -97,7 +122,10 @@ public static class FfmpegVideoProbe
     {
         if (!Property(element, name, out var value) || value.ValueKind != JsonValueKind.Number ||
             !value.TryGetInt32(out var number))
+        {
             throw new InvalidDataException("Video probe omitted a valid " + name + ".");
+        }
+
         return number;
     }
 
@@ -107,12 +135,23 @@ public static class FfmpegVideoProbe
     /// <exception cref="InvalidDataException">A supplied duration is invalid, negative or outside TimeSpan bounds.</exception>
     private static TimeSpan? Duration(JsonElement element)
     {
-        if (!Property(element, "duration", out var value) || value.ValueKind == JsonValueKind.Null) return null;
+        if (!Property(element, "duration", out var value) || value.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
         var text = value.ValueKind == JsonValueKind.String ? value.GetString() :
             value.ValueKind == JsonValueKind.Number ? value.GetRawText() : null;
-        if (text == "N/A") return null;
+        if (text == "N/A")
+        {
+            return null;
+        }
+
         if (text is null || text.Length == 0 || text.Length > 64)
+        {
             throw new InvalidDataException("Video probe duration is invalid or outside the supported range.");
+        }
+
         return TimeSpan.FromTicks(DurationTicks(text));
     }
 
@@ -127,7 +166,11 @@ public static class FfmpegVideoProbe
         var fractionalDigits = 0;
         var position = 0;
         var negative = text[0] == '-';
-        if (text[0] is '+' or '-') position++;
+        if (text[0] is '+' or '-')
+        {
+            position++;
+        }
+
         var point = false;
         while (position < text.Length && text[position] is not 'e' and not 'E')
         {
@@ -139,47 +182,91 @@ public static class FfmpegVideoProbe
             }
 
             if (character is < '0' or > '9')
+            {
                 throw new InvalidDataException("Video probe duration contains invalid decimal syntax.");
+            }
+
             digits[digitCount++] = character;
-            if (point) fractionalDigits++;
+            if (point)
+            {
+                fractionalDigits++;
+            }
         }
 
-        if (digitCount == 0) throw new InvalidDataException("Video probe duration has no decimal digits.");
+        if (digitCount == 0)
+        {
+            throw new InvalidDataException("Video probe duration has no decimal digits.");
+        }
+
         var exponent = 0;
         if (position < text.Length)
         {
             position++;
             var exponentNegative = position < text.Length && text[position] == '-';
-            if (position < text.Length && text[position] is '+' or '-') position++;
+            if (position < text.Length && text[position] is '+' or '-')
+            {
+                position++;
+            }
+
             var firstExponentDigit = position;
             while (position < text.Length)
             {
                 var character = text[position++];
                 if (character is < '0' or > '9')
+                {
                     throw new InvalidDataException("Video probe duration contains an invalid exponent.");
+                }
+
                 // A 64-digit mantissa cannot offset an exponent magnitude of 1000.
                 exponent = Math.Min(1000, exponent * 10 + character - '0');
             }
 
             if (position == firstExponentDigit)
+            {
                 throw new InvalidDataException("Video probe duration has no exponent digits.");
-            if (exponentNegative) exponent = -exponent;
+            }
+
+            if (exponentNegative)
+            {
+                exponent = -exponent;
+            }
         }
 
         var mantissa = BigInteger.Parse(digits[..digitCount], NumberStyles.None, CultureInfo.InvariantCulture);
         if (negative && mantissa != BigInteger.Zero)
+        {
             throw new InvalidDataException("Video probe duration cannot be negative.");
-        if (mantissa == BigInteger.Zero) return 0;
+        }
+
+        if (mantissa == BigInteger.Zero)
+        {
+            return 0;
+        }
+
         var significantStart = 0;
-        while (digits[significantStart] == '0') significantStart++;
+        while (digits[significantStart] == '0')
+        {
+            significantStart++;
+        }
+
         var power = exponent - fractionalDigits + 7;
         var resultDigits = digitCount - significantStart + power;
-        if (resultDigits <= 0) return 0;
+        if (resultDigits <= 0)
+        {
+            return 0;
+        }
+
         if (resultDigits > 19)
+        {
             throw new InvalidDataException("Video probe duration exceeds the supported tick range.");
+        }
+
         var ticks = power >= 0 ? mantissa * BigInteger.Pow(10, power) : mantissa / BigInteger.Pow(10, -power);
         if (ticks > long.MaxValue)
+        {
             throw new InvalidDataException("Video probe duration exceeds the supported tick range.");
+        }
+
         return (long)ticks;
     }
 
@@ -195,8 +282,16 @@ public static class FfmpegVideoProbe
         var found = false;
         foreach (var property in element.EnumerateObject())
         {
-            if (!property.NameEquals(name)) continue;
-            if (found) throw new InvalidDataException("Video probe contains a duplicate " + name + ".");
+            if (!property.NameEquals(name))
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                throw new InvalidDataException("Video probe contains a duplicate " + name + ".");
+            }
+
             found = true;
             value = property.Value;
         }
@@ -212,7 +307,10 @@ public static class FfmpegVideoProbe
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
         if (!Path.IsPathFullyQualified(executablePath))
+        {
             throw new ArgumentException("A media executable path must be fully qualified.", nameof(executablePath));
+        }
+
         return new ProcessStartInfo(executablePath)
         {
             UseShellExecute = false,

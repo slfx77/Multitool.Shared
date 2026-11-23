@@ -62,11 +62,11 @@ internal sealed class NativeSceneOverlayStage : Panel
     private Size _available;
     private Size _basis;
     private string? _helpKey;
-    private string? _presenterHelpKey;
     private LocalizationController? _helpOwner;
     private LocalizationController? _localization;
     private bool _mapMode;
     private bool _presentationActive = true;
+    private string? _presenterHelpKey;
     private bool _retired;
     private SceneOverlayVisibility _visibility = SceneOverlayVisibility.Default;
 
@@ -113,11 +113,15 @@ internal sealed class NativeSceneOverlayStage : Panel
 
         Children.Add(StatisticsStrip);
         Children.Add(view);
-        if (map is not null) Children.Add(map);
+        if (map is not null)
+        {
+            Children.Add(map);
+        }
+
         Children.Add(ControlsHelpStrip);
         ControlsHelpText.RegisterPropertyChangedCallback(TextBlock.TextProperty, OnHelpTextChanged);
         view.RegisterPropertyChangedCallback(ContentControl.ContentProperty, OnViewContentChanged);
-        view.RegisterPropertyChangedCallback(UIElement.VisibilityProperty, OnViewVisibilityChanged);
+        view.RegisterPropertyChangedCallback(VisibilityProperty, OnViewVisibilityChanged);
         view.StateChanged += OnViewStateChanged;
         ApplyState();
     }
@@ -179,8 +183,14 @@ internal sealed class NativeSceneOverlayStage : Panel
     internal static void Display(LocalizationController? localization, DependencyObject target,
         DependencyProperty property, string key)
     {
-        if (localization is null) target.SetValue(property, Strings(null).GetString(key));
-        else localization.Bind(target, property, _ => Strings(localization).GetString(key));
+        if (localization is null)
+        {
+            target.SetValue(property, Strings(null).GetString(key));
+        }
+        else
+        {
+            localization.Bind(target, property, _ => Strings(localization).GetString(key));
+        }
     }
 
     /// <summary>Binds the overlays' captions to the window's language owner, as the presenter does for its controls.</summary>
@@ -238,7 +248,10 @@ internal sealed class NativeSceneOverlayStage : Panel
     internal void SetMapMode(bool mapMode)
     {
         if (mapMode && _map is null)
+        {
             throw new InvalidOperationException("This native-only overlay stage has no map.");
+        }
+
         if (_mapMode == mapMode)
         {
             return;
@@ -253,8 +266,16 @@ internal sealed class NativeSceneOverlayStage : Panel
     /// <param name="resourceKey">A shared catalog key, or null to restore the automatic model-preview help.</param>
     internal void SetControlsHelp(string? resourceKey)
     {
-        if (resourceKey is not null) ArgumentException.ThrowIfNullOrWhiteSpace(resourceKey);
-        if (string.Equals(_presenterHelpKey, resourceKey, StringComparison.Ordinal)) return;
+        if (resourceKey is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(resourceKey);
+        }
+
+        if (string.Equals(_presenterHelpKey, resourceKey, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         _presenterHelpKey = resourceKey;
         ApplyState();
     }
@@ -263,9 +284,17 @@ internal sealed class NativeSceneOverlayStage : Panel
     /// <param name="active">Whether the exact current source is actively presented.</param>
     internal void SetPresentationActive(bool active)
     {
-        if (_presentationActive == active) return;
+        if (_presentationActive == active)
+        {
+            return;
+        }
+
         _presentationActive = active;
-        if (!active) OptionsButton.Flyout?.Hide();
+        if (!active)
+        {
+            OptionsButton.Flyout?.Hide();
+        }
+
         ApplyState();
     }
 

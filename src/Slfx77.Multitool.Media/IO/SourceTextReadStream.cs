@@ -1,25 +1,32 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Security.Cryptography;
 
 namespace Slfx77.Multitool.Media.IO;
 
 /// <summary>Hashes raw text bytes while a standard reader performs encoding detection and decoding.</summary>
-/// <remarks>The source is borrowed. Disposal releases only the hash and never publishes a transcript entry.
-/// Reads are serialized, bounded to 64 KiB and coalesced across short fragments so BOM detection sees the
-/// same initial bytes as the previous in-memory input. No payload-sized storage or source seeks are required.</remarks>
+/// <remarks>
+///     The source is borrowed. Disposal releases only the hash and never publishes a transcript entry.
+///     Reads are serialized, bounded to 64 KiB and coalesced across short fragments so BOM detection sees the
+///     same initial bytes as the previous in-memory input. No payload-sized storage or source seeks are required.
+/// </remarks>
 /// <param name="source">Readable borrowed input, serialized by the caller.</param>
 /// <param name="fingerprint">Optional borrowed cancellation owner; publication occurs outside this wrapper.</param>
 /// <param name="length">Optional captured remaining extent; null means consume through actual EOF.</param>
 /// <param name="maximumBytes">Optional encoded byte budget; an unknown extent requires an EOF probe at this limit.</param>
 /// <param name="cancellationToken">Optional operation cancellation in addition to the transcript lifetime.</param>
-internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint? fingerprint, long? length,
-    int? maximumBytes = null, CancellationToken cancellationToken = default) : Stream
+internal sealed class SourceTextReadStream(
+    Stream source,
+    SourceReadFingerprint? fingerprint,
+    long? length,
+    int? maximumBytes = null,
+    CancellationToken cancellationToken = default) : Stream
 {
     private const int MaximumReadBytes = 64 * 1024;
     private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-    private bool _disposed;
     private bool _atEnd;
     private bool _completed;
+    private bool _disposed;
 
     /// <summary>Gets the complete raw byte count, including BOM and malformed encoding sequences.</summary>
     internal long BytesRead { get; private set; }
@@ -64,14 +71,22 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint?
     public override int Read(Span<byte> buffer)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_completed) throw new InvalidOperationException("The text input hash has already been completed.");
+        if (_completed)
+        {
+            throw new InvalidOperationException("The text input hash has already been completed.");
+        }
+
         CheckCancellation();
         var count = Math.Min(buffer.Length, MaximumReadBytes);
         if (count > 0 && length is { } extent)
         {
             count = (int)Math.Min(count, extent - BytesRead);
-            if (count == 0) _atEnd = true;
+            if (count == 0)
+            {
+                _atEnd = true;
+            }
         }
+
         if (count > 0 && maximumBytes is { } limit)
         {
             count = (int)Math.Min(count, limit - BytesRead);
@@ -80,10 +95,15 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint?
                 Span<byte> extra = stackalloc byte[1];
                 var read = source.Read(extra);
                 CheckCancellation();
-                if (read != 0) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+                if (read != 0)
+                {
+                    throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+                }
+
                 _atEnd = true;
             }
         }
+
         var total = 0;
         while (total < count && !_atEnd)
         {
@@ -92,14 +112,20 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint?
             CheckCancellation();
             if (read == 0)
             {
-                if (length is not null) throw new EndOfStreamException("The encoded text file was truncated while reading.");
+                if (length is not null)
+                {
+                    throw new EndOfStreamException("The encoded text file was truncated while reading.");
+                }
+
                 _atEnd = true;
                 break;
             }
+
             _hash.AppendData(buffer.Slice(total, read));
             BytesRead = checked(BytesRead + read);
             total += read;
         }
+
         return total;
     }
 
@@ -110,7 +136,11 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint?
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         CheckCancellation();
-        if (!_atEnd || _completed) throw new InvalidOperationException("The text input has not completed one full read.");
+        if (!_atEnd || _completed)
+        {
+            throw new InvalidOperationException("The text input has not completed one full read.");
+        }
+
         _hash.GetHashAndReset(destination);
         _completed = true;
     }
@@ -123,23 +153,34 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint?
     }
 
     /// <summary>Performs no work because this read-only stream buffers no writes.</summary>
-    public override void Flush() { }
+    public override void Flush()
+    {
+    }
 
     /// <summary>Rejects seeking without touching the borrowed input.</summary>
     /// <param name="offset">Unsupported displacement.</param>
     /// <param name="origin">Unsupported origin.</param>
     /// <returns>No value because seeking is unsupported.</returns>
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects changes to the borrowed input's length.</summary>
     /// <param name="value">Unsupported extent.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects writes without modifying the borrowed input.</summary>
     /// <param name="buffer">Unsupported source bytes.</param>
     /// <param name="offset">Unsupported source offset.</param>
     /// <param name="count">Unsupported source count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Releases only this wrapper's hash; the caller retains ownership of the source and transcript.</summary>
     /// <param name="disposing">True for explicit managed retirement.</param>
@@ -150,6 +191,7 @@ internal sealed class SourceTextReadStream(Stream source, SourceReadFingerprint?
             _disposed = true;
             _hash.Dispose();
         }
+
         base.Dispose(disposing);
     }
 }

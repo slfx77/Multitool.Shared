@@ -79,7 +79,10 @@ public static class SceneBSplineComponentConversion
         SceneBSplineTimeline.RequireDomain(curve);
         var count = checked(curve.ControlPointCount - curve.Degree + 1);
         if (count < 2 || count > MaximumKeys)
+        {
             throw new NotSupportedException("Numeric spline conversion exceeds the supported key-count domain.");
+        }
+
         return count;
     }
 
@@ -108,17 +111,30 @@ public static class SceneBSplineComponentConversion
             var start = SceneBSplineTimeline.Time(curve, span, spans);
             var end = SceneBSplineTimeline.Time(curve, span + 1, spans);
             if (!float.IsFinite(start) || !float.IsFinite(end) || end <= start)
+            {
                 throw new NotSupportedException(
                     "Spline knots collapse or overflow in Float32 seconds; no keys are deduplicated.");
+            }
+
             if (curve.Degree == 0 && (!SceneBSplineTimeline.IsExact(curve, start, span, spans) ||
                                       !SceneBSplineTimeline.IsExact(curve, end, span + 1, spans)))
+            {
                 throw new NotSupportedException(
                     "A discontinuous spline knot is not exactly representable in Float32 seconds.");
+            }
+
             maximumTimeError = Math.Max(maximumTimeError, Math.Max(SceneBSplineTimeline.ErrorBound(curve, span, spans),
                 SceneBSplineTimeline.ErrorBound(curve, span + 1, spans)));
             SceneBSplineSegments.GetCubicBezierSpan(curve, span, points, errors, cancellationToken);
-            if (span + 1 < spans) SceneBSplineSegments.GetCubicBezierSpan(curve, span + 1, next, cancellationToken);
-            else points.CopyTo(next);
+            if (span + 1 < spans)
+            {
+                SceneBSplineSegments.GetCubicBezierSpan(curve, span + 1, next, cancellationToken);
+            }
+            else
+            {
+                points.CopyTo(next);
+            }
+
             var interval = (double)end - start;
             var lastOffset = span + 1 < spans ? 0 : width * 3;
             pointErrors.Clear();
@@ -142,7 +158,11 @@ public static class SceneBSplineComponentConversion
                     }
                 }
 
-                if (curve.Degree == 0) continue;
+                if (curve.Degree == 0)
+                {
+                    continue;
+                }
+
                 var firstError = AddError(first, points[component], errors[component]);
                 var lastError = AddError(last, points[3 * width + component], errors[3 * width + component]);
                 var oneError = cubic
@@ -221,9 +241,15 @@ public static class SceneBSplineComponentConversion
     private static double Norm(ReadOnlySpan<double> components)
     {
         var scale = 0d;
-        foreach (var component in components) scale = Math.Max(scale, component);
+        foreach (var component in components)
+        {
+            scale = Math.Max(scale, component);
+        }
 #pragma warning disable S1244 // Component errors are nonnegative; only exact zero permits omitting the scaled norm.
-        if (scale == 0) return 0;
+        if (scale == 0)
+        {
+            return 0;
+        }
 #pragma warning restore S1244
         var squared = 0d;
         foreach (var component in components)
@@ -271,7 +297,10 @@ public static class SceneBSplineComponentConversion
     {
         var result = (float)value;
         if (!float.IsFinite(result))
+        {
             throw new NotSupportedException("A spline value cannot be represented as a finite Float32 key.");
+        }
+
         return result;
     }
 
@@ -282,7 +311,9 @@ public static class SceneBSplineComponentConversion
         var result = Number(value);
 #pragma warning disable S1244 // These are exact representational-zero predicates, not approximate equality comparisons.
         if (value != 0 && result == 0)
+        {
             throw new NotSupportedException("A spline derivative underflows Float32 seconds.");
+        }
 #pragma warning restore S1244
         return result;
     }

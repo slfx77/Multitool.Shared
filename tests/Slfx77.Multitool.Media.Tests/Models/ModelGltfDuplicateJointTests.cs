@@ -43,7 +43,11 @@ public sealed class ModelGltfDuplicateJointTests
         Assert.True(plan.IsSupported, plan.Limitation);
         Assert.Equal(plan.Fidelity, result.Fidelity);
         double sum = 0;
-        foreach (var weight in Weights) sum += weight;
+        foreach (var weight in Weights)
+        {
+            sum += weight;
+        }
+
         var mergedSlot = (double)Weights[2] + Weights[3];
         Assert.Equal(mergedSlot, (float)mergedSlot);
         double[] normalized = [Weights[0] / sum, Weights[1] / sum, mergedSlot / sum, 0];
@@ -192,7 +196,9 @@ public sealed class ModelGltfDuplicateJointTests
             Assert.Equal(2d * float.Epsilon / float.MaxValue, rounding);
         }
         else
+        {
             Assert.False(canMerge);
+        }
     }
 
     /// <summary>
@@ -208,7 +214,7 @@ public sealed class ModelGltfDuplicateJointTests
 
         Assert.False(ModelGltfSignedLanes.Classify(duplicate, 0, []).Valid);
         Assert.True(ModelGltfSignedLanes.TryMergeDuplicateJoints(duplicate, 0, merged, out var rounding));
-        Assert.Equal(new double[] { Weights[0], Weights[1], (double)Weights[2] + Weights[3], 0 }, merged);
+        Assert.Equal(new[] { Weights[0], Weights[1], (double)Weights[2] + Weights[3], 0 }, merged);
         var sum = Weights.Sum(weight => (double)weight);
         double[] normalized = [Weights[0] / sum, Weights[1] / sum, ((double)Weights[2] + Weights[3]) / sum, 0];
         Assert.Equal(normalized.Max(value => Math.Abs((float)value - value)), rounding);
@@ -253,7 +259,10 @@ public sealed class ModelGltfDuplicateJointTests
             for (var slot = 0; slot < stride; slot++)
             {
                 var offset = vertex * stride + slot;
-                if (skin.Weights[offset] != 0) Assert.True(used.Add(skin.JointIndices[offset]));
+                if (skin.Weights[offset] != 0)
+                {
+                    Assert.True(used.Add(skin.JointIndices[offset]));
+                }
             }
         }
     }

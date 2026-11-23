@@ -16,7 +16,8 @@ public sealed class ReplayAudioSourceTests
     {
         var token = TestContext.Current.CancellationToken;
         var cursor = new ReplayAudioTestSource();
-        await using var replay = await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
+        await using var replay =
+            await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
         var buffer = new float[20006];
         var actual = new List<float>();
         int count;
@@ -25,7 +26,9 @@ public sealed class ReplayAudioSourceTests
             Assert.InRange(count, 2, ReplayAudioSource.MaximumReadFrames * 2);
             actual.AddRange(buffer.Take(count));
         }
-        Assert.Equal(Enumerable.Range(0, 20006).Select(index => ReplayAudioTestSource.Sample(index / 2, index % 2)), actual);
+
+        Assert.Equal(Enumerable.Range(0, 20006).Select(index => ReplayAudioTestSource.Sample(index / 2, index % 2)),
+            actual);
         Assert.Equal(10003, replay.FramePosition);
         Assert.Equal(ExpectedReadRequests, cursor.ReadRequests);
         Assert.Equal(DecodedMediaSeekKind.Replay, replay.SeekKind);
@@ -53,6 +56,7 @@ public sealed class ReplayAudioSourceTests
             Assert.Equal(ReplayAudioTestSource.Sample(target, 0), samples[0]);
             Assert.Equal(ReplayAudioTestSource.Sample(target, 1), samples[1]);
         }
+
         Assert.Equal(9000, await replay.SeekAsync(9000, token));
         Assert.Equal(0, await replay.ReadAsync(samples, token));
         Assert.All(cursors.SelectMany(cursor => cursor.ReadRequests), frames => Assert.InRange(frames, 1, 4096));
@@ -73,7 +77,9 @@ public sealed class ReplayAudioSourceTests
             ValueTask.FromResult<IAudioSource>(opens++ == 0 ? original : candidate), token);
         var samples = new float[4];
         await replay.ReadAsync(samples, token);
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => replay.SeekAsync(9000, cancellation.Token).AsTask());
+        var failure =
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                replay.SeekAsync(9000, cancellation.Token).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(2, replay.FramePosition);
         Assert.True(candidate.IsDisposed);
@@ -108,7 +114,8 @@ public sealed class ReplayAudioSourceTests
     {
         var token = TestContext.Current.CancellationToken;
         var cursor = new ReplayAudioTestSource(12);
-        await using var replay = await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
+        await using var replay =
+            await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
         await replay.ReadAsync(new float[2], token);
         await Assert.ThrowsAsync<InvalidDataException>(() => replay.SeekAsync(5, token).AsTask());
         Assert.Equal(0, cursor.DisposalAttempts);
@@ -124,7 +131,8 @@ public sealed class ReplayAudioSourceTests
     {
         var token = TestContext.Current.CancellationToken;
         var cursor = new ReplayAudioTestSource(3, actualFrames);
-        await using var replay = await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
+        await using var replay =
+            await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
         await Assert.ThrowsAsync<InvalidDataException>(async () =>
         {
             while (await replay.ReadAsync(new float[6], token) != 0)
@@ -144,7 +152,8 @@ public sealed class ReplayAudioSourceTests
     {
         var token = TestContext.Current.CancellationToken;
         var cursor = new ReplayAudioTestSource(12) { ReportedSampleCount = reportedCount };
-        await using var replay = await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
+        await using var replay =
+            await ReplayAudioSource.OpenAsync(_ => ValueTask.FromResult<IAudioSource>(cursor), token);
         await Assert.ThrowsAsync<InvalidDataException>(() => replay.ReadAsync(new float[4], token).AsTask());
         Assert.Equal(0, replay.FramePosition);
     }
@@ -198,7 +207,9 @@ public sealed class ReplayAudioSourceTests
         var opens = 0;
         await using var replay = await ReplayAudioSource.OpenAsync(_ =>
             ValueTask.FromResult<IAudioSource>(opens++ == 0 ? original : candidate), token);
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => replay.SeekAsync(9000, cancellation.Token).AsTask());
+        var failure =
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                replay.SeekAsync(9000, cancellation.Token).AsTask());
         Assert.Same(candidate.DisposalFailure, failure.Data[ReplayAudioSource.CleanupFailureDataKey]);
         Assert.False(candidate.IsDisposed);
         Assert.False(original.IsDisposed);
@@ -258,6 +269,7 @@ public sealed class ReplayAudioSourceTests
     {
         var token = TestContext.Current.CancellationToken;
         var cursors = new List<ReplayAudioTestSource>();
+
         // <summary>Creates and records a fresh twenty-frame cursor for the independent playback and analysis position assertions.</summary>
         // <param name="cancellationToken">Cancellation checked before allocating or recording a cursor.</param>
         // <returns>A new independently owned audio source for the replay wrapper to retire.</returns>
@@ -268,6 +280,7 @@ public sealed class ReplayAudioSourceTests
             cursors.Add(cursor);
             return ValueTask.FromResult<IAudioSource>(cursor);
         }
+
         await using var playback = await ReplayAudioSource.OpenAsync(Open, token);
         await using var analysis = await ReplayAudioSource.OpenAsync(Open, token);
         await playback.ReadAsync(new float[6], token);

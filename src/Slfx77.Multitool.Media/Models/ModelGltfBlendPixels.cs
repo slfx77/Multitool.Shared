@@ -31,15 +31,24 @@ internal static class ModelGltfBlendPixels
     {
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Enum.IsDefined(recipe)) throw new ArgumentOutOfRangeException(nameof(recipe));
+        if (!Enum.IsDefined(recipe))
+        {
+            throw new ArgumentOutOfRangeException(nameof(recipe));
+        }
+
         if (recipe == ModelGltfBlendPixelRecipe.OneMinusAlpha &&
             (!float.IsFinite(alphaFactor) || alphaFactor is < 0 or > 1))
+        {
             throw new ArgumentOutOfRangeException(nameof(alphaFactor));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         var required = RequiredWorkingBytes(source.Width, source.Height);
         if (required > maximumWorkingBytes)
+        {
             throw new InvalidDataException(
                 "Blend pixel preparation exceeds its working-byte budget before allocation.");
+        }
 
         var output = new byte[source.Pixels.Length];
         var input = source.Pixels.Span;
@@ -51,7 +60,11 @@ internal static class ModelGltfBlendPixels
             var row = y * stride;
             for (var x = 0; x < source.Width; x++)
             {
-                if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((x & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var offset = row + x * 4;
                 var alpha = input[offset + 3] / 255d;
                 for (var channel = 0; channel < 3; channel++)
@@ -76,7 +89,10 @@ internal static class ModelGltfBlendPixels
         cancellationToken.ThrowIfCancellationRequested();
         var png = PngExporter.Encode(new DecodedImage(source.Width, source.Height, output), cancellationToken);
         if (png.LongLength > MaximumPngBytes(source.Width, source.Height))
+        {
             throw new InvalidDataException("The derived blend PNG exceeds its admitted encoded-output bound.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfBlendPixelResult(png, maximumError, required);
     }
@@ -106,11 +122,17 @@ internal static class ModelGltfBlendPixels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         var pixels = (long)width * height;
         if (pixels > Array.MaxLength / 4)
+        {
             throw new NotSupportedException("Blend pixels exceed the managed RGBA array domain.");
+        }
+
         var rgba = pixels * 4;
         var png = checked(rgba + height + rgba / 128 + 1024 * 1024);
         if (png > Array.MaxLength)
+        {
             throw new NotSupportedException("The blend PNG bound exceeds the managed encoded array domain.");
+        }
+
         return png;
     }
 

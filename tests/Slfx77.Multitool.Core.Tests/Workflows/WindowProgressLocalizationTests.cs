@@ -249,6 +249,7 @@ public sealed class WindowProgressLocalizationTests
             {
                 return;
             }
+
             armed = false;
             language!.SetLanguage("fr-FR");
         });
@@ -276,6 +277,7 @@ public sealed class WindowProgressLocalizationTests
             {
                 return;
             }
+
             armed = false;
             scope!.SetLabel("Raw replacement {0}");
         });
@@ -307,6 +309,7 @@ public sealed class WindowProgressLocalizationTests
             {
                 return;
             }
+
             armed = false;
             if (retireController)
             {

@@ -18,11 +18,13 @@ public sealed class SceneSelectionFramingTests
     {
         var token = TestContext.Current.CancellationToken;
         var transform = Matrix4x4.CreateScale(2, 3, .5f) * Matrix4x4.CreateRotationZ(.6f) *
-            Matrix4x4.CreateTranslation(5, 6, 7);
+                        Matrix4x4.CreateTranslation(5, 6, 7);
         var document = new ModelDocument("fixture", "duplicates", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(-500, 0, 0), meshIndex: 0),
-                new SceneNode("same", transform, [2], meshIndex: 0),
-                new SceneNode("same", Matrix4x4.CreateTranslation(500, 0, 0), meshIndex: 0)],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(-500, 0, 0), meshIndex: 0),
+                new SceneNode("same", transform, [2], 0),
+                new SceneNode("same", Matrix4x4.CreateTranslation(500, 0, 0), meshIndex: 0)
+            ],
             [new SceneMesh("shared", [Triangle(-1), Triangle(1)])]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -79,12 +81,14 @@ public sealed class SceneSelectionFramingTests
     {
         var token = TestContext.Current.CancellationToken;
         var document = new ModelDocument("fixture", "frames", [new SceneDefinition("scene", [0, 1, 2, 3])],
-            [new SceneNode("first", Matrix4x4.Identity, meshIndex: 0,
+            [
+                new SceneNode("first", Matrix4x4.Identity, meshIndex: 0,
                     presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("frames", 0, 2, 2))),
                 new SceneNode("second", Matrix4x4.Identity, meshIndex: 0,
                     presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("frames", 1, 2, 2))),
                 new SceneNode("sky", Matrix4x4.Identity, meshIndex: 0, presentation: new SceneNodePresentation(true)),
-                new SceneNode("empty", Matrix4x4.Identity)],
+                new SceneNode("empty", Matrix4x4.Identity)
+            ],
             [new SceneMesh("mesh", [Triangle(0)])], animations: [new SceneAnimation("clock", [], durationSeconds: 2)]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -94,20 +98,27 @@ public sealed class SceneSelectionFramingTests
         presentation.Update(pose, camera.CreateFrame(1, 1), token);
         _ = SceneSelectionFraming.Frame(pose, 0, presentation, camera, 1, token);
         foreach (var node in new[] { 1, 2, 3 })
-            Assert.Throws<InvalidOperationException>(() => SceneSelectionFraming.Frame(pose, node, presentation, camera, 1, token));
+        {
+            Assert.Throws<InvalidOperationException>(() =>
+                SceneSelectionFraming.Frame(pose, node, presentation, camera, 1, token));
+        }
+
         Assert.Throws<InvalidOperationException>(() => SceneSelectionFraming.Frame(pose, 0, null, camera, 1, token));
 
         evaluator.EvaluateClip(pose, 0, 1.5f, token);
-        Assert.Throws<InvalidOperationException>(() => SceneSelectionFraming.Frame(pose, 1, presentation, camera, 1, token));
+        Assert.Throws<InvalidOperationException>(() =>
+            SceneSelectionFraming.Frame(pose, 1, presentation, camera, 1, token));
         presentation.Update(pose, camera.CreateFrame(1, 1), token);
         _ = SceneSelectionFraming.Frame(pose, 1, presentation, camera, 1, token);
-        Assert.Throws<InvalidOperationException>(() => SceneSelectionFraming.Frame(pose, 0, presentation, camera, 1, token));
+        Assert.Throws<InvalidOperationException>(() =>
+            SceneSelectionFraming.Frame(pose, 0, presentation, camera, 1, token));
 
         var foreignPose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(foreignPose, 0, 1.5f, token);
         var foreignPresentation = new ScenePresentationWorkspace(document, 0, token);
         foreignPresentation.Update(foreignPose, camera.CreateFrame(1, 1), token);
-        Assert.Throws<InvalidOperationException>(() => SceneSelectionFraming.Frame(pose, 1, foreignPresentation, camera, 1, token));
+        Assert.Throws<InvalidOperationException>(() =>
+            SceneSelectionFraming.Frame(pose, 1, foreignPresentation, camera, 1, token));
         var version = pose.Version;
         using var canceled = new CancellationTokenSource();
         await canceled.CancelAsync();
@@ -123,12 +134,17 @@ public sealed class SceneSelectionFramingTests
     public void CameraDependentPlacementUsesTheCurrentPresentation()
     {
         var token = TestContext.Current.CancellationToken;
-        SceneVertex[] vertices = [new(new Vector3(3, -1, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+        SceneVertex[] vertices =
+        [
+            new(new Vector3(3, -1, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(new Vector3(5, -1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(new Vector3(4, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)];
+            new(new Vector3(4, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
         var document = new ModelDocument("fixture", "billboard", [new SceneDefinition("scene", [0])],
-            [new SceneNode("selected", Matrix4x4.Identity, meshIndex: 0,
-                presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))],
+            [
+                new SceneNode("selected", Matrix4x4.Identity, meshIndex: 0,
+                    presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))
+            ],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2])])]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -151,19 +167,27 @@ public sealed class SceneSelectionFramingTests
     /// <param name="z">The authored depth of all three referenced vertices.</param>
     /// <param name="morphs">Optional four-vertex targets, including the unused vertex.</param>
     /// <returns>A retained primitive whose indexed geometry excludes the distant vertex.</returns>
-    private static ScenePrimitive Triangle(float z, SceneMorphTarget[]? morphs = null) => new("triangle",
-        [new(new Vector3(-1, -1, z), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(new Vector3(1, -1, z), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(new Vector3(0, 1, z), Vector3.UnitZ, Vector4.One, Vector2.UnitY),
-            new(new Vector3(10000), Vector3.UnitZ, Vector4.One, Vector2.Zero)],
-        [0, 1, 2], morphTargets: morphs);
+    private static ScenePrimitive Triangle(float z, SceneMorphTarget[]? morphs = null)
+    {
+        return new ScenePrimitive("triangle",
+            [
+                new SceneVertex(new Vector3(-1, -1, z), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(new Vector3(1, -1, z), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(new Vector3(0, 1, z), Vector3.UnitZ, Vector4.One, Vector2.UnitY),
+                new SceneVertex(new Vector3(10000), Vector3.UnitZ, Vector4.One, Vector2.Zero)
+            ],
+            [0, 1, 2], morphTargets: morphs);
+    }
 
     /// <summary>Creates the existing bounded camera contract without a native view or second owner.</summary>
     /// <param name="perspective">Whether to retain a perspective or orthographic lens.</param>
     /// <returns>A camera looking toward the origin with explicit shared navigation limits.</returns>
-    private static CameraNavigationState Camera(bool perspective) => new(new Vector3(0, 0, 20), Vector3.Zero,
-        Vector3.UnitY, perspective ? CameraLens.Perspective(1, .1f, 1000) : CameraLens.Orthographic(10, .1f, 1000),
-        new CameraNavigationLimits(.01, 10000, .01f, 10000));
+    private static CameraNavigationState Camera(bool perspective)
+    {
+        return new CameraNavigationState(new Vector3(0, 0, 20), Vector3.Zero,
+            Vector3.UnitY, perspective ? CameraLens.Perspective(1, .1f, 1000) : CameraLens.Orthographic(10, .1f, 1000),
+            new CameraNavigationLimits(.01, 10000, .01f, 10000));
+    }
 
     /// <summary>Projects every referenced selected vertex through the actual returned rendering camera.</summary>
     /// <param name="pose">The fixture's complete rigid pose, unchanged by framing.</param>
@@ -178,7 +202,11 @@ public sealed class SceneSelectionFramingTests
         for (var index = 0; index < pose.Instances.Count; index++)
         {
             var instance = pose.Instances[index];
-            if (instance.NodeIndex != node) continue;
+            if (instance.NodeIndex != node)
+            {
+                continue;
+            }
+
             Assert.Null(instance.SkinIndex);
             var positions = (presentation?.GetWorldPositions(index) ?? pose.GetWorldPositions(index)).Span;
             // Rigid positions remain in posed world space; rendering applies this correction exactly once.

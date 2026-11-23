@@ -13,7 +13,10 @@ internal static class BlenderPackageAnimationMapper
     /// <param name="entries">Receives the deferred, immutable numeric streams in source order.</param>
     /// <param name="token">Cancels traversal and preparation before publishing a complete layout.</param>
     /// <param name="preparation">Optional bounded reuse of the SRT buffers validated by admission.</param>
-    /// <param name="nativeGeometryResult">Exact completed native geometry, layout and emitted lanes; null retains ordinary clip admission.</param>
+    /// <param name="nativeGeometryResult">
+    ///     Exact completed native geometry, layout and emitted lanes; null retains ordinary
+    ///     clip admission.
+    /// </param>
     /// <param name="unverifiedLayout">
     ///     Test seam only: the explicit layout of an UNVERIFIED diagnostic package, used in place of completed geometry's
     ///     layout; null for every product package.
@@ -31,7 +34,8 @@ internal static class BlenderPackageAnimationMapper
     /// </remarks>
     internal static IReadOnlyList<BlenderPackageAnimationManifest> Map(ModelDocument document,
         List<BlenderPackageEntry> entries, CancellationToken token, BlendGrannySrtPreparation? preparation = null,
-        BlendNativeSceneGeometryResult? nativeGeometryResult = null, BlendNativeHierarchyLayout? unverifiedLayout = null)
+        BlendNativeSceneGeometryResult? nativeGeometryResult = null,
+        BlendNativeHierarchyLayout? unverifiedLayout = null)
     {
         token.ThrowIfCancellationRequested();
         if (nativeGeometryResult is not null)
@@ -39,13 +43,19 @@ internal static class BlenderPackageAnimationMapper
             ArgumentNullException.ThrowIfNull(preparation);
             nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation);
         }
+
         if (unverifiedLayout is not null)
         {
             if (nativeGeometryResult is not null)
-                throw new ArgumentException("An unverified diagnostic layout cannot accompany completed native geometry.",
+            {
+                throw new ArgumentException(
+                    "An unverified diagnostic layout cannot accompany completed native geometry.",
                     nameof(unverifiedLayout));
+            }
+
             ArgumentNullException.ThrowIfNull(preparation);
         }
+
         var layout = nativeGeometryResult?.Hierarchy.Layout ?? unverifiedLayout;
         var result = new List<BlenderPackageAnimationManifest>();
         var skins = layout is null ? BlendAnimationSkinAdmission.Create(document, token) : null;
@@ -60,14 +70,22 @@ internal static class BlenderPackageAnimationMapper
             if (reason is not null)
             {
                 if (layout is not null)
+                {
                     throw new NotSupportedException($"Original native animation {index} cannot be packaged: {reason}");
+                }
+
                 continue;
             }
+
             var channels = new List<BlenderPackageAnimationChannelManifest>();
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {
                 token.ThrowIfCancellationRequested();
-                if (curve.State == SceneAnimationChannelState.NotDriven) continue;
+                if (curve.State == SceneAnimationChannelState.NotDriven)
+                {
+                    continue;
+                }
+
                 var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token, preparation);
                 values = presentation.Pin(curve, values, interpolation, token);
                 var prefix = "streams/animation_" + index.ToString("D4", CultureInfo.InvariantCulture) +
@@ -91,7 +109,10 @@ internal static class BlenderPackageAnimationMapper
 
         token.ThrowIfCancellationRequested();
         if (nativeGeometryResult is not null)
+        {
             nativeGeometryResult.RequireSource(document, nativeGeometryResult.Hierarchy, preparation!);
+        }
+
         return result.AsReadOnly();
     }
 

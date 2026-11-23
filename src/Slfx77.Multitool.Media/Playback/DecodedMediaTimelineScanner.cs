@@ -53,7 +53,11 @@ public static class DecodedMediaTimelineScanner
             for (var index = 0; index < source.Tracks.Count; index++)
             {
                 var track = source.Tracks[index];
-                if (!track.IsSupported) continue;
+                if (!track.IsSupported)
+                {
+                    continue;
+                }
+
                 RequireCurrent(session, selected, generation, cancellationToken);
                 var next = track.Kind == DecodedMediaKind.Video
                     ? new DecodedMediaTrackSelection(track.Id, null)
@@ -65,7 +69,10 @@ public static class DecodedMediaTimelineScanner
                 generation = seek.Generation;
                 RequireCurrent(session, selected, generation, cancellationToken);
                 if (seek.Selection != selected)
+                {
                     throw new InvalidDataException("The timeline seek selected a different occurrence.");
+                }
+
                 if (seek.Position > source.TimelineOrigin)
                 {
                     extents[index] = new DecodedMediaTrackExtent(track.Id, null, false,
@@ -94,7 +101,11 @@ public static class DecodedMediaTimelineScanner
         {
             foreach (var index in indexes)
             {
-                if (extents[index].IsComplete) continue;
+                if (extents[index].IsComplete)
+                {
+                    continue;
+                }
+
                 var end = await ReadEndAsync(session, source.Tracks[index], selection, generation, token)
                     .ConfigureAwait(false);
                 var previous = extents[index].EndExclusive;
@@ -104,8 +115,10 @@ public static class DecodedMediaTimelineScanner
                     remaining--;
                 }
                 else
+                {
                     extents[index] = new DecodedMediaTrackExtent(source.Tracks[index].Id,
                         previous is null || end > previous ? end : previous, false);
+                }
             }
         }
     }
@@ -119,20 +132,34 @@ public static class DecodedMediaTimelineScanner
         {
             await using var sample = await session.ReadVideoAsync(token).ConfigureAwait(false);
             RequireCurrent(session, selection, generation, token);
-            if (sample is null) return null;
+            if (sample is null)
+            {
+                return null;
+            }
+
             if (sample.Generation != generation || sample.Image.Width != track.Video!.StoredWidth ||
                 sample.Image.Height != track.Video.StoredHeight)
+            {
                 throw new InvalidDataException("A timeline video sample changed generation or geometry.");
+            }
+
             return End(sample.Timestamp, sample.Duration);
         }
         else
         {
             await using var sample = await session.ReadAudioAsync(MaximumAudioFrames, token).ConfigureAwait(false);
             RequireCurrent(session, selection, generation, token);
-            if (sample is null) return null;
+            if (sample is null)
+            {
+                return null;
+            }
+
             if (sample.Generation != generation || sample.FrameCount > MaximumAudioFrames ||
                 sample.SampleRate != track.Audio!.SampleRate || sample.Channels != track.Audio.Channels)
+            {
                 throw new InvalidDataException("A timeline audio sample changed generation or its bounded PCM format.");
+            }
+
             return End(sample.Timestamp, sample.Duration);
         }
     }
@@ -140,10 +167,17 @@ public static class DecodedMediaTimelineScanner
     /// <summary>Rejects empty durations and timestamp overflow without silently clipping observed coverage.</summary>
     private static TimeSpan End(TimeSpan timestamp, TimeSpan duration)
     {
-        if (duration <= TimeSpan.Zero) throw new InvalidDataException("A timeline sample requires positive duration.");
+        if (duration <= TimeSpan.Zero)
+        {
+            throw new InvalidDataException("A timeline sample requires positive duration.");
+        }
+
         var end = (Int128)timestamp.Ticks + duration.Ticks;
         if (end < long.MinValue || end > long.MaxValue)
+        {
             throw new InvalidDataException("A timeline sample end exceeds the representable timestamp range.");
+        }
+
         return TimeSpan.FromTicks((long)end);
     }
 
@@ -153,20 +187,29 @@ public static class DecodedMediaTimelineScanner
     {
         token.ThrowIfCancellationRequested();
         if (session.Generation != generation || session.Selection != selection)
+        {
             throw new InvalidDataException("An independent timeline session changed selection or generation.");
+        }
     }
 
     /// <summary>Matches selected identities by occurrence and media kind, allowing an empty source to select nothing.</summary>
     private static void RequireValidSelection(DecodedMediaDescription source, DecodedMediaTrackSelection selection)
     {
         foreach (var track in source.Tracks.Where(track => IsSelected(track, selection)))
+        {
             if (!track.IsSupported)
+            {
                 throw new InvalidDataException("An unsupported timeline track is selected.");
+            }
+        }
+
         if ((selection.VideoTrackId is { } video &&
              !source.Tracks.Any(track => track.Id == video && track.Kind == DecodedMediaKind.Video)) ||
             (selection.AudioTrackId is { } audio &&
              !source.Tracks.Any(track => track.Id == audio && track.Kind == DecodedMediaKind.Audio)))
+        {
             throw new InvalidDataException("A selected timeline occurrence is absent or has the wrong media kind.");
+        }
     }
 
     /// <summary>Identifies an exact selected occurrence without using its label or native display index alone.</summary>

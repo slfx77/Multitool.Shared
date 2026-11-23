@@ -8,9 +8,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Immutable combined Blend/Additive scheduling for one exact static rigid selected scene.</summary>
 /// <remarks>
-/// The application supplies authored spheres already placed in the camera's coordinate space. Shared does not infer
-/// source radius, opaque texture-bucket order or a blend equation. The declaration covers every genuine Blend/Additive
-/// instance and requires complete application routes; it never alters material alpha modes or source instance indices.
+///     The application supplies authored spheres already placed in the camera's coordinate space. Shared does not infer
+///     source radius, opaque texture-bucket order or a blend equation. The declaration covers every genuine Blend/Additive
+///     instance and requires complete application routes; it never alters material alpha modes or source instance indices.
 /// </remarks>
 public sealed class NativeSceneDrawSchedule
 {
@@ -20,7 +20,10 @@ public sealed class NativeSceneDrawSchedule
     /// <param name="entries">Every transparent placement; submission ordinals form zero through Count minus one.</param>
     /// <exception cref="ArgumentNullException">The document or entry collection is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scene index is invalid.</exception>
-    /// <exception cref="ArgumentException">The queue is empty or contains duplicate/out-of-range submission or placement ordinals.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The queue is empty or contains duplicate/out-of-range submission or placement
+    ///     ordinals.
+    /// </exception>
     /// <remarks>Entry input order is immaterial; canonical storage is ordered by original instance index.</remarks>
     public NativeSceneDrawSchedule(ModelDocument document, int sceneIndex,
         IReadOnlyList<NativeSceneDrawScheduleEntry> entries)
@@ -37,12 +40,12 @@ public sealed class NativeSceneDrawSchedule
     /// <exception cref="ArgumentOutOfRangeException">The scene or a background ordinal is invalid.</exception>
     /// <exception cref="ArgumentException">Both queues are empty or an ordinal is duplicated or invalid.</exception>
     /// <remarks>
-    /// The background's opaque/masked draws precede its combined Blend/Additive draws. Within each of those passes,
-    /// this list supplies the complete order; sphere distance and transparent-entry submission ordinals apply only to
-    /// world draws. No ordering among multiple background placements is inferred. Admission requires identity world
-    /// placement with only the existing camera-translation sky rule, complete application routes and static geometry.
-    /// After this phase, depth (and stencil when present) clears before world draws, preserving its color.
-    /// An empty list retains the original stock sky and world scheduling contracts.
+    ///     The background's opaque/masked draws precede its combined Blend/Additive draws. Within each of those passes,
+    ///     this list supplies the complete order; sphere distance and transparent-entry submission ordinals apply only to
+    ///     world draws. No ordering among multiple background placements is inferred. Admission requires identity world
+    ///     placement with only the existing camera-translation sky rule, complete application routes and static geometry.
+    ///     After this phase, depth (and stencil when present) clears before world draws, preserving its color.
+    ///     An empty list retains the original stock sky and world scheduling contracts.
     /// </remarks>
     public NativeSceneDrawSchedule(ModelDocument document, int sceneIndex,
         IReadOnlyList<NativeSceneDrawScheduleEntry> entries, IReadOnlyList<int> backgroundInstanceIndices)
@@ -54,8 +57,10 @@ public sealed class NativeSceneDrawSchedule
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sceneIndex, document.Scenes.Count);
         if (entries.Count == 0 && backgroundInstanceIndices.Count == 0)
         {
-            throw new ArgumentException("A schedule requires a transparent instance or a complete background phase.", nameof(entries));
+            throw new ArgumentException("A schedule requires a transparent instance or a complete background phase.",
+                nameof(entries));
         }
+
         var snapshot = new NativeSceneDrawScheduleEntry[entries.Count];
         var submissions = new bool[entries.Count];
         for (var index = 0; index < snapshot.Length; index++)
@@ -65,9 +70,11 @@ public sealed class NativeSceneDrawSchedule
             {
                 throw new ArgumentException("Submission ordinals must form one exact queue.", nameof(entries));
             }
+
             submissions[entry.SubmissionOrdinal] = true;
             snapshot[index] = entry;
         }
+
         Array.Sort(snapshot, static (left, right) => left.InstanceIndex.CompareTo(right.InstanceIndex));
         for (var index = 1; index < snapshot.Length; index++)
         {
@@ -76,6 +83,7 @@ public sealed class NativeSceneDrawSchedule
                 throw new ArgumentException("An original instance cannot be scheduled twice.", nameof(entries));
             }
         }
+
         Document = document;
         SceneIndex = sceneIndex;
         Entries = Array.AsReadOnly(snapshot);
@@ -87,22 +95,29 @@ public sealed class NativeSceneDrawSchedule
             ArgumentOutOfRangeException.ThrowIfNegative(instance);
             if (!seenBackground.Add(instance))
             {
-                throw new ArgumentException("A background instance cannot be submitted twice.", nameof(backgroundInstanceIndices));
+                throw new ArgumentException("A background instance cannot be submitted twice.",
+                    nameof(backgroundInstanceIndices));
             }
+
             background[index] = instance;
         }
+
         BackgroundInstanceIndices = Array.AsReadOnly(background);
         Digest = ComputeDigest(sceneIndex, snapshot, background);
     }
 
     /// <summary>Gets the exact document, compared by reference during admission and replacement.</summary>
     public ModelDocument Document { get; }
+
     /// <summary>Gets the original selected scene.</summary>
     public int SceneIndex { get; }
+
     /// <summary>Gets the snapshotted entries in original instance-index order.</summary>
     public IReadOnlyList<NativeSceneDrawScheduleEntry> Entries { get; }
+
     /// <summary>Gets the complete single-background submission order, or an empty list for the existing policy.</summary>
     public IReadOnlyList<int> BackgroundInstanceIndices { get; }
+
     /// <summary>Gets the versioned scheduling SHA-256 for capture identity before source acquisition/cache lookup.</summary>
     /// <remarks>Document bytes and custom shader revision remain part of the caller's existing source/recipe key.</remarks>
     public string Digest { get; }
@@ -136,12 +151,17 @@ public sealed class NativeSceneDrawSchedule
     /// <exception cref="NotSupportedException">Animation, wireframe, transparent output or screen background is requested.</exception>
     internal static void ValidateCapture(NativeSceneCaptureRequest request)
     {
-        if (request.DrawScheduleDigest is null) return;
+        if (request.DrawScheduleDigest is null)
+        {
+            return;
+        }
+
         if (request.ClipIndex is not null || request.AnimationLayers is { Count: > 0 } ||
             request.BackgroundAlpha != 1 || !request.IgnoreOutputAlpha || request.Appearance.Wireframe ||
             request.Appearance.ScreenBackground is not null)
         {
-            throw new NotSupportedException("Scheduled captures require static complete color draws and opaque output.");
+            throw new NotSupportedException(
+                "Scheduled captures require static complete color draws and opaque output.");
         }
     }
 
@@ -155,8 +175,9 @@ public sealed class NativeSceneDrawSchedule
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         // Existing declarations retain their exact digest; the explicit phase has a separate versioned contract.
-        hash.AppendData(background.Count == 0 ? "native-static-sphere-schedule-v1"u8 :
-            "native-static-sphere-background-schedule-v2"u8);
+        hash.AppendData(background.Count == 0
+            ? "native-static-sphere-schedule-v1"u8
+            : "native-static-sphere-background-schedule-v2"u8);
         Span<byte> bytes = stackalloc byte[40];
         BinaryPrimitives.WriteInt32LittleEndian(bytes, sceneIndex);
         BinaryPrimitives.WriteInt32LittleEndian(bytes[4..], entries.Count);
@@ -175,6 +196,7 @@ public sealed class NativeSceneDrawSchedule
             BinaryPrimitives.WriteInt32LittleEndian(bytes[36..], entry.SubmissionOrdinal);
             hash.AppendData(bytes);
         }
+
         if (background.Count != 0)
         {
             BinaryPrimitives.WriteInt32LittleEndian(bytes, background.Count);
@@ -185,6 +207,7 @@ public sealed class NativeSceneDrawSchedule
                 hash.AppendData(bytes[..4]);
             }
         }
+
         return Convert.ToHexString(hash.GetHashAndReset());
     }
 }

@@ -32,7 +32,11 @@ public static class SceneQuaternionGeometry
             sum[c] = a[c] + b[c];
         }
 
-        if (!(dot.Low > 0)) return double.PositiveInfinity;
+        if (!(dot.Low > 0))
+        {
+            return double.PositiveInfinity;
+        }
+
         var denominator = Norm(sum);
         return denominator.Low > 0 ? (DifferenceNorm(a, b) / denominator).High : double.PositiveInfinity;
     }
@@ -48,12 +52,20 @@ public static class SceneQuaternionGeometry
         ReadOnlySpan<SceneClockInterval> reference)
     {
         var referenceNorm = Norm(reference);
-        if (!(referenceNorm.Low > 0)) return double.NegativeInfinity;
+        if (!(referenceNorm.Low > 0))
+        {
+            return double.NegativeInfinity;
+        }
+
         var minimum = double.PositiveInfinity;
         for (var offset = 0; offset < vectors.Length; offset += 4)
         {
             var dot = SceneClockInterval.Exact(0);
-            for (var c = 0; c < 4; c++) dot += vectors[offset + c] * reference[c];
+            for (var c = 0; c < 4; c++)
+            {
+                dot += vectors[offset + c] * reference[c];
+            }
+
             minimum = Math.Min(minimum, (dot / referenceNorm).Low);
         }
 
@@ -66,7 +78,11 @@ public static class SceneQuaternionGeometry
     public static SceneClockInterval Norm(ReadOnlySpan<SceneClockInterval> vector)
     {
         var sum = SceneClockInterval.Exact(0);
-        for (var c = 0; c < 4; c++) sum += vector[c].Square();
+        for (var c = 0; c < 4; c++)
+        {
+            sum += vector[c].Square();
+        }
+
         return sum.Sqrt();
     }
 
@@ -78,7 +94,11 @@ public static class SceneQuaternionGeometry
         ReadOnlySpan<SceneClockInterval> b)
     {
         Span<SceneClockInterval> difference = stackalloc SceneClockInterval[4];
-        for (var c = 0; c < 4; c++) difference[c] = a[c] - b[c];
+        for (var c = 0; c < 4; c++)
+        {
+            difference[c] = a[c] - b[c];
+        }
+
         return Norm(difference);
     }
 
@@ -89,7 +109,10 @@ public static class SceneQuaternionGeometry
     public static void Normalize(ReadOnlySpan<SceneClockInterval> source, Span<SceneClockInterval> destination)
     {
         var length = Norm(source);
-        for (var c = 0; c < 4; c++) destination[c] = source[c] / length;
+        for (var c = 0; c < 4; c++)
+        {
+            destination[c] = source[c] / length;
+        }
     }
 
     /// <summary>Encloses the mathematical unit direction of the exact emitted Float32 components.</summary>
@@ -118,7 +141,10 @@ public static class SceneQuaternionGeometry
         var w = source[3].Center();
         var length = Math.Sqrt(x * x + y * y + z * z + w * w);
         if (!(length > 0) || !double.IsFinite(length))
+        {
             throw new NotSupportedException("Quaternion spline endpoint normalization has no finite nonzero value.");
+        }
+
         return new Quaternion((float)(x / length), (float)(y / length), (float)(z / length), (float)(w / length));
     }
 }

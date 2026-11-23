@@ -14,9 +14,16 @@ internal static class FfmpegMediaTimeline
     /// <returns>The known source start, or null when no first packet or start metadata exists.</returns>
     internal static TimeSpan? Start(FfmpegAdmittedTrack track, TimeSpan? containerStart)
     {
-        if (track.FirstTimestamp is { } first) return first;
+        if (track.FirstTimestamp is { } first)
+        {
+            return first;
+        }
+
         if (track.Source.StartTimestamp is { } timestamp && track.Source.TimeBase is { } clock)
+        {
             return ConvertTimestamp(timestamp, clock);
+        }
+
         return track.Source.StartTime ?? containerStart;
     }
 
@@ -53,10 +60,17 @@ internal static class FfmpegMediaTimeline
                 break;
             }
 
-            if (maximumEnd is null || end > maximumEnd) maximumEnd = end;
+            if (maximumEnd is null || end > maximumEnd)
+            {
+                maximumEnd = end;
+            }
         }
 
-        if (complete && maximumEnd is { } verifiedEnd) return verifiedEnd - origin;
+        if (complete && maximumEnd is { } verifiedEnd)
+        {
+            return verifiedEnd - origin;
+        }
+
         return origin == TimeSpan.Zero && (probe.StartTime is null || probe.StartTime == TimeSpan.Zero)
             ? probe.Duration
             : null;
@@ -70,10 +84,16 @@ internal static class FfmpegMediaTimeline
     private static TimeSpan ConvertTimestamp(BigInteger timestamp, FfmpegMediaProbeRational clock)
     {
         if (clock.Numerator <= 0 || clock.Denominator <= 0)
+        {
             throw new InvalidDataException("FFmpeg source time base is not positive.");
+        }
+
         var ticks = timestamp * clock.Numerator * TimeSpan.TicksPerSecond / clock.Denominator;
         if (ticks < long.MinValue || ticks > long.MaxValue)
+        {
             throw new InvalidDataException("FFmpeg source time exceeds the presentation clock range.");
+        }
+
         return TimeSpan.FromTicks((long)ticks);
     }
 }

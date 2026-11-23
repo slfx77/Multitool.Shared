@@ -16,36 +16,47 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="colorDomain">The exact color RTV and resolve interpretation, fixed for this owner's lifetime.</param>
 /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
 /// <param name="displayBlends">Retains paired immutable typed views for stock display blending.</param>
-internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCount = 1,
+internal sealed class SceneFrameTargets(
+    Direct3D12Device device,
+    uint sampleCount = 1,
     NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
-    NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float, bool displayBlends = false) : IDisposable
+    NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+    bool displayBlends = false) : IDisposable
 {
-    private readonly Format _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
     private readonly Format _colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
+    private readonly Format _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
     private readonly RetiredResourceDisposal _descriptors = new();
     private readonly ID3D12Resource?[] _viewSources = new ID3D12Resource?[Direct3D12Device.FrameSlotCount];
     private readonly int _viewsPerTarget = displayBlends ? 2 : 1;
-    private int _colorView;
-    private uint _colorViewIncrement;
     private ID3D12Resource? _borrowedColor;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "ResizeTargets registers the owned multisample color in _targetCleanup immediately after creation. Replacement drains prior GPU work; Dispose drains the retained collection only after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _color;
+
+    private int _colorView;
+    private uint _colorViewIncrement;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "ResizeTargets registers the depth resource in _targetCleanup immediately after creation. Replacement drains prior GPU work; Dispose drains the retained collection only after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _depth;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeDescriptors registers the depth descriptor heap in _descriptors before later native work. Dispose drains that collection after target retirement; failed descriptor releases remain owned for retry.")]
     private ID3D12DescriptorHeap? _depthTargets;
+
     private bool _descriptorInitializationAttempted;
     private bool _descriptorsReady;
     private bool _ready;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeDescriptors registers the color descriptor heap in _descriptors before later native work. Dispose drains that collection after target retirement; failed descriptor releases remain owned for retry.")]
     private ID3D12DescriptorHeap? _renderTargets;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "ResizeTargets registers the resolve resource in _targetCleanup immediately after creation. Replacement drains prior GPU work; Dispose drains the retained collection only after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _resolved;
+
     private bool _stopping;
     private RetiredResourceDisposal _targetCleanup = new();
     private bool _targetsReady;
@@ -99,6 +110,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
             {
                 throw new InvalidOperationException("This target has no display-blend view.");
             }
+
             return new CpuDescriptorHandle(_renderTargets!.GetCPUDescriptorHandleForHeapStart(), _colorView + 1,
                 _colorViewIncrement);
         }
@@ -152,9 +164,16 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         _ready = false;
         ArgumentNullException.ThrowIfNull(surface);
         if (!ReferenceEquals(surface.Device, device))
+        {
             throw new ArgumentException("The scene surface belongs to a different device.", nameof(surface));
+        }
+
         device.VerifyResourceUpdateAccess();
-        if (!_descriptorsReady) InitializeDescriptors();
+        if (!_descriptorsReady)
+        {
+            InitializeDescriptors();
+        }
+
         if (!_targetsReady || surface.PixelWidth != Width || surface.PixelHeight != Height)
         {
             device.PrepareResourceUpdates();
@@ -163,11 +182,16 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         else
         {
             if (DepthAllocationBytes > maximumDepthBytes)
+            {
                 throw new ArgumentOutOfRangeException(nameof(maximumDepthBytes),
                     "The current depth target exceeds the supplied budget.");
+            }
+
             if (ColorAllocationBytes > maximumColorBytes)
+            {
                 throw new ArgumentOutOfRangeException(nameof(maximumColorBytes),
                     "The current color targets exceed the supplied budget.");
+            }
         }
 
         var (buffer, _) = surface.CurrentTarget();
@@ -189,7 +213,11 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
                 _colorView = index * _viewsPerTarget;
                 return;
             }
-            if (_viewSources[index] is null && available < 0) available = index;
+
+            if (_viewSources[index] is null && available < 0)
+            {
+                available = index;
+            }
         }
 
         if (available < 0)
@@ -214,8 +242,10 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         {
             view.Format = Format.B8G8R8A8_UNorm;
             device.Device.CreateRenderTargetView(color, view,
-                new CpuDescriptorHandle(_renderTargets.GetCPUDescriptorHandleForHeapStart(), first + 1, _colorViewIncrement));
+                new CpuDescriptorHandle(_renderTargets.GetCPUDescriptorHandleForHeapStart(), first + 1,
+                    _colorViewIncrement));
         }
+
         _viewSources[available] = color;
         _colorView = first;
     }
@@ -225,7 +255,8 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
     /// <param name="destination">The exact borrowed target from the last preparation, currently in RenderTarget state.</param>
     /// <remarks>
     ///     Single-sample rendering requires no commands. Multisample rendering resolves between typeless BGRA
-    ///     resources using the declared sRGB or display-UNORM interpretation, then copies their encoded bytes to the borrowed target.
+    ///     resources using the declared sRGB or display-UNORM interpretation, then copies their encoded bytes to the borrowed
+    ///     target.
     ///     Color and destination return to RenderTarget; the resolve intermediate returns to ResolveDest. The caller
     ///     restores render-target bindings before any further draws. A failed recording must not be replayed.
     /// </remarks>
@@ -238,9 +269,16 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         device.VerifyRecording(commands);
         ArgumentNullException.ThrowIfNull(destination);
         if (!ReferenceEquals(destination, _borrowedColor))
+        {
             throw new ArgumentException("The resolve destination is not the prepared scene target.",
                 nameof(destination));
-        if (SampleCount == 1) return;
+        }
+
+        if (SampleCount == 1)
+        {
+            return;
+        }
+
         commands.UnsetRenderTargets();
         commands.ResourceBarrierTransition(_color!, ResourceStates.RenderTarget, ResourceStates.ResolveSource);
         commands.ResolveSubresource(_resolved!, 0, _color!, 0, _colorFormat);
@@ -257,10 +295,16 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
     private void InitializeDescriptors()
     {
         if (_descriptorInitializationAttempted)
+        {
             throw new InvalidOperationException("Scene target descriptor initialization is one-shot.");
+        }
+
         _descriptorInitializationAttempted = true;
         _renderTargets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-        { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = checked((uint)(Direct3D12Device.FrameSlotCount * _viewsPerTarget)) });
+        {
+            Type = DescriptorHeapType.RenderTargetView,
+            DescriptorCount = checked((uint)(Direct3D12Device.FrameSlotCount * _viewsPerTarget))
+        });
         _descriptors.Add(_renderTargets, "scene color descriptor");
         _colorViewIncrement = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
         _depthTargets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
@@ -284,8 +328,11 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
             1, 1, SampleCount, 0, ResourceFlags.AllowDepthStencil);
         var depthAllocation = AllocationBytes(depthDescription);
         if (depthAllocation > maximumDepthBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumDepthBytes),
                 "The scene depth target exceeds its allocation budget.");
+        }
+
         var colorDescription = ResourceDescription.Texture2D(Format.B8G8R8A8_Typeless, width, height,
             1, 1, SampleCount, 0, ResourceFlags.AllowRenderTarget);
         var resolveDescription = ResourceDescription.Texture2D(Format.B8G8R8A8_Typeless, width, height, 1, 1);
@@ -293,8 +340,11 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         var resolveAllocation = SampleCount > 1 ? AllocationBytes(resolveDescription) : 0;
         var totalColorAllocation = checked(colorAllocation + resolveAllocation);
         if (totalColorAllocation > maximumColorBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumColorBytes),
                 "The scene color targets exceed their combined allocation budget.");
+        }
+
         _ready = false;
         _targetsReady = false;
         _targetCleanup.Dispose();
@@ -344,7 +394,10 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
     {
         var allocation = device.Device.GetResourceAllocationInfo(0, description).SizeInBytes;
         if (allocation == 0 || allocation == ulong.MaxValue)
+        {
             throw new InvalidOperationException("The adapter rejected a scene target allocation.");
+        }
+
         return allocation;
     }
 
@@ -355,6 +408,9 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_ready) throw new InvalidOperationException("The scene frame targets are not ready.");
+        if (!_ready)
+        {
+            throw new InvalidOperationException("The scene frame targets are not ready.");
+        }
     }
 }

@@ -132,7 +132,7 @@ public sealed class WorldSceneGroundCollisionTests
             [
                 new SceneNode("root", Matrix4x4.Identity, [1, TerrainNode, 3]),
                 new SceneNode("body", Matrix4x4.Identity, meshIndex: 0),
-                new SceneNode("terrain", Matrix4x4.Identity, [DetailNode], meshIndex: 0),
+                new SceneNode("terrain", Matrix4x4.Identity, [DetailNode], 0),
                 new SceneNode("other", Matrix4x4.Identity, meshIndex: 0),
                 new SceneNode("detail", Matrix4x4.Identity, meshIndex: 0)
             ],

@@ -55,10 +55,10 @@ internal static class BlendTestScenes
     {
         return
         [
-            new(new Vector3(0, 0, 0), Vector3.UnitZ, new Vector4(1, 0, 0, 1), new Vector2(0, 0)),
-            new(new Vector3(1, 0, 0), Vector3.UnitZ, new Vector4(0, 1, 0, 1), new Vector2(1, 0)),
-            new(new Vector3(1, 1, 0), Vector3.UnitZ, new Vector4(0, 0, 1, 1), new Vector2(1, 1)),
-            new(new Vector3(0, 1, 0), Vector3.UnitZ, new Vector4(1, 1, 1, 0.5f), new Vector2(0, 1))
+            new SceneVertex(new Vector3(0, 0, 0), Vector3.UnitZ, new Vector4(1, 0, 0, 1), new Vector2(0, 0)),
+            new SceneVertex(new Vector3(1, 0, 0), Vector3.UnitZ, new Vector4(0, 1, 0, 1), new Vector2(1, 0)),
+            new SceneVertex(new Vector3(1, 1, 0), Vector3.UnitZ, new Vector4(0, 0, 1, 1), new Vector2(1, 1)),
+            new SceneVertex(new Vector3(0, 1, 0), Vector3.UnitZ, new Vector4(1, 1, 1, 0.5f), new Vector2(0, 1))
         ];
     }
 
@@ -69,7 +69,10 @@ internal static class BlendTestScenes
     {
         var bytes = new byte[values.Length * sizeof(float)];
         for (var index = 0; index < values.Length; index++)
+        {
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * sizeof(float)), values[index]);
+        }
+
         return bytes;
     }
 
@@ -189,7 +192,10 @@ internal static class BlendTestScenes
     {
         var laneWeights = weights?.ToArray() ?? [1f, 1f, 1f, 1f];
         if (laneWeights.Length != 4)
+        {
             throw new ArgumentException("The skinned quad needs exactly one weight per vertex.", nameof(weights));
+        }
+
         var influences = new SceneSkinInfluences(1, [0, 0, 0, 0], laneWeights);
         SceneNode[] nodes =
         [
@@ -456,9 +462,9 @@ internal static class BlendTestScenes
     {
         return
         [
-            new(new Vector3(0, 0, 0), Vector3.UnitZ, Vector4.One, new Vector2(0, 0)),
-            new(new Vector3(1, 0, 0), Vector3.UnitZ, Vector4.One, new Vector2(1, 0)),
-            new(new Vector3(0, 1, 0), Vector3.UnitZ, Vector4.One, new Vector2(0, 1))
+            new SceneVertex(new Vector3(0, 0, 0), Vector3.UnitZ, Vector4.One, new Vector2(0, 0)),
+            new SceneVertex(new Vector3(1, 0, 0), Vector3.UnitZ, Vector4.One, new Vector2(1, 0)),
+            new SceneVertex(new Vector3(0, 1, 0), Vector3.UnitZ, Vector4.One, new Vector2(0, 1))
         ];
     }
 
@@ -523,7 +529,10 @@ internal static class BlendTestScenes
         BinaryPrimitives.WriteUInt32LittleEndian(header[104..], cube ? 0x1008u : 0x1000u); // TEXTURE (| COMPLEX)
         BinaryPrimitives.WriteUInt32LittleEndian(header[108..], cube ? 0xFE00u : 0u); // CUBEMAP | all six faces
         for (var face = 0; face < faces; face++)
+        {
             BinaryPrimitives.WriteUInt32LittleEndian(span[(128 + 4 * face)..], 0xFF804020u + (uint)face);
+        }
+
         return bytes;
     }
 

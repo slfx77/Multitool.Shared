@@ -18,7 +18,10 @@ public sealed class RetainedWorkflowInputRetryTests
         "Input retirement failed again.",
         "Input retirement failed.");
 
-    /// <summary>Explicit factories retain their exact source before action work yields and preserve legacy live failure reporting.</summary>
+    /// <summary>
+    ///     Explicit factories retain their exact source before action work yields and preserve legacy live failure
+    ///     reporting.
+    /// </summary>
     /// <returns>Completion after the original failed action and a later action over a different captured source.</returns>
     [Fact]
     public async Task ActionLocalFactoryCapturesSourceAndPreservesLegacyReporting()
@@ -36,7 +39,11 @@ public sealed class RetainedWorkflowInputRetryTests
         RetainedWorkflowOperation? workflow = null;
         workflow = new RetainedWorkflowOperation(static _ => null, () =>
         {
-            if (!workflow!.IsBusy) return;
+            if (!workflow!.IsBusy)
+            {
+                return;
+            }
+
             Assert.True(workflow.RunAsync(() =>
             {
                 rejected++;
@@ -138,7 +145,11 @@ public sealed class RetainedWorkflowInputRetryTests
         RetainedWorkflowOperation? workflow = null;
         var oldResource = new MediaInputLeaseTestResource("old", history, attempt =>
         {
-            if (attempt == 1) return ValueTask.FromException(firstFailure);
+            if (attempt == 1)
+            {
+                return ValueTask.FromException(firstFailure);
+            }
+
             Assert.NotNull(workflow);
             reentrant = workflow.RetryRetainedInputsAsync();
             Assert.False(reentrant.IsCompleted);
@@ -170,6 +181,7 @@ public sealed class RetainedWorkflowInputRetryTests
             {
                 release.TrySetResult();
             }
+
             await Task.WhenAll(first, concurrent, reentrant).WaitAsync(TestContext.Current.CancellationToken);
         });
         await pending.WaitAsync(TestContext.Current.CancellationToken);
@@ -180,7 +192,10 @@ public sealed class RetainedWorkflowInputRetryTests
     }
 
     /// <summary>Shutdown joins an older retry and then retires a source lease that failed after that pass captured its inputs.</summary>
-    /// <returns>Completion after the joined prior pass and the newly retained source both finish without repeating old cleanup.</returns>
+    /// <returns>
+    ///     Completion after the joined prior pass and the newly retained source both finish without repeating old
+    ///     cleanup.
+    /// </returns>
     [Fact]
     public async Task DisposalJoinsPriorRetryAndVisitsNewlyRetainedSource()
     {
@@ -192,7 +207,11 @@ public sealed class RetainedWorkflowInputRetryTests
         var currentFailure = new IOException("Current source failed after the prior pass began.");
         var oldResource = new MediaInputLeaseTestResource("old", history, attempt =>
         {
-            if (attempt == 1) return ValueTask.FromException(firstFailure);
+            if (attempt == 1)
+            {
+                return ValueTask.FromException(firstFailure);
+            }
+
             started.TrySetResult();
             return new ValueTask(release.Task);
         });
@@ -255,5 +274,8 @@ public sealed class RetainedWorkflowInputRetryTests
 
     /// <summary>Creates an independently controlled boundary without inline continuation reentry.</summary>
     /// <returns>A fresh completion source for one held action or cleanup attempt.</returns>
-    private static TaskCompletionSource NewGate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource NewGate()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 }

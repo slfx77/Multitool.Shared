@@ -12,8 +12,8 @@ namespace Slfx77.Multitool.Core.Maps;
 public sealed class MapLayer
 {
     private readonly string? _exclusiveGroupId;
-    private readonly IReadOnlyList<MapMarker> _markers = Array.Empty<MapMarker>();
     private readonly MapMarkerStyle _markerStyle = MapMarkerStyle.Default;
+    private readonly IReadOnlyList<MapMarker> _markers = Array.Empty<MapMarker>();
     private readonly IReadOnlyList<string> _supersedesLayerIds = Array.Empty<string>();
 
     /// <summary>Copies bounded raster and shape collections; initial visibility does not mutate source content.</summary>
@@ -28,7 +28,11 @@ public sealed class MapLayer
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(label);
-        if (labelResourceKey is not null) ArgumentException.ThrowIfNullOrWhiteSpace(labelResourceKey);
+        if (labelResourceKey is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(labelResourceKey);
+        }
+
         Id = id;
         Label = label;
         LabelResourceKey = labelResourceKey;
@@ -37,10 +41,20 @@ public sealed class MapLayer
         Visible = visible;
         long pixels = 0;
         long points = 0;
-        foreach (var raster in Rasters) pixels += raster.Image.Pixels.Length;
-        foreach (var shape in Shapes) points += shape.Points.Count;
+        foreach (var raster in Rasters)
+        {
+            pixels += raster.Image.Pixels.Length;
+        }
+
+        foreach (var shape in Shapes)
+        {
+            points += shape.Points.Count;
+        }
+
         if (pixels > MapLimits.MaximumRasterBytes || points > MapLimits.MaximumPoints)
+        {
             throw new ArgumentOutOfRangeException(nameof(rasters), "The map layer exceeds the presentation budget.");
+        }
     }
 
     /// <summary>Gets the invariant layer identity.</summary>
@@ -132,9 +146,14 @@ public sealed class MapLayer
         foreach (var marker in copy)
         {
             if (!marker.IsInitialized)
+            {
                 throw new ArgumentException("A map marker cannot be the uninitialized default value.", parameter);
+            }
+
             if (!ids.Add(marker.Id))
+            {
                 throw new ArgumentException("Map marker identities must be unique within a layer.", parameter);
+            }
         }
 
         return copy;
@@ -152,8 +171,10 @@ public sealed class MapLayer
         {
             MapValidation.Identifier(id, parameter);
             if (string.Equals(id, Id, StringComparison.Ordinal) || !ids.Add(id))
+            {
                 throw new ArgumentException("A layer cannot supersede itself or name a layer twice.",
                     parameter);
+            }
         }
 
         return copy;

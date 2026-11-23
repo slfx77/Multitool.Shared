@@ -26,8 +26,16 @@ public sealed class ModelMemorySample
         long? processWorkingSetBytes = null)
     {
         ArgumentNullException.ThrowIfNull(capacity);
-        if (processPrivateBytes < 0) throw new ArgumentOutOfRangeException(nameof(processPrivateBytes));
-        if (processWorkingSetBytes < 0) throw new ArgumentOutOfRangeException(nameof(processWorkingSetBytes));
+        if (processPrivateBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(processPrivateBytes));
+        }
+
+        if (processWorkingSetBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(processWorkingSetBytes));
+        }
+
         Capacity = capacity;
         ProcessPrivateBytes = processPrivateBytes;
         ProcessWorkingSetBytes = processWorkingSetBytes;

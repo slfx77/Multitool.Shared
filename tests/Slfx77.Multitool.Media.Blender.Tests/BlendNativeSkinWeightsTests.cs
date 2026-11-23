@@ -99,7 +99,10 @@ public sealed class BlendNativeSkinWeightsTests
         Assert.Throws<NotSupportedException>(() => BlendNativeSkinWeights.Prepare(raw, overflow, 1, 4, token));
     }
 
-    /// <summary>Persistent work and cancellation are checked before blocks; failed calls preserve earlier owners and output buffers.</summary>
+    /// <summary>
+    ///     Persistent work and cancellation are checked before blocks; failed calls preserve earlier owners and output
+    ///     buffers.
+    /// </summary>
     [Fact]
     public void AccountingAndCancellationDoNotPublishPartialGroups()
     {

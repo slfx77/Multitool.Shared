@@ -85,7 +85,10 @@ public sealed class NativeMediaTrackCatalog : IDisposable
     {
         get
         {
-            lock (_gate) return _snapshot;
+            lock (_gate)
+            {
+                return _snapshot;
+            }
         }
     }
 
@@ -97,7 +100,11 @@ public sealed class NativeMediaTrackCatalog : IDisposable
         {
             lock (_gate)
             {
-                if (_unsubscribed) return;
+                if (_unsubscribed)
+                {
+                    return;
+                }
+
                 _retired = true;
                 _initialized = false;
                 _audioIdentities.Clear();
@@ -112,8 +119,15 @@ public sealed class NativeMediaTrackCatalog : IDisposable
         Release(() => _item.VideoTracksChanged -= OnTracksChanged, ref failure);
         Release(() => _audio.SelectedIndexChanged -= OnSelectionChanged, ref failure);
         Release(() => _video.SelectedIndexChanged -= OnSelectionChanged, ref failure);
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
-        lock (_gate) _unsubscribed = true;
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
+        lock (_gate)
+        {
+            _unsubscribed = true;
+        }
     }
 
     /// <summary>Captures current native metadata and reports the result without applying admission or fallback policy.</summary>
@@ -156,15 +170,25 @@ public sealed class NativeMediaTrackCatalog : IDisposable
         {
             ObjectDisposedException.ThrowIf(_retired, this);
             _snapshot = Capture();
-            if (_snapshot.Error is { } observationError) failure = observationError;
+            if (_snapshot.Error is { } observationError)
+            {
+                failure = observationError;
+            }
+
             if (failure is null)
             {
                 if (selection.VideoTrackId is null && selection.AudioTrackId is null)
+                {
                     throw new ArgumentException("At least one supported native track must remain selected.",
                         nameof(selection));
+                }
+
                 if (_snapshot.Selection.VideoTrackId is not null && selection.VideoTrackId is null)
+                {
                     throw new NotSupportedException(
                         "Disabling a selected native video track is not supported by this playback path.");
+                }
+
                 var videoIndex = SelectedIndex(selection.VideoTrackId, DecodedMediaKind.Video);
                 var audioIndex = SelectedIndex(selection.AudioTrackId, DecodedMediaKind.Audio);
                 _applying = true;
@@ -205,7 +229,11 @@ public sealed class NativeMediaTrackCatalog : IDisposable
         }
 
         Notify(snapshot);
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
         return snapshot;
     }
 
@@ -223,11 +251,22 @@ public sealed class NativeMediaTrackCatalog : IDisposable
             var audioCount = _audio.Count;
             var videoCount = _video.Count;
             if ((long)audioCount + videoCount > NativeMediaTrackSupportPolicy.MaximumTracks)
+            {
                 throw new InvalidDataException("Native media exceeds the bounded track catalog.");
+            }
+
             var audio = new AudioTrack[audioCount];
             var video = new VideoTrack[videoCount];
-            for (var index = 0; index < audio.Length; index++) audio[index] = _audio[index];
-            for (var index = 0; index < video.Length; index++) video[index] = _video[index];
+            for (var index = 0; index < audio.Length; index++)
+            {
+                audio[index] = _audio[index];
+            }
+
+            for (var index = 0; index < video.Length; index++)
+            {
+                video[index] = _video[index];
+            }
+
             var audioIds = _audioIdentities.Reconcile(audio);
             var videoIds = _videoIdentities.Reconcile(video);
             var tracks = new List<DecodedMediaTrack>(audio.Length + video.Length);
@@ -256,7 +295,10 @@ public sealed class NativeMediaTrackCatalog : IDisposable
         catch (Exception error)
         {
             if (selectionFailure is not null && !ReferenceEquals(selectionFailure, error))
+            {
                 selectionFailure.Data["NativeMediaTrackCatalog.ObservationFailure"] = error;
+            }
+
             return _snapshot with { Revision = revision, Error = selectionFailure ?? error };
         }
     }
@@ -267,11 +309,18 @@ public sealed class NativeMediaTrackCatalog : IDisposable
     /// <returns>The native collection index or minus one.</returns>
     private int SelectedIndex(string? id, DecodedMediaKind kind)
     {
-        if (id is null) return -1;
+        if (id is null)
+        {
+            return -1;
+        }
+
         var track = _snapshot.Tracks.FirstOrDefault(track => string.Equals(track.Id, id, StringComparison.Ordinal));
         if (track is null || track.Kind != kind || !track.IsSupported || track.NativeIndex is not { } index)
+        {
             throw new ArgumentException(
                 "The selected native track is absent, unsupported, or has the wrong media kind.", nameof(id));
+        }
+
         return index;
     }
 
@@ -280,9 +329,15 @@ public sealed class NativeMediaTrackCatalog : IDisposable
     private void SelectAudio(int index)
     {
         if (index >= 0 && (index >= _audio.Count || !_audio[index].Equals(_observedAudio[index])))
+        {
             throw new InvalidOperationException(
                 "The native audio collection changed before selection could be applied.");
-        if (_audio.SelectedIndex != index) _audio.SelectedIndex = index;
+        }
+
+        if (_audio.SelectedIndex != index)
+        {
+            _audio.SelectedIndex = index;
+        }
     }
 
     /// <summary>Rejects a moved video occurrence before assigning its observed per-kind native index.</summary>
@@ -290,9 +345,15 @@ public sealed class NativeMediaTrackCatalog : IDisposable
     private void SelectVideo(int index)
     {
         if (index >= 0 && (index >= _video.Count || !_video[index].Equals(_observedVideo[index])))
+        {
             throw new InvalidOperationException(
                 "The native video collection changed before selection could be applied.");
-        if (_video.SelectedIndex != index) _video.SelectedIndex = index;
+        }
+
+        if (_video.SelectedIndex != index)
+        {
+            _video.SelectedIndex = index;
+        }
     }
 
     /// <summary>Resolves the actual native selection without inventing a default for an unselected collection.</summary>
@@ -302,20 +363,29 @@ public sealed class NativeMediaTrackCatalog : IDisposable
     private static string? SelectedIdentity(string[] identities, int selectedIndex)
     {
         if (selectedIndex < -1 || selectedIndex >= identities.Length)
+        {
             throw new InvalidDataException("Native media selection is outside its observed track collection.");
+        }
+
         return selectedIndex == -1 ? null : identities[selectedIndex];
     }
 
     /// <summary>Observes only events from the retained playback item.</summary>
     private void OnTracksChanged(MediaPlaybackItem sender, IVectorChangedEventArgs args)
     {
-        if (sender.Equals(_item)) Changed();
+        if (sender.Equals(_item))
+        {
+            Changed();
+        }
     }
 
     /// <summary>Observes only either kind-specific list belonging to the retained item.</summary>
     private void OnSelectionChanged(ISingleSelectMediaTrackList sender, object args)
     {
-        if (sender.Equals(_audio) || sender.Equals(_video)) Changed();
+        if (sender.Equals(_audio) || sender.Equals(_video))
+        {
+            Changed();
+        }
     }
 
     /// <summary>Suppresses transient setter callbacks and rejects retired-item events before examining native state.</summary>
@@ -324,7 +394,11 @@ public sealed class NativeMediaTrackCatalog : IDisposable
         NativeMediaTrackCatalogSnapshot snapshot;
         lock (_gate)
         {
-            if (_retired || !_initialized || _applying) return;
+            if (_retired || !_initialized || _applying)
+            {
+                return;
+            }
+
             _snapshot = snapshot = Capture();
         }
 
@@ -339,7 +413,10 @@ public sealed class NativeMediaTrackCatalog : IDisposable
         {
             lock (_gate)
             {
-                if (_retired || snapshot.Revision != _snapshot.Revision) return;
+                if (_retired || snapshot.Revision != _snapshot.Revision)
+                {
+                    return;
+                }
             }
 
             _changed(snapshot);

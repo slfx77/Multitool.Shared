@@ -68,7 +68,8 @@ public sealed class SceneGrannyQuadraticMatrixTests
         var explicitDuration = new SceneMatrixCurve(Track([0, 1, 2], [10, 20, 50], 2));
         var longerDuration = new SceneMatrixCurve(Track([0, 1, 2], [10, 20, 50], 4));
         Assert.Equal(50, implicitDuration.Sample(2, TestContext.Current.CancellationToken).M41);
-        Assert.Equal(implicitDuration.Sample(2, TestContext.Current.CancellationToken), explicitDuration.Sample(2, TestContext.Current.CancellationToken));
+        Assert.Equal(implicitDuration.Sample(2, TestContext.Current.CancellationToken),
+            explicitDuration.Sample(2, TestContext.Current.CancellationToken));
         Assert.Equal(30, longerDuration.Sample(2, TestContext.Current.CancellationToken).M41);
     }
 
@@ -85,7 +86,8 @@ public sealed class SceneGrannyQuadraticMatrixTests
         Assert.Equal(10, equal.Sample(1, TestContext.Current.CancellationToken).M41);
         Assert.Equal(10, equal.Sample(100, TestContext.Current.CancellationToken).M41);
         Assert.Equal(1, equal.Sample(100, TestContext.Current.CancellationToken).M44);
-        Assert.Throws<ArgumentOutOfRangeException>(() => single.Sample(float.NaN, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            single.Sample(float.NaN, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Finite controls do not authorize publishing an overflowing extrapolated matrix.</summary>

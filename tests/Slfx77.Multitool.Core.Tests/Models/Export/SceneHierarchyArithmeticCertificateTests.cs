@@ -11,7 +11,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks hierarchy error propagation against independent arithmetic and actual qualified parent composition.</summary>
 public sealed class SceneHierarchyArithmeticCertificateTests
 {
-    /// <summary>Deep sheared affine chains enclose independent decimal products, actual native source stores and target matrix arithmetic.</summary>
+    /// <summary>
+    ///     Deep sheared affine chains enclose independent decimal products, actual native source stores and target matrix
+    ///     arithmetic.
+    /// </summary>
     [Fact]
     public void DeepHierarchyEnclosesIndependentReferenceAndBothRuntimeProfiles()
     {
@@ -34,8 +37,10 @@ public sealed class SceneHierarchyArithmeticCertificateTests
             sourceWorlds[index] = index == 0 ? local : SceneGrannySrtMath.ComposeWorld(local, sourceWorlds[index - 1]);
             targetWorlds[index] = index == 0 ? local : local * targetWorlds[index - 1];
             var independentLocal = Components(local).Select(static value => (decimal)value).ToArray();
-            references[index] = index == 0 ? independentLocal : MultiplyDecimal(independentLocal, references[index - 1]);
+            references[index] =
+                index == 0 ? independentLocal : MultiplyDecimal(independentLocal, references[index - 1]);
         }
+
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, token);
         Assert.Equal(count, proof.Count);
         Assert.All(proof[0].SourceArithmeticErrors, error => Assert.Equal(0d, error));
@@ -50,9 +55,11 @@ public sealed class SceneHierarchyArithmeticCertificateTests
                 Assert.InRange((double)references[node][lane], reference.Low, reference.High);
                 AssertContained(source[lane], reference, proof[node].SourceArithmeticErrors[lane]);
                 AssertContained(target[lane], reference, proof[node].DestinationErrors[lane]);
-                Assert.InRange(Math.Abs((double)source[lane] - target[lane]), 0, proof[node].MaximumAbsoluteComponentError);
+                Assert.InRange(Math.Abs((double)source[lane] - target[lane]), 0,
+                    proof[node].MaximumAbsoluteComponentError);
             }
         }
+
         Assert.True(proof[^1].MaximumAbsoluteComponentError > proof[1].MaximumAbsoluteComponentError);
     }
 
@@ -79,7 +86,10 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         AssertContained(target.M41, proof[1].ReferenceWorld.Components[12], proof[1].DestinationErrors[12]);
     }
 
-    /// <summary>Extra target factors can lose a small translation through large cancellation even with exact local reconstruction.</summary>
+    /// <summary>
+    ///     Extra target factors can lose a small translation through large cancellation even with exact local
+    ///     reconstruction.
+    /// </summary>
     [Fact]
     public void RootFactorChainChargesIntermediateCancellation()
     {
@@ -88,10 +98,13 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         var third = Matrix4x4.CreateTranslation(-100_000_000, 0, 0);
         var sourceLocal = Matrix4x4.CreateTranslation(.25f, 0, 0);
         var node = new SceneHierarchyConversionNode(null, SceneAffineMatrixEnvelope.FromMatrix(sourceLocal), 0,
-            [SceneAffineMatrixEnvelope.FromMatrix(first), SceneAffineMatrixEnvelope.FromMatrix(second),
-                SceneAffineMatrixEnvelope.FromMatrix(third)], SceneWorldComposition.Granny1Pc53);
-        var proof = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
-        var actualTarget = first * (second * third);
+        [
+            SceneAffineMatrixEnvelope.FromMatrix(first), SceneAffineMatrixEnvelope.FromMatrix(second),
+            SceneAffineMatrixEnvelope.FromMatrix(third)
+        ], SceneWorldComposition.Granny1Pc53);
+        var proof = Assert.Single(
+            SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
+        var actualTarget = first * second * third;
         Assert.Equal(0f, actualTarget.M41);
         Assert.All(proof.SourceArithmeticErrors, error => Assert.Equal(0d, error));
         Assert.InRange(.25, proof.ReferenceWorld.Components[12].Low, proof.ReferenceWorld.Components[12].High);
@@ -100,7 +113,10 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         AssertContained(actualTarget.M41, proof.ReferenceWorld.Components[12], proof.DestinationErrors[12]);
     }
 
-    /// <summary>Noncommuting child-to-parent factors must retain their declared order before the separate parent multiplication.</summary>
+    /// <summary>
+    ///     Noncommuting child-to-parent factors must retain their declared order before the separate parent
+    ///     multiplication.
+    /// </summary>
     [Fact]
     public void DestinationFactorOrderIsChildToParent()
     {
@@ -117,14 +133,17 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         ];
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, TestContext.Current.CancellationToken);
         var expected = sourceLocal * parent;
-        var reversed = (translation * scale) * parent;
+        var reversed = translation * scale * parent;
         Assert.Equal(16f, expected.M41);
         Assert.Equal(21f, reversed.M41);
         AssertContained(expected.M41, proof[1].ReferenceWorld.Components[12], proof[1].DestinationErrors[12]);
         Assert.True(proof[1].DestinationErrors[12] < 1);
     }
 
-    /// <summary>The standard target profile includes legal denormal flushing without pretending it occurs in the current test process.</summary>
+    /// <summary>
+    ///     The standard target profile includes legal denormal flushing without pretending it occurs in the current test
+    ///     process.
+    /// </summary>
     [Fact]
     public void DestinationDenormalFlushIsCoveredWithoutFlushingSourceRoot()
     {
@@ -132,7 +151,8 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         var node = new SceneHierarchyConversionNode(null, SceneAffineMatrixEnvelope.FromMatrix(local), 0,
             [SceneAffineMatrixEnvelope.FromMatrix(local), SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)],
             SceneWorldComposition.Granny1Pc53);
-        var proof = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
+        var proof = Assert.Single(
+            SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
         Assert.Equal(0d, proof.SourceArithmeticErrors[0]);
         Assert.InRange(float.Epsilon, proof.ReferenceWorld.Components[0].Low, proof.ReferenceWorld.Components[0].High);
         Assert.True(proof.DestinationErrors[0] >= float.Epsilon);
@@ -196,10 +216,14 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         Assert.Equal(1d, envelope.Components[12].Low);
         Assert.Equal(1d, proof.ReferenceWorld.Components[12].Low);
         Assert.Equal(0d, proof.DestinationErrors[12]);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<Bound>>(envelope.Components)[12] = Bound.Exact(17));
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(proof.SourceArithmeticErrors)[0] = 1);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(proof.DestinationErrors)[0] = 1);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<SceneHierarchyNodeError>>(result).Clear());
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<Bound>>(envelope.Components)[12] = Bound.Exact(17));
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(proof.SourceArithmeticErrors)[0] = 1);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(proof.DestinationErrors)[0] = 1);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<SceneHierarchyNodeError>>(result).Clear());
     }
 
     /// <summary>Malformed intervals and nonaffine borders cannot authorize a hierarchy proof.</summary>
@@ -210,26 +234,34 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         Assert.Throws<ArgumentNullException>(() => new SceneAffineMatrixEnvelope(null!));
         Assert.Throws<ArgumentException>(() => new SceneAffineMatrixEnvelope(new Bound[15]));
         Assert.Throws<ArgumentException>(() => new SceneAffineMatrixEnvelope(new Bound[17]));
-        foreach (var invalid in new[] { Bound.Exact(double.NaN), Bound.Exact(double.PositiveInfinity), Bound.Around(0, -1) })
+        foreach (var invalid in new[]
+                     { Bound.Exact(double.NaN), Bound.Exact(double.PositiveInfinity), Bound.Around(0, -1) })
         {
             var components = valid.Components.ToArray();
             components[0] = invalid;
             Assert.Throws<ArgumentException>(() => new SceneAffineMatrixEnvelope(components));
         }
+
         var perspective = valid.Components.ToArray();
         perspective[3] = Bound.Exact(float.Epsilon);
         Assert.Throws<ArgumentException>(() => new SceneAffineMatrixEnvelope(perspective));
         var uncertainBorder = valid.Components.ToArray();
         uncertainBorder[15] = Bound.Around(1, double.Epsilon);
         Assert.Throws<ArgumentException>(() => new SceneAffineMatrixEnvelope(uncertainBorder));
-        Assert.Throws<ArgumentException>(() => SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity with { M41 = float.NaN }));
+        Assert.Throws<ArgumentException>(() =>
+            SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity with { M41 = float.NaN }));
         Assert.Throws<ArgumentNullException>(() => new SceneHierarchyConversionNode(null, null!, 0, [valid]));
         Assert.Throws<ArgumentNullException>(() => new SceneHierarchyConversionNode(null, valid, 0, null!));
         foreach (var error in new[] { -1d, double.NaN, double.PositiveInfinity })
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneHierarchyConversionNode(null, valid, error, [valid]));
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneHierarchyConversionNode(null, valid, error, [valid]));
+        }
+
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneHierarchyConversionNode(null, valid, 0, []));
         Assert.Throws<ArgumentException>(() => new SceneHierarchyConversionNode(null, valid, 0, [null!]));
-        Assert.Throws<ArgumentException>(() => new SceneHierarchyConversionNode(null, valid, 0, [valid], (SceneWorldComposition)999));
+        Assert.Throws<ArgumentException>(() =>
+            new SceneHierarchyConversionNode(null, valid, 0, [valid], (SceneWorldComposition)999));
     }
 
     /// <summary>Bad identities, cycles and both allocation limits refuse the complete graph before publishing evidence.</summary>
@@ -246,17 +278,23 @@ public sealed class SceneHierarchyArithmeticCertificateTests
             var node = new SceneHierarchyConversionNode(parent, envelope, 0, [envelope]);
             Assert.Throws<ArgumentException>(() => SceneHierarchyArithmeticCertificate.Enclose([node], token));
         }
+
         SceneHierarchyConversionNode[] cycle = [new(1, envelope, 0, [envelope]), new(0, envelope, 0, [envelope])];
         Assert.Throws<ArgumentException>(() => SceneHierarchyArithmeticCertificate.Enclose(cycle, token));
         Assert.Equal(1, cycle[0].ParentIndex);
         Assert.Equal(0, cycle[1].ParentIndex);
         var tooManyNodes = new SceneHierarchyConversionNode[SceneHierarchyArithmeticCertificate.MaximumNodes + 1];
         Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmeticCertificate.Enclose(tooManyNodes, token));
-        var tooManyFactors = Enumerable.Repeat(envelope, SceneHierarchyArithmeticCertificate.MaximumFactorsPerNode + 1).ToArray();
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneHierarchyConversionNode(null, envelope, 0, tooManyFactors));
+        var tooManyFactors = Enumerable.Repeat(envelope, SceneHierarchyArithmeticCertificate.MaximumFactorsPerNode + 1)
+            .ToArray();
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneHierarchyConversionNode(null, envelope, 0, tooManyFactors));
     }
 
-    /// <summary>Finite local inputs whose executed parent multiplication can overflow do not receive a finite-error certificate.</summary>
+    /// <summary>
+    ///     Finite local inputs whose executed parent multiplication can overflow do not receive a finite-error
+    ///     certificate.
+    /// </summary>
     [Fact]
     public void NonfiniteRuntimeProductsAreRefused()
     {
@@ -276,7 +314,8 @@ public sealed class SceneHierarchyArithmeticCertificateTests
         // The exact factor product is approximately two, but helper times parent overflows before the inverse applies.
         var targetOverflow = new SceneHierarchyConversionNode(null, exactLocal, .000001,
             [inverse, factor, doubling]);
-        Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmeticCertificate.Enclose([targetOverflow], token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneHierarchyArithmeticCertificate.Enclose([targetOverflow], token));
     }
 
     /// <summary>Cancellation is observed without changing source parents, factors or envelopes.</summary>
@@ -309,14 +348,18 @@ public sealed class SceneHierarchyArithmeticCertificateTests
             for (var column = 0; column < 4; column++)
             {
                 for (var inner = 0; inner < 4; inner++)
+                {
                     result[row * 4 + column] += local[row * 4 + inner] * parent[inner * 4 + column];
+                }
             }
         }
+
         return result;
     }
 
     /// <summary>Tests a runtime value against the analytic reference widened by its separately returned error.</summary>
-    /// <param name="actual">The independent source or target result.</param><param name="reference">Its analytic interval.</param>
+    /// <param name="actual">The independent source or target result.</param>
+    /// <param name="reference">Its analytic interval.</param>
     /// <param name="error">The corresponding nonnegative arithmetic and carried-input bound.</param>
     private static void AssertContained(double actual, Bound reference, double error)
     {
@@ -326,12 +369,16 @@ public sealed class SceneHierarchyArithmeticCertificateTests
     }
 
     /// <summary>Reads row-major values without reproducing any hierarchy multiplication or source reduction order.</summary>
-    /// <param name="matrix">An independently prepared or evaluated affine matrix.</param><returns>Its sixteen source lanes.</returns>
-    private static float[] Components(Matrix4x4 matrix) =>
-    [
-        matrix.M11, matrix.M12, matrix.M13, matrix.M14,
-        matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-        matrix.M31, matrix.M32, matrix.M33, matrix.M34,
-        matrix.M41, matrix.M42, matrix.M43, matrix.M44
-    ];
+    /// <param name="matrix">An independently prepared or evaluated affine matrix.</param>
+    /// <returns>Its sixteen source lanes.</returns>
+    private static float[] Components(Matrix4x4 matrix)
+    {
+        return
+        [
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14,
+            matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+            matrix.M31, matrix.M32, matrix.M33, matrix.M34,
+            matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        ];
+    }
 }

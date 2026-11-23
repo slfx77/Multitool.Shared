@@ -36,7 +36,11 @@ internal struct ScenePlanMapBounds
     /// </remarks>
     internal readonly MapRectangle? GetBounds()
     {
-        if (!HasPoints) return null;
+        if (!HasPoints)
+        {
+            return null;
+        }
+
         var left = _left;
         var top = _top;
         var right = _right;
@@ -49,7 +53,11 @@ internal struct ScenePlanMapBounds
     /// <summary>Expands a zero-width interval enough to remain representable at its current coordinate scale.</summary>
     private static void ExpandCollapsed(ref double minimum, ref double maximum)
     {
-        if (minimum != maximum) return;
+        if (minimum != maximum)
+        {
+            return;
+        }
+
         var padding = Math.Max(1e-6, Math.Abs(minimum) * 1e-12);
         minimum -= padding;
         maximum += padding;

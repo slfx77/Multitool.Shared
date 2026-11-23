@@ -112,13 +112,13 @@ public sealed class ModelPackageRequestTests
             throw new InvalidOperationException("Construction must not create a cache.");
         Func<ModelInputItem, ModelMemoryEstimate> estimate = _ =>
             throw new InvalidOperationException("Construction must not estimate memory.");
-        var old = new ModelPackageRequest(input, output, cache, estimate, null,
-            ModelNativeDetail.Metadata, null, null, default);
+        var old = new ModelPackageRequest(input, output, cache, estimate);
         Assert.NotNull(typeof(ModelPackageRequest).GetConstructor(
         [
             typeof(ModelInputItem), typeof(string), typeof(Func<ModelInputItem, IModelReadCacheScope>),
             typeof(Func<ModelInputItem, ModelMemoryEstimate>), typeof(ModelConvertOptions), typeof(ModelNativeDetail),
-            typeof(IReadOnlyDictionary<string, string>), typeof(ModelCompanionResolver), typeof(IProgress<ModelWriteProgress>)
+            typeof(IReadOnlyDictionary<string, string>), typeof(ModelCompanionResolver),
+            typeof(IProgress<ModelWriteProgress>)
         ]));
         using var snapshot = new MemoryStream();
         var options = new Dictionary<string, string> { ["variant"] = "original" };
@@ -147,11 +147,15 @@ public sealed class ModelPackageRequestTests
         using var tree = new BlendTestTree();
         await using var source = new ModelPackageTestSource();
         var input = ModelInputItem.File(source.Add(), Path.Combine(tree.Root, "input.nif"));
-        using var snapshot = disposed ? new MemoryStream() : new MemoryStream([1, 2, 3], writable: false);
-        if (disposed) await snapshot.DisposeAsync();
+        using var snapshot = disposed ? new MemoryStream() : new MemoryStream([1, 2, 3], false);
+        if (disposed)
+        {
+            await snapshot.DisposeAsync();
+        }
 
         Assert.Throws<ArgumentException>(() => new ModelPackageRequest(input, Path.Combine(tree.Root, "result.zip"),
-            _ => throw new InvalidOperationException("No cache."), _ => throw new InvalidOperationException("No estimate."),
+            _ => throw new InvalidOperationException("No cache."),
+            _ => throw new InvalidOperationException("No estimate."),
             null, ModelNativeDetail.Metadata, null, null, null, snapshot));
         Assert.Empty(source.Opened);
         Assert.False(Directory.Exists(tree.Root));
@@ -175,7 +179,8 @@ public sealed class ModelPackageRequestTests
         await using var snapshot = new FileStream(alias, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
 
         Assert.Throws<ArgumentException>(() => new ModelPackageRequest(input, output,
-            _ => throw new InvalidOperationException("No cache."), _ => throw new InvalidOperationException("No estimate."),
+            _ => throw new InvalidOperationException("No cache."),
+            _ => throw new InvalidOperationException("No estimate."),
             null, ModelNativeDetail.Metadata, null, null, null, snapshot));
         Assert.True(snapshot.CanWrite);
         Assert.Equal(0, snapshot.Position);

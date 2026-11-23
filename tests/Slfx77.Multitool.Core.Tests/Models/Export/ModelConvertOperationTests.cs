@@ -21,7 +21,10 @@ public sealed class ModelConvertOperationTests : IDisposable
         Assert.StartsWith("multitool-model-convert-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
     /// <summary>Execution cannot substitute another registry after planning validated different writer implementations.</summary>

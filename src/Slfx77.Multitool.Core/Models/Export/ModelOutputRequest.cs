@@ -37,20 +37,34 @@ public sealed class ModelOutputRequest
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (input is null || copy.Count == MaximumItems)
+            {
                 throw new ArgumentException("The model input snapshot is null or exceeds its item budget.",
                     nameof(inputs));
+            }
+
             pathCharacters += input.PhysicalInputPath.Length + input.RelativePath.Length +
                               (input.InputDirectory?.Length ?? 0) + (input.OutputRelativePath?.Length ?? 0);
             if (pathCharacters > MaximumPathCharacters)
+            {
                 throw new ArgumentException("The model input snapshot exceeds its path-text budget.", nameof(inputs));
+            }
+
             readerOptionCharacters += input.ReaderOptionCharacters;
             if (readerOptionCharacters > MaximumReaderOptionCharacters)
-                throw new ArgumentException("The model input snapshot exceeds its reader-option text budget.", nameof(inputs));
+            {
+                throw new ArgumentException("The model input snapshot exceeds its reader-option text budget.",
+                    nameof(inputs));
+            }
+
             copy.Add(input);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        if (copy.Count == 0) throw new ArgumentException("At least one model input is required.", nameof(inputs));
+        if (copy.Count == 0)
+        {
+            throw new ArgumentException("At least one model input is required.", nameof(inputs));
+        }
+
         Inputs = copy.AsReadOnly();
     }
 

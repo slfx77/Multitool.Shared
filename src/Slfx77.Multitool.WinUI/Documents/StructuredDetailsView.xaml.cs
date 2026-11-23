@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml.Input;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using Microsoft.UI.Xaml.Media;
@@ -26,15 +27,10 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         nameof(WorkflowContent), typeof(UIElement), typeof(StructuredDetailsView),
         new PropertyMetadata(null, WorkflowContentChanged));
 
-    private readonly HashSet<StructuredDetailsRowView> _realized = [];
     private readonly DocumentPropertyTree _propertyTree = new();
-    private readonly ObservableCollection<StructuredDetailRow> _treeRoots = [];
-    private Dictionary<string, StructuredDetailRow> _treeBindings = new(StringComparer.Ordinal);
-    /// <summary>Gets whether the current document uses the stock hierarchical presentation.</summary>
-    internal bool UsesPropertyTree => _treeMode;
 
-    private bool _treeMode;
-    private bool _updatingTree;
+    private readonly HashSet<StructuredDetailsRowView> _realized = [];
+    private readonly ObservableCollection<StructuredDetailRow> _treeRoots = [];
     private bool _active = true;
     private long _binding;
     private bool _disposed;
@@ -45,6 +41,9 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     private IStringCatalog _shared = SharedStrings.Create();
     private CancellationToken _sourceCancellation;
     private CancellationTokenRegistration _sourceRetired;
+    private Dictionary<string, StructuredDetailRow> _treeBindings = new(StringComparer.Ordinal);
+
+    private bool _updatingTree;
     private StructuredDetailsRowView? _workflowHost;
 
     /// <summary>Creates one native list with recycled row controls and no independent selection history.</summary>
@@ -55,6 +54,9 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         Unloaded += OnUnloaded;
         RebuildRows();
     }
+
+    /// <summary>Gets whether the current document uses the stock hierarchical presentation.</summary>
+    internal bool UsesPropertyTree { get; private set; }
 
     /// <summary>Whether to include the title row; embedded inspectors may supply a fixed external title before binding.</summary>
     internal bool ShowTitle { get; set; } = true;
@@ -73,7 +75,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <summary>Revokes links and drops owned presentation references; the caller disposes workflow content.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         Clear();
         _disposed = true;
         Loaded -= OnLoaded;
@@ -83,7 +89,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         PropertyRows.ItemsSource = null;
         _treeRoots.Clear();
         _propertyTree.Clear();
-        foreach (var row in _realized.ToArray()) row.Detach();
+        foreach (var row in _realized.ToArray())
+        {
+            row.Detach();
+        }
+
         _realized.Clear();
         WorkflowContent = null;
     }
@@ -132,6 +142,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         {
             _treeBindings.Clear();
         }
+
         _document = document;
         if (HasPropertyHierarchy(document))
         {
@@ -141,19 +152,27 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         {
             _propertyTree.Clear();
         }
+
         _navigate = navigate;
         _sourceCancellation = sourceCancellation;
         RebuildRows(retain);
         _sourceRetired = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_disposed && _binding == binding && sourceCancellation.IsCancellationRequested) Clear();
+            if (!_disposed && _binding == binding && sourceCancellation.IsCancellationRequested)
+            {
+                Clear();
+            }
         }));
     }
 
     /// <summary>Releases copied details and immediately invalidates all former reference commands.</summary>
     public void Clear()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         ++_binding;
         _sourceRetired.Dispose();
         _sourceRetired = default;
@@ -169,7 +188,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="active">Whether the owning workflow currently presents this pane.</param>
     public void SetPresentationActive(bool active)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _active = active;
         Rows.IsEnabled = active;
         PropertyRows.IsEnabled = active;
@@ -180,7 +203,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     internal void Navigate(StructuredDetailRow row)
     {
         if (_disposed || !_active || !IsLoaded || _sourceCancellation.IsCancellationRequested ||
-            !ReferenceEquals(_document, row.Document) || row.Target is null) return;
+            !ReferenceEquals(_document, row.Document) || row.Target is null)
+        {
+            return;
+        }
+
         _navigate?.Invoke(row.Target);
     }
 
@@ -212,7 +239,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="document">The exact document that produced the row.</param>
     internal void MountWorkflow(StructuredDetailsRowView host, StructuredDocument? document)
     {
-        if (_disposed || !ReferenceEquals(document, _document) || document is null) return;
+        if (_disposed || !ReferenceEquals(document, _document) || document is null)
+        {
+            return;
+        }
+
         if (!ReferenceEquals(_workflowHost, host))
         {
             _workflowHost?.ReleaseWorkflowContent();
@@ -226,7 +257,10 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="host">The row that released its native parent.</param>
     internal void ReleaseWorkflow(StructuredDetailsRowView host)
     {
-        if (ReferenceEquals(_workflowHost, host)) _workflowHost = null;
+        if (ReferenceEquals(_workflowHost, host))
+        {
+            _workflowHost = null;
+        }
     }
 
     /// <summary>Publishes bounded rows, retaining native containers only for an admitted unchanged topology.</summary>
@@ -239,34 +273,51 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             RebuildPropertyTree(rows, preserveView);
             return;
         }
-        if (_treeMode)
+
+        if (UsesPropertyTree)
         {
             _workflowHost?.ReleaseWorkflowContent();
             PropertyRows.ItemsSource = null;
             _treeRoots.Clear();
             _treeBindings.Clear();
-            _treeMode = false;
+            UsesPropertyTree = false;
             PropertyRows.Visibility = Visibility.Collapsed;
             Rows.Visibility = Visibility.Visible;
             preserveView = false;
         }
+
         if (preserveView && HasSameTopology(rows))
         {
-            for (var index = 0; index < rows.Count; index++) _rows[index].UpdatePresentation(rows[index]);
-            foreach (var realized in _realized.ToArray()) realized.RefreshText();
+            for (var index = 0; index < rows.Count; index++)
+            {
+                _rows[index].UpdatePresentation(rows[index]);
+            }
+
+            foreach (var realized in _realized.ToArray())
+            {
+                realized.RefreshText();
+            }
+
             return;
         }
 
         if (preserveView && RetainWorkflow(rows))
         {
-            foreach (var realized in _realized.ToArray()) realized.RefreshText();
+            foreach (var realized in _realized.ToArray())
+            {
+                realized.RefreshText();
+            }
+
             return;
         }
 
         _workflowHost?.ReleaseWorkflowContent();
         _rows = new ObservableCollection<StructuredDetailRow>(rows);
         Rows.ItemsSource = _rows;
-        if (_document is not null && _rows.Count > 0) Rows.ScrollIntoView(_rows[0], ScrollIntoViewAlignment.Leading);
+        if (_document is not null && _rows.Count > 0)
+        {
+            Rows.ScrollIntoView(_rows[0], ScrollIntoViewAlignment.Leading);
+        }
     }
 
     /// <summary>Updates metadata around an existing workflow without removing its native list container.</summary>
@@ -281,30 +332,55 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         var previousIndex = -1;
         for (var index = 0; index < _rows.Count; index++)
+        {
             if (_rows[index].Kind == StructuredDetailRowKind.Workflow)
             {
                 previousIndex = index;
                 break;
             }
+        }
+
         var nextIndex = rows.FindIndex(row => row.Kind == StructuredDetailRowKind.Workflow);
-        if (previousIndex < 0 || nextIndex < 0) return false;
+        if (previousIndex < 0 || nextIndex < 0)
+        {
+            return false;
+        }
 
         var workflow = _rows[previousIndex];
         workflow.UpdatePresentation(rows[nextIndex]);
         for (var index = 0; index < Math.Min(previousIndex, nextIndex); index++)
+        {
             UpdateRetainedRow(index, rows[index]);
-        while (previousIndex > nextIndex) _rows.RemoveAt(--previousIndex);
+        }
+
+        while (previousIndex > nextIndex)
+        {
+            _rows.RemoveAt(--previousIndex);
+        }
+
         while (previousIndex < nextIndex)
         {
             _rows.Insert(previousIndex, rows[previousIndex]);
             previousIndex++;
         }
+
         for (var index = nextIndex + 1; index < rows.Count; index++)
         {
-            if (index < _rows.Count) UpdateRetainedRow(index, rows[index]);
-            else _rows.Add(rows[index]);
+            if (index < _rows.Count)
+            {
+                UpdateRetainedRow(index, rows[index]);
+            }
+            else
+            {
+                _rows.Add(rows[index]);
+            }
         }
-        while (_rows.Count > rows.Count) _rows.RemoveAt(_rows.Count - 1);
+
+        while (_rows.Count > rows.Count)
+        {
+            _rows.RemoveAt(_rows.Count - 1);
+        }
+
         return true;
     }
 
@@ -315,8 +391,14 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         var previous = _rows[index];
         if (previous.Index == replacement.Index && previous.Kind == replacement.Kind &&
-            Equals(previous.Target, replacement.Target)) previous.UpdatePresentation(replacement);
-        else _rows[index] = replacement;
+            Equals(previous.Target, replacement.Target))
+        {
+            previous.UpdatePresentation(replacement);
+        }
+        else
+        {
+            _rows[index] = replacement;
+        }
     }
 
     /// <summary>Checks every row before changing any retained presentation or reference authorization.</summary>
@@ -324,10 +406,19 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <returns>Whether existing containers have the same roles and exact optional navigation targets.</returns>
     private bool HasSameTopology(List<StructuredDetailRow> rows)
     {
-        if (_rows.Count != rows.Count) return false;
+        if (_rows.Count != rows.Count)
+        {
+            return false;
+        }
+
         for (var index = 0; index < rows.Count; index++)
+        {
             if (_rows[index].Kind != rows[index].Kind || !Equals(_rows[index].Target, rows[index].Target))
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -343,28 +434,58 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             return rows;
         }
 
-        if (ShowTitle) AddRow(rows, StructuredDetailRowKind.Title, document.Title);
-        if (document.Caption is { } caption) AddRow(rows, StructuredDetailRowKind.Caption, caption);
+        if (ShowTitle)
+        {
+            AddRow(rows, StructuredDetailRowKind.Title, document.Title);
+        }
+
+        if (document.Caption is { } caption)
+        {
+            AddRow(rows, StructuredDetailRowKind.Caption, caption);
+        }
+
         for (var index = 0; index < document.Facts.Count; index++)
+        {
             AddProperty(rows, document.Facts[index], "facts." + index.ToString(CultureInfo.InvariantCulture));
-        if (WorkflowContent is not null) AddRow(rows, StructuredDetailRowKind.Workflow, DocumentText.Raw(""));
+        }
+
+        if (WorkflowContent is not null)
+        {
+            AddRow(rows, StructuredDetailRowKind.Workflow, DocumentText.Raw(""));
+        }
+
         AddReferences(rows, "StructuredDetails.Links", document.Links);
         AddReferences(rows, "StructuredDetails.Incoming", document.Incoming);
         if (document.Properties.Count > 0)
         {
             AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource("StructuredDetails.Properties"), true);
             for (var index = 0; index < document.Properties.Count; index++)
-                AddProperty(rows, document.Properties[index], "properties." + index.ToString(CultureInfo.InvariantCulture));
+            {
+                AddProperty(rows, document.Properties[index],
+                    "properties." + index.ToString(CultureInfo.InvariantCulture));
+            }
         }
 
         for (var sectionIndex = 0; sectionIndex < document.Sections.Count; sectionIndex++)
         {
             var section = document.Sections[sectionIndex];
-            if (section.Properties.Count == 0 && section.Lines.Count == 0) continue;
+            if (section.Properties.Count == 0 && section.Lines.Count == 0)
+            {
+                continue;
+            }
+
             AddRow(rows, StructuredDetailRowKind.Section, section.Title);
             for (var index = 0; index < section.Properties.Count; index++)
-                AddProperty(rows, section.Properties[index], "sections." + sectionIndex.ToString(CultureInfo.InvariantCulture) + "." + index.ToString(CultureInfo.InvariantCulture));
-            foreach (var line in section.Lines) AddRow(rows, StructuredDetailRowKind.Line, line);
+            {
+                AddProperty(rows, section.Properties[index],
+                    "sections." + sectionIndex.ToString(CultureInfo.InvariantCulture) + "." +
+                    index.ToString(CultureInfo.InvariantCulture));
+            }
+
+            foreach (var line in section.Lines)
+            {
+                AddRow(rows, StructuredDetailRowKind.Line, line);
+            }
         }
 
         if (document.Text is { } text)
@@ -373,7 +494,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             AddRow(rows, StructuredDetailRowKind.Text, text);
         }
 
-        if (document.Note is { } note) AddRow(rows, StructuredDetailRowKind.Note, note);
+        if (document.Note is { } note)
+        {
+            AddRow(rows, StructuredDetailRowKind.Note, note);
+        }
+
         return rows;
     }
 
@@ -396,9 +521,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         if (!_propertyTree.HasHierarchy)
         {
-            rows.Add(new StructuredDetailRow(this, _document, StructuredDetailRowKind.Property, property.Name, rows.Count, property.Value));
+            rows.Add(new StructuredDetailRow(this, _document, StructuredDetailRowKind.Property, property.Name,
+                rows.Count, property.Value));
             return;
         }
+
         foreach (var occurrence in _propertyTree.GetSubtree(path))
         {
             rows.Add(new StructuredDetailRow(this, _document, StructuredDetailRowKind.Property,
@@ -413,8 +540,8 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     private static bool HasPropertyHierarchy(StructuredDocument document)
     {
         return document.Facts.Any(property => property.Children.Count != 0) ||
-            document.Properties.Any(property => property.Children.Count != 0) ||
-            document.Sections.Any(section => section.Properties.Any(property => property.Children.Count != 0));
+               document.Properties.Any(property => property.Children.Count != 0) ||
+               document.Sections.Any(section => section.Properties.Any(property => property.Children.Count != 0));
     }
 
     /// <summary>Reconciles typed stock-tree items while retaining admitted row and native workflow identities.</summary>
@@ -423,7 +550,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     private void RebuildPropertyTree(List<StructuredDetailRow> rows, bool preserveView)
     {
         var hadFocus = HasPropertyTreeFocus();
-        var retained = preserveView && _treeMode
+        var retained = preserveView && UsesPropertyTree
             ? _rows.ToDictionary(row => row.TreeKey, StringComparer.Ordinal)
             : new Dictionary<string, StructuredDetailRow>(StringComparer.Ordinal);
         var current = new Dictionary<string, StructuredDetailRow>(StringComparer.Ordinal);
@@ -441,6 +568,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
                     previous.UpdatePresentation(replacement);
                     rows[index] = previous;
                 }
+
                 var row = rows[index];
                 current.Add(row.TreeKey, row);
                 if (row.ParentPath is { } parent)
@@ -451,29 +579,36 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
                 {
                     roots.Add(row);
                 }
+
                 if (row.PropertyPath is { } path)
                 {
                     children.Add(path, []);
                 }
             }
+
             foreach (var row in current.Values)
             {
-                IReadOnlyList<StructuredDetailRow> next = row.PropertyPath is { } path ? children[path] : Array.Empty<StructuredDetailRow>();
+                IReadOnlyList<StructuredDetailRow> next = row.PropertyPath is { } path
+                    ? children[path]
+                    : Array.Empty<StructuredDetailRow>();
                 if (next.Count != 0 || row.Children.Count != 0)
                 {
                     SynchronizeTreeRows(row.MutableChildren, next);
                 }
+
                 row.RestoreExpansion(row.PropertyPath is { } propertyPath && _propertyTree.IsExpanded(propertyPath));
             }
-            if (!_treeMode)
+
+            if (!UsesPropertyTree)
             {
                 _workflowHost?.ReleaseWorkflowContent();
                 Rows.ItemsSource = null;
                 Rows.Visibility = Visibility.Collapsed;
                 PropertyRows.Visibility = Visibility.Visible;
                 PropertyRows.ItemsSource = _treeRoots;
-                _treeMode = true;
+                UsesPropertyTree = true;
             }
+
             SynchronizeTreeRows(_treeRoots, roots);
             _rows = new ObservableCollection<StructuredDetailRow>(rows);
             _treeBindings = current;
@@ -482,14 +617,21 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         {
             _updatingTree = false;
         }
-        foreach (var realized in _realized.ToArray()) realized.RefreshText();
-        if (hadFocus && !HasPropertyTreeFocus() && _propertyTree.FocusedPath is { } focus && current.TryGetValue(focus, out var focused))
+
+        foreach (var realized in _realized.ToArray())
+        {
+            realized.RefreshText();
+        }
+
+        if (hadFocus && !HasPropertyTreeFocus() && _propertyTree.FocusedPath is { } focus &&
+            current.TryGetValue(focus, out var focused))
         {
             var binding = _binding;
             DispatcherQueue.TryEnqueue(() =>
             {
                 if (!_disposed && _active && _binding == binding && !_sourceCancellation.IsCancellationRequested &&
-                    ReferenceEquals(focused.Document, _document) && PropertyRows.ContainerFromItem(focused) is Control container)
+                    ReferenceEquals(focused.Document, _document) &&
+                    PropertyRows.ContainerFromItem(focused) is Control container)
                 {
                     container.Focus(FocusState.Programmatic);
                 }
@@ -501,27 +643,34 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <returns>Whether the stock tree contains the focused element in this XAML root.</returns>
     private bool HasPropertyTreeFocus()
     {
-        if (!_treeMode || XamlRoot is null)
+        if (!UsesPropertyTree || XamlRoot is null)
         {
             return false;
         }
-        var element = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
+
+        var element = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
         while (element is not null)
         {
             if (ReferenceEquals(element, PropertyRows))
             {
                 return true;
             }
+
             element = VisualTreeHelper.GetParent(element);
         }
+
         return false;
     }
 
     /// <summary>Updates changed ranges without resetting a stock tree or reparenting unchanged native row containers.</summary>
     /// <param name="current">The one existing native binding collection.</param>
     /// <param name="next">The replacement occurrence order.</param>
-    /// <remarks>Stable ordinal keys keep ordinary refresh linear. Changed range insertion/removal has the platform collection's shift cost.</remarks>
-    private static void SynchronizeTreeRows(ObservableCollection<StructuredDetailRow> current, IReadOnlyList<StructuredDetailRow> next)
+    /// <remarks>
+    ///     Stable ordinal keys keep ordinary refresh linear. Changed range insertion/removal has the platform
+    ///     collection's shift cost.
+    /// </remarks>
+    private static void SynchronizeTreeRows(ObservableCollection<StructuredDetailRow> current,
+        IReadOnlyList<StructuredDetailRow> next)
     {
         var desired = next.ToHashSet();
         var retained = current.ToHashSet();
@@ -532,12 +681,14 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
                 current.RemoveAt(index);
             }
         }
+
         for (var index = 0; index < next.Count; index++)
         {
             if (index < current.Count && ReferenceEquals(current[index], next[index]))
             {
                 continue;
             }
+
             if (retained.Contains(next[index]))
             {
                 current.Move(current.IndexOf(next[index]), index);
@@ -556,9 +707,9 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     internal bool ChangePropertyExpansion(StructuredDetailRow row, bool expanded)
     {
         return !_disposed && _active && !_updatingTree && !_sourceCancellation.IsCancellationRequested &&
-            ReferenceEquals(_document, row.Document) && row.PropertyPath is { } path &&
-            _treeBindings.TryGetValue(path, out var current) && ReferenceEquals(current, row) &&
-            _propertyTree.SetExpanded(path, expanded);
+               ReferenceEquals(_document, row.Document) && row.PropertyPath is { } path &&
+               _treeBindings.TryGetValue(path, out var current) && ReferenceEquals(current, row) &&
+               _propertyTree.SetExpanded(path, expanded);
     }
 
     /// <summary>Remembers native focus by exact property path without changing preview or reference selection.</summary>
@@ -570,7 +721,8 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         {
             return;
         }
-        DependencyObject? element = args.OriginalSource as DependencyObject;
+
+        var element = args.OriginalSource as DependencyObject;
         while (element is not null && !ReferenceEquals(element, PropertyRows))
         {
             if (element is FrameworkElement { DataContext: StructuredDetailRow row } &&
@@ -580,6 +732,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
                 _propertyTree.SetFocus(path);
                 return;
             }
+
             element = VisualTreeHelper.GetParent(element);
         }
     }
@@ -591,11 +744,17 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     private void AddReferences(List<StructuredDetailRow> rows, string heading,
         IReadOnlyList<DocumentReference> references)
     {
-        if (references.Count == 0) return;
+        if (references.Count == 0)
+        {
+            return;
+        }
+
         AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource(heading), true);
         foreach (var reference in references)
+        {
             rows.Add(new StructuredDetailRow(this, _document, StructuredDetailRowKind.Reference, reference.Label,
                 rows.Count, target: reference.Target));
+        }
     }
 
     /// <summary>Rebinds the slot row when the caller replaces its retained native workflow content.</summary>
@@ -604,8 +763,15 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     private static void WorkflowContentChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var view = (StructuredDetailsView)sender;
-        if (view._disposed) return;
-        if (view.Rows is not null) view.RebuildRows();
+        if (view._disposed)
+        {
+            return;
+        }
+
+        if (view.Rows is not null)
+        {
+            view.RebuildRows();
+        }
     }
 
     /// <summary>Connects the existing window's catalog when this retained view enters its native tree.</summary>
@@ -613,7 +779,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="args">Mount notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         RefreshLocalizationContext();
     }
 
@@ -621,10 +791,18 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <remarks>This reuses the existing display owner and preserves document, page, focus and native row identities.</remarks>
     internal void RefreshLocalizationContext()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         DetachLanguage();
         _localization = Localization.Localization.GetContext(this);
-        if (_localization is not null) _localization.Language.Changed += LanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed += LanguageChanged;
+        }
+
         RefreshLanguage();
     }
 
@@ -649,13 +827,20 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         _shared = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
-        foreach (var row in _realized.ToArray()) row.RefreshText();
+        foreach (var row in _realized.ToArray())
+        {
+            row.RefreshText();
+        }
     }
 
     /// <summary>Removes the display observer without touching the application-owned playback slot.</summary>
     private void DetachLanguage()
     {
-        if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= LanguageChanged;
+        }
+
         _localization = null;
     }
 }

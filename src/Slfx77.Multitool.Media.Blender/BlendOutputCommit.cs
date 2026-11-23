@@ -16,8 +16,10 @@ internal static class BlendOutputCommit
     public const string AppearedDuringRun = "appeared during run";
 
     private const int SignatureLength = 7;
+
     /// <summary>Returns the seven-byte ASCII BLENDER prefix accepted for an uncompressed staged output.</summary>
     private static ReadOnlySpan<byte> BlenderMagic => "BLENDER"u8;
+
     /// <summary>Returns the standard zstd frame magic accepted for a compressed staged output.</summary>
     private static ReadOnlySpan<byte> ZstdMagic => [0x28, 0xB5, 0x2F, 0xFD];
 
@@ -29,8 +31,11 @@ internal static class BlendOutputCommit
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) || Path.GetDirectoryName(outputPath) is not { } directory)
+        {
             throw new ArgumentException("A staged output requires a fully qualified destination with a directory.",
                 nameof(outputPath));
+        }
+
         return Path.Combine(directory,
             "." + Path.GetFileName(outputPath) + "." + Guid.NewGuid().ToString("N") + ".tmp");
     }
@@ -99,7 +104,10 @@ internal static class BlendOutputCommit
     {
         try
         {
-            if (File.Exists(stagedPath)) File.Delete(stagedPath);
+            if (File.Exists(stagedPath))
+            {
+                File.Delete(stagedPath);
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -115,10 +123,21 @@ internal static class BlendOutputCommit
     private static long ValidateStaged(string stagedPath, string diagnostics)
     {
         var info = new FileInfo(stagedPath);
-        if (!info.Exists) Reject("Blender completed without producing the staged .blend file", diagnostics);
+        if (!info.Exists)
+        {
+            Reject("Blender completed without producing the staged .blend file", diagnostics);
+        }
+
         if ((info.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+        {
             Reject("the staged output is not a regular file", diagnostics);
-        if (info.Length == 0) Reject("Blender produced an empty staged file", diagnostics);
+        }
+
+        if (info.Length == 0)
+        {
+            Reject("Blender produced an empty staged file", diagnostics);
+        }
+
         Span<byte> head = stackalloc byte[SignatureLength];
         int read;
         long bytesWritten;
@@ -129,7 +148,10 @@ internal static class BlendOutputCommit
         }
 
         if (!HasBlendSignature(head[..read]))
+        {
             Reject("the staged file does not start with the BLENDER header or the zstd frame magic", diagnostics);
+        }
+
         return bytesWritten;
     }
 

@@ -9,13 +9,13 @@ namespace Slfx77.Multitool.Core.IO;
 /// <remarks>Operations must not overlap. Disposal closes local admission only and never disposes either borrowed owner.</remarks>
 internal sealed class SnapshotGeneratedWriteStream : Stream
 {
-    private readonly Stream _output;
+    private readonly CancellationToken _cancellationToken;
     private readonly IncrementalHash _hash;
     private readonly long _maximumBytes;
-    private readonly CancellationToken _cancellationToken;
-    private long _length;
+    private readonly Stream _output;
     private bool _disposed;
     private ExceptionDispatchInfo? _failure;
+    private long _length;
 
     /// <summary>Borrows the factory's empty private output and digest without transferring either owner.</summary>
     /// <param name="output">The factory-owned writable private stream.</param>
@@ -55,20 +55,26 @@ internal sealed class SnapshotGeneratedWriteStream : Stream
     /// <param name="offset">The unsupported destination offset.</param>
     /// <param name="count">The unsupported read count.</param>
     /// <returns>No result because this cursor is forward-write-only.</returns>
-    public override int Read(byte[] buffer, int offset, int count) =>
+    public override int Read(byte[] buffer, int offset, int count)
+    {
         throw new NotSupportedException("Generated snapshot output is write-only.");
+    }
 
     /// <summary>Rejects moving the cursor outside sequentially appended output.</summary>
     /// <param name="offset">The unsupported seek displacement.</param>
     /// <param name="origin">The unsupported seek origin.</param>
     /// <returns>No result because seeking is unsupported.</returns>
-    public override long Seek(long offset, SeekOrigin origin) =>
+    public override long Seek(long offset, SeekOrigin origin)
+    {
         throw new NotSupportedException("Generated snapshot output cannot seek.");
+    }
 
     /// <summary>Rejects resizing bytes independently of bounded, hashed writes.</summary>
     /// <param name="value">The unsupported requested extent.</param>
-    public override void SetLength(long value) =>
+    public override void SetLength(long value)
+    {
         throw new NotSupportedException("Generated snapshot output cannot resize.");
+    }
 
     /// <summary>Validates the source segment before applying the bounded sequential-write policy.</summary>
     /// <param name="buffer">The borrowed source bytes.</param>
@@ -178,7 +184,10 @@ internal sealed class SnapshotGeneratedWriteStream : Stream
     }
 
     /// <summary>Rejects publication after an output failure, including when the producer caught that failure and returned.</summary>
-    /// <remarks>Partial writes cannot leave a file extent or digest eligible for admission. The first output failure retains its identity and stack.</remarks>
+    /// <remarks>
+    ///     Partial writes cannot leave a file extent or digest eligible for admission. The first output failure retains
+    ///     its identity and stack.
+    /// </remarks>
     internal void ThrowIfFailed()
     {
         _failure?.Throw();

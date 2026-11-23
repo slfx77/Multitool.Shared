@@ -10,8 +10,15 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="MaximumPositionError">Complete output-coordinate position displacement bound for this window.</param>
 /// <param name="MaximumNormalErrorDegrees">Complete authored-normal direction error bound for this window.</param>
 /// <param name="MaximumRawNormalLengthChange">Original raw forward document-space normal length-to-unit change.</param>
-/// <remarks>Only completed attempts produce this record. Independent synchronized windows may have overlapping
-/// enclosures; their maxima must cover every retained clip before publication. This record owns no scene payload.</remarks>
-internal sealed record ModelGltfGranny2GeometryWindow(int SourceAnimationIndex, int PreparedAnimationIndex,
-    float StartSeconds, float StopSeconds, double MaximumPositionError, double MaximumNormalErrorDegrees,
+/// <remarks>
+///     Only completed attempts produce this record. Independent synchronized windows may have overlapping
+///     enclosures; their maxima must cover every retained clip before publication. This record owns no scene payload.
+/// </remarks>
+internal sealed record ModelGltfGranny2GeometryWindow(
+    int SourceAnimationIndex,
+    int PreparedAnimationIndex,
+    float StartSeconds,
+    float StopSeconds,
+    double MaximumPositionError,
+    double MaximumNormalErrorDegrees,
     double MaximumRawNormalLengthChange);

@@ -21,7 +21,11 @@ public sealed class ModelMemoryEstimate
         ArgumentOutOfRangeException.ThrowIfNegative(sourceBytes);
         ArgumentOutOfRangeException.ThrowIfNegative(companionBytes);
         ArgumentException.ThrowIfNullOrWhiteSpace(evidence);
-        if (evidence.Length > 4096) throw new ArgumentOutOfRangeException(nameof(evidence));
+        if (evidence.Length > 4096)
+        {
+            throw new ArgumentOutOfRangeException(nameof(evidence));
+        }
+
         RequiredAvailableBytes = Math.Max(MinimumAvailableBytes,
             checked(8 * sourceBytes + companionBytes + ExecutionReserveBytes));
         SourceBytes = sourceBytes;

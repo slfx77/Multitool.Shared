@@ -25,74 +25,95 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private readonly SceneRenderBudget _budget;
-    // Recording is serialized; retain the public array-overload argument instead of allocating per clear.
-    private readonly Vortice.RawRect[] _sceneClearRectangles = new Vortice.RawRect[1];
     private readonly NativeSceneColorDomain _colorDomain;
     private readonly NativeSceneDepthFormat _depthFormat;
-    private readonly NativeSceneDrawSchedule? _drawSchedule;
     private readonly NativeSceneDisplayBlends? _displayBlends;
     private readonly Func<INativeSceneDrawRoute>? _drawRouteFactory;
-    private IDirect3D12NativeSceneDrawRoute? _drawRoute;
-    [SuppressMessage("Usage", "CA2213", Justification =
-        "InitializeResources registers this owner in _resources before attribute initialization; Dispose drains that collection and retains failed releases for retry.")]
-    private SceneAttributeBuffers? _attributeBuffers;
-    private NativeViewportFrame _lastFrame;
-    private readonly bool _hasTransmission;
-    private readonly SceneDrawOrder _order;
-    private readonly bool _hasViewDepthOffsets;
+    private readonly NativeSceneDrawSchedule? _drawSchedule;
+    private readonly bool _hasCameraAffectedNormals;
     private readonly bool _hasScreenBackground;
+    private readonly bool _hasTransmission;
+    private readonly bool _hasViewDepthOffsets;
+    private readonly SceneDrawOrder _order;
     private readonly SceneTexturePixels _pixels;
     private readonly uint _preferredSampleCount;
     private readonly ScenePresentationWorkspace? _presentation;
-    private readonly bool _hasCameraAffectedNormals;
-    private ScenePresentationNormals? _presentationNormals;
     private readonly RetiredResourceDisposal _resources = new();
+
+    private readonly SceneSampleWorkspace? _samples;
+
+    // Recording is serialized; retain the public array-overload argument instead of allocating per clear.
+    private readonly Vortice.RawRect[] _sceneClearRectangles = new Vortice.RawRect[1];
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeResources registers this reusable texture retirement owner in _resources before populating it; Dispose drains _resources and retains failed releases.")]
     private readonly RetiredResourceDisposal _textureResources = new();
-    private readonly SceneSampleWorkspace? _samples;
+
     private readonly int _thread = Environment.CurrentManagedThreadId;
+
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeResources registers this owner in _resources before attribute initialization; Dispose drains that collection and retains failed releases for retry.")]
+    private SceneAttributeBuffers? _attributeBuffers;
+
     private Direct3D12Device? _device;
+    private IDirect3D12NativeSceneDrawRoute? _drawRoute;
     private bool _faulted;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeResources registers geometry in _resources before Initialize; Dispose drains that collection and retains failed releases for retry.")]
     private SceneGeometryBuffers? _geometry;
+
     private Direct3D12GraphicsLease? _graphics;
     private bool _initializationAttempted;
     private bool _initialized;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "Inspection registers this owner in _resources before Prepare allocates native targets; Dispose drains that collection and retains failed releases for retry.")]
     private SceneInspectionTargets? _inspectionTargets;
+
+    private NativeViewportFrame _lastFrame;
     private SceneNormalWorkspace _normals;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "Rendering registers this owner in _resources before Prepare allocates the snapshot; Dispose drains that collection and retains failed releases for retry.")]
     private SceneOpaqueSnapshot? _opaqueSnapshot;
+
     private bool _operating;
     private bool _orderDirty = true;
     private SceneRenderParameters _parameters;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeResources registers pipelines in _resources before native initialization; Dispose drains that collection and retains failed releases for retry.")]
     private ScenePipelineResources? _pipeline;
+
     private ScenePoseWorkspace _pose;
+    private ScenePresentationNormals? _presentationNormals;
     private Direct3D12RenderContext? _recording;
     private SceneNormalWorkspace _renderNormals;
     private long _sampleRevision;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeScreenBackground registers the pass in _resources before Initialize; Dispose drains that collection and retains failed releases for retry.")]
     private SceneScreenBackgroundPass? _screenBackground;
+
     private int? _selectedNodeIndex;
     private bool _selectionDirty = true;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeResources registers the overlay in _resources before Initialize; Dispose drains that collection and retains failed releases for retry.")]
     private SceneSelectionOverlay? _selectionOverlay;
+
     private Matrix4x4 _skyProjection;
     private bool _stopping;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeResources registers frame targets in _resources before later Prepare calls; Dispose drains that collection and retains failed releases for retry.")]
     private SceneFrameTargets? _targets;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeTextures registers each graph in _textureResources before Initialize; replacement drains that owner, and final Dispose reaches it through _resources.")]
     private SceneTextureResources? _textures;
+
     private long _uploadedPresentationVersion;
 
     /// <summary>Retains a source whose positions and normals are published together through two complete CPU pairs.</summary>
@@ -102,7 +123,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="parameters">Initial coherent camera and lighting sample.</param>
     /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
     /// <param name="drawRouteFactory">Optional resource-free application route owner created on the native thread.</param>
-    /// <param name="colorDomain">Immutable whole-scene color arithmetic; display-space output requires a complete application route.</param>
+    /// <param name="colorDomain">
+    ///     Immutable whole-scene color arithmetic; display-space output requires a complete application
+    ///     route.
+    /// </param>
     /// <param name="drawSchedule">Optional exact static transparent queue, retained without a second resource owner.</param>
     /// <param name="depthFormat">Exact color-pass and inspection depth storage.</param>
     /// <param name="displayBlends">Optional exact stock materials using display-encoded framebuffer blending.</param>
@@ -111,13 +135,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
         Func<INativeSceneDrawRoute>? drawRouteFactory = null,
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
-        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+        NativeSceneDrawSchedule? drawSchedule = null,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
         NativeSceneDisplayBlends? displayBlends = null)
-        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain, drawSchedule, depthFormat, displayBlends)
+        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain,
+            drawSchedule, depthFormat, displayBlends)
     {
         NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
         if (drawSchedule is not null && drawRouteFactory is null)
+        {
             throw new NotSupportedException("Scheduled scenes require complete application routes.");
+        }
+
         _samples = samples;
         _drawRouteFactory = drawRouteFactory;
     }
@@ -139,7 +168,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     internal SceneRenderer(ScenePoseWorkspace pose, SceneNormalWorkspace normals, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
-        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+        NativeSceneDrawSchedule? drawSchedule = null,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
         NativeSceneDisplayBlends? displayBlends = null)
     {
         _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
@@ -153,13 +183,22 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         displayBlends?.ValidatePose(pose, colorDomain, drawSchedule, CancellationToken.None);
         if (displayBlends is not null)
         {
-            NativeSceneDisplayBlends.ValidateBackground(parameters.BackgroundAlpha, parameters.ScreenBackground is not null);
+            NativeSceneDisplayBlends.ValidateBackground(parameters.BackgroundAlpha,
+                parameters.ScreenBackground is not null);
         }
+
         NativeSceneDrawOrderAdmission.ValidateParameters(drawSchedule, parameters);
-        if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
+        if (sampleCount is not (1 or 4))
+        {
+            throw new ArgumentOutOfRangeException(nameof(sampleCount));
+        }
+
         if (!ReferenceEquals(pixels.Pose, pose) || !ReferenceEquals(normals.Document, pose.Document) ||
             !ReferenceEquals(normals.Instances, pose.Instances))
+        {
             throw new ArgumentException("Scene rendering inputs must retain the exact same pose instance domain.");
+        }
+
         _pose = pose;
         _normals = normals;
         _renderNormals = normals;
@@ -178,12 +217,16 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
             var presentation = ScenePresentationWorkspace.CreateForPose(pose);
-            if (authoredVisibility || animatedVisibility || presentation.HasCameraAffectedSkins || pose.Instances.Any(instance =>
+            if (authoredVisibility || animatedVisibility || presentation.HasCameraAffectedSkins ||
+                pose.Instances.Any(instance =>
                     presentation.IsSky(instance.NodeIndex) ||
                     presentation.IsBillboard(instance.NodeIndex) || presentation.IsFlipbook(instance.NodeIndex)))
             {
                 if (presentation.RequiresCamera && parameters.Camera is null)
+                {
                     throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
+                }
+
                 _presentation = presentation;
                 _hasCameraAffectedNormals = presentation.HasCameraAffectedSkins;
             }
@@ -236,6 +279,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <summary>Gets the screen background's aligned texture and upload-bank bytes, charged to the texture budget.</summary>
     internal ulong ScreenBackgroundAllocationBytes => _screenBackground?.AllocationBytes ?? 0;
 
+    /// <summary>Whether ID results must be ordered by acknowledged test depth while retaining original hit coordinates.</summary>
+    internal bool UsesRasterInspectionDepth
+    {
+        get
+        {
+            VerifyIdle();
+            if (!_initialized || _orderDirty)
+            {
+                throw new InvalidOperationException("Inspection requires an acknowledged rendered frame.");
+            }
+
+            return _hasViewDepthOffsets;
+        }
+    }
+
     /// <summary>Gets readiness only after all native owners initialize; a failed frame permanently faults this owner.</summary>
     public NativeViewportRenderState State => _stopping ? NativeViewportRenderState.Empty :
         _faulted ? NativeViewportRenderState.Faulted :
@@ -255,7 +313,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     public void Initialize(INativeViewportGraphicsLease graphics)
     {
         VerifyIdle();
-        if (_initializationAttempted) throw new InvalidOperationException("Scene renderer initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Scene renderer initialization is one-shot.");
+        }
+
         var lease = graphics as Direct3D12GraphicsLease ??
                     throw new ArgumentException("Scene rendering requires the shared Direct3D12 graphics provider.",
                         nameof(graphics));
@@ -277,7 +339,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         VerifyIdle();
         if (!_initialized || _graphics is null || surface is not Direct3D12Surface native ||
             !ReferenceEquals(native.Device, _graphics.Device))
+        {
             throw new InvalidOperationException("The scene has no matching initialized native surface.");
+        }
+
         RenderTarget(native, frame, null, CancellationToken.None);
         return true;
     }
@@ -288,7 +353,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     public void Dispose()
     {
         if (Environment.CurrentManagedThreadId != _thread || _operating)
+        {
             throw new InvalidOperationException("Scene retirement requires its idle owning UI thread.");
+        }
+
         _device?.VerifyNoExternalCallback();
         _stopping = true;
         _resources.Dispose();
@@ -315,17 +383,26 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         NativeSceneDrawOrderAdmission.ValidateParameters(_drawSchedule, parameters);
         if (_displayBlends is not null)
         {
-            NativeSceneDisplayBlends.ValidateBackground(parameters.BackgroundAlpha, parameters.ScreenBackground is not null);
+            NativeSceneDisplayBlends.ValidateBackground(parameters.BackgroundAlpha,
+                parameters.ScreenBackground is not null);
         }
-        if ((parameters.ScreenBackground is not null) != _hasScreenBackground)
+
+        if (parameters.ScreenBackground is not null != _hasScreenBackground)
         {
-            throw new NotSupportedException("A scene renderer keeps the screen background presence it was created with.");
+            throw new NotSupportedException(
+                "A scene renderer keeps the screen background presence it was created with.");
         }
 
         if (_hasViewDepthOffsets && parameters.Camera is null)
+        {
             throw new NotSupportedException("Explicit view-depth offsets require an acknowledged camera frame.");
+        }
+
         if (_presentation?.RequiresCamera == true && parameters.Camera is null)
+        {
             throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
+        }
+
         _parameters = parameters;
         _orderDirty = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -339,8 +416,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         if (nodeIndex is { } node && (uint)node >= (uint)_pose.Document.Nodes.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(nodeIndex));
-        if (_selectedNodeIndex == nodeIndex) return;
+        }
+
+        if (_selectedNodeIndex == nodeIndex)
+        {
+            return;
+        }
+
         _selectedNodeIndex = nodeIndex;
         _selectionDirty = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -384,7 +468,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(device);
-        if (_initializationAttempted) throw new InvalidOperationException("Scene renderer initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Scene renderer initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         _device = device;
         _operating = true;
@@ -420,23 +508,30 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var device = _device!;
         NativeSceneColorPolicy.ValidateProgram(_colorDomain, _drawRouteFactory is not null);
         if (_drawSchedule is not null && _drawRouteFactory is null)
+        {
             throw new NotSupportedException("Scheduled scenes require complete application routes.");
-        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission, _colorDomain, _depthFormat, _displayBlends is not null);
+        }
+
+        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission,
+            _colorDomain, _depthFormat, _displayBlends is not null);
         CaptureSample();
         VerifySamples();
         (int MeshIndex, int PrimitiveIndex)[] sourceNormals = [];
         if (_drawRouteFactory is not null)
         {
             var route = _drawRouteFactory() ??
-                throw new InvalidOperationException("The application draw-route factory returned no owner.");
+                        throw new InvalidOperationException("The application draw-route factory returned no owner.");
             // Retain the owner before querying application properties or performing fallible native initialization.
             _resources.Add(route, "application scene draw route");
             _drawRoute = route as IDirect3D12NativeSceneDrawRoute ??
-                throw new NotSupportedException("The application draw route does not support Direct3D12.");
+                         throw new NotSupportedException("The application draw route does not support Direct3D12.");
             if (!ReferenceEquals(route.Document, _pose.Document))
+            {
                 throw new ArgumentException("A draw route must retain this exact source document.");
+            }
+
             var declarations = route.Primitives ??
-                throw new ArgumentException("A draw route must declare its source primitives.");
+                               throw new ArgumentException("A draw route must declare its source primitives.");
             var snapshot = declarations.ToArray();
             NativeSceneColorPolicy.ValidateCoverage(_colorDomain, _pose, snapshot);
             NativeSceneDrawOrderAdmission.ValidateRoutes(_pose, _drawSchedule, snapshot);
@@ -447,14 +542,23 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             sourceNormals = snapshot.Where(static primitive => primitive.NormalPolicy == NativeSceneNormalPolicy.Source)
                 .Select(static primitive => (primitive.MeshIndex, primitive.PrimitiveIndex)).ToArray();
         }
+
         if (_hasCameraAffectedNormals || sourceNormals.Length != 0)
+        {
             _presentationNormals = new ScenePresentationNormals(_pose, _normals.MinimumReciprocalCondition,
                 _budget.PresentedNormalBytes, sourceNormals);
+        }
+
         var attributeBytes = _attributeBuffers?.AllocationBytes ?? 0;
         var selectionBytes = checked(attributeBytes +
-            SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.AllocationByteLength));
+                                     SceneUploadBuffer.GetAllocationSize(device,
+                                         SceneSelectionOverlay.AllocationByteLength));
         if (selectionBytes > _budget.GeometryBytes)
-            throw new InvalidOperationException("The scene geometry budget cannot admit source attributes and its fixed selection outline.");
+        {
+            throw new InvalidOperationException(
+                "The scene geometry budget cannot admit source attributes and its fixed selection outline.");
+        }
+
         _geometry = new SceneGeometryBuffers(device, _pose);
         _resources.Add(_geometry, "scene geometry");
         _geometry.Initialize(_budget.GeometryBytes - selectionBytes, default);
@@ -472,8 +576,17 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         {
             _pipeline.PrepareDisplayBlendPipelines();
         }
-        if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
-        if (_hasViewDepthOffsets) _pipeline.PrepareViewDepthOffsetPipelines();
+
+        if (_hasTransmission)
+        {
+            _pipeline.PrepareTransmissionPipelines();
+        }
+
+        if (_hasViewDepthOffsets)
+        {
+            _pipeline.PrepareViewDepthOffsetPipelines();
+        }
+
         InitializeScreenBackground(device);
         _targets = new SceneFrameTargets(device, SampleCount, _colorDomain, _depthFormat, _displayBlends is not null);
         _resources.Add(_targets, "scene frame targets");
@@ -518,16 +631,26 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (backgroundBytes > _budget.TextureBytes)
+        {
             throw new InvalidOperationException("The screen background exceeds the scene texture budget.");
+        }
+
         var maximumBytes = _budget.TextureBytes - backgroundBytes;
-        if (_textures!.AllocationBytes <= maximumBytes) return _textures;
+        if (_textures!.AllocationBytes <= maximumBytes)
+        {
+            return _textures;
+        }
 
         _device!.PrepareResourceUpdates();
         cancellationToken.ThrowIfCancellationRequested();
         _textureResources.Dispose();
         // A completed fence can still leave failed staging releases owned by the device. Do not spend their bytes again.
         if (_textures.UploadAllocationBytes != 0)
-            throw new InvalidOperationException("Retired scene texture staging must be released before readmitting display mipmaps.");
+        {
+            throw new InvalidOperationException(
+                "Retired scene texture staging must be released before readmitting display mipmaps.");
+        }
+
         _textures = null;
         cancellationToken.ThrowIfCancellationRequested();
         InitializeTextures(maximumBytes, cancellationToken);
@@ -560,20 +683,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         {
             throw new InvalidOperationException("Inspection ordering requires an unchanged staged native frame.");
         }
+
         VerifySamples();
         return _order.HasAuthoredOrdering || _hasViewDepthOffsets ? _order : null;
-    }
-
-    /// <summary>Whether ID results must be ordered by acknowledged test depth while retaining original hit coordinates.</summary>
-    internal bool UsesRasterInspectionDepth
-    {
-        get
-        {
-            VerifyIdle();
-            if (!_initialized || _orderDirty)
-                throw new InvalidOperationException("Inspection requires an acknowledged rendered frame.");
-            return _hasViewDepthOffsets;
-        }
     }
 
     /// <summary>Admits every selected typed rule before accepting a camera or starting GPU recording.</summary>
@@ -581,13 +693,19 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <exception cref="NotSupportedException">An offset lacks a coherent camera or representable shader terms.</exception>
     private void ValidateViewDepthParameters(SceneRenderParameters parameters)
     {
-        if (!_hasViewDepthOffsets) return;
+        if (!_hasViewDepthOffsets)
+        {
+            return;
+        }
+
         foreach (var instance in _pose.Instances)
         {
             var index = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex;
             if (index is { } material)
+            {
                 SceneViewDepthOffsetParameters.Create(_pose.Document.Materials[material].RenderState?.ViewDepthOffset,
                     parameters.Camera);
+            }
         }
     }
 
@@ -614,22 +732,39 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         if (!_initialized || _device is null || _orderDirty || !_geometry!.HasPose ||
             _geometry.PoseVersion != _sampleRevision ||
             (_hasCameraAffectedNormals && _uploadedPresentationVersion != _presentation!.Version))
+        {
             throw new InvalidOperationException("Inspection requires an unchanged staged native frame.");
+        }
+
         if (faces is < InspectionTriangleFaces.Both or > InspectionTriangleFaces.Back)
+        {
             throw new ArgumentOutOfRangeException(nameof(faces));
+        }
+
         VerifySamples();
-        if (candidates.Count == 0) return [];
+        if (candidates.Count == 0)
+        {
+            return [];
+        }
+
         foreach (var candidate in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (candidate.FirstInstance < 0 || candidate.InstanceCount <= 0 ||
                 candidate.FirstInstance > _pose.Instances.Count - candidate.InstanceCount)
+            {
                 throw new ArgumentException("Raster candidate has an invalid instance range.", nameof(candidates));
+            }
+
             for (var index = candidate.FirstInstance;
                  index < candidate.FirstInstance + candidate.InstanceCount;
                  index++)
+            {
                 if (_pose.Instances[index].NodeIndex != candidate.NodeIndex)
+                {
                     throw new ArgumentException("Raster candidate crosses source node identities.", nameof(candidates));
+                }
+            }
         }
 
         if (_inspectionTargets is null)
@@ -641,7 +776,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         // Admission and shader creation precede recording; a budget failure cannot strand a command list.
         _inspectionTargets.Prepare(candidates.Count, _budget.InspectionBytes);
         _pipeline!.GetInspectionPipeline(false, false, _parameters.Wireframe);
-        if (_hasViewDepthOffsets) _pipeline.GetInspectionPipeline(false, false, _parameters.Wireframe, true);
+        if (_hasViewDepthOffsets)
+        {
+            _pipeline.GetInspectionPipeline(false, false, _parameters.Wireframe, true);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _operating = true;
         try
@@ -657,13 +796,17 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
         catch (OperationCanceledException canceled) when (!_recording!.IsFaulted)
         {
-            try { _device.PrepareResourceUpdates(); }
+            try
+            {
+                _device.PrepareResourceUpdates();
+            }
             catch (Exception retirementFailure)
             {
                 _faulted = true;
                 throw new AggregateException("Canceled inspection could not retire its native work.", canceled,
                     retirementFailure);
             }
+
             throw;
         }
         catch
@@ -693,7 +836,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var (_, target) = _inspectionTargets!.CurrentTarget();
         for (var slot = 0; slot < candidates.Count; slot++)
         {
-            if (cancellationToken.IsCancellationRequested) return;
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
             var candidate = candidates[slot];
             commands.ClearRenderTargetView(target, new Color4(0, 0, 0, 0));
             commands.ClearDepthStencilView(_inspectionTargets.DepthTarget, ClearFlags.Depth, 1, 0);
@@ -702,16 +849,25 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 : default;
             for (var ordinal = 0; ordinal < candidate.InstanceCount; ordinal++)
             {
-                if (cancellationToken.IsCancellationRequested) return;
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
                 var index = _order.HasAuthoredOrdering ? ordered[ordinal] : candidate.FirstInstance + ordinal;
                 var node = _pose.Instances[index].NodeIndex;
                 if (_presentation is not null &&
-                    (_presentation.IsSky(node) || !_presentation.IsVisible(node))) continue;
+                    (_presentation.IsSky(node) || !_presentation.IsVisible(node)))
+                {
+                    continue;
+                }
+
                 if (Draw(in context, index, true, faces, inspectionLocation: location))
                 {
                     RestoreInspectionBindings(commands, location);
                 }
             }
+
             _inspectionTargets.Record(commands, slot);
         }
     }
@@ -744,7 +900,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         if (!_initialized || _device is null || !ReferenceEquals(native.Device, _device))
+        {
             throw new InvalidOperationException("The scene has no matching initialized native target.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _operating = true;
         try
@@ -754,7 +913,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             var version = _pose.Version;
             var revision = _sampleRevision;
             var poseChanged = !_geometry!.HasPose || _geometry.PoseVersion != revision;
-            if (poseChanged) _orderDirty = true;
+            if (poseChanged)
+            {
+                _orderDirty = true;
+            }
+
             if (_orderDirty && _presentation is not null)
             {
                 _presentation.Update(_pose, _parameters.Camera, cancellationToken);
@@ -764,10 +927,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
 
             if (_presentationNormals is not null && (poseChanged ||
-                    (_hasCameraAffectedNormals && _uploadedPresentationVersion != _presentation!.Version)))
+                                                     (_hasCameraAffectedNormals && _uploadedPresentationVersion !=
+                                                         _presentation!.Version)))
+            {
                 _renderNormals = _presentationNormals.Evaluate(_pose,
                     _hasCameraAffectedNormals ? _presentation : null, cancellationToken);
-            if (_presentationNormals is null) _renderNormals = _normals;
+            }
+
+            if (_presentationNormals is null)
+            {
+                _renderNormals = _normals;
+            }
+
             // Camera-only joint facing changes vertices as well as draw matrices. Restage both
             // positions and directions together even when the absolute animation pose is unchanged.
             if (poseChanged || (_hasCameraAffectedNormals &&
@@ -788,7 +959,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 
                 VerifySamples();
                 if (_pose.Version != version)
+                {
                     throw new InvalidOperationException("The scene pose changed during native staging.");
+                }
+
                 _geometry.CommitPose();
                 _uploadedPresentationVersion = _presentation?.Version ?? 0;
                 _orderDirty = true;
@@ -880,9 +1054,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             if (_order.TakeBackgroundDepthClear(instance, ref backgroundDepthPending))
             {
                 var clear = _depthFormat == NativeSceneDepthFormat.D24UnormS8
-                    ? ClearFlags.Depth | ClearFlags.Stencil : ClearFlags.Depth;
+                    ? ClearFlags.Depth | ClearFlags.Stencil
+                    : ClearFlags.Depth;
                 commands.ClearDepthStencilView(_targets.DepthTarget, clear, 1, 0);
             }
+
             if (!opaqueBlendRecorded && _order.UsesOpaqueSnapshot(instance))
             {
                 // Finish every opaque blend fragment before transmission captures its backing or soft coverage draws.
@@ -900,7 +1076,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 snapshotRecorded = true;
             }
 
-            if (Draw(in context, instance)) RestoreSceneBindings(commands, target);
+            if (Draw(in context, instance))
+            {
+                RestoreSceneBindings(commands, target);
+            }
         }
 
         _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection, _colorDomain);
@@ -966,7 +1145,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private void DrawOpaqueBlendFragments(in Direct3D12FrameContext context, IDirect3D12RenderTarget target,
         CancellationToken cancellationToken)
     {
-        if (_parameters.Wireframe) return;
+        if (_parameters.Wireframe)
+        {
+            return;
+        }
+
         foreach (var instanceIndex in _order.Indices)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -976,7 +1159,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             if (!_order.IsApplicationScheduled(instanceIndex) &&
                 SceneBlendFragmentPolicy.IsEligible(material, _presentation?.IsSky(instance.NodeIndex) == true,
                     _parameters.Wireframe) && Draw(in context, instanceIndex, opaqueBlend: true))
+            {
                 RestoreSceneBindings(context.CommandList, target);
+            }
         }
     }
 
@@ -1063,13 +1248,20 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             _parameters.Wireframe, route);
         var shaderAlphaMode = (float)alphaMode;
         if (splitBlend)
+        {
             shaderAlphaMode = opaqueBlend
                 ? SceneBlendFragmentPolicy.OpaqueOnlyShaderMode
                 : SceneBlendFragmentPolicy.SoftOnlyShaderMode;
+        }
+
         var pipelineAlphaMode = splitBlend && opaqueBlend ? SceneAlphaMode.Mask : alphaMode;
         // Projection reflection changes screen winding, not geometric front/back or the normal basis.
         // Compensate it in raster state only; inspection face filters retain their world-space meaning.
-        if (_parameters.Camera?.ProjectionReversesOrientation == true) winding = !winding;
+        if (_parameters.Camera?.ProjectionReversesOrientation == true)
+        {
+            winding = !winding;
+        }
+
         var projection = _order.GetProjection(instanceIndex, _parameters.ViewProjection, _skyProjection);
         // The correction is orthogonal, including reflection. Transforming the world light into the original posed basis gives
         // the same lighting result without copying vertices or changing authored bases.
@@ -1091,8 +1283,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         if (route is not null)
         {
             var pass = NativeSceneDrawPass.Color;
-            if (inspection) pass = NativeSceneDrawPass.Inspection;
-            else if (splitBlend) pass = opaqueBlend ? NativeSceneDrawPass.OpaqueOnly : NativeSceneDrawPass.SoftOnly;
+            if (inspection)
+            {
+                pass = NativeSceneDrawPass.Inspection;
+            }
+            else if (splitBlend)
+            {
+                pass = opaqueBlend ? NativeSceneDrawPass.OpaqueOnly : NativeSceneDrawPass.SoftOnly;
+            }
+
             var state = new NativeSceneDrawState
             {
                 Textures = _textures!, NormalStatus = status,
@@ -1100,7 +1299,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 Framing = inspectionLocation?.Framing ?? SceneViewportFraming.Resolve(context.PixelWidth,
                     context.PixelHeight, _parameters.PreferredAspectRatio),
                 ViewportTranslation = inspectionLocation is { } location
-                    ? new Vector2(-location.QuadX, -location.QuadY) : Vector2.Zero,
+                    ? new Vector2(-location.QuadX, -location.QuadY)
+                    : Vector2.Zero,
                 ViewDirection = new Vector4(view, perspective ? 1 : 0),
                 BaseColor = sampledMaterial.BaseColor, Emission = sampledMaterial.Emission,
                 SpecularColor = sampledMaterial.SpecularColor, WindingClockwise = winding,
@@ -1111,11 +1311,19 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             };
             var draw = new NativeSceneDrawContext(in context, _pose, _geometry!, _attributeBuffers!,
                 route, instanceIndex, in state, ScreenBackgroundAllocationBytes);
-            if (inspection) _drawRoute!.RecordInspection(in draw);
-            else _drawRoute!.RecordColor(in draw);
+            if (inspection)
+            {
+                _drawRoute!.RecordInspection(in draw);
+            }
+            else
+            {
+                _drawRoute!.RecordColor(in draw);
+            }
+
             VerifySamples();
             return true;
         }
+
         var constants = new SceneShaderConstants(projection, sampledMaterial.BaseColor,
             light, _parameters.Ambient,
             new Vector4(shaderAlphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
@@ -1142,12 +1350,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         {
             commands.OMSetRenderTargets(_targets!.DisplayBlendColorTarget, _targets.DepthTarget);
         }
+
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe,
                 material?.RenderState?.ViewDepthOffset is not null)
-            : _pipeline!.GetPipeline(pipelineAlphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,
-                !sky && material?.TransmissionFactor > 0, material?.RenderState?.ViewDepthOffset is not null, displayBlend));
-        commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter, ref constants, 0);
+            : _pipeline!.GetPipeline(pipelineAlphaMode, material?.DoubleSided == true, winding, sky,
+                _parameters.Wireframe,
+                !sky && material?.TransmissionFactor > 0, material?.RenderState?.ViewDepthOffset is not null,
+                displayBlend));
+        commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter, ref constants);
         var binding = _textures!.GetMaterialBinding(primitive.MaterialIndex);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialTexturesRootParameter, binding.Texture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialSamplersRootParameter, binding.Sampler);
@@ -1167,8 +1378,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             (_samples is not null && (_samples.Revision != _sampleRevision ||
                                       !ReferenceEquals(_samples.Pose, _pose) ||
                                       !ReferenceEquals(_samples.Normals, _normals))))
+        {
             throw new InvalidOperationException(
                 "Native scene rendering requires normals for the exact published pose version.");
+        }
     }
 
     /// <summary>
@@ -1190,12 +1403,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var revision = samples.Revision;
         if (revision < _sampleRevision || !pose.HasPose || !normals.HasNormals || normals.PoseVersion != pose.Version ||
             !ReferenceEquals(normals.Document, pose.Document) || !ReferenceEquals(normals.Instances, pose.Instances))
+        {
             throw new InvalidOperationException("The native source has no coherent complete CPU sample.");
+        }
+
         if (revision == _sampleRevision)
         {
             if (!ReferenceEquals(pose, _pose) || !ReferenceEquals(normals, _normals))
+            {
                 throw new InvalidOperationException(
                     "A complete sample changed identity without a new publication revision.");
+            }
+
             return;
         }
 
@@ -1213,7 +1432,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         ArgumentNullException.ThrowIfNull(samples);
         if (!samples.HasSample || samples.Revision <= 0)
+        {
             throw new InvalidOperationException("Native scene rendering requires a complete prepared CPU sample.");
+        }
+
         return samples;
     }
 
@@ -1223,10 +1445,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private void VerifyIdle()
     {
         if (Environment.CurrentManagedThreadId != _thread)
+        {
             throw new InvalidOperationException("Scene rendering stays on its owning UI thread.");
+        }
+
         _device?.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_operating || _faulted)
+        {
             throw new InvalidOperationException("The scene renderer cannot begin another operation.");
+        }
     }
 }

@@ -6,10 +6,12 @@ namespace Slfx77.Multitool.Core.Maps;
 /// <remarks>
 ///     Column <c>c</c> spans <c>[Origin.X + c * CellWidth, Origin.X + (c + 1) * CellWidth]</c>. Rows increase with map Y
 ///     unless <see cref="InvertRows" /> is set, in which case row <c>r</c> spans
-///     <c>[Origin.Y - (r + 1) * CellHeight, Origin.Y - r * CellHeight]</c>, so a north-up map of a +Y-north world keeps the
+///     <c>[Origin.Y - (r + 1) * CellHeight, Origin.Y - r * CellHeight]</c>, so a north-up map of a +Y-north world keeps
+///     the
 ///     source's own row numbers. Likewise <see cref="InvertColumns" /> numbers column <c>c</c> over
 ///     <c>[Origin.X - (c + 1) * CellWidth, Origin.X - c * CellWidth]</c>, for a source whose columns run toward map -X
-///     (Arena's MIF columns run east to west on a north-up, east-right map). The grid is descriptive: views draw lines, labels and cursor cells from it, and scene
+///     (Arena's MIF columns run east to west on a north-up, east-right map). The grid is descriptive: views draw lines,
+///     labels and cursor cells from it, and scene
 ///     chunk sources use it as their chunk layout.
 /// </remarks>
 public sealed class MapGrid
@@ -29,11 +31,21 @@ public sealed class MapGrid
         double labelMinimumScale = 0, bool invertColumns = false)
     {
         MapValidation.Point(origin, nameof(origin));
-        if (!double.IsFinite(cellWidth) || cellWidth <= 0) throw new ArgumentOutOfRangeException(nameof(cellWidth));
+        if (!double.IsFinite(cellWidth) || cellWidth <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(cellWidth));
+        }
+
         if (!double.IsFinite(cellHeight) || cellHeight <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(cellHeight));
+        }
+
         if (double.IsNaN(labelMinimumScale) || labelMinimumScale < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(labelMinimumScale));
+        }
+
         Origin = origin;
         CellWidth = cellWidth;
         CellHeight = cellHeight;
@@ -74,7 +86,10 @@ public sealed class MapGrid
             ? Math.Floor((Origin.Y - point.Y) / CellHeight)
             : Math.Floor((point.Y - Origin.Y) / CellHeight);
         if (!(column >= int.MinValue && column <= int.MaxValue && row >= int.MinValue && row <= int.MaxValue))
+        {
             return false;
+        }
+
         cell = new MapGridCell((int)column, (int)row);
         return true;
     }
@@ -87,10 +102,10 @@ public sealed class MapGrid
     {
         var left = InvertColumns
             ? Origin.X - ((double)cell.Column + 1) * CellWidth
-            : Origin.X + (double)cell.Column * CellWidth;
+            : Origin.X + cell.Column * CellWidth;
         var top = InvertRows
             ? Origin.Y - ((double)cell.Row + 1) * CellHeight
-            : Origin.Y + (double)cell.Row * CellHeight;
+            : Origin.Y + cell.Row * CellHeight;
         return new MapRectangle(left, top, CellWidth, CellHeight);
     }
 }

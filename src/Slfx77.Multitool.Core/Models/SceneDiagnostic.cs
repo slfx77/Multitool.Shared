@@ -28,7 +28,11 @@ public sealed class SceneDiagnostic
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
         ArgumentNullException.ThrowIfNull(message);
-        if (!Enum.IsDefined(severity)) throw new ArgumentOutOfRangeException(nameof(severity));
+        if (!Enum.IsDefined(severity))
+        {
+            throw new ArgumentOutOfRangeException(nameof(severity));
+        }
+
         Code = code;
         Message = message;
         Severity = severity;

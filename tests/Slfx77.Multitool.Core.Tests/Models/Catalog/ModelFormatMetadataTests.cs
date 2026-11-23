@@ -125,8 +125,13 @@ public sealed class ModelFormatMetadataTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
             if (sourceMetadata)
+            {
                 _ = new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, "Unknown.", observedRules);
-            else _ = new ModelWriterFormatMetadata("Writer", observedRules);
+            }
+            else
+            {
+                _ = new ModelWriterFormatMetadata("Writer", observedRules);
+            }
         });
         Assert.Equal(count + 1, observed);
         Assert.True(disposed);

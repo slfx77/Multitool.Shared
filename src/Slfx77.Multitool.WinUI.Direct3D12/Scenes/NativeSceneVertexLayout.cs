@@ -4,9 +4,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Defines the existing Float32 posed-vertex ABI borrowed by native scene draw routes at input slot zero.</summary>
 /// <remarks>
-/// Offsets are bytes from the start of each vertex. Position, normal and tangent directions contain three
-/// Float32 components, color contains four, and each texture coordinate contains two. Additional source
-/// attribute slots retain their independently declared encodings and strides; they do not extend this layout.
+///     Offsets are bytes from the start of each vertex. Position, normal and tangent directions contain three
+///     Float32 components, color contains four, and each texture coordinate contains two. Additional source
+///     attribute slots retain their independently declared encodings and strides; they do not extend this layout.
 /// </remarks>
 public static class NativeSceneVertexLayout
 {

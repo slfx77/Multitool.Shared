@@ -16,7 +16,8 @@ public sealed class ModelDumpSamplerTests
     {
         using var dump = Dump(Document(new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge,
             SceneTextureFilter.Linear, SceneTextureFilter.Nearest)));
-        Assert.Equal("{\"wrapU\":\"Repeat\",\"wrapV\":\"ClampToEdge\",\"minFilter\":\"Linear\",\"magFilter\":\"Nearest\",\"usesMipmaps\":false}",
+        Assert.Equal(
+            "{\"wrapU\":\"Repeat\",\"wrapV\":\"ClampToEdge\",\"minFilter\":\"Linear\",\"magFilter\":\"Nearest\",\"usesMipmaps\":false}",
             dump.RootElement.GetProperty("document").GetProperty("samplers")[0].GetRawText());
     }
 
@@ -36,11 +37,20 @@ public sealed class ModelDumpSamplerTests
         var sampler = dump.RootElement.GetProperty("document").GetProperty("samplers")[0];
         Assert.True(sampler.GetProperty("usesMipmaps").GetBoolean());
         var cap = sampler.GetProperty("anisotropy").GetProperty("maximum");
-        if (maximum is { } value) Assert.Equal(value, cap.GetInt32());
-        else Assert.Equal(JsonValueKind.Null, cap.ValueKind);
+        if (maximum is { } value)
+        {
+            Assert.Equal(value, cap.GetInt32());
+        }
+        else
+        {
+            Assert.Equal(JsonValueKind.Null, cap.ValueKind);
+        }
     }
 
     /// <summary>Owns only the source sampler; no image or renderer interpretation participates.</summary>
-    private static ModelDocument Document(SceneSampler sampler) => new("test", "samplers",
-        [new SceneDefinition("empty", [])], [], [], samplers: [sampler]);
+    private static ModelDocument Document(SceneSampler sampler)
+    {
+        return new ModelDocument("test", "samplers",
+            [new SceneDefinition("empty", [])], [], [], samplers: [sampler]);
+    }
 }

@@ -22,7 +22,10 @@ internal static class ModelGltfCarriers
     /// <summary>The stable document feature for explicitly supplied original-input provenance.</summary>
     internal const string SourceProvenanceFeatureId = "carriers/source-provenance";
 
-    /// <summary>Creates bounded animation-only carriers without replacing a viewer graph's native matrix or presentation extras.</summary>
+    /// <summary>
+    ///     Creates bounded animation-only carriers without replacing a viewer graph's native matrix or presentation
+    ///     extras.
+    /// </summary>
     /// <param name="source">The unchanged original scene supplying exact numeric payloads and source indices.</param>
     /// <param name="report">The completed, scoped animation conversion report.</param>
     /// <param name="token">Cancels reservations, row validation and JSON construction.</param>
@@ -39,14 +42,19 @@ internal static class ModelGltfCarriers
             ValidateTarget(source, row.Target);
             ReserveFidelityRow(ref reserved, row);
         }
+
         var metadata = ModelGltfAnimationMetadata.Create(source, token);
         var fidelity = Fidelity(source, report.Rows, null, token);
         fidelity["schemaVersion"] = 1;
         fidelity["scope"] = "GrannyNumericAnimation";
         var bytes = (long)Encoding.UTF8.GetByteCount(fidelity.ToJsonString()) +
-            (metadata is null ? 0 : Encoding.UTF8.GetByteCount(metadata.ToJsonString())) + 128;
+                    (metadata is null ? 0 : Encoding.UTF8.GetByteCount(metadata.ToJsonString())) + 128;
         if (bytes > MaximumMetadataBytes)
-            throw new NotSupportedException("The GLB animation conversion carriers exceed the four MiB metadata budget.");
+        {
+            throw new NotSupportedException(
+                "The GLB animation conversion carriers exceed the four MiB metadata budget.");
+        }
+
         token.ThrowIfCancellationRequested();
         return (metadata, fidelity);
     }
@@ -73,11 +81,14 @@ internal static class ModelGltfCarriers
                     "The reader-supplied relative path and original-payload SHA-256 are retained without filesystem lookup or inferred provenance.")
         };
         if (source.ReflectedFaces is { } reflected)
+        {
             rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "reflectedFaces",
                 ModelFidelityOutcome.Metadata,
                 "reflected-face-declaration-retained",
                 FormattableString.Invariant(
                     $"The declared {reflected.Rule} rule ({reflected.Provenance}) and exact evidence are retained in multitoolReflectedFaces. Per-placement visibility and shading rows separately report actual lowering and remaining limits.")));
+        }
+
         return rows.AsReadOnly();
     }
 
@@ -172,11 +183,20 @@ internal static class ModelGltfCarriers
         if (layers is not null)
         {
             if (!ReferenceEquals(source, layers.Source))
+            {
                 throw new ArgumentException("The layer plan belongs to a different original document.", nameof(layers));
-            if (!layers.IsSupported) throw new NotSupportedException(layers.Limitation);
+            }
+
+            if (!layers.IsSupported)
+            {
+                throw new NotSupportedException(layers.Limitation);
+            }
+
             if (graph.LogicalScenes.Count != layers.Scenes.Count)
+            {
                 throw new ArgumentException("The output scene count does not match the applied layer plan.",
                     nameof(graph));
+            }
         }
 
         var billboardEvidence = ModelGltfBillboardEvidence.Create(source, cancellationToken);
@@ -210,9 +230,13 @@ internal static class ModelGltfCarriers
                     // The six-bytes-per-character estimate can still reject ordinary text in a large world mesh.
                     // Keep all structure and other carrier reservations; measure only bounded fidelity strings using
                     // the same default JSON escaping as publication. Existing successful schemas remain unchanged.
-                    if (summary.Groups.Count == 0) summary = null;
+                    if (summary.Groups.Count == 0)
+                    {
+                        summary = null;
+                    }
+
                     ReserveMetadata(source, summary?.Rows ?? rows, layers, affineNodes, billboardEvidence,
-                        cancellationToken, summary?.Groups, exactFidelityText: true);
+                        cancellationToken, summary?.Groups, true);
                 }
             }
         }
@@ -226,26 +250,44 @@ internal static class ModelGltfCarriers
             ["multitoolFidelity"] = Fidelity(source, summary?.Rows ?? rows, summary, cancellationToken)
         };
         if (ModelGltfAnimationMetadata.Create(source, layers, cancellationToken, animationMap) is { } animationMetadata)
+        {
             extras[ModelGltfAnimationMetadata.ExtrasName] = animationMetadata;
+        }
+
         if (Billboards(source, billboardEvidence, cancellationToken) is { } billboards)
+        {
             extras["multitoolBillboard"] = billboards;
+        }
+
         if (source.ReflectedFaces is { } reflected)
+        {
             extras["multitoolReflectedFaces"] = new JsonObject
             {
                 ["rule"] = reflected.Rule.ToString(), ["provenance"] = reflected.Provenance.ToString(),
                 ["evidence"] = reflected.Evidence
             };
+        }
+
         if (affineNodes is { Count: > 0 })
+        {
             extras["multitoolAffineTransforms"] = AffineTransforms(graph, source, affineNodes, cancellationToken);
+        }
+
         if (source.SourceProvenance is { } provenance)
+        {
             extras["multitoolSource"] = new JsonObject
             {
                 ["relativePath"] = provenance.RelativePath,
                 ["sha256"] = provenance.Sha256
             };
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (Encoding.UTF8.GetByteCount(extras.ToJsonString()) > MaximumMetadataBytes)
+        {
             throw new NotSupportedException("The GLB metadata exceeds the four MiB carrier budget.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         graph.Extras = extras;
     }
@@ -262,7 +304,11 @@ internal static class ModelGltfCarriers
         ModelGltfLayerPlan? layers, IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes,
         ModelGltfBillboardEvidence billboardEvidence, CancellationToken cancellationToken)
     {
-        if (summary.Groups.Count == 0) return false;
+        if (summary.Groups.Count == 0)
+        {
+            return false;
+        }
+
         try
         {
             ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken,
@@ -319,18 +365,29 @@ internal static class ModelGltfCarriers
         foreach (var row in rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (row is null) throw new ArgumentException("A fidelity row is null.", nameof(rows));
+            if (row is null)
+            {
+                throw new ArgumentException("A fidelity row is null.", nameof(rows));
+            }
+
             ValidateTarget(source, row.Target);
             ReserveFidelityRow(ref reserved, row, exactFidelityText);
             if (NormalProvenance(source, row) is { } normals)
+            {
                 ReserveText(ref reserved, normals.RuleId);
+            }
+
             if (row.Target.Kind == SceneElementKind.Material && row.Outcome == ModelFidelityOutcome.Degraded &&
                 degradedMaterials.Add(row.Target.Index!.Value) &&
                 source.Materials[row.Target.Index.Value].RenderState is { } state)
             {
                 // All numeric fields, enum names and JSON structure fit this fixed reservation; evidence is separate.
                 Reserve(ref reserved, 8192);
-                if (state.ViewDepthOffset is not null) Reserve(ref reserved, 256);
+                if (state.ViewDepthOffset is not null)
+                {
+                    Reserve(ref reserved, 256);
+                }
+
                 ReserveText(ref reserved, state.ViewAngleOpacity?.Evidence);
             }
         }
@@ -343,10 +400,16 @@ internal static class ModelGltfCarriers
                 ReserveFidelityRow(ref reserved, group.Row, exactFidelityText);
                 // Includes the summary header, target descriptor and worst-case decimal Int32 range pairs.
                 Reserve(ref reserved, 512 + (long)group.Ranges.Count * 32);
-                if (group.NormalProvenance is { } normals) ReserveText(ref reserved, normals.RuleId);
+                if (group.NormalProvenance is { } normals)
+                {
+                    ReserveText(ref reserved, normals.RuleId);
+                }
+
                 // A token is 64 hex characters, quoted and separated; each target adds its own array.
                 if (group.DescriptionValues is { } values)
+                {
                     Reserve(ref reserved, 128 + values.Sum(static target => 8 + (long)target.Count * 72));
+                }
             }
         }
 
@@ -373,7 +436,11 @@ internal static class ModelGltfCarriers
             ReserveText(ref reserved, layer.ExclusiveGroup);
         }
 
-        if (layers is null) return;
+        if (layers is null)
+        {
+            return;
+        }
+
         Reserve(ref reserved, 256);
         foreach (var id in layers.Selection.Ids)
         {
@@ -449,10 +516,14 @@ internal static class ModelGltfCarriers
                 graph.LogicalNodes[index].VisualParent != graph.LogicalNodes[recipe.HelperNodeIndex] ||
                 graph.LogicalNodes[index].LocalMatrix != recipe.Child.ToMatrix() ||
                 graph.LogicalNodes[recipe.HelperNodeIndex].LocalMatrix != recipe.Parent.ToMatrix())
+            {
                 throw new InvalidDataException("The affine matrix carrier does not match its output helper hierarchy.");
+            }
+
             var node = source.Nodes[index];
             var matrix = node.Granny2Transform is { } granny2
-                ? granny2.ComposeWorld(Matrix4x4.Identity, token) : node.LocalTransform;
+                ? granny2.ComposeWorld(Matrix4x4.Identity, token)
+                : node.LocalTransform;
             var entry = new JsonObject
             {
                 ["sourceNode"] = index, ["outputNode"] = index, ["helperNode"] = recipe.HelperNodeIndex,
@@ -462,7 +533,10 @@ internal static class ModelGltfCarriers
                 ["maximumElementError"] = recipe.MaximumElementError
             };
             if (node.Granny2Transform is not null)
+            {
                 entry["matrixScope"] = "flagsAwareStaticDestinationCandidate";
+            }
+
             nodes.Add(entry);
         }
 
@@ -486,7 +560,9 @@ internal static class ModelGltfCarriers
     {
         reserved += additional;
         if (reserved > MaximumMetadataBytes)
+        {
             throw new NotSupportedException("The GLB metadata exceeds the conservative four MiB carrier budget.");
+        }
     }
 
     /// <summary>Rejects identities that cannot refer to the original document rather than emitting misleading targets.</summary>
@@ -515,7 +591,9 @@ internal static class ModelGltfCarriers
              primitive >= source.Meshes[target.Index!.Value].Primitives.Count) ||
             (target.MorphTargetIndex is { } morph && morph >= source.Meshes[target.Index!.Value]
                 .Primitives[target.PrimitiveIndex!.Value].MorphTargets.Count))
+        {
             throw new ArgumentException("A fidelity target is outside the original document.", nameof(target));
+        }
     }
 
     /// <summary>Serializes source scale declarations without inventing meters for an undeclared source.</summary>
@@ -573,7 +651,11 @@ internal static class ModelGltfCarriers
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
-            if (!HasBillboard(node)) continue;
+            if (!HasBillboard(node))
+            {
+                continue;
+            }
+
             nodes ??= new JsonArray();
             nodes.Add(new JsonObject
             {
@@ -589,7 +671,11 @@ internal static class ModelGltfCarriers
             });
         }
 
-        if (nodes is null) return null;
+        if (nodes is null)
+        {
+            return null;
+        }
+
         var result = new JsonObject { ["scope"] = "SourceDeclarations", ["nodes"] = nodes };
         if (evidence.HasReferences)
         {
@@ -615,16 +701,42 @@ internal static class ModelGltfCarriers
             ["front"] = Vector(billboard.Front), ["up"] = Vector(billboard.Up),
             ["roll"] = billboard.Roll?.ToString()
         };
-        if (billboard.LockedAxisFrame is { } frame) result["lockedAxisFrame"] = frame.ToString();
-        if (billboard.Reflection is { } reflection) result["reflection"] = Vector(reflection);
-        if (billboard.PlaneFallbackCosine is { } cosine) result["planeFallbackCosine"] = cosine;
-        if (billboard.UnfacedDistanceSquared is { } distance) result["unfacedDistanceSquared"] = distance;
-        if (billboard.PlaneFallbackEdge is { } edge) result["planeFallbackEdge"] = edge;
+        if (billboard.LockedAxisFrame is { } frame)
+        {
+            result["lockedAxisFrame"] = frame.ToString();
+        }
+
+        if (billboard.Reflection is { } reflection)
+        {
+            result["reflection"] = Vector(reflection);
+        }
+
+        if (billboard.PlaneFallbackCosine is { } cosine)
+        {
+            result["planeFallbackCosine"] = cosine;
+        }
+
+        if (billboard.UnfacedDistanceSquared is { } distance)
+        {
+            result["unfacedDistanceSquared"] = distance;
+        }
+
+        if (billboard.PlaneFallbackEdge is { } edge)
+        {
+            result["planeFallbackEdge"] = edge;
+        }
+
         if (billboard.FacingProvenance != SceneValueProvenance.Unknown)
+        {
             result["facingProvenance"] = billboard.FacingProvenance.ToString();
+        }
+
         evidence.Write(result, "facingEvidence", billboard.FacingEvidence);
         if (billboard.ScheduleProvenance != SceneValueProvenance.Unknown)
+        {
             result["scheduleProvenance"] = billboard.ScheduleProvenance.ToString();
+        }
+
         evidence.Write(result, "scheduleEvidence", billboard.ScheduleEvidence);
         if (billboard.SourceScale is { } scale)
         {
@@ -660,7 +772,10 @@ internal static class ModelGltfCarriers
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (member >= source.Nodes.Count)
+                {
                     throw new ArgumentException("A layer member is outside the source document.", nameof(source));
+                }
+
                 members.Add(JsonValue.Create(member));
             }
 
@@ -673,7 +788,11 @@ internal static class ModelGltfCarriers
         }
 
         var result = new JsonObject { ["scope"] = "SourceDeclarations", ["layers"] = layers };
-        if (plan is not null) result["outputSelection"] = LayerSelection(plan, cancellationToken);
+        if (plan is not null)
+        {
+            result["outputSelection"] = LayerSelection(plan, cancellationToken);
+        }
+
         return result;
     }
 
@@ -734,9 +853,17 @@ internal static class ModelGltfCarriers
         foreach (var row in rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (row.Target.Kind != SceneElementKind.Material || row.Outcome != ModelFidelityOutcome.Degraded) continue;
+            if (row.Target.Kind != SceneElementKind.Material || row.Outcome != ModelFidelityOutcome.Degraded)
+            {
+                continue;
+            }
+
             var index = row.Target.Index!.Value;
-            if (!emitted.Add(index) || source.Materials[index].RenderState is not { } state) continue;
+            if (!emitted.Add(index) || source.Materials[index].RenderState is not { } state)
+            {
+                continue;
+            }
+
             result.Add(new JsonObject
                 { ["target"] = Target(row.Target), ["scope"] = "SourceDeclaration", ["state"] = RenderState(state) });
         }
@@ -867,10 +994,13 @@ internal static class ModelGltfCarriers
             cancellationToken.ThrowIfCancellationRequested();
             var feature = FidelityRow(row);
             if (NormalProvenance(source, row) is { } normals)
+            {
                 feature["sourceNormalProvenance"] = new JsonObject
                 {
                     ["kind"] = normals.Kind.ToString(), ["ruleId"] = normals.RuleId
                 };
+            }
+
             features.Add(feature);
         }
 
@@ -878,7 +1008,11 @@ internal static class ModelGltfCarriers
         {
             ["sourceProvenance"] = source.SourceProvenance is null ? "Unknown" : "ReaderSupplied", ["rows"] = features
         };
-        if (summary is null) return result;
+        if (summary is null)
+        {
+            return result;
+        }
+
         result["schemaVersion"] = summary.Groups.Any(static group => group.IsElementGroup) ? 3 : 2;
         result["mode"] = "Summarized";
         result["sourceRowCount"] = summary.SourceRowCount;
@@ -908,10 +1042,13 @@ internal static class ModelGltfCarriers
                     ["morphTargetRanges"] = ranges
                 };
             if (group.NormalProvenance is { } normals)
+            {
                 feature["sourceNormalProvenance"] = new JsonObject
                 {
                     ["kind"] = normals.Kind.ToString(), ["ruleId"] = normals.RuleId
                 };
+            }
+
             if (group.DescriptionValues is { } values)
             {
                 var perTarget = new JsonArray();
@@ -919,7 +1056,11 @@ internal static class ModelGltfCarriers
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     var tokens = new JsonArray();
-                    foreach (var value in target) tokens.Add(JsonValue.Create(value));
+                    foreach (var value in target)
+                    {
+                        tokens.Add(JsonValue.Create(value));
+                    }
+
                     perTarget.Add(tokens);
                 }
 

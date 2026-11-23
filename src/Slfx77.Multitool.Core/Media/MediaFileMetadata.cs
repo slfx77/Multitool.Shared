@@ -23,13 +23,20 @@ public sealed record MediaFileMetadata
     public MediaFileMetadata(TimeSpan? duration, int audioTrackCount, int videoTrackCount,
         int? videoWidth = null, int? videoHeight = null)
     {
-        if (duration < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(duration));
+        if (duration < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(duration));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegative(audioTrackCount);
         ArgumentOutOfRangeException.ThrowIfNegative(videoTrackCount);
         if (videoWidth.HasValue != videoHeight.HasValue || videoWidth <= 0 || videoHeight <= 0 ||
             (videoTrackCount == 0 && videoWidth.HasValue))
+        {
             throw new ArgumentException("Video dimensions must be positive, paired, and belong to a video track.",
                 nameof(videoWidth));
+        }
+
         Duration = duration;
         AudioTrackCount = audioTrackCount;
         VideoTrackCount = videoTrackCount;

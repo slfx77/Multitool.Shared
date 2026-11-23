@@ -98,7 +98,8 @@ public static class MapTileStreamPlanner
             level.FirstColumn + (level.ColumnCount - 1.0));
         var lowRow = Math.Max(Math.Floor((area.Y - level.Origin.Y) / level.TileHeight + EdgeTolerance) - margin,
             level.FirstRow);
-        var highRow = Math.Min(Math.Ceiling((area.Bottom - level.Origin.Y) / level.TileHeight - EdgeTolerance) - 1 + margin,
+        var highRow = Math.Min(
+            Math.Ceiling((area.Bottom - level.Origin.Y) / level.TileHeight - EdgeTolerance) - 1 + margin,
             level.FirstRow + (level.RowCount - 1.0));
         if (!(lowColumn <= highColumn && lowRow <= highRow))
         {
@@ -172,7 +173,10 @@ public static class MapTileStreamPlanner
         return visible.Count;
     }
 
-    /// <summary>Finds the level views pin: the finest single-tile level whose tile holds at most <see cref="MaximumPinnedTileBytes" />.</summary>
+    /// <summary>
+    ///     Finds the level views pin: the finest single-tile level whose tile holds at most
+    ///     <see cref="MaximumPinnedTileBytes" />.
+    /// </summary>
     /// <param name="levels">The source's levels.</param>
     /// <returns>The index, the lowest of equally fine levels, or null when no level qualifies.</returns>
     /// <exception cref="ArgumentException">The list is empty or contains null.</exception>

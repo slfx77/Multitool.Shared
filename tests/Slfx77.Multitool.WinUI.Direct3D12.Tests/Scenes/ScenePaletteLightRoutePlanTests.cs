@@ -32,7 +32,11 @@ public sealed class ScenePaletteLightRoutePlanTests
                 new SceneMaterial("plain", System.Numerics.Vector4.One)
             ], [png],
             [
-                Quad(0, [Ints("k", SceneAttributeDomain.Face, 1, 0, 1), Ints("light", SceneAttributeDomain.Vertex, 1, 0, 1, 2, 3)],
+                Quad(0,
+                    [
+                        Ints("k", SceneAttributeDomain.Face, 1, 0, 1),
+                        Ints("light", SceneAttributeDomain.Vertex, 1, 0, 1, 2, 3)
+                    ],
                     true),
                 Quad(1)
             ]);
@@ -62,7 +66,10 @@ public sealed class ScenePaletteLightRoutePlanTests
     {
         var (png, image, digest) = Png(2, 2, static (_, _) => 0);
         var document = Document(
-            [ScenePaletteLightMaterials.Create("lit", new SceneTextureBinding(0, 0), Constant(digest, ScenePaletteLightValue.Zero))],
+            [
+                ScenePaletteLightMaterials.Create("lit", new SceneTextureBinding(0, 0),
+                    Constant(digest, ScenePaletteLightValue.Zero))
+            ],
             [png], [Quad(0)]);
         var error = Assert.Throws<NotSupportedException>(() => ScenePaletteLightRoutePlan.Create(document, _ => null));
         Assert.Contains("material 0 (lit)", error.Message, StringComparison.Ordinal);
@@ -86,6 +93,7 @@ public sealed class ScenePaletteLightRoutePlanTests
                 [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)], [term]),
             new ScenePaletteLightOutput(ScenePaletteLightOutputKind.PaletteEntries, "gray"), "shift");
         var constant = Constant(digest, ScenePaletteLightValue.FromLiteral(2));
+
         // <summary>Builds the captured one-image quad with the requested palette program and billboard or sky presentation.</summary>
         // <param name="program">The exact row-evaluation program whose admission is tested.</param>
         // <param name="presentation">The node presentation constraints supplied to the route planner.</param>
@@ -96,7 +104,8 @@ public sealed class ScenePaletteLightRoutePlanTests
                 [Quad(0)], presentation);
         }
 
-        Assert.Throws<NotSupportedException>(() => ScenePaletteLightRoutePlan.Create(On(pixel, billboard), _ => environment));
+        Assert.Throws<NotSupportedException>(() =>
+            ScenePaletteLightRoutePlan.Create(On(pixel, billboard), _ => environment));
         Assert.Single(ScenePaletteLightRoutePlan.Create(On(constant, billboard), _ => environment).Primitives);
         Assert.Throws<NotSupportedException>(() =>
             ScenePaletteLightRoutePlan.Create(On(constant, new SceneNodePresentation(isSky: true)), _ => environment));
@@ -117,6 +126,7 @@ public sealed class ScenePaletteLightRoutePlanTests
     {
         var (png, image, digest) = Png(64, 64, static (x, y) => (x + y) & 0xFF);
         var (otherPng, otherImage, otherDigest) = Png(64, 64, static (x, y) => (x * y) & 0xFF);
+
         // <summary>Builds two programmed material occurrences and measures the packed arena produced by their actual route plan.</summary>
         // <param name="secondDigest">The second material's image identity, equal or distinct in the two controls.</param>
         // <param name="secondPng">The encoded bytes of the second document image.</param>
@@ -124,11 +134,12 @@ public sealed class ScenePaletteLightRoutePlanTests
         long Arena(string secondDigest, byte[] secondPng)
         {
             var document = Document(
-                [
-                    ScenePaletteLightMaterials.Create("a", new SceneTextureBinding(0, 0), Constant(digest, ScenePaletteLightValue.Zero)),
-                    ScenePaletteLightMaterials.Create("b", new SceneTextureBinding(1, 0),
-                        Constant(secondDigest, ScenePaletteLightValue.FromLiteral(1)))
-                ], [png, secondPng], [Quad(0), Quad(1)]);
+            [
+                ScenePaletteLightMaterials.Create("a", new SceneTextureBinding(0, 0),
+                    Constant(digest, ScenePaletteLightValue.Zero)),
+                ScenePaletteLightMaterials.Create("b", new SceneTextureBinding(1, 0),
+                    Constant(secondDigest, ScenePaletteLightValue.FromLiteral(1)))
+            ], [png, secondPng], [Quad(0), Quad(1)]);
             var environment = FixtureEnvironment([ShiftTable("shift", 2)], [image, otherImage]);
             var plan = ScenePaletteLightRoutePlan.Create(document, _ => environment);
             return ScenePaletteLightGpuData.Build(document, environment, plan.Materials,

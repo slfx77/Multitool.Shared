@@ -38,10 +38,16 @@ internal sealed class SceneGamebryoSquadOutput(float[]? times, float[]? values)
     internal void Add(float time, Quaternion value)
     {
         if (Count >= SceneGamebryoSquadCertificate.MaximumKeys)
+        {
             throw new NotSupportedException("Quaternion spline conversion exceeds 1,048,576 output keys.");
+        }
+
         if (Count > 0 && !(time > LastTime))
+        {
             throw new NotSupportedException(
                 "Quaternion spline boundaries collapse to a nonincreasing Float32 key time.");
+        }
+
         if (times is not null && values is not null)
         {
             times[Count] = time;

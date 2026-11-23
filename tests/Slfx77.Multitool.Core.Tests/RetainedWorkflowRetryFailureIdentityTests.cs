@@ -10,6 +10,7 @@ namespace Slfx77.Multitool.Core.Tests;
 public sealed class RetainedWorkflowRetryFailureIdentityTests
 {
     private static readonly IReadOnlyList<IReadOnlyList<string>> Stages = [["RetryIdentity.Input"]];
+
     private static readonly RetainedWorkflowOperationMessages Messages = new(
         "No action.", "Action drained.", "Preparation failed.", "Action and cleanup failed.",
         "Reporting failed.", "Input retry failed.", "Retirement failed.");
@@ -39,11 +40,16 @@ public sealed class RetainedWorkflowRetryFailureIdentityTests
         {
             var result = MediaInputRetirement.GetRetirement(error, "RetryIdentity.Projected", Stages, [],
                 static _ => throw new InvalidOperationException("No synchronous marker."));
-            if (result is not null) projections++;
+            if (result is not null)
+            {
+                projections++;
+            }
+
             return result;
         };
         var workflow = batchProjection
-            ? RetainedWorkflowOperation.CreateBatchProjected(project, static () => { }, reports.Add, static () => { }, Messages)
+            ? RetainedWorkflowOperation.CreateBatchProjected(project, static () => { }, reports.Add, static () => { },
+                Messages)
             : new RetainedWorkflowOperation(project, static () => { }, reports.Add, static () => { }, Messages);
         try
         {
@@ -61,7 +67,10 @@ public sealed class RetainedWorkflowRetryFailureIdentityTests
             {
                 await BeginDisposal(replacementRoot);
                 var retry = workflow.RetryRetainedInputsAsync();
-                try { await retry; }
+                try
+                {
+                    await retry;
+                }
                 catch (Exception error)
                 {
                     publicFailure = error;
@@ -105,10 +114,16 @@ public sealed class RetainedWorkflowRetryFailureIdentityTests
     /// <summary>Converts one fresh source-root disposal attempt once.</summary>
     /// <param name="owner">The original root retained by a workflow lease.</param>
     /// <returns>The current root retirement task.</returns>
-    private static Task BeginDisposal(MediaInputOwner owner) => owner.DisposeAsync().AsTask();
+    private static Task BeginDisposal(MediaInputOwner owner)
+    {
+        return owner.DisposeAsync().AsTask();
+    }
 
     /// <summary>Converts one fresh workflow retirement attempt once.</summary>
     /// <param name="owner">The workflow whose explicit ordered cleanup is observed.</param>
     /// <returns>The current complete retirement task.</returns>
-    private static Task BeginDisposal(RetainedWorkflowOperation owner) => owner.DisposeAsync().AsTask();
+    private static Task BeginDisposal(RetainedWorkflowOperation owner)
+    {
+        return owner.DisposeAsync().AsTask();
+    }
 }

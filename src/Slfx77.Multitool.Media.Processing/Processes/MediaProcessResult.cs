@@ -24,8 +24,8 @@ public sealed class MediaProcessResult
     public ReadOnlyMemory<byte> StandardOutput { get; }
 
     /// <summary>
-    /// Bounded stdout diagnostic text from the owning stdin/stdout conversion profile, or empty for existing
-    /// binary-capture and stderr-only profiles. An omission marker names stdout when the retention budget is exceeded.
+    ///     Bounded stdout diagnostic text from the owning stdin/stdout conversion profile, or empty for existing
+    ///     binary-capture and stderr-only profiles. An omission marker names stdout when the retention budget is exceeded.
     /// </summary>
     public string StandardOutputText { get; internal init; } = string.Empty;
 

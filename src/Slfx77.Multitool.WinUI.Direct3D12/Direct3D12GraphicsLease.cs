@@ -31,8 +31,11 @@ internal sealed class Direct3D12GraphicsLease(
     {
         device.VerifyNoExternalCallback();
         if (_retirement is not null || _construction is not null)
+        {
             throw new InvalidOperationException(
                 "The graphics lease retains unfinished surface construction or retirement.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
         _construction = new Direct3D12Surface(device, panel, identity, trace);
@@ -74,6 +77,8 @@ internal sealed class Direct3D12GraphicsLease(
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         if (!device.IsInitialized)
+        {
             throw new InvalidOperationException("The borrowed graphics lease has no usable device.");
+        }
     }
 }

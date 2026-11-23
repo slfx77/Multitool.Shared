@@ -14,13 +14,25 @@ public sealed class CameraNavigationLimits
         float minimumOrthographicHeight, float maximumOrthographicHeight)
     {
         if (!double.IsFinite(minimumDistance) || minimumDistance <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumDistance));
+        }
+
         if (!double.IsFinite(maximumDistance) || maximumDistance < minimumDistance)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumDistance));
+        }
+
         if (!float.IsFinite(minimumOrthographicHeight) || minimumOrthographicHeight <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumOrthographicHeight));
+        }
+
         if (!float.IsFinite(maximumOrthographicHeight) || maximumOrthographicHeight < minimumOrthographicHeight)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumOrthographicHeight));
+        }
+
         MinimumDistance = minimumDistance;
         MaximumDistance = maximumDistance;
         MinimumOrthographicHeight = minimumOrthographicHeight;

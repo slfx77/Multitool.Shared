@@ -49,8 +49,16 @@ internal sealed class DisplayBinding
     /// <returns>Whether the target is alive.</returns>
     internal bool Apply(IStringCatalog catalog)
     {
-        if (!_target.TryGetTarget(out var target)) return false;
-        if (!_message.IsActive) return true;
+        if (!_target.TryGetTarget(out var target))
+        {
+            return false;
+        }
+
+        if (!_message.IsActive)
+        {
+            return true;
+        }
+
         _applying = true;
         try
         {
@@ -68,7 +76,10 @@ internal sealed class DisplayBinding
     internal void Detach()
     {
         _message.Clear();
-        if (_target.TryGetTarget(out var target)) target.UnregisterPropertyChangedCallback(_property, _callback);
+        if (_target.TryGetTarget(out var target))
+        {
+            target.UnregisterPropertyChangedCallback(_property, _callback);
+        }
     }
 
     /// <summary>Releases a display property when application code publishes different source data.</summary>
@@ -76,6 +87,9 @@ internal sealed class DisplayBinding
     /// <param name="property">The changed property.</param>
     private void OnPropertyChanged(DependencyObject sender, DependencyProperty property)
     {
-        if (!_applying) _message.Observe(sender.GetValue(property) as string);
+        if (!_applying)
+        {
+            _message.Observe(sender.GetValue(property) as string);
+        }
     }
 }

@@ -32,37 +32,68 @@ internal static class BlendTransmission
     /// </returns>
     internal static string? Limitation(SceneMaterial material)
     {
-        if (!IsDeclared(material)) return null;
+        if (!IsDeclared(material))
+        {
+            return null;
+        }
+
         if (material.Source is not null && !HasSourceDeclaration(material))
+        {
             return
                 "Ordinary transmission requires its factor and layers in the authoritative source material declaration.";
+        }
+
         var factor = material.Source is { } declared ? declared.TransmissionFactor ?? 0 : material.TransmissionFactor;
         if (!float.IsFinite(factor) || factor < 0 || factor > 1)
+        {
             return "Ordinary transmission factor must be finite and between zero and one.";
+        }
+
         var maximum = (double)factor;
         foreach (var layer in material.Layers)
         {
-            if (layer.Role != SceneTextureLayerRole.Transmission) continue;
+            if (layer.Role != SceneTextureLayerRole.Transmission)
+            {
+                continue;
+            }
+
             if (!SceneTextureLayerProjection.TryCreate(layer, 1, out var projection))
+            {
                 return "Transmission layers require independent unclamped red-channel replacement or modulation.";
+            }
+
             var component = projection.GetComponent(0);
             maximum = (component.UsesSource ? maximum : 1) * component.Multiplier;
             if (!double.IsFinite(maximum) || component.Multiplier < 0 || maximum < 0 || maximum > 1)
+            {
                 return "Transmission layer output must remain within [0, 1] for every normalized red sample.";
+            }
         }
 
         if (material.Source?.Unlit ?? material.Unlit)
+        {
             return
                 "Ordinary transmission requires a lit Principled surface; the unlit emission-only path cannot retain it.";
+        }
+
         if ((material.Source?.LightingModel ?? material.LightingModel) != SceneLightingModel.MetallicRoughness)
+        {
             return
                 "Ordinary transmission currently requires metallic-roughness lighting; another lighting model would change its Principled factors.";
+        }
+
         if (material.RenderState?.Blend?.Enabled == true)
+        {
             return
                 "Ordinary transmission cannot also apply an enabled source blend equation; their combined closure is not implemented.";
+        }
+
         if (material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive)
+        {
             return
                 "Ordinary transmission with portable Blend/Additive alpha requires a combined closure that is not implemented.";
+        }
+
         return null;
     }
 
@@ -81,7 +112,9 @@ internal static class BlendTransmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (Limitation(document.Materials[index]) is { } limitation)
+            {
                 throw new NotSupportedException(FormattableString.Invariant($"Material {index}: {limitation}"));
+            }
         }
     }
 }

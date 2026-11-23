@@ -72,7 +72,11 @@ internal sealed class Direct3D12Surface(
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
-        if (_capturing) throw new InvalidOperationException("A surface cannot resize during frame capture.");
+        if (_capturing)
+        {
+            throw new InvalidOperationException("A surface cannot resize during frame capture.");
+        }
+
         // The containing viewport proved retirement before resize. Captures borrow the old buffers.
         _readbacks.Dispose();
         _presentedIndex = null;
@@ -98,11 +102,19 @@ internal sealed class Direct3D12Surface(
     public void Dispose()
     {
         device.VerifyNoExternalCallback();
-        if (_capturing) throw new InvalidOperationException("A surface cannot retire during frame capture.");
+        if (_capturing)
+        {
+            throw new InvalidOperationException("A surface cannot retire during frame capture.");
+        }
+
         if (_retirement is null)
         {
             var cleanup = new RetiredResourceDisposal();
-            if (_bindAttempted) cleanup.Add(() => Bind(null), "native panel binding");
+            if (_bindAttempted)
+            {
+                cleanup.Add(() => Bind(null), "native panel binding");
+            }
+
             cleanup.Add(_readbacks, "presented frame readbacks");
             cleanup.Add(_bufferCleanup, "back buffers", 1);
             cleanup.Add(_nativeCleanup, "swap-chain native objects", 2);
@@ -111,7 +123,10 @@ internal sealed class Direct3D12Surface(
 
         var pending = _retirement.HasPending;
         _retirement.Dispose();
-        if (pending) trace.Write("surface-disposed", State());
+        if (pending)
+        {
+            trace.Write("surface-disposed", State());
+        }
     }
 
     /// <summary>Allocates and registers the real swap chain before binding it to the already-owned panel.</summary>
@@ -122,7 +137,11 @@ internal sealed class Direct3D12Surface(
         device.VerifyNoExternalCallback();
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
-        if (_capturing) throw new InvalidOperationException("A surface cannot resize during frame capture.");
+        if (_capturing)
+        {
+            throw new InvalidOperationException("A surface cannot resize during frame capture.");
+        }
+
         var description = new SwapChainDescription1
         {
             Width = width, Height = height, Format = Format.B8G8R8A8_UNorm,
@@ -167,7 +186,11 @@ internal sealed class Direct3D12Surface(
     internal void Present()
     {
         device.VerifyNoExternalCallback();
-        if (_capturing) throw new InvalidOperationException("A surface cannot present during frame capture.");
+        if (_capturing)
+        {
+            throw new InvalidOperationException("A surface cannot present during frame capture.");
+        }
+
         var index = _swapChain!.CurrentBackBufferIndex;
         _swapChain.Present(1, PresentFlags.None).CheckError();
         _presentedIndex = index;
@@ -187,8 +210,11 @@ internal sealed class Direct3D12Surface(
         device.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         if (!CanCapture)
+        {
             throw new InvalidOperationException(
                 "The surface has no available presented frame or retains incomplete capture cleanup.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var source = _buffers[_presentedIndex!.Value];
         var current = CurrentTarget().Buffer;
@@ -217,18 +243,29 @@ internal sealed class Direct3D12Surface(
             try
             {
                 if (device.EstablishRetirement(out var retirementFailure, false) == NativeViewportRetirement.Uncertain)
+                {
                     throw new InvalidOperationException(
                         "Presented-frame capture retirement is uncertain; the surface retains its readback.",
                         retirementFailure);
+                }
+
                 _readbacks.Dispose();
             }
             catch (Exception cleanup)
             {
-                if (failure is null) throw;
+                if (failure is null)
+                {
+                    throw;
+                }
+
                 throw new AggregateException(failure, cleanup);
             }
 
-            if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+            if (failure is not null)
+            {
+                ExceptionDispatchInfo.Capture(failure).Throw();
+            }
+
             return pixels!;
         }
         finally
@@ -242,7 +279,10 @@ internal sealed class Direct3D12Surface(
     private void Bind(IDXGISwapChain3? swapChain)
     {
         if (!panel.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Native panel binding requires its UI thread.");
+        }
+
         using var peer = new ComObject(panel);
         using var native = peer.QueryInterface<ISwapChainPanelNative>();
         native.SetSwapChain(swapChain).CheckError();

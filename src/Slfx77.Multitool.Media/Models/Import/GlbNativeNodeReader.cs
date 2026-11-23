@@ -27,7 +27,10 @@ internal static class GlbNativeNodeReader
             var version = protocol.GetProperty("version").GetInt32();
             var entries = protocol.GetProperty("nodes");
             if (entries.ValueKind != JsonValueKind.Array)
+            {
                 throw new InvalidDataException("Native node matrices require an array.");
+            }
+
             context.Budget.Add(checked(entries.GetArrayLength() * (version == 1 ? 128L : 256L)));
             foreach (var entry in entries.EnumerateArray())
             {
@@ -35,21 +38,35 @@ internal static class GlbNativeNodeReader
                 RequireFields(entry, "node", "matrix", version == 2 ? "worldComposition" : null);
                 var index = entry.GetProperty("node").GetInt32();
                 if ((uint)index >= (uint)nodes.Count || overrides.ContainsKey(index) || policies.ContainsKey(index))
+                {
                     throw new InvalidDataException("Native rest matrix has an invalid or duplicate node identity.");
+                }
+
                 var hasMatrix = entry.TryGetProperty("matrix", out var matrix);
                 var hasPolicy = entry.TryGetProperty("worldComposition", out var policy);
                 if (!hasMatrix && (version == 1 || !hasPolicy))
-                    throw new InvalidDataException("A native node entry requires a matrix or an explicit version-two world-composition policy.");
+                {
+                    throw new InvalidDataException(
+                        "A native node entry requires a matrix or an explicit version-two world-composition policy.");
+                }
+
                 if (hasMatrix)
                 {
                     var original = context.Root.GetProperty("nodes")[index];
                     if (original.TryGetProperty("matrix", out _) || original.TryGetProperty("translation", out _) ||
                         original.TryGetProperty("rotation", out _) || original.TryGetProperty("scale", out _))
+                    {
                         throw new InvalidDataException(
                             "A native rest matrix conflicts with an authored standard node transform.");
+                    }
+
                     overrides.Add(index, Matrix(matrix));
                 }
-                if (hasPolicy) policies.Add(index, WorldComposition(policy));
+
+                if (hasPolicy)
+                {
+                    policies.Add(index, WorldComposition(policy));
+                }
             }
         }
 
@@ -63,7 +80,11 @@ internal static class GlbNativeNodeReader
                              .Concat(animation.TransformBases.Select(static basis => basis.NodeIndex)))
                 {
                     context.Check();
-                    if (componentTargets.Contains(nodeIndex)) continue;
+                    if (componentTargets.Contains(nodeIndex))
+                    {
+                        continue;
+                    }
+
                     context.Budget.Add(64);
                     componentTargets.Add(nodeIndex);
                 }
@@ -76,8 +97,15 @@ internal static class GlbNativeNodeReader
             {
                 context.Check();
                 if ((uint)nodeIndex >= (uint)nodes.Count)
+                {
                     throw new InvalidDataException("Native matrix animation targets an absent node.");
-                if (overrides.ContainsKey(nodeIndex)) continue;
+                }
+
+                if (overrides.ContainsKey(nodeIndex))
+                {
+                    continue;
+                }
+
                 var original = context.Root.GetProperty("nodes")[nodeIndex];
                 // Component channels and per-clip bases include the format's identity defaults when explicit default
                 // fields were omitted by serialization. Retain those already-read components; never decompose
@@ -85,24 +113,37 @@ internal static class GlbNativeNodeReader
                 if (nodes[nodeIndex].LocalTrs is not null &&
                     (componentTargets?.Contains(nodeIndex) == true || original.TryGetProperty("translation", out _) ||
                      original.TryGetProperty("rotation", out _) || original.TryGetProperty("scale", out _)))
+                {
                     continue;
+                }
+
                 context.Budget.Add(128);
                 overrides.Add(nodeIndex, nodes[nodeIndex].LocalTransform);
             }
         }
 
-        if (overrides.Count == 0 && policies.Count == 0) return nodes;
+        if (overrides.Count == 0 && policies.Count == 0)
+        {
+            return nodes;
+        }
+
         context.Budget.Add(checked(nodes.Count * 8L));
         var result = nodes.ToArray();
         foreach (var (index, transform) in overrides)
         {
             context.Check();
-            result[index] = Copy(nodes[index], transform, policies.GetValueOrDefault(index, nodes[index].WorldComposition), context);
+            result[index] = Copy(nodes[index], transform,
+                policies.GetValueOrDefault(index, nodes[index].WorldComposition), context);
         }
+
         foreach (var (index, policy) in policies)
         {
             context.Check();
-            if (overrides.ContainsKey(index)) continue;
+            if (overrides.ContainsKey(index))
+            {
+                continue;
+            }
+
             result[index] = Copy(nodes[index], null, policy, context);
         }
 
@@ -115,35 +156,48 @@ internal static class GlbNativeNodeReader
     /// <param name="policy">The qualified composition arithmetic.</param>
     /// <param name="context">Aggregate ownership accounting and cancellation.</param>
     /// <returns>An immutable node retaining all unrelated presentation and source fields.</returns>
-    private static SceneNode Copy(SceneNode node, Matrix4x4? matrix, SceneWorldComposition policy, GlbImportContext context)
+    private static SceneNode Copy(SceneNode node, Matrix4x4? matrix, SceneWorldComposition policy,
+        GlbImportContext context)
     {
         context.Check();
         if (node.RigidSkinBinding is not null && (matrix is not null || policy != node.WorldComposition))
-            throw new InvalidDataException("A native matrix override cannot replace an explicit rigid palette binding.");
+        {
+            throw new InvalidDataException(
+                "A native matrix override cannot replace an explicit rigid palette binding.");
+        }
+
         context.Budget.Add(checked(192L + node.Children.Count * 4L + (node.MorphWeights?.Count ?? 0) * 4L));
         if (node.Granny2Transform is { } granny2)
         {
             if (matrix is not null || policy != node.WorldComposition)
-                throw new NotSupportedException("A native matrix or legacy world policy cannot replace typed Granny 2 rest arithmetic.");
+            {
+                throw new NotSupportedException(
+                    "A native matrix or legacy world policy cannot replace typed Granny 2 rest arithmetic.");
+            }
+
             return new SceneNode(node.Name, granny2, node.Children, node.MeshIndex, node.ExtrasJson,
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy, RigidSkinBinding = node.RigidSkinBinding
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy,
+                RigidSkinBinding = node.RigidSkinBinding
             };
         }
+
         return matrix is null && node.LocalTrs is { } components
             ? new SceneNode(node.Name, components, node.Children, node.MeshIndex, node.ExtrasJson,
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy, RigidSkinBinding = node.RigidSkinBinding
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy,
+                RigidSkinBinding = node.RigidSkinBinding
             }
             : new SceneNode(node.Name, matrix ?? node.LocalTransform, node.Children, node.MeshIndex, node.ExtrasJson,
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy, RigidSkinBinding = node.RigidSkinBinding
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy,
+                RigidSkinBinding = node.RigidSkinBinding
             };
     }
 
@@ -155,7 +209,10 @@ internal static class GlbNativeNodeReader
     private static SceneWorldComposition WorldComposition(JsonElement value)
     {
         if (value.ValueKind != JsonValueKind.String)
+        {
             throw new InvalidDataException("Native node world composition must be an exact policy name.");
+        }
+
         return value.GetString() switch
         {
             "STANDARD" => SceneWorldComposition.Standard,
@@ -172,10 +229,17 @@ internal static class GlbNativeNodeReader
     private static void RequireFields(JsonElement owner, string first, string second, string? third = null)
     {
         if (owner.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("Native node metadata requires an object.");
+        }
+
         foreach (var name in owner.EnumerateObject().Select(static member => member.Name))
         {
-            if (name == first || name == second || name == third) continue;
+            if (name == first || name == second || name == third)
+            {
+                continue;
+            }
+
             throw new NotSupportedException($"Native GLB rest-matrix field '{name}' is not supported.");
         }
     }
@@ -186,12 +250,18 @@ internal static class GlbNativeNodeReader
     private static Matrix4x4 Matrix(JsonElement array)
     {
         if (array.ValueKind != JsonValueKind.Array || array.GetArrayLength() != 16)
+        {
             throw new InvalidDataException("A native rest matrix requires sixteen components.");
+        }
+
         Span<float> values = stackalloc float[16];
         for (var index = 0; index < values.Length; index++)
         {
             if (!array[index].TryGetSingle(out var value) || !float.IsFinite(value))
+            {
                 throw new InvalidDataException("A native rest matrix requires finite numeric components.");
+            }
+
             values[index] = value;
         }
 

@@ -68,25 +68,39 @@ public static class WaveExporter
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(output);
         if (!output.CanWrite || (sampleFrames == null && !output.CanSeek))
+        {
             throw new ArgumentException(sampleFrames == null
                 ? "WAVE output must be writable and seekable."
                 : "WAVE output must be writable.", nameof(output));
+        }
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(source.SampleRate);
         ArgumentOutOfRangeException.ThrowIfLessThan(source.Channels, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Channels, 32);
         if (quantization is not (Pcm16Quantization.RoundedAsymmetric or Pcm16Quantization.Truncate32767))
+        {
             throw new ArgumentOutOfRangeException(nameof(quantization));
+        }
+
         var channels = source.Channels;
         var byteRate = checked((uint)source.SampleRate * (uint)channels * 2);
         long? expectedSamples = null;
         if (sampleFrames is { } frames)
         {
-            if (frames < 0) throw new ArgumentOutOfRangeException(nameof(sampleFrames));
+            if (frames < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(sampleFrames));
+            }
+
             if (frames > (uint.MaxValue - 36L) / (channels * 2))
-                throw new ArgumentOutOfRangeException(nameof(sampleFrames), "PCM payload exceeds the WAV RIFF size limit.");
+            {
+                throw new ArgumentOutOfRangeException(nameof(sampleFrames),
+                    "PCM payload exceeds the WAV RIFF size limit.");
+            }
+
             expectedSamples = frames * channels;
         }
+
         var origin = sampleFrames == null ? output.Position : 0;
         var header = new byte[PcmHeaderLength];
         var declaredBytes = checked((uint)(expectedSamples.GetValueOrDefault() * 2));
@@ -105,24 +119,35 @@ public static class WaveExporter
                 : samples.Length;
             var count = await source.ReadAsync(samples.AsMemory(0, requested), cancellationToken).ConfigureAwait(false);
             if (count < 0 || count > requested || count % channels != 0)
+            {
                 throw new InvalidDataException("The decoder returned an invalid PCM sample count.");
+            }
 
             if (count == 0)
             {
                 if (expectedSamples != null)
+                {
                     throw new EndOfStreamException("The source ended before supplying the declared PCM frame count.");
+                }
+
                 break;
             }
 
             totalSamples += count;
             if (totalSamples * 2 > uint.MaxValue - 36)
+            {
                 throw new InvalidDataException("PCM output exceeds the RIFF WAVE size limit.");
+            }
 
             ConvertSamples(samples, pcm, count, quantization);
             await output.WriteAsync(pcm.AsMemory(0, count * 2), cancellationToken).ConfigureAwait(false);
         }
 
-        if (sampleFrames != null) return totalSamples / channels;
+        if (sampleFrames != null)
+        {
+            return totalSamples / channels;
+        }
+
         var end = output.Position;
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(4), checked((uint)(totalSamples * 2 + 36)));
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(40), checked((uint)(totalSamples * 2)));
@@ -317,8 +342,10 @@ public static class WaveExporter
             {
                 throw new ArgumentOutOfRangeException(nameof(sampleFrames));
             }
+
             ValidatePcm16Loop(loop, frames);
         }
+
         var format = ValidatePcm16Layout(sampleRate, channels, ReadOnlySpan<short>.Empty, null).Format;
         var samplerBytes = loop is null ? 0 : 68;
         long? expectedBytes = null;
@@ -326,10 +353,13 @@ public static class WaveExporter
         {
             if (declaredFrames > (uint.MaxValue - 36L - samplerBytes) / format.BlockAlign)
             {
-                throw new ArgumentOutOfRangeException(nameof(sampleFrames), "PCM payload exceeds the WAV RIFF size limit.");
+                throw new ArgumentOutOfRangeException(nameof(sampleFrames),
+                    "PCM payload exceeds the WAV RIFF size limit.");
             }
+
             expectedBytes = declaredFrames * format.BlockAlign;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var origin = destination.Position;
         IEnumerator<ReadOnlyMemory<short>>? enumerator = null;
@@ -367,6 +397,7 @@ public static class WaveExporter
                 {
                     throw new InvalidDataException("PCM16 output exceeds the RIFF WAVE size limit.");
                 }
+
                 if (expectedBytes is { } totalBytes && blockBytes > totalBytes - dataBytes)
                 {
                     throw new InvalidDataException("The PCM16 producer exceeded the declared frame count.");
@@ -381,12 +412,14 @@ public static class WaveExporter
             {
                 throw new InvalidDataException("The PCM16 producer ended before supplying the declared frame count.");
             }
+
             if (loop is { } sampleLoop)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 WritePcm16Sampler(writer, format.SampleRate, sampleLoop);
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             var end = destination.Position;
             WriteHeader(header, format, checked((uint)dataBytes), checked((uint)(36 + dataBytes + samplerBytes)));
             cancellationToken.ThrowIfCancellationRequested();
@@ -442,7 +475,8 @@ public static class WaveExporter
         if (samples.Length % channels != 0)
         {
             throw new ArgumentException(
-                $"Sample count {samples.Length} does not contain whole {channels}-channel PCM frames.", nameof(samples));
+                $"Sample count {samples.Length} does not contain whole {channels}-channel PCM frames.",
+                nameof(samples));
         }
 
         var sampleFrameCount = (long)samples.Length / channels;
@@ -556,6 +590,7 @@ public static class WaveExporter
                 cancellationToken.ThrowIfCancellationRequested();
                 samples = samples[count..];
             }
+
             return;
         }
 
@@ -568,6 +603,7 @@ public static class WaveExporter
             {
                 BinaryPrimitives.WriteInt16LittleEndian(buffer.AsSpan(index * sizeof(short)), samples[index]);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             writer.Write(buffer.AsSpan(0, count * sizeof(short)));
             cancellationToken.ThrowIfCancellationRequested();
@@ -590,7 +626,10 @@ public static class WaveExporter
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (checked(plan.SourceDataOffset + plan.SourceDataLength) > payload.Length)
+        {
             throw new EndOfStreamException("The captured WAVE data extent exceeds its source.");
+        }
+
         var data = payload.Slice(checked((int)plan.SourceDataOffset), checked((int)plan.SourceDataLength));
         var loopStart = checked((int)plan.LoopStartByteOffset);
         var loopEnd = checked((int)plan.LoopEndByteOffset);
@@ -636,15 +675,24 @@ public static class WaveExporter
         ArgumentNullException.ThrowIfNull(borrowedOutput);
         cancellationToken.ThrowIfCancellationRequested();
         if (!borrowedSeekablePayload.CanRead || !borrowedSeekablePayload.CanSeek)
+        {
             throw new ArgumentException("Loop input must be readable and seekable.", nameof(borrowedSeekablePayload));
+        }
+
         if (!borrowedOutput.CanWrite || ReferenceEquals(borrowedSeekablePayload, borrowedOutput))
+        {
             throw new ArgumentException("Loop output must be a distinct writable stream.", nameof(borrowedOutput));
+        }
+
         var incomingPosition = borrowedSeekablePayload.Position;
         try
         {
             var dataStart = checked(incomingPosition + plan.SourceDataOffset);
             if (incomingPosition < 0 || checked(dataStart + plan.SourceDataLength) > borrowedSeekablePayload.Length)
+            {
                 throw new EndOfStreamException("The captured WAVE data extent exceeds its source.");
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             var buffer = new byte[64 * 1024];
             WriteHeader(buffer, plan.Format, checked((uint)plan.AudioByteLength),
@@ -654,9 +702,12 @@ public static class WaveExporter
             await CopyRangeAsync(borrowedSeekablePayload, borrowedOutput, dataStart, plan.LoopEndByteOffset,
                 buffer, cancellationToken).ConfigureAwait(false);
             for (var index = 0; index < plan.Repeats; index++)
+            {
                 await CopyRangeAsync(borrowedSeekablePayload, borrowedOutput,
                     checked(dataStart + plan.LoopStartByteOffset),
                     plan.LoopEndByteOffset - plan.LoopStartByteOffset, buffer, cancellationToken).ConfigureAwait(false);
+            }
+
             if ((plan.AudioByteLength & 1) != 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -690,7 +741,11 @@ public static class WaveExporter
             cancellationToken.ThrowIfCancellationRequested();
             var read = await source.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, length)),
                 cancellationToken).ConfigureAwait(false);
-            if (read == 0) throw new EndOfStreamException("The WAVE source ended before the captured loop range.");
+            if (read == 0)
+            {
+                throw new EndOfStreamException("The WAVE source ended before the captured loop range.");
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
@@ -738,6 +793,7 @@ public static class WaveExporter
                 var sample = float.IsFinite(samples[index]) ? Math.Clamp(samples[index], -1f, 1f) : 0f;
                 value = (short)MathF.Round(sample * (sample < 0f ? 32768f : 32767f));
             }
+
             BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(index * 2), value);
         }
     }

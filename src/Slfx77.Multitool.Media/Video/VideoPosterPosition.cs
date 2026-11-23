@@ -15,8 +15,15 @@ public static class VideoPosterPosition
     public static TimeSpan GetDefaultPosition(TimeSpan? duration, bool canSeek)
     {
         if (duration < TimeSpan.Zero)
+        {
             throw new ArgumentOutOfRangeException(nameof(duration), "Video duration cannot be negative.");
-        if (!canSeek || duration is null || duration == TimeSpan.Zero) return TimeSpan.Zero;
+        }
+
+        if (!canSeek || duration is null || duration == TimeSpan.Zero)
+        {
+            return TimeSpan.Zero;
+        }
+
         return TimeSpan.FromTicks(Math.Min(duration.Value.Ticks / 10, TimeSpan.TicksPerSecond));
     }
 }

@@ -75,7 +75,10 @@ public sealed class PanelCollapseController : IDisposable
         ArgumentNullException.ThrowIfNull(collapseButton);
         ArgumentNullException.ThrowIfNull(expandButton);
         if (!double.IsFinite(stripWidth) || stripWidth <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(stripWidth), "The strip width must be finite and positive.");
+        }
+
         _column = column;
         _splitter = splitter;
         _content = content;
@@ -95,7 +98,11 @@ public sealed class PanelCollapseController : IDisposable
     /// <summary>Detaches native commands, routed focus and subscribers once without changing the borrowed layout.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _collapseButton.Click -= OnCollapseClick;
         _expandButton.Click -= OnExpandClick;
@@ -115,12 +122,18 @@ public sealed class PanelCollapseController : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _requestedCollapsed = collapsed;
-        if (_updating) return;
+        if (_updating)
+        {
+            return;
+        }
+
         _updating = true;
         try
         {
             while (!_disposed && IsCollapsed != _requestedCollapsed)
+            {
                 ApplyCollapsed(_requestedCollapsed);
+            }
         }
         finally
         {
@@ -136,7 +149,11 @@ public sealed class PanelCollapseController : IDisposable
         var moveFocus = collapsed
             ? IsWithin(focused, _content) || IsWithin(focused, _collapseButton)
             : IsWithin(focused, _strip) || IsWithin(focused, _expandButton);
-        if (collapsed) RememberContentFocus(focused);
+        if (collapsed)
+        {
+            RememberContentFocus(focused);
+        }
+
         IsCollapsed = collapsed;
 
         if (collapsed)
@@ -150,23 +167,40 @@ public sealed class PanelCollapseController : IDisposable
             _column.MinWidth = _stripWidth;
             _column.MaxWidth = _stripWidth;
             _column.Width = new GridLength(_stripWidth);
-            if (_splitter is not null) _splitter.Visibility = Visibility.Collapsed;
+            if (_splitter is not null)
+            {
+                _splitter.Visibility = Visibility.Collapsed;
+            }
+
             _content.Visibility = Visibility.Collapsed;
             _strip.Visibility = Visibility.Visible;
-            if (!_disposed && moveFocus) _expandButton.Focus(FocusState.Programmatic);
+            if (!_disposed && moveFocus)
+            {
+                _expandButton.Focus(FocusState.Programmatic);
+            }
         }
         else
         {
             _column.MaxWidth = _expandedMaxWidth;
             _column.MinWidth = _expandedMinWidth;
             _column.Width = _expandedWidth;
-            if (_splitter is not null) _splitter.Visibility = _expandedSplitterVisibility;
+            if (_splitter is not null)
+            {
+                _splitter.Visibility = _expandedSplitterVisibility;
+            }
+
             _strip.Visibility = Visibility.Collapsed;
             _content.Visibility = Visibility.Visible;
-            if (!_disposed && moveFocus) RestoreContentFocus();
+            if (!_disposed && moveFocus)
+            {
+                RestoreContentFocus();
+            }
         }
 
-        if (!_disposed) CollapsedChanged?.Invoke(this, EventArgs.Empty);
+        if (!_disposed)
+        {
+            CollapsedChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Reads this panel's native focus domain without using another window's focused element.</summary>
@@ -183,7 +217,11 @@ public sealed class PanelCollapseController : IDisposable
     private void RememberContentFocus(UIElement? focused)
     {
         if (IsCollapsed || focused is null || !IsWithin(focused, _content) ||
-            IsWithin(focused, _collapseButton) || IsWithin(focused, _expandButton)) return;
+            IsWithin(focused, _collapseButton) || IsWithin(focused, _expandButton))
+        {
+            return;
+        }
+
         _lastContentFocus = new WeakReference<UIElement>(focused);
     }
 
@@ -194,8 +232,13 @@ public sealed class PanelCollapseController : IDisposable
     private static bool IsWithin(DependencyObject? element, UIElement ancestor)
     {
         for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
             if (ReferenceEquals(current, ancestor))
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 
@@ -205,11 +248,17 @@ public sealed class PanelCollapseController : IDisposable
     private bool CanRestoreFocus(UIElement element)
     {
         if (_content.XamlRoot is not { } root || !ReferenceEquals(element.XamlRoot, root) ||
-            !IsWithin(element, _content)) return false;
+            !IsWithin(element, _content))
+        {
+            return false;
+        }
+
         for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
         {
             if (current is UIElement { Visibility: not Visibility.Visible } || current is Control { IsEnabled: false })
+            {
                 return false;
+            }
         }
 
         return true;
@@ -219,7 +268,11 @@ public sealed class PanelCollapseController : IDisposable
     private void RestoreContentFocus()
     {
         if (_lastContentFocus is { } weak && weak.TryGetTarget(out var target) &&
-            CanRestoreFocus(target) && target.Focus(FocusState.Programmatic)) return;
+            CanRestoreFocus(target) && target.Focus(FocusState.Programmatic))
+        {
+            return;
+        }
+
         _lastContentFocus = null;
         _collapseButton.Focus(FocusState.Programmatic);
     }
@@ -229,7 +282,10 @@ public sealed class PanelCollapseController : IDisposable
     /// <param name="args">The original focus target; focus may have moved again before this asynchronous event arrives.</param>
     private void OnContentGotFocus(object sender, RoutedEventArgs args)
     {
-        if (!_disposed) RememberContentFocus(args.OriginalSource as UIElement);
+        if (!_disposed)
+        {
+            RememberContentFocus(args.OriginalSource as UIElement);
+        }
     }
 
     /// <summary>Handles the retained native collapse command while the controller is active.</summary>
@@ -237,7 +293,10 @@ public sealed class PanelCollapseController : IDisposable
     /// <param name="args">The native activation notification.</param>
     private void OnCollapseClick(object sender, RoutedEventArgs args)
     {
-        if (!_disposed) SetCollapsed(true);
+        if (!_disposed)
+        {
+            SetCollapsed(true);
+        }
     }
 
     /// <summary>Handles the retained native expand command while the controller is active.</summary>
@@ -245,6 +304,9 @@ public sealed class PanelCollapseController : IDisposable
     /// <param name="args">The native activation notification.</param>
     private void OnExpandClick(object sender, RoutedEventArgs args)
     {
-        if (!_disposed) SetCollapsed(false);
+        if (!_disposed)
+        {
+            SetCollapsed(false);
+        }
     }
 }

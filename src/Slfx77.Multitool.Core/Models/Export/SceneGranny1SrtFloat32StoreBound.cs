@@ -10,5 +10,8 @@ internal static class SceneGranny1SrtFloat32StoreBound
     /// <param name="high">Inclusive input upper bound, including every preceding arithmetic and source error.</param>
     /// <returns>Half the largest relevant binary32 spacing, exactly representable in binary64, or positive infinity.</returns>
     /// <remarks>The shared binary32 conversion contract preserves this source-specific call site's existing behavior.</remarks>
-    internal static double MaximumRoundoff(double low, double high) => Float32RoundingBound.MaximumRoundoff(low, high);
+    internal static double MaximumRoundoff(double low, double high)
+    {
+        return Float32RoundingBound.MaximumRoundoff(low, high);
+    }
 }

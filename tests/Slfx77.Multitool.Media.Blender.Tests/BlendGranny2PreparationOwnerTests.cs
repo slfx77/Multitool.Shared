@@ -29,7 +29,10 @@ public sealed class BlendGranny2PreparationOwnerTests
         Assert.Equal(BlendGrannySrtPreparation.RetainedSize(candidate), owner.RetainedBytes);
     }
 
-    /// <summary>Duplicate labels and shared track objects do not merge independent original clips or bypass binding validation.</summary>
+    /// <summary>
+    ///     Duplicate labels and shared track objects do not merge independent original clips or bypass binding
+    ///     validation.
+    /// </summary>
     [Fact]
     public void OriginalClipAndChannelShapeRemainPartOfTheCacheIdentity()
     {
@@ -66,7 +69,7 @@ public sealed class BlendGranny2PreparationOwnerTests
         Assert.NotSame(second, owner.GetGranny2(raw, token));
         Assert.Equal(1, owner.Count);
 
-        var tooSmall = new BlendGrannySrtPreparation(maximumBytes: 1);
+        var tooSmall = new BlendGrannySrtPreparation(1);
         Assert.NotSame(tooSmall.GetGranny2(raw, token), tooSmall.GetGranny2(raw, token));
         Assert.Equal(0, tooSmall.Count);
         Assert.Equal(0, tooSmall.RetainedBytes);
@@ -111,7 +114,8 @@ public sealed class BlendGranny2PreparationOwnerTests
     }
 
     /// <summary>Creates exact original raw ownership with a cheap constant source and one-second playback window.</summary>
-    /// <param name="translation">Authored X translation.</param><returns>The production enumerator's native channel.</returns>
+    /// <param name="translation">Authored X translation.</param>
+    /// <returns>The production enumerator's native channel.</returns>
     private static BlendAnimationCurve Raw(float translation)
     {
         var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
@@ -122,7 +126,8 @@ public sealed class BlendGranny2PreparationOwnerTests
     }
 
     /// <summary>Creates the existing native family to exercise shared eviction without changing its conversion behavior.</summary>
-    /// <param name="translation">Authored X translation.</param><returns>The unchanged legacy channel context.</returns>
+    /// <param name="translation">Authored X translation.</param>
+    /// <returns>The unchanged legacy channel context.</returns>
     private static BlendAnimationCurve Legacy(float translation)
     {
         var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,

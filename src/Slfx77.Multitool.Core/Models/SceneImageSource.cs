@@ -34,36 +34,67 @@ public sealed class SceneImageSource
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(container);
         ArgumentNullException.ThrowIfNull(descriptor);
-        if (!Enum.IsDefined(origin)) throw new ArgumentOutOfRangeException(nameof(origin));
-        if (paletteIndex < 0) throw new ArgumentOutOfRangeException(nameof(paletteIndex));
+        if (!Enum.IsDefined(origin))
+        {
+            throw new ArgumentOutOfRangeException(nameof(origin));
+        }
+
+        if (paletteIndex < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(paletteIndex));
+        }
+
         if (original is null)
         {
             if (origin != SceneImageOrigin.Derived || derivation?.Payload is null)
+            {
                 ArgumentException.ThrowIfNullOrWhiteSpace(missingReason);
-            else if (missingReason is not null) ArgumentException.ThrowIfNullOrWhiteSpace(missingReason);
+            }
+            else if (missingReason is not null)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(missingReason);
+            }
+
             if (standardPayload is not null)
+            {
                 throw new ArgumentException("A standard payload cannot replace absent original content.",
                     nameof(standardPayload));
+            }
         }
         else
         {
             if (original.Container != container)
+            {
                 throw new ArgumentException("The original payload must preserve the declared container identity.",
                     nameof(original));
+            }
+
             if (missingReason is not null)
+            {
                 throw new ArgumentException("Present original bytes cannot also be classified as missing.",
                     nameof(missingReason));
+            }
         }
 
         if (origin == SceneImageOrigin.Derived && derivation is null)
+        {
             throw new ArgumentException("A derived image requires its producer provenance.", nameof(derivation));
-        if (standardPayload is not null) ValidateStandardDescriptor(descriptor, standardPayload.Descriptor);
+        }
+
+        if (standardPayload is not null)
+        {
+            ValidateStandardDescriptor(descriptor, standardPayload.Descriptor);
+        }
+
         var transforms = new List<SceneImageDisplayTransform>();
         foreach (var transform in displayTransforms ?? [])
         {
             if (transforms.Count == MaximumDisplayTransforms)
+            {
                 throw new ArgumentOutOfRangeException(nameof(displayTransforms),
                     "Image display transforms exceed their row budget.");
+            }
+
             ArgumentNullException.ThrowIfNull(transform);
             transforms.Add(transform);
         }
@@ -136,9 +167,12 @@ public sealed class SceneImageSource
         var palette = PaletteIndex is { } index ? checked(index + paletteOffset) : (int?)null;
         var derivation = Derivation;
         if (imageOffset != 0 && derivation is { InputImageIndices.Count: > 0 })
+        {
             derivation = new SceneImageDerivation(derivation.Recipe,
                 derivation.InputImageIndices.Select(input => checked(input + imageOffset)), derivation.DetailsJson,
                 derivation.Reason, derivation.Payload, derivation.Descriptor);
+        }
+
         return palette == PaletteIndex && ReferenceEquals(derivation, Derivation)
             ? this
             : new SceneImageSource(this, palette, derivation);
@@ -153,23 +187,32 @@ public sealed class SceneImageSource
         RequireSameKnown(original.Depth, standard.Depth);
         RequireSameKnown(original.ArrayLayers, standard.ArrayLayers);
         if (original.IsCube.HasValue && standard.IsCube.HasValue && original.IsCube != standard.IsCube)
+        {
             throw new ArgumentException("A lossless payload cannot change the declared cube domain.", nameof(standard));
+        }
+
         var standards = standard.MipLevels.ToDictionary(mip => mip.Level);
         foreach (var mip in original.MipLevels)
         {
             if (!standards.TryGetValue(mip.Level, out var converted))
             {
                 if (mip.Presence == SceneTextureMipPresence.Authored)
+                {
                     throw new ArgumentException("A lossless payload cannot omit an authored mip declaration.",
                         nameof(standard));
+                }
+
                 continue;
             }
 
             if (mip.Presence != SceneTextureMipPresence.Unknown &&
                 converted.Presence != SceneTextureMipPresence.Unknown &&
                 mip.Presence != converted.Presence)
+            {
                 throw new ArgumentException("A lossless payload cannot discard or fabricate a declared mip.",
                     nameof(standard));
+            }
+
             RequireSameKnown(mip.Width, converted.Width);
             RequireSameKnown(mip.Height, converted.Height);
             RequireSameKnown(mip.Depth, converted.Depth);
@@ -180,7 +223,9 @@ public sealed class SceneImageSource
     private static void RequireSameKnown(int? original, int? standard)
     {
         if (original.HasValue && standard.HasValue && original != standard)
+        {
             throw new ArgumentException("A lossless payload cannot change a declared image dimension.",
                 nameof(standard));
+        }
     }
 }

@@ -49,12 +49,14 @@ internal static class NativeSceneColorPolicy
     /// <param name="backgroundAlpha">Requested clear alpha.</param>
     /// <param name="hasScreenBackground">Whether a separate stock screen-background pass is requested.</param>
     /// <exception cref="NotSupportedException">The new domain cannot implement the requested background.</exception>
-    internal static void ValidateBackground(NativeSceneColorDomain domain, float backgroundAlpha, bool hasScreenBackground)
+    internal static void ValidateBackground(NativeSceneColorDomain domain, float backgroundAlpha,
+        bool hasScreenBackground)
     {
         Validate(domain);
         if (domain == NativeSceneColorDomain.DisplaySrgbOpaque && (backgroundAlpha != 1 || hasScreenBackground))
         {
-            throw new NotSupportedException("Display-space scenes require an opaque clear without a screen-background source.");
+            throw new NotSupportedException(
+                "Display-space scenes require an opaque clear without a screen-background source.");
         }
     }
 
@@ -69,10 +71,12 @@ internal static class NativeSceneColorPolicy
         NativeSceneTextureDeclarations.ValidateCapture(request);
         NativeSceneDisplayBlends.ValidateCapture(request);
         _ = NativeSceneDepthPolicy.TargetFormat(request.DepthFormat);
-        ValidateBackground(request.ColorDomain, request.BackgroundAlpha, request.Appearance.ScreenBackground is not null);
+        ValidateBackground(request.ColorDomain, request.BackgroundAlpha,
+            request.Appearance.ScreenBackground is not null);
         if (request.ColorDomain == NativeSceneColorDomain.DisplaySrgbOpaque && !request.IgnoreOutputAlpha)
         {
-            throw new NotSupportedException("Display-space capture requires explicitly opaque output; transparent artwork is not supported.");
+            throw new NotSupportedException(
+                "Display-space capture requires explicitly opaque output; transparent artwork is not supported.");
         }
     }
 
@@ -86,7 +90,8 @@ internal static class NativeSceneColorPolicy
         Validate(requested);
         if (source != requested)
         {
-            throw new ArgumentException("The capture color domain does not match its acquired scene.", nameof(requested));
+            throw new ArgumentException("The capture color domain does not match its acquired scene.",
+                nameof(requested));
         }
     }
 
@@ -97,7 +102,10 @@ internal static class NativeSceneColorPolicy
     /// <exception cref="ArgumentNullException">The pose is absent.</exception>
     /// <exception cref="NotSupportedException">A selected material requires stock transmission or split blending.</exception>
     internal static void ValidateMaterials(NativeSceneColorDomain domain, ScenePoseWorkspace pose,
-        CancellationToken cancellationToken) => ValidateMaterials(domain, pose, null, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        ValidateMaterials(domain, pose, null, cancellationToken);
+    }
 
     /// <summary>Admits display blending only through a validated complete static schedule.</summary>
     /// <param name="domain">The immutable target domain.</param>
@@ -115,6 +123,7 @@ internal static class NativeSceneColorPolicy
         {
             return;
         }
+
         foreach (var instance in pose.Instances)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -122,7 +131,8 @@ internal static class NativeSceneColorPolicy
             var material = primitive.MaterialIndex is { } index ? pose.Document.Materials[index] : null;
             if (material?.TransmissionFactor > 0 || (material?.AlphaMode == SceneAlphaMode.Blend && schedule is null))
             {
-                throw new NotSupportedException("Display-space scenes do not support stock transmission or split-blend passes.");
+                throw new NotSupportedException(
+                    "Display-space scenes do not support stock transmission or split-blend passes.");
             }
         }
     }
@@ -143,17 +153,20 @@ internal static class NativeSceneColorPolicy
         {
             return;
         }
+
         var covered = new HashSet<(int Mesh, int Primitive)>();
         foreach (var route in routes)
         {
             ArgumentNullException.ThrowIfNull(route);
             covered.Add((route.MeshIndex, route.PrimitiveIndex));
         }
+
         foreach (var instance in pose.Instances)
         {
             if (!covered.Contains((instance.MeshIndex, instance.PrimitiveIndex)))
             {
-                throw new NotSupportedException("Display-space scenes require application coverage of every selected primitive; mixed stock draws are unsupported.");
+                throw new NotSupportedException(
+                    "Display-space scenes require application coverage of every selected primitive; mixed stock draws are unsupported.");
             }
         }
     }
@@ -173,7 +186,10 @@ internal static class NativeSceneColorPolicy
     /// <summary>Encodes one existing unit-interval linear UI color without applying alpha arithmetic.</summary>
     /// <param name="linear">The linear channel.</param>
     /// <returns>The sRGB display value.</returns>
-    private static float Encode(float linear) => linear <= 0.0031308f
-        ? linear * 12.92f
-        : 1.055f * MathF.Pow(linear, 1f / 2.4f) - 0.055f;
+    private static float Encode(float linear)
+    {
+        return linear <= 0.0031308f
+            ? linear * 12.92f
+            : 1.055f * MathF.Pow(linear, 1f / 2.4f) - 0.055f;
+    }
 }

@@ -19,16 +19,15 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 /// </remarks>
 public sealed class NativeBufferBlocks : IDisposable
 {
+    private readonly List<ResourceResidencyEntry<int, NativeBufferBlock>?> _blocks = [];
     private readonly ID3D12Device _device;
     private readonly HeapType _heapType;
-    private readonly long _maximumBytes;
     private readonly int _maximumBlocks;
     private readonly ResourceResidencyCache<int, NativeBufferBlock> _residency;
-    private readonly List<ResourceResidencyEntry<int, NativeBufferBlock>?> _blocks = [];
-    private readonly List<long> _usableSizes = [];
     private readonly int _threadId = Environment.CurrentManagedThreadId;
-    private long _allocatedBytes;
+    private readonly List<long> _usableSizes = [];
     private int _allocatedBlockCount;
+    private long _allocatedBytes;
     private int _blockCount;
     private bool _stopping;
 
@@ -44,12 +43,16 @@ public sealed class NativeBufferBlocks : IDisposable
     {
         ArgumentNullException.ThrowIfNull(device);
         if (heapType is not (HeapType.Upload or HeapType.Default))
-            throw new ArgumentOutOfRangeException(nameof(heapType), "Only UPLOAD and DEFAULT buffer heaps are supported.");
+        {
+            throw new ArgumentOutOfRangeException(nameof(heapType),
+                "Only UPLOAD and DEFAULT buffer heaps are supported.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBlocks);
         _device = device;
         _heapType = heapType;
-        _maximumBytes = maximumBytes;
+        MaximumBytes = maximumBytes;
         _maximumBlocks = maximumBlocks;
         _residency = new ResourceResidencyCache<int, NativeBufferBlock>(maximumBytes, maximumBlocks);
     }
@@ -64,14 +67,41 @@ public sealed class NativeBufferBlocks : IDisposable
     public int AllocatedBlockCount => Volatile.Read(ref _allocatedBlockCount);
 
     /// <summary>Gets the immutable physical-byte ceiling, including after disposal.</summary>
-    public long MaximumBytes => _maximumBytes;
+    public long MaximumBytes { get; }
+
+    /// <summary>Stops new access and retries every retained block release after caller-proven retirement of all native users.</summary>
+    /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
+    /// <exception cref="AggregateException">One or more releases failed and remain owned with their complete charges.</exception>
+    /// <remarks>
+    ///     Same-thread repeated calls are safe. Failed disposal keeps slots reachable; successful disposal clears
+    ///     them. This method neither submits work nor waits for GPU completion, and never disposes the borrowed device.
+    /// </remarks>
+    public void Dispose()
+    {
+        VerifyAccess();
+        _stopping = true;
+        try
+        {
+            _residency.Dispose();
+            _blocks.Clear();
+            _usableSizes.Clear();
+            Volatile.Write(ref _blockCount, 0);
+        }
+        finally
+        {
+            UpdateStats();
+        }
+    }
 
     /// <summary>Queries the device's complete aligned committed allocation size without reserving bytes or changing slots.</summary>
     /// <param name="usableBytes">Positive logical buffer extent.</param>
     /// <returns>Positive measured native allocation bytes, including adapter-required alignment.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The usable extent is not positive.</exception>
     /// <exception cref="OverflowException">The reported physical allocation exceeds Int64.</exception>
-    /// <exception cref="InvalidOperationException">The adapter rejects the description or access is outside the creating thread.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The adapter rejects the description or access is outside the creating
+    ///     thread.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Disposal has begun.</exception>
     public long GetAllocationSize(long usableBytes)
     {
@@ -80,7 +110,10 @@ public sealed class NativeBufferBlocks : IDisposable
         var description = ResourceDescription.Buffer(checked((ulong)usableBytes));
         var bytes = _device.GetResourceAllocationInfo(0, description).SizeInBytes;
         if (bytes is 0 or ulong.MaxValue)
+        {
             throw new InvalidOperationException("The adapter rejected the native buffer allocation description.");
+        }
+
         return checked((long)bytes);
     }
 
@@ -93,10 +126,15 @@ public sealed class NativeBufferBlocks : IDisposable
     /// <exception cref="NativeBufferBudgetExceededException">The measured block cannot fit the remaining physical budget.</exception>
     /// <exception cref="OverflowException">Slot or physical-size arithmetic exceeds its representable domain.</exception>
     /// <exception cref="AggregateException">Initialization failed and native cleanup also failed; ownership remains retained.</exception>
-    /// <exception cref="InvalidOperationException">Access is outside the creating thread or the adapter rejects the allocation.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Access is outside the creating thread or the adapter rejects the
+    ///     allocation.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Disposal has begun.</exception>
-    /// <remarks>Retries cleanup of a previously failed initialization or caller-proven retirement before rebacking.
-    /// It never retires a live resident block, evicts another slot, or infers GPU completion.</remarks>
+    /// <remarks>
+    ///     Retries cleanup of a previously failed initialization or caller-proven retirement before rebacking.
+    ///     It never retires a live resident block, evicts another slot, or infers GPU completion.
+    /// </remarks>
     public NativeBufferBlock EnsureBlock(int blockIndex, long usableBytes)
     {
         VerifyOpen();
@@ -105,19 +143,36 @@ public sealed class NativeBufferBlocks : IDisposable
         var count = checked(blockIndex + 1);
         if (blockIndex < _usableSizes.Count && _usableSizes[blockIndex] != 0 &&
             _usableSizes[blockIndex] != usableBytes)
-            throw new ArgumentException("A stable buffer slot cannot change its admitted usable extent.", nameof(usableBytes));
+        {
+            throw new ArgumentException("A stable buffer slot cannot change its admitted usable extent.",
+                nameof(usableBytes));
+        }
+
         var previous = blockIndex < _blocks.Count ? _blocks[blockIndex] : null;
-        if (previous is { State: ResourceResidencyState.Resident }) return previous.Resource;
+        if (previous is { State: ResourceResidencyState.Resident })
+        {
+            return previous.Resource;
+        }
 
         var allocationBytes = GetAllocationSize(usableBytes);
         if (previous is not null)
         {
-            try { previous.ReleaseAfterRetirement(); }
-            finally { UpdateStats(); }
+            try
+            {
+                previous.ReleaseAfterRetirement();
+            }
+            finally
+            {
+                UpdateStats();
+            }
+
             _blocks[blockIndex] = null;
         }
-        if (allocationBytes > _maximumBytes - _residency.TotalBytes)
-            throw new NativeBufferBudgetExceededException(allocationBytes, _maximumBytes);
+
+        if (allocationBytes > MaximumBytes - _residency.TotalBytes)
+        {
+            throw new NativeBufferBudgetExceededException(allocationBytes, MaximumBytes);
+        }
 
         // Complete fallible slot growth before taking a reservation or creating a native child.
         _blocks.EnsureCapacity(count);
@@ -127,6 +182,7 @@ public sealed class NativeBufferBlocks : IDisposable
             _blocks.Add(null);
             _usableSizes.Add(0);
         }
+
         Volatile.Write(ref _blockCount, _blocks.Count);
         var block = new NativeBufferBlock(this);
         var entry = _residency.Reserve(blockIndex, allocationBytes);
@@ -153,9 +209,13 @@ public sealed class NativeBufferBlocks : IDisposable
                 throw new AggregateException("Native buffer initialization and retained cleanup both failed.",
                     failure, cleanupFailure);
             }
+
             throw;
         }
-        finally { UpdateStats(); }
+        finally
+        {
+            UpdateStats();
+        }
     }
 
     /// <summary>Looks up only a published resident block; empty or retained failed entries are unavailable.</summary>
@@ -171,7 +231,10 @@ public sealed class NativeBufferBlocks : IDisposable
         ValidateIndex(index);
         block = null;
         if (index >= _blocks.Count || _blocks[index] is not { State: ResourceResidencyState.Resident } entry)
+        {
             return false;
+        }
+
         block = entry.Resource;
         return true;
     }
@@ -182,39 +245,29 @@ public sealed class NativeBufferBlocks : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">The index is outside the configured slot domain.</exception>
     /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
     /// <exception cref="ObjectDisposedException">Disposal has begun.</exception>
-    /// <remarks>A failed native release keeps its slot and full charge for retry. LRU eviction, recording abandonment
-    /// or an empty range allocator alone does not prove that all copies and draws have retired.</remarks>
+    /// <remarks>
+    ///     A failed native release keeps its slot and full charge for retry. LRU eviction, recording abandonment
+    ///     or an empty range allocator alone does not prove that all copies and draws have retired.
+    /// </remarks>
     public long ReleaseBlockAfterRetirement(int index)
     {
         VerifyOpen();
         ValidateIndex(index);
-        if (index >= _blocks.Count || _blocks[index] is not { } entry) return 0;
+        if (index >= _blocks.Count || _blocks[index] is not { } entry)
+        {
+            return 0;
+        }
+
         try
         {
             entry.ReleaseAfterRetirement();
             _blocks[index] = null;
             return entry.AllocationBytes;
         }
-        finally { UpdateStats(); }
-    }
-
-    /// <summary>Stops new access and retries every retained block release after caller-proven retirement of all native users.</summary>
-    /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    /// <exception cref="AggregateException">One or more releases failed and remain owned with their complete charges.</exception>
-    /// <remarks>Same-thread repeated calls are safe. Failed disposal keeps slots reachable; successful disposal clears
-    /// them. This method neither submits work nor waits for GPU completion, and never disposes the borrowed device.</remarks>
-    public void Dispose()
-    {
-        VerifyAccess();
-        _stopping = true;
-        try
+        finally
         {
-            _residency.Dispose();
-            _blocks.Clear();
-            _usableSizes.Clear();
-            Volatile.Write(ref _blockCount, 0);
+            UpdateStats();
         }
-        finally { UpdateStats(); }
     }
 
     /// <summary>Rejects new native access after disposal begins, including access through a previously borrowed block.</summary>
@@ -231,7 +284,9 @@ public sealed class NativeBufferBlocks : IDisposable
     internal void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Native buffer blocks belong to their creating thread.");
+        }
     }
 
     /// <summary>Bounds stable slot metadata before any allocation, resize or native operation.</summary>
@@ -239,7 +294,10 @@ public sealed class NativeBufferBlocks : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">The index is negative or reaches the configured slot limit.</exception>
     private void ValidateIndex(int index)
     {
-        if ((uint)index >= (uint)_maximumBlocks) throw new ArgumentOutOfRangeException(nameof(index));
+        if ((uint)index >= (uint)_maximumBlocks)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
     }
 
     /// <summary>Copies ledger counters on their owning thread so diagnostic readers never cross its ownership boundary.</summary>

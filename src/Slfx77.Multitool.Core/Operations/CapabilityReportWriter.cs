@@ -38,7 +38,10 @@ public static class CapabilityReportWriter
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(output);
         if (!output.CanWrite)
+        {
             throw new ArgumentException("The capability report output must be writable.", nameof(output));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var operations = registry.ListExecutable();
         using var writer = new Utf8JsonWriter(output);

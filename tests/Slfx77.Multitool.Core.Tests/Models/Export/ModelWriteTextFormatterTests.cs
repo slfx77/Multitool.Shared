@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Models;
@@ -13,34 +14,37 @@ namespace Slfx77.Multitool.Core.Tests;
 public sealed class ModelWriteTextFormatterTests
 {
     private const string FidelityLines = """
-        fidelity: Document/?/?/? | source | Exact | preserved | Original bytes.
-        fidelity: Mesh/2/?/? | topology | Converted | triangles | Lossless triangles.
-        fidelity: MorphTarget/3/4/5 | shape | Approximated | bounded | Measured displacement.
-        bound: position | observed 0.125 | maximum 0.5 meters
-        fidelity: Material/6/?/? | alpha | Degraded | over-budget | Source behavior differs.
-        bound: alpha | observed 0.75 | maximum 0.5 alpha
-        fidelity: Animation/7/?/? | events | Metadata | metadata | Event text retained.
-        fidelity: Image/8/?/? | pixels | Dropped | unavailable | No pixels retained.
-        fidelity: Sampler/9/?/? | filtering | pending | unmeasured | Measurement pending.
-        bound: filtering | observed ? | maximum 2 ulp
-        """ + "\n";
+                                         fidelity: Document/?/?/? | source | Exact | preserved | Original bytes.
+                                         fidelity: Mesh/2/?/? | topology | Converted | triangles | Lossless triangles.
+                                         fidelity: MorphTarget/3/4/5 | shape | Approximated | bounded | Measured displacement.
+                                         bound: position | observed 0.125 | maximum 0.5 meters
+                                         fidelity: Material/6/?/? | alpha | Degraded | over-budget | Source behavior differs.
+                                         bound: alpha | observed 0.75 | maximum 0.5 alpha
+                                         fidelity: Animation/7/?/? | events | Metadata | metadata | Event text retained.
+                                         fidelity: Image/8/?/? | pixels | Dropped | unavailable | No pixels retained.
+                                         fidelity: Sampler/9/?/? | filtering | pending | unmeasured | Measurement pending.
+                                         bound: filtering | observed ? | maximum 2 ulp
+                                         """ + "\n";
 
     /// <summary>Every outcome, exact nested identity and bound is emitted in original order, including pending skip evidence.</summary>
     [Fact]
     public void CompleteRowsAndBoundsRemainOrderedAndExplicit()
     {
-        var result = Result(AllRows(), skipped: true, "Destination already exists.");
+        var result = Result(AllRows(), true, "Destination already exists.");
         using var output = new ModelWriteTextTestWriter();
 
         ModelWriteTextFormatter.Write(output, result, TestContext.Current.CancellationToken);
 
         Assert.Equal($"outcome: Skipped\noutputPath: {EscapedPath(result)}\nbytesWritten: 0\n" +
-            "reason: Destination already exists.\n" + FidelityLines, output.ToString());
+                     "reason: Destination already exists.\n" + FidelityLines, output.ToString());
         Assert.Equal(7, result.Fidelity.Rows.Count);
         Assert.Equal(1, result.Fidelity.PendingCount);
     }
 
-    /// <summary>Completed writer fields and numeric bounds keep the same text under cultures with different decimal separators.</summary>
+    /// <summary>
+    ///     Completed writer fields and numeric bounds keep the same text under cultures with different decimal
+    ///     separators.
+    /// </summary>
     /// <param name="culture">The ambient culture that must not alter invariant output.</param>
     [Theory]
     [InlineData("fr-FR")]
@@ -53,15 +57,18 @@ public sealed class ModelWriteTextFormatterTests
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
-            var fidelity = new ModelFidelityReport([new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, 12),
-                "position", ModelFidelityOutcome.Approximated, "bounded", "Measured.",
-                new ModelFidelityBounds("position", "meters", .5, .125))], TestContext.Current.CancellationToken);
+            var fidelity = new ModelFidelityReport([
+                new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, 12),
+                    "position", ModelFidelityOutcome.Approximated, "bounded", "Measured.",
+                    new ModelFidelityBounds("position", "meters", .5, .125))
+            ], TestContext.Current.CancellationToken);
             var result = Result(fidelity);
             using var output = new ModelWriteTextTestWriter();
 
             ModelWriteTextFormatter.Write(output, result, TestContext.Current.CancellationToken);
 
-            Assert.Equal($"outcome: Converted\noutputPath: {EscapedPath(result)}\nbytesWritten: 123456789\nreason: ?\n" +
+            Assert.Equal(
+                $"outcome: Converted\noutputPath: {EscapedPath(result)}\nbytesWritten: 123456789\nreason: ?\n" +
                 "fidelity: Node/12/?/? | position | Approximated | bounded | Measured.\n" +
                 "bound: position | observed 0.125 | maximum 0.5 meters\n", output.ToString());
         }
@@ -86,7 +93,7 @@ public sealed class ModelWriteTextFormatterTests
             writers: [new ModelInfoWriterResult("glb", AllRows(), null, null)]);
         using var output = new ModelWriteTextTestWriter();
 
-        ModelInfoTextFormatter.Write(output, info, verbose: true, TestContext.Current.CancellationToken);
+        ModelInfoTextFormatter.Write(output, info, true, TestContext.Current.CancellationToken);
 
         var expected = FidelityLines.Replace("fidelity:", "glb.fidelity:", StringComparison.Ordinal)
             .Replace("bound:", "glb.bound:", StringComparison.Ordinal);
@@ -95,22 +102,28 @@ public sealed class ModelWriteTextFormatterTests
         Assert.Equal(0, source.SourceDisposals);
     }
 
-    /// <summary>Untrusted controls, separators and literal backslashes stay distinguishable, complete and on their intended output lines.</summary>
+    /// <summary>
+    ///     Untrusted controls, separators and literal backslashes stay distinguishable, complete and on their intended
+    ///     output lines.
+    /// </summary>
     [Fact]
     public void UntrustedFieldsAreEscapedWithoutTruncation()
     {
         var tail = new string('x', 3000);
-        var fidelity = new ModelFidelityReport([new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
-            "feature\nline", null, "code\tvalue", "literal\\n\r\u2028\u2029\u202e" + tail,
-            new ModelFidelityBounds("domain\nvalue", "u\t", .25))], TestContext.Current.CancellationToken);
-        var result = Result(fidelity, skipped: true, "reason\r\nline\\text");
+        var fidelity = new ModelFidelityReport([
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
+                "feature\nline", null, "code\tvalue", "literal\\n\r\u2028\u2029\u202e" + tail,
+                new ModelFidelityBounds("domain\nvalue", "u\t", .25))
+        ], TestContext.Current.CancellationToken);
+        var result = Result(fidelity, true, "reason\r\nline\\text");
         using var output = new ModelWriteTextTestWriter();
 
         ModelWriteTextFormatter.Write(output, result, TestContext.Current.CancellationToken);
 
         var text = output.ToString();
         Assert.Contains("reason: reason\\r\\nline\\\\text\n", text, StringComparison.Ordinal);
-        Assert.EndsWith("fidelity: Document/?/?/? | feature\\nline | pending | code\\tvalue | literal\\\\n\\r\\u2028\\u2029\\u202e" +
+        Assert.EndsWith(
+            "fidelity: Document/?/?/? | feature\\nline | pending | code\\tvalue | literal\\\\n\\r\\u2028\\u2029\\u202e" +
             tail + "\nbound: domain\\nvalue | observed ? | maximum 0.25 u\\t\n", text, StringComparison.Ordinal);
         Assert.DoesNotContain("[truncated]", text, StringComparison.Ordinal);
         Assert.DoesNotContain('\r', text);
@@ -128,7 +141,8 @@ public sealed class ModelWriteTextFormatterTests
 
         Assert.Equal(0, output.FlushCount);
         Assert.Equal(0, output.DisposeCount);
-        Assert.Equal($"outcome: Converted\r\noutputPath: {EscapedPath(result)}\r\nbytesWritten: 123456789\r\nreason: ?\r\n",
+        Assert.Equal(
+            $"outcome: Converted\r\noutputPath: {EscapedPath(result)}\r\nbytesWritten: 123456789\r\nreason: ?\r\n",
             output.ToString());
         output.Write("tail");
         Assert.EndsWith("tail", output.ToString(), StringComparison.Ordinal);
@@ -140,10 +154,12 @@ public sealed class ModelWriteTextFormatterTests
     {
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var result = Result(AllRows(), skipped: true, "skip");
+        var result = Result(AllRows(), true, "skip");
         using var output = new ModelWriteTextTestWriter();
 
-        var failure = Assert.Throws<OperationCanceledException>(() => ModelWriteTextFormatter.Write(output, result, cancellation.Token));
+        var failure =
+            Assert.Throws<OperationCanceledException>(() =>
+                ModelWriteTextFormatter.Write(output, result, cancellation.Token));
 
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal("", output.ToString());
@@ -151,7 +167,10 @@ public sealed class ModelWriteTextFormatterTests
         Assert.Equal(0, output.DisposeCount);
     }
 
-    /// <summary>Cancellation inside a long diagnostic stops bounded character streaming rather than waiting for the whole field.</summary>
+    /// <summary>
+    ///     Cancellation inside a long diagnostic stops bounded character streaming rather than waiting for the whole
+    ///     field.
+    /// </summary>
     /// <param name="fidelityField">Whether cancellation interrupts a fidelity description instead of the result reason.</param>
     [Theory]
     [InlineData(false)]
@@ -161,19 +180,26 @@ public sealed class ModelWriteTextFormatterTests
         using var cancellation = new CancellationTokenSource();
         var diagnostic = new string('x', 4096);
         var report = fidelityField
-            ? new ModelFidelityReport([new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
-                "pending", null, "measurement", diagnostic, new ModelFidelityBounds("position", "meters", .5))],
+            ? new ModelFidelityReport([
+                    new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
+                        "pending", null, "measurement", diagnostic, new ModelFidelityBounds("position", "meters", .5))
+                ],
                 TestContext.Current.CancellationToken)
             : AllRows();
-        var result = Result(report, skipped: true, fidelityField ? "skip" : diagnostic);
+        var result = Result(report, true, fidelityField ? "skip" : diagnostic);
         using var output = new ModelWriteTextTestWriter();
         var diagnosticCharacters = 0;
         output.OnCharacter = character =>
         {
-            if (character == 'x' && ++diagnosticCharacters == 32) cancellation.Cancel();
+            if (character == 'x' && ++diagnosticCharacters == 32)
+            {
+                cancellation.Cancel();
+            }
         };
 
-        var failure = Assert.Throws<OperationCanceledException>(() => ModelWriteTextFormatter.Write(output, result, cancellation.Token));
+        var failure =
+            Assert.Throws<OperationCanceledException>(() =>
+                ModelWriteTextFormatter.Write(output, result, cancellation.Token));
 
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.InRange(diagnosticCharacters, 32, 287);
@@ -210,34 +236,58 @@ public sealed class ModelWriteTextFormatterTests
     {
         var result = Result(new ModelFidelityReport([], TestContext.Current.CancellationToken));
         using var output = new ModelWriteTextTestWriter();
-        Assert.Throws<ArgumentNullException>(() => ModelWriteTextFormatter.Write(null!, result, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentNullException>(() => ModelWriteTextFormatter.Write(output, null!, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            ModelWriteTextFormatter.Write(null!, result, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            ModelWriteTextFormatter.Write(output, null!, TestContext.Current.CancellationToken));
         Assert.Equal("", output.ToString());
     }
 
-    /// <summary>Builds one bounded report covering all fidelity classes and explicit unknown evidence with distinct nested identities.</summary>
+    /// <summary>
+    ///     Builds one bounded report covering all fidelity classes and explicit unknown evidence with distinct nested
+    ///     identities.
+    /// </summary>
     /// <returns>Original ordered rows without a live scene or writer dependency.</returns>
-    private static ModelFidelityReport AllRows() => new(
-    [
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "source", ModelFidelityOutcome.Exact, "preserved", "Original bytes."),
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.Mesh, 2), "topology", ModelFidelityOutcome.Converted, "triangles", "Lossless triangles."),
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.MorphTarget, 3, 4, 5), "shape", ModelFidelityOutcome.Approximated, "bounded", "Measured displacement.", new ModelFidelityBounds("position", "meters", .5, .125)),
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.Material, 6), "alpha", ModelFidelityOutcome.Degraded, "over-budget", "Source behavior differs.", new ModelFidelityBounds("alpha", "alpha", .5, .75)),
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, 7), "events", ModelFidelityOutcome.Metadata, "metadata", "Event text retained."),
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, 8), "pixels", ModelFidelityOutcome.Dropped, "unavailable", "No pixels retained."),
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.Sampler, 9), "filtering", null, "unmeasured", "Measurement pending.", new ModelFidelityBounds("filtering", "ulp", 2))
-    ], TestContext.Current.CancellationToken);
+    private static ModelFidelityReport AllRows()
+    {
+        return new ModelFidelityReport(
+        [
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "source", ModelFidelityOutcome.Exact,
+                "preserved", "Original bytes."),
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Mesh, 2), "topology",
+                ModelFidelityOutcome.Converted, "triangles", "Lossless triangles."),
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.MorphTarget, 3, 4, 5), "shape",
+                ModelFidelityOutcome.Approximated, "bounded", "Measured displacement.",
+                new ModelFidelityBounds("position", "meters", .5, .125)),
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Material, 6), "alpha",
+                ModelFidelityOutcome.Degraded, "over-budget", "Source behavior differs.",
+                new ModelFidelityBounds("alpha", "alpha", .5, .75)),
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, 7), "events",
+                ModelFidelityOutcome.Metadata, "metadata", "Event text retained."),
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, 8), "pixels", ModelFidelityOutcome.Dropped,
+                "unavailable", "No pixels retained."),
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Sampler, 9), "filtering", null, "unmeasured",
+                "Measurement pending.", new ModelFidelityBounds("filtering", "ulp", 2))
+        ], TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates a completed result with a portable absolute path but no filesystem or output side effects.</summary>
-    /// <param name="fidelity">The original report.</param><param name="skipped">Whether pending evidence is allowed.</param>
+    /// <param name="fidelity">The original report.</param>
+    /// <param name="skipped">Whether pending evidence is allowed.</param>
     /// <param name="reason">The optional conversion explanation or required skip reason.</param>
     /// <returns>An immutable writer result with an explicit committed-byte count.</returns>
-    private static ModelWriteResult Result(ModelFidelityReport fidelity, bool skipped = false, string? reason = null) =>
-        new(skipped ? ModelItemOutcome.Skipped : ModelItemOutcome.Converted,
-            Path.Combine(Path.GetTempPath(), "model-write-text", "output.glb"), skipped ? 0 : 123456789, fidelity, reason);
+    private static ModelWriteResult Result(ModelFidelityReport fidelity, bool skipped = false, string? reason = null)
+    {
+        return new ModelWriteResult(skipped ? ModelItemOutcome.Skipped : ModelItemOutcome.Converted,
+            Path.Combine(Path.GetTempPath(), "model-write-text", "output.glb"), skipped ? 0 : 123456789, fidelity,
+            reason);
+    }
 
     /// <summary>Derives only the platform-dependent expected path escaping without invoking production text formatting.</summary>
     /// <param name="result">The result whose normalized absolute path is already independently constructed.</param>
     /// <returns>The path with doubled literal backslashes; this fixture has no other special pathname characters.</returns>
-    private static string EscapedPath(ModelWriteResult result) => result.OutputPath.Replace("\\", "\\\\", StringComparison.Ordinal);
+    private static string EscapedPath(ModelWriteResult result)
+    {
+        return result.OutputPath.Replace("\\", "\\\\", StringComparison.Ordinal);
+    }
 }

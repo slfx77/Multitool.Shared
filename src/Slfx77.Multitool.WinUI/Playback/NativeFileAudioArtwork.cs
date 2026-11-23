@@ -50,7 +50,10 @@ public static class NativeFileAudioArtwork
     {
         ArgumentNullException.ThrowIfNull(input);
         if (cache is null || input.AssetReference is not { } reference)
+        {
             return new ValueTask<DecodedImage?>(ReadAsync(input.PreparedPath, cellPixels, cancellationToken));
+        }
+
         return CachedVideoPoster.ReadPreparedFileAsync(input.PreparedPath, reference, input.OriginalFileName,
             cellPixels, CachePolicy, cache, static (_, token) =>
             {
@@ -82,8 +85,11 @@ public static class NativeFileAudioArtwork
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(borrowedImmutablePath);
         if (!Path.IsPathFullyQualified(borrowedImmutablePath))
+        {
             throw new ArgumentException("Audio artwork requires an absolute prepared file path.",
                 nameof(borrowedImmutablePath));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(cellPixels, VideoPoster.MaximumDimension);
         cancellationToken.ThrowIfCancellationRequested();
@@ -97,9 +103,16 @@ public static class NativeFileAudioArtwork
             using var thumbnail = await file.GetThumbnailAsync(ThumbnailMode.SingleItem, (uint)cellPixels,
                 ThumbnailOptions.ResizeThumbnail).AsTask(deadline.Token).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
-            if (thumbnail is null || thumbnail.Type != ThumbnailType.Image || thumbnail.Size == 0) return null;
+            if (thumbnail is null || thumbnail.Type != ThumbnailType.Image || thumbnail.Size == 0)
+            {
+                return null;
+            }
+
             if (thumbnail.Size > MaximumEncodedBytes)
+            {
                 throw new InvalidDataException("The Windows audio artwork exceeds the encoded thumbnail limit.");
+            }
+
             using var imageStream = thumbnail.AsStreamForRead();
             DecodedImage decoded;
             try

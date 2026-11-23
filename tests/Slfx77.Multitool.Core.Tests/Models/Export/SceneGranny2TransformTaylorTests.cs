@@ -12,8 +12,12 @@ namespace Slfx77.Multitool.Core.Tests.Models.Export;
 /// <summary>Checks native transform dispatch, retained source captures and independently derived matrix derivatives.</summary>
 public sealed class SceneGranny2TransformTaylorTests
 {
-    /// <summary>All native flag combinations enclose actual local, parent-composed and inverse-bind results in both precisions.</summary>
-    /// <param name="flags">The complete native component mask.</param><param name="precision">The x87 operation policy.</param>
+    /// <summary>
+    ///     All native flag combinations enclose actual local, parent-composed and inverse-bind results in both
+    ///     precisions.
+    /// </summary>
+    /// <param name="flags">The complete native component mask.</param>
+    /// <param name="precision">The x87 operation policy.</param>
     [Theory]
     [InlineData(0, SceneGranny2Precision.Pc24)]
     [InlineData(1, SceneGranny2Precision.Pc24)]
@@ -55,14 +59,19 @@ public sealed class SceneGranny2TransformTaylorTests
             var actualWorld = SceneGranny2TransformMath.ComposeWorld(local, Parent(time), components, precision, token);
             AssertMatrix(composite, SceneGranny2TransformMath.BuildLocalComposite(local, components, precision, token));
             AssertMatrix(world, actualWorld);
-            AssertMatrix(skin, SceneGranny2TransformMath.ComposeSkinMatrix(inverse, actualWorld, components, precision, token));
+            AssertMatrix(skin,
+                SceneGranny2TransformMath.ComposeSkinMatrix(inverse, actualWorld, components, precision, token));
         }
+
         Assert.Equal(Node.Constant(117), composite[16]);
         Assert.Equal(Node.Constant(117), world[16]);
         Assert.Equal(Node.Constant(117), skin[16]);
         Assert.Equal(originalFrame, frame);
         Assert.Equal(originalParent, parent);
-        if (flags == 0) Assert.Equal(parent, world[..16]);
+        if (flags == 0)
+        {
+            Assert.Equal(parent, world[..16]);
+        }
     }
 
     /// <summary>Literal row-vector shear and quadratic translation give independent local, world and skin derivatives.</summary>
@@ -125,7 +134,11 @@ public sealed class SceneGranny2TransformTaylorTests
         var result = new Node[16];
         SceneGranny2TransformTaylor.ComposeWorld(frame, SceneGranny2TransformComponents.Translation,
             precision, parent, result, TestContext.Current.CancellationToken);
-        for (var lane = 0; lane < 12; lane++) Assert.Equal(parent[lane], result[lane]);
+        for (var lane = 0; lane < 12; lane++)
+        {
+            Assert.Equal(parent[lane], result[lane]);
+        }
+
         AssertReference(result[12], 7, 8, 0);
         AssertReference(result[13], 5.5, -2, 0);
         AssertReference(result[14], 7.5, 2, 0);
@@ -143,22 +156,35 @@ public sealed class SceneGranny2TransformTaylorTests
         // LcpNativeLocalMatrix01 input 0, as independently retained by SceneGranny2TransformMathTests.
         var local = new SceneGrannySrt(new Vector3(BitConverter.Int32BitsToSingle(1015482784),
                 BitConverter.Int32BitsToSingle(1093404366), BitConverter.Int32BitsToSingle(1110456983)),
-            new Quaternion(0, 0, BitConverter.Int32BitsToSingle(-1087519913), BitConverter.Int32BitsToSingle(1060896490)),
+            new Quaternion(0, 0, BitConverter.Int32BitsToSingle(-1087519913),
+                BitConverter.Int32BitsToSingle(1060896490)),
             Matrix4x4.Identity);
-        int[] compositeBits = [m11, -1082182290, int.MinValue, 0, 1065301358, m11, 0, 0,
-            0, int.MinValue, 1065353216, 0, 1015482784, 1093404366, 1110456983, 1065353216];
+        int[] compositeBits =
+        [
+            m11, -1082182290, int.MinValue, 0, 1065301358, m11, 0, 0,
+            0, int.MinValue, 1065353216, 0, 1015482784, 1093404366, 1110456983, 1065353216
+        ];
         var result = new Node[16];
         var frame = FrameNodes(local);
         var token = TestContext.Current.CancellationToken;
-        const SceneGranny2TransformComponents flags = SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation;
+        const SceneGranny2TransformComponents flags = SceneGranny2TransformComponents.Translation |
+                                                      SceneGranny2TransformComponents.Rotation;
         SceneGranny2TransformTaylor.BuildLocalComposite(frame, flags, precision, result, token);
-        for (var lane = 0; lane < 16; lane++) AssertRuntime(result[lane], BitConverter.Int32BitsToSingle(compositeBits[lane]));
-        SceneGranny2TransformTaylor.ComposeWorld(frame, flags, precision, MatrixNodes(Matrix4x4.Identity), result, token);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            AssertRuntime(result[lane], BitConverter.Int32BitsToSingle(compositeBits[lane]));
+        }
+
+        SceneGranny2TransformTaylor.ComposeWorld(frame, flags, precision, MatrixNodes(Matrix4x4.Identity), result,
+            token);
         AssertRuntime(result[0], BitConverter.Int32BitsToSingle(1033954936));
         AssertRuntime(result[5], BitConverter.Int32BitsToSingle(1033954936));
     }
 
-    /// <summary>Malformed dimensions, policy values, inverse binds, nonfinite proofs and cancellation cannot publish partial matrices.</summary>
+    /// <summary>
+    ///     Malformed dimensions, policy values, inverse binds, nonfinite proofs and cancellation cannot publish partial
+    ///     matrices.
+    /// </summary>
     [Fact]
     public void InvalidInputsAndCancellationPreserveDestination()
     {
@@ -185,23 +211,33 @@ public sealed class SceneGranny2TransformTaylorTests
         Assert.Throws<NotSupportedException>(() => SceneGranny2TransformTaylor.ComposeWorld(invalid,
             SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24, parent, result, token));
         var canceled = new CancellationToken(true);
-        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformTaylor.ComposeWorld(frame,
-            SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24, parent, result, canceled)).CancellationToken);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformTaylor.ComposeWorld(
+                frame,
+                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24, parent, result, canceled))
+            .CancellationToken);
         Assert.Equal(Sentinels(), result);
     }
 
     /// <summary>Creates a finite varying frame without normalizing its quaternion or reconstructing its scale/shear.</summary>
-    /// <param name="time">The exact stored parameter value.</param><returns>The original literal fixture frame.</returns>
-    private static SceneGrannySrt Frame(float time) => new(new Vector3(time, -time, 2), new Quaternion(.125f, time, .375f, 1),
-        new Matrix4x4(1, time, 0, 0, -.25f, 1.5f, 0, 0, .5f, 0, -2, 0, 0, 0, 0, 1));
+    /// <param name="time">The exact stored parameter value.</param>
+    /// <returns>The original literal fixture frame.</returns>
+    private static SceneGrannySrt Frame(float time)
+    {
+        return new SceneGrannySrt(new Vector3(time, -time, 2), new Quaternion(.125f, time, .375f, 1),
+            new Matrix4x4(1, time, 0, 0, -.25f, 1.5f, 0, 0, .5f, 0, -2, 0, 0, 0, 0, 1));
+    }
 
     /// <summary>Creates the matching nonidentity parent, with one exact stored parameter lane.</summary>
-    /// <param name="time">The stored parameter value.</param><returns>A finite affine fixture parent.</returns>
-    private static Matrix4x4 Parent(float time) =>
-        new(.875f, .125f, -.25f, 0, -.5f, 1.25f, .375f, 0, .25f, -.125f, 1.5f, 0, time, 2, -1, 1);
+    /// <param name="time">The stored parameter value.</param>
+    /// <returns>A finite affine fixture parent.</returns>
+    private static Matrix4x4 Parent(float time)
+    {
+        return new Matrix4x4(.875f, .125f, -.25f, 0, -.5f, 1.25f, .375f, 0, .25f, -.125f, 1.5f, 0, time, 2, -1, 1);
+    }
 
     /// <summary>Substitutes the same exact stored parameter into every varying source-frame component.</summary>
-    /// <param name="parameter">The shared source-time Taylor parameter.</param><returns>Sixteen frame certificates.</returns>
+    /// <param name="parameter">The shared source-time Taylor parameter.</param>
+    /// <returns>Sixteen frame certificates.</returns>
     private static Node[] VariableFrame(Node parameter)
     {
         var result = FrameNodes(Frame(0));
@@ -211,7 +247,8 @@ public sealed class SceneGranny2TransformTaylorTests
     }
 
     /// <summary>Copies a literal frame into exact translation, XYZW and row-major scale/shear certificates.</summary>
-    /// <param name="frame">The finite fixture frame.</param><returns>Sixteen exact constant nodes.</returns>
+    /// <param name="frame">The finite fixture frame.</param>
+    /// <returns>Sixteen exact constant nodes.</returns>
     private static Node[] FrameNodes(SceneGrannySrt frame)
     {
         var result = new Node[16];
@@ -223,37 +260,53 @@ public sealed class SceneGranny2TransformTaylorTests
         result[5] = Node.Constant(frame.Rotation.Z);
         result[6] = Node.Constant(frame.Rotation.W);
         for (var row = 0; row < 3; row++)
-            for (var column = 0; column < 3; column++) result[7 + row * 3 + column] = Node.Constant(frame.ScaleShear[row, column]);
+        for (var column = 0; column < 3; column++)
+        {
+            result[7 + row * 3 + column] = Node.Constant(frame.ScaleShear[row, column]);
+        }
+
         return result;
     }
 
     /// <summary>Copies a literal matrix without generic multiplication or reconstruction.</summary>
-    /// <param name="matrix">The finite row-vector fixture matrix.</param><returns>Sixteen exact constant nodes.</returns>
+    /// <param name="matrix">The finite row-vector fixture matrix.</param>
+    /// <returns>Sixteen exact constant nodes.</returns>
     private static Node[] MatrixNodes(Matrix4x4 matrix)
     {
         var result = new Node[16];
-        for (var lane = 0; lane < 16; lane++) result[lane] = Node.Constant(matrix[lane / 4, lane % 4]);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            result[lane] = Node.Constant(matrix[lane / 4, lane % 4]);
+        }
+
         return result;
     }
 
     /// <summary>Checks every stored native matrix lane, including the complete affine border.</summary>
-    /// <param name="certificate">At least sixteen completed certificates.</param><param name="actual">The original native result.</param>
+    /// <param name="certificate">At least sixteen completed certificates.</param>
+    /// <param name="actual">The original native result.</param>
     private static void AssertMatrix(Node[] certificate, Matrix4x4 actual)
     {
-        for (var lane = 0; lane < 16; lane++) AssertRuntime(certificate[lane], actual[lane / 4, lane % 4]);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            AssertRuntime(certificate[lane], actual[lane / 4, lane % 4]);
+        }
     }
 
     /// <summary>Requires the independently evaluated native value to lie in the finite runtime enclosure.</summary>
-    /// <param name="certificate">One completed matrix lane.</param><param name="actual">The native stored result.</param>
+    /// <param name="certificate">One completed matrix lane.</param>
+    /// <param name="actual">The native stored result.</param>
     private static void AssertRuntime(Node certificate, float actual)
     {
         Assert.True(certificate.IsFinite);
-        Assert.InRange((double)actual, certificate.LowInclusive, certificate.HighInclusive);
+        Assert.InRange(actual, certificate.LowInclusive, certificate.HighInclusive);
     }
 
     /// <summary>Checks independently expanded reference values and narrow first- and second-derivative intervals.</summary>
-    /// <param name="node">One singleton-parameter certificate.</param><param name="value">The literal analytic value.</param>
-    /// <param name="first">The analytic first derivative.</param><param name="second">The analytic second derivative.</param>
+    /// <param name="node">One singleton-parameter certificate.</param>
+    /// <param name="value">The literal analytic value.</param>
+    /// <param name="first">The analytic first derivative.</param>
+    /// <param name="second">The analytic second derivative.</param>
     private static void AssertReference(Node node, double value, double first, double second)
     {
         Assert.InRange(value, node.Value.Low, node.Value.High);
@@ -265,5 +318,8 @@ public sealed class SceneGranny2TransformTaylorTests
 
     /// <summary>Creates distinct output sentinels, including a trailing lane that must never be written.</summary>
     /// <returns>Seventeen exact constants.</returns>
-    private static Node[] Sentinels() => Enumerable.Range(101, 17).Select(static value => Node.Constant(value)).ToArray();
+    private static Node[] Sentinels()
+    {
+        return Enumerable.Range(101, 17).Select(static value => Node.Constant(value)).ToArray();
+    }
 }

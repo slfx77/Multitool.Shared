@@ -113,7 +113,9 @@ public sealed class ModelFormatCatalog
     private static void ValidateReaderIdentity(ModelSourceRegistration registration)
     {
         if (!StringComparer.Ordinal.Equals(registration.Reader.FormatId, registration.FormatId))
+        {
             throw new InvalidDataException("A registered model reader changed its format identity.");
+        }
     }
 
     /// <summary>Uses the registry's original mapping to reject changed, unregistered or substituted writer identities.</summary>
@@ -124,12 +126,17 @@ public sealed class ModelFormatCatalog
     private static void ValidateWriterIdentity(ModelWriterRegistry registry, IModelWriter writer, string format)
     {
         if (format is null || !StringComparer.Ordinal.Equals(writer.Format, format))
+        {
             throw new InvalidDataException("A registered model writer changed its format identity.");
+        }
+
         try
         {
             if (!ReferenceEquals(registry.GetRequired(format), writer))
+            {
                 throw new InvalidDataException(
                     "A model writer's format identifies a different registered implementation.");
+            }
         }
         catch (NotSupportedException error)
         {
@@ -162,7 +169,10 @@ public sealed class ModelFormatCatalog
     {
         var bytes = 2L * (text?.Length ?? 0);
         if (bytes > MaximumRetainedTextBytes - textBytes)
+        {
             throw new InvalidDataException("The model format catalog exceeds its 8 MiB retained text budget.");
+        }
+
         textBytes += bytes;
     }
 }

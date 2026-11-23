@@ -68,7 +68,7 @@ public sealed class MapGridTests
         Assert.Equal(new MapRectangle(10, 26, 2, 3), grid.GetCellBounds(cell));
         Assert.False(grid.TryGetCell(new MapPoint(double.NaN, 0), out _));
         Assert.False(grid.TryGetCell(new MapPoint(1e300, 0), out var overflow));
-        Assert.Equal(default(MapGridCell), overflow);
+        Assert.Equal(default, overflow);
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapGrid(default, 0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapGrid(default, 1, double.NaN));
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapGrid(default, 1, 1, labelMinimumScale: -1));

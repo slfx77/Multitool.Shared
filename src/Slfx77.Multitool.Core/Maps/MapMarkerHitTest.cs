@@ -51,33 +51,60 @@ public static class MapMarkerHitTest
         {
             cancellationToken.ThrowIfCancellationRequested();
             var layer = document.Layers[layerIndex];
-            if (!context.VisibleLayers.Contains(layer.Id) || superseded.Contains(layer.Id)) continue;
+            if (!context.VisibleLayers.Contains(layer.Id) || superseded.Contains(layer.Id))
+            {
+                continue;
+            }
+
             var style = layer.MarkerStyle;
-            if (!style.Selectable || (context.Scale is { } gate && !(gate > style.MinimumScale))) continue;
+            if (!style.Selectable || (context.Scale is { } gate && !(gate > style.MinimumScale)))
+            {
+                continue;
+            }
+
             var rules = new Rules(style, context);
             var scan = new Scan(layerIndex, style, rules, context, visibleCategories, candidates);
             var order = 0;
             foreach (var marker in layer.Markers)
             {
-                if ((order & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((order & 4095) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 scan.Test(marker, order++);
             }
 
-            if (layer.MarkerSource is not { } source) continue;
+            if (layer.MarkerSource is not { } source)
+            {
+                continue;
+            }
+
             var footprintRadius = source.MaximumFootprintRadius;
             if (double.IsNaN(footprintRadius) || footprintRadius < 0)
+            {
                 throw new InvalidDataException("A map marker source reported an invalid maximum footprint radius.");
+            }
+
             // Padding extends both local axes; rotating its corner can add sqrt(2) times the padding to the reach.
             var footprintPadding = rules.FootprintsApply ? Math.Sqrt(2) * rules.Padding : rules.Padding;
             scratch.Clear();
             source.Query(Around(context.Point,
-                Math.Max(Math.Max(rules.Radius, rules.FallbackRadius), footprintRadius + footprintPadding)), scratch,
+                    Math.Max(Math.Max(rules.Radius, rules.FallbackRadius), footprintRadius + footprintPadding)),
+                scratch,
                 cancellationToken);
             foreach (var marker in scratch)
             {
-                if ((order & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((order & 4095) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 if (!marker.IsInitialized || marker.CategoryIndex >= document.Legend.Categories.Count)
+                {
                     throw new InvalidDataException("A map marker source returned an invalid marker.");
+                }
+
                 scan.Test(marker, order++);
             }
         }
@@ -102,9 +129,17 @@ public static class MapMarkerHitTest
     /// <returns>A visibility flag per legend ordinal, or null.</returns>
     private static bool[]? VisibleCategories(MapLegend legend, IReadOnlySet<string>? visible)
     {
-        if (visible is null) return null;
+        if (visible is null)
+        {
+            return null;
+        }
+
         var flags = new bool[legend.Categories.Count];
-        for (var index = 0; index < flags.Length; index++) flags[index] = visible.Contains(legend.Categories[index].Id);
+        for (var index = 0; index < flags.Length; index++)
+        {
+            flags[index] = visible.Contains(legend.Categories[index].Id);
+        }
+
         return flags;
     }
 
@@ -134,7 +169,10 @@ public static class MapMarkerHitTest
         var top = center.Y - size / 2;
         if (double.IsFinite(size) && double.IsFinite(left + size) && double.IsFinite(top + size) &&
             left + size > left && top + size > top)
+        {
             return new MapRectangle(left, top, size, size);
+        }
+
         return new MapRectangle(-double.MaxValue / 2, -double.MaxValue / 2, double.MaxValue, double.MaxValue);
     }
 
@@ -145,9 +183,21 @@ public static class MapMarkerHitTest
     private static int Compare(Candidate left, Candidate right)
     {
         var order = right.Priority.CompareTo(left.Priority);
-        if (order == 0) order = left.IsLarge.CompareTo(right.IsLarge);
-        if (order == 0) order = left.Distance.CompareTo(right.Distance);
-        if (order == 0) order = right.LayerIndex.CompareTo(left.LayerIndex);
+        if (order == 0)
+        {
+            order = left.IsLarge.CompareTo(right.IsLarge);
+        }
+
+        if (order == 0)
+        {
+            order = left.Distance.CompareTo(right.Distance);
+        }
+
+        if (order == 0)
+        {
+            order = right.LayerIndex.CompareTo(left.LayerIndex);
+        }
+
         return order != 0 ? order : right.Order.CompareTo(left.Order);
     }
 
@@ -242,8 +292,15 @@ public static class MapMarkerHitTest
         internal void Test(MapMarker marker, int order)
         {
             if (marker.CategoryIndex >= 0 && _visibleCategories is { } visible && !visible[marker.CategoryIndex])
+            {
                 return;
-            if ((marker.Flags & MapMarkerStates.Disabled) != 0 && !_includeDisabled) return;
+            }
+
+            if ((marker.Flags & MapMarkerStates.Disabled) != 0 && !_includeDisabled)
+            {
+                return;
+            }
+
             var dx = _point.X - marker.Position.X;
             var dy = _point.Y - marker.Position.Y;
             var distance = Math.Sqrt(dx * dx + dy * dy);
@@ -253,13 +310,21 @@ public static class MapMarkerHitTest
                 var heading = marker.Heading ?? 0;
                 var cos = Math.Cos(heading);
                 var sin = Math.Sin(heading);
-                if (!footprint.Contains(dx * cos + dy * sin, dy * cos - dx * sin, _rules.Padding)) return;
+                if (!footprint.Contains(dx * cos + dy * sin, dy * cos - dx * sin, _rules.Padding))
+                {
+                    return;
+                }
+
                 footprintHit = true;
             }
             else
             {
                 var radius = _rules.FootprintsApply ? _rules.FallbackRadius : _rules.Radius;
-                if (!(distance <= radius)) return;
+                if (!(distance <= radius))
+                {
+                    return;
+                }
+
                 footprintHit = false;
             }
 

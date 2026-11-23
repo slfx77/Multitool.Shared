@@ -183,7 +183,11 @@ public sealed class PcmStreamAudioSourceTests
         await foreach (var envelope in AudioWaveformGenerator.GenerateAsync(_ =>
                                ValueTask.FromResult<IAudioSource>(new PcmStreamAudioSource(stream, 1000, 2,
                                    PcmSampleEncoding.Signed16LittleEndian, 8)), new AudioWaveformOptions(2, 1),
-                           TestContext.Current.CancellationToken)) final = envelope;
+                           TestContext.Current.CancellationToken))
+        {
+            final = envelope;
+        }
+
         Assert.NotNull(final);
         Assert.True(final.IsFinal);
         Assert.Equal(2, final.TotalFrames);

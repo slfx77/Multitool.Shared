@@ -5,8 +5,10 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Copies exact auxiliary tuples into the existing indexed primitive's vertex domain without interpreting values.</summary>
-/// <remarks>Point streams use only their explicit vertex-to-point map. Authored face and corner domains have no
-/// implicit correspondence to rendering triangles and are rejected. Complete source stride padding is preserved.</remarks>
+/// <remarks>
+///     Point streams use only their explicit vertex-to-point map. Authored face and corner domains have no
+///     implicit correspondence to rendering triangles and are rejected. Complete source stride padding is preserved.
+/// </remarks>
 internal static class SceneAttributeVertexPacking
 {
     /// <summary>The native input assembler's maximum byte distance between consecutive vertex tuples.</summary>
@@ -46,10 +48,16 @@ internal static class SceneAttributeVertexPacking
         ArgumentOutOfRangeException.ThrowIfNegative(firstVertex);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(firstVertex, primitive.Vertices.Count);
         if (destination.Length % stream.ByteStride != 0)
+        {
             throw new ArgumentException("Attribute output must contain complete source strides.", nameof(destination));
+        }
+
         var count = destination.Length / stream.ByteStride;
         if (count > primitive.Vertices.Count - firstVertex)
+        {
             throw new ArgumentOutOfRangeException(nameof(destination), "Attribute output exceeds the vertex domain.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (stream.Domain == SceneAttributeDomain.Vertex)
         {
@@ -78,22 +86,35 @@ internal static class SceneAttributeVertexPacking
     {
         ArgumentNullException.ThrowIfNull(primitive);
         if ((uint)attributeIndex >= (uint)primitive.Attributes.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(attributeIndex));
+        }
+
         var stream = primitive.Attributes[attributeIndex];
         if (stream.Domain is not (SceneAttributeDomain.Vertex or SceneAttributeDomain.Point))
-            throw new NotSupportedException("Native attribute binding requires a vertex or explicitly mapped point domain.");
+        {
+            throw new NotSupportedException(
+                "Native attribute binding requires a vertex or explicitly mapped point domain.");
+        }
+
         if (stream.ByteStride > MaximumStrideBytes)
+        {
             throw new NotSupportedException("The source attribute stride exceeds native vertex-input support.");
+        }
+
         if (stream.Domain == SceneAttributeDomain.Vertex)
         {
             if (stream.Count != primitive.Vertices.Count)
+            {
                 throw new InvalidDataException("The source attribute does not cover the primitive vertex domain.");
+            }
         }
         else if (primitive.PointIndices is not { } points || points.Values.Count != primitive.Vertices.Count ||
                  stream.Count != points.PointCount)
         {
             throw new InvalidDataException("The source attribute requires its complete explicit point domain.");
         }
+
         return stream;
     }
 }

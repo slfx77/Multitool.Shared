@@ -118,6 +118,7 @@ public sealed class Fat12ImageTests
         {
             fixture.Bytes[fixture.ClusterOffset(4) + slot * 32] = 0xE5;
         }
+
         fixture.Directory(9, 0, "LATE.BIN", 2, 1);
         fixture.Payload(2, [77]);
         using var file = new SourceReadTestFile(fixture.Bytes);
@@ -141,6 +142,7 @@ public sealed class Fat12ImageTests
             AssertInvalid(fixture);
             return;
         }
+
         using var file = new SourceReadTestFile(fixture.Bytes);
         using var image = Fat12Image.Open(file.Path, TestContext.Current.CancellationToken);
         Assert.Equal(string.Join('/', Enumerable.Repeat("D", depth)) + "/LEAF.BIN",
@@ -215,9 +217,11 @@ public sealed class Fat12ImageTests
         using var second = Fat12Image.Open(file.Path, TestContext.Current.CancellationToken);
         var entry = Assert.Single(first.Entries);
         Assert.Equal(entry, Assert.Single(second.Entries));
-        Assert.Throws<ArgumentException>(() => first.OpenEntry(second.Entries[0], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            first.OpenEntry(second.Entries[0], TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => first.OpenEntry(entry with { }, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => first.OpenEntry(entry with { Length = long.MaxValue }, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            first.OpenEntry(entry with { Length = long.MaxValue }, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Owner retirement refuses every remaining borrower, including empty and already exhausted files.</summary>
@@ -232,6 +236,7 @@ public sealed class Fat12ImageTests
         {
             fixture.Root(0, "EMPTY", 0, 0);
         }
+
         using var file = new SourceReadTestFile(fixture.Bytes);
         using var image = Fat12Image.Open(file.Path, TestContext.Current.CancellationToken);
         var entry = Assert.Single(image.Entries);
@@ -307,6 +312,7 @@ public sealed class Fat12ImageTests
         {
             fixture.Bytes[offset] = checked((byte)value);
         }
+
         AssertInvalid(fixture);
     }
 
@@ -333,6 +339,7 @@ public sealed class Fat12ImageTests
             AssertInvalid(fixture);
             return;
         }
+
         using var file = new SourceReadTestFile(fixture.Bytes);
         using var image = Fat12Image.Open(file.Path, TestContext.Current.CancellationToken);
         using var stream = image.OpenEntry(Assert.Single(image.Entries), TestContext.Current.CancellationToken);
@@ -431,6 +438,7 @@ public sealed class Fat12ImageTests
         {
             fixture.Root(1, "SUB", 2, 0, 0x10);
         }
+
         AssertInvalid(fixture);
     }
 

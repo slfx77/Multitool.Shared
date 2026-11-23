@@ -46,7 +46,11 @@ public static class DecodedMediaVideoPoster
         cancellationToken.ThrowIfCancellationRequested();
         var selection = session.Selection;
         var generation = session.Generation;
-        if (selection.VideoTrackId is null) return null;
+        if (selection.VideoTrackId is null)
+        {
+            return null;
+        }
+
         var source = DecodedMediaDescriptionValidation.Copy(session.Description, new DecodedMediaSessionLimits
         {
             MaximumVideoSampleBytes = VideoPoster.MaximumSourcePixels * 4
@@ -64,7 +68,10 @@ public static class DecodedMediaVideoPoster
             var actual = await session.SeekAsync(new DecodedMediaSeekRequest(requested, videoOnly), cancellationToken)
                 .ConfigureAwait(false);
             if (actual.Selection != videoOnly)
+            {
                 throw new InvalidDataException("The poster seek selected a different occurrence.");
+            }
+
             selection = videoOnly;
             generation = actual.Generation;
             position = actual.Position;
@@ -75,15 +82,25 @@ public static class DecodedMediaVideoPoster
         {
             await using var sample = await session.ReadVideoAsync(cancellationToken).ConfigureAwait(false);
             RequireCurrent(session, selection, generation, cancellationToken);
-            if (sample is null) return null;
+            if (sample is null)
+            {
+                return null;
+            }
+
             if (sample.Generation != generation || sample.Image.Width != format.StoredWidth ||
                 sample.Image.Height != format.StoredHeight)
+            {
                 throw new InvalidDataException("The poster sample changed generation or stored geometry.");
+            }
+
             var end = Add(sample.Timestamp, sample.Duration);
             if (end <= position)
             {
                 if (skipped >= MaximumPrerollFrames)
+                {
                     throw new InvalidDataException("The video poster exceeded its bounded preroll scan.");
+                }
+
                 continue;
             }
 
@@ -98,7 +115,10 @@ public static class DecodedMediaVideoPoster
     {
         var ticks = (Int128)timestamp.Ticks + duration.Ticks;
         if (ticks < long.MinValue || ticks > long.MaxValue)
+        {
             throw new InvalidDataException("The video poster timestamp exceeds the representable timeline.");
+        }
+
         return TimeSpan.FromTicks((long)ticks);
     }
 
@@ -108,6 +128,8 @@ public static class DecodedMediaVideoPoster
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (session.Generation != generation || session.Selection != selection)
+        {
             throw new InvalidDataException("The independent poster session changed selection or generation.");
+        }
     }
 }

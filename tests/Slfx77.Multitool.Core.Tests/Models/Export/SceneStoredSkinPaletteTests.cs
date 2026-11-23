@@ -47,26 +47,36 @@ public sealed class SceneStoredSkinPaletteTests
             worlds.Select(world => new SceneHierarchyDestinationNode(null,
                 [SceneAffineMatrixEnvelope.FromMatrix(world)])).ToArray(), output, token);
         Matrix4x4[] binds = [Matrix4x4.CreateTranslation(-1, 2, 0), Matrix4x4.Identity];
-        Matrix4x4[] originals = [Matrix4x4.CreateTranslation(1.25f, -.75f, 4),
-            Matrix4x4.CreateScale(2.001f, .5f, 1) * Matrix4x4.CreateTranslation(.125f, 0, 0)];
+        Matrix4x4[] originals =
+        [
+            Matrix4x4.CreateTranslation(1.25f, -.75f, 4),
+            Matrix4x4.CreateScale(2.001f, .5f, 1) * Matrix4x4.CreateTranslation(.125f, 0, 0)
+        ];
         Matrix4x4[] targets = [binds[0] * (worlds[0] * root), binds[1] * (worlds[1] * root)];
         var palette = SceneSkinPositionCertificate.PrepareStoredPalettes(hierarchy, binds, originals, output, token);
         int[] indices = [0, 1, 0, 1];
         float[] sourceWeights = [.5f, -.125f, .75f, 0];
         float[] targetWeights = [.625f, -.125f, .75f, 0];
         var sourceInfluences = new SceneSkinInfluences(indices.Length, indices, sourceWeights);
-        var prepared = SceneSkinPositionCertificate.PrepareInfluences(palette, indices, sourceWeights, targetWeights, token);
-        ReadOnlySpan<Vector3> positions = [Vector3.Zero, new Vector3(1, 2, 3), new Vector3(-8, 5, 12)];
+        var prepared =
+            SceneSkinPositionCertificate.PrepareInfluences(palette, indices, sourceWeights, targetWeights, token);
+        ReadOnlySpan<Vector3> positions = [Vector3.Zero, new(1, 2, 3), new(-8, 5, 12)];
         foreach (var position in positions)
         {
             var result = SceneSkinPositionCertificate.Enclose(prepared, position, token);
             var source = ScenePositionDeformation.Skin(position, sourceInfluences, 0, originals, token) * outputScale;
             var destination = Vector3.Zero;
             for (var slot = 0; slot < indices.Length; slot++)
+            {
                 destination += Vector3.Transform(position, targets[indices[slot]]) * targetWeights[slot];
+            }
+
             for (var axis = 0; axis < 3; axis++)
+            {
                 Assert.InRange(Math.Abs((double)destination[axis] - source[axis]), 0,
                     result.Position.MaximumAbsoluteAxisErrors[axis]);
+            }
+
             Assert.Contains(result.WeightConversionAxisErrors, static error => error > 0);
         }
     }
@@ -107,7 +117,7 @@ public sealed class SceneStoredSkinPaletteTests
     {
         var token = TestContext.Current.CancellationToken;
         var frame = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(2, -1, .25f),
-            new Quaternion(.1f, -.2f, .3f, .9f), Matrix4x4.CreateScale(1.25f, .75f, 2)),
+                new Quaternion(.1f, -.2f, .3f, .9f), Matrix4x4.CreateScale(1.25f, .75f, 2)),
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation |
             SceneGranny2TransformComponents.ScaleShear, precision);
         var world = frame.ComposeWorld(Matrix4x4.CreateTranslation(4, 7, -2), token);
@@ -119,12 +129,15 @@ public sealed class SceneStoredSkinPaletteTests
         var palette = SceneSkinPositionCertificate.PrepareStoredPalettes(hierarchy, [bind], [original],
             cancellationToken: token);
         var position = new Vector3(100, -50, 8);
-        var source = ScenePositionDeformation.Skin(position, new SceneSkinInfluences(1, [0], [1]), 0, [original], token);
+        var source =
+            ScenePositionDeformation.Skin(position, new SceneSkinInfluences(1, [0], [1]), 0, [original], token);
         var destination = Vector3.Transform(position, bind * world);
         var result = SceneSkinPositionCertificate.Enclose(palette, [0], [1], [1], position, token);
         for (var axis = 0; axis < 3; axis++)
+        {
             Assert.InRange(Math.Abs((double)destination[axis] - source[axis]), 0,
                 result.Position.MaximumAbsoluteAxisErrors[axis]);
+        }
     }
 
     /// <summary>Wrong domains, nonfinite/perspective matrices, mismatched output and cancellation cannot publish evidence.</summary>

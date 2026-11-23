@@ -54,8 +54,11 @@ public sealed class ModelGltfUnresolvedImageTests
         }
 
         foreach (var layer in new[] { 0, 1, 2 })
+        {
             Assert.Equal("material.unresolved-layer-omitted",
                 Row(plan.Fidelity, "material/source/layers/" + layer).ReasonCode);
+        }
+
         Assert.False(ModelGltfMaterials.ReadsTangents(document, 0));
     }
 
@@ -188,11 +191,16 @@ public sealed class ModelGltfUnresolvedImageTests
                 SceneTextureChannel.Red), multiply, multiply, Vector4.One, Vector4.One);
         var material = SceneMaterial.FromSource("packed", new SceneMaterialSource(Vector4.One, false,
             SceneLightingModel.MetallicRoughness,
-            [new SceneTextureLayer(SceneTextureLayerRole.Normal, new SceneTextureBinding(1, 0),
-                SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One), redSpecular]));
+            [
+                new SceneTextureLayer(SceneTextureLayerRole.Normal, new SceneTextureBinding(1, 0),
+                    SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One),
+                redSpecular
+            ]));
         return new ModelDocument("fixture", "packed companion", [new SceneDefinition("scene", [])], [], [],
-            [material], [Resolved("heart"), missingNormal ? Unresolved("heart_n") : Resolved("heart_n"),
-                missingCompanion ? Unresolved("heart_s") : Resolved("heart_s")],
+            [material], [
+                Resolved("heart"), missingNormal ? Unresolved("heart_n") : Resolved("heart_n"),
+                missingCompanion ? Unresolved("heart_s") : Resolved("heart_s")
+            ],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
     }
 

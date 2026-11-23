@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Media.Audio;
 using Xunit;
 
@@ -23,8 +24,12 @@ public sealed class XboxImaAdpcmTests
         for (var frame = 0; frame < 64; frame++)
         {
             Assert.Equal((short)(1000 + frame * 2), output[frame * channels]);
-            if (channels == 2) Assert.Equal((short)(-1000 - frame * 2), output[frame * 2 + 1]);
+            if (channels == 2)
+            {
+                Assert.Equal((short)(-1000 - frame * 2), output[frame * 2 + 1]);
+            }
         }
+
         Assert.Equal(original, bytes);
     }
 

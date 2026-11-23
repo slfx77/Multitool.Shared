@@ -21,10 +21,26 @@ public sealed class SceneTextureMip
         int? height = null, int? depth = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(level);
-        if (!Enum.IsDefined(presence)) throw new ArgumentOutOfRangeException(nameof(presence));
-        if (width is <= 0) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height is <= 0) throw new ArgumentOutOfRangeException(nameof(height));
-        if (depth is <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
+        if (!Enum.IsDefined(presence))
+        {
+            throw new ArgumentOutOfRangeException(nameof(presence));
+        }
+
+        if (width is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
+        if (height is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
+        if (depth is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(depth));
+        }
+
         Level = level;
         Presence = presence;
         Width = width;

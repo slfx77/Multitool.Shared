@@ -27,10 +27,16 @@ public static class BlenderKnownInstallDirectories
         {
             AddVersionedInstalls(result, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (!string.IsNullOrEmpty(local)) AddVersionedInstalls(result, Path.Combine(local, "Programs"));
+            if (!string.IsNullOrEmpty(local))
+            {
+                AddVersionedInstalls(result, Path.Combine(local, "Programs"));
+            }
+
             var programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
             if (!string.IsNullOrEmpty(programFilesX86))
+            {
                 Add(result, Path.Combine(programFilesX86, "Steam", "steamapps", "common", "Blender"));
+            }
         }
         else if (OperatingSystem.IsMacOS())
         {
@@ -51,12 +57,20 @@ public static class BlenderKnownInstallDirectories
     /// <param name="root">The parent of the <c>Blender Foundation</c> directory, or empty when unavailable.</param>
     private static void AddVersionedInstalls(List<string> result, string root)
     {
-        if (string.IsNullOrEmpty(root)) return;
+        if (string.IsNullOrEmpty(root))
+        {
+            return;
+        }
+
         var foundation = Path.Combine(root, "Blender Foundation");
         string[] directories;
         try
         {
-            if (!Directory.Exists(foundation)) return;
+            if (!Directory.Exists(foundation))
+            {
+                return;
+            }
+
             directories = Directory.GetDirectories(foundation, "Blender*");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -68,7 +82,10 @@ public static class BlenderKnownInstallDirectories
             .Select(directory => (Directory: directory, Version: ParseSuffix(directory)))
             .OrderByDescending(entry => entry.Version)
             .ThenBy(entry => entry.Directory, StringComparer.Ordinal);
-        foreach (var entry in ordered) Add(result, entry.Directory);
+        foreach (var entry in ordered)
+        {
+            Add(result, entry.Directory);
+        }
     }
 
     /// <summary>Parses the version that follows the <c>Blender</c> prefix, treating unparsable names as version zero.</summary>
@@ -85,7 +102,11 @@ public static class BlenderKnownInstallDirectories
     /// <param name="directory">A candidate directory.</param>
     private static void Add(List<string> result, string directory)
     {
-        if (result.Count >= MaximumDirectories || !Path.IsPathFullyQualified(directory)) return;
+        if (result.Count >= MaximumDirectories || !Path.IsPathFullyQualified(directory))
+        {
+            return;
+        }
+
         result.Add(directory);
     }
 }

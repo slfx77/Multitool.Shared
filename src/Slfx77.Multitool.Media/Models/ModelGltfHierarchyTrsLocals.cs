@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -17,14 +18,20 @@ internal static class ModelGltfHierarchyTrsLocals
     {
         token.ThrowIfCancellationRequested();
         if (node.LocalTrs is not { } rest)
+        {
             throw new NotSupportedException("Ordinary animated hierarchy nodes require their authored TRS rest.");
+        }
+
         var source = new B[16];
         var destination = new B[16];
         var maximum = new double[16];
         var initial = true;
         foreach (var window in Windows(tracks, first, last, token))
+        {
             Accumulate(rest, tracks, written, window.First, window.Last,
                 source, destination, maximum, ref initial, null, token);
+        }
+
         token.ThrowIfCancellationRequested();
         return new SceneHierarchyConversionNode(parent, new SceneAffineMatrixEnvelope(source), maximum,
             [new SceneAffineMatrixEnvelope(destination)], node.WorldComposition);
@@ -37,11 +44,13 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="last">Inclusive finite stored-Float32 window end.</param>
     /// <param name="token">Cancels partitioning, branch evaluation and publication.</param>
     /// <returns>The same destination envelope produced by the paired enclosure.</returns>
-    /// <remarks>The caller performs written-channel admission. Shared branch evaluation retains the
-    /// original reference and finite-domain checks; only optional source refinement and source/target
-    /// comparison work are omitted. Key boundaries, held samples, sanitation and matrix arithmetic
-    /// remain identical. Work is O(log N + K log K) and auxiliary storage O(K) for N retained
-    /// keys and K intersecting keys across at most three admitted tracks.</remarks>
+    /// <remarks>
+    ///     The caller performs written-channel admission. Shared branch evaluation retains the
+    ///     original reference and finite-domain checks; only optional source refinement and source/target
+    ///     comparison work are omitted. Key boundaries, held samples, sanitation and matrix arithmetic
+    ///     remain identical. Work is O(log N + K log K) and auxiliary storage O(K) for N retained
+    ///     keys and K intersecting keys across at most three admitted tracks.
+    /// </remarks>
     /// <exception cref="NotSupportedException">The authored rest or original finite arithmetic is unsupported.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
     internal static SceneAffineMatrixEnvelope EncloseDestination(SceneNode node,
@@ -49,13 +58,19 @@ internal static class ModelGltfHierarchyTrsLocals
     {
         token.ThrowIfCancellationRequested();
         if (node.LocalTrs is not { } rest)
+        {
             throw new NotSupportedException("Ordinary animated hierarchy nodes require their authored TRS rest.");
+        }
+
         var destination = new B[16];
         var pointOperands = new ModelGltfTrsPointOperands();
         var initial = true;
         foreach (var window in Windows(tracks, first, last, token))
+        {
             Accumulate(rest, tracks, tracks, window.First, window.Last,
                 null, destination, null, ref initial, pointOperands, token);
+        }
+
         token.ThrowIfCancellationRequested();
         var result = pointOperands.Attach(new SceneAffineMatrixEnvelope(destination));
         token.ThrowIfCancellationRequested();
@@ -76,7 +91,10 @@ internal static class ModelGltfHierarchyTrsLocals
         // continuous sine allowance that would remain nonzero after further subdivision.
         var boundedLast = first;
         for (var count = 1; count < 8 && boundedLast < last; count++)
+        {
             boundedLast = MathF.BitIncrement(boundedLast);
+        }
+
         if (boundedLast >= last)
         {
             for (var time = first; time <= last; time = MathF.BitIncrement(time))
@@ -84,8 +102,10 @@ internal static class ModelGltfHierarchyTrsLocals
                 token.ThrowIfCancellationRequested();
                 yield return (time, time);
             }
+
             yield break;
         }
+
         var boundaries = new SortedSet<float> { first, last };
         foreach (var times in tracks.Select(static track => track.Times))
         {
@@ -95,12 +115,16 @@ internal static class ModelGltfHierarchyTrsLocals
                 boundaries.Add(times[key]);
             }
         }
+
         float? previous = null;
         foreach (var boundary in boundaries)
         {
             token.ThrowIfCancellationRequested();
             if (previous is { } start && MathF.BitIncrement(start) <= MathF.BitDecrement(boundary))
+            {
                 yield return (MathF.BitIncrement(start), MathF.BitDecrement(boundary));
+            }
+
             yield return (boundary, boundary);
             previous = boundary;
         }
@@ -120,7 +144,7 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="token">Cancels optional bounded source-matrix enumeration before merging the branch.</param>
     /// <exception cref="NotSupportedException">The original complete local proof cannot establish finite admitted arithmetic.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested during the optional refinement.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+    [SuppressMessage("Sonar", "S107", Justification =
         "The bounded accumulator keeps source and destination evidence buffers and publication state explicit; no sampler or ownership context is hidden.")]
     private static void Accumulate(SceneTrs rest, IReadOnlyList<SceneTransformTrack> tracks,
         IReadOnlyList<SceneTransformTrack> written, float first, float last, B[]? source, B[] destination,
@@ -132,53 +156,84 @@ internal static class ModelGltfHierarchyTrsLocals
             Find(written, SceneTransformProperty.Rotation), rest.Rotation, first, last,
             out var sourceComponents, out var destinationComponents, out var rawSource);
         var matrix = ModelGltfTrsMatrixArithmetic.Matrix(rotation.Reference);
-        var sourceRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.SourceError, rotation.ReferenceNorm);
-        var targetRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.DestinationError, rotation.ReferenceNorm);
+        var sourceRotation =
+            ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.SourceError,
+                rotation.ReferenceNorm);
+        var targetRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.DestinationError,
+            rotation.ReferenceNorm);
         var compare = source is not null && maximum is not null;
-        var targetQuaternion = rotation.DestinationImages ?? ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.DestinationError);
+        var targetQuaternion = rotation.DestinationImages ??
+                               ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.DestinationError);
         B[] sourceImages = [];
         var hasSourceImage = compare && ModelGltfHierarchyTrsImages.TryEnclose(
             rotation.SourceImages ?? ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.SourceError),
             translation.SourceImages, scale.SourceImages, out sourceImages);
         var hasTargetImage = ModelGltfHierarchyTrsImages.TryEnclose(targetQuaternion,
             translation.DestinationImages, scale.DestinationImages, out var targetImages);
-        pointOperands?.Include(targetQuaternion, translation.DestinationImages, scale.DestinationImages, hasTargetImage);
+        pointOperands?.Include(targetQuaternion, translation.DestinationImages, scale.DestinationImages,
+            hasTargetImage);
         if (hasSourceImage && rawSource.Length == 4)
+        {
             sourceImages = ModelGltfHierarchyTrsImages.RefineNormalizedSource(sourceImages, rawSource,
                 translation.SourceImages, scale.SourceImages, token);
-        var comparison = compare ? WeightedComparisonErrors(Find(tracks, SceneTransformProperty.Rotation), first, last,
-            scale.Reference, scale.SourceError, scale.DestinationError) : null;
-        var componentComparison = compare ? ComponentComparisonErrors(rotation.Reference, rotation.ReferenceNorm,
-            sourceComponents, destinationComponents, scale.Reference, scale.SourceError, scale.DestinationError) : null;
+        }
+
+        var comparison = compare
+            ? WeightedComparisonErrors(Find(tracks, SceneTransformProperty.Rotation), first, last,
+                scale.Reference, scale.SourceError, scale.DestinationError)
+            : null;
+        var componentComparison = compare
+            ? ComponentComparisonErrors(rotation.Reference, rotation.ReferenceNorm,
+                sourceComponents, destinationComponents, scale.Reference, scale.SourceError, scale.DestinationError)
+            : null;
         if (componentComparison is not null)
         {
-            if (comparison is null) comparison = componentComparison;
+            if (comparison is null)
+            {
+                comparison = componentComparison;
+            }
             else
+            {
                 for (var lane = 0; lane < comparison.Length; lane++)
+                {
                     comparison[lane] = Math.Min(comparison[lane], componentComparison[lane]);
+                }
+            }
         }
+
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
             {
                 var lane = row * 4 + column;
                 var value = matrix[lane] * scale.Reference[row];
-                var sourceError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], sourceRotation[lane], scale.SourceError[row]);
-                var targetError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], targetRotation[lane], scale.DestinationError[row]);
+                var sourceError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row],
+                    sourceRotation[lane], scale.SourceError[row]);
+                var targetError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row],
+                    targetRotation[lane], scale.DestinationError[row]);
                 Merge(lane, value, sourceError, targetError, source, destination, maximum, initial,
                     hasSourceImage ? sourceImages[lane] : null, hasTargetImage ? targetImages[lane] : null,
                     comparison?[lane]);
             }
+
             Merge(12 + row, translation.Reference[row], translation.SourceError[row],
                 translation.DestinationError[row], source, destination, maximum, initial,
                 hasSourceImage ? sourceImages[12 + row] : null, hasTargetImage ? targetImages[12 + row] : null);
         }
-        if (source is not null) source[15] = B.Exact(1);
+
+        if (source is not null)
+        {
+            source[15] = B.Exact(1);
+        }
+
         destination[15] = B.Exact(1);
         initial = false;
     }
 
-    /// <summary>Builds a separate local comparison from general interpolation component evidence without changing runtime images.</summary>
+    /// <summary>
+    ///     Builds a separate local comparison from general interpolation component evidence without changing runtime
+    ///     images.
+    /// </summary>
     /// <param name="reference">The original same-time normalized moving quaternion reference.</param>
     /// <param name="referenceNorm">Its already proved pointwise norm bound.</param>
     /// <param name="sourceComponents">Optional four source errors after normalization and stores.</param>
@@ -187,29 +242,43 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="sourceScaleError">Unchanged source scale arithmetic bounds.</param>
     /// <param name="destinationScaleError">Unchanged destination scale arithmetic bounds.</param>
     /// <returns>Sixteen independent comparison bounds, or null preserving the original and weighted candidates.</returns>
-    /// <remarks>The source and destination matrix/scale losses remain independent. Only this branch's comparison
-    /// may use the result; original scalar errors, runtime images, finite admission and previous branch maxima
-    /// retain their existing meaning. Work and temporary storage are constant per branch.</remarks>
+    /// <remarks>
+    ///     The source and destination matrix/scale losses remain independent. Only this branch's comparison
+    ///     may use the result; original scalar errors, runtime images, finite admission and previous branch maxima
+    ///     retain their existing meaning. Work and temporary storage are constant per branch.
+    /// </remarks>
     private static double[]? ComponentComparisonErrors(B[] reference, double referenceNorm,
         double[] sourceComponents, double[] destinationComponents, B[] scale,
         double[] sourceScaleError, double[] destinationScaleError)
     {
-        if (sourceComponents.Length != 4 || destinationComponents.Length != 4) return null;
+        if (sourceComponents.Length != 4 || destinationComponents.Length != 4)
+        {
+            return null;
+        }
+
         try
         {
             var matrix = ModelGltfTrsMatrixArithmetic.Matrix(reference);
-            var source = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, sourceComponents, referenceNorm);
-            var destination = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, destinationComponents, referenceNorm);
+            var source =
+                ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, sourceComponents, referenceNorm);
+            var destination =
+                ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, destinationComponents, referenceNorm);
             var result = new double[16];
             for (var row = 0; row < 3; row++)
-                for (var column = 0; column < 3; column++)
+            for (var column = 0; column < 3; column++)
+            {
+                var lane = row * 4 + column;
+                result[lane] = A.Add(
+                    ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], source[lane],
+                        sourceScaleError[row]),
+                    ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], destination[lane],
+                        destinationScaleError[row]));
+                if (!double.IsFinite(result[lane]))
                 {
-                    var lane = row * 4 + column;
-                    result[lane] = A.Add(
-                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], source[lane], sourceScaleError[row]),
-                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], destination[lane], destinationScaleError[row]));
-                    if (!double.IsFinite(result[lane])) return null;
+                    return null;
                 }
+            }
+
             return result;
         }
         catch (NotSupportedException)
@@ -227,20 +296,34 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="sourceScaleError">Original source scale arithmetic allowances.</param>
     /// <param name="destinationScaleError">Original destination scale arithmetic allowances.</param>
     /// <returns>Independent complete per-lane comparison bounds, or null when the optional proof is unsupported.</returns>
-    /// <remarks>The original rotation, matrix, scale and finite-range checks still execute. Each returned value
-    /// bounds only this branch; it must not reduce a maximum retained from another branch. Work is logarithmic
-    /// in the retained key count plus constant matrix arithmetic; auxiliary storage is constant.</remarks>
+    /// <remarks>
+    ///     The original rotation, matrix, scale and finite-range checks still execute. Each returned value
+    ///     bounds only this branch; it must not reduce a maximum retained from another branch. Work is logarithmic
+    ///     in the retained key count plus constant matrix arithmetic; auxiliary storage is constant.
+    /// </remarks>
     private static double[]? WeightedComparisonErrors(SceneTransformTrack? track, float first, float last,
         B[] scale, double[] sourceScaleError, double[] destinationScaleError)
     {
         if (track is null || track.State != SceneAnimationChannelState.Keyed ||
-            track.Interpolation != SceneInterpolation.Linear || first >= last) return null;
+            track.Interpolation != SceneInterpolation.Linear || first >= last)
+        {
+            return null;
+        }
+
         var upper = Upper(track.Times, first);
-        if (upper == 0 || upper == track.Times.Count) return null;
+        if (upper == 0 || upper == track.Times.Count)
+        {
+            return null;
+        }
+
         if (!ModelGltfHierarchyWeightedRotation.TryEncloseComponents((track.Times[upper - 1], track.Times[upper]),
                 (first, last), Read(track.Values, upper - 1), Read(track.Values, upper),
                 out var reference, out var sourceError, out var destinationError,
-                out var sourceComponents, out var destinationComponents)) return null;
+                out var sourceComponents, out var destinationComponents))
+        {
+            return null;
+        }
+
         try
         {
             var matrix = ModelGltfTrsMatrixArithmetic.Matrix(reference);
@@ -250,13 +333,16 @@ internal static class ModelGltfHierarchyTrsLocals
             RefineRotationComponents(reference, destinationComponents, destination);
             var result = new double[16];
             for (var row = 0; row < 3; row++)
-                for (var column = 0; column < 3; column++)
-                {
-                    var lane = row * 4 + column;
-                    result[lane] = A.Add(
-                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], source[lane], sourceScaleError[row]),
-                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], destination[lane], destinationScaleError[row]));
-                }
+            for (var column = 0; column < 3; column++)
+            {
+                var lane = row * 4 + column;
+                result[lane] = A.Add(
+                    ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], source[lane],
+                        sourceScaleError[row]),
+                    ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], destination[lane],
+                        destinationScaleError[row]));
+            }
+
             return result;
         }
         catch (NotSupportedException)
@@ -272,11 +358,18 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="errors">Existing complete matrix lane bounds, refined in place when supported.</param>
     private static void RefineRotationComponents(B[] reference, double[] components, double[] errors)
     {
-        if (components.Length != 4) return;
+        if (components.Length != 4)
+        {
+            return;
+        }
+
         try
         {
             var candidate = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, components, 1);
-            for (var lane = 0; lane < errors.Length; lane++) errors[lane] = Math.Min(errors[lane], candidate[lane]);
+            for (var lane = 0; lane < errors.Length; lane++)
+            {
+                errors[lane] = Math.Min(errors[lane], candidate[lane]);
+            }
         }
         catch (NotSupportedException)
         {
@@ -287,24 +380,31 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <summary>Retains a common moving vector reference and separate binary64/source-store and binary32 destination errors.</summary>
     private static (B[] Reference, double[] SourceError, double[] DestinationError,
         B[] SourceImages, B[] DestinationImages) Vector(
-        SceneTransformTrack? track, Vector3 rest, float first, float last)
+            SceneTransformTrack? track, Vector3 rest, float first, float last)
     {
         var source = SceneTrsSourceChannels.Vector(track, rest, first, last, false);
         var values = source.Reference;
         var sourceErrors = source.Errors;
         var targetErrors = new double[3];
         if (track is null || track.State == SceneAnimationChannelState.Constant)
+        {
             return (values, sourceErrors, targetErrors, source.Images, source.Images);
+        }
+
         var upper = Upper(track.Times, first);
         var lower = Math.Max(0, upper - 1);
         if (upper == 0 || upper == track.Times.Count || track.Interpolation == SceneInterpolation.Step)
+        {
             return (values, sourceErrors, targetErrors, source.Images, source.Images);
+        }
+
         var fractionError = A.FractionError(track.Times[lower], track.Times[upper]);
         var sourceImages = source.Images;
         var targetImages = new B[3];
         for (var lane = 0; lane < 3; lane++)
         {
-            var a = track.Values[lower * 3 + lane]; var b = track.Values[upper * 3 + lane];
+            var a = track.Values[lower * 3 + lane];
+            var b = track.Values[upper * 3 + lane];
             targetErrors[lane] = VectorError(a, b, fractionError);
             targetImages[lane] = values[lane] + B.Around(0, targetErrors[lane]);
             // Preserve the original arithmetic and finite-domain checks before refining a narrow window.
@@ -319,12 +419,15 @@ internal static class ModelGltfHierarchyTrsLocals
                 targetErrors[lane] = Math.Min(targetErrors[lane], (targetImages[lane] - values[lane]).Magnitude());
             }
         }
+
         return (values, sourceErrors, targetErrors, sourceImages, targetImages);
     }
 
     /// <summary>Encloses both weighted and difference-form binary32 Lerp with one shared rounded time fraction.</summary>
     private static double VectorError(float first, float last, double fractionError)
-        => SceneTrsVectorBounds.DestinationError(first, last, fractionError);
+    {
+        return SceneTrsVectorBounds.DestinationError(first, last, fractionError);
+    }
 
     /// <summary>Handles actual held/key-point execution separately from continuous ordinary rotation spans.</summary>
     /// <param name="track">Original rotation channel, or null for the authored rest rotation.</param>
@@ -336,23 +439,35 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="destinationComponents">Corresponding optional destination sanitation errors.</param>
     /// <param name="rawSource">Optional admitted source samples before normalization; empty for held or unsupported images.</param>
     /// <returns>The original reference-relative scalar evidence and independently enclosed runtime images.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    [SuppressMessage("Sonar", "S1244", Justification =
         "Only identical stored seconds identify a singleton execution; approximate equality could discard a real interpolation interval.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+    [SuppressMessage("Sonar", "S107", Justification =
         "Separate source and destination component evidence plus the admitted raw source box retain their distinct arithmetic premises.")]
     private static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
         B[]? SourceImages, B[]? DestinationImages) Rotation(
-        SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last,
-        out double[] sourceComponents, out double[] destinationComponents, out B[] rawSource)
+            SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last,
+            out double[] sourceComponents, out double[] destinationComponents, out B[] rawSource)
     {
         sourceComponents = destinationComponents = [];
         rawSource = [];
-        if (track is null) return ModelGltfHierarchyTrsRotation.Held(rest, rest, false);
-        if (written is null) throw new NotSupportedException("An ordinary source rotation has no emitted channel.");
+        if (track is null)
+        {
+            return ModelGltfHierarchyTrsRotation.Held(rest, rest, false);
+        }
+
+        if (written is null)
+        {
+            throw new NotSupportedException("An ordinary source rotation has no emitted channel.");
+        }
+
         var upper = Upper(track.Times, first);
         if (first.Equals(last) || track.State == SceneAnimationChannelState.Constant ||
             track.Interpolation == SceneInterpolation.Step || upper == 0 || upper == track.Times.Count)
-            return ModelGltfHierarchyTrsRotation.Held(ReadSample(track, first, false), ReadSample(written, first, true), true);
+        {
+            return ModelGltfHierarchyTrsRotation.Held(ReadSample(track, first, false), ReadSample(written, first, true),
+                true);
+        }
+
         var lower = upper - 1;
         var amount = Fraction(track.Times[lower], track.Times[upper], first, last);
         var error = A.FractionError(track.Times[lower], track.Times[upper]);
@@ -365,29 +480,43 @@ internal static class ModelGltfHierarchyTrsLocals
         // not establish equal source/destination fractions or normalization results.
         if (ModelGltfHierarchyRotationImages.TryEncloseWithRaw((track.Times[lower], track.Times[upper]),
                 (first, last), firstKey, lastKey, out var sourceImages, out var destinationImages, out rawSource))
+        {
             return (result.Reference, result.SourceError, result.DestinationError, result.ReferenceNorm,
                 sourceImages, destinationImages);
+        }
+
         return result;
     }
 
     /// <summary>Executes an exactly specified held or singleton-time raw sample, before each consumer's normalization.</summary>
     private static Quaternion ReadSample(SceneTransformTrack track, float seconds, bool destination)
-        => SceneTrsSourceChannels.SampleRotation(track, seconds, destination);
+    {
+        return SceneTrsSourceChannels.SampleRotation(track, seconds, destination);
+    }
 
     /// <summary>Constructs an outward exact-time fraction; no playback-clock conversion is inferred.</summary>
     private static B Fraction(float firstKey, float lastKey, float first, float last)
-        => SceneTrsSourceChannels.Fraction(firstKey, lastKey, first, last);
+    {
+        return SceneTrsSourceChannels.Fraction(firstKey, lastKey, first, last);
+    }
 
     /// <summary>Finds the exact first later key; STEP ownership and endpoint holds match both retained samplers.</summary>
     private static int Upper(IReadOnlyList<float> times, float seconds)
-        => SceneTrsSourceChannels.Upper(times, seconds);
+    {
+        return SceneTrsSourceChannels.Upper(times, seconds);
+    }
 
     /// <summary>Reads one raw retained XYZW key without normalization or sign changes.</summary>
-    private static Quaternion Read(IReadOnlyList<float> values, int key) => SceneTrsSourceChannels.ReadRotationKey(values, key);
+    private static Quaternion Read(IReadOnlyList<float> values, int key)
+    {
+        return SceneTrsSourceChannels.ReadRotationKey(values, key);
+    }
 
     /// <summary>Finds the unique driven component already checked during phase preparation.</summary>
-    private static SceneTransformTrack? Find(IReadOnlyList<SceneTransformTrack> tracks, SceneTransformProperty property) =>
-        tracks.FirstOrDefault(track => track.Property == property);
+    private static SceneTransformTrack? Find(IReadOnlyList<SceneTransformTrack> tracks, SceneTransformProperty property)
+    {
+        return tracks.FirstOrDefault(track => track.Property == property);
+    }
 
     /// <summary>Publishes one affine lane while preserving moving-reference correlation in its local error.</summary>
     /// <param name="lane">Row-major affine component index.</param>
@@ -402,7 +531,7 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="destinationImage">An optional independently proved image of the same destination operation.</param>
     /// <param name="comparisonError">An optional complete comparison bound for this branch only.</param>
     /// <exception cref="NotSupportedException">An original runtime range cannot remain finite Float32.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+    [SuppressMessage("Sonar", "S107", Justification =
         "Separate reference, source error, destination error and output buffers preserve the proof's error domains explicitly.")]
     private static void Merge(int lane, B reference, double sourceError, double targetError, B[]? source,
         B[] destination, double[]? maximum, bool initial, B? sourceImage, B? destinationImage,
@@ -411,19 +540,38 @@ internal static class ModelGltfHierarchyTrsLocals
         var a = sourceError == 0 ? reference : reference + B.Around(0, sourceError);
         var b = targetError == 0 ? reference : reference + B.Around(0, targetError);
         if (a.Magnitude() > float.MaxValue || b.Magnitude() > float.MaxValue)
+        {
             throw new NotSupportedException("An ordinary animated local matrix may leave finite binary32.");
+        }
+
         // Each optional image encloses the same executed local lane. Intersect only after the original
         // finite admission; keep earlier branch maxima separate from this branch's refined evidence.
         b = Intersect(b, destinationImage);
-        destination[lane] = initial ? b : ModelGltfHierarchyTrsRotation.Hull(Math.Min(destination[lane].Low, b.Low), Math.Max(destination[lane].High, b.High));
-        if (source is null || maximum is null) return;
+        destination[lane] = initial
+            ? b
+            : ModelGltfHierarchyTrsRotation.Hull(Math.Min(destination[lane].Low, b.Low),
+                Math.Max(destination[lane].High, b.High));
+        if (source is null || maximum is null)
+        {
+            return;
+        }
+
         a = Intersect(a, sourceImage);
         var error = A.Add(sourceError, targetError);
         if (sourceImage is not null || destinationImage is not null)
+        {
             error = Math.Min(error, (b - a).Magnitude());
+        }
+
         if (comparisonError is { } compared && double.IsFinite(compared) && compared >= 0)
+        {
             error = Math.Min(error, compared);
-        source[lane] = initial ? a : ModelGltfHierarchyTrsRotation.Hull(Math.Min(source[lane].Low, a.Low), Math.Max(source[lane].High, a.High));
+        }
+
+        source[lane] = initial
+            ? a
+            : ModelGltfHierarchyTrsRotation.Hull(Math.Min(source[lane].Low, a.Low),
+                Math.Max(source[lane].High, a.High));
         maximum[lane] = Math.Max(maximum[lane], error);
     }
 
@@ -433,7 +581,11 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <returns>The intersection, or the original envelope when the optional image cannot refine it.</returns>
     private static B Intersect(B original, B? candidate)
     {
-        if (candidate is not { } image) return original;
+        if (candidate is not { } image)
+        {
+            return original;
+        }
+
         var low = Math.Max(original.Low, image.Low);
         var high = Math.Min(original.High, image.High);
         return low <= high ? B.FromBounds(low, high) : original;

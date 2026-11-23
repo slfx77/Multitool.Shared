@@ -19,8 +19,16 @@ public sealed class SceneAnimationSourcePolicy
     public SceneAnimationSourcePolicy(float? weight = null, SceneAnimationAccumulationRoot? accumulationRoot = null,
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
-        if (weight is { } value && !float.IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(weight));
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (weight is { } value && !float.IsFinite(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(weight));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         Weight = weight;
         AccumulationRoot = accumulationRoot;
         Provenance = provenance;

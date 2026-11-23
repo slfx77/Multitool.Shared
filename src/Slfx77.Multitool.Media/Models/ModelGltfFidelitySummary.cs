@@ -3,12 +3,14 @@
 using System.Text;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+
 using GroupKey =
     (int Mesh, int Primitive, string Feature, Slfx77.Multitool.Core.Models.Export.ModelFidelityOutcome? Outcome,
     string Reason, string Description, string? Domain, string? Unit, double? Maximum, bool Observed);
 using ElementKey =
     (Slfx77.Multitool.Core.Models.SceneElementKind Kind, int Primitive, string Feature,
-    Slfx77.Multitool.Core.Models.Export.ModelFidelityOutcome? Outcome, string Reason, string Description, string? Domain,
+    Slfx77.Multitool.Core.Models.Export.ModelFidelityOutcome? Outcome, string Reason, string Description, string? Domain
+    ,
     string? Unit, double? Maximum, bool Observed, Slfx77.Multitool.Core.Models.SceneNormalProvenanceKind? NormalKind,
     string? NormalRule);
 
@@ -64,14 +66,25 @@ internal sealed class ModelGltfFidelitySummary
     {
         token.ThrowIfCancellationRequested();
         if (rows.Count > ModelFidelityReport.MaximumRows)
+        {
             throw new ArgumentException("The fidelity summary requires a bounded complete report.", nameof(rows));
+        }
+
         var buckets = new Dictionary<GroupKey, List<ModelFidelityRow>>();
         foreach (var row in rows)
         {
             token.ThrowIfCancellationRequested();
-            if (row.Target.Kind != SceneElementKind.MorphTarget) continue;
+            if (row.Target.Kind != SceneElementKind.MorphTarget)
+            {
+                continue;
+            }
+
             var key = Key(row);
-            if (!buckets.TryGetValue(key, out var bucket)) buckets.Add(key, bucket = []);
+            if (!buckets.TryGetValue(key, out var bucket))
+            {
+                buckets.Add(key, bucket = []);
+            }
+
             bucket.Add(row);
         }
 
@@ -87,7 +100,10 @@ internal sealed class ModelGltfFidelitySummary
             }
 
             var bucket = buckets[Key(row)];
-            if (ReferenceEquals(bucket[0], row)) groups.Add(Group(bucket, token));
+            if (ReferenceEquals(bucket[0], row))
+            {
+                groups.Add(Group(bucket, token));
+            }
         }
 
         return new ModelGltfFidelitySummary(singles.AsReadOnly(), groups.AsReadOnly(), rows.Count);
@@ -119,7 +135,10 @@ internal sealed class ModelGltfFidelitySummary
         ArgumentNullException.ThrowIfNull(keepSingle);
         token.ThrowIfCancellationRequested();
         if (rows.Count > ModelFidelityReport.MaximumRows)
+        {
             throw new ArgumentException("The fidelity summary requires a bounded complete report.", nameof(rows));
+        }
+
         var morphBuckets = new Dictionary<GroupKey, List<ModelFidelityRow>>();
         var elementBuckets = new Dictionary<ElementKey, List<ModelFidelityRow>>();
         var elementKeys = new Dictionary<ModelFidelityRow, ElementKey>(ReferenceEqualityComparer.Instance);
@@ -159,12 +178,21 @@ internal sealed class ModelGltfFidelitySummary
             if (row.Target.Kind == SceneElementKind.MorphTarget)
             {
                 var bucket = morphBuckets[Key(row)];
-                if (bucket.Count < 2) singles.Add(row);
-                else if (ReferenceEquals(bucket[0], row)) groups.Add(Group(bucket, token));
+                if (bucket.Count < 2)
+                {
+                    singles.Add(row);
+                }
+                else if (ReferenceEquals(bucket[0], row))
+                {
+                    groups.Add(Group(bucket, token));
+                }
             }
             else if (elementKeys.TryGetValue(row, out var key) && elementBuckets[key] is { Count: > 1 } bucket)
             {
-                if (ReferenceEquals(bucket[0], row)) groups.Add(ElementGroup(bucket, normalProvenance(row), token));
+                if (ReferenceEquals(bucket[0], row))
+                {
+                    groups.Add(ElementGroup(bucket, normalProvenance(row), token));
+                }
             }
             else
             {
@@ -191,7 +219,11 @@ internal sealed class ModelGltfFidelitySummary
     /// <returns>The template and its tokens in order; the description itself and no tokens when it has none.</returns>
     internal static (string Template, IReadOnlyList<string> Values) SplitHashes(string description)
     {
-        if (description.Contains(HashPlaceholder, StringComparison.Ordinal)) return (description, []);
+        if (description.Contains(HashPlaceholder, StringComparison.Ordinal))
+        {
+            return (description, []);
+        }
+
         StringBuilder? template = null;
         List<string>? values = null;
         var copied = 0;
@@ -213,7 +245,11 @@ internal sealed class ModelGltfFidelitySummary
             }
         }
 
-        if (template is null) return (description, []);
+        if (template is null)
+        {
+            return (description, []);
+        }
+
         template.Append(description, copied, description.Length - copied);
         return (template.ToString(), values!.AsReadOnly());
     }
@@ -221,12 +257,23 @@ internal sealed class ModelGltfFidelitySummary
     /// <summary>Whether exactly 64 lowercase hex characters, bounded by non-hex characters, start at an index.</summary>
     private static bool IsHashAt(string text, int start)
     {
-        if (start > 0 && IsHex(text[start - 1])) return false;
+        if (start > 0 && IsHex(text[start - 1]))
+        {
+            return false;
+        }
+
         var end = start + HashLength;
-        if (end < text.Length && IsHex(text[end])) return false;
+        if (end < text.Length && IsHex(text[end]))
+        {
+            return false;
+        }
+
         for (var index = start; index < end; index++)
         {
-            if (!IsHex(text[index])) return false;
+            if (!IsHex(text[index]))
+            {
+                return false;
+            }
         }
 
         return true;
@@ -257,7 +304,10 @@ internal sealed class ModelGltfFidelitySummary
             var row = rows[index];
             var target = row.Target.Index!.Value;
             if (target <= last)
+            {
                 throw new ArgumentException("Summary targets must be unique and ordered.", nameof(rows));
+            }
+
             if (target != (long)last + 1)
             {
                 ranges.Add((start, last));
@@ -265,7 +315,10 @@ internal sealed class ModelGltfFidelitySummary
             }
 
             last = target;
-            if (observed is { } known) observed = Math.Max(known, row.Bounds!.ObservedError!.Value);
+            if (observed is { } known)
+            {
+                observed = Math.Max(known, row.Bounds!.ObservedError!.Value);
+            }
         }
 
         ranges.Add((start, last));
@@ -317,7 +370,10 @@ internal sealed class ModelGltfFidelitySummary
             var row = rows[index];
             var target = row.Target.MorphTargetIndex!.Value;
             if (target <= last)
+            {
                 throw new ArgumentException("Summary targets must be unique and ordered.", nameof(rows));
+            }
+
             if (target != (long)last + 1)
             {
                 ranges.Add((start, last));
@@ -325,7 +381,10 @@ internal sealed class ModelGltfFidelitySummary
             }
 
             last = target;
-            if (observed is { } known) observed = Math.Max(known, row.Bounds!.ObservedError!.Value);
+            if (observed is { } known)
+            {
+                observed = Math.Max(known, row.Bounds!.ObservedError!.Value);
+            }
         }
 
         ranges.Add((start, last));

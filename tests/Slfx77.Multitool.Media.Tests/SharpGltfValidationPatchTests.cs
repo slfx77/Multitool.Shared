@@ -150,14 +150,21 @@ public sealed class SharpGltfValidationPatchTests
             Assert.Equal(input.Encoding, output.GetVertexAccessor(name).Encoding);
             Assert.Equal(input.Normalized, output.GetVertexAccessor(name).Normalized);
             if (name == "POSITION")
+            {
                 Assert.Equal(input.AsVector3Array(), output.GetVertexAccessor(name).AsVector3Array());
-            else Assert.Equal(input.AsVector4Array(), output.GetVertexAccessor(name).AsVector4Array());
+            }
+            else
+            {
+                Assert.Equal(input.AsVector4Array(), output.GetVertexAccessor(name).AsVector4Array());
+            }
         }
 
         Assert.Equal(document.Model.LogicalSkins[0].JointsCount, restored.LogicalSkins[0].JointsCount);
         for (var joint = 0; joint < restored.LogicalSkins[0].JointsCount; joint++)
+        {
             Assert.Equal(document.Model.LogicalSkins[0].GetJoint(joint).Joint.LogicalIndex,
                 restored.LogicalSkins[0].GetJoint(joint).Joint.LogicalIndex);
+        }
     }
 
     /// <summary>Builds an independently authored complete skin using public schema APIs and three repeated vertex weight rows.</summary>
@@ -202,9 +209,18 @@ public sealed class SharpGltfValidationPatchTests
                 var index = set * 4 + slot;
                 jointWriter.Write((ushort)(index < count ? index : 0));
                 var value = index < count ? weightRow[index] : 0;
-                if (encoding == EncodingType.UNSIGNED_BYTE) weightWriter.Write((byte)value);
-                else if (encoding == EncodingType.UNSIGNED_SHORT) weightWriter.Write((ushort)value);
-                else weightWriter.Write(value);
+                if (encoding == EncodingType.UNSIGNED_BYTE)
+                {
+                    weightWriter.Write((byte)value);
+                }
+                else if (encoding == EncodingType.UNSIGNED_SHORT)
+                {
+                    weightWriter.Write((ushort)value);
+                }
+                else
+                {
+                    weightWriter.Write(value);
+                }
             }
 
             primitive.SetVertexAccessor("JOINTS_" + set,

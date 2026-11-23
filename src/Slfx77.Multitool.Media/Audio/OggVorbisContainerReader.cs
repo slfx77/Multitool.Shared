@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Inspects complete single-stream Ogg/Vorbis containers without decoding or buffering their whole payload.</summary>
-/// <remarks>Requires version-zero pages, exact checksums, one serial, consecutive sequence numbers from zero,
-/// matching continuation flags, first-page-only BOS, a complete EOS and exact EOF. The identification packet is
-/// checked; comment and setup packets retain only their original minimum-length/type/signature checks. Audio
-/// packet bodies remain opaque. Chained or multiplexed streams and trailing bytes remain unsupported.</remarks>
+/// <remarks>
+///     Requires version-zero pages, exact checksums, one serial, consecutive sequence numbers from zero,
+///     matching continuation flags, first-page-only BOS, a complete EOS and exact EOF. The identification packet is
+///     checked; comment and setup packets retain only their original minimum-length/type/signature checks. Audio
+///     packet bodies remain opaque. Chained or multiplexed streams and trailing bytes remain unsupported.
+/// </remarks>
 public static class OggVorbisContainerReader
 {
     private const int HeaderBytes = 27;
@@ -27,6 +30,7 @@ public static class OggVorbisContainerReader
         {
             return null;
         }
+
         Span<byte> packetPrefix = stackalloc byte[30];
         var state = new OggVorbisContainerState(packetPrefix);
         var offset = 0;
@@ -38,14 +42,17 @@ public static class OggVorbisContainerReader
             {
                 return null;
             }
+
             var pageSize = OggVorbisContainerState.PageSize(remaining);
             if (pageSize == 0 || pageSize > remaining.Length ||
                 !state.TryReadPage(remaining[..pageSize], cancellationToken))
             {
                 return null;
             }
+
             offset += pageSize;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return state.Complete(data.Length);
     }
@@ -61,12 +68,16 @@ public static class OggVorbisContainerReader
     /// <exception cref="InvalidDataException">The source returns an invalid read count.</exception>
     /// <exception cref="IOException">Original source I/O fails.</exception>
     /// <exception cref="OperationCanceledException">The original request is canceled.</exception>
-    /// <remarks>Never queries Length or Position and never seeks. Invalid content may stop early; successful
-    /// admission consumes through EOF. At most maximumBytes plus one actual byte is read to distinguish an exact
-    /// limit from overflow. The caller retains cursor restoration, serialization and source ownership.</remarks>
+    /// <remarks>
+    ///     Never queries Length or Position and never seeks. Invalid content may stop early; successful
+    ///     admission consumes through EOF. At most maximumBytes plus one actual byte is read to distinguish an exact
+    ///     limit from overflow. The caller retains cursor restoration, serialization and source ownership.
+    /// </remarks>
     public static OggVorbisContainerInfo? Read(Stream source, long maximumBytes = long.MaxValue,
         CancellationToken cancellationToken = default)
-        => Read(source, ReadOnlySpan<byte>.Empty, maximumBytes, cancellationToken);
+    {
+        return Read(source, ReadOnlySpan<byte>.Empty, maximumBytes, cancellationToken);
+    }
 
     /// <summary>Replays an already-read header prefix once, then inspects the same borrowed forward cursor.</summary>
     /// <param name="source">The readable cursor immediately after the supplied prefix, retained by its caller.</param>
@@ -80,10 +91,12 @@ public static class OggVorbisContainerReader
     /// <exception cref="InvalidDataException">The source returns an invalid read count.</exception>
     /// <exception cref="IOException">Original source I/O fails.</exception>
     /// <exception cref="OperationCanceledException">The original request is canceled.</exception>
-    /// <remarks>No encoded snapshot, replay stream or complete packet allocation is created. Storage is one
-    /// 65,307-byte page buffer plus thirty bytes of packet-prefix scratch and scalar state. Already-read bytes
-    /// count once toward the limit; remaining input reads require at most maximumBytes minus prefix length plus
-    /// one actual byte. No Length/Position query, seeking, restoration or source disposal is performed.</remarks>
+    /// <remarks>
+    ///     No encoded snapshot, replay stream or complete packet allocation is created. Storage is one
+    ///     65,307-byte page buffer plus thirty bytes of packet-prefix scratch and scalar state. Already-read bytes
+    ///     count once toward the limit; remaining input reads require at most maximumBytes minus prefix length plus
+    ///     one actual byte. No Length/Position query, seeking, restoration or source disposal is performed.
+    /// </remarks>
     public static OggVorbisContainerInfo? Read(Stream source, ReadOnlySpan<byte> alreadyReadPrefix,
         long maximumBytes = long.MaxValue, CancellationToken cancellationToken = default)
     {
@@ -93,15 +106,19 @@ public static class OggVorbisContainerReader
         {
             throw new ArgumentException("Ogg input must be readable.", nameof(source));
         }
+
         if (alreadyReadPrefix.Length > HeaderBytes)
         {
-            throw new ArgumentException("The supplied Ogg prefix must not exceed twenty-seven bytes.", nameof(alreadyReadPrefix));
+            throw new ArgumentException("The supplied Ogg prefix must not exceed twenty-seven bytes.",
+                nameof(alreadyReadPrefix));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (alreadyReadPrefix.Length > maximumBytes)
         {
             return null;
         }
+
         var page = new byte[MaximumPageBytes];
         alreadyReadPrefix.CopyTo(page);
         Span<byte> packetPrefix = stackalloc byte[30];
@@ -116,10 +133,12 @@ public static class OggVorbisContainerReader
             {
                 return state.Complete(total);
             }
+
             if (pageSize < 0 || !state.TryReadPage(page.AsSpan(0, pageSize), cancellationToken))
             {
                 return null;
             }
+
             if (state.Ended)
             {
                 return ReadChecked(source, page.AsSpan(0, 1), cancellationToken) == 0 ? state.Complete(total) : null;
@@ -142,6 +161,7 @@ public static class OggVorbisContainerReader
                 crc = (crc & 0x80000000) != 0 ? (crc << 1) ^ 0x04c11db7 : crc << 1;
             }
         }
+
         return crc;
     }
 
@@ -162,18 +182,23 @@ public static class OggVorbisContainerReader
         {
             return headerRead;
         }
+
         if (!state.HasSupportedHeader(page[..HeaderBytes]))
         {
             return -1;
         }
+
         var headerSize = HeaderBytes + page[26];
         if (!ReadRequired(source, page.Slice(HeaderBytes, page[26]), ref total, maximumBytes, cancellationToken))
         {
             return -1;
         }
+
         var pageSize = OggVorbisContainerState.PageSize(page[..headerSize]);
         return ReadRequired(source, page.Slice(headerSize, pageSize - headerSize), ref total,
-            maximumBytes, cancellationToken) ? pageSize : -1;
+            maximumBytes, cancellationToken)
+            ? pageSize
+            : -1;
     }
 
     /// <summary>Fills one fixed header while distinguishing clean EOF from truncation or an exceeded limit.</summary>
@@ -195,15 +220,18 @@ public static class OggVorbisContainerReader
             {
                 return filled == 0 && ReadChecked(source, header[..1], cancellationToken) == 0 ? 0 : -1;
             }
+
             var requested = (int)Math.Min(header.Length - filled, remaining);
             var read = ReadChecked(source, header.Slice(filled, requested), cancellationToken);
             if (read == 0)
             {
                 return filled == 0 ? 0 : -1;
             }
+
             filled += read;
             total += read;
         }
+
         return header.Length;
     }
 
@@ -222,6 +250,7 @@ public static class OggVorbisContainerReader
         {
             return false;
         }
+
         while (!destination.IsEmpty)
         {
             var read = ReadChecked(source, destination, cancellationToken);
@@ -229,9 +258,11 @@ public static class OggVorbisContainerReader
             {
                 return false;
             }
+
             total += read;
             destination = destination[read..];
         }
+
         return true;
     }
 
@@ -249,6 +280,7 @@ public static class OggVorbisContainerReader
         {
             throw new InvalidDataException("The Ogg source returned an invalid read count.");
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return read;
     }

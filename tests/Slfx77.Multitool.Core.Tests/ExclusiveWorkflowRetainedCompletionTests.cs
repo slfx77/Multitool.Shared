@@ -43,6 +43,7 @@ public sealed class ExclusiveWorkflowRetainedCompletionTests
             {
                 throw failure;
             }
+
             return Task.CompletedTask;
         }, task =>
         {
@@ -199,7 +200,10 @@ public sealed class ExclusiveWorkflowRetainedCompletionTests
         Assert.Empty(reports);
     }
 
-    /// <summary>A sole unhandled cancellation retains canceled task status and token without promising exception-object identity.</summary>
+    /// <summary>
+    ///     A sole unhandled cancellation retains canceled task status and token without promising exception-object
+    ///     identity.
+    /// </summary>
     /// <returns>Completion after caller cancellation and the later permanent retirement aggregate are observed.</returns>
     [Fact]
     public async Task UnhandledCancellationRetainsTokenAndCanceledCompletion()
@@ -216,7 +220,8 @@ public sealed class ExclusiveWorkflowRetainedCompletionTests
         Assert.True(pending.IsCanceled);
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
         var retired = await Assert.ThrowsAsync<AggregateException>(() => BeginDisposal(operation));
-        var cause = Assert.IsAssignableFrom<OperationCanceledException>(Assert.Single(retired.Flatten().InnerExceptions));
+        var cause =
+            Assert.IsAssignableFrom<OperationCanceledException>(Assert.Single(retired.Flatten().InnerExceptions));
         Assert.Equal(cancellation.Token, cause.CancellationToken);
         Assert.Empty(reports);
     }
@@ -249,9 +254,15 @@ public sealed class ExclusiveWorkflowRetainedCompletionTests
     /// <summary>Converts one fresh disposal ValueTask into its stable underlying task without double consumption.</summary>
     /// <param name="operation">The existing workflow owner whose permanent completion is being observed.</param>
     /// <returns>The task shared by that owner's repeated permanent-disposal calls.</returns>
-    private static Task BeginDisposal(ExclusiveWorkflowOperation operation) => operation.DisposeAsync().AsTask();
+    private static Task BeginDisposal(ExclusiveWorkflowOperation operation)
+    {
+        return operation.DisposeAsync().AsTask();
+    }
 
     /// <summary>Creates an independently controlled action boundary with asynchronous continuations.</summary>
     /// <returns>A gate which cannot execute workflow continuations inside its result setter.</returns>
-    private static TaskCompletionSource NewGate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource NewGate()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 }

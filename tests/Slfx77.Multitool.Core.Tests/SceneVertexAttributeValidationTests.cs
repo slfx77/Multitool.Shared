@@ -64,7 +64,7 @@ public sealed class SceneVertexAttributeValidationTests
     {
         var channel = field == "primary-color"
             ? new SceneAttributeStream("authored color", "source.color", SceneAttributeDomain.Vertex,
-                SceneAttributeComponentType.UInt8, 3, 3, new byte[9], normalized: true)
+                SceneAttributeComponentType.UInt8, 3, 3, new byte[9], true)
             : new SceneAttributeStream("flag", "source.flag", SceneAttributeDomain.Vertex,
                 SceneAttributeComponentType.UInt8, 1, 3, new byte[3]);
         var primitive = new ScenePrimitive("triangle", Vertices(), [0, 1, 2])
@@ -74,7 +74,8 @@ public sealed class SceneVertexAttributeValidationTests
             PointIndices = field == "points" ? new ScenePointIndices(3, [0, 1, 2]) : null,
             Purpose = field == "purpose" ? ScenePrimitivePurpose.Collision : ScenePrimitivePurpose.Render,
             NormalProvenance = field == "normal-provenance"
-                ? new SceneNormalProvenance(SceneNormalProvenanceKind.Authored) : null,
+                ? new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
+                : null,
             PrimaryColorAttributeIndex = field == "primary-color" ? 0 : null
         };
         var document = Document(primitive);
@@ -127,24 +128,35 @@ public sealed class SceneVertexAttributeValidationTests
     /// <param name="token">The original cancellation token.</param>
     private static void Validate(ModelDocument document, bool pose, CancellationToken token)
     {
-        if (pose) SceneValidation.ValidatePoseWithVertexAttributes(document, token);
-        else SceneValidation.ValidateWithVertexAttributes(document, token);
+        if (pose)
+        {
+            SceneValidation.ValidatePoseWithVertexAttributes(document, token);
+        }
+        else
+        {
+            SceneValidation.ValidateWithVertexAttributes(document, token);
+        }
     }
 
     /// <summary>Creates three finite vertices without inferring a source channel's interpretation.</summary>
     /// <returns>A valid triangle with unchanged normalized-field defaults.</returns>
-    private static SceneVertex[] Vertices() =>
-    [
-        new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-        new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-        new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
-    ];
+    private static SceneVertex[] Vertices()
+    {
+        return
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
+    }
 
     /// <summary>Places one primitive in a complete document with no material, skin or coordinate conversions.</summary>
     /// <param name="primitive">The exact source primitive retained by the fixture.</param>
     /// <returns>A complete immutable model suitable for either validation profile.</returns>
-    private static ModelDocument Document(ScenePrimitive primitive) =>
-        new("fixture", "vertex attributes", [new SceneDefinition("scene", [0])],
+    private static ModelDocument Document(ScenePrimitive primitive)
+    {
+        return new ModelDocument("fixture", "vertex attributes", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [primitive])], [], [], []);
+    }
 }

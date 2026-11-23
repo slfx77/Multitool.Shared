@@ -42,7 +42,11 @@ public static class SceneSourceTangentBounds
             var changed = false;
             for (var component = 0; component < width; component++)
             {
-                if ((component & 255) == 0) token.ThrowIfCancellationRequested();
+                if ((component & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var first = (key * (hermite ? 3 : 1) + (hermite ? 1 : 0)) * width + component;
                 var second = first + (hermite ? 3 : 1) * width;
                 var outgoing = hermite
@@ -55,11 +59,19 @@ public static class SceneSourceTangentBounds
                         values, width, parameters!, endpoints, key + 1, component, token).Incoming;
                 var delta = Math.Max(TangentError(outgoing, times[key], times[key + 1]),
                     TangentError(incoming, times[key], times[key + 1]));
-                if (!double.IsFinite(delta)) return false;
+                if (!double.IsFinite(delta))
+                {
+                    return false;
+                }
+
                 var error = delta > 0 ? (Interval.Exact(delta) / Interval.Exact(3)).High : 0;
                 componentError = Math.Max(componentError, error);
                 changed |= error > 0;
-                if (!rotation) continue;
+                if (!rotation)
+                {
+                    continue;
+                }
+
                 errorSquared += Interval.Exact(error).Square();
                 var start = Interval.Exact(values[first]);
                 var stop = Interval.Exact(values[second]);
@@ -71,11 +83,19 @@ public static class SceneSourceTangentBounds
                 normSquared += Interval.Exact(lowerMagnitude).Square();
             }
 
-            if (!rotation || !changed) continue;
+            if (!rotation || !changed)
+            {
+                continue;
+            }
+
             var rawError = errorSquared.Sqrt().High;
             var sourceNorm = normSquared.Sqrt().Low;
             var pathNorm = Interval.Exact(sourceNorm) - Interval.Exact(rawError);
-            if (!(pathNorm.Low > 0)) return false;
+            if (!(pathNorm.Low > 0))
+            {
+                return false;
+            }
+
             // Along x + s(y-x), norm >= |x|-|y-x|. Its normalized quaternion angle travels
             // at most twice |y-x| divided by this lower norm; the factor two converts to rotation angle.
             var degrees = Interval.Exact(2) * Interval.Exact(rawError) / pathNorm * Interval.Exact(180) /
@@ -97,11 +117,22 @@ public static class SceneSourceTangentBounds
         var duration = (double)stop - start;
         var derivative = (float)(tangent / duration);
 #pragma warning disable S1244 // Exact zeros detect unchanged tangents and forbidden nonzero underflow.
-        if (!float.IsFinite(derivative) || (tangent != 0 && derivative == 0)) return double.PositiveInfinity;
-        if (tangent == 0) return 0;
+        if (!float.IsFinite(derivative) || (tangent != 0 && derivative == 0))
+        {
+            return double.PositiveInfinity;
+        }
+
+        if (tangent == 0)
+        {
+            return 0;
+        }
+
         var virtualStart = duration - stop;
         var residual = stop - (duration - virtualStart) + (-start - virtualStart);
-        if (residual == 0 && Math.FusedMultiplyAdd(derivative, duration, -tangent) == 0) return 0;
+        if (residual == 0 && Math.FusedMultiplyAdd(derivative, duration, -tangent) == 0)
+        {
+            return 0;
+        }
 #pragma warning restore S1244
         return (Interval.Exact(derivative) * (Interval.Exact(stop) - Interval.Exact(start)) -
                 Interval.Exact(tangent)).Magnitude();

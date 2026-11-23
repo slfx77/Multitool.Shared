@@ -91,8 +91,11 @@ public sealed class SceneTextureTransformTests
         Assert.Equal(2, graph.LogicalTextures.Count);
         Assert.NotSame(graph.LogicalTextureSamplers[0], graph.LogicalTextureSamplers[1]);
         for (var index = 0; index < Channels.Length; index++)
+        {
             Assert.Same(graph.LogicalTextureSamplers[index % 2],
                 graph.LogicalMaterials[0].FindChannel(Channels[index])!.Value.TextureSampler);
+        }
+
         Assert.Equal(Bindings(source.Materials[0]), Bindings(Import(bytes).Materials[0]));
     }
 
@@ -267,9 +270,16 @@ public sealed class SceneTextureTransformTests
     private static void Declare(JsonObject root)
     {
         var used = root["extensionsUsed"]?.AsArray() ?? new JsonArray();
-        if (used.Parent is null) root["extensionsUsed"] = used;
+        if (used.Parent is null)
+        {
+            root["extensionsUsed"] = used;
+        }
+
         if (!used.Any(value => value!.GetValue<string>() == Extension))
+        {
             used.Add((JsonNode)JsonValue.Create(Extension)!);
+        }
+
         root["extensionsRequired"] = new JsonArray(Extension);
     }
 

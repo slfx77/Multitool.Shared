@@ -29,9 +29,16 @@ public sealed class ResponsiveCommandPanel : Panel
         foreach (var child in Children)
         {
             child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            if (child.Visibility == Visibility.Collapsed) continue;
+            if (child.Visibility == Visibility.Collapsed)
+            {
+                continue;
+            }
+
             if (child.DesiredSize.Width > width)
+            {
                 child.Measure(new Size(width, double.PositiveInfinity));
+            }
+
             var desired = child.DesiredSize;
             if (hasRow && rowWidth + Gap + desired.Width > width)
             {
@@ -76,7 +83,11 @@ public sealed class ResponsiveCommandPanel : Panel
                 hasRow = false;
             }
 
-            if (hasRow) left += Gap;
+            if (hasRow)
+            {
+                left += Gap;
+            }
+
             child.Arrange(new Rect(left, top, desired.Width, desired.Height));
             left += desired.Width;
             rowHeight = Math.Max(rowHeight, desired.Height);

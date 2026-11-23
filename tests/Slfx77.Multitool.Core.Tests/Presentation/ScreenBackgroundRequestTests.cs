@@ -68,7 +68,8 @@ public sealed class ScreenBackgroundRequestTests
     [InlineData(12d, -1L)]
     public void InvalidClocksAreRefused(double rate, long first)
     {
-        Assert.Throws<ArgumentException>(() => ScreenBackgroundClock.Validate(new ScreenBackgroundTestSource(rate, first)));
+        Assert.Throws<ArgumentException>(() =>
+            ScreenBackgroundClock.Validate(new ScreenBackgroundTestSource(rate, first)));
     }
 
     /// <summary>The tick interval is one over the rate; a source that does not advance with time has none.</summary>
@@ -76,7 +77,8 @@ public sealed class ScreenBackgroundRequestTests
     public void IntervalIsOneOverTheRate()
     {
         Assert.Equal(TimeSpan.FromSeconds(1 / 12d), ScreenBackgroundClock.Interval(new ScreenBackgroundTestSource(12)));
-        Assert.Equal(TimeSpan.FromMilliseconds(1), ScreenBackgroundClock.Interval(new ScreenBackgroundTestSource(1000)));
+        Assert.Equal(TimeSpan.FromMilliseconds(1),
+            ScreenBackgroundClock.Interval(new ScreenBackgroundTestSource(1000)));
         Assert.Throws<ArgumentException>(() => ScreenBackgroundClock.Interval(new ScreenBackgroundTestSource()));
         Assert.Throws<ArgumentNullException>(() => ScreenBackgroundClock.Validate(null!));
     }

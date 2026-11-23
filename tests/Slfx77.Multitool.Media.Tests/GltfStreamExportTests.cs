@@ -16,8 +16,14 @@ public sealed class GltfStreamExportTests : IDisposable
                    Path.DirectorySeparatorChar;
         var directory = Path.GetFullPath(_directory);
         if (!directory.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+        {
             throw new InvalidOperationException("Fixture escaped its owned temporary root.");
-        if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+
+        if (Directory.Exists(directory))
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Existing GLB bytes publish exactly from a nonzero cursor, with replacement permitted only explicitly.</summary>
@@ -108,10 +114,23 @@ public sealed class GltfStreamExportTests : IDisposable
         var expectedLength = failure == "short" ? 5 : failure == "excess" ? 3 : 4;
         var execution =
             GltfExporter.SaveEncodedAsync(source, expectedLength, _directory, "kept", true, cancellation.Token);
-        if (failure == "short") await Assert.ThrowsAsync<EndOfStreamException>(() => execution);
-        else if (failure == "excess") await Assert.ThrowsAsync<InvalidDataException>(() => execution);
-        else if (failure == "read") Assert.Same(readFailure, await Assert.ThrowsAsync<IOException>(() => execution));
-        else await Assert.ThrowsAnyAsync<OperationCanceledException>(() => execution);
+        if (failure == "short")
+        {
+            await Assert.ThrowsAsync<EndOfStreamException>(() => execution);
+        }
+        else if (failure == "excess")
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => execution);
+        }
+        else if (failure == "read")
+        {
+            Assert.Same(readFailure, await Assert.ThrowsAsync<IOException>(() => execution));
+        }
+        else
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => execution);
+        }
+
         Assert.Equal(new byte[] { 17, 29 },
             await File.ReadAllBytesAsync(output, TestContext.Current.CancellationToken));
         Assert.Single(Directory.GetFiles(_directory));
@@ -132,7 +151,11 @@ public sealed class GltfStreamExportTests : IDisposable
     public async Task InvalidArgumentsDoNotCreateOutput(string invalid)
     {
         using var source = new FingerprintSourceTestStream();
-        if (invalid == "unreadable") source.Dispose();
+        if (invalid == "unreadable")
+        {
+            source.Dispose();
+        }
+
         var directory = invalid == "directory" ? " " : _directory;
         var stem = invalid is "length" or "unreadable" or "directory" ? "model" : invalid;
         await Assert.ThrowsAnyAsync<ArgumentException>(() => GltfExporter.SaveEncodedAsync(source,

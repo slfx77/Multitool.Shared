@@ -22,7 +22,10 @@ internal static class BitmapHelper
     public static WriteableBitmap CreateFromBgra(int width, int height, byte[] pixels)
     {
         if (pixels.Length != checked(width * height * 4))
+        {
             throw new ArgumentException("The fitted pixel buffer has an unexpected length.", nameof(pixels));
+        }
+
         return new WriteableBitmap(width, height);
     }
 }

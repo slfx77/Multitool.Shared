@@ -23,29 +23,37 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
 
     private readonly object _gate = new();
     private readonly object _retirementGate = new();
-    private RetiredResourceDisposal? _retirement;
     private bool _captureReady;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "CreateRetirement registers the graphics device at stage 4 after surfaces and native sources; Dispose retains the staged owner and fields until every release succeeds.")]
     private CanvasDevice? _device;
+
     private bool _disposed;
     private bool _frameAvailable;
     private int _height;
     private MediaPlaybackItem? _item;
     private MediaFileMetadata? _metadata;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "CreateRetirement registers the player at stage 2 after handler removal and source detachment; Dispose retains the staged owner and fields on failure.")]
     private MediaPlayer? _player;
+
+    private RetiredResourceDisposal? _retirement;
     private bool _seeking;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "CreateRetirement registers the media source at stage 3 after player retirement; Dispose retains the staged owner and fields on failure.")]
     private MediaSource? _source;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "CreateRetirement registers the frame surface at stage 3 before graphics-device retirement; Dispose retains the staged owner and fields on failure.")]
     private CanvasRenderTarget? _surface;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "CreateRetirement registers track observers at stage 0 before player and source retirement; Dispose retains the staged owner and fields on failure.")]
     private NativeMediaTrackSupport? _trackSupport;
+
     private int _width;
 
     /// <summary>Creates only managed ownership state; native initialization follows inside the caller's disposal scope.</summary>
@@ -57,6 +65,14 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
 
     /// <summary>Whether retirement or an already committed result prohibits further native work.</summary>
     private bool Inactive => _disposed || _completion.Task.IsCompleted;
+
+    /// <summary>Retries the same synchronous native close steps through existing ordered media ownership.</summary>
+    /// <returns>Completion only after every still-owned native prerequisite has retired.</returns>
+    ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
+    }
 
     /// <summary>Drains the active event/copy gate, rejects late callbacks and closes every native source and graphics owner.</summary>
     /// <remarks>
@@ -70,11 +86,15 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
         {
             SealCallbacks();
             _retirement ??= CreateRetirement();
-            try { _retirement.Dispose(); }
+            try
+            {
+                _retirement.Dispose();
+            }
             catch (AggregateException failure) when (failure.InnerExceptions.Count == 1)
             {
                 ExceptionDispatchInfo.Throw(failure.InnerExceptions[0]);
             }
+
             _item = null;
             _trackSupport = null;
             _source = null;
@@ -82,14 +102,6 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
             _surface = null;
             _device = null;
         }
-    }
-
-    /// <summary>Retries the same synchronous native close steps through existing ordered media ownership.</summary>
-    /// <returns>Completion only after every still-owned native prerequisite has retired.</returns>
-    ValueTask IAsyncDisposable.DisposeAsync()
-    {
-        Dispose();
-        return ValueTask.CompletedTask;
     }
 
     /// <summary>Drains the callback/copy gate and rejects late native work without releasing any prerequisite.</summary>
@@ -118,6 +130,7 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
             retired.Add(() => player.Source = null, "Native media source detachment", 1);
             retired.Add(player, "Native media player", 2);
         }
+
         retired.Add(_source, "Native media source", 3);
         retired.Add(_surface, "Native media frame surface", 3);
         retired.Add(_device, "Native media graphics device", 4);
@@ -144,6 +157,7 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
         {
             throw new ArgumentException("Native media probing requires an absolute local file path.", nameof(path));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(Deadline);
@@ -167,7 +181,10 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
                     error.Data[WindowsFirstMediaInput.CleanupFailureDataKey] as Exception);
             }
         }
-        catch (Exception error) { failure = error; }
+        catch (Exception error)
+        {
+            failure = error;
+        }
 
         operation.SealCallbacks();
         if (failure is not null && WindowsFirstMediaInput.HasPendingRetirement(failure))
@@ -177,17 +194,22 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
         }
         else
         {
-            try { operation.Dispose(); }
+            try
+            {
+                operation.Dispose();
+            }
             catch (Exception cleanup)
             {
                 failure ??= cleanup;
                 WindowsFirstMediaInput.RetainAfterFailure(MediaInputLease.Own(operation), failure, cleanup);
             }
         }
+
         if (failure is not null)
         {
             ExceptionDispatchInfo.Throw(failure);
         }
+
         return result ?? throw new InvalidOperationException("The native operation returned no result.");
     }
 
@@ -220,7 +242,11 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (Inactive) return;
+            if (Inactive)
+            {
+                return;
+            }
+
             try
             {
                 _cancellationToken.ThrowIfCancellationRequested();
@@ -231,9 +257,16 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
                 var audioCount = checked(_item!.AudioTracks.Count);
                 var videoCount = checked(_item.VideoTracks.Count);
                 var duration = _source!.Duration;
-                if (duration is null && session.NaturalDuration > TimeSpan.Zero) duration = session.NaturalDuration;
+                if (duration is null && session.NaturalDuration > TimeSpan.Zero)
+                {
+                    duration = session.NaturalDuration;
+                }
+
                 if (duration < TimeSpan.Zero || audioCount + (long)videoCount == 0)
+                {
                     throw new InvalidDataException("Windows resolved no playable tracks or an invalid media duration.");
+                }
+
                 var hasDimensions = videoCount > 0 && width > 0 && height > 0;
                 _metadata = new MediaFileMetadata(duration, audioCount, videoCount,
                     hasDimensions ? width : null, hasDimensions ? height : null);
@@ -274,8 +307,11 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     private void PrepareSurface(int width, int height, int maximum)
     {
         if (width <= 0 || height <= 0 || (long)width * height > VideoPoster.MaximumSourcePixels)
+        {
             throw new InvalidDataException(
                 "Native video dimensions are unavailable or exceed the shared poster source-pixel limit.");
+        }
+
         var scale = Math.Min(1d, maximum / (double)Math.Max(width, height));
         _width = Math.Max(1, (int)Math.Floor(width * scale));
         _height = Math.Max(1, (int)Math.Floor(height * scale));
@@ -292,7 +328,11 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (Inactive || !_seeking) return;
+            if (Inactive || !_seeking)
+            {
+                return;
+            }
+
             _seeking = false;
             _captureReady = true;
         }
@@ -303,9 +343,17 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (Inactive) return;
+            if (Inactive)
+            {
+                return;
+            }
+
             _frameAvailable = true;
-            if (!_captureReady || _seeking) return;
+            if (!_captureReady || _seeking)
+            {
+                return;
+            }
+
             try
             {
                 CopyFrame(sender);
@@ -325,10 +373,17 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
         _cancellationToken.ThrowIfCancellationRequested();
         var pixels = _surface!.GetPixelBytes();
         if (pixels.Length != checked(_width * _height * 4))
+        {
             throw new InvalidDataException("The native poster surface returned an inconsistent pixel buffer.");
+        }
+
         for (var offset = 0; offset < pixels.Length; offset += 4)
         {
-            if ((offset & 16383) == 0) _cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 16383) == 0)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+            }
+
             (pixels[offset], pixels[offset + 2]) = (pixels[offset + 2], pixels[offset]);
             pixels[offset + 3] = byte.MaxValue;
         }
@@ -342,9 +397,19 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (Inactive) return;
-            if (_metadata is null) Fail(new InvalidDataException("Windows ended media before resolving its metadata."));
-            else Complete(null);
+            if (Inactive)
+            {
+                return;
+            }
+
+            if (_metadata is null)
+            {
+                Fail(new InvalidDataException("Windows ended media before resolving its metadata."));
+            }
+            else
+            {
+                Complete(null);
+            }
         }
     }
 
@@ -353,7 +418,11 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (Inactive) return;
+            if (Inactive)
+            {
+                return;
+            }
+
             var message = $"Windows media decoding failed ({args.Error}): {args.ErrorMessage}";
             Fail((Exception?)NativeMediaUnsupportedException.TryCreate((int)args.Error, args.ExtendedErrorCode, message)
                  ?? new InvalidDataException(message, args.ExtendedErrorCode));
@@ -365,7 +434,11 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (Inactive) return;
+            if (Inactive)
+            {
+                return;
+            }
+
             Fail(error);
         }
     }

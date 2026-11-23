@@ -23,7 +23,10 @@ internal static class ModelGltfPropertyMetadata
             var amount = 512 + ModelGltfCurveMetadata.Reservation(curve) +
                          (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
             if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
+            {
                 throw new NotSupportedException("The GLB property metadata exceeds the four MiB carrier budget.");
+            }
+
             bytes += amount;
             ModelGltfAnimationMetadata.RequireUnicodeText(track.SourcePolicy?.Evidence, token);
         }
@@ -55,13 +58,20 @@ internal static class ModelGltfPropertyMetadata
                 ["sourceIndex"] = track.Target.Index, ["sourceLayer"] = track.Target.LayerIndex
             };
             ModelGltfCurveMetadata.Append(row, curve, token);
-            if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            if (track.Clock is { } clock)
+            {
+                row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            }
+
             if (track.SourcePolicy is { } policy)
+            {
                 row["sourcePolicy"] = new JsonObject
                 {
                     ["priority"] = policy.Priority, ["provenance"] = policy.Provenance.ToString(),
                     ["evidence"] = policy.Evidence
                 };
+            }
+
             result.Add(row);
         }
 

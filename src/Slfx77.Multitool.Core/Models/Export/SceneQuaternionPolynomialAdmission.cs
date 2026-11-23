@@ -87,24 +87,43 @@ public static class SceneQuaternionPolynomialAdmission
         ArgumentNullException.ThrowIfNull(times);
         ArgumentNullException.ThrowIfNull(values);
         if (interpolation is not (SceneInterpolation.CubicSpline or SceneInterpolation.Hermite))
+        {
             throw new ArgumentOutOfRangeException(nameof(interpolation));
+        }
+
         if (times.Count == 0)
+        {
             throw new ArgumentException("Quaternion component admission requires at least one key.", nameof(times));
+        }
+
         if (times.Count > MaximumKeys)
+        {
             throw new NotSupportedException("Quaternion component admission exceeds its source-key bound.");
+        }
+
         const int stride = 12;
         if ((long)times.Count * stride != values.Count)
+        {
             throw new ArgumentException("Quaternion keys require complete raw XYZW tangent triples.", nameof(values));
+        }
+
         for (var key = 0; key < times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
             if (!float.IsFinite(times[key]) || (key > 0 && times[key] <= times[key - 1]))
+            {
                 throw new ArgumentException("Quaternion source times must be finite and strictly increasing.",
                     nameof(times));
+            }
+
             for (var field = 0; field < stride; field++)
+            {
                 if (!float.IsFinite(values[key * stride + field]))
+                {
                     throw new ArgumentException("Every raw quaternion value and tangent must be finite.",
                         nameof(values));
+                }
+            }
         }
 
         token.ThrowIfCancellationRequested();
@@ -114,7 +133,11 @@ public static class SceneQuaternionPolynomialAdmission
     private static double ConversionError(IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation, CancellationToken token)
     {
-        if (times.Count == 1 || interpolation == SceneInterpolation.CubicSpline) return 0;
+        if (times.Count == 1 || interpolation == SceneInterpolation.CubicSpline)
+        {
+            return 0;
+        }
+
         Span<Bounds> outgoing = stackalloc Bounds[4];
         Span<Bounds> incoming = stackalloc Bounds[4];
         var error = 0d;
@@ -136,7 +159,10 @@ public static class SceneQuaternionPolynomialAdmission
 
             // All-zero tangents lower exactly to zero, even though an outward generic norm intentionally
             // rounds zero products upward. Preserve this proven exact conversion without a spurious E.
-            if (nonzero) error = Math.Max(error, Math.Max(UpperNorm(outgoing), UpperNorm(incoming)));
+            if (nonzero)
+            {
+                error = Math.Max(error, Math.Max(UpperNorm(outgoing), UpperNorm(incoming)));
+            }
         }
 
         return error;
@@ -146,7 +172,11 @@ public static class SceneQuaternionPolynomialAdmission
     private static Bounds DerivativeError(float tangent, double roundedDuration, Bounds duration)
     {
         var derivative = SceneSourceCurveConversion.Derivative(tangent, roundedDuration);
-        if (tangent == 0) return Bounds.Exact(0);
+        if (tangent == 0)
+        {
+            return Bounds.Exact(0);
+        }
+
         var reconstructed = Bounds.Multiply(Bounds.Exact(derivative), duration);
         return Bounds.Divide(Bounds.Subtract(reconstructed, Bounds.Exact(tangent)), 3);
     }
@@ -160,7 +190,10 @@ public static class SceneQuaternionPolynomialAdmission
         {
             for (var point = 0; point < 4; point++)
             for (var component = 0; component < 4; component++)
+            {
                 controls[point * 4 + component] = Bounds.Exact(values[firstOffset + component]);
+            }
+
             return;
         }
 

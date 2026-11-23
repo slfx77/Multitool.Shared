@@ -221,7 +221,11 @@ public sealed class RgbaDdsMipChainTests
         }
 
         ReadOnlySpan<byte> top = [241, 13, 37, 127];
-        for (var index = 0; index < 4; index++) top.CopyTo(bytes.AsSpan(offset + index * 4));
+        for (var index = 0; index < 4; index++)
+        {
+            top.CopyTo(bytes.AsSpan(offset + index * 4));
+        }
+
         ReadOnlySpan<byte> lower = [7, 211, 83, 61];
         lower.CopyTo(bytes.AsSpan(offset + 16));
         return bytes;
@@ -241,6 +245,9 @@ public sealed class RgbaDdsMipChainTests
         Assert.Equal(height, image.Height);
         var actual = new byte[width * height * 4];
         image.CopyPixelDataTo(actual);
-        for (var index = 0; index < width * height; index++) Assert.Equal(rgba, actual.AsSpan(index * 4, 4).ToArray());
+        for (var index = 0; index < width * height; index++)
+        {
+            Assert.Equal(rgba, actual.AsSpan(index * 4, 4).ToArray());
+        }
     }
 }

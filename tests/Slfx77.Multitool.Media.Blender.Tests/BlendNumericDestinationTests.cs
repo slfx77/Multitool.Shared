@@ -38,6 +38,7 @@ public sealed class BlendNumericDestinationTests
             values[lane] = -100000 * (lane + 1);
             values[components + lane] = 200000 * (lane + 1);
         }
+
         var result = BlendNumericDestinationCertificate.Prepare(UnitTimes, values, components,
             SceneInterpolation.Linear, null, token);
         var window = result.Enclose(.25f, .75f, token);
@@ -60,6 +61,7 @@ public sealed class BlendNumericDestinationTests
                 Contains(window[lane], quotientFirst);
             }
         }
+
         Assert.Equal(values, result.Values); // No quaternion normalization or matrix-border projection.
     }
 
@@ -95,28 +97,38 @@ public sealed class BlendNumericDestinationTests
         Contains(Assert.Single(dense), 20);
     }
 
-    /// <summary>Instants follow the measured native fuzzy search: certain matches return stored keys and misses interpolate at the frame.</summary>
-    /// <remarks>Expected values were evaluated by Blender 5.1.1 FCurve.evaluate at frames 32-2^-19 and 31.999889373779297
-    /// on LINEAR keys (0, 0), (32, 10), (64, -20).</remarks>
+    /// <summary>
+    ///     Instants follow the measured native fuzzy search: certain matches return stored keys and misses interpolate at
+    ///     the frame.
+    /// </summary>
+    /// <remarks>
+    ///     Expected values were evaluated by Blender 5.1.1 FCurve.evaluate at frames 32-2^-19 and 31.999889373779297
+    ///     on LINEAR keys (0, 0), (32, 10), (64, -20).
+    /// </remarks>
     [Fact]
     public void InstantWindowsFollowTheNativeFuzzyKeySearch()
     {
         var token = TestContext.Current.CancellationToken;
-        var result = BlendNumericDestinationCertificate.Prepare(StepTimes, ProbeValues, 1, SceneInterpolation.Linear, null, token);
+        var result =
+            BlendNumericDestinationCertificate.Prepare(StepTimes, ProbeValues, 1, SceneInterpolation.Linear, null,
+                token);
         var matched = Assert.Single(result.Enclose(MathF.BitDecrement(1), MathF.BitDecrement(1), token));
         Assert.Equal(10, matched.Low);
         Assert.Equal(10, matched.High);
         var missed = Assert.Single(result.Enclose(31.999889373779297f / 32, 31.999889373779297f / 32, token));
         Contains(missed, 9.99996566772461);
-        Assert.True(missed.High < 10, $"A missed key must not admit the stored value: [{missed.Low:R}, {missed.High:R}].");
+        Assert.True(missed.High < 10,
+            $"A missed key must not admit the stored value: [{missed.Low:R}, {missed.High:R}].");
         var between = Assert.Single(result.Enclose(.5f, .5f, token));
         Contains(between, 5);
-        Assert.True(between.High - between.Low < .0001, $"Frame rounding alone must not widen [{between.Low:R}, {between.High:R}].");
+        Assert.True(between.High - between.Low < .0001,
+            $"Frame rounding alone must not widen [{between.Low:R}, {between.High:R}].");
         var general = Assert.Single(result.Enclose(.5f, MathF.BitIncrement(.5f), token));
         Assert.True(general.High - general.Low > between.High - between.Low);
-        Assert.True(BlendNumericDestinationCertificate.CertainKeySearchSeconds < result.MaximumPlaybackTimeErrorSeconds);
+        Assert.True(BlendNumericDestinationCertificate.CertainKeySearchSeconds <
+                    result.MaximumPlaybackTimeErrorSeconds);
         Assert.True(BlendNumericDestinationCertificate.FrameTimeError(result.PlaybackDurationSeconds) <
-            BlendNumericDestinationCertificate.CertainKeySearchSeconds);
+                    BlendNumericDestinationCertificate.CertainKeySearchSeconds);
     }
 
     /// <summary>Cubic loss describes the supplied curve separately; the returned runtime window encloses emitted chords.</summary>
@@ -173,8 +185,11 @@ public sealed class BlendNumericDestinationTests
             values[key * 16] = values[key * 16 + 5] = values[key * 16 + 10] = values[key * 16 + 15] = 1;
             values[key * 16 + 12] = key * 10;
         }
-        var numeric = BlendNumericDestinationCertificate.Prepare(UnitTimes, values, 16, SceneInterpolation.Linear, null, token);
-        var matrix = BlendMatrixDestinationCertificate.Prepare(UnitTimes, values, SceneInterpolation.Linear, null, token);
+
+        var numeric =
+            BlendNumericDestinationCertificate.Prepare(UnitTimes, values, 16, SceneInterpolation.Linear, null, token);
+        var matrix =
+            BlendMatrixDestinationCertificate.Prepare(UnitTimes, values, SceneInterpolation.Linear, null, token);
         var numericWindow = numeric.Enclose(.25f, .75f, token);
         var matrixWindow = matrix.Enclose(.25f, .75f, token);
         Assert.Equal(numeric.NativeErrors, matrix.NativeErrors);
@@ -190,11 +205,13 @@ public sealed class BlendNumericDestinationTests
                 Assert.Equal(lane == 15 ? 1 : 0, matrixWindow.Components[lane].High);
                 continue;
             }
+
             Assert.Equal(numeric.RuntimeEnvelope[lane].Low, matrix.RuntimeLocalEnvelope.Components[lane].Low);
             Assert.Equal(numeric.RuntimeEnvelope[lane].High, matrix.RuntimeLocalEnvelope.Components[lane].High);
             Assert.Equal(numericWindow[lane].Low, matrixWindow.Components[lane].Low);
             Assert.Equal(numericWindow[lane].High, matrixWindow.Components[lane].High);
         }
+
         var cubic = new float[96];
         Array.Copy(values, 0, cubic, 16, 16);
         Array.Copy(values, 16, cubic, 64, 16);
@@ -215,8 +232,11 @@ public sealed class BlendNumericDestinationTests
     {
         var token = TestContext.Current.CancellationToken;
         foreach (var components in InvalidWidths)
+        {
             Assert.Throws<NotSupportedException>(() => BlendNumericDestinationCertificate.Prepare(UnitTimes,
                 ScalarValues, components, SceneInterpolation.Linear, null, token));
+        }
+
         Assert.Throws<NotSupportedException>(() => BlendNumericDestinationCertificate.Prepare(UnitTimes,
             ScalarValues, 3, SceneInterpolation.Linear, null, token));
         Assert.Throws<NotSupportedException>(() => BlendNumericDestinationCertificate.Prepare(RepeatedTimes,
@@ -238,5 +258,8 @@ public sealed class BlendNumericDestinationTests
     }
 
     /// <summary>Checks one independently obtained value against both inclusive interval endpoints.</summary>
-    private static void Contains(SceneClockInterval interval, double value) => Assert.InRange(value, interval.Low, interval.High);
+    private static void Contains(SceneClockInterval interval, double value)
+    {
+        Assert.InRange(value, interval.Low, interval.High);
+    }
 }

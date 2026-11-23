@@ -45,12 +45,14 @@ public sealed class SceneGranny2SkinTaylorTests
             AssertReference(singleton[2], Reciprocal * (55 + 5 * time), 5 * Reciprocal, 0);
             AssertRuntime(singleton, actual);
         }
+
         Assert.Equal(original, palette);
         Assert.Equal(Node.Constant(104), result[3]);
     }
 
     /// <summary>The exact reference uses the stored native reciprocal while its error contains the actual byte product.</summary>
-    /// <param name="weight">The unchanged original byte.</param><param name="expectedBits">Independent native rounded product bits.</param>
+    /// <param name="weight">The unchanged original byte.</param>
+    /// <param name="expectedBits">Independent native rounded product bits.</param>
     [Theory]
     [InlineData(3, 0x3c40c0c2)]
     [InlineData(7, 0x3ce0e0e2)]
@@ -65,7 +67,8 @@ public sealed class SceneGranny2SkinTaylorTests
     }
 
     /// <summary>Each stored adjacent pair contributes its own loss before the native second-pair-plus-first-pair reduction.</summary>
-    /// <param name="last">The last original matrix translation.</param><param name="expected">The independent rounded native result.</param>
+    /// <param name="last">The last original matrix translation.</param>
+    /// <param name="expected">The independent rounded native result.</param>
     [Theory]
     [InlineData(-1f, 0f)]
     [InlineData(1f, 1f)]
@@ -82,7 +85,10 @@ public sealed class SceneGranny2SkinTaylorTests
         AssertRuntime(result, new Vector3(expected, 0, 0));
     }
 
-    /// <summary>Translation enters before the ordered products, and the lost unit remains error rather than a derivative change.</summary>
+    /// <summary>
+    ///     Translation enters before the ordered products, and the lost unit remains error rather than a derivative
+    ///     change.
+    /// </summary>
     [Fact]
     public void TranslationFirstStoreLossIsCarriedSeparately()
     {
@@ -123,7 +129,8 @@ public sealed class SceneGranny2SkinTaylorTests
         foreach (var translation in new[] { .375f, .625f })
         {
             Matrix4x4[] actualPalette = [Matrix4x4.CreateTranslation(translation, 0, 0)];
-            AssertRuntime(result, SceneGranny2SkinMath.TransformPosition(Vector3.Zero, SameJoint, weights, actualPalette, token));
+            AssertRuntime(result,
+                SceneGranny2SkinMath.TransformPosition(Vector3.Zero, SameJoint, weights, actualPalette, token));
         }
     }
 
@@ -134,8 +141,13 @@ public sealed class SceneGranny2SkinTaylorTests
         byte[] weights = [0, 0, 0, 0];
         var result = new Node[3];
         SceneGranny2SkinTaylor.TransformPosition(Vector3.One, SameJoint, weights,
-            MovingPalette(Node.Parameter(Bound.FromBounds(.125, .875), 0)), result, TestContext.Current.CancellationToken);
-        foreach (var lane in result) AssertReference(lane, 0, 0, 0);
+            MovingPalette(Node.Parameter(Bound.FromBounds(.125, .875), 0)), result,
+            TestContext.Current.CancellationToken);
+        foreach (var lane in result)
+        {
+            AssertReference(lane, 0, 0, 0);
+        }
+
         AssertRuntime(result, Vector3.Zero);
     }
 
@@ -194,15 +206,20 @@ public sealed class SceneGranny2SkinTaylorTests
     }
 
     /// <summary>Constructs two literal affine matrix paths whose point images can be expanded independently.</summary>
-    /// <param name="time">The unchanged stored fixture time.</param><returns>The two original matrices.</returns>
-    private static Matrix4x4[] Matrices(float time) =>
-    [
-        new(1 + time, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, time * time, -time, 3 * time, 1),
-        new(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2 + time, 0, 2 * time, time * time, -time, 1)
-    ];
+    /// <param name="time">The unchanged stored fixture time.</param>
+    /// <returns>The two original matrices.</returns>
+    private static Matrix4x4[] Matrices(float time)
+    {
+        return
+        [
+            new(1 + time, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, time * time, -time, 3 * time, 1),
+            new(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2 + time, 0, 2 * time, time * time, -time, 1)
+        ];
+    }
 
     /// <summary>Retains the same two matrix paths with explicit storage and derivatives in their common time.</summary>
-    /// <param name="time">The smooth common parameter.</param><returns>Two consecutive matrix certificates.</returns>
+    /// <param name="time">The smooth common parameter.</param>
+    /// <returns>Two consecutive matrix certificates.</returns>
     private static Node[] MovingPalette(Node time)
     {
         var result = MatrixNodes(Matrices(0));
@@ -218,29 +235,37 @@ public sealed class SceneGranny2SkinTaylorTests
     }
 
     /// <summary>Packs unchanged literal matrix components without performing a matrix operation.</summary>
-    /// <param name="matrices">The finite fixture matrices.</param><returns>Consecutive row-major constant certificates.</returns>
+    /// <param name="matrices">The finite fixture matrices.</param>
+    /// <returns>Consecutive row-major constant certificates.</returns>
     private static Node[] MatrixNodes(params Matrix4x4[] matrices)
     {
         var result = new Node[matrices.Length * 16];
         for (var matrix = 0; matrix < matrices.Length; matrix++)
-            for (var lane = 0; lane < 16; lane++) result[matrix * 16 + lane] = Node.Constant(matrices[matrix][lane / 4, lane % 4]);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            result[matrix * 16 + lane] = Node.Constant(matrices[matrix][lane / 4, lane % 4]);
+        }
+
         return result;
     }
 
     /// <summary>Requires all native position components to lie in finite runtime envelopes.</summary>
-    /// <param name="nodes">Three completed certificates.</param><param name="actual">The independent stored native result.</param>
+    /// <param name="nodes">Three completed certificates.</param>
+    /// <param name="actual">The independent stored native result.</param>
     private static void AssertRuntime(Node[] nodes, Vector3 actual)
     {
         for (var axis = 0; axis < 3; axis++)
         {
             Assert.True(nodes[axis].IsFinite);
-            Assert.InRange((double)actual[axis], nodes[axis].LowInclusive, nodes[axis].HighInclusive);
+            Assert.InRange(actual[axis], nodes[axis].LowInclusive, nodes[axis].HighInclusive);
         }
     }
 
     /// <summary>Checks literal polynomial values and narrow derivative enclosures without differentiating rounded execution.</summary>
-    /// <param name="node">A completed certificate.</param><param name="value">The independent reference value.</param>
-    /// <param name="first">The independent first derivative.</param><param name="second">The independent second derivative.</param>
+    /// <param name="node">A completed certificate.</param>
+    /// <param name="value">The independent reference value.</param>
+    /// <param name="first">The independent first derivative.</param>
+    /// <param name="second">The independent second derivative.</param>
     private static void AssertReference(Node node, double value, double first, double second)
     {
         Assert.InRange(value, node.Value.Low, node.Value.High);
@@ -252,5 +277,8 @@ public sealed class SceneGranny2SkinTaylorTests
 
     /// <summary>Creates publication sentinels, including one trailing destination lane.</summary>
     /// <returns>Four exact constants.</returns>
-    private static Node[] Sentinels() => Enumerable.Range(101, 4).Select(static value => Node.Constant(value)).ToArray();
+    private static Node[] Sentinels()
+    {
+        return Enumerable.Range(101, 4).Select(static value => Node.Constant(value)).ToArray();
+    }
 }

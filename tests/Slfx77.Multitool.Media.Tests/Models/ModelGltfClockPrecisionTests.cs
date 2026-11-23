@@ -51,8 +51,15 @@ public sealed class ModelGltfClockPrecisionTests
         {
             var instant = quarter / 4f;
             instants.Add(instant);
-            if (instant > 0) instants.Add(MathF.BitDecrement(instant));
-            if (instant < window) instants.Add(MathF.BitIncrement(instant));
+            if (instant > 0)
+            {
+                instants.Add(MathF.BitDecrement(instant));
+            }
+
+            if (instant < window)
+            {
+                instants.Add(MathF.BitIncrement(instant));
+            }
         }
 
         foreach (var instant in instants)

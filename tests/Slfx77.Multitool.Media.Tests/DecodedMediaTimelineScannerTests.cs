@@ -130,17 +130,26 @@ public sealed class DecodedMediaTimelineScannerTests
             var description = new DecodedMediaDescription([track], TimeSpan.Zero, null, DecodedMediaSeekKind.Indexed);
             await using var session = new DecodedMediaTimelineTestSession(description,
                 invalid == 3 ? new DecodedMediaTrackSelection("v0", null) : new DecodedMediaTrackSelection(null, "a0"));
-            if (invalid == 3) session.AddVideo("v0", TimeSpan.MaxValue, TimeSpan.FromTicks(1));
+            if (invalid == 3)
+            {
+                session.AddVideo("v0", TimeSpan.MaxValue, TimeSpan.FromTicks(1));
+            }
             else
+            {
                 session.AddAudio("a0", TimeSpan.Zero, 10, invalid == 1 ? 999 : null,
                     invalid == 2 ? 48000 : null);
+            }
+
             var expected = invalid == 0 ? description with { Tracks = [track, Audio("missing", 1)] } : description;
             await Assert.ThrowsAsync<InvalidDataException>(() =>
                 DecodedMediaTimelineScanner.ReadAsync(session, expected, TestContext.Current.CancellationToken)
                     .AsTask());
             Assert.Equal(0, session.LiveSamples);
             Assert.Equal(0, session.DisposeCalls);
-            if (invalid == 0) Assert.Empty(session.Reads);
+            if (invalid == 0)
+            {
+                Assert.Empty(session.Reads);
+            }
         }
 
         var lateDescription =

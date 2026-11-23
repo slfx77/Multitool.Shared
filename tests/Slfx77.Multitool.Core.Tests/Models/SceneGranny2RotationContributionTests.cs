@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks the first unit-weight contribution before the independent Granny 2 final normalization.</summary>
 public sealed class SceneGranny2RotationContributionTests
 {
-    private static readonly SceneGranny2Precision[] Precisions = [SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53];
+    private static readonly SceneGranny2Precision[] Precisions =
+        [SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53];
 
     /// <summary>Endpoint opposition takes priority over fixed rest alignment, including equality and absent-curve identity.</summary>
     /// <param name="lastW">The last control's scalar component; the first control is identity.</param>
@@ -24,9 +25,11 @@ public sealed class SceneGranny2RotationContributionTests
     public void BindingSelectsFromOriginalEndpoints(float lastW, float restW, SceneGranny2QuaternionMode expected)
     {
         foreach (var precision in Precisions)
+        {
             Assert.Equal(expected, SceneGranny2PoseMath.SelectQuaternionMode(Quaternion.Identity,
                 new Quaternion(0, 0, 0, lastW), new Quaternion(0, 0, 0, restW), precision,
                 TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Binding uses its own z, y, w, x reduction, distinct from the later contribution's w, z, y, x order.</summary>
@@ -105,9 +108,11 @@ public sealed class SceneGranny2RotationContributionTests
             Quaternion.Identity, new Quaternion(0, float.PositiveInfinity, 0, 1),
             SceneGranny2QuaternionMode.Keep, SceneGranny2Precision.Pc53, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2PoseMath.AccumulateSingleRotation(
-            Quaternion.Identity, Quaternion.Identity, (SceneGranny2QuaternionMode)3, SceneGranny2Precision.Pc53, token));
+            Quaternion.Identity, Quaternion.Identity, (SceneGranny2QuaternionMode)3, SceneGranny2Precision.Pc53,
+            token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2PoseMath.AccumulateSingleRotation(
-            Quaternion.Identity, Quaternion.Identity, SceneGranny2QuaternionMode.Keep, (SceneGranny2Precision)(-1), token));
+            Quaternion.Identity, Quaternion.Identity, SceneGranny2QuaternionMode.Keep, (SceneGranny2Precision)(-1),
+            token));
     }
 
     /// <summary>Even an early endpoint decision must validate the whole retained binding and its precision.</summary>

@@ -46,7 +46,11 @@ public sealed class Iso9660Image : IDisposable
     /// <summary>Closes the image after all borrowed entry streams have finished; repeated calls have no effect.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _stream.Dispose();
     }
@@ -66,13 +70,19 @@ public sealed class Iso9660Image : IDisposable
         {
             var sectorSize = DetectSectorSize(stream);
             if (sectorSize == 0)
+            {
                 throw new InvalidDataException($"'{imagePath}' is not a recognized CD image.");
+            }
+
             var reader = new DiscSectorReader(stream, sectorSize);
             Span<byte> pvd = stackalloc byte[UserDataSize];
             reader.Read(PvdLba, pvd, cancellationToken);
             if (!pvd.Slice(1, 5).SequenceEqual("CD001"u8) || pvd[0] != 1)
+            {
                 throw new InvalidDataException(
                     $"'{imagePath}' has no ISO9660 primary volume descriptor at sector {PvdLba}.");
+            }
+
             var rootExtent = BinaryPrimitives.ReadUInt32LittleEndian(pvd.Slice(158, 4));
             var rootLength = BinaryPrimitives.ReadUInt32LittleEndian(pvd.Slice(166, 4));
             var entries = Iso9660DirectoryReader.Read(reader, rootExtent, rootLength, cancellationToken);
@@ -91,7 +101,11 @@ public sealed class Iso9660Image : IDisposable
     /// <returns>Whether an accessible file has a supported layout; this does not validate its ISO9660 metadata.</returns>
     public static bool IsSupportedImage(string path)
     {
-        if (!File.Exists(path)) return false;
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
         try
         {
             using var stream = File.OpenRead(path);
@@ -125,7 +139,10 @@ public sealed class Iso9660Image : IDisposable
         stream.Position = 0;
         if (stream.ReadAtLeast(probe, probe.Length, false) == probe.Length &&
             probe.SequenceEqual(SyncPattern) && stream.Length % RawSectorSize == 0)
+        {
             return RawSectorSize;
+        }
+
         return stream.Length % UserDataSize == 0 ? UserDataSize : 0;
     }
 }

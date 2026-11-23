@@ -88,7 +88,11 @@ internal static class ModelGltfMaterials
         ArgumentNullException.ThrowIfNull(primitive);
         var material = Material(document, primitive.MaterialIndex);
         if (material?.ClearcoatNormalTexture is not { } coatNormal || Unresolved(document, coatNormal) ||
-            (material.NormalTexture is { } baseNormal && !Unresolved(document, baseNormal))) return null;
+            (material.NormalTexture is { } baseNormal && !Unresolved(document, baseNormal)))
+        {
+            return null;
+        }
+
         return primitive.NormalMode != SceneNormalMode.Vertex || primitive.Tangents is null
             ? "Clearcoat normal mapping requires vertex normals and tangents, or a resolved base normal map to define its tangent space."
             : null;
@@ -100,7 +104,10 @@ internal static class ModelGltfMaterials
     /// </summary>
     /// <param name="source">The original document supplying the material domain.</param>
     /// <param name="materialIndex">The consuming primitive's material index, or null for the glTF default material.</param>
-    /// <returns>True only for ambient/diffuse routing with emissive, ambient and diffuse lighting, unit scale and non-opacity alpha.</returns>
+    /// <returns>
+    ///     True only for ambient/diffuse routing with emissive, ambient and diffuse lighting, unit scale and non-opacity
+    ///     alpha.
+    /// </returns>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
     internal static bool WritesUnitVertexAlpha(ModelDocument source, int? materialIndex)
@@ -123,7 +130,10 @@ internal static class ModelGltfMaterials
     /// <param name="source">The original document.</param>
     /// <param name="materialIndex">The exact material index.</param>
     /// <param name="coordinateWinding">Whether the enclosing writer converts each consuming primitive's front-face winding.</param>
-    /// <param name="coordinateVertexAlpha">Whether the enclosing writer writes unit COLOR_0 alpha for non-opacity vertex alpha.</param>
+    /// <param name="coordinateVertexAlpha">
+    ///     Whether the enclosing writer writes unit COLOR_0 alpha for non-opacity vertex
+    ///     alpha.
+    /// </param>
     /// <param name="cancellationToken">Cancels source traversal.</param>
     /// <returns>The candidate material and its supported or blocking feature evidence.</returns>
     /// <exception cref="NotSupportedException">The source material still requires reader preparation.</exception>
@@ -136,8 +146,11 @@ internal static class ModelGltfMaterials
         cancellationToken.ThrowIfCancellationRequested();
         var original = source.Materials[materialIndex];
         if (original.Source?.RequiredPreparation is { } preparation)
+        {
             throw new NotSupportedException(FormattableString.Invariant(
                 $"Material {materialIndex}: {preparation.Code}: {preparation.Reason}"));
+        }
+
         var summary = ModelGltfNormalCompanion.Derive(original, out var packedSpecularLayer, out _,
             cancellationToken);
         var candidate = summary?.Material ?? original;
@@ -171,19 +184,25 @@ internal static class ModelGltfMaterials
             if (original.Source!.Glossiness is { } gloss)
             {
                 if (gloss < 0)
+                {
                     Block(rows, limitations, materialIndex, "material/glossiness", "material.glossiness-negative",
                         "Negative source glossiness is outside the admitted sqrt(2/(g+2)) conversion domain.");
+                }
                 else
                 {
                     roughness = (float)Math.Sqrt(2d / (gloss + 2d));
                     if (original.Source.RoughnessFactor is { } authoredRoughness && authoredRoughness != roughness)
+                    {
                         Block(rows, limitations, materialIndex, "material/glossiness",
                             "material.glossiness-roughness-conflict",
                             "Authored roughness and the glossiness-derived roughness differ; this stage cannot preserve both independent source declarations.");
+                    }
                     else
+                    {
                         Add(rows, materialIndex, "material/glossiness", ModelFidelityOutcome.Converted,
                             "material.glossiness-to-roughness",
                             "Nonnegative glossiness maps to Float32 roughness using sqrt(2/(g+2)). This scalar conversion does not establish equivalent specular lighting; the enclosing writer accounts for source lighting separately.");
+                    }
                 }
             }
         }
@@ -201,7 +220,9 @@ internal static class ModelGltfMaterials
                 cancellationToken: cancellationToken);
             rows.AddRange(normal.Fidelity);
             if (!normal.IsSupported)
+            {
                 limitations.AddRange(normal.Fidelity.Where(row => row.Outcome == ModelFidelityOutcome.Degraded));
+            }
         }
 
         ModelGltfScalarAlphaPlan? scalar = null;
@@ -232,7 +253,8 @@ internal static class ModelGltfMaterials
                 LightingModel: SceneLightingModel.Phong or SceneLightingModel.BlinnPhong,
                 SpecularFactor: { } strength
             } source ||
-            !float.IsFinite(strength) || strength <= 1 || source.LayerStack is not null || source.PaletteLight is not null)
+            !float.IsFinite(strength) || strength <= 1 || source.LayerStack is not null ||
+            source.PaletteLight is not null)
         {
             return null;
         }
@@ -299,22 +321,46 @@ internal static class ModelGltfMaterials
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(remap);
-        if (preparedNormalImageIndex < 0) throw new ArgumentOutOfRangeException(nameof(preparedNormalImageIndex));
-        if (preparedScalarImageIndex < 0) throw new ArgumentOutOfRangeException(nameof(preparedScalarImageIndex));
+        if (preparedNormalImageIndex < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(preparedNormalImageIndex));
+        }
+
+        if (preparedScalarImageIndex < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(preparedScalarImageIndex));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (!plan.IsSupported)
+        {
             throw new NotSupportedException(string.Join("; ",
                 plan.Limitations.Select(row => row.FeatureId + ": " + row.Description)));
+        }
+
         if (preparedNormalImageIndex is not null && plan.PortableMaterial.NormalTexture is null)
+        {
             throw new ArgumentException("A prepared normal image requires a normal texture binding.",
                 nameof(preparedNormalImageIndex));
+        }
+
         if (plan.NormalMapPlan?.RequiresPixelChanges == true && preparedNormalImageIndex is null)
+        {
             throw new NotSupportedException("The material requires prepared normal-map pixels before application.");
+        }
+
         if (plan.ScalarAlphaPlan is not null && preparedScalarImageIndex is null)
-            throw new NotSupportedException("The material requires independent scalar-alpha pixels before application.");
+        {
+            throw new NotSupportedException(
+                "The material requires independent scalar-alpha pixels before application.");
+        }
+
         if (preparedScalarImageIndex is not null && plan.ScalarAlphaPlan is null)
+        {
             throw new ArgumentException("A prepared scalar image requires its exact scalar-alpha plan.",
                 nameof(preparedScalarImageIndex));
+        }
+
         var source = plan.PortableMaterial;
         return Clone(source, remap, source.AlphaMode, source.AlphaCutoff, source.DoubleSided,
             source.RoughnessFactor, preparedNormalImageIndex, null, cancellationToken,
@@ -339,8 +385,11 @@ internal static class ModelGltfMaterials
         ArgumentNullException.ThrowIfNull(remap);
         cancellationToken.ThrowIfCancellationRequested();
         if (source.Source is not null || source.RenderState is not null)
+        {
             throw new ArgumentException("Final binding compaction requires an already lowered ordinary material.",
                 nameof(source));
+        }
+
         return Clone(source, remap, source.AlphaMode, source.AlphaCutoff, source.DoubleSided,
             source.RoughnessFactor, null, null, cancellationToken);
     }
@@ -378,7 +427,11 @@ internal static class ModelGltfMaterials
         foreach (var group in summary.Issues.GroupBy(issue => issue.Feature, StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (group.Key is "render-state/alpha" or "normal-green" or "lighting-model" or "glossiness") continue;
+            if (group.Key is "render-state/alpha" or "normal-green" or "lighting-model" or "glossiness")
+            {
+                continue;
+            }
+
             if (approximatesPhongSpecularStrength && group.Key == "specular-factor")
             {
                 continue;
@@ -386,15 +439,21 @@ internal static class ModelGltfMaterials
 
             var description = string.Join(" ", group.Select(issue => issue.Description));
             if (group.Key == "ambient-color")
+            {
                 Add(rows, index, "material/source/ambient-color", ModelFidelityOutcome.Degraded,
                     "material.ambient-unrepresented",
                     "The independent source ambient term has no ordinary PBR factor. Output uses the consuming viewer's lighting environment; the source ambient term is not reproduced.");
+            }
             else if (UnrepresentedLayer(original, group.Key, group.Count()) is { } layer)
+            {
                 Add(rows, index, "material/source/" + group.Key, ModelFidelityOutcome.Degraded,
                     UnrepresentedCode(layer.Role), UnrepresentedDescription(document, group.Key, layer));
+            }
             else
+            {
                 Block(rows, limitations, index, "material/source/" + group.Key, "material.source-lowering-unavailable",
                     description);
+            }
         }
 
         var blockedLayers = summary.Issues.Where(issue => issue.Feature.StartsWith("layers/", StringComparison.Ordinal))
@@ -407,26 +466,38 @@ internal static class ModelGltfMaterials
         {
             cancellationToken.ThrowIfCancellationRequested();
             var key = "layers/" + layerIndex;
-            if (blockedLayers.Contains(key)) continue;
+            if (blockedLayers.Contains(key))
+            {
+                continue;
+            }
+
             if (layerIndex == packedSpecularLayer &&
-                     !omittedImages.Contains(original.Layers[layerIndex].Binding.ImageIndex))
+                !omittedImages.Contains(original.Layers[layerIndex].Binding.ImageIndex))
+            {
                 Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Converted,
                     "material.scalar-channel-routed",
                     "This single specular layer retains its scalar multiplier, declared source channel and independent sampling. Separate scalar preparation copies that channel into its own output alpha before material application.");
+            }
             else if (repeatedRoles.Contains(original.Layers[layerIndex].Role) ||
                      (blockedBase && original.Layers[layerIndex].Role == SceneTextureLayerRole.BaseColor))
+            {
                 Block(rows, limitations, index, "material/source/" + key, "material.layer-stack-unavailable",
                     "This occurrence belongs to a source layer stack whose combined binding and pixels are not yet lowered; an isolated role projection is not an output representation.");
+            }
             else if (omittedImages.Contains(original.Layers[layerIndex].Binding.ImageIndex))
+            {
                 Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Dropped,
                     "material.unresolved-layer-omitted",
                     "This single role samples image " +
                     original.Layers[layerIndex].Binding.ImageIndex.ToString(CultureInfo.InvariantCulture) + " " +
                     ModelGltfImages.Identity(document.Images[original.Layers[layerIndex].Binding.ImageIndex]) +
                     ". That content does not exist, so the ordinary binding it projects to is omitted and reported under material/bindings; no placeholder pixels are invented.");
+            }
             else
+            {
                 Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Converted, "material.layer-projected",
                     "This single role's declared sampled-channel multiplication projects to its ordinary texture binding and factors. No pixels are baked; image transfer and full shading evidence remain separate.");
+            }
         }
     }
 
@@ -447,7 +518,11 @@ internal static class ModelGltfMaterials
     {
         if (issueCount != 1 || !feature.StartsWith("layers/", StringComparison.Ordinal) ||
             !int.TryParse(feature.AsSpan(7), NumberStyles.None, CultureInfo.InvariantCulture, out var layerIndex) ||
-            layerIndex >= original.Layers.Count) return null;
+            layerIndex >= original.Layers.Count)
+        {
+            return null;
+        }
+
         var layer = original.Layers[layerIndex];
         return layer.Role is SceneTextureLayerRole.Environment or SceneTextureLayerRole.EnvironmentMask
             or SceneTextureLayerRole.Parallax
@@ -510,7 +585,11 @@ internal static class ModelGltfMaterials
         foreach (var (key, binding) in Bindings(candidate))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (binding is not { } value || !Unresolved(document, value)) continue;
+            if (binding is not { } value || !Unresolved(document, value))
+            {
+                continue;
+            }
+
             omitted.Add(value.ImageIndex);
             Add(rows, index, "material/bindings/" + key, ModelFidelityOutcome.Dropped,
                 "material.unresolved-image-omitted",
@@ -534,7 +613,8 @@ internal static class ModelGltfMaterials
             ("specular", material.SpecularTexture), ("specular-color", material.SpecularColorTexture),
             ("occlusion", material.OcclusionTexture), ("emissive", material.EmissiveTexture),
             ("transmission", material.TransmissionTexture), ("clearcoat", material.ClearcoatTexture),
-            ("clearcoat-roughness", material.ClearcoatRoughnessTexture), ("clearcoat-normal", material.ClearcoatNormalTexture)
+            ("clearcoat-roughness", material.ClearcoatRoughnessTexture),
+            ("clearcoat-normal", material.ClearcoatNormalTexture)
         ];
     }
 
@@ -557,7 +637,10 @@ internal static class ModelGltfMaterials
     private static SceneMaterial? Material(ModelDocument source, int? materialIndex)
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (materialIndex is not { } index) return null;
+        if (materialIndex is not { } index)
+        {
+            return null;
+        }
 #pragma warning disable S3236 // Report the caller-facing nullable parameter, not its unwrapped local alias.
         ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(materialIndex));
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, source.Materials.Count, nameof(materialIndex));
@@ -571,10 +654,10 @@ internal static class ModelGltfMaterials
     private static bool UnitVertexColor(SceneVertexColorUse use)
     {
         return use is
-               {
-                   Source: SceneVertexColorSource.Ignore,
-                   Lighting: SceneVertexLightingMode.EmissiveAmbientDiffuse, UseAlphaForOpacity: false
-               } && use.NeutralScale == Vector4.One;
+        {
+            Source: SceneVertexColorSource.Ignore,
+            Lighting: SceneVertexLightingMode.EmissiveAmbientDiffuse, UseAlphaForOpacity: false
+        } && use.NeutralScale == Vector4.One;
     }
 
     /// <summary>Recognizes ordinary RGB modulation whose vertex alpha is declared not to be opacity.</summary>
@@ -616,11 +699,16 @@ internal static class ModelGltfMaterials
         if (source.RenderState is null && source.Source is null)
         {
             if (mode == SceneAlphaMode.Additive)
+            {
                 Block(rows, limitations, index, "material/alpha", "material.transmission-unimplemented",
                     "Legacy additive output requires the approved transmission path; no brightness-to-alpha fallback is selected by this stage.");
+            }
             else
+            {
                 Add(rows, index, "material/alpha", ModelFidelityOutcome.Exact, "material.ordinary-alpha-retained",
                     "The existing ordinary alpha mode and cutoff are retained without interpreting missing source render state.");
+            }
+
             return;
         }
 
@@ -636,14 +724,20 @@ internal static class ModelGltfMaterials
             Add(rows, index, "material/alpha", ModelFidelityOutcome.Converted, "material.alpha-eight-bit-greater",
                 "MASK uses (T+0.5)/255 for the declared raw eight-bit threshold T. This preserves unfiltered eight-bit comparison only; continuous, filtered and GPU alpha fidelity is not established.");
             if (!complete)
+            {
                 Add(rows, index, "render-state/alpha-declarations", ModelFidelityOutcome.Degraded,
                     "material.alpha-undeclared",
                     "Blend state is undeclared; disabled blending is an explicit output assumption, not a verified engine default.");
+            }
         }
         else if (alpha.Mode is { } candidate && candidate != SceneAlphaMode.Additive && alpha.IsExact)
         {
             mode = candidate;
-            if (alpha.Cutoff is { } threshold) cutoff = threshold;
+            if (alpha.Cutoff is { } threshold)
+            {
+                cutoff = threshold;
+            }
+
             Add(rows, index, "material/alpha", ModelFidelityOutcome.Exact, "material.alpha-algebra-retained",
                 alpha.Reason +
                 " Exactness is limited to the summary's normalized alpha algebra, not complete GPU rendering.");
@@ -657,12 +751,18 @@ internal static class ModelGltfMaterials
             if (SceneMaterialAlphaSummary.Derive(completed).IsExact)
             {
                 mode = incomplete;
-                if (alpha.Cutoff is { } threshold) cutoff = threshold;
+                if (alpha.Cutoff is { } threshold)
+                {
+                    cutoff = threshold;
+                }
+
                 Add(rows, index, "material/alpha", ModelFidelityOutcome.Degraded, "material.alpha-undeclared",
                     alpha.Reason + " The output assumes missing blend/test declarations are disabled.");
             }
             else
+            {
                 Block(rows, limitations, index, "material/alpha", "material.alpha-lowering-unavailable", alpha.Reason);
+            }
         }
         else if (FramebufferAlphaOnly(state, alpha) is { } drawn)
         {
@@ -677,12 +777,14 @@ internal static class ModelGltfMaterials
                 " That separate equation only sets the alpha stored in the framebuffer, which no RGB term of this material reads. glTF has no framebuffer-alpha output, so the stored alpha (visible only to a later destination-alpha blend or an alpha-preserving capture) is not reproduced; the drawn RGB is unchanged.");
         }
         else
+        {
             Block(rows, limitations, index, "material/alpha",
                 alpha.Mode == SceneAlphaMode.Additive
                     ? "material.transmission-unimplemented"
                     : "material.alpha-lowering-unavailable",
                 alpha.Reason +
                 " Required alpha/transmission image or geometry lowering is not implemented by this stage.");
+        }
     }
 
     /// <summary>
@@ -704,7 +806,11 @@ internal static class ModelGltfMaterials
     {
         if (state is not { Blend: { Enabled: true } blend, AlphaTest: { Enabled: false } test } ||
             alpha.Mode is not (SceneAlphaMode.Opaque or SceneAlphaMode.Blend) ||
-            blend.ColorEquation.Clamp != blend.AlphaEquation.Clamp) return null;
+            blend.ColorEquation.Clamp != blend.AlphaEquation.Clamp)
+        {
+            return null;
+        }
+
         var destination = alpha.Mode == SceneAlphaMode.Blend
             ? new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha)
             : SceneBlendTerm.Zero;
@@ -725,36 +831,60 @@ internal static class ModelGltfMaterials
     /// <param name="rows">All feature evidence.</param>
     /// <param name="limitations">Blocking feature evidence.</param>
     /// <param name="coordinateWinding">Whether the enclosing writer reverses clockwise primitive indices.</param>
-    /// <param name="coordinateVertexAlpha">Whether the enclosing writer writes unit COLOR_0 alpha for non-opacity vertex alpha.</param>
+    /// <param name="coordinateVertexAlpha">
+    ///     Whether the enclosing writer writes unit COLOR_0 alpha for non-opacity vertex
+    ///     alpha.
+    /// </param>
     /// <param name="doubleSided">The admitted ordinary face-visibility setting.</param>
     private static void Raster(SceneMaterial source, int index, List<ModelFidelityRow> rows,
         List<ModelFidelityRow> limitations, bool coordinateWinding, bool coordinateVertexAlpha, ref bool doubleSided)
     {
-        if (source.RenderState is not { } state) return;
+        if (source.RenderState is not { } state)
+        {
+            return;
+        }
+
         if (state.Depth is not null)
+        {
             Add(rows, index, "render-state/depth", ModelFidelityOutcome.Degraded, "material.depth-unrepresented",
                 "glTF has no per-material source depth comparison, write or bias controls. Output uses viewer depth behavior without a geometric decal offset.");
+        }
+
         if (state.ViewDepthOffset is not null)
+        {
             Add(rows, index, "render-state/view-depth-offset", ModelFidelityOutcome.Degraded,
                 "material.view-depth-offset-unrepresented",
                 "glTF does not execute the declared affine perspective-distance or normalized orthographic test-depth adjustment. The exact declaration is retained as source metadata; output geometry and viewer depth remain unchanged.");
+        }
+
         if (state.Stencil?.Test is not null)
+        {
             Add(rows, index, "render-state/stencil-test", ModelFidelityOutcome.Degraded,
                 "material.stencil-unrepresented",
                 "Source stencil testing, masks and updates are not executed. The material draws with the viewer's ordinary behavior and no source stencil restriction.");
+        }
+
         if (state.DrawOrder is not null)
+        {
             Add(rows, index, "render-state/draw-order", ModelFidelityOutcome.Degraded,
                 "material.draw-order-unrepresented",
                 "Source priority and sorting are not represented; the output viewer chooses ordering for ordinary materials.");
+        }
+
         if (state.ViewAngleOpacity is not null)
+        {
             Add(rows, index, "render-state/view-angle-opacity", ModelFidelityOutcome.Degraded,
                 "material.view-angle-unrepresented",
                 "The source view-angle opacity ramp is not evaluated; output opacity is the ordinary material/texture/vertex alpha without that multiplier.");
+        }
+
         if (state.Cull is { } cull)
         {
             if (cull is SceneCullMode.Front or SceneCullMode.FrontAndBack)
+            {
                 Block(rows, limitations, index, "render-state/cull", "material.cull-lowering-unavailable",
                     "Front-face or all-face rejection requires explicit geometry/visibility lowering; ordinary back-face culling is not a substitute.");
+            }
             else
             {
                 doubleSided = cull == SceneCullMode.None;
@@ -766,31 +896,43 @@ internal static class ModelGltfMaterials
         if (state.FrontFace is { } winding)
         {
             if (winding == SceneFaceWinding.Clockwise && !coordinateWinding)
+            {
                 Block(rows, limitations, index, "render-state/front-face", "material.winding-lowering-unavailable",
                     "Clockwise source front faces require coordinated geometry and normal handling; this stage does not reverse them.");
+            }
             else if (winding == SceneFaceWinding.Clockwise)
+            {
                 Add(rows, index, "render-state/front-face", ModelFidelityOutcome.Converted,
                     "material.front-face-index-reversal",
                     "The enclosing GLB writer reverses each consuming primitive's triangle indices to counterclockwise fronts. Authored shading channels stay unchanged; flat normals derive from the reversed faces. Coordinate parents remain independent.");
+            }
             else
+            {
                 Add(rows, index, "render-state/front-face", ModelFidelityOutcome.Exact, "material.front-face-retained",
                     "The source counterclockwise front-face declaration agrees with glTF; document transform handling remains separate.");
+            }
         }
 
         if (state.Stencil is { } stencil)
         {
             var expectedDoubleSided = stencil.DrawMode == SceneStencilDrawMode.Both;
             if (stencil.DrawMode == SceneStencilDrawMode.Clockwise)
+            {
                 Block(rows, limitations, index, "render-state/stencil-orientation",
                     "material.stencil-winding-unavailable",
                     "Clockwise-only stencil draw orientation requires explicit winding conversion, which is not implemented here.");
+            }
             else if (stencil.DrawMode == SceneStencilDrawMode.CounterClockwise &&
                      state.FrontFace == SceneFaceWinding.Clockwise)
+            {
                 Block(rows, limitations, index, "render-state/stencil-orientation", "material.orientation-conflict",
                     "Counterclockwise-only stencil draw orientation conflicts with reversing clockwise material fronts. The independent projected-face restriction is not lowered.");
+            }
             else if (state.Cull is not null && doubleSided != expectedDoubleSided)
+            {
                 Block(rows, limitations, index, "render-state/stencil-orientation", "material.orientation-conflict",
                     "The separate cull and stencil draw-orientation declarations do not project to one doubleSided choice.");
+            }
             else
             {
                 doubleSided = expectedDoubleSided;
@@ -805,21 +947,29 @@ internal static class ModelGltfMaterials
             if (color.Source == SceneVertexColorSource.AmbientDiffuse &&
                 color.Lighting == SceneVertexLightingMode.EmissiveAmbientDiffuse && color.NeutralScale == Vector4.One &&
                 color.UseAlphaForOpacity)
+            {
                 Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
                     "material.vertex-color-base-modulation",
                     "Ordinary COLOR_0 modulates base RGB and alpha with unit scale. Source lighting and color-space shading discrepancies remain separately classified.");
+            }
             else if (coordinateVertexAlpha && UnitVertexColor(color))
+            {
                 Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
                     "material.vertex-color-ignore-to-unit",
                     "The source reads neither vertex RGB nor vertex alpha. The enclosing writer writes COLOR_0 RGBA as one on every consuming primitive and reports replaced source values there (vertex-colors/ignored). Material color and opacity remain unchanged.");
+            }
             else if (coordinateVertexAlpha && UnitVertexAlpha(color))
+            {
                 Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
                     "material.vertex-color-rgb-modulation",
                     "Ordinary COLOR_0 modulates base RGB with unit scale. The source declares that vertex alpha is not opacity, so the enclosing writer writes COLOR_0 alpha as one on every consuming primitive and reports the replaced values there (vertex-colors/alpha). Source lighting and color-space shading discrepancies remain separately classified.");
+            }
             else
+            {
                 Block(rows, limitations, index, "render-state/vertex-color-use",
                     "material.vertex-color-routing-unavailable",
                     "Ignoring/rerouting RGB, nonunit neutral scaling, restricted lighting or independent alpha requires geometry/material lowering that this stage does not perform.");
+            }
         }
     }
 
@@ -834,19 +984,27 @@ internal static class ModelGltfMaterials
         List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations, CancellationToken cancellationToken)
     {
         if (material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
+        {
             Block(rows, limitations, index, "material/lighting-domain", "material.lighting-unlowered",
                 "An ordinary material still names an unlowered lighting model; only source-declared Phong/Blinn-Phong projection is available here.");
+        }
 #pragma warning disable S1244 // Only the exact glTF default can be omitted without losing the authored scalar.
         if (material.ClearcoatNormalTexture is null && !material.ClearcoatNormalScale.Equals(1f))
-            Block(rows, limitations, index, "material/clearcoat-normal-scale", "material.clearcoat-normal-scale-unbound",
+        {
+            Block(rows, limitations, index, "material/clearcoat-normal-scale",
+                "material.clearcoat-normal-scale-unbound",
                 "glTF cannot retain a nondefault clearcoat normal scale without its normal texture; the value is not discarded.");
+        }
 #pragma warning restore S1244
         if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
                                material.EmissiveStrength != 1 ||
                                material.SpecularColorFactor != Vector3.One || material.IndexOfRefraction != 1.5f ||
                                material.TransmissionFactor != 0 || material.HasClearcoat))
+        {
             Block(rows, limitations, index, "material/unlit-inputs", "material.unlit-folding-unavailable",
                 "The unlit material retains lighting maps, emission, specular color or nondefault IOR. Required folding is unavailable; these inputs cannot be discarded.");
+        }
+
         if (!Unit(material.BaseColor.X) || !Unit(material.BaseColor.Y) || !Unit(material.BaseColor.Z) ||
             !Unit(material.BaseColor.W) ||
             !Unit(material.AlphaCutoff) || !Enum.IsDefined(material.AlphaMode) || !Unit(material.MetallicFactor) ||
@@ -861,12 +1019,19 @@ internal static class ModelGltfMaterials
             !Nonnegative(material.SpecularColorFactor.Z) || !Nonnegative(material.EmissiveStrength) ||
             !float.IsFinite(material.IndexOfRefraction) ||
             (material.IndexOfRefraction != 0 && material.IndexOfRefraction < 1))
+        {
             Block(rows, limitations, index, "material/scalar-domain", "material.scalar-domain-unavailable",
                 "The candidate contains factors outside the strict ordinary material domain; no clipping or replacement default is admitted.");
+        }
+
         foreach (var (key, binding) in Bindings(material))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (binding is not { } value) continue;
+            if (binding is not { } value)
+            {
+                continue;
+            }
+
             if (value.ImageIndex < 0 || value.ImageIndex >= document.Images.Count || value.SamplerIndex < 0 ||
                 value.SamplerIndex >= document.Samplers.Count || value.TextureCoordinateSet < 0 ||
                 value.EffectiveTextureCoordinateSet < 0)
@@ -876,22 +1041,38 @@ internal static class ModelGltfMaterials
                 continue;
             }
 
-            if (value.Transform is { } transform) _ = transform.ToMatrix();
+            if (value.Transform is { } transform)
+            {
+                _ = transform.ToMatrix();
+            }
+
             // The scalar specular map reads alpha, which has no RGB transfer function.
-            if (key == "specular") continue;
-            if (document.Images[value.ImageIndex].Source is not { } image) continue;
+            if (key == "specular")
+            {
+                continue;
+            }
+
+            if (document.Images[value.ImageIndex].Source is not { } image)
+            {
+                continue;
+            }
+
             var expected = key is "base-color" or "specular-color" or "emissive"
                 ? SceneColorSpace.Srgb
                 : SceneColorSpace.Linear;
             if (image.Descriptor.ColorSpace == SceneColorSpace.Unknown)
+            {
                 Add(rows, index, "material/transfer/" + key, ModelFidelityOutcome.Degraded,
                     "material.texture-transfer-unknown",
                     "The source texture transfer is unknown. Output uses the ordinary " +
                     expected + " interpretation of this binding; equivalence is not established.");
+            }
             else if (image.Descriptor.ColorSpace != expected)
+            {
                 Block(rows, limitations, index, "material/transfer/" + key, "material.texture-transfer-unimplemented",
                     "The declared source texture transfer differs from the ordinary " + expected +
                     " interpretation. This occurrence needs a separately prepared transfer conversion before export.");
+            }
         }
     }
 
@@ -931,10 +1112,15 @@ internal static class ModelGltfMaterials
             normal = mappedNormal with { ImageIndex = prepared };
             if ((packSpecular || source.SpecularTexture?.ImageIndex == source.NormalTexture?.ImageIndex) &&
                 specular is { } mappedSpecular)
+            {
                 specular = mappedSpecular with { ImageIndex = prepared };
+            }
         }
+
         if (preparedScalarImageIndex is { } scalar && specular is { } mappedScalar)
+        {
             specular = mappedScalar with { ImageIndex = scalar };
+        }
 
         var result = new SceneMaterial(source.Name, baseOverride?.Color ?? source.BaseColor,
             baseOverride is { } replacement
@@ -981,7 +1167,11 @@ internal static class ModelGltfMaterials
         CancellationToken cancellationToken, IReadOnlySet<int>? omittedImages = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (binding is { } omitted && omittedImages?.Contains(omitted.ImageIndex) == true) return null;
+        if (binding is { } omitted && omittedImages?.Contains(omitted.ImageIndex) == true)
+        {
+            return null;
+        }
+
         return binding is { } value && remap is not null ? remap(value) : binding;
     }
 

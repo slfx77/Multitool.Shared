@@ -21,14 +21,22 @@ internal static class BlendReflectedFaceAdmission
     internal static void AddRows(ModelDocument document, List<ModelFidelityRow> rows,
         Matrix4x4? outputRoot = null, CancellationToken token = default)
     {
-        if (document.ReflectedFaces is not { } declaration) return;
+        if (document.ReflectedFaces is not { } declaration)
+        {
+            return;
+        }
+
         var nonreflecting =
             BlendReflectedNormalQualification.Evaluate(document, outputRoot ?? Matrix4x4.Identity, token);
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
             token.ThrowIfCancellationRequested();
             var node = document.Nodes[nodeIndex];
-            if (node.MeshIndex is not { } meshIndex) continue;
+            if (node.MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             var primitives = document.Meshes[meshIndex].Primitives;
             for (var primitiveIndex = 0; primitiveIndex < primitives.Count; primitiveIndex++)
             {
@@ -124,15 +132,21 @@ internal static class BlendReflectedFaceAdmission
     {
         var state = material.RenderState;
         if (state?.Cull is { } cull)
+        {
             return cull switch
             {
                 SceneCullMode.None => (false, false, false),
                 SceneCullMode.FrontAndBack => (true, false, true),
                 _ => (true, cull == SceneCullMode.Front != (state.FrontFace == SceneFaceWinding.Clockwise), false)
             };
+        }
+
         if (state?.Stencil is { } stencil)
+        {
             return (stencil.DrawMode != SceneStencilDrawMode.Both, stencil.DrawMode == SceneStencilDrawMode.Clockwise,
                 false);
+        }
+
         return (!material.DoubleSided, false, false);
     }
 

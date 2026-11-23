@@ -11,20 +11,27 @@ internal static class MapValidation
     internal static void Point(MapPoint point, string parameter)
     {
         if (!double.IsFinite(point.X) || !double.IsFinite(point.Y))
+        {
             throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Rejects the uninitialized rectangle value at document admission boundaries.</summary>
     internal static void Rectangle(MapRectangle bounds, string parameter)
     {
-        if (bounds.Width <= 0 || bounds.Height <= 0) throw new ArgumentOutOfRangeException(parameter);
+        if (bounds.Width <= 0 || bounds.Height <= 0)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Rejects non-finite coordinate basis vectors.</summary>
     internal static void Vector(Vector3 value, string parameter)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+        {
             throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Checks normalized straight-alpha color components.</summary>
@@ -34,7 +41,9 @@ internal static class MapValidation
             !float.IsFinite(value.W) ||
             value.X < 0 || value.X > 1 || value.Y < 0 || value.Y > 1 ||
             value.Z < 0 || value.Z > 1 || value.W < 0 || value.W > 1)
+        {
             throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Rejects a null, blank or overlong invariant identifier or content key.</summary>
@@ -43,7 +52,10 @@ internal static class MapValidation
     internal static void Identifier([NotNull] string? value, string parameter)
     {
         Nonblank(value, parameter);
-        if (value.Length > MapLimits.MaximumTextLength) throw new ArgumentOutOfRangeException(parameter);
+        if (value.Length > MapLimits.MaximumTextLength)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Rejects a blank or overlong optional identifier; null means the identifier is absent.</summary>
@@ -51,7 +63,10 @@ internal static class MapValidation
     /// <param name="parameter">The public argument name.</param>
     internal static void OptionalIdentifier(string? value, string parameter)
     {
-        if (value is not null) Identifier(value, parameter);
+        if (value is not null)
+        {
+            Identifier(value, parameter);
+        }
     }
 
     /// <summary>Rejects a null or overlong display label; an empty label remains valid.</summary>
@@ -59,8 +74,15 @@ internal static class MapValidation
     /// <param name="parameter">The public argument name.</param>
     internal static void Label([NotNull] string? value, string parameter)
     {
-        if (value is null) throw new ArgumentNullException(parameter);
-        if (value.Length > MapLimits.MaximumTextLength) throw new ArgumentOutOfRangeException(parameter);
+        if (value is null)
+        {
+            throw new ArgumentNullException(parameter);
+        }
+
+        if (value.Length > MapLimits.MaximumTextLength)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 
     /// <summary>Copies a bounded set of nonblank identities into an ordinally compared immutable set.</summary>
@@ -70,13 +92,25 @@ internal static class MapValidation
     /// <returns>A frozen ordinal copy.</returns>
     internal static IReadOnlySet<string> IdentitySet(IReadOnlySet<string> items, int maximum, string parameter)
     {
-        if (items is null) throw new ArgumentNullException(parameter);
-        if (items.Count > maximum) throw new ArgumentOutOfRangeException(parameter);
+        if (items is null)
+        {
+            throw new ArgumentNullException(parameter);
+        }
+
+        if (items.Count > maximum)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
+
         var copy = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in items)
         {
             Nonblank(id, parameter);
-            if (copy.Count >= maximum && !copy.Contains(id)) throw new ArgumentOutOfRangeException(parameter);
+            if (copy.Count >= maximum && !copy.Contains(id))
+            {
+                throw new ArgumentOutOfRangeException(parameter);
+            }
+
             copy.Add(id);
         }
 
@@ -87,12 +121,19 @@ internal static class MapValidation
     internal static IReadOnlyList<T> Copy<T>(IReadOnlyList<T> items, int maximum, string parameter)
     {
         ArgumentNullException.ThrowIfNull(items, parameter);
-        if (items.Count > maximum) throw new ArgumentOutOfRangeException(parameter);
+        if (items.Count > maximum)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
+
         var copy = new T[items.Count];
         for (var index = 0; index < copy.Length; index++)
         {
             if (items[index] is null)
+            {
                 throw new ArgumentException("A map collection cannot contain null items.", parameter);
+            }
+
             copy[index] = items[index];
         }
 
@@ -104,9 +145,15 @@ internal static class MapValidation
     /// <param name="parameter">The public argument name.</param>
     private static void Nonblank([NotNull] string? value, string parameter)
     {
-        if (value is null) throw new ArgumentNullException(parameter);
+        if (value is null)
+        {
+            throw new ArgumentNullException(parameter);
+        }
+
         if (string.IsNullOrWhiteSpace(value))
+        {
             throw new ArgumentException("The value cannot be an empty string or composed entirely of whitespace.",
                 parameter);
+        }
     }
 }

@@ -52,7 +52,10 @@ public static class SceneClockSampling
     {
         token.ThrowIfCancellationRequested();
         if (!float.IsFinite(durationSeconds) || durationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(durationSeconds));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumRanges);
         var minimum = Map(clip, track, 0);
         var maximum = minimum;
@@ -88,15 +91,27 @@ public static class SceneClockSampling
             while (innerFirst <= outerLast)
             {
                 token.ThrowIfCancellationRequested();
-                if (++count > maximumRanges) throw SceneBoundResourceFailure.Create(SceneClockMap.RoundingBudgetMessage);
+                if (++count > maximumRanges)
+                {
+                    throw SceneBoundResourceFailure.Create(SceneClockMap.RoundingBudgetMessage);
+                }
+
                 var innerEnd = NextCell(track, clip, innerFirst, outerLast, token);
                 var innerLast = innerEnd is { } innerChange ? MathF.BitDecrement(innerChange) : outerLast;
                 yield return (innerFirst, innerLast);
-                if (innerEnd is not { } nextInner) break;
+                if (innerEnd is not { } nextInner)
+                {
+                    break;
+                }
+
                 innerFirst = nextInner;
             }
 
-            if (outerEnd is not { } nextOuter) break;
+            if (outerEnd is not { } nextOuter)
+            {
+                break;
+            }
+
             first = nextOuter;
         }
     }
@@ -108,14 +123,24 @@ public static class SceneClockSampling
     {
         token.ThrowIfCancellationRequested();
         var value = evaluate(first);
-        if (evaluate(last).Equals(value)) return null;
+        if (evaluate(last).Equals(value))
+        {
+            return null;
+        }
+
         var low = BitConverter.SingleToInt32Bits(first);
         var high = BitConverter.SingleToInt32Bits(last);
         while (high - low > 1)
         {
             var middle = low + (high - low) / 2;
-            if (evaluate(BitConverter.Int32BitsToSingle(middle)).Equals(value)) low = middle;
-            else high = middle;
+            if (evaluate(BitConverter.Int32BitsToSingle(middle)).Equals(value))
+            {
+                low = middle;
+            }
+            else
+            {
+                high = middle;
+            }
         }
 
         return BitConverter.Int32BitsToSingle(high);
@@ -134,8 +159,15 @@ public static class SceneClockSampling
         var shift = numerator.Exponent - denominator.Exponent;
         var left = numerator.Significand;
         var right = denominator.Significand;
-        if (shift >= 0) left <<= shift;
-        else right <<= -shift;
+        if (shift >= 0)
+        {
+            left <<= shift;
+        }
+        else
+        {
+            right <<= -shift;
+        }
+
         var quotient = BigInteger.DivRem(left, right, out var remainder);
         return remainder.Sign < 0 ? quotient - BigInteger.One : quotient;
     }
@@ -145,7 +177,11 @@ public static class SceneClockSampling
         float first, float last, CancellationToken token)
     {
         if (clock is null || clock.Cycle == SceneAnimationCycle.Clamp ||
-            clock.Frequency.Equals(0) || clock.StartSeconds.Equals(clock.StopSeconds)) return null;
+            clock.Frequency.Equals(0) || clock.StartSeconds.Equals(clock.StopSeconds))
+        {
+            return null;
+        }
+
         return NextChange(first, last, seconds =>
         {
             var value = input?.Map(seconds) ?? seconds;
@@ -162,7 +198,11 @@ public static class SceneClockSampling
         var bits = BitConverter.DoubleToInt64Bits(value);
         var exponent = (int)((bits >> 52) & 0x7ff);
         var significand = new BigInteger(bits & 0x000fffffffffffffL);
-        if (exponent != 0) significand |= BigInteger.One << 52;
+        if (exponent != 0)
+        {
+            significand |= BigInteger.One << 52;
+        }
+
         return (bits < 0 ? -significand : significand, exponent == 0 ? -1074 : exponent - 1075);
     }
 }

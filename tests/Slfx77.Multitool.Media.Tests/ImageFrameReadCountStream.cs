@@ -66,13 +66,13 @@ internal sealed class ImageFrameReadCountStream : Stream
     /// <summary>Supports decoder repositioning through ordinary seek origins.</summary>
     public override long Seek(long offset, SeekOrigin origin)
     {
-        return Position = checked(offset + (origin switch
+        return Position = checked(offset + origin switch
         {
             SeekOrigin.Begin => 0,
             SeekOrigin.Current => Position,
             SeekOrigin.End => Length,
             _ => throw new ArgumentOutOfRangeException(nameof(origin))
-        }));
+        });
     }
 
     /// <summary>No output is buffered.</summary>

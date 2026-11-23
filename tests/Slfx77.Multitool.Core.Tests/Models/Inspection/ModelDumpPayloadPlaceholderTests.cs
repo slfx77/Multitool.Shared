@@ -10,7 +10,10 @@ namespace Slfx77.Multitool.Core.Tests.Models.Inspection;
 /// <summary>Checks exact payload token boundaries in all surrounding JSON writer contexts.</summary>
 public sealed class ModelDumpPayloadPlaceholderTests
 {
-    /// <summary>Cancellation and callback failures after a committed span preserve the original exception and borrowed destination.</summary>
+    /// <summary>
+    ///     Cancellation and callback failures after a committed span preserve the original exception and borrowed
+    ///     destination.
+    /// </summary>
     [Fact]
     public void PayloadPlaceholderCallbackFailureAndMidwriteCancellationLeaveOutputOpen()
     {
@@ -19,23 +22,32 @@ public sealed class ModelDumpPayloadPlaceholderTests
         var document = new ModelDocument("source", "callback", [], [], [], images: [image, image]);
         using var failedOutput = new MemoryStream();
         var sentinel = new InvalidOperationException("callback sentinel");
-        var failure = Assert.Throws<InvalidOperationException>(() => ModelDocumentJsonWriter.WriteWithImagePayloadPlaceholders(
-            failedOutput, document, (_, _) => throw sentinel, TestContext.Current.CancellationToken));
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            ModelDocumentJsonWriter.WriteWithImagePayloadPlaceholders(
+                failedOutput, document, (_, _) => throw sentinel, TestContext.Current.CancellationToken));
         Assert.Same(sentinel, failure);
         Assert.True(failedOutput.CanWrite);
         Assert.True(failedOutput.Length > 0);
         using var cancellation = new CancellationTokenSource();
         using var canceledOutput = new MemoryStream();
         var callbacks = 0;
-        var canceled = Assert.Throws<OperationCanceledException>(() => ModelDocumentJsonWriter.WriteWithImagePayloadPlaceholders(
-            canceledOutput, document, (_, _) => { callbacks++; cancellation.Cancel(); }, cancellation.Token));
+        var canceled = Assert.Throws<OperationCanceledException>(() =>
+            ModelDocumentJsonWriter.WriteWithImagePayloadPlaceholders(
+                canceledOutput, document, (_, _) =>
+                {
+                    callbacks++;
+                    cancellation.Cancel();
+                }, cancellation.Token));
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
         Assert.Equal(1, callbacks);
         Assert.True(canceledOutput.CanWrite);
         Assert.True(canceledOutput.Length > 0);
     }
 
-    /// <summary>Adjacent array values, nested properties and unrelated nulls keep their original punctuation and byte encoding.</summary>
+    /// <summary>
+    ///     Adjacent array values, nested properties and unrelated nulls keep their original punctuation and byte
+    ///     encoding.
+    /// </summary>
     [Fact]
     public void PayloadPlaceholdersReplayExactArrayAndObjectValueContexts()
     {
@@ -63,6 +75,7 @@ public sealed class ModelDumpPayloadPlaceholderTests
             replay.Write(fragment.ToArray());
             position = (int)offset + 4;
         }
+
         replay.Write(structure.AsSpan(position));
         Assert.Equal(ordinary.ToArray(), replay.ToArray());
         Assert.True(ordinary.CanWrite && skeleton.CanWrite && fragment.CanWrite);

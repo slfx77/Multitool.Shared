@@ -28,8 +28,10 @@ public sealed class SceneWalkCameraTests
         var motion = CameraMotion.Create(options, CameraMotionMode.Walk, collision);
         var result = CameraMotion.Advance(camera, motion, default, 0, collision, token);
         for (var frame = 0; frame < 32; frame++)
+        {
             result = CameraMotion.Advance(result.Camera, result.Motion,
                 new CameraMotionInput(Vector3.UnitZ, default), 0.1f, collision, token);
+        }
 
         var final = result.Camera.Pose.Position / scale;
         Assert.InRange(final.X, -0.502f, -0.4999f);

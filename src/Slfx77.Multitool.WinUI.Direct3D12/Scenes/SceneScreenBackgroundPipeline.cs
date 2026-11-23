@@ -15,7 +15,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     The renderer's pass and the WARP tests build from these same declarations, so the tests run the production root
 ///     signature, pipeline state and draw commands against the production shader. The pass draws one full-target
 ///     triangle with its own root signature (six 32-bit constants at b0: image width and height, content width and
-///     height, content origin; one shader resource view at t0), no input layout, no sampler, no blending, depth test and writes off
+///     height, content origin; one shader resource view at t0), no input layout, no sampler, no blending, depth test and
+///     writes off
 ///     against the scene's bound D32 depth target, into the scene's sRGB color target at the scene's sample count.
 /// </remarks>
 internal static class SceneScreenBackgroundPipeline

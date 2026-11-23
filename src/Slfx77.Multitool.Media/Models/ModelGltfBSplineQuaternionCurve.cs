@@ -21,8 +21,11 @@ internal sealed class ModelGltfBSplineQuaternionCurve : IModelGltfQuaternionCurv
     {
         ArgumentNullException.ThrowIfNull(curve);
         if (curve.Degree == 0 || curve.ComponentCount != 4)
+        {
             throw new NotSupportedException(
                 "Continuous quaternion conversion requires a positive-degree four-component spline.");
+        }
+
         _curve = curve;
     }
 
@@ -64,8 +67,16 @@ internal sealed class ModelGltfBSplineQuaternionCurve : IModelGltfQuaternionCurv
     /// <returns>Exact Float32 endpoints at the ends, or an outward-rounded weighted endpoint combination inside.</returns>
     public Bound Boundary(int index)
     {
-        if (index == 0) return Bound.Exact(StartSeconds);
-        if (index == SpanCount) return Bound.Exact(StopSeconds);
+        if (index == 0)
+        {
+            return Bound.Exact(StartSeconds);
+        }
+
+        if (index == SpanCount)
+        {
+            return Bound.Exact(StopSeconds);
+        }
+
         return (Bound.Exact(StartSeconds) * Bound.Exact(SpanCount - index)
                 + Bound.Exact(StopSeconds) * Bound.Exact(index)) / Bound.Exact(SpanCount);
     }
@@ -81,6 +92,9 @@ internal sealed class ModelGltfBSplineQuaternionCurve : IModelGltfQuaternionCurv
         Span<double> centers = stackalloc double[16];
         Span<double> errors = stackalloc double[16];
         SceneBSplineSegments.GetCubicBezierSpan(curve, span, centers, errors, cancellationToken);
-        for (var index = 0; index < 16; index++) controls[index] = Bound.Around(centers[index], errors[index]);
+        for (var index = 0; index < 16; index++)
+        {
+            controls[index] = Bound.Around(centers[index], errors[index]);
+        }
     }
 }

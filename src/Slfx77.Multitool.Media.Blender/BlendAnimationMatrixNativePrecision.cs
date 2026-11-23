@@ -53,17 +53,27 @@ internal static class BlendAnimationMatrixNativePrecision
     {
         token.ThrowIfCancellationRequested();
         if (precision.Normalized)
+        {
             throw new NotSupportedException(
                 "Native matrix tangent conversion requires a fixed component-error domain.");
+        }
+
         var absoluteError = Visit(times, values, interpolation, segments, false, token, componentCount);
         nativeError = absoluteError > 0 ? Math.BitIncrement(absoluteError * precision.Factor) : 0;
         var combined = nativeError <= 0 ? valueError
             : valueError <= 0 ? nativeError
             : Math.BitIncrement(valueError + nativeError);
         if (!precision.Admits(combined))
+        {
             throw new NotSupportedException(
                 "Native matrix tangent conversion exceeds the aggregate source and clock component-error allowance.");
-        if (absoluteError > 0) Visit(times, values, interpolation, segments, true, token, componentCount);
+        }
+
+        if (absoluteError > 0)
+        {
+            Visit(times, values, interpolation, segments, true, token, componentCount);
+        }
+
         token.ThrowIfCancellationRequested();
         return combined;
     }
@@ -72,12 +82,20 @@ internal static class BlendAnimationMatrixNativePrecision
     private static double Visit(IReadOnlyList<float> times, float[] values, SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, bool apply, CancellationToken token, int componentCount)
     {
-        if (interpolation != SceneInterpolation.CubicSpline) return 0;
+        if (interpolation != SceneInterpolation.CubicSpline)
+        {
+            return 0;
+        }
+
         var maximum = 0.0;
         for (var span = 0; span + 1 < times.Count; span++)
         {
             token.ThrowIfCancellationRequested();
-            if (segments is not null && segments[span] != SceneInterpolation.CubicSpline) continue;
+            if (segments is not null && segments[span] != SceneInterpolation.CubicSpline)
+            {
+                continue;
+            }
+
             var seconds = ((double)times[span + 1] - times[span]) / 3;
             var duration = SceneClockInterval.Exact(times[span + 1]) - SceneClockInterval.Exact(times[span]);
             var stride = componentCount * 3;
@@ -100,10 +118,17 @@ internal static class BlendAnimationMatrixNativePrecision
         var derivative = values[derivativeIndex];
         var value = values[valueIndex];
 #pragma warning disable S1244 // Exact Float32 equality identifies an erased nonzero native ordinate displacement.
-        if (derivative == 0 || (float)(value + derivative * seconds) != value) return 0;
+        if (derivative == 0 || (float)(value + derivative * seconds) != value)
+        {
+            return 0;
+        }
 #pragma warning restore S1244
         var error = (SceneClockInterval.Exact(derivative) * duration / SceneClockInterval.Exact(3)).Magnitude();
-        if (apply) values[derivativeIndex] = 0;
+        if (apply)
+        {
+            values[derivativeIndex] = 0;
+        }
+
         return error;
     }
 }

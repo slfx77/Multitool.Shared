@@ -133,7 +133,10 @@ public sealed class SceneTangentValidationTests
             [new SceneMesh("mesh", [Triangle(tangents)])]);
     }
 
-    /// <summary>Creates an XY triangle with unit-Z normals, white vertex colors, UV coordinates and the supplied optional tangents.</summary>
+    /// <summary>
+    ///     Creates an XY triangle with unit-Z normals, white vertex colors, UV coordinates and the supplied optional
+    ///     tangents.
+    /// </summary>
     /// <param name="tangents">The tangent data being admitted or refused.</param>
     /// <returns>The triangle primitive with fixed geometry and source tangent declaration.</returns>
     private static ScenePrimitive Triangle(SceneTangents? tangents)

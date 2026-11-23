@@ -36,7 +36,11 @@ internal sealed class NativeMediaAnalysisJob : IAsyncDisposable
         TaskCompletionSource completion;
         lock (_gate)
         {
-            if (_shutdown is not null) return new ValueTask(_shutdown);
+            if (_shutdown is not null)
+            {
+                return new ValueTask(_shutdown);
+            }
+
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _shutdown = completion.Task;
         }
@@ -86,7 +90,10 @@ internal sealed class NativeMediaAnalysisJob : IAsyncDisposable
 
         try
         {
-            if (_retirementFailure() is { } retirement) failure = Combine(failure, retirement);
+            if (_retirementFailure() is { } retirement)
+            {
+                failure = Combine(failure, retirement);
+            }
         }
         catch (Exception error)
         {
@@ -97,7 +104,10 @@ internal sealed class NativeMediaAnalysisJob : IAsyncDisposable
             _cancellation.Dispose();
         }
 
-        if (failure is null) completion.TrySetResult();
+        if (failure is null)
+        {
+            completion.TrySetResult();
+        }
         else
         {
             Failure = Combine(Failure, failure);

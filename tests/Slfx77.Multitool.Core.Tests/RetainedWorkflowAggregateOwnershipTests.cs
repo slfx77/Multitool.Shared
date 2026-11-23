@@ -11,6 +11,7 @@ public sealed class RetainedWorkflowAggregateOwnershipTests
 {
     private static readonly IReadOnlyList<IReadOnlyList<string>> RetirementStages =
         [["Batch.Process"], ["Batch.Prepared"]];
+
     private static readonly RetainedWorkflowOperationMessages Messages = new(
         "No action.", "Action drained.", "Input failed.", "Action and cleanup failed.",
         "Cleanup reporting failed.", "Input retry failed.", "Retirement failed.");
@@ -69,7 +70,10 @@ public sealed class RetainedWorkflowAggregateOwnershipTests
         await BeginDisposal(workflow);
     }
 
-    /// <summary>Projection failure retains original errors and the source; later cleanup retries reuse a successful projection.</summary>
+    /// <summary>
+    ///     Projection failure retains original errors and the source; later cleanup retries reuse a successful
+    ///     projection.
+    /// </summary>
     /// <returns>Completion after a projection retry, an independent child cleanup retry and source-last release.</returns>
     [Fact]
     public async Task FailedProjectionAndCleanupRetryBeforeSourceWithoutRepeatingProjection()
@@ -87,7 +91,11 @@ public sealed class RetainedWorkflowAggregateOwnershipTests
         var workflow = RetainedWorkflowOperation.CreateBatchProjected(error =>
         {
             Assert.Same(original, error);
-            if (++projections == 1) throw projectionFailure;
+            if (++projections == 1)
+            {
+                throw projectionFailure;
+            }
+
             return new MediaInputOwner(child);
         }, static () => { }, static error => throw error, static () => { }, Messages);
         var action = workflow.RunTrackedAsync(root.AcquireLease, () =>
@@ -204,16 +212,26 @@ public sealed class RetainedWorkflowAggregateOwnershipTests
     /// <summary>Projects original asynchronous markers once across their aggregate graph in declared stage order.</summary>
     /// <param name="error">The completed original failure graph.</param>
     /// <returns>The ordered owner, or null when the graph contains no recognized input.</returns>
-    private static IAsyncDisposable? Project(Exception error) => MediaInputRetirement.GetRetirement(error,
-        "Batch.Projected", RetirementStages, [], static _ => throw new InvalidOperationException("No synchronous marker."));
+    private static IAsyncDisposable? Project(Exception error)
+    {
+        return MediaInputRetirement.GetRetirement(error,
+            "Batch.Projected", RetirementStages, [],
+            static _ => throw new InvalidOperationException("No synchronous marker."));
+    }
 
     /// <summary>Converts one fresh source-root disposal attempt once.</summary>
     /// <param name="owner">The original root whose retained lease can defer actual source cleanup.</param>
     /// <returns>The current source-root retirement task.</returns>
-    private static Task BeginDisposal(MediaInputOwner owner) => owner.DisposeAsync().AsTask();
+    private static Task BeginDisposal(MediaInputOwner owner)
+    {
+        return owner.DisposeAsync().AsTask();
+    }
 
     /// <summary>Converts one fresh retained-workflow retirement attempt once.</summary>
     /// <param name="owner">The original workflow whose ordered retry is requested.</param>
     /// <returns>The current workflow retirement task.</returns>
-    private static Task BeginDisposal(RetainedWorkflowOperation owner) => owner.DisposeAsync().AsTask();
+    private static Task BeginDisposal(RetainedWorkflowOperation owner)
+    {
+        return owner.DisposeAsync().AsTask();
+    }
 }

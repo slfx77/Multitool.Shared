@@ -264,9 +264,17 @@ public sealed class SceneNormalPublicationTests
         var evaluator = new SceneNormalEvaluator(source, cancellationToken: TestContext.Current.CancellationToken);
         var normals = evaluator.CreateWorkspace(pose, TestContext.Current.CancellationToken);
         var token = TestContext.Current.CancellationToken;
-        for (var index = 0; index < 32; index++) evaluator.Evaluate(pose, normals, token);
+        for (var index = 0; index < 32; index++)
+        {
+            evaluator.Evaluate(pose, normals, token);
+        }
+
         var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var index = 0; index < 100; index++) evaluator.Evaluate(pose, normals, token);
+        for (var index = 0; index < 100; index++)
+        {
+            evaluator.Evaluate(pose, normals, token);
+        }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(0, allocated);
         Assert.Equal(132, normals.Version);

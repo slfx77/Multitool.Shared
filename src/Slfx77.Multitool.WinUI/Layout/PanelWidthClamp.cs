@@ -73,7 +73,11 @@ public sealed class PanelWidthClamp : IDisposable
     /// <summary>Detaches the one native layout subscription without restoring or otherwise changing column widths.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _grid.LayoutUpdated -= OnLayoutUpdated;
         MinimumWidthExceeded = null;
@@ -88,25 +92,40 @@ public sealed class PanelWidthClamp : IDisposable
     /// <param name="args">The framework layout notification.</param>
     private void OnLayoutUpdated(object? sender, object args)
     {
-        if (!_disposed) Apply();
+        if (!_disposed)
+        {
+            Apply();
+        }
     }
 
     /// <summary>Shrinks side columns toward their minima when the available window width decreases.</summary>
     private void Apply()
     {
-        if (_disposed || _updating) return;
+        if (_disposed || _updating)
+        {
+            return;
+        }
+
         var root = _grid.XamlRoot;
-        if (root == null || root.Size.Width <= 0) return;
+        if (root == null || root.Size.Width <= 0)
+        {
+            return;
+        }
 
         // Retained content slots can add several ancestor insets. Use their
         // actual allocation for both layouts instead of assuming a direct parent.
         var available = AvailableColumnWidth();
-        if (available <= 0) return;
+        if (available <= 0)
+        {
+            return;
+        }
 
         // A splitter can assign an absolute width to the preview. Keep all extra
         // space with that column on the next resize, including after a drag.
         if (_right is null && !_middle.Width.IsStar)
+        {
             _middle.Width = new GridLength(1, GridUnitType.Star);
+        }
 
         var fixedGaps = _grid.ColumnDefinitions
             .Where(column => column != _left && column != _middle && column != _right)
@@ -116,19 +135,29 @@ public sealed class PanelWidthClamp : IDisposable
         var leftWidth = _left.Width.IsAbsolute ? _left.Width.Value : _left.ActualWidth;
         var rightWidth = _right is null ? 0 : _right.Width.IsAbsolute ? _right.Width.Value : _right.ActualWidth;
         var overflow = leftWidth + rightWidth + fixedGaps + _middle.MinWidth - available;
-        if (overflow <= 0) return;
+        if (overflow <= 0)
+        {
+            return;
+        }
 
         _updating = true;
         try
         {
             var leftGive = Math.Min(overflow, Math.Max(0, leftWidth - _left.MinWidth));
-            if (leftGive > 0) _left.Width = new GridLength(leftWidth - leftGive);
+            if (leftGive > 0)
+            {
+                _left.Width = new GridLength(leftWidth - leftGive);
+            }
 
             overflow -= leftGive;
             if (overflow > 0 && _right is not null)
             {
                 var rightGive = Math.Min(overflow, Math.Max(0, rightWidth - _right.MinWidth));
-                if (rightGive > 0) _right.Width = new GridLength(rightWidth - rightGive);
+                if (rightGive > 0)
+                {
+                    _right.Width = new GridLength(rightWidth - rightGive);
+                }
+
                 overflow -= rightGive;
             }
         }
@@ -139,7 +168,10 @@ public sealed class PanelWidthClamp : IDisposable
 
         // Notify only after the width mutation finishes. The owner may dispose this
         // clamp and install another when it collapses a retained panel.
-        if (!_disposed && overflow > 0.5) MinimumWidthExceeded?.Invoke(this, EventArgs.Empty);
+        if (!_disposed && overflow > 0.5)
+        {
+            MinimumWidthExceeded?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>
@@ -154,9 +186,16 @@ public sealed class PanelWidthClamp : IDisposable
         for (DependencyObject? current = _grid; current is not null; current = VisualTreeHelper.GetParent(current))
         {
             if (current is not FrameworkElement element || VisualTreeHelper.GetParent(current) is not UIElement parent)
+            {
                 continue;
+            }
+
             var slot = LayoutInformation.GetLayoutSlot(element);
-            if (slot.Width <= 0 || !double.IsFinite(slot.Width)) continue;
+            if (slot.Width <= 0 || !double.IsFinite(slot.Width))
+            {
+                continue;
+            }
+
             var inset = RightContentInset(element);
             var edge = parent.TransformToVisual(null).TransformPoint(
                 new Point(slot.Right - element.Margin.Right - inset, slot.Top)).X;

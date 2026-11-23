@@ -71,7 +71,10 @@ internal sealed class FfmpegFrameHashParser
                 else
                 {
                     if (_lineLength == _line.Length)
+                    {
                         throw new InvalidDataException("FFmpeg framehash stderr line exceeds its fixed bound.");
+                    }
+
                     _line[_lineLength++] = value;
                 }
             }
@@ -98,7 +101,10 @@ internal sealed class FfmpegFrameHashParser
         try
         {
             if (_lineLength != 0 || _header is null)
+            {
                 throw new InvalidDataException("FFmpeg framehash ended with incomplete metadata.");
+            }
+
             _completed = true;
         }
         catch
@@ -118,20 +124,33 @@ internal sealed class FfmpegFrameHashParser
     /// <returns>Completion after any associated callback drains.</returns>
     private async ValueTask ReadLineAsync(string line, CancellationToken token)
     {
-        if (line.Length == 0) return;
+        if (line.Length == 0)
+        {
+            return;
+        }
+
         if (line.StartsWith('#'))
         {
             HasProtocolData = true;
             if (_header is not null)
+            {
                 throw new InvalidDataException("FFmpeg framehash header changed after packet admission.");
+            }
+
             if (line.StartsWith("#stream#", StringComparison.Ordinal))
             {
                 if (line.Replace(" ", "", StringComparison.Ordinal) != "#stream#,dts,pts,duration,size,hash")
+                {
                     throw new NotSupportedException("FFmpeg framehash packet columns are not represented.");
+                }
+
                 _header = _builder.Build(_maximumPacketBytes);
                 await _onHeader(_header, token).ConfigureAwait(false);
             }
-            else _builder.Add(line);
+            else
+            {
+                _builder.Add(line);
+            }
 
             return;
         }
@@ -139,7 +158,10 @@ internal sealed class FfmpegFrameHashParser
         var comma = line.IndexOf(',');
         if (comma < 0 || !(char.IsAsciiDigit(line[0]) || line[0] is '-' or '+' ||
                            line.StartsWith("N/A,", StringComparison.Ordinal)))
+        {
             return;
+        }
+
         HasProtocolData = true;
         var packet = ReadPacket(line);
         await _onPacket(packet, token).ConfigureAwait(false);
@@ -150,24 +172,47 @@ internal sealed class FfmpegFrameHashParser
     /// <returns>The immutable packet association; no raw payload is allocated here.</returns>
     private FfmpegFrameHashPacket ReadPacket(string line)
     {
-        if (_header is null) throw new InvalidDataException("FFmpeg framehash packet precedes its complete header.");
+        if (_header is null)
+        {
+            throw new InvalidDataException("FFmpeg framehash packet precedes its complete header.");
+        }
+
         var fields = line.Split(',', 7, StringSplitOptions.TrimEntries);
         if (fields.Length != 6)
+        {
             throw new NotSupportedException("FFmpeg framehash packet side data or columns are not represented.");
+        }
+
         if (fields[0] != "0")
+        {
             throw new NotSupportedException("FFmpeg framehash requires exactly selected output stream zero.");
+        }
+
         var dts = Signed(fields[1]);
         var pts = Signed(fields[2]);
         var duration = Signed(fields[3]);
-        if (duration <= 0) throw new InvalidDataException("FFmpeg framehash packet duration is absent or nonpositive.");
+        if (duration <= 0)
+        {
+            throw new InvalidDataException("FFmpeg framehash packet duration is absent or nonpositive.");
+        }
+
         if (!int.TryParse(fields[4], NumberStyles.None, CultureInfo.InvariantCulture, out var size) || size <= 0 ||
             size > _maximumPacketBytes)
+        {
             throw new InvalidDataException("FFmpeg framehash packet exceeds its decoded byte budget.");
+        }
+
         if ((_header.MediaType == "video" && size != (long)_header.Width!.Value * _header.Height!.Value * 4) ||
             (_header.MediaType == "audio" && size % sizeof(float) != 0))
+        {
             throw new InvalidDataException("FFmpeg framehash packet does not match the admitted raw sample format.");
+        }
+
         if (fields[5].Length != 64 || !fields[5].All(char.IsAsciiHexDigit))
+        {
             throw new InvalidDataException("FFmpeg framehash requires one complete SHA256 digest.");
+        }
+
         return new FfmpegFrameHashPacket(_header, dts, pts, duration, size, fields[5]);
     }
 
@@ -185,8 +230,15 @@ internal sealed class FfmpegFrameHashParser
     private void Enter()
     {
         if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
+        {
             throw new InvalidOperationException("FFmpeg framehash parser is already in use.");
-        if (!_completed && !_failed) return;
+        }
+
+        if (!_completed && !_failed)
+        {
+            return;
+        }
+
         Volatile.Write(ref _busy, 0);
         throw new InvalidOperationException("FFmpeg framehash parser is terminal.");
     }

@@ -84,7 +84,10 @@ internal sealed class PcmTestStream : Stream
 
         var count = (int)Math.Min(_length - BytesRead, Math.Min(MaximumReadBytes, buffer.Length));
         for (var index = 0; index < count; index++)
+        {
             buffer.Span[index] = _pattern.Span[(int)((BytesRead + index) % _pattern.Length)];
+        }
+
         BytesRead += count;
         return count;
     }
@@ -124,8 +127,16 @@ internal sealed class PcmTestStream : Stream
     {
         DisposeAttempts++;
         DisposalStarted.TrySetResult();
-        if (BlockDisposal) await AllowDisposal.Task;
-        if (DisposalFailure is { } failure) throw failure;
+        if (BlockDisposal)
+        {
+            await AllowDisposal.Task;
+        }
+
+        if (DisposalFailure is { } failure)
+        {
+            throw failure;
+        }
+
         await base.DisposeAsync();
         GC.SuppressFinalize(this);
     }

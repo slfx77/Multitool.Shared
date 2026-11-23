@@ -50,11 +50,17 @@ public sealed class BlendMatrixInverseWitnessTests
         witness.RefineReference(input, helper, joint, armature, completed, token);
         Assert.True(Width(completed) < Width(reference));
         Assert.InRange(1d / w, completed[3].Low, completed[3].High);
-        if (w > 1) Assert.True(completed[3].High < .51);
+        if (w > 1)
+        {
+            Assert.True(completed[3].High < .51);
+        }
 
         var target = A.Product(Identity, A.Product(helper, joint, token), token);
-        var palette = BlendArmatureDestinationPalette.FromConstraintTargets([target], [inverse], armature, Identity, Identity, token);
-        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, helper, joint, armature, palette.Channels[0], witness, token);
+        var palette =
+            BlendArmatureDestinationPalette.FromConstraintTargets([target], [inverse], armature, Identity, Identity,
+                token);
+        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, helper, joint, armature, palette.Channels[0],
+            witness, token);
         Assert.NotNull(proof);
         var charged = 0;
         var refinedPalette = palette.WithPointBounds([proof], count => charged += count, token);
@@ -81,12 +87,14 @@ public sealed class BlendMatrixInverseWitnessTests
         Assert.InRange(stages.After.High, stages.Before.Low, stages.Before.High);
         Assert.Equal(output[stages.Axis], stages.ModifierOutput);
         var nativeInverse = NativeInverse(x, w, refined);
-        var expectedReference = Reference(input, BlendMatrixEnvelope.FromMatrix(nativeInverse), helper, joint, armature);
+        var expectedReference =
+            Reference(input, BlendMatrixEnvelope.FromMatrix(nativeInverse), helper, joint, armature);
         for (var axis = 0; axis < 4; axis++)
         {
             Assert.InRange(expectedReference[axis].Low, completed[axis].Low, completed[axis].High);
             Assert.InRange(expectedReference[axis].High, completed[axis].Low, completed[axis].High);
         }
+
         var nativeTarget = StoredProduct(Matrix4x4.Identity, StoredProduct(helperMatrix, jointMatrix));
         var channel = StoredProduct(nativeInverse, StoredProduct(nativeTarget, armatureMatrix));
         var destination = StoredModifierPosition(point, channel);
@@ -124,7 +132,8 @@ public sealed class BlendMatrixInverseWitnessTests
         var copied = new BlendMatrixEnvelope(inverse.Components);
         Assert.Throws<ArgumentException>(() => BlendArmatureChannelPointBounds.TryCreate(copied,
             Identity, Identity, Identity, channel, witness, token));
-        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, Identity, Identity, Identity, channel, witness, token);
+        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, Identity, Identity, Identity, channel, witness,
+            token);
         Assert.NotNull(proof);
         var palette = BlendArmatureDestinationPalette.FromRuntimeMatrices([channel], Identity, Identity, token);
         var failure = new NotSupportedException("persistent common-reciprocal work allowance");
@@ -132,16 +141,28 @@ public sealed class BlendMatrixInverseWitnessTests
         B[] input = [B.Exact(1), B.Exact(2), B.Exact(3)];
         B[] destination = [B.Exact(17), B.Exact(17), B.Exact(17)];
         var diagnostic = new BlendArmaturePointDiagnostic { Joint = 19 };
-        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => failing.RefinePoint(0, input, destination, out diagnostic, token)));
+        Assert.Same(failure,
+            Assert.Throws<NotSupportedException>(() =>
+                failing.RefinePoint(0, input, destination, out diagnostic, token)));
         Assert.Equal(19, diagnostic.Joint);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         var charged = 0;
-        var canceling = palette.WithPointBounds([proof], count => { charged += count; canceled.Cancel(); }, token);
-        Assert.Throws<OperationCanceledException>(() => canceling.RefinePoint(0, input, destination, out diagnostic, canceled.Token));
+        var canceling = palette.WithPointBounds([proof], count =>
+        {
+            charged += count;
+            canceled.Cancel();
+        }, token);
+        Assert.Throws<OperationCanceledException>(() =>
+            canceling.RefinePoint(0, input, destination, out diagnostic, canceled.Token));
         Assert.Equal(19, diagnostic.Joint);
         Assert.Equal(2, charged);
-        Assert.All(destination, value => { Assert.Equal(17, value.Low); Assert.Equal(17, value.High); });
-        Assert.Throws<OperationCanceledException>(() => BlendMatrixInverseBounds.Enclose(Identity, out _, canceled.Token));
+        Assert.All(destination, value =>
+        {
+            Assert.Equal(17, value.Low);
+            Assert.Equal(17, value.High);
+        });
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendMatrixInverseBounds.Enclose(Identity, out _, canceled.Token));
     }
 
     /// <summary>Original singular returns and uncertain or overflowing graph refusals precede optional evidence.</summary>
@@ -149,17 +170,26 @@ public sealed class BlendMatrixInverseWitnessTests
     public void OriginalInversePolicyRemainsAuthoritative()
     {
         var token = TestContext.Current.CancellationToken;
-        var singular = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromMatrix(default), out var witness, token);
+        var singular =
+            BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromMatrix(default), out var witness, token);
         Assert.Null(witness);
-        Assert.All(singular.Components, lane => { Assert.Equal(0, lane.Low); Assert.Equal(0, lane.High); });
+        Assert.All(singular.Components, lane =>
+        {
+            Assert.Equal(0, lane.Low);
+            Assert.Equal(0, lane.High);
+        });
         var lanes = Identity.Components.ToArray();
         lanes[0] = B.FromBounds(-1, 1);
-        Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.Enclose(new BlendMatrixEnvelope(lanes), out _, token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendMatrixInverseBounds.Enclose(new BlendMatrixEnvelope(lanes), out _, token));
         var huge = BlendMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(float.MaxValue));
         Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.Enclose(huge, out _, token));
     }
 
-    /// <summary>Every positive or negative stored reciprocal is included in ascending Float32 order, with no omitted output endpoints.</summary>
+    /// <summary>
+    ///     Every positive or negative stored reciprocal is included in ascending Float32 order, with no omitted output
+    ///     endpoints.
+    /// </summary>
     /// <param name="x">Signed first diagonal gives the reciprocal its required sign.</param>
     [Theory]
     [InlineData(1f)]
@@ -180,10 +210,19 @@ public sealed class BlendMatrixInverseWitnessTests
         for (var index = 0; index < count; index++)
         {
             Assert.True(x > 0 ? values[index] > 0 : values[index] < 0);
-            if (index > 0) Assert.Equal(BitConverter.SingleToInt32Bits(MathF.BitIncrement(values[index - 1])), BitConverter.SingleToInt32Bits(values[index]));
+            if (index > 0)
+            {
+                Assert.Equal(BitConverter.SingleToInt32Bits(MathF.BitIncrement(values[index - 1])),
+                    BitConverter.SingleToInt32Bits(values[index]));
+            }
+
             var branch = witness.EncloseAtReciprocal(values[index], token);
-            for (var lane = 0; lane < 16; lane++) union[lane] = index == 0 ? branch.Components[lane] : A.Union(union[lane], branch.Components[lane]);
+            for (var lane = 0; lane < 16; lane++)
+            {
+                union[lane] = index == 0 ? branch.Components[lane] : A.Union(union[lane], branch.Components[lane]);
+            }
         }
+
         Assert.Equal(inverse.Components, union);
         Assert.False(witness.TryGetReciprocals(values[..1], out var partialCount, token));
         Assert.Equal(0, partialCount);
@@ -224,9 +263,10 @@ public sealed class BlendMatrixInverseWitnessTests
             var residual = MathF.FusedMultiplyAdd(-determinant, seed, 1);
             reciprocal = MathF.FusedMultiplyAdd(seed, residual, seed);
         }
-        return new Matrix4x4((5 * second) * reciprocal, 0, 0, 0,
-            0, (x * second) * reciprocal, 0, 0, 0, 0, (w * first) * reciprocal, 0,
-            -((Center * 5) * 7) * reciprocal, 0, 0, (7 * first) * reciprocal);
+
+        return new Matrix4x4(5 * second * reciprocal, 0, 0, 0,
+            0, x * second * reciprocal, 0, 0, 0, 0, w * first * reciprocal, 0,
+            -(Center * 5 * 7) * reciprocal, 0, 0, 7 * first * reciprocal);
     }
 
     /// <summary>Retains every mandatory Float32 product and pairwise addition in an independent runtime evaluation.</summary>
@@ -234,12 +274,13 @@ public sealed class BlendMatrixInverseWitnessTests
     {
         var result = new Matrix4x4();
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-            {
-                var first = left[row, 0] * right[0, column] + left[row, 1] * right[1, column];
-                var second = left[row, 2] * right[2, column] + left[row, 3] * right[3, column];
-                result[row, column] = first + second;
-            }
+        for (var column = 0; column < 4; column++)
+        {
+            var first = left[row, 0] * right[0, column] + left[row, 1] * right[1, column];
+            var second = left[row, 2] * right[2, column] + left[row, 3] * right[3, column];
+            result[row, column] = first + second;
+        }
+
         return result;
     }
 
@@ -255,8 +296,11 @@ public sealed class BlendMatrixInverseWitnessTests
     }
 
     /// <summary>Uses the admitted ordered scalar transform with each product and sum stored independently.</summary>
-    private static Vector3 StoredTransform(Vector3 point, Matrix4x4 matrix) => new(
-        StoredCoordinate(point, matrix, 0), StoredCoordinate(point, matrix, 1), StoredCoordinate(point, matrix, 2));
+    private static Vector3 StoredTransform(Vector3 point, Matrix4x4 matrix)
+    {
+        return new Vector3(
+            StoredCoordinate(point, matrix, 0), StoredCoordinate(point, matrix, 1), StoredCoordinate(point, matrix, 2));
+    }
 
     /// <summary>Retains the zero-started three-term reduction followed by the translation store.</summary>
     private static float StoredCoordinate(Vector3 point, Matrix4x4 matrix, int axis)
@@ -278,14 +322,23 @@ public sealed class BlendMatrixInverseWitnessTests
             for (var column = 0; column < 4; column++)
             {
                 var value = B.Exact(0);
-                for (var row = 0; row < 4; row++) value += result[row] * factor.Components[row * 4 + column];
+                for (var row = 0; row < 4; row++)
+                {
+                    value += result[row] * factor.Components[row * 4 + column];
+                }
+
                 next[column] = value;
             }
+
             result = next;
         }
+
         return result;
     }
 
     /// <summary>Compares total widths without imposing a desired numerical acceptance threshold.</summary>
-    private static double Width(B[] values) => values.Sum(static value => value.High - value.Low);
+    private static double Width(B[] values)
+    {
+        return values.Sum(static value => value.High - value.Low);
+    }
 }

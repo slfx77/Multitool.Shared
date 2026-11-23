@@ -62,10 +62,18 @@ public sealed class PreparedMediaFileTests
         var pending =
             PreparedMediaFile.CreateAsync(source, ".ogg", length, hash, TestContext.Current.CancellationToken);
 
-        if (failureKind == "short") await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
+        if (failureKind == "short")
+        {
+            await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
+        }
         else if (failureKind == "read")
+        {
             Assert.Equal("Synthetic source failure.", (await Assert.ThrowsAsync<IOException>(() => pending)).Message);
-        else await Assert.ThrowsAsync<InvalidDataException>(() => pending);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => pending);
+        }
 
         Assert.Equal(directories, MediaDirectories());
         Assert.Equal(new byte[] { 9, 8, 7 }, File.ReadAllBytes(sentinel.FilePath));
@@ -239,7 +247,7 @@ public sealed class PreparedMediaFileTests
         var directories = MediaDirectories();
         var readGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var originalReadFailure = new IOException("Original prepared-media cursor read failure.");
-        using var source = new OriginalExportTestStream(sourceBytes, 2, failAfterBytes: 2, readGate: readGate.Task)
+        using var source = new OriginalExportTestStream(sourceBytes, 2, 2, readGate.Task)
         {
             ReadFailure = originalReadFailure
         };
@@ -258,18 +266,21 @@ public sealed class PreparedMediaFileTests
             {
                 await cancellation.CancelAsync();
             }
+
             readGate.TrySetResult();
             var failure = await Record.ExceptionAsync(() => pending);
             Assert.NotNull(failure);
             retirement = PreparedMediaFile.GetInputRetirement(failure);
             if (cancel)
             {
-                Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+                Assert.Equal(cancellation.Token,
+                    Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
             }
             else
             {
                 Assert.Same(originalReadFailure, failure);
             }
+
             Assert.IsAssignableFrom<IOException>(failure.Data[PreparedMediaFile.CleanupFailureDataKey]);
             Assert.IsAssignableFrom<IAsyncDisposable>(failure.Data[PreparedMediaFile.RetirementDataKey]);
             Assert.NotNull(retirement);
@@ -283,7 +294,8 @@ public sealed class PreparedMediaFileTests
             Assert.Equal(65536, source.MaximumRequested);
             await Assert.ThrowsAnyAsync<IOException>(() => retirement.DisposeAsync().AsTask());
             Assert.Equal(blockerBytes, await File.ReadAllBytesAsync(blocker, TestContext.Current.CancellationToken));
-            Assert.Equal(sentinelBytes, await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
+            Assert.Equal(sentinelBytes,
+                await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
 
             File.Delete(blocker);
             await retirement.DisposeAsync();
@@ -301,6 +313,7 @@ public sealed class PreparedMediaFileTests
             {
                 File.Delete(blocker);
             }
+
             if (retirement is not null)
             {
                 await retirement.DisposeAsync();

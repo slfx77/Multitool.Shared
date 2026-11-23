@@ -191,8 +191,11 @@ public sealed class CachedVideoPosterTests
     public async Task PortableSnapshotSeparatesDecodeFromLaterExternalMutation()
     {
         if (OperatingSystem.IsWindows())
+        {
             Assert.Skip(
                 "Private snapshot behavior requires a non-Windows host; Windows uses a protected source handle.");
+        }
+
         await using var fixture = new CachedVideoPosterFixture();
         var originalDigest = SHA256.HashData(new byte[] { 11, 22, 33, 44 });
         var replacement = new byte[] { 5, 6, 7, 8 };

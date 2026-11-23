@@ -100,7 +100,10 @@ public sealed class BlendBSplineAnimationIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender spline animation readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -193,7 +196,9 @@ public sealed class BlendBSplineAnimationIntegrationTests
             var expected = pose.GetWorldPositions(0).Span;
             Assert.Equal(expected.Length, vertices.GetArrayLength());
             for (var vertex = 0; vertex < expected.Length; vertex++)
+            {
                 AssertNear([expected[vertex].X, expected[vertex].Y, expected[vertex].Z], vertices[vertex], .005f);
+            }
         }
     }
 
@@ -202,8 +207,10 @@ public sealed class BlendBSplineAnimationIntegrationTests
     {
         Assert.Equal(expected.Length, actual.GetArrayLength());
         for (var component = 0; component < expected.Length; component++)
+        {
             Assert.InRange(actual[component].GetSingle(), expected[component] - tolerance,
                 expected[component] + tolerance);
+        }
     }
 
     /// <summary>Normalizes both evaluated orientations in double precision before measuring rotation error.</summary>

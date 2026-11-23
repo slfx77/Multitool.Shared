@@ -29,7 +29,10 @@ public sealed class SceneGranny2MotionComparisonTests
         var bound = skin.Refine([0, 0, 0, 0], [255, 0, 0, 0], [1, 0, 0, 0], Vector3.UnitX, 2, token);
         Assert.InRange(bound, Math.Max(0, offset - .00001), offset + .0001);
         // The curve has slope two: independent interval subtraction would retain about .2 displacement.
-        if (offset.Equals(0f)) Assert.True(bound < .001);
+        if (offset.Equals(0f))
+        {
+            Assert.True(bound < .001);
+        }
     }
 
     /// <summary>A missing local certificate retains the completed ordinary proof instead of inventing derivatives.</summary>
@@ -49,7 +52,8 @@ public sealed class SceneGranny2MotionComparisonTests
     public void DifferentFactorWindowIsRejected()
     {
         var (source, destination) = Fixture(0);
-        var held = SceneTrsLocalMotion.CreateConstant(destination.DestinationFactors[0], .21f, .3f, TestContext.Current.CancellationToken);
+        var held = SceneTrsLocalMotion.CreateConstant(destination.DestinationFactors[0], .21f, .3f,
+            TestContext.Current.CancellationToken);
         var mismatch = new SceneHierarchyDestinationNode(null, destination.DestinationFactors, [held]);
         Assert.Throws<ArgumentException>(() => SceneGranny2MotionComparison.TryCreate(source, [0], [mismatch], null,
             SceneSourcePoseBounds.MaximumWorkItems, _ => { }, TestContext.Current.CancellationToken));
@@ -64,7 +68,13 @@ public sealed class SceneGranny2MotionComparisonTests
         var calls = 0;
         var actual = Assert.Throws<NotSupportedException>(() => SceneGranny2MotionComparison.TryCreate(source, [0],
             [destination], null, SceneSourcePoseBounds.MaximumWorkItems,
-            _ => { if (++calls == 2) throw failure; }, TestContext.Current.CancellationToken));
+            _ =>
+            {
+                if (++calls == 2)
+                {
+                    throw failure;
+                }
+            }, TestContext.Current.CancellationToken));
         Assert.Same(failure, actual);
     }
 
@@ -76,26 +86,32 @@ public sealed class SceneGranny2MotionComparisonTests
         var comparison = SceneGranny2MotionComparison.TryCreate(source, [0], [destination], null,
             SceneSourcePoseBounds.MaximumWorkItems, _ => { }, TestContext.Current.CancellationToken);
         Assert.NotNull(comparison);
-        Assert.Throws<ArgumentException>(() => comparison.TryPrepareSkin(0, [1], [Matrix4x4.Identity], TestContext.Current.CancellationToken));
-        Assert.Throws<OperationCanceledException>(() => comparison.TryPrepareSkin(0, [0], [Matrix4x4.Identity], new CancellationToken(true)));
+        Assert.Throws<ArgumentException>(() =>
+            comparison.TryPrepareSkin(0, [1], [Matrix4x4.Identity], TestContext.Current.CancellationToken));
+        Assert.Throws<OperationCanceledException>(() =>
+            comparison.TryPrepareSkin(0, [0], [Matrix4x4.Identity], new CancellationToken(true)));
     }
 
     /// <summary>Builds independent native and emitted linear channels on a strict interior window.</summary>
-    /// <param name="offset">Destination-only translation displacement.</param><returns>Complete source and written local inputs.</returns>
+    /// <param name="offset">Destination-only translation displacement.</param>
+    /// <returns>Complete source and written local inputs.</returns>
     private static (SceneSourcePoseEnclosure Source, SceneHierarchyDestinationNode Destination) Fixture(float offset)
     {
         var token = TestContext.Current.CancellationToken;
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, [0, 2], [0, 0, 0, 4, 0, 0]), null, null,
             SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53, token);
-        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
+        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
+            SceneGranny2Precision.Pc24);
         var document = new ModelDocument("fixture", "same time", [new SceneDefinition("scene", [0])],
             [new SceneNode("joint", frame)], [],
             animations: [new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(0, curve)])],
             skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity], 0)]);
-        var source = SceneSourcePoseBounds.Enclose(new ScenePoseEvaluator(document, token), 0, .2f, .3f, cancellationToken: token);
+        var source = SceneSourcePoseBounds.Enclose(new ScenePoseEvaluator(document, token), 0, .2f, .3f,
+            cancellationToken: token);
         var node = new SceneNode("written", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
-        var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [offset, 0, 0, 4 + offset, 0, 0]);
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2],
+            [offset, 0, 0, 4 + offset, 0, 0]);
         var motion = SceneTrsLocalMotion.TryCreate(node, [track], .2f, .3f, token);
         Assert.NotNull(motion);
         var lanes = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity).Components.ToArray();

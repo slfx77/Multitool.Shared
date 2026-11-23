@@ -17,9 +17,21 @@ public sealed class SceneDepthState
     public SceneDepthState(bool test, bool write, SceneCompareFunction compare,
         double constantBias = 0, double slopeBias = 0)
     {
-        if (!Enum.IsDefined(compare)) throw new ArgumentOutOfRangeException(nameof(compare));
-        if (!double.IsFinite(constantBias)) throw new ArgumentOutOfRangeException(nameof(constantBias));
-        if (!double.IsFinite(slopeBias)) throw new ArgumentOutOfRangeException(nameof(slopeBias));
+        if (!Enum.IsDefined(compare))
+        {
+            throw new ArgumentOutOfRangeException(nameof(compare));
+        }
+
+        if (!double.IsFinite(constantBias))
+        {
+            throw new ArgumentOutOfRangeException(nameof(constantBias));
+        }
+
+        if (!double.IsFinite(slopeBias))
+        {
+            throw new ArgumentOutOfRangeException(nameof(slopeBias));
+        }
+
         Test = test;
         Write = write;
         Compare = compare;

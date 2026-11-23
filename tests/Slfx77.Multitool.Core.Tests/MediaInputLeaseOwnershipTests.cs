@@ -32,7 +32,11 @@ public sealed class MediaInputLeaseOwnershipTests
             Assert.Equal(1, input.Calls);
             Assert.Same(first, BeginDisposal(lease));
         }
-        finally { release.TrySetResult(); }
+        finally
+        {
+            release.TrySetResult();
+        }
+
         await first.WaitAsync(TestContext.Current.CancellationToken);
         await BeginDisposal(lease);
         Assert.Equal(1, input.Calls);
@@ -75,7 +79,7 @@ public sealed class MediaInputLeaseOwnershipTests
         var history = new List<string>();
         var input = new MediaInputLeaseTestResource("input", history);
         var first = MediaInputLease.Own();
-        var second = MediaInputLease.Own(null);
+        var second = MediaInputLease.Own();
         var owned = MediaInputLease.Own(input);
         Assert.NotSame(first, second);
         await BeginDisposal(first);
@@ -89,5 +93,8 @@ public sealed class MediaInputLeaseOwnershipTests
     /// <summary>Converts one fresh disposal attempt to a task without consuming the returned value task again.</summary>
     /// <param name="owner">The original owner whose current or retried retirement attempt is requested.</param>
     /// <returns>The same underlying task when repeated requests join an active retirement attempt.</returns>
-    private static Task BeginDisposal(MediaInputLease owner) => owner.DisposeAsync().AsTask();
+    private static Task BeginDisposal(MediaInputLease owner)
+    {
+        return owner.DisposeAsync().AsTask();
+    }
 }

@@ -273,7 +273,10 @@ public sealed class ReadOnlyFileRangeStream : Stream
         }
         finally
         {
-            if (disposing) Interlocked.Exchange(ref _releaseRead, null)?.Invoke();
+            if (disposing)
+            {
+                Interlocked.Exchange(ref _releaseRead, null)?.Invoke();
+            }
         }
     }
 

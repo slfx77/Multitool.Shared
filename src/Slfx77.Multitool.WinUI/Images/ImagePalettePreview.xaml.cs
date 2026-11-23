@@ -14,10 +14,10 @@ namespace Slfx77.Multitool.WinUI.Images;
 [GeneratedWinRTExposedType]
 public sealed partial class ImagePalettePreview : UserControl
 {
-    private LocalizationController? _localization;
-    private ScenePalette? _palette;
     private ImagePaletteEntryPresentation[] _entries = [];
+    private LocalizationController? _localization;
     private bool _observingLanguage;
+    private ScenePalette? _palette;
 
     /// <summary>Creates an empty inspector; source rows are prepared only when its flyout becomes visible.</summary>
     public ImagePalettePreview()
@@ -36,7 +36,11 @@ public sealed partial class ImagePalettePreview : UserControl
         _palette = palette;
         _entries = [];
         Entries.ItemsSource = null;
-        if (IsLoaded) PrepareEntries();
+        if (IsLoaded)
+        {
+            PrepareEntries();
+        }
+
         RefreshStrings();
     }
 
@@ -47,41 +51,63 @@ public sealed partial class ImagePalettePreview : UserControl
         ArgumentNullException.ThrowIfNull(controller);
         StopObservingLanguage();
         _localization = controller;
-        if (IsLoaded) ObserveLanguage();
+        if (IsLoaded)
+        {
+            ObserveLanguage();
+        }
+
         RefreshStrings();
     }
 
     /// <summary>Materializes at most the existing contract's bounded entry count; native containers remain virtualized.</summary>
     private void PrepareEntries()
     {
-        if (_palette is not { } palette || _entries.Length != 0) return;
+        if (_palette is not { } palette || _entries.Length != 0)
+        {
+            return;
+        }
+
         var strings = GetStrings();
         var transparent = palette.TransparentIndices.ToHashSet();
         _entries = new ImagePaletteEntryPresentation[palette.Entries.Count];
         for (var index = 0; index < _entries.Length; index++)
-            _entries[index] = new ImagePaletteEntryPresentation(index, palette.Entries[index], transparent.Contains(index), strings);
+        {
+            _entries[index] =
+                new ImagePaletteEntryPresentation(index, palette.Entries[index], transparent.Contains(index), strings);
+        }
+
         Entries.ItemsSource = _entries;
     }
 
     /// <summary>Resolves the current shared catalog without interpreting source metadata as resource keys.</summary>
-    private IStringCatalog GetStrings() => _localization is { } owner
-        ? SharedStrings.Create(owner.Language.Catalog.Culture, owner.Language.IsPseudoLocalized)
-        : SharedStrings.Create();
+    private IStringCatalog GetStrings()
+    {
+        return _localization is { } owner
+            ? SharedStrings.Create(owner.Language.Catalog.Culture, owner.Language.IsPseudoLocalized)
+            : SharedStrings.Create();
+    }
 
     /// <summary>Refreshes display text in place, preserving native list focus, selection and scroll position.</summary>
     private void RefreshStrings()
     {
         var strings = GetStrings();
-        SummaryText.Text = strings.Format("Image.PaletteSummary", _palette?.Name ?? string.Empty, _palette?.Entries.Count ?? 0);
+        SummaryText.Text = strings.Format("Image.PaletteSummary", _palette?.Name ?? string.Empty,
+            _palette?.Entries.Count ?? 0);
         ExplanationText.Text = strings.GetString("Image.PaletteHelp");
         AutomationProperties.SetName(Entries, strings.GetString("Image.SourcePalette"));
-        foreach (var entry in _entries) entry.RefreshStrings(strings);
+        foreach (var entry in _entries)
+        {
+            entry.RefreshStrings(strings);
+        }
+
         if (Entries.ItemsPanelRoot is { } panel)
         {
             foreach (var child in panel.Children)
             {
                 if (child is ListViewItem { Content: ImagePaletteEntryPresentation entry } container)
+                {
                     PublishContainerMetadata(container, entry);
+                }
             }
         }
     }
@@ -98,7 +124,9 @@ public sealed partial class ImagePalettePreview : UserControl
             args.ItemContainer.ClearValue(ToolTipService.ToolTipProperty);
         }
         else if (args.Item is ImagePaletteEntryPresentation entry)
+        {
             PublishContainerMetadata(args.ItemContainer, entry);
+        }
     }
 
     /// <summary>Keeps screen-reader and hover descriptions attached to the same current source entry.</summary>
@@ -115,7 +143,11 @@ public sealed partial class ImagePalettePreview : UserControl
     /// <summary>Subscribes only while mounted, so the window cannot retain a retired flyout.</summary>
     private void ObserveLanguage()
     {
-        if (_observingLanguage || _localization is null) return;
+        if (_observingLanguage || _localization is null)
+        {
+            return;
+        }
+
         _localization.Language.Changed += OnLanguageChanged;
         _observingLanguage = true;
     }
@@ -124,7 +156,10 @@ public sealed partial class ImagePalettePreview : UserControl
     private void StopObservingLanguage()
     {
         if (_observingLanguage && _localization is not null)
+        {
             _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _observingLanguage = false;
     }
 
@@ -137,8 +172,14 @@ public sealed partial class ImagePalettePreview : UserControl
     }
 
     /// <summary>Detaches language observation when the native flyout closes.</summary>
-    private void OnUnloaded(object sender, RoutedEventArgs e) => StopObservingLanguage();
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        StopObservingLanguage();
+    }
 
     /// <summary>Updates only labels and metadata while the native image and source stay active.</summary>
-    private void OnLanguageChanged(object? sender, EventArgs e) => RefreshStrings();
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        RefreshStrings();
+    }
 }

@@ -18,15 +18,27 @@ public sealed class SceneViewDepthOffset
     /// <param name="perspectiveScale">Finite strictly positive multiplier of forward view distance.</param>
     /// <param name="perspectiveOffset">Finite additive distance in the same units as the evaluated view coordinates.</param>
     /// <param name="orthographicOffset">Finite additive normalized test-depth offset within [-1,1].</param>
-    /// <exception cref="ArgumentOutOfRangeException">A term is nonfinite, the scale is nonpositive or the orthographic offset is outside [-1,1].</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     A term is nonfinite, the scale is nonpositive or the orthographic offset
+    ///     is outside [-1,1].
+    /// </exception>
     public SceneViewDepthOffset(double perspectiveScale, double perspectiveOffset, double orthographicOffset)
     {
         if (!double.IsFinite(perspectiveScale) || perspectiveScale <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(perspectiveScale));
+        }
+
         if (!double.IsFinite(perspectiveOffset))
+        {
             throw new ArgumentOutOfRangeException(nameof(perspectiveOffset));
+        }
+
         if (!double.IsFinite(orthographicOffset) || orthographicOffset is < -1 or > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(orthographicOffset));
+        }
+
         PerspectiveScale = perspectiveScale;
         PerspectiveOffset = perspectiveOffset;
         OrthographicOffset = orthographicOffset;

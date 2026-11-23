@@ -16,7 +16,10 @@ internal static class SceneBillboardFacing
     internal static Matrix4x4 Orientation(Matrix4x4 world, int nodeIndex)
     {
         if (!SceneAffineTransform.IsFiniteAffine(world))
+        {
             throw new NotSupportedException($"Billboard node {nodeIndex} requires a finite affine transform.");
+        }
+
         var right = Unit(new Vector3(world.M11, world.M12, world.M13), nodeIndex);
         var up = Unit(new Vector3(world.M21, world.M22, world.M23), nodeIndex);
         var front = Unit(new Vector3(world.M31, world.M32, world.M33), nodeIndex);
@@ -24,7 +27,10 @@ internal static class SceneBillboardFacing
             MathF.Abs(Vector3.Dot(right, front)) > BasisTolerance ||
             MathF.Abs(Vector3.Dot(up, front)) > BasisTolerance ||
             Vector3.Dot(Vector3.Cross(right, up), front) < 1 - BasisTolerance)
+        {
             throw new NotSupportedException($"Billboard node {nodeIndex} has a sheared or reflected world basis.");
+        }
+
         return Basis(right, up, front);
     }
 
@@ -48,7 +54,9 @@ internal static class SceneBillboardFacing
     {
         RequireOrthogonal(matrix);
         if (matrix.GetDeterminant() < 0)
+        {
             throw new NotSupportedException("Legacy camera presentation requires a proper rigid world correction.");
+        }
     }
 
     /// <summary>Verifies a metric-preserving camera correction, including an explicitly declared reflection.</summary>
@@ -67,7 +75,9 @@ internal static class SceneBillboardFacing
             MathF.Abs(Vector3.Dot(x, z)) > BasisTolerance ||
             MathF.Abs(Vector3.Dot(y, z)) > BasisTolerance ||
             MathF.Abs(Vector3.Dot(Vector3.Cross(x, y), z)) < 1 - BasisTolerance)
+        {
             throw new NotSupportedException("Camera presentation requires a finite rigid world correction.");
+        }
     }
 
     /// <summary>Normalizes an authored axis using a double length to avoid Float32 overflow.</summary>
@@ -78,7 +88,10 @@ internal static class SceneBillboardFacing
     {
         var length = Math.Sqrt((double)axis.X * axis.X + (double)axis.Y * axis.Y + (double)axis.Z * axis.Z);
         if (!double.IsFinite(length) || length == 0)
+        {
             throw new NotSupportedException($"Billboard node {nodeIndex} has a zero or nonfinite axis.");
+        }
+
         return new Vector3((float)(axis.X / length), (float)(axis.Y / length), (float)(axis.Z / length));
     }
 

@@ -24,29 +24,47 @@ internal static class PamVideoPosterDecoder
         var data = payload.Span;
         var position = 0;
         if (Line(data, ref position) != "P7")
+        {
             throw new InvalidDataException("Video poster output is not a PAM image.");
+        }
+
         var fields = new Dictionary<string, string>(StringComparer.Ordinal);
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var line = Line(data, ref position);
-            if (line == "ENDHDR") break;
+            if (line == "ENDHDR")
+            {
+                break;
+            }
+
             var separator = line.IndexOf(' ');
             if (separator <= 0 || separator == line.Length - 1)
+            {
                 throw new InvalidDataException("Video poster PAM header contains an invalid field.");
+            }
+
             if (!fields.TryAdd(line[..separator], line[(separator + 1)..]))
+            {
                 throw new InvalidDataException("Video poster PAM header contains duplicate fields.");
+            }
         }
 
         if (fields.Count != 5 || !fields.TryGetValue("DEPTH", out var depth) || depth != "4" ||
             !fields.TryGetValue("MAXVAL", out var maximum) || maximum != "255" ||
             !fields.TryGetValue("TUPLTYPE", out var tuple) || tuple != "RGB_ALPHA")
+        {
             throw new InvalidDataException("Video poster PAM output must contain eight-bit RGBA tuples.");
+        }
+
         var width = Dimension(fields, "WIDTH", maximumWidth);
         var height = Dimension(fields, "HEIGHT", maximumHeight);
         var bytes = checked(width * height * 4);
         if (data.Length - position != bytes)
+        {
             throw new InvalidDataException("Video poster PAM output has an incomplete or trailing pixel payload.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var pixels = data.Slice(position, bytes).ToArray();
         cancellationToken.ThrowIfCancellationRequested();
@@ -61,16 +79,33 @@ internal static class PamVideoPosterDecoder
     private static string Line(ReadOnlySpan<byte> data, ref int position)
     {
         var end = Math.Min(data.Length, MaximumHeaderBytes);
-        if (position >= end) throw new InvalidDataException("Video poster PAM header exceeds its byte limit.");
+        if (position >= end)
+        {
+            throw new InvalidDataException("Video poster PAM header exceeds its byte limit.");
+        }
+
         var remaining = data[position..end];
         var newline = remaining.IndexOf((byte)'\n');
-        if (newline < 0) throw new InvalidDataException("Video poster PAM header has an unterminated line.");
+        if (newline < 0)
+        {
+            throw new InvalidDataException("Video poster PAM header has an unterminated line.");
+        }
+
         var line = remaining[..newline];
         position += newline + 1;
-        if (!line.IsEmpty && line[^1] == '\r') line = line[..^1];
+        if (!line.IsEmpty && line[^1] == '\r')
+        {
+            line = line[..^1];
+        }
+
         foreach (var value in line)
+        {
             if (value < 0x20 || value > 0x7e)
+            {
                 throw new InvalidDataException("Video poster PAM header must contain printable ASCII.");
+            }
+        }
+
         return Encoding.ASCII.GetString(line);
     }
 
@@ -85,7 +120,10 @@ internal static class PamVideoPosterDecoder
         if (!fields.TryGetValue(name, out var text) || !int.TryParse(text, NumberStyles.None,
                 CultureInfo.InvariantCulture,
                 out var value) || value <= 0 || value > maximum || value > VideoPoster.MaximumDimension)
+        {
             throw new InvalidDataException("Video poster PAM " + name + " exceeds the requested profile.");
+        }
+
         return value;
     }
 }

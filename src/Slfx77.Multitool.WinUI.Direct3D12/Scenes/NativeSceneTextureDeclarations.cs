@@ -8,9 +8,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Immutable application texture uses bound to one exact document and selected scene.</summary>
 /// <remarks>
-/// Preparation admits the complete declaration before decoding and merges its roles into ordinary image/mip budgets.
-/// Authored samplers and mip bytes remain authoritative; optional display filtering is not admitted for this profile.
-/// Source and shader identities remain the caller's cache responsibility beside this declaration digest.
+///     Preparation admits the complete declaration before decoding and merges its roles into ordinary image/mip budgets.
+///     Authored samplers and mip bytes remain authoritative; optional display filtering is not admitted for this profile.
+///     Source and shader identities remain the caller's cache responsibility beside this declaration digest.
 /// </remarks>
 public sealed class NativeSceneTextureDeclarations
 {
@@ -32,6 +32,7 @@ public sealed class NativeSceneTextureDeclarations
         {
             throw new ArgumentException("Application texture declarations cannot be empty.", nameof(entries));
         }
+
         var snapshot = new NativeSceneTextureDeclaration[entries.Count];
         var unique = new HashSet<NativeSceneTextureDeclaration>();
         for (var index = 0; index < snapshot.Length; index++)
@@ -49,8 +50,10 @@ public sealed class NativeSceneTextureDeclarations
             {
                 throw new ArgumentException("Application texture uses must be distinct.", nameof(entries));
             }
+
             snapshot[index] = entry;
         }
+
         Document = document;
         SceneIndex = sceneIndex;
         Entries = Array.AsReadOnly(snapshot);
@@ -59,10 +62,13 @@ public sealed class NativeSceneTextureDeclarations
 
     /// <summary>Gets the exact immutable source reference.</summary>
     public ModelDocument Document { get; }
+
     /// <summary>Gets the original selected scene index.</summary>
     public int SceneIndex { get; }
+
     /// <summary>Gets the privately snapshotted declaration sequence.</summary>
     public IReadOnlyList<NativeSceneTextureDeclaration> Entries { get; }
+
     /// <summary>Gets a versioned digest of every source index, interpretation and coordinate occurrence.</summary>
     public string Digest { get; }
 
@@ -95,12 +101,14 @@ public sealed class NativeSceneTextureDeclarations
         {
             throw new NotSupportedException("Application textures require declared authored filtering.");
         }
+
         var selected = new HashSet<(int Mesh, int Primitive)>();
         foreach (var instance in pose.Instances)
         {
             cancellationToken.ThrowIfCancellationRequested();
             selected.Add((instance.MeshIndex, instance.PrimitiveIndex));
         }
+
         foreach (var entry in Entries)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -123,9 +131,11 @@ public sealed class NativeSceneTextureDeclarations
             ArgumentNullException.ThrowIfNull(route);
             selected.Add((route.MeshIndex, route.PrimitiveIndex));
         }
+
         if (Entries.Any(entry => !selected.Contains((entry.MeshIndex, entry.PrimitiveIndex))))
         {
-            throw new NotSupportedException("Application texture use requires the matching application primitive route.");
+            throw new NotSupportedException(
+                "Application texture use requires the matching application primitive route.");
         }
     }
 
@@ -133,7 +143,8 @@ public sealed class NativeSceneTextureDeclarations
     /// <param name="selected">Existing material image uses, updated by exact original image identity.</param>
     /// <param name="cancellationToken">Cancels per declaration.</param>
     /// <remarks>Call after selected-scene admission; color and raw data may share authored RGBA8 levels.</remarks>
-    internal void AddImageUses(SortedDictionary<int, SceneTextureMipUsage> selected, CancellationToken cancellationToken)
+    internal void AddImageUses(SortedDictionary<int, SceneTextureMipUsage> selected,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(selected);
         foreach (var entry in Entries)
@@ -143,8 +154,12 @@ public sealed class NativeSceneTextureDeclarations
             selected.TryGetValue(binding.ImageIndex, out var prior);
             var role = entry.Linear ? SceneTextureMipUsage.Data : SceneTextureMipUsage.Color;
             selected[binding.ImageIndex] = prior |
-                (entry.Linear ? SceneTextureMipUsage.DataImage : SceneTextureMipUsage.ColorImage) |
-                (Document.Samplers[binding.SamplerIndex].UsesMipmaps ? role : SceneTextureMipUsage.None);
+                                           (entry.Linear
+                                               ? SceneTextureMipUsage.DataImage
+                                               : SceneTextureMipUsage.ColorImage) |
+                                           (Document.Samplers[binding.SamplerIndex].UsesMipmaps
+                                               ? role
+                                               : SceneTextureMipUsage.None);
         }
     }
 
@@ -203,6 +218,7 @@ public sealed class NativeSceneTextureDeclarations
             BinaryPrimitives.WriteInt32LittleEndian(bytes[48..], transform?.TextureCoordinateOverride ?? -1);
             hash.AppendData(bytes[..52]);
         }
+
         return Convert.ToHexString(hash.GetHashAndReset());
     }
 }

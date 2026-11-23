@@ -70,7 +70,7 @@ public sealed class ScenePoseLayerLinearTrsTests
         float[] scales = [StoredScale.X, StoredScale.Y, StoredScale.Z];
         for (var index = 0; index < actual.Length; index++)
         {
-            var share = (double)TinyWeight * Math.Abs(scales[index / 3] * ((double)target[index] - slot[index]));
+            var share = TinyWeight * Math.Abs(scales[index / 3] * ((double)target[index] - slot[index]));
             Assert.True(Math.Abs((double)actual[index] - rest[index]) <= share + 3e-7, $"Element {index}.");
         }
 
@@ -283,7 +283,11 @@ public sealed class ScenePoseLayerLinearTrsTests
     private static uint[] AllBits(Matrix4x4[] values)
     {
         var bits = new List<uint>(values.Length * 16);
-        foreach (var value in values) bits.AddRange(Bits(value));
+        foreach (var value in values)
+        {
+            bits.AddRange(Bits(value));
+        }
+
         return bits.ToArray();
     }
 }

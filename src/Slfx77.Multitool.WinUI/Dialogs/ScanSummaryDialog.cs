@@ -32,7 +32,10 @@ public static class ScanSummaryDialog
         ArgumentNullException.ThrowIfNull(localization);
         ArgumentNullException.ThrowIfNull(unsupportedFiles);
         ArgumentOutOfRangeException.ThrowIfNegative(supportedCount);
-        if (unsupportedFiles.Count == 0) return true;
+        if (unsupportedFiles.Count == 0)
+        {
+            return true;
+        }
 
         var view = new ScanSummaryView();
         view.Initialize(localization, supportedCount, unsupportedFiles);
@@ -55,7 +58,11 @@ public static class ScanSummaryDialog
         using var registration = cancellationToken.Register(() => dispatcher.TryEnqueue(() => dialog.Hide()));
         try
         {
-            if (cancellationToken.IsCancellationRequested) return false;
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return false;
+            }
+
             var result = await dialog.ShowAsync();
             return !cancellationToken.IsCancellationRequested && result == ContentDialogResult.Primary;
         }
@@ -80,11 +87,18 @@ public static class ScanSummaryDialog
     private static void AssignCommandIdentifiers(DependencyObject parent)
     {
         if (parent is Button { Name: "PrimaryButton" } primary)
+        {
             AutomationProperties.SetAutomationId(primary, "Dialog.ScanSummary.Continue");
+        }
         else if (parent is Button { Name: "CloseButton" } close)
+        {
             AutomationProperties.SetAutomationId(close, "Dialog.ScanSummary.Cancel");
+        }
+
         var count = VisualTreeHelper.GetChildrenCount(parent);
         for (var index = 0; index < count; index++)
+        {
             AssignCommandIdentifiers(VisualTreeHelper.GetChild(parent, index));
+        }
     }
 }

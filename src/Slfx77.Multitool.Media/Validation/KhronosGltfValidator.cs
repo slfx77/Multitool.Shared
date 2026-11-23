@@ -75,9 +75,15 @@ public static class KhronosGltfValidator
         var extension = Path.GetExtension(fullPath);
         if (!extension.Equals(".glb", StringComparison.OrdinalIgnoreCase) &&
             !extension.Equals(".gltf", StringComparison.OrdinalIgnoreCase))
+        {
             throw new ArgumentException("The glTF Validator accepts only .glb and .gltf files.", nameof(assetPath));
+        }
+
         if (!File.Exists(fullPath))
+        {
             throw new FileNotFoundException("The glTF asset to validate does not exist.", fullPath);
+        }
+
         return await RunAsync(validator, fullPath, cancellationToken).ConfigureAwait(false);
     }
 
@@ -120,7 +126,10 @@ public static class KhronosGltfValidator
                 Options = FileOptions.Asynchronous
             };
             if (!OperatingSystem.IsWindows())
+            {
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            }
+
             var stream = new FileStream(path, options);
             await using (stream.ConfigureAwait(false))
             {
@@ -199,7 +208,9 @@ public static class KhronosGltfValidator
     {
         ArgumentNullException.ThrowIfNull(validator);
         if (string.IsNullOrWhiteSpace(validator.ExecutablePath) || !Path.IsPathFullyQualified(validator.ExecutablePath))
+        {
             throw new ArgumentException("The validator executable path must be fully qualified.", nameof(validator));
+        }
     }
 
     /// <summary>Attempts both cleanup steps, then reports the first cleanup error without replacing a failure.</summary>
@@ -229,7 +240,11 @@ public static class KhronosGltfValidator
             cleanup ??= error;
         }
 
-        if (cleanup is null) return;
+        if (cleanup is null)
+        {
+            return;
+        }
+
         if (failure is not null)
         {
             failure.Data["KhronosGltfValidator.CleanupFailure"] = cleanup;

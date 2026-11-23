@@ -69,7 +69,10 @@ public sealed class SceneSampleWorkspace
     internal SceneSamplePair BeginEvaluation()
     {
         if (Interlocked.CompareExchange(ref _evaluating, 1, 0) != 0)
+        {
             throw new InvalidOperationException("A sample workspace cannot be evaluated concurrently or reentrantly.");
+        }
+
         return _working;
     }
 

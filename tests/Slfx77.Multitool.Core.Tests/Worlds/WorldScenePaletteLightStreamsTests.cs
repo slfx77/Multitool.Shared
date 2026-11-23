@@ -73,7 +73,8 @@ public sealed class WorldScenePaletteLightStreamsTests
     {
         var token = TestContext.Current.CancellationToken;
         var (png, _, digest) = Png(2, 2, static (_, _) => 0);
-        var input = new ScenePaletteLightInput("row", ScenePaletteLightInputDomain.Face, SceneAttributeComponentType.Int32);
+        var input = new ScenePaletteLightInput("row", ScenePaletteLightInputDomain.Face,
+            SceneAttributeComponentType.Int32);
         var document = Document(png, ConstantProgram(digest, ScenePaletteLightValue.FromInput(input)),
             [Ints("other", SceneAttributeDomain.Face, 1, 1, 2)], true);
         var lowering = WorldSceneSourceLowering.Lower(document, "model", token);

@@ -26,15 +26,17 @@ internal sealed class TableState : IDisposable
     private const double CellFitPadding = 8;
     private const double SortGlyphAllowance = 18;
     private readonly List<(ColumnDefinition Column, DependencyProperty Property, long Token)> _columnCallbacks = [];
+    private readonly Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> _galleryCopyItem;
+
     private readonly Dictionary<Grid, (object Value, Binding? Binding)> _galleryRowWidths =
         new(ReferenceEqualityComparer.Instance);
-    private readonly Func<ContextRequestedEventArgs, MenuFlyoutItemBase?> _galleryCopyItem;
+
     private readonly List<HeaderRegistration> _headers = [];
-    private readonly HashSet<LocalizationController> _languageOwners = [];
-    private readonly HashSet<Grid> _treeRows = new(ReferenceEqualityComparer.Instance);
 
     private readonly Grid _host;
+    private readonly HashSet<LocalizationController> _languageOwners = [];
     private readonly List<GridSplitter> _splitters = [];
+    private readonly HashSet<Grid> _treeRows = new(ReferenceEqualityComparer.Instance);
     private bool _ascending = true;
     private bool _changingSource;
     private bool _enabled;
@@ -43,17 +45,17 @@ internal sealed class TableState : IDisposable
     private ListViewBase? _listView;
     private LocalizationController? _localization;
     private Predicate<object?>? _rowFilter;
-    private SortedTableView? _sortedView;
     private string? _sortProperty;
+    private Func<string, bool, bool>? _sortRequested;
+    private SortedTableView? _sortedView;
     private IList? _sourceItems;
     private bool _started;
     private IStringCatalog _strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
     private bool _syncQueued;
-    private TreeView? _treeView;
-    private Func<string, bool, bool>? _sortRequested;
-    private double? _treeFirstColumnMinimum;
     private double _treeAppliedMinimum;
+    private double? _treeFirstColumnMinimum;
     private long? _treeFlowDirectionToken;
+    private TreeView? _treeView;
 
     /// <summary>Borrows a native host; mounting attaches interactions to its current header and item view.</summary>
     /// <param name="host">The existing native table host.</param>
@@ -126,7 +128,9 @@ internal sealed class TableState : IDisposable
             try
             {
                 if (_listView != null && _sourceItems != null)
+                {
                     _listView.ItemsSource = _sourceItems;
+                }
             }
             finally
             {
@@ -170,7 +174,7 @@ internal sealed class TableState : IDisposable
         _listView = _treeView is not null
             ? FindDescendant<ListViewBase>(_treeView)
             : GetItemsView(_host) ?? _host.Children.OfType<ListViewBase>().FirstOrDefault()
-                ?? FindDescendant<ListViewBase>(_host);
+            ?? FindDescendant<ListViewBase>(_host);
         _header = GetHeader(_host) ?? _host.Children.OfType<Grid>()
                 .FirstOrDefault(grid => grid.ColumnDefinitions.Count > 1)
             ?? FindDescendant<Grid>(_host, grid => grid.ColumnDefinitions.Count > 1 && !GetIsRow(grid));
@@ -185,11 +189,22 @@ internal sealed class TableState : IDisposable
         RegisterHeaders();
         _localization ??= _headers.Select(header => header.Localization).FirstOrDefault(owner => owner is not null);
         RefreshStringCatalog();
-        if (_localization is not null) _languageOwners.Add(_localization);
-        foreach (var owner in _languageOwners) owner.Language.Changed += DisplayLanguage_Changed;
+        if (_localization is not null)
+        {
+            _languageOwners.Add(_localization);
+        }
+
+        foreach (var owner in _languageOwners)
+        {
+            owner.Language.Changed += DisplayLanguage_Changed;
+        }
+
         UpdateHeaderIndicators();
 
-        if (_sourceItems is not null || _rowFilter is not null) EnsureSortedView();
+        if (_sourceItems is not null || _rowFilter is not null)
+        {
+            EnsureSortedView();
+        }
 
         EnsureSplitters();
         RegisterColumnCallbacks();
@@ -198,7 +213,11 @@ internal sealed class TableState : IDisposable
         _listView.ContainerContentChanging += ListView_ContainerContentChanging;
         _listView.ContextRequested += ListView_ContextRequested;
         if (_treeView is not null)
-            _treeFlowDirectionToken = _host.RegisterPropertyChangedCallback(FrameworkElement.FlowDirectionProperty, ColumnWidthChanged);
+        {
+            _treeFlowDirectionToken =
+                _host.RegisterPropertyChangedCallback(FrameworkElement.FlowDirectionProperty, ColumnWidthChanged);
+        }
+
         AttachGallery();
         QueueColumnSync();
     }
@@ -234,7 +253,11 @@ internal sealed class TableState : IDisposable
         }
 
         _started = false;
-        foreach (var owner in _languageOwners) owner.Language.Changed -= DisplayLanguage_Changed;
+        foreach (var owner in _languageOwners)
+        {
+            owner.Language.Changed -= DisplayLanguage_Changed;
+        }
+
         _languageOwners.Clear();
         _localization = null;
 
@@ -258,15 +281,26 @@ internal sealed class TableState : IDisposable
                 _gallery.DetachTableLayout(_header);
             }
         }
+
         _gallery = null;
         RestoreGalleryRowWidths();
-        foreach (var row in _treeRows.ToArray()) DetachTreeRow(row);
+        foreach (var row in _treeRows.ToArray())
+        {
+            DetachTreeRow(row);
+        }
+
         if (_header is not null && _treeFirstColumnMinimum is { } minimum &&
             Math.Abs(_header.ColumnDefinitions[0].MinWidth - _treeAppliedMinimum) < 0.000001)
+        {
             _header.ColumnDefinitions[0].MinWidth = minimum;
+        }
+
         _treeFirstColumnMinimum = null;
         if (_treeFlowDirectionToken is { } flowToken)
+        {
             _host.UnregisterPropertyChangedCallback(FrameworkElement.FlowDirectionProperty, flowToken);
+        }
+
         _treeFlowDirectionToken = null;
 
         foreach (var registration in _headers)
@@ -295,7 +329,11 @@ internal sealed class TableState : IDisposable
         foreach (var button in DescendantsAndSelf(_header).OfType<Button>())
         {
             var cell = FindAncestor(button, element => ReferenceEquals(VisualTreeHelper.GetParent(element), _header));
-            if (cell is not FrameworkElement headerCell) continue;
+            if (cell is not FrameworkElement headerCell)
+            {
+                continue;
+            }
+
             var property = GetSortProperty(button);
             if (string.IsNullOrWhiteSpace(property))
             {
@@ -310,7 +348,11 @@ internal sealed class TableState : IDisposable
                 .TrimEnd('▲', '▼')
                 .TrimEnd();
             _headers.Add(new HeaderRegistration(button, label, property, owner, headerCell));
-            if (owner is not null) _languageOwners.Add(owner);
+            if (owner is not null)
+            {
+                _languageOwners.Add(owner);
+            }
+
             button.Click += Header_Click;
         }
     }
@@ -648,10 +690,12 @@ internal sealed class TableState : IDisposable
         var galleryTable = UpdateGalleryLayout(rows);
         UpdateTreeRows(rows);
         var currentRows = new HashSet<Grid>(rows, ReferenceEqualityComparer.Instance);
-        foreach (var oldRow in _galleryRowWidths.Keys.Where(row => !galleryTable || !currentRows.Contains(row)).ToArray())
+        foreach (var oldRow in _galleryRowWidths.Keys.Where(row => !galleryTable || !currentRows.Contains(row))
+                     .ToArray())
         {
             RestoreGalleryRowWidth(oldRow);
         }
+
         var widths = _header.ColumnDefinitions.Select(column => column.ActualWidth).ToArray();
         if (widths.Length < 2 || widths.Any(width => width <= 0))
         {
@@ -680,6 +724,7 @@ internal sealed class TableState : IDisposable
                     row.Loaded += GalleryRow_Loaded;
                     row.SizeChanged += GalleryRow_SizeChanged;
                 }
+
                 row.Width = cellWidth + row.Padding.Left + row.Padding.Right + row.ColumnSpacing * gapCount;
             }
             else
@@ -698,7 +743,10 @@ internal sealed class TableState : IDisposable
         if (_treeView is null || _header is null || row.ActualWidth <= 0 ||
             row.XamlRoot is null || !ReferenceEquals(row.XamlRoot, _header.XamlRoot) ||
             FindAncestor(row, element => ReferenceEquals(element, _treeView)) is null)
+        {
             return 0;
+        }
+
         var bounds = row.TransformToVisual(_header).TransformBounds(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
         return Math.Max(0, _header.FlowDirection == FlowDirection.RightToLeft
             ? _header.ActualWidth - _header.Padding.Right - bounds.Right + row.Padding.Right
@@ -709,9 +757,17 @@ internal sealed class TableState : IDisposable
     /// <param name="rows">The current matching native rows; no source nodes are retained by this tracking.</param>
     private void UpdateTreeRows(Grid[] rows)
     {
-        if (_treeView is null || _header is null) return;
+        if (_treeView is null || _header is null)
+        {
+            return;
+        }
+
         var current = new HashSet<Grid>(rows, ReferenceEqualityComparer.Instance);
-        foreach (var row in _treeRows.Where(row => !current.Contains(row)).ToArray()) DetachTreeRow(row);
+        foreach (var row in _treeRows.Where(row => !current.Contains(row)).ToArray())
+        {
+            DetachTreeRow(row);
+        }
+
         var column = _header.ColumnDefinitions[0];
         _treeFirstColumnMinimum ??= column.MinWidth;
         var minimum = _treeFirstColumnMinimum.Value;
@@ -723,31 +779,47 @@ internal sealed class TableState : IDisposable
                 row.Unloaded += TreeRow_Unloaded;
                 row.SizeChanged += TreeRow_SizeChanged;
             }
+
             minimum = Math.Max(minimum, GetTreeRowInset(row) + row.ColumnDefinitions[0].MinWidth);
         }
+
         _treeAppliedMinimum = Math.Min(column.MaxWidth, minimum);
-        if (Math.Abs(column.MinWidth - _treeAppliedMinimum) > 0.1) column.MinWidth = _treeAppliedMinimum;
+        if (Math.Abs(column.MinWidth - _treeAppliedMinimum) > 0.1)
+        {
+            column.MinWidth = _treeAppliedMinimum;
+        }
+
         _treeAppliedMinimum = column.MinWidth;
     }
 
     /// <summary>Reconciles indentation after a retained row enters the native tree.</summary>
     /// <param name="sender">The mounted schema row.</param>
     /// <param name="args">The native load notification.</param>
-    private void TreeRow_Loaded(object sender, RoutedEventArgs args) => QueueColumnSync();
+    private void TreeRow_Loaded(object sender, RoutedEventArgs args)
+    {
+        QueueColumnSync();
+    }
 
     /// <summary>Releases rows removed by collapse, filtering or source replacement, including the final realized row.</summary>
     /// <param name="sender">The retiring schema row.</param>
     /// <param name="args">The native unload notification.</param>
     private void TreeRow_Unloaded(object sender, RoutedEventArgs args)
     {
-        if (sender is Grid row) DetachTreeRow(row);
+        if (sender is Grid row)
+        {
+            DetachTreeRow(row);
+        }
+
         QueueColumnSync();
     }
 
     /// <summary>Reconciles indentation when native recycling or depth changes alter a row's available width.</summary>
     /// <param name="sender">The resized schema row.</param>
     /// <param name="args">The native size notification.</param>
-    private void TreeRow_SizeChanged(object sender, SizeChangedEventArgs args) => QueueColumnSync();
+    private void TreeRow_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        QueueColumnSync();
+    }
 
     /// <summary>Releases layout subscriptions when a tree row is recycled or the table is unmounted.</summary>
     /// <param name="row">A previously tracked native row.</param>
@@ -784,20 +856,27 @@ internal sealed class TableState : IDisposable
                 // A retained template root can report IsLoaded=false after native remount despite valid layout.
                 // Require its loaded current container, connected ancestry and visible geometry instead.
                 if (row.ActualWidth <= 0 || row.ActualHeight <= 0 || row.Visibility != Visibility.Visible ||
-                    !ReferenceEquals(row.XamlRoot, root) || row.ColumnDefinitions.Any(column => column.ActualWidth <= 0) ||
-                    FindAncestor(row, element => element is GridViewItem) is not GridViewItem { IsLoaded: true } container ||
+                    !ReferenceEquals(row.XamlRoot, root) ||
+                    row.ColumnDefinitions.Any(column => column.ActualWidth <= 0) ||
+                    FindAncestor(row, element => element is GridViewItem) is not GridViewItem
+                    {
+                        IsLoaded: true
+                    } container ||
                     !ReferenceEquals(container.XamlRoot, root) ||
                     FindAncestor(container, element => ReferenceEquals(element, panel)) is null)
                 {
                     continue;
                 }
+
                 var index = _listView.IndexFromContainer(container);
-                if (index < panel.FirstVisibleIndex || index > panel.LastVisibleIndex || index >= _listView.Items.Count ||
+                if (index < panel.FirstVisibleIndex || index > panel.LastVisibleIndex ||
+                    index >= _listView.Items.Count ||
                     !ReferenceEquals(_listView.ContainerFromIndex(index), container) ||
                     !ReferenceEquals(_listView.ItemFromContainer(container), _listView.Items[index]))
                 {
                     continue;
                 }
+
                 var bounds = row.TransformToVisual(_listView)
                     .TransformBounds(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
                 if (bounds.Right <= 0 || bounds.Left >= _listView.ActualWidth ||
@@ -805,6 +884,7 @@ internal sealed class TableState : IDisposable
                 {
                     continue;
                 }
+
                 leading = Math.Max(0, row.TransformToVisual(_listView)
                     .TransformPoint(new Point(row.Padding.Left, 0)).X + _gallery.TableHorizontalOffset);
                 trailing = _listView.Padding.Right + container.Margin.Right + container.Padding.Right +
@@ -812,6 +892,7 @@ internal sealed class TableState : IDisposable
                 break;
             }
         }
+
         return _gallery.UpdateTableLayout(_header, minimum, leading, trailing);
     }
 
@@ -829,6 +910,7 @@ internal sealed class TableState : IDisposable
         {
             width = column.ActualWidth;
         }
+
         return Math.Max(column.MinWidth, Math.Min(column.MaxWidth, width));
     }
 
@@ -867,6 +949,7 @@ internal sealed class TableState : IDisposable
         {
             return;
         }
+
         row.Loaded -= GalleryRow_Loaded;
         row.SizeChanged -= GalleryRow_SizeChanged;
         if (original.Binding is { } binding)
@@ -917,8 +1000,14 @@ internal sealed class TableState : IDisposable
     {
         EnsureListProjectionAllowed();
         _rowFilter = filter;
-        if (_sortedView is not null) _sortedView.SetRowFilter(filter);
-        else if (filter is not null) EnsureSortedView();
+        if (_sortedView is not null)
+        {
+            _sortedView.SetRowFilter(filter);
+        }
+        else if (filter is not null)
+        {
+            EnsureSortedView();
+        }
     }
 
     /// <summary>Adopts a complete borrowed source under one guarded native ItemsSource replacement.</summary>
@@ -938,8 +1027,15 @@ internal sealed class TableState : IDisposable
             action => _host.DispatcherQueue.TryEnqueue(() => action()), () => _listView?.SelectedItem);
         try
         {
-            if (_sortProperty is { } property) replacement.SetSort(property, _ascending, false);
-            if (_rowFilter is not null) replacement.SetRowFilter(_rowFilter);
+            if (_sortProperty is { } property)
+            {
+                replacement.SetSort(property, _ascending, false);
+            }
+
+            if (_rowFilter is not null)
+            {
+                replacement.SetRowFilter(_rowFilter);
+            }
         }
         catch
         {
@@ -956,7 +1052,9 @@ internal sealed class TableState : IDisposable
             replacement.ProjectionChanged += Projection_Changed;
             _listView.ItemsSource = replacement;
             if (selected is not null && replacement.Cast<object?>().Any(row => ReferenceEquals(row, selected)))
+            {
                 _listView.SelectedItem = selected;
+            }
         }
         finally
         {
@@ -974,13 +1072,20 @@ internal sealed class TableState : IDisposable
     /// <param name="args">The completed update.</param>
     private void Projection_Changed(object? sender, EventArgs args)
     {
-        if (!_changingSource && ReferenceEquals(sender, _sortedView)) ProjectionChangedHandler?.Invoke();
+        if (!_changingSource && ReferenceEquals(sender, _sortedView))
+        {
+            ProjectionChangedHandler?.Invoke();
+        }
     }
 
     /// <summary>Releases the old projection and suppresses its queued work without disposing borrowed rows.</summary>
     private void RetireProjection()
     {
-        if (_sortedView is null) return;
+        if (_sortedView is null)
+        {
+            return;
+        }
+
         _sortedView.ProjectionChanged -= Projection_Changed;
         _sortedView.Dispose();
         _sortedView = null;
@@ -991,7 +1096,11 @@ internal sealed class TableState : IDisposable
     /// <param name="ascending">Whether comparison order is ascending.</param>
     private bool SortItems(string property, bool ascending)
     {
-        if (_treeView is not null) return _sortRequested?.Invoke(property, ascending) == true;
+        if (_treeView is not null)
+        {
+            return _sortRequested?.Invoke(property, ascending) == true;
+        }
+
         if (_listView == null)
         {
             return false;
@@ -1047,7 +1156,9 @@ internal sealed class TableState : IDisposable
     private void EnsureListProjectionAllowed()
     {
         if (GetTreeView(_host) is not null)
+        {
             throw new InvalidOperationException("A tree table's owner must filter and sort its original nodes.");
+        }
     }
 
     /// <summary>Retains the tree owner's sort callback and already applied key without reordering nodes.</summary>
@@ -1097,7 +1208,8 @@ internal sealed class TableState : IDisposable
             var active = string.Equals(registration.Property, _sortProperty, StringComparison.Ordinal);
             var glyph = _ascending ? "▲" : "▼";
             var label =
-                registration.Localization?.Resolve(registration.Button, ContentControl.ContentProperty, registration.Label) ??
+                registration.Localization?.Resolve(registration.Button, ContentControl.ContentProperty,
+                    registration.Label) ??
                 registration.Label;
             var strings = registration.Localization is { } owner
                 ? SharedStrings.Create(owner.Language.Culture, owner.Language.IsPseudoLocalized)
@@ -1127,13 +1239,24 @@ internal sealed class TableState : IDisposable
         }
 
         var target = ResolveCopyTarget(e);
-        if (target is not { } current || CreateContextCopy(e, current.Row, current.IsCurrent) is not { } copy) return;
-        if (copy is MenuFlyoutItem) AutomationProperties.SetHelpText(copy, string.Empty);
+        if (target is not { } current || CreateContextCopy(e, current.Row, current.IsCurrent) is not { } copy)
+        {
+            return;
+        }
+
+        if (copy is MenuFlyoutItem)
+        {
+            AutomationProperties.SetHelpText(copy, string.Empty);
+        }
 
         var flyout = new MenuFlyout();
         flyout.Items.Add(copy);
         var options = new FlyoutShowOptions { ShowMode = FlyoutShowMode.Transient };
-        if (e.TryGetPosition(current.Anchor, out var position)) options.Position = position;
+        if (e.TryGetPosition(current.Anchor, out var position))
+        {
+            options.Position = position;
+        }
+
         flyout.ShowAt(current.Anchor, options);
         e.Handled = true;
     }
@@ -1151,37 +1274,67 @@ internal sealed class TableState : IDisposable
     /// <summary>Resolves only a realized current row and captures its identity for later clipboard activation.</summary>
     /// <param name="args">The native context gesture; keyboard gestures carry no position.</param>
     /// <returns>The current container, marked row and retirement check, or null without changing the native view.</returns>
-    private (FrameworkElement Anchor, Grid? Row, Func<bool> IsCurrent)? ResolveCopyTarget(ContextRequestedEventArgs args)
+    private (FrameworkElement Anchor, Grid? Row, Func<bool> IsCurrent)? ResolveCopyTarget(
+        ContextRequestedEventArgs args)
     {
         if (!_started || IsUpdating || _listView is not { } view ||
-            args.OriginalSource is not DependencyObject source) return null;
+            args.OriginalSource is not DependencyObject source)
+        {
+            return null;
+        }
 
-        DependencyObject? targetSource = source;
+        var targetSource = source;
         // Only a gesture on the owning view itself may fall back to its selected realized row.
         if (!args.TryGetPosition(view, out _) && (ReferenceEquals(source, view) || ReferenceEquals(source, _treeView)))
         {
             var focused = FocusManager.GetFocusedElement(_host.XamlRoot) as DependencyObject;
-            if (ReferenceEquals(focused, view) || _treeView is not null && ReferenceEquals(focused, _treeView))
+            if (ReferenceEquals(focused, view) || (_treeView is not null && ReferenceEquals(focused, _treeView)))
+            {
                 targetSource = view.SelectedItem is { } selected ? view.ContainerFromItem(selected) : null;
+            }
             else
+            {
                 targetSource = focused;
+            }
         }
 
         if (FindAncestor(targetSource, element => element is TextBox or RichEditBox or PasswordBox or
-            TextBlock { IsTextSelectionEnabled: true }) is not null) return null;
-        var container = FindAncestor(targetSource, element => element is SelectorItem or TreeViewItem) as FrameworkElement;
-        if (container is null || !container.IsLoaded) return null;
-        var index = view.IndexFromContainer(container);
-        if (index < 0 || !ReferenceEquals(view.ContainerFromIndex(index), container)) return null;
-        var item = view.ItemFromContainer(container);
-        if (item is null) return null;
-        var row = FindAncestor(targetSource, element => element is Grid grid && GetIsRow(grid)) as Grid
-            ?? FindDescendant<Grid>(container, GetIsRow);
-        if (row is not null && !ReferenceEquals(FindAncestor(row, element => element is SelectorItem or TreeViewItem), container))
+                TextBlock { IsTextSelectionEnabled: true }) is not null)
+        {
             return null;
+        }
+
+        var container =
+            FindAncestor(targetSource, element => element is SelectorItem or TreeViewItem) as FrameworkElement;
+        if (container is null || !container.IsLoaded)
+        {
+            return null;
+        }
+
+        var index = view.IndexFromContainer(container);
+        if (index < 0 || !ReferenceEquals(view.ContainerFromIndex(index), container))
+        {
+            return null;
+        }
+
+        var item = view.ItemFromContainer(container);
+        if (item is null)
+        {
+            return null;
+        }
+
+        var row = FindAncestor(targetSource, element => element is Grid grid && GetIsRow(grid)) as Grid
+                  ?? FindDescendant<Grid>(container, GetIsRow);
+        if (row is not null && !ReferenceEquals(FindAncestor(row, element => element is SelectorItem or TreeViewItem),
+                container))
+        {
+            return null;
+        }
+
         var tree = _treeView;
         var node = tree?.NodeFromContainer(container);
         var rowContext = row?.DataContext;
+
         // <summary>Revalidates the captured copy target against the current container, item, row and optional tree or gallery.</summary>
         // <returns>True only while the exact occurrence remains attached to this active table and has not been recycled.</returns>
         // <remarks>Used again when the captured copy command runs; this check does not write to the clipboard or realize rows.</remarks>
@@ -1193,19 +1346,30 @@ internal sealed class TableState : IDisposable
                 !ReferenceEquals(view.ItemFromContainer(container), item) ||
                 !ReferenceEquals(view.ContainerFromItem(item), container) ||
                 (row is not null && (row.XamlRoot is null || !ReferenceEquals(row.XamlRoot, container.XamlRoot) ||
-                    !ReferenceEquals(row.DataContext, rowContext) ||
-                    !ReferenceEquals(FindAncestor(row, element => element is SelectorItem or TreeViewItem), container)))) return false;
+                                     !ReferenceEquals(row.DataContext, rowContext) ||
+                                     !ReferenceEquals(
+                                         FindAncestor(row, element => element is SelectorItem or TreeViewItem),
+                                         container))))
+            {
+                return false;
+            }
+
             if (tree is not null)
+            {
                 return node is not null && ReferenceEquals(_treeView, tree) &&
-                    ReferenceEquals(tree.NodeFromContainer(container), node) &&
-                    ReferenceEquals(tree.ContainerFromNode(node), container) && IsAttachedNode(tree, node) &&
-                    (row is null || ReferenceEquals(row, node.Content) || ReferenceEquals(rowContext, node.Content) ||
+                       ReferenceEquals(tree.NodeFromContainer(container), node) &&
+                       ReferenceEquals(tree.ContainerFromNode(node), container) && IsAttachedNode(tree, node) &&
+                       (row is null || ReferenceEquals(row, node.Content) ||
+                        ReferenceEquals(rowContext, node.Content) ||
                         ReferenceEquals(rowContext, node));
+            }
+
             return (row is null || ReferenceEquals(row, item) || ReferenceEquals(rowContext, item)) &&
-                (_gallery is not null
-                    ? _gallery.IsCurrentTableItem(container, item, _sourceItems)
-                    : _sourceItems is null || TableSourceItems.ContainsReference(_sourceItems, item));
+                   (_gallery is not null
+                       ? _gallery.IsCurrentTableItem(container, item, _sourceItems)
+                       : _sourceItems is null || TableSourceItems.ContainsReference(_sourceItems, item));
         }
+
         return IsCurrent() ? (container, row, IsCurrent) : null;
     }
 
@@ -1216,8 +1380,16 @@ internal sealed class TableState : IDisposable
     {
         while (true)
         {
-            if (tree.RootNodes.Any(root => ReferenceEquals(root, node))) return true;
-            if (node.Parent is not { } parent || !parent.Children.Any(child => ReferenceEquals(child, node))) return false;
+            if (tree.RootNodes.Any(root => ReferenceEquals(root, node)))
+            {
+                return true;
+            }
+
+            if (node.Parent is not { } parent || !parent.Children.Any(child => ReferenceEquals(child, node)))
+            {
+                return false;
+            }
+
             node = parent;
         }
     }
@@ -1228,8 +1400,16 @@ internal sealed class TableState : IDisposable
     /// <param name="isCurrent">Rejects retired or recycled targets when a captured command is invoked.</param>
     private MenuFlyoutItemBase? CreateContextCopy(ContextRequestedEventArgs args, Grid? row, Func<bool> isCurrent)
     {
-        if (_listView is not { } view) return null;
-        if (!args.TryGetPosition(view, out _)) return row is null ? null : CreateColumnCopy(row, isCurrent);
+        if (_listView is not { } view)
+        {
+            return null;
+        }
+
+        if (!args.TryGetPosition(view, out _))
+        {
+            return row is null ? null : CreateColumnCopy(row, isCurrent);
+        }
+
         var value = row is not null && args.TryGetPosition(row, out var point)
             ? GetCellValue(row, point, _treeView is not null)
             : GetDisplayedString(FindAncestor(args.OriginalSource as DependencyObject, IsTextualElement));
@@ -1241,33 +1421,59 @@ internal sealed class TableState : IDisposable
     /// <param name="isCurrent">The captured row's native ownership check.</param>
     private MenuFlyoutSubItem? CreateColumnCopy(Grid row, Func<bool> isCurrent)
     {
-        if (_header is null) return null;
+        if (_header is null)
+        {
+            return null;
+        }
+
         var menu = new MenuFlyoutSubItem { Text = _strings.GetString("Table.Copy") };
         AutomationProperties.SetAutomationId(menu, "Table.Copy.Columns");
         if (_localization is { } localization)
+        {
             localization.Bind(menu, MenuFlyoutSubItem.TextProperty, catalog =>
                 SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Table.Copy"));
+        }
+
         foreach (var header in _headers)
         {
             // The caller-owned schema can remain valid after its gallery detaches the header's visual tree.
             // Retain the actual cell, while rejecting cells or buttons removed from that schema.
             if (!_header.Children.Contains(header.Cell) ||
-                !ReferenceEquals(header.Button, header.Cell) &&
-                FindAncestor(header.Button, element => ReferenceEquals(element, header.Cell)) is null) continue;
+                (!ReferenceEquals(header.Button, header.Cell) &&
+                 FindAncestor(header.Button, element => ReferenceEquals(element, header.Cell)) is null))
+            {
+                continue;
+            }
+
             var column = Grid.GetColumn(header.Cell);
-            if (GetColumnValue(row, column, _treeView is not null, textOnly: true) is not { Length: > 0 } value) continue;
+            if (GetColumnValue(row, column, _treeView is not null, true) is not { Length: > 0 } value)
+            {
+                continue;
+            }
+
             var entry = new MenuFlyoutItem
             {
-                Text = header.Localization?.Resolve(header.Button, ContentControl.ContentProperty, header.Label) ?? header.Label
+                Text = header.Localization?.Resolve(header.Button, ContentControl.ContentProperty, header.Label) ??
+                       header.Label
             };
             if (header.Localization is { } owner)
+            {
                 owner.Bind(entry, MenuFlyoutItem.TextProperty, catalog =>
                     owner.Resolve(header.Button, ContentControl.ContentProperty, header.Label, catalog));
+            }
+
             AutomationProperties.SetAutomationId(entry, $"Table.Copy.Column.{column}");
             AutomationProperties.SetHelpText(entry, value);
-            entry.Click += (_, _) => { if (isCurrent()) CopyText(value); };
+            entry.Click += (_, _) =>
+            {
+                if (isCurrent())
+                {
+                    CopyText(value);
+                }
+            };
             menu.Items.Add(entry);
         }
+
         return menu.Items.Count == 0 ? null : menu;
     }
 
@@ -1279,10 +1485,19 @@ internal sealed class TableState : IDisposable
     {
         var copyItem = new MenuFlyoutItem { Text = _strings.GetString("Table.Copy") };
         if (_localization is { } localization)
+        {
             localization.Bind(copyItem, MenuFlyoutItem.TextProperty, catalog =>
                 SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Table.Copy"));
+        }
+
         AutomationProperties.SetHelpText(copyItem, value);
-        copyItem.Click += (_, _) => { if (isCurrent()) CopyText(value); };
+        copyItem.Click += (_, _) =>
+        {
+            if (isCurrent())
+            {
+                CopyText(value);
+            }
+        };
         return copyItem;
     }
 
@@ -1298,7 +1513,8 @@ internal sealed class TableState : IDisposable
         }
 
         var x = Math.Max(0, row.FlowDirection == FlowDirection.RightToLeft
-            ? row.ActualWidth - row.Padding.Right - point.X : point.X - row.Padding.Left);
+            ? row.ActualWidth - row.Padding.Right - point.X
+            : point.X - row.Padding.Left);
         var columnIndex = row.ColumnDefinitions.Count - 1;
         var edge = 0d;
         for (var index = 0; index < row.ColumnDefinitions.Count; index++)
@@ -1309,10 +1525,11 @@ internal sealed class TableState : IDisposable
                 columnIndex = index;
                 break;
             }
+
             edge += row.ColumnSpacing;
         }
 
-        return GetColumnValue(row, columnIndex, treeRow, textOnly: false);
+        return GetColumnValue(row, columnIndex, treeRow, false);
     }
 
     /// <summary>Reads a displayed column, optionally omitting bare checkbox state tokens for keyboard copying.</summary>

@@ -31,7 +31,11 @@ public readonly record struct WorldSceneInstance
     {
         MapValidation.Identifier(modelKey, nameof(modelKey));
         if (!SceneAffineTransform.IsFiniteAffine(transform))
-            throw new ArgumentException("A world scene instance requires a finite affine transform.", nameof(transform));
+        {
+            throw new ArgumentException("A world scene instance requires a finite affine transform.",
+                nameof(transform));
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThan(categoryIndex, -1);
         WorldValidation.Flags(flags, nameof(flags));
         Id = id;

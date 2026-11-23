@@ -26,21 +26,35 @@ internal static class SceneTbcTrackValidation
         if (interpolation != SceneInterpolation.Tbc)
         {
             if (parameters is not null || endpoints is not null)
+            {
                 Fail("Only component TBC interpolation can declare TBC parameters or endpoints.");
+            }
+
             return;
         }
 
         if (parameters is null || parameters.Count != keyCount)
+        {
             Fail("A TBC curve requires exactly one named parameter set per key.");
+        }
+
         foreach (var parameter in parameters!)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (parameter is null) Fail("A TBC key is missing its named parameters.");
+            if (parameter is null)
+            {
+                Fail("A TBC key is missing its named parameters.");
+            }
         }
 
         if (keyCount > 1 && endpoints is null)
+        {
             Fail("A multi-key TBC curve requires explicit boundary tangents; endpoint conventions are not inferred.");
+        }
+
         if (endpoints is not null && (endpoints.StartOutgoing.Count != width || endpoints.EndIncoming.Count != width))
+        {
             Fail("TBC boundary tangents must match the complete component domain.");
+        }
     }
 }

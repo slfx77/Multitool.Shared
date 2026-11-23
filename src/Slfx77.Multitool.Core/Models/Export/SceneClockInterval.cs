@@ -30,15 +30,25 @@ public readonly struct SceneClockInterval
 
     /// <summary>Retains finite, already enclosed endpoints without introducing a midpoint or additional widening.</summary>
     /// <param name="low">The inclusive finite lower bound, already rounded outward by the caller when necessary.</param>
-    /// <param name="high">The inclusive finite upper bound, at least <paramref name="low"/> and already enclosed.</param>
+    /// <param name="high">The inclusive finite upper bound, at least <paramref name="low" /> and already enclosed.</param>
     /// <returns>The exact supplied endpoint pair; this factory does not certify how the endpoints were derived.</returns>
     /// <exception cref="ArgumentOutOfRangeException">An endpoint is nonfinite or the upper bound precedes the lower bound.</exception>
-    /// <remarks>Callers must supply rigorous bounds. Rounded arithmetic results are not automatically outward bounds.
-    /// Unlike midpoint-radius reconstruction, this preserves strongly asymmetric intervals and subnormal endpoints.</remarks>
+    /// <remarks>
+    ///     Callers must supply rigorous bounds. Rounded arithmetic results are not automatically outward bounds.
+    ///     Unlike midpoint-radius reconstruction, this preserves strongly asymmetric intervals and subnormal endpoints.
+    /// </remarks>
     public static SceneClockInterval FromBounds(double low, double high)
     {
-        if (!double.IsFinite(low)) throw new ArgumentOutOfRangeException(nameof(low));
-        if (!double.IsFinite(high) || high < low) throw new ArgumentOutOfRangeException(nameof(high));
+        if (!double.IsFinite(low))
+        {
+            throw new ArgumentOutOfRangeException(nameof(low));
+        }
+
+        if (!double.IsFinite(high) || high < low)
+        {
+            throw new ArgumentOutOfRangeException(nameof(high));
+        }
+
         return new SceneClockInterval(low, high);
     }
 
@@ -88,7 +98,10 @@ public readonly struct SceneClockInterval
     public static SceneClockInterval operator /(SceneClockInterval a, SceneClockInterval b)
     {
         if (!(b.Low > 0) || !double.IsFinite(b.High))
+        {
             throw new NotSupportedException("A quaternion spline bound has no positive finite divisor.");
+        }
+
         // Direct endpoint division avoids overflowing a reciprocal for tiny positive divisors
         // even when every quotient is small and finite (for example, normalized error bounds).
         var p = a.Low / b.Low;

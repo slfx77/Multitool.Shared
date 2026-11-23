@@ -31,15 +31,21 @@ internal static class ModelGltfMorphPacking
     {
         token.ThrowIfCancellationRequested();
         if (targets.Count != scalars.Count)
+        {
             throw new InvalidDataException(
                 "Independent morph targets and lowered scalar channels must have matching counts.");
+        }
+
         var components = new ModelGltfNumericComponent[scalars.Count];
         for (var index = 0; index < components.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             var scalar = scalars[index];
             if (scalar.TargetCount != 1 || scalar.Clock is not null)
+            {
                 throw new InvalidDataException("Morph packing requires already lowered clock-free scalar channels.");
+            }
+
             var curve = new ModelGltfNumericCurve(scalar.Times, scalar.Weights, 1, scalar.Interpolation);
             components[index] = new ModelGltfNumericComponent(curve, 0, targets[index].TargetIndex);
         }

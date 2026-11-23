@@ -25,7 +25,11 @@ public sealed record AssetReference
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceId);
         SourceId = sourceId;
         Path = AssetPath.Normalize(path);
-        if (occurrenceId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(occurrenceId);
+        if (occurrenceId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(occurrenceId);
+        }
+
         OccurrenceId = occurrenceId;
     }
 
@@ -45,7 +49,11 @@ public sealed record AssetReference
     private bool PrintMembers(StringBuilder builder)
     {
         builder.Append("SourceId = ").Append(SourceId).Append(", Path = ").Append(Path);
-        if (OccurrenceId is not null) builder.Append(", OccurrenceId = ").Append(OccurrenceId);
+        if (OccurrenceId is not null)
+        {
+            builder.Append(", OccurrenceId = ").Append(OccurrenceId);
+        }
+
         return true;
     }
 }

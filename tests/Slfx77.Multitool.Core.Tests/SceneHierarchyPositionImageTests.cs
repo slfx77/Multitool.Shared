@@ -9,7 +9,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks rigid position comparisons using retained runtime images and the original comparison-space reference.</summary>
 public sealed class SceneHierarchyPositionImageTests
 {
-    /// <summary>Same-side actual translations retain their independent reference errors but avoid adding opposite, impossible errors.</summary>
+    /// <summary>
+    ///     Same-side actual translations retain their independent reference errors but avoid adding opposite, impossible
+    ///     errors.
+    /// </summary>
     [Fact]
     public void AsymmetricImagesTightenComparisonWithoutRecenteringReference()
     {
@@ -40,7 +43,10 @@ public sealed class SceneHierarchyPositionImageTests
         Assert.Equal(destinationErrors, evidence.DestinationErrors);
     }
 
-    /// <summary>Actual stored point schedules respect ideal source conversion after rounding, including rotated axes and translation.</summary>
+    /// <summary>
+    ///     Actual stored point schedules respect ideal source conversion after rounding, including rotated axes and
+    ///     translation.
+    /// </summary>
     [Fact]
     public void OutputConversionFollowsStoredSourcePointAcrossIndependentSchedules()
     {
@@ -59,8 +65,12 @@ public sealed class SceneHierarchyPositionImageTests
         foreach (var source in sourceSchedules)
         {
             var converted = IdealOutput(source, basis);
-            foreach (var destination in destinationSchedules) Check(result, converted, destination);
+            foreach (var destination in destinationSchedules)
+            {
+                Check(result, converted, destination);
+            }
         }
+
         Assert.True(Math.Abs(IdealOutput(sourceSchedules[0], basis)[1] - destinationSchedules[0].Y) > .1);
         Assert.Throws<ArgumentException>(() => SceneHierarchyPositionCertificate.Enclose(hierarchy, position,
             cancellationToken: token));
@@ -106,17 +116,25 @@ public sealed class SceneHierarchyPositionImageTests
     [Fact]
     public void ComparisonArgumentsPreserveOriginalFiniteAdmission()
     {
-        SceneClockInterval[] reference = [SceneClockInterval.Exact(0), SceneClockInterval.Exact(0), SceneClockInterval.Exact(0)];
-        double[][] invalid = [[], [0, 0], [0, 0, 0, 0], [-1, 0, 0], [0, double.NaN, 0], [0, 0, double.PositiveInfinity]];
+        SceneClockInterval[] reference =
+            [SceneClockInterval.Exact(0), SceneClockInterval.Exact(0), SceneClockInterval.Exact(0)];
+        double[][] invalid =
+            [[], [0, 0], [0, 0, 0, 0], [-1, 0, 0], [0, double.NaN, 0], [0, 0, double.PositiveInfinity]];
         foreach (var comparison in invalid)
-            Assert.ThrowsAny<ArgumentException>(() => new SceneHierarchyPositionError(reference, [0, 0, 0], [0, 0, 0], comparison));
+        {
+            Assert.ThrowsAny<ArgumentException>(() =>
+                new SceneHierarchyPositionError(reference, [0, 0, 0], [0, 0, 0], comparison));
+        }
+
         double[] large = [double.MaxValue * .75, double.MaxValue * .75, double.MaxValue * .75];
         Assert.Throws<NotSupportedException>(() => new SceneHierarchyPositionError(reference, large, [0, 0, 0]));
-        Assert.Throws<NotSupportedException>(() => new SceneHierarchyPositionError(reference, large, [0, 0, 0], [0, 0, 0]));
+        Assert.Throws<NotSupportedException>(() =>
+            new SceneHierarchyPositionError(reference, large, [0, 0, 0], [0, 0, 0]));
     }
 
     /// <summary>Declares truthful asymmetric translation evidence around the unchanged identity reference.</summary>
-    /// <param name="source">Actual source translation.</param><param name="destination">Actual destination translation.</param>
+    /// <param name="source">Actual source translation.</param>
+    /// <param name="destination">Actual destination translation.</param>
     /// <returns>Independent source and destination errors with their retained actual images.</returns>
     private static SceneHierarchyNodeError TranslationEvidence(Matrix4x4 source, Matrix4x4 destination)
     {
@@ -131,15 +149,21 @@ public sealed class SceneHierarchyPositionImageTests
 
     /// <summary>Substitutes optional runtime images without changing any reference or independent error evidence.</summary>
     /// <param name="original">Evidence whose reference and errors remain unchanged.</param>
-    /// <param name="source">Optional source image.</param><param name="destination">Optional destination image.</param>
+    /// <param name="source">Optional source image.</param>
+    /// <param name="destination">Optional destination image.</param>
     /// <returns>An independent evidence owner with the specified images.</returns>
     private static SceneHierarchyNodeError CopyWithImages(SceneHierarchyNodeError original,
-        SceneAffineMatrixEnvelope source, SceneAffineMatrixEnvelope destination) => new(original.ReferenceWorld,
-        original.SourceArithmeticErrors.ToArray(), original.DestinationErrors.ToArray(), original.SourceDocumentWorld,
-        original.SourceDocumentArithmeticErrors.ToArray(), source, destination);
+        SceneAffineMatrixEnvelope source, SceneAffineMatrixEnvelope destination)
+    {
+        return new SceneHierarchyNodeError(original.ReferenceWorld,
+            original.SourceArithmeticErrors.ToArray(), original.DestinationErrors.ToArray(),
+            original.SourceDocumentWorld,
+            original.SourceDocumentArithmeticErrors.ToArray(), source, destination);
+    }
 
     /// <summary>Executes native, separate-product and explicitly fused point schedules independently of interval arithmetic.</summary>
-    /// <param name="point">The original stored local position.</param><param name="matrix">The actual stored world matrix.</param>
+    /// <param name="point">The original stored local position.</param>
+    /// <param name="matrix">The actual stored world matrix.</param>
     /// <returns>Three independently executed Float32 world positions.</returns>
     private static Vector3[] PointSchedules(Vector3 point, Matrix4x4 matrix)
     {
@@ -150,24 +174,36 @@ public sealed class SceneHierarchyPositionImageTests
             var x = point.X * matrix[0, axis];
             var y = point.Y * matrix[1, axis];
             var z = point.Z * matrix[2, axis];
-            scalar[axis] = ((x + y) + z) + matrix[3, axis];
+            scalar[axis] = x + y + z + matrix[3, axis];
             fused[axis] = MathF.FusedMultiplyAdd(point.X, matrix[0, axis],
                 MathF.FusedMultiplyAdd(point.Y, matrix[1, axis],
                     MathF.FusedMultiplyAdd(point.Z, matrix[2, axis], matrix[3, axis])));
         }
-        return [Vector3.Transform(point, matrix), new(scalar[0], scalar[1], scalar[2]), new(fused[0], fused[1], fused[2])];
+
+        return
+        [
+            Vector3.Transform(point, matrix), new Vector3(scalar[0], scalar[1], scalar[2]),
+            new Vector3(fused[0], fused[1], fused[2])
+        ];
     }
 
     /// <summary>Applies the fixture's ideal affine output in binary64 after the source point has already been stored.</summary>
-    /// <param name="point">The rounded document-world position.</param><param name="output">The ideal affine transform.</param>
+    /// <param name="point">The rounded document-world position.</param>
+    /// <param name="output">The ideal affine transform.</param>
     /// <returns>Three comparison-space coordinates without another Float32 store.</returns>
-    private static double[] IdealOutput(Vector3 point, Matrix4x4 output) =>
-        [(double)point.X * output.M11 + (double)point.Y * output.M21 + (double)point.Z * output.M31 + output.M41,
-         (double)point.X * output.M12 + (double)point.Y * output.M22 + (double)point.Z * output.M32 + output.M42,
-         (double)point.X * output.M13 + (double)point.Y * output.M23 + (double)point.Z * output.M33 + output.M43];
+    private static double[] IdealOutput(Vector3 point, Matrix4x4 output)
+    {
+        return
+        [
+            (double)point.X * output.M11 + (double)point.Y * output.M21 + (double)point.Z * output.M31 + output.M41,
+            (double)point.X * output.M12 + (double)point.Y * output.M22 + (double)point.Z * output.M32 + output.M42,
+            (double)point.X * output.M13 + (double)point.Y * output.M23 + (double)point.Z * output.M33 + output.M43
+        ];
+    }
 
     /// <summary>Checks independent reference errors as well as the tighter actual coordinate and Euclidean comparisons.</summary>
-    /// <param name="proof">Completed point evidence.</param><param name="source">Source coordinates after ideal conversion.</param>
+    /// <param name="proof">Completed point evidence.</param>
+    /// <param name="source">Source coordinates after ideal conversion.</param>
     /// <param name="destination">The independently stored destination position.</param>
     private static void Check(SceneHierarchyPositionError proof, double[] source, Vector3 destination)
     {
@@ -184,6 +220,7 @@ public sealed class SceneHierarchyPositionImageTests
             Assert.InRange(distance, 0, proof.MaximumAbsoluteAxisErrors[axis]);
             squared += distance * distance;
         }
+
         Assert.InRange(Math.Sqrt(squared), 0, proof.MaximumEuclideanDisplacement);
     }
 }

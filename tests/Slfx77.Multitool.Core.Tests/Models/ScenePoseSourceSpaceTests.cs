@@ -29,9 +29,12 @@ public sealed class ScenePoseSourceSpaceTests
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidatePose(source, token));
         Assert.Throws<InvalidDataException>(() => new ScenePresentationWorkspace(source, 0, token));
         var broader = ScenePoseEvaluator.CreateSourceSpace(source, token);
-        Assert.Throws<InvalidDataException>(() => ScenePresentationWorkspace.CreateForPose(broader.CreateWorkspace(0, token), token));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePresentationWorkspace.CreateForPose(broader.CreateWorkspace(0, token), token));
         if (sourceCoordinates)
+        {
             Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(source, token));
+        }
 
         var evaluator = sourceCoordinates
             ? ScenePoseEvaluator.CreateInSourceCoordinates(source, true, token)
@@ -67,7 +70,10 @@ public sealed class ScenePoseSourceSpaceTests
             presentation.MeasureRestPreviewBounds(pose.BufferByteCount - 1, token));
     }
 
-    /// <summary>Material retention leaves malformed indices, absolute morphs, ordinary raw normals and stale metadata rejected.</summary>
+    /// <summary>
+    ///     Material retention leaves malformed indices, absolute morphs, ordinary raw normals and stale metadata
+    ///     rejected.
+    /// </summary>
     /// <param name="invalid">The independent malformed pose domain.</param>
     [Theory]
     [InlineData(0)]
@@ -99,10 +105,14 @@ public sealed class ScenePoseSourceSpaceTests
         Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(source, token));
         Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, true, token));
         var broader = ScenePoseEvaluator.CreateSourceSpace(source, token);
-        Assert.Throws<InvalidDataException>(() => ScenePresentationWorkspace.CreateForPose(broader.CreateWorkspace(0, token), token));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePresentationWorkspace.CreateForPose(broader.CreateWorkspace(0, token), token));
     }
 
-    /// <summary>Structural material validation, preparation ownership, null checks and cancellation remain separate and explicit.</summary>
+    /// <summary>
+    ///     Structural material validation, preparation ownership, null checks and cancellation remain separate and
+    ///     explicit.
+    /// </summary>
     [Fact]
     public void MaterialRetentionPreservesStructuralAndPreparationGuards()
     {
@@ -121,8 +131,10 @@ public sealed class ScenePoseSourceSpaceTests
         Assert.Throws<ArgumentNullException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(null!, true, token));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ScenePoseEvaluator.CreateRetainingSourceMaterials(source, canceled.Token));
-        Assert.Throws<OperationCanceledException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, true, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ScenePoseEvaluator.CreateRetainingSourceMaterials(source, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ScenePoseEvaluator.CreateInSourceCoordinates(source, true, canceled.Token));
     }
 
     /// <summary>Unresolved static materials remain owned and unrenderable while source-space geometry can still be evaluated.</summary>
@@ -152,10 +164,13 @@ public sealed class ScenePoseSourceSpaceTests
         Assert.Equal(new Vector3(10, 21, 30), pose.GetWorldPositions(0).Span[2]);
         Assert.Throws<NotSupportedException>(() => SceneValidation.RequirePreparedMaterials(source, token));
         Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateSourceSpace(
-            Fixture(false, false, invalid: 0, material: material), token));
+            Fixture(false, false, 0, material), token));
     }
 
-    /// <summary>Declared source coordinates stay attached to the original owner and never change frames, palettes or positions.</summary>
+    /// <summary>
+    ///     Declared source coordinates stay attached to the original owner and never change frames, palettes or
+    ///     positions.
+    /// </summary>
     /// <param name="units">Whether the source declares centimeters.</param>
     /// <param name="basis">Whether the source declares negative-Z forward.</param>
     [Theory]
@@ -191,14 +206,18 @@ public sealed class ScenePoseSourceSpaceTests
         Assert.Equal(SceneGranny2Precision.Pc24, source.Nodes[0].Granny2Transform!.Value.Precision);
     }
 
-    /// <summary>Deferring coordinate interpretation does not admit bad scene indices, absolute morphs, ordinary raw normals or stale metadata.</summary>
+    /// <summary>
+    ///     Deferring coordinate interpretation does not admit bad scene indices, absolute morphs, ordinary raw normals or
+    ///     stale metadata.
+    /// </summary>
     [Fact]
     public void SourceSpaceRetainsAllOtherPoseValidation()
     {
         for (var invalid = 0; invalid < 4; invalid++)
         {
             var source = Fixture(true, true, invalid);
-            Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateSourceSpace(source, TestContext.Current.CancellationToken));
+            Assert.Throws<InvalidDataException>(() =>
+                ScenePoseEvaluator.CreateSourceSpace(source, TestContext.Current.CancellationToken));
         }
     }
 
@@ -242,21 +261,32 @@ public sealed class ScenePoseSourceSpaceTests
         Assert.Same(skin, evaluator.Document.Skins[0]);
         Assert.Same(storedBinds, evaluator.Document.Skins[0].InverseBindMatrices);
         Assert.Equal(authoredIdentity ? 1 : 0, storedBinds.Count);
-        if (authoredIdentity) Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(storedBinds[0].M12));
+        if (authoredIdentity)
+        {
+            Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(storedBinds[0].M12));
+        }
+
         Assert.Equal(MatrixBits(pose.WorldMatrices.Span[0]), MatrixBits(pose.GetSkinMatrices(0).Span[0]));
         Assert.Equal(new Vector3(10, 20, 30), pose.WorldMatrices.Span[0].Translation);
         Assert.Equal(new Vector3(10, 24, 39), pose.GetWorldPositions(0).Span[0]);
-        if (!raw) Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(pose.GetSkinMatrices(0).Span[0].M12));
+        if (!raw)
+        {
+            Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(pose.GetSkinMatrices(0).Span[0].M12));
+        }
     }
 
-    /// <summary>Source bind admission still rejects nonidentity binds, wrong counts, invalid joints and invalid influence domains.</summary>
+    /// <summary>
+    ///     Source bind admission still rejects nonidentity binds, wrong counts, invalid joints and invalid influence
+    ///     domains.
+    /// </summary>
     [Fact]
     public void JointLocalIdentityRetainsPaletteAndInfluenceValidation()
     {
         for (var invalid = 0; invalid < 5; invalid++)
         {
             var source = JointLocalFixture(invalid == 4, true, invalid);
-            Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateSourceSpace(source, TestContext.Current.CancellationToken));
+            Assert.Throws<InvalidDataException>(() =>
+                ScenePoseEvaluator.CreateSourceSpace(source, TestContext.Current.CancellationToken));
         }
     }
 
@@ -264,19 +294,25 @@ public sealed class ScenePoseSourceSpaceTests
     /// <param name="material">The original material retained on the triangle.</param>
     /// <param name="sourceCoordinates">Whether to attach nonlegacy units and basis without changing numbers.</param>
     /// <returns>An immutable ordinary-geometry document without property-animation tracks.</returns>
-    private static ModelDocument MaterialFixture(SceneMaterial material, bool sourceCoordinates) =>
-        new("fixture", "material-retention", [new SceneDefinition("scene", [0])],
+    private static ModelDocument MaterialFixture(SceneMaterial material, bool sourceCoordinates)
+    {
+        return new ModelDocument("fixture", "material-retention", [new SceneDefinition("scene", [0])],
             [new SceneNode("mesh", Matrix4x4.CreateTranslation(10, 20, 30), meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
             [
-                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
-            ], [0, 1, 2], materialIndex: 0)])], materials: [material],
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2], 0)
+                ])
+            ], [material],
             units: sourceCoordinates ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
             sourceBasis: sourceCoordinates
                 ? new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.LeftHanded)
                 : null);
+    }
 
     /// <summary>Creates a singular joint-local source with exact signed-zero storage and independent malformed-domain choices.</summary>
     /// <param name="raw">Whether to use native frames and four ordered raw byte slots.</param>
@@ -289,8 +325,16 @@ public sealed class ScenePoseSourceSpaceTests
         var identity = Matrix4x4.Identity;
         identity.M12 = negativeZero;
         Matrix4x4[] binds = authoredIdentity ? [identity] : [];
-        if (invalid == 0) binds = [Matrix4x4.CreateTranslation(1, 0, 0)];
-        if (invalid == 1) binds = [identity, identity];
+        if (invalid == 0)
+        {
+            binds = [Matrix4x4.CreateTranslation(1, 0, 0)];
+        }
+
+        if (invalid == 1)
+        {
+            binds = [identity, identity];
+        }
+
         var skin = new SceneSkin("joint-local", [invalid == 2 ? 9 : 0], binds, 0)
         {
             BindMode = SceneSkinBindMode.JointLocalIdentity
@@ -300,8 +344,13 @@ public sealed class ScenePoseSourceSpaceTests
         if (raw)
         {
             var joints = new int[12];
-            if (invalid == 4) joints[3] = 9;
-            influences = SceneSkinInfluences.FromGranny2FourWeightSse(joints, [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]);
+            if (invalid == 4)
+            {
+                joints[3] = 9;
+            }
+
+            influences =
+                SceneSkinInfluences.FromGranny2FourWeightSse(joints, [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]);
         }
 
         SceneVertex[] vertices =
@@ -332,17 +381,20 @@ public sealed class ScenePoseSourceSpaceTests
     /// <summary>Observes every stored matrix lane, including signed zeros, without performing floating-point arithmetic.</summary>
     /// <param name="matrix">The completed stored world or palette matrix.</param>
     /// <returns>The sixteen exact binary32 lane encodings in row order.</returns>
-    private static int[] MatrixBits(Matrix4x4 matrix) =>
-    [
-        BitConverter.SingleToInt32Bits(matrix.M11), BitConverter.SingleToInt32Bits(matrix.M12),
-        BitConverter.SingleToInt32Bits(matrix.M13), BitConverter.SingleToInt32Bits(matrix.M14),
-        BitConverter.SingleToInt32Bits(matrix.M21), BitConverter.SingleToInt32Bits(matrix.M22),
-        BitConverter.SingleToInt32Bits(matrix.M23), BitConverter.SingleToInt32Bits(matrix.M24),
-        BitConverter.SingleToInt32Bits(matrix.M31), BitConverter.SingleToInt32Bits(matrix.M32),
-        BitConverter.SingleToInt32Bits(matrix.M33), BitConverter.SingleToInt32Bits(matrix.M34),
-        BitConverter.SingleToInt32Bits(matrix.M41), BitConverter.SingleToInt32Bits(matrix.M42),
-        BitConverter.SingleToInt32Bits(matrix.M43), BitConverter.SingleToInt32Bits(matrix.M44)
-    ];
+    private static int[] MatrixBits(Matrix4x4 matrix)
+    {
+        return
+        [
+            BitConverter.SingleToInt32Bits(matrix.M11), BitConverter.SingleToInt32Bits(matrix.M12),
+            BitConverter.SingleToInt32Bits(matrix.M13), BitConverter.SingleToInt32Bits(matrix.M14),
+            BitConverter.SingleToInt32Bits(matrix.M21), BitConverter.SingleToInt32Bits(matrix.M22),
+            BitConverter.SingleToInt32Bits(matrix.M23), BitConverter.SingleToInt32Bits(matrix.M24),
+            BitConverter.SingleToInt32Bits(matrix.M31), BitConverter.SingleToInt32Bits(matrix.M32),
+            BitConverter.SingleToInt32Bits(matrix.M33), BitConverter.SingleToInt32Bits(matrix.M34),
+            BitConverter.SingleToInt32Bits(matrix.M41), BitConverter.SingleToInt32Bits(matrix.M42),
+            BitConverter.SingleToInt32Bits(matrix.M43), BitConverter.SingleToInt32Bits(matrix.M44)
+        ];
+    }
 
     /// <summary>Creates one native translation joint and a separately transformed skinned mesh with exact source coordinates.</summary>
     /// <param name="units">Whether to retain an unapplied centimeter declaration.</param>
@@ -360,25 +412,45 @@ public sealed class ScenePoseSourceSpaceTests
         ];
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]);
-        if (invalid == 2) influences = new SceneSkinInfluences(4, influences.JointIndices, influences.Weights);
+        if (invalid == 2)
+        {
+            influences = new SceneSkinInfluences(4, influences.JointIndices, influences.Weights);
+        }
+
         SceneMorphTarget[] morphs = [];
         if (invalid == 1)
-            morphs = [new SceneMorphTarget("absolute", [], absolutePositions: vertices.Select(static vertex => vertex.Position))];
-        var primitive = new ScenePrimitive("raw", vertices, [0, 1, 2], materialIndex: material is null ? null : 0,
+        {
+            morphs =
+            [
+                new SceneMorphTarget("absolute", [],
+                    absolutePositions: vertices.Select(static vertex => vertex.Position))
+            ];
+        }
+
+        var primitive = new ScenePrimitive("raw", vertices, [0, 1, 2], material is null ? null : 0,
             morphTargets: morphs, skinInfluences: influences);
-        var frame = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(10, 20, 30), Quaternion.Identity, Matrix4x4.Identity),
+        var frame = new SceneGranny2Frame(
+            new SceneGrannySrt(new Vector3(10, 20, 30), Quaternion.Identity, Matrix4x4.Identity),
             SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc24);
         SceneNativeState[] native = [];
-        if (invalid == 3) native = [new SceneNativeState(new SceneElementRef(SceneElementKind.Node, 9), "fixture.stale", 1, "{}")];
+        if (invalid == 3)
+        {
+            native = [new SceneNativeState(new SceneElementRef(SceneElementKind.Node, 9), "fixture.stale", 1, "{}")];
+        }
+
         return new ModelDocument("fixture", "source-space", [new SceneDefinition("scene", [0])],
-            [new SceneNode("joint", frame, [1]),
-                new SceneNode("mesh", Matrix4x4.CreateTranslation(999, 999, 999), meshIndex: 0, skinIndex: 0)],
-            [new SceneMesh("mesh", [primitive])], materials: material is null ? null : [material],
+            [
+                new SceneNode("joint", frame, [1]),
+                new SceneNode("mesh", Matrix4x4.CreateTranslation(999, 999, 999), meshIndex: 0, skinIndex: 0)
+            ],
+            [new SceneMesh("mesh", [primitive])], material is null ? null : [material],
             defaultSceneIndex: invalid == 0 ? 1 : 0, sourceIdentity: "source-space-fixture",
             skins: [new SceneSkin("skin", [0], [Matrix4x4.CreateTranslation(-1, -2, -3)], 0)],
             units: units ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
-            sourceBasis: basis ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
-                provenance: SceneValueProvenance.Authored, right: Vector3.UnitX) : null,
+            sourceBasis: basis
+                ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
+                    provenance: SceneValueProvenance.Authored, right: Vector3.UnitX)
+                : null,
             nativeStates: native);
     }
 }

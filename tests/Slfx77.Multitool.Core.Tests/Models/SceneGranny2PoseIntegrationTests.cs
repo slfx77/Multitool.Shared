@@ -25,9 +25,11 @@ public sealed class SceneGranny2PoseIntegrationTests
         var translated = new SceneGranny2Frame(Rest(), SceneGranny2TransformComponents.Translation, precision);
         var parent = new Matrix4x4(2, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4, 0, 10, 20, 30, 1);
         var document = new ModelDocument("fixture", "granny2-rest", [new SceneDefinition("scene", [0, 2])],
-            [new SceneNode("root", absent, [1]), new SceneNode("child", translated),
-                new SceneNode("parent", parent, [3, 4]), new SceneNode("copy", absent),
-                new SceneNode("translated", translated)], []);
+        [
+            new SceneNode("root", absent, [1]), new SceneNode("child", translated),
+            new SceneNode("parent", parent, [3, 4]), new SceneNode("copy", absent),
+            new SceneNode("translated", translated)
+        ], []);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);
@@ -119,18 +121,20 @@ public sealed class SceneGranny2PoseIntegrationTests
         var evaluator = new ScenePoseEvaluator(Document([
             new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(1, Position(7, 8, 9))])
         ]), token);
-        var pose = evaluator.CreateWorkspace(0, long.MaxValue, token, maximumAnimationLayers: 2);
+        var pose = evaluator.CreateWorkspace(0, long.MaxValue, token, 2);
         evaluator.EvaluateClip(pose, 0, 0, token);
         var local = pose.LocalMatrices.ToArray();
         var world = pose.WorldMatrices.ToArray();
-        evaluator.EvaluateLayers(pose, [new(0, 0, 1), new(0, 0, 0)], 0, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0), new SceneAnimationLayer(0, 0, 0)], 0, token);
         Assert.True(pose.IsLayeredPose);
         Assert.Equal(local, pose.LocalMatrices.ToArray());
         Assert.Equal(world, pose.WorldMatrices.ToArray());
         var version = pose.Version;
-        Assert.Throws<NotSupportedException>(() => evaluator.EvaluateLayers(pose, [new(0, 0, .5f)], 0, token));
+        Assert.Throws<NotSupportedException>(() =>
+            evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .5f)], 0, token));
         Assert.Equal(version, pose.Version);
-        Assert.Throws<NotSupportedException>(() => evaluator.EvaluateLayers(pose, [new(0, 0, 1), new(0, 0, 1)], 0, token));
+        Assert.Throws<NotSupportedException>(() =>
+            evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0), new SceneAnimationLayer(0, 0)], 0, token));
         Assert.Equal(version, pose.Version);
         Assert.Equal(local, pose.LocalMatrices.ToArray());
         Assert.Equal(world, pose.WorldMatrices.ToArray());
@@ -179,7 +183,8 @@ public sealed class SceneGranny2PoseIntegrationTests
             var placement = composed.Placements[index];
             var mapped = Assert.Single(composed.Document.Animations[placement.AnimationOffset].MatrixTracks);
             Assert.Equal(placement.NodeOffset + 1, mapped.NodeIndex);
-            Assert.Equal(document.Nodes[1].Granny2Transform, composed.Document.Nodes[mapped.NodeIndex].Granny2Transform);
+            Assert.Equal(document.Nodes[1].Granny2Transform,
+                composed.Document.Nodes[mapped.NodeIndex].Granny2Transform);
             Assert.Same(source, mapped.Granny2Srt);
             Assert.Same(clock, mapped.Clock);
             Assert.Same(policy, mapped.SourcePolicy);
@@ -189,6 +194,7 @@ public sealed class SceneGranny2PoseIntegrationTests
             evaluator.EvaluateClip(pose, placement.AnimationOffset, 0, token);
             Assert.Equal(Matrix4x4.CreateTranslation(17 + index * 10, 8, 9), pose.WorldMatrices.Span[mapped.NodeIndex]);
         }
+
         Assert.Equal(1, track.NodeIndex);
     }
 
@@ -213,7 +219,8 @@ public sealed class SceneGranny2PoseIntegrationTests
     public void DumpsPreserveTypedSourcesWithoutAddingNullFieldsToOrdinaryPayloads()
     {
         using var ordinaryNode = Dump(new SceneNode("ordinary", Matrix4x4.Identity));
-        using var ordinaryTrack = Dump(new SceneMatrixTrack(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.PreviousKey));
+        using var ordinaryTrack =
+            Dump(new SceneMatrixTrack(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.PreviousKey));
         Assert.False(ordinaryNode.RootElement.TryGetProperty("granny2Transform", out _));
         Assert.False(ordinaryTrack.RootElement.TryGetProperty("granny2Srt", out _));
         using var typed = Dump(new SceneMatrixTrack(1, Position(7, 8, 9)));
@@ -227,27 +234,36 @@ public sealed class SceneGranny2PoseIntegrationTests
 
     /// <summary>Supplies the independently captured nonunit synthetic rest components.</summary>
     /// <returns>A complete original SRT with deliberately nonidentity ignored fields.</returns>
-    private static SceneGrannySrt Rest() => new(new Vector3(2, 3, 5), new Quaternion(0, 0, .5f, .75f),
-        Matrix4x4.CreateScale(2, 3, 4));
+    private static SceneGrannySrt Rest()
+    {
+        return new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(0, 0, .5f, .75f),
+            Matrix4x4.CreateScale(2, 3, 4));
+    }
 
     /// <summary>Creates a translation-only native track with independently declared binding and sampling precision.</summary>
     /// <param name="x">The source x coordinate.</param>
     /// <param name="y">The source y coordinate.</param>
     /// <param name="z">The source z coordinate.</param>
     /// <returns>An immutable singleton source valid at any finite time.</returns>
-    private static SceneGranny2SrtCurve Position(float x, float y, float z) => new(Rest(),
-        new SceneGrannyCurve(0, 3, [0], [x, y, z]), null, null,
-        SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
+    private static SceneGranny2SrtCurve Position(float x, float y, float z)
+    {
+        return new SceneGranny2SrtCurve(Rest(),
+            new SceneGrannyCurve(0, 3, [0], [x, y, z]), null, null,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates a parent and two typed siblings, allowing late failure after an earlier frame was written.</summary>
     /// <param name="clips">The exact source clips.</param>
     /// <returns>A geometry-free scene exercising the production pose pipeline.</returns>
     private static ModelDocument Document(IEnumerable<SceneAnimation> clips)
     {
-        var rest = new SceneGranny2Frame(Rest(), SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc24);
+        var rest = new SceneGranny2Frame(Rest(), SceneGranny2TransformComponents.Translation,
+            SceneGranny2Precision.Pc24);
         return new ModelDocument("fixture", "granny2-pose", [new SceneDefinition("scene", [0])],
-            [new SceneNode("parent", Matrix4x4.CreateTranslation(10, 0, 0), [1, 2]),
-                new SceneNode("target", rest), new SceneNode("later", rest)], [], animations: clips);
+        [
+            new SceneNode("parent", Matrix4x4.CreateTranslation(10, 0, 0), [1, 2]),
+            new SceneNode("target", rest), new SceneNode("later", rest)
+        ], [], animations: clips);
     }
 
     /// <summary>Writes the same generated streaming JSON contract used by model inspection.</summary>
@@ -259,7 +275,10 @@ public sealed class SceneGranny2PoseIntegrationTests
         using var output = new MemoryStream();
         using (var writer = new Utf8JsonWriter(output))
         using (var session = new ModelDumpJsonSession(TestContext.Current.CancellationToken))
+        {
             session.WriteValue(writer, value);
+        }
+
         return JsonDocument.Parse(output.ToArray());
     }
 }

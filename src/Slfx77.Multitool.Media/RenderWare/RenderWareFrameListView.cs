@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>A validated frame-list count with borrowed record storage and an opaque suffix.</summary>
 /// <remarks>
-/// The caller owns the underlying bytes and must keep them unchanged throughout view access.
-/// Getters take constant time and allocate nothing. A default view has no records and an empty suffix.
+///     The caller owns the underlying bytes and must keep them unchanged throughout view access.
+///     Getters take constant time and allocate nothing. A default view has no records and an empty suffix.
 /// </remarks>
 public readonly ref struct RenderWareFrameListView
 {
@@ -35,7 +35,8 @@ public readonly ref struct RenderWareFrameListView
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
         _ = RenderWareFrameReader.TryRead(
-            _recordsAndSuffix.Slice(index * RenderWareFrameReader.RecordSize, RenderWareFrameReader.RecordSize), out var frame);
+            _recordsAndSuffix.Slice(index * RenderWareFrameReader.RecordSize, RenderWareFrameReader.RecordSize),
+            out var frame);
         return frame;
     }
 }

@@ -22,7 +22,10 @@ public sealed class PlaybackController : IDisposable
     {
         get
         {
-            lock (_gate) return _snapshot;
+            lock (_gate)
+            {
+                return _snapshot;
+            }
         }
     }
 
@@ -36,10 +39,18 @@ public sealed class PlaybackController : IDisposable
         CancellationTokenSource generation;
         lock (_gate)
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                return;
+            }
+
             _disposed = true;
             _version++;
-            if (_session is not null) _session.Changed -= OnSessionChanged;
+            if (_session is not null)
+            {
+                _session.Changed -= OnSessionChanged;
+            }
+
             _session = null;
             _snapshot = PlaybackSnapshot.Empty;
             generation = _generation;
@@ -71,14 +82,26 @@ public sealed class PlaybackController : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (ReferenceEquals(_session, session)) return;
-            if (_session is not null) _session.Changed -= OnSessionChanged;
+            if (ReferenceEquals(_session, session))
+            {
+                return;
+            }
+
+            if (_session is not null)
+            {
+                _session.Changed -= OnSessionChanged;
+            }
+
             previous = _generation;
             _generation = new CancellationTokenSource();
             _commands = new SemaphoreSlim(1, 1);
             _version++;
             _session = session;
-            if (session is not null) session.Changed += OnSessionChanged;
+            if (session is not null)
+            {
+                session.Changed += OnSessionChanged;
+            }
+
             _snapshot = session?.Snapshot ?? PlaybackSnapshot.Empty;
         }
 
@@ -128,7 +151,11 @@ public sealed class PlaybackController : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">Volume is nonfinite or outside the supported range.</exception>
     public ValueTask<bool> SetVolumeAsync(double volume, CancellationToken cancellationToken = default)
     {
-        if (!double.IsFinite(volume) || volume is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(volume));
+        if (!double.IsFinite(volume) || volume is < 0 or > 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(volume));
+        }
+
         return ExecuteAsync((session, state, token) => InvokeSupported(state, PlaybackCapabilities.Volume,
             () => session.SetVolumeAsync(volume, token)), cancellationToken);
     }
@@ -138,7 +165,11 @@ public sealed class PlaybackController : IDisposable
     {
         lock (_gate)
         {
-            if (_disposed || !ReferenceEquals(sender, _session)) return;
+            if (_disposed || !ReferenceEquals(sender, _session))
+            {
+                return;
+            }
+
             _snapshot = _session!.Snapshot;
         }
 
@@ -157,7 +188,11 @@ public sealed class PlaybackController : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_session is null) return false;
+            if (_session is null)
+            {
+                return false;
+            }
+
             session = _session;
             version = _version;
 #pragma warning disable CA2000 // The using below owns linked on every path; only a field read follows its creation inside this lock.
@@ -176,12 +211,19 @@ public sealed class PlaybackController : IDisposable
                 PlaybackSnapshot state;
                 lock (_gate)
                 {
-                    if (_disposed || version != _version) return false;
+                    if (_disposed || version != _version)
+                    {
+                        return false;
+                    }
+
                     state = _snapshot;
                 }
 
                 var executed = await command(session, state, linked.Token);
-                lock (_gate) return executed && !_disposed && version == _version;
+                lock (_gate)
+                {
+                    return executed && !_disposed && version == _version;
+                }
             }
             catch (Exception) when (IsSuperseded(version))
             {
@@ -189,7 +231,10 @@ public sealed class PlaybackController : IDisposable
             }
             finally
             {
-                if (entered) commands.Release();
+                if (entered)
+                {
+                    commands.Release();
+                }
             }
         }
     }
@@ -197,14 +242,21 @@ public sealed class PlaybackController : IDisposable
     /// <summary>Checks generation identity without observing any native state.</summary>
     private bool IsSuperseded(long version)
     {
-        lock (_gate) return _disposed || version != _version;
+        lock (_gate)
+        {
+            return _disposed || version != _version;
+        }
     }
 
     /// <summary>Invokes a command only when the snapshot explicitly advertises support.</summary>
     private static async ValueTask<bool> InvokeSupported(PlaybackSnapshot state, PlaybackCapabilities capability,
         Func<ValueTask> command)
     {
-        if (!state.Capabilities.HasFlag(capability)) return false;
+        if (!state.Capabilities.HasFlag(capability))
+        {
+            return false;
+        }
+
         await command();
         return true;
     }

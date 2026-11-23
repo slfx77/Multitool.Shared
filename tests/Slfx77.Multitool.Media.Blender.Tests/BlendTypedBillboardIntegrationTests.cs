@@ -142,7 +142,10 @@ public sealed class BlendTypedBillboardIntegrationTests
                      "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
                      "--python", scriptPath, "--", blendPath, samplesPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender typed billboard readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -402,7 +405,11 @@ public sealed class BlendTypedBillboardIntegrationTests
                     // The near ball must bypass both pivot/anchor relocation and the post-facing reflection.
                     var near = sampleIndex is 11 or 12;
                     Assert.Equal(near ? 1 : -1, row.GetProperty("determinantSign").GetInt32());
-                    if (near) Assert.Equal(pose.WorldMatrices.Span[node], world);
+                    if (near)
+                    {
+                        Assert.Equal(pose.WorldMatrices.Span[node], world);
+                    }
+
                     if (sampleIndex is 9 or 10 or 13 or 14)
                     {
                         var actualMatrix = row.GetProperty("matrix");
@@ -414,7 +421,10 @@ public sealed class BlendTypedBillboardIntegrationTests
                 }
 
                 if (node == 7)
+                {
                     Assert.Equal(seconds >= .5f && seconds < 1 ? 1 : -1, row.GetProperty("determinantSign").GetInt32());
+                }
+
                 var vertices = row.GetProperty("vertices");
                 Assert.Equal(3, vertices.GetArrayLength());
                 for (var vertex = 0; vertex < 3; vertex++)
@@ -427,6 +437,7 @@ public sealed class BlendTypedBillboardIntegrationTests
         }
 
         foreach (var (first, repeated) in new[] { (0, 6), (1, 8), (2, 4), (9, 13), (10, 14) })
+        {
             for (var nodeOffset = 0; nodeOffset < drawableCount; nodeOffset++)
             {
                 Assert.Equal(observed[first * drawableCount + nodeOffset].GetProperty("matrix").GetRawText(),
@@ -434,6 +445,7 @@ public sealed class BlendTypedBillboardIntegrationTests
                 Assert.Equal(observed[first * drawableCount + nodeOffset].GetProperty("vertices").GetRawText(),
                     observed[repeated * drawableCount + nodeOffset].GetProperty("vertices").GetRawText());
             }
+        }
     }
 
     /// <summary>Checks finite saved values with an explicit Float32 constraint/storage allowance and useful failure identity.</summary>

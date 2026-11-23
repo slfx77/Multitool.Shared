@@ -131,7 +131,11 @@ public sealed class ScenePaletteLightTerm
         ArgumentNullException.ThrowIfNull(unlit);
         ArgumentNullException.ThrowIfNull(innerPenalty);
         ValidateAxes(firstAxis, secondAxis);
-        if (innerSide is not null) RequireIntegers(innerSide, 2, nameof(innerSide));
+        if (innerSide is not null)
+        {
+            RequireIntegers(innerSide, 2, nameof(innerSide));
+        }
+
         return new ScenePaletteLightTerm(ScenePaletteLightTermKind.OctagonalStepRow)
         {
             LightSet = lightSet, Threshold = threshold, Unlit = unlit, InnerPenalty = innerPenalty,
@@ -192,24 +196,40 @@ public sealed class ScenePaletteLightTerm
         SceneMaterialRule? rule = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(lightSet);
-        if (!Enum.IsDefined(frame)) throw new ArgumentOutOfRangeException(nameof(frame));
+        if (!Enum.IsDefined(frame))
+        {
+            throw new ArgumentOutOfRangeException(nameof(frame));
+        }
+
         if (rangeTest is not (SceneCompareFunction.Less or SceneCompareFunction.LessEqual))
+        {
             throw new ArgumentOutOfRangeException(nameof(rangeTest), "The range test is Less or LessEqual.");
-        if (!Enum.IsDefined(accumulation)) throw new ArgumentOutOfRangeException(nameof(accumulation));
+        }
+
+        if (!Enum.IsDefined(accumulation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(accumulation));
+        }
+
         if (registration is not null)
         {
             RequireIntegers(registration, null, nameof(registration));
             if (registration.Domain == ScenePaletteLightInputDomain.Vertex ||
                 registration.ComponentCount > MaximumRegistered)
-                throw new ArgumentException("A registration is up to five per-triangle ordinals.", nameof(registration));
+            {
+                throw new ArgumentException("A registration is up to five per-triangle ordinals.",
+                    nameof(registration));
+            }
         }
 
         if (frame == ScenePaletteLightFrame.Placement)
         {
             if (position is not { Domain: ScenePaletteLightInputDomain.Vertex, ComponentCount: 3 } ||
                 position.ComponentType != SceneAttributeComponentType.Float32)
+            {
                 throw new ArgumentException("The Placement frame reads a three-component Float32 Vertex position.",
                     nameof(position));
+            }
         }
         else if (position is not null)
         {
@@ -267,7 +287,10 @@ public sealed class ScenePaletteLightTerm
         RequireIntegers(cell, 2, nameof(cell));
         var table = bonuses.Take(MaximumBonuses + 1).ToArray();
         if (table.Length is < 1 or > MaximumBonuses)
+        {
             throw new ArgumentException("A bonus table holds one to eight entries.", nameof(bonuses));
+        }
+
         return new ScenePaletteLightTerm(ScenePaletteLightTermKind.ChebyshevGridBonus)
         {
             CellSize = cellSize, Bonuses = Array.AsReadOnly(table), Cell = cell, FirstAxis = firstAxis,
@@ -281,13 +304,31 @@ public sealed class ScenePaletteLightTerm
     {
         foreach (var value in Values())
         {
-            if (value.Input is { } input) yield return input;
+            if (value.Input is { } input)
+            {
+                yield return input;
+            }
         }
 
-        if (InnerSide is not null) yield return InnerSide;
-        if (Registration is not null) yield return Registration;
-        if (Position is not null) yield return Position;
-        if (Cell is not null) yield return Cell;
+        if (InnerSide is not null)
+        {
+            yield return InnerSide;
+        }
+
+        if (Registration is not null)
+        {
+            yield return Registration;
+        }
+
+        if (Position is not null)
+        {
+            yield return Position;
+        }
+
+        if (Cell is not null)
+        {
+            yield return Cell;
+        }
     }
 
     /// <summary>The values this term reads, in member order.</summary>
@@ -300,7 +341,10 @@ public sealed class ScenePaletteLightTerm
         ];
         foreach (var value in values)
         {
-            if (value is not null) yield return value;
+            if (value is not null)
+            {
+                yield return value;
+            }
         }
     }
 
@@ -319,24 +363,44 @@ public sealed class ScenePaletteLightTerm
         ];
         foreach (var value in values)
         {
-            if (value is null) writer.WriteString(null);
-            else value.Write(writer);
+            if (value is null)
+            {
+                writer.WriteString(null);
+            }
+            else
+            {
+                value.Write(writer);
+            }
         }
 
         ScenePaletteLightInput?[] inputs = [InnerSide, Registration, Position, Cell];
         foreach (var input in inputs)
         {
-            if (input is null) writer.WriteString(null);
-            else input.Write(writer);
+            if (input is null)
+            {
+                writer.WriteString(null);
+            }
+            else
+            {
+                input.Write(writer);
+            }
         }
 
         writer.WriteInt32((int)Frame);
         writer.WriteInt32((int)RangeTest);
         writer.WriteInt32((int)Accumulation);
         writer.WriteInt32(DistancePermutation.Count);
-        foreach (var index in DistancePermutation) writer.WriteInt32(index);
+        foreach (var index in DistancePermutation)
+        {
+            writer.WriteInt32(index);
+        }
+
         writer.WriteInt32(Bonuses.Count);
-        foreach (var bonus in Bonuses) writer.WriteInt64(bonus);
+        foreach (var bonus in Bonuses)
+        {
+            writer.WriteInt64(bonus);
+        }
+
         writer.WriteString(Rule?.Id);
         writer.WriteInt32(Rule is null ? -1 : (int)Rule.Provenance);
         writer.WriteString(Rule?.Evidence);
@@ -347,9 +411,20 @@ public sealed class ScenePaletteLightTerm
     /// <param name="second">The second axis.</param>
     private static void ValidateAxes(ScenePaletteLightAxis first, ScenePaletteLightAxis second)
     {
-        if (!Enum.IsDefined(first)) throw new ArgumentOutOfRangeException(nameof(first));
-        if (!Enum.IsDefined(second)) throw new ArgumentOutOfRangeException(nameof(second));
-        if (first == second) throw new ArgumentException("The two plane axes must differ.", nameof(second));
+        if (!Enum.IsDefined(first))
+        {
+            throw new ArgumentOutOfRangeException(nameof(first));
+        }
+
+        if (!Enum.IsDefined(second))
+        {
+            throw new ArgumentOutOfRangeException(nameof(second));
+        }
+
+        if (first == second)
+        {
+            throw new ArgumentException("The two plane axes must differ.", nameof(second));
+        }
     }
 
     /// <summary>Requires an Int32 input, optionally of an exact component count.</summary>
@@ -360,9 +435,11 @@ public sealed class ScenePaletteLightTerm
     {
         if (input.ComponentType != SceneAttributeComponentType.Int32 ||
             (components is { } count && input.ComponentCount != count))
+        {
             throw new ArgumentException(components is { } required
                 ? $"The input must select {required} Int32 components."
                 : "The input must select Int32 components.", parameterName);
+        }
     }
 
     /// <summary>Copies and checks a distance permutation.</summary>
@@ -370,16 +447,26 @@ public sealed class ScenePaletteLightTerm
     /// <returns>The owned copy, empty for none.</returns>
     private static IReadOnlyList<int> CopyPermutation(IReadOnlyList<int>? permutation)
     {
-        if (permutation is null || permutation.Count == 0) return [];
+        if (permutation is null || permutation.Count == 0)
+        {
+            return [];
+        }
+
         if (permutation.Count > MaximumRegistered)
+        {
             throw new ArgumentException("A distance permutation maps at most five lights.",
                 nameof(permutation));
+        }
+
         var copy = permutation.ToArray();
         var seen = new bool[copy.Length];
         foreach (var index in copy)
         {
             if ((uint)index >= (uint)copy.Length || seen[index])
+            {
                 throw new ArgumentException("A distance permutation must reorder 0 to n - 1.", nameof(permutation));
+            }
+
             seen[index] = true;
         }
 

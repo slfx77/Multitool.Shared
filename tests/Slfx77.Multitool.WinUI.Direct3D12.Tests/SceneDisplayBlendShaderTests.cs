@@ -45,12 +45,13 @@ public sealed class SceneDisplayBlendShaderTests
         {
             folder = folder.Parent;
         }
+
         Assert.NotNull(folder);
         var source = $"#define SCENE_SAMPLE_COUNT {samples}\n#define SCENE_DISPLAY_BLEND {(displayBlend ? 1 : 0)}\n" +
-            File.ReadAllText(Path.Combine(folder.FullName, relative));
+                     File.ReadAllText(Path.Combine(folder.FullName, relative));
         return ShaderCompiler.CompileSource(new ShaderSource("Scene.hlsl", source), entry, profile,
             flags: ShaderFlags.EnableStrictness | ShaderFlags.IeeeStrictness |
-                ShaderFlags.OptimizationLevel3 | ShaderFlags.WarningsAreErrors,
+                   ShaderFlags.OptimizationLevel3 | ShaderFlags.WarningsAreErrors,
             cancellationToken: TestContext.Current.CancellationToken);
     }
 }

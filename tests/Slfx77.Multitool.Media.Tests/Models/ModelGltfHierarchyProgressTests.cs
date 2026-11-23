@@ -31,7 +31,7 @@ public sealed class ModelGltfHierarchyProgressTests
         var progress = new ModelGltfHierarchyProgress(work);
         progress.Begin(2, (.25f, .5f), 1);
         progress.SetStage("source");
-        work.ChargeSourceWork(Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems);
+        work.ChargeSourceWork(SceneSourcePoseBounds.MaximumWorkItems);
         var failure = Assert.Throws<NotSupportedException>(() => work.ChargeSourceWork(1));
         var message = failure.Message;
         failure.Data["retained"] = "original";
@@ -39,7 +39,7 @@ public sealed class ModelGltfHierarchyProgressTests
         var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
         Assert.Equal(message, failure.Message);
         Assert.Equal("original", failure.Data["retained"]);
-        Assert.Equal(Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems, data["sourceWork"]);
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, data["sourceWork"]);
         Assert.Equal(2, data["clip"]);
         var expectedWindow = new[] { .25f, .5f };
         Assert.Equal(expectedWindow, Assert.IsType<float[]>(data["window"]));
@@ -69,12 +69,17 @@ public sealed class ModelGltfHierarchyProgressTests
             progress.SetStage(phase.Stage);
             work.ChargeSourceWork(phase.Charge);
         }
+
         var failure = new OperationCanceledException();
         progress.Attach(failure);
         var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
         var stages = Assert.IsType<Dictionary<string, int>>(data["sourceWorkByStage"]);
         Assert.Equal(8, stages.Count);
-        foreach (var phase in phases) Assert.Equal(phase.Charge, stages[phase.Stage]);
+        foreach (var phase in phases)
+        {
+            Assert.Equal(phase.Charge, stages[phase.Stage]);
+        }
+
         Assert.Equal(10, stages["other"]);
         Assert.Equal(127, data["sourceWork"]);
         Assert.Equal(127, stages.Values.Sum());
@@ -83,7 +88,8 @@ public sealed class ModelGltfHierarchyProgressTests
         // Snapshot flushing and repeated stage names must not count any charge twice.
         var repeated = new OperationCanceledException();
         progress.Attach(repeated);
-        var repeatedData = Assert.IsType<Dictionary<string, object?>>(repeated.Data[ModelGltfHierarchyProgress.DataKey]);
+        var repeatedData =
+            Assert.IsType<Dictionary<string, object?>>(repeated.Data[ModelGltfHierarchyProgress.DataKey]);
         var repeatedStages = Assert.IsType<Dictionary<string, int>>(repeatedData["sourceWorkByStage"]);
         Assert.NotSame(stages, repeatedStages);
         Assert.Equal(stages, repeatedStages);
@@ -146,7 +152,9 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(0, data["lastRefusedClip"]);
         ReadOnlySpan<string> timingNames = ["localMilliseconds", "geometryMilliseconds", "otherMilliseconds"];
         foreach (var name in timingNames)
+        {
             Assert.True(Assert.IsType<double>(data[name]) >= 0);
+        }
     }
 
     /// <summary>Failure snapshots own bounded scalar context and remain stable when later work or source arrays change.</summary>
@@ -208,7 +216,10 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(2, data["lastRefusedClip"]);
     }
 
-    /// <summary>A canceled follow-up retains the preceding refusal's maxima while clearing current-window geometry and keeping work cumulative.</summary>
+    /// <summary>
+    ///     A canceled follow-up retains the preceding refusal's maxima while clearing current-window geometry and keeping
+    ///     work cumulative.
+    /// </summary>
     [Fact]
     public void NativeStageSnapshotOwnsCurrentGeometryAndCumulativeWork()
     {
@@ -284,7 +295,10 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Null(final["lastRefusedVertex"]);
         Assert.Equal(.0006, next["lastRefusedPositionBound"]);
         ReadOnlySpan<string> timingNames = ["sourceMilliseconds", "destinationMilliseconds", "paletteMilliseconds"];
-        foreach (var name in timingNames) Assert.True(Assert.IsType<double>(data[name]) >= 0);
+        foreach (var name in timingNames)
+        {
+            Assert.True(Assert.IsType<double>(data[name]) >= 0);
+        }
     }
 
     /// <summary>Normal diagnostics retain the largest visited bound and its own components and identity across traversal.</summary>
@@ -379,7 +393,8 @@ public sealed class ModelGltfHierarchyProgressTests
         cleared = Assert.IsType<Dictionary<string, object?>>(later.Data[ModelGltfHierarchyProgress.DataKey]);
         Assert.Null(cleared["lastRefusedNativeNormal"]);
         Assert.Equal(.1, Assert.IsType<Dictionary<string, object?>>(retained["nativeNormal"])["maximumErrorDegrees"]);
-        Assert.Equal(.1, Assert.IsType<Dictionary<string, object?>>(retained["lastRefusedNativeNormal"])["maximumErrorDegrees"]);
+        Assert.Equal(.1,
+            Assert.IsType<Dictionary<string, object?>>(retained["lastRefusedNativeNormal"])["maximumErrorDegrees"]);
     }
 
     /// <summary>Point diagnostics copy scalar values and cannot survive a new vertex, partial witness or phase.</summary>
@@ -395,7 +410,10 @@ public sealed class ModelGltfHierarchyProgressTests
         var source = new[] { Bound.FromBounds(.75, .875), Bound.Exact(0), Bound.Exact(0) };
         progress.NativePositionOriginal(source, .8);
         for (var axis = 0; axis < source.Length; axis++)
+        {
             progress.NativePositionAxis(axis, Bound.Exact(.5), .5, .125);
+        }
+
         progress.NativePositionCompleted(.6, .6);
         var failure = new NotSupportedException("current point");
         progress.Attach(failure);
@@ -476,9 +494,16 @@ public sealed class ModelGltfHierarchyProgressTests
         progress.BeginGeometryPass();
         var retry = Snapshot(progress);
 
-        ReadOnlySpan<string> current = ["declinedPositionBound", "declinedNormalDegrees", "declinedRawNormalLengthChange",
-            "node", "primitive", "vertex", "nativePosition", "nativeNormal"];
-        foreach (var key in current) Assert.Null(retry[key]);
+        ReadOnlySpan<string> current =
+        [
+            "declinedPositionBound", "declinedNormalDegrees", "declinedRawNormalLengthChange",
+            "node", "primitive", "vertex", "nativePosition", "nativeNormal"
+        ];
+        foreach (var key in current)
+        {
+            Assert.Null(retry[key]);
+        }
+
         Assert.Equal(3, retry["clip"]);
         Assert.Equal(RetryWindow, Assert.IsType<float[]>(retry["window"]));
         Assert.Equal(2, retry["pendingSiblings"]);
@@ -516,10 +541,16 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(5, stages["source"]);
         Assert.Equal(22, stages.Values.Sum());
         Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems - 22, work.RemainingSourceWork);
-        ReadOnlySpan<string> timings = ["localMilliseconds", "geometryMilliseconds", "sourceMilliseconds",
-            "destinationMilliseconds", "paletteMilliseconds", "otherMilliseconds"];
+        ReadOnlySpan<string> timings =
+        [
+            "localMilliseconds", "geometryMilliseconds", "sourceMilliseconds",
+            "destinationMilliseconds", "paletteMilliseconds", "otherMilliseconds"
+        ];
         foreach (var key in timings)
+        {
             Assert.True(Assert.IsType<double>(later[key]) >= Assert.IsType<double>(before[key]));
+        }
+
         Assert.Equal(.0012, before["declinedPositionBound"]);
         Assert.Equal(160, before["vertex"]);
         Assert.Equal(17, before["sourceWork"]);
@@ -574,6 +605,7 @@ public sealed class ModelGltfHierarchyProgressTests
             Assert.Equal(2, normal["primitive"]);
             Assert.Equal(9, normal["vertex"]);
         }
+
         Assert.Equal(2, retry["attempts"]);
         Assert.Equal(2L, retry["visitedVertices"]);
         Assert.Equal(0, retry["acceptedWindows"]);
@@ -604,14 +636,18 @@ public sealed class ModelGltfHierarchyProgressTests
         progress.VisitVertex(155);
         var source = new[] { Bound.Exact(1), Bound.Exact(2), Bound.Exact(3) };
         progress.NativePositionOriginal(source, .8);
-        for (var axis = 0; axis < source.Length; axis++) progress.NativePositionAxis(axis, Bound.Exact(.5), .5, .125);
+        for (var axis = 0; axis < source.Length; axis++)
+        {
+            progress.NativePositionAxis(axis, Bound.Exact(.5), .5, .125);
+        }
+
         var cutOperands = new SceneHierarchyPointCutOperands
         {
             Available = true, SignedPrefix = Bound.FromBounds(-.25, .125), SignedCut = Bound.FromBounds(.125, .25),
-            Row0 = new(Bound.Exact(1), Bound.FromBounds(2, 3), Bound.Exact(2), 1),
-            Row1 = new(Bound.Exact(-1), Bound.FromBounds(1, 2), Bound.Exact(1), 1),
-            Row2 = new(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), 0),
-            Row3 = new(Bound.Exact(1), Bound.FromBounds(.5, .75), Bound.Exact(.5), .25)
+            Row0 = new SceneHierarchyPointCutRow(Bound.Exact(1), Bound.FromBounds(2, 3), Bound.Exact(2), 1),
+            Row1 = new SceneHierarchyPointCutRow(Bound.Exact(-1), Bound.FromBounds(1, 2), Bound.Exact(1), 1),
+            Row2 = new SceneHierarchyPointCutRow(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), 0),
+            Row3 = new SceneHierarchyPointCutRow(Bound.Exact(1), Bound.FromBounds(.5, .75), Bound.Exact(.5), .25)
         };
         var attribution = new SceneSkinDestinationAttribution
         {

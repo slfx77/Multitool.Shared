@@ -31,7 +31,11 @@ public sealed class ModelInfoRequest
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(createCache);
         ArgumentNullException.ThrowIfNull(estimateMemory);
-        if (!Enum.IsDefined(nativeDetail)) throw new ArgumentOutOfRangeException(nameof(nativeDetail));
+        if (!Enum.IsDefined(nativeDetail))
+        {
+            throw new ArgumentOutOfRangeException(nameof(nativeDetail));
+        }
+
         Input = input;
         CreateCache = createCache;
         EstimateMemory = estimateMemory;
@@ -39,14 +43,21 @@ public sealed class ModelInfoRequest
         AppOptions = ModelOptionBag.Copy(appOptions);
         CompanionResolver = companionResolver;
         ResolveFidelity = resolveFidelity;
-        if (writers is null) return;
+        if (writers is null)
+        {
+            return;
+        }
+
         var copy = new List<ModelConvertOptions>();
         var formats = new HashSet<string>(StringComparer.Ordinal);
         foreach (var options in writers)
         {
             if (copy.Count == ModelWriterRegistry.MaximumWriters || options is null || !formats.Add(options.Format))
+            {
                 throw new ArgumentException("Inspection writer options must be non-null, unique and bounded.",
                     nameof(writers));
+            }
+
             copy.Add(options);
         }
 

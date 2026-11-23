@@ -35,6 +35,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         {
             Assert.Equal(new Vector3(0.25f, 0.5f, 0.75f), view.SurfaceProperties);
         }
+
         Assert.Equal(0x44332211u, view.GetColorRgba(0));
         Assert.Equal(0x88776655u, view.GetColorRgba(1));
         Assert.Equal(new Vector2(0.25f, -0.5f), view.GetUv(0, 0));
@@ -58,7 +59,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         int expectedPrefixLength)
     {
         var layout = new RenderWareGeometryPrefixLayout(surfaceProperties, colors, uvSets);
-        var body = CreateBody(layout, includeMorphData: false);
+        var body = CreateBody(layout, false);
         Assert.True(RenderWareGeometryPrefixReader.TryRead(body, layout, out var view,
             TestContext.Current.CancellationToken));
 
@@ -80,6 +81,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         {
             ExpectedMorphData.CopyTo(body, 16);
         }
+
         var layout = new RenderWareGeometryPrefixLayout(false, true, int.MaxValue);
         Assert.True(RenderWareGeometryPrefixReader.TryRead(body, layout, out var view,
             TestContext.Current.CancellationToken));
@@ -115,7 +117,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
     [Fact]
     public void RejectsEveryTruncatedPrefixAndClearsOutput()
     {
-        var body = CreateBody(FullLayout, includeMorphData: false);
+        var body = CreateBody(FullLayout, false);
         for (var length = 0; length < 76; length++)
         {
             Assert.True(RenderWareGeometryPrefixReader.TryRead(body, FullLayout, out var view,
@@ -234,7 +236,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         var body = CreateBody(FullLayout);
         Assert.True(RenderWareGeometryPrefixReader.TryRead(body, FullLayout, out var view,
             TestContext.Current.CancellationToken));
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
         OperationCanceledException? canceled = null;
         try
         {
@@ -244,6 +246,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         {
             canceled = exception;
         }
+
         Assert.NotNull(canceled);
         Assert.Equal(token, canceled.CancellationToken);
         AssertDefaultView(view);
@@ -264,6 +267,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         {
             checksum += ReadChecksum(body, token) + ReadChecksum(malformed, token);
         }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(expected * 32, checksum);
         Assert.Equal(0L, allocated);
@@ -287,11 +291,13 @@ public sealed class RenderWareGeometryPrefixReaderTests
             writer.Write(0.5f);
             writer.Write(0.75f);
         }
+
         if (layout.HasColors)
         {
             writer.Write(0x44332211u);
             writer.Write(0x88776655u);
         }
+
         for (var set = 0; set < layout.UvSetCount; set++)
         {
             writer.Write(set * 2 + 0.25f);
@@ -299,6 +305,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
             writer.Write(set * 2 + 1.25f);
             writer.Write(-set * 2 - 1.5f);
         }
+
         writer.Write((ushort)22);
         writer.Write((ushort)11);
         writer.Write((ushort)0xBEEF);
@@ -307,6 +314,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         {
             writer.Write(ExpectedMorphData);
         }
+
         writer.Flush();
         return stream.ToArray();
     }
@@ -336,6 +344,7 @@ public sealed class RenderWareGeometryPrefixReaderTests
         {
             throw new InvalidDataException("The authored test body is incomplete.");
         }
+
         switch (field)
         {
             case "surface":
@@ -365,9 +374,10 @@ public sealed class RenderWareGeometryPrefixReaderTests
         {
             return -1;
         }
+
         var triangle = view.GetTriangle(0);
         return view.RawFlags + (long)view.RawMorphTargetCount + view.GetColorRgba(1) +
-            (long)view.GetUv(1, 1).X + (long)view.SurfaceProperties.Z + triangle.V0 +
-            triangle.V1 + triangle.V2 + triangle.MaterialIndex + view.MorphData.Length;
+               (long)view.GetUv(1, 1).X + (long)view.SurfaceProperties.Z + triangle.V0 +
+               triangle.V1 + triangle.V2 + triangle.MaterialIndex + view.MorphData.Length;
     }
 }

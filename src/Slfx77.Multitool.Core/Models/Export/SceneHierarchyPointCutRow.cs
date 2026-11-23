@@ -8,5 +8,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <param name="Reference">The identical owner's authoritative reference component interval.</param>
 /// <param name="ComponentError">The admitted symmetric component bound intersected with Runtime minus Reference.</param>
 /// <remarks>Diagnostic values only. Zero point coefficients still retain their original admitted operands.</remarks>
-public readonly record struct SceneHierarchyPointCutRow(SceneClockInterval Point, SceneClockInterval Runtime,
-    SceneClockInterval Reference, double ComponentError);
+public readonly record struct SceneHierarchyPointCutRow(
+    SceneClockInterval Point,
+    SceneClockInterval Runtime,
+    SceneClockInterval Reference,
+    double ComponentError);

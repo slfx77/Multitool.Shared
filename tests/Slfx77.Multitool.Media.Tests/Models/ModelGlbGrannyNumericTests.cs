@@ -21,7 +21,10 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
     /// <summary>Cancels at the real writer's lowering boundary, before an output can be published.</summary>
     void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
     {
-        if (value.Phase == "lower") _cancelAtLower?.Cancel();
+        if (value.Phase == "lower")
+        {
+            _cancelAtLower?.Cancel();
+        }
     }
 
     /// <summary>All admitted numeric degrees preserve samples through both standard GLB and shared readback.</summary>
@@ -80,10 +83,14 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
         var plan = await Plan(new ModelGlbWriter(), Document(curve, SceneTransformProperty.Translation, 16386));
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "animation.granny-unrepresentable" &&
-                                                  row.Description.Contains("time allowance", StringComparison.Ordinal));
+                                                   row.Description.Contains("time allowance",
+                                                       StringComparison.Ordinal));
     }
 
-    /// <summary>Adjacent source knots can form an ordinary continuous ramp even when Float32 spacing exceeds the jump allowance.</summary>
+    /// <summary>
+    ///     Adjacent source knots can form an ordinary continuous ramp even when Float32 spacing exceeds the jump
+    ///     allowance.
+    /// </summary>
     [Fact]
     public async Task ContinuousLargeTimeAdjacentKnotsDoNotBecomeDiscontinuityBridges()
     {
@@ -108,9 +115,14 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
     public async Task GenuineRepeatedKnotJumpsRetainBoundaryAdmission(int degree, bool coarse, bool terminal)
     {
         var boundary = coarse ? 16384f : 1f;
-        var times = degree == 1 ? new[] { boundary - 1, boundary, boundary, boundary + 1 }
+        var times = degree == 1
+            ? new[] { boundary - 1, boundary, boundary, boundary + 1 }
             : new[] { boundary - 1, boundary, boundary, boundary, boundary + 1 };
-        if (terminal) times[^1] = boundary;
+        if (terminal)
+        {
+            times[^1] = boundary;
+        }
+
         var controls = new float[times.Length * 3];
         controls[2 * 3] = 8;
         var curve = new SceneGrannyCurve(degree, 3, times, controls, degree == 2 ? boundary + 2 : 0);
@@ -119,12 +131,14 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
         {
             Assert.False(plan.IsSupported);
             Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "animation.granny-unrepresentable" &&
-                row.Description.Contains("time allowance", StringComparison.Ordinal));
+                                                       row.Description.Contains("time allowance",
+                                                           StringComparison.Ordinal));
         }
         else
         {
             Assert.True(plan.IsSupported, string.Join("; ", plan.Limitations));
-            var evidence = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.granny-boundary-bridge");
+            var evidence = Assert.Single(plan.Fidelity.Rows,
+                row => row.ReasonCode == "animation.granny-boundary-bridge");
             Assert.True(evidence.Bounds!.ObservedError >= (double)boundary - MathF.BitDecrement(boundary));
             Assert.True(evidence.Bounds.IsWithinLimit);
         }
@@ -157,7 +171,10 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
         Assert.Null(clockFree.Clock);
         Assert.Empty(clockFree.Times);
         var composition = ModelSceneComposer.Compose("placed",
-            [new ModelScenePlacement("first", source, Matrix4x4.Identity), new ModelScenePlacement("second", source, Matrix4x4.Identity)],
+            [
+                new ModelScenePlacement("first", source, Matrix4x4.Identity),
+                new ModelScenePlacement("second", source, Matrix4x4.Identity)
+            ],
             source.Units!, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(2, composition.Document.Animations.Count);
         var copied = Assert.Single(composition.Document.Animations[1].TransformTracks);
@@ -172,7 +189,7 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
     {
         var curve = new SceneGrannyCurve(1, 3, [0, 1], [1, 2, 3, 4, 5, 6]);
         var source = Document(curve, SceneTransformProperty.Translation, 2,
-            clipClock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp));
+            new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp));
         var plan = await Plan(new ModelGlbWriter(), source);
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "animation.clock-duration-unsupported");
@@ -189,7 +206,7 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
         var plan = await Plan(new ModelGlbWriter(), source);
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Limitations, reason => reason.Contains("65,536", StringComparison.Ordinal) ||
-                                                  reason.Contains("metadata", StringComparison.OrdinalIgnoreCase));
+                                                    reason.Contains("metadata", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(count, curve.ControlPointCount);
         Assert.Equal(count * 3, curve.ControlPoints.Count);
     }
@@ -209,7 +226,8 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
             var path = Path.Combine(directory.FullName, "existing.glb");
             var original = new byte[] { 3, 1, 4, 1, 5 };
             await File.WriteAllBytesAsync(path, original, TestContext.Current.CancellationToken);
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            using var cancellation =
+                CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
             _cancelAtLower = cancellation;
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 writer.WriteAsync(new ModelWriteRequest(plan, path, this), cancellation.Token));
@@ -243,16 +261,22 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
             var sampler = property == SceneTransformProperty.Translation
                 ? graphAnimation.FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler()
                 : graphAnimation.FindScaleChannel(graph.LogicalNodes[0]).GetScaleSampler();
-            var readback = SceneGlbImporter.Read(await File.ReadAllBytesAsync(path, token), "readback", cancellationToken: token);
+            var readback = SceneGlbImporter.Read(await File.ReadAllBytesAsync(path, token), "readback",
+                cancellationToken: token);
             var importedClip = Assert.Single(readback.Animations);
             Assert.Null(importedClip.Clock);
             var importedTrack = Assert.Single(importedClip.TransformTracks);
             if (source.Animations[0].DurationSeconds is { } duration)
+            {
                 Assert.Equal(duration, importedTrack.Times[^1]);
+            }
+
             Assert.Null(importedTrack.Clock);
             Assert.Null(importedTrack.GrannyCurve);
             Assert.NotEqual(SceneInterpolation.Granny, importedTrack.Interpolation);
-            var metadata = JsonNode.Parse(readback.ExtrasJson!)!["glTF"]!["extras"]!["multitoolAnimationMetadata"]!["clips"]![0]!["transformTracks"]![0]!["grannyCurve"]!;
+            var metadata =
+                JsonNode.Parse(readback.ExtrasJson!)!["glTF"]!["extras"]!["multitoolAnimationMetadata"]!["clips"]![0]![
+                    "transformTracks"]![0]!["grannyCurve"]!;
             Assert.Equal(curve.Degree, metadata["degree"]!.GetValue<int>());
             Assert.Equal(curve.ComponentCount, metadata["componentCount"]!.GetValue<int>());
             Assert.Equal(curve.ControlPointCount, metadata["controlPointCount"]!.GetValue<int>());
@@ -261,7 +285,8 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
             Assert.Equal(curve.Times.Select(BitConverter.SingleToInt32Bits),
                 metadata["times"]!.AsArray().Select(value => BitConverter.SingleToInt32Bits(value!.GetValue<float>())));
             Assert.Equal(curve.ControlPoints.Select(BitConverter.SingleToInt32Bits),
-                metadata["controlPoints"]!.AsArray().Select(value => BitConverter.SingleToInt32Bits(value!.GetValue<float>())));
+                metadata["controlPoints"]!.AsArray()
+                    .Select(value => BitConverter.SingleToInt32Bits(value!.GetValue<float>())));
             var evaluator = new ScenePoseEvaluator(readback, token);
             var pose = evaluator.CreateWorkspace(0, token);
             var expectedValues = new float[3];
@@ -276,14 +301,18 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
                 var actual = SampleSerializedVector(sampler, time);
                 var allowance = property == SceneTransformProperty.Translation ? 0.0005f : 0.00002f;
                 Assert.True(Vector3.Distance(expected, actual) <= allowance,
-                    string.Create(CultureInfo.InvariantCulture, $"{property}, degree {curve.Degree}, time {time:R}, source time {sourceTime:R}: expected {expected}, serialized {actual}, allowance {allowance:R}."));
+                    string.Create(CultureInfo.InvariantCulture,
+                        $"{property}, degree {curve.Degree}, time {time:R}, source time {sourceTime:R}: expected {expected}, serialized {actual}, allowance {allowance:R}."));
                 evaluator.EvaluateClip(pose, 0, time, token);
                 var matrix = pose.LocalMatrices.Span[importedTrack.NodeIndex];
                 var imported = property == SceneTransformProperty.Translation
-                    ? matrix.Translation : new Vector3(matrix.M11, matrix.M22, matrix.M33);
+                    ? matrix.Translation
+                    : new Vector3(matrix.M11, matrix.M22, matrix.M33);
                 Assert.True(Vector3.Distance(actual, imported) <= allowance,
-                    string.Create(CultureInfo.InvariantCulture, $"{property}, degree {curve.Degree}, time {time:R}: serialized {actual}, imported pose {imported}, allowance {allowance:R}."));
+                    string.Create(CultureInfo.InvariantCulture,
+                        $"{property}, degree {curve.Degree}, time {time:R}: serialized {actual}, imported pose {imported}, allowance {allowance:R}."));
             }
+
             return plan;
         }
         finally
@@ -292,7 +321,10 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
         }
     }
 
-    /// <summary>Evaluates serialized glTF cubic derivatives with their segment duration, independently of the production lowerer.</summary>
+    /// <summary>
+    ///     Evaluates serialized glTF cubic derivatives with their segment duration, independently of the production
+    ///     lowerer.
+    /// </summary>
     /// <param name="sampler">The actual emitted accessor-backed standard channel.</param>
     /// <param name="time">The finite destination time to inspect.</param>
     /// <returns>The standard endpoint hold, STEP/LINEAR value, or duration-scaled Hermite value.</returns>
@@ -304,7 +336,10 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
     private static Vector3 SampleSerializedVector(IAnimationSampler<Vector3> sampler, float time)
     {
         if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE)
+        {
             return sampler.CreateCurveSampler().GetPoint(time);
+        }
+
         return SerializedGlbVectorSampler.SampleCubic(sampler.GetCubicKeys().ToArray(), time);
     }
 
@@ -313,7 +348,8 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
     {
         var token = TestContext.Current.CancellationToken;
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(overwrite: overwrite), token));
+        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment,
+            new ModelConvertOptions(overwrite: overwrite), token));
     }
 
     /// <summary>Creates one visible authored-TRS node with known units and optional explicit timeline ownership.</summary>
@@ -322,13 +358,25 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
     {
         return new ModelDocument("synthetic", "Granny numeric", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])],
-            animations: [new SceneAnimation("clip", [], transformTracks:
-                [new SceneTransformTrack(0, property, [], [], SceneInterpolation.Granny, clock: trackClock, grannyCurve: curve)],
-                durationSeconds: duration, clock: clipClock)],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2])
+                ])
+            ],
+            animations:
+            [
+                new SceneAnimation("clip", [], transformTracks:
+                    [
+                        new SceneTransformTrack(0, property, [], [], SceneInterpolation.Granny, trackClock,
+                            grannyCurve: curve)
+                    ],
+                    durationSeconds: duration, clock: clipClock)
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));

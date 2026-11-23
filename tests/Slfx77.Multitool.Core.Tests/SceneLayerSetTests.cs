@@ -71,10 +71,15 @@ public sealed class SceneLayerSetTests
     {
         var document = Document([Layer("a", first, "switch"), Layer("b", second, "switch")]);
         if (first && second)
+        {
             Assert.Throws<InvalidDataException>(() =>
                 SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+        }
         else
+        {
             SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
+        }
+
         Assert.Equal(first, document.LayerSets[0].DefaultOn);
         Assert.Equal(second, document.LayerSets[1].DefaultOn);
     }

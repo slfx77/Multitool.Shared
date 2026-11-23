@@ -26,6 +26,9 @@ internal sealed class GlbImportContext
     /// <summary>Checks cancellation at a bounded interval in tight scalar and vector loops.</summary>
     internal void Check(int index = 0)
     {
-        if ((index & 1023) == 0) CancellationToken.ThrowIfCancellationRequested();
+        if ((index & 1023) == 0)
+        {
+            CancellationToken.ThrowIfCancellationRequested();
+        }
     }
 }

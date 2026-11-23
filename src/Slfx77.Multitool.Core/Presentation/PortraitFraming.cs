@@ -3,7 +3,8 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>
-///     Creates a finite orthographic portrait using explicit subject axes, a selected orientation and an optional resolved face
+///     Creates a finite orthographic portrait using explicit subject axes, a selected orientation and an optional resolved
+///     face
 ///     region.
 /// </summary>
 /// <remarks>
@@ -51,7 +52,10 @@ public static class PortraitFraming
         var (direction, upHint) = Directions(facing, up, orientation);
         var depthBounds = region is null ? fullActorBounds : IncludeRegion(fullActorBounds, region);
         var baseline = CameraFraming.Orthographic(depthBounds, direction, upHint, aspectRatio, minimumRadius);
-        if (region is null) return baseline;
+        if (region is null)
+        {
+            return baseline;
+        }
 
         var anchor = region.FaceAnchor;
         var basis = baseline.Pose;
@@ -144,17 +148,25 @@ public static class PortraitFraming
     {
         var face = Project(frame, region.FaceAnchor);
         if (Math.Abs(face.X) > .00001 || Math.Abs(face.Y) > .00001)
+        {
             throw new ArithmeticException("The portrait face cannot remain centered in the finite Float32 transform.");
+        }
+
         for (var index = 0; index < 8; index++)
         {
             var clip = Project(frame, region.FramingCorner(index));
             if (Math.Abs(clip.X) > 1 || Math.Abs(clip.Y) > 1)
+            {
                 throw new ArithmeticException(
                     "The finite portrait transform cannot contain the requested face region.");
+            }
+
             var depth = Project(frame, Corner(depthBounds, index));
             if (depth.Z < 0 || depth.Z > 1)
+            {
                 throw new ArithmeticException(
                     "The finite portrait clipping interval cannot contain the complete actor.");
+            }
         }
     }
 
@@ -166,7 +178,10 @@ public static class PortraitFraming
     {
         var clip = Vector4.Transform(new Vector4(point, 1), frame.ViewProjection);
         if (!float.IsFinite(clip.X) || !float.IsFinite(clip.Y) || !float.IsFinite(clip.Z) || clip.W != 1)
+        {
             throw new ArithmeticException("The portrait projection exceeds the finite Float32 domain.");
+        }
+
         return clip;
     }
 

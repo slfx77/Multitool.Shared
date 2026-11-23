@@ -24,13 +24,30 @@ public sealed class InspectionResult
     {
         ArgumentNullException.ThrowIfNull(target);
         if (kind is < InspectionHitKind.CollisionGeometry or > InspectionHitKind.MapCell)
+        {
             throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         if (distance is { } length && (!double.IsFinite(length) || length < 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(distance));
+        }
+
         if (position is { } point && (!float.IsFinite(point.X) || !float.IsFinite(point.Y) || !float.IsFinite(point.Z)))
+        {
             throw new ArgumentOutOfRangeException(nameof(position));
-        if (primitiveIndex < 0) throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
-        if (triangleIndex < 0) throw new ArgumentOutOfRangeException(nameof(triangleIndex));
+        }
+
+        if (primitiveIndex < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
+        }
+
+        if (triangleIndex < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(triangleIndex));
+        }
+
         Target = target;
         Kind = kind;
         Distance = distance;

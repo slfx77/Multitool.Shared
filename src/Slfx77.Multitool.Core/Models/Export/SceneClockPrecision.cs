@@ -39,9 +39,21 @@ public sealed class SceneClockPrecision
     public SceneClockPrecision(double maximum, string domain, string unit, double factor,
         bool normalized, bool requireExact, double priorError = 0)
     {
-        if (!double.IsFinite(maximum) || maximum <= 0) throw new ArgumentOutOfRangeException(nameof(maximum));
-        if (!double.IsFinite(factor) || factor <= 0) throw new ArgumentOutOfRangeException(nameof(factor));
-        if (!double.IsFinite(priorError) || priorError < 0) throw new ArgumentOutOfRangeException(nameof(priorError));
+        if (!double.IsFinite(maximum) || maximum <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximum));
+        }
+
+        if (!double.IsFinite(factor) || factor <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(factor));
+        }
+
+        if (!double.IsFinite(priorError) || priorError < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(priorError));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(domain);
         ArgumentException.ThrowIfNullOrWhiteSpace(unit);
         Maximum = maximum;
@@ -102,7 +114,11 @@ public sealed class SceneClockPrecision
     /// <exception cref="ArgumentOutOfRangeException">The time is negative, NaN or infinite.</exception>
     public SceneClockPrecision WithVisualTime(double seconds)
     {
-        if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!double.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         return new SceneClockPrecision(this, seconds);
     }
 
@@ -114,8 +130,16 @@ public sealed class SceneClockPrecision
         bool rotation)
     {
         var value = rotation ? bound.AngularErrorDegrees : bound.AbsoluteComponentError;
-        if (!(value > 0)) return value;
-        if (rotation) return value;
+        if (!(value > 0))
+        {
+            return value;
+        }
+
+        if (rotation)
+        {
+            return value;
+        }
+
         return Normalized ? Math.BitIncrement(value / bound.ControlMagnitude) : Math.BitIncrement(value * Factor);
     }
 

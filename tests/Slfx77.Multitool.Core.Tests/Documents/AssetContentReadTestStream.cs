@@ -77,8 +77,14 @@ internal sealed class AssetContentReadTestStream(
         {
             if (ReadGate is not null)
             {
-                if (DrainGateAfterCancellation) await ReadGate;
-                else await ReadGate.WaitAsync(cancellationToken);
+                if (DrainGateAfterCancellation)
+                {
+                    await ReadGate;
+                }
+                else
+                {
+                    await ReadGate.WaitAsync(cancellationToken);
+                }
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -108,7 +114,11 @@ internal sealed class AssetContentReadTestStream(
         ObjectDisposedException.ThrowIf(_disposed, this);
         openingToken.ThrowIfCancellationRequested();
         var count = (int)Math.Min(Math.Min(buffer.Length, MaximumReturned), length - _position);
-        for (var index = 0; index < count; index++) buffer[index] = byteAt(_position + index);
+        for (var index = 0; index < count; index++)
+        {
+            buffer[index] = byteAt(_position + index);
+        }
+
         _position += count;
         BytesRead += count;
         return count;
@@ -120,7 +130,11 @@ internal sealed class AssetContentReadTestStream(
     /// <returns>The exact new original position.</returns>
     public override long Seek(long offset, SeekOrigin origin)
     {
-        if (!seekable) throw new NotSupportedException();
+        if (!seekable)
+        {
+            throw new NotSupportedException();
+        }
+
         ObjectDisposedException.ThrowIf(_disposed, this);
         var target = origin switch
         {
@@ -129,7 +143,11 @@ internal sealed class AssetContentReadTestStream(
             SeekOrigin.End => checked(length + offset),
             _ => throw new ArgumentOutOfRangeException(nameof(origin))
         };
-        if (target < 0 || target > length) throw new IOException("Outside virtual fixture.");
+        if (target < 0 || target > length)
+        {
+            throw new IOException("Outside virtual fixture.");
+        }
+
         return _position = target;
     }
 

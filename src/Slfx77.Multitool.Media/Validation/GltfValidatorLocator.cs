@@ -54,14 +54,22 @@ internal sealed class GltfValidatorLocator
         Validate(options);
         var search = new GltfValidatorLocator(pin, options);
         var lookup = await search.OverrideAsync(cancellationToken).ConfigureAwait(false);
-        if (lookup is not null) return lookup;
+        if (lookup is not null)
+        {
+            return lookup;
+        }
+
         GltfValidatorPlatform? platform = null;
         var supported = runtimeIdentifier is not null && pin.TryGetPlatform(runtimeIdentifier, out platform);
         lookup = supported
             ? await search.UserPayloadAsync(runtimeIdentifier!, platform!, cancellationToken).ConfigureAwait(false)
             : search.UnsupportedPayload();
         lookup ??= await search.LegacyAsync(cancellationToken).ConfigureAwait(false);
-        if (lookup is not null) return lookup;
+        if (lookup is not null)
+        {
+            return lookup;
+        }
+
         if (!supported)
         {
             return search.Result(GltfValidatorLookupStatus.UnsupportedPlatform,
@@ -72,7 +80,10 @@ internal sealed class GltfValidatorLocator
         if (options.SearchPath)
         {
             lookup = await search.SearchPathAsync(cancellationToken).ConfigureAwait(false);
-            if (lookup is not null) return lookup;
+            if (lookup is not null)
+            {
+                return lookup;
+            }
         }
 
         return search.Result(GltfValidatorLookupStatus.NotFound,
@@ -106,15 +117,22 @@ internal sealed class GltfValidatorLocator
         foreach (var name in options.EnvironmentVariables)
         {
             if (string.IsNullOrWhiteSpace(name))
+            {
                 throw new ArgumentException("Validator environment variable names cannot be blank.", nameof(options));
+            }
         }
 
         if (options.VersionProbeTimeout <= TimeSpan.Zero ||
             options.VersionProbeTimeout.TotalMilliseconds > int.MaxValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(options),
                 "The version probe timeout must be positive and at most int.MaxValue milliseconds.");
+        }
+
         if (options.CacheRootOverride is not null && string.IsNullOrWhiteSpace(options.CacheRootOverride))
+        {
             throw new ArgumentException("The cache root override cannot be blank.", nameof(options));
+        }
     }
 
     /// <summary>Step 1: the explicit path, else the first nonblank environment variable; never falls through.</summary>
@@ -147,7 +165,11 @@ internal sealed class GltfValidatorLocator
             }
         }
 
-        if (value is null) return null;
+        if (value is null)
+        {
+            return null;
+        }
+
         if (!Path.IsPathFullyQualified(value))
         {
             _probed.Add($"{source} {value}: not fully qualified");
@@ -237,11 +259,17 @@ internal sealed class GltfValidatorLocator
         foreach (var candidate in _options.LegacyCandidates)
         {
             if (string.IsNullOrEmpty(candidate) || !Path.IsPathFullyQualified(candidate))
+            {
                 _probed.Add($"{GltfValidatorSource.Legacy} {candidate}: not fully qualified");
+            }
             else if (!File.Exists(candidate))
+            {
                 _probed.Add($"{GltfValidatorSource.Legacy} {candidate}: missing");
+            }
             else
+            {
                 return await ProbeAsync(candidate, GltfValidatorSource.Legacy, cancellationToken).ConfigureAwait(false);
+            }
         }
 
         return null;
@@ -256,11 +284,17 @@ internal sealed class GltfValidatorLocator
         var value = _options.PathVariable ?? Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
         foreach (var directory in value.Split(Path.PathSeparator))
         {
-            if (directory.Length == 0 || !Path.IsPathFullyQualified(directory)) continue;
+            if (directory.Length == 0 || !Path.IsPathFullyQualified(directory))
+            {
+                continue;
+            }
+
             var candidate = Path.Combine(directory, name);
             if (File.Exists(candidate))
+            {
                 return await ProbeAsync(candidate, GltfValidatorSource.SearchPath, cancellationToken)
                     .ConfigureAwait(false);
+            }
         }
 
         _probed.Add($"{GltfValidatorSource.SearchPath} {name}: not on PATH");

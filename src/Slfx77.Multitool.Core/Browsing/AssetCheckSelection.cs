@@ -43,7 +43,11 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
         EnsureCurrent(snapshot);
         var identities = new HashSet<AssetReference>(new AssetReferenceComparer(snapshot.Source.PathComparer));
         var pending = new Stack<(TNode Node, int Parent, int Exit)>();
-        foreach (var root in roots.Reverse()) pending.Push((root, -1, -1));
+        foreach (var root in roots.Reverse())
+        {
+            pending.Push((root, -1, -1));
+        }
+
         while (pending.TryPop(out var next))
         {
             if (next.Exit >= 0)
@@ -55,20 +59,32 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
             ArgumentNullException.ThrowIfNull(next.Node);
             var index = _entries.Count;
             if (!_indices.TryAdd(next.Node, index))
+            {
                 throw new ArgumentException("A fixed selection tree cannot repeat a node or contain a cycle.",
                     nameof(roots));
+            }
+
             var identity = exportIdentity(next.Node);
             if (identity is not null && (!StringComparer.Ordinal.Equals(identity.SourceId, snapshot.Source.Id) ||
                                          !identities.Add(identity)))
+            {
                 throw new ArgumentException(
                     "Export identities must belong to this source and identify only one attached node.",
                     nameof(exportIdentity));
+            }
+
             var descendants = children(next.Node).ToArray();
             _entries.Add(new Entry(next.Node, next.Parent, identity, descendants.Length));
-            if (next.Parent < 0) _roots.Add(index);
+            if (next.Parent < 0)
+            {
+                _roots.Add(index);
+            }
+
             pending.Push((next.Node, next.Parent, index));
             for (var child = descendants.Length - 1; child >= 0; child--)
+            {
                 pending.Push((descendants[child], index, -1));
+            }
         }
 
         // External enumeration callbacks must not publish a controller for a retired source.
@@ -131,7 +147,10 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
         EnsureCurrent(currentSnapshot);
         ArgumentNullException.ThrowIfNull(changes);
         if (_operating)
+        {
             throw new InvalidOperationException("Selection cannot be changed during an operation or its notification.");
+        }
+
         _operating = true;
         try
         {
@@ -141,7 +160,10 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
             {
                 var index = IndexOf(change.Node);
                 if (change.IsChecked is null && _entries[index].ChildCount != 0)
+                {
                     throw new ArgumentException("A container command requires a boolean state.", nameof(changes));
+                }
+
                 commands[index] = new Command(checked(order++), change.IsChecked);
             }
 
@@ -151,7 +173,11 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
             var coveredEnd = -1;
             foreach (var index in commands.Keys.Order())
             {
-                if (index < coveredEnd) continue;
+                if (index < coveredEnd)
+                {
+                    continue;
+                }
+
                 coveredEnd = _entries[index].End;
                 ApplyRange(index, coveredEnd, commands, before, ancestors);
             }
@@ -168,7 +194,9 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
                 .Select(pair => new AssetCheckChange<TNode>(_entries[pair.Key].Node, _entries[pair.Key].State))
                 .ToArray();
             if (changed.Length != 0)
+            {
                 Changed?.Invoke(this, new AssetChecksChangedEventArgs<TNode>(Array.AsReadOnly(changed), SelectedCount));
+            }
         }
         finally
         {
@@ -198,16 +226,30 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
         var active = new Stack<(int End, Command Command)>();
         for (var index = start; index < end; index++)
         {
-            while (active.TryPeek(out var previous) && previous.End <= index) active.Pop();
+            while (active.TryPeek(out var previous) && previous.End <= index)
+            {
+                active.Pop();
+            }
+
             if (commands.TryGetValue(index, out var command) &&
                 (!active.TryPeek(out var inherited) || command.Order > inherited.Command.Order))
+            {
                 active.Push((_entries[index].End, command));
+            }
+
             SetState(index, active.Peek().Command.State, before);
             // Include containers even when a command first makes their state equal to its old value.
             // A later descendant exclusion can still change their final aggregate.
-            if (_entries[index].ChildCount != 0) ancestors.Add(index);
+            if (_entries[index].ChildCount != 0)
+            {
+                ancestors.Add(index);
+            }
+
             var parent = _entries[index].Parent;
-            while (parent >= 0 && ancestors.Add(parent)) parent = _entries[parent].Parent;
+            while (parent >= 0 && ancestors.Add(parent))
+            {
+                parent = _entries[parent].Parent;
+            }
         }
     }
 
@@ -218,9 +260,17 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
     private void SetState(int index, bool? state, Dictionary<int, bool?> before)
     {
         var entry = _entries[index];
-        if (entry.State == state) return;
+        if (entry.State == state)
+        {
+            return;
+        }
+
         before.TryAdd(index, entry.State);
-        if (entry.Identity is not null) SelectedCount += (state == true ? 1 : 0) - (entry.State == true ? 1 : 0);
+        if (entry.Identity is not null)
+        {
+            SelectedCount += (state == true ? 1 : 0) - (entry.State == true ? 1 : 0);
+        }
+
         if (entry.Parent >= 0)
         {
             var parent = _entries[entry.Parent];
@@ -247,7 +297,9 @@ public sealed class AssetCheckSelection<TNode> where TNode : class
     private void EnsureCurrent(BrowserSnapshot currentSnapshot)
     {
         if (!ReferenceEquals(currentSnapshot, Snapshot) || Snapshot.CancellationToken.IsCancellationRequested)
+        {
             throw new InvalidOperationException("Selection belongs to a different or retired source opening.");
+        }
     }
 
     /// <summary>Private sweep metadata couples one requested state to its precedence within a single Apply call.</summary>

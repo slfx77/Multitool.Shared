@@ -31,14 +31,26 @@ public sealed class MediaProcessExecutionLimits
         var effectiveDeadline = deadline ?? TimeSpan.FromMinutes(10);
         var effectivePoll = memoryPollInterval ?? TimeSpan.FromSeconds(5);
         if (effectiveDeadline <= TimeSpan.Zero || effectiveDeadline.TotalMilliseconds > uint.MaxValue - 1d)
+        {
             throw new ArgumentOutOfRangeException(nameof(deadline));
+        }
+
         if (effectivePoll < TimeSpan.FromMilliseconds(10) || effectivePoll > TimeSpan.FromSeconds(5))
+        {
             throw new ArgumentOutOfRangeException(nameof(memoryPollInterval));
+        }
+
         if (maximumMemoryBytes is <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
+        }
+
         if (minimumAvailablePhysicalMemoryBytes <= 0 ||
             minimumAvailablePhysicalMemoryBytes > long.MaxValue - (maximumMemoryBytes ?? 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumAvailablePhysicalMemoryBytes));
+        }
+
         Deadline = effectiveDeadline;
         MaximumMemoryBytes = maximumMemoryBytes;
         MinimumAvailablePhysicalMemoryBytes = minimumAvailablePhysicalMemoryBytes;
@@ -54,8 +66,10 @@ public sealed class MediaProcessExecutionLimits
     public long? MaximumMemoryBytes { get; }
 
     /// <summary>The execution reserve in bytes, retaining the original physical-only property name.</summary>
-    /// <remarks>Windows applies this reserve to current commit headroom. Physical availability is telemetry for
-    /// these pageable workloads; the process and aggregate job ceilings remain independent limits.</remarks>
+    /// <remarks>
+    ///     Windows applies this reserve to current commit headroom. Physical availability is telemetry for
+    ///     these pageable workloads; the process and aggregate job ceilings remain independent limits.
+    /// </remarks>
     public long MinimumAvailablePhysicalMemoryBytes { get; }
 
     /// <summary>The capacity reserve required throughout execution, independently of the process memory ceiling.</summary>

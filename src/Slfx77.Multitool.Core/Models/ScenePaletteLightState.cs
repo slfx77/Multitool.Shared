@@ -106,6 +106,9 @@ public sealed class ScenePaletteLightState
         }
 
         writer.WriteInt32(DisabledLightSets.Count);
-        foreach (var set in DisabledLightSets) writer.WriteString(set);
+        foreach (var set in DisabledLightSets)
+        {
+            writer.WriteString(set);
+        }
     }
 }

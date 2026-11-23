@@ -51,7 +51,10 @@ internal static class GltfValidatorVersionProbe
             return new GltfValidatorProbeResult("could not be read: " + error.Message, null);
         }
 
-        if (Versions.TryGetValue(key, out var cached)) return new GltfValidatorProbeResult(null, cached);
+        if (Versions.TryGetValue(key, out var cached))
+        {
+            return new GltfValidatorProbeResult(null, cached);
+        }
 
         var start = new ProcessStartInfo(path)
         {
@@ -98,7 +101,11 @@ internal static class GltfValidatorVersionProbe
         }
 
         var version = ParseBanner(result.StandardError, Encoding.UTF8.GetString(result.StandardOutput.Span));
-        if (IsUnchanged(path, key)) Versions[key] = version;
+        if (IsUnchanged(path, key))
+        {
+            Versions[key] = version;
+        }
+
         return new GltfValidatorProbeResult(null, version);
     }
 
@@ -111,9 +118,17 @@ internal static class GltfValidatorVersionProbe
     internal static async Task<string> HashAsync(string path, CancellationToken cancellationToken)
     {
         var key = GetFileKey(path);
-        if (Hashes.TryGetValue(key, out var cached)) return cached;
+        if (Hashes.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
         var digest = await ComputeSha256Async(path, cancellationToken).ConfigureAwait(false);
-        if (IsUnchanged(path, key)) Hashes[key] = digest;
+        if (IsUnchanged(path, key))
+        {
+            Hashes[key] = digest;
+        }
+
         return digest;
     }
 
@@ -154,8 +169,15 @@ internal static class GltfValidatorVersionProbe
         {
             var begin = index + BannerPrefix.Length;
             var end = begin;
-            while (end < text.Length && !char.IsWhiteSpace(text[end])) end++;
-            if (end > begin) return text[begin..end];
+            while (end < text.Length && !char.IsWhiteSpace(text[end]))
+            {
+                end++;
+            }
+
+            if (end > begin)
+            {
+                return text[begin..end];
+            }
         }
 
         return null;
@@ -168,7 +190,11 @@ internal static class GltfValidatorVersionProbe
     private static (string Path, long Length, long LastWriteTicks) GetFileKey(string path)
     {
         var information = new FileInfo(path);
-        if (!information.Exists) throw new FileNotFoundException("The validator candidate does not exist.", path);
+        if (!information.Exists)
+        {
+            throw new FileNotFoundException("The validator candidate does not exist.", path);
+        }
+
         return (information.FullName, information.Length, information.LastWriteTimeUtc.Ticks);
     }
 

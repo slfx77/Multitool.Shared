@@ -63,26 +63,50 @@ internal static class BlendBindProjectionAnalysis
         ArgumentNullException.ThrowIfNull(lanes);
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(outputScale) || outputScale <= 0 || (uint)skinIndex >= (uint)document.Skins.Count ||
-            document.Nodes.Count > MaximumEntries) return null;
+            document.Nodes.Count > MaximumEntries)
+        {
+            return null;
+        }
+
         var skin = document.Skins[skinIndex];
         var count = skin.JointNodeIndices.Count;
         if (skin.BindMode != SceneSkinBindMode.InverseBind || count is < 1 or > MaximumEntries ||
-            skin.InverseBindMatrices.Count != count) return null;
+            skin.InverseBindMatrices.Count != count)
+        {
+            return null;
+        }
+
         var nonExact = false;
         for (var joint = 0; joint < count; joint++)
         {
             token.ThrowIfCancellationRequested();
-            if (!NearRigid(Matrix(skin.InverseBindMatrices[joint]), out var exact)) return null;
+            if (!NearRigid(Matrix(skin.InverseBindMatrices[joint]), out var exact))
+            {
+                return null;
+            }
+
             nonExact |= !exact;
         }
 
-        if (!nonExact || !AdmitGeometry(document, skinIndex, token)) return null;
+        if (!nonExact || !AdmitGeometry(document, skinIndex, token))
+        {
+            return null;
+        }
+
         var allowed = BlendFidelityBounds.PositionMaximumMeters * outputScale;
         var root = BlenderPackageRootManifest.FromDocument(document, outputScale).Matrix
             .Select(static value => (double)value).ToArray();
-        if (!double.IsFinite(allowed) || allowed <= 0 || !FiniteAffine(root)) return null;
+        if (!double.IsFinite(allowed) || allowed <= 0 || !FiniteAffine(root))
+        {
+            return null;
+        }
+
         var worlds = NodeWorlds(document, token);
-        if (worlds is null) return null;
+        if (worlds is null)
+        {
+            return null;
+        }
+
         var rests = new IReadOnlyList<float>[count];
         var jointWorlds = new IReadOnlyList<double>[count];
         var sourceMaps = new double[count][];
@@ -91,17 +115,32 @@ internal static class BlendBindProjectionAnalysis
         {
             token.ThrowIfCancellationRequested();
             var nodeIndex = skin.JointNodeIndices[joint];
-            if ((uint)nodeIndex >= (uint)worlds.Length) return null;
+            if ((uint)nodeIndex >= (uint)worlds.Length)
+            {
+                return null;
+            }
+
             var inverseBind = Matrix(skin.InverseBindMatrices[joint]);
-            if (Invert(inverseBind) is not { } bind) return null;
+            if (Invert(inverseBind) is not { } bind)
+            {
+                return null;
+            }
+
             var rest = Project(bind);
             if (rest is null || Invert(rest.Select(static value => (double)value).ToArray()) is not
-                    { } projectedInverse) return null;
+                    { } projectedInverse)
+            {
+                return null;
+            }
+
             rests[joint] = rest;
             jointWorlds[joint] = worlds[nodeIndex];
             sourceMaps[joint] = Multiply(inverseBind, worlds[nodeIndex]);
             targetMaps[joint] = Multiply(projectedInverse, worlds[nodeIndex]);
-            if (!FiniteAffine(sourceMaps[joint]) || !FiniteAffine(targetMaps[joint])) return null;
+            if (!FiniteAffine(sourceMaps[joint]) || !FiniteAffine(targetMaps[joint]))
+            {
+                return null;
+            }
         }
 
         var sums = new double[count];
@@ -110,7 +149,11 @@ internal static class BlendBindProjectionAnalysis
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.SkinIndex != skinIndex || node.MeshIndex is not { } meshIndex) continue;
+            if (node.SkinIndex != skinIndex || node.MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             var primitives = document.Meshes[meshIndex].Primitives;
             for (var primitiveIndex = 0; primitiveIndex < primitives.Count; primitiveIndex++)
             {
@@ -118,10 +161,18 @@ internal static class BlendBindProjectionAnalysis
                 var influences = lanes.Emitted(meshIndex, primitiveIndex) ?? primitive.SkinInfluences!;
                 for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
                 {
-                    if ((vertex & 255) == 0) token.ThrowIfCancellationRequested();
+                    if ((vertex & 255) == 0)
+                    {
+                        token.ThrowIfCancellationRequested();
+                    }
+
                     var error = VertexError(primitive.Vertices[vertex].Position, vertex, influences,
                         sourceMaps, targetMaps, root, sums, touched, token);
-                    if (!double.IsFinite(error) || error > allowed) return null;
+                    if (!double.IsFinite(error) || error > allowed)
+                    {
+                        return null;
+                    }
+
                     maximum = Math.Max(maximum, error);
                 }
             }
@@ -143,24 +194,51 @@ internal static class BlendBindProjectionAnalysis
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.Presentation is not null || node.Billboard is not null) return false;
-            if (node.SkinIndex != skinIndex) continue;
+            if (node.Presentation is not null || node.Billboard is not null)
+            {
+                return false;
+            }
+
+            if (node.SkinIndex != skinIndex)
+            {
+                continue;
+            }
+
             if (node.MeshIndex is not { } meshIndex || (uint)meshIndex >= (uint)document.Meshes.Count ||
-                node.MorphWeights is { Count: > 0 }) return false;
+                node.MorphWeights is { Count: > 0 })
+            {
+                return false;
+            }
+
             var mesh = document.Meshes[meshIndex];
-            if (mesh.MorphWeights is { Count: > 0 }) return false;
+            if (mesh.MorphWeights is { Count: > 0 })
+            {
+                return false;
+            }
+
             foreach (var primitive in mesh.Primitives)
             {
                 token.ThrowIfCancellationRequested();
                 if (++primitives > MaximumEntries || primitive.PointIndices is not null ||
                     primitive.MorphTargets.Count != 0 ||
                     primitive.SkinInfluences is not { } skin ||
-                    skin.InfluencesPerVertex is < 1 or > MaximumEntries) return false;
+                    skin.InfluencesPerVertex is < 1 or > MaximumEntries)
+                {
+                    return false;
+                }
+
                 var lanes = (long)primitive.Vertices.Count * skin.InfluencesPerVertex;
-                if (lanes != skin.JointIndices.Count || lanes != skin.Weights.Count) return false;
+                if (lanes != skin.JointIndices.Count || lanes != skin.Weights.Count)
+                {
+                    return false;
+                }
+
                 vertices += primitive.Vertices.Count;
                 influences += lanes;
-                if (vertices > MaximumVertices || influences > MaximumInfluences) return false;
+                if (vertices > MaximumVertices || influences > MaximumInfluences)
+                {
+                    return false;
+                }
             }
         }
 
@@ -182,27 +260,47 @@ internal static class BlendBindProjectionAnalysis
             foreach (var child in document.Nodes[parent].Children)
             {
                 token.ThrowIfCancellationRequested();
-                if ((uint)child >= (uint)count || parents[child] != -1) return null;
+                if ((uint)child >= (uint)count || parents[child] != -1)
+                {
+                    return null;
+                }
+
                 parents[child] = parent;
             }
         }
 
         var order = new Queue<int>();
         for (var node = 0; node < count; node++)
+        {
             if (parents[node] == -1)
+            {
                 order.Enqueue(node);
+            }
+        }
+
         var worlds = new double[count][];
         var visited = 0;
         while (order.TryDequeue(out var node))
         {
             token.ThrowIfCancellationRequested();
             var local = Matrix(document.Nodes[node].LocalTransform);
-            if (!FiniteAffine(local)) return null;
+            if (!FiniteAffine(local))
+            {
+                return null;
+            }
+
             var world = parents[node] == -1 ? local : Multiply(local, worlds[parents[node]]);
-            if (!FiniteAffine(world)) return null;
+            if (!FiniteAffine(world))
+            {
+                return null;
+            }
+
             worlds[node] = world;
             visited++;
-            foreach (var child in document.Nodes[node].Children) order.Enqueue(child);
+            foreach (var child in document.Nodes[node].Children)
+            {
+                order.Enqueue(child);
+            }
         }
 
         return visited == count ? worlds : null;
@@ -217,19 +315,38 @@ internal static class BlendBindProjectionAnalysis
         CancellationToken token)
     {
         if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z))
+        {
             return double.NaN;
+        }
+
         var used = 0;
         var source = (X: 0d, Y: 0d, Z: 0d);
         var target = source;
         var start = vertex * influences.InfluencesPerVertex;
         for (var lane = 0; lane < influences.InfluencesPerVertex; lane++)
         {
-            if ((lane & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((lane & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var joint = influences.JointIndices[start + lane];
             double weight = influences.Weights[start + lane];
-            if ((uint)joint >= (uint)sums.Length || !double.IsFinite(weight) || weight < 0) return double.NaN;
-            if (weight == 0) continue;
-            if (sums[joint] == 0) touched[used++] = joint;
+            if ((uint)joint >= (uint)sums.Length || !double.IsFinite(weight) || weight < 0)
+            {
+                return double.NaN;
+            }
+
+            if (weight == 0)
+            {
+                continue;
+            }
+
+            if (sums[joint] == 0)
+            {
+                touched[used++] = joint;
+            }
+
             sums[joint] += weight;
             var moved = Transform((position.X, position.Y, position.Z), sourceMaps[joint]);
             source.X += weight * moved.X;
@@ -237,18 +354,30 @@ internal static class BlendBindProjectionAnalysis
             source.Z += weight * moved.Z;
         }
 
-        if (used == 0) return double.NaN;
+        if (used == 0)
+        {
+            return double.NaN;
+        }
+
         Array.Sort(touched, 0, used);
         double total = 0;
         for (var index = 0; index < used; index++)
         {
             var joint = touched[index];
-            if (sums[joint] > 1 || !double.IsFinite(sums[joint])) return double.NaN;
+            if (sums[joint] > 1 || !double.IsFinite(sums[joint]))
+            {
+                return double.NaN;
+            }
+
             sums[joint] = (float)sums[joint];
             total += sums[joint];
         }
 
-        if (total <= 0 || !double.IsFinite(total)) return double.NaN;
+        if (total <= 0 || !double.IsFinite(total))
+        {
+            return double.NaN;
+        }
+
         for (var index = 0; index < used; index++)
         {
             var joint = touched[index];
@@ -272,14 +401,25 @@ internal static class BlendBindProjectionAnalysis
     private static bool NearRigid(double[] matrix, out bool exact)
     {
         exact = true;
-        if (!FiniteAffine(matrix) || Determinant(matrix) <= 0) return false;
+        if (!FiniteAffine(matrix) || Determinant(matrix) <= 0)
+        {
+            return false;
+        }
+
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
             {
                 var deviation = Math.Abs(Dot(matrix, row * 4, matrix, column * 4) - (row == column ? 1 : 0));
-                if (deviation > GramTolerance) return false;
-                if (deviation != 0) exact = false;
+                if (deviation > GramTolerance)
+                {
+                    return false;
+                }
+
+                if (deviation != 0)
+                {
+                    exact = false;
+                }
             }
         }
 
@@ -290,10 +430,22 @@ internal static class BlendBindProjectionAnalysis
     private static float[]? Project(double[] bind)
     {
         var rigid = (double[])bind.Clone();
-        if (!NormalizeRow(rigid, 0)) return null;
+        if (!NormalizeRow(rigid, 0))
+        {
+            return null;
+        }
+
         var projection = Dot(rigid, 4, rigid, 0);
-        for (var component = 0; component < 3; component++) rigid[4 + component] -= projection * rigid[component];
-        if (!NormalizeRow(rigid, 4)) return null;
+        for (var component = 0; component < 3; component++)
+        {
+            rigid[4 + component] -= projection * rigid[component];
+        }
+
+        if (!NormalizeRow(rigid, 4))
+        {
+            return null;
+        }
+
         rigid[8] = rigid[1] * rigid[6] - rigid[2] * rigid[5];
         rigid[9] = rigid[2] * rigid[4] - rigid[0] * rigid[6];
         rigid[10] = rigid[0] * rigid[5] - rigid[1] * rigid[4];
@@ -305,8 +457,16 @@ internal static class BlendBindProjectionAnalysis
     private static bool NormalizeRow(double[] matrix, int offset)
     {
         var length = Math.Sqrt(Dot(matrix, offset, matrix, offset));
-        if (!double.IsFinite(length) || length <= 0) return false;
-        for (var component = 0; component < 3; component++) matrix[offset + component] /= length;
+        if (!double.IsFinite(length) || length <= 0)
+        {
+            return false;
+        }
+
+        for (var component = 0; component < 3; component++)
+        {
+            matrix[offset + component] /= length;
+        }
+
         return true;
     }
 
@@ -314,7 +474,11 @@ internal static class BlendBindProjectionAnalysis
     private static double[]? Invert(double[] m)
     {
         var determinant = Determinant(m);
-        if (!double.IsFinite(determinant) || determinant == 0) return null;
+        if (!double.IsFinite(determinant) || determinant == 0)
+        {
+            return null;
+        }
+
         var result = new double[16];
         result[0] = (m[5] * m[10] - m[6] * m[9]) / determinant;
         result[1] = (m[2] * m[9] - m[1] * m[10]) / determinant;
@@ -327,7 +491,10 @@ internal static class BlendBindProjectionAnalysis
         result[10] = (m[0] * m[5] - m[1] * m[4]) / determinant;
         result[15] = 1;
         for (var column = 0; column < 3; column++)
+        {
             result[12 + column] = -(m[12] * result[column] + m[13] * result[4 + column] + m[14] * result[8 + column]);
+        }
+
         return FiniteAffine(result) ? result : null;
     }
 
@@ -338,7 +505,10 @@ internal static class BlendBindProjectionAnalysis
         for (var row = 0; row < 4; row++)
         for (var column = 0; column < 4; column++)
         for (var inner = 0; inner < 4; inner++)
+        {
             result[row * 4 + column] += left[row * 4 + inner] * right[inner * 4 + column];
+        }
+
         return result;
     }
 

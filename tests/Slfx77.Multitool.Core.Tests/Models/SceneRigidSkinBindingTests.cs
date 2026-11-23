@@ -51,7 +51,7 @@ public sealed class SceneRigidSkinBindingTests
             evaluator.EvaluateClip(pose, 0, 0, token);
             evaluator.EvaluateClip(pose, 2, 0, token);
             AssertNativeAttachment(pose, 0);
-            evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, 1)], 0, token);
+            evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0)], 0, token);
             AssertNativeAttachment(pose, 2);
             Assert.True(pose.IsLayeredPose);
             evaluator.EvaluateLayers(pose, [], 0, token);
@@ -61,6 +61,7 @@ public sealed class SceneRigidSkinBindingTests
             AssertNativeAttachment(pose, 0);
             Assert.Null(pose.ClipIndex);
         }
+
         Assert.Equal(new SceneRigidSkinBinding(0, 0), document.Nodes[2].RigidSkinBinding);
         Assert.Null(document.Nodes[2].SkinIndex);
         Assert.Null(document.Meshes[0].Primitives[0].SkinInfluences);
@@ -89,6 +90,7 @@ public sealed class SceneRigidSkinBindingTests
         {
             SceneValidation.ValidatePose(document, token);
         }
+
         var evaluator = jointLocal
             ? ScenePoseEvaluator.CreateSourceSpace(document, token)
             : new ScenePoseEvaluator(document, token);
@@ -131,13 +133,17 @@ public sealed class SceneRigidSkinBindingTests
         var bound = fault switch
         {
             "missing-mesh" => new SceneNode("rigid", Matrix4x4.Identity, [2]) { RigidSkinBinding = binding },
-            "nonidentity-local" => new SceneNode("rigid", Matrix4x4.CreateTranslation(1, 0, 0), [2], 0) { RigidSkinBinding = binding },
-            "authored-trs" => new SceneNode("rigid", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [2], 0) { RigidSkinBinding = binding },
+            "nonidentity-local" => new SceneNode("rigid", Matrix4x4.CreateTranslation(1, 0, 0), [2], 0)
+                { RigidSkinBinding = binding },
+            "authored-trs" => new SceneNode("rigid", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [2],
+                0) { RigidSkinBinding = binding },
             "native-rest" => new SceneNode("rigid", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24), [2], 0) { RigidSkinBinding = binding },
+                    SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24), [2], 0)
+                { RigidSkinBinding = binding },
             "world-policy" => new SceneNode("rigid", Matrix4x4.Identity, [2], 0)
                 { RigidSkinBinding = binding, WorldComposition = SceneWorldComposition.Granny1Pc53 },
-            "node-skin" => new SceneNode("rigid", Matrix4x4.Identity, [2], 0, skinIndex: 0) { RigidSkinBinding = binding },
+            "node-skin" => new SceneNode("rigid", Matrix4x4.Identity, [2], 0, skinIndex: 0)
+                { RigidSkinBinding = binding },
             _ => new SceneNode("rigid", Matrix4x4.Identity, [2], 0) { RigidSkinBinding = binding }
         };
         var skin = fault == "different-parent" ? new SceneSkin("skin", [2], [Matrix4x4.Identity], 0) : null;
@@ -179,8 +185,11 @@ public sealed class SceneRigidSkinBindingTests
     {
         var token = TestContext.Current.CancellationToken;
         var animation = new SceneAnimation("appearance", [new SceneMorphTrack(1, 1, [0, 1], [0, 1])],
-            propertyTracks: [new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 1),
-                new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))]);
+            propertyTracks:
+            [
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 1),
+                    new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))
+            ]);
         var document = OrdinaryDocument(animations: [animation], morph: true);
         SceneValidation.ValidateStructure(document, token);
         SceneValidation.ValidatePose(document, token);
@@ -206,18 +215,26 @@ public sealed class SceneRigidSkinBindingTests
         var parent = new Matrix4x4(Large, 0, 0, 0, 1, 1, 0, 0, -Large, 0, 1, 0, 1, 0, 0, 1);
         var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, precision);
         var scale = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null,
-            [new SceneGrannyCurve(0, 3, [0], [1, 0, 0]), new SceneGrannyCurve(0, 3, [0], [0, 1, 0]),
-                new SceneGrannyCurve(0, 3, [0], [0, 0, 1])], precision, precision, token);
+        [
+            new SceneGrannyCurve(0, 3, [0], [1, 0, 0]), new SceneGrannyCurve(0, 3, [0], [0, 1, 0]),
+            new SceneGrannyCurve(0, 3, [0], [0, 0, 1])
+        ], precision, precision, token);
         var empty = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null, null, precision, precision, token);
         return new ModelDocument("fixture", "rigid-palette", [new SceneDefinition("scene", [0, 4])],
-            [new SceneNode("parent", parent, [1]), new SceneNode("joint", rest, [2]),
-                new SceneNode("rigid", Matrix4x4.Identity, [3], 0) { RigidSkinBinding = new SceneRigidSkinBinding(0, 0) },
+            [
+                new SceneNode("parent", parent, [1]), new SceneNode("joint", rest, [2]),
+                new SceneNode("rigid", Matrix4x4.Identity, [3], 0)
+                    { RigidSkinBinding = new SceneRigidSkinBinding(0, 0) },
                 new SceneNode("descendant", Matrix4x4.CreateTranslation(0, 1, 0)),
-                new SceneNode("weighted", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)],
-            [new SceneMesh("rigid", [Triangle()]), new SceneMesh("weighted", [Triangle(weighted: true)])],
-            animations: [new SceneAnimation("scale", [], matrixTracks: [new SceneMatrixTrack(1, scale)]),
+                new SceneNode("weighted", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)
+            ],
+            [new SceneMesh("rigid", [Triangle()]), new SceneMesh("weighted", [Triangle(true)])],
+            animations:
+            [
+                new SceneAnimation("scale", [], matrixTracks: [new SceneMatrixTrack(1, scale)]),
                 new SceneAnimation("present empty", [], matrixTracks: [new SceneMatrixTrack(1, empty)]),
-                new SceneAnimation("omitted", [], clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))],
+                new SceneAnimation("omitted", [], clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp))
+            ],
             skins: [new SceneSkin("skin", [1], [Matrix4x4.CreateTranslation(1, 1, 1)], 1)]);
     }
 
@@ -256,9 +273,17 @@ public sealed class SceneRigidSkinBindingTests
         joint.Translation = new Vector3(10, 20, 30);
         return new ModelDocument("fixture", "ordinary-rigid-palette",
             [new SceneDefinition("scene", detachedAttachment ? [0, 1] : [0])],
-            [new SceneNode("joint", joint, detachedAttachment ? [] : [1]), bound ?? new SceneNode("rigid", Matrix4x4.Identity, [2], 0)
-                { RigidSkinBinding = new SceneRigidSkinBinding(0, 0) },
-                new SceneNode("descendant", Matrix4x4.CreateTranslation(0, 1, 0))],
+            [
+                new SceneNode("joint", joint, detachedAttachment ? [] : [1]), bound ??
+                                                                              new SceneNode("rigid", Matrix4x4.Identity,
+                                                                                  [2], 0)
+                                                                              {
+                                                                                  RigidSkinBinding =
+                                                                                      new SceneRigidSkinBinding(0,
+                                                                                          0)
+                                                                              },
+                new SceneNode("descendant", Matrix4x4.CreateTranslation(0, 1, 0))
+            ],
             [new SceneMesh("mesh", [Triangle(morph: morph)])], animations: animations,
             skins: [skin ?? new SceneSkin("skin", [0], [Matrix4x4.CreateTranslation(-1, -2, -3)], 0)]);
     }
@@ -267,10 +292,15 @@ public sealed class SceneRigidSkinBindingTests
     /// <param name="weighted">Whether every vertex addresses palette entry zero with full weight.</param>
     /// <param name="morph">Whether a unit-Y morph affects every vertex.</param>
     /// <returns>Complete owned geometry for one draw.</returns>
-    private static ScenePrimitive Triangle(bool weighted = false, bool morph = false) => new("triangle",
-        [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new SceneVertex(Vector3.UnitZ, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2],
-        morphTargets: morph ? [new SceneMorphTarget("raise", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY])] : null,
-        skinInfluences: weighted ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null);
+    private static ScenePrimitive Triangle(bool weighted = false, bool morph = false)
+    {
+        return new ScenePrimitive("triangle",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitZ, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+            ], [0, 1, 2],
+            morphTargets: morph ? [new SceneMorphTarget("raise", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY])] : null,
+            skinInfluences: weighted ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null);
+    }
 }

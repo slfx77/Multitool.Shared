@@ -10,7 +10,10 @@ using static Slfx77.Multitool.Core.Models.Export.SceneGranny1SrtCertificateArith
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks correlated normalization bounds without changing the qualified reference, derivatives or source controls.</summary>
+/// <summary>
+///     Checks correlated normalization bounds without changing the qualified reference, derivatives or source
+///     controls.
+/// </summary>
 public sealed class SceneGranny1SrtNormalizationTests
 {
     /// <summary>Both native reduction orders preserve every original reference and derivative endpoint exactly.</summary>
@@ -21,12 +24,22 @@ public sealed class SceneGranny1SrtNormalizationTests
     public void RefinedBoundRetainsOriginalReferenceAndDerivatives(bool composed)
     {
         var parameter = Node.Parameter(Node.Enclose(.24, .26), .0001);
-        Node[] original = [parameter, parameter.Multiply(parameter), parameter.Multiply(Node.Constant(-.5)),
-            parameter.Add(Node.Constant(.7))];
+        Node[] original =
+        [
+            parameter, parameter.Multiply(parameter), parameter.Multiply(Node.Constant(-.5)),
+            parameter.Add(Node.Constant(.7))
+        ];
         var expected = OriginalGraph(original, composed);
         var actual = original.ToArray();
-        if (composed) SceneGranny1SrtCertificateNormalization.ApplyComposed(actual);
-        else SceneGranny1SrtCertificateNormalization.Apply(actual);
+        if (composed)
+        {
+            SceneGranny1SrtCertificateNormalization.ApplyComposed(actual);
+        }
+        else
+        {
+            SceneGranny1SrtCertificateNormalization.Apply(actual);
+        }
+
         var tightened = false;
         for (var lane = 0; lane < 4; lane++)
         {
@@ -36,6 +49,7 @@ public sealed class SceneGranny1SrtNormalizationTests
             Assert.InRange(actual[lane].Error, 0, expected[lane].Error);
             tightened |= actual[lane].Error < expected[lane].Error;
         }
+
         Assert.True(tightened);
         Assert.Contains(actual, static lane => lane.First.Magnitude() > 0);
         Assert.Contains(actual, static lane => lane.Second.Magnitude() > 0);
@@ -58,12 +72,15 @@ public sealed class SceneGranny1SrtNormalizationTests
                 value[lane] = (float)(reference[lane] + (((corner >> lane) & 1) == 0 ? -.75 : .75) * error[lane]);
                 Assert.InRange(Math.Abs((double)value[lane] - reference[lane]), 0, error[lane]);
             }
-            var actual = SceneGrannySrtMath.NormalizeCurveRotation(new Quaternion(value[0], value[1], value[2], value[3]));
+
+            var actual =
+                SceneGrannySrtMath.NormalizeCurveRotation(new Quaternion(value[0], value[1], value[2], value[3]));
             double[] lanes = [actual.X, actual.Y, actual.Z, actual.W];
             for (var lane = 0; lane < 4; lane++)
             {
                 Assert.InRange(lanes[lane], proof[lane].LowInclusive, proof[lane].HighInclusive);
-                var outsideReference = Math.Max(0, Math.Max(proof[lane].Value.Low - lanes[lane], lanes[lane] - proof[lane].Value.High));
+                var outsideReference = Math.Max(0,
+                    Math.Max(proof[lane].Value.Low - lanes[lane], lanes[lane] - proof[lane].Value.High));
                 Assert.InRange(outsideReference, 0, proof[lane].Error);
             }
         }
@@ -85,16 +102,21 @@ public sealed class SceneGranny1SrtNormalizationTests
             {
                 var component = proof.Components[lane];
                 Assert.InRange(actual[lane], component.RuntimeValue.Low, component.RuntimeValue.High);
-                var outsideReference = Math.Max(0, Math.Max(component.Value.Low - actual[lane], actual[lane] - component.Value.High));
+                var outsideReference = Math.Max(0,
+                    Math.Max(component.Value.Low - actual[lane], actual[lane] - component.Value.High));
                 Assert.InRange(outsideReference, 0, component.MaximumRuntimeError);
             }
         }
+
         Assert.Equal(controls, source.Rotation.ControlPoints);
         Assert.Equal(1.1f, source.Rotation.ControlPoints[3]);
         Assert.Equal(.9f, source.Rotation.ControlPoints[7]);
     }
 
-    /// <summary>The original native hierarchy fixture must lower under the existing budget without altered controls or a wider tolerance.</summary>
+    /// <summary>
+    ///     The original native hierarchy fixture must lower under the existing budget without altered controls or a wider
+    ///     tolerance.
+    /// </summary>
     [Fact]
     public void OriginalHierarchyParentMeetsUnchangedConversionBudget()
     {
@@ -110,7 +132,10 @@ public sealed class SceneGranny1SrtNormalizationTests
             var seconds = sample / 64d;
             var actual = Components(source.Sample(seconds, token));
             for (var lane = 0; lane < 16; lane++)
-                Assert.InRange(Math.Abs(Evaluate(result, seconds, lane) - actual[lane]), 0, result.MaximumAbsoluteComponentError);
+            {
+                Assert.InRange(Math.Abs(Evaluate(result, seconds, lane) - actual[lane]), 0,
+                    result.MaximumAbsoluteComponentError);
+            }
         }
     }
 
@@ -122,8 +147,11 @@ public sealed class SceneGranny1SrtNormalizationTests
         var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 2, 3]),
             new SceneGrannyCurve(1, 4, [0, 1], [.05f, .02f, 0, .95f, .06f, .03f, .01f, .98f]),
-            [new(1, 3, [0, 1], [2, .125f, 0, 2, .2f, 0]),
-             new(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]), new(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])], token);
+            [
+                new SceneGrannyCurve(1, 3, [0, 1], [2, .125f, 0, 2, .2f, 0]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])
+            ], token);
         var result = SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 1, token);
         Assert.Same(source, result.Source);
         Assert.InRange(result.MaximumNormalizedComponentError, 0, 1e-6);
@@ -132,7 +160,10 @@ public sealed class SceneGranny1SrtNormalizationTests
             var seconds = sample / 32d;
             var actual = Components(source.Sample(seconds, token));
             for (var lane = 0; lane < 16; lane++)
-                Assert.InRange(Math.Abs(Evaluate(result, seconds, lane) - actual[lane]), 0, result.MaximumAbsoluteComponentError);
+            {
+                Assert.InRange(Math.Abs(Evaluate(result, seconds, lane) - actual[lane]), 0,
+                    result.MaximumAbsoluteComponentError);
+            }
         }
     }
 
@@ -168,7 +199,10 @@ public sealed class SceneGranny1SrtNormalizationTests
         Assert.Equal(squared.Taylor.Error, refined.Error);
     }
 
-    /// <summary>The complete unchanged parent graph retains every scalar reference and derivative enclosure over points and intervals.</summary>
+    /// <summary>
+    ///     The complete unchanged parent graph retains every scalar reference and derivative enclosure over points and
+    ///     intervals.
+    /// </summary>
     [Fact]
     public void FullSourceTraceRetainsScalarReferenceAndDerivativeEnclosures()
     {
@@ -190,14 +224,18 @@ public sealed class SceneGranny1SrtNormalizationTests
                 Assert.InRange(refined[lane].Error, 0, original[lane].Error);
                 tightened |= refined[lane].Error < original[lane].Error;
             }
+
             for (var sample = 0; sample <= 8; sample++)
             {
                 var seconds = window.Start + ((double)window.Stop - window.Start) * sample / 8;
                 var actual = Components(source.Sample(seconds, token));
                 for (var lane = 0; lane < 16; lane++)
+                {
                     Assert.InRange(actual[lane], refined[lane].LowInclusive, refined[lane].HighInclusive);
+                }
             }
         }
+
         Assert.True(tightened);
     }
 
@@ -218,14 +256,18 @@ public sealed class SceneGranny1SrtNormalizationTests
         Assert.Equal(0, actual.Error);
     }
 
-    /// <summary>Closed intervals retain the full quantization error at real interior times without importing an outside binade.</summary>
+    /// <summary>
+    ///     Closed intervals retain the full quantization error at real interior times without importing an outside
+    ///     binade.
+    /// </summary>
     [Theory]
     [InlineData(0f, 1f, -25)]
     [InlineData(-1f, 0f, -25)]
     [InlineData(-2f, -1f, -24)]
     [InlineData(1f, 2f, -24)]
     [InlineData(-float.Epsilon, float.Epsilon, -150)]
-    public void ContinuousTimeIncludesInteriorHalfUlpAndPreservesOriginalReference(float start, float stop, int radiusPower)
+    public void ContinuousTimeIncludesInteriorHalfUlpAndPreservesOriginalReference(float start, float stop,
+        int radiusPower)
     {
         var original = Store(Node.Parameter(Node.Enclose(start, stop), 0));
         var actual = SceneGranny1SrtCertificateTime.Enclose(start, stop);
@@ -233,18 +275,24 @@ public sealed class SceneGranny1SrtNormalizationTests
         SameInterval(original.First, actual.First);
         SameInterval(original.Second, actual.Second);
         Assert.Equal(Math.ScaleB(1, radiusPower), actual.Error);
-        double[] times = [start, stop,
+        double[] times =
+        [
+            start, stop,
             ((double)start + MathF.BitIncrement(start)) * .5,
             ((double)MathF.BitDecrement(stop) + stop) * .5,
-            start + ((double)stop - start) * .3141592653589793];
+            start + ((double)stop - start) * .3141592653589793
+        ];
         foreach (var seconds in times)
         {
             Assert.InRange(seconds, start, stop);
-            Assert.InRange(Math.Abs((double)(float)seconds - seconds), 0, actual.Error);
+            Assert.InRange(Math.Abs((float)seconds - seconds), 0, actual.Error);
         }
     }
 
-    /// <summary>Reproduces the original operation graph solely to protect reference and derivative invariance during error refinement.</summary>
+    /// <summary>
+    ///     Reproduces the original operation graph solely to protect reference and derivative invariance during error
+    ///     refinement.
+    /// </summary>
     /// <param name="source">The original nodes with nontrivial derivative and incoming error data.</param>
     /// <param name="composed">Selects the original reversed reduction used after quaternion composition.</param>
     /// <returns>The original four stored node outputs, before the new bound intersection.</returns>
@@ -252,14 +300,23 @@ public sealed class SceneGranny1SrtNormalizationTests
     {
         Node sum;
         if (composed)
+        {
             sum = Add(Add(Add(Multiply(source[3], source[3]), Multiply(source[2], source[2])),
                 Multiply(source[1], source[1])), Multiply(source[0], source[0]));
+        }
         else
+        {
             sum = Add(Add(Add(Multiply(source[0], source[0]), Multiply(source[1], source[1])),
                 Multiply(source[2], source[2])), Multiply(source[3], source[3]));
+        }
+
         var factor = Multiply(Subtract(Node.Constant(3), sum), Node.Constant(.5));
-        Node[] result = new Node[4];
-        for (var lane = 0; lane < 4; lane++) result[lane] = Store(Multiply(source[lane], factor));
+        var result = new Node[4];
+        for (var lane = 0; lane < 4; lane++)
+        {
+            result[lane] = Store(Multiply(source[lane], factor));
+        }
+
         return result;
     }
 
@@ -275,12 +332,17 @@ public sealed class SceneGranny1SrtNormalizationTests
     /// <summary>Retains the exact parent source from the actual Blender hierarchy integration fixture.</summary>
     /// <param name="token">Cancels ordinary immutable source preparation.</param>
     /// <returns>The original nonunit rotation, translation and asymmetric scale/shear source.</returns>
-    private static SceneGranny1SrtCurve OriginalHierarchyParent(CancellationToken token) => new(SceneGrannySrt.Identity,
-        new SceneGrannyCurve(1, 3, [0, 1], [1, 2, 3, 2, -1, 4]),
-        new SceneGrannyCurve(1, 4, [0, 1], [0, .1f, .2f, 1.1f, .2f, .1f, .3f, .9f]),
-        [new SceneGrannyCurve(1, 3, [0, 1], [1, .125f, 0, 1.25f, .25f, 0]),
-         new SceneGrannyCurve(1, 3, [0, 1], [0, 1, .25f, 0, .75f, .125f]),
-         new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 1, 0, 0, 1])], token);
+    private static SceneGranny1SrtCurve OriginalHierarchyParent(CancellationToken token)
+    {
+        return new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 1], [1, 2, 3, 2, -1, 4]),
+            new SceneGrannyCurve(1, 4, [0, 1], [0, .1f, .2f, 1.1f, .2f, .1f, .3f, .9f]),
+            [
+                new SceneGrannyCurve(1, 3, [0, 1], [1, .125f, 0, 1.25f, .25f, 0]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 1, .25f, 0, .75f, .125f]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 1, 0, 0, 1])
+            ], token);
+    }
 
     /// <summary>Evaluates emitted scalar keys independently using their retained LINEAR or STEP policy.</summary>
     /// <param name="result">The complete derived source-window result.</param>
@@ -291,19 +353,34 @@ public sealed class SceneGranny1SrtNormalizationTests
     {
         for (var key = 1; key < result.Times.Count; key++)
         {
-            if (seconds >= result.Times[key]) continue;
+            if (seconds >= result.Times[key])
+            {
+                continue;
+            }
+
             var first = result.Values[(key - 1) * 16 + lane];
-            if (result.Segments[key - 1].Interpolation == SceneInterpolation.Step) return first;
+            if (result.Segments[key - 1].Interpolation == SceneInterpolation.Step)
+            {
+                return first;
+            }
+
             var amount = (seconds - result.Times[key - 1]) / ((double)result.Times[key] - result.Times[key - 1]);
             return (1 - amount) * first + amount * result.Values[key * 16 + lane];
         }
+
         return result.Values[(result.Times.Count - 1) * 16 + lane];
     }
 
     /// <summary>Reads the actual qualified source's full affine output without quaternion decomposition.</summary>
     /// <param name="matrix">A matrix from the unchanged runtime source sampler.</param>
     /// <returns>Sixteen original row-major components.</returns>
-    private static double[] Components(Matrix4x4 matrix) => [matrix.M11, matrix.M12, matrix.M13, matrix.M14,
-        matrix.M21, matrix.M22, matrix.M23, matrix.M24, matrix.M31, matrix.M32, matrix.M33, matrix.M34,
-        matrix.M41, matrix.M42, matrix.M43, matrix.M44];
+    private static double[] Components(Matrix4x4 matrix)
+    {
+        return
+        [
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14,
+            matrix.M21, matrix.M22, matrix.M23, matrix.M24, matrix.M31, matrix.M32, matrix.M33, matrix.M34,
+            matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        ];
+    }
 }

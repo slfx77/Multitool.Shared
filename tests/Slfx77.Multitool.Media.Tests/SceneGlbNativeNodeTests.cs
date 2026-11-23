@@ -94,7 +94,10 @@ public sealed class SceneGlbNativeNodeTests
         {
             var entries = root["extras"]!["multitoolNodeMatrices"]!["nodes"]!.AsArray();
             var value = entries[0]!.DeepClone();
-            while (entries.Count < 17) entries.Add(value.DeepClone());
+            while (entries.Count < 17)
+            {
+                entries.Add(value.DeepClone());
+            }
         });
         var error = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "over budget",
             limits: new SceneGlbImportLimits { MaximumCollectionCount = 16 },
@@ -108,7 +111,11 @@ public sealed class SceneGlbNativeNodeTests
         var rest = Matrix4x4.Identity;
         rest.M12 = 3;
         rest.M41 = 7;
-        if (singular) rest.M11 = 0;
+        if (singular)
+        {
+            rest.M11 = 0;
+        }
+
         return new ModelDocument("fixture", "native rest", [new SceneDefinition("scene", [0])],
         [
             new SceneNode("same", rest, [1], extrasJson: "{\"sourceRest\":17}"),

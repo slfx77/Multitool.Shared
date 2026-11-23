@@ -23,38 +23,62 @@ internal static class ModelGltfGranny2StaticLowering
             token.ThrowIfCancellationRequested();
             if (clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
                 clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
-                throw new NotSupportedException("Granny 2 geometry conversion requires separate Euler, basis and morph evidence; complete clips cannot be dropped.");
+            {
+                throw new NotSupportedException(
+                    "Granny 2 geometry conversion requires separate Euler, basis and morph evidence; complete clips cannot be dropped.");
+            }
         }
+
         if (source.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
+        {
             throw new NotSupportedException("Static Granny 2 conversion exceeds the hierarchy node allowance.");
+        }
+
         long bytes = 0;
         foreach (var mesh in source.Meshes)
         {
             foreach (var primitive in mesh.Primitives)
             {
                 token.ThrowIfCancellationRequested();
-                if (primitive.SkinInfluences?.Granny2FourWeightBytes is null) continue;
+                if (primitive.SkinInfluences?.Granny2FourWeightBytes is null)
+                {
+                    continue;
+                }
+
                 bytes = checked(bytes + primitive.Vertices.Count * 200L + primitive.Indices.Count * 4L);
                 if (bytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
-                    throw new NotSupportedException("Static Granny 2 destination geometry exceeds the existing working allowance.");
+                {
+                    throw new NotSupportedException(
+                        "Static Granny 2 destination geometry exceeds the existing working allowance.");
+                }
             }
         }
+
         foreach (var mesh in draw.UsedMeshIndices)
         {
             foreach (var primitive in draw.KeptPrimitiveIndices[mesh])
             {
                 token.ThrowIfCancellationRequested();
                 var value = source.Meshes[mesh].Primitives[primitive];
-                if (value.MorphTargets.Count != 0 || value.Tangents is not null || value.NormalMode != SceneNormalMode.Vertex)
-                    throw new NotSupportedException("Static Granny 2 conversion requires authored vertex normals without morphs or tangent bases; these features require separate deformation evidence.");
+                if (value.MorphTargets.Count != 0 || value.Tangents is not null ||
+                    value.NormalMode != SceneNormalMode.Vertex)
+                {
+                    throw new NotSupportedException(
+                        "Static Granny 2 conversion requires authored vertex normals without morphs or tangent bases; these features require separate deformation evidence.");
+                }
+
                 foreach (var vertex in value.Vertices)
                 {
                     token.ThrowIfCancellationRequested();
                     if (vertex.Normal == Vector3.Zero)
-                        throw new NotSupportedException("Static Granny 2 conversion cannot reconstruct an absent source normal.");
+                    {
+                        throw new NotSupportedException(
+                            "Static Granny 2 conversion cannot reconstruct an absent source normal.");
+                    }
                 }
             }
         }
+
         var nodes = new SceneNode[source.Nodes.Count];
         for (var index = 0; index < nodes.Length; index++)
         {
@@ -62,27 +86,38 @@ internal static class ModelGltfGranny2StaticLowering
             var node = source.Nodes[index];
             if (node.Presentation is not null || node.Billboard is not null ||
                 node.WorldComposition != SceneWorldComposition.Standard)
-                throw new NotSupportedException("Static Granny 2 conversion does not yet combine camera presentation or another native hierarchy policy.");
+            {
+                throw new NotSupportedException(
+                    "Static Granny 2 conversion does not yet combine camera presentation or another native hierarchy policy.");
+            }
+
             if (node.RigidSkinBinding is { } binding)
             {
                 var skin = source.Skins[binding.SkinIndex];
                 if (source.Nodes[skin.JointNodeIndices[binding.JointIndex]].Granny2Transform is null)
-                    throw new NotSupportedException("Static rigid palette lowering currently requires the selected joint's qualified Granny 2 frame.");
+                {
+                    throw new NotSupportedException(
+                        "Static rigid palette lowering currently requires the selected joint's qualified Granny 2 frame.");
+                }
+
                 var inverse = skin.BindMode == SceneSkinBindMode.JointLocalIdentity
-                    ? Matrix4x4.Identity : skin.InverseBindMatrices[binding.JointIndex];
+                    ? Matrix4x4.Identity
+                    : skin.InverseBindMatrices[binding.JointIndex];
                 // This is only the ordinary destination candidate. Its complete world is compared with the
                 // published original palette world; no generic product replaces the authoritative source.
                 nodes[index] = new SceneNode(node.Name, inverse, node.Children, node.MeshIndex, node.ExtrasJson,
-                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                        morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
                     { Visible = node.Visible, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance };
                 continue;
             }
+
             nodes[index] = node.Granny2Transform is { } frame
                 ? new SceneNode(node.Name, frame.ComposeWorld(Matrix4x4.Identity, token), node.Children, node.MeshIndex,
-                    node.ExtrasJson, node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                        node.ExtrasJson, node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
                     { Visible = node.Visible, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance }
                 : node;
         }
+
         var meshes = new SceneMesh[source.Meshes.Count];
         for (var index = 0; index < meshes.Length; index++)
         {
@@ -91,10 +126,11 @@ internal static class ModelGltfGranny2StaticLowering
             meshes[index] = new SceneMesh(mesh.Name, mesh.Primitives.Select(primitive => Ordinary(primitive, token)),
                 mesh.ExtrasJson, mesh.MorphWeights);
         }
+
         return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, nodes, meshes, source.Materials,
-            source.Images, source.Samplers, source.Animations, source.DefaultSceneIndex, source.SourceIdentity,
-            source.ExtrasJson, source.Skins, source.Diagnostics, source.Units, source.SourceBasis,
-            source.NativeStates, source.LayerSets, source.Palettes, source.Cameras)
+                source.Images, source.Samplers, source.Animations, source.DefaultSceneIndex, source.SourceIdentity,
+                source.ExtrasJson, source.Skins, source.Diagnostics, source.Units, source.SourceBasis,
+                source.NativeStates, source.LayerSets, source.Palettes, source.Cameras)
             { SourceProvenance = source.SourceProvenance, ReflectedFaces = source.ReflectedFaces };
     }
 
@@ -105,23 +141,31 @@ internal static class ModelGltfGranny2StaticLowering
     private static ScenePrimitive Ordinary(ScenePrimitive source, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (source.SkinInfluences is not { Granny2FourWeightBytes: not null } skin) return source;
+        if (source.SkinInfluences is not { Granny2FourWeightBytes: not null } skin)
+        {
+            return source;
+        }
+
         var positive = new HashSet<int>();
         for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
         {
             token.ThrowIfCancellationRequested();
             if (!ModelGltfSignedLanes.Classify(skin, vertex, positive).Valid)
-                throw new NotSupportedException("Static Granny 2 GLB conversion requires positive total weight and distinct positive joint slots; duplicate-slot conversion is not implemented.");
+            {
+                throw new NotSupportedException(
+                    "Static Granny 2 GLB conversion requires positive total weight and distinct positive joint slots; duplicate-slot conversion is not implemented.");
+            }
         }
+
         return new ScenePrimitive(source.Name, source.Vertices, source.Indices, source.MaterialIndex,
             source.ColorEncoding, source.MorphTargets, source.ExtrasJson,
             new SceneSkinInfluences(skin.InfluencesPerVertex, skin.JointIndices, skin.Weights), source.Tangents,
             source.AdditionalTextureCoordinates, source.NormalMode)
-            {
-                Faces = source.Faces, PointIndices = source.PointIndices, Attributes = source.Attributes,
-                PrimaryColorAttributeIndex = source.PrimaryColorAttributeIndex, Purpose = source.Purpose,
-                NormalProvenance = source.NormalProvenance
-            };
+        {
+            Faces = source.Faces, PointIndices = source.PointIndices, Attributes = source.Attributes,
+            PrimaryColorAttributeIndex = source.PrimaryColorAttributeIndex, Purpose = source.Purpose,
+            NormalProvenance = source.NormalProvenance
+        };
     }
 
     /// <summary>Reserves source-indexed evidence keys before numerical preparation.</summary>
@@ -131,18 +175,31 @@ internal static class ModelGltfGranny2StaticLowering
     internal static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, CancellationToken token)
     {
         foreach (var row in ModelGltfGranny2Admission.Rows(source, token))
+        {
             yield return new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Metadata,
                 source.Animations.Count == 0 ? "granny2.static-source-retained" : "granny2.animated-source-retained",
                 "Original Granny 2 flags, precision, frame bits, curves, clocks, palette bindings, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. Separate rest and applicable complete-clip position and normal rows qualify ordinary output behavior; no native lighting or pixel equivalence is implied.");
+        }
+
         foreach (var feature in new[] { "position", "normal", "normal-length" })
+        {
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
                 "transform/granny2-static-" + feature, null, "granny2.static-" + feature,
                 "The actual native static deformation must be compared with the complete written destination before publication; no animation or pixel equivalence is implied.");
+        }
+
         for (var clip = 0; clip < source.Animations.Count; clip++)
         {
             token.ThrowIfCancellationRequested();
-            if (!ModelGltfTransformChannels.HasStandardPlayback(source.Animations[clip], token)) continue;
-            foreach (var row in ModelGltfGranny2AnimationConversion.Rows(clip, null, 0)) yield return row;
+            if (!ModelGltfTransformChannels.HasStandardPlayback(source.Animations[clip], token))
+            {
+                continue;
+            }
+
+            foreach (var row in ModelGltfGranny2AnimationConversion.Rows(clip, null, 0))
+            {
+                yield return row;
+            }
         }
     }
 }

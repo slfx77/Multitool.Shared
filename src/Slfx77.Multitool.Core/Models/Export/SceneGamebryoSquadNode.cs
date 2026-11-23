@@ -37,13 +37,20 @@ internal readonly struct SceneGamebryoSquadNode
     /// <exception cref="NotSupportedException">The rounding bound is negative.</exception>
     internal SceneGamebryoSquadNode(Bound value, Bound first, Bound second, double error)
     {
-        if (error < 0) throw new NotSupportedException("A Gamebryo Squad rounding bound is negative.");
+        if (error < 0)
+        {
+            throw new NotSupportedException("A Gamebryo Squad rounding bound is negative.");
+        }
+
         _node = new SceneScalarTaylorNode(value, first, second, error);
     }
 
     /// <summary>Wraps a shared result without changing its enclosures or runtime error.</summary>
     /// <param name="node">The result using the unchanged Squad rounding schedule.</param>
-    private SceneGamebryoSquadNode(SceneScalarTaylorNode node) => _node = node;
+    private SceneGamebryoSquadNode(SceneScalarTaylorNode node)
+    {
+        _node = node;
+    }
 
     /// <summary>The outward enclosure of the exact-real value for every parameter in the interval.</summary>
     internal Bound Value => _node.Value;

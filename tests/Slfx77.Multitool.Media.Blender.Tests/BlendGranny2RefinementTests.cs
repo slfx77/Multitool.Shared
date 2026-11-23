@@ -31,7 +31,11 @@ public sealed class BlendGranny2RefinementTests
         var exactKey = MathF.BitIncrement(.75f);
         var second = owner.RefineGranny2(curve with { }, [.75f, exactKey], token);
         Assert.Equal(2, owner.NativeRevision);
-        foreach (var key in first.Samples.Times) Assert.Contains(key, second.Samples.Times);
+        foreach (var key in first.Samples.Times)
+        {
+            Assert.Contains(key, second.Samples.Times);
+        }
+
         Assert.Contains(exactKey, second.Samples.Times);
         Assert.Same(second, owner.RefineGranny2(curve, second.Samples.Times, token));
         Assert.Same(second, owner.RefineGranny2(curve, [], token));
@@ -99,7 +103,14 @@ public sealed class BlendGranny2RefinementTests
         var charged = 0;
         var failure = new InvalidDataException("Fixture work allowance exhausted.");
         Assert.Same(failure, Assert.Throws<InvalidDataException>(() => owner.RefineGranny2(curve, SecondKeys, token,
-            chargeWork: count => { charged += count; if (charged > retained.Samples.Times.Count + 2) throw failure; })));
+            chargeWork: count =>
+            {
+                charged += count;
+                if (charged > retained.Samples.Times.Count + 2)
+                {
+                    throw failure;
+                }
+            })));
         Assert.True(charged > retained.Samples.Times.Count + 2);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         Assert.Throws<OperationCanceledException>(() => owner.RefineGranny2(curve, SecondKeys, cancellation.Token,
@@ -114,7 +125,11 @@ public sealed class BlendGranny2RefinementTests
         Assert.Equal(1, owner.NativeRevision);
         var recovered = owner.RefineGranny2(curve, SecondKeys, token);
         Assert.Contains(.75f, recovered.Samples.Times);
-        foreach (var key in retained.Samples.Times) Assert.Contains(key, recovered.Samples.Times);
+        foreach (var key in retained.Samples.Times)
+        {
+            Assert.Contains(key, recovered.Samples.Times);
+        }
+
         Assert.Equal(2, owner.NativeRevision);
     }
 
@@ -147,7 +162,8 @@ public sealed class BlendGranny2RefinementTests
             owner.RefineGranny2(Raw(2), FirstKeys, token))));
         Assert.Same(retained, owner.GetGranny2(curve, token));
         Assert.Equal(1, owner.NativeRevision);
-        foreach (var disabled in new[] { new BlendGrannySrtPreparation(0), new BlendGrannySrtPreparation(maximumEntries: 0) })
+        foreach (var disabled in new[]
+                     { new BlendGrannySrtPreparation(0), new BlendGrannySrtPreparation(maximumEntries: 0) })
         {
             Assert.True(SceneBoundResourceFailure.IsResourceFailure(Assert.Throws<NotSupportedException>(() =>
                 disabled.RefineGranny2(curve, FirstKeys, token))));
@@ -163,7 +179,8 @@ public sealed class BlendGranny2RefinementTests
     {
         var token = TestContext.Current.CancellationToken;
         var curve = Raw(1);
-        var otherClip = new SceneAnimation(curve.SourceAnimation!.Name, [], matrixTracks: curve.SourceAnimation.MatrixTracks,
+        var otherClip = new SceneAnimation(curve.SourceAnimation!.Name, [],
+            matrixTracks: curve.SourceAnimation.MatrixTracks,
             durationSeconds: 1, clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp));
         var other = Assert.Single(BlendAnimationCurves.Enumerate(otherClip));
         var owner = new BlendGrannySrtPreparation();
@@ -176,7 +193,8 @@ public sealed class BlendGranny2RefinementTests
         Assert.DoesNotContain(.25f, second.Samples.Times);
         Assert.DoesNotContain(.75f, first.Samples.Times);
         Assert.Throws<ArgumentException>(() => owner.RefineGranny2(curve with { SourceTrack = 1 }, SecondKeys, token));
-        Assert.Throws<ArgumentException>(() => owner.RefineGranny2(curve with { ClipClock = other.ClipClock }, SecondKeys, token));
+        Assert.Throws<ArgumentException>(() =>
+            owner.RefineGranny2(curve with { ClipClock = other.ClipClock }, SecondKeys, token));
         Assert.Equal(2, owner.Count);
         Assert.Equal(2, owner.NativeRevision);
     }
@@ -211,7 +229,11 @@ public sealed class BlendGranny2RefinementTests
         var visited = false;
         owner.RefineGranny2(curve, FirstKeys, token, chargeWork: _ =>
         {
-            if (visited) return;
+            if (visited)
+            {
+                return;
+            }
+
             visited = true;
             Assert.Same(initial, owner.GetGranny2(curve, token));
             Assert.Throws<InvalidOperationException>(() => owner.RefineGranny2(curve, SecondKeys, token));
@@ -223,7 +245,11 @@ public sealed class BlendGranny2RefinementTests
         var checkedMiss = false;
         owner.GetGranny2(other, token, chargeWork: _ =>
         {
-            if (checkedMiss) return;
+            if (checkedMiss)
+            {
+                return;
+            }
+
             checkedMiss = true;
             Assert.Throws<InvalidOperationException>(() => owner.RefineGranny2(curve, SecondKeys, token));
         });
@@ -238,7 +264,7 @@ public sealed class BlendGranny2RefinementTests
             new SceneGrannyCurve(1, 3, SourceTimes, [translation, 0, 0, translation, 0, 0]), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
         var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp);
-        var clip = new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, source, clock: clock)],
+        var clip = new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, source, clock)],
             durationSeconds: 1, clock: clock);
         return Assert.Single(BlendAnimationCurves.Enumerate(clip));
     }

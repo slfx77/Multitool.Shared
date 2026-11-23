@@ -25,10 +25,15 @@ internal static class ModelGltfScalarAlpha
         var component = Component(plan.Channel);
         for (var offset = 0; offset < output.Length; offset += 4)
         {
-            if ((offset & 4095) == 0) token.ThrowIfCancellationRequested();
+            if ((offset & 4095) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             output[offset + 3] = component >= 0 ? source.Pixels.Span[offset + component]
                 : plan.Channel == SceneTextureChannel.One ? byte.MaxValue : (byte)0;
         }
+
         token.ThrowIfCancellationRequested();
         return new DecodedImage(source.Width, source.Height, output);
     }
@@ -49,12 +54,19 @@ internal static class ModelGltfScalarAlpha
         var component = Component(plan.Channel);
         for (var offset = 0; offset < output.Length; offset += 8)
         {
-            if ((offset & 8191) == 0) token.ThrowIfCancellationRequested();
+            if ((offset & 8191) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var value = component >= 0
                 ? BinaryPrimitives.ReadUInt16LittleEndian(source.Pixels.Span[(offset + component * 2)..])
-                : plan.Channel == SceneTextureChannel.One ? ushort.MaxValue : (ushort)0;
+                : plan.Channel == SceneTextureChannel.One
+                    ? ushort.MaxValue
+                    : (ushort)0;
             BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(offset + 6), value);
         }
+
         token.ThrowIfCancellationRequested();
         return new Rgba16Image(source.Width, source.Height, output);
     }
@@ -68,7 +80,9 @@ internal static class ModelGltfScalarAlpha
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         token.ThrowIfCancellationRequested();
         if (2L * bytes > maximumWorkingBytes)
+        {
             throw new InvalidDataException("Scalar alpha preparation exceeds its simultaneous pixel-byte budget.");
+        }
     }
 
     /// <summary>Resolves only explicitly declared components or constants.</summary>

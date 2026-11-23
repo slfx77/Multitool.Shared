@@ -27,7 +27,10 @@ public sealed class WindowsJobObject : IDisposable
     /// <summary>Closes the sole job handle, ending remaining associated processes without checking parent liveness.</summary>
     public void Dispose()
     {
-        lock (_sync) _handle.Dispose();
+        lock (_sync)
+        {
+            _handle.Dispose();
+        }
     }
 
     /// <summary>Configures and assigns a noninherited job, failing closed if setup or assignment fails.</summary>
@@ -63,21 +66,32 @@ public sealed class WindowsJobObject : IDisposable
     {
         ArgumentNullException.ThrowIfNull(process);
         if (!OperatingSystem.IsWindows())
+        {
             throw new PlatformNotSupportedException("Windows job objects require Windows.");
+        }
+
         var limits = CreateLimits(maximumMemoryBytes);
         if (allowExitedRoot && process.HasExited)
         {
             return null;
         }
+
         SafeJobObjectHandle? handle = null;
         try
         {
             handle = WindowsJobNativeMethods.CreateJobObject(0, 0);
-            if (handle.IsInvalid) throw NativeFailure("create the owned process job");
+            if (handle.IsInvalid)
+            {
+                throw NativeFailure("create the owned process job");
+            }
+
             if (!WindowsJobNativeMethods.SetInformationJobObject(handle,
                     WindowsJobNativeMethods.ExtendedLimitInformation, in limits,
                     (uint)Marshal.SizeOf<JobExtendedLimitInformation>()))
+            {
                 throw NativeFailure("configure the owned process job");
+            }
+
             if (!WindowsJobNativeMethods.AssignProcessToJobObject(handle, process.SafeHandle))
             {
                 var failure = NativeFailure("assign the owned process to its job");
@@ -86,8 +100,10 @@ public sealed class WindowsJobObject : IDisposable
                     handle.Dispose();
                     return null;
                 }
+
                 throw failure;
             }
+
             return new WindowsJobObject(handle);
         }
         catch
@@ -95,7 +111,10 @@ public sealed class WindowsJobObject : IDisposable
             handle?.Dispose();
             try
             {
-                if (!process.HasExited) process.Kill(true);
+                if (!process.HasExited)
+                {
+                    process.Kill(true);
+                }
             }
             catch (Exception error) when (error is InvalidOperationException or Win32Exception or NotSupportedException)
             {
@@ -114,11 +133,18 @@ public sealed class WindowsJobObject : IDisposable
     {
         lock (_sync)
         {
-            if (_handle.IsClosed) return null;
+            if (_handle.IsClosed)
+            {
+                return null;
+            }
+
             if (!WindowsJobNativeMethods.QueryInformationJobObject(_handle,
                     WindowsJobNativeMethods.ExtendedLimitInformation, out var information,
                     (uint)Marshal.SizeOf<JobExtendedLimitInformation>(), 0))
+            {
                 throw NativeFailure("read owned process job memory");
+            }
+
             return checked((long)information.PeakJobMemoryUsed);
         }
     }
@@ -129,11 +155,17 @@ public sealed class WindowsJobObject : IDisposable
     {
         lock (_sync)
         {
-            if (_handle.IsClosed) return;
+            if (_handle.IsClosed)
+            {
+                return;
+            }
+
             try
             {
                 if (!WindowsJobNativeMethods.TerminateJobObject(_handle, 1))
+                {
                     throw NativeFailure("terminate the owned process job");
+                }
             }
             finally
             {
@@ -152,8 +184,8 @@ public sealed class WindowsJobObject : IDisposable
     /// <exception cref="Win32Exception">Windows rejects termination or accounting; the handle remains retained.</exception>
     /// <exception cref="ObjectDisposedException">Legacy disposal closed the job without confirming retirement.</exception>
     /// <remarks>
-    /// Failure leaves this owner retryable. Do not concurrently close it through legacy Dispose or Terminate.
-    /// Only processes assigned to this job are covered; preassignment children are not retroactively captured.
+    ///     Failure leaves this owner retryable. Do not concurrently close it through legacy Dispose or Terminate.
+    ///     Only processes assigned to this job are covered; preassignment children are not retroactively captured.
     /// </remarks>
     public async ValueTask TerminateAndDrainAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
     {
@@ -166,11 +198,13 @@ public sealed class WindowsJobObject : IDisposable
             {
                 return;
             }
+
             ObjectDisposedException.ThrowIf(_handle.IsClosed, this);
             if (TryCompleteRetirement())
             {
                 return;
             }
+
             if (!WindowsJobNativeMethods.TerminateJobObject(_handle, 1))
             {
                 throw NativeFailure("terminate the retained process job");
@@ -186,17 +220,20 @@ public sealed class WindowsJobObject : IDisposable
                 {
                     return;
                 }
+
                 ObjectDisposedException.ThrowIf(_handle.IsClosed, this);
                 if (TryCompleteRetirement())
                 {
                     return;
                 }
             }
+
             var remaining = timeout - Stopwatch.GetElapsedTime(started);
             if (remaining <= TimeSpan.Zero)
             {
                 throw new TimeoutException("Assigned process job retirement did not finish within the bounded wait.");
             }
+
             await Task.Delay(remaining < TimeSpan.FromMilliseconds(25) ? remaining : TimeSpan.FromMilliseconds(25),
                 cancellationToken).ConfigureAwait(false);
         }
@@ -214,10 +251,12 @@ public sealed class WindowsJobObject : IDisposable
         {
             throw NativeFailure("read retained process job accounting");
         }
+
         if (information.ActiveProcesses != 0)
         {
             return false;
         }
+
         _handle.Dispose();
         _drained = true;
         return true;
@@ -228,7 +267,11 @@ public sealed class WindowsJobObject : IDisposable
     /// <returns>Validated native job limits.</returns>
     internal static JobExtendedLimitInformation CreateLimits(long? maximumMemoryBytes)
     {
-        if (maximumMemoryBytes is <= 0) throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
+        if (maximumMemoryBytes is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
+        }
+
         var information = new JobExtendedLimitInformation
         {
             BasicLimitInformation = new JobBasicLimitInformation
@@ -238,7 +281,11 @@ public sealed class WindowsJobObject : IDisposable
         };
         if (maximumMemoryBytes is { } maximum)
         {
-            if ((ulong)maximum > nuint.MaxValue) throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
+            if ((ulong)maximum > nuint.MaxValue)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
+            }
+
             information.BasicLimitInformation.LimitFlags |=
                 WindowsJobNativeMethods.ProcessMemory | WindowsJobNativeMethods.JobMemory;
             information.ProcessMemoryLimit = (nuint)maximum;

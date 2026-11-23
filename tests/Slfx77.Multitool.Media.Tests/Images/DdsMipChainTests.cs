@@ -62,8 +62,11 @@ public sealed class DdsMipChainTests
         Assert.Equal(4, image.Width);
         Assert.Equal(2, image.Height);
         for (var pixel = 0; pixel < 8; pixel++)
+        {
             Assert.Equal(new byte[] { (byte)red, (byte)green, (byte)blue, 255 },
                 image.Pixels.Slice(pixel * 4, 4).ToArray());
+        }
+
         Assert.Equal(128 + blockBytes, stream.Reads.Sum(read => read.Count));
         Assert.All(stream.Reads.Where(read => read.Offset >= 128),
             read => Assert.InRange(read.Offset, 128 + 6 * blockBytes, 128 + 7 * blockBytes - 1));
@@ -195,7 +198,10 @@ public sealed class DdsMipChainTests
         var payload = new byte[blocksWide * 16 * 2];
         for (var row = 0; row < 2; row++)
         for (var block = 0; block < blocksWide; block++)
+        {
             Block("DXT5", row == 0).CopyTo(payload, (row * blocksWide + block) * 16);
+        }
+
         var header = BlockHeader(width, 5, 1, "DXT5");
         using var stream = new DdsMipReadStream(128 + payload.Length, (0, header), (128, payload));
 
@@ -204,9 +210,13 @@ public sealed class DdsMipChainTests
         Assert.InRange(stream.MaximumRequest, 1, 16 * 1024);
         Assert.Equal(128 + payload.Length, stream.Reads.Sum(read => read.Count));
         for (var y = 0; y < 5; y++)
+        {
             foreach (var x in new[] { 0, 4095, 4096, width - 1 })
+            {
                 Assert.Equal(y < 4 ? new byte[] { 0, 255, 0, 255 } : new byte[] { 255, 0, 0, 255 },
                     image.Pixels.Slice((y * width + x) * 4, 4).ToArray());
+            }
+        }
     }
 
     /// <summary>Cancellation immediately after a header or pixel read restores the borrowed source before propagating.</summary>
@@ -220,7 +230,10 @@ public sealed class DdsMipChainTests
         using var stream = new DdsMipReadStream(139, (7, header)) { Position = 7, MaximumRead = 5 };
         stream.AfterRead = () =>
         {
-            if (!duringPixels || stream.Reads[^1].Offset >= 135) cancellation.Cancel();
+            if (!duringPixels || stream.Reads[^1].Offset >= 135)
+            {
+                cancellation.Cancel();
+            }
         };
 
         Assert.Throws<OperationCanceledException>(() =>
@@ -315,14 +328,24 @@ public sealed class DdsMipChainTests
         if (code is "ATI1" or "ATI2")
         {
             bytes[0] = 37;
-            if (code == "ATI2") bytes[8] = 91;
+            if (code == "ATI2")
+            {
+                bytes[8] = 91;
+            }
         }
         else
         {
             var offset = code == "DXT1" ? 0 : 8;
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(offset), green ? (ushort)0x07E0 : (ushort)0xF800);
-            if (code == "DXT3") bytes.AsSpan(0, 8).Fill(255);
-            if (code == "DXT5") bytes[0] = 255;
+            if (code == "DXT3")
+            {
+                bytes.AsSpan(0, 8).Fill(255);
+            }
+
+            if (code == "DXT5")
+            {
+                bytes[0] = 255;
+            }
         }
 
         return bytes;

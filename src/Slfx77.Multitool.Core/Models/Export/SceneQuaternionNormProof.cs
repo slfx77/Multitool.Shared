@@ -22,7 +22,10 @@ internal static class SceneQuaternionNormProof
         var radians = AngularError(error, minimum);
         var degrees = radians == 0 ? 0 : Up(Up(radians * 180) / Down(Math.PI));
         if (!double.IsFinite(degrees) || degrees > MaximumAngularErrorDegrees)
+        {
             throw new NotSupportedException("Raw quaternion conversion exceeds its 0.1-degree angular allowance.");
+        }
+
         return degrees;
     }
 
@@ -32,21 +35,32 @@ internal static class SceneQuaternionNormProof
     {
         token.ThrowIfCancellationRequested();
         if (++nodes > MaximumProofNodes)
+        {
             throw new NotSupportedException("Quaternion norm certification exceeds its bounded proof work.");
+        }
+
         var minimum = MinimumNorm(controls);
         var maximum = MaximumNorm(controls);
         if (minimum > 0 && AngularError(error, minimum) <= AllowedRadians)
+        {
             return (minimum, maximum);
+        }
 
         // An endpoint cannot be removed by subdivision. Its upper norm can prove that this
         // conservative angular criterion cannot succeed, avoiding a full inconclusive tree.
         if (error > 0 && (AngularError(error, UpperNorm(controls[..4])) > AllowedRadians ||
                           AngularError(error, UpperNorm(controls[12..16])) > AllowedRadians))
+        {
             throw new NotSupportedException(
                 "Raw quaternion normalization cannot certify the component error near a small source norm.");
+        }
+
         if (depth == MaximumDepth)
+        {
             throw new NotSupportedException(
                 "A raw quaternion spline reaches zero or its positive norm cannot be certified within the depth bound.");
+        }
+
         Span<Bounds> left = stackalloc Bounds[16];
         Span<Bounds> right = stackalloc Bounds[16];
         Split(controls, left, right);
@@ -80,7 +94,11 @@ internal static class SceneQuaternionNormProof
     private static double MaximumNorm(ReadOnlySpan<Bounds> controls)
     {
         var result = 0d;
-        for (var point = 0; point < 4; point++) result = Math.Max(result, UpperNorm(controls.Slice(point * 4, 4)));
+        for (var point = 0; point < 4; point++)
+        {
+            result = Math.Max(result, UpperNorm(controls.Slice(point * 4, 4)));
+        }
+
         return result;
     }
 
@@ -100,8 +118,16 @@ internal static class SceneQuaternionNormProof
     /// <summary>Returns the SO(3) angular bound only in the small-relative-error domain where it applies.</summary>
     private static double AngularError(double error, double minimum)
     {
-        if (error == 0) return 0;
-        if (!(minimum > 0)) return double.PositiveInfinity;
+        if (error == 0)
+        {
+            return 0;
+        }
+
+        if (!(minimum > 0))
+        {
+            return double.PositiveInfinity;
+        }
+
         var ratio = Up(error / minimum);
         return ratio < 0.5 ? Up(4 * ratio) : double.PositiveInfinity;
     }

@@ -28,7 +28,10 @@ internal static class SceneSelectionFraming
         cancellationToken.ThrowIfCancellationRequested();
         if (!SceneSelectionGeometry.TryGetBounds(pose, nodeIndex, presentation, out var selected,
                 cancellationToken))
+        {
             throw new InvalidOperationException("The selected placement has no visible geometry to frame.");
+        }
+
         Span<Vector3> edges = stackalloc Vector3[SceneSelectionGeometry.EdgeVertexCount];
         SceneSelectionGeometry.WriteEdges(selected, edges);
         var minimum = edges[0];

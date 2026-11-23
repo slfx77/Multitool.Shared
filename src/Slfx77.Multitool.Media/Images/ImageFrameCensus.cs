@@ -88,7 +88,9 @@ internal sealed class ImageFrameCensus
             var info = ImageHeaderAdmission.ReadFrame(input, null, token);
             scan.FormatName = info.Format;
             if (info.Format is not ("JPEG" or "BMP" or "PBM" or "QOI" or "TGA"))
+            {
                 scan.Unsupported("This image format has no bounded frame-layout adapter.");
+            }
             else
             {
                 _ = scan.AddFrame(info.Width, info.Height, 1);
@@ -126,14 +128,23 @@ internal sealed class ImageFrameCensus
 
         if (width != _width || height != _height ||
             !ImageFramePolicy.FitsDimensions(width, height, policy.MaximumPixels, policy.MaximumEdge))
+        {
             return Unsupported("Frame dimensions are nonuniform, invalid or exceed the image policy.");
+        }
+
         var frameBytes = (long)width * height * 4;
         if (_count >= policy.MaximumFrames)
+        {
             return Limit(ImageFrameInspectionStatus.FrameLimit,
                 "Additional image frames exceed the frame-count limit.");
+        }
+
         if ((long)_count + 3 > policy.MaximumDecodedBytes / frameBytes)
+        {
             return Limit(ImageFrameInspectionStatus.MemoryLimit,
                 "Additional image frames exceed the decoded-pixel storage budget.");
+        }
+
         _count++;
         DecoderFrameLimit = decoderLimit;
         TiffNextPointerOffset = nextIfd;
@@ -161,12 +172,20 @@ internal sealed class ImageFrameCensus
         Read(header);
         var width = BinaryPrimitives.ReadUInt16LittleEndian(header[6..]);
         var height = BinaryPrimitives.ReadUInt16LittleEndian(header[8..]);
-        if ((header[10] & 128) != 0) Skip(3L << ((header[10] & 7) + 1));
+        if ((header[10] & 128) != 0)
+        {
+            Skip(3L << ((header[10] & 7) + 1));
+        }
+
         Span<byte> descriptor = stackalloc byte[9];
         while (true)
         {
             var marker = ReadByte();
-            if (marker == 0x3b) return;
+            if (marker == 0x3b)
+            {
+                return;
+            }
+
             if (marker == 0x21)
             {
                 _ = ReadByte();
@@ -174,13 +193,21 @@ internal sealed class ImageFrameCensus
                 continue;
             }
 
-            if (marker != 0x2c) throw new InvalidDataException("Invalid GIF frame marker.");
+            if (marker != 0x2c)
+            {
+                throw new InvalidDataException("Invalid GIF frame marker.");
+            }
+
             Read(descriptor);
             var left = BinaryPrimitives.ReadUInt16LittleEndian(descriptor);
             var top = BinaryPrimitives.ReadUInt16LittleEndian(descriptor[2..]);
             var frameWidth = BinaryPrimitives.ReadUInt16LittleEndian(descriptor[4..]);
             var frameHeight = BinaryPrimitives.ReadUInt16LittleEndian(descriptor[6..]);
-            if (frameWidth == 0 || frameHeight == 0) throw new InvalidDataException("Invalid GIF frame dimensions.");
+            if (frameWidth == 0 || frameHeight == 0)
+            {
+                throw new InvalidDataException("Invalid GIF frame dimensions.");
+            }
+
             if (_policy is not null && ((long)left + frameWidth > width || (long)top + frameHeight > height))
             {
                 Unsupported("GIF frame rectangles outside the logical canvas are not admitted for indexed inspection.");
@@ -193,7 +220,11 @@ internal sealed class ImageFrameCensus
                 return;
             }
 
-            if ((descriptor[8] & 128) != 0) Skip(3L << ((descriptor[8] & 7) + 1));
+            if ((descriptor[8] & 128) != 0)
+            {
+                Skip(3L << ((descriptor[8] & 7) + 1));
+            }
+
             _ = ReadByte();
             SkipGifBlocks();
             EncodedPrefixLength = _input.Position - _origin;
@@ -208,7 +239,10 @@ internal sealed class ImageFrameCensus
     private void SkipGifBlocks()
     {
         int length;
-        while ((length = ReadByte()) != 0) Skip(length);
+        while ((length = ReadByte()) != 0)
+        {
+            Skip(length);
+        }
     }
 
     /// <summary>Counts PNG root and animation frames from bounded chunk headers and validates declared canvas rectangles.</summary>
@@ -230,14 +264,22 @@ internal sealed class ImageFrameCensus
             var type = header[4..];
             if (type.SequenceEqual("IHDR"u8))
             {
-                if (length != 13 || width != 0) throw new InvalidDataException("Invalid PNG image header.");
+                if (length != 13 || width != 0)
+                {
+                    throw new InvalidDataException("Invalid PNG image header.");
+                }
+
                 Read(payload[..13]);
                 width = checked((int)BinaryPrimitives.ReadUInt32BigEndian(payload));
                 height = checked((int)BinaryPrimitives.ReadUInt32BigEndian(payload[4..]));
             }
             else if (type.SequenceEqual("fcTL"u8))
             {
-                if (length != 26) throw new InvalidDataException("Invalid PNG frame-control header.");
+                if (length != 26)
+                {
+                    throw new InvalidDataException("Invalid PNG frame-control header.");
+                }
+
                 frameControls = checked(frameControls + 1);
                 Read(payload);
                 var frameWidth = BinaryPrimitives.ReadUInt32BigEndian(payload[4..]);
@@ -257,18 +299,32 @@ internal sealed class ImageFrameCensus
             {
                 root = true;
                 pendingFrame = false;
-                if (!AddFrame(width, height, 1)) return;
+                if (!AddFrame(width, height, 1))
+                {
+                    return;
+                }
             }
             else if (type.SequenceEqual("fdAT"u8) && pendingFrame)
             {
-                if (!root || length < 4) throw new InvalidDataException("PNG frame data precedes its image data.");
+                if (!root || length < 4)
+                {
+                    throw new InvalidDataException("PNG frame data precedes its image data.");
+                }
+
                 pendingFrame = false;
                 // Pinned PNG decode checks >= MaxFrames before reading fdAT, after incrementing fcTL.
-                if (!AddFrame(width, height, checked(frameControls + 1))) return;
+                if (!AddFrame(width, height, checked(frameControls + 1)))
+                {
+                    return;
+                }
             }
             else if (type.SequenceEqual("IEND"u8))
             {
-                if (!root || length != 0) throw new InvalidDataException("PNG has no complete image-data layout.");
+                if (!root || length != 0)
+                {
+                    throw new InvalidDataException("PNG has no complete image-data layout.");
+                }
+
                 Seek(end);
                 return;
             }
@@ -284,7 +340,10 @@ internal sealed class ImageFrameCensus
         Read(header);
         var containerEnd = checked(_origin + 8 + BinaryPrimitives.ReadUInt32LittleEndian(header[4..]));
         if (containerEnd > _input.Length || containerEnd < _input.Position)
+        {
             throw new InvalidDataException("Invalid WebP RIFF length.");
+        }
+
         var width = 0;
         var height = 0;
         var animation = false;
@@ -296,18 +355,30 @@ internal sealed class ImageFrameCensus
             Read(chunk);
             var length = BinaryPrimitives.ReadUInt32LittleEndian(chunk[4..]);
             var end = CheckedEnd((long)length + (length & 1));
-            if (end > containerEnd) throw new InvalidDataException("WebP chunk exceeds RIFF bounds.");
+            if (end > containerEnd)
+            {
+                throw new InvalidDataException("WebP chunk exceeds RIFF bounds.");
+            }
+
             var type = chunk[..4];
             if (type.SequenceEqual("VP8X"u8))
             {
-                if (length != 10) throw new InvalidDataException("Invalid WebP extended header.");
+                if (length != 10)
+                {
+                    throw new InvalidDataException("Invalid WebP extended header.");
+                }
+
                 Read(frame[..10]);
                 width = ReadUInt24(frame[4..]) + 1;
                 height = ReadUInt24(frame[7..]) + 1;
             }
             else if (type.SequenceEqual("ANIM"u8))
             {
-                if (length != 6 || animation) throw new InvalidDataException("Invalid WebP animation header.");
+                if (length != 6 || animation)
+                {
+                    throw new InvalidDataException("Invalid WebP animation header.");
+                }
+
                 animation = true;
             }
             else if (animation)
@@ -315,7 +386,11 @@ internal sealed class ImageFrameCensus
                 iterations = checked(iterations + 1);
                 if (type.SequenceEqual("ANMF"u8))
                 {
-                    if (length < 16) throw new InvalidDataException("Invalid WebP animation frame.");
+                    if (length < 16)
+                    {
+                        throw new InvalidDataException("Invalid WebP animation frame.");
+                    }
+
                     Read(frame);
                     var x = 2L * ReadUInt24(frame);
                     var y = 2L * ReadUInt24(frame[3..]);
@@ -335,7 +410,10 @@ internal sealed class ImageFrameCensus
                     }
 
                     EncodedPrefixLength = end - _origin;
-                    if (!AddFrame(width, height, iterations)) return;
+                    if (!AddFrame(width, height, iterations))
+                    {
+                        return;
+                    }
                 }
                 else if (type.SequenceEqual("EXIF"u8) || type.SequenceEqual("XMP "u8))
                 {
@@ -365,7 +443,10 @@ internal sealed class ImageFrameCensus
             Seek(end);
         }
 
-        if (_count == 0) throw new InvalidDataException("WebP contains no supported image frame.");
+        if (_count == 0)
+        {
+            throw new InvalidDataException("WebP contains no supported image frame.");
+        }
     }
 
     /// <summary>Bounds WebP scratch-image geometry using its compressed payload's fixed VP8 or VP8L header.</summary>
@@ -376,21 +457,31 @@ internal sealed class ImageFrameCensus
         Read(chunk);
         var length = BinaryPrimitives.ReadUInt32LittleEndian(chunk[4..]);
         var end = CheckedEnd((long)length + (length & 1));
-        if (end > parentEnd) throw new InvalidDataException("WebP image payload exceeds its frame.");
+        if (end > parentEnd)
+        {
+            throw new InvalidDataException("WebP image payload exceeds its frame.");
+        }
+
         if (chunk[..4].SequenceEqual("ALPH"u8))
         {
             Seek(end);
             Read(chunk);
             length = BinaryPrimitives.ReadUInt32LittleEndian(chunk[4..]);
             end = CheckedEnd((long)length + (length & 1));
-            if (end > parentEnd) throw new InvalidDataException("WebP image payload exceeds its frame.");
+            if (end > parentEnd)
+            {
+                throw new InvalidDataException("WebP image payload exceeds its frame.");
+            }
         }
 
         if (chunk[..4].SequenceEqual("VP8 "u8) && length >= 10)
         {
             Read(dimensions);
             if (dimensions[3] != 0x9d || dimensions[4] != 1 || dimensions[5] != 0x2a)
+            {
                 throw new InvalidDataException("Invalid WebP VP8 key-frame header.");
+            }
+
             return (BinaryPrimitives.ReadUInt16LittleEndian(dimensions[6..]) & 0x3fff,
                 BinaryPrimitives.ReadUInt16LittleEndian(dimensions[8..]) & 0x3fff);
         }
@@ -398,7 +489,11 @@ internal sealed class ImageFrameCensus
         if (chunk[..4].SequenceEqual("VP8L"u8) && length >= 5)
         {
             Read(dimensions[..5]);
-            if (dimensions[0] != 0x2f) throw new InvalidDataException("Invalid WebP lossless header.");
+            if (dimensions[0] != 0x2f)
+            {
+                throw new InvalidDataException("Invalid WebP lossless header.");
+            }
+
             var bits = BinaryPrimitives.ReadUInt32LittleEndian(dimensions[1..]);
             return ((int)(bits & 0x3fff) + 1, (int)((bits >> 14) & 0x3fff) + 1);
         }
@@ -425,7 +520,11 @@ internal sealed class ImageFrameCensus
         Span<byte> nextBytes = stackalloc byte[4];
         while (offset != 0)
         {
-            if (!visited.Add(offset)) throw new InvalidDataException("TIFF directory chain contains a cycle.");
+            if (!visited.Add(offset))
+            {
+                throw new InvalidDataException("TIFF directory chain contains a cycle.");
+            }
+
             Seek(checked(_origin + offset));
             Read(countBytes);
             var entries = UInt16(countBytes, littleEndian);
@@ -438,11 +537,25 @@ internal sealed class ImageFrameCensus
             {
                 Read(entry);
                 var tag = UInt16(entry, littleEndian);
-                if (tag is not (256 or 257)) continue;
+                if (tag is not (256 or 257))
+                {
+                    continue;
+                }
+
                 if (tag == 256 ? hasWidth : hasHeight)
+                {
                     throw new InvalidDataException("TIFF contains duplicate dimension tags.");
-                if (tag == 256) hasWidth = true;
-                else hasHeight = true;
+                }
+
+                if (tag == 256)
+                {
+                    hasWidth = true;
+                }
+                else
+                {
+                    hasHeight = true;
+                }
+
                 var type = UInt16(entry[2..], littleEndian);
                 if (UInt32(entry[4..], littleEndian) != 1 || type is not (3 or 4))
                 {
@@ -457,17 +570,30 @@ internal sealed class ImageFrameCensus
                     return;
                 }
 
-                if (tag == 256) width = (int)value;
-                else height = (int)value;
+                if (tag == 256)
+                {
+                    width = (int)value;
+                }
+                else
+                {
+                    height = (int)value;
+                }
             }
 
             Read(nextBytes);
             var next = UInt32(nextBytes, littleEndian);
-            if (!AddFrame(width, height, checked((uint)_count + 1), nextPosition - _origin)) return;
+            if (!AddFrame(width, height, checked((uint)_count + 1), nextPosition - _origin))
+            {
+                return;
+            }
+
             offset = next;
         }
 
-        if (_count == 0) throw new InvalidDataException("TIFF contains no image directory.");
+        if (_count == 0)
+        {
+            throw new InvalidDataException("TIFF contains no image directory.");
+        }
     }
 
     /// <summary>Reads one unsigned 24-bit little-endian WebP scalar.</summary>
@@ -506,7 +632,11 @@ internal sealed class ImageFrameCensus
         _token.ThrowIfCancellationRequested();
         var value = _input.ReadByte();
         _token.ThrowIfCancellationRequested();
-        if (value < 0) throw new EndOfStreamException("Image frame metadata is truncated.");
+        if (value < 0)
+        {
+            throw new EndOfStreamException("Image frame metadata is truncated.");
+        }
+
         return value;
     }
 
@@ -514,7 +644,11 @@ internal sealed class ImageFrameCensus
     private long CheckedEnd(long length)
     {
         var end = checked(_input.Position + length);
-        if (end > _input.Length) throw new EndOfStreamException("Image frame metadata exceeds its source.");
+        if (end > _input.Length)
+        {
+            throw new EndOfStreamException("Image frame metadata exceeds its source.");
+        }
+
         return end;
     }
 
@@ -529,7 +663,10 @@ internal sealed class ImageFrameCensus
     {
         _token.ThrowIfCancellationRequested();
         if (position < _origin || position > _input.Length)
+        {
             throw new EndOfStreamException("Invalid image frame offset.");
+        }
+
         _input.Position = position;
         _token.ThrowIfCancellationRequested();
     }

@@ -129,7 +129,10 @@ public sealed class Bc1BlockInspectorTests
     public void RejectsIncompleteOrTrailingStorageBeforeScanning(int length)
     {
         var source = new byte[length];
-        if (length >= 8) Block(0, 1, uint.MaxValue).CopyTo(source, 0);
+        if (length >= 8)
+        {
+            Block(0, 1, uint.MaxValue).CopyTo(source, 0);
+        }
 
         Assert.Throws<InvalidDataException>(() => Bc1BlockInspector.UsesTransparency(source, 4, 4,
             TestContext.Current.CancellationToken));
@@ -201,7 +204,9 @@ public sealed class Bc1BlockInspectorTests
             cancellationToken: TestContext.Current.CancellationToken);
         var hasTransparentPixel = false;
         for (var index = 3; index < decoded.Pixels.Length; index += 4)
+        {
             hasTransparentPixel |= decoded.Pixels.Span[index] == 0;
+        }
 
         Assert.Equal(hasTransparentPixel, Bc1BlockInspector.UsesTransparency(source, width, height,
             TestContext.Current.CancellationToken));

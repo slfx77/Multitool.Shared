@@ -61,9 +61,17 @@ public sealed class SceneGamebryoSquadCertificateTests
         var token = TestContext.Current.CancellationToken;
         var center = policy == SceneGamebryoSquadPolicy.Xbox360Estimate;
         var tracks = new List<SceneTransformTrack>();
-        foreach (var name in FixtureNames) tracks.Add(Fixture(name, policy));
+        foreach (var name in FixtureNames)
+        {
+            tracks.Add(Fixture(name, policy));
+        }
+
         var random = new Random(20260926);
-        for (var index = 0; index < randomCount; index++) tracks.Add(RandomNearUnitTrack(random, policy));
+        for (var index = 0; index < randomCount; index++)
+        {
+            tracks.Add(RandomNearUnitTrack(random, policy));
+        }
+
         var samples = 0;
         var exceeded = false;
         foreach (var track in tracks)
@@ -76,12 +84,19 @@ public sealed class SceneGamebryoSquadCertificateTests
                 {
                     var time = (float)(start + duration * step / 64);
                     // An internal key time samples the preceding segment; a tiny segment can round its early steps back onto it.
-                    if (segment > 0 && time <= track.Times[segment]) continue;
+                    if (segment > 0 && time <= track.Times[segment])
+                    {
+                        continue;
+                    }
+
                     var u = (time - start) / duration;
                     var actual = ToDouble(SceneGamebryoSquad.Sample(track, time, token));
                     var difference = double.PositiveInfinity;
                     foreach (var candidate in ExactCandidates(track.Values, segment, u, center))
+                    {
                         difference = Math.Min(difference, Distance(actual, candidate));
+                    }
+
                     var bound = SceneGamebryoSquadCertificate.SegmentRoundingBound(track, segment, u, u,
                         SceneGamebryoSquadNode.Float32RoundingUnit, token);
                     Assert.InRange(difference, 0, bound);
@@ -89,7 +104,9 @@ public sealed class SceneGamebryoSquadCertificateTests
                     if (!exceeded && difference >
                         SceneGamebryoSquadCertificate.SegmentRoundingBound(track, segment, u, u, WeakerRoundingUnit,
                             token))
+                    {
                         exceeded = true;
+                    }
                 }
             }
         }
@@ -255,11 +272,16 @@ public sealed class SceneGamebryoSquadCertificateTests
             Assert.Equal(0d, maximumDeviation);
             Assert.InRange(maximumTerm, 0, 1e-15);
         }
-        else Assert.True(exceededWithoutTerm, "a zero term was never exceeded, so the check cannot discriminate");
+        else
+        {
+            Assert.True(exceededWithoutTerm, "a zero term was never exceeded, so the check cannot discriminate");
+        }
 
         if (termCarriesTheTotal)
+        {
             Assert.True(carried,
                 "no leaf's played deviation exceeded its total less the estimate term, so the played check cannot show that the traversal adds the term");
+        }
     }
 
     /// <summary>
@@ -373,7 +395,9 @@ public sealed class SceneGamebryoSquadCertificateTests
             double[] pcValue = [sampled.X, sampled.Y, sampled.Z, sampled.W];
             foreach (var endpointError in new[] { -Estimate, 0, Estimate })
             foreach (var controlError in new[] { -Estimate, 0, Estimate })
+            {
                 proxy = Math.Max(proxy, Rotation(X360(values, 0, time, endpointError, controlError), pcValue));
+            }
         }
 
         Assert.True(proxy > Math.PI / 180,
@@ -403,7 +427,9 @@ public sealed class SceneGamebryoSquadCertificateTests
         foreach (var endpoints in InterpolateCandidates(first, second, u, center))
         foreach (var controls in InterpolateCandidates(outgoing, incoming, u, center))
         foreach (var result in InterpolateCandidates(endpoints, controls, weight, center))
+        {
             yield return result;
+        }
     }
 
     /// <summary>
@@ -420,16 +446,24 @@ public sealed class SceneGamebryoSquadCertificateTests
     {
         var dot = first[3] * second[3] + first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
         var attenuation = 1 - DotWeight * dot;
-        var correction = CorrectionScale * (attenuation * attenuation);
+        var correction = CorrectionScale * attenuation * attenuation;
         foreach (var warp in WarpCandidates(amount, correction))
         {
             var value = new double[4];
-            for (var c = 0; c < 4; c++) value[c] = first[c] + warp * (second[c] - first[c]);
+            for (var c = 0; c < 4; c++)
+            {
+                value[c] = first[c] + warp * (second[c] - first[c]);
+            }
+
             var squared = value[0] * value[0] + value[1] * value[1] + value[2] * value[2] + value[3] * value[3];
             foreach (var factor in center ? new[] { 1 / Math.Sqrt(squared) } : FactorCandidates(squared))
             {
                 var result = new double[4];
-                for (var c = 0; c < 4; c++) result[c] = value[c] * factor;
+                for (var c = 0; c < 4; c++)
+                {
+                    result[c] = value[c] * factor;
+                }
+
                 yield return result;
             }
         }
@@ -441,8 +475,15 @@ public sealed class SceneGamebryoSquadCertificateTests
     /// <returns>One or both warped fractions.</returns>
     private static IEnumerable<double> WarpCandidates(double amount, double correction)
     {
-        if (amount <= 0.5 + BranchMargin) yield return CounterWarp(amount, correction);
-        if (amount > 0.5 - BranchMargin) yield return 1 - CounterWarp(1 - amount, correction);
+        if (amount <= 0.5 + BranchMargin)
+        {
+            yield return CounterWarp(amount, correction);
+        }
+
+        if (amount > 0.5 - BranchMargin)
+        {
+            yield return 1 - CounterWarp(1 - amount, correction);
+        }
     }
 
     /// <summary>Yields the Blow factor after zero, one or two refinements, over every count the thresholds could select.</summary>
@@ -451,11 +492,27 @@ public sealed class SceneGamebryoSquadCertificateTests
     private static IEnumerable<double> FactorCandidates(double squared)
     {
         var initial = Step(squared);
-        if (squared > FirstThreshold - BranchMargin) yield return initial;
-        if (squared > FirstThreshold + BranchMargin) yield break;
+        if (squared > FirstThreshold - BranchMargin)
+        {
+            yield return initial;
+        }
+
+        if (squared > FirstThreshold + BranchMargin)
+        {
+            yield break;
+        }
+
         var refined = initial * Step(initial * initial * squared);
-        if (squared > SecondThreshold - BranchMargin) yield return refined;
-        if (squared > SecondThreshold + BranchMargin) yield break;
+        if (squared > SecondThreshold - BranchMargin)
+        {
+            yield return refined;
+        }
+
+        if (squared > SecondThreshold + BranchMargin)
+        {
+            yield break;
+        }
+
         yield return refined * Step(refined * refined * squared);
     }
 
@@ -483,7 +540,11 @@ public sealed class SceneGamebryoSquadCertificateTests
     private static double Distance(double[] a, double[] b)
     {
         var sum = 0d;
-        for (var c = 0; c < 4; c++) sum += (a[c] - b[c]) * (a[c] - b[c]);
+        for (var c = 0; c < 4; c++)
+        {
+            sum += (a[c] - b[c]) * (a[c] - b[c]);
+        }
+
         return Math.Sqrt(sum);
     }
 
@@ -680,7 +741,10 @@ public sealed class SceneGamebryoSquadCertificateTests
         var values = new float[keys.Length * 12];
         for (var index = 0; index < keys.Length; index++)
         for (var slot = 0; slot < 3; slot++)
+        {
             Write(values, index * 12 + slot * 4, keys[index]);
+        }
+
         return Track(times, values, SceneGamebryoSquadPolicy.Xbox360Estimate);
     }
 
@@ -691,7 +755,11 @@ public sealed class SceneGamebryoSquadCertificateTests
     private static int Segment(SceneTransformTrack track, float start)
     {
         var segment = 0;
-        while (segment + 2 < track.Times.Count && track.Times[segment + 1] <= start) segment++;
+        while (segment + 2 < track.Times.Count && track.Times[segment + 1] <= start)
+        {
+            segment++;
+        }
+
         return segment;
     }
 
@@ -705,9 +773,14 @@ public sealed class SceneGamebryoSquadCertificateTests
     {
         foreach (var endpoint in new[] { -Estimate, 0, Estimate })
         foreach (var control in new[] { -Estimate, 0, Estimate })
+        {
             yield return (endpoint, control);
+        }
+
         for (var index = 0; index < 4; index++)
+        {
             yield return ((random.NextDouble() * 2 - 1) * Estimate, (random.NextDouble() * 2 - 1) * Estimate);
+        }
     }
 
     /// <summary>
@@ -738,12 +811,20 @@ public sealed class SceneGamebryoSquadCertificateTests
     {
         var dot = first[3] * second[3] + first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
         var attenuation = 1 - DotWeight * dot;
-        var correction = CorrectionScale * (attenuation * attenuation);
+        var correction = CorrectionScale * attenuation * attenuation;
         var warp = amount <= 0.5 ? CounterWarp(amount, correction) : 1 - CounterWarp(1 - amount, correction);
         var value = new double[4];
-        for (var c = 0; c < 4; c++) value[c] = first[c] + warp * (second[c] - first[c]);
+        for (var c = 0; c < 4; c++)
+        {
+            value[c] = first[c] + warp * (second[c] - first[c]);
+        }
+
         var length = Math.Sqrt(value[0] * value[0] + value[1] * value[1] + value[2] * value[2] + value[3] * value[3]);
-        for (var c = 0; c < 4; c++) value[c] = value[c] * scale / length;
+        for (var c = 0; c < 4; c++)
+        {
+            value[c] = value[c] * scale / length;
+        }
+
         return value;
     }
 
@@ -760,7 +841,10 @@ public sealed class SceneGamebryoSquadCertificateTests
         var wedge = 0d;
         for (var i = 0; i < 4; i++)
         for (var j = i + 1; j < 4; j++)
+        {
             wedge += (a[i] * b[j] - a[j] * b[i]) * (a[i] * b[j] - a[j] * b[i]);
+        }
+
         return 2 * Math.Atan2(Math.Sqrt(wedge), Math.Abs(dot));
     }
 
@@ -776,16 +860,27 @@ public sealed class SceneGamebryoSquadCertificateTests
         var dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
         if (dot < 0)
         {
-            for (var c = 0; c < 4; c++) b[c] = -b[c];
+            for (var c = 0; c < 4; c++)
+            {
+                b[c] = -b[c];
+            }
+
             dot = -dot;
         }
 
         var angle = Math.Acos(Math.Min(1, dot));
-        if (angle < 1e-12) return a;
+        if (angle < 1e-12)
+        {
+            return a;
+        }
+
         var sine = Math.Sin(angle);
         var result = new double[4];
         for (var c = 0; c < 4; c++)
+        {
             result[c] = (Math.Sin((1 - amount) * angle) * a[c] + Math.Sin(amount * angle) * b[c]) / sine;
+        }
+
         return result;
     }
 

@@ -32,7 +32,11 @@ public sealed class SceneGranny2SseDoublingTests
         SceneGranny2TransformTaylor.ComposeWorld(Frame(Node.Parameter(parameter.Value, 0), Node.Constant(0)),
             SceneGranny2TransformComponents.Rotation, precision, parent, exactInputWorld, token);
 
-        for (var lane = 0; lane < world.Length; lane++) AssertReferenceBits(exactInputWorld[lane], world[lane]);
+        for (var lane = 0; lane < world.Length; lane++)
+        {
+            AssertReferenceBits(exactInputWorld[lane], world[lane]);
+        }
+
         // With q=(0,0,t,0) and an identity parent, M11=1-2t^2, M11'=-4t and M11''=-4.
         Assert.InRange(.5, world[0].Value.Low, world[0].Value.High);
         Assert.InRange(.875, world[0].Value.Low, world[0].Value.High);
@@ -43,12 +47,14 @@ public sealed class SceneGranny2SseDoublingTests
         Assert.InRange(world[0].Error, 2 * inputError, DiagonalErrorCeiling(inputError));
         Assert.True(world[0].Error > exactInputWorld[0].Error);
         foreach (var seconds in new[] { .25f, .375f, .5f })
-            foreach (var displacement in new[] { -(float)inputError, 0, (float)inputError })
-            {
-                var source = new SceneGrannySrt(Vector3.Zero, new Quaternion(0, 0, seconds + displacement, 0), Matrix4x4.Identity);
-                AssertMatrix(world, SceneGranny2TransformMath.ComposeWorld(source, Matrix4x4.Identity,
-                    SceneGranny2TransformComponents.Rotation, precision, token));
-            }
+        foreach (var displacement in new[] { -(float)inputError, 0, (float)inputError })
+        {
+            var source = new SceneGrannySrt(Vector3.Zero, new Quaternion(0, 0, seconds + displacement, 0),
+                Matrix4x4.Identity);
+            AssertMatrix(world, SceneGranny2TransformMath.ComposeWorld(source, Matrix4x4.Identity,
+                SceneGranny2TransformComponents.Rotation, precision, token));
+        }
+
         Assert.Equal(originalFrame, frame);
         Assert.Equal(IdentityParent(), parent);
     }
@@ -62,8 +68,11 @@ public sealed class SceneGranny2SseDoublingTests
     {
         var token = TestContext.Current.CancellationToken;
         var tiny = MathF.ScaleB(1, -74);
-        foreach (var (z, w) in new[] { (.25f, .5f), (-.25f, .5f), (float.Epsilon, 1f), (-float.Epsilon, 1f),
-                     (tiny, tiny), (-tiny, tiny) })
+        foreach (var (z, w) in new[]
+                 {
+                     (.25f, .5f), (-.25f, .5f), (float.Epsilon, 1f), (-float.Epsilon, 1f),
+                     (tiny, tiny), (-tiny, tiny)
+                 })
         {
             var frame = Frame(Node.Constant(z), Node.Constant(w));
             var world = new Node[16];
@@ -77,7 +86,7 @@ public sealed class SceneGranny2SseDoublingTests
 
             AssertMatrix(world, actual);
             Assert.Equal(BitConverter.SingleToInt32Bits(doubled), BitConverter.SingleToInt32Bits(actual.M12));
-            Assert.InRange((double)doubled, world[1].LowInclusive, world[1].HighInclusive);
+            Assert.InRange(doubled, world[1].LowInclusive, world[1].HighInclusive);
             if (Math.Abs(z) < float.Epsilon * 2 || Math.Abs(w) < .5f)
             {
                 Assert.True(float.IsSubnormal(actual.M12));
@@ -86,7 +95,10 @@ public sealed class SceneGranny2SseDoublingTests
         }
     }
 
-    /// <summary>A finite stored product whose doubling overflows remains rejected, and cancellation cannot publish partial output.</summary>
+    /// <summary>
+    ///     A finite stored product whose doubling overflows remains rejected, and cancellation cannot publish partial
+    ///     output.
+    /// </summary>
     [Fact]
     public void OverflowAndCancellationRetainAtomicAdmission()
     {
@@ -122,13 +134,18 @@ public sealed class SceneGranny2SseDoublingTests
         var error = 2 * product;
         // Adding the other doubled square has magnitude .5; subtraction, identity multiplication and two sums have .875.
         error += unit * (.5 + error);
-        for (var operation = 0; operation < 4; operation++) error += unit * (.875 + error);
+        for (var operation = 0; operation < 4; operation++)
+        {
+            error += unit * (.875 + error);
+        }
+
         // Covers outward binary64 arithmetic and zero-product underflow allowances, far below the removed Float32 charge.
         return error + 1e-12;
     }
 
     /// <summary>Creates exact translation and scale inputs with caller-supplied quaternion z and w certificates.</summary>
-    /// <param name="z">The retained third quaternion lane.</param><param name="w">The retained scalar quaternion lane.</param>
+    /// <param name="z">The retained third quaternion lane.</param>
+    /// <param name="w">The retained scalar quaternion lane.</param>
     /// <returns>Sixteen complete native frame lanes without normalization.</returns>
     private static Node[] Frame(Node z, Node w)
     {
@@ -142,25 +159,33 @@ public sealed class SceneGranny2SseDoublingTests
 
     /// <summary>Copies the actual identity-parent input as sixteen exact matrix certificates.</summary>
     /// <returns>A complete affine parent graph.</returns>
-    private static Node[] IdentityParent() => Enumerable.Range(0, 16)
-        .Select(lane => Node.Constant(Matrix4x4.Identity[lane / 4, lane % 4])).ToArray();
+    private static Node[] IdentityParent()
+    {
+        return Enumerable.Range(0, 16)
+            .Select(lane => Node.Constant(Matrix4x4.Identity[lane / 4, lane % 4])).ToArray();
+    }
 
     /// <summary>Checks every stored source matrix value against the retained finite execution enclosure.</summary>
-    /// <param name="certificate">The completed world graph.</param><param name="actual">The actual source world matrix.</param>
+    /// <param name="certificate">The completed world graph.</param>
+    /// <param name="actual">The actual source world matrix.</param>
     private static void AssertMatrix(Node[] certificate, Matrix4x4 actual)
     {
         for (var lane = 0; lane < 16; lane++)
         {
             Assert.True(certificate[lane].IsFinite);
-            Assert.InRange((double)actual[lane / 4, lane % 4], certificate[lane].LowInclusive, certificate[lane].HighInclusive);
+            Assert.InRange(actual[lane / 4, lane % 4], certificate[lane].LowInclusive, certificate[lane].HighInclusive);
         }
     }
 
     /// <summary>Requires the same reference and derivatives regardless of carried input uncertainty.</summary>
-    /// <param name="expected">The ideal graph with exact stored inputs.</param><param name="actual">The graph retaining input error.</param>
+    /// <param name="expected">The ideal graph with exact stored inputs.</param>
+    /// <param name="actual">The graph retaining input error.</param>
     private static void AssertReferenceBits(Node expected, Node actual)
     {
-        foreach (var (before, after) in new[] { (expected.Value, actual.Value), (expected.First, actual.First), (expected.Second, actual.Second) })
+        foreach (var (before, after) in new[]
+                 {
+                     (expected.Value, actual.Value), (expected.First, actual.First), (expected.Second, actual.Second)
+                 })
         {
             Assert.Equal(BitConverter.DoubleToInt64Bits(before.Low), BitConverter.DoubleToInt64Bits(after.Low));
             Assert.Equal(BitConverter.DoubleToInt64Bits(before.High), BitConverter.DoubleToInt64Bits(after.High));

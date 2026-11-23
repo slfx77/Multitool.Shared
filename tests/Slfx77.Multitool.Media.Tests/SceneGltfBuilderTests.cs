@@ -233,7 +233,11 @@ public sealed class SceneGltfBuilderTests
         var fixture = CreateFixture();
         var times = fault == "duplicate-time" ? new[] { 0f, 0f } : new[] { 0f, 1f };
         float[] weights = fault == "incomplete-weight" ? [0, 0, 1] : [0, 0, 1, 0];
-        if (fault == "non-finite-weight") weights[0] = float.NaN;
+        if (fault == "non-finite-weight")
+        {
+            weights[0] = float.NaN;
+        }
+
         var targetCount = fault == "target-count" ? 3 : 2;
         var interpolation = fault == "unknown-interpolation" ? (SceneInterpolation)99 : SceneInterpolation.Linear;
         var track = new SceneMorphTrack(0, targetCount, times, weights, interpolation);
@@ -272,9 +276,20 @@ public sealed class SceneGltfBuilderTests
     {
         var vertices = Vertices();
         if (fault == "non-finite-position")
+        {
             vertices[0] = vertices[0] with { Position = new Vector3(float.PositiveInfinity) };
-        if (fault == "zero-normal") vertices[0] = vertices[0] with { Normal = Vector3.Zero };
-        if (fault == "scaled-normal") vertices[0] = vertices[0] with { Normal = Vector3.UnitZ * 2 };
+        }
+
+        if (fault == "zero-normal")
+        {
+            vertices[0] = vertices[0] with { Normal = Vector3.Zero };
+        }
+
+        if (fault == "scaled-normal")
+        {
+            vertices[0] = vertices[0] with { Normal = Vector3.UnitZ * 2 };
+        }
+
         int[] indices = fault switch
         {
             "bad-index" => [0, 1, 99],

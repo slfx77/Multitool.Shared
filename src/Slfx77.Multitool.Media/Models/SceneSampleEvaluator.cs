@@ -32,6 +32,43 @@ public sealed class SceneSampleEvaluator
     {
     }
 
+    /// <summary>Shares normal preparation while selecting the explicit numerical pose interpretation.</summary>
+    /// <param name="document">The exact retained source document.</param>
+    /// <param name="minimumReciprocalCondition">The unchanged normal condition policy.</param>
+    /// <param name="useSourceCoordinates">Whether only source units and basis remain uninterpreted.</param>
+    /// <param name="retainSourceMaterials">Whether material interpretation alone remains with a separate consumer.</param>
+    /// <param name="cancellationToken">Cancels validation and preparation.</param>
+    /// <param name="retainSourceGeometry">Whether source geometry remains structurally validated auxiliary data.</param>
+    private SceneSampleEvaluator(ModelDocument document, double minimumReciprocalCondition,
+        bool useSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken,
+        bool retainSourceGeometry = false)
+    {
+        _normals = new SceneNormalEvaluator(document, minimumReciprocalCondition, cancellationToken);
+        if (retainSourceGeometry)
+        {
+            _poses = ScenePoseEvaluator.CreateRetainingSourceGeometry(document, useSourceCoordinates,
+                cancellationToken);
+        }
+        else if (useSourceCoordinates)
+        {
+            _poses = ScenePoseEvaluator.CreateInSourceCoordinates(document, retainSourceMaterials, cancellationToken);
+        }
+        else if (retainSourceMaterials)
+        {
+            _poses = ScenePoseEvaluator.CreateRetainingSourceMaterials(document, cancellationToken);
+        }
+        else
+        {
+            _poses = new ScenePoseEvaluator(document, cancellationToken);
+        }
+    }
+
+    /// <summary>Gets the exact retained immutable source document.</summary>
+    public ModelDocument Document => _poses.Document;
+
+    /// <summary>Gets the explicit normal condition policy retained by every sample workspace.</summary>
+    public double MinimumReciprocalCondition => _normals.MinimumReciprocalCondition;
+
     /// <summary>Prepares ordinary positions and normals while retaining structurally valid source materials.</summary>
     /// <param name="document">The immutable source retained by identity, including its material declarations.</param>
     /// <param name="minimumReciprocalCondition">Normal evaluator admission threshold, finite in [0,1).</param>
@@ -47,8 +84,10 @@ public sealed class SceneSampleEvaluator
     /// </remarks>
     public static SceneSampleEvaluator CreateRetainingSourceMaterials(ModelDocument document,
         double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
-        CancellationToken cancellationToken = default) =>
-        new(document, minimumReciprocalCondition, false, true, cancellationToken);
+        CancellationToken cancellationToken = default)
+    {
+        return new SceneSampleEvaluator(document, minimumReciprocalCondition, false, true, cancellationToken);
+    }
 
     /// <summary>Prepares coherent ordinary samples while retaining auxiliary source geometry and source materials.</summary>
     /// <param name="document">The exact immutable source, including ordered attribute, point and face declarations.</param>
@@ -68,8 +107,11 @@ public sealed class SceneSampleEvaluator
     public static SceneSampleEvaluator CreateRetainingSourceGeometry(ModelDocument document,
         bool useSourceCoordinates = false,
         double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
-        CancellationToken cancellationToken = default) =>
-        new(document, minimumReciprocalCondition, useSourceCoordinates, true, cancellationToken, true);
+        CancellationToken cancellationToken = default)
+    {
+        return new SceneSampleEvaluator(document, minimumReciprocalCondition, useSourceCoordinates, true,
+            cancellationToken, true);
+    }
 
     /// <summary>Prepares coherent positions and normals in the exact document's uninterpreted source coordinates.</summary>
     /// <param name="source">The original immutable document retained by identity, including units and basis metadata.</param>
@@ -113,36 +155,9 @@ public sealed class SceneSampleEvaluator
         double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
         CancellationToken cancellationToken = default)
     {
-        return new SceneSampleEvaluator(source, minimumReciprocalCondition, true, retainSourceMaterials, cancellationToken);
+        return new SceneSampleEvaluator(source, minimumReciprocalCondition, true, retainSourceMaterials,
+            cancellationToken);
     }
-
-    /// <summary>Shares normal preparation while selecting the explicit numerical pose interpretation.</summary>
-    /// <param name="document">The exact retained source document.</param>
-    /// <param name="minimumReciprocalCondition">The unchanged normal condition policy.</param>
-    /// <param name="useSourceCoordinates">Whether only source units and basis remain uninterpreted.</param>
-    /// <param name="retainSourceMaterials">Whether material interpretation alone remains with a separate consumer.</param>
-    /// <param name="cancellationToken">Cancels validation and preparation.</param>
-    /// <param name="retainSourceGeometry">Whether source geometry remains structurally validated auxiliary data.</param>
-    private SceneSampleEvaluator(ModelDocument document, double minimumReciprocalCondition,
-        bool useSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken,
-        bool retainSourceGeometry = false)
-    {
-        _normals = new SceneNormalEvaluator(document, minimumReciprocalCondition, cancellationToken);
-        if (retainSourceGeometry)
-            _poses = ScenePoseEvaluator.CreateRetainingSourceGeometry(document, useSourceCoordinates, cancellationToken);
-        else if (useSourceCoordinates)
-            _poses = ScenePoseEvaluator.CreateInSourceCoordinates(document, retainSourceMaterials, cancellationToken);
-        else if (retainSourceMaterials)
-            _poses = ScenePoseEvaluator.CreateRetainingSourceMaterials(document, cancellationToken);
-        else
-            _poses = new ScenePoseEvaluator(document, cancellationToken);
-    }
-
-    /// <summary>Gets the exact retained immutable source document.</summary>
-    public ModelDocument Document => _poses.Document;
-
-    /// <summary>Gets the explicit normal condition policy retained by every sample workspace.</summary>
-    public double MinimumReciprocalCondition => _normals.MinimumReciprocalCondition;
 
     /// <summary>Creates two unpopulated complete sample pairs within the default combined payload budget.</summary>
     /// <param name="sceneIndex">Exact source scene selecting the draw-instance domain.</param>
@@ -239,11 +254,20 @@ public sealed class SceneSampleEvaluator
         double presentationSeconds, CancellationToken cancellationToken = default)
     {
         if ((uint)clipIndex >= (uint)Document.Animations.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(clipIndex));
+        }
+
         if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
+        }
+
         if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        }
+
         Evaluate(workspace, clipIndex, absoluteSeconds, presentationSeconds, cancellationToken);
     }
 
@@ -261,7 +285,10 @@ public sealed class SceneSampleEvaluator
     {
         ArgumentNullException.ThrowIfNull(layers);
         if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        }
+
         Evaluate(workspace, null, 0, presentationSeconds, cancellationToken, layers);
     }
 
@@ -277,15 +304,27 @@ public sealed class SceneSampleEvaluator
     {
         ArgumentNullException.ThrowIfNull(workspace);
         if (!ReferenceEquals(workspace.Owner, this))
+        {
             throw new ArgumentException("Sampling requires the exact workspace evaluator.", nameof(workspace));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var working = workspace.BeginEvaluation();
         try
         {
-            if (layers is not null) _poses.EvaluateLayers(working.Pose, layers, presentationSeconds, cancellationToken);
+            if (layers is not null)
+            {
+                _poses.EvaluateLayers(working.Pose, layers, presentationSeconds, cancellationToken);
+            }
             else if (clipIndex is { } index)
+            {
                 _poses.EvaluateClip(working.Pose, index, seconds, presentationSeconds, cancellationToken);
-            else _poses.EvaluateRest(working.Pose, cancellationToken);
+            }
+            else
+            {
+                _poses.EvaluateRest(working.Pose, cancellationToken);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             _normals.Evaluate(working.Pose, working.Normals, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();

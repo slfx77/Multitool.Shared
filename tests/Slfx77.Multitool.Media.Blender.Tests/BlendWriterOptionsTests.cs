@@ -14,7 +14,11 @@ public sealed class BlendWriterOptionsTests
     private static Dictionary<string, string> Bag(params (string Key, string Value)[] pairs)
     {
         var bag = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (key, value) in pairs) bag[key] = value;
+        foreach (var (key, value) in pairs)
+        {
+            bag[key] = value;
+        }
+
         return bag;
     }
 

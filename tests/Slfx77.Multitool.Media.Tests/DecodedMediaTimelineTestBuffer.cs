@@ -13,6 +13,9 @@ internal sealed class DecodedMediaTimelineTestBuffer<T>(int length, Action relea
     /// <summary>Releases this sample's accounting exactly once.</summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _values, null) is not null) released();
+        if (Interlocked.Exchange(ref _values, null) is not null)
+        {
+            released();
+        }
     }
 }

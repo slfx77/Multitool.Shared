@@ -105,7 +105,8 @@ public sealed class NativeSceneDisplayBlendsTests
             TransmissionFactor = kind == "transmission factor" ? .5f : 0,
             TransmissionTexture = kind == "transmission texture" ? new SceneTextureBinding(0, 0) : null,
             RenderState = kind == "view depth"
-                ? new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(1, 0, 0)) : null
+                ? new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(1, 0, 0))
+                : null
         };
         var document = Document(material);
         Assert.Throws<NotSupportedException>(() => new NativeSceneDisplayBlends(document, 0, [0]));
@@ -185,7 +186,8 @@ public sealed class NativeSceneDisplayBlendsTests
         var error = Assert.Throws<OperationCanceledException>(() => declaration.ValidatePose(pose,
             NativeSceneColorDomain.LinearLightSrgb, null, canceled.Token));
         Assert.Equal(canceled.Token, error.CancellationToken);
-        declaration.ValidatePose(pose, NativeSceneColorDomain.LinearLightSrgb, null, TestContext.Current.CancellationToken);
+        declaration.ValidatePose(pose, NativeSceneColorDomain.LinearLightSrgb, null,
+            TestContext.Current.CancellationToken);
         Assert.Equal(digest, declaration.Digest);
     }
 
@@ -199,7 +201,8 @@ public sealed class NativeSceneDisplayBlendsTests
     public void UnsupportedBackingRefuses(float alpha, bool screenBackground)
     {
         NativeSceneDisplayBlends.ValidateBackground(1, false);
-        Assert.Throws<NotSupportedException>(() => NativeSceneDisplayBlends.ValidateBackground(alpha, screenBackground));
+        Assert.Throws<NotSupportedException>(() =>
+            NativeSceneDisplayBlends.ValidateBackground(alpha, screenBackground));
     }
 
     /// <summary>Invalid mixed-domain capture settings fail through the same admission used before cache lookup.</summary>
@@ -214,7 +217,9 @@ public sealed class NativeSceneDisplayBlendsTests
     {
         var digest = new NativeSceneDisplayBlends(Document(), 0, [0]).Digest;
         var request = Request(digest,
-            domain: kind == "domain" ? NativeSceneColorDomain.DisplaySrgbOpaque : NativeSceneColorDomain.LinearLightSrgb,
+            domain: kind == "domain"
+                ? NativeSceneColorDomain.DisplaySrgbOpaque
+                : NativeSceneColorDomain.LinearLightSrgb,
             ignoreOutputAlpha: kind != "output alpha", backgroundAlpha: kind == "clear alpha" ? 0 : 1,
             screenBackground: kind == "screen background", scheduleDigest: kind == "schedule" ? digest : null);
         Assert.Throws<NotSupportedException>(() => NativeSceneColorPolicy.ValidateCapture(request));
@@ -299,7 +304,9 @@ public sealed class NativeSceneDisplayBlendsTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    [SuppressMessage("Reliability", "CA2000", Justification = "Both acquisition branches transfer the returned input to the await-using owner, which releases it after evaluation.")]
+    [SuppressMessage("Reliability", "CA2000",
+        Justification =
+            "Both acquisition branches transfer the returned input to the await-using owner, which releases it after evaluation.")]
     public async Task InputPreparationRetainsDeclarationWithoutRewritingMaterials(bool acquired)
     {
         var token = TestContext.Current.CancellationToken;
@@ -310,7 +317,8 @@ public sealed class NativeSceneDisplayBlendsTests
             ? await NativeSceneInput.AcquireAsync(document, 0, null, cleanup, null, token, displayBlends: declaration)
             : NativeSceneInput.CreateInSourceCoordinates(document, 0, displayBlends: declaration);
         Assert.Same(declaration, input.DisplayBlends);
-        var evaluator = input.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token);
+        var evaluator =
+            input.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token);
         var sample = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(sample, token);
         declaration.ValidatePose(sample.Pose, input.ColorDomain, input.DrawSchedule, token);
@@ -322,7 +330,9 @@ public sealed class NativeSceneDisplayBlendsTests
 
     /// <summary>Replacing a document cannot reuse its old declaration or retire the still-accepted input's owner.</summary>
     [Fact]
-    [SuppressMessage("Reliability", "CA2000", Justification = "The retry owner transfers to the await-using accepted input; the test verifies its exact-once retirement.")]
+    [SuppressMessage("Reliability", "CA2000",
+        Justification =
+            "The retry owner transfers to the await-using accepted input; the test verifies its exact-once retirement.")]
     public async Task RejectedReplacementPreservesAcceptedInputAndItsOwner()
     {
         var token = TestContext.Current.CancellationToken;
@@ -335,7 +345,8 @@ public sealed class NativeSceneDisplayBlendsTests
         await using var replacement = new NativeSceneInput(Document(), 0) { DisplayBlends = declaration };
         Assert.Throws<ArgumentException>(() => replacement.CreateSampleEvaluator(
             SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token));
-        var evaluator = accepted.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token);
+        var evaluator =
+            accepted.CreateSampleEvaluator(SceneNormalEvaluator.DefaultMinimumReciprocalCondition, true, token);
         var sample = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(sample, token);
         Assert.Same(declaration, accepted.DisplayBlends);
@@ -346,7 +357,10 @@ public sealed class NativeSceneDisplayBlendsTests
         Assert.Equal(["accepted"], releases);
     }
 
-    /// <summary>World input creation invokes the declaration factory for each actual composition and defers native route creation.</summary>
+    /// <summary>
+    ///     World input creation invokes the declaration factory for each actual composition and defers native route
+    ///     creation.
+    /// </summary>
     /// <param name="customRoute">Whether an unrelated application route factory is retained alongside the stock declaration.</param>
     [Theory]
     [InlineData(false)]
@@ -362,12 +376,13 @@ public sealed class NativeSceneDisplayBlendsTests
                 seen.Add(document);
                 return new NativeSceneDisplayBlends(document, document.DefaultSceneIndex, [0]);
             },
-            DrawRouteFactory = customRoute ? _ =>
-            {
-                routeCalls++;
-                throw new InvalidOperationException("CPU input creation must not construct a native route.");
-            }
-            : null
+            DrawRouteFactory = customRoute
+                ? _ =>
+                {
+                    routeCalls++;
+                    throw new InvalidOperationException("CPU input creation must not construct a native route.");
+                }
+                : null
         };
         var first = Document(defaultSceneIndex: 1);
         var second = Document(defaultSceneIndex: 1);
@@ -387,7 +402,10 @@ public sealed class NativeSceneDisplayBlendsTests
         Assert.Equal(0, routeCalls);
     }
 
-    /// <summary>Creates duplicate-named blend materials, an ordinary opaque draw and a no-material draw in two distinct scenes.</summary>
+    /// <summary>
+    ///     Creates duplicate-named blend materials, an ordinary opaque draw and a no-material draw in two distinct
+    ///     scenes.
+    /// </summary>
     /// <param name="firstMaterial">An optional independently unsupported material for constructor admission.</param>
     /// <param name="defaultSceneIndex">The scene selected by world input factories.</param>
     /// <returns>An immutable four-primitive main scene and a one-primitive alternate scene.</returns>
@@ -401,16 +419,24 @@ public sealed class NativeSceneDisplayBlendsTests
         ];
         return new ModelDocument("display-blends", "same source label",
             [new SceneDefinition("same scene label", [0]), new SceneDefinition("same scene label", [1])],
-            [new SceneNode("main", Matrix4x4.Identity, meshIndex: 0),
-                new SceneNode("alternate", Matrix4x4.Identity, meshIndex: 1)],
-            [new SceneMesh("main", [new ScenePrimitive("blend", vertices, [0, 1, 2], 0),
-                new ScenePrimitive("opaque", vertices, [0, 1, 2], 1),
-                new ScenePrimitive("other blend", vertices, [0, 1, 2], 2),
-                new ScenePrimitive("no material", vertices, [0, 1, 2])]),
-                new SceneMesh("alternate", [new ScenePrimitive("same blend", vertices, [0, 1, 2], 0)])],
-            [firstMaterial ?? new SceneMaterial("same label", Vector4.One, alphaMode: SceneAlphaMode.Blend),
+            [
+                new SceneNode("main", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("alternate", Matrix4x4.Identity, meshIndex: 1)
+            ],
+            [
+                new SceneMesh("main", [
+                    new ScenePrimitive("blend", vertices, [0, 1, 2], 0),
+                    new ScenePrimitive("opaque", vertices, [0, 1, 2], 1),
+                    new ScenePrimitive("other blend", vertices, [0, 1, 2], 2),
+                    new ScenePrimitive("no material", vertices, [0, 1, 2])
+                ]),
+                new SceneMesh("alternate", [new ScenePrimitive("same blend", vertices, [0, 1, 2], 0)])
+            ],
+            [
+                firstMaterial ?? new SceneMaterial("same label", Vector4.One, alphaMode: SceneAlphaMode.Blend),
                 new SceneMaterial("ordinary", Vector4.One),
-                new SceneMaterial("same label", new Vector4(1, .5f, .25f, .5f), alphaMode: SceneAlphaMode.Blend)],
+                new SceneMaterial("same label", new Vector4(1, .5f, .25f, .5f), alphaMode: SceneAlphaMode.Blend)
+            ],
             defaultSceneIndex: defaultSceneIndex);
     }
 
@@ -447,6 +473,7 @@ public sealed class NativeSceneDisplayBlendsTests
         {
             appearance = appearance.WithScreenBackground(new ScreenBackgroundTestSource());
         }
+
         return new NativeSceneCaptureRequest(96, 96, appearance)
         {
             DisplayBlendsDigest = digest,

@@ -21,11 +21,22 @@ public static partial class SystemAvailableMemory
     /// <exception cref="PlatformNotSupportedException">This OS has no implemented memory observation.</exception>
     public static SystemMemoryCapacity CaptureCapacity()
     {
-        if (!OperatingSystem.IsWindows()) return new SystemMemoryCapacity(GetAvailablePhysicalMemoryBytes());
+        if (!OperatingSystem.IsWindows())
+        {
+            return new SystemMemoryCapacity(GetAvailablePhysicalMemoryBytes());
+        }
+
         var size = (uint)Marshal.SizeOf<WindowsPerformanceInformation>();
         if (!GetPerformanceInfo(out var information, size))
+        {
             throw new Win32Exception(Marshal.GetLastPInvokeError(), "Could not read current Windows memory capacity.");
-        if (information.Size != size) throw new IOException("Windows returned an incomplete memory-capacity observation.");
+        }
+
+        if (information.Size != size)
+        {
+            throw new IOException("Windows returned an incomplete memory-capacity observation.");
+        }
+
         return FromWindowsCounters(information.PageSize, information.PhysicalTotal, information.PhysicalAvailable,
             information.CommitTotal, information.CommitLimit);
     }
@@ -44,8 +55,11 @@ public static partial class SystemAvailableMemory
     {
         if (pageSize == 0 || pageSize > long.MaxValue || totalPhysicalPages == 0 || commitLimitPages == 0 ||
             availablePhysicalPages > totalPhysicalPages || committedPages > commitLimitPages ||
-            totalPhysicalPages > (ulong)long.MaxValue / pageSize || commitLimitPages > (ulong)long.MaxValue / pageSize)
+            totalPhysicalPages > long.MaxValue / pageSize || commitLimitPages > long.MaxValue / pageSize)
+        {
             throw new IOException("Windows returned invalid or overflowing system memory counters.");
+        }
+
         return new SystemMemoryCapacity((long)(availablePhysicalPages * pageSize),
             (long)(committedPages * pageSize), (long)(commitLimitPages * pageSize));
     }
@@ -61,10 +75,16 @@ public static partial class SystemAvailableMemory
         {
             var status = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
             if (!GlobalMemoryStatusEx(ref status))
+            {
                 throw new Win32Exception(Marshal.GetLastPInvokeError(), "Could not read available physical memory.");
+            }
+
             if (status.TotalPhysical == 0 || status.AvailablePhysical > status.TotalPhysical ||
                 status.AvailablePhysical > long.MaxValue)
+            {
                 throw new IOException("Windows returned invalid physical-memory counters.");
+            }
+
             return (long)status.AvailablePhysical;
         }
 
@@ -74,7 +94,11 @@ public static partial class SystemAvailableMemory
             return ReadLinuxMemAvailable(reader);
         }
 
-        if (OperatingSystem.IsMacOS()) return ReadMacAvailableBytes();
+        if (OperatingSystem.IsMacOS())
+        {
+            return ReadMacAvailableBytes();
+        }
+
         throw new PlatformNotSupportedException("Available physical memory is supported on Windows, Linux and macOS.");
     }
 
@@ -88,13 +112,29 @@ public static partial class SystemAvailableMemory
         for (var count = 0; count < 256; count++)
         {
             var line = reader.ReadLine();
-            if (line is null) break;
-            if (!line.StartsWith("MemAvailable:", StringComparison.Ordinal)) continue;
+            if (line is null)
+            {
+                break;
+            }
+
+            if (!line.StartsWith("MemAvailable:", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             var value = line.AsSpan("MemAvailable:".Length).Trim();
-            if (!value.EndsWith("kB", StringComparison.Ordinal)) break;
+            if (!value.EndsWith("kB", StringComparison.Ordinal))
+            {
+                break;
+            }
+
             value = value[..^2].TrimEnd();
             if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var kibibytes) ||
-                kibibytes < 0 || kibibytes > long.MaxValue / 1024) break;
+                kibibytes < 0 || kibibytes > long.MaxValue / 1024)
+            {
+                break;
+            }
+
             return kibibytes * 1024;
         }
 
@@ -106,19 +146,33 @@ public static partial class SystemAvailableMemory
     private static long ReadMacAvailableBytes()
     {
         var task = TaskSelfTrap();
-        if (task == 0) throw new IOException("macOS did not provide a task port for the memory query.");
+        if (task == 0)
+        {
+            throw new IOException("macOS did not provide a task port for the memory query.");
+        }
+
         try
         {
             var host = MachHostSelf();
-            if (host == 0) throw new IOException("macOS did not provide a host memory-query port.");
+            if (host == 0)
+            {
+                throw new IOException("macOS did not provide a host memory-query port.");
+            }
+
             try
             {
                 var count = (uint)Marshal.SizeOf<MacVmStatistics>() / sizeof(uint);
                 var status = HostStatistics(host, 2 /* HOST_VM_INFO */, out var statistics, ref count);
                 if (status != 0 || count < 4)
+                {
                     throw new IOException($"macOS host_statistics failed to read physical memory (status {status}).");
+                }
+
                 if (HostPageSize(host, out var pageSize) != 0 || pageSize == 0 || pageSize > long.MaxValue)
+                {
                     throw new IOException("macOS did not provide a valid kernel page size.");
+                }
+
                 return checked(((long)statistics.FreeCount + statistics.InactiveCount) * (long)pageSize);
             }
             finally

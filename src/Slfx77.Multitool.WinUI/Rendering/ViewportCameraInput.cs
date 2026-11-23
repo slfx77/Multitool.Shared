@@ -196,11 +196,18 @@ public sealed class ViewportCameraInput : IDisposable
         }
     }
 
+    /// <summary>Gets whether a binding exists, the input is alive and its source is not canceled.</summary>
+    private bool IsCurrent => !_disposed && _bound && !_sourceCancellation.IsCancellationRequested;
+
     /// <summary>Detaches every handler, stops the timer and releases any pointer capture; idempotent.</summary>
     /// <exception cref="InvalidOperationException">The caller is not on the surface's UI thread.</exception>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         VerifyAccess();
         Unbind(false);
         _disposed = true;
@@ -275,7 +282,11 @@ public sealed class ViewportCameraInput : IDisposable
         _sourceCancellation = sourceCancellation;
         _bound = true;
         _failure = null;
-        if (mode == CameraMotionMode.Walk) Seat();
+        if (mode == CameraMotionMode.Walk)
+        {
+            Seat();
+        }
+
         RefreshTimer();
         QueueStateChanged();
     }
@@ -324,7 +335,11 @@ public sealed class ViewportCameraInput : IDisposable
         _motion = CameraMotion.ChangeMode(CameraMotion.ChangeMode(_motion, CameraMotionMode.Orbit), mode, _collision);
         ClearPending();
         _state = camera;
-        if (mode == CameraMotionMode.Walk) Seat();
+        if (mode == CameraMotionMode.Walk)
+        {
+            Seat();
+        }
+
         QueueStateChanged();
     }
 
@@ -346,24 +361,45 @@ public sealed class ViewportCameraInput : IDisposable
     public CameraNavigationState? AdvanceFrame(double seconds)
     {
         VerifyAccess();
-        if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
-        if (!Options.FrameDriven) throw new InvalidOperationException("A timer-driven camera input advances itself.");
+        if (!double.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
+        if (!Options.FrameDriven)
+        {
+            throw new InvalidOperationException("A timer-driven camera input advances itself.");
+        }
+
         _frameRequested = false;
-        if (!Admit()) return null;
+        if (!Admit())
+        {
+            return null;
+        }
+
         var elapsed = _filter.Push((float)Math.Min(seconds, float.MaxValue));
-        if (elapsed > 0) ApplyInput(elapsed);
+        if (elapsed > 0)
+        {
+            ApplyInput(elapsed);
+        }
+
         return IsCurrent ? _state : null;
     }
-
-    /// <summary>Gets whether a binding exists, the input is alive and its source is not canceled.</summary>
-    private bool IsCurrent => !_disposed && _bound && !_sourceCancellation.IsCancellationRequested;
 
     /// <summary>Admits input for the current binding, clearing it once its source is canceled.</summary>
     /// <returns>Whether the event may change the camera.</returns>
     private bool Admit()
     {
-        if (_disposed || !_bound) return false;
-        if (!_sourceCancellation.IsCancellationRequested) return true;
+        if (_disposed || !_bound)
+        {
+            return false;
+        }
+
+        if (!_sourceCancellation.IsCancellationRequested)
+        {
+            return true;
+        }
+
         Unbind(true);
         QueueStateChanged();
         return false;
@@ -374,8 +410,16 @@ public sealed class ViewportCameraInput : IDisposable
     /// <exception cref="OperationCanceledException">The bound source was canceled.</exception>
     private void RequireCurrent()
     {
-        if (!_bound) throw new InvalidOperationException("No camera is bound to this input.");
-        if (!_sourceCancellation.IsCancellationRequested) return;
+        if (!_bound)
+        {
+            throw new InvalidOperationException("No camera is bound to this input.");
+        }
+
+        if (!_sourceCancellation.IsCancellationRequested)
+        {
+            return;
+        }
+
         var token = _sourceCancellation;
         Unbind(false);
         QueueStateChanged();
@@ -388,9 +432,17 @@ public sealed class ViewportCameraInput : IDisposable
     private void SetModeCore(CameraMotionMode mode)
     {
         var motion = CameraMotion.ChangeMode(_motion!, mode, _collision);
-        if (ReferenceEquals(motion, _motion)) return;
+        if (ReferenceEquals(motion, _motion))
+        {
+            return;
+        }
+
         _motion = motion;
-        if (mode == CameraMotionMode.Walk) Seat();
+        if (mode == CameraMotionMode.Walk)
+        {
+            Seat();
+        }
+
         RefreshTimer();
         QueueStateChanged();
     }
@@ -465,13 +517,23 @@ public sealed class ViewportCameraInput : IDisposable
         ClearPending();
         try
         {
-            if (hasPan) camera = Pan(camera, panX, panY);
+            if (hasPan)
+            {
+                camera = Pan(camera, panX, panY);
+            }
+
             if (motion.Mode == CameraMotionMode.Orbit)
             {
-                if (hasLook) camera = Orbit(camera, motion.Options.WorldUp, lookX, lookY);
+                if (hasLook)
+                {
+                    camera = Orbit(camera, motion.Options.WorldUp, lookX, lookY);
+                }
+
                 if (wheel != 0)
+                {
                     camera = CameraNavigation.Dolly(camera,
                         ViewportCameraInputPolicy.DollyFactor(Options.WheelFactorPerDetent, wheel));
+                }
             }
             else if (motion.Mode == CameraMotionMode.Walk || _heldKeys.Count > 0 || hasLook || wheel != 0)
             {
@@ -525,7 +587,10 @@ public sealed class ViewportCameraInput : IDisposable
     private Vector2 LookRadians(double dx, double dy)
     {
         if (Options.LookRadiansPerPixel is { } perPixel)
+        {
             return ViewportCameraInputPolicy.LookPerPixel(dx, dy, perPixel);
+        }
+
         var height = _surface.ActualHeight;
         return HasExtent(height)
             ? ViewportCameraInputPolicy.LookPerHeight(dx, dy, Options.OrbitRadiansPerHeight, height)
@@ -541,7 +606,11 @@ public sealed class ViewportCameraInput : IDisposable
     {
         var width = _surface.ActualWidth;
         var height = _surface.ActualHeight;
-        if (!HasExtent(width) || !HasExtent(height)) return camera;
+        if (!HasExtent(width) || !HasExtent(height))
+        {
+            return camera;
+        }
+
         return CameraNavigation.Pan(camera, new Vector2((float)dx, (float)dy), (float)width, (float)height);
     }
 
@@ -560,7 +629,11 @@ public sealed class ViewportCameraInput : IDisposable
     private CameraNavigationState Orbit(CameraNavigationState camera, Vector3 up, double dx, double dy)
     {
         var height = _surface.ActualHeight;
-        if (!HasExtent(height)) return camera;
+        if (!HasExtent(height))
+        {
+            return camera;
+        }
+
         var yaw = -Options.OrbitRadiansPerHeight * dx / height;
         var yawRotation = Quaternion.CreateFromAxisAngle(up, (float)yaw);
         var yawed = IsPole(camera, up)
@@ -610,7 +683,10 @@ public sealed class ViewportCameraInput : IDisposable
                       BitConverter.SingleToInt32Bits(previous.WalkSpeed);
         _state = camera;
         _motion = motion;
-        if (changed) QueueStateChanged();
+        if (changed)
+        {
+            QueueStateChanged();
+        }
     }
 
     /// <summary>Drops held keys whose physical key is up, for releases that happened outside the surface.</summary>
@@ -623,14 +699,24 @@ public sealed class ViewportCameraInput : IDisposable
     /// <summary>Asks for the next frame (frame-driven) or applies pointer and wheel input now (timer-driven).</summary>
     private void RequestApply()
     {
-        if (Options.FrameDriven) RequestFrame();
-        else ApplyInput(0);
+        if (Options.FrameDriven)
+        {
+            RequestFrame();
+        }
+        else
+        {
+            ApplyInput(0);
+        }
     }
 
     /// <summary>Raises <see cref="FrameRequested" /> once until the next frame runs.</summary>
     private void RequestFrame()
     {
-        if (!Options.FrameDriven || _frameRequested) return;
+        if (!Options.FrameDriven || _frameRequested)
+        {
+            return;
+        }
+
         _frameRequested = true;
         Raise(FrameRequested);
     }
@@ -640,11 +726,19 @@ public sealed class ViewportCameraInput : IDisposable
     /// </summary>
     private void RefreshTimer()
     {
-        if (_timer is null) return;
+        if (_timer is null)
+        {
+            return;
+        }
+
         var needed = IsCurrent && _surface.FocusState != FocusState.Unfocused &&
                      (_motion!.Mode == CameraMotionMode.Walk ||
                       (_motion.Mode == CameraMotionMode.Fly && _heldKeys.Count > 0));
-        if (needed == _timer.IsRunning) return;
+        if (needed == _timer.IsRunning)
+        {
+            return;
+        }
+
         if (!needed)
         {
             _timer.Stop();
@@ -681,7 +775,11 @@ public sealed class ViewportCameraInput : IDisposable
     private void OnPointerPressed(object sender, PointerRoutedEventArgs args)
     {
         // A back press is not captured, so its release can happen elsewhere; a new press replaces it.
-        if (_gestureCaptured || !Admit()) return;
+        if (_gestureCaptured || !Admit())
+        {
+            return;
+        }
+
         EndGesture(false);
         var point = args.GetCurrentPoint(_surface);
         var properties = point.Properties;
@@ -693,7 +791,11 @@ public sealed class ViewportCameraInput : IDisposable
             (args.KeyModifiers & (VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift)) != 0);
         var binding = ViewportCameraInputPolicy.Swap(ViewportCameraInputPolicy.BindingFor(mask,
             Options.LeftButton, Options.RightButton, Options.MiddleButton), swap);
-        if (binding == ViewportPointerBinding.None) return;
+        if (binding == ViewportPointerBinding.None)
+        {
+            return;
+        }
+
         _gesture = binding;
         _gesturePointer = args.Pointer;
         _gesturePress = point.Position;
@@ -701,9 +803,16 @@ public sealed class ViewportCameraInput : IDisposable
         _gestureDragged = binding == ViewportPointerBinding.Pan;
         args.Handled = true;
         _surface.Focus(FocusState.Pointer);
-        if (binding == ViewportPointerBinding.Back || _gesturePointer is null) return;
+        if (binding == ViewportPointerBinding.Back || _gesturePointer is null)
+        {
+            return;
+        }
+
         _gestureCaptured = _surface.CapturePointer(args.Pointer);
-        if (!_gestureCaptured) EndGesture(false);
+        if (!_gestureCaptured)
+        {
+            EndGesture(false);
+        }
     }
 
     /// <summary>Classifies the drag and accumulates look or pan displacement for the next advance.</summary>
@@ -711,13 +820,29 @@ public sealed class ViewportCameraInput : IDisposable
     /// <param name="args">The move.</param>
     private void OnPointerMoved(object sender, PointerRoutedEventArgs args)
     {
-        if (_gesturePointer is not { } pointer || args.Pointer.PointerId != pointer.PointerId) return;
+        if (_gesturePointer is not { } pointer || args.Pointer.PointerId != pointer.PointerId)
+        {
+            return;
+        }
+
         args.Handled = true;
-        if (!Admit()) return;
+        if (!Admit())
+        {
+            return;
+        }
+
         var position = args.GetCurrentPoint(_surface).Position;
-        if (!double.IsFinite(position.X) || !double.IsFinite(position.Y)) return;
+        if (!double.IsFinite(position.X) || !double.IsFinite(position.Y))
+        {
+            return;
+        }
+
         if (!_gestureDragged && ViewportCameraInputPolicy.ExceedsDragThreshold(position.X - _gesturePress.X,
-                position.Y - _gesturePress.Y, Options.DragThreshold)) _gestureDragged = true;
+                position.Y - _gesturePress.Y, Options.DragThreshold))
+        {
+            _gestureDragged = true;
+        }
+
         if (_gesture == ViewportPointerBinding.Look && (_gestureDragged || Options.ApplyLookBeforeDrag))
         {
             _lookX += position.X - _gestureLast.X;
@@ -746,7 +871,11 @@ public sealed class ViewportCameraInput : IDisposable
     /// <param name="args">The release.</param>
     private void OnPointerReleased(object sender, PointerRoutedEventArgs args)
     {
-        if (_gesturePointer is not { } pointer || args.Pointer.PointerId != pointer.PointerId) return;
+        if (_gesturePointer is not { } pointer || args.Pointer.PointerId != pointer.PointerId)
+        {
+            return;
+        }
+
         args.Handled = true;
         var gesture = _gesture;
         var position = args.GetCurrentPoint(_surface).Position;
@@ -755,12 +884,20 @@ public sealed class ViewportCameraInput : IDisposable
         var width = _surface.ActualWidth;
         var height = _surface.ActualHeight;
         EndGesture(false);
-        if (dragged || !ViewportCameraInputPolicy.IsInside(position.X, position.Y, width, height) || !Admit()) return;
+        if (dragged || !ViewportCameraInputPolicy.IsInside(position.X, position.Y, width, height) || !Admit())
+        {
+            return;
+        }
+
         if (gesture == ViewportPointerBinding.Look)
+        {
             Raise(Click, new ViewportClickEventArgs(position, new Size(width, height), _state!, _motion!.Mode,
                 args.KeyModifiers));
+        }
         else if (gesture == ViewportPointerBinding.Back)
+        {
             Raise(KeyCommand, new ViewportKeyCommandEventArgs(ViewportKeyCommand.SelectPrevious, null, null));
+        }
     }
 
     /// <summary>Ends the gesture without a click when the pointer is canceled or its capture is lost.</summary>
@@ -768,7 +905,11 @@ public sealed class ViewportCameraInput : IDisposable
     /// <param name="args">The cancellation or capture loss.</param>
     private void OnPointerLost(object sender, PointerRoutedEventArgs args)
     {
-        if (_gesturePointer?.PointerId != args.Pointer.PointerId) return;
+        if (_gesturePointer?.PointerId != args.Pointer.PointerId)
+        {
+            return;
+        }
+
         // The capture is already gone; releasing it again from inside this callback is never needed.
         _gestureCaptured = false;
         EndGesture(false);
@@ -779,9 +920,17 @@ public sealed class ViewportCameraInput : IDisposable
     /// <param name="args">The wheel event.</param>
     private void OnPointerWheelChanged(object sender, PointerRoutedEventArgs args)
     {
-        if (!Admit()) return;
+        if (!Admit())
+        {
+            return;
+        }
+
         var properties = args.GetCurrentPoint(_surface).Properties;
-        if (properties.IsHorizontalMouseWheel || properties.MouseWheelDelta == 0) return;
+        if (properties.IsHorizontalMouseWheel || properties.MouseWheelDelta == 0)
+        {
+            return;
+        }
+
         _wheel = (int)Math.Clamp((long)_wheel + properties.MouseWheelDelta, int.MinValue, int.MaxValue);
         args.Handled = true;
         RequestApply();
@@ -792,7 +941,11 @@ public sealed class ViewportCameraInput : IDisposable
     /// <param name="args">The key press, including keyboard repeats.</param>
     private void OnKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (!Admit()) return;
+        if (!Admit())
+        {
+            return;
+        }
+
         var key = args.Key;
         var code = (int)key;
         var mode = _motion!.Mode;
@@ -803,20 +956,30 @@ public sealed class ViewportCameraInput : IDisposable
         {
             args.Handled = true;
             if (!ViewportCameraInputPolicy.IsLatched(command) || _latchedKeys.Add(key))
+            {
                 Execute(command, key, command == ViewportKeyCommand.Custom ? identifier : null);
+            }
+
             return;
         }
 
         if (ViewportCameraInputPolicy.IsMovementKey(code) && mode != CameraMotionMode.Orbit)
         {
             args.Handled = true;
-            if (!_heldKeys.Add(key)) return;
+            if (!_heldKeys.Add(key))
+            {
+                return;
+            }
+
             RefreshTimer();
             RequestFrame();
             return;
         }
 
-        if (Options.HandleAllKeys) args.Handled = true;
+        if (Options.HandleAllKeys)
+        {
+            args.Handled = true;
+        }
     }
 
     /// <summary>Releases a held key or a command latch.</summary>
@@ -826,8 +989,15 @@ public sealed class ViewportCameraInput : IDisposable
     {
         var latched = _latchedKeys.Remove(args.Key);
         var held = _heldKeys.Remove(args.Key);
-        if (latched || held || (Options.HandleAllKeys && IsCurrent)) args.Handled = true;
-        if (held) RefreshTimer();
+        if (latched || held || (Options.HandleAllKeys && IsCurrent))
+        {
+            args.Handled = true;
+        }
+
+        if (held)
+        {
+            RefreshTimer();
+        }
     }
 
     /// <summary>Carries out the fly and walk toggle and reports every command.</summary>
@@ -836,7 +1006,11 @@ public sealed class ViewportCameraInput : IDisposable
     /// <param name="identifier">The host identifier of a custom command.</param>
     private void Execute(ViewportKeyCommand command, VirtualKey key, string? identifier)
     {
-        if (command == ViewportKeyCommand.ToggleWalk) ToggleWalk();
+        if (command == ViewportKeyCommand.ToggleWalk)
+        {
+            ToggleWalk();
+        }
+
         Raise(KeyCommand, new ViewportKeyCommandEventArgs(command, key, identifier));
     }
 
@@ -897,7 +1071,11 @@ public sealed class ViewportCameraInput : IDisposable
         _gesturePointer = null;
         _gestureCaptured = false;
         _gestureDragged = false;
-        if (!captured || pointer is null) return;
+        if (!captured || pointer is null)
+        {
+            return;
+        }
+
         if (!deferRelease)
         {
             ReleaseCapture(pointer);
@@ -905,14 +1083,20 @@ public sealed class ViewportCameraInput : IDisposable
         }
 
         if (!_surface.DispatcherQueue.TryEnqueue(() => ReleaseCapture(pointer)))
+        {
             RecordFailure(new InvalidOperationException("The UI dispatcher declined a deferred pointer release."));
+        }
     }
 
     /// <summary>Releases one pointer's capture unless a newer gesture took the same pointer.</summary>
     /// <param name="pointer">The pointer an ended gesture captured.</param>
     private void ReleaseCapture(Pointer pointer)
     {
-        if (_gesturePointer?.PointerId == pointer.PointerId) return;
+        if (_gesturePointer?.PointerId == pointer.PointerId)
+        {
+            return;
+        }
+
         try
         {
             _surface.ReleasePointerCapture(pointer);
@@ -934,16 +1118,26 @@ public sealed class ViewportCameraInput : IDisposable
     /// <summary>Queues one <see cref="StateChanged" /> notification for a later dispatcher turn.</summary>
     private void QueueStateChanged()
     {
-        if (_notificationQueued || _disposed) return;
+        if (_notificationQueued || _disposed)
+        {
+            return;
+        }
+
         _notificationQueued = true;
-        if (!_surface.DispatcherQueue.TryEnqueue(RaiseStateChanged)) _notificationQueued = false;
+        if (!_surface.DispatcherQueue.TryEnqueue(RaiseStateChanged))
+        {
+            _notificationQueued = false;
+        }
     }
 
     /// <summary>Delivers a queued <see cref="StateChanged" /> notification.</summary>
     private void RaiseStateChanged()
     {
         _notificationQueued = false;
-        if (!_disposed) Raise(StateChanged);
+        if (!_disposed)
+        {
+            Raise(StateChanged);
+        }
     }
 
     /// <summary>Invokes every subscriber, recording rather than propagating a subscriber's failure.</summary>
@@ -1014,6 +1208,8 @@ public sealed class ViewportCameraInput : IDisposable
     private void VerifyAccess()
     {
         if (!_surface.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Camera input requires the surface's UI thread.");
+        }
     }
 }

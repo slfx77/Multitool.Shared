@@ -28,7 +28,8 @@ public sealed class SceneNativeMatrixTimingTests
     {
         var curve = new SceneMatrixCurve(Track([-2, 0, 0, 2], [10, 20, 30, 50], policy),
             TestContext.Current.CancellationToken);
-        Assert.Equal(new Vector3(expected, 0, 0), Vector3.Transform(Vector3.Zero, curve.Sample(time, TestContext.Current.CancellationToken)));
+        Assert.Equal(new Vector3(expected, 0, 0),
+            Vector3.Transform(Vector3.Zero, curve.Sample(time, TestContext.Current.CancellationToken)));
     }
 
     /// <summary>An equal final interval uses zero interpolation amount, preserving the earlier final-pair matrix.</summary>

@@ -116,7 +116,9 @@ public sealed class NativeSceneCameraCleanupTests
             var action = NativeSceneCameraCleanup.Decide(cleaning, installing, acquiring,
                 releasing, depth, requested, captured);
             if (depth != 0 && requested && captured)
+            {
                 Assert.NotEqual(NativeSceneCameraCleanupAction.Release, action);
+            }
         }
 
         Assert.Equal(2 * 3 * 2 * 2 * 3 * 2 * 2, considered);

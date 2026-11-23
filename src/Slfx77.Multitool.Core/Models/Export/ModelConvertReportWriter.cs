@@ -26,7 +26,11 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(plan);
-        if (!output.CanWrite) throw new ArgumentException("The report stream must be writable.", nameof(output));
+        if (!output.CanWrite)
+        {
+            throw new ArgumentException("The report stream must be writable.", nameof(output));
+        }
+
         _json = new Utf8JsonWriter(output);
         try
         {
@@ -54,10 +58,22 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     /// <returns>Completion of the writer's remaining buffered output.</returns>
     public async ValueTask DisposeAsync()
     {
-        if (_disposed) return;
-        if (_writing) throw new InvalidOperationException("A report write must finish before disposal.");
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (_writing)
+        {
+            throw new InvalidOperationException("A report write must finish before disposal.");
+        }
+
         _disposed = true;
-        if (_faulted) _json.Reset(Stream.Null);
+        if (_faulted)
+        {
+            _json.Reset(Stream.Null);
+        }
+
         await _json.DisposeAsync().ConfigureAwait(false);
     }
 
@@ -124,7 +140,10 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
             _json.WriteStartObject("totals");
             _json.WriteNumber("items", _itemsWritten);
             foreach (var outcome in Enum.GetValues<ModelItemOutcome>())
+            {
                 _json.WriteNumber(outcome.ToString(), _totals[(int)outcome]);
+            }
+
             _json.WriteEndObject();
             _json.WriteNumber("exitCode", result.ExitCode);
             _json.WriteBoolean("canceled", result.Canceled);
@@ -151,7 +170,10 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_completed || _faulted || _writing)
+        {
             throw new InvalidOperationException("The report is complete, faulted, or already writing.");
+        }
+
         _writing = true;
     }
 
@@ -165,12 +187,19 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         _json.WriteStartObject("layers");
         _json.WriteString("mode", options.Layers.Mode.ToString());
         _json.WriteStartArray("ids");
-        foreach (var id in options.Layers.Ids) _json.WriteStringValue(id);
+        foreach (var id in options.Layers.Ids)
+        {
+            _json.WriteStringValue(id);
+        }
+
         _json.WriteEndArray();
         _json.WriteEndObject();
         _json.WriteStartObject("writerOptions");
         foreach (var option in options.WriterOptions.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
             _json.WriteString(option.Key, option.Value);
+        }
+
         _json.WriteEndObject();
         _json.WriteEndObject();
     }
@@ -186,7 +215,10 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
             _json.WriteString("message", issue.Message);
             WriteNullableNumber("itemIndex", issue.ItemIndex);
             _json.WriteEndObject();
-            if (_json.BytesPending >= FlushThresholdBytes) _json.Flush();
+            if (_json.BytesPending >= FlushThresholdBytes)
+            {
+                _json.Flush();
+            }
         }
 
         _json.WriteEndArray();
@@ -270,9 +302,15 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         _json.WriteNumber("pending", counts.Pending);
         _json.WriteStartObject("counts");
         foreach (var outcome in Enum.GetValues<ModelFidelityOutcome>())
+        {
             _json.WriteNumber(outcome.ToString(), counts.Count(outcome));
+        }
+
         _json.WriteEndObject();
-        if (fidelity is null) _json.WriteNull("rows");
+        if (fidelity is null)
+        {
+            _json.WriteNull("rows");
+        }
         else
         {
             _json.WriteStartArray("rows");
@@ -313,8 +351,15 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
         _json.WriteString("domain", bounds.Domain);
         _json.WriteString("unit", bounds.Unit);
         _json.WriteNumber("maximumError", bounds.MaximumError);
-        if (bounds.ObservedError is { } observed) _json.WriteNumber("observedError", observed);
-        else _json.WriteNull("observedError");
+        if (bounds.ObservedError is { } observed)
+        {
+            _json.WriteNumber("observedError", observed);
+        }
+        else
+        {
+            _json.WriteNull("observedError");
+        }
+
         _json.WriteBoolean("isWithinLimit", bounds.IsWithinLimit);
         _json.WriteEndObject();
     }
@@ -396,8 +441,14 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     /// <summary>Preserves missing integer measurements and indices as JSON null.</summary>
     private void WriteNullableNumber(string name, long? value)
     {
-        if (value is { } number) _json.WriteNumber(name, number);
-        else _json.WriteNull(name);
+        if (value is { } number)
+        {
+            _json.WriteNumber(name, number);
+        }
+        else
+        {
+            _json.WriteNull(name);
+        }
     }
 
     /// <summary>Flushes after a bounded row threshold instead of accumulating an entire large feature table.</summary>

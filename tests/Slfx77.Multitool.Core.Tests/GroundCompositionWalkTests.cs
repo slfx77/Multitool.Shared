@@ -45,7 +45,7 @@ public sealed class GroundCompositionWalkTests
         // The wall's face is at x = 8: the body's 0.3 radius and 0.01 retreat stop the eye at 7.69.
         var plateau = new Vector3(6, 7.6f, 0);
         Near(new Vector3(1.69f, 0, 0),
-            composite.ResolveHorizontal(plateau, new Vector3(4, 0, 0), Vector3.UnitY, token), .0001f);
+            composite.ResolveHorizontal(plateau, new Vector3(4, 0, 0), Vector3.UnitY, token));
         Assert.Equal(0, terrain.HorizontalQueries);
     }
 
@@ -174,9 +174,14 @@ public sealed class GroundCompositionWalkTests
             [
                 new SceneMesh("terrain", [terrain]),
                 new SceneMesh("wall",
-                    [Quad(new Vector3(8, 6, -10), new Vector3(8, 20, -10), new Vector3(8, 20, 10), new Vector3(8, 6, 10))]),
+                [
+                    Quad(new Vector3(8, 6, -10), new Vector3(8, 20, -10), new Vector3(8, 20, 10), new Vector3(8, 6, 10))
+                ]),
                 new SceneMesh("ceiling",
-                    [Quad(new Vector3(10, 9, -10), new Vector3(14, 9, -10), new Vector3(14, 9, 10), new Vector3(10, 9, 10))])
+                [
+                    Quad(new Vector3(10, 9, -10), new Vector3(14, 9, -10), new Vector3(14, 9, 10),
+                        new Vector3(10, 9, 10))
+                ])
             ]);
     }
 

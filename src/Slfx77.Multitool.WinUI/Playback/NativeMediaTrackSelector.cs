@@ -82,8 +82,10 @@ public sealed partial class NativeMediaTrackSelector : UserControl
         {
             if (track is null || string.IsNullOrWhiteSpace(track.Id) || !identities.Add(track.Id)
                 || !Enum.IsDefined(track.Kind))
+            {
                 throw new ArgumentException("Tracks require unique nonblank identities and a known media kind.",
                     nameof(tracks));
+            }
         }
 
         ValidateSelection(snapshot, selection.AudioTrackId, DecodedMediaKind.Audio);
@@ -105,7 +107,11 @@ public sealed partial class NativeMediaTrackSelector : UserControl
             _canDisableVideo = canDisableVideo;
             RestoreSelection();
             RefreshText();
-            if (!HasChoices) DismissTransientUi();
+            if (!HasChoices)
+            {
+                DismissTransientUi();
+            }
+
             Visibility = HasChoices ? Visibility.Visible : Visibility.Collapsed;
         }
         finally
@@ -148,8 +154,10 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     private static void ValidateSelection(DecodedMediaTrack[] tracks, string? id, DecodedMediaKind kind)
     {
         if (id is not null && !tracks.Any(track => track.Id == id && track.Kind == kind))
+        {
             throw new ArgumentException("A selected track must be an existing occurrence of its media kind.",
                 nameof(id));
+        }
     }
 
     /// <summary>Replaces choices only when the source descriptions change, retaining unsupported occurrences for inspection.</summary>
@@ -187,8 +195,15 @@ public sealed partial class NativeMediaTrackSelector : UserControl
         foreach (ComboBoxItem item in choices.Items)
         {
             var track = item.Tag as DecodedMediaTrack;
-            if (track is null) item.IsEnabled = canDisable;
-            if (track?.Id == id && !ReferenceEquals(choices.SelectedItem, item)) choices.SelectedItem = item;
+            if (track is null)
+            {
+                item.IsEnabled = canDisable;
+            }
+
+            if (track?.Id == id && !ReferenceEquals(choices.SelectedItem, item))
+            {
+                choices.SelectedItem = item;
+            }
         }
     }
 
@@ -197,7 +212,11 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     /// <param name="args">The native choice notification; programmatic publications are suppressed.</param>
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_updating || sender is not ComboBox choices) return;
+        if (_updating || sender is not ComboBox choices)
+        {
+            return;
+        }
+
         var item = choices.SelectedItem as ComboBoxItem;
         var track = item?.Tag as DecodedMediaTrack;
         var requested = ReferenceEquals(choices, _audio)
@@ -215,7 +234,11 @@ public sealed partial class NativeMediaTrackSelector : UserControl
 
         if (!_canChange || _isBusy || item is null || !item.IsEnabled || track is { IsSupported: false } ||
             requested == _selection
-            || requested is { AudioTrackId: null, VideoTrackId: null }) return;
+            || requested is { AudioTrackId: null, VideoTrackId: null })
+        {
+            return;
+        }
+
         TrackSelectionRequested?.Invoke(this, requested);
     }
 
@@ -258,11 +281,18 @@ public sealed partial class NativeMediaTrackSelector : UserControl
                 ? _strings.GetString("Playback.Tracks.UnknownCodec")
                 : track.Codec;
             if (!string.IsNullOrWhiteSpace(track.Revision))
+            {
                 codec = _strings.Format("Playback.Tracks.CodecRevision", codec, track.Revision);
+            }
+
             var caption = string.Join(" · ",
                 new[] { label, track.Language, codec }.Where(value => !string.IsNullOrWhiteSpace(value)));
             var details = _strings.Format("Playback.Tracks.Identity", caption, track.Id);
-            if (!string.IsNullOrWhiteSpace(track.Platform)) details += Environment.NewLine + track.Platform;
+            if (!string.IsNullOrWhiteSpace(track.Platform))
+            {
+                details += Environment.NewLine + track.Platform;
+            }
+
             if (!track.IsSupported)
             {
                 var reason = string.IsNullOrWhiteSpace(track.UnsupportedReason)

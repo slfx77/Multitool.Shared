@@ -44,7 +44,8 @@ public sealed class MapMarkerHitTestTests
         var objects = Layer("objects", new MapMarkerStyle { HitPriority = 1 }, Marker(1, 1, 0));
         var markers = Layer("markers", new MapMarkerStyle { HitPriority = 2 }, Marker(2, 8, 0));
         Assert.Equal(new ulong[] { 2, 1 },
-            Query(Document(markers, objects), Context(0, 0, 1, "objects", "markers")).Select(static hit => hit.Marker.Id));
+            Query(Document(markers, objects), Context(0, 0, 1, "objects", "markers"))
+                .Select(static hit => hit.Marker.Id));
         var equal = Layer("markers", Marker(2, 8, 0));
         Assert.Equal(new ulong[] { 1, 2 },
             Query(Document(equal, Layer("objects", Marker(1, 1, 0))), Context(0, 0, 1, "objects", "markers"))
@@ -327,11 +328,15 @@ public sealed class MapMarkerHitTestTests
         /// <param name="area">The queried area.</param>
         /// <param name="results">The caller's collection.</param>
         /// <param name="cancellationToken">The query cancellation.</param>
-        void IMapMarkerSource.Query(MapRectangle area, ICollection<MapMarker> results, CancellationToken cancellationToken)
+        void IMapMarkerSource.Query(MapRectangle area, ICollection<MapMarker> results,
+            CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             Areas.Add(area);
-            foreach (var marker in markers) results.Add(marker);
+            foreach (var marker in markers)
+            {
+                results.Add(marker);
+            }
         }
     }
 
@@ -353,11 +358,15 @@ public sealed class MapMarkerHitTestTests
         /// <param name="area">The candidate area.</param>
         /// <param name="results">The caller's collection.</param>
         /// <param name="cancellationToken">Cancels the query before publication.</param>
-        void IMapMarkerSource.Query(MapRectangle area, ICollection<MapMarker> results, CancellationToken cancellationToken)
+        void IMapMarkerSource.Query(MapRectangle area, ICollection<MapMarker> results,
+            CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             Areas.Add(area);
-            if (area.Contains(marker.Position)) results.Add(marker);
+            if (area.Contains(marker.Position))
+            {
+                results.Add(marker);
+            }
         }
     }
 }

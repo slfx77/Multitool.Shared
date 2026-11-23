@@ -55,7 +55,7 @@ public sealed class ModelGltfVertexShadingTests
                 new Vector4(0.1f, 0.333f, 0.9f, 0.4f), new Vector4(0.04f, 0.2f, 0.8f, 0.2f),
                 new Vector4(0.8f, 0.2f, 0.05f, 1)
             ];
-        DecodedImage? texture = identity switch
+        var texture = identity switch
         {
             0 => new DecodedImage(2, 1, new byte[] { 1, 32, 200, 55, 128, 25, 255, 255 }),
             1 => new DecodedImage(1, 1, new byte[] { 0, 0, 0, 127 }),
@@ -274,7 +274,10 @@ public sealed class ModelGltfVertexShadingTests
         var bytes = new byte[colors.Length * 16];
         for (var index = 0; index < colors.Length; index++)
         for (var channel = 0; channel < 4; channel++)
+        {
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 16 + channel * 4), colors[index][channel]);
+        }
+
         return new SceneAttributeStream("same-label", "explicit", domain, SceneAttributeComponentType.Float32,
             4, colors.Length, bytes, colorSpace: space, colorSpaceProvenance: SceneValueProvenance.Authored);
     }

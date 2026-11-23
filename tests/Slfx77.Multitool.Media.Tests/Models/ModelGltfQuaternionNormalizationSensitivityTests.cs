@@ -89,24 +89,32 @@ public sealed class ModelGltfQuaternionNormalizationSensitivityTests
     private static Quaternion NormalizeSource(Quaternion value)
     {
         var length = Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y +
-            (double)value.Z * value.Z + (double)value.W * value.W);
+                               (double)value.Z * value.Z + (double)value.W * value.W);
         return new Quaternion((float)(value.X / length), (float)(value.Y / length),
             (float)(value.Z / length), (float)(value.W / length));
     }
 
     /// <summary>Applies exactly representable independent signed perturbations to the small dyadic fixture components.</summary>
-    /// <param name="value">The stored common quaternion.</param><param name="errors">Four exact dyadic deviations.</param>
-    /// <param name="mask">The sign choice for each deviation.</param><returns>The independent raw sample.</returns>
-    private static Quaternion Perturb(Quaternion value, double[] errors, int mask) => new(
-        value.X + (float)errors[0] * ((mask & 1) == 0 ? -1 : 1),
-        value.Y + (float)errors[1] * ((mask & 2) == 0 ? -1 : 1),
-        value.Z + (float)errors[2] * ((mask & 4) == 0 ? -1 : 1),
-        value.W + (float)errors[3] * ((mask & 8) == 0 ? -1 : 1));
+    /// <param name="value">The stored common quaternion.</param>
+    /// <param name="errors">Four exact dyadic deviations.</param>
+    /// <param name="mask">The sign choice for each deviation.</param>
+    /// <returns>The independent raw sample.</returns>
+    private static Quaternion Perturb(Quaternion value, double[] errors, int mask)
+    {
+        return new Quaternion(
+            value.X + (float)errors[0] * ((mask & 1) == 0 ? -1 : 1),
+            value.Y + (float)errors[1] * ((mask & 2) == 0 ? -1 : 1),
+            value.Z + (float)errors[2] * ((mask & 4) == 0 ? -1 : 1),
+            value.W + (float)errors[3] * ((mask & 8) == 0 ? -1 : 1));
+    }
 
     /// <summary>Preserves each original stored component as an exact real singleton.</summary>
-    /// <param name="value">The stored quaternion.</param><returns>The XYZW singleton intervals.</returns>
-    private static B[] Components(Quaternion value) =>
-        [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+    /// <param name="value">The stored quaternion.</param>
+    /// <returns>The XYZW singleton intervals.</returns>
+    private static B[] Components(Quaternion value)
+    {
+        return [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+    }
 
     /// <summary>Checks actual samples against the pointwise reference, not the wider moving-direction box.</summary>
     /// <param name="actual">The independently evaluated consumer result.</param>
@@ -118,7 +126,7 @@ public sealed class ModelGltfQuaternionNormalizationSensitivityTests
         for (var lane = 0; lane < 4; lane++)
         {
             var allowed = reference[lane] + B.Around(0, errors[lane]);
-            Assert.InRange((double)lanes[lane], allowed.Low, allowed.High);
+            Assert.InRange(lanes[lane], allowed.Low, allowed.High);
         }
     }
 }

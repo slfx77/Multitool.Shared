@@ -17,7 +17,10 @@ public sealed class BrowserViewSettingsTests : IDisposable
     /// <summary>Removes only the unique directory owned by this test instance.</summary>
     public void Dispose()
     {
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
     /// <summary>Reading absent preferences preserves each browser's established default without creating files.</summary>

@@ -41,6 +41,9 @@ internal sealed class Direct3D12Trace(Action<string, JsonObject?>? sink)
     /// <param name="details">Owned event fields, available for the sink to retain.</param>
     internal void WriteVerbose(string name, JsonObject? details = null)
     {
-        if (Verbose) Write(name, details);
+        if (Verbose)
+        {
+            Write(name, details);
+        }
     }
 }

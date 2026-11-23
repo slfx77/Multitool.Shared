@@ -42,9 +42,15 @@ public sealed class ModelExtendedPropertyExportTests
         var json = JsonNode.Parse(graph.GetJsonPreview())!;
         var output = json["materials"]![0]!;
         if (kind == ScenePropertyKind.MaterialEmissiveStrength)
+        {
             Assert.NotNull(output["extensions"]!["KHR_materials_emissive_strength"]);
+        }
+
         if (kind == ScenePropertyKind.MaterialSpecularColor)
+        {
             Assert.NotNull(output["extensions"]!["KHR_materials_specular"]);
+        }
+
         Assert.NotNull(output["emissiveTexture"]);
         Assert.NotNull(output["extensions"]!["KHR_materials_specular"]!["specularColorTexture"]);
         Assert.Equal(Rest.X, output["pbrMetallicRoughness"]!["baseColorFactor"]![0]!.GetValue<float>());
@@ -84,7 +90,10 @@ public sealed class ModelExtendedPropertyExportTests
         var output = JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!;
         var extension = output["extensions"]![strength ? "KHR_materials_emissive_strength" : "KHR_materials_specular"];
         Assert.NotNull(extension);
-        if (strength) Assert.Equal(1, extension["emissiveStrength"]?.GetValue<float>() ?? 1);
+        if (strength)
+        {
+            Assert.Equal(1, extension["emissiveStrength"]?.GetValue<float>() ?? 1);
+        }
         else
         {
             var value = extension["specularColorFactor"]?.AsArray();
@@ -247,7 +256,11 @@ public sealed class ModelExtendedPropertyExportTests
         Assert.Equal(2, transform["scale"]![1]!.GetValue<float>());
         Assert.Equal(.25f, transform["rotation"]!.GetValue<float>());
         Assert.Equal(1, transform["texCoord"]!.GetValue<int>());
-        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [-1 + 2d * time, -2]);
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 })
+        {
+            AssertSample(graph, sampler, time, [-1 + 2d * time, -2]);
+        }
+
         Assert.Equal(rest, source.Materials[0].Layers[0].Binding.Transform);
     }
 
@@ -330,7 +343,11 @@ public sealed class ModelExtendedPropertyExportTests
         Assert.Null(materialPlan.NormalMapPlan.Specular);
         var graph = await Export(source);
         var sampler = Sampler(graph, "/materials/0/normalTexture/extensions/KHR_texture_transform/offset");
-        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [-1 + time, 0]);
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 })
+        {
+            AssertSample(graph, sampler, time, [-1 + time, 0]);
+        }
+
         Assert.Equal(Png, source.Images[0].CopyContent());
         Assert.Equal(SceneNormalGreen.Down, material.NormalGreen!.Green);
     }
@@ -366,7 +383,11 @@ public sealed class ModelExtendedPropertyExportTests
             ? "/materials/0/normalTexture/extensions/KHR_texture_transform/offset"
             : "/materials/0/extensions/KHR_materials_specular/specularTexture/extensions/KHR_texture_transform/offset";
         var sampler = Sampler(graph, path);
-        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [time * .5f, 0]);
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 })
+        {
+            AssertSample(graph, sampler, time, [time * .5f, 0]);
+        }
+
         var output = Assert.Single(graph.LogicalMaterials);
         Assert.NotSame(output.FindChannel("Normal")!.Value.Texture!.PrimaryImage,
             output.FindChannel("SpecularFactor")!.Value.Texture!.PrimaryImage);
@@ -461,7 +482,10 @@ public sealed class ModelExtendedPropertyExportTests
         Assert.Same(material, source.Materials[0]);
     }
 
-    /// <summary>Static black emission omits only an inactive multiplier and records its exact source value in the saved report.</summary>
+    /// <summary>
+    ///     Static black emission omits only an inactive multiplier and records its exact source value in the saved
+    ///     report.
+    /// </summary>
     /// <param name="strength">The original independent scalar.</param>
     /// <param name="mapped">Whether a real emissive texture must remain bound.</param>
     /// <param name="black">Whether the color is exactly black.</param>
@@ -494,7 +518,11 @@ public sealed class ModelExtendedPropertyExportTests
             Assert.Null(output["extensions"]?[extension]);
             Assert.DoesNotContain(extension, graph.ExtensionsUsed);
         }
-        else Assert.Equal(strength, output["extensions"]![extension]!["emissiveStrength"]!.GetValue<float>());
+        else
+        {
+            Assert.Equal(strength, output["extensions"]![extension]!["emissiveStrength"]!.GetValue<float>());
+        }
+
         Assert.Equal(mapped, output["emissiveTexture"] is not null);
         var channel = graph.LogicalMaterials[0].FindChannel("Emissive")!.Value;
         Assert.Equal(material.EmissiveFactor * strength,
@@ -509,7 +537,8 @@ public sealed class ModelExtendedPropertyExportTests
             Assert.Equal("material/ordinary-fields", row.FeatureId);
             Assert.Equal(plan.Fidelity.Rows.Count, resolved.Rows.Count);
             Assert.DoesNotContain(resolved.Rows, item => item.Target == row.Target &&
-                item.FeatureId == "material/ordinary-fields" && item.Outcome == ModelFidelityOutcome.Exact);
+                                                         item.FeatureId == "material/ordinary-fields" &&
+                                                         item.Outcome == ModelFidelityOutcome.Exact);
             Assert.Equal(0, row.Target.Index);
             Assert.Equal(row.Description, saved["description"]!.GetValue<string>());
             Assert.Contains(FormattableString.Invariant($"emissive strength {strength:R} "), row.Description);
@@ -519,6 +548,7 @@ public sealed class ModelExtendedPropertyExportTests
             Assert.DoesNotContain(resolved.Rows, item => item.ReasonCode == reason);
             Assert.DoesNotContain(rows, item => item!["reasonCode"]!.GetValue<string>() == reason);
         }
+
         Assert.Same(material, source.Materials[0]);
         Assert.Equal(strength, material.EmissiveStrength);
     }
@@ -550,7 +580,8 @@ public sealed class ModelExtendedPropertyExportTests
         Assert.DoesNotContain(output["extras"]!["multitoolFidelity"]!["rows"]!.AsArray(),
             item => item!["reasonCode"]!.GetValue<string>() == "material.inactive-emissive-strength");
         var pointer = kind == ScenePropertyKind.MaterialBaseColor
-            ? "/materials/0/pbrMetallicRoughness/baseColorFactor" : Pointer(kind);
+            ? "/materials/0/pbrMetallicRoughness/baseColorFactor"
+            : Pointer(kind);
         double[] expected = kind switch
         {
             ScenePropertyKind.MaterialEmissiveStrength => [4],
@@ -713,8 +744,10 @@ public sealed class ModelExtendedPropertyExportTests
     {
         Assert.Equal(expected.Length, actual.Length);
         for (var component = 0; component < expected.Length; component++)
+        {
             Assert.True(Math.Abs(expected[component] - actual[component]) <= .000005,
                 $"Component {component}: expected {expected[component]}, serialized {actual[component]}.");
+        }
     }
 
     /// <summary>Evaluates serialized scalar or vector accessors using independent standard interpolation equations.</summary>
@@ -736,13 +769,25 @@ public sealed class ModelExtendedPropertyExportTests
         var mode = sampler["interpolation"]?.GetValue<string>() ?? "LINEAR";
         var cubic = mode == "CUBICSPLINE";
         var left = 0;
-        while (left + 1 < times.Count && time >= times[left + 1]) left++;
-        if (time <= times[0] || left == times.Count - 1 || mode == "STEP") return values[cubic ? left * 3 + 1 : left];
+        while (left + 1 < times.Count && time >= times[left + 1])
+        {
+            left++;
+        }
+
+        if (time <= times[0] || left == times.Count - 1 || mode == "STEP")
+        {
+            return values[cubic ? left * 3 + 1 : left];
+        }
+
         var duration = (double)times[left + 1] - times[left];
         var u = (time - times[left]) / duration;
         var a = values[cubic ? left * 3 + 1 : left];
         var b = values[cubic ? (left + 1) * 3 + 1 : left + 1];
-        if (!cubic) return Enumerable.Range(0, a.Length).Select(index => a[index] * (1 - u) + b[index] * u).ToArray();
+        if (!cubic)
+        {
+            return Enumerable.Range(0, a.Length).Select(index => a[index] * (1 - u) + b[index] * u).ToArray();
+        }
+
         return Enumerable.Range(0, a.Length).Select(index =>
                 (2 * u * u * u - 3 * u * u + 1) * a[index] +
                 (u * u * u - 2 * u * u + u) * values[left * 3 + 2][index] * duration +

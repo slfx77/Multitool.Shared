@@ -21,7 +21,7 @@ internal sealed class WavePassthroughFixture : IDisposable
     /// <summary>Removes this fixture's generated output and any failed staging remnants.</summary>
     public void Dispose()
     {
-        Directory.Delete(DirectoryPath, recursive: true);
+        Directory.Delete(DirectoryPath, true);
     }
 
     /// <summary>Builds a RIFF header, supplied pre-data chunks, one data chunk and an uninterpreted suffix.</summary>
@@ -69,13 +69,21 @@ internal sealed class WavePassthroughFixture : IDisposable
     /// <returns>The chunk header, unchanged payload and optional alignment byte.</returns>
     internal static byte[] Chunk(ReadOnlySpan<byte> identifier, ReadOnlySpan<byte> payload, bool pad = true)
     {
-        if (identifier.Length != 4) throw new ArgumentException("A fixture chunk identifier has four bytes.", nameof(identifier));
+        if (identifier.Length != 4)
+        {
+            throw new ArgumentException("A fixture chunk identifier has four bytes.", nameof(identifier));
+        }
+
         var padding = pad ? payload.Length & 1 : 0;
         var result = new byte[checked(8 + payload.Length + padding)];
         identifier.CopyTo(result);
         BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(4), checked((uint)payload.Length));
         payload.CopyTo(result.AsSpan(8));
-        if (padding != 0) result[^1] = 0x5A;
+        if (padding != 0)
+        {
+            result[^1] = 0x5A;
+        }
+
         return result;
     }
 
@@ -101,7 +109,11 @@ internal sealed class WavePassthroughFixture : IDisposable
     internal static byte[] Pattern(int length)
     {
         var result = new byte[length];
-        for (var index = 0; index < length; index++) result[index] = unchecked((byte)(index * 17 + 13));
+        for (var index = 0; index < length; index++)
+        {
+            result[index] = unchecked((byte)(index * 17 + 13));
+        }
+
         return result;
     }
 
@@ -130,7 +142,8 @@ internal sealed class WavePassthroughFixture : IDisposable
             case "zero-alignment": BinaryPrimitives.WriteUInt16LittleEndian(wave.AsSpan(32), 0); break;
             case "short-data": BinaryPrimitives.WriteUInt32LittleEndian(wave.AsSpan(40), 5); break;
             case "riff-before-data": BinaryPrimitives.WriteUInt32LittleEndian(wave.AsSpan(4), 35); break;
-            case "riff-after-eof": BinaryPrimitives.WriteUInt32LittleEndian(wave.AsSpan(4), (uint)wave.Length - 7); break;
+            case "riff-after-eof":
+                BinaryPrimitives.WriteUInt32LittleEndian(wave.AsSpan(4), (uint)wave.Length - 7); break;
             default: throw new ArgumentException("Unknown malformed fixture.", nameof(kind));
         }
 

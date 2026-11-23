@@ -44,7 +44,11 @@ public sealed class BlendQuaternionSkinAnimationTests
         var first = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 2, 3)), .35f);
         var middle = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(-2, 1, .5f)), 3.10f);
         var last = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, -3, 2)), -.75f);
-        if (negateLast) last = Quaternion.Negate(last);
+        if (negateLast)
+        {
+            last = Quaternion.Negate(last);
+        }
+
         float[] sourceTimes = [0, .375f, 2];
         float[] sourceValues =
         [
@@ -65,7 +69,11 @@ public sealed class BlendQuaternionSkinAnimationTests
         Assert.Equal(times.Length * 4, values.Length);
         Assert.Equal(0, times[0]);
         Assert.Equal(2, times[^1]);
-        for (var index = 1; index < times.Length; index++) Assert.True(times[index] > times[index - 1]);
+        for (var index = 1; index < times.Length; index++)
+        {
+            Assert.True(times[index] > times[index - 1]);
+        }
+
         for (var index = 0; index <= 512; index++)
         {
             var time = index / 256f;
@@ -245,7 +253,8 @@ public sealed class BlendQuaternionSkinAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
         Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
         Assert.Equal(4, clips[0].GetProperty("channels").GetArrayLength());
@@ -328,7 +337,10 @@ public sealed class BlendQuaternionSkinAnimationTests
             [0, 1, 0, .5f, 1.5f, .25f, -.25f, .75f, -.5f]);
         var transforms = new List<SceneTransformTrack> { rotation, translation };
         if (driveScale)
+        {
             transforms.Add(new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 2], [1, 1, 1, 1.5f, 1, .75f]));
+        }
+
         SceneAnimation[] clips =
         [
             new("same",
@@ -412,9 +424,17 @@ public sealed class BlendQuaternionSkinAnimationTests
     private static Quaternion SampleLinear(float[] times, float[] values, float time)
     {
         var index = 0;
-        while (index + 1 < times.Length && times[index + 1] <= time) index++;
+        while (index + 1 < times.Length && times[index + 1] <= time)
+        {
+            index++;
+        }
+
         var a = new Quaternion(values[index * 4], values[index * 4 + 1], values[index * 4 + 2], values[index * 4 + 3]);
-        if (index + 1 == times.Length || time <= times[index]) return Quaternion.Normalize(a);
+        if (index + 1 == times.Length || time <= times[index])
+        {
+            return Quaternion.Normalize(a);
+        }
+
         var b = new Quaternion(values[(index + 1) * 4], values[(index + 1) * 4 + 1], values[(index + 1) * 4 + 2],
             values[(index + 1) * 4 + 3]);
         var u = (time - times[index]) / (times[index + 1] - times[index]);

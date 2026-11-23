@@ -37,18 +37,33 @@ public sealed class AudioWaveformEnvelope
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(framesPerBin);
         ArgumentOutOfRangeException.ThrowIfNegative(nonFiniteSamples);
         ArgumentOutOfRangeException.ThrowIfNegative(clippedSamples);
-        if (declaredFrameCount is < 0) throw new ArgumentOutOfRangeException(nameof(declaredFrameCount));
+        if (declaredFrameCount is < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(declaredFrameCount));
+        }
+
         var maximumSamples = processedFrames > long.MaxValue / channels ? long.MaxValue : processedFrames * channels;
         if (nonFiniteSamples > maximumSamples || clippedSamples > maximumSamples - nonFiniteSamples)
+        {
             throw new ArgumentException("Waveform sanitation counts exceed the processed sample count.");
+        }
+
         var bins = processedFrames / framesPerBin + (processedFrames % framesPerBin == 0 ? 0 : 1);
         if (bins > MaximumBins || peaks.Length != bins * channels)
+        {
             throw new ArgumentException("Waveform peaks do not match the bounded frame coverage.", nameof(peaks));
+        }
+
         foreach (var peak in peaks)
+        {
             if (!float.IsFinite(peak.Minimum) || !float.IsFinite(peak.Maximum) ||
                 peak.Minimum < -1 || peak.Maximum > 1 || peak.Minimum > peak.Maximum)
+            {
                 throw new ArgumentException("Waveform amplitudes must be ordered finite values between -1 and 1.",
                     nameof(peaks));
+            }
+        }
+
         SampleRate = sampleRate;
         Channels = channels;
         DeclaredFrameCount = declaredFrameCount;

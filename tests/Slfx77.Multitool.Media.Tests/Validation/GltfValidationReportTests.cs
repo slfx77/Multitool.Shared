@@ -189,8 +189,14 @@ public sealed class GltfValidationReportTests
     {
         AssertRefused(Mutate(WarningReport, issues =>
         {
-            if (replacement is null) issues.Remove("messages");
-            else issues["messages"] = JsonNode.Parse(replacement);
+            if (replacement is null)
+            {
+                issues.Remove("messages");
+            }
+            else
+            {
+                issues["messages"] = JsonNode.Parse(replacement);
+            }
         }), 0);
     }
 
@@ -204,8 +210,14 @@ public sealed class GltfValidationReportTests
     {
         AssertRefused(Mutate(WarningReport, issues =>
         {
-            if (replacement is null) issues.Remove("truncated");
-            else issues["truncated"] = JsonNode.Parse(replacement);
+            if (replacement is null)
+            {
+                issues.Remove("truncated");
+            }
+            else
+            {
+                issues["truncated"] = JsonNode.Parse(replacement);
+            }
         }), 0);
     }
 

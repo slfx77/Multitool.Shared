@@ -37,14 +37,20 @@ internal static class BlendAnimationGamebryoCurves
         var numericBytes = count * (1L + 4 * (count == 1 ? 1L : 3L)) * sizeof(float);
         var nativeBytes = count * 4L * 80;
         if (count > SceneGamebryoComponentConversion.MaximumKeys || numericBytes + nativeBytes > 128L * 1024 * 1024)
+        {
             throw new NotSupportedException(
                 "A Blender Gamebryo curve exceeds the bounded native payload before conversion.");
+        }
+
         var track = SourceTrack(curve);
         var analysis = SceneGamebryoComponentConversion.Analyze(track, token);
         if (Math.BitDecrement(analysis.MinimumNorm - analysis.MaximumComponentError) < .125 ||
             Math.BitIncrement(analysis.MaximumNorm + analysis.MaximumComponentError) > 8)
+        {
             throw new NotSupportedException(
                 "A Blender Gamebryo curve exceeds the native raw-component amplitude domain [1/8,8].");
+        }
+
         var lowered = SceneGamebryoComponentConversion.Lower(track, token);
         return (lowered.Times, lowered.Values, lowered.Interpolation, null);
     }

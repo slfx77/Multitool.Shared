@@ -43,7 +43,8 @@ public sealed class BlendGamebryoAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(0, clip.GetProperty("sourceIndex").GetInt32());
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
@@ -64,8 +65,10 @@ public sealed class BlendGamebryoAnimationTests
             var raw = new float[4];
             emitted.Sample(track.Times[key], raw, token);
             for (var component = 0; component < 4; component++)
+            {
                 Assert.InRange(raw[component], originalValues[key * 4 + component] - .000001f,
                     originalValues[key * 4 + component] + .000001f);
+            }
         }
 
         var evaluator = new ScenePoseEvaluator(source, token);

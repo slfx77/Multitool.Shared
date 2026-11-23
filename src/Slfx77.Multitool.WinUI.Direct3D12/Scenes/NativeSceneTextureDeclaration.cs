@@ -31,10 +31,13 @@ public sealed record NativeSceneTextureDeclaration
 
     /// <summary>Gets the original mesh index.</summary>
     public int MeshIndex { get; }
+
     /// <summary>Gets the original primitive index.</summary>
     public int PrimitiveIndex { get; }
+
     /// <summary>Gets the unchanged source texture occurrence.</summary>
     public SceneTextureBinding Binding { get; }
+
     /// <summary>Gets whether upload and sampling retain raw data rather than sRGB color interpretation.</summary>
     public bool Linear { get; }
 }

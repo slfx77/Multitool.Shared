@@ -23,7 +23,8 @@ public sealed class MediaOutputFileWriterTests
         byte[] expected = [0, 1, 128, 255];
         try
         {
-            MediaOutputFileWriter.Write(path, writer => writer.Write(expected), cancellationToken: TestContext.Current.CancellationToken);
+            MediaOutputFileWriter.Write(path, writer => writer.Write(expected),
+                cancellationToken: TestContext.Current.CancellationToken);
             using (var reader = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
             {
                 Assert.Equal(expected.Length, reader.Length);
@@ -31,6 +32,7 @@ public sealed class MediaOutputFileWriterTests
                 reader.ReadExactly(actual);
                 Assert.Equal(expected, actual);
             }
+
             var invoked = false;
             Assert.Throws<IOException>(() => MediaOutputFileWriter.Write(path, _ => invoked = true,
                 cancellationToken: TestContext.Current.CancellationToken));
@@ -81,7 +83,10 @@ public sealed class MediaOutputFileWriterTests
         Assert.Equal(new byte[] { 7, 8 }, writer.Bytes);
     }
 
-    /// <summary>Caller cancellation preserves existing diagnostic data and failed-close ownership after foreign-token translation.</summary>
+    /// <summary>
+    ///     Caller cancellation preserves existing diagnostic data and failed-close ownership after foreign-token
+    ///     translation.
+    /// </summary>
     /// <returns>Completion after explicit retry of the exact retained writer.</returns>
     [Fact]
     public async Task CallerCancellationCopiesDiagnosticsAndRetirement()

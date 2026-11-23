@@ -22,7 +22,10 @@ internal static class BlendAnimationGrannyCurves
         var granny = curve.TransformTrack?.GrannyCurve ??
                      throw new InvalidOperationException("Granny conversion requires its retained source controls.");
         if (curve.Property is not ("Translation" or "Scale") || curve.Width != 3)
+        {
             throw new NotSupportedException("Granny native curves currently support translation and scale only.");
+        }
+
         var range = BlendAnimationClockCurves.HasClock(curve)
             ? SceneClockSampling.ReachedRange(curve.ClipClock, curve.TrackClock,
                 curve.PlaybackDurationSeconds, SceneGrannyComponentConversion.MaximumKeys, token)
@@ -31,7 +34,11 @@ internal static class BlendAnimationGrannyCurves
         var bridged = SceneGrannyComponentBoundaries.MeasureBridgedIntervalSeconds(granny, lowered.Times,
             lowered.Interpolation, lowered.SegmentInterpolations, token);
         if (Math.Max(bridged, lowered.MaximumBoundaryShiftSeconds) > SceneClockPrecision.ImperceptibleTimeSeconds)
-            throw new NotSupportedException("A Granny source-boundary interval exceeds the supported sub-millisecond time allowance.");
+        {
+            throw new NotSupportedException(
+                "A Granny source-boundary interval exceeds the supported sub-millisecond time allowance.");
+        }
+
         return lowered;
     }
 
@@ -47,7 +54,8 @@ internal static class BlendAnimationGrannyCurves
         var source = Source(curve, token);
         var factor = Math.BitIncrement(1 / source.Magnitude);
         var prior = source.MaximumAbsoluteComponentError > 0
-            ? Math.BitIncrement(source.MaximumAbsoluteComponentError * factor) : 0;
+            ? Math.BitIncrement(source.MaximumAbsoluteComponentError * factor)
+            : 0;
         var precision = new SceneClockPrecision(.000001,
             "local Granny components / max(1, lowered source key magnitude)", "ratio", factor, false, false, prior);
         var output = BlendAnimationClockCurves.Retime(curve, source.Times, source.Values,
@@ -57,11 +65,14 @@ internal static class BlendAnimationGrannyCurves
             out var nativeError, curve.Width);
         var tier = output.TimeTier;
         if (tier.Used && nativeError > 0)
+        {
             tier = tier with
             {
                 ValueError = Math.BitIncrement(tier.ValueError + nativeError),
                 ValueBound = Math.BitIncrement(tier.ValueBound + nativeError)
             };
+        }
+
         return (output.Times, output.Values, output.Interpolation, output.KeyErrorUlp,
             valueError, precision, output.SegmentInterpolations, tier);
     }

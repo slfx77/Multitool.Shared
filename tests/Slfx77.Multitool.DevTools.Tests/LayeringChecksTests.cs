@@ -399,7 +399,10 @@ public sealed class LayeringChecksTests
             crossing => crossing.Contains("/Media/", StringComparison.Ordinal));
     }
 
-    /// <summary>The report exposes dependency counts, external-call exclusions, reflection limits and source-inventory completeness.</summary>
+    /// <summary>
+    ///     The report exposes dependency counts, external-call exclusions, reflection limits and source-inventory
+    ///     completeness.
+    /// </summary>
     [Fact]
     public async Task TheReportStatesWhatItJudgedAndWhatItCouldNotSee()
     {

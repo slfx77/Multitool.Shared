@@ -7,10 +7,10 @@ namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>Checks extracted PS2 upload-index mappings against bounded literal source checkpoints and ownership rules.</summary>
 /// <remarks>
-/// The retained compatibility checkpoints were traced from the pre-extraction NeversoftMultitool kernels.
-/// Separate Sony-manual literals check the hardware column layout and address composition independently.
-/// Neither group establishes hardware execution or engine fidelity, reproduces the production algorithm,
-/// or infers application eligibility from successful construction.
+///     The retained compatibility checkpoints were traced from the pre-extraction NeversoftMultitool kernels.
+///     Separate Sony-manual literals check the hardware column layout and address composition independently.
+///     Neither group establishes hardware execution or engine fidelity, reproduces the production algorithm,
+///     or infers application eligibility from successful construction.
 /// </remarks>
 public sealed class Ps2GsUploadMappingTests
 {
@@ -24,12 +24,15 @@ public sealed class Ps2GsUploadMappingTests
         0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15,
         16, 18, 24, 26, 17, 19, 25, 27, 20, 22, 28, 30, 21, 23, 29, 31
     ];
+
     private static readonly int[] SignedColor16Blocks =
     [
         0, 2, 16, 18, 1, 3, 17, 19, 8, 10, 24, 26, 9, 11, 25, 27,
         4, 6, 20, 22, 5, 7, 21, 23, 12, 14, 28, 30, 13, 15, 29, 31
     ];
+
     private static readonly int[] FirstBlock = [0];
+
     private static readonly (int Word, int Half)[] ExpectedColor16Column =
     [
         (0, 0), (1, 0), (4, 0), (5, 0), (8, 0), (9, 0), (12, 0), (13, 0),
@@ -105,7 +108,8 @@ public sealed class Ps2GsUploadMappingTests
     [InlineData(32, 64, 68, 32, 2047)]
     [InlineData(128, 64, 260, 128, 8191)]
     [InlineData(256, 128, 516, 256, 32767)]
-    public void Conv8To32RetainsLiteralCheckpoints(int width, int height, int secondSource, int nextRowSource, int lastSource)
+    public void Conv8To32RetainsLiteralCheckpoints(int width, int height, int secondSource, int nextRowSource,
+        int lastSource)
     {
         var mapping = Ps2GsUploadMapping.BuildConv8To32Mapping(width, height);
 
@@ -120,7 +124,10 @@ public sealed class Ps2GsUploadMappingTests
         Assert.Equal(lastSource, mapping[^1]);
     }
 
-    /// <summary>Four-bit page mappings retain nibble lanes and transposed block placement from subpage through full-page sizes.</summary>
+    /// <summary>
+    ///     Four-bit page mappings retain nibble lanes and transposed block placement from subpage through full-page
+    ///     sizes.
+    /// </summary>
     /// <param name="width">The source width in indexed pixels.</param>
     /// <param name="height">The source height in indexed pixels.</param>
     /// <param name="secondSource">The literal source nibble index for upload nibble one.</param>
@@ -157,7 +164,8 @@ public sealed class Ps2GsUploadMappingTests
     [InlineData(16, 16, 36, 16, 255)]
     [InlineData(32, 64, 68, 32, 2047)]
     [InlineData(128, 32, 260, 128, 4095)]
-    public void Conv4To16RetainsLiteralCheckpoints(int width, int height, int secondSource, int nextRowSource, int lastSource)
+    public void Conv4To16RetainsLiteralCheckpoints(int width, int height, int secondSource, int nextRowSource,
+        int lastSource)
     {
         var mapping = Ps2GsUploadMapping.BuildConv4To16Mapping(width, height);
 
@@ -193,7 +201,10 @@ public sealed class Ps2GsUploadMappingTests
         Assert.Equal(65535, nibblesToHalfwords[^1]);
     }
 
-    /// <summary>Small odd dimensions expose original zero-filled page holes and minus-one VRAM holes without eligibility filtering.</summary>
+    /// <summary>
+    ///     Small odd dimensions expose original zero-filled page holes and minus-one VRAM holes without eligibility
+    ///     filtering.
+    /// </summary>
     [Fact]
     public void OddDimensionsRetainDistinctUnwrittenSlotDefaults()
     {
@@ -280,12 +291,14 @@ public sealed class Ps2GsUploadMappingTests
     /// <param name="height">The source height supplied unchanged to the kernel.</param>
     /// <returns>The selected kernel's freshly owned mapping.</returns>
     /// <exception cref="ArgumentException">The test requests a conversion family outside the three public kernels.</exception>
-    private static int[] BuildMapping(int inputBits, int uploadBits, int width, int height) =>
-        (inputBits, uploadBits) switch
+    private static int[] BuildMapping(int inputBits, int uploadBits, int width, int height)
+    {
+        return (inputBits, uploadBits) switch
         {
             (8, 32) => Ps2GsUploadMapping.BuildConv8To32Mapping(width, height),
             (4, 32) => Ps2GsUploadMapping.BuildConv4To32Mapping(width, height),
             (4, 16) => Ps2GsUploadMapping.BuildConv4To16Mapping(width, height),
             _ => throw new ArgumentException("The test conversion family is unsupported.", nameof(uploadBits))
         };
+    }
 }

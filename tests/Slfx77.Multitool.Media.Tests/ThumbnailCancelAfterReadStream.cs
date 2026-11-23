@@ -48,7 +48,11 @@ internal sealed class ThumbnailCancelAfterReadStream : MemoryStream
     /// <returns>A completed read or a canceled asynchronous result.</returns>
     public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {
-        if (cancellationToken.IsCancellationRequested) return ValueTask.FromCanceled<int>(cancellationToken);
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ValueTask.FromCanceled<int>(cancellationToken);
+        }
+
         return ValueTask.FromResult(Read(buffer.Span));
     }
 

@@ -205,12 +205,21 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
                      SceneInterpolation.BSpline, SceneInterpolation.GamebryoSquad,
                      SceneInterpolation.GamebryoCounterWarpedNlerp
                  })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => Analyze([0], values, interpolation));
+        }
+
         foreach (var time in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+        {
             Assert.Throws<ArgumentException>(() => Analyze([time], values, SceneInterpolation.Hermite));
+        }
+
         foreach (var times in new float[][] { [0, 0], [1, 0], [0, float.NaN] })
+        {
             Assert.Throws<ArgumentException>(() =>
                 Analyze(times, values.Concat(values).ToArray(), SceneInterpolation.Hermite));
+        }
+
         foreach (var field in new[] { 0, 4, 11 })
         {
             var invalid = values.ToArray();
@@ -250,6 +259,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             int ProofNodeCount) analysis)
     {
         for (var span = 0; span < times.Length - 1; span++)
+        {
             foreach (var amount in SampleAmounts)
             {
                 var duration = (double)times[span + 1] - times[span];
@@ -259,6 +269,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
                 Assert.InRange(Distance(original, output), 0, analysis.MaximumComponentError + 1e-14);
                 Assert.InRange(AngularDegrees(original, output), 0, analysis.MaximumAngularErrorDegrees + 1e-10);
             }
+        }
     }
 
     /// <summary>Evaluates source triples directly in the Hermite basis without calling a production sampler or converter.</summary>
@@ -269,10 +280,13 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         var scale = derivatives ? duration : 1;
         var result = new double[4];
         for (var component = 0; component < 4; component++)
+        {
             result[component] = (2 * cubed - 3 * squared + 1) * triples[span * 12 + 4 + component] +
                                 (-2 * cubed + 3 * squared) * triples[(span + 1) * 12 + 4 + component] +
                                 (cubed - 2 * squared + amount) * scale * triples[span * 12 + 8 + component] +
                                 (cubed - squared) * scale * triples[(span + 1) * 12 + component];
+        }
+
         return result;
     }
 
@@ -314,6 +328,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
     private sealed class CountOnlyList(int count) : IReadOnlyList<float>
     {
         public int Count { get; } = count;
+
         /// <summary>Rejects every indexed value request so count and cancellation admission cannot silently read source data.</summary>
         /// <param name="index">The unused requested component index.</param>
         public float this[int index] => throw new InvalidOperationException("A refused source must not be indexed.");

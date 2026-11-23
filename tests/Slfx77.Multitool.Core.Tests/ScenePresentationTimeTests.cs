@@ -77,11 +77,15 @@ public sealed class ScenePresentationTimeTests
         var world = pose.WorldMatrices.ToArray();
         var positions = pose.Instances.Select((_, index) => pose.GetWorldPositions(index).ToArray()).ToArray();
         if (failure == "cancel")
+        {
             Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(pose, 0, .5f, 2.5,
                 new CancellationToken(true)));
+        }
         else if (failure == "arithmetic")
+        {
             Assert.Throws<ArithmeticException>(() => evaluator.EvaluateClip(pose, 1, 1, 2.5,
                 TestContext.Current.CancellationToken));
+        }
         else
         {
             var time = failure switch { "negative" => -1d, "nan" => double.NaN, _ => double.PositiveInfinity };
@@ -95,7 +99,9 @@ public sealed class ScenePresentationTimeTests
         Assert.Equal(local, pose.LocalMatrices.ToArray());
         Assert.Equal(world, pose.WorldMatrices.ToArray());
         for (var index = 0; index < positions.Length; index++)
+        {
             Assert.Equal(positions[index], pose.GetWorldPositions(index).ToArray());
+        }
     }
 
     /// <summary>Checks all eight frame masks against one independently expected frame ordinal.</summary>
@@ -103,7 +109,10 @@ public sealed class ScenePresentationTimeTests
     /// <param name="expected">The independently calculated active frame.</param>
     private static void AssertVisible(ScenePresentationWorkspace presentation, int expected)
     {
-        for (var index = 0; index < 8; index++) Assert.Equal(index == expected, presentation.IsVisible(index));
+        for (var index = 0; index < 8; index++)
+        {
+            Assert.Equal(index == expected, presentation.IsVisible(index));
+        }
     }
 
     /// <summary>Creates eight frames under one animated parent, with an explicit one-second clip and a separate overflow clip.</summary>

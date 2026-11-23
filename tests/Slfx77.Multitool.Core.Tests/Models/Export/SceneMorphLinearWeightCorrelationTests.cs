@@ -25,7 +25,8 @@ public sealed class SceneMorphLinearWeightCorrelationTests
     }
 
     /// <summary>Nearby large same-sign controls preserve their real variation without independent-complement widening.</summary>
-    /// <param name="first">The first stored control.</param><param name="last">The nearby final control.</param>
+    /// <param name="first">The first stored control.</param>
+    /// <param name="last">The nearby final control.</param>
     [Theory]
     [InlineData(1e20f, 1.000001e20f)]
     [InlineData(-1e20f, -1.000001e20f)]
@@ -40,7 +41,8 @@ public sealed class SceneMorphLinearWeightCorrelationTests
     }
 
     /// <summary>Separate stores, either fused product, a fused complement and flushing remain enclosed for signed controls.</summary>
-    /// <param name="first">The first stored control.</param><param name="last">The final stored control.</param>
+    /// <param name="first">The first stored control.</param>
+    /// <param name="last">The final stored control.</param>
     [Theory]
     [InlineData(-1e20f, 1e20f)]
     [InlineData(-0.7f, 1.8f)]
@@ -88,9 +90,12 @@ public sealed class SceneMorphLinearWeightCorrelationTests
     }
 
     /// <summary>Samples actual scalar binary32 operations independently of the certificate's error algebra.</summary>
-    /// <param name="range">The complete production enclosure.</param><param name="a">First stored control.</param>
-    /// <param name="b">Final stored control.</param><param name="firstKey">First key second.</param>
-    /// <param name="lastKey">Final key second.</param><param name="first">First sampled second.</param>
+    /// <param name="range">The complete production enclosure.</param>
+    /// <param name="a">First stored control.</param>
+    /// <param name="b">Final stored control.</param>
+    /// <param name="firstKey">First key second.</param>
+    /// <param name="lastKey">Final key second.</param>
+    /// <param name="first">First sampled second.</param>
     /// <param name="last">Final sampled second.</param>
     private static void AssertSampledExecutions(B range, float a, float b, float firstKey, float lastKey,
         float first, float last)
@@ -122,15 +127,20 @@ public sealed class SceneMorphLinearWeightCorrelationTests
     }
 
     /// <summary>Requires a finite scalar execution to be contained by the published interval.</summary>
-    /// <param name="range">The published finite image.</param><param name="value">An independently evaluated result.</param>
+    /// <param name="range">The published finite image.</param>
+    /// <param name="value">An independently evaluated result.</param>
     private static void AssertContains(B range, float value)
     {
         Assert.True(float.IsFinite(value));
-        Assert.InRange((double)value, range.Low, range.High);
+        Assert.InRange(value, range.Low, range.High);
     }
 
     /// <summary>Applies the selected DAZ/FTZ profile to an already rounded Float32 operation.</summary>
-    /// <param name="value">The operation result or next input.</param><param name="flush">Whether subnormals become zero.</param>
+    /// <param name="value">The operation result or next input.</param>
+    /// <param name="flush">Whether subnormals become zero.</param>
     /// <returns>The unchanged value or its permitted flushed zero.</returns>
-    private static float Store(float value, bool flush) => flush && float.IsSubnormal(value) ? 0 : value;
+    private static float Store(float value, bool flush)
+    {
+        return flush && float.IsSubnormal(value) ? 0 : value;
+    }
 }

@@ -86,7 +86,8 @@ public sealed class WavePassthroughExporterTests
         {
             await WavePassthroughExporter.WriteAsync(source, fixture.Destination,
                 cancellationToken: TestContext.Current.CancellationToken);
-            Assert.Equal(bytes, await File.ReadAllBytesAsync(fixture.Destination, TestContext.Current.CancellationToken));
+            Assert.Equal(bytes,
+                await File.ReadAllBytesAsync(fixture.Destination, TestContext.Current.CancellationToken));
         }
 
         Assert.Equal(0, source.Disposals);
@@ -136,8 +137,8 @@ public sealed class WavePassthroughExporterTests
         var callback = false;
 
         await Assert.ThrowsAsync<InvalidWaveContainerException>(() => WavePassthroughExporter.WriteAsync(
-            source, fixture.Destination, bytes.Length, overwrite: true, validateBeforePublish: () => callback = true,
-            cancellationToken: TestContext.Current.CancellationToken));
+            source, fixture.Destination, bytes.Length, true, () => callback = true,
+            TestContext.Current.CancellationToken));
 
         Assert.Equal("keep", await File.ReadAllTextAsync(fixture.Destination, TestContext.Current.CancellationToken));
         Assert.False(callback);
@@ -158,13 +159,18 @@ public sealed class WavePassthroughExporterTests
         var bytes = WavePassthroughFixture.Wave(WavePassthroughFixture.Format(), [1, 2]);
         using var source = new WavePassthroughTestStream(bytes, 5);
         if (delta > 0)
+        {
             await Assert.ThrowsAsync<EndOfStreamException>(() => WavePassthroughExporter.WriteAsync(
                 source, fixture.Destination, bytes.Length + delta, true,
                 cancellationToken: TestContext.Current.CancellationToken));
+        }
         else
+        {
             await Assert.ThrowsAsync<InvalidDataException>(() => WavePassthroughExporter.WriteAsync(
                 source, fixture.Destination, bytes.Length + delta, true,
                 cancellationToken: TestContext.Current.CancellationToken));
+        }
+
         Assert.Equal("keep", await File.ReadAllTextAsync(fixture.Destination, TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Disposals);
         Assert.Single(Directory.GetFiles(fixture.DirectoryPath));
@@ -195,7 +201,13 @@ public sealed class WavePassthroughExporterTests
         var bytes = WavePassthroughFixture.Wave(WavePassthroughFixture.Format(), new byte[20000]);
         using var source = new WavePassthroughTestStream(bytes, 127);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        source.AfterRead = () => { if (source.BytesRead > 44) cancellation.Cancel(); };
+        source.AfterRead = () =>
+        {
+            if (source.BytesRead > 44)
+            {
+                cancellation.Cancel();
+            }
+        };
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => WavePassthroughExporter.WriteAsync(
             source, fixture.Destination, bytes.Length, true, cancellationToken: cancellation.Token));

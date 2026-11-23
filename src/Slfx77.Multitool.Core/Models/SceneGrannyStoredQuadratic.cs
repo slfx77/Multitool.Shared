@@ -20,7 +20,8 @@ internal static class SceneGrannyStoredQuadratic
         double delta = SceneGrannyCurveArithmetic.Store(arithmetic.Subtract(time, previous));
         double u = SceneGrannyCurveArithmetic.Store(arithmetic.Divide(delta, arithmetic.Subtract(current, previous)));
         var v = arithmetic.Divide(arithmetic.Subtract(time, earlier), arithmetic.Subtract(current, earlier));
-        double mix = SceneGrannyCurveArithmetic.Store(arithmetic.Subtract(arithmetic.Add(u, v), arithmetic.Multiply(v, u)));
+        double mix =
+            SceneGrannyCurveArithmetic.Store(arithmetic.Subtract(arithmetic.Add(u, v), arithmetic.Multiply(v, u)));
         var final = arithmetic.Multiply(arithmetic.Divide(delta, arithmetic.Subtract(next, previous)), u);
         return (arithmetic.Subtract(1, mix), arithmetic.Subtract(mix, final), final);
     }

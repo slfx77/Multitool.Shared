@@ -31,10 +31,13 @@ public sealed class SceneGranny2CurveTaylorTests
     public void StableSelectorsEncloseNativeSamples(int degree, SceneGranny2Precision precision, bool quaternion)
     {
         var curve = new SceneGrannyCurve(degree, 4, [0, .7f, 1.3f, 3],
-            [0, 0, 0, 1, -.1f, -.2f, -.3f, -.92736185f,
-                .2f, .1f, .4f, .88881946f, .3f, .15f, .2f, .92059761f], degree == 2 ? 999 : 0);
+        [
+            0, 0, 0, 1, -.1f, -.2f, -.3f, -.92736185f,
+            .2f, .1f, .4f, .88881946f, .3f, .15f, .2f, .92059761f
+        ], degree == 2 ? 999 : 0);
         var original = curve.ControlPoints.ToArray();
-        (float Start, float Stop)[] windows = [(0, .7f), (MathF.BitIncrement(.7f), 1.3f), (MathF.BitIncrement(1.3f), 3)];
+        (float Start, float Stop)[] windows =
+            [(0, .7f), (MathF.BitIncrement(.7f), 1.3f), (MathF.BitIncrement(1.3f), 3)];
         var sampled = new float[4];
         foreach (var (start, stop) in windows)
         {
@@ -45,14 +48,22 @@ public sealed class SceneGranny2CurveTaylorTests
             {
                 var seconds = (float)(start + ((double)stop - start) * step / 32);
                 Sample(curve, seconds, precision, quaternion, sampled);
-                for (var lane = 0; lane < 4; lane++) AssertRuntime(destination[lane], sampled[lane]);
+                for (var lane = 0; lane < 4; lane++)
+                {
+                    AssertRuntime(destination[lane], sampled[lane]);
+                }
             }
+
             Assert.Equal(Node.Constant(105), destination[4]);
         }
+
         Assert.Equal(original, curve.ControlPoints);
     }
 
-    /// <summary>Linear and quadratic references retain analytic source-time derivatives rather than differentiating rounded samples.</summary>
+    /// <summary>
+    ///     Linear and quadratic references retain analytic source-time derivatives rather than differentiating rounded
+    ///     samples.
+    /// </summary>
     /// <param name="degree">The retained linear or quadratic source degree.</param>
     /// <param name="precision">The native execution precision charged around the reference.</param>
     [Theory]
@@ -81,8 +92,12 @@ public sealed class SceneGranny2CurveTaylorTests
             Assert.InRange(point[0].First.High - point[0].First.Low, 0, 1e-10);
             Assert.InRange(point[0].Second.High - point[0].Second.Low, 0, 1e-10);
         }
+
         Assert.InRange(result[0].Error, 0, .0001);
-        if (degree == 1) Assert.InRange(result[0].First.High - result[0].First.Low, 0, 1e-10);
+        if (degree == 1)
+        {
+            Assert.InRange(result[0].First.High - result[0].First.Low, 0, 1e-10);
+        }
     }
 
     /// <summary>Approximate quaternion normalization retains its nonunit polynomial, with independently expanded derivatives.</summary>
@@ -109,6 +124,7 @@ public sealed class SceneGranny2CurveTaylorTests
             AssertContains(result[3].First, -4 * time + 3 * squared);
             AssertContains(result[3].Second, -4 + 6 * time);
         }
+
         SceneGranny2CurveTaylor.Enclose(curve, .5f, .5f, precision, true, result,
             TestContext.Current.CancellationToken);
         AssertRuntime(result[2], .625f);
@@ -125,8 +141,10 @@ public sealed class SceneGranny2CurveTaylorTests
     /// <summary>Independent native captures remain inside point certificates for the quadratic register-W path.</summary>
     /// <param name="precision">The captured source arithmetic precision.</param>
     /// <param name="seconds">The captured stored source time.</param>
-    /// <param name="x">Captured x encoding.</param><param name="y">Captured y encoding.</param>
-    /// <param name="z">Captured z encoding.</param><param name="w">Captured w encoding.</param>
+    /// <param name="x">Captured x encoding.</param>
+    /// <param name="y">Captured y encoding.</param>
+    /// <param name="z">Captured z encoding.</param>
+    /// <param name="w">Captured w encoding.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24, .31f, 1009661335, 1018049943, 1023584305, 1065338742)]
     [InlineData(SceneGranny2Precision.Pc53, .31f, 1009661334, 1018049942, 1023584305, 1065338743)]
@@ -137,14 +155,18 @@ public sealed class SceneGranny2CurveTaylorTests
     {
         // LcpNativeRotationWindows01 cases 3 and 8, also retained by SceneGranny2CurveBoundsTests.
         var curve = new SceneGrannyCurve(2, 4, [0, .7f, 1.3f, 3],
-            [0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
-                .3f, .15f, .2f, .92059761f], 3);
+        [
+            0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
+            .3f, .15f, .2f, .92059761f
+        ], 3);
         var result = new Node[4];
         SceneGranny2CurveTaylor.Enclose(curve, seconds, seconds, precision, true, result,
             TestContext.Current.CancellationToken);
         int[] captured = [x, y, z, w];
         for (var lane = 0; lane < captured.Length; lane++)
+        {
             AssertRuntime(result[lane], BitConverter.Int32BitsToSingle(captured[lane]));
+        }
     }
 
     /// <summary>Singleton raw quaternions keep signed zero, subnormal controls and nonunit amplitude without normalization.</summary>
@@ -161,7 +183,8 @@ public sealed class SceneGranny2CurveTaylorTests
             TestContext.Current.CancellationToken);
         for (var lane = 0; lane < 4; lane++)
         {
-            Assert.Equal(BitConverter.SingleToInt32Bits(controls[lane]), BitConverter.SingleToInt32Bits((float)result[lane].Value.Low));
+            Assert.Equal(BitConverter.SingleToInt32Bits(controls[lane]),
+                BitConverter.SingleToInt32Bits((float)result[lane].Value.Low));
             Assert.Equal(0, result[lane].Error);
             Assert.Equal(0, result[lane].First.Low);
             Assert.Equal(0, result[lane].Second.High);
@@ -192,7 +215,8 @@ public sealed class SceneGranny2CurveTaylorTests
         Assert.Throws<ArithmeticException>(() => SceneGranny2CurveTaylor.Enclose(repeated, 0, 0,
             SceneGranny2Precision.Pc24, quaternion, result, token));
         var canceled = new CancellationToken(true);
-        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => SceneGranny2CurveTaylor.Enclose(curve, 0, 1,
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => SceneGranny2CurveTaylor.Enclose(curve, 0,
+            1,
             SceneGranny2Precision.Pc24, quaternion, result, canceled)).CancellationToken);
         Assert.Equal(Sentinels(), result);
     }
@@ -216,18 +240,23 @@ public sealed class SceneGranny2CurveTaylorTests
     }
 
     /// <summary>Runs the existing native sampler with its exact numeric or quaternion interpretation.</summary>
-    /// <param name="curve">The unchanged source curve.</param><param name="seconds">An admitted stored source time.</param>
-    /// <param name="precision">The source operation policy.</param><param name="quaternion">The native channel interpretation.</param>
+    /// <param name="curve">The unchanged source curve.</param>
+    /// <param name="seconds">An admitted stored source time.</param>
+    /// <param name="precision">The source operation policy.</param>
+    /// <param name="quaternion">The native channel interpretation.</param>
     /// <param name="destination">Four private sampled lanes.</param>
     private static void Sample(SceneGrannyCurve curve, float seconds, SceneGranny2Precision precision,
         bool quaternion, float[] destination)
     {
         if (!quaternion)
         {
-            SceneGranny2NumericSampler.Sample(curve, seconds, precision, destination, TestContext.Current.CancellationToken);
+            SceneGranny2NumericSampler.Sample(curve, seconds, precision, destination,
+                TestContext.Current.CancellationToken);
             return;
         }
-        var result = SceneGranny2QuaternionSampler.Sample(curve, seconds, precision, TestContext.Current.CancellationToken);
+
+        var result =
+            SceneGranny2QuaternionSampler.Sample(curve, seconds, precision, TestContext.Current.CancellationToken);
         destination[0] = result.X;
         destination[1] = result.Y;
         destination[2] = result.Z;
@@ -235,19 +264,26 @@ public sealed class SceneGranny2CurveTaylorTests
     }
 
     /// <summary>Requires a finite certificate containing one independently sampled stored result.</summary>
-    /// <param name="certificate">The complete reference and runtime error.</param><param name="actual">The native result.</param>
+    /// <param name="certificate">The complete reference and runtime error.</param>
+    /// <param name="actual">The native result.</param>
     private static void AssertRuntime(Node certificate, float actual)
     {
         Assert.True(certificate.IsFinite);
-        Assert.InRange((double)actual, certificate.LowInclusive, certificate.HighInclusive);
+        Assert.InRange(actual, certificate.LowInclusive, certificate.HighInclusive);
     }
 
     /// <summary>Checks an independently expanded exact reference value or derivative against its interval.</summary>
-    /// <param name="range">The outward reference interval.</param><param name="value">The independent analytic value.</param>
-    private static void AssertContains(Bound range, double value) => Assert.InRange(value, range.Low, range.High);
+    /// <param name="range">The outward reference interval.</param>
+    /// <param name="value">The independent analytic value.</param>
+    private static void AssertContains(Bound range, double value)
+    {
+        Assert.InRange(value, range.Low, range.High);
+    }
 
     /// <summary>Creates distinguishable output sentinels for failed and partial-publication checks.</summary>
     /// <returns>Five independent exact constant certificates.</returns>
-    private static Node[] Sentinels() =>
-        [Node.Constant(101), Node.Constant(102), Node.Constant(103), Node.Constant(104), Node.Constant(105)];
+    private static Node[] Sentinels()
+    {
+        return [Node.Constant(101), Node.Constant(102), Node.Constant(103), Node.Constant(104), Node.Constant(105)];
+    }
 }

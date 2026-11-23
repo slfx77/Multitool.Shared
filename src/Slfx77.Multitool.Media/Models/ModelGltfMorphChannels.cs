@@ -17,7 +17,10 @@ internal static class ModelGltfMorphChannels
         foreach (var track in clip.MorphTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (HasMetadata(track)) return true;
+            if (HasMetadata(track))
+            {
+                return true;
+            }
         }
 
         return false;
@@ -53,7 +56,11 @@ internal static class ModelGltfMorphChannels
         foreach (var track in clip.MorphTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (ModelGltfExclusiveMorphs.Omits(layers, track.NodeIndex)) continue;
+            if (ModelGltfExclusiveMorphs.Omits(layers, track.NodeIndex))
+            {
+                continue;
+            }
+
             var lowered = LowerOne(ModelGltfClockLowering.WithoutClock(track), token);
             yield return window is { } timeline && (clip.Clock is not null || track.Clock is not null)
                 ? ModelGltfClockLowering.Retime(lowered, clip, track, timeline, token)
@@ -73,8 +80,15 @@ internal static class ModelGltfMorphChannels
     {
         token.ThrowIfCancellationRequested();
         if (track.Clock is not null)
+        {
             throw new NotSupportedException("Declared morph clocks require explicit GLB timeline lowering.");
-        if (!ModelGltfSourceCurves.IsSource(track.Interpolation)) return track;
+        }
+
+        if (!ModelGltfSourceCurves.IsSource(track.Interpolation))
+        {
+            return track;
+        }
+
         var result = ModelGltfSourceCurves.Lower(track.Times, track.Weights, track.TargetCount, track.Interpolation,
             track.TbcParameters, track.TbcEndpoints, token);
         return new SceneMorphTrack(track.NodeIndex, track.TargetCount, track.Times, result.Values,
@@ -89,9 +103,14 @@ internal static class ModelGltfMorphChannels
         {
             token.ThrowIfCancellationRequested();
             if (HasMetadata(track))
+            {
                 bytes += 512 + ModelGltfSourceCurves.Reservation(track.TbcParameters, track.TbcEndpoints);
+            }
+
             if (bytes > ModelGltfCarriers.MaximumMetadataBytes)
+            {
                 throw new NotSupportedException("The GLB morph-channel metadata exceeds the four MiB carrier budget.");
+            }
         }
 
         return bytes;
@@ -105,14 +124,22 @@ internal static class ModelGltfMorphChannels
         {
             token.ThrowIfCancellationRequested();
             var track = clip.MorphTracks[index];
-            if (!HasMetadata(track)) continue;
+            if (!HasMetadata(track))
+            {
+                continue;
+            }
+
             var row = new JsonObject
             {
                 ["sourceTrack"] = index, ["sourceNode"] = track.NodeIndex,
                 ["targetCount"] = track.TargetCount, ["interpolation"] = track.Interpolation.ToString()
             };
             ModelGltfSourceCurves.AppendMetadata(row, track.TbcParameters, track.TbcEndpoints, token);
-            if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            if (track.Clock is { } clock)
+            {
+                row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            }
+
             result.Add(row);
         }
 

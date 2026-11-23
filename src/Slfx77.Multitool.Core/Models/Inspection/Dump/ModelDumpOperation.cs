@@ -45,7 +45,10 @@ public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, 
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
         if (Interlocked.CompareExchange(ref _running, 1, 0) != 0)
+        {
             throw new InvalidOperationException("This model dump operation already has an active input.");
+        }
+
         return Task.Run(async () =>
         {
             try
@@ -69,26 +72,38 @@ public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, 
                 .ConfigureAwait(false);
             var selection = _readers.Probe(candidate, cancellationToken);
             if (selection.Kind == ModelSourceSelectionKind.NotAModel)
+            {
                 return new ModelDumpResult(request.Input, ModelInfoStatus.NotAModel,
                     reason: "No registered reader recognized this content.",
                     elapsed: _timeProvider.GetElapsedTime(started));
+            }
+
             if (selection.Kind == ModelSourceSelectionKind.Ambiguous)
+            {
                 return new ModelDumpResult(request.Input, ModelInfoStatus.Ambiguous,
                     reason: "Multiple readers recognized this content: " +
                             string.Join(", ", selection.Matches.Select(match => match.FormatId)),
                     elapsed: _timeProvider.GetElapsedTime(started));
+            }
+
             if (selection.Kind == ModelSourceSelectionKind.Unsupported || selection.Reader is not { } reader ||
                 (request.Purpose == ModelReadPurpose.Inspection && !reader.SupportsInspectionWithoutPixelDecoding))
+            {
                 return new ModelDumpResult(request.Input, ModelInfoStatus.Unsupported,
                     reason: selection.Kind == ModelSourceSelectionKind.Unsupported
                         ? selection.Matches[0].Result.Reason
                         : "This reader has not declared support for inspection without pixel decoding.",
                     elapsed: _timeProvider.GetElapsedTime(started));
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             var estimate = request.EstimateMemory(request.Input) ??
                            throw new InvalidDataException("The adapter returned no memory estimate.");
             if (request.Input.Source.Length is { } length && estimate.SourceBytes < length)
+            {
                 throw new InvalidDataException("The model memory estimate is smaller than the declared source length.");
+            }
+
             var run = await _memory.RunAsync(estimate,
                 token => ReadAndWriteAsync(request, reader, token), cancellationToken).ConfigureAwait(false);
             return Complete(request, run, started);
@@ -113,7 +128,10 @@ public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, 
         if (result?.OutputComplete == true)
         {
             status = ModelInfoStatus.Completed;
-            if (run.Failure is not null) cleanup = Combine(cleanup, run.Failure.Message);
+            if (run.Failure is not null)
+            {
+                cleanup = Combine(cleanup, run.Failure.Message);
+            }
         }
         else if (!run.Admitted && run.MemoryPressure)
         {
@@ -163,12 +181,9 @@ public sealed class ModelDumpOperation : IExecutableOperation<ModelDumpRequest, 
 
         var status = complete
             ? ModelInfoStatus.Completed
-            :
-            failure is OperationCanceledException && cancellationToken.IsCancellationRequested
-                ?
-                ModelInfoStatus.Canceled
-                :
-                failure is NotSupportedException
+            : failure is OperationCanceledException && cancellationToken.IsCancellationRequested
+                ? ModelInfoStatus.Canceled
+                : failure is NotSupportedException
                     ? ModelInfoStatus.Unsupported
                     : ModelInfoStatus.Failed;
         return new ModelDumpResult(request.Input, status, complete, failure?.Message, lifetime.Coverage,

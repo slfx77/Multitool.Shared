@@ -43,7 +43,10 @@ public sealed class DispatcherQueue : IDisposable
     public async Task WaitForPendingAsync(CancellationToken cancellationToken)
     {
         if (!await _ready.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken))
+        {
             throw new TimeoutException("The thumbnail worker did not queue a callback.");
+        }
+
         _ready.Release();
     }
 
@@ -54,9 +57,15 @@ public sealed class DispatcherQueue : IDisposable
     public async Task DispatchNextAsync(CancellationToken cancellationToken)
     {
         if (!await _ready.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken))
+        {
             throw new TimeoutException("The thumbnail worker did not publish a callback.");
+        }
+
         if (!_callbacks.TryDequeue(out var callback))
+        {
             throw new InvalidOperationException("The presentation signal has no queued callback.");
+        }
+
         callback();
     }
 }

@@ -26,7 +26,11 @@ public sealed class ModelFidelitySummary
     /// <returns>The number of matching features.</returns>
     public int Count(ModelFidelityOutcome outcome)
     {
-        if (!Enum.IsDefined(outcome)) throw new ArgumentOutOfRangeException(nameof(outcome));
+        if (!Enum.IsDefined(outcome))
+        {
+            throw new ArgumentOutOfRangeException(nameof(outcome));
+        }
+
         return _counts[(int)outcome];
     }
 }

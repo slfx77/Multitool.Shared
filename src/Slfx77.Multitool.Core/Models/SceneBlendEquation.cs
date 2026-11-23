@@ -22,7 +22,11 @@ public sealed record SceneBlendEquation
     {
         ArgumentNullException.ThrowIfNull(sourceFactor);
         ArgumentNullException.ThrowIfNull(destinationFactor);
-        if (!Enum.IsDefined(operation)) throw new ArgumentOutOfRangeException(nameof(operation));
+        if (!Enum.IsDefined(operation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(operation));
+        }
+
         SourceFactor = sourceFactor;
         DestinationFactor = destinationFactor;
         Operation = operation;
@@ -79,10 +83,21 @@ public sealed record SceneBlendEquation
     /// <exception cref="InvalidDataException">The result is nonfinite or the operation is undefined.</exception>
     internal double EvaluateComponent(ReadOnlySpan<double> source, ReadOnlySpan<double> destination, int component)
     {
-        if ((uint)component >= 4) throw new ArgumentOutOfRangeException(nameof(component));
-        if (source.Length < 4) throw new ArgumentException("Source RGBA requires four components.", nameof(source));
+        if ((uint)component >= 4)
+        {
+            throw new ArgumentOutOfRangeException(nameof(component));
+        }
+
+        if (source.Length < 4)
+        {
+            throw new ArgumentException("Source RGBA requires four components.", nameof(source));
+        }
+
         if (destination.Length < 4)
+        {
             throw new ArgumentException("Destination RGBA requires four components.", nameof(destination));
+        }
+
         var sourceTerm = source[component] *
                          SourceFactor.EvaluateComponent(source, destination, component);
         var destinationTerm = destination[component] *
@@ -97,7 +112,10 @@ public sealed record SceneBlendEquation
             _ => throw new InvalidDataException("The blend operation is undefined.")
         };
         if (!double.IsFinite(result))
+        {
             throw new InvalidDataException("The blend operation produced a nonfinite result.");
+        }
+
         return Clamp ? Math.Clamp(result, 0, 1) : result;
     }
 }

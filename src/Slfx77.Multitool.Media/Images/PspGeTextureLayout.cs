@@ -4,9 +4,9 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Addresses PSP GE texture bytes in fixed 16-byte by 8-row storage tiles.</summary>
 /// <remarks>
-/// Pixel formats, nibble order, palettes, pitch normalization and payload validation belong to callers.
-/// Short mip levels retain full tile addressing; their final sampled byte can exceed pitch times height.
-/// This calculation takes constant time and auxiliary space and does not allocate or access a payload.
+///     Pixel formats, nibble order, palettes, pitch normalization and payload validation belong to callers.
+///     Short mip levels retain full tile addressing; their final sampled byte can exceed pitch times height.
+///     This calculation takes constant time and auxiliary space and does not allocate or access a payload.
 /// </remarks>
 public static class PspGeTextureLayout
 {
@@ -17,6 +17,9 @@ public static class PspGeTextureLayout
     /// <returns>The zero-based offset from this mip's own encoded payload origin.</returns>
     /// <exception cref="OverflowException">The address calculation exceeds a signed 32-bit integer.</exception>
     /// <remarks>Callers validate coordinates, pitch and the returned offset against the source payload.</remarks>
-    public static int SwizzledByteOffset(int xByte, int y, int rowBytes) => checked(
-        (y / 8 * (rowBytes / 16) + xByte / 16) * 128 + (y & 7) * 16 + (xByte & 15));
+    public static int SwizzledByteOffset(int xByte, int y, int rowBytes)
+    {
+        return checked(
+            (y / 8 * (rowBytes / 16) + xByte / 16) * 128 + (y & 7) * 16 + (xByte & 15));
+    }
 }

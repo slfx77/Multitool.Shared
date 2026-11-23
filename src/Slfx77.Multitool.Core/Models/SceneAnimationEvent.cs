@@ -16,7 +16,11 @@ public sealed class SceneAnimationEvent
     /// <exception cref="ArgumentNullException">The text is null.</exception>
     public SceneAnimationEvent(float timeSeconds, string text)
     {
-        if (!float.IsFinite(timeSeconds)) throw new ArgumentOutOfRangeException(nameof(timeSeconds));
+        if (!float.IsFinite(timeSeconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(timeSeconds));
+        }
+
         ArgumentNullException.ThrowIfNull(text);
         TimeSeconds = timeSeconds;
         Text = text;

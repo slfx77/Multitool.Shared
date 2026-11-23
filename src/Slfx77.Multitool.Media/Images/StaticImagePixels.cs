@@ -36,10 +36,17 @@ internal static class StaticImagePixels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         ArgumentOutOfRangeException.ThrowIfNegative(encodedBytes);
-        if (outputPixelBytes is not (2 or 4 or 8)) throw new ArgumentOutOfRangeException(nameof(outputPixelBytes));
+        if (outputPixelBytes is not (2 or 4 or 8))
+        {
+            throw new ArgumentOutOfRangeException(nameof(outputPixelBytes));
+        }
+
         var output = checked((long)width * height * outputPixelBytes);
         if (output > Array.MaxLength)
+        {
             throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
+        }
+
         return checked((long)width * height * NativePixelBytes + output + (long)width * outputPixelBytes +
                        encodedBytes * 2 + PngMetadataBytes);
     }
@@ -73,8 +80,16 @@ internal static class StaticImagePixels
     internal static bool Supports(Stream source, string? formatName, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (Format(formatName) is null) return false;
-        if (formatName != "PNG") return true;
+        if (Format(formatName) is null)
+        {
+            return false;
+        }
+
+        if (formatName != "PNG")
+        {
+            return true;
+        }
+
         return PngLength(source, cancellationToken) is not null;
     }
 
@@ -96,12 +111,28 @@ internal static class StaticImagePixels
                 cancellationToken.ThrowIfCancellationRequested();
                 source.ReadExactly(header);
                 var length = BinaryPrimitives.ReadUInt32BigEndian(header);
-                if (length > source.Length - source.Position - 4) break;
-                if (header[4..].SequenceEqual("acTL"u8)) break;
-                if (header[4..].SequenceEqual("IDAT"u8)) data = true;
+                if (length > source.Length - source.Position - 4)
+                {
+                    break;
+                }
+
+                if (header[4..].SequenceEqual("acTL"u8))
+                {
+                    break;
+                }
+
+                if (header[4..].SequenceEqual("IDAT"u8))
+                {
+                    data = true;
+                }
+
                 if (header[4..].SequenceEqual("IEND"u8))
                 {
-                    if (data && length == 0) extent = checked(source.Position + 4 - origin);
+                    if (data && length == 0)
+                    {
+                        extent = checked(source.Position + 4 - origin);
+                    }
+
                     break;
                 }
 
@@ -129,7 +160,10 @@ internal static class StaticImagePixels
         using var observed = new SourceReadObservationStream(source, true);
         using var image = Read(observed, formatName, width, height, cancellationToken);
         if (image.ColorSpace == ColorSpace.CMYK)
+        {
             throw new NotSupportedException("CMYK image conversion retains the existing decoder's color policy.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var output = new byte[checked(width * height * 4)];
         using var pixels = image.GetPixels();
@@ -142,7 +176,10 @@ internal static class StaticImagePixels
                 var row = pixels.ToByteArray(x, y, (uint)count, 1, PixelMapping.RGBA)
                           ?? throw new InvalidDataException("The static image decoder returned no RGBA pixels.");
                 if (row.Length != count * 4)
+                {
                     throw new InvalidDataException("The static image decoder changed the RGBA layout.");
+                }
+
                 row.CopyTo(output.AsSpan(checked((y * width + x) * 4)));
             }
         }
@@ -198,10 +235,15 @@ internal static class StaticImagePixels
                 var row = pixels.ToShortArray(x, y, (uint)count, 1, channels == 1 ? "R" : "RGBA")
                           ?? throw new InvalidDataException("The static PNG decoder returned no sample words.");
                 if (row.Length != count * channels)
+                {
                     throw new InvalidDataException("The static PNG decoder changed its sample layout.");
+                }
+
                 var target = output.AsSpan(checked((y * width + x) * pixelBytes));
                 for (var channel = 0; channel < row.Length; channel++)
+                {
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(channel * 2, 2), row[channel]);
+                }
             }
         }
 
@@ -215,7 +257,9 @@ internal static class StaticImagePixels
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!Fits(width, height, pixelBytes, source.Length - source.Position, maximumWorkingBytes))
+        {
             throw new NotSupportedException("The static Q16 image workspace exceeds the admitted byte allowance.");
+        }
     }
 
     /// <summary>Reads one forced raster frame and preserves original source/cancellation failures over native wrappers.</summary>
@@ -230,6 +274,7 @@ internal static class StaticImagePixels
             image.Progress += (_, progress) => progress.Cancel = cancellationToken.IsCancellationRequested;
             var settings = new MagickReadSettings { Format = format, FrameIndex = 0, FrameCount = 1 };
             if (format == MagickFormat.Png)
+            {
                 settings.Defines = new PngReadDefines
                 {
                     IgnoreCrc = false,
@@ -237,6 +282,8 @@ internal static class StaticImagePixels
                                    PngProfileTypes.Icc | PngProfileTypes.Iptc | PngProfileTypes.Xmp,
                     ChunkCacheMax = 1, ChunkMallocMax = 65536
                 };
+            }
+
             var origin = source.Position;
             var length = format == MagickFormat.Png
                 ? PngLength(source, cancellationToken)
@@ -250,7 +297,10 @@ internal static class StaticImagePixels
             source.ThrowIfSourceFailed();
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Width != width || image.Height != height)
+            {
                 throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
+            }
+
             return image;
         }
         catch (MagickException error)

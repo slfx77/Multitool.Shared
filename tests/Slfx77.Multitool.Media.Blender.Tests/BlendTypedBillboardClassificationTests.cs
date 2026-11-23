@@ -67,7 +67,9 @@ public sealed class BlendTypedBillboardClassificationTests
                 front: Vector3.UnitZ, up: Vector3.UnitY)
         ];
         foreach (var source in unsupported)
+        {
             Assert.Equal(BlendTypedBillboardKind.None, BlendBillboardConstraints.ExtendedKind(source));
+        }
     }
 
     /// <summary>Near-camera preservation prevents the report from saying that every evaluation replaces source rotation.</summary>
@@ -145,12 +147,18 @@ public sealed class BlendTypedBillboardClassificationTests
     private static SceneBillboard Declaration(string kind)
     {
         if (kind == "NodeLocked")
+        {
             return new SceneBillboard(SceneBillboardAim.CameraPosition, -Vector3.UnitY, false,
                 Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, null, null, SceneBillboardAxisFrame.Node);
+        }
+
         if (kind == "DocumentLocked")
+        {
             return new SceneBillboard(SceneBillboardAim.CameraPosition, new Vector3(1, 2, 3), true,
                 Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, -Vector3.UnitY, null,
                 SceneBillboardAxisFrame.Document);
+        }
+
         var plane = kind.StartsWith("Plane", StringComparison.Ordinal);
         var minimumArc = kind.EndsWith("MinimumArc", StringComparison.Ordinal);
         var roll = minimumArc

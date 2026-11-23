@@ -74,7 +74,11 @@ internal static class BlendAnimationGamebryoSquadCurves
     {
         var track = SourceTrack(curve);
         var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
-        if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+        if (!analysis.IsSupported)
+        {
+            throw new NotSupportedException(analysis.Reason);
+        }
+
         return analysis;
     }
 
@@ -117,24 +121,43 @@ internal static class BlendAnimationGamebryoSquadCurves
         CancellationToken token)
     {
         if (values.Count != times.Count * 4L)
+        {
             throw new NotSupportedException(
                 "A Blender Gamebryo Squad channel requires four quaternion components per key.");
+        }
+
         for (var key = 1; key < times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var seconds = SceneClockInterval.Exact(times[key]) - SceneClockInterval.Exact(times[key - 1]);
             var frames = seconds.Low * BlendAnimationAdmission.FramesPerSecond;
             if (!(frames >= MinimumKeySpacingFrames))
+            {
                 throw new NotSupportedException(FormattableString.Invariant(
                     $"Blender Gamebryo Squad keys at {times[key - 1]:R} and {times[key]:R} seconds are closer than {MinimumKeySpacingFrames:R} frame at {BlendAnimationAdmission.FramesPerSecond} FPS; Blender's F-curve search treats keys within {NativeKeySearchThresholdFrames:R} frame as one key."));
-            if (interpolation != SceneInterpolation.Linear) continue;
+            }
+
+            if (interpolation != SceneInterpolation.Linear)
+            {
+                continue;
+            }
+
             var dot = SceneClockInterval.Exact(0);
             for (var component = 0; component < 4; component++)
+            {
                 dot += SceneClockInterval.Exact(values[(key - 1) * 4 + component]) *
                        SceneClockInterval.Exact(values[key * 4 + component]);
+            }
+
             if (!(dot.Low > 0))
+            {
                 throw new NotSupportedException(FormattableString.Invariant(
                     $"Blender Gamebryo Squad keys at {times[key - 1]:R} and {times[key]:R} seconds have no provably positive dot product; component-LINEAR interpolation would take the long way across the sign flip."));
+            }
         }
     }
 

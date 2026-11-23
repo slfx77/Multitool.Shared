@@ -31,46 +31,20 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
 {
     private readonly Dictionary<TKey, Entry> _entries = [];
     private readonly Queue<TKey> _pending = new();
-    private readonly List<TKey> _removals = [];
     private readonly List<KeyValuePair<TKey, TArrival>> _queued = [];
+    private readonly Action<TArrival>? _release;
+    private readonly List<TKey> _removals = [];
     private readonly HashSet<TKey> _wanted = [];
     private long _lastTicket;
-    private readonly Action<TArrival>? _release;
 
     /// <summary>Creates a table, optionally owning every successfully accepted arrival until dequeue.</summary>
-    internal MapTileRequestTable(Action<TArrival>? release = null) => _release = release;
+    internal MapTileRequestTable(Action<TArrival>? release = null)
+    {
+        _release = release;
+    }
 
     /// <summary>Gets release failures, retained even after queues and generations are cleared.</summary>
     internal long ReleaseFailures { get; private set; }
-
-    /// <summary>The request state of a key with an entry.</summary>
-    internal enum RequestState
-    {
-        /// <summary>Requested and waiting for a worker.</summary>
-        Pending,
-
-        /// <summary>Held by a worker under a ticket.</summary>
-        Loading,
-
-        /// <summary>Loaded and waiting for an upload tick.</summary>
-        Queued,
-
-        /// <summary>Failed; not requested again until the generation changes.</summary>
-        Failed
-    }
-
-    /// <summary>What became of a load that threw.</summary>
-    internal enum LoadOutcome
-    {
-        /// <summary>The load was no longer current (canceled, retired or superseded); nothing changed.</summary>
-        Dropped,
-
-        /// <summary>The load observed its own cancellation; the key left the table and may be requested again.</summary>
-        Canceled,
-
-        /// <summary>The load failed; the key is recorded as failed.</summary>
-        Failed
-    }
 
     /// <summary>Gets the content generation the entries belong to.</summary>
     internal long Generation { get; private set; }
@@ -170,6 +144,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
                 _pending.Enqueue(key);
             }
         }
+
         Release(dropped);
     }
 
@@ -287,7 +262,11 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         ArgumentNullException.ThrowIfNull(destination);
-        if (ReferenceEquals(destination, _queued)) throw new ArgumentException("The destination aliases the queue.", nameof(destination));
+        if (ReferenceEquals(destination, _queued))
+        {
+            throw new ArgumentException("The destination aliases the queue.", nameof(destination));
+        }
+
         var taken = Math.Min(count, _queued.Count);
         // Concrete List.Add cannot invoke a user callback; reserve before any ownership transfer.
         destination.EnsureCapacity(checked(destination.Count + taken));
@@ -298,19 +277,29 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
             _entries.Remove(item.Key);
             _queued.RemoveAt(0);
         }
+
         return taken;
     }
 
     /// <summary>Deactivates: every pending and loading entry and every queued arrival leaves; failures stay.</summary>
     /// <param name="canceled">Receives every loading key, whose load the caller cancels.</param>
-    internal void CancelAll(ICollection<TKey> canceled) => Release(CancelAllCore(canceled, false));
+    internal void CancelAll(ICollection<TKey> canceled)
+    {
+        Release(CancelAllCore(canceled, false));
+    }
 
     /// <summary>Clears pending, loading and queued state, returning detached arrivals for later release.</summary>
     /// <param name="canceled">Receives loading keys whose actual worker cancellation remains the caller's responsibility.</param>
     /// <param name="clearFailures">True to clear failed entries and their count; false preserves them.</param>
-    /// <returns>Detached arrivals requiring the registered release callback, or null when there are none or no callback is registered.</returns>
+    /// <returns>
+    ///     Detached arrivals requiring the registered release callback, or null when there are none or no callback is
+    ///     registered.
+    /// </returns>
     /// <exception cref="ArgumentNullException">The canceled-key destination is null.</exception>
-    /// <remarks>No cancellation or release callbacks are invoked here; callers release the returned arrivals after committing state.</remarks>
+    /// <remarks>
+    ///     No cancellation or release callbacks are invoked here; callers release the returned arrivals after committing
+    ///     state.
+    /// </remarks>
     private List<TArrival>? CancelAllCore(ICollection<TKey> canceled, bool clearFailures)
     {
         ArgumentNullException.ThrowIfNull(canceled);
@@ -341,6 +330,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
             _entries.Clear();
             FailedCount = 0;
         }
+
         return dropped;
     }
 
@@ -371,10 +361,19 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
         for (var index = _queued.Count - 1; index >= 0; index--)
         {
             var item = _queued[index];
-            if (!match(item)) continue;
-            if (_release is not null) (dropped ??= []).Add(item.Value);
+            if (!match(item))
+            {
+                continue;
+            }
+
+            if (_release is not null)
+            {
+                (dropped ??= []).Add(item.Value);
+            }
+
             _queued.RemoveAt(index);
         }
+
         return dropped;
     }
 
@@ -383,12 +382,22 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
     /// <remarks>Call only after state changes and detachments are committed, because external callbacks may reenter the table.</remarks>
     private void Release(List<TArrival>? dropped)
     {
-        if (dropped is null) return;
+        if (dropped is null)
+        {
+            return;
+        }
+
         // State and all removals are committed before any fallible/reentrant external callback.
         foreach (var arrival in dropped)
         {
-            try { _release!(arrival); }
-            catch (Exception) { ReleaseFailures++; }
+            try
+            {
+                _release!(arrival);
+            }
+            catch (Exception)
+            {
+                ReleaseFailures++;
+            }
         }
     }
 
@@ -400,6 +409,35 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
     private bool IsCurrent(TKey key, long ticket, [MaybeNullWhen(false)] out Entry entry)
     {
         return _entries.TryGetValue(key, out entry) && entry.State == RequestState.Loading && entry.Ticket == ticket;
+    }
+
+    /// <summary>The request state of a key with an entry.</summary>
+    internal enum RequestState
+    {
+        /// <summary>Requested and waiting for a worker.</summary>
+        Pending,
+
+        /// <summary>Held by a worker under a ticket.</summary>
+        Loading,
+
+        /// <summary>Loaded and waiting for an upload tick.</summary>
+        Queued,
+
+        /// <summary>Failed; not requested again until the generation changes.</summary>
+        Failed
+    }
+
+    /// <summary>What became of a load that threw.</summary>
+    internal enum LoadOutcome
+    {
+        /// <summary>The load was no longer current (canceled, retired or superseded); nothing changed.</summary>
+        Dropped,
+
+        /// <summary>The load observed its own cancellation; the key left the table and may be requested again.</summary>
+        Canceled,
+
+        /// <summary>The load failed; the key is recorded as failed.</summary>
+        Failed
     }
 
     /// <summary>One key's request.</summary>

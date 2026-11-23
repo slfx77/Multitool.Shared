@@ -32,6 +32,6 @@ public sealed class BlenderPackageRawJsonConverter : JsonConverter<string>
     public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        writer.WriteRawValue(value, false);
+        writer.WriteRawValue(value);
     }
 }

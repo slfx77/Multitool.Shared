@@ -153,7 +153,10 @@ public sealed class BlendPropertyAnimationIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender property readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -202,8 +205,11 @@ public sealed class BlendPropertyAnimationIntegrationTests
                 var expected = Factor(pose.GetMaterial(material), kind, component);
                 var error = Math.Abs(value[3].GetDouble() - expected);
                 if (error > 1e-4)
+                {
                     TestContext.Current.TestOutputHelper?.WriteLine(
                         $"Factor mismatch: clip={clip}, time={time:R}, material={material}, {kind}[{component}] expected={expected:R} actual={value[3].GetDouble():R}.");
+                }
+
                 maximumValue = Math.Max(maximumValue, error);
                 kinds.Add(kind);
                 values++;
@@ -218,8 +224,11 @@ public sealed class BlendPropertyAnimationIntegrationTests
                 {
                     var error = Math.Abs(layer[2 + member].GetDouble() - expected[member]);
                     if (error > 1e-4)
+                    {
                         TestContext.Current.TestOutputHelper?.WriteLine(
                             $"Layer mismatch: clip={clip}, time={time:R}, layer={layer.GetRawText()}, expected=[{string.Join(',', expected)}].");
+                    }
+
                     maximumLayer = Math.Max(maximumLayer, error);
                 }
 
@@ -239,8 +248,15 @@ public sealed class BlendPropertyAnimationIntegrationTests
                 var expectedHidden = index == NoDrawNode || !EffectiveVisibility(source, pose, index);
                 Assert.True(expectedHidden == hidden,
                     $"Geometry of node {index} at clip {clip}, {time:R} s: hidden={hidden}, expected {expectedHidden}.");
-                if (hidden) hiddenStates++;
-                else visibleStates++;
+                if (hidden)
+                {
+                    hiddenStates++;
+                }
+                else
+                {
+                    visibleStates++;
+                }
+
                 var vertices = geometry.GetProperty("vertices");
                 var triangle = BlendTestDocuments.Triangle();
                 Assert.Equal(triangle.Length, vertices.GetArrayLength());
@@ -251,8 +267,11 @@ public sealed class BlendPropertyAnimationIntegrationTests
                         vertices[vertex][2].GetSingle());
                     var distance = Vector3.Distance(expected, actual);
                     if (distance > 1e-4 && clip == 0 && time == 0)
+                    {
                         TestContext.Current.TestOutputHelper?.WriteLine(
                             $"Vertex mismatch: node={index}, vertex={vertex}, expected={expected}, actual={actual}.");
+                    }
+
                     maximumWorld = Math.Max(maximumWorld, distance);
                 }
             }
@@ -301,19 +320,32 @@ public sealed class BlendPropertyAnimationIntegrationTests
     private static bool EffectiveVisibility(ModelDocument document, ScenePoseWorkspace pose, int node)
     {
         for (var current = node; current >= 0; current = Parent(document, current))
+        {
             if (!pose.IsNodeVisible(current))
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
-    /// <summary>Finds the first node whose child list contains the requested node, or returns minus one if no parent is present.</summary>
+    /// <summary>
+    ///     Finds the first node whose child list contains the requested node, or returns minus one if no parent is
+    ///     present.
+    /// </summary>
     /// <param name="document">Scene whose node child lists are searched.</param>
     /// <param name="node">Child node index to locate.</param>
     private static int Parent(ModelDocument document, int node)
     {
         for (var parent = 0; parent < document.Nodes.Count; parent++)
+        {
             if (document.Nodes[parent].Children.Contains(node))
+            {
                 return parent;
+            }
+        }
+
         return -1;
     }
 

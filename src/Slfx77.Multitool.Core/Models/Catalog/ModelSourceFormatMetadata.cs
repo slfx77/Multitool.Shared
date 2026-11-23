@@ -25,8 +25,11 @@ public sealed class ModelSourceFormatMetadata
         ArgumentNullException.ThrowIfNull(defaultUnits);
         ModelFormatMetadataGuard.Text(unitPolicy, nameof(unitPolicy));
         if (defaultUnits.Evidence is { Length: > ModelStaticAdmissionRule.MaximumTextLength })
+        {
             throw new ArgumentOutOfRangeException(nameof(defaultUnits),
                 "Unit evidence exceeds the format metadata text limit.");
+        }
+
         DisplayName = displayName;
         SupportedVariants = ModelFormatMetadataGuard.Variants(supportedVariants);
         DefaultUnits = defaultUnits;

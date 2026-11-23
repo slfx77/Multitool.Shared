@@ -32,7 +32,11 @@ internal static class PngTextureFixture
         var compressed = chunks.Single(chunk => chunk.Type == "IDAT").Data;
         if (adam7)
         {
-            if (width != 2 || height != 2) throw new ArgumentException("The Adam7 fixture is exactly two by two.");
+            if (width != 2 || height != 2)
+            {
+                throw new ArgumentException("The Adam7 fixture is exactly two by two.");
+            }
+
             header[12] = 1;
             var channels = color switch { 0 => 1, 2 => 3, 4 => 2, _ => 4 };
             using var filtered = new MemoryStream();
@@ -41,17 +45,26 @@ internal static class PngTextureFixture
             {
                 filtered.WriteByte(0);
                 foreach (var pixel in pixels)
-                for (var channel = 0; channel < channels; channel++)
                 {
-                    var value = samples[pixel * channels + channel];
-                    if (depth == 16) filtered.WriteByte((byte)(value >> 8));
-                    filtered.WriteByte((byte)value);
+                    for (var channel = 0; channel < channels; channel++)
+                    {
+                        var value = samples[pixel * channels + channel];
+                        if (depth == 16)
+                        {
+                            filtered.WriteByte((byte)(value >> 8));
+                        }
+
+                        filtered.WriteByte((byte)value);
+                    }
                 }
             }
 
             using var packed = new MemoryStream();
             using (var zlib = new ZLibStream(packed, CompressionLevel.SmallestSize, true))
+            {
                 zlib.Write(filtered.ToArray());
+            }
+
             compressed = packed.ToArray();
         }
 
@@ -59,19 +72,35 @@ internal static class PngTextureFixture
         output.Write(ordinary.AsSpan(0, 8));
         WriteChunk(output, "IHDR", header);
         foreach (var chunk in chunks.Where(chunk => chunk.Type == "tRNS"))
+        {
             WriteChunk(output, chunk.Type, chunk.Data);
+        }
+
         var declaration = new byte[8];
         BinaryPrimitives.WriteInt32BigEndian(declaration, animationFrames);
         WriteChunk(output, "acTL", declaration);
         uint sequence = 0;
-        if (animateRoot) WriteChunk(output, "fcTL", Control(sequence++, width, height));
-        if (corruptPhysicalFrame == 0) WriteChunk(output, "IDAT", [1, 2, 3]);
+        if (animateRoot)
+        {
+            WriteChunk(output, "fcTL", Control(sequence++, width, height));
+        }
+
+        if (corruptPhysicalFrame == 0)
+        {
+            WriteChunk(output, "IDAT", [1, 2, 3]);
+        }
         else
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idatPayloadBytes);
-            for (var offset = 0; offset < compressed.Length; offset += Math.Min(idatPayloadBytes, compressed.Length - offset))
-                WriteChunk(output, "IDAT", compressed.AsSpan(offset, Math.Min(idatPayloadBytes, compressed.Length - offset)).ToArray());
+            for (var offset = 0;
+                 offset < compressed.Length;
+                 offset += Math.Min(idatPayloadBytes, compressed.Length - offset))
+            {
+                WriteChunk(output, "IDAT",
+                    compressed.AsSpan(offset, Math.Min(idatPayloadBytes, compressed.Length - offset)).ToArray());
+            }
         }
+
         var physicalFrames = animationFrames + (animateRoot ? 0 : 1);
         for (var physical = 1; physical < physicalFrames; physical++)
         {
@@ -152,7 +181,9 @@ internal static class PngTextureFixture
         {
             crc ^= value;
             for (var bit = 0; bit < 8; bit++)
+            {
                 crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0 : 0xedb88320U);
+            }
         }
 
         BinaryPrimitives.WriteUInt32BigEndian(field, ~crc);

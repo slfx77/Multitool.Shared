@@ -73,7 +73,11 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
     {
         ArgumentNullException.ThrowIfNull(context);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!context.VisibleLayers.Contains(GeometryLayerId)) return Array.Empty<InspectionResult>();
+        if (!context.VisibleLayers.Contains(GeometryLayerId))
+        {
+            return Array.Empty<InspectionResult>();
+        }
+
         var hits = new List<(InspectionResult Result, double Depth)>(MaximumResults);
         var index = 0;
         while (index < _triangles.Length)
@@ -94,10 +98,17 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
                 }
             } while (index < _triangles.Length && _triangles[index].OccurrenceIndex == occurrence);
 
-            if (best is null) continue;
+            if (best is null)
+            {
+                continue;
+            }
+
             if (hits.Count == MaximumResults)
+            {
                 throw new InvalidOperationException(
                     "Scene plan inspection result budget exceeded; results are not truncated.");
+            }
+
             var kind = best.IsBoundsFallback ? InspectionHitKind.Bounds : InspectionHitKind.MapMarker;
             hits.Add((new InspectionResult(new InspectionTarget(Domain, occurrence), kind, position: bestPosition,
                 primitiveIndex: best.PrimitiveIndex, triangleIndex: best.TriangleIndex), bestDepth));
@@ -176,8 +187,15 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
             : node.Name;
         var degenerate = _degenerateCounts[target.OccurrenceIndex];
         var geometry = strings.GetString("SceneMap.ProjectedGeometry");
-        if (_bounds[target.OccurrenceIndex] is null) geometry = strings.GetString("SceneMap.ExcludedGeometry");
-        else if (degenerate > 0) geometry = strings.Format("SceneMap.BoundsGeometry", degenerate);
+        if (_bounds[target.OccurrenceIndex] is null)
+        {
+            geometry = strings.GetString("SceneMap.ExcludedGeometry");
+        }
+        else if (degenerate > 0)
+        {
+            geometry = strings.Format("SceneMap.BoundsGeometry", degenerate);
+        }
+
         return new MapInspectionDetails(title,
         [
             new KeyValuePair<string, string>(strings.GetString("SceneMap.Node"),
@@ -199,20 +217,36 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
         ArgumentNullException.ThrowIfNull(coordinates);
         token.ThrowIfCancellationRequested();
         if (!ReferenceEquals(mapping.Document, pose.Document) || mapping.SceneIndex != pose.SceneIndex)
+        {
             throw new ArgumentException("Scene plan pose does not belong to the inspection mapping.", nameof(pose));
+        }
+
         if (!coordinates.HasWorldMapping)
+        {
             throw new ArgumentException("A scene plan requires an explicit world plane.", nameof(coordinates));
-        if (!pose.HasPose) throw new InvalidOperationException("Scene plan requires a complete published pose.");
+        }
+
+        if (!pose.HasPose)
+        {
+            throw new InvalidOperationException("Scene plan requires a complete published pose.");
+        }
+
         if (pose.Document.Nodes.Count > MapLimits.MaximumShapes || pose.Instances.Count > MapLimits.MaximumShapes ||
             mapping.NodeIndices.Count > MapLimits.MaximumShapes)
+        {
             throw new InvalidOperationException("Scene plan node or instance storage budget exceeded.");
+        }
+
         var poseVersion = pose.Version;
         var presentationVersion = presentation?.Version;
         RequirePublication(pose, poseVersion, presentation, presentationVersion);
         var included = IncludedNodes(pose, presentation, token);
         var triangleCount = CountTriangles(pose, included, token);
         if (triangleCount == 0)
+        {
             throw new NotSupportedException("Scene has no visible non-sky indexed geometry for a plan map.");
+        }
+
         var triangles = new ScenePlanMapTriangle[triangleCount];
         var shapes = new MapShape[triangleCount];
         var bounds = new MapRectangle?[mapping.NodeIndices.Count];
@@ -233,11 +267,18 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
                 var positions =
                     (presentation?.GetWorldPositions(instanceIndex) ?? pose.GetWorldPositions(instanceIndex)).Span;
                 instanceIndex++;
-                if (!included[node]) continue;
+                if (!included[node])
+                {
+                    continue;
+                }
+
                 var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
                 if (positions.Length != primitive.Vertices.Count)
+                {
                     throw new InvalidOperationException(
                         "Scene plan position layout differs from the immutable source.");
+                }
+
                 var correction = presentation?.GetWorldCorrection(node) ?? Matrix4x4.Identity;
                 for (var offset = 0; offset < primitive.Indices.Count; offset += 3)
                 {
@@ -248,7 +289,11 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
                         Correct(positions[primitive.Indices[offset + 2]], correction), coordinates, normal);
                     triangles[triangleCursor] = triangle;
                     shapes[triangleCursor++] = triangle.Shape;
-                    if (triangle.IsBoundsFallback) degenerateCounts[occurrence]++;
+                    if (triangle.IsBoundsFallback)
+                    {
+                        degenerateCounts[occurrence]++;
+                    }
+
                     nodeBounds.Add(new MapPoint(triangle.Bounds.X, triangle.Bounds.Y));
                     nodeBounds.Add(new MapPoint(triangle.Bounds.Right, triangle.Bounds.Bottom));
                 }
@@ -263,7 +308,10 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
         }
 
         if (instanceIndex != pose.Instances.Count || triangleCursor != triangles.Length)
+        {
             throw new InvalidOperationException("Scene plan instance layout differs from the inspection mapping.");
+        }
+
         var document = new MapDocument(mapping.Domain, coordinates, allBounds.GetBounds()!.Value,
         [
             new MapLayer(GeometryLayerId, "Geometry plan (untextured)", [], shapes,
@@ -293,7 +341,11 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
         }
 
         var pending = new Stack<(int Index, bool Sky, bool Dependent)>();
-        foreach (var root in pose.Document.Scenes[pose.SceneIndex].RootNodeIndices) pending.Push((root, false, false));
+        foreach (var root in pose.Document.Scenes[pose.SceneIndex].RootNodeIndices)
+        {
+            pending.Push((root, false, false));
+        }
+
         while (pending.TryPop(out var current))
         {
             token.ThrowIfCancellationRequested();
@@ -302,10 +354,16 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
             var dependent = current.Dependent || node.Presentation?.Flipbook is not null ||
                             node.Presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane;
             if (!sky && dependent && node.MeshIndex.HasValue)
+            {
                 throw new NotSupportedException(
                     "Scene plan billboards and flipbooks require the current scene presentation.");
+            }
+
             included[current.Index] = !sky;
-            foreach (var child in node.Children) pending.Push((child, sky, dependent));
+            foreach (var child in node.Children)
+            {
+                pending.Push((child, sky, dependent));
+            }
         }
 
         return included;
@@ -318,11 +376,17 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
         foreach (var instance in pose.Instances)
         {
             token.ThrowIfCancellationRequested();
-            if (!included[instance.NodeIndex]) continue;
+            if (!included[instance.NodeIndex])
+            {
+                continue;
+            }
+
             triangles += pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices.Count / 3;
             if (triangles > MapLimits.MaximumShapes || triangles * 3 > MapLimits.MaximumPoints)
+            {
                 throw new InvalidOperationException(
                     "Scene plan geometry budget exceeded; triangles are not truncated.");
+            }
         }
 
         return (int)triangles;
@@ -333,14 +397,26 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
         ScenePresentationWorkspace? presentation, long? presentationVersion)
     {
         if (!pose.HasPose || pose.Version != poseVersion)
+        {
             throw new InvalidOperationException("Scene plan pose changed while creating its snapshot.");
-        if (presentation is null) return;
+        }
+
+        if (presentation is null)
+        {
+            return;
+        }
+
         presentation.RequireCurrent();
         if (!ReferenceEquals(presentation.Pose, pose) || presentation.PoseVersion != poseVersion)
+        {
             throw new ArgumentException("Scene plan presentation does not belong to the current pose.",
                 nameof(presentation));
+        }
+
         if (presentation.Version != presentationVersion)
+        {
             throw new InvalidOperationException("Scene presentation changed while creating its map snapshot.");
+        }
     }
 
     /// <summary>Applies a supplied rigid presentation correction exactly once to copied posed world coordinates.</summary>

@@ -27,14 +27,25 @@ internal static class ModelGltfSignedNormalPixels
         double maximum = 0, maximumZ = 0;
         for (var offset = 0; offset < output.Length; offset += 8)
         {
-            if ((offset & 8191) == 0) token.ThrowIfCancellationRequested();
+            if ((offset & 8191) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var sourceOffset = offset * 2;
             double x = BinaryPrimitives.ReadSingleLittleEndian(input[sourceOffset..]);
             double y = BinaryPrimitives.ReadSingleLittleEndian(input[(sourceOffset + 4)..]);
             if (!double.IsFinite(x) || !double.IsFinite(y) || x is < -1 or > 1 || y is < -1 or > 1)
+            {
                 throw new InvalidDataException("Signed BC5 normal components must be finite values in [-1, 1].");
+            }
+
             var z = Math.Sqrt(Math.Max(0, 1 - x * x - y * y));
-            if (!positiveZ) z = -z;
+            if (!positiveZ)
+            {
+                z = -z;
+            }
+
             maximum = Math.Max(maximum, Store(output.AsSpan(offset), x));
             maximum = Math.Max(maximum, Store(output.AsSpan(offset + 2), y));
             var zError = Store(output.AsSpan(offset + 4), z);

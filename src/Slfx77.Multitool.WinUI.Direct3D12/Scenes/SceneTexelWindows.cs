@@ -4,7 +4,8 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>
-///     Infers, per image, the texel rectangle the drawn texture coordinates can address, so a display mip chain can replace
+///     Infers, per image, the texel rectangle the drawn texture coordinates can address, so a display mip chain can
+///     replace
 ///     the texels outside it before filtering.
 /// </summary>
 /// <remarks>
@@ -18,7 +19,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     <para>
 ///         Per image, every use counts: each drawn primitive whose material binds the image in any of the eleven roles,
 ///         through that binding's effective coordinate set. Per triangle and axis the coordinate range must lie inside one
-///         unit interval [k, k + 1], any k on a repeating axis and k = 0 on a clamped or mirrored one; taken relative to k,
+///         unit interval [k, k + 1], any k on a repeating axis and k = 0 on a clamped or mirrored one; taken relative to
+///         k,
 ///         it addresses texels floor(min x size) through floor(max x size), clamped to the image. An exact repeating
 ///         right endpoint also includes wrapped texel zero. The window is the bounding rectangle
 ///         of every triangle's texels. An image gets no window when any use has a texture transform or an animated

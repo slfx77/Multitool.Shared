@@ -113,10 +113,12 @@ public sealed class RenderWareWorldHeader3702Tests
             BinaryPrimitives.WriteSingleLittleEndian(payload.AsSpan(40 + component * 4), component + 5.25f);
             BinaryPrimitives.WriteSingleLittleEndian(payload.AsSpan(52 + component * 4), -component - 5.25f);
         }
+
         for (var word = 0; word < 5; word++)
         {
             BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(16 + word * 4), -10 - word);
         }
+
         BinaryPrimitives.WriteUInt32LittleEndian(payload.AsSpan(36), 0xC1010084u);
         return payload;
     }

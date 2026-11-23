@@ -11,7 +11,11 @@ public static class ModelCommitClassifier
     public static bool IsAppearedDuringCommit(IOException error, bool overwrite)
     {
         ArgumentNullException.ThrowIfNull(error);
-        if (overwrite) return false;
+        if (overwrite)
+        {
+            return false;
+        }
+
         var code = error.HResult & 0xFFFF;
         return OperatingSystem.IsWindows() ? code is 80 or 183 : code == 17;
     }

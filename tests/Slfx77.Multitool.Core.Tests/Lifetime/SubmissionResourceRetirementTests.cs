@@ -146,7 +146,10 @@ public sealed class SubmissionResourceRetirementTests
             Assert.Equal(0, resource.Attempts);
             owner.ReleaseCompleted(observed + 1);
         }
-        else owner.ReleaseAllAfterRetirement();
+        else
+        {
+            owner.ReleaseAllAfterRetirement();
+        }
 
         Assert.Equal(1, resource.SuccessfulReleases);
         Assert.False(owner.HasPending);
@@ -215,7 +218,10 @@ public sealed class SubmissionResourceRetirementTests
         var child = new SubmissionRetirementTestResource(attempt =>
         {
             events.Add("child");
-            if (attempt == 1) throw failure;
+            if (attempt == 1)
+            {
+                throw failure;
+            }
         });
         var peer = new SubmissionRetirementTestResource(_ => events.Add("peer"));
         var prerequisite = new SubmissionRetirementTestResource(_ => events.Add("prerequisite"));
@@ -332,7 +338,10 @@ public sealed class SubmissionResourceRetirementTests
         for (ulong index = 1; index <= 128; index++)
         {
             owner.BeginRecording();
-            if ((index & 1) == 0) owner.AbandonRecording();
+            if ((index & 1) == 0)
+            {
+                owner.AbandonRecording();
+            }
             else
             {
                 owner.MarkSubmissionPossible();

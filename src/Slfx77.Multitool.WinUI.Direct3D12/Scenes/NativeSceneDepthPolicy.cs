@@ -11,12 +11,15 @@ internal static class NativeSceneDepthPolicy
     /// <param name="format">The scene's immutable depth representation.</param>
     /// <returns>The exact format used by both color-pass and integer-inspection depth targets.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The declaration is unknown.</exception>
-    internal static Format TargetFormat(NativeSceneDepthFormat format) => format switch
+    internal static Format TargetFormat(NativeSceneDepthFormat format)
     {
-        NativeSceneDepthFormat.D32Float => Format.D32_Float,
-        NativeSceneDepthFormat.D24UnormS8 => Format.D24_UNorm_S8_UInt,
-        _ => throw new ArgumentOutOfRangeException(nameof(format))
-    };
+        return format switch
+        {
+            NativeSceneDepthFormat.D32Float => Format.D32_Float,
+            NativeSceneDepthFormat.D24UnormS8 => Format.D24_UNorm_S8_UInt,
+            _ => throw new ArgumentOutOfRangeException(nameof(format))
+        };
+    }
 
     /// <summary>Rejects a capture whose depth declaration differs from the acquired scene.</summary>
     /// <param name="source">The representation retained by the prepared scene.</param>
@@ -29,7 +32,8 @@ internal static class NativeSceneDepthPolicy
         _ = TargetFormat(requested);
         if (source != requested)
         {
-            throw new ArgumentException("The capture depth format does not match its acquired scene.", nameof(requested));
+            throw new ArgumentException("The capture depth format does not match its acquired scene.",
+                nameof(requested));
         }
     }
 }

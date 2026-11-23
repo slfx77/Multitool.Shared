@@ -55,7 +55,10 @@ public sealed class ModelGltfLinearRestTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith(Prefix, StringComparison.Ordinal))
+        {
             Assert.Fail("Refusing to remove a directory outside this test's ownership.");
+        }
+
         Directory.Delete(resolved, true);
     }
 
@@ -190,7 +193,7 @@ public sealed class ModelGltfLinearRestTests : IDisposable
         var token = TestContext.Current.CancellationToken;
         var slot = new SceneLinearTrs(new Vector3(1.25f, -4, 8),
             new Matrix4x4(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1), new Vector3(1.5f, 1.5f, 1.5f));
-        SceneNode[] nodes = [new SceneNode("root", Identity(), [1]), new SceneNode("slot", slot, meshIndex: 0)];
+        SceneNode[] nodes = [new("root", Identity(), [1]), new("slot", slot, meshIndex: 0)];
         var undriven = Document(nodes, []);
 
         var (writer, _, plan) = await PlanAsync(undriven);
@@ -327,10 +330,10 @@ public sealed class ModelGltfLinearRestTests : IDisposable
         Assert.Equal(keyed, ScaleKeys(graph.LogicalAnimations[0], node));
         Assert.Equal(AnimationInterpolationMode.STEP,
             graph.LogicalAnimations[0].FindScaleChannel(node)!.GetScaleSampler().InterpolationMode);
-        Vector3[] negated = [-Vector3.One, new Vector3(-2)];
+        Vector3[] negated = [-Vector3.One, new(-2)];
         Assert.Equal(negated, ScaleKeys(graph.LogicalAnimations[1], node).Select(static key => key.Value));
         Assert.Null(graph.LogicalAnimations[1].FindRotationChannel(node));
-        Vector3[] unchanged = [Vector3.One, new Vector3(2)];
+        Vector3[] unchanged = [Vector3.One, new(2)];
         Assert.Equal(unchanged, ScaleKeys(graph.LogicalAnimations[2], node).Select(static key => key.Value));
         Assert.Null(graph.LogicalAnimations[3].FindScaleChannel(node));
 
@@ -414,18 +417,18 @@ public sealed class ModelGltfLinearRestTests : IDisposable
     private static ModelDocument ReflectedDocument(Matrix4x4 slot, Vector3 scale)
     {
         return Document(
-        [
-            new SceneNode("root", Identity(), [1, 2]),
-            new SceneNode("slot", new SceneLinearTrs(new Vector3(1.25f, -4, 8), slot, scale)),
-            new SceneNode("drawn", At(0, 0, 40), meshIndex: 0)
-        ],
-        [
-            new SceneAnimation("rotation", [], transformTracks: [RotationTrack(1)]),
-            new SceneAnimation("scale", [], transformTracks: [ScaleTrack(1)]),
-            new SceneAnimation("rotation and scale", [], transformTracks: [RotationTrack(1), ScaleTrack(1)]),
-            new SceneAnimation("translation", [], transformTracks:
-                [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0], [0, 0, 0])])
-        ]);
+            [
+                new SceneNode("root", Identity(), [1, 2]),
+                new SceneNode("slot", new SceneLinearTrs(new Vector3(1.25f, -4, 8), slot, scale)),
+                new SceneNode("drawn", At(0, 0, 40), meshIndex: 0)
+            ],
+            [
+                new SceneAnimation("rotation", [], transformTracks: [RotationTrack(1)]),
+                new SceneAnimation("scale", [], transformTracks: [ScaleTrack(1)]),
+                new SceneAnimation("rotation and scale", [], transformTracks: [RotationTrack(1), ScaleTrack(1)]),
+                new SceneAnimation("translation", [], transformTracks:
+                    [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0], [0, 0, 0])])
+            ]);
     }
 
     /// <summary>Creates one declared-coordinate document with one triangle mesh and an unlit material.</summary>
@@ -536,7 +539,8 @@ public sealed class ModelGltfLinearRestTests : IDisposable
     /// <returns>Every row whose feature is transform/linear-rest or transform/linear-rest-positions.</returns>
     private static ModelFidelityRow[] LinearRestRows(ModelFidelityReport report)
     {
-        return report.Rows.Where(static row => row.FeatureId.StartsWith("transform/linear-rest", StringComparison.Ordinal))
+        return report.Rows.Where(static row =>
+                row.FeatureId.StartsWith("transform/linear-rest", StringComparison.Ordinal))
             .ToArray();
     }
 
@@ -566,17 +570,34 @@ public sealed class ModelGltfLinearRestTests : IDisposable
     {
         Assert.Null(node["matrix"]);
         if (node["translation"] is { } translation)
+        {
             Assert.Equal(Bits(expected.Translation), Floats(translation).Select(BitConverter.SingleToInt32Bits));
-        else Assert.Equal(Vector3.Zero, expected.Translation);
+        }
+        else
+        {
+            Assert.Equal(Vector3.Zero, expected.Translation);
+        }
+
         if (node["rotation"] is { } rotation)
+        {
             Assert.Equal(
                 new[] { expected.Rotation.X, expected.Rotation.Y, expected.Rotation.Z, expected.Rotation.W }
                     .Select(BitConverter.SingleToInt32Bits),
                 Floats(rotation).Select(BitConverter.SingleToInt32Bits));
-        else Assert.Equal(Quaternion.Identity, expected.Rotation);
+        }
+        else
+        {
+            Assert.Equal(Quaternion.Identity, expected.Rotation);
+        }
+
         if (node["scale"] is { } scale)
+        {
             Assert.Equal(Bits(expected.Scale), Floats(scale).Select(BitConverter.SingleToInt32Bits));
-        else Assert.Equal(Vector3.One, expected.Scale);
+        }
+        else
+        {
+            Assert.Equal(Vector3.One, expected.Scale);
+        }
     }
 
     /// <summary>Reads a JSON number array as Float32 values.</summary>
@@ -592,8 +613,11 @@ public sealed class ModelGltfLinearRestTests : IDisposable
     /// <returns>Three IEEE single bit patterns.</returns>
     private static int[] Bits(Vector3 value)
     {
-        return [BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
-            BitConverter.SingleToInt32Bits(value.Z)];
+        return
+        [
+            BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
+            BitConverter.SingleToInt32Bits(value.Z)
+        ];
     }
 
     /// <summary>A quaternion from XYZW bit patterns.</summary>

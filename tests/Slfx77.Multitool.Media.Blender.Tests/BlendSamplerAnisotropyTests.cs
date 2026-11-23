@@ -63,8 +63,10 @@ public sealed class BlendSamplerAnisotropyTests
         var plan = Plan(Single(samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]));
         var manifest = BlenderPackageWriter.BuildManifest(BlenderPackageRequest.FromPlan(plan, []),
             TestContext.Current.CancellationToken);
-        var json = JsonSerializer.SerializeToElement(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
-        Assert.Equal("{\"wrapU\":\"Repeat\",\"wrapV\":\"Repeat\",\"minFilter\":\"Automatic\",\"magFilter\":\"Automatic\",\"usesMipmaps\":false}",
+        var json = JsonSerializer.SerializeToElement(manifest,
+            BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        Assert.Equal(
+            "{\"wrapU\":\"Repeat\",\"wrapV\":\"Repeat\",\"minFilter\":\"Automatic\",\"magFilter\":\"Automatic\",\"usesMipmaps\":false}",
             json.GetProperty("samplers")[0].GetRawText());
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.FeatureId == "filter/anisotropy");
     }
@@ -72,7 +74,13 @@ public sealed class BlendSamplerAnisotropyTests
     /// <summary>Checks independent serialized null or integer values without substituting a display maximum.</summary>
     private static void AssertMaximum(JsonElement value, int? expected)
     {
-        if (expected is { } maximum) Assert.Equal(maximum, value.GetInt32());
-        else Assert.Equal(JsonValueKind.Null, value.ValueKind);
+        if (expected is { } maximum)
+        {
+            Assert.Equal(maximum, value.GetInt32());
+        }
+        else
+        {
+            Assert.Equal(JsonValueKind.Null, value.ValueKind);
+        }
     }
 }

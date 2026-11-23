@@ -173,7 +173,11 @@ public sealed class ModelFidelityReportTests
                 while (true)
                 {
                     produced++;
-                    if (produced == cancelAfter) cancellation.Cancel();
+                    if (produced == cancelAfter)
+                    {
+                        cancellation.Cancel();
+                    }
+
                     yield return Row(produced, ModelFidelityOutcome.Exact);
                 }
             }
@@ -183,7 +187,10 @@ public sealed class ModelFidelityReportTests
             }
         }
 
-        if (cancelAfter == 0) cancellation.Cancel();
+        if (cancelAfter == 0)
+        {
+            cancellation.Cancel();
+        }
 
         var error = Assert.ThrowsAny<OperationCanceledException>(() =>
             new ModelFidelityReport(Produce(), cancellation.Token));

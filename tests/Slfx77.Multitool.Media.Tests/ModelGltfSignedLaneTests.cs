@@ -394,8 +394,16 @@ public sealed class ModelGltfSignedLaneTests
         SceneLayerSet[] layers = [];
         if (frame > 0)
         {
-            if (frameOwnScene) scenes.Add(new SceneDefinition("frame scene", [6]));
-            if (frameLayerOn is { } on) layers = [new SceneLayerSet("frame", "frame", [6], on, "bmt.nif.hidden")];
+            if (frameOwnScene)
+            {
+                scenes.Add(new SceneDefinition("frame scene", [6]));
+            }
+
+            if (frameLayerOn is { } on)
+            {
+                layers = [new SceneLayerSet("frame", "frame", [6], on, "bmt.nif.hidden")];
+            }
+
             nodes.Add(new SceneNode("frame", identity, meshIndex: 1) { Role = frameRole });
             meshes.Add(new SceneMesh("frame", [new ScenePrimitive("rigid", Vertices(frame), [0, 1, 2])]));
         }

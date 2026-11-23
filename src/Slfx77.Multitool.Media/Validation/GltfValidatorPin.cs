@@ -68,27 +68,46 @@ public sealed class GltfValidatorPin
         using var document = GltfValidatorJson.Parse(utf8Json, PinContext);
         var root = GltfValidatorJson.Object(document.RootElement, PinContext);
         if (GltfValidatorJson.RequiredInteger(root, "schemaVersion", PinContext) != 1)
+        {
             throw new InvalidDataException("Only glTF Validator pin schemaVersion 1 is supported.");
+        }
+
         var tool = GltfValidatorJson.RequiredString(root, "tool", PinContext);
         if (!string.Equals(tool, "gltf-validator", StringComparison.Ordinal))
+        {
             throw new InvalidDataException($"The pin describes '{tool}', not 'gltf-validator'.");
+        }
+
         var version = GltfValidatorJson.RequiredString(root, "version", PinContext);
         if (!IsSafeName(version) || version.Contains("..", StringComparison.Ordinal))
+        {
             throw new InvalidDataException($"The pinned version is not a safe directory name: {version}");
+        }
+
         var tag = GltfValidatorJson.RequiredString(root, "tag", PinContext);
         var commit = GltfValidatorJson.RequiredString(root, "commit", PinContext);
         if (!IsLowerHex(commit, 40))
+        {
             throw new InvalidDataException("The pinned commit must be a full lowercase SHA-1.");
+        }
+
         var platformsElement = GltfValidatorJson.Required(root, "platforms", JsonValueKind.Object, PinContext);
         var platforms = new Dictionary<string, GltfValidatorPlatform>(StringComparer.Ordinal);
         foreach (var (runtimeIdentifier, entry) in GltfValidatorJson.Object(platformsElement, "The pin's platforms"))
         {
             if (Array.IndexOf(SupportedRuntimeIdentifiers, runtimeIdentifier) < 0)
+            {
                 throw new InvalidDataException($"Unknown runtime identifier in the pin: {runtimeIdentifier}");
+            }
+
             platforms.Add(runtimeIdentifier, ParsePlatform(runtimeIdentifier, entry));
         }
 
-        if (platforms.Count == 0) throw new InvalidDataException("The pin lists no platforms.");
+        if (platforms.Count == 0)
+        {
+            throw new InvalidDataException("The pin lists no platforms.");
+        }
+
         return new GltfValidatorPin(tool, version, tag, commit,
             new ReadOnlyDictionary<string, GltfValidatorPlatform>(platforms));
     }
@@ -106,22 +125,34 @@ public sealed class GltfValidatorPin
         if (!IsSafeName(archive) ||
             !(archive.EndsWith(".zip", StringComparison.Ordinal) ||
               archive.EndsWith(".tar.xz", StringComparison.Ordinal)))
+        {
             throw new InvalidDataException($"{context} archive must be a plain .zip or .tar.xz file name: {archive}");
+        }
+
         var urlText = GltfValidatorJson.RequiredString(properties, "url", context);
         if (!Uri.TryCreate(urlText, UriKind.Absolute, out var url) ||
             !string.Equals(url.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal) ||
             !urlText.StartsWith("https://github.com/", StringComparison.Ordinal) ||
             !string.Equals(url.Host, "github.com", StringComparison.Ordinal) || url.UserInfo.Length != 0 ||
             !url.IsDefaultPort || !url.AbsolutePath.EndsWith("/" + archive, StringComparison.Ordinal))
+        {
             throw new InvalidDataException(
                 $"{context} url must be an https://github.com/ URL ending in the archive name.");
+        }
+
         var bytes = GltfValidatorJson.RequiredInteger(properties, "bytes", context);
         var sha256 = GltfValidatorJson.RequiredString(properties, "sha256", context);
         if (bytes <= 0 || !IsLowerHex(sha256, 64))
+        {
             throw new InvalidDataException($"{context} needs a positive byte count and a lowercase SHA-256.");
+        }
+
         long? assetId = null;
         if (properties.TryGetValue("assetId", out var assetElement) && assetElement.ValueKind != JsonValueKind.Null)
+        {
             assetId = GltfValidatorJson.Integer(assetElement, "assetId", context);
+        }
+
         var membersElement = GltfValidatorJson.Required(properties, "members", JsonValueKind.Object, context);
         var members = ParseMembers(membersElement, context);
         var executable = members.Single(member => member.Executable);
@@ -145,34 +176,50 @@ public sealed class GltfValidatorPin
             var value = property.Value;
             var memberContext = $"{context} member {path}";
             if (!IsSafeRelativePath(path))
+            {
                 throw new InvalidDataException($"{memberContext} is not a safe relative forward-slash path.");
+            }
+
             if (!folded.Add(path))
+            {
                 throw new InvalidDataException($"{memberContext} collides with another member when case is ignored.");
+            }
+
             var properties = GltfValidatorJson.Object(value, memberContext);
             var bytes = GltfValidatorJson.RequiredInteger(properties, "bytes", memberContext);
             var sha256 = GltfValidatorJson.RequiredString(properties, "sha256", memberContext);
             var executable = GltfValidatorJson.RequiredBoolean(properties, "executable", memberContext);
             if (bytes < 0 || !IsLowerHex(sha256, 64))
+            {
                 throw new InvalidDataException(
                     $"{memberContext} needs a nonnegative byte count and a lowercase SHA-256.");
+            }
+
             members.Add(new GltfValidatorPinMember(path, bytes, sha256, executable));
         }
 
         if (members.Count(member => member.Executable) != 1)
+        {
             throw new InvalidDataException($"{context} must mark exactly one member executable.");
+        }
+
         var directories = new HashSet<string>(StringComparer.Ordinal);
         foreach (var member in members)
         {
             for (var index = member.Path.IndexOf('/', StringComparison.Ordinal);
                  index >= 0;
                  index = member.Path.IndexOf('/', index + 1))
+            {
                 directories.Add(member.Path[..index]);
+            }
         }
 
         foreach (var member in members)
         {
             if (directories.Contains(member.Path))
+            {
                 throw new InvalidDataException($"{context} member {member.Path} is also used as a directory.");
+            }
         }
 
         return members.AsReadOnly();
@@ -183,15 +230,25 @@ public sealed class GltfValidatorPin
     /// <returns>Whether every segment is a nonempty plain name.</returns>
     private static bool IsSafeRelativePath(string path)
     {
-        if (path.Length == 0 || path[0] == '/') return false;
+        if (path.Length == 0 || path[0] == '/')
+        {
+            return false;
+        }
+
         foreach (var character in path)
         {
-            if (character < ' ' || "\\:*?\"<>|".Contains(character, StringComparison.Ordinal)) return false;
+            if (character < ' ' || "\\:*?\"<>|".Contains(character, StringComparison.Ordinal))
+            {
+                return false;
+            }
         }
 
         foreach (var segment in path.Split('/'))
         {
-            if (segment.Length == 0 || segment is "." or "..") return false;
+            if (segment.Length == 0 || segment is "." or "..")
+            {
+                return false;
+            }
         }
 
         return true;
@@ -205,10 +262,17 @@ public sealed class GltfValidatorPin
     /// <returns>Whether the name is safe as a single directory or file name.</returns>
     private static bool IsSafeName(string value)
     {
-        if (value.Length == 0 || !char.IsAsciiLetterOrDigit(value[0])) return false;
+        if (value.Length == 0 || !char.IsAsciiLetterOrDigit(value[0]))
+        {
+            return false;
+        }
+
         foreach (var character in value)
         {
-            if (!char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-') return false;
+            if (!char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-')
+            {
+                return false;
+            }
         }
 
         return true;
@@ -220,10 +284,17 @@ public sealed class GltfValidatorPin
     /// <returns>Whether the value is a lowercase digest of that length.</returns>
     private static bool IsLowerHex(string value, int length)
     {
-        if (value.Length != length) return false;
+        if (value.Length != length)
+        {
+            return false;
+        }
+
         foreach (var character in value)
         {
-            if (!char.IsAsciiDigit(character) && character is not (>= 'a' and <= 'f')) return false;
+            if (!char.IsAsciiDigit(character) && character is not (>= 'a' and <= 'f'))
+            {
+                return false;
+            }
         }
 
         return true;

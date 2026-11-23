@@ -115,10 +115,10 @@ public sealed class WorldSceneCompositionMapTests
         var token = TestContext.Current.CancellationToken;
         var model = SceneTriangleInspectionTestScenes.Scene([SceneTriangleInspectionTestScenes.Triangle()]);
         var composition = ModelSceneComposer.Compose("pair",
-            [
-                new ModelScenePlacement("a", model, Matrix4x4.Identity),
-                new ModelScenePlacement("b", model, Matrix4x4.CreateTranslation(5, 0, 0))
-            ], SceneUnits.Unknown, cancellationToken: token);
+        [
+            new ModelScenePlacement("a", model, Matrix4x4.Identity),
+            new ModelScenePlacement("b", model, Matrix4x4.CreateTranslation(5, 0, 0))
+        ], SceneUnits.Unknown, cancellationToken: token);
         Assert.Throws<ArgumentException>(() =>
             WorldSceneCompositionMap.Create(composition, [5UL, 5UL], [true, true], token));
         Assert.Throws<ArgumentException>(() => WorldSceneCompositionMap.Create(composition, [5UL], [true], token));
@@ -138,19 +138,20 @@ public sealed class WorldSceneCompositionMapTests
         var branched = new ModelDocument("fixture", "branched",
             [new SceneDefinition("main", [0]), new SceneDefinition("alternative", [3])],
             [
-                new SceneNode("root", Matrix4x4.Identity, [1, 2]), new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("root", Matrix4x4.Identity, [1, 2]),
+                new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0),
                 new SceneNode("empty", Matrix4x4.Identity), new SceneNode("other", Matrix4x4.Identity, meshIndex: 0)
             ],
             [new SceneMesh("triangle", [SceneTriangleInspectionTestScenes.Triangle()])]);
         var meshless = new ModelDocument("fixture", "meshless", [new SceneDefinition("main", [0])],
             [new SceneNode("marker", Matrix4x4.Identity)], []);
         var composition = ModelSceneComposer.Compose("world",
-            [
-                new ModelScenePlacement("0", single, Matrix4x4.Identity),
-                new ModelScenePlacement("1", branched, Matrix4x4.CreateTranslation(10, 0, 0)),
-                new ModelScenePlacement("2", single, Matrix4x4.CreateTranslation(20, 0, 0)),
-                new ModelScenePlacement("3", meshless, Matrix4x4.CreateTranslation(30, 0, 0))
-            ], SceneUnits.Unknown, cancellationToken: token);
+        [
+            new ModelScenePlacement("0", single, Matrix4x4.Identity),
+            new ModelScenePlacement("1", branched, Matrix4x4.CreateTranslation(10, 0, 0)),
+            new ModelScenePlacement("2", single, Matrix4x4.CreateTranslation(20, 0, 0)),
+            new ModelScenePlacement("3", meshless, Matrix4x4.CreateTranslation(30, 0, 0))
+        ], SceneUnits.Unknown, cancellationToken: token);
         var map = WorldSceneCompositionMap.Create(composition, [100UL, High, Low, 7UL], [true, true, false, true],
             token);
         return (composition, map);

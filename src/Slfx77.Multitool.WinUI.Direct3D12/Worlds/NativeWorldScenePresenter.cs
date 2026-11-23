@@ -33,7 +33,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     layer sets are lowered once with the world view's policy before it is composed (every set drawn, an exclusive
 ///     group at its default-on alternative; <see cref="WorldSceneLayerLowering" />), because the native scene stack
 ///     draws no layer set and refuses a document that declares one; the lowering is recorded in
-///     <see cref="LayerLowerings" /> and noted in <see cref="Notes" />. Its source geometry forms, source images and extras are
+///     <see cref="LayerLowerings" /> and noted in <see cref="Notes" />. Its source geometry forms, source images and
+///     extras are
 ///     lowered next (<see cref="WorldSceneSourceLowering" />: face lists, point indices, attribute streams and normal
 ///     provenance dropped, vertex normals rescaled to unit length, each source image drawn from the PNG the model carries
 ///     for it, nothing drawn changed), recorded in
@@ -86,12 +87,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     private static readonly NativeScenePreparationOptions FilteredPreparation =
         new(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024)
-        { DisplayFiltering = NativeSceneDisplayFiltering.Recommended };
+            { DisplayFiltering = NativeSceneDisplayFiltering.Recommended };
 
     private readonly WorldSceneBackgroundCounter _backgroundCounter = new();
     private readonly NativeSceneCameraControls _cameraControls = new();
     private readonly TextBlock _cameraHeading = new() { FontWeight = FontWeights.SemiBold };
+    private readonly WorldSceneCompositionOwner _compositionOwner = new();
     private readonly TextBlock _displayHeading = new() { FontWeight = FontWeights.SemiBold };
+    private readonly ToggleSwitch _distantFiltering = new();
     private readonly HashSet<string> _hiddenLayerSets = new(StringComparer.Ordinal);
     private readonly StackPanel _layers = new() { Spacing = 4, Visibility = Visibility.Collapsed };
 
@@ -121,14 +124,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     private readonly List<(string Key, object?[] Arguments)> _notes = [];
     private readonly NativeWorldScenePresenterOptions _options;
+    private readonly NativeSceneOverlayStage _overlay;
     private readonly ToggleSwitch _pointSampling = new();
-    private readonly ToggleSwitch _distantFiltering = new();
-    private readonly WorldSceneCompositionOwner _compositionOwner = new();
     private readonly RetiredResourceDisposal _retiredInputs = new();
     private readonly Grid _root = new();
     private readonly StackPanel _settings = new() { Spacing = 8 };
-    private readonly NativeSceneView _view = new();
-    private readonly NativeSceneOverlayStage _overlay;
     private NativeSceneAppearance? _appearance;
     private DispatcherQueueTimer? _backgroundTimer;
     private bool _bound;
@@ -138,22 +138,17 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private Task? _disposal;
     private bool _disposed;
     private MaterializedMarkerTargets? _elements;
-    private Exception? _failure;
-    private ConcurrentDictionary<string, ModelDocument?> _models = new(StringComparer.Ordinal);
     private NativeSceneCameraInput? _input;
     private Vector3 _inputUp;
     private LocalizationController? _localization;
     private (string Key, object?[] Arguments)? _messageText;
+    private ConcurrentDictionary<string, ModelDocument?> _models = new(StringComparer.Ordinal);
     private CameraMotionOptions? _motion;
     private long _operation;
     private CameraMotionMode _pendingMode;
-    private bool _pointSampled;
-    private bool _filterDistant;
-    private bool _preparing;
     private bool _presentationActive = true;
     private CancellationToken _presentationToken;
     private WorldScenePresentation? _requestedPresentation;
-    private bool _ready;
     private (CameraNavigationState? Camera, CameraMotionMode Mode, ulong? Selected)? _restore;
     private ulong? _selected;
     private IStringCatalog _strings = SharedStrings.Create();
@@ -170,11 +165,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _options = options ?? new NativeWorldScenePresenterOptions();
         UsePreferredAspectRatio = _options.UsePreferredAspectRatio;
         NativeSceneColorPolicy.ValidateProgram(_options.ColorDomain, _options.DrawRouteFactory is not null);
-        _view.Configure(graphics);
-        _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
-        _view.HorizontalAlignment = HorizontalAlignment.Stretch;
-        _view.VerticalAlignment = VerticalAlignment.Stretch;
-        _overlay = new NativeSceneOverlayStage(_view, SetOverlayVisibility);
+        SceneView.Configure(graphics);
+        SceneView.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
+        SceneView.HorizontalAlignment = HorizontalAlignment.Stretch;
+        SceneView.VerticalAlignment = VerticalAlignment.Stretch;
+        _overlay = new NativeSceneOverlayStage(SceneView, SetOverlayVisibility);
         _overlay.SetPresentationActive(false);
         // Worlds currently expose no adopted draw-statistics snapshot. Do not invent counts or a second query.
         _overlay.SetVisibility(new SceneOverlayVisibility(false, true));
@@ -182,11 +177,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _root.Children.Add(_overlay);
         _root.Children.Add(_loading);
         _root.Children.Add(_message);
-        _pointSampled = !_options.AuthoredFilteringRequired && _options.PointSampledTextures;
-        _filterDistant = !_options.AuthoredFilteringRequired && _options.FilterDistantTextures;
+        PointSampledTextures = !_options.AuthoredFilteringRequired && _options.PointSampledTextures;
+        FilterDistantTextures = !_options.AuthoredFilteringRequired && _options.FilterDistantTextures;
         _hiddenLayerSets.UnionWith(_options.HiddenLayerSets);
-        _pointSampling.IsOn = _pointSampled;
-        _distantFiltering.IsOn = _filterDistant;
+        _pointSampling.IsOn = PointSampledTextures;
+        _distantFiltering.IsOn = FilterDistantTextures;
         _pointSampling.IsEnabled = !_options.AuthoredFilteringRequired;
         _distantFiltering.IsEnabled = !_options.AuthoredFilteringRequired;
         _settings.Children.Add(_cameraHeading);
@@ -200,9 +195,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _pointSampling.Toggled += OnPointSamplingToggled;
         _distantFiltering.Toggled += OnDistantFilteringToggled;
         _root.Loaded += OnLoaded;
-        _view.StateChanged += OnViewStateChanged;
+        SceneView.StateChanged += OnViewStateChanged;
         AutomationProperties.SetAutomationId(_root, "WorldScene");
-        AutomationProperties.SetAutomationId(_view, "WorldScene.Viewport");
+        AutomationProperties.SetAutomationId(SceneView, "WorldScene.Viewport");
         AutomationProperties.SetAutomationId(_loading, "WorldScene.Loading");
         AutomationProperties.SetAutomationId(_message, "WorldScene.Message");
         AutomationProperties.SetLiveSetting(_message, AutomationLiveSetting.Polite);
@@ -223,7 +218,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     }
 
     /// <summary>Gets the native view, for frame captures and diagnostics; its scene belongs to this presenter.</summary>
-    public NativeSceneView SceneView => _view;
+    public NativeSceneView SceneView { get; } = new();
 
     /// <summary>Gets the current scene's existing camera input, or null without a live matching binding.</summary>
     /// <remarks>
@@ -233,7 +228,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     ///     Consumers must not dispose this input or bind it to another scene.
     /// </remarks>
     public NativeSceneCameraInput? CameraInput => !_disposed && _bound &&
-        _input is { } input && input.IsBoundToView(_view) ? input : null;
+                                                  _input is { } input && input.IsBoundToView(SceneView)
+        ? input
+        : null;
 
     /// <summary>Gets whether the shown scene offers walking: the document's collision, or the shown geometry, samples ground.</summary>
     public bool CanWalk => _bound && _input is { IsBound: true } input && input.CanWalk;
@@ -280,67 +277,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public int GroundCoveredNodeCount { get; private set; }
 
     /// <summary>Gets whether textures are presented point sampled at full resolution (faithful texture filtering).</summary>
-    public bool PointSampledTextures => _pointSampled;
+    public bool PointSampledTextures { get; private set; }
 
     /// <summary>Gets whether the presenter requests display mipmaps for distant textures.</summary>
-    public bool FilterDistantTextures => _filterDistant;
+    public bool FilterDistantTextures { get; private set; }
 
     /// <summary>Gets the opt-in choice to contain scenes that declare a preferred aspect; null declarations fill the view.</summary>
     public bool UsePreferredAspectRatio { get; private set; }
-
-    /// <summary>Changes source-aspect framing without replacing geometry, moving the camera or advancing playback.</summary>
-    /// <param name="enabled">Whether to use the current and future documents' optional preferred aspect.</param>
-    /// <returns>True when applied or unchanged; false when retained for the next scene or a camera rebind failed.</returns>
-    /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
-    /// <remarks>The application owns the toggle. No Shared control or Windows setting is created.</remarks>
-    public bool SetUsePreferredAspectRatio(bool enabled)
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        if (UsePreferredAspectRatio == enabled)
-        {
-            return true;
-        }
-        if (!_bound || Presentation is not { } presentation || _appearance is not { } appearance ||
-            _input is not { IsBound: true, State: { } camera } input)
-        {
-            UsePreferredAspectRatio = enabled;
-            Publish();
-            return false;
-        }
-
-        var next = appearance.WithPreferredAspectRatio(enabled ? presentation.Document.PreferredAspectRatio : null);
-        if (next.PreferredAspectRatio == appearance.PreferredAspectRatio)
-        {
-            UsePreferredAspectRatio = enabled;
-            Publish();
-            return true;
-        }
-        var mode = input.Mode;
-        try
-        {
-            ApplyCamera(input, next, camera, mode);
-            UsePreferredAspectRatio = enabled;
-            Publish();
-            return true;
-        }
-        catch (Exception failure) when (failure is ArgumentException or InvalidOperationException or
-                                            ArithmeticException or OperationCanceledException)
-        {
-            try
-            {
-                ApplyCamera(input, appearance, camera, mode);
-            }
-            catch (Exception restoreFailure) when (restoreFailure is ArgumentException or InvalidOperationException or
-                                                       ArithmeticException or OperationCanceledException)
-            {
-                _failure = restoreFailure;
-                _messageText = Message("WorldScene.Failed", restoreFailure.Message);
-                Publish();
-            }
-
-            return false;
-        }
-    }
 
     /// <summary>
     ///     Gets the frame counter the shown scene's screen background draws at, or null while no shown scene declares one.
@@ -384,13 +327,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public WorldScenePresentation? Presentation { get; private set; }
 
     /// <inheritdoc />
-    public bool IsReady => _ready;
+    public bool IsReady { get; private set; }
 
     /// <inheritdoc />
-    public bool IsPreparing => _preparing;
+    public bool IsPreparing { get; private set; }
 
     /// <inheritdoc />
-    public Exception? Failure => _failure;
+    public Exception? Failure { get; private set; }
 
     /// <inheritdoc />
     /// <summary>Gets the current element-to-inspection bridge while a scene is bound, or null while unbound.</summary>
@@ -407,6 +350,62 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             ? target
             : null;
 
+    /// <summary>Changes source-aspect framing without replacing geometry, moving the camera or advancing playback.</summary>
+    /// <param name="enabled">Whether to use the current and future documents' optional preferred aspect.</param>
+    /// <returns>True when applied or unchanged; false when retained for the next scene or a camera rebind failed.</returns>
+    /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
+    /// <remarks>The application owns the toggle. No Shared control or Windows setting is created.</remarks>
+    public bool SetUsePreferredAspectRatio(bool enabled)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (UsePreferredAspectRatio == enabled)
+        {
+            return true;
+        }
+
+        if (!_bound || Presentation is not { } presentation || _appearance is not { } appearance ||
+            _input is not { IsBound: true, State: { } camera } input)
+        {
+            UsePreferredAspectRatio = enabled;
+            Publish();
+            return false;
+        }
+
+        var next = appearance.WithPreferredAspectRatio(enabled ? presentation.Document.PreferredAspectRatio : null);
+        if (next.PreferredAspectRatio == appearance.PreferredAspectRatio)
+        {
+            UsePreferredAspectRatio = enabled;
+            Publish();
+            return true;
+        }
+
+        var mode = input.Mode;
+        try
+        {
+            ApplyCamera(input, next, camera, mode);
+            UsePreferredAspectRatio = enabled;
+            Publish();
+            return true;
+        }
+        catch (Exception failure) when (failure is ArgumentException or InvalidOperationException or
+                                            ArithmeticException or OperationCanceledException)
+        {
+            try
+            {
+                ApplyCamera(input, appearance, camera, mode);
+            }
+            catch (Exception restoreFailure) when (restoreFailure is ArgumentException or InvalidOperationException or
+                                                       ArithmeticException or OperationCanceledException)
+            {
+                Failure = restoreFailure;
+                _messageText = Message("WorldScene.Failed", restoreFailure.Message);
+                Publish();
+            }
+
+            return false;
+        }
+    }
+
     /// <inheritdoc />
     public event EventHandler? SelectionChanged;
 
@@ -422,7 +421,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public ValueTask DisposeAsync()
     {
         if (_disposal is { } current && (!current.IsCompleted || current.IsCompletedSuccessfully))
+        {
             return new ValueTask(current);
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _disposal = completion.Task;
         if (!_disposed)
@@ -430,8 +432,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             _disposed = true;
             ++_operation;
             _bound = false;
-            _ready = false;
-            _preparing = false;
+            IsReady = false;
+            IsPreparing = false;
             _overlay.SetPresentationActive(false);
             SelectionChanged = null;
             StateChanged = null;
@@ -445,7 +447,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <summary>Starts a replacement presentation with a fresh source-model cache and no pending camera restoration.</summary>
     /// <param name="presentation">The retained entry and scene requested from this presenter's owning UI thread.</param>
     /// <param name="cancellationToken">The presentation lifetime; cancellation abandons its preparation and binding.</param>
-    /// <returns>True when prepared and bound; first-frame readiness is reported separately. Refusal, failure or cancellation returns false.</returns>
+    /// <returns>
+    ///     True when prepared and bound; first-frame readiness is reported separately. Refusal, failure or cancellation
+    ///     returns false.
+    /// </returns>
     /// <exception cref="ArgumentNullException">The presentation is null.</exception>
     /// <exception cref="ObjectDisposedException">This presenter has been disposed.</exception>
     public async Task<bool> SetPresentationAsync(WorldScenePresentation presentation,
@@ -461,6 +466,173 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         return await PresentAsync(presentation, cancellationToken);
     }
 
+    /// <inheritdoc />
+    /// <summary>Supersedes presentation work and requests clearing of the scene, selection and camera bindings.</summary>
+    /// <returns>
+    ///     Completion after preceding preparation and the captured native retirement drain; an already disposed presenter
+    ///     returns immediately.
+    /// </returns>
+    /// <remarks>
+    ///     A newer operation can supersede the state-reset callback; retirement of the captured native graph still drains.
+    ///     Cleanup failures propagate without disposing the presenter.
+    /// </remarks>
+    public async Task ClearAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var operation = ++_operation;
+        _requestedPresentation = null;
+        _presentationToken = CancellationToken.None;
+        _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
+        _restore = null;
+        await _compositionOwner.ClearAsync(token =>
+        {
+            RequireCurrent(operation, token);
+            Reset(null, false);
+            RequireCurrent(operation, token);
+            _cameraControls.ClearBinding();
+            _input?.ClearBinding();
+            return Task.CompletedTask;
+        }, SceneView.ClearAsync);
+    }
+
+    /// <inheritdoc />
+    /// <summary>Updates camera controls, native presentation and background timing for the view's active state.</summary>
+    /// <param name="active">Whether the retained view is active; changing it keeps the scene and camera.</param>
+    /// <remarks>Does nothing after disposal and does not replace or retire the scene.</remarks>
+    public void SetPresentationActive(bool active)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _presentationActive = active;
+        _cameraControls.SetPresentationActive(active);
+        SceneView.SetPresentationActive(active);
+        UpdateControlsHelp();
+        _backgroundCounter.SetActive(active);
+        UpdateBackgroundTimer();
+    }
+
+    /// <inheritdoc />
+    /// <summary>Reads the bound input's immutable navigation state without moving the camera.</summary>
+    /// <returns>The current state, or null when the scene or input is unbound or the presenter is disposed.</returns>
+    public CameraNavigationState? CaptureCamera()
+    {
+        return _bound && !_disposed && _input is { IsBound: true } input ? input.State : null;
+    }
+
+    /// <inheritdoc />
+    /// <summary>Attempts to apply a camera with the current lighting and movement mode after first-frame readiness.</summary>
+    /// <param name="camera">The requested navigation state in the presented document's coordinate frame.</param>
+    /// <returns>True when applied; false when unavailable or a handled camera failure prevents application.</returns>
+    /// <exception cref="ArgumentNullException">The camera is null.</exception>
+    /// <remarks>
+    ///     A handled failure attempts to restore the previous state. Restoration failure is published through Failure;
+    ///     rollback is not guaranteed. Binding may fall back from walking to flying when ground queries are unavailable.
+    /// </remarks>
+    public bool TryApplyCamera(CameraNavigationState camera)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        if (!IsReady || _disposed || _input is not { IsBound: true } input || _appearance is not { } appearance ||
+            input.State is not { } previous)
+        {
+            return false;
+        }
+
+        var mode = input.Mode;
+        try
+        {
+            ApplyCamera(input, appearance, camera, mode);
+            return true;
+        }
+        catch (Exception failure) when (failure is ArgumentException or InvalidOperationException or
+                                            ArithmeticException or OperationCanceledException)
+        {
+            try
+            {
+                // Keep the camera usable: restore the previous pose under the same lighting and mode.
+                ApplyCamera(input, appearance, previous, mode);
+            }
+            catch (Exception restoreFailure) when (restoreFailure is ArgumentException or
+                                                       InvalidOperationException or ArithmeticException or
+                                                       OperationCanceledException)
+            {
+                Failure = restoreFailure;
+                _messageText = Message("WorldScene.Failed", restoreFailure.Message);
+                Publish();
+            }
+
+            return false;
+        }
+    }
+
+    /// <inheritdoc />
+    /// <summary>
+    ///     Changes the bound scene's element selection and attempts to update its native outline without moving the
+    ///     camera.
+    /// </summary>
+    /// <param name="elementId">The full scene element identity, or null to clear the selection.</param>
+    /// <returns>
+    ///     True when the selection change is accepted; false when unbound, disposed or the identity has no composed
+    ///     placement.
+    /// </returns>
+    /// <remarks>An accepted selection can precede a usable native picker, so success does not guarantee a visible outline.</remarks>
+    public bool SelectElement(ulong? elementId)
+    {
+        if (!_bound || _disposed || _composition?.Map is not { } map)
+        {
+            return false;
+        }
+
+        if (elementId is not { } id)
+        {
+            _selected = null;
+            ClearNativeSelection();
+            return true;
+        }
+
+        if (!map.TryGetPlacement(id, out var placement))
+        {
+            return false;
+        }
+
+        _selected = id;
+        ShowNativeSelection(map, placement);
+        return true;
+    }
+
+    /// <inheritdoc />
+    /// <summary>Selects a composed element, then attempts to frame its resolved bounds with the current camera.</summary>
+    /// <param name="elementId">The full identity of the scene element to select and frame.</param>
+    /// <returns>True only when the framing camera is applied; false when selection, readiness or handled framing checks fail.</returns>
+    /// <remarks>Selection happens first and may remain changed even when framing returns false.</remarks>
+    public bool NavigateToElement(ulong elementId)
+    {
+        if (!SelectElement(elementId) || _composition is not { Map: { } map } composition ||
+            !map.TryGetPlacement(elementId, out var placement) || _motion is not { } motion ||
+            Presentation is not { } presentation || _input?.State is not { } camera)
+        {
+            return false;
+        }
+
+        var instance = presentation.Document.Instances[composition.InstanceIndices[placement]];
+        var bounds = WorldSceneCameraPlan.ResolveElementBounds(instance, motion.UnitScale);
+        var aspect = SceneView.Snapshot.PresentedCamera?.AspectRatio ?? OpeningAspect(presentation.Document);
+        try
+        {
+            return TryApplyCamera(CameraViewCommands.Frame(camera, bounds, aspect, motion.EyeHeight * .5));
+        }
+        catch (Exception failure) when (failure is ArgumentException or ArithmeticException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>
     ///     Turns faithful texture magnification on or off: hard texels up close, as the classic software renderers drew
     ///     them, or as their samplers declare. Distant filtering controls minification independently; with it off,
@@ -469,29 +641,49 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="pointSampled">Whether texture magnification is point sampled.</param>
     /// <returns>
     ///     True when the shown scene now presents the setting, or nothing changed; false when no scene is shown (the
-    ///     setting applies to the next one), an authored-only source refuses the override, or the recomposed scene could not be shown.
+    ///     setting applies to the next one), an authored-only source refuses the override, or the recomposed scene could not
+    ///     be shown.
     /// </returns>
     /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
     public async Task<bool> SetPointSampledTexturesAsync(bool pointSampled)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_options.AuthoredFilteringRequired && pointSampled) return false;
-        if (_pointSampled == pointSampled) return true;
-        _pointSampled = pointSampled;
+        if (_options.AuthoredFilteringRequired && pointSampled)
+        {
+            return false;
+        }
+
+        if (PointSampledTextures == pointSampled)
+        {
+            return true;
+        }
+
+        PointSampledTextures = pointSampled;
         UpdateDisplayControls();
         return await RecomposeAsync();
     }
 
     /// <summary>Changes display minification, keeping the shown scene's camera and cached source models.</summary>
     /// <param name="filter">Whether to request display mipmaps.</param>
-    /// <returns>Whether the scene presents the setting; false also covers a refused authored-only override or a next-scene setting.</returns>
+    /// <returns>
+    ///     Whether the scene presents the setting; false also covers a refused authored-only override or a next-scene
+    ///     setting.
+    /// </returns>
     /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
     public async Task<bool> SetFilterDistantTexturesAsync(bool filter)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_options.AuthoredFilteringRequired && filter) return false;
-        if (_filterDistant == filter) return true;
-        _filterDistant = filter;
+        if (_options.AuthoredFilteringRequired && filter)
+        {
+            return false;
+        }
+
+        if (FilterDistantTextures == filter)
+        {
+            return true;
+        }
+
+        FilterDistantTextures = filter;
         UpdateDisplayControls();
         return await RecomposeAsync();
     }
@@ -510,7 +702,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(setId);
         var changed = visible ? _hiddenLayerSets.Remove(setId) : _hiddenLayerSets.Add(setId);
-        if (!changed) return true;
+        if (!changed)
+        {
+            return true;
+        }
+
         UpdateDisplayControls();
         return await RecomposeAsync();
     }
@@ -531,16 +727,20 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         }
         catch (Exception failure)
         {
-            if (IsStale(operation)) return false;
+            if (IsStale(operation))
+            {
+                return false;
+            }
+
             // Admission/cancellation callback failures can occur before PresentCore starts. Keep the existing
             // visible failure/false-result contract; the owner still retains callback failures for shutdown.
             _bound = false;
-            _ready = false;
-            _preparing = false;
+            IsReady = false;
+            IsPreparing = false;
             _notes.Clear();
             _backgroundCounter.Clear();
             UpdateBackgroundTimer();
-            _failure = failure;
+            Failure = failure;
             _messageText = Message("WorldScene.Failed", failure.Message);
             Publish();
             return false;
@@ -565,12 +765,22 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var plan = WorldSceneCompositionPlan.Create(document, _options.ExcludedStates,
                 _options.MaximumPlacements, cancellationToken);
             CompositionStates = plan.States;
-            if (plan.IsRefused) return await RefuseAsync(operation, Refusal(plan));
-            if (document.Content is not { } content) return await RefuseAsync(operation, Message("WorldScene.NoContent"));
+            if (plan.IsRefused)
+            {
+                return await RefuseAsync(operation, Refusal(plan));
+            }
+
+            if (document.Content is not { } content)
+            {
+                return await RefuseAsync(operation, Message("WorldScene.NoContent"));
+            }
+
             // The composition runs off the UI thread: it takes a snapshot of the display settings.
-            HashSet<string>? hidden = _hiddenLayerSets.Count == 0 ? null : new(_hiddenLayerSets, StringComparer.Ordinal);
-            var pointSampled = _pointSampled;
-            var preparation = _filterDistant ? FilteredPreparation : DeclaredPreparation;
+            HashSet<string>? hidden = _hiddenLayerSets.Count == 0
+                ? null
+                : new HashSet<string>(_hiddenLayerSets, StringComparer.Ordinal);
+            var pointSampled = PointSampledTextures;
+            var preparation = FilterDistantTextures ? FilteredPreparation : DeclaredPreparation;
             var composition = await Task.Run(
                 () => WorldSceneModelComposer.ComposeAsync(presentation, plan, content, hidden, pointSampled, models,
                     cancellationToken),
@@ -581,8 +791,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             SourceLowerings = composition.Sources;
             BuildLayerToggles();
             if (composition.Map is not { } map)
+            {
                 return await RefuseAsync(operation,
                     Message("WorldScene.MissingModels", composition.MissingCount, plan.PlacementCount));
+            }
+
             await WaitForLayoutAsync(operation, cancellationToken);
             var input = EnsureInput(document.WorldUp);
             var up = _inputUp;
@@ -594,22 +807,26 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var background = document.ScreenBackground;
             if (_backgroundCounter.Present(background) is { } backgroundFrame)
             {
-                _view.SetBackgroundFrame(backgroundFrame);
+                SceneView.SetBackgroundFrame(backgroundFrame);
             }
 
-            var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, _options.ResolveBackground(map.Document), light, .75f,
-                new Vector3(.2f)).WithScreenBackground(background)
+            var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens,
+                    _options.ResolveBackground(map.Document), light, .75f,
+                    new Vector3(.2f)).WithScreenBackground(background)
                 .WithPreferredAspectRatio(UsePreferredAspectRatio ? document.PreferredAspectRatio : null);
             _cameraControls.ClearBinding();
             var composed = map.Document;
             // World cameras, placements and collision already share these exact source-coordinate numbers.
-            var replaced = await _view.ReplaceAsync(
+            var replaced = await SceneView.ReplaceAsync(
                 _ => Task.FromResult(_options.CreateInput(composed)), preparation,
                 appearance, Limits, cancellationToken);
             RequireCurrent(operation, cancellationToken);
             if (!replaced)
-                throw _view.Snapshot.Failure ??
+            {
+                throw SceneView.Snapshot.Failure ??
                       new InvalidOperationException("The native scene view could not prepare the composed scene.");
+            }
+
             // A source toggle can arrive while native preparation yields. Adopt the latest choice before binding input.
             var preferredAspect = UsePreferredAspectRatio ? document.PreferredAspectRatio : null;
             if (appearance.PreferredAspectRatio != preferredAspect)
@@ -618,6 +835,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                 appearance = appearance.WithCamera(camera.Pose, camera.Lens).WithPreferredAspectRatio(preferredAspect);
                 SceneView.SetAppearance(appearance);
             }
+
             SceneWalkBody? body = null;
             var collision = document.Collision;
             var covered = 0;
@@ -632,13 +850,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                     var nodes = ground.FindCoveredNodes(map, PlacedModels(document, composition), cancellationToken);
                     covered = nodes.Count(static flag => flag);
                     Func<int, bool>? uncovered = covered == 0 ? null : node => !nodes[node];
-                    var geometry = _view.CreateGeometryCollisionProvider(body, distance, 2_000_000, uncovered,
+                    var geometry = SceneView.CreateGeometryCollisionProvider(body, distance, 2_000_000, uncovered,
                         cancellationToken);
                     collision = new CompositeCameraCollisionProvider(ground.Provider, geometry, body);
                 }
                 else
                 {
-                    collision = _view.CreateGeometryCollisionProvider(body, distance, 2_000_000, cancellationToken);
+                    collision = SceneView.CreateGeometryCollisionProvider(body, distance, 2_000_000, cancellationToken);
                 }
             }
 
@@ -658,26 +876,44 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                 ElementGranularity, map.SelectableElementIds.Count);
             _elements = MaterializedMarkerTargets.FromElements(domain, map.SelectableElementIds);
             if (composition.MissingCount > 0)
+            {
                 _notes.Add(Message("WorldScene.MissingModels", composition.MissingCount, plan.PlacementCount));
+            }
+
             if (composition.Layers.Count > 0)
+            {
                 _notes.Add(Message("WorldScene.LayersLowered",
                     composition.Layers.Sum(static lowering => lowering.SetCount),
                     composition.Layers.Sum(static lowering => lowering.DrawnSetCount),
                     composition.Layers.Sum(static lowering => lowering.HiddenSetCount - lowering.ViewerHiddenSetCount),
                     composition.Layers.Sum(static lowering => lowering.ViewerHiddenSetCount)));
+            }
+
             if (composition.Sources.Any(static lowering => lowering.LoweredPrimitiveCount > 0 ||
-                    lowering.LoweredImageCount > 0 || lowering.MergedSamplerCount > 0))
+                                                           lowering.LoweredImageCount > 0 ||
+                                                           lowering.MergedSamplerCount > 0))
+            {
                 _notes.Add(Message("WorldScene.SourcesLowered",
                     composition.Sources.Sum(static lowering => lowering.LoweredPrimitiveCount),
                     composition.Sources.Sum(static lowering => lowering.RenormalizedNormalCount),
                     composition.Sources.Sum(static lowering => lowering.LoweredImageCount),
                     composition.Sources.Sum(static lowering => lowering.MergedSamplerCount)));
+            }
+
             if ((plan.States & (WorldSceneCompositionStates.StreamedContentSkipped |
                                 WorldSceneCompositionStates.BillboardsSkipped |
                                 WorldSceneCompositionStates.LightsSkipped |
-                                WorldSceneCompositionStates.WaterSkipped)) != 0) _notes.Add(Message("WorldScene.Skipped"));
+                                WorldSceneCompositionStates.WaterSkipped)) !=
+                0)
+            {
+                _notes.Add(Message("WorldScene.Skipped"));
+            }
+
             if ((plan.States & WorldSceneCompositionStates.DuplicateElementIds) != 0)
+            {
                 _notes.Add(Message("WorldScene.Duplicates"));
+            }
+
             _bound = true;
             TryCompleteReady();
             Publish();
@@ -687,7 +923,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         {
             if (!IsStale(operation))
             {
-                _preparing = false;
+                IsPreparing = false;
                 Publish();
             }
 
@@ -695,141 +931,15 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         }
         catch (Exception failure)
         {
-            if (IsStale(operation)) return false;
-            _preparing = false;
-            _failure = failure;
+            if (IsStale(operation))
+            {
+                return false;
+            }
+
+            IsPreparing = false;
+            Failure = failure;
             _messageText = Message("WorldScene.Failed", failure.Message);
             Publish();
-            return false;
-        }
-    }
-
-    /// <inheritdoc />
-    /// <summary>Supersedes presentation work and requests clearing of the scene, selection and camera bindings.</summary>
-    /// <returns>Completion after preceding preparation and the captured native retirement drain; an already disposed presenter returns immediately.</returns>
-    /// <remarks>A newer operation can supersede the state-reset callback; retirement of the captured native graph still drains.
-    /// Cleanup failures propagate without disposing the presenter.</remarks>
-    public async Task ClearAsync()
-    {
-        if (_disposed) return;
-        var operation = ++_operation;
-        _requestedPresentation = null;
-        _presentationToken = CancellationToken.None;
-        _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
-        _restore = null;
-        await _compositionOwner.ClearAsync(token =>
-        {
-            RequireCurrent(operation, token);
-            Reset(null, false);
-            RequireCurrent(operation, token);
-            _cameraControls.ClearBinding();
-            _input?.ClearBinding();
-            return Task.CompletedTask;
-        }, _view.ClearAsync);
-    }
-
-    /// <inheritdoc />
-    /// <summary>Updates camera controls, native presentation and background timing for the view's active state.</summary>
-    /// <param name="active">Whether the retained view is active; changing it keeps the scene and camera.</param>
-    /// <remarks>Does nothing after disposal and does not replace or retire the scene.</remarks>
-    public void SetPresentationActive(bool active)
-    {
-        if (_disposed) return;
-        _presentationActive = active;
-        _cameraControls.SetPresentationActive(active);
-        _view.SetPresentationActive(active);
-        UpdateControlsHelp();
-        _backgroundCounter.SetActive(active);
-        UpdateBackgroundTimer();
-    }
-
-    /// <inheritdoc />
-    /// <summary>Reads the bound input's immutable navigation state without moving the camera.</summary>
-    /// <returns>The current state, or null when the scene or input is unbound or the presenter is disposed.</returns>
-    public CameraNavigationState? CaptureCamera()
-    {
-        return _bound && !_disposed && _input is { IsBound: true } input ? input.State : null;
-    }
-
-    /// <inheritdoc />
-    /// <summary>Attempts to apply a camera with the current lighting and movement mode after first-frame readiness.</summary>
-    /// <param name="camera">The requested navigation state in the presented document's coordinate frame.</param>
-    /// <returns>True when applied; false when unavailable or a handled camera failure prevents application.</returns>
-    /// <exception cref="ArgumentNullException">The camera is null.</exception>
-    /// <remarks>A handled failure attempts to restore the previous state. Restoration failure is published through Failure;
-    /// rollback is not guaranteed. Binding may fall back from walking to flying when ground queries are unavailable.</remarks>
-    public bool TryApplyCamera(CameraNavigationState camera)
-    {
-        ArgumentNullException.ThrowIfNull(camera);
-        if (!_ready || _disposed || _input is not { IsBound: true } input || _appearance is not { } appearance ||
-            input.State is not { } previous) return false;
-        var mode = input.Mode;
-        try
-        {
-            ApplyCamera(input, appearance, camera, mode);
-            return true;
-        }
-        catch (Exception failure) when (failure is ArgumentException or InvalidOperationException or
-                                            ArithmeticException or OperationCanceledException)
-        {
-            try
-            {
-                // Keep the camera usable: restore the previous pose under the same lighting and mode.
-                ApplyCamera(input, appearance, previous, mode);
-            }
-            catch (Exception restoreFailure) when (restoreFailure is ArgumentException or
-                                                       InvalidOperationException or ArithmeticException or
-                                                       OperationCanceledException)
-            {
-                _failure = restoreFailure;
-                _messageText = Message("WorldScene.Failed", restoreFailure.Message);
-                Publish();
-            }
-
-            return false;
-        }
-    }
-
-    /// <inheritdoc />
-    /// <summary>Changes the bound scene's element selection and attempts to update its native outline without moving the camera.</summary>
-    /// <param name="elementId">The full scene element identity, or null to clear the selection.</param>
-    /// <returns>True when the selection change is accepted; false when unbound, disposed or the identity has no composed placement.</returns>
-    /// <remarks>An accepted selection can precede a usable native picker, so success does not guarantee a visible outline.</remarks>
-    public bool SelectElement(ulong? elementId)
-    {
-        if (!_bound || _disposed || _composition?.Map is not { } map) return false;
-        if (elementId is not { } id)
-        {
-            _selected = null;
-            ClearNativeSelection();
-            return true;
-        }
-
-        if (!map.TryGetPlacement(id, out var placement)) return false;
-        _selected = id;
-        ShowNativeSelection(map, placement);
-        return true;
-    }
-
-    /// <inheritdoc />
-    /// <summary>Selects a composed element, then attempts to frame its resolved bounds with the current camera.</summary>
-    /// <param name="elementId">The full identity of the scene element to select and frame.</param>
-    /// <returns>True only when the framing camera is applied; false when selection, readiness or handled framing checks fail.</returns>
-    /// <remarks>Selection happens first and may remain changed even when framing returns false.</remarks>
-    public bool NavigateToElement(ulong elementId)
-    {
-        if (!SelectElement(elementId) || _composition is not { Map: { } map } composition ||
-            !map.TryGetPlacement(elementId, out var placement) || _motion is not { } motion ||
-            Presentation is not { } presentation || _input?.State is not { } camera) return false;
-        var instance = presentation.Document.Instances[composition.InstanceIndices[placement]];
-        var bounds = WorldSceneCameraPlan.ResolveElementBounds(instance, motion.UnitScale);
-        var aspect = SceneView.Snapshot.PresentedCamera?.AspectRatio ?? OpeningAspect(presentation.Document);
-        try
-        {
-            return TryApplyCamera(CameraViewCommands.Frame(camera, bounds, aspect, motion.EyeHeight * .5));
-        }
-        catch (Exception failure) when (failure is ArgumentException or ArithmeticException)
-        {
             return false;
         }
     }
@@ -845,7 +955,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         // Rebuild the camera on the input's exact world up: binding requires the fixed-up basis bit for bit.
         var state = new CameraNavigationState(camera.Pose.Position, camera.Pivot, _inputUp, camera.Lens, camera.Limits);
         var next = appearance.WithCamera(state.Pose, state.Lens);
-        _view.SetAppearance(next);
+        SceneView.SetAppearance(next);
         _appearance = next;
         Bind(input, state, mode);
     }
@@ -857,7 +967,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private void Bind(NativeSceneCameraInput input, CameraNavigationState camera, CameraMotionMode mode)
     {
         var admitted = mode == CameraMotionMode.Walk && !CameraMotion.CanUseMode(mode, _collision)
-            ? CameraMotionMode.Fly : mode;
+            ? CameraMotionMode.Fly
+            : mode;
         input.BindPreserved(camera, _motion!, _collision, admitted, _token);
         _cameraControls.Bind(input, _token);
     }
@@ -873,10 +984,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         {
             return 16f / 9;
         }
+
         if (!UsePreferredAspectRatio || document.PreferredAspectRatio is null)
         {
             return (float)(width / height);
         }
+
         var scale = SceneView.XamlRoot?.RasterizationScale ?? 1;
         var pixelsWide = checked((uint)Math.Max(1, Math.Round(width * scale)));
         var pixelsHigh = checked((uint)Math.Max(1, Math.Round(height * scale)));
@@ -892,7 +1005,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         var options = new NativeSceneCameraInputOptions(worldUp, WorldSceneCameraPlan.PolarMargin / 2,
             Math.PI - WorldSceneCameraPlan.PolarMargin / 2, _options.OrbitRadiansPerHeight,
             _options.WheelFactorPerDetent, _options.DragThresholdDip, true);
-        if (_input is { } current && Vector3.Distance(_inputUp, options.WorldUp) <= 1e-6f) return current;
+        if (_input is { } current && Vector3.Distance(_inputUp, options.WorldUp) <= 1e-6f)
+        {
+            return current;
+        }
+
         if (_input is not null)
         {
             _cameraControls.ClearBinding();
@@ -900,7 +1017,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             DrainRetiredInputs();
         }
 
-        var input = new NativeSceneCameraInput(_view, options);
+        var input = new NativeSceneCameraInput(SceneView, options);
         input.ClickRequested += OnClick;
         input.StateChanged += OnCameraInputStateChanged;
         _input = input;
@@ -911,14 +1028,20 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <summary>Transfers the current input before cleanup can fail or defer native capture release.</summary>
     private void RetireInput()
     {
-        if (_input is not { } input) return;
+        if (_input is not { } input)
+        {
+            return;
+        }
+
         input.ClickRequested -= OnClick;
         input.StateChanged -= OnCameraInputStateChanged;
         _retiredInputs.Add(() =>
         {
             input.Dispose();
             if (input.HasPendingCleanup)
+            {
                 throw new InvalidOperationException("World scene camera input cleanup remains pending.");
+            }
         }, "World scene camera input");
         _input = null;
     }
@@ -928,7 +1051,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         _retiredInputs.Dispose();
         if (_retiredInputs.HasPending)
+        {
             throw new InvalidOperationException("World scene camera input cleanup remains pending.");
+        }
     }
 
     /// <summary>Shows a selected placement as the native selection outline when the native picker's numbering is known.</summary>
@@ -938,10 +1063,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         try
         {
-            var inspection = _view.Inspection;
+            var inspection = SceneView.Inspection;
             if (inspection.Domain is not { } domain || !map.MatchesPickDomain(domain) ||
-                !map.TryGetPickOccurrence(placement, out var occurrence)) return;
-            _view.TryRestoreInspection(domain, new InspectionTarget(domain, occurrence));
+                !map.TryGetPickOccurrence(placement, out var occurrence))
+            {
+                return;
+            }
+
+            SceneView.TryRestoreInspection(domain, new InspectionTarget(domain, occurrence));
         }
         catch (InvalidOperationException)
         {
@@ -954,7 +1083,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         try
         {
-            if (_view.Inspection.Domain is not null) _view.ClearInspection();
+            if (SceneView.Inspection.Domain is not null)
+            {
+                SceneView.ClearInspection();
+            }
         }
         catch (InvalidOperationException)
         {
@@ -967,18 +1099,31 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="click">The click and its presented camera.</param>
     private void OnClick(object? sender, NativeSceneCameraClickEventArgs click)
     {
-        if (!_bound || _disposed || _composition?.Map is not { } map) return;
+        if (!_bound || _disposed || _composition?.Map is not { } map)
+        {
+            return;
+        }
+
         try
         {
-            if (!_view.TryInspect(click, InspectionTriangleFaces.Both, InspectionMissBehavior.ClearSelection,
+            if (!SceneView.TryInspect(click, InspectionTriangleFaces.Both, InspectionMissBehavior.ClearSelection,
                     CancellationToken.None))
+            {
                 return;
-            var inspection = _view.Inspection;
+            }
+
+            var inspection = SceneView.Inspection;
             ulong? element = null;
             if (inspection.SelectedNodeIndex is { } node && map.TryGetPlacementOfNode(node, out var placement))
             {
-                if (map.IsSelectable(placement)) element = map.GetElementId(placement);
-                else _view.ClearInspection();
+                if (map.IsSelectable(placement))
+                {
+                    element = map.GetElementId(placement);
+                }
+                else
+                {
+                    SceneView.ClearInspection();
+                }
             }
 
             _selected = element;
@@ -997,13 +1142,17 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="args">Unused.</param>
     private void OnViewStateChanged(object? sender, EventArgs args)
     {
-        if (_disposed || !_bound) return;
-        UpdateControlsHelp();
-        if (_view.Snapshot is { State: NativeSceneViewState.Faulted, Failure: { } failure } &&
-            !ReferenceEquals(failure, _failure))
+        if (_disposed || !_bound)
         {
-            _failure = failure;
-            _preparing = false;
+            return;
+        }
+
+        UpdateControlsHelp();
+        if (SceneView.Snapshot is { State: NativeSceneViewState.Faulted, Failure: { } failure } &&
+            !ReferenceEquals(failure, Failure))
+        {
+            Failure = failure;
+            IsPreparing = false;
             _messageText = Message("WorldScene.Failed", failure.Message);
             _backgroundCounter.Clear();
             UpdateBackgroundTimer();
@@ -1011,8 +1160,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             return;
         }
 
-        if (!_ready && TryCompleteReady()) Publish();
-        else if (PublishNotes()) StateChanged?.Invoke(this, EventArgs.Empty);
+        if (!IsReady && TryCompleteReady())
+        {
+            Publish();
+        }
+        else if (PublishNotes())
+        {
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Applies the initial movement mode once the bound scene has presented, and marks the presenter ready.</summary>
@@ -1023,12 +1178,19 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// </remarks>
     private bool TryCompleteReady()
     {
-        if (!_bound || _ready || _disposed || _input is not { IsBound: true } input ||
-            _view.Snapshot is not { IsSourceCurrent: true, State: NativeSceneViewState.Presented }) return false;
+        if (!_bound || IsReady || _disposed || _input is not { IsBound: true } input ||
+            SceneView.Snapshot is not { IsSourceCurrent: true, State: NativeSceneViewState.Presented })
+        {
+            return false;
+        }
+
         try
         {
             var mode = _pendingMode == CameraMotionMode.Walk && !input.CanWalk ? CameraMotionMode.Fly : _pendingMode;
-            if (mode != CameraMotionMode.Orbit && input.Mode != mode) input.SetMode(mode);
+            if (mode != CameraMotionMode.Orbit && input.Mode != mode)
+            {
+                input.SetMode(mode);
+            }
         }
         catch (Exception failure) when (failure is InvalidOperationException or OperationCanceledException)
         {
@@ -1036,16 +1198,23 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             return false;
         }
 
-        _ready = true;
-        _preparing = false;
+        IsReady = true;
+        IsPreparing = false;
         _backgroundCounter.MarkReady();
         UpdateBackgroundTimer();
         if (_restore is { } restore)
         {
             // A display change recomposed the scene: put the camera and the selection back where they were.
             _restore = null;
-            if (restore.Camera is { } camera) TryApplyCamera(camera);
-            if (restore.Selected is { } selected) SelectElement(selected);
+            if (restore.Camera is { } camera)
+            {
+                TryApplyCamera(camera);
+            }
+
+            if (restore.Selected is { } selected)
+            {
+                SelectElement(selected);
+            }
         }
 
         return true;
@@ -1097,7 +1266,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
         try
         {
-            _view.SetBackgroundFrame(frame);
+            SceneView.SetBackgroundFrame(frame);
         }
         catch (ObjectDisposedException)
         {
@@ -1113,10 +1282,22 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <returns>Whether the recomposed scene is shown; false when no scene is shown or preparing.</returns>
     private async Task<bool> RecomposeAsync()
     {
-        if (_disposed || _requestedPresentation is not { } presentation) return false;
+        if (_disposed || _requestedPresentation is not { } presentation)
+        {
+            return false;
+        }
+
         var token = _presentationToken;
-        if (token.IsCancellationRequested) return false;
-        if (_bound) _restore = (CaptureCamera(), _input?.Mode ?? _options.InitialMode, _selected);
+        if (token.IsCancellationRequested)
+        {
+            return false;
+        }
+
+        if (_bound)
+        {
+            _restore = (CaptureCamera(), _input?.Mode ?? _options.InitialMode, _selected);
+        }
+
         return await PresentAsync(presentation, token);
     }
 
@@ -1136,13 +1317,21 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var sets = LayerLowerings.SelectMany(static lowering => lowering.Sets).ToArray();
             var members = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var set in sets)
+            {
                 members[set.Id] = members.GetValueOrDefault(set.Id) + set.MemberCount;
+            }
+
             var listed = new HashSet<string>(StringComparer.Ordinal);
             foreach (var set in sets)
             {
-                if (set.ExclusiveGroup is not null || members[set.Id] == 0 || !listed.Add(set.Id)) continue;
+                if (set.ExclusiveGroup is not null || members[set.Id] == 0 || !listed.Add(set.Id))
+                {
+                    continue;
+                }
+
                 var label = string.IsNullOrWhiteSpace(set.Label) ? set.Id : set.Label;
-                var toggle = new CheckBox { Content = label, Tag = set.Id, IsChecked = !_hiddenLayerSets.Contains(set.Id) };
+                var toggle = new CheckBox
+                    { Content = label, Tag = set.Id, IsChecked = !_hiddenLayerSets.Contains(set.Id) };
                 AutomationProperties.SetName(toggle, label);
                 AutomationProperties.SetAutomationId(toggle, "WorldScene.Layer." + set.Id);
                 toggle.Checked += OnLayerToggled;
@@ -1164,10 +1353,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _updatingDisplay = true;
         try
         {
-            var enabled = !_disposed && !_preparing;
-            _pointSampling.IsOn = _pointSampled;
+            var enabled = !_disposed && !IsPreparing;
+            _pointSampling.IsOn = PointSampledTextures;
             _pointSampling.IsEnabled = enabled && !_options.AuthoredFilteringRequired;
-            _distantFiltering.IsOn = _filterDistant;
+            _distantFiltering.IsOn = FilterDistantTextures;
             _distantFiltering.IsEnabled = enabled && !_options.AuthoredFilteringRequired;
             foreach (var toggle in _layers.Children.OfType<CheckBox>())
             {
@@ -1190,7 +1379,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="args">Unused.</param>
     private void OnPointSamplingToggled(object sender, RoutedEventArgs args)
     {
-        if (_updatingDisplay || _disposed) return;
+        if (_updatingDisplay || _disposed)
+        {
+            return;
+        }
+
         _ = SetPointSampledTexturesAsync(_pointSampling.IsOn);
     }
 
@@ -1199,7 +1392,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="args">Unused.</param>
     private void OnDistantFilteringToggled(object sender, RoutedEventArgs args)
     {
-        if (_updatingDisplay || _disposed) return;
+        if (_updatingDisplay || _disposed)
+        {
+            return;
+        }
+
         _ = SetFilterDistantTexturesAsync(_distantFiltering.IsOn);
     }
 
@@ -1208,7 +1405,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="args">Unused.</param>
     private void OnLayerToggled(object sender, RoutedEventArgs args)
     {
-        if (_updatingDisplay || _disposed || sender is not CheckBox { Tag: string id } toggle) return;
+        if (_updatingDisplay || _disposed || sender is not CheckBox { Tag: string id } toggle)
+        {
+            return;
+        }
+
         _ = SetLayerSetVisibleAsync(id, toggle.IsChecked == true);
     }
 
@@ -1219,18 +1420,25 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private async Task WaitForLayoutAsync(long operation, CancellationToken token)
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
         // <summary>Cancels the captured layout wait when stale or canceled, or completes it for a loaded view with positive dimensions.</summary>
         // <remarks>Only observes the existing native view; event subscription and removal belong to the enclosing wait.</remarks>
         void Observe()
         {
-            if (IsStale(operation) || token.IsCancellationRequested) completion.TrySetCanceled(token);
-            else if (_view.IsLoaded && _view.ActualWidth > 0 && _view.ActualHeight > 0) completion.TrySetResult();
+            if (IsStale(operation) || token.IsCancellationRequested)
+            {
+                completion.TrySetCanceled(token);
+            }
+            else if (SceneView.IsLoaded && SceneView.ActualWidth > 0 && SceneView.ActualHeight > 0)
+            {
+                completion.TrySetResult();
+            }
         }
 
         RoutedEventHandler loaded = (_, _) => Observe();
         SizeChangedEventHandler resized = (_, _) => Observe();
-        _view.Loaded += loaded;
-        _view.SizeChanged += resized;
+        SceneView.Loaded += loaded;
+        SceneView.SizeChanged += resized;
         using var registration = token.Register(() => completion.TrySetCanceled(token));
         try
         {
@@ -1240,8 +1448,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         }
         finally
         {
-            _view.Loaded -= loaded;
-            _view.SizeChanged -= resized;
+            SceneView.Loaded -= loaded;
+            SceneView.SizeChanged -= resized;
         }
     }
 
@@ -1252,12 +1460,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private async Task<bool> RefuseAsync(long operation, (string Key, object?[] Arguments) message)
     {
         _messageText = message;
-        _failure = new NotSupportedException(Render(message));
+        Failure = new NotSupportedException(Render(message));
         _cameraControls.ClearBinding();
         _input?.ClearBinding();
-        await _view.ClearAsync();
-        if (IsStale(operation)) return false;
-        _preparing = false;
+        await SceneView.ClearAsync();
+        if (IsStale(operation))
+        {
+            return false;
+        }
+
+        IsPreparing = false;
         Publish();
         return false;
     }
@@ -1268,7 +1480,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private (string Key, object?[] Arguments) Refusal(WorldSceneCompositionPlan plan)
     {
         if ((plan.States & WorldSceneCompositionStates.TooManyPlacements) != 0)
+        {
             return Message("WorldScene.TooManyPlacements", plan.CandidateCount, _options.MaximumPlacements);
+        }
+
         return (plan.States & WorldSceneCompositionStates.StreamedContentOnly) != 0
             ? Message("WorldScene.StreamedOnly")
             : Message("WorldScene.Empty");
@@ -1290,8 +1505,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                 StringComparer.Ordinal);
         var placed = new ModelDocument?[composition.InstanceIndices.Count];
         for (var placement = 0; placement < placed.Length; placement++)
+        {
             placed[placement] =
                 declared.GetValueOrDefault(document.Instances[composition.InstanceIndices[placement]].ModelKey);
+        }
+
         return placed;
     }
 
@@ -1302,10 +1520,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         Presentation = presentation;
         _bound = false;
-        _ready = false;
+        IsReady = false;
         _pendingMode = CameraMotionMode.Orbit;
-        _preparing = preparing;
-        _failure = null;
+        IsPreparing = preparing;
+        Failure = null;
         _messageText = null;
         _notes.Clear();
         _selected = null;
@@ -1322,7 +1540,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         GroundCoveredNodeCount = 0;
         _backgroundCounter.Clear();
         UpdateBackgroundTimer();
-        if (presentation is null) BuildLayerToggles();
+        if (presentation is null)
+        {
+            BuildLayerToggles();
+        }
+
         Publish();
     }
 
@@ -1340,13 +1562,21 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private bool PublishNotes()
     {
         var notes = _notes.ToList();
-        var snapshot = _view.Snapshot;
-        if (_bound && _ready && _failure is null &&
+        var snapshot = SceneView.Snapshot;
+        if (_bound && IsReady && Failure is null &&
             snapshot is { IsSourceCurrent: true, DisplayFiltering: { IsTextureAdmissionComplete: true } filtering } &&
             ReferenceEquals(snapshot.Document, _composition?.Map?.Document) && filtering.Filtering.FiltersDistance &&
-            (filtering.BudgetImageCount > 0 || filtering.FloatImageCount > 0 || filtering.SamplerFallbackImageCount > 0))
+            (filtering.BudgetImageCount > 0 || filtering.FloatImageCount > 0 ||
+             filtering.SamplerFallbackImageCount > 0))
+        {
             notes.Add(Message("WorldScene.DistantFilteringStatus"));
-        if (SameNotes(Notes, notes)) return false;
+        }
+
+        if (SameNotes(Notes, notes))
+        {
+            return false;
+        }
+
         Notes = [.. notes.Select(static note => WorldSceneNote.Create(note.Key, note.Arguments))];
         return true;
     }
@@ -1370,7 +1600,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         token.ThrowIfCancellationRequested();
         if (IsStale(operation))
+        {
             throw new OperationCanceledException("The world scene presentation was replaced.", token);
+        }
     }
 
     /// <summary>Tests whether a presentation attempt was replaced or the presenter disposed.</summary>
@@ -1387,8 +1619,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (_disposed || Localization.Localization.GetContext(_root) is not { } owner ||
-            ReferenceEquals(owner, _localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            ReferenceEquals(owner, _localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = owner;
         owner.Language.Changed += OnLanguageChanged;
         _cameraControls.SetLocalization(owner);
@@ -1426,7 +1666,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         ToolTipService.SetToolTip(_distantFiltering, distantHelp);
         _layersHeading.Text = _strings.GetString("WorldScene.Layers");
         AutomationProperties.SetName(_layers, _layersHeading.Text);
-        AutomationProperties.SetName(_view, _strings.GetString("WorldScene.Viewport"));
+        AutomationProperties.SetName(SceneView, _strings.GetString("WorldScene.Viewport"));
         AutomationProperties.SetName(_loading, _strings.GetString("WorldScene.Loading"));
         UpdateOverlay();
     }
@@ -1435,10 +1675,17 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private void UpdateOverlay()
     {
         UpdateControlsHelp();
-        _loading.IsActive = _preparing;
-        _loading.Visibility = _preparing ? Visibility.Visible : Visibility.Collapsed;
-        if (_preparing) _message.Text = _strings.GetString("WorldScene.Loading");
-        else _message.Text = _messageText is { } message ? Render(message) : "";
+        _loading.IsActive = IsPreparing;
+        _loading.Visibility = IsPreparing ? Visibility.Visible : Visibility.Collapsed;
+        if (IsPreparing)
+        {
+            _message.Text = _strings.GetString("WorldScene.Loading");
+        }
+        else
+        {
+            _message.Text = _messageText is { } message ? Render(message) : "";
+        }
+
         _message.Visibility = _message.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _note.Text = string.Join("\n", _notes.Select(Render));
         _note.Visibility = _note.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -1448,13 +1695,19 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private void UpdateControlsHelp()
     {
         var input = _input;
-        var current = !_disposed && _presentationActive && _bound && _ready && _failure is null &&
+        var current = !_disposed && _presentationActive && _bound && IsReady && Failure is null &&
                       !_token.IsCancellationRequested && input is { IsBound: true };
         if (current)
+        {
             _overlay.SetControlsHelp(NativeSceneControlsHelp.ResourceKey(input!.Mode,
                 input.AuthoredCameraNodeIndex.HasValue, _composition?.Map?.SelectableElementIds.Count > 0));
+        }
+
         _overlay.SetPresentationActive(current);
-        if (_overlay.OptionsButton.IsEnabled != current) _overlay.OptionsButton.IsEnabled = current;
+        if (_overlay.OptionsButton.IsEnabled != current)
+        {
+            _overlay.OptionsButton.IsEnabled = current;
+        }
     }
 
     /// <summary>Updates the shared help after a camera command without issuing another command or querying a frame.</summary>
@@ -1507,6 +1760,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             // LatestOnlyJob reports callback failures after drainage and retains that historical failure on retry.
             failures.Add(failure);
         }
+
         _requestedPresentation = null;
         _presentationToken = CancellationToken.None;
         _root.Loaded -= OnLoaded;
@@ -1523,8 +1777,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
         _restore = null;
         _overlay.Retire();
-        _view.StateChanged -= OnViewStateChanged;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        SceneView.StateChanged -= OnViewStateChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = null;
         if (_cameraControlsFailure is { } controlsFailure)
         {
@@ -1556,14 +1814,17 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
         try
         {
-            await _view.DisposeAsync();
+            await SceneView.DisposeAsync();
         }
         catch (Exception failure)
         {
             failures.Add(failure);
         }
 
-        if (failures.Count != 0) throw new AggregateException("World scene presenter retirement failed.", failures);
+        if (failures.Count != 0)
+        {
+            throw new AggregateException("World scene presenter retirement failed.", failures);
+        }
     }
 
     /// <summary>Completes the already-published attempt without allowing cleanup callbacks to start a second drain.</summary>

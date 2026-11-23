@@ -21,7 +21,11 @@ public sealed class BlendSourceCurveTests
         float[] times = [0, 2];
         float[] scalar = interpolation == SceneInterpolation.Hermite ? [0, 0, 2, 3, 4, 0] : [0, 4];
         var vector = new float[scalar.Length * 3];
-        for (var index = 0; index < scalar.Length; index++) vector[index * 3] = scalar[index];
+        for (var index = 0; index < scalar.Length; index++)
+        {
+            vector[index * 3] = scalar[index];
+        }
+
         SceneTbcParameters[]? parameters = interpolation == SceneInterpolation.Tbc
             ? [new SceneTbcParameters(0, 0, 0), new SceneTbcParameters(0.2f, -0.25f, 0.5f)]
             : null;

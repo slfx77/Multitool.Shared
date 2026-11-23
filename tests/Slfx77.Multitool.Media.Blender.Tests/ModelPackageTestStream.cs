@@ -18,7 +18,10 @@ internal sealed class ModelPackageTestStream(byte[] bytes, Action onDispose) : M
         {
             DisposeCalls++;
             onDispose();
-            if (DisposeFailure is { } failure) throw failure;
+            if (DisposeFailure is { } failure)
+            {
+                throw failure;
+            }
         }
 
         base.Dispose(disposing);

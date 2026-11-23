@@ -14,8 +14,11 @@ public sealed class ModelWriteRequest
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) ||
             !StringComparer.OrdinalIgnoreCase.Equals(Path.GetExtension(outputPath), "." + plan.Options.Format))
+        {
             throw new ArgumentException(
                 "A model output requires an absolute path with the selected format's extension.", nameof(outputPath));
+        }
+
         Plan = plan;
         OutputPath = Path.GetFullPath(outputPath);
         Progress = progress;

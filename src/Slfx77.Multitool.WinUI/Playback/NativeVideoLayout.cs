@@ -38,7 +38,11 @@ internal sealed class NativeVideoLayout : IDisposable
         get => _isAudioOnly;
         set
         {
-            if (_isAudioOnly == value) return;
+            if (_isAudioOnly == value)
+            {
+                return;
+            }
+
             _isAudioOnly = value;
             ApplyRows();
         }
@@ -50,7 +54,11 @@ internal sealed class NativeVideoLayout : IDisposable
         get => _videoContentHeight;
         set
         {
-            if (_videoContentHeight.Equals(value)) return;
+            if (_videoContentHeight.Equals(value))
+            {
+                return;
+            }
+
             _videoContentHeight = value;
             ApplyRows();
         }
@@ -66,7 +74,11 @@ internal sealed class NativeVideoLayout : IDisposable
         get => _presenterSize;
         set
         {
-            if (_presenterSize == value) return;
+            if (_presenterSize == value)
+            {
+                return;
+            }
+
             _presenterSize = value;
             ApplyPresenter();
         }
@@ -94,7 +106,10 @@ internal sealed class NativeVideoLayout : IDisposable
     /// <param name="args">The native loaded notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (!EnsureCurrentTemplate()) AwaitTemplateLayout();
+        if (!EnsureCurrentTemplate())
+        {
+            AwaitTemplateLayout();
+        }
     }
 
     /// <summary>Releases detached template parts while retaining any newer mount already present.</summary>
@@ -119,7 +134,10 @@ internal sealed class NativeVideoLayout : IDisposable
     private void OnTemplateChanged(DependencyObject sender, DependencyProperty property)
     {
         ForgetTemplate();
-        if (_element.IsLoaded) AwaitTemplateLayout();
+        if (_element.IsLoaded)
+        {
+            AwaitTemplateLayout();
+        }
     }
 
     /// <summary>Drops every cached part of a template that is gone or about to be replaced.</summary>
@@ -144,7 +162,10 @@ internal sealed class NativeVideoLayout : IDisposable
     /// <param name="args">The native layout notification.</param>
     private void OnLayoutUpdated(object? sender, object args)
     {
-        if (_element.IsLoaded && EnsureCurrentTemplate()) _element.LayoutUpdated -= OnLayoutUpdated;
+        if (_element.IsLoaded && EnsureCurrentTemplate())
+        {
+            _element.LayoutUpdated -= OnLayoutUpdated;
+        }
     }
 
     /// <summary>Locates the verified direct presenter children once per native template instance.</summary>
@@ -152,9 +173,17 @@ internal sealed class NativeVideoLayout : IDisposable
     /// <exception cref="InvalidOperationException">The installed template changes the verified presenter hierarchy.</exception>
     private bool EnsureCurrentTemplate()
     {
-        if (VisualTreeHelper.GetChildrenCount(_element) == 0) return false;
+        if (VisualTreeHelper.GetChildrenCount(_element) == 0)
+        {
+            return false;
+        }
+
         var root = VisualTreeHelper.GetChild(_element, 0);
-        if (ReferenceEquals(root, _layout)) return true;
+        if (ReferenceEquals(root, _layout))
+        {
+            return true;
+        }
+
         if (root is not Grid { Name: "LayoutRoot" } layout
             || layout.Children.OfType<ContentPresenter>()
                 .SingleOrDefault(item => item.Name == "TransportControlsPresenter") is not { } transport
@@ -184,11 +213,19 @@ internal sealed class NativeVideoLayout : IDisposable
     /// <summary>Changes layout rows only, reserving measured controls below complete video pixels.</summary>
     private void ApplyRows()
     {
-        if (_layout is null || _transport is null) return;
+        if (_layout is null || _transport is null)
+        {
+            return;
+        }
+
         _layout.RowDefinitions.Clear();
         Grid.SetRow(_transport, _isAudioOnly ? 0 : 1);
         ApplyPresenter();
-        if (_isAudioOnly) return;
+        if (_isAudioOnly)
+        {
+            return;
+        }
+
         _layout.RowDefinitions.Add(new RowDefinition
         {
             Height = double.IsNaN(_videoContentHeight)
@@ -203,7 +240,11 @@ internal sealed class NativeVideoLayout : IDisposable
     {
         foreach (var part in new[] { _video, _poster, _timedText })
         {
-            if (part is null) continue;
+            if (part is null)
+            {
+                continue;
+            }
+
             if (_presenterSize is { } size)
             {
                 part.Width = size.Width;

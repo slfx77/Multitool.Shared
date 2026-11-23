@@ -79,7 +79,7 @@ public sealed class SemanticProjectTests
             edge => edge.From == local.Id && edge.To == laterId && edge.Resolution == "resolved");
         Assert.Contains(inventory.Edges,
             edge => edge.From == laterId && edge.To.Contains("System.Math.Abs", StringComparison.Ordinal)
-                    && edge.Resolution == "resolved");
+                                         && edge.Resolution == "resolved");
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == entry.Id && edge.To == laterId);
         Assert.Contains(inventory.Edges,
             edge => edge.From == entry.Id && edge.To == local.Id && edge.Resolution == "resolved");
@@ -192,7 +192,8 @@ public sealed class SemanticProjectTests
             TestContext.Current.CancellationToken);
         Assert.True(reordered.Complete, string.Join("\n", reordered.Diagnostics));
         Assert.Equal(reorderedFiles, Files(fixture.Root));
-        Assert.Equal(inventory.Methods.Select(method => (method.Id, method.SourceHash, method.Kind, method.BranchPoints)),
+        Assert.Equal(
+            inventory.Methods.Select(method => (method.Id, method.SourceHash, method.Kind, method.BranchPoints)),
             reordered.Methods.Select(method => (method.Id, method.SourceHash, method.Kind, method.BranchPoints)));
         Assert.Equal(inventory.Edges.Where(edge => edge.Kind == "call")
                 .Select(edge => (edge.From, edge.To, edge.Resolution, edge.Detail)),

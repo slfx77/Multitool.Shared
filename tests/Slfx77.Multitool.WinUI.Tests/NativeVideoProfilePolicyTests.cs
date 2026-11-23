@@ -190,9 +190,12 @@ public sealed class NativeVideoProfilePolicyTests
         foreach (var error in errors)
         {
             foreach (var status in new[] { 0, 1, 2, 3, 99 })
+            {
                 Assert.Same(error,
                     NativeMediaTrackSupportPolicy.Inspect(
                         [new NativeMediaTrackSupportState(status, error, SmallTrackReason)], 0, true, "video"));
+            }
+
             Assert.Null(NativeMediaTrackSupportPolicy.Inspect(
             [
                 new NativeMediaTrackSupportState(0, error, SmallTrackReason), new NativeMediaTrackSupportState(0, null)

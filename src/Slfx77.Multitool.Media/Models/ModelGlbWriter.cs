@@ -33,6 +33,12 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     /// </summary>
     internal bool UnverifiedGranny2Diagnostic { get; init; }
 
+    /// <summary>The invariant registry and output-extension identity.</summary>
+    public string Format => "glb";
+
+    /// <summary>The static admission conditions; individual model fidelity still requires an actual plan.</summary>
+    public ModelWriterFormatMetadata FormatMetadata => ModelGlbFormatMetadata.Description;
+
     /// <summary>Resolves this registered writer's exact plan through the same bounded preparation used for GLB output.</summary>
     /// <param name="plan">The source-bound plan issued under this writer instance's preflight environment.</param>
     /// <param name="cancellationToken">Cancels preparation before a complete report is returned.</param>
@@ -46,12 +52,12 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.Environment is not ModelGlbEnvironment environment || !ReferenceEquals(environment.Owner, this))
+        {
             throw new ArgumentException("The plan does not belong to this GLB writer.", nameof(plan));
+        }
+
         return ResolvePlan(plan, environment, cancellationToken);
     }
-
-    /// <summary>The invariant registry and output-extension identity.</summary>
-    public string Format => "glb";
 
     /// <summary>Validates the empty writer option bag without decoding pixels or invoking an external tool.</summary>
     /// <param name="options">Writer-specific options; unknown settings are rejected.</param>
@@ -64,7 +70,10 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
         if (options.Count != 0)
+        {
             throw new ArgumentException("The GLB writer does not accept writer-specific options.", nameof(options));
+        }
+
         return ValueTask.FromResult<ModelWriterEnvironment>(new ModelGlbEnvironment(this, _maximumImageWorkingBytes));
     }
 
@@ -84,8 +93,11 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         ArgumentNullException.ThrowIfNull(options);
         if (environment is not ModelGlbEnvironment glb || !ReferenceEquals(glb.Owner, this) ||
             options.Format != Format || options.WriterOptions.Count != 0)
+        {
             throw new ArgumentException("The GLB plan requires this writer's preflight environment and options.",
                 nameof(environment));
+        }
+
         return ModelGltfAdmission.Plan(document, glb, options, cancellationToken);
     }
 
@@ -102,7 +114,9 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     ///     so its exception cannot turn an already published output into a reported failure.
     /// </remarks>
     public Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
-        => WriteCoreAsync(request, null, cancellationToken);
+    {
+        return WriteCoreAsync(request, null, cancellationToken);
+    }
 
     /// <summary>Publishes a source-bound simultaneous playback policy with its independently certified GLB clips.</summary>
     /// <param name="request">This writer's retained plan and exact destination.</param>
@@ -111,8 +125,10 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     /// <returns>The completed output and fidelity report, or the unchanged existing-output skip.</returns>
     /// <exception cref="ArgumentException">The timeline belongs to another document or writer.</exception>
     /// <exception cref="NotSupportedException">Combined playback cannot reduce to qualified independent clip poses.</exception>
-    /// <remarks>Compatible consumers read the explicit policy; ordinary glTF viewers still receive individual clips.
-    /// This overload does not add a timeline option to writers that cannot implement it.</remarks>
+    /// <remarks>
+    ///     Compatible consumers read the explicit policy; ordinary glTF viewers still receive individual clips.
+    ///     This overload does not add a timeline option to writers that cannot implement it.
+    /// </remarks>
     public Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, SceneAnimationTimeline timeline,
         CancellationToken cancellationToken)
     {
@@ -131,27 +147,53 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         ArgumentNullException.ThrowIfNull(request);
         if (request.Plan is not ModelGlbPlan plan || plan.Environment is not ModelGlbEnvironment environment ||
             !ReferenceEquals(environment.Owner, this))
+        {
             throw new ArgumentException("The request does not contain this GLB writer's plan.", nameof(request));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (timeline is not null && !ReferenceEquals(timeline.Document, plan.Document))
-            throw new ArgumentException("The timeline must belong to the plan's exact source document.", nameof(timeline));
+        {
+            throw new ArgumentException("The timeline must belong to the plan's exact source document.",
+                nameof(timeline));
+        }
+
         if (timeline is not null && UnverifiedGranny2Diagnostic)
+        {
             throw new NotSupportedException("Unverified diagnostic output cannot qualify a playback timeline.");
+        }
+
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (plan.Granny2StaticDestination is null)
+        {
             ModelGltfGranny2Admission.RequireSupported(plan.Document, cancellationToken);
+        }
+
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
+        {
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists."));
+        }
+
         if (!plan.Draw.HasDrawableGeometry && plan.Document.Cameras.Count == 0)
+        {
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "No drawable geometry is selected."));
-        if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));
+        }
+
+        if (!plan.IsSupported)
+        {
+            throw new NotSupportedException(string.Join(" ", plan.Limitations));
+        }
+
         request.Progress?.Report(new ModelWriteProgress("lower", "models", 0, 1));
         var prepared = ModelGltfLowering.Apply(plan, environment.MaximumImageWorkingBytes, cancellationToken);
         if (timeline is not null)
+        {
             ModelGltfTimelineAdmission.Validate(plan.Document, prepared.Document, timeline,
                 prepared.AnimationMap, cancellationToken);
+        }
+
         var inactiveEmission = ModelGltfInactiveEmission.Find(plan, prepared, cancellationToken);
         var preparedFidelity = ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission,
             cancellationToken);
@@ -160,7 +202,10 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             : preparedFidelity;
         var unverified = !ReferenceEquals(fidelity, preparedFidelity);
         if (timeline is not null)
+        {
             fidelity = ModelGltfTimelineMetadata.AddFidelity(fidelity, cancellationToken);
+        }
+
         // Composed before publication, so nothing after the commit can fail.
         var reason = unverified ? ModelGltfUnverifiedDiagnostic.Reason(fidelity, cancellationToken) : null;
         var pointers = prepared.PropertyChannels.Count != 0 || prepared.VisibilityChannels.Count != 0;
@@ -184,17 +229,31 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             graph.Model.LogicalAnimations.Count);
         ModelGltfCarriers.Apply(graph.Model, plan.Document, fidelity.Rows, plan.Layers, plan.AffineNodes,
             prepared.AnimationMap, cancellationToken);
-        ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, prepared.GrannySrt ?? plan.GrannySrt, plan.Layers, cancellationToken,
+        ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, prepared.GrannySrt ?? plan.GrannySrt, plan.Layers,
+            cancellationToken,
             prepared.AnimationMap);
         if (plan.Granny2StaticDestination is not null)
+        {
             ModelGltfGranny2StaticMetadata.Apply(graph.Model, plan.Document, plan.Draw, plan.AffineNodes,
                 cancellationToken, prepared.AnimationMap);
+        }
+
         if (plan.HierarchyProof is not null)
+        {
             ModelGltfHierarchyMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, cancellationToken);
+        }
+
         if (timeline is not null)
+        {
             ModelGltfTimelineMetadata.Apply(graph.Model, timeline, prepared.AnimationMap, cancellationToken);
+        }
+
         instances?.ApplyMetadata(graph.Model, cancellationToken);
-        if (unverified) ModelGltfUnverifiedDiagnostic.Stamp(graph.Model, fidelity, cancellationToken);
+        if (unverified)
+        {
+            ModelGltfUnverifiedDiagnostic.Stamp(graph.Model, fidelity, cancellationToken);
+        }
+
         request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
         var published =
             GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);
@@ -202,9 +261,6 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             published.BytesWritten, fidelity, reason);
         return Task.FromResult(result);
     }
-
-    /// <summary>The static admission conditions; individual model fidelity still requires an actual plan.</summary>
-    public ModelWriterFormatMetadata FormatMetadata => ModelGlbFormatMetadata.Description;
 
     /// <summary>Resolves preparation-dependent fidelity without encoding a graph, staging files or publishing output.</summary>
     /// <param name="plan">The exact source-bound plan produced by this writer implementation.</param>
@@ -229,15 +285,22 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(environment);
         if (plan is not ModelGlbPlan glbPlan)
+        {
             throw new ArgumentException("The plan was not produced by the GLB writer.", nameof(plan));
+        }
+
         if (environment is not ModelGlbEnvironment glbEnvironment || !ReferenceEquals(plan.Environment, environment))
+        {
             throw new ArgumentException("The environment is not the exact GLB preflight used by this plan.",
                 nameof(environment));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var prepared = ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken);
         _ = ModelGltfLayerInstances.Create(glbPlan.Layers, prepared, cancellationToken);
         var inactiveEmission = ModelGltfInactiveEmission.Find(glbPlan, prepared, cancellationToken);
-        var resolved = ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission, cancellationToken);
+        var resolved =
+            ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission, cancellationToken);
         return glbEnvironment.Owner.UnverifiedGranny2Diagnostic
             ? ModelGltfUnverifiedDiagnostic.Label(resolved, cancellationToken)
             : resolved;

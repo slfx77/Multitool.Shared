@@ -98,13 +98,6 @@ public sealed class ResourceResidencyEntry<TKey, TResource> : ISubmissionPartici
     /// <summary>Gets or sets whether synchronous publication or one submission outcome resolved this candidate.</summary>
     internal bool PublicationResolved { get; set; }
 
-    /// <summary>Equivalent to ReleaseAfterRetirement; requires the caller's complete retirement proof.</summary>
-    /// <exception cref="InvalidOperationException">Pins remain or access is invalid.</exception>
-    public void Dispose()
-    {
-        ReleaseAfterRetirement();
-    }
-
     /// <summary>Publishes only a submitted, prepared, exact current candidate; other outcomes retain it for retirement.</summary>
     /// <param name="outcome">Actual outcome supplied by the existing command submission owner.</param>
     /// <exception cref="ArgumentOutOfRangeException">The outcome is unknown.</exception>
@@ -120,6 +113,13 @@ public sealed class ResourceResidencyEntry<TKey, TResource> : ISubmissionPartici
     public void OnSubmissionOutcome(SubmissionOutcome outcome)
     {
         _owner.Report(this, outcome);
+    }
+
+    /// <summary>Equivalent to ReleaseAfterRetirement; requires the caller's complete retirement proof.</summary>
+    /// <exception cref="InvalidOperationException">Pins remain or access is invalid.</exception>
+    public void Dispose()
+    {
+        ReleaseAfterRetirement();
     }
 
     /// <summary>Transfers resource ownership before initialization; rejection leaves the incoming resource caller-owned.</summary>

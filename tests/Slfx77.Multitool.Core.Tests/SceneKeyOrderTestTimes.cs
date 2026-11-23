@@ -28,24 +28,37 @@ internal sealed class SceneKeyOrderTestTimes : IReadOnlyList<float>
     public int Count => _times.Count;
 
     /// <inheritdoc />
-    /// <summary>Counts each indexed read and requests cancellation when it reaches the configured index before forwarding the underlying value.</summary>
+    /// <summary>
+    ///     Counts each indexed read and requests cancellation when it reaches the configured index before forwarding the
+    ///     underlying value.
+    /// </summary>
     /// <param name="index">The key-time index to read.</param>
     public float this[int index]
     {
         get
         {
             ReadCount++;
-            if (index == _cancelIndex) _cancellation.Cancel();
+            if (index == _cancelIndex)
+            {
+                _cancellation.Cancel();
+            }
+
             return _times[index];
         }
     }
 
     /// <inheritdoc />
-    /// <summary>Enumerates through this fixture indexer so iteration preserves its read counting and configured cancellation point.</summary>
+    /// <summary>
+    ///     Enumerates through this fixture indexer so iteration preserves its read counting and configured cancellation
+    ///     point.
+    /// </summary>
     /// <returns>The lazy key-time sequence with the same side effects as indexed reads.</returns>
     public IEnumerator<float> GetEnumerator()
     {
-        for (var index = 0; index < Count; index++) yield return this[index];
+        for (var index = 0; index < Count; index++)
+        {
+            yield return this[index];
+        }
     }
 
     /// <inheritdoc />

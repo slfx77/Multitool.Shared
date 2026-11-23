@@ -14,9 +14,19 @@ internal readonly struct SceneWalkFrame
         Eye = SceneWalkVector.From(eye);
         Up = SceneWalkVector.From(worldUp).Normalized();
         SceneWalkVector helper;
-        if (Math.Abs(Up.X) <= Math.Abs(Up.Y) && Math.Abs(Up.X) <= Math.Abs(Up.Z)) helper = new SceneWalkVector(1, 0, 0);
-        else if (Math.Abs(Up.Y) <= Math.Abs(Up.Z)) helper = new SceneWalkVector(0, 1, 0);
-        else helper = new SceneWalkVector(0, 0, 1);
+        if (Math.Abs(Up.X) <= Math.Abs(Up.Y) && Math.Abs(Up.X) <= Math.Abs(Up.Z))
+        {
+            helper = new SceneWalkVector(1, 0, 0);
+        }
+        else if (Math.Abs(Up.Y) <= Math.Abs(Up.Z))
+        {
+            helper = new SceneWalkVector(0, 1, 0);
+        }
+        else
+        {
+            helper = new SceneWalkVector(0, 0, 1);
+        }
+
         _right = SceneWalkVector.Cross(helper, Up).Normalized();
         _forward = SceneWalkVector.Cross(Up, _right).Normalized();
     }

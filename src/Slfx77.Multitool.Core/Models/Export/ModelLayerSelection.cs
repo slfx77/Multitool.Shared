@@ -10,21 +10,33 @@ public sealed class ModelLayerSelection
     public ModelLayerSelection(ModelLayerSelectionMode mode = ModelLayerSelectionMode.Default,
         IEnumerable<string>? ids = null)
     {
-        if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
+        if (!Enum.IsDefined(mode))
+        {
+            throw new ArgumentOutOfRangeException(nameof(mode));
+        }
+
         var copy = new List<string>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         if (ids is not null)
+        {
             foreach (var id in ids)
             {
                 if (copy.Count == ModelDocument.MaximumLayerSets || string.IsNullOrWhiteSpace(id) ||
                     id.Length > 1024 || !seen.Add(id))
+                {
                     throw new ArgumentException("Layer IDs must be bounded, nonblank and unique.", nameof(ids));
+                }
+
                 copy.Add(id);
             }
+        }
 
         if (mode == ModelLayerSelectionMode.Explicit != copy.Count > 0)
+        {
             throw new ArgumentException(
                 "Only an explicit layer selection may contain IDs, and it requires at least one.", nameof(ids));
+        }
+
         Mode = mode;
         Ids = copy.AsReadOnly();
     }

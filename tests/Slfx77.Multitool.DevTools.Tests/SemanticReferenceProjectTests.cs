@@ -165,9 +165,15 @@ public sealed class SemanticReferenceProjectTests
     {
         using var fixture = Fixture();
         if (missing)
+        {
             fixture.Write("third_party/Dependency/Dependency.csproj",
                 ImportedProject.Replace("ModelRoot.cs", "Missing.cs", StringComparison.Ordinal));
-        else fixture.Write("third_party/Shared/ModelRoot.cs", "namespace Broken { public class");
+        }
+        else
+        {
+            fixture.Write("third_party/Shared/ModelRoot.cs", "namespace Broken { public class");
+        }
+
         var inventory =
             await SourceAnalyzer.AnalyzeAsync(fixture.Root, Policy(), TestContext.Current.CancellationToken);
         Assert.False(inventory.Complete);

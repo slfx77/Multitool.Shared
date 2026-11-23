@@ -49,7 +49,11 @@ internal static class ModelGltfCameras
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (source.Nodes[index].CameraIndex is null) continue;
+            if (source.Nodes[index].CameraIndex is null)
+            {
+                continue;
+            }
+
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "camera/binding",
                 ModelFidelityOutcome.Exact,
                 "camera.indexed-placement-retained",
@@ -79,13 +83,21 @@ internal static class ModelGltfCameras
     /// <returns>The converted camera, or null when finite output cannot preserve a valid projection.</returns>
     private static SceneCamera? Scale(SceneCamera camera, float factor)
     {
-        if (factor == 1) return camera;
+        if (factor == 1)
+        {
+            return camera;
+        }
+
         if (camera.Perspective is { } perspective)
         {
             var near = perspective.NearPlane * factor;
             var far = perspective.FarPlane * factor;
             if (!double.IsFinite(near) || near <= 0 ||
-                (far is { } end && (!double.IsFinite(end) || end <= near))) return null;
+                (far is { } end && (!double.IsFinite(end) || end <= near)))
+            {
+                return null;
+            }
+
             return new SceneCamera(camera.Name, new ScenePerspectiveCamera(perspective.VerticalFieldOfViewRadians, near,
                 far,
                 perspective.AspectRatio, perspective.ExtrasJson), extrasJson: camera.ExtrasJson);
@@ -98,7 +110,11 @@ internal static class ModelGltfCameras
         var finish = orthographic.FarPlane * factor;
         if (!double.IsFinite(x) || x == 0 || !double.IsFinite(y) || y == 0 ||
             !double.IsFinite(start) || start < 0 || (orthographic.NearPlane != 0 && start == 0) ||
-            !double.IsFinite(finish) || finish <= start) return null;
+            !double.IsFinite(finish) || finish <= start)
+        {
+            return null;
+        }
+
         return new SceneCamera(camera.Name,
             orthographic: new SceneOrthographicCamera(x, y, start, finish, orthographic.ExtrasJson),
             extrasJson: camera.ExtrasJson);
@@ -110,7 +126,10 @@ internal static class ModelGltfCameras
     private static double MaximumUlp(SceneCamera camera)
     {
         if (camera.Perspective is { } perspective)
+        {
             return Math.Max(Ulp(perspective.NearPlane), perspective.FarPlane is { } far ? Ulp(far) : 0);
+        }
+
         var orthographic = camera.Orthographic!;
         return Math.Max(Math.Max(Ulp(orthographic.XMagnitude), Ulp(orthographic.YMagnitude)),
             Math.Max(Ulp(orthographic.NearPlane), Ulp(orthographic.FarPlane)));
@@ -121,7 +140,11 @@ internal static class ModelGltfCameras
     /// <returns>A conservative single-operation rounding bound, with zero for an exact zero input.</returns>
     private static double Ulp(double value)
     {
-        if (value == 0) return 0;
+        if (value == 0)
+        {
+            return 0;
+        }
+
         value = Math.Abs(value);
         var next = Math.BitIncrement(value);
         return double.IsFinite(next) ? next - value : value - Math.BitDecrement(value);

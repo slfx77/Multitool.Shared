@@ -79,6 +79,9 @@ internal static class NativeMediaInputRetirement
             }
         }
 
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 }

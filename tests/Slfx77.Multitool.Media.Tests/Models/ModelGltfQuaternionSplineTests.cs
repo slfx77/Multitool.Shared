@@ -30,7 +30,11 @@ public sealed class ModelGltfQuaternionSplineTests
         for (var index = 0; index <= 4096; index++)
         {
             var time = index / 4096d;
-            while (key + 2 < output.Times.Length && time > output.Times[key + 1]) key++;
+            while (key + 2 < output.Times.Length && time > output.Times[key + 1])
+            {
+                key++;
+            }
+
             var first = 2 * Math.Atan2(output.Values[key * 4 + 2], output.Values[key * 4 + 3]);
             var last = 2 * Math.Atan2(output.Values[(key + 1) * 4 + 2], output.Values[(key + 1) * 4 + 3]);
             var amount = (time - output.Times[key]) / ((double)output.Times[key + 1] - output.Times[key]);
@@ -71,12 +75,23 @@ public sealed class ModelGltfQuaternionSplineTests
             actualMaximum = Math.Max(actualMaximum, Error(a, a, b, first, last));
             actualMaximum = Math.Max(actualMaximum, Error(b, a, b, first, last));
             var discriminant = 16 - 8 * (4 - 2 / slope);
-            if (discriminant < 0) continue;
+            if (discriminant < 0)
+            {
+                continue;
+            }
+
             var root = Math.Sqrt(discriminant);
             var lower = (4 - root) / 4;
             var upper = (4 + root) / 4;
-            if (lower >= a && lower <= b) actualMaximum = Math.Max(actualMaximum, Error(lower, a, b, first, last));
-            if (upper >= a && upper <= b) actualMaximum = Math.Max(actualMaximum, Error(upper, a, b, first, last));
+            if (lower >= a && lower <= b)
+            {
+                actualMaximum = Math.Max(actualMaximum, Error(lower, a, b, first, last));
+            }
+
+            if (upper >= a && upper <= b)
+            {
+                actualMaximum = Math.Max(actualMaximum, Error(upper, a, b, first, last));
+            }
         }
 
         Assert.True(actualMaximum > 0);
@@ -107,7 +122,11 @@ public sealed class ModelGltfQuaternionSplineTests
         var output = ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken);
         Assert.Equal(SceneInterpolation.Step, output.Interpolation);
         Assert.Equal(4, output.Times.Length);
-        for (var key = 0; key < output.Times.Length; key++) Assert.Equal(2 + key, output.Times[key]);
+        for (var key = 0; key < output.Times.Length; key++)
+        {
+            Assert.Equal(2 + key, output.Times[key]);
+        }
+
         Assert.Equal(1, output.Values[3]);
         Assert.Equal(1, output.Values[10]);
         Assert.Equal(1, output.Values[14]);
@@ -149,7 +168,9 @@ public sealed class ModelGltfQuaternionSplineTests
         Assert.Equal(1f, output.Times[^1]);
         Assert.Equal(analysis.KeyCount, output.Times.Length);
         for (var index = 1; index < output.Times.Length; index++)
+        {
             Assert.True(output.Times[index] > output.Times[index - 1]);
+        }
     }
 
     /// <summary>Cancellation is not relabeled as an unsupported source curve.</summary>

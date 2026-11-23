@@ -16,7 +16,8 @@ public sealed class SceneGranny2SkinMathTests
     private static readonly Matrix4x4[] IdentityPalette = [Matrix4x4.Identity];
 
     /// <summary>Byte conversion uses the native stored reciprocal; division by 255 differs by one bit here.</summary>
-    /// <param name="weight">The raw source byte.</param><param name="expectedBits">The independent rounded product bits.</param>
+    /// <param name="weight">The raw source byte.</param>
+    /// <param name="expectedBits">The independent rounded product bits.</param>
     [Theory]
     [InlineData(3, 0x3c40c0c2)]
     [InlineData(7, 0x3ce0e0e2)]
@@ -31,14 +32,18 @@ public sealed class SceneGranny2SkinMathTests
     }
 
     /// <summary>Each adjacent pair rounds before combining, including a cancellation that defeats linear accumulation.</summary>
-    /// <param name="last">The fourth contribution.</param><param name="expected">The independently derived pair sum.</param>
+    /// <param name="last">The fourth contribution.</param>
+    /// <param name="expected">The independently derived pair sum.</param>
     [Theory]
     [InlineData(-1f, 0f)]
     [InlineData(1f, 1f)]
     public void PairReductionPreservesCancellation(float last, float expected)
     {
-        Matrix4x4[] palette = [ContributionMatrix(16777216), ContributionMatrix(1),
-            ContributionMatrix(-16777216), ContributionMatrix(last)];
+        Matrix4x4[] palette =
+        [
+            ContributionMatrix(16777216), ContributionMatrix(1),
+            ContributionMatrix(-16777216), ContributionMatrix(last)
+        ];
         var token = TestContext.Current.CancellationToken;
         AssertBits(BitConverter.SingleToInt32Bits(expected), 0, 0,
             SceneGranny2SkinMath.TransformPosition(Vector3.Zero, OrderedJoints, FullWeights, palette, token));
@@ -50,8 +55,11 @@ public sealed class SceneGranny2SkinMathTests
     [Fact]
     public void OrderedSlotsAreNotSortedOrMerged()
     {
-        Matrix4x4[] palette = [ContributionMatrix(16777216), ContributionMatrix(1),
-            ContributionMatrix(-16777216), ContributionMatrix(1)];
+        Matrix4x4[] palette =
+        [
+            ContributionMatrix(16777216), ContributionMatrix(1),
+            ContributionMatrix(-16777216), ContributionMatrix(1)
+        ];
         int[] reordered = [0, 2, 1, 3];
         var token = TestContext.Current.CancellationToken;
         Assert.Equal(Vector3.UnitX, SceneGranny2SkinMath.TransformDirection(Vector3.UnitX,
@@ -129,7 +137,8 @@ public sealed class SceneGranny2SkinMathTests
     }
 
     /// <summary>Both channels reject short and long input tuples instead of silently trimming slots.</summary>
-    /// <param name="indexCount">The supplied index count.</param><param name="weightCount">The supplied byte count.</param>
+    /// <param name="indexCount">The supplied index count.</param>
+    /// <param name="weightCount">The supplied byte count.</param>
     [Theory]
     [InlineData(3, 4)]
     [InlineData(5, 4)]
@@ -185,8 +194,15 @@ public sealed class SceneGranny2SkinMathTests
     public void ZeroWeightSlotsStillValidateMatrices(bool nonfinite)
     {
         var invalid = Matrix4x4.Identity;
-        if (nonfinite) invalid.M11 = float.NaN;
-        else invalid.M44 = 0;
+        if (nonfinite)
+        {
+            invalid.M11 = float.NaN;
+        }
+        else
+        {
+            invalid.M44 = 0;
+        }
+
         Matrix4x4[] palette = [Matrix4x4.Identity, invalid];
         int[] indices = [0, 0, 0, 1];
         var token = TestContext.Current.CancellationToken;
@@ -222,7 +238,8 @@ public sealed class SceneGranny2SkinMathTests
     }
 
     /// <summary>Creates a simple affine matrix whose x direction and origin have the specified x coordinate.</summary>
-    /// <param name="value">The authored x scale and translation.</param><returns>The independently specified matrix.</returns>
+    /// <param name="value">The authored x scale and translation.</param>
+    /// <returns>The independently specified matrix.</returns>
     private static Matrix4x4 ContributionMatrix(float value)
     {
         var result = Matrix4x4.Identity;
@@ -232,7 +249,9 @@ public sealed class SceneGranny2SkinMathTests
     }
 
     /// <summary>Checks all output lane bits, including signed zero, without using a second implementation.</summary>
-    /// <param name="x">Expected x bits.</param><param name="y">Expected y bits.</param><param name="z">Expected z bits.</param>
+    /// <param name="x">Expected x bits.</param>
+    /// <param name="y">Expected y bits.</param>
+    /// <param name="z">Expected z bits.</param>
     /// <param name="actual">The completed result.</param>
     private static void AssertBits(int x, int y, int z, Vector3 actual)
     {

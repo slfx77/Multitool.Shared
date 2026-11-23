@@ -22,9 +22,16 @@ public sealed class MapCoordinateSpace
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(worldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(units);
-        if (cellId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(cellId);
+        if (cellId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(cellId);
+        }
+
         if (worldOrigin.HasValue != horizontalAxis.HasValue || worldOrigin.HasValue != verticalAxis.HasValue)
+        {
             throw new ArgumentException("A world mapping requires origin and both axes.", nameof(worldOrigin));
+        }
+
         if (worldOrigin is { } origin && horizontalAxis is { } horizontal && verticalAxis is { } vertical)
         {
             MapValidation.Vector(origin, nameof(worldOrigin));
@@ -36,7 +43,9 @@ public sealed class MapCoordinateSpace
             _determinant = _horizontalLengthSquared * _verticalLengthSquared - _axisDot * _axisDot;
             if (_horizontalLengthSquared <= 0 || _verticalLengthSquared <= 0 ||
                 _determinant <= _horizontalLengthSquared * _verticalLengthSquared * 1e-12)
+            {
                 throw new ArgumentException("The map axes must be nonzero and independent.", nameof(verticalAxis));
+            }
         }
 
         WorldId = worldId;
@@ -73,11 +82,19 @@ public sealed class MapCoordinateSpace
     {
         world = default;
         if (WorldOrigin is not { } origin || HorizontalAxis is not { } horizontal || VerticalAxis is not { } vertical ||
-            !double.IsFinite(point.X) || !double.IsFinite(point.Y)) return false;
+            !double.IsFinite(point.X) || !double.IsFinite(point.Y))
+        {
+            return false;
+        }
+
         var result = new Vector3((float)(origin.X + point.X * horizontal.X + point.Y * vertical.X),
             (float)(origin.Y + point.X * horizontal.Y + point.Y * vertical.Y),
             (float)(origin.Z + point.X * horizontal.Z + point.Y * vertical.Z));
-        if (!float.IsFinite(result.X) || !float.IsFinite(result.Y) || !float.IsFinite(result.Z)) return false;
+        if (!float.IsFinite(result.X) || !float.IsFinite(result.Y) || !float.IsFinite(result.Z))
+        {
+            return false;
+        }
+
         world = result;
         return true;
     }
@@ -89,7 +106,11 @@ public sealed class MapCoordinateSpace
     {
         point = default;
         if (WorldOrigin is not { } origin || HorizontalAxis is not { } horizontal || VerticalAxis is not { } vertical ||
-            !float.IsFinite(world.X) || !float.IsFinite(world.Y) || !float.IsFinite(world.Z)) return false;
+            !float.IsFinite(world.X) || !float.IsFinite(world.Y) || !float.IsFinite(world.Z))
+        {
+            return false;
+        }
+
         var dx = (double)world.X - origin.X;
         var dy = (double)world.Y - origin.Y;
         var dz = (double)world.Z - origin.Z;
@@ -98,7 +119,11 @@ public sealed class MapCoordinateSpace
         var result = new MapPoint(
             (horizontalDot * _verticalLengthSquared - verticalDot * _axisDot) / _determinant,
             (verticalDot * _horizontalLengthSquared - horizontalDot * _axisDot) / _determinant);
-        if (!double.IsFinite(result.X) || !double.IsFinite(result.Y)) return false;
+        if (!double.IsFinite(result.X) || !double.IsFinite(result.Y))
+        {
+            return false;
+        }
+
         point = result;
         return true;
     }
@@ -113,8 +138,16 @@ public sealed class MapCoordinateSpace
     {
         moved = world;
         if (!double.IsFinite(destination.X) || !double.IsFinite(destination.Y) ||
-            !TryFromWorld(world, out var current)) return false;
-        if (destination == current) return true;
+            !TryFromWorld(world, out var current))
+        {
+            return false;
+        }
+
+        if (destination == current)
+        {
+            return true;
+        }
+
         var horizontal = HorizontalAxis!.Value;
         var vertical = VerticalAxis!.Value;
         var dx = destination.X - current.X;
@@ -122,7 +155,11 @@ public sealed class MapCoordinateSpace
         var result = new Vector3((float)(world.X + dx * horizontal.X + dy * vertical.X),
             (float)(world.Y + dx * horizontal.Y + dy * vertical.Y),
             (float)(world.Z + dx * horizontal.Z + dy * vertical.Z));
-        if (!float.IsFinite(result.X) || !float.IsFinite(result.Y) || !float.IsFinite(result.Z)) return false;
+        if (!float.IsFinite(result.X) || !float.IsFinite(result.Y) || !float.IsFinite(result.Z))
+        {
+            return false;
+        }
+
         moved = result;
         return true;
     }

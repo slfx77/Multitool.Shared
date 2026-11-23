@@ -14,9 +14,20 @@ public sealed record MediaTrackRequirement
     public MediaTrackRequirement(DecodedMediaKind kind, string? nativeId = null, string? codec = null)
     {
         if (kind is not (DecodedMediaKind.Audio or DecodedMediaKind.Video))
+        {
             throw new ArgumentOutOfRangeException(nameof(kind));
-        if (nativeId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(nativeId);
-        if (codec is not null) ArgumentException.ThrowIfNullOrWhiteSpace(codec);
+        }
+
+        if (nativeId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(nativeId);
+        }
+
+        if (codec is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(codec);
+        }
+
         Kind = kind;
         NativeId = nativeId;
         Codec = codec;

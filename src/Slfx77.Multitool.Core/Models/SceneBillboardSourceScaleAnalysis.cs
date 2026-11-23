@@ -35,14 +35,18 @@ public static class SceneBillboardSourceScaleAnalysis
                     (track.Property == SceneTransformProperty.Scale ||
                      (track.Property == SceneTransformProperty.Rotation &&
                       document.Nodes[track.NodeIndex].LocalLinearTrs is not null)))
+                {
                     Mark(track.NodeIndex, affected, pending);
+                }
             }
 
             foreach (var node in clip.EulerRotationTracks.Select(static track => track.NodeIndex))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (document.Nodes[node].LocalLinearTrs is not null)
+                {
                     Mark(node, affected, pending);
+                }
             }
 
             foreach (var track in clip.MatrixTracks)
@@ -50,14 +54,18 @@ public static class SceneBillboardSourceScaleAnalysis
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!SceneBillboardAnimationAdmission.PreservesBasis(track,
                         document.Nodes[track.NodeIndex].LocalTransform, cancellationToken))
+                {
                     Mark(track.NodeIndex, affected, pending);
+                }
             }
 
             foreach (var basis in clip.TransformBases)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!SceneBillboardAnimationAdmission.IsTranslation(basis.PostTransform))
+                {
                     Mark(basis.NodeIndex, affected, pending);
+                }
             }
         }
 
@@ -80,7 +88,11 @@ public static class SceneBillboardSourceScaleAnalysis
     /// <param name="pending">The pending descendant traversal.</param>
     private static void Mark(int index, bool[] affected, Queue<int> pending)
     {
-        if (affected[index]) return;
+        if (affected[index])
+        {
+            return;
+        }
+
         affected[index] = true;
         pending.Enqueue(index);
     }

@@ -37,23 +37,38 @@ internal static class SceneWalkGeometry
         var lengthSquared = face.LengthSquared;
         if (lengthSquared == 0 || 2 * face.Z * face.Z >= lengthSquared ||
             Math.Max(a.Z, Math.Max(b.Z, c.Z)) < minimumHeight || Math.Min(a.Z, Math.Min(b.Z, c.Z)) > maximumHeight)
+        {
             return false;
+        }
+
         Span<SceneWalkVector> first = stackalloc SceneWalkVector[6];
         Span<SceneWalkVector> second = stackalloc SceneWalkVector[6];
         first[0] = a;
         first[1] = b;
         first[2] = c;
         var count = Clip(first[..3], second, minimumHeight, true);
-        if (count < 2) return false;
+        if (count < 2)
+        {
+            return false;
+        }
+
         count = Clip(second[..count], first, maximumHeight, false);
-        if (count < 2) return false;
+        if (count < 2)
+        {
+            return false;
+        }
+
         for (var index = 0; index < count; index++)
         {
             var point = first[index];
             var next = first[(index + 1) % count];
             if (!TrySegment(start, move, radius, new SceneWalkVector(point.X, point.Y, 0),
                     new SceneWalkVector(next.X, next.Y, 0),
-                    out var candidate, out var candidateNormal) || candidate >= time) continue;
+                    out var candidate, out var candidateNormal) || candidate >= time)
+            {
+                continue;
+            }
+
             time = candidate;
             normal = candidateNormal;
         }
@@ -77,7 +92,11 @@ internal static class SceneWalkGeometry
                 output[count++] = new SceneWalkVector(point.X, point.Y, plane);
             }
 
-            if (inside) output[count++] = current;
+            if (inside)
+            {
+                output[count++] = current;
+            }
+
             previous = current;
             previousInside = inside;
         }
@@ -109,7 +128,10 @@ internal static class SceneWalkGeometry
         {
             var initialNormal = initial.LengthSquared > 0 ? initial.Normalized() : side;
             if (initial.LengthSquared == 0 && SceneWalkVector.Dot(move, initialNormal) > 0)
+            {
                 initialNormal = initialNormal * -1;
+            }
+
             if (Entering(move, initialNormal))
             {
                 time = 0;
@@ -139,9 +161,17 @@ internal static class SceneWalkGeometry
         ref double bestTime, ref SceneWalkVector bestNormal)
     {
         var time = (target - distance) / velocity;
-        if (time < 0 || time > 1 || time >= bestTime || !Entering(move, normal)) return;
+        if (time < 0 || time > 1 || time >= bestTime || !Entering(move, normal))
+        {
+            return;
+        }
+
         var along = SceneWalkVector.Dot(start - a + move * time, tangent);
-        if (along < 0 || along > length) return;
+        if (along < 0 || along > length)
+        {
+            return;
+        }
+
         bestTime = time;
         bestNormal = normal;
     }
@@ -155,7 +185,11 @@ internal static class SceneWalkGeometry
         ref double bestTime, ref SceneWalkVector bestNormal)
     {
         var length = Math.Sqrt(move.LengthSquared);
-        if (length == 0) return;
+        if (length == 0)
+        {
+            return;
+        }
+
         var direction = move * (1 / length);
         var relative = start - endpoint;
         var initialSquared = relative.LengthSquared;
@@ -174,15 +208,31 @@ internal static class SceneWalkGeometry
         var along = SceneWalkVector.Dot(relative, direction);
         var perpendicular = relative.X * direction.Y - relative.Y * direction.X;
         var discriminant = radius * radius - perpendicular * perpendicular;
-        if (discriminant <= 0) return;
+        if (discriminant <= 0)
+        {
+            return;
+        }
+
         var halfChord = Math.Sqrt(discriminant);
         var distance = -along - halfChord;
-        if (distance < 0 || distance > length) return;
+        if (distance < 0 || distance > length)
+        {
+            return;
+        }
+
         var time = distance / length;
-        if (time >= bestTime) return;
+        if (time >= bestTime)
+        {
+            return;
+        }
+
         var normal = (new SceneWalkVector(direction.Y * perpendicular, -direction.X * perpendicular, 0) -
                       direction * halfChord).Normalized();
-        if (!Entering(move, normal)) return;
+        if (!Entering(move, normal))
+        {
+            return;
+        }
+
         bestTime = time;
         bestNormal = normal;
     }

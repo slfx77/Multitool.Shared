@@ -84,8 +84,15 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         {
             lock (_gate)
             {
-                if (_disposed) return false;
-                if (_intent is not null || _playRequested) return true;
+                if (_disposed)
+                {
+                    return false;
+                }
+
+                if (_intent is not null || _playRequested)
+                {
+                    return true;
+                }
             }
 
             return _session.PlaybackState == MediaPlaybackState.Playing;
@@ -97,7 +104,11 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     {
         lock (_gate)
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                return;
+            }
+
             _disposed = true;
             _serial++;
             _intent = null;
@@ -114,15 +125,29 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TryDetach(() => _player.MediaEnded -= OnMediaEnded, ref failures);
         _preview.PresentationDeactivated -= OnCancelIntent;
         _preview.NativeStopRequested -= OnCancelIntent;
-        if (failures is not null) throw new AggregateException(failures);
+        if (failures is not null)
+        {
+            throw new AggregateException(failures);
+        }
     }
 
     /// <summary>Plays now or retains programmatic intent for the current incomplete seek.</summary>
     public void Play()
     {
-        if (!_preview.IsPresentationActive) return;
-        lock (_gate) _playRequested = true;
-        if (!HoldPlay()) _player.Play();
+        if (!_preview.IsPresentationActive)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            _playRequested = true;
+        }
+
+        if (!HoldPlay())
+        {
+            _player.Play();
+        }
     }
 
     /// <summary>Cancels retained Play even when native Starting has not yet announced a programmatic seek.</summary>
@@ -141,8 +166,16 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     public void Seek(TimeSpan position, bool resumePlayback)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(position, TimeSpan.Zero);
-        if (!_session.CanSeek) throw new NotSupportedException("The native media source does not support seeking.");
-        if (_source.PresentationDuration is { } duration && position > duration) position = duration;
+        if (!_session.CanSeek)
+        {
+            throw new NotSupportedException("The native media source does not support seeking.");
+        }
+
+        if (_source.PresentationDuration is { } duration && position > duration)
+        {
+            position = duration;
+        }
+
         var currentPosition = _session.Position;
         var starting = _source.StartingState;
         var version = starting?.Version ?? 0;
@@ -176,7 +209,11 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TraceState("Seek-recorded", currentPosition, starting, $"command={command}; requested={position.Ticks}");
         if (command == 0)
         {
-            if (resumePlayback) Play();
+            if (resumePlayback)
+            {
+                Play();
+            }
+
             return;
         }
 
@@ -210,7 +247,11 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (!_seekPending) return false;
+            if (!_seekPending)
+            {
+                return false;
+            }
+
             _intent = new NativeDecodedPlayIntent(++_serial, _preview.PresentationVersion, _commandTarget ?? _target);
             return true;
         }
@@ -222,11 +263,19 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TraceState("Starting-enter", source: state);
         lock (_gate)
         {
-            if (_disposed || state.Version <= _sourceVersion) return;
+            if (_disposed || state.Version <= _sourceVersion)
+            {
+                return;
+            }
+
             var first = !_hasStarted;
             _hasStarted = true;
             var ownCommand = _commandTarget == state.RequestedPosition && state.Version >= _minimumVersion;
-            if (ownCommand) _commandTarget = null;
+            if (ownCommand)
+            {
+                _commandTarget = null;
+            }
+
             if (state.Version >= _minimumVersion &&
                 (state.Version != _minimumVersion || state.RequestedPosition != _issuedTarget))
             {
@@ -234,7 +283,11 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                 _provisionalCompletion = false;
             }
 
-            if (_commandTarget is null && _intent?.Target != state.RequestedPosition) _intent = null;
+            if (_commandTarget is null && _intent?.Target != state.RequestedPosition)
+            {
+                _intent = null;
+            }
+
             _sourceVersion = state.Version;
             _target = state.RequestedPosition;
             _completionObserved = false;
@@ -255,8 +308,15 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         TraceState("StockPlay-enter");
         try
         {
-            lock (_gate) _playRequested = true;
-            if (_preview.IsPresentationActive && HoldPlay()) args.Handled = true;
+            lock (_gate)
+            {
+                _playRequested = true;
+            }
+
+            if (_preview.IsPresentationActive && HoldPlay())
+            {
+                args.Handled = true;
+            }
         }
         catch (ObjectDisposedException)
         {
@@ -291,7 +351,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         {
             lock (_gate)
             {
-                if (_disposed) return;
+                if (_disposed)
+                {
+                    return;
+                }
             }
 
             _reportFailure(error);
@@ -303,27 +366,45 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         var decision = provisional ? "standalone-command-completion" : "incoherent-source";
         try
         {
-            if (provisional && _source.StartingState is { IsReady: true } ready) OnReady(_source, ready);
+            if (provisional && _source.StartingState is { IsReady: true } ready)
+            {
+                OnReady(_source, ready);
+            }
+
             if (before is null || state is null || state.ActualPosition is not { } actual ||
                 before.Version != state.Version || before.RequestedPosition != state.RequestedPosition ||
                 before.ActualPosition != actual)
+            {
                 return;
+            }
+
             long serial;
             lock (_gate)
             {
                 decision = provisional ? "owner-waiting-standalone-marker" : "owner-mismatch";
                 if (_disposed || _commandTarget is not null || state.Version != _sourceVersion ||
-                    state.RequestedPosition != _target) return;
+                    state.RequestedPosition != _target)
+                {
+                    return;
+                }
+
                 // Windows can finish a seek before asking for its target sample, including after another
                 // seek was superseded. Retain only completion observed at this already aligned target.
                 decision = provisional ? "standalone-command-completion" : "native-position-mismatch";
                 if (!state.IsReady && position != actual)
+                {
                     return;
+                }
+
                 _completionObserved = true;
                 _completionActual = actual;
                 _provisionalCompletion = false;
                 decision = "waiting-target-sample";
-                if (!state.IsReady) return;
+                if (!state.IsReady)
+                {
+                    return;
+                }
+
                 _seekPending = false;
                 serial = _serial;
             }
@@ -347,7 +428,11 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             lock (_gate)
             {
                 if (_disposed || state.Version != _sourceVersion || _commandTarget is not null ||
-                    state.RequestedPosition != _target || !state.IsReady) return;
+                    state.RequestedPosition != _target || !state.IsReady)
+                {
+                    return;
+                }
+
                 if (!_completionObserved && _provisionalCompletion && _issuedStandalone &&
                     state.Version == _minimumVersion && state.RequestedPosition == _issuedTarget)
                 {
@@ -356,7 +441,11 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
                     _provisionalCompletion = false;
                 }
 
-                if (!_completionObserved || _completionActual != state.ActualPosition) return;
+                if (!_completionObserved || _completionActual != state.ActualPosition)
+                {
+                    return;
+                }
+
                 _seekPending = false;
                 serial = _serial;
             }
@@ -383,9 +472,17 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             if (_disposed || !_seekPending || !_issuedStandalone || _issuedCommand == 0 || position != _issuedTarget ||
                 (state is { } current && (current.Version > _minimumVersion ||
                                           (current.Version == _minimumVersion &&
-                                           current.RequestedPosition != _issuedTarget)))) return false;
+                                           current.RequestedPosition != _issuedTarget))))
+            {
+                return false;
+            }
+
             if (_commandTarget != _issuedTarget &&
-                (_sourceVersion != _minimumVersion || _target != _issuedTarget)) return false;
+                (_sourceVersion != _minimumVersion || _target != _issuedTarget))
+            {
+                return false;
+            }
+
             _provisionalCompletion = true;
             return true;
         }
@@ -394,7 +491,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
     /// <summary>Returns playback to the owning dispatcher without invoking native methods under a state lock.</summary>
     private void QueuePlay(long serial)
     {
-        if (!_preview.DispatcherQueue.TryEnqueue(() => ReleasePlay(serial))) CancelIntent();
+        if (!_preview.DispatcherQueue.TryEnqueue(() => ReleasePlay(serial)))
+        {
+            CancelIntent();
+        }
     }
 
     /// <summary>Requests still-current playback after readiness without consuming intent before native Playing confirmation.</summary>
@@ -412,30 +512,56 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             lock (_gate)
             {
                 if (_disposed || serial != _serial || _seekPending || !_completionObserved ||
-                    _commandTarget is not null) return;
+                    _commandTarget is not null)
+                {
+                    return;
+                }
+
                 intent = _intent;
                 version = _sourceVersion;
                 actual = _completionActual;
                 decision = "intent-mismatch";
-                if (intent is null || intent.Serial != serial || intent.Target != _target) return;
+                if (intent is null || intent.Serial != serial || intent.Target != _target)
+                {
+                    return;
+                }
             }
 
             state = _source.StartingState;
             decision = "source-or-presentation-mismatch";
             if (state is null || state.Version != version || state.RequestedPosition != intent.Target ||
                 state.ActualPosition != actual || !_source.IsStartingReady(version) || !_preview.IsPresentationActive ||
-                intent.PresentationVersion != _preview.PresentationVersion) return;
+                intent.PresentationVersion != _preview.PresentationVersion)
+            {
+                return;
+            }
+
             observedState = _session.PlaybackState;
             var playing = observedState == MediaPlaybackState.Playing;
-            if (!playing) observedPosition = _session.Position;
+            if (!playing)
+            {
+                observedPosition = _session.Position;
+            }
+
             decision = "native-position-mismatch";
-            if (!playing && observedPosition != actual) return;
+            if (!playing && observedPosition != actual)
+            {
+                return;
+            }
+
             lock (_gate)
             {
                 decision = "superseded-before-play";
                 if (_disposed || serial != _serial || _intent != intent || _seekPending ||
-                    _sourceVersion != version || _completionActual != actual) return;
-                if (playing) _intent = null;
+                    _sourceVersion != version || _completionActual != actual)
+                {
+                    return;
+                }
+
+                if (playing)
+                {
+                    _intent = null;
+                }
                 else
                 {
                     if (_playIssuedSerial != serial)
@@ -450,7 +576,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
             }
 
             decision = playing ? "already-playing" : "invoke-play";
-            if (!playing) _player.Play();
+            if (!playing)
+            {
+                _player.Play();
+            }
         }
         catch (Exception error)
         {
@@ -485,7 +614,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         {
             lock (_gate)
             {
-                if (_disposed) return;
+                if (_disposed)
+                {
+                    return;
+                }
             }
 
             _reportFailure(error);
@@ -499,7 +631,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         {
             // A Paused that no seek or retained intent explains is the native answer to the last Play request.
             if (!_disposed && playback == MediaPlaybackState.Paused && !_seekPending && _intent is null)
+            {
                 _playRequested = false;
+            }
+
             if (!_disposed && _intent is { } intent && intent.Serial == _playIssuedSerial &&
                 !_seekPending && _completionObserved && _commandTarget is null &&
                 source is { IsReady: true } && source.Version == _sourceVersion &&
@@ -521,7 +656,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         }
 
         TraceState("PlaybackStateChanged", position, source, $"state={playback}; decision={decision}");
-        if (retry != 0) QueuePlay(retry);
+        if (retry != 0)
+        {
+            QueuePlay(retry);
+        }
     }
 
     /// <summary>Invalidates queued, retained and requested Play without pretending the native seek itself has completed.</summary>
@@ -569,7 +707,10 @@ internal sealed class NativeDecodedSeekCoordinator : IDisposable
         lock (_gate)
         {
             _playRequested = false;
-            if (!_seekPending && _commandTarget is null) CancelIntent();
+            if (!_seekPending && _commandTarget is null)
+            {
+                CancelIntent();
+            }
         }
 
         TraceState("MediaEnded-result");

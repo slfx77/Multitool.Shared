@@ -33,9 +33,12 @@ public static class ModelConvertTextFormatter
     /// <param name="result">Completed accounting and bounded immutable source warning expressions.</param>
     /// <param name="catalog">The display catalog used only for deferred source warning text.</param>
     /// <param name="cancellationToken">Cancels between rows and during escaped text output.</param>
-    /// <remarks>Codes and resolved messages use the existing escaped, bounded diagnostic output policy.
-    /// Catalog resolution is external work; oversized resolved output is visibly truncated. Warnings do not alter
-    /// outcome, summary or exit-code fields. The explicit token avoids ambiguity with the existing three-argument overload.</remarks>
+    /// <remarks>
+    ///     Codes and resolved messages use the existing escaped, bounded diagnostic output policy.
+    ///     Catalog resolution is external work; oversized resolved output is visibly truncated. Warnings do not alter
+    ///     outcome, summary or exit-code fields. The explicit token avoids ambiguity with the existing three-argument
+    ///     overload.
+    /// </remarks>
     public static void Write(TextWriter destination, ModelConvertResult result, IStringCatalog catalog,
         CancellationToken cancellationToken)
     {
@@ -53,19 +56,31 @@ public static class ModelConvertTextFormatter
         {
             cancellationToken.ThrowIfCancellationRequested();
             outcomes[(int)item.Outcome]++;
-            if (item.Fidelity is not { } summary) continue;
+            if (item.Fidelity is not { } summary)
+            {
+                continue;
+            }
+
             evaluated++;
             pending += summary.Pending;
             for (var index = 0; index < fidelity.Length; index++)
+            {
                 fidelity[index] += summary.Count((ModelFidelityOutcome)index);
+            }
         }
 
         WriteSummary(destination, result, outcomes);
         WriteFidelity(destination, result, fidelity, pending, evaluated);
         foreach (var issue in result.Plan.Errors)
+        {
             WriteIssue(destination, result.Plan, "plan error", issue, cancellationToken);
+        }
+
         foreach (var issue in result.Plan.Warnings)
+        {
             WriteIssue(destination, result.Plan, "plan warning", issue, cancellationToken);
+        }
+
         foreach (var item in result.Items)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -92,15 +107,32 @@ public static class ModelConvertTextFormatter
             WriteSourceDiagnostics(destination, item, catalog, cancellationToken);
         }
 
-        if (result.Canceled) destination.WriteLine("canceled: true");
-        if (result.MemoryStopped) destination.WriteLine("memory stopped: true");
+        if (result.Canceled)
+        {
+            destination.WriteLine("canceled: true");
+        }
+
+        if (result.MemoryStopped)
+        {
+            destination.WriteLine("memory stopped: true");
+        }
+
         if (result.ReportPath is { } report)
+        {
             WriteField(destination, "report", report, MaximumIdentityCharacters, cancellationToken);
+        }
+
         if (result.ReportFailure is { } reportFailure)
+        {
             WriteField(destination, "report failure", reportFailure, MaximumDiagnosticCharacters, cancellationToken);
+        }
+
         if (result.ObserverFailure is { } observerFailure)
+        {
             WriteField(destination, "observer failure", observerFailure, MaximumDiagnosticCharacters,
                 cancellationToken);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         destination.WriteLine(FormattableString.Invariant($"exit code: {result.ExitCode}"));
     }
@@ -123,7 +155,11 @@ public static class ModelConvertTextFormatter
             destination.WriteLine();
         }
 
-        if (item.OmittedSourceDiagnosticCount == 0) return;
+        if (item.OmittedSourceDiagnosticCount == 0)
+        {
+            return;
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         destination.Write("source warnings omitted: ");
         WriteIdentity(destination, item.Item, cancellationToken);
@@ -142,10 +178,16 @@ public static class ModelConvertTextFormatter
         destination.Write(FormattableString.Invariant(
             $"Converted {counts[(int)ModelItemOutcome.Converted]}, skipped {counts[(int)ModelItemOutcome.Skipped]} (exist), not converted {notModels + unsupported} ({notModels} not models, {unsupported} unsupported), failed {counts[(int)ModelItemOutcome.Failed]}"));
         if (counts[(int)ModelItemOutcome.NotAttempted] != 0)
+        {
             destination.Write(
                 FormattableString.Invariant($", not attempted {counts[(int)ModelItemOutcome.NotAttempted]}"));
+        }
+
         if (counts[(int)ModelItemOutcome.Canceled] != 0 || result.Canceled)
+        {
             destination.Write(FormattableString.Invariant($", canceled {counts[(int)ModelItemOutcome.Canceled]}"));
+        }
+
         var seconds = result.Elapsed.Ticks / TimeSpan.TicksPerSecond;
         destination.WriteLine(
             FormattableString.Invariant($" in {seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}"));

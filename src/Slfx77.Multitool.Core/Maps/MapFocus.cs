@@ -16,8 +16,11 @@ public sealed class MapFocus
         ArgumentNullException.ThrowIfNull(coordinates);
         MapValidation.Point(point, nameof(point));
         if (selectedTarget is not null && !ReferenceEquals(selectedTarget.Domain, domain))
+        {
             throw new ArgumentException("The selected occurrence belongs to a different inspection domain.",
                 nameof(selectedTarget));
+        }
+
         Domain = domain;
         Coordinates = coordinates;
         Point = point;
@@ -73,7 +76,11 @@ public sealed class MapFocus
         ArgumentNullException.ThrowIfNull(camera);
         focus = null;
         if ((selectedTarget is not null && !ReferenceEquals(selectedTarget.Domain, domain)) ||
-            !coordinates.TryFromWorld(camera.Pivot, out var point)) return false;
+            !coordinates.TryFromWorld(camera.Pivot, out var point))
+        {
+            return false;
+        }
+
         focus = new MapFocus(domain, coordinates, point, selectedTarget);
         return true;
     }
@@ -95,7 +102,11 @@ public sealed class MapFocus
         ArgumentNullException.ThrowIfNull(camera);
         next = camera;
         if (!IsCompatibleWith(domain, coordinates) ||
-            !coordinates.TryMoveInPlane(camera.Pivot, Point, out var pivot)) return false;
+            !coordinates.TryMoveInPlane(camera.Pivot, Point, out var pivot))
+        {
+            return false;
+        }
+
         try
         {
             next = CameraNavigation.Recenter(camera, pivot);

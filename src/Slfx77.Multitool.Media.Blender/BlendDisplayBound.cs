@@ -69,7 +69,11 @@ internal static class BlendDisplayBound
         }
 
         var order = new int[count];
-        for (var n = 0; n < count; n++) order[n] = n;
+        for (var n = 0; n < count; n++)
+        {
+            order[n] = n;
+        }
+
         Array.Sort(order, (left, right) =>
         {
             var byError = errors[right].CompareTo(errors[left]);

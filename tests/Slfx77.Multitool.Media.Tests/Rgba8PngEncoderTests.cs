@@ -14,7 +14,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks the managed raw-RGBA encoder through default-policy comparison, literal Paeth, bitwise CRC and row readback.</summary>
+/// <summary>
+///     Checks the managed raw-RGBA encoder through default-policy comparison, literal Paeth, bitwise CRC and row
+///     readback.
+/// </summary>
 public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
 {
     /// <summary>Top-left rows, exact alpha and colored transparent pixels survive both raw-pixel entry points.</summary>
@@ -40,7 +43,10 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         // This is the exact pre-change raw-pixel entry path, not another call to the new encoder.
         using var referenceOutput = new MemoryStream();
         using (var referenceImage = Image.WrapMemory<Rgba32>(storage.AsMemory(9, pixels.Length), width, height))
+        {
             await referenceImage.SaveAsPngAsync(referenceOutput, TestContext.Current.CancellationToken);
+        }
+
         var referenceBytes = referenceOutput.ToArray();
         AssertDefaultMetadataAndPixels(referenceBytes, actualBytes, pixels);
         var readback = ReadPng(actualBytes);
@@ -111,9 +117,15 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         var failure = await Record.ExceptionAsync(() => PngExporter.WriteAsync(image, destination, cancellation.Token));
 
         if (cancel)
-            Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+        {
+            Assert.Equal(cancellation.Token,
+                Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+        }
         else
+        {
             Assert.Same(primary, failure);
+        }
+
         Assert.True(destination.Failed);
         Assert.True(destination.CanWrite);
         Assert.False(destination.IsDisposed);
@@ -121,13 +133,19 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         Assert.Equal(original, pixels);
     }
 
-    /// <summary>Literal filtered bytes distinguish first-row/left-edge handling, RGBA stride and both unequal-value Paeth ties.</summary>
+    /// <summary>
+    ///     Literal filtered bytes distinguish first-row/left-edge handling, RGBA stride and both unequal-value Paeth
+    ///     ties.
+    /// </summary>
     [Fact]
     public async Task PaethUsesLiteralFirstRowLeftEdgesAndTieOrder()
     {
         byte[] pixels = [2, 2, 20, 9, 3, 0, 10, 11, 5, 5, 4, 7, 0, 3, 10, 6, 10, 20, 30, 40, 50, 60, 70, 80];
-        byte[] filtered = [4, 2, 2, 20, 9, 1, 254, 246, 2, 2, 5, 250, 252,
-            4, 254, 1, 246, 253, 10, 20, 20, 31, 40, 40, 40, 40];
+        byte[] filtered =
+        [
+            4, 2, 2, 20, 9, 1, 254, 246, 2, 2, 5, 250, 252,
+            4, 254, 1, 246, 253, 10, 20, 20, 31, 40, 40, 40, 40
+        ];
         using var destination = new MemoryStream();
 
         await PngExporter.WriteAsync(new DecodedImage(3, 2, pixels), destination,
@@ -156,7 +174,10 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         using var legacyOutput = new MemoryStream();
         var started = Stopwatch.GetTimestamp();
         using (var legacy = Image.WrapMemory<Rgba32>(pixels.AsMemory(), width, height))
+        {
             await legacy.SaveAsPngAsync(legacyOutput, token);
+        }
+
         var legacyMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         var legacyBytes = legacyOutput.ToArray();
         using var currentOutput = new MemoryStream();
@@ -179,15 +200,20 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         var actualAncillary = ReadAncillaryChunks(actualBytes);
         Assert.Equal(referenceAncillary.Select(chunk => chunk.Type), actualAncillary.Select(chunk => chunk.Type));
         for (var chunk = 0; chunk < referenceAncillary.Length; chunk++)
+        {
             Assert.Equal(referenceAncillary[chunk].Data, actualAncillary[chunk].Data);
+        }
+
         using var expectedDecoded = Image.Load<Rgba32>(referenceBytes);
         using var actualDecoded = Image.Load<Rgba32>(actualBytes);
         Assert.Equal(expectedDecoded.Metadata.HorizontalResolution, actualDecoded.Metadata.HorizontalResolution);
         Assert.Equal(expectedDecoded.Metadata.VerticalResolution, actualDecoded.Metadata.VerticalResolution);
         Assert.Equal(expectedDecoded.Metadata.ResolutionUnits, actualDecoded.Metadata.ResolutionUnits);
         Assert.Equal(expectedDecoded.Metadata.GetPngMetadata().Gamma, actualDecoded.Metadata.GetPngMetadata().Gamma);
-        Assert.Equal(expectedDecoded.Metadata.IccProfile?.ToByteArray(), actualDecoded.Metadata.IccProfile?.ToByteArray());
-        Assert.Equal(expectedDecoded.Metadata.ExifProfile?.ToByteArray(), actualDecoded.Metadata.ExifProfile?.ToByteArray());
+        Assert.Equal(expectedDecoded.Metadata.IccProfile?.ToByteArray(),
+            actualDecoded.Metadata.IccProfile?.ToByteArray());
+        Assert.Equal(expectedDecoded.Metadata.ExifProfile?.ToByteArray(),
+            actualDecoded.Metadata.ExifProfile?.ToByteArray());
         var referencePixels = new byte[pixels.Length];
         expectedDecoded.CopyPixelDataTo(referencePixels);
         Assert.Equal(pixels, referencePixels);
@@ -199,7 +225,11 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
     /// <summary>Creates bounded source bytes independently of the PNG implementation, without media fixtures or file output.</summary>
     private static byte[] ComparisonPixels(string pattern, int width, int height)
     {
-        if (pattern == "noise") return Noise(width, height);
+        if (pattern == "noise")
+        {
+            return Noise(width, height);
+        }
+
         var pixels = new byte[checked(width * height * 4)];
         for (var y = 0; y < height; y++)
         {
@@ -229,14 +259,13 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
                     case "wide-changing":
                         pixels[index] = unchecked((byte)(x + y * 3));
                         pixels[index + 1] = unchecked((byte)((x >> 8) + y * 7));
-                        pixels[index + 2] = unchecked((byte)((x * 3 >> 9) + y * 11));
+                        pixels[index + 2] = unchecked((byte)(((x * 3) >> 9) + y * 11));
                         pixels[index + 3] = 255;
                         break;
                     default:
                         throw new ArgumentException("Unknown synthetic PNG pattern.", nameof(pattern));
                 }
             }
-
         }
 
         return pixels;
@@ -320,7 +349,7 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         var rowBytes = checked(width * 4);
         var filtered = new byte[checked((rowBytes + 1) * height)];
         compressed.Position = 0;
-        using (var inflater = new ZLibStream(compressed, CompressionMode.Decompress, leaveOpen: true))
+        using (var inflater = new ZLibStream(compressed, CompressionMode.Decompress, true))
         {
             inflater.ReadExactly(filtered);
             Assert.Equal(-1, inflater.ReadByte());
@@ -343,8 +372,15 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
                 var distanceB = Math.Abs(left - upperLeft);
                 var distanceC = Math.Abs(left + above - 2 * upperLeft);
                 var predictor = upperLeft;
-                if (distanceA <= distanceB && distanceA <= distanceC) predictor = left;
-                else if (distanceB <= distanceC) predictor = above;
+                if (distanceA <= distanceB && distanceA <= distanceC)
+                {
+                    predictor = left;
+                }
+                else if (distanceB <= distanceC)
+                {
+                    predictor = above;
+                }
+
                 pixels[row * rowBytes + offset] = unchecked((byte)(filtered[start + 1 + offset] + predictor));
             }
         }
@@ -365,16 +401,16 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
             Assert.Equal(BitwiseCrc(png.AsSpan(offset + 4, length + 4)),
                 BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(offset + 8 + length, 4)));
             if ((png[offset + 4] & 32) != 0)
+            {
                 result.Add(new AncillaryChunk(Encoding.ASCII.GetString(png, offset + 4, 4),
                     png.AsSpan(offset + 8, length).ToArray()));
+            }
+
             offset += length + 12;
         }
 
         return result.ToArray();
     }
-
-    /// <summary>A PNG ancillary type and exact payload, independent of decoded metadata normalization.</summary>
-    private sealed record AncillaryChunk(string Type, byte[] Data);
 
     /// <summary>PNG CRC computed bit by bit, sharing no table or production framing helper.</summary>
     private static uint BitwiseCrc(ReadOnlySpan<byte> bytes)
@@ -384,58 +420,109 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         {
             crc ^= value;
             for (var bit = 0; bit < 8; bit++)
+            {
                 crc = (crc & 1) == 0 ? crc >> 1 : (crc >> 1) ^ 0xEDB88320u;
+            }
         }
 
         return ~crc;
     }
 
+    /// <summary>A PNG ancillary type and exact payload, independent of decoded metadata normalization.</summary>
+    private sealed record AncillaryChunk(string Type, byte[] Data);
+
     /// <summary>Independently decoded fields and pixels used by the literal assertions.</summary>
-    private sealed record Readback(int Width, int Height, byte[] Pixels, byte[] Filters, int[] IdatLengths, byte[] Filtered);
+    private sealed record Readback(
+        int Width,
+        int Height,
+        byte[] Pixels,
+        byte[] Filters,
+        int[] IdatLengths,
+        byte[] Filtered);
 
     /// <summary>Fails a physical async write at a specification-based byte offset and observes any forbidden later output.</summary>
-    private sealed class FailingDestination(int byteLimit, bool cancel, CancellationTokenSource cancellation,
+    private sealed class FailingDestination(
+        int byteLimit,
+        bool cancel,
+        CancellationTokenSource cancellation,
         IOException primary) : Stream
     {
         private readonly MemoryStream _storage = new();
         public bool Failed { get; private set; }
         public bool IsDisposed { get; private set; }
         public int WritesAfterFailure { get; private set; }
+
         /// <summary>Reports no read capability for this observed PNG destination.</summary>
         public override bool CanRead => false;
+
         /// <summary>Reports no seeking even though the accepted-byte cursor can be inspected.</summary>
         public override bool CanSeek => false;
-        /// <summary>Reports writable capability until disposal, including after the injected failure, to detect ownership changes separately.</summary>
+
+        /// <summary>
+        ///     Reports writable capability until disposal, including after the injected failure, to detect ownership changes
+        ///     separately.
+        /// </summary>
         public override bool CanWrite => !IsDisposed;
+
         /// <summary>Gets the accepted byte count from owned storage; disposed storage rejects the query.</summary>
         public override long Length => _storage.Length;
+
         /// <summary>Gets the owned storage cursor but rejects every assignment so output remains sequential.</summary>
         /// <exception cref="NotSupportedException">A caller attempts to assign the cursor.</exception>
-        public override long Position { get => _storage.Position; set => throw new NotSupportedException(); }
+        public override long Position
+        {
+            get => _storage.Position;
+            set => throw new NotSupportedException();
+        }
+
         /// <summary>Rejects synchronous array output to require the encoder's asynchronous write path.</summary>
         /// <param name="buffer">The unused source array.</param>
         /// <param name="offset">The unused source offset.</param>
         /// <param name="count">The unused source extent.</param>
         /// <exception cref="InvalidOperationException">No synchronous writes are accepted.</exception>
-        public override void Write(byte[] buffer, int offset, int count) => throw new InvalidOperationException("Expected asynchronous destination output.");
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            throw new InvalidOperationException("Expected asynchronous destination output.");
+        }
+
         /// <summary>Rejects synchronous span output without accepting bytes.</summary>
         /// <param name="buffer">The unused borrowed source span.</param>
         /// <exception cref="InvalidOperationException">The test requires asynchronous destination output.</exception>
-        public override void Write(ReadOnlySpan<byte> buffer) => throw new InvalidOperationException("Expected asynchronous destination output.");
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            throw new InvalidOperationException("Expected asynchronous destination output.");
+        }
+
         /// <summary>Forwards the selected array memory to the same partial-write and injected-failure path used by memory callers.</summary>
         /// <param name="buffer">The borrowed source array, retained until completion.</param>
         /// <param name="offset">The first source byte.</param>
         /// <param name="count">The requested source extent.</param>
         /// <param name="cancellationToken">The write token passed unchanged to the memory overload.</param>
         /// <returns>The forwarded write task, preserving its cancellation or original I/O failure.</returns>
-        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-            WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
-        /// <summary>Accepts only the prefix up to the byte limit, then cancels the captured source or throws the original I/O exception.</summary>
-        /// <param name="buffer">Borrowed source memory kept valid until completion; a partial prefix may already be stored on failure.</param>
-        /// <param name="cancellationToken">Checked before initial output and passed to storage writes; injected cancellation uses the captured cancellation source.</param>
+        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            return WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+        }
+
+        /// <summary>
+        ///     Accepts only the prefix up to the byte limit, then cancels the captured source or throws the original I/O
+        ///     exception.
+        /// </summary>
+        /// <param name="buffer">
+        ///     Borrowed source memory kept valid until completion; a partial prefix may already be stored on
+        ///     failure.
+        /// </param>
+        /// <param name="cancellationToken">
+        ///     Checked before initial output and passed to storage writes; injected cancellation uses
+        ///     the captured cancellation source.
+        /// </param>
         /// <returns>Completion only while accepted storage remains below the failure limit.</returns>
-        /// <remarks>After failure, every further write increments WritesAfterFailure and throws before checking cancellation or accepting bytes.</remarks>
-        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        /// <remarks>
+        ///     After failure, every further write increments WritesAfterFailure and throws before checking cancellation or
+        ///     accepting bytes.
+        /// </remarks>
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer,
+            CancellationToken cancellationToken = default)
         {
             if (Failed)
             {
@@ -445,8 +532,16 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
 
             cancellationToken.ThrowIfCancellationRequested();
             var accepted = Math.Min(buffer.Length, Math.Max(0, byteLimit - (int)_storage.Length));
-            if (accepted != 0) await _storage.WriteAsync(buffer[..accepted], cancellationToken).ConfigureAwait(false);
-            if (_storage.Length < byteLimit) return;
+            if (accepted != 0)
+            {
+                await _storage.WriteAsync(buffer[..accepted], cancellationToken).ConfigureAwait(false);
+            }
+
+            if (_storage.Length < byteLimit)
+            {
+                return;
+            }
+
             Failed = true;
             if (cancel)
             {
@@ -459,28 +554,48 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
 
         /// <summary>Rejects flushing to detect the encoder taking responsibility for borrowed output.</summary>
         /// <exception cref="InvalidOperationException">Every flush request is forbidden by this fixture.</exception>
-        public override void Flush() => throw new InvalidOperationException("The encoder must not flush borrowed output.");
+        public override void Flush()
+        {
+            throw new InvalidOperationException("The encoder must not flush borrowed output.");
+        }
+
         /// <summary>Rejects reading without inspecting or changing the destination array.</summary>
         /// <param name="buffer">The unused output array.</param>
         /// <param name="offset">The unused output offset.</param>
         /// <param name="count">The unused requested length.</param>
         /// <exception cref="NotSupportedException">The fixture is a write destination.</exception>
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Rejects every seek without changing accepted storage.</summary>
         /// <param name="offset">The unused requested displacement.</param>
         /// <param name="origin">The unused requested origin.</param>
         /// <exception cref="NotSupportedException">Output must remain sequential.</exception>
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Rejects resizing without truncating or extending accepted output.</summary>
         /// <param name="value">The unused requested length.</param>
         /// <exception cref="NotSupportedException">The fixture cannot be resized.</exception>
-        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Records disposal and releases owned storage only for explicit managed cleanup before delegating to Stream.</summary>
         /// <param name="disposing">Whether the internal memory stream is disposed; either value sets the observable flag.</param>
         protected override void Dispose(bool disposing)
         {
             IsDisposed = true;
-            if (disposing) _storage.Dispose();
+            if (disposing)
+            {
+                _storage.Dispose();
+            }
+
             base.Dispose(disposing);
         }
     }

@@ -72,15 +72,27 @@ public sealed class SceneFaceList
         foreach (var size in faceSizes)
         {
             if (copy.Count == maximumFaces)
+            {
                 throw new ArgumentOutOfRangeException(nameof(faceSizes), "The source face budget was exceeded.");
+            }
+
             if (size < 3)
+            {
                 throw new ArgumentOutOfRangeException(nameof(faceSizes),
                     "Each source face must contain at least three corners.");
+            }
+
             total = checked(total + size);
             if (total > maximumCorners)
+            {
                 throw new ArgumentOutOfRangeException(nameof(faceSizes), "The source corner budget was exceeded.");
+            }
+
             if (copy.Count == copy.Capacity)
+            {
                 copy.Capacity = (int)Math.Min(maximumFaces, (long)copy.Capacity * 2);
+            }
+
             copy.Add(size);
         }
 
@@ -101,15 +113,21 @@ public sealed class SceneFaceList
         foreach (var index in cornerIndices)
         {
             if (count == cornerCount)
+            {
                 throw new ArgumentException("The corner sequence exceeds the declared face sizes.",
                     nameof(cornerIndices));
+            }
+
             ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(cornerIndices));
             copy[count++] = index;
         }
 
         if (count != cornerCount)
+        {
             throw new ArgumentException("The corner sequence is shorter than the declared face sizes.",
                 nameof(cornerIndices));
+        }
+
         return Array.AsReadOnly(copy);
     }
 }

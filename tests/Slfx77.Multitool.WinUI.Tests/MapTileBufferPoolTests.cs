@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Runtime.InteropServices;
 using Slfx77.Multitool.WinUI.Maps;
 using Xunit;
@@ -8,7 +9,10 @@ namespace Slfx77.Multitool.WinUI.Tests;
 /// <summary>Exercises actual rental capacity, retirement and cross-request retention, without a renderer.</summary>
 public sealed class MapTileBufferPoolTests
 {
-    /// <summary>Checks live rentals never share an array and an exact-length returned array is reused with its dirty bytes intact.</summary>
+    /// <summary>
+    ///     Checks live rentals never share an array and an exact-length returned array is reused with its dirty bytes
+    ///     intact.
+    /// </summary>
     [Fact]
     public void ExactLengthReturnsReuseDirtyBytesOnlyAfterOwnerRelease()
     {
@@ -16,7 +20,11 @@ public sealed class MapTileBufferPoolTests
         var first = pool.Rent(17);
         first.Memory.Span.Fill(81);
         var identity = Array(first.Memory);
-        using (var second = pool.Rent(17)) Assert.NotSame(identity, Array(second.Memory));
+        using (var second = pool.Rent(17))
+        {
+            Assert.NotSame(identity, Array(second.Memory));
+        }
+
         first.Dispose();
         Assert.Throws<ObjectDisposedException>(() => first.Memory);
         using var reused = pool.Rent(17);
@@ -27,7 +35,10 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(1, pool.Diagnostics.Reuses);
     }
 
-    /// <summary>Checks source and scratch returns from separate requests share both idle-byte and idle-array caps and retain separate rent counters.</summary>
+    /// <summary>
+    ///     Checks source and scratch returns from separate requests share both idle-byte and idle-array caps and retain
+    ///     separate rent counters.
+    /// </summary>
     [Fact]
     public void AllSourcesAndScratchShareBothIdleCaps()
     {
@@ -38,7 +49,9 @@ public sealed class MapTileBufferPoolTests
         var y = b.Source.Rent(8);
         var z = a.Scratch.Rent(4);
         Assert.Equal(16, pool.Diagnostics.LiveBytes);
-        x.Dispose(); y.Dispose(); z.Dispose();
+        x.Dispose();
+        y.Dispose();
+        z.Dispose();
         Assert.Equal(12, pool.Diagnostics.IdleBytes);
         Assert.Equal(2, pool.Diagnostics.IdleArrays);
         Assert.Equal(2, pool.Diagnostics.SourceRents);
@@ -51,7 +64,11 @@ public sealed class MapTileBufferPoolTests
     public void OversizedRentalIsUsableButNotRetained()
     {
         using var pool = new MapTileBufferPool(8, 2);
-        using (var owner = pool.Rent(9)) Assert.Equal(9, owner.Memory.Length);
+        using (var owner = pool.Rent(9))
+        {
+            Assert.Equal(9, owner.Memory.Length);
+        }
+
         Assert.Equal(9, pool.Diagnostics.AllocatedBytes);
         Assert.Equal(0, pool.Diagnostics.IdleBytes);
     }
@@ -69,7 +86,10 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(0, pool.Diagnostics.IdleArrays);
     }
 
-    /// <summary>Checks closing a source rental capability rejects new source rents while preserving transferred memory and the separate scratch capability.</summary>
+    /// <summary>
+    ///     Checks closing a source rental capability rejects new source rents while preserving transferred memory and the
+    ///     separate scratch capability.
+    /// </summary>
     [Fact]
     public void ClosedProducerCapabilityDoesNotReleaseTransferredMemoryOrCloseScratch()
     {
@@ -84,7 +104,10 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(2, pool.Diagnostics.LiveArrays);
     }
 
-    /// <summary>Checks a pool reset rejects delayed source and scratch rents from an older request before allocation while a new request can rent.</summary>
+    /// <summary>
+    ///     Checks a pool reset rejects delayed source and scratch rents from an older request before allocation while a
+    ///     new request can rent.
+    /// </summary>
     [Fact]
     public void DispatchEpochRejectsDelayedOldSourceAndScratchRentsAfterReset()
     {
@@ -99,7 +122,10 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(1, pool.Diagnostics.SourceRents);
     }
 
-    /// <summary>Checks reset preserves outstanding pixel contents and a late return from the old epoch cannot populate the new idle cache.</summary>
+    /// <summary>
+    ///     Checks reset preserves outstanding pixel contents and a late return from the old epoch cannot populate the new
+    ///     idle cache.
+    /// </summary>
     [Fact]
     public void LateOldReturnCannotRefillNewEpochAndCannotInvalidateLivePixels()
     {
@@ -115,7 +141,10 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(0, pool.Diagnostics.LiveArrays);
     }
 
-    /// <summary>Checks old requests cannot add worker or UI conversion counts after an epoch reset, while a current request can.</summary>
+    /// <summary>
+    ///     Checks old requests cannot add worker or UI conversion counts after an epoch reset, while a current request
+    ///     can.
+    /// </summary>
     [Fact]
     public void OldConversionCannotContaminateNewEpochCounters()
     {
@@ -133,7 +162,10 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(1, pool.Diagnostics.WorkerConversions);
     }
 
-    /// <summary>Checks pool disposal rejects new rents without invalidating outstanding memory and repeated owner disposal leaves no live or idle bytes.</summary>
+    /// <summary>
+    ///     Checks pool disposal rejects new rents without invalidating outstanding memory and repeated owner disposal
+    ///     leaves no live or idle bytes.
+    /// </summary>
     [Fact]
     public void PoolDisposalRejectsRentsButOutstandingMemoryLivesUntilReturn()
     {
@@ -144,21 +176,30 @@ public sealed class MapTileBufferPoolTests
         owner.Memory.Span[3] = 255;
         Assert.Throws<ObjectDisposedException>(() => pool.Rent(4));
         Assert.Throws<ObjectDisposedException>(() => request.Source.Rent(4));
-        owner.Dispose(); owner.Dispose();
+        owner.Dispose();
+        owner.Dispose();
         Assert.Equal(0, pool.Diagnostics.LiveBytes);
         Assert.Equal(0, pool.Diagnostics.IdleArrays);
     }
 
-    /// <summary>Checks sixteen concurrent source rentals have distinct live arrays and duplicate disposal returns each array once.</summary>
+    /// <summary>
+    ///     Checks sixteen concurrent source rentals have distinct live arrays and duplicate disposal returns each array
+    ///     once.
+    /// </summary>
     /// <returns>Completion after concurrent rental and disposal tasks have finished.</returns>
     [Fact]
     public async Task ConcurrentSourcesNeverShareALiveArrayAndReturnOnce()
     {
         using var pool = new MapTileBufferPool(256, 32);
         using var request = pool.OpenRequest();
-        var owners = await Task.WhenAll(Enumerable.Range(0, 16).Select(_ => Task.Run(() => request.Source.Rent(8), TestContext.Current.CancellationToken)));
+        var owners = await Task.WhenAll(Enumerable.Range(0, 16)
+            .Select(_ => Task.Run(() => request.Source.Rent(8), TestContext.Current.CancellationToken)));
         Assert.Equal(16, owners.Select(o => Array(o.Memory)).Distinct(ReferenceEqualityComparer.Instance).Count());
-        await Task.WhenAll(owners.Select(o => Task.Run(() => { o.Dispose(); o.Dispose(); }, TestContext.Current.CancellationToken)));
+        await Task.WhenAll(owners.Select(o => Task.Run(() =>
+        {
+            o.Dispose();
+            o.Dispose();
+        }, TestContext.Current.CancellationToken)));
         Assert.Equal(0, pool.Diagnostics.LiveArrays);
         Assert.Equal(16, pool.Diagnostics.IdleArrays);
     }
@@ -169,7 +210,8 @@ public sealed class MapTileBufferPoolTests
     {
         using var a = new MapTileBufferPool(8, 1);
         using var b = new MapTileBufferPool(8, 1);
-        a.Rent(8).Dispose(); b.Rent(8).Dispose();
+        a.Rent(8).Dispose();
+        b.Rent(8).Dispose();
         Assert.Equal(16, a.Diagnostics.IdleBytes + b.Diagnostics.IdleBytes);
     }
 
@@ -179,8 +221,10 @@ public sealed class MapTileBufferPoolTests
     [Theory]
     [InlineData(-1, 1)]
     [InlineData(1, -1)]
-    public void InvalidCapsAreRejected(long bytes, int count) =>
+    public void InvalidCapsAreRejected(long bytes, int count)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapTileBufferPool(bytes, count));
+    }
 
     /// <summary>Extracts the backing array only after asserting that the rental occupies its entire array from offset zero.</summary>
     /// <param name="memory">The exact-size rental to inspect.</param>

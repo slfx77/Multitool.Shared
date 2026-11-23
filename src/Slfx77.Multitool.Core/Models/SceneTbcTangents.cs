@@ -39,10 +39,16 @@ public static class SceneTbcTangents
         cancellationToken.ThrowIfCancellationRequested();
         ValidateShape(times, values, componentCount, parameters, keyIndex);
         if (incoming.Length < componentCount || outgoing.Length < componentCount)
+        {
             throw new ArgumentException("TBC tangent destinations must contain the complete component vector.",
                 nameof(incoming));
+        }
+
         if (incoming[..componentCount].Overlaps(outgoing[..componentCount]))
+        {
             throw new ArgumentException("TBC tangent destinations must not overlap.", nameof(outgoing));
+        }
+
         for (var component = 0; component < componentCount; component++)
         {
             var pair = GetComponent(times, values, componentCount, parameters, endpoints, keyIndex, component,
@@ -78,14 +84,23 @@ public static class SceneTbcTangents
         cancellationToken.ThrowIfCancellationRequested();
         ValidateShape(times, values, componentCount, parameters, keyIndex);
         if (componentIndex < 0 || componentIndex >= componentCount)
+        {
             throw new ArgumentOutOfRangeException(nameof(componentIndex));
+        }
+
         if (times.Count == 1)
+        {
             return (0, 0);
+        }
+
         if (keyIndex == 0 || keyIndex == times.Count - 1)
         {
             if (endpoints is null || endpoints.StartOutgoing.Count != componentCount)
+            {
                 throw new ArgumentException(
                     "A multi-key boundary requires explicit tangents matching the component count.", nameof(endpoints));
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             return keyIndex == 0
                 ? (0, endpoints.StartOutgoing[componentIndex])
@@ -95,7 +110,10 @@ public static class SceneTbcTangents
         var previousLength = (double)times[keyIndex] - times[keyIndex - 1];
         var nextLength = (double)times[keyIndex + 1] - times[keyIndex];
         if (!double.IsFinite(previousLength) || !double.IsFinite(nextLength) || previousLength <= 0 || nextLength <= 0)
+        {
             throw new ArgumentException("TBC neighboring times must be finite and strictly increasing.", nameof(times));
+        }
+
         var parameter = parameters[keyIndex] ??
                         throw new ArgumentException("TBC parameters cannot contain null entries.", nameof(parameters));
         var factor = (1d - parameter.Tension) * .5d;
@@ -120,8 +138,10 @@ public static class SceneTbcTangents
 #pragma warning disable S1244 // Exact zero detects representational underflow; an epsilon would discard valid small tangents.
         if (!float.IsFinite(entering) || !float.IsFinite(leaving) ||
             (enteringValue != 0d && entering == 0f) || (leavingValue != 0d && leaving == 0f))
+        {
             throw new ArithmeticException(
                 "TBC evaluation produced a tangent outside the nonzero finite Float32 range.");
+        }
 #pragma warning restore S1244
         cancellationToken.ThrowIfCancellationRequested();
         return (entering, leaving);
@@ -140,9 +160,15 @@ public static class SceneTbcTangents
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(componentCount);
-        if (keyIndex < 0 || keyIndex >= times.Count) throw new ArgumentOutOfRangeException(nameof(keyIndex));
+        if (keyIndex < 0 || keyIndex >= times.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(keyIndex));
+        }
+
         if ((long)times.Count * componentCount != values.Count || parameters.Count != times.Count)
+        {
             throw new ArgumentException("TBC times, values and parameters must describe the same complete keys.",
                 nameof(values));
+        }
     }
 }

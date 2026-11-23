@@ -28,7 +28,10 @@ public sealed class ModelReportPathTests : IDisposable
         Assert.StartsWith("multitool-model-report-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
     /// <summary>A relative request is normalized once without creating its missing destination directory.</summary>
@@ -301,13 +304,21 @@ public sealed class ModelReportPathTests : IDisposable
         var calls = 0;
         var first = plan.PublishAsync(async (stream, token) =>
         {
-            if (Interlocked.Increment(ref calls) == 2) ready.TrySetResult();
+            if (Interlocked.Increment(ref calls) == 2)
+            {
+                ready.TrySetResult();
+            }
+
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
             await stream.WriteAsync(Encoding.UTF8.GetBytes("first report"), token);
         }, TestContext.Current.CancellationToken);
         var second = plan.PublishAsync(async (stream, token) =>
         {
-            if (Interlocked.Increment(ref calls) == 2) ready.TrySetResult();
+            if (Interlocked.Increment(ref calls) == 2)
+            {
+                ready.TrySetResult();
+            }
+
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
             await stream.WriteAsync(Encoding.UTF8.GetBytes("second report"), token);
         }, TestContext.Current.CancellationToken);
@@ -468,8 +479,10 @@ public sealed class ModelReportPathTests : IDisposable
         await File.WriteAllTextAsync(ReportPath, "original", TestContext.Current.CancellationToken);
         var reserved = new List<string> { TimestampPath };
         for (var index = 1; index < ModelReportPath.MaximumCandidates - 1; index++)
+        {
             reserved.Add(Path.Combine(_directory, "report.20260923T200405Z." +
                                                   index.ToString(CultureInfo.InvariantCulture) + ".json"));
+        }
 
         Assert.Throws<IOException>(() => ModelReportPath.Create(ReportPath, reserved, _clock,
             TestContext.Current.CancellationToken));

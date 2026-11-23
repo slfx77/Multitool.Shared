@@ -35,10 +35,16 @@ public sealed class SceneMaterialLayer
     {
         ArgumentNullException.ThrowIfNull(inputs);
         if (label?.Length > MaximumLabelCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(label), "A layer label exceeds its character limit.");
+        }
+
         Inputs = CopyInputs(inputs);
         if (tint is not null && Find(SceneMaterialLayerInputRole.BaseColor) is null)
+        {
             throw new ArgumentException("A tint requires a base color input to act on.", nameof(tint));
+        }
+
         Tint = tint;
         Label = label;
     }
@@ -94,7 +100,10 @@ public sealed class SceneMaterialLayer
         var unique = copy.Where(static input => input.Role != SceneMaterialLayerInputRole.Other)
             .Select(static input => input.Role).ToList();
         if (unique.Distinct().Count() != unique.Count)
+        {
             throw new ArgumentException("A layer holds at most one input per role, except Other.", nameof(inputs));
+        }
+
         return copy;
     }
 }

@@ -24,14 +24,25 @@ public static class ImageAlphaAnalyzer
     {
         cancellationToken.ThrowIfCancellationRequested();
         if ((rgba.Length & 3) != 0)
+        {
             throw new ArgumentException("Alpha analysis requires complete RGBA pixels.", nameof(rgba));
+        }
+
         var any = false;
         var soft = false;
         for (var offset = 0; offset < rgba.Length && !soft; offset += 4)
         {
-            if ((offset & 16383) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 16383) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var alpha = rgba[offset + 3];
-            if (alpha == 255) continue;
+            if (alpha == 255)
+            {
+                continue;
+            }
+
             any = true;
             soft = alpha != 0;
         }
@@ -86,7 +97,11 @@ public static class ImageAlphaAnalyzer
     private static ImageAlphaFacts AnalyzeSeekable(Stream source, CancellationToken token)
     {
         var format = ImageHeaderAdmission.DetectFrameFormat(source, token, true);
-        if (format == "PNG") return PngAnimationDecoder.ReadAlpha(source, token);
+        if (format == "PNG")
+        {
+            return PngAnimationDecoder.ReadAlpha(source, token);
+        }
+
         using var input = new ImageFramePrefixStream(source, source.Position, null, true, token);
         return NativeImageFrames.AnalyzeAlpha(input, format, token);
     }

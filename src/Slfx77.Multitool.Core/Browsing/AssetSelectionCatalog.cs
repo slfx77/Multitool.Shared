@@ -77,7 +77,10 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
             ArgumentNullException.ThrowIfNull(group);
             var path = AssetPath.Normalize(groupPath(group));
             if (!_paths.TryAdd(group, path))
+            {
                 throw new ArgumentException("A group handle cannot be registered twice.", nameof(groups));
+            }
+
             _groups.Add(group);
             _references.Add(group, Register(path, items(group)));
         }
@@ -152,7 +155,11 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
         foreach (var identity in _references[group].Values)
         {
             var current = _selection.IsSelected(identity);
-            if (state is { } previous && previous != current) return null;
+            if (state is { } previous && previous != current)
+            {
+                return null;
+            }
+
             state = current;
         }
 
@@ -211,8 +218,15 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
             }
 
             EnsureCurrent();
-            foreach (var identity in identities) _selection.SetSelected(identity, isChecked);
-            if (identities.Count > 0) _selected = ResolveSelected();
+            foreach (var identity in identities)
+            {
+                _selection.SetSelected(identity, isChecked);
+            }
+
+            if (identities.Count > 0)
+            {
+                _selected = ResolveSelected();
+            }
         }
         finally
         {
@@ -261,11 +275,16 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
             ArgumentNullException.ThrowIfNull(pair.Value);
             if (!StringComparer.Ordinal.Equals(pair.Value.SourceId, _selection.SourceId) ||
                 !AssetPath.IsWithin(pair.Value.Path, path, _pathComparer))
+            {
                 throw new ArgumentException("An item must belong to this source and lie within its group path.",
                     nameof(items));
+            }
+
             if (!registered.TryAdd(pair.Key, pair.Value) && !_identityComparer.Equals(registered[pair.Key], pair.Value))
+            {
                 throw new ArgumentException("An item handle cannot identify two different source occurrences.",
                     nameof(items));
+            }
         }
 
         return registered;
@@ -306,7 +325,10 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
         foreach (var group in _groups)
         {
             var references = ReferenceEquals(group, replacedGroup) ? replacement! : _references[group];
-            foreach (var pair in references) originals.TryAdd(pair.Value, pair.Key);
+            foreach (var pair in references)
+            {
+                originals.TryAdd(pair.Value, pair.Key);
+            }
         }
 
         var resolved = _selection.Resolve(originals.Keys.Select(identity => new AssetEntry(identity, null)));
@@ -319,7 +341,10 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
     {
         EnsureCurrent();
         if (_operating)
+        {
             throw new InvalidOperationException("Catalog selection cannot be changed during another mutation.");
+        }
+
         _operating = true;
     }
 

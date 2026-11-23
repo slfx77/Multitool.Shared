@@ -45,22 +45,28 @@ public sealed class SceneGranny2PlaybackWindowTests
         Assert.Equal(scaleStop, rows[0].Times[^1]);
     }
 
-    /// <summary>Singleton knots and absent channels add no playback extent, even when their retained times and durations are large.</summary>
+    /// <summary>
+    ///     Singleton knots and absent channels add no playback extent, even when their retained times and durations are
+    ///     large.
+    /// </summary>
     [Fact]
     public void ConstantAndAbsentSourcesHaveZeroExtent()
     {
         var token = TestContext.Current.CancellationToken;
         var constant = Source(new SceneGrannyCurve(0, 3, [50], [1, 2, 3]),
             new SceneGrannyCurve(2, 4, [60], [0, 0, 0, 1], 100),
-            [new SceneGrannyCurve(0, 3, [70], [1, 0, 0]),
+            [
+                new SceneGrannyCurve(0, 3, [70], [1, 0, 0]),
                 new SceneGrannyCurve(0, 3, [70], [0, 1, 0]),
-                new SceneGrannyCurve(0, 3, [70], [0, 0, 1])]);
+                new SceneGrannyCurve(0, 3, [70], [0, 0, 1])
+            ]);
         var constantTrack = new SceneMatrixTrack(0, constant);
         var absentTrack = new SceneMatrixTrack(1, Source());
         Assert.Equal(0d, SceneClockConversion.MatrixSourceExtent(constantTrack, token));
         Assert.Equal(0d, SceneClockConversion.MatrixSourceExtent(absentTrack, token));
         Assert.Equal((0d, false, true), SceneClockConversion.PlaybackWindow(
-            new SceneAnimation("constants", [], matrixTracks: [constantTrack, absentTrack], durationSeconds: 120), token));
+            new SceneAnimation("constants", [], matrixTracks: [constantTrack, absentTrack], durationSeconds: 120),
+            token));
         Assert.Equal((0d, false, true), SceneClockConversion.PlaybackWindow(
             new SceneAnimation("empty", [], durationSeconds: 120), token));
         var window = Assert.Single(SceneGranny2SourceWindows.Partition(constant, null, null, 0, 10, 1, token));
@@ -70,7 +76,10 @@ public sealed class SceneGranny2PlaybackWindowTests
         Assert.Equal(0, constantTrack.CurveDurationSeconds);
     }
 
-    /// <summary>Track and then clip clocks own playback windows while the raw source candidate and authored duration stay independent.</summary>
+    /// <summary>
+    ///     Track and then clip clocks own playback windows while the raw source candidate and authored duration stay
+    ///     independent.
+    /// </summary>
     [Fact]
     public void ExplicitClocksOverrideRawExtentsAndAuthoredDuration()
     {
@@ -95,7 +104,10 @@ public sealed class SceneGranny2PlaybackWindowTests
         Assert.Equal(0, track.CurveDurationSeconds);
     }
 
-    /// <summary>A candidate terminal extent supplies neither a held prefix nor a held suffix for another raw channel's shorter domain.</summary>
+    /// <summary>
+    ///     A candidate terminal extent supplies neither a held prefix nor a held suffix for another raw channel's shorter
+    ///     domain.
+    /// </summary>
     [Fact]
     public void CandidateExtentDoesNotAdmitOutsideChannelDomains()
     {
@@ -103,7 +115,8 @@ public sealed class SceneGranny2PlaybackWindowTests
         var source = Source(new SceneGrannyCurve(1, 3, [2, 7], [2, 0, 0, 7, 0, 0]),
             new SceneGrannyCurve(0, 4, [0, 5], [0, 0, 0, 1, 0, 0, 0, 1]));
         var track = new SceneMatrixTrack(0, source);
-        var candidate = SceneClockConversion.PlaybackWindow(new SceneAnimation("candidate", [], matrixTracks: [track]), token);
+        var candidate =
+            SceneClockConversion.PlaybackWindow(new SceneAnimation("candidate", [], matrixTracks: [track]), token);
         Assert.Equal((7d, false, true), candidate);
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             SceneGranny2SourceWindows.Partition(source, null, null, 0, (float)candidate.Seconds, 8, token));
@@ -125,13 +138,17 @@ public sealed class SceneGranny2PlaybackWindowTests
         Assert.Equal(7d, SceneClockConversion.MatrixSourceExtent(clocked, token));
     }
 
-    /// <summary>Ordinary keys, ordinary quadratic duration and the earlier typed source retain their existing contributions beside raw Granny 2.</summary>
+    /// <summary>
+    ///     Ordinary keys, ordinary quadratic duration and the earlier typed source retain their existing contributions
+    ///     beside raw Granny 2.
+    /// </summary>
     [Fact]
     public void MixedMatrixPoliciesRetainExistingExtents()
     {
         var token = TestContext.Current.CancellationToken;
         var raw = new SceneMatrixTrack(0, Source(new SceneGrannyCurve(0, 3, [0, 7], [0, 0, 0, 0, 0, 0])));
-        var ordinary = new SceneMatrixTrack(1, [0, 9], [Matrix4x4.Identity, Matrix4x4.Identity], SceneMatrixInterpolation.LinearClamped);
+        var ordinary = new SceneMatrixTrack(1, [0, 9], [Matrix4x4.Identity, Matrix4x4.Identity],
+            SceneMatrixInterpolation.LinearClamped);
         var quadratic = new SceneMatrixTrack(2, [0, 1, 2], [Matrix4x4.Identity, Matrix4x4.Identity, Matrix4x4.Identity],
             SceneMatrixInterpolation.QuadraticGranny2, 12);
         var priorSource = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
@@ -144,7 +161,8 @@ public sealed class SceneGranny2PlaybackWindowTests
         Assert.Equal((9d, false, true), SceneClockConversion.PlaybackWindow(
             new SceneAnimation("mixed", [], matrixTracks: [raw, ordinary, prior], durationSeconds: 1), token));
         Assert.Equal((12d, false, true), SceneClockConversion.PlaybackWindow(
-            new SceneAnimation("quadratic", [], matrixTracks: [raw, ordinary, quadratic, prior], durationSeconds: 1), token));
+            new SceneAnimation("quadratic", [], matrixTracks: [raw, ordinary, quadratic, prior], durationSeconds: 1),
+            token));
         Assert.Equal(3, quadratic.Times.Count);
         Assert.Equal(12, quadratic.CurveDurationSeconds);
         Assert.Empty(raw.Times);
@@ -158,7 +176,8 @@ public sealed class SceneGranny2PlaybackWindowTests
         var token = TestContext.Current.CancellationToken;
         var raw = new SceneMatrixTrack(0, Source(new SceneGrannyCurve(1, 3, [0, 2.5f], [0, 0, 0, 2.5f, 0, 0])));
         var loop = new SceneAnimationClock(1, 0, 0, .75f, SceneAnimationCycle.Loop);
-        var ordinary = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, .75f], [0, 0, 0, 1, 0, 0], clock: loop);
+        var ordinary = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, .75f], [0, 0, 0, 1, 0, 0],
+            clock: loop);
         Assert.Equal((.75d, true, true), SceneClockConversion.PlaybackWindow(
             new SceneAnimation("loop", [], transformTracks: [ordinary]), token));
         Assert.Equal((3d, true, true), SceneClockConversion.PlaybackWindow(
@@ -194,16 +213,24 @@ public sealed class SceneGranny2PlaybackWindowTests
     /// <param name="rows">Optional three shared-domain scale rows.</param>
     /// <returns>A source suitable for clock-domain checks without fabricated matrix keys.</returns>
     private static SceneGranny2SrtCurve Source(SceneGrannyCurve? position = null, SceneGrannyCurve? rotation = null,
-        SceneGrannyCurve[]? rows = null) =>
-        new(SceneGrannySrt.Identity, position, rotation, rows, SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24,
+        SceneGrannyCurve[]? rows = null)
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, position, rotation, rows, SceneGranny2Precision.Pc24,
+            SceneGranny2Precision.Pc24,
             TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates constant-valued but multicontrol scale rows whose original domain still contributes an extent.</summary>
     /// <param name="start">The common first knot.</param>
     /// <param name="stop">The common final knot.</param>
     /// <returns>Three original identity scale rows with shared knots and degree.</returns>
-    private static SceneGrannyCurve[] ScaleRows(float start, float stop) =>
-        [new(0, 3, [start, stop], [1, 0, 0, 1, 0, 0]),
+    private static SceneGrannyCurve[] ScaleRows(float start, float stop)
+    {
+        return
+        [
+            new(0, 3, [start, stop], [1, 0, 0, 1, 0, 0]),
             new(0, 3, [start, stop], [0, 1, 0, 0, 1, 0]),
-            new(0, 3, [start, stop], [0, 0, 1, 0, 0, 1])];
+            new(0, 3, [start, stop], [0, 0, 1, 0, 0, 1])
+        ];
+    }
 }

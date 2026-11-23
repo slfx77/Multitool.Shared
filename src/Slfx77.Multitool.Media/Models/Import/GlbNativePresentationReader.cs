@@ -10,7 +10,11 @@ internal static class GlbNativePresentationReader
     internal static SceneNodePresentation? ReadNode(JsonElement node, GlbImportContext context)
     {
         context.Check();
-        if (!GlbNativeMetadata.TryRead(node, "multitoolNodePresentation", context, out var presentation)) return null;
+        if (!GlbNativeMetadata.TryRead(node, "multitoolNodePresentation", context, out var presentation))
+        {
+            return null;
+        }
+
         RequireFields(presentation, "version", "isSky", "billboard", "flipbook");
         var sky = Boolean(presentation, "isSky");
         var billboard = String(presentation, "billboard") switch
@@ -24,7 +28,10 @@ internal static class GlbNativePresentationReader
         if (presentation.TryGetProperty("flipbook", out var flipbook))
         {
             if (flipbook.ValueKind != JsonValueKind.Object)
+            {
                 throw new InvalidDataException("Native GLB flipbook metadata must be an object.");
+            }
+
             RequireFields(flipbook, "groupIdentity", "frameIndex", "frameCount", "periodSeconds");
             var groupValue = Required(flipbook, "groupIdentity", JsonValueKind.String);
             context.Budget.Add(checked(4L * groupValue.GetRawText().Length + 64));
@@ -34,8 +41,11 @@ internal static class GlbNativePresentationReader
             var periodValue = Required(flipbook, "periodSeconds", JsonValueKind.Number);
             if (string.IsNullOrWhiteSpace(group) || count <= 0 || (uint)index >= (uint)count ||
                 !periodValue.TryGetDouble(out var period) || !double.IsFinite(period) || period <= 0)
+            {
                 throw new InvalidDataException(
                     "Native GLB flipbook requires a nonblank group, valid frame domain and finite positive period.");
+            }
+
             frame = new SceneFlipbookFrame(group, index, count, period);
         }
 
@@ -48,7 +58,10 @@ internal static class GlbNativePresentationReader
     {
         context.Check();
         if (!GlbNativeMetadata.TryRead(material, "multitoolMaterialPresentation", context, out var presentation))
+        {
             return standard;
+        }
+
         RequireFields(presentation, "version", "alphaMode", "sourceColorFactor", "destinationColorFactor",
             "colorOperation", "sourceAlphaFactor", "destinationAlphaFactor", "alphaOperation", "depthTest",
             "depthWrite", "renderPass", "interchangeFallback");
@@ -62,13 +75,18 @@ internal static class GlbNativePresentationReader
         var depthTest = Boolean(presentation, "depthTest");
         var depthWrite = Boolean(presentation, "depthWrite");
         if (!depthTest || depthWrite)
+        {
             throw new NotSupportedException(
                 "Native GLB additive presentation requires depth testing and disabled depth writes.");
+        }
+
         RequirePolicy(presentation, "renderPass", "after-transparency");
         RequirePolicy(presentation, "interchangeFallback", "BLEND");
         if (standard.AlphaMode != SceneAlphaMode.Blend)
+        {
             throw new InvalidDataException(
                 "Native GLB additive presentation requires its declared standard BLEND fallback.");
+        }
 
         context.Budget.Add(checked(256L + 4L * (standard.ExtrasJson?.Length ?? 0)));
         return new SceneMaterial(standard.Name, standard.BaseColor, standard.Texture, SceneAlphaMode.Additive,
@@ -105,15 +123,22 @@ internal static class GlbNativePresentationReader
     private static void RequireFields(JsonElement owner, params string[] names)
     {
         foreach (var member in owner.EnumerateObject())
+        {
             if (!names.Contains(member.Name, StringComparer.Ordinal))
+            {
                 throw new NotSupportedException($"Native GLB presentation field '{member.Name}' is not supported.");
+            }
+        }
     }
 
     /// <summary>Requires the authored type of one mandatory protocol field without coercion or defaults.</summary>
     private static JsonElement Required(JsonElement owner, string name, JsonValueKind kind)
     {
         if (!owner.TryGetProperty(name, out var value) || value.ValueKind != kind)
+        {
             throw new InvalidDataException($"Native GLB presentation field '{name}' requires {kind}.");
+        }
+
         return value;
     }
 
@@ -127,7 +152,10 @@ internal static class GlbNativePresentationReader
     private static int Integer(JsonElement owner, string name)
     {
         if (!Required(owner, name, JsonValueKind.Number).TryGetInt32(out var value))
+        {
             throw new InvalidDataException($"Native GLB presentation field '{name}' requires a 32-bit integer.");
+        }
+
         return value;
     }
 
@@ -136,7 +164,10 @@ internal static class GlbNativePresentationReader
     {
         if (!owner.TryGetProperty(name, out var value) ||
             value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+        {
             throw new InvalidDataException($"Native GLB presentation field '{name}' requires a Boolean.");
+        }
+
         return value.GetBoolean();
     }
 
@@ -145,6 +176,8 @@ internal static class GlbNativePresentationReader
     {
         var value = String(owner, name);
         if (!string.Equals(value, expected, StringComparison.Ordinal))
+        {
             throw new NotSupportedException($"Native GLB presentation policy '{name}={value}' is not supported.");
+        }
     }
 }

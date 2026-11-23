@@ -23,8 +23,10 @@ public sealed class PspGeTextureLayoutTests
     [InlineData(0, 8, 32, 256)]
     [InlineData(0, 8, 48, 384)]
     [InlineData(17, 9, 48, 529)]
-    public void TileLocationsRemainFixed(int xByte, int y, int rowBytes, int expected) =>
+    public void TileLocationsRemainFixed(int xByte, int y, int rowBytes, int expected)
+    {
         Assert.Equal(expected, PspGeTextureLayout.SwizzledByteOffset(xByte, y, rowBytes));
+    }
 
     /// <summary>A two-row wide mip still samples its fourth full tile, beyond pitch times height.</summary>
     [Fact]
@@ -39,6 +41,8 @@ public sealed class PspGeTextureLayoutTests
 
     /// <summary>Out-of-range address arithmetic fails instead of wrapping into an earlier payload region.</summary>
     [Fact]
-    public void AddressOverflowIsChecked() =>
+    public void AddressOverflowIsChecked()
+    {
         Assert.Throws<OverflowException>(() => PspGeTextureLayout.SwizzledByteOffset(0, int.MaxValue, 32));
+    }
 }

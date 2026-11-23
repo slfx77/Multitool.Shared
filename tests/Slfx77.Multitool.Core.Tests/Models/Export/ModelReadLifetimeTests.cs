@@ -140,8 +140,15 @@ public sealed class ModelReadLifetimeTests
             await lifetime.RetireAsync();
         }
 
-        if (substituteOccurrence) Assert.Null(lifetime.Coverage);
-        else Assert.Equal(item.Reference, lifetime.Coverage!.Source);
+        if (substituteOccurrence)
+        {
+            Assert.Null(lifetime.Coverage);
+        }
+        else
+        {
+            Assert.Equal(item.Reference, lifetime.Coverage!.Source);
+        }
+
         Assert.Equal(1, cache.DisposeCalls);
         Assert.Equal(1, source.StreamDisposals);
         Assert.Null(lifetime.UnretiredInput);

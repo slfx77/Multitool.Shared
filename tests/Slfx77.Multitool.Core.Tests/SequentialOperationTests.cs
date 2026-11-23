@@ -100,7 +100,10 @@ public sealed class SequentialOperationTests
         var request = new SequentialOperationRequest<object, object>(original,
             (index, _) =>
             {
-                if (index == 0) original.Clear();
+                if (index == 0)
+                {
+                    original.Clear();
+                }
             });
         original[0] = new object();
         original.Add(new object());
@@ -125,7 +128,11 @@ public sealed class SequentialOperationTests
         var observed = new List<SequentialOperationItemResult<int, bool>>();
         var handler = new SequentialTestOperation<int, bool>(async (input, token) =>
         {
-            if (input == 1) return false;
+            if (input == 1)
+            {
+                return false;
+            }
+
             await File.WriteAllBytesAsync(Path.Combine(directory.Root, $"{input}.bin"),
                 new[] { checked((byte)(input + 17)) }, token);
             return true;
@@ -223,7 +230,10 @@ public sealed class SequentialOperationTests
             (index, _) =>
             {
                 starts.Add(index);
-                if (index == 1) cancellation.Cancel();
+                if (index == 1)
+                {
+                    cancellation.Cancel();
+                }
             }, observed.Add);
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>

@@ -106,7 +106,7 @@ public sealed class PortraitRegion
     /// <exception cref="ArithmeticException">The oriented corners cannot be represented in finite document coordinates.</exception>
     /// <remarks>
     ///     All positive skin influences participate. The region owns its eight corners and borrows no source positions
-    ///     after return. Use the same orientation in <see cref="PortraitFraming.Create"/> to retain this measured crop.
+    ///     after return. Use the same orientation in <see cref="PortraitFraming.Create" /> to retain this measured crop.
     ///     Time is O(nodes + indexed vertices × skin stride), with O(nodes) auxiliary storage.
     /// </remarks>
     public static PortraitRegion FromPose(ScenePoseWorkspace pose, Vector3 faceAnchor,
@@ -133,15 +133,25 @@ public sealed class PortraitRegion
         ArgumentNullException.ThrowIfNull(regionNodeIndices);
         cancellationToken.ThrowIfCancellationRequested();
         CameraMath.RequireFinite(faceAnchor, nameof(faceAnchor));
-        if (!pose.HasPose) throw new InvalidOperationException("Portrait regions require a published pose.");
+        if (!pose.HasPose)
+        {
+            throw new InvalidOperationException("Portrait regions require a published pose.");
+        }
+
         if (regionNodeIndices.Count == 0)
+        {
             throw new ArgumentException("A portrait region requires explicit source nodes.", nameof(regionNodeIndices));
+        }
+
         var selected = new HashSet<int>();
         foreach (var node in regionNodeIndices)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if ((uint)node >= (uint)pose.Document.Nodes.Count)
+            {
                 throw new ArgumentOutOfRangeException(nameof(regionNodeIndices));
+            }
+
             selected.Add(node);
         }
 
@@ -158,27 +168,49 @@ public sealed class PortraitRegion
             var instance = pose.Instances[instanceIndex];
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var skin = instance.SkinIndex is { } skinIndex ? pose.Document.Skins[skinIndex] : null;
-            if (skin is null && !selected.Contains(instance.NodeIndex)) continue;
+            if (skin is null && !selected.Contains(instance.NodeIndex))
+            {
+                continue;
+            }
+
             var positions = pose.GetWorldPositions(instanceIndex).Span;
             for (var index = 0; index < primitive.Indices.Count; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var vertex = primitive.Indices[index];
                 if (skin is not null &&
-                    !HasSelectedInfluence(primitive.SkinInfluences!, skin, vertex, selected)) continue;
+                    !HasSelectedInfluence(primitive.SkinInfluences!, skin, vertex, selected))
+                {
+                    continue;
+                }
+
                 minimum = Vector3.Min(minimum, positions[vertex]);
                 maximum = Vector3.Max(maximum, positions[vertex]);
                 if (orientation is not null)
+                {
                     IncludeOriented(positions[vertex], faceAnchor, orientation, orientedMinimum, orientedMaximum);
+                }
+
                 found = true;
             }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         if (!found)
+        {
             throw new InvalidDataException("The selected portrait nodes have no indexed geometry in this scene.");
+        }
+
         var bounds = new Bounds3(minimum, maximum);
-        if (orientation is null) return new PortraitRegion(faceAnchor, bounds);
+        if (orientation is null)
+        {
+            return new PortraitRegion(faceAnchor, bounds);
+        }
+
         var corners = OrientedCorners(faceAnchor, orientation, orientedMinimum, orientedMaximum);
         cancellationToken.ThrowIfCancellationRequested();
         return new PortraitRegion(faceAnchor, bounds, corners);
@@ -238,7 +270,11 @@ public sealed class PortraitRegion
     /// <returns>A finite point in document coordinates.</returns>
     internal Vector3 FramingCorner(int index)
     {
-        if ((uint)index >= 8) throw new ArgumentOutOfRangeException(nameof(index));
+        if ((uint)index >= 8)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
         return _framingCorners is not null
             ? _framingCorners[index]
             : new Vector3((index & 1) == 0 ? HeadAndShouldersBounds.Minimum.X : HeadAndShouldersBounds.Maximum.X,
@@ -257,9 +293,14 @@ public sealed class PortraitRegion
     {
         var offset = vertex * influences.InfluencesPerVertex;
         for (var slot = 0; slot < influences.InfluencesPerVertex; slot++)
+        {
             if (influences.Weights[offset + slot] > 0 &&
                 selected.Contains(skin.JointNodeIndices[influences.JointIndices[offset + slot]]))
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 }

@@ -12,16 +12,21 @@ public static class ApplicationCacheLocation
         const string initial = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
         if (applicationId.Length > 64 || !initial.Contains(applicationId[0], StringComparison.Ordinal) ||
             applicationId.AsSpan().IndexOfAnyExcept((initial + "-_").AsSpan()) >= 0)
+        {
             throw new ArgumentException(
                 "Application cache identities require 1 to 64 ASCII letters, digits, hyphens or underscores, beginning with a letter or digit.",
                 nameof(applicationId));
+        }
+
         var upper = applicationId.ToUpperInvariant();
         if (upper is "CON" or "PRN" or "AUX" or "NUL" ||
             (upper.Length == 4 && (upper.StartsWith("COM", StringComparison.Ordinal) ||
                                    upper.StartsWith("LPT", StringComparison.Ordinal)) &&
              upper[3] is >= '1' and <= '9'))
+        {
             throw new ArgumentException("Application cache identities cannot use reserved device names.",
                 nameof(applicationId));
+        }
     }
 
     /// <summary>Locates application cache data using the platform's per-user cache convention.</summary>
@@ -35,9 +40,13 @@ public static class ApplicationCacheLocation
         ValidateApplicationId(category);
         string root;
         if (OperatingSystem.IsWindows())
+        {
             root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        }
         else if (OperatingSystem.IsMacOS())
+        {
             root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Caches");
+        }
         else
         {
             var configured = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
@@ -47,7 +56,10 @@ public static class ApplicationCacheLocation
         }
 
         if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root))
+        {
             throw new IOException("No per-user application cache directory is available.");
+        }
+
         return Path.Combine(root, "Slfx77", applicationId, category);
     }
 }

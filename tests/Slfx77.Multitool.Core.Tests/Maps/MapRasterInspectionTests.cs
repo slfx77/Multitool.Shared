@@ -227,7 +227,11 @@ public sealed class MapRasterInspectionTests
     private static MapRasterCoverage Coverage(params byte[] alpha)
     {
         var rgba = new byte[alpha.Length * 4];
-        for (var index = 0; index < alpha.Length; index++) rgba[index * 4 + 3] = alpha[index];
+        for (var index = 0; index < alpha.Length; index++)
+        {
+            rgba[index * 4 + 3] = alpha[index];
+        }
+
         return MapRasterCoverage.Create(new DecodedImage(alpha.Length, 1, rgba),
             cancellationToken: TestContext.Current.CancellationToken);
     }

@@ -28,9 +28,14 @@ public sealed record BlenderPackageSkinManifest(
     string? Extras,
     BlendBindProjection? BindProjection = null)
 {
-    /// <summary>Optional exact conditional bounds checked against actual stored rests and helper parent inverses before saving.</summary>
-    /// <remarks>Only a separately qualified writer may supply these bounds. They require package version fourteen,
-    /// which older importers reject, and do not themselves establish complete raw-skin fidelity.</remarks>
+    /// <summary>
+    ///     Optional exact conditional bounds checked against actual stored rests and helper parent inverses before
+    ///     saving.
+    /// </summary>
+    /// <remarks>
+    ///     Only a separately qualified writer may supply these bounds. They require package version fourteen,
+    ///     which older importers reject, and do not themselves establish complete raw-skin fidelity.
+    /// </remarks>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BlendArmatureStaticBounds? StaticBounds { get; init; }
 }

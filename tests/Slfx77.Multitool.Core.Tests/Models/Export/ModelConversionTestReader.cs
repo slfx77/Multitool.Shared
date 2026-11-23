@@ -41,7 +41,10 @@ internal sealed class ModelConversionTestReader : IModelSourceReader
         Span<byte> signature = stackalloc byte[4];
         context.Input.ReadExactly(signature);
         if (!signature.SequenceEqual("MDL1"u8))
+        {
             throw new InvalidDataException("The fixture's full-read signature changed.");
+        }
+
         var document = new ModelDocument("fixture.model", item.Reference.Path, [new SceneDefinition("root", [])], [],
             [],
             sourceIdentity: item.Reference.OccurrenceId);

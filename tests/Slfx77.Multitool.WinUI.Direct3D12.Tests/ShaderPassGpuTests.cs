@@ -90,7 +90,10 @@ public sealed class ShaderPassGpuTests
                 commands.SetComputeRootUnorderedAccessView(1, output.GPUVirtualAddress);
                 commands.Dispatch(1, 1, 1);
             }
-            else commands.CopyBufferRegion(readback, 0, output, 0, 16);
+            else
+            {
+                commands.CopyBufferRegion(readback, 0, output, 0, 16);
+            }
         }, (commands, log) =>
         {
             Assert.Same(observed, log);
@@ -163,17 +166,24 @@ public sealed class ShaderPassGpuTests
         ]);
         var order = new List<int>();
         for (var repetition = 0; repetition < 2; repetition++)
+        {
             bindings.Record(fixture.Commands, order, (commands, index, log) =>
             {
                 log.Add(index);
                 var mip = checked((uint)(index / 2));
                 if ((index & 1) == 0)
+                {
                     commands.CopyTextureRegion(new TextureCopyLocation(texture, mip), 0, 0, 0,
                         new TextureCopyLocation(upload, footprints[mip]));
+                }
                 else
+                {
                     commands.CopyTextureRegion(new TextureCopyLocation(readback, footprints[mip]), 0, 0, 0,
                         new TextureCopyLocation(texture, mip));
+                }
             }, (_, log) => log.Add(4), TestContext.Current.CancellationToken);
+        }
+
         int[] expectedOrder = [0, 1, 2, 3, 4, 0, 1, 2, 3, 4];
         Assert.Equal(expectedOrder, order);
         fixture.ExecuteAndWait();
@@ -245,8 +255,14 @@ public sealed class ShaderPassGpuTests
         var wrapper = phase > 0 ? new ShaderPassResourceBinding(buffer) : null;
         var bindings = phase > 1 ? SinglePassPlan().Bind([wrapper!]) : null;
         buffer.Dispose();
-        if (phase == 0) Assert.Throws<ObjectDisposedException>(() => new ShaderPassResourceBinding(buffer));
-        else if (phase == 1) Assert.Throws<ObjectDisposedException>(() => SinglePassPlan().Bind([wrapper!]));
+        if (phase == 0)
+        {
+            Assert.Throws<ObjectDisposedException>(() => new ShaderPassResourceBinding(buffer));
+        }
+        else if (phase == 1)
+        {
+            Assert.Throws<ObjectDisposedException>(() => SinglePassPlan().Bind([wrapper!]));
+        }
         else
         {
             var called = new List<int>();
@@ -307,17 +323,35 @@ public sealed class ShaderPassGpuTests
         ]);
         var bindings = plan.Bind([new ShaderPassResourceBinding(buffer)]);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        if (failure == 0) canceled.Cancel();
+        if (failure == 0)
+        {
+            canceled.Cancel();
+        }
+
         var called = new List<int>();
         var expected = new InvalidOperationException("Caller pass failed.");
         var actual = Record.Exception(() => bindings.Record(fixture.Commands, called, (_, index, log) =>
         {
             log.Add(index);
-            if (failure == 3) throw expected;
-            if (failure == 1 || (failure == 2 && index == 1)) canceled.Cancel();
+            if (failure == 3)
+            {
+                throw expected;
+            }
+
+            if (failure == 1 || (failure == 2 && index == 1))
+            {
+                canceled.Cancel();
+            }
         }, (_, log) => log.Add(-1), canceled.Token));
-        if (failure == 3) Assert.Same(expected, actual);
-        else Assert.Equal(canceled.Token, Assert.IsType<OperationCanceledException>(actual).CancellationToken);
+        if (failure == 3)
+        {
+            Assert.Same(expected, actual);
+        }
+        else
+        {
+            Assert.Equal(canceled.Token, Assert.IsType<OperationCanceledException>(actual).CancellationToken);
+        }
+
         int[] expectedOrder = failure switch { 0 => [], 2 => [0, 1], _ => [0] };
         Assert.Equal(expectedOrder, called);
         // Disposal discards this unsubmitted recorder; no failed prefix is sent to the GPU.
@@ -361,8 +395,10 @@ public sealed class ShaderPassGpuTests
             for (var mip = 0; mip < footprints.Length; mip++)
             for (uint row = 0; row < rows[mip]; row++)
             for (ulong column = 0; column < rowBytes[mip]; column++)
+            {
                 mapped[checked((int)(footprints[mip].Offset + row * footprints[mip].Footprint.RowPitch + column))] =
                     checked((byte)(10UL + (ulong)mip * 50 + row * 9UL + column));
+            }
         }
         finally
         {
@@ -385,8 +421,10 @@ public sealed class ShaderPassGpuTests
             for (var mip = 0; mip < footprints.Length; mip++)
             for (uint row = 0; row < rows[mip]; row++)
             for (ulong column = 0; column < rowBytes[mip]; column++)
+            {
                 Assert.Equal(checked((byte)(10UL + (ulong)mip * 50 + row * 9UL + column)),
                     mapped[checked((int)(footprints[mip].Offset + row * footprints[mip].Footprint.RowPitch + column))]);
+            }
         }
         finally
         {

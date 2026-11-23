@@ -23,7 +23,10 @@ public abstract class ModelWritePlan
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(fidelity);
         if (!StringComparer.Ordinal.Equals(environment.Format, options.Format))
+        {
             throw new ArgumentException("Writer environment and conversion format do not agree.", nameof(environment));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         foreach (var row in fidelity.Rows)
         {
@@ -44,7 +47,9 @@ public abstract class ModelWritePlan
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!available.Contains(id))
+                {
                     throw new InvalidDataException($"The selected layer '{id}' is not in this model.");
+                }
             }
         }
 

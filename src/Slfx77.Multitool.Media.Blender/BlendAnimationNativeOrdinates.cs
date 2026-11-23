@@ -88,15 +88,27 @@ internal static class BlendAnimationNativeOrdinates
         IReadOnlyList<SceneInterpolation>? segments, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (interpolation != SceneInterpolation.CubicSpline) return (values, default);
+        if (interpolation != SceneInterpolation.CubicSpline)
+        {
+            return (values, default);
+        }
+
         float[]? result = null;
         var count = 0;
         double maximumRatio = 0, maximumDisplacement = 0;
         float worstSeconds = 0;
         for (var span = 0; span + 1 < times.Count; span++)
         {
-            if ((span & 1023) == 0) token.ThrowIfCancellationRequested();
-            if (segments is not null && segments[span] != SceneInterpolation.CubicSpline) continue;
+            if ((span & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (segments is not null && segments[span] != SceneInterpolation.CubicSpline)
+            {
+                continue;
+            }
+
             var outgoing = ((double)times[span + 1] - times[span]) / 3;
             var incoming = -((double)times[span + 1] - times[span]) / 3;
             for (var component = 0; component < width; component++)
@@ -125,13 +137,20 @@ internal static class BlendAnimationNativeOrdinates
             var derivativeIndex = row * width + component;
             var derivative = values[derivativeIndex];
             // A nonfinite key is the validator's own refusal (RequireValue), reported there with its own diagnostic.
-            if (!float.IsFinite(value) || !Erased(value, derivative, seconds)) return;
+            if (!float.IsFinite(value) || !Erased(value, derivative, seconds))
+            {
+                return;
+            }
+
             var displacement = Displacement(times[start], times[start + 1], derivative);
             var ratio = (displacement / SceneClockInterval.Exact(Spacing(value, derivative > 0 == seconds > 0)))
                 .Magnitude();
             if (!(ratio <= MaximumSpacingRatio))
+            {
                 throw new NotSupportedException(
                     "An erased native Bezier ordinate exceeds half its key's Float32 spacing plus the binary64 tie allowance.");
+            }
+
             result ??= values.ToArray();
             result[derivativeIndex] = 0;
             count++;
@@ -172,7 +191,11 @@ internal static class BlendAnimationNativeOrdinates
     internal static double Spacing(float value, bool upward)
     {
         var neighbor = upward ? MathF.BitIncrement(value) : MathF.BitDecrement(value);
-        if (!float.IsFinite(neighbor)) neighbor = upward ? MathF.BitDecrement(value) : MathF.BitIncrement(value);
+        if (!float.IsFinite(neighbor))
+        {
+            neighbor = upward ? MathF.BitDecrement(value) : MathF.BitIncrement(value);
+        }
+
         return Math.Abs((double)neighbor - value);
     }
 }

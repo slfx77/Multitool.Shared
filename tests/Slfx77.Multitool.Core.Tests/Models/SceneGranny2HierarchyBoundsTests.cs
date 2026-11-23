@@ -11,7 +11,9 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks native hierarchy ranges, graph ownership and their explicit destination-point integration.</summary>
 public sealed class SceneGranny2HierarchyBoundsTests
 {
-    private static readonly SceneGranny2Precision[] Precisions = [SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53];
+    private static readonly SceneGranny2Precision[] Precisions =
+        [SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc53];
+
     private static readonly float[] RootParameters = [-1, 0, 1];
     private static readonly int?[] ChildBeforeParentForest = [1, null, null];
     private static readonly int?[] ReorderedChain = [2, null, 1];
@@ -19,6 +21,7 @@ public sealed class SceneGranny2HierarchyBoundsTests
     private static readonly int[] SameJoint = [0, 0, 0, 0];
     private static readonly byte[] OneByteWeight = [255, 0, 0, 0];
     private static readonly float[] OneFloatWeight = [1, 0, 0, 0];
+
     private static readonly int[] ParentWorldBits =
     [
         860032444, 901037505, 1065353216, 0,
@@ -26,6 +29,7 @@ public sealed class SceneGranny2HierarchyBoundsTests
         1065353215, 953677824, -1301803606, 0,
         1048653112, 1090014635, 1125790117, 1065353216
     ];
+
     private static readonly int[] JointWorldBits =
     [
         1065207804, 1040615199, -1274016404, 0,
@@ -73,7 +77,9 @@ public sealed class SceneGranny2HierarchyBoundsTests
                 SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
             AssertExact(firstRoot.ComposeWorld(Matrix4x4.Identity, token), implicitIdentity[1]);
             for (var index = 0; index < frames.Length; index++)
+            {
                 Assert.Equal(explicitIdentity[index].Components, implicitIdentity[index].Components);
+            }
         }
     }
 
@@ -144,11 +150,18 @@ public sealed class SceneGranny2HierarchyBoundsTests
         var frames = new SceneGranny2FrameBounds[count];
         Array.Fill(frames, shared);
         var parents = new int?[count];
-        for (var index = 0; index < count - 1; index++) parents[index] = index + 1;
+        for (var index = 0; index < count - 1; index++)
+        {
+            parents[index] = index + 1;
+        }
+
         var result = SceneGranny2TransformBounds.ComposeWorlds(frames, parents, cancellationToken: token);
         Assert.Equal(count, result.Count);
         for (var index = 0; index < count; index++)
+        {
             AssertExact(Matrix4x4.CreateTranslation(count - index, 0, 0), result[index]);
+        }
+
         Assert.Equal(count - 1, parents[^2]);
         Assert.Null(parents[^1]);
         Assert.Same(shared, frames[0]);
@@ -162,15 +175,24 @@ public sealed class SceneGranny2HierarchyBoundsTests
         var frame = SceneGranny2FrameBounds.FromFrame(Frame(SceneGranny2TransformComponents.None,
             SceneGranny2Precision.Pc53, 0), token);
         Assert.Empty(SceneGranny2TransformBounds.ComposeWorlds([], [], cancellationToken: token));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2TransformBounds.ComposeWorlds(null!, [], cancellationToken: token));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2TransformBounds.ComposeWorlds([], null!, cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneGranny2TransformBounds.ComposeWorlds([frame], [], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneGranny2TransformBounds.ComposeWorlds([null!], SingleRoot, cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneGranny2TransformBounds.ComposeWorlds([frame], [-1], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneGranny2TransformBounds.ComposeWorlds([frame], [1], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneGranny2TransformBounds.ComposeWorlds([frame], [0], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneGranny2TransformBounds.ComposeWorlds([frame, frame], [1, 0], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneGranny2TransformBounds.ComposeWorlds([frame, frame, frame], [null, 2, 1], cancellationToken: token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds(null!, [], cancellationToken: token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([], null!, cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([frame], [], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([null!], SingleRoot, cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([frame], [-1], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([frame], [1], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([frame], [0], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([frame, frame], [1, 0], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny2TransformBounds.ComposeWorlds([frame, frame, frame], [null, 2, 1], cancellationToken: token));
         var excessive = new SceneGranny2FrameBounds[SceneHierarchyArithmeticCertificate.MaximumNodes + 1];
         Array.Fill(excessive, frame);
         var parents = new int?[excessive.Length];
@@ -199,11 +221,16 @@ public sealed class SceneGranny2HierarchyBoundsTests
             SceneGranny2Precision.Pc24, 99), token);
         ownedParents[0] = 0;
         AssertExact(local.ComposeWorld(Matrix4x4.Identity, token), Assert.Single(result));
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<SceneAffineMatrixEnvelope>>(result).Clear());
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<Bound>>(result[0].Components)[12] = Bound.Exact(99));
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<SceneAffineMatrixEnvelope>>(result).Clear());
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<Bound>>(result[0].Components)[12] = Bound.Exact(99));
     }
 
-    /// <summary>Authoritative hierarchy and palette ranges feed qualified source point comparison without becoming stored-pose evidence.</summary>
+    /// <summary>
+    ///     Authoritative hierarchy and palette ranges feed qualified source point comparison without becoming stored-pose
+    ///     evidence.
+    /// </summary>
     /// <param name="precision">The actual native source precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -216,14 +243,20 @@ public sealed class SceneGranny2HierarchyBoundsTests
         var worlds = SceneGranny2TransformBounds.ComposeWorlds([localRange], SingleRoot, RootEnvelope(), token);
         var writtenWorld = source.SampleFrame(.275f, token).ComposeWorld(Root(0), token);
         var destination = new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(writtenWorld)]);
-        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, [destination], cancellationToken: token);
+        var hierarchy =
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, [destination], cancellationToken: token);
         Assert.Equal(worlds[0].Components, hierarchy[0].SourceDocumentWorld.Components);
         Assert.Equal(worlds[0].Components, hierarchy[0].SourceDocumentRuntimeWorld.Components);
-        foreach (var error in hierarchy[0].SourceDocumentArithmeticErrors) Assert.Equal(0, error);
+        foreach (var error in hierarchy[0].SourceDocumentArithmeticErrors)
+        {
+            Assert.Equal(0, error);
+        }
+
         var inverseBind = Matrix4x4.CreateTranslation(.25f, -.5f, .125f);
         var nativePaletteRange = SceneGranny2TransformBounds.ComposeSkinMatrix(inverseBind, worlds[0],
             source.Components, precision, token);
-        var palettes = SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [inverseBind], [nativePaletteRange],
+        var palettes = SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [inverseBind],
+            [nativePaletteRange],
             cancellationToken: token);
         Assert.Equal(nativePaletteRange.Components, palettes.Joint(0).SourceRuntime.Components);
         var position = new Vector3(.5f, -.25f, 1);
@@ -248,7 +281,10 @@ public sealed class SceneGranny2HierarchyBoundsTests
         }
     }
 
-    /// <summary>Public source-range adapters reject null entries and non-Float32 ranges instead of quietly publishing unbounded evidence.</summary>
+    /// <summary>
+    ///     Public source-range adapters reject null entries and non-Float32 ranges instead of quietly publishing
+    ///     unbounded evidence.
+    /// </summary>
     [Fact]
     public void SourceRangeAdapterAdmissionRemainsExplicit()
     {
@@ -258,17 +294,30 @@ public sealed class SceneGranny2HierarchyBoundsTests
         var lanes = identity.Components.ToArray();
         lanes[12] = Bound.FromBounds(0, (double)float.MaxValue * 2);
         var outsideStorage = new SceneAffineMatrixEnvelope(lanes);
-        Assert.Throws<ArgumentNullException>(() => SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(null!, [], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([identity], [], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([null!], [destination], cancellationToken: token));
-        Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([outsideStorage], [destination], cancellationToken: token));
-        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([identity], [destination], cancellationToken: token);
-        Assert.Throws<ArgumentException>(() => SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [Matrix4x4.Identity], [], cancellationToken: token));
-        Assert.Throws<ArgumentException>(() => SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [Matrix4x4.Identity], [null!], cancellationToken: token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(null!, [], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([identity], [], cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([null!], [destination], cancellationToken: token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([outsideStorage], [destination],
+                cancellationToken: token));
+        var hierarchy =
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([identity], [destination],
+                cancellationToken: token);
+        Assert.Throws<ArgumentException>(() =>
+            SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [Matrix4x4.Identity], [],
+                cancellationToken: token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy, [Matrix4x4.Identity], [null!],
+                cancellationToken: token));
         Assert.Throws<NotSupportedException>(() => SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy,
             [Matrix4x4.Identity], [outsideStorage], cancellationToken: token));
         var canceled = new CancellationToken(true);
-        Assert.Throws<OperationCanceledException>(() => SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([identity], [destination], cancellationToken: canceled));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds([identity], [destination],
+                cancellationToken: canceled));
         Assert.Throws<OperationCanceledException>(() => SceneSkinPositionCertificate.PrepareSourcePalettes(hierarchy,
             [Matrix4x4.Identity], [identity], cancellationToken: canceled));
     }
@@ -278,27 +327,36 @@ public sealed class SceneGranny2HierarchyBoundsTests
     /// <param name="precision">The explicit source arithmetic precision.</param>
     /// <param name="offset">A distinct local translation fixture coordinate.</param>
     /// <returns>The unchanged original-style frame.</returns>
-    private static SceneGranny2Frame Frame(SceneGranny2TransformComponents flags, SceneGranny2Precision precision, float offset) =>
-        new(new SceneGrannySrt(new Vector3(offset, .25f, -2), new Quaternion(.1f, -.2f, .3f, .75f),
+    private static SceneGranny2Frame Frame(SceneGranny2TransformComponents flags, SceneGranny2Precision precision,
+        float offset)
+    {
+        return new SceneGranny2Frame(new SceneGrannySrt(new Vector3(offset, .25f, -2),
+            new Quaternion(.1f, -.2f, .3f, .75f),
             new Matrix4x4(-1, .25f, 0, 0, .125f, 1.5f, -.25f, 0, 0, .125f, 2, 0, 0, 0, 0, 1)), flags, precision);
+    }
 
     /// <summary>Creates optional original source channels for actual pose sampling and interval generation.</summary>
     /// <param name="precision">The explicit binding and sampling precision.</param>
     /// <param name="offset">A source position offset distinguishing hierarchy levels.</param>
     /// <param name="flags">The actual channel-presence mask.</param>
     /// <returns>A bounded linear source with a stable selector over the test window.</returns>
-    private static SceneGranny2SrtCurve Source(SceneGranny2Precision precision, float offset, SceneGranny2TransformComponents flags)
+    private static SceneGranny2SrtCurve Source(SceneGranny2Precision precision, float offset,
+        SceneGranny2TransformComponents flags)
     {
-        var translation = (flags & SceneGranny2TransformComponents.Translation) == 0 ? null :
-            new SceneGrannyCurve(1, 3, [0, 1], [offset, -.5f, 1, offset + .5f, .25f, 2]);
-        var rotation = (flags & SceneGranny2TransformComponents.Rotation) == 0 ? null :
-            new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, .1f, -.2f, .15f, .95f]);
-        SceneGrannyCurve[]? rows = (flags & SceneGranny2TransformComponents.ScaleShear) == 0 ? null :
-        [
-            new SceneGrannyCurve(1, 3, [0, 1], [-1, .125f, 0, -1.5f, .25f, .125f]),
-            new SceneGrannyCurve(1, 3, [0, 1], [0, 1.5f, -.125f, .125f, 2, .25f]),
-            new SceneGrannyCurve(1, 3, [0, 1], [.125f, 0, 1, .25f, -.125f, .75f])
-        ];
+        var translation = (flags & SceneGranny2TransformComponents.Translation) == 0
+            ? null
+            : new SceneGrannyCurve(1, 3, [0, 1], [offset, -.5f, 1, offset + .5f, .25f, 2]);
+        var rotation = (flags & SceneGranny2TransformComponents.Rotation) == 0
+            ? null
+            : new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, .1f, -.2f, .15f, .95f]);
+        SceneGrannyCurve[]? rows = (flags & SceneGranny2TransformComponents.ScaleShear) == 0
+            ? null
+            :
+            [
+                new SceneGrannyCurve(1, 3, [0, 1], [-1, .125f, 0, -1.5f, .25f, .125f]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 1.5f, -.125f, .125f, 2, .25f]),
+                new SceneGrannyCurve(1, 3, [0, 1], [.125f, 0, 1, .25f, -.125f, .75f])
+            ];
         return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, translation, rotation, rows, precision, precision,
             TestContext.Current.CancellationToken);
     }
@@ -306,9 +364,12 @@ public sealed class SceneGranny2HierarchyBoundsTests
     /// <summary>Provides a dyadic external root varying basis and translation independently from source clocks.</summary>
     /// <param name="parameter">A value from minus one to one.</param>
     /// <returns>A finite affine root matrix.</returns>
-    private static Matrix4x4 Root(float parameter) => new(
-        1 + .125f * parameter, .25f, 0, 0, -.125f, 1.5f, .125f, 0,
-        0, -.25f, 1 - .125f * parameter, 0, 2 + parameter, -1 + .25f * parameter, 3, 1);
+    private static Matrix4x4 Root(float parameter)
+    {
+        return new Matrix4x4(
+            1 + .125f * parameter, .25f, 0, 0, -.125f, 1.5f, .125f, 0,
+            0, -.25f, 1 - .125f * parameter, 0, 2 + parameter, -1 + .25f * parameter, 3, 1);
+    }
 
     /// <summary>Encloses the root fixture by its monotone exact endpoint lanes.</summary>
     /// <returns>A finite affine range for every root parameter.</returns>
@@ -318,7 +379,10 @@ public sealed class SceneGranny2HierarchyBoundsTests
         var last = Values(Root(1));
         var bounds = new Bound[16];
         for (var lane = 0; lane < bounds.Length; lane++)
+        {
             bounds[lane] = Bound.FromBounds(Math.Min(first[lane], last[lane]), Math.Max(first[lane], last[lane]));
+        }
+
         return new SceneAffineMatrixEnvelope(bounds);
     }
 
@@ -328,13 +392,15 @@ public sealed class SceneGranny2HierarchyBoundsTests
     /// <param name="proof">The range comparison, which makes no whole-domain-definedness claim.</param>
     private static void AssertPointDifference(Vector3 source, Vector3 destination, SceneHierarchyPositionError proof)
     {
-        double[] differences = [(double)source.X - destination.X, (double)source.Y - destination.Y, (double)source.Z - destination.Z];
+        double[] differences =
+            [(double)source.X - destination.X, (double)source.Y - destination.Y, (double)source.Z - destination.Z];
         var squared = 0d;
         for (var axis = 0; axis < differences.Length; axis++)
         {
             Assert.InRange(Math.Abs(differences[axis]), 0, proof.MaximumAbsoluteAxisErrors[axis]);
             squared += differences[axis] * differences[axis];
         }
+
         Assert.InRange(Math.Sqrt(squared), 0, proof.MaximumEuclideanDisplacement);
     }
 
@@ -362,30 +428,39 @@ public sealed class SceneGranny2HierarchyBoundsTests
         {
             Assert.True(double.IsFinite(envelope.Components[lane].Low));
             Assert.True(double.IsFinite(envelope.Components[lane].High));
-            Assert.InRange((double)values[lane], envelope.Components[lane].Low, envelope.Components[lane].High);
+            Assert.InRange(values[lane], envelope.Components[lane].Low, envelope.Components[lane].High);
         }
     }
 
     /// <summary>Reads every stored affine matrix lane without introducing new matrix arithmetic.</summary>
     /// <param name="value">The complete row-vector matrix.</param>
     /// <returns>Sixteen lanes in M11 through M44 order.</returns>
-    private static float[] Values(Matrix4x4 value) =>
-    [
-        value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
-        value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44
-    ];
+    private static float[] Values(Matrix4x4 value)
+    {
+        return
+        [
+            value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
+            value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44
+        ];
+    }
 
     /// <summary>Restores a captured matrix from retained Float32 bits without layout conversion.</summary>
     /// <param name="bits">The original sixteen row-major lane encodings.</param>
     /// <returns>The unchanged native scene matrix.</returns>
-    private static Matrix4x4 Matrix(int[] bits) => new(
-        Float(bits[0]), Float(bits[1]), Float(bits[2]), Float(bits[3]),
-        Float(bits[4]), Float(bits[5]), Float(bits[6]), Float(bits[7]),
-        Float(bits[8]), Float(bits[9]), Float(bits[10]), Float(bits[11]),
-        Float(bits[12]), Float(bits[13]), Float(bits[14]), Float(bits[15]));
+    private static Matrix4x4 Matrix(int[] bits)
+    {
+        return new Matrix4x4(
+            Float(bits[0]), Float(bits[1]), Float(bits[2]), Float(bits[3]),
+            Float(bits[4]), Float(bits[5]), Float(bits[6]), Float(bits[7]),
+            Float(bits[8]), Float(bits[9]), Float(bits[10]), Float(bits[11]),
+            Float(bits[12]), Float(bits[13]), Float(bits[14]), Float(bits[15]));
+    }
 
     /// <summary>Decodes one retained original scalar without decimal conversion.</summary>
     /// <param name="bits">The original IEEE binary32 encoding.</param>
     /// <returns>The exact stored Float32 value.</returns>
-    private static float Float(int bits) => BitConverter.Int32BitsToSingle(bits);
+    private static float Float(int bits)
+    {
+        return BitConverter.Int32BitsToSingle(bits);
+    }
 }

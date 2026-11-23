@@ -14,7 +14,10 @@ public sealed class BlendPropertyAnimationTests
 {
     private static readonly float[] SampleTimes = [0, .125f, .5f, .875f, 1, 1.25f, 1.75f, 2];
 
-    /// <summary>Every supported binding retains its exact target domain and original source ordinal in the unchanged evaluation layout.</summary>
+    /// <summary>
+    ///     Every supported binding retains its exact target domain and original source ordinal in the unchanged
+    ///     evaluation layout.
+    /// </summary>
     /// <param name="kind">The declared material, layer or visibility binding.</param>
     [Theory]
     [InlineData(ScenePropertyKind.MaterialBaseColor)]
@@ -49,7 +52,8 @@ public sealed class BlendPropertyAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, document);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var exported = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         var channel = Assert.Single(exported.GetProperty("channels").EnumerateArray());
         AssertIdentity(channel, target, 0, width);
@@ -154,7 +158,11 @@ public sealed class BlendPropertyAnimationTests
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal("CubicSpline", channel.GetProperty("interpolation").GetString());
         var output = ReadCurve(package, channel);
-        foreach (var time in SampleTimes) AssertSample(curve, output, time, time);
+        foreach (var time in SampleTimes)
+        {
+            AssertSample(curve, output, time, time);
+        }
+
         var metadata = Assert.Single(clip.GetProperty("metadata").GetProperty("channels").EnumerateArray());
         Assert.Equal(policy.ToString(), metadata.GetProperty("interpolation").GetString());
         if (policy == SceneInterpolation.Tbc)
@@ -196,7 +204,11 @@ public sealed class BlendPropertyAnimationTests
         var output = ReadCurve(package, channel);
         Assert.Equal(0, output.Times[0]);
         Assert.Equal(2, output.Times[^1]);
-        foreach (var time in SampleTimes) AssertSample(curve, output, inner.Map(outer.Map(time)), time);
+        foreach (var time in SampleTimes)
+        {
+            AssertSample(curve, output, inner.Map(outer.Map(time)), time);
+        }
+
         var metadata = clip.GetProperty("metadata");
         BlendClockAnimationTests.AssertClock(outer, metadata.GetProperty("clock"));
         var declaration = Assert.Single(metadata.GetProperty("channels").EnumerateArray());
@@ -233,7 +245,10 @@ public sealed class BlendPropertyAnimationTests
         var output = ReadCurve(package, channel);
         Assert.All(output.Values, value => Assert.True(value is 0 or 1));
         foreach (var time in new[] { 0f, .25f, .5f, .75f, .9375f, 1f })
+        {
             AssertSample(curve, output, clock.Map(time), time);
+        }
+
         Assert.Same(clock, track.Clock);
     }
 
@@ -357,10 +372,14 @@ public sealed class BlendPropertyAnimationTests
             BlendTestDocuments.UnlocatedEnvironment(),
             BlendTestDocuments.Options(), token);
         if (admitted)
+        {
             plan();
+        }
         else
+        {
             Assert.Contains("lit closure", Assert.Throws<NotSupportedException>(plan).Message,
                 StringComparison.Ordinal);
+        }
     }
 
     /// <summary>A validated one-clip document animating material 0's specular color under the given blend.</summary>
@@ -500,6 +519,8 @@ public sealed class BlendPropertyAnimationTests
         source.Sample(sourceTime, expected, TestContext.Current.CancellationToken);
         output.Sample(outputTime, actual, TestContext.Current.CancellationToken);
         for (var component = 0; component < source.ComponentCount; component++)
+        {
             Assert.InRange(actual[component], expected[component] - .00001f, expected[component] + .00001f);
+        }
     }
 }

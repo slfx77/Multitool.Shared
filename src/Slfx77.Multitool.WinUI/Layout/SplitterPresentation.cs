@@ -74,11 +74,16 @@ public sealed class SplitterPresentation : DependencyObject
         }
 
         if (target is not FrameworkElement element)
+        {
             throw new ArgumentException("A shared splitter name requires a FrameworkElement target.", nameof(target));
+        }
+
         var fallback = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US")).GetString(key);
         DisplayLocalization.SetRaw(target, LocalizedNameProperty, fallback);
         DisplayLocalization.BindShared(target, LocalizedNameProperty, key);
         if (target.GetValue(NameBindingProperty) is not SplitterNameBinding)
+        {
             target.SetValue(NameBindingProperty, new SplitterNameBinding(element));
+        }
     }
 }

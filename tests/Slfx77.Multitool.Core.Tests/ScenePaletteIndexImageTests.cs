@@ -23,7 +23,11 @@ public sealed class ScenePaletteIndexImageTests
         const int width = 7;
         const int height = 5;
         var indices = new byte[width * height];
-        for (var index = 0; index < indices.Length; index++) indices[index] = (byte)(index * 37 % 200);
+        for (var index = 0; index < indices.Length; index++)
+        {
+            indices[index] = (byte)(index * 37 % 200);
+        }
+
         var image = ScenePaletteIndexImage.Decode(Png(width, height, 8, indices, (byte)filter, 200));
         Assert.Equal(width, image.Width);
         Assert.Equal(height, image.Height);
@@ -82,7 +86,9 @@ public sealed class ScenePaletteIndexImageTests
         var bpp = Math.Max(1, depth / 8);
         for (var y = 0; y < height; y++)
         {
-            var current = depth == 8 ? rows.AsSpan(y * width, width).ToArray() : rows.AsSpan(y * stride, stride).ToArray();
+            var current = depth == 8
+                ? rows.AsSpan(y * width, width).ToArray()
+                : rows.AsSpan(y * stride, stride).ToArray();
             raw[y * (stride + 1)] = filter;
             for (var i = 0; i < stride; i++)
             {
@@ -104,7 +110,11 @@ public sealed class ScenePaletteIndexImageTests
         }
 
         using var compressed = new MemoryStream();
-        using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, true)) zlib.Write(raw);
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, true))
+        {
+            zlib.Write(raw);
+        }
+
         using var output = new MemoryStream();
         output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
         var header = new byte[13];
@@ -125,7 +135,11 @@ public sealed class ScenePaletteIndexImageTests
     {
         var p = a + b - c;
         int pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
-        if (pa <= pb && pa <= pc) return a;
+        if (pa <= pb && pa <= pc)
+        {
+            return a;
+        }
+
         return pb <= pc ? b : c;
     }
 
@@ -133,7 +147,11 @@ public sealed class ScenePaletteIndexImageTests
     private static void Chunk(Stream output, string type, byte[] data)
     {
         var body = new byte[4 + data.Length];
-        for (var i = 0; i < 4; i++) body[i] = (byte)type[i];
+        for (var i = 0; i < 4; i++)
+        {
+            body[i] = (byte)type[i];
+        }
+
         data.CopyTo(body, 4);
         var word = new byte[4];
         BinaryPrimitives.WriteUInt32BigEndian(word, (uint)data.Length);
@@ -143,7 +161,10 @@ public sealed class ScenePaletteIndexImageTests
         foreach (var value in body)
         {
             crc ^= value;
-            for (var bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            for (var bit = 0; bit < 8; bit++)
+            {
+                crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            }
         }
 
         BinaryPrimitives.WriteUInt32BigEndian(word, crc ^ 0xFFFFFFFFu);

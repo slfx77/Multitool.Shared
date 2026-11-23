@@ -214,7 +214,10 @@ public sealed class BrowserSourceLoadTests
         var work = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var task = owner.EnsureAsync(session.Current!, _ => work.Task);
         if (replaceSource)
+        {
             await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
+        }
+
         work.SetException(failure);
         Assert.Same(failure, await Assert.ThrowsAsync<OperationCanceledException>(() => task));
         Assert.True(task.IsFaulted);
@@ -245,7 +248,7 @@ public sealed class BrowserSourceLoadTests
         }
 
         var failure = await Assert.ThrowsAsync<AggregateException>(() => task);
-        Assert.Equal(new Exception[] { primary, cleanup }, failure.InnerExceptions);
+        Assert.Equal(new[] { primary, cleanup }, failure.InnerExceptions);
         Assert.Equal(1, source.DisposalCalls);
     }
 }

@@ -175,7 +175,10 @@ public sealed class BlendTransmissionAnimationIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender transmission readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -230,8 +233,10 @@ public sealed class BlendTransmissionAnimationIntegrationTests
                     [transform.Offset.X, transform.Offset.Y, transform.Rotation, transform.Scale.X, transform.Scale.Y];
                 Assert.Equal(index, layers[index][0].GetInt32());
                 for (var component = 0; component < expected.Length; component++)
+                {
                     maximum = Math.Max(maximum,
                         Math.Abs(expected[component] - layers[index][component + 1].GetDouble()));
+                }
             }
         }
 

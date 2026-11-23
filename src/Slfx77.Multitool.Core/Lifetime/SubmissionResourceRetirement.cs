@@ -82,10 +82,17 @@ public sealed class SubmissionResourceRetirement
     public void BeginRecording()
     {
         VerifyMutation();
-        if (_recording) throw new InvalidOperationException("A resource recording is already active.");
+        if (_recording)
+        {
+            throw new InvalidOperationException("A resource recording is already active.");
+        }
+
         if (_pendingSubmissionOutcome)
+        {
             throw new InvalidOperationException(
                 "The previous submission outcome must be reported before another recording begins.");
+        }
+
         _recording = true;
     }
 
@@ -106,9 +113,16 @@ public sealed class SubmissionResourceRetirement
         VerifyMutation();
         ArgumentNullException.ThrowIfNull(participant);
         RequireRecording();
-        if (_participantIdentities?.Contains(participant) == true) return;
+        if (_participantIdentities?.Contains(participant) == true)
+        {
+            return;
+        }
+
         if ((_participants?.Count ?? 0) >= _maximumSubmissionParticipants)
+        {
             throw new InvalidOperationException("The submission participant registration limit has been reached.");
+        }
+
         _participants ??= [];
         _participantIdentities ??= new HashSet<ISubmissionParticipant>(ReferenceEqualityComparer.Instance);
         var count = checked(_participants.Count + 1);
@@ -139,9 +153,16 @@ public sealed class SubmissionResourceRetirement
         ArgumentNullException.ThrowIfNull(resource);
         ArgumentNullException.ThrowIfNull(label);
         ArgumentOutOfRangeException.ThrowIfNegative(stage);
-        if (!_recording) throw new InvalidOperationException("Resource retention requires an active recording.");
+        if (!_recording)
+        {
+            throw new InvalidOperationException("Resource retention requires an active recording.");
+        }
+
         if (_pendingResourceCount >= _maximumPendingResources)
+        {
             throw new InvalidOperationException("The pending resource registration limit has been reached.");
+        }
+
         if (_recordingBatch is null)
         {
             var batch = new SubmissionResourceBatch();
@@ -172,7 +193,11 @@ public sealed class SubmissionResourceRetirement
     {
         VerifyMutation();
         RequireRecording();
-        if (_recordingBatch is not null) _recordingBatch.State = SubmissionResourceState.Unfenced;
+        if (_recordingBatch is not null)
+        {
+            _recordingBatch.State = SubmissionResourceState.Unfenced;
+        }
+
         _recordingBatch = null;
         _recording = false;
         _pendingSubmissionOutcome = true;
@@ -198,10 +223,16 @@ public sealed class SubmissionResourceRetirement
     {
         VerifyMutation();
         if (outcome is not (SubmissionOutcome.Submitted or SubmissionOutcome.SubmissionUncertain))
+        {
             throw new ArgumentOutOfRangeException(nameof(outcome),
                 "A possible submission must be reported as submitted or uncertain.");
+        }
+
         if (!_pendingSubmissionOutcome)
+        {
             throw new InvalidOperationException("No submission outcome is pending.");
+        }
+
         _pendingSubmissionOutcome = false;
         NotifyParticipants(outcome);
     }
@@ -227,14 +258,24 @@ public sealed class SubmissionResourceRetirement
     {
         VerifyMutation();
         if (_pendingSubmissionOutcome)
+        {
             throw new InvalidOperationException(
                 "The submission outcome must be reported before associating a queue signal.");
+        }
+
         if (fence == 0 || fence == ulong.MaxValue || fence <= _lastAssociatedFence)
+        {
             throw new ArgumentOutOfRangeException(nameof(fence),
                 "A queue signal must be positive, strictly increasing and distinct from the device-removal sentinel.");
+        }
+
         foreach (var batch in _batches)
         {
-            if (batch.State != SubmissionResourceState.Unfenced) continue;
+            if (batch.State != SubmissionResourceState.Unfenced)
+            {
+                continue;
+            }
+
             batch.Fence = fence;
             batch.State = SubmissionResourceState.Fenced;
         }
@@ -260,7 +301,11 @@ public sealed class SubmissionResourceRetirement
     {
         VerifyMutation();
         RequireRecording();
-        if (_recordingBatch is not null) _recordingBatch.State = SubmissionResourceState.Ready;
+        if (_recordingBatch is not null)
+        {
+            _recordingBatch.State = SubmissionResourceState.Ready;
+        }
+
         _recordingBatch = null;
         _recording = false;
         NotifyParticipants(SubmissionOutcome.DefinitelyAbandoned);
@@ -279,10 +324,18 @@ public sealed class SubmissionResourceRetirement
     {
         VerifyMutation();
         if (completed == ulong.MaxValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(completed), "Device removal is not a queue completion value.");
+        }
+
         foreach (var batch in _batches)
+        {
             if (batch.State == SubmissionResourceState.Fenced && batch.Fence <= completed)
+            {
                 batch.State = SubmissionResourceState.Ready;
+            }
+        }
+
         ReleaseReady();
     }
 
@@ -310,7 +363,11 @@ public sealed class SubmissionResourceRetirement
         _recordingBatch = null;
         _recording = false;
         _pendingSubmissionOutcome = false;
-        foreach (var batch in _batches) batch.State = SubmissionResourceState.Ready;
+        foreach (var batch in _batches)
+        {
+            batch.State = SubmissionResourceState.Ready;
+        }
+
         List<Exception>? failures = null;
         if (outcome is { } resolved)
         {
@@ -334,7 +391,9 @@ public sealed class SubmissionResourceRetirement
         }
 
         if (failures is not null)
+        {
             throw new AggregateException("Submission retirement callbacks failed.", failures);
+        }
     }
 
     /// <summary>Detaches participants before attempting every outcome callback under a mutation guard.</summary>
@@ -346,7 +405,11 @@ public sealed class SubmissionResourceRetirement
         var identities = _participantIdentities;
         _participants = null;
         _participantIdentities = null;
-        if (participants is null) return;
+        if (participants is null)
+        {
+            return;
+        }
+
         List<Exception>? failures = null;
         _notifying = true;
         try
@@ -373,7 +436,9 @@ public sealed class SubmissionResourceRetirement
         }
 
         if (failures is not null)
+        {
             throw new AggregateException("Submission outcome callbacks failed.", failures);
+        }
     }
 
     /// <summary>Attempts each ready batch once and removes only fully released batches from capacity accounting.</summary>
@@ -419,14 +484,19 @@ public sealed class SubmissionResourceRetirement
         }
 
         if (failures is not null)
+        {
             throw new AggregateException("Submission resource releases remain pending.", failures);
+        }
     }
 
     /// <summary>Rejects ownership transitions without a current recording.</summary>
     /// <exception cref="InvalidOperationException">No recording is active.</exception>
     private void RequireRecording()
     {
-        if (!_recording) throw new InvalidOperationException("No resource recording is active.");
+        if (!_recording)
+        {
+            throw new InvalidOperationException("No resource recording is active.");
+        }
     }
 
     /// <summary>Rejects cross-thread access and every mutation attempted from a release or outcome callback.</summary>
@@ -435,8 +505,10 @@ public sealed class SubmissionResourceRetirement
     {
         VerifyAccess();
         if (_releasing || _notifying)
+        {
             throw new InvalidOperationException(
                 "Submission ownership cannot change during release or outcome callbacks.");
+        }
     }
 
     /// <summary>Enforces the creating thread without requiring native platform services.</summary>
@@ -444,6 +516,8 @@ public sealed class SubmissionResourceRetirement
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Submission resource retirement is restricted to its creating thread.");
+        }
     }
 }

@@ -25,10 +25,12 @@ public readonly record struct NativeSceneDrawScheduleEntry
         {
             throw new ArgumentOutOfRangeException(nameof(worldSphereCenter));
         }
+
         if (!float.IsFinite(worldSphereRadius) || worldSphereRadius < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(worldSphereRadius));
         }
+
         InstanceIndex = instanceIndex;
         Instance = instance;
         WorldSphereCenter = worldSphereCenter;
@@ -38,12 +40,16 @@ public readonly record struct NativeSceneDrawScheduleEntry
 
     /// <summary>Gets the unchanged original draw-instance ordinal.</summary>
     public int InstanceIndex { get; }
+
     /// <summary>Gets the exact original placement tuple.</summary>
     public ScenePoseInstance Instance { get; }
+
     /// <summary>Gets the authored placed center, not an inferred geometry-bounds center.</summary>
     public Vector3 WorldSphereCenter { get; }
+
     /// <summary>Gets the authored placed radius, including a valid zero radius.</summary>
     public float WorldSphereRadius { get; }
+
     /// <summary>Gets the source's stable submission order, including its explicit reverse-split choice.</summary>
     public int SubmissionOrdinal { get; }
 }

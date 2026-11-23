@@ -23,17 +23,31 @@ internal static class ScenePoseLayerValidation
             cancellationToken.ThrowIfCancellationRequested();
             var layer = layers[index];
             if ((uint)layer.ClipIndex >= (uint)document.Animations.Count)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layers), $"Layer {index} has an invalid clip index.");
+            }
+
             if (!float.IsFinite(layer.TimeSeconds) || layer.TimeSeconds < 0 ||
                 !float.IsFinite(layer.Weight) || layer.Weight < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layers),
                     $"Layer {index} requires finite nonnegative time and weight.");
-            if (layer.Weight == 0) continue;
+            }
+
+            if (layer.Weight == 0)
+            {
+                continue;
+            }
+
             var clip = document.Animations[layer.ClipIndex];
             foreach (var track in clip.TransformTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (track.State == SceneAnimationChannelState.NotDriven) continue;
+                if (track.State == SceneAnimationChannelState.NotDriven)
+                {
+                    continue;
+                }
+
                 MarkTarget(targets, track.NodeIndex, 1);
             }
 
@@ -49,10 +63,15 @@ internal static class ScenePoseLayerValidation
                 if (track.Granny2Srt is not null)
                 {
                     if (!layer.Weight.Equals(1f) || targets[track.NodeIndex] != 0)
-                        throw new NotSupportedException("Granny 2 channels require exactly one full-weight contribution per node; native partial or multiple-control blending is not implemented.");
+                    {
+                        throw new NotSupportedException(
+                            "Granny 2 channels require exactly one full-weight contribution per node; native partial or multiple-control blending is not implemented.");
+                    }
+
                     MarkTarget(targets, track.NodeIndex, 2 | Granny2Contribution);
                     continue;
                 }
+
                 MarkTarget(targets, track.NodeIndex, 2);
             }
 
@@ -73,10 +92,15 @@ internal static class ScenePoseLayerValidation
     private static void MarkTarget(Span<byte> targets, int nodeIndex, byte kind)
     {
         if ((targets[nodeIndex] & Granny2Contribution) != 0)
+        {
             throw new NotSupportedException($"A second animation contribution targets Granny 2 node {nodeIndex}.");
+        }
+
         targets[nodeIndex] |= kind;
         if ((targets[nodeIndex] & 3) == 3)
+        {
             throw new NotSupportedException(
                 $"Animation layers drive both a full matrix and transform components on node {nodeIndex}.");
+        }
     }
 }

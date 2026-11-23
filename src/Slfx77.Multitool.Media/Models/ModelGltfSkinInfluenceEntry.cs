@@ -5,8 +5,10 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Owns an exact influence signature alongside its immutable palette-specific prepared evidence.</summary>
-/// <remarks>Storage and copying are O(slots). Comparisons inspect all ordered values until the first mismatch,
-/// retaining signed-zero differences and duplicate or zero-weight identities without normalization.</remarks>
+/// <remarks>
+///     Storage and copying are O(slots). Comparisons inspect all ordered values until the first mismatch,
+///     retaining signed-zero differences and duplicate or zero-weight identities without normalization.
+/// </remarks>
 internal sealed class ModelGltfSkinInfluenceEntry
 {
     private readonly int[] _indices;
@@ -29,11 +31,16 @@ internal sealed class ModelGltfSkinInfluenceEntry
         _writtenBits = new int[indices.Length];
         for (var slot = 0; slot < indices.Length; slot++)
         {
-            if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((slot & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             _indices[slot] = indices[slot];
             _sourceBits[slot] = BitConverter.SingleToInt32Bits(sourceWeights[slot]);
             _writtenBits[slot] = BitConverter.SingleToInt32Bits(writtenWeights[slot]);
         }
+
         token.ThrowIfCancellationRequested();
         Evidence = evidence;
     }
@@ -53,14 +60,26 @@ internal sealed class ModelGltfSkinInfluenceEntry
     {
         token.ThrowIfCancellationRequested();
         if (indices.Length != _indices.Length || sourceWeights.Length != _indices.Length ||
-            writtenWeights.Length != _indices.Length) return false;
+            writtenWeights.Length != _indices.Length)
+        {
+            return false;
+        }
+
         for (var slot = 0; slot < indices.Length; slot++)
         {
-            if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((slot & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             if (indices[slot] != _indices[slot] ||
                 BitConverter.SingleToInt32Bits(sourceWeights[slot]) != _sourceBits[slot] ||
-                BitConverter.SingleToInt32Bits(writtenWeights[slot]) != _writtenBits[slot]) return false;
+                BitConverter.SingleToInt32Bits(writtenWeights[slot]) != _writtenBits[slot])
+            {
+                return false;
+            }
         }
+
         token.ThrowIfCancellationRequested();
         return true;
     }

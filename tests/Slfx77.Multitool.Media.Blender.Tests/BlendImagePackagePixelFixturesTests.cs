@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Models.Export;
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -14,7 +15,8 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Opt-in package producer for the independent saved-file pixel probe; never launches Blender.</summary>
 public sealed class BlendImagePackagePixelFixturesTests
 {
-    private static readonly string[] ExpectedIds = ["dxgi10", "legacy113", "dxgi10-stale-fallback", "bc5snorm", "rgba8snorm"];
+    private static readonly string[] ExpectedIds =
+        ["dxgi10", "legacy113", "dxgi10-stale-fallback", "bc5snorm", "rgba8snorm"];
 
     /// <summary>Retains literal DDS/EXR source data through current admission and original-document package writing.</summary>
     [Fact(Explicit = true)]
@@ -39,8 +41,11 @@ public sealed class BlendImagePackagePixelFixturesTests
         Directory.CreateDirectory(outputPath);
         using var tree = new BlendTestTree();
         var writer = BlendTestWriter.Create(tree);
-        var environment = ModelBlendWriter.PreflightPackage(new Dictionary<string, string>(StringComparer.Ordinal), token);
-        var receipts = new List<(string Id, string PackagePath, string PackageHash, string OriginalPath, string OriginalHash, int ImageCount)>();
+        var environment =
+            ModelBlendWriter.PreflightPackage(new Dictionary<string, string>(StringComparer.Ordinal), token);
+        var receipts =
+            new List<(string Id, string PackagePath, string PackageHash, string OriginalPath, string OriginalHash, int
+                ImageCount)>();
         string[] headerControls = [];
         foreach (var row in rows)
         {
@@ -48,7 +53,10 @@ public sealed class BlendImagePackagePixelFixturesTests
             var id = row.GetProperty("id").GetString()!;
             var half = id is "dxgi10" or "legacy113" or "dxgi10-stale-fallback";
             var sourceSpace = id == "legacy113" ? "FourCC" : "DXGI";
-            var sourceCode = id switch { "legacy113" => "113", "dxgi10" or "dxgi10-stale-fallback" => "10", "bc5snorm" => "84", _ => "31" };
+            var sourceCode = id switch
+            {
+                "legacy113" => "113", "dxgi10" or "dxgi10-stale-fallback" => "10", "bc5snorm" => "84", _ => "31"
+            };
             var width = id == "bc5snorm" ? 8 : 4;
             var height = id == "bc5snorm" ? 4 : 2;
             Assert.Equal(sourceSpace, row.GetProperty("formatNamespace").GetString());
@@ -67,7 +75,11 @@ public sealed class BlendImagePackagePixelFixturesTests
                 var offset = id == "legacy113" ? 128 : 148;
                 Assert.Equal(uint.Parse(sourceCode, CultureInfo.InvariantCulture),
                     BinaryPrimitives.ReadUInt32LittleEndian(original.AsSpan(id == "legacy113" ? 84 : 128)));
-                if (half) AssertHalfBits(original.AsSpan(offset), index, id == "dxgi10-stale-fallback");
+                if (half)
+                {
+                    AssertHalfBits(original.AsSpan(offset), index, id == "dxgi10-stale-fallback");
+                }
+
                 var bitsPerPixel = id switch { "bc5snorm" => 8, "rgba8snorm" => 32, _ => 64 };
                 var descriptor = Descriptor(width, height, sourceSpace, sourceCode,
                     id == "bc5snorm" ? SceneTextureChannels.Rg : SceneTextureChannels.Rgba,
@@ -79,16 +91,26 @@ public sealed class BlendImagePackagePixelFixturesTests
                     Assert.Equal(20000630u, BinaryPrimitives.ReadUInt32LittleEndian(alternate));
                     standard = new SceneStandardImagePayload(new SceneImagePayload("exr", alternate),
                         Descriptor(width, height, "OpenEXR", "HALF", SceneTextureChannels.Rgba, 64),
-                        "literal HALF storage recontainerization", "T4 independent HALF_BITS/HALF_VALUES; no decoder oracle");
+                        "literal HALF storage recontainerization",
+                        "T4 independent HALF_BITS/HALF_VALUES; no decoder oracle");
                 }
-                else Assert.Equal(JsonValueKind.Null, imageRow.GetProperty("alternative").ValueKind);
+                else
+                {
+                    Assert.Equal(JsonValueKind.Null, imageRow.GetProperty("alternative").ValueKind);
+                }
+
                 var source = new SceneImageSource("dds", descriptor, new SceneImagePayload("dds", original),
-                    location: new SceneSourceLocation("synthetic:t4/" + id, "image/" + index, 0, original.Length),
-                    standardPayload: standard);
+                    new SceneSourceLocation("synthetic:t4/" + id, "image/" + index, 0, original.Length),
+                    standard);
                 images.Add(new SceneImage(id + "/" + index, source));
             }
+
             var shape = BlendTestDocuments.Single();
-            if (id == "dxgi10") headerControls = AssertHeaderControls(images[0].Source!, token);
+            if (id == "dxgi10")
+            {
+                headerControls = AssertHeaderControls(images[0].Source!, token);
+            }
+
             var document = new ModelDocument("synthetic-dds", id, shape.Scenes, shape.Nodes, shape.Meshes,
                 images: images, sourceIdentity: "bmt-cut2-pixels:" + id,
                 units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
@@ -96,14 +118,17 @@ public sealed class BlendImagePackagePixelFixturesTests
             Directory.CreateDirectory(directory);
             var originalPath = Path.Combine(directory, "original.json");
             using (var originalStream = new FileStream(originalPath, FileMode.CreateNew))
+            {
                 ModelDocumentJsonWriter.Write(originalStream, document, token);
+            }
+
             var originalDump = await File.ReadAllBytesAsync(originalPath, token);
             var plan = writer.Plan(document, environment, BlendTestWriter.Options(), token);
             Assert.All(plan.Fidelity.Rows.Where(static value => value.FeatureId == "nativePixels"), value =>
             {
                 Assert.Equal(half ? BlendReasonCodes.ImagePixelsUnqualified : BlendReasonCodes.ImageFormatUnsupported,
                     value.ReasonCode);
-                Assert.Equal(Slfx77.Multitool.Core.Models.Export.ModelFidelityOutcome.Degraded, value.Outcome);
+                Assert.Equal(ModelFidelityOutcome.Degraded, value.Outcome);
                 Assert.Null(value.Bounds);
             });
             Assert.Equal(images.Count, plan.Fidelity.Rows.Count(static value => value.FeatureId == "nativePixels"));
@@ -119,8 +144,10 @@ public sealed class BlendImagePackagePixelFixturesTests
                 var source = images[index].Source!;
                 var selected = half ? source.StandardPayload!.Payload : source.Original!;
                 Assert.Equal(selected.CopyContent(), package.Read(entry.GetProperty("path").GetString()!));
-                Assert.Equal(source.Original!.CopyContent(), await ReadPayloadAsync(imageRows[index].GetProperty("original"), inputPath, token));
+                Assert.Equal(source.Original!.CopyContent(),
+                    await ReadPayloadAsync(imageRows[index].GetProperty("original"), inputPath, token));
             }
+
             // Re-dump the same source after admission/packaging: input mutation cannot hide in a retained snapshot.
             using var unchanged = new MemoryStream();
             ModelDocumentJsonWriter.Write(unchanged, document, token);
@@ -128,10 +155,17 @@ public sealed class BlendImagePackagePixelFixturesTests
             receipts.Add((id, packagePath, await HashAsync(packagePath, token), originalPath,
                 await HashAsync(originalPath, token), images.Count));
         }
+
         var assemblies = new List<(string Path, string Hash)>();
-        foreach (var assembly in new[] { typeof(ModelBlendWriter).Assembly, typeof(ModelDocument).Assembly,
-                     typeof(BlendImagePackagePixelFixturesTests).Assembly })
+        foreach (var assembly in new[]
+                 {
+                     typeof(ModelBlendWriter).Assembly, typeof(ModelDocument).Assembly,
+                     typeof(BlendImagePackagePixelFixturesTests).Assembly
+                 })
+        {
             assemblies.Add((assembly.Location, await HashAsync(assembly.Location, token)));
+        }
+
         await WriteReceiptAsync(Path.Combine(outputPath, "producer.json"), inputPath,
             Convert.ToHexStringLower(SHA256.HashData(inputBytes)), assemblies, receipts, headerControls, token);
     }
@@ -139,10 +173,12 @@ public sealed class BlendImagePackagePixelFixturesTests
     /// <summary>Writes the fixed evidence schema directly without reflection serialization or mutable runtime settings.</summary>
     private static async Task WriteReceiptAsync(string path, string inputPath, string inputHash,
         IReadOnlyList<(string Path, string Hash)> assemblies,
-        IReadOnlyList<(string Id, string PackagePath, string PackageHash, string OriginalPath, string OriginalHash, int ImageCount)> rows,
+        IReadOnlyList<(string Id, string PackagePath, string PackageHash, string OriginalPath, string OriginalHash, int
+            ImageCount)> rows,
         IReadOnlyList<string> headerControls, CancellationToken token)
     {
-        await using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.Asynchronous);
+        await using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096,
+            FileOptions.Asynchronous);
         using var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
         json.WriteStartObject();
         json.WriteString("schema", "bmt.texture-package-producer/1");
@@ -157,6 +193,7 @@ public sealed class BlendImagePackagePixelFixturesTests
             json.WriteString("sha256", assembly.Hash);
             json.WriteEndObject();
         }
+
         json.WriteEndArray();
         json.WriteStartArray("rows");
         foreach (var row in rows)
@@ -172,9 +209,14 @@ public sealed class BlendImagePackagePixelFixturesTests
             json.WriteNumber("imageCount", row.ImageCount);
             json.WriteEndObject();
         }
+
         json.WriteEndArray();
         json.WriteStartArray("headerControls");
-        foreach (var control in headerControls) json.WriteStringValue(control);
+        foreach (var control in headerControls)
+        {
+            json.WriteStringValue(control);
+        }
+
         json.WriteEndArray();
         json.WriteBoolean("blenderExecuted", false);
         json.WriteEndObject();
@@ -183,10 +225,13 @@ public sealed class BlendImagePackagePixelFixturesTests
 
     /// <summary>Declares the exact stored numerical lanes and alpha interpretation, independent of material sampling.</summary>
     private static SceneTextureDescriptor Descriptor(int width, int height, string space, string code,
-        SceneTextureChannels channels, double bits) => new(width: width, height: height,
-        pixelFormatNamespace: space, pixelFormatCode: code, channels: channels, bitsPerPixel: bits,
-        colorSpace: SceneColorSpace.Linear, colorSpaceProvenance: SceneValueProvenance.Authored,
-        colorSpaceEvidence: "literal synthetic stored lanes", alphaMeaning: SceneAlphaMeaning.Straight);
+        SceneTextureChannels channels, double bits)
+    {
+        return new SceneTextureDescriptor(width, height,
+            pixelFormatNamespace: space, pixelFormatCode: code, channels: channels, bitsPerPixel: bits,
+            colorSpace: SceneColorSpace.Linear, colorSpaceProvenance: SceneValueProvenance.Authored,
+            colorSpaceEvidence: "literal synthetic stored lanes", alphaMeaning: SceneAlphaMeaning.Straight);
+    }
 
     /// <summary>Reads one pinned tiny fixture asynchronously while retaining its directory, length and hash boundary.</summary>
     private static async Task<byte[]> ReadPayloadAsync(JsonElement entry, string inputPath, CancellationToken token)
@@ -216,8 +261,11 @@ public sealed class BlendImagePackagePixelFixturesTests
     /// <summary>Exercises exact header/descriptor contradictions without generating output or inferring pixels.</summary>
     private static string[] AssertHeaderControls(SceneImageSource source, CancellationToken token)
     {
-        string[] cases = ["short-row-pitch", "padded-row-pitch", "reserved-alpha-flags", "source-alpha-mismatch",
-            "selected-alpha-mismatch", "selected-alpha-omitted"];
+        string[] cases =
+        [
+            "short-row-pitch", "padded-row-pitch", "reserved-alpha-flags", "source-alpha-mismatch",
+            "selected-alpha-mismatch", "selected-alpha-omitted"
+        ];
         var original = source.Original!.CopyContent();
         var alternate = source.StandardPayload!;
         foreach (var name in cases)
@@ -233,17 +281,20 @@ public sealed class BlendImagePackagePixelFixturesTests
                 case "selected-alpha-mismatch": alpha = SceneAlphaMeaning.Premultiplied; break;
                 case "selected-alpha-omitted": alpha = SceneAlphaMeaning.Unknown; break;
             }
-            var selected = new SceneTextureDescriptor(width: 4, height: 2, pixelFormatNamespace: "OpenEXR",
+
+            var selected = new SceneTextureDescriptor(4, 2, pixelFormatNamespace: "OpenEXR",
                 pixelFormatCode: "HALF", channels: SceneTextureChannels.Rgba, bitsPerPixel: 64,
                 colorSpace: SceneColorSpace.Linear, colorSpaceProvenance: SceneValueProvenance.Authored,
                 alphaMeaning: alpha);
             var changed = new SceneImageSource("dds", source.Descriptor, new SceneImagePayload("dds", bytes),
-                standardPayload: new SceneStandardImagePayload(alternate.Payload, selected, alternate.Note, alternate.Evidence));
+                standardPayload: new SceneStandardImagePayload(alternate.Payload, selected, alternate.Note,
+                    alternate.Evidence));
             var decision = BlendImageFormatAdmission.Select(changed, token)!.Value;
             Assert.Equal(BlenderPackageImagePacking.Original, decision.Packing);
             Assert.NotEmpty(decision.Detail);
             Assert.Equal(bytes, changed.Original!.CopyContent());
         }
+
         Assert.Equal(original, source.Original.CopyContent());
         return cases;
     }
@@ -252,11 +303,18 @@ public sealed class BlendImagePackagePixelFixturesTests
     private static void AssertHalfBits(ReadOnlySpan<byte> source, int image, bool mutated)
     {
         // Independent source-storage literals, not decoded values or the selected EXR payload.
-        ushort[] literal = [0xc000, 0x0000, 0x3800, 0x3c00, 0x3c01, 0x4400, 0x7bff, 0x3400,
+        ushort[] literal =
+        [
+            0xc000, 0x0000, 0x3800, 0x3c00, 0x3c01, 0x4400, 0x7bff, 0x3400,
             0x0001, 0x0400, 0x8000, 0x0000, 0xb800, 0x4c00, 0x4000, 0x3a00,
             0x3c00, 0x3800, 0x3400, 0x3000, 0x4200, 0xbc00, 0x4400, 0x3c00,
-            0x0000, 0x8001, 0x0401, 0x3800, 0x3555, 0x3c00, 0xc400, 0x0000];
-        if (mutated && image == 0) literal[0] = 0xc200;
+            0x0000, 0x8001, 0x0401, 0x3800, 0x3555, 0x3c00, 0xc400, 0x0000
+        ];
+        if (mutated && image == 0)
+        {
+            literal[0] = 0xc200;
+        }
+
         Assert.Equal(64, source.Length);
         for (var index = 0; index < literal.Length; index++)
         {

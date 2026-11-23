@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Assets;
 
 namespace Slfx77.Multitool.Core.Browsing;
@@ -8,9 +9,9 @@ public sealed class BrowserSession : IAsyncDisposable
     private readonly object _gate = new();
     private readonly HashSet<BrowserSnapshot> _pendingRetirements = [];
     private BrowserSnapshot? _current;
+    private Task? _disposal;
     private bool _disposed;
     private long _generation;
-    private Task? _disposal;
 
     /// <summary>The currently published snapshot, or null before opening a source.</summary>
     public BrowserSnapshot? Current
@@ -41,17 +42,21 @@ public sealed class BrowserSession : IAsyncDisposable
                     _current = null;
                 }
             }
+
             if (_disposal is null || _disposal.IsFaulted || _disposal.IsCanceled)
             {
                 start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _disposal = start.Task;
             }
+
             attempt = _disposal;
         }
+
         if (start is not null)
         {
             _ = CompleteDisposalAsync(start);
         }
+
         return new ValueTask(attempt);
     }
 
@@ -71,6 +76,7 @@ public sealed class BrowserSession : IAsyncDisposable
             {
                 throw new ArgumentException("A published source cannot be transferred twice.", nameof(source));
             }
+
             var previous = _current;
             _current = new BrowserSnapshot(checked(++_generation), source);
             if (previous is not null)
@@ -78,6 +84,7 @@ public sealed class BrowserSession : IAsyncDisposable
                 _pendingRetirements.Add(previous);
             }
         }
+
         await RetirePendingAsync().ConfigureAwait(false);
     }
 
@@ -106,12 +113,14 @@ public sealed class BrowserSession : IAsyncDisposable
         {
             pending = [.. _pendingRetirements];
         }
+
         var failures = await Task.WhenAll(pending.Select(RetireOneAsync)).ConfigureAwait(false);
         var errors = failures.OfType<Exception>().ToArray();
         if (errors.Length == 1)
         {
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(errors[0]);
+            ExceptionDispatchInfo.Throw(errors[0]);
         }
+
         if (errors.Length > 1)
         {
             throw new AggregateException("Browser session retirement failed.", errors);
@@ -130,6 +139,7 @@ public sealed class BrowserSession : IAsyncDisposable
             {
                 _pendingRetirements.Remove(snapshot);
             }
+
             return null;
         }
         catch (Exception error)

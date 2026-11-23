@@ -97,12 +97,16 @@ public sealed class ModelDocumentJsonStreamingTests
         public int WriteCalls { get; private set; }
         public int MaximumWriteLength { get; private set; }
         public bool IsDisposed { get; private set; }
+
         /// <summary>Reports that this output-only fixture does not support reads.</summary>
         public override bool CanRead => false;
+
         /// <summary>Reports that the borrowed-output fixture does not support seeking.</summary>
         public override bool CanSeek => false;
+
         /// <summary>Reports write capability until the fixture has been disposed.</summary>
         public override bool CanWrite => !IsDisposed;
+
         /// <summary>Rejects length queries so streaming tests cannot depend on destination size inspection.</summary>
         public override long Length => throw new NotSupportedException();
 
@@ -151,7 +155,10 @@ public sealed class ModelDocumentJsonStreamingTests
             throw new NotSupportedException();
         }
 
-        /// <summary>Routes an array segment through the span writer so both entry points share write accounting and fault injection.</summary>
+        /// <summary>
+        ///     Routes an array segment through the span writer so both entry points share write accounting and fault
+        ///     injection.
+        /// </summary>
         /// <param name="buffer">The source array.</param>
         /// <param name="offset">The first source byte.</param>
         /// <param name="count">The number of source bytes to offer.</param>
@@ -160,7 +167,10 @@ public sealed class ModelDocumentJsonStreamingTests
             Write(buffer.AsSpan(offset, count));
         }
 
-        /// <summary>Counts each live write and its offered length, then either stores at most seven bytes and throws the configured failure or stores the whole span before invoking the callback.</summary>
+        /// <summary>
+        ///     Counts each live write and its offered length, then either stores at most seven bytes and throws the
+        ///     configured failure or stores the whole span before invoking the callback.
+        /// </summary>
         /// <param name="buffer">The output bytes offered by the JSON writer.</param>
         public override void Write(ReadOnlySpan<byte> buffer)
         {
@@ -177,12 +187,19 @@ public sealed class ModelDocumentJsonStreamingTests
             Written?.Invoke();
         }
 
-        /// <summary>Marks the fixture disposed, disposes its backing stream for managed cleanup and delegates to the base implementation.</summary>
+        /// <summary>
+        ///     Marks the fixture disposed, disposes its backing stream for managed cleanup and delegates to the base
+        ///     implementation.
+        /// </summary>
         /// <param name="disposing">Whether to dispose the managed backing stream.</param>
         protected override void Dispose(bool disposing)
         {
             IsDisposed = true;
-            if (disposing) _bytes.Dispose();
+            if (disposing)
+            {
+                _bytes.Dispose();
+            }
+
             base.Dispose(disposing);
         }
     }

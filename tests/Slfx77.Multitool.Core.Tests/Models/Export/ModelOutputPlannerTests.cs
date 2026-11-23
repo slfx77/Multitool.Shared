@@ -20,7 +20,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.StartsWith("multitool-model-output-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
     /// <summary>Distinct output filenames cannot also be parent directories of another item in the same batch.</summary>
@@ -387,7 +390,11 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.True(item.Input.ExplicitlyNamed);
         Assert.False(item.IsReady);
         Assert.NotNull(item.Reason);
-        if (outcome == ModelItemOutcome.Unsupported) Assert.Contains("UNS1", item.Reason, StringComparison.Ordinal);
+        if (outcome == ModelItemOutcome.Unsupported)
+        {
+            Assert.Contains("UNS1", item.Reason, StringComparison.Ordinal);
+        }
+
         Assert.Equal(1, source.StreamDisposals);
         AssertPlanningOnly(reader, writer);
     }
@@ -506,7 +513,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
             Assert.Equal("writer-executable-missing", issue.Code);
             Assert.Contains("blend", issue.Message, StringComparison.Ordinal);
         }
-        else Assert.Empty(plan.Errors);
+        else
+        {
+            Assert.Empty(plan.Errors);
+        }
 
         AssertPlanningOnly(reader, writer);
         Assert.False(Directory.Exists(_directory));
@@ -583,7 +593,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
             At("output/.model.glb.0123456789abcdef0123456789abcdef.tmp.bak")
         ];
         foreach (var path in ignored.Append(exact))
+        {
             await File.WriteAllTextAsync(path, "retained", TestContext.Current.CancellationToken);
+        }
+
         var stageDirectory = At("output/.model.glb.ffffffffffffffffffffffffffffffff.tmp");
         Directory.CreateDirectory(stageDirectory);
         var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
@@ -596,7 +609,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.Equal(4, Directory.GetFiles(At("output")).Length);
         Assert.True(Directory.Exists(stageDirectory));
         foreach (var path in ignored.Append(exact))
+        {
             Assert.Equal("retained", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+        }
+
         Assert.False(File.Exists(output));
     }
 

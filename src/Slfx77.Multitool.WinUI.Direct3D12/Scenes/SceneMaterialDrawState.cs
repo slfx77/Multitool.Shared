@@ -20,13 +20,24 @@ internal readonly record struct SceneMaterialDrawState(Vector4 BaseColor, Vector
     internal static SceneMaterialDrawState Read(ScenePoseWorkspace pose, int? materialIndex)
     {
         ArgumentNullException.ThrowIfNull(pose);
-        if (!pose.HasPose) throw new InvalidOperationException("Material drawing requires a published pose.");
-        if (materialIndex is not { } index) return new SceneMaterialDrawState(Vector4.One, Vector3.Zero, Vector3.One);
+        if (!pose.HasPose)
+        {
+            throw new InvalidOperationException("Material drawing requires a published pose.");
+        }
+
+        if (materialIndex is not { } index)
+        {
+            return new SceneMaterialDrawState(Vector4.One, Vector3.Zero, Vector3.One);
+        }
+
         var material = pose.GetMaterial(index);
         var emission = material.EmissiveColor * material.EmissiveStrength;
         if (!Finite(new Vector3(material.BaseColor.X, material.BaseColor.Y, material.BaseColor.Z)) ||
             !float.IsFinite(material.BaseColor.W) || !Finite(material.SpecularColor) || !Finite(emission))
+        {
             throw new InvalidDataException("Animated material factors exceed the native finite shader domain.");
+        }
+
         return new SceneMaterialDrawState(material.BaseColor, emission, material.SpecularColor);
     }
 

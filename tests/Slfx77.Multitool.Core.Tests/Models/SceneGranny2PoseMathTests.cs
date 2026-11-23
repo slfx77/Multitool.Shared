@@ -25,7 +25,8 @@ public sealed class SceneGranny2PoseMathTests
     [InlineData(SceneGranny2Precision.Pc24,
         new[] { int.MinValue, 0, int.MinValue, -1082130432 }, new[] { int.MinValue, 0, int.MinValue, -1082130432 })]
     [InlineData(SceneGranny2Precision.Pc24,
-        new[] { 1036831949, 1045220557, 1050253722, 1053609165 }, new[] { 1044051130, 1052439738, 1057765260, 1060828346 })]
+        new[] { 1036831949, 1045220557, 1050253722, 1053609165 },
+        new[] { 1044051130, 1052439738, 1057765260, 1060828346 })]
     [InlineData(SceneGranny2Precision.Pc24,
         new[] { 0, 0, 0, 1064492264 }, new[] { 0, 0, 0, 1065353216 })]
     [InlineData(SceneGranny2Precision.Pc24,
@@ -45,7 +46,8 @@ public sealed class SceneGranny2PoseMathTests
     [InlineData(SceneGranny2Precision.Pc53,
         new[] { int.MinValue, 0, int.MinValue, -1082130432 }, new[] { int.MinValue, 0, int.MinValue, -1082130432 })]
     [InlineData(SceneGranny2Precision.Pc53,
-        new[] { 1036831949, 1045220557, 1050253722, 1053609165 }, new[] { 1044051130, 1052439738, 1057765260, 1060828346 })]
+        new[] { 1036831949, 1045220557, 1050253722, 1053609165 },
+        new[] { 1044051130, 1052439738, 1057765260, 1060828346 })]
     [InlineData(SceneGranny2Precision.Pc53,
         new[] { 0, 0, 0, 1064492264 }, new[] { 0, 0, 0, 1065353216 })]
     [InlineData(SceneGranny2Precision.Pc53,

@@ -50,21 +50,32 @@ public static class Program
                 case "review-check":
                     var issues = ReviewChecks.Check(ReportJson.Read<SourceInventory>(Required(options, "inventory")),
                         ReportJson.Read<ReviewLedger>(Required(options, "ledger")));
-                    foreach (var issue in issues) Console.WriteLine(issue);
+                    foreach (var issue in issues)
+                    {
+                        Console.WriteLine(issue);
+                    }
 
                     return issues.Count == 0 ? 0 : 1;
                 case "layering":
                     return await LayeringAsync(options);
                 case "dependencies":
                     if (args.Length < 2 || args[1] is not ("check" or "sync"))
+                    {
                         throw new ArgumentException("dependencies requires check or sync.");
+                    }
 
                     var policy = ReportJson.Read<DependencyPolicy>(Required(options, "manifest"));
                     var root = Required(options, "root");
-                    if (args[1] == "sync") DependencyChecks.Sync(root, policy);
+                    if (args[1] == "sync")
+                    {
+                        DependencyChecks.Sync(root, policy);
+                    }
 
                     var dependencyIssues = DependencyChecks.Check(root, policy);
-                    foreach (var issue in dependencyIssues) Console.WriteLine(issue);
+                    foreach (var issue in dependencyIssues)
+                    {
+                        Console.WriteLine(issue);
+                    }
 
                     return dependencyIssues.Count == 0 ? 0 : 1;
                 default:
@@ -96,7 +107,9 @@ public static class Program
             if (!document.RootElement.TryGetProperty("head", out var head)
                 || !document.RootElement.TryGetProperty("files", out var files) ||
                 files.ValueKind != JsonValueKind.Object)
+            {
                 throw new InvalidDataException("Snapshot baseline requires head and files properties.");
+            }
 
             ReportJson.Write(Path.Combine(output, "snapshot-provenance.json"), new
             {
@@ -113,7 +126,10 @@ public static class Program
         Console.WriteLine(
             $"Inventoried {inventory.Methods.Count} authored callables across {inventory.Projects.Count} project/framework evaluations; "
             + $"{inventory.AuditIssues.Count} audit findings. Complexity claims remain unreviewed until a reviewer supplies evidence.");
-        foreach (var diagnostic in inventory.Diagnostics) Console.WriteLine(diagnostic);
+        foreach (var diagnostic in inventory.Diagnostics)
+        {
+            Console.WriteLine(diagnostic);
+        }
 
         return inventory.Complete ? 0 : 2;
     }
@@ -125,14 +141,23 @@ public static class Program
             ? ReportJson.Read<SourceInventory>(inventoryPath)
             : await AnalyzeAsync(options);
         var report = LayeringChecks.Check(inventory, ReportJson.Read<LayeringPolicy>(Required(options, "layers")));
-        if (options.TryGetValue("out", out var output)) ReportJson.Write(output, report);
+        if (options.TryGetValue("out", out var output))
+        {
+            ReportJson.Write(output, report);
+        }
 
-        foreach (var issue in report.Issues) Console.WriteLine(issue);
+        foreach (var issue in report.Issues)
+        {
+            Console.WriteLine(issue);
+        }
+
         foreach (var violation in report.Violations)
+        {
             Console.WriteLine(
                 $"{violation.Rule}: {violation.FromFile} ({violation.FromLayer}) -> {violation.ToFile} "
                 + $"({violation.ToLayer}) via {violation.EdgeKind}/{violation.Resolution} x{violation.Occurrences}: "
                 + $"{violation.From} -> {violation.To}");
+        }
 
         Console.WriteLine(
             $"Layering judged {report.EdgeCensus.GetValueOrDefault("dependenciesJudged")} first-party dependencies "
@@ -140,7 +165,10 @@ public static class Program
             + $"{report.Violations.Count} violations, {report.Issues.Count} issues, "
             + $"{report.UnclassifiedFiles.Count} unclassified scoped files, "
             + $"{report.EdgeCensus.GetValueOrDefault("dependenciesPermittedByAnAllowance")} permitted by exception.");
-        foreach (var limitation in report.Limitations) Console.WriteLine("limit: " + limitation);
+        foreach (var limitation in report.Limitations)
+        {
+            Console.WriteLine("limit: " + limitation);
+        }
 
         if (!report.CompleteSourceInventory)
         {
@@ -166,10 +194,14 @@ public static class Program
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var index = 0; index < args.Length; index += 2)
+        {
             if (!args[index].StartsWith("--", StringComparison.Ordinal) || index + 1 >= args.Length
                                                                         || !result.TryAdd(args[index][2..],
                                                                             args[index + 1]))
+            {
                 throw new ArgumentException($"Expected a unique --name value option at: {args[index]}");
+            }
+        }
 
         return result;
     }

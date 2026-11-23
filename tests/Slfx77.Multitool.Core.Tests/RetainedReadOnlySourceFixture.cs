@@ -17,7 +17,11 @@ internal sealed class RetainedReadOnlySourceFixture : IDisposable
     internal RetainedReadOnlySourceFixture(bool fileBacked, int length = 32)
     {
         Bytes = Enumerable.Range(0, length).Select(static index => (byte)(index % 251)).ToArray();
-        if (!fileBacked) return;
+        if (!fileBacked)
+        {
+            return;
+        }
+
         _directory = Directory.CreateTempSubdirectory("multitool-retained-source-test-").FullName;
         _path = Path.Combine(_directory, "source.bin");
         _replacementPath = Path.Combine(_directory, "replacement.bin");
@@ -39,7 +43,11 @@ internal sealed class RetainedReadOnlySourceFixture : IDisposable
     /// <summary>Removes only this fixture's exact files and its empty private directory.</summary>
     public void Dispose()
     {
-        if (_directory is null) return;
+        if (_directory is null)
+        {
+            return;
+        }
+
         try
         {
             File.Delete(_path!);

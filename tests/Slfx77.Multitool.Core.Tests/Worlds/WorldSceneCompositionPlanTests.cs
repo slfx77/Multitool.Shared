@@ -143,7 +143,8 @@ public sealed class WorldSceneCompositionPlanTests
     {
         return
         [
-            Instance(10, "a"), Instance(11, "b", WorldElementStates.Disabled), Instance(12, "a", WorldElementStates.Helper),
+            Instance(10, "a"), Instance(11, "b", WorldElementStates.Disabled),
+            Instance(12, "a", WorldElementStates.Helper),
             Instance(13, "c", WorldElementStates.LodStandIn), Instance(14, "b", WorldElementStates.Unselectable),
             Instance(10, "c"), Instance(15, "a", WorldElementStates.Disabled | WorldElementStates.Unselectable)
         ];

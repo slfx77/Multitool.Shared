@@ -8,15 +8,16 @@ namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Suspends one preparation stack at charged work boundaries without replaying numerical operations.</summary>
 /// <remarks>
-/// One background worker retains the current phase, window, vertex and fixed scratch while an asynchronous
-/// driver grants its next slice. Ordinary slices admit 16,384 visits. An existing indivisible charge may
-/// request one exact larger grant, bounded by the original single-operation allowance; charges are never
-/// prepaid across several grants. The caller owns the complete-write deadline and cancellation token.
+///     One background worker retains the current phase, window, vertex and fixed scratch while an asynchronous
+///     driver grants its next slice. Ordinary slices admit 16,384 visits. An existing indivisible charge may
+///     request one exact larger grant, bounded by the original single-operation allowance; charges are never
+///     prepaid across several grants. The caller owns the complete-write deadline and cancellation token.
 /// </remarks>
 internal sealed class BlendNativePreparationBatches
 {
     /// <summary>Ordinary finite work admitted between automatic scheduling handoffs.</summary>
     internal const int DefaultSliceWork = SceneSourcePoseBounds.MaximumWorkItems / 64;
+
     private readonly Channel<TaskCompletionSource<int>> _requests =
         Channel.CreateBounded<TaskCompletionSource<int>>(new BoundedChannelOptions(1)
         {
@@ -24,14 +25,14 @@ internal sealed class BlendNativePreparationBatches
             SingleWriter = true,
             AllowSynchronousContinuations = false
         });
+
     private readonly int _sliceWork;
-    private int _remaining;
     private int _requested;
 
     private BlendNativePreparationBatches(int sliceWork, CancellationToken token)
     {
         _sliceWork = sliceWork;
-        _remaining = sliceWork;
+        RemainingWork = sliceWork;
         Token = token;
     }
 
@@ -39,7 +40,7 @@ internal sealed class BlendNativePreparationBatches
     internal CancellationToken Token { get; }
 
     /// <summary>Unspent work in the current finite grant; completed grants are never refunded.</summary>
-    internal int RemainingWork => _remaining;
+    internal int RemainingWork { get; private set; }
 
     /// <summary>Admits one atomic charge, suspending before work if a fresh finite grant is necessary.</summary>
     internal void Charge(int count)
@@ -50,7 +51,8 @@ internal sealed class BlendNativePreparationBatches
         {
             throw SceneBoundResourceFailure.Create("One native preparation operation exceeds its bounded work grant.");
         }
-        if (count > _remaining)
+
+        if (count > RemainingWork)
         {
             _requested = Math.Max(_sliceWork, count);
             var grant = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -58,11 +60,13 @@ internal sealed class BlendNativePreparationBatches
             {
                 throw new InvalidOperationException("Native preparation has more than one suspended continuation.");
             }
+
             // Waiting retains this exact CLR stack, including stack scratch. Cancellation unwinds it once.
-            _remaining = grant.Task.WaitAsync(Token).GetAwaiter().GetResult();
+            RemainingWork = grant.Task.WaitAsync(Token).GetAwaiter().GetResult();
             Token.ThrowIfCancellationRequested();
         }
-        _remaining -= count;
+
+        RemainingWork -= count;
     }
 
     /// <summary>Automatically grants bounded slices and awaits the sole worker's retirement on every exit.</summary>
@@ -110,15 +114,18 @@ internal sealed class BlendNativePreparationBatches
                 {
                     continue;
                 }
+
                 var grant = batches._requested;
                 if (beforeGrant is not null)
                 {
                     await beforeGrant(grant, batches.Token).ConfigureAwait(false);
                 }
+
                 if (batches.Token.IsCancellationRequested)
                 {
                     continue;
                 }
+
                 request.SetResult(grant);
             }
         }
@@ -158,6 +165,7 @@ internal sealed class BlendNativePreparationBatches
         {
             ExceptionDispatchInfo.Capture(terminalFailure).Throw();
         }
+
         return result;
     }
 
@@ -178,6 +186,7 @@ internal sealed class BlendNativePreparationBatches
             CopyFailureData(driverCanceled, combined);
             return combined;
         }
+
         if (driver is not null && worker is OperationCanceledException canceled &&
             canceled.CancellationToken == workerToken && workerToken.IsCancellationRequested && worker.Data.Count == 0)
         {
@@ -192,6 +201,7 @@ internal sealed class BlendNativePreparationBatches
             {
                 continue;
             }
+
             if (callerToken.IsCancellationRequested && failure is OperationCanceledException operationCanceled &&
                 operationCanceled.CancellationToken == workerToken)
             {
@@ -204,6 +214,7 @@ internal sealed class BlendNativePreparationBatches
                 failures.Add(failure);
             }
         }
+
         return failures.Count switch
         {
             0 => null,

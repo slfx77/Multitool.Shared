@@ -38,9 +38,15 @@ public sealed class BlendWriterRetirementTests
                 }
                 else
                 {
-                    await File.WriteAllBytesAsync(stage, "BLENDER-v500"u8.ToArray(), TestContext.Current.CancellationToken);
+                    await File.WriteAllBytesAsync(stage, "BLENDER-v500"u8.ToArray(),
+                        TestContext.Current.CancellationToken);
                 }
-                if (canceled) await cancellation.CancelAsync();
+
+                if (canceled)
+                {
+                    await cancellation.CancelAsync();
+                }
+
                 throw primary;
             }
         };
@@ -51,13 +57,19 @@ public sealed class BlendWriterRetirementTests
         await File.WriteAllTextAsync(output, "prior", TestContext.Current.CancellationToken);
         try
         {
-            var observed = await Record.ExceptionAsync(() => writer.WriteAsync(new ModelWriteRequest(plan, output), cancellation.Token));
+            var observed = await Record.ExceptionAsync(() =>
+                writer.WriteAsync(new ModelWriteRequest(plan, output), cancellation.Token));
             Assert.Same(primary, observed);
-            if (canceled) Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(observed).CancellationToken);
+            if (canceled)
+            {
+                Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(observed).CancellationToken);
+            }
+
             Assert.Equal("prior", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
             Assert.True(File.Exists(probe.PackagePath));
             Assert.True(File.Exists(probe.StagedPath) || Directory.Exists(probe.StagedPath));
-            var owner = Assert.IsAssignableFrom<IAsyncDisposable>(primary.Data[StreamingMediaProcess.RetirementDataKey]);
+            var owner = Assert.IsAssignableFrom<IAsyncDisposable>(
+                primary.Data[StreamingMediaProcess.RetirementDataKey]);
             Assert.NotSame(probe, owner);
             var retryFailure = await Record.ExceptionAsync(async () => await owner.DisposeAsync());
             Assert.Same(probe.Failure, retryFailure);
@@ -74,7 +86,8 @@ public sealed class BlendWriterRetirementTests
         }
         finally
         {
-            if (primary.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable owner && !ReferenceEquals(owner, probe))
+            if (primary.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable owner &&
+                !ReferenceEquals(owner, probe))
             {
                 try
                 {

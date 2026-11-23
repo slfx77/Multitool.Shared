@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -15,21 +16,34 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks certified static rigid palette lowering and explicit unsupported export boundaries.</summary>
 public sealed class ModelGlbRigidSkinTests : IDisposable
 {
-    private static readonly string[] EmptyClipTrackCounts = ["matrixTrackCount", "transformTrackCount", "eulerRotationTrackCount",
-        "morphTrackCount", "morphTargetTrackCount", "propertyTrackCount"];
+    private static readonly string[] EmptyClipTrackCounts =
+    [
+        "matrixTrackCount", "transformTrackCount", "eulerRotationTrackCount",
+        "morphTrackCount", "morphTargetTrackCount", "propertyTrackCount"
+    ];
 
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "mt-rigid-palette-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory =
+        Path.Combine(Path.GetTempPath(), "mt-rigid-palette-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>Removes only this test instance's explicitly owned temporary output directory.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must first establish the test's exact ownership boundary.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Recursive cleanup must first establish the test's exact ownership boundary.")]
     public void Dispose()
     {
         var path = Path.GetFullPath(_directory);
-        var temporary = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var temporary =
+            Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
+            Path.DirectorySeparatorChar;
         if (!path.StartsWith(temporary, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(path).StartsWith("mt-rigid-palette-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The rigid palette test cannot remove an unowned directory.");
-        if (Directory.Exists(path)) Directory.Delete(path, true);
+        }
+
+        if (Directory.Exists(path))
+        {
+            Directory.Delete(path, true);
+        }
     }
 
     /// <summary>Reopened GLB retains original palettes and metadata-only clips while matching source-pose geometry.</summary>
@@ -43,9 +57,11 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
     public async Task StaticRigidPaletteHasCertifiedOutputAndExactSourceMetadata(bool jointLocal, bool metadataClip)
     {
         var token = TestContext.Current.CancellationToken;
-        var clip = metadataClip ? new SceneAnimation("retained", [], extrasJson: "{\"sourceClip\":\"empty-rigid\"}",
-            durationSeconds: 1.25f, clock: new SceneAnimationClock(2, BitConverter.Int32BitsToSingle(int.MinValue),
-                0, 2.5f, SceneAnimationCycle.Clamp)) : null;
+        var clip = metadataClip
+            ? new SceneAnimation("retained", [], "{\"sourceClip\":\"empty-rigid\"}",
+                durationSeconds: 1.25f, clock: new SceneAnimationClock(2, BitConverter.Int32BitsToSingle(int.MinValue),
+                    0, 2.5f, SceneAnimationCycle.Clamp))
+            : null;
         var source = Document(true, jointLocal, clip);
         var snapshot = Snapshot(source, token);
         var original = source.Nodes[1];
@@ -80,18 +96,25 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         Assert.Equal(vertices.Count, normals.Count);
         for (var vertex = 0; vertex < local.Count; vertex++)
         {
-            Assert.InRange(Vector3.Distance(positions[vertex], Vector3.Transform(local[vertex], graph.LogicalNodes[1].WorldMatrix)), 0, .0005f);
+            Assert.InRange(
+                Vector3.Distance(positions[vertex],
+                    Vector3.Transform(local[vertex], graph.LogicalNodes[1].WorldMatrix)), 0, .0005f);
             var expectedNormal = TransformNormal(vertices[vertex].Normal, pose.WorldMatrices.Span[1]);
             var actualNormal = TransformNormal(normals[vertex], graph.LogicalNodes[1].WorldMatrix);
             Assert.True(AngleDegrees(vertices[vertex].Normal, expectedNormal) > 5);
             Assert.InRange(AngleDegrees(expectedNormal, actualNormal), 0, .1);
         }
-        var positionRow = Assert.Single(written.Fidelity.Rows, static row => row.FeatureId == "transform/granny2-static-position");
+
+        var positionRow = Assert.Single(written.Fidelity.Rows,
+            static row => row.FeatureId == "transform/granny2-static-position");
         Assert.InRange(positionRow.Bounds!.ObservedError!.Value, 0, .0005);
-        var normalRow = Assert.Single(written.Fidelity.Rows, static row => row.FeatureId == "transform/granny2-static-normal");
+        var normalRow = Assert.Single(written.Fidelity.Rows,
+            static row => row.FeatureId == "transform/granny2-static-normal");
         Assert.InRange(normalRow.Bounds!.ObservedError!.Value, 0, .1);
         Assert.DoesNotContain(written.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Animation &&
-            row.FeatureId.StartsWith("transform/granny2-animated-", StringComparison.Ordinal));
+                                                                   row.FeatureId.StartsWith(
+                                                                       "transform/granny2-animated-",
+                                                                       StringComparison.Ordinal));
 
         var metadata = graph.Extras[ModelGltfGranny2StaticMetadata.ExtrasName]!;
         Assert.Equal(metadataClip ? 3 : 2, metadata["version"]!.GetValue<int>());
@@ -111,6 +134,7 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
             {
                 AssertPalette(bytes, palettes[index]!, source.Skins[index], index);
             }
+
             Assert.Null(metadata["rigidPalettes"]);
             AssertEmptyClip(bytes, metadata, clip!);
             Assert.Same(clip, Assert.Single(source.Animations));
@@ -119,6 +143,7 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         {
             AssertPalette(bytes, Assert.Single(metadata["rigidPalettes"]!.AsArray())!, source.Skins[1], 1);
         }
+
         Assert.Same(original, source.Nodes[1]);
         Assert.Equal(new SceneRigidSkinBinding(1, 0), original.RigidSkinBinding);
         AssertDirectGraphRefused(source, token);
@@ -144,8 +169,9 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
         Assert.False(plan.IsSupported);
         Assert.Contains(animated
-            ? "Granny 2 geometry conversion requires separate Euler, basis and morph evidence; complete clips cannot be dropped."
-            : "Static rigid palette lowering currently requires the selected joint's qualified Granny 2 frame.", plan.Limitations);
+                ? "Granny 2 geometry conversion requires separate Euler, basis and morph evidence; complete clips cannot be dropped."
+                : "Static rigid palette lowering currently requires the selected joint's qualified Granny 2 frame.",
+            plan.Limitations);
         Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
         var path = Path.Combine(_directory, "refused.glb");
         await Assert.ThrowsAsync<NotSupportedException>(() =>
@@ -158,7 +184,8 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         Directory.CreateDirectory(_directory);
         byte[] existing = [0x72, 0x69, 0x67, 0x69, 0x64];
         await File.WriteAllBytesAsync(path, existing, token);
-        await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new ModelWriteRequest(plan, path), token));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, path), token));
         Assert.Equal(existing, await File.ReadAllBytesAsync(path, token));
         Assert.Equal(path, Assert.Single(Directory.GetFileSystemEntries(_directory)));
         Assert.Equal(snapshot, Snapshot(source, token));
@@ -176,8 +203,10 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         var joints = retained["jointByteOffset"]!.GetValue<int>();
         for (var index = 0; index < source.JointNodeIndices.Count; index++)
         {
-            Assert.Equal(source.JointNodeIndices[index], BinaryPrimitives.ReadInt32LittleEndian(bytes[(joints + index * sizeof(int))..]));
+            Assert.Equal(source.JointNodeIndices[index],
+                BinaryPrimitives.ReadInt32LittleEndian(bytes[(joints + index * sizeof(int))..]));
         }
+
         var inverses = retained["inverseBindByteOffset"]!.GetValue<int>();
         for (var index = 0; index < source.InverseBindMatrices.Count; index++)
         {
@@ -205,13 +234,17 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         {
             Assert.Equal(0, retained[key]!.GetValue<int>());
         }
+
         Assert.Empty(retained["tracks"]!.AsArray());
         Assert.Empty(retained["events"]!.AsArray());
         var clock = retained["clock"]!;
         var originalClock = Assert.IsType<SceneAnimationClock>(source.Clock);
         Assert.Equal(originalClock.Cycle.ToString(), clock["cycle"]!.GetValue<string>());
         var offset = clock["valuesByteOffset"]!.GetValue<int>();
-        ReadOnlySpan<float> values = [originalClock.Frequency, originalClock.PhaseSeconds, originalClock.StartSeconds, originalClock.StopSeconds];
+        ReadOnlySpan<float> values =
+        [
+            originalClock.Frequency, originalClock.PhaseSeconds, originalClock.StartSeconds, originalClock.StopSeconds
+        ];
         for (var index = 0; index < values.Length; index++)
         {
             AssertFloatBits(bytes, offset + index * sizeof(float), values[index]);
@@ -219,8 +252,10 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
     }
 
     /// <summary>Compares stored scalar bits without normalizing negative zero or reusing writer metadata encoders.</summary>
-    private static void AssertFloatBits(ReadOnlySpan<byte> bytes, int offset, float expected) =>
+    private static void AssertFloatBits(ReadOnlySpan<byte> bytes, int offset, float expected)
+    {
         Assert.Equal(BitConverter.SingleToInt32Bits(expected), BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]));
+    }
 
     /// <summary>Computes ordinary rigid normals from the original published world or independently decoded output world.</summary>
     private static Vector3 TransformNormal(Vector3 value, Matrix4x4 world)
@@ -242,7 +277,11 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
     /// <summary>Direct graph entry points remain refused even when the certified writer can lower static geometry.</summary>
     private static void AssertDirectGraphRefused(ModelDocument source, CancellationToken token)
     {
-        foreach (var intent in new[] { GltfExportIntent.Viewer, GltfExportIntent.Interchange, GltfExportIntent.InterchangeWithMatrixSidecar })
+        foreach (var intent in new[]
+                 {
+                     GltfExportIntent.Viewer, GltfExportIntent.Interchange,
+                     GltfExportIntent.InterchangeWithMatrixSidecar
+                 })
         {
             Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, intent, token));
         }
@@ -265,12 +304,14 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         var source = Document(true, false, clip);
         var parent = new SceneNode("Euler parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [0]);
         return new ModelDocument(source.SourceFormat, source.Name, [new SceneDefinition("scene", [2])],
-            [source.Nodes[0], source.Nodes[1], parent], source.Meshes, skins: source.Skins, animations: source.Animations,
+            [source.Nodes[0], source.Nodes[1], parent], source.Meshes, skins: source.Skins,
+            animations: source.Animations,
             units: source.Units, sourceBasis: source.SourceBasis);
     }
 
     /// <summary>Creates a rigid-only referenced palette after an unused palette, with exact ordinary normal semantics.</summary>
-    /// <param name="rawJoint">Selects raw or ordinary joint arithmetic.</param><param name="jointLocal">Retains empty inverse storage.</param>
+    /// <param name="rawJoint">Selects raw or ordinary joint arithmetic.</param>
+    /// <param name="jointLocal">Retains empty inverse storage.</param>
     /// <param name="animation">Optional original clip, including a valid metadata-only clip with no driven channels.</param>
     /// <returns>A valid original hierarchy with no vertex skin influences.</returns>
     private static ModelDocument Document(bool rawJoint, bool jointLocal, SceneAnimation? animation)
@@ -283,11 +324,17 @@ public sealed class ModelGlbRigidSkinTests : IDisposable
         var skin = new SceneSkin("rigid palette", [0], jointLocal ? [] : [inverse], 0)
             { BindMode = jointLocal ? SceneSkinBindMode.JointLocalIdentity : SceneSkinBindMode.InverseBind };
         var triangle = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.Normalize(new Vector3(1, 2, 3)), Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitX, Vector3.Normalize(new Vector3(3, 1, 2)), Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitY, Vector3.Normalize(new Vector3(2, 3, 1)), Vector4.One, Vector2.UnitY)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.Zero, Vector3.Normalize(new Vector3(1, 2, 3)), Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.Normalize(new Vector3(3, 1, 2)), Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.Normalize(new Vector3(2, 3, 1)), Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2]);
         return new ModelDocument("fixture", "rigid source", [new SceneDefinition("scene", [0])],
-            [joint, new SceneNode("rigid", Matrix4x4.Identity, meshIndex: 0) { RigidSkinBinding = new SceneRigidSkinBinding(1, 0) }],
+            [
+                joint,
+                new SceneNode("rigid", Matrix4x4.Identity, meshIndex: 0)
+                    { RigidSkinBinding = new SceneRigidSkinBinding(1, 0) }
+            ],
             [new SceneMesh("mesh", [triangle])], skins: [new SceneSkin("unused", [0], [Matrix4x4.Identity], 0), skin],
             animations: animation is null ? [] : [animation],
             units: new SceneUnits(1, SceneValueProvenance.Authored),

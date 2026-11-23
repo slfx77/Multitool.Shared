@@ -26,13 +26,14 @@ public static class SceneGrannyComponentConversion
     public const long MaximumWorkingBytes = SceneMatrixComponentConversion.MaximumWorkingBytes;
 
     /// <summary>The maximum component-storage error relative to max(1, the source component/control envelope).</summary>
-    public const double MaximumNormalizedComponentError = SceneMatrixComponentConversion.MaximumNormalizedComponentError;
+    public const double MaximumNormalizedComponentError =
+        SceneMatrixComponentConversion.MaximumNormalizedComponentError;
 
     /// <summary>Lowers the closed playback interval from zero to the requested end without changing source controls.</summary>
     /// <param name="curve">The immutable numeric source; four-component values remain raw numeric components.</param>
     /// <param name="durationSeconds">The finite nonnegative playback end, independent of the source curve duration.</param>
     /// <param name="cancellationToken">Cancels admission, carrier construction, certification and output compaction.</param>
-    /// <returns>The same compact numeric keys, segment policies and storage certificate as <see cref="LowerWindow"/>.</returns>
+    /// <returns>The same compact numeric keys, segment policies and storage certificate as <see cref="LowerWindow" />.</returns>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The duration is nonfinite or negative.</exception>
     /// <exception cref="NotSupportedException">A key, storage, finite-output or polynomial-certification limit is exceeded.</exception>
@@ -45,7 +46,10 @@ public static class SceneGrannyComponentConversion
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
         if (!float.IsFinite(durationSeconds) || durationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(durationSeconds));
+        }
+
         return LowerWindow(curve, 0, durationSeconds, cancellationToken);
     }
 
@@ -70,13 +74,21 @@ public static class SceneGrannyComponentConversion
     public static (int ComponentCount, float[] Times, float[] Values, SceneInterpolation Interpolation,
         SceneInterpolation[]? SegmentInterpolations, double MaximumNormalizedComponentError,
         double MaximumAbsoluteComponentError, double Magnitude, double MaximumBoundaryShiftSeconds) LowerWindow(
-            SceneGrannyCurve curve, float startSeconds, float stopSeconds, CancellationToken cancellationToken = default)
+            SceneGrannyCurve curve, float startSeconds, float stopSeconds,
+            CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
-        if (!float.IsFinite(startSeconds)) throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        if (!float.IsFinite(startSeconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        }
+
         if (!float.IsFinite(stopSeconds) || stopSeconds < startSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(stopSeconds));
+        }
+
         ReserveWorkingSet(curve.ControlPointCount);
         var policy = curve.Degree switch
         {
@@ -85,7 +97,8 @@ public static class SceneGrannyComponentConversion
             _ => SceneMatrixInterpolation.QuadraticGranny2
         };
         var timeline = CarrierTimeline(curve, startSeconds, stopSeconds, cancellationToken);
-        var carrier = new SceneMatrixTrack(0, timeline.Times, CarrierKeys(curve, timeline.KeyCount, cancellationToken), policy,
+        var carrier = new SceneMatrixTrack(0, timeline.Times, CarrierKeys(curve, timeline.KeyCount, cancellationToken),
+            policy,
             curve.CurveDurationSeconds);
         var lowered = SceneMatrixComponentConversion.LowerWindow(carrier, startSeconds, stopSeconds, cancellationToken);
         var tuples = lowered.Interpolation == SceneInterpolation.CubicSpline ? 3 : 1;
@@ -99,7 +112,8 @@ public static class SceneGrannyComponentConversion
                 for (var component = 0; component < width; component++)
                 {
                     var lane = component < 3 ? component : 4;
-                    values[(key * tuples + tuple) * width + component] = lowered.Values[(key * tuples + tuple) * 16 + lane];
+                    values[(key * tuples + tuple) * width + component] =
+                        lowered.Values[(key * tuples + tuple) * 16 + lane];
                 }
             }
         }
@@ -127,7 +141,10 @@ public static class SceneGrannyComponentConversion
         SceneGrannyCurve curve, float start, float stop, CancellationToken token)
     {
         if (curve.KnotSelection != SceneGrannyKnotSelection.FirstAtOrAfter || curve.ControlPointCount == 1)
+        {
             return (curve.Times, curve.ControlPointCount, 0);
+        }
+
         token.ThrowIfCancellationRequested();
         var times = new float[curve.ControlPointCount];
         var count = times.Length;
@@ -147,7 +164,9 @@ public static class SceneGrannyComponentConversion
             var successor = MathF.BitIncrement(source);
             times[key] = successor;
             if (key < times.Length - 1 && source >= start && source < stop)
+            {
                 maximumShift = Math.Max(maximumShift, Math.BitIncrement((double)successor - source));
+            }
         }
 
         return (new ArraySegment<float>(times, 0, count), count, maximumShift);
@@ -159,7 +178,10 @@ public static class SceneGrannyComponentConversion
     private static void ReserveWorkingSet(int sourceKeys)
     {
         if (sourceKeys > MaximumKeys)
+        {
             throw new NotSupportedException("Granny component conversion exceeds 65,536 source keys.");
+        }
+
         // Retain the matrix lowerer's full reservation, then charge two carrier/time copies and the largest compact
         // four-component tangent output separately. Reserving MaximumKeys avoids an output-sized planning allocation.
         var matrixReservation = checked(68L * sourceKeys + 512L * MaximumKeys);
@@ -167,7 +189,9 @@ public static class SceneGrannyComponentConversion
         var compactReservation = checked(3L * 4 * sizeof(float) * MaximumKeys);
         var peakBytes = checked(matrixReservation + carrierReservation + compactReservation + 4096);
         if (peakBytes > MaximumWorkingBytes)
+        {
             throw new NotSupportedException("Granny component conversion exceeds its 128 MiB working allowance.");
+        }
     }
 
     /// <summary>Places raw scalar tuples into independent matrix lanes while keeping the affine column fixed.</summary>

@@ -17,7 +17,11 @@ public sealed class SceneTextureCoordinates
         var copy = values.TryGetNonEnumeratedCount(out var count) ? new List<Vector2>(count) : [];
         foreach (var value in values)
         {
-            if ((copy.Count & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((copy.Count & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             copy.Add(value);
         }
 

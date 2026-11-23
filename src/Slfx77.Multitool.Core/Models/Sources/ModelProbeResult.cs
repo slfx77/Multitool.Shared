@@ -13,14 +13,23 @@ public sealed class ModelProbeResult
         ModelProbeEvidence? evidence = null, string? reason = null)
     {
         if (!Enum.IsDefined(kind) || !Enum.IsDefined(confidence))
+        {
             throw new ArgumentException("The probe kind and confidence must be defined values.", nameof(kind));
+        }
+
         if (kind == ModelProbeKind.NotAModel
                 ? confidence != ModelProbeConfidence.None || evidence is not null
                 : confidence == ModelProbeConfidence.None || evidence is null)
+        {
             throw new ArgumentException("Recognized content requires confidence and nonempty content evidence.",
                 nameof(evidence));
+        }
+
         if (reason is not null || kind == ModelProbeKind.Unsupported)
+        {
             ModelSourceGuard.Text(reason, nameof(reason), 4096);
+        }
+
         Kind = kind;
         Confidence = confidence;
         Evidence = evidence;

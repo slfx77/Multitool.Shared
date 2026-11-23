@@ -36,6 +36,9 @@ public static class CheckBoxState
     /// <param name="args">The nullable state published by the application's selection owner.</param>
     private static void OnValueChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is CheckBox checkBox) checkBox.IsChecked = (bool?)args.NewValue;
+        if (target is CheckBox checkBox)
+        {
+            checkBox.IsChecked = (bool?)args.NewValue;
+        }
     }
 }

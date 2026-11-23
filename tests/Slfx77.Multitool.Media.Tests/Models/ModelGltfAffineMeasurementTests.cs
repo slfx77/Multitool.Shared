@@ -50,7 +50,11 @@ public sealed class ModelGltfAffineMeasurementTests
             new("placement", Matrix4x4.CreateScale(100), meshIndex: 0, skinIndex: bound ? 0 : null),
             new("skeleton", Matrix4x4.Identity, [2, 3, 4, 5, 6])
         };
-        for (var index = 0; index < 5; index++) nodes.Add(new SceneNode("joint", Matrix4x4.Identity));
+        for (var index = 0; index < 5; index++)
+        {
+            nodes.Add(new SceneNode("joint", Matrix4x4.Identity));
+        }
+
         var before = Document(nodes, [0, 1], mesh, [skin]);
         nodes[1] = new SceneNode("skeleton", Matrix4x4.Identity, [2, 3, 4, 5, 7]);
         nodes.Add(new SceneNode("fifth-joint helper", Matrix4x4.CreateScale(3, 1, 1), [6]));

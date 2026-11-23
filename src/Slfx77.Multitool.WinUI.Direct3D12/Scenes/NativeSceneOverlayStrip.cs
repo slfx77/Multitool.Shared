@@ -119,19 +119,6 @@ internal sealed class NativeSceneOverlayStrip : Panel
         Localize(null);
     }
 
-    /// <summary>How the last measure laid out the text.</summary>
-    private enum StripLayout
-    {
-        /// <summary>The text fits on one line at its natural width; no chevron.</summary>
-        Fitting,
-
-        /// <summary>The text overflows and is cut to one line beside the chevron.</summary>
-        Trimmed,
-
-        /// <summary>The text overflows and wraps over every line it may take beside the chevron.</summary>
-        Expanded
-    }
-
     /// <summary>Gets the chevron that expands and collapses the strip; collapsed while the text fits.</summary>
     internal Button Chevron { get; }
 
@@ -576,5 +563,18 @@ internal sealed class NativeSceneOverlayStrip : Panel
     private void OnChevronClick(object sender, RoutedEventArgs args)
     {
         IsExpanded = !IsExpanded;
+    }
+
+    /// <summary>How the last measure laid out the text.</summary>
+    private enum StripLayout
+    {
+        /// <summary>The text fits on one line at its natural width; no chevron.</summary>
+        Fitting,
+
+        /// <summary>The text overflows and is cut to one line beside the chevron.</summary>
+        Trimmed,
+
+        /// <summary>The text overflows and wraps over every line it may take beside the chevron.</summary>
+        Expanded
     }
 }

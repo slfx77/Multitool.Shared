@@ -67,7 +67,7 @@ public sealed class WindowProgressControllerTests
         host.Drain();
         AssertSnapshot(host, "Convert", 0);
         var frames = scope;
-        ((IProgress<double>)frames).Report(0.2502);
+        frames.Report(0.2502);
         host.Drain();
         AssertSnapshot(host, "Convert", 0.25);
         var count = host.Published.Count;
@@ -100,7 +100,7 @@ public sealed class WindowProgressControllerTests
     {
         var host = new WindowProgressTestHost();
         using var controller = host.Controller;
-        using var scope = controller.Begin("Extract", indeterminate: true);
+        using var scope = controller.Begin("Extract", true);
         scope.Report(1, 4);
         host.Drain();
         Assert.Equal("Extract", AssertSnapshot(host, "Extract", 0.25, true).FormatCaption());
@@ -180,7 +180,7 @@ public sealed class WindowProgressControllerTests
         var retirementCount = host.Published.Count;
         using var retired = controller.Begin("Too late");
         retired.Report(1, 1);
-        ((IProgress<double>)retired).Report(0.5);
+        retired.Report(0.5);
         retired.SetLabel("Retired progress");
         retired.SetIndeterminate(true);
         retired.Dispose();
@@ -204,6 +204,7 @@ public sealed class WindowProgressControllerTests
             {
                 return;
             }
+
             Assert.True(isCurrent());
             controller.Dispose();
             Assert.False(isCurrent());
@@ -266,7 +267,7 @@ public sealed class WindowProgressControllerTests
         var retirementCount = host.Published.Count;
         using var retired = controller.Begin("Too late");
         retired.Report(1, 1);
-        ((IProgress<double>)retired).Report(0.5);
+        retired.Report(0.5);
         retired.SetLabel("Retired progress");
         retired.SetIndeterminate(true);
         retired.Dispose();

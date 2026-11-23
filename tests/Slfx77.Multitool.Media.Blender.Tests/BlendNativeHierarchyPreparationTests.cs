@@ -60,7 +60,8 @@ public sealed class BlendNativeHierarchyPreparationTests
         Assert.Equal(0, visited[3].Window.SourcePose.StartSeconds);
         Assert.Equal(0, visited[3].Window.SourcePose.StopSeconds);
         Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(result.MaximumAbsoluteComponentErrors).Clear());
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(result.MaximumAbsoluteComponentErrors).Clear());
     }
 
     /// <summary>Refinement retains the entire closed playback interval and reports only accepted-window error maxima.</summary>
@@ -82,8 +83,13 @@ public sealed class BlendNativeHierarchyPreparationTests
                 Include(maxima, window);
                 return true;
             }
+
             attempts.Add((first, last));
-            if ((double)last - first > .25) return false;
+            if ((double)last - first > .25)
+            {
+                return false;
+            }
+
             accepted.Add((first, last));
             Include(maxima, window);
             return true;
@@ -99,8 +105,12 @@ public sealed class BlendNativeHierarchyPreparationTests
         {
             Assert.True(ordered[index].Last > ordered[index].First);
             Assert.InRange((double)ordered[index].Last - ordered[index].First, 0, .25);
-            if (index != 0) Assert.Equal(ordered[index - 1].Last, ordered[index].First);
+            if (index != 0)
+            {
+                Assert.Equal(ordered[index - 1].Last, ordered[index].First);
+            }
         }
+
         Assert.Equal(2, result.PhaseCount);
         Assert.Equal(accepted.Count + 1, result.AcceptedWindowCount);
         Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);
@@ -120,7 +130,11 @@ public sealed class BlendNativeHierarchyPreparationTests
 
         Assert.Throws<NotSupportedException>(() => published = owner.Analyze((index, first, last, window) =>
         {
-            if (index is null) return true;
+            if (index is null)
+            {
+                return true;
+            }
+
             clipCalls++;
             Assert.Equal(0, index);
             Assert.Equal(0, first);
@@ -163,7 +177,11 @@ public sealed class BlendNativeHierarchyPreparationTests
         Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() => published = owner.Analyze(
             (index, _, _, _) =>
             {
-                if (index is not null) canceled.Cancel();
+                if (index is not null)
+                {
+                    canceled.Cancel();
+                }
+
                 return true;
             }, canceled.Token)).CancellationToken);
         Assert.Null(published);
@@ -176,15 +194,20 @@ public sealed class BlendNativeHierarchyPreparationTests
         Assert.True(owner.WorkItems > canceledWork);
     }
 
-    /// <summary>A finite source whose singleton native matrix construction overflows refuses without retrying an indivisible rest window.</summary>
+    /// <summary>
+    ///     A finite source whose singleton native matrix construction overflows refuses without retrying an indivisible
+    ///     rest window.
+    /// </summary>
     [Fact]
     public void SingletonArithmeticFailureDoesNotRetryOrPublishAWindow()
     {
         var token = TestContext.Current.CancellationToken;
         var rotation = new Quaternion(0, 0, MathF.Sqrt(.5f), MathF.Sqrt(.5f));
         var source = new ModelDocument("fixture", "native arithmetic refusal", [new SceneDefinition("scene", [0])],
-            [new SceneNode("direct root", Matrix4x4.Identity, [1]),
-                new SceneNode("finite source", new SceneTrs(Vector3.Zero, rotation, new Vector3(float.MaxValue, 1, 1)))], []);
+        [
+            new SceneNode("direct root", Matrix4x4.Identity, [1]),
+            new SceneNode("finite source", new SceneTrs(Vector3.Zero, rotation, new Vector3(float.MaxValue, 1, 1)))
+        ], []);
         var (owner, _, _) = Prepare(source);
         var initialWork = owner.WorkItems;
         var callbacks = 0;
@@ -221,7 +244,10 @@ public sealed class BlendNativeHierarchyPreparationTests
         Assert.Equal(MaximumWork, owner.WorkItems);
     }
 
-    /// <summary>A tagged query-budget refusal propagates immediately instead of becoming another arithmetic subdivision attempt.</summary>
+    /// <summary>
+    ///     A tagged query-budget refusal propagates immediately instead of becoming another arithmetic subdivision
+    ///     attempt.
+    /// </summary>
     [Fact]
     public void ResourceFailureDuringRefinedQueryIsNotRetried()
     {
@@ -233,7 +259,11 @@ public sealed class BlendNativeHierarchyPreparationTests
 
         var failure = Assert.Throws<NotSupportedException>(() => published = owner.Analyze((index, first, last, _) =>
         {
-            if (index is null) return true;
+            if (index is null)
+            {
+                return true;
+            }
+
             clipCalls++;
             Assert.Equal(0, first);
             Assert.Equal(1, last);
@@ -256,7 +286,8 @@ public sealed class BlendNativeHierarchyPreparationTests
     {
         var token = TestContext.Current.CancellationToken;
         var general = new SceneAnimation("same", [], matrixTracks:
-            [new SceneMatrixTrack(0, UnitTimes, GenericMatrices, SceneMatrixInterpolation.LinearClamped)], durationSeconds: 1);
+            [new SceneMatrixTrack(0, UnitTimes, GenericMatrices, SceneMatrixInterpolation.LinearClamped)],
+            durationSeconds: 1);
         var (owner, _, _) = Prepare(Document([general]));
         var callbacks = 0;
         BlendNativeHierarchyResult? published = null;
@@ -283,7 +314,8 @@ public sealed class BlendNativeHierarchyPreparationTests
         var foreignLayout = BlendNativeHierarchyLayout.Create(Document(), RootNode, token);
         var preparation = new BlendGrannySrtPreparation();
 
-        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyPreparation.Create(evaluator, foreignLayout, preparation, 1, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendNativeHierarchyPreparation.Create(evaluator, foreignLayout, preparation, 1, token));
         var canceled = new CancellationToken(true);
         Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
             BlendNativeHierarchyPreparation.Create(evaluator, layout, preparation, 1, canceled)).CancellationToken);
@@ -293,37 +325,57 @@ public sealed class BlendNativeHierarchyPreparationTests
     /// <param name="source">The original immutable source document.</param>
     /// <param name="optionScale">The unchanged output scale retained by the coordinator.</param>
     /// <returns>The coordinator with its independent source evaluator and exact layout owner.</returns>
-    private static (BlendNativeHierarchyPreparation Owner, ScenePoseEvaluator Evaluator, BlendNativeHierarchyLayout Layout)
+    private static (BlendNativeHierarchyPreparation Owner, ScenePoseEvaluator Evaluator, BlendNativeHierarchyLayout
+        Layout)
         Prepare(ModelDocument source, double optionScale = 1)
     {
         var token = TestContext.Current.CancellationToken;
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var layout = BlendNativeHierarchyLayout.Create(source, RootNode, token);
-        var owner = BlendNativeHierarchyPreparation.Create(evaluator, layout, new BlendGrannySrtPreparation(), optionScale, token);
+        var owner = BlendNativeHierarchyPreparation.Create(evaluator, layout, new BlendGrannySrtPreparation(),
+            optionScale, token);
         return (owner, evaluator, layout);
     }
 
     /// <summary>Builds a small original hierarchy with a direct matrix root and an ordinary child with observable rest values.</summary>
     /// <param name="clips">Optional explicit clips; otherwise supplies moving, absent and zero-duration original clips.</param>
     /// <returns>A document with duplicate labels and stable original node and animation indices.</returns>
-    private static ModelDocument Document(IEnumerable<SceneAnimation>? clips = null) =>
-        new("fixture", "coordinator source", [new SceneDefinition("scene", [0])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(10, 20, 30), [1]),
-                new SceneNode("same", new SceneTrs(new Vector3(3, 5, 7), Quaternion.Identity, Vector3.One))], [],
-            animations: clips ?? [LinearClip(),
-                new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]), ConstantClip(0)]);
+    private static ModelDocument Document(IEnumerable<SceneAnimation>? clips = null)
+    {
+        return new ModelDocument("fixture", "coordinator source", [new SceneDefinition("scene", [0])],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(10, 20, 30), [1]),
+                new SceneNode("same", new SceneTrs(new Vector3(3, 5, 7), Quaternion.Identity, Vector3.One))
+            ], [],
+            animations: clips ??
+            [
+                LinearClip(),
+                new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]),
+                ConstantClip(0)
+            ]);
+    }
 
     /// <summary>Creates a moving ordinary channel whose source and native windows remain finite under refinement.</summary>
     /// <returns>The exact one-second original clip.</returns>
-    private static SceneAnimation LinearClip() => new("same", [], transformTracks:
-        [new SceneTransformTrack(1, SceneTransformProperty.Translation, UnitTimes, LinearTranslations)], durationSeconds: 1);
+    private static SceneAnimation LinearClip()
+    {
+        return new SceneAnimation("same", [], transformTracks:
+            [new SceneTransformTrack(1, SceneTransformProperty.Translation, UnitTimes, LinearTranslations)],
+            durationSeconds: 1);
+    }
 
     /// <summary>Creates a held ordinary channel with an explicitly retained zero or finite playback duration.</summary>
     /// <param name="duration">The complete original playback endpoint.</param>
     /// <returns>The exact constant clip.</returns>
-    private static SceneAnimation ConstantClip(float duration) => new("same", [], transformTracks:
-        [new SceneTransformTrack(1, SceneTransformProperty.Translation, [], [], state: SceneAnimationChannelState.Constant,
-            staticValue: ConstantTranslation)], durationSeconds: duration);
+    private static SceneAnimation ConstantClip(float duration)
+    {
+        return new SceneAnimation("same", [], transformTracks:
+        [
+            new SceneTransformTrack(1, SceneTransformProperty.Translation, [], [],
+                state: SceneAnimationChannelState.Constant,
+                staticValue: ConstantTranslation)
+        ], durationSeconds: duration);
+    }
 
     /// <summary>Accumulates only the accepted callback windows' public hierarchy errors in original node order.</summary>
     /// <param name="maxima">The caller's independent per-node aggregate.</param>
@@ -332,7 +384,9 @@ public sealed class BlendNativeHierarchyPreparationTests
     {
         Assert.Equal(maxima.Length, window.Hierarchy.Count);
         for (var node = 0; node < maxima.Length; node++)
+        {
             maxima[node] = Math.Max(maxima[node], window.Hierarchy[node].MaximumAbsoluteComponentError);
+        }
     }
 
     /// <summary>Checks source endpoint and midpoint worlds independently of the coordinator's destination comparison.</summary>
@@ -345,9 +399,17 @@ public sealed class BlendNativeHierarchyPreparationTests
         var pose = evaluator.CreateWorkspace(0, token);
         for (var sample = 0; sample <= 2; sample++)
         {
-            var seconds = (float)((double)source.StartSeconds + ((double)source.StopSeconds - source.StartSeconds) * sample / 2);
-            if (source.AnimationIndex is { } clip) evaluator.EvaluateClip(pose, clip, seconds, token);
-            else evaluator.EvaluateRest(pose, token);
+            var seconds =
+                (float)(source.StartSeconds + ((double)source.StopSeconds - source.StartSeconds) * sample / 2);
+            if (source.AnimationIndex is { } clip)
+            {
+                evaluator.EvaluateClip(pose, clip, seconds, token);
+            }
+            else
+            {
+                evaluator.EvaluateRest(pose, token);
+            }
+
             for (var node = 0; node < evaluator.Document.Nodes.Count; node++)
             {
                 Contains(source.LocalMatrices[node], pose.LocalMatrices.Span[node]);
@@ -362,10 +424,10 @@ public sealed class BlendNativeHierarchyPreparationTests
     private static void Contains(SceneAffineMatrixEnvelope bounds, Matrix4x4 actual)
     {
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-            {
-                var component = bounds.Components[row * 4 + column];
-                Assert.InRange((double)actual[row, column], component.Low, component.High);
-            }
+        for (var column = 0; column < 4; column++)
+        {
+            var component = bounds.Components[row * 4 + column];
+            Assert.InRange(actual[row, column], component.Low, component.High);
+        }
     }
 }

@@ -65,7 +65,10 @@ internal static class ModelGltfEulerRotation
         var values = new float[checked(analysis.Count * 4)];
         var emitted = Traverse(prepared, times, values, token);
         if (analysis.Count != emitted.Count)
+        {
             throw new InvalidDataException("Euler admission and emission produced different output key counts.");
+        }
+
         return (
             prepared.Curve.Interpolation == SceneInterpolation.Step
                 ? SceneInterpolation.Step
@@ -84,8 +87,11 @@ internal static class ModelGltfEulerRotation
     {
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(prepared.SourceErrorRadians) || prepared.SourceErrorRadians >= AllowedRadians)
+        {
             throw new NotSupportedException(
                 "Euler source conversion and runtime arithmetic exhaust the 0.05-degree stage allowance.");
+        }
+
         var output = new ModelGltfQuaternionSplineOutput(times, values);
         var curve = prepared.Curve;
         if (curve.Interpolation == SceneInterpolation.Step)
@@ -114,7 +120,10 @@ internal static class ModelGltfEulerRotation
         }
 
         if (!double.IsFinite(maximumSpeed))
+        {
             throw new NotSupportedException("Euler rotation has no finite source angular-speed bound.");
+        }
+
         var certificateNodes = 0;
         for (var span = 0; span + 1 < curve.Times.Count; span++)
         {
@@ -149,10 +158,16 @@ internal static class ModelGltfEulerRotation
     {
         token.ThrowIfCancellationRequested();
         if (++certificateNodes > MaximumCertificateNodes)
+        {
             throw new NotSupportedException("Euler certification exceeds 4,194,304 analytic subdivision nodes.");
+        }
+
         var roundedStop = (float)stop.Center();
         if (!(roundedStop > output.LastTime))
+        {
             throw new NotSupportedException("Euler subdivision collapses distinct source times to one Float32 key.");
+        }
+
         Span<Bound> chord = stackalloc Bound[16];
         ModelGltfEulerMath.Quaternion(controls[..3], chord[..4]);
         ModelGltfEulerMath.Quaternion(controls.Slice(9, 3), chord.Slice(12, 4));
@@ -177,7 +192,10 @@ internal static class ModelGltfEulerRotation
         }
 
         if (depth >= MaximumDepth)
+        {
             throw new NotSupportedException("Euler conversion cannot certify 0.05 degrees within 32 subdivisions.");
+        }
+
         Span<Bound> left = stackalloc Bound[12];
         Span<Bound> right = stackalloc Bound[12];
         ModelGltfEulerMath.Split(controls, left, right);

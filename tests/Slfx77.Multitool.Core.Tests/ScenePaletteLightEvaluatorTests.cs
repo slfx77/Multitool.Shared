@@ -130,8 +130,11 @@ public sealed class ScenePaletteLightEvaluatorTests
         Assert.Equal(7, evaluator.Light(row, Point(Vector3.Zero, Vector3.Zero, 0, second), 0));
         Assert.Equal(0, evaluator.Light(row, Point(new Vector3(500, 0, 0), Vector3.Zero, 0, first), 0));
         // Without the eye range, ordinal 0 lights the point it contains.
-        var unranged = new ScenePaletteLightEvaluator(FixtureEnvironment(sets: [new ScenePaletteLightSet("lights",
-            set.Lights)]));
+        var unranged = new ScenePaletteLightEvaluator(FixtureEnvironment(sets:
+        [
+            new ScenePaletteLightSet("lights",
+                set.Lights)
+        ]));
         Assert.Equal(50, unranged.Light(row, Point(new Vector3(500, 0, 0), Vector3.Zero, 0, first), 0));
     }
 
@@ -199,7 +202,8 @@ public sealed class ScenePaletteLightEvaluatorTests
     [Fact]
     public void StateSelectorIsStrict()
     {
-        var environment = FixtureEnvironment(states: [new ScenePaletteLightState("dry"), new ScenePaletteLightState("water")],
+        var environment = FixtureEnvironment(
+            states: [new ScenePaletteLightState("dry"), new ScenePaletteLightState("water")],
             selector: new ScenePaletteLightStateSelector(ScenePaletteLightAxis.Y, 300, "water"));
         Assert.Equal(0, environment.SelectState(new Vector3(0, 300, 0)));
         Assert.Equal(1, environment.SelectState(new Vector3(0, 300.001f, 0)));
@@ -265,11 +269,15 @@ public sealed class ScenePaletteLightEvaluatorTests
     {
         var bytes = new byte[16 * 4096 * 2];
         var (_, image, digest) = Png(1, 1, static (_, _) => 0);
-        var environment = FixtureEnvironment([Table("codes", ScenePaletteLightTableLayout.ColorCodes, new byte[512],
-            format: ScenePaletteLightCodeFormat.Rgb444), Table("fog", ScenePaletteLightTableLayout.PackedCodes, bytes)],
+        var environment = FixtureEnvironment([
+                Table("codes", ScenePaletteLightTableLayout.ColorCodes, new byte[512],
+                    format: ScenePaletteLightCodeFormat.Rgb444),
+                Table("fog", ScenePaletteLightTableLayout.PackedCodes, bytes)
+            ],
             images: [image]);
         var evaluator = new ScenePaletteLightEvaluator(environment);
-        var post = new ScenePaletteLightPost("fog", ScenePaletteLightLevel.Packed(ScenePaletteLightValue.FromLiteral(15),
+        var post = new ScenePaletteLightPost("fog", ScenePaletteLightLevel.Packed(
+            ScenePaletteLightValue.FromLiteral(15),
             ScenePaletteLightValue.FromLiteral(0x10000 / 12), ScenePaletteLightValue.FromLiteral(20)));
         var program = new ScenePaletteLightProgram(Rule, EnvironmentId, digest,
             new ScenePaletteLightRow(ScenePaletteLightEvaluation.Constant,
@@ -288,11 +296,13 @@ public sealed class ScenePaletteLightEvaluatorTests
         var environment = FixtureEnvironment(images: [image]);
         var evaluator = new ScenePaletteLightEvaluator(environment);
         var x555 = new ScenePaletteLightProgram(Rule, EnvironmentId, digest,
-            new ScenePaletteLightRow(ScenePaletteLightEvaluation.Constant, [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)]),
+            new ScenePaletteLightRow(ScenePaletteLightEvaluation.Constant,
+                [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)]),
             new ScenePaletteLightOutput(ScenePaletteLightOutputKind.X555Replicated));
         Assert.Equal(new ScenePaletteEntry(255, 132, 0, 255), evaluator.Decode(x555, (31 << 10) | (16 << 5), 0));
         var rgb444 = new ScenePaletteLightProgram(Rule, EnvironmentId, digest,
-            new ScenePaletteLightRow(ScenePaletteLightEvaluation.Constant, [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)]),
+            new ScenePaletteLightRow(ScenePaletteLightEvaluation.Constant,
+                [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)]),
             new ScenePaletteLightOutput(ScenePaletteLightOutputKind.Rgb444Times17));
         Assert.Equal(new ScenePaletteEntry(255, 0, 17, 255), evaluator.Decode(rgb444, 0xF01, 0));
     }
@@ -305,7 +315,10 @@ public sealed class ScenePaletteLightEvaluatorTests
         var blue = new ScenePaletteEntry(0, 0, 255, 255);
         var environment = new ScenePaletteLightEnvironment(EnvironmentId, Matrix4x4.Identity,
             [new ScenePaletteLightState("default")], [ShiftTable("shift", 4)],
-            [new ScenePaletteLightPalette("gray", GrayPalette(), new Dictionary<int, ScenePaletteEntry> { [1] = blue })],
+            [
+                new ScenePaletteLightPalette("gray", GrayPalette(),
+                    new Dictionary<int, ScenePaletteEntry> { [1] = blue })
+            ],
             images: [image]);
         var evaluator = new ScenePaletteLightEvaluator(environment);
         var program = ConstantProgram(digest, ScenePaletteLightValue.FromLiteral(2));
@@ -325,7 +338,10 @@ public sealed class ScenePaletteLightEvaluatorTests
         var row = new ScenePaletteLightRow(ScenePaletteLightEvaluation.Instance,
             [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)], [term]);
         var environment = FixtureEnvironment(sets:
-            [new ScenePaletteLightSet("player", [new ScenePaletteLight(Vector3.Zero, 320, attachment: ScenePaletteLightAttachment.Eye)])]);
+        [
+            new ScenePaletteLightSet("player",
+                [new ScenePaletteLight(Vector3.Zero, 320, attachment: ScenePaletteLightAttachment.Eye)])
+        ]);
         var evaluator = new ScenePaletteLightEvaluator(environment);
         var bearing = 340 / MathF.Sqrt(2);
         var uncorrected = ScenePaletteLightPoint.ForInstance(environment, Matrix4x4.Identity, Vector3.Zero,
@@ -342,7 +358,8 @@ public sealed class ScenePaletteLightEvaluatorTests
     {
         var inner = side is null
             ? null
-            : new ScenePaletteLightInput("side", ScenePaletteLightInputDomain.Face, SceneAttributeComponentType.Int32, 0, 2);
+            : new ScenePaletteLightInput("side", ScenePaletteLightInputDomain.Face, SceneAttributeComponentType.Int32,
+                0, 2);
         var term = ScenePaletteLightTerm.OctagonalStepRow("lights", ScenePaletteLightValue.FromLiteral(threshold),
             ScenePaletteLightValue.FromLiteral(unlit), ScenePaletteLightValue.FromLiteral(penalty), inner);
         var row = new ScenePaletteLightRow(ScenePaletteLightEvaluation.Pixel,
@@ -363,7 +380,8 @@ public sealed class ScenePaletteLightEvaluatorTests
             ScenePaletteLightValue.FromLiteral(cap), ScenePaletteLightValue.FromLiteral(13));
         var row = new ScenePaletteLightRow(ScenePaletteLightEvaluation.Pixel,
             [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)], [term]);
-        var set = new ScenePaletteLightSet("lights", light is { } position ? [new ScenePaletteLight(position, 320)] : []);
+        var set = new ScenePaletteLightSet("lights",
+            light is { } position ? [new ScenePaletteLight(position, 320)] : []);
         return new ScenePaletteLightEvaluator(FixtureEnvironment(sets: [set])).Light(row, Point(Vector3.Zero), 0);
     }
 
@@ -378,7 +396,8 @@ public sealed class ScenePaletteLightEvaluatorTests
             skipWhenBaseAtLeast: skip is { } value ? ScenePaletteLightValue.FromLiteral(value) : null);
         var row = new ScenePaletteLightRow(ScenePaletteLightEvaluation.Pixel,
             [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.FromLiteral(baseValue))], [term], maximum: maximum);
-        var evaluator = new ScenePaletteLightEvaluator(FixtureEnvironment(sets: [new ScenePaletteLightSet("lights", lights)]));
+        var evaluator = new ScenePaletteLightEvaluator(FixtureEnvironment(sets:
+            [new ScenePaletteLightSet("lights", lights)]));
         return evaluator.Light(row, Point(Vector3.Zero), 0);
     }
 
@@ -401,7 +420,8 @@ public sealed class ScenePaletteLightEvaluatorTests
                 ScenePaletteLightTerm.ChebyshevGridBonus(ScenePaletteLightValue.FromLiteral(256),
                     [0xC00, 0x800, 0x400], cell)
             ], 8, ScenePaletteLightValue.FromInput(k), minimum: 0x400, maximum: 0x3F00);
-        var evaluator = new ScenePaletteLightEvaluator(FixtureEnvironment(scalars: new Dictionary<string, long> { ["w484"] = 0 }));
+        var evaluator =
+            new ScenePaletteLightEvaluator(FixtureEnvironment(scalars: new Dictionary<string, long> { ["w484"] = 0 }));
         var values = new Dictionary<(string, int), double>
         {
             [("light", 0)] = cellLight, [("cell", 0)] = cellDistance, [("cell", 1)] = 0, [("k", 0)] = 2
@@ -420,14 +440,17 @@ public sealed class ScenePaletteLightEvaluatorTests
             {
                 var offset = (level * 32 + input) * 4;
                 BitConverter.TryWriteBytes(bytes.AsSpan(offset), (uint)(level << 10));
-                BitConverter.TryWriteBytes(bytes.AsSpan(ScenePaletteLightTable.ChannelBytes + offset), (uint)(input << 5));
+                BitConverter.TryWriteBytes(bytes.AsSpan(ScenePaletteLightTable.ChannelBytes + offset),
+                    (uint)(input << 5));
                 BitConverter.TryWriteBytes(bytes.AsSpan(2 * ScenePaletteLightTable.ChannelBytes + offset), (uint)input);
             }
         }
 
         var (_, image, digest) = Png(1, 1, static (_, _) => 0);
-        var environment = FixtureEnvironment([Table("htbl", ScenePaletteLightTableLayout.ColorCodes, new byte[512]),
-            Table("haze", ScenePaletteLightTableLayout.ChannelTables, bytes)], images: [image]);
+        var environment = FixtureEnvironment([
+            Table("htbl", ScenePaletteLightTableLayout.ColorCodes, new byte[512]),
+            Table("haze", ScenePaletteLightTableLayout.ChannelTables, bytes)
+        ], images: [image]);
         var post = new ScenePaletteLightPost("haze", ScenePaletteLightLevel.Fog(ScenePaletteLightValue.FromLiteral(8),
             ScenePaletteLightValue.FromLiteral(1024), ScenePaletteLightValue.FromLiteral(0xF80),
             ScenePaletteLightValue.FromLiteral(0xF80), ScenePaletteLightValue.FromLiteral(7)));

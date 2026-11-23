@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Worlds;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -93,7 +94,7 @@ public sealed class SceneSamplerTests
         Assert.True(bounded.UsesMipmaps);
         SceneValidation.Validate(Document(unspecified), TestContext.Current.CancellationToken);
         SceneValidation.Validate(Document(bounded), TestContext.Current.CancellationToken);
-        var pointed = Slfx77.Multitool.Core.Worlds.WorldSceneTextureFiltering.PointSample(Document(bounded),
+        var pointed = WorldSceneTextureFiltering.PointSample(Document(bounded),
             TestContext.Current.CancellationToken);
         Assert.Null(pointed.Samplers[0].Anisotropy);
         Assert.False(pointed.Samplers[0].UsesMipmaps);
@@ -111,9 +112,15 @@ public sealed class SceneSamplerTests
     {
         var sampler = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
             { Anisotropy = new SceneTextureAnisotropy(maximum) };
-        if (valid) SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken);
-        else Assert.Throws<InvalidDataException>(() =>
-            SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken));
+        if (valid)
+        {
+            SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            Assert.Throws<InvalidDataException>(() =>
+                SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>An explicit nearest, nonmip bilinear or other mip filter cannot be silently replaced by anisotropy.</summary>

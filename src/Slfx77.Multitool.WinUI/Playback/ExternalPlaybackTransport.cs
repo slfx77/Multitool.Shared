@@ -113,7 +113,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         set
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (ReferenceEquals(_session, value)) return;
+            if (ReferenceEquals(_session, value))
+            {
+                return;
+            }
+
             var version = ++_sessionVersion;
             _session = value;
             _commandError = null;
@@ -125,7 +129,10 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
             }
             finally
             {
-                if (IsCurrentSession(version, value)) _controller.SetSession(value);
+                if (IsCurrentSession(version, value))
+                {
+                    _controller.SetSession(value);
+                }
             }
         }
     }
@@ -138,7 +145,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         set
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_showFractionalSeconds == value) return;
+            if (_showFractionalSeconds == value)
+            {
+                return;
+            }
+
             _showFractionalSeconds = value;
             Refresh();
             _timeline.RefreshFormat();
@@ -166,7 +177,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         get => _volume.Value / 100;
         set
         {
-            if (!double.IsFinite(value) || value is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!double.IsFinite(value) || value is < 0 or > 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             _updating = true;
             try
             {
@@ -182,7 +197,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     /// <summary>Removes this control's subscriptions without stopping or disposing its borrowed source.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _sessionVersion++;
         _activity.Dispose();
@@ -204,7 +223,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
             _absolutePosition.KeyDown -= OnAbsolutePositionKeyDown;
             _absolutePosition.TextChanged -= OnAbsolutePositionTextChanged;
             _seekAbsolute.Click -= OnSeekAbsolute;
-            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            if (_localization is not null)
+            {
+                _localization.Language.Changed -= OnLanguageChanged;
+            }
+
             _localization = null;
             _controller.Changed -= OnPlaybackChanged;
             try
@@ -227,10 +250,22 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     public void SetLocalization(LocalizationController? localization)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (ReferenceEquals(_localization, localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (ReferenceEquals(_localization, localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = localization;
-        if (localization is not null) localization.Language.Changed += OnLanguageChanged;
+        if (localization is not null)
+        {
+            localization.Language.Changed += OnLanguageChanged;
+        }
+
         OnLanguageChanged(this, EventArgs.Empty);
     }
 
@@ -239,42 +274,68 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     {
         ArgumentNullException.ThrowIfNull(strings);
         _strings = strings;
-        if (!_disposed) Refresh();
+        if (!_disposed)
+        {
+            Refresh();
+        }
     }
 
     /// <summary>Discovers the nearest window's localization context after the control is mounted.</summary>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (!_disposed) SetLocalization(Localization.Localization.GetContext(this));
+        if (!_disposed)
+        {
+            SetLocalization(Localization.Localization.GetContext(this));
+        }
     }
 
     /// <summary>Composes shared playback strings using the owning window's selected display language.</summary>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
         if (_localization is not null)
+        {
             RefreshLocalization(PlaybackStrings.Create(_localization.Language.Culture,
                 _localization.Language.IsPseudoLocalized));
+        }
     }
 
     /// <summary>Marshals immutable playback notifications to this control's dispatcher.</summary>
     private void OnPlaybackChanged(object? sender, EventArgs args)
     {
-        if (DispatcherQueue.HasThreadAccess) Refresh();
-        else DispatcherQueue.TryEnqueue(Refresh);
+        if (DispatcherQueue.HasThreadAccess)
+        {
+            Refresh();
+        }
+        else
+        {
+            DispatcherQueue.TryEnqueue(Refresh);
+        }
     }
 
     /// <summary>Renders source state without invoking seek, volume or playback commands.</summary>
     private void Refresh()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         var version = _sessionVersion;
         var session = _session;
         var state = _controller.Snapshot;
         var canSeek = state.Capabilities.HasFlag(PlaybackCapabilities.Seek) && state.Duration is { Ticks: > 0 };
         if (!canSeek || (_timeline.IsDragging && (!ReferenceEquals(_dragSession, session) ||
                                                   _dragVersion != version ||
-                                                  _dragDuration != state.Duration))) _timeline.CancelDrag();
-        if (!IsCurrentSession(version, session)) return;
+                                                  _dragDuration != state.Duration)))
+        {
+            _timeline.CancelDrag();
+        }
+
+        if (!IsCurrentSession(version, session))
+        {
+            return;
+        }
+
         var playing = state.State == PlaybackState.Playing;
         var action = playing ? PlaybackCapabilities.Pause : PlaybackCapabilities.Play;
         _playIcon.Glyph = playing ? "\uE769" : "\uE768";
@@ -282,7 +343,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         SetCommand(_stop, state.Capabilities.HasFlag(PlaybackCapabilities.Stop), "Playback.Stop");
         SetCommand(_position, canSeek, "Playback.Position");
         var canSeekAbsolute = state.Capabilities.HasFlag(PlaybackCapabilities.Seek) && state.Duration is null;
-        if (!canSeekAbsolute) _positionInputInvalid = false;
+        if (!canSeekAbsolute)
+        {
+            _positionInputInvalid = false;
+        }
+
         _absolutePositionPanel.Visibility = canSeekAbsolute ? Visibility.Visible : Visibility.Collapsed;
         SetCommand(_absolutePosition, canSeekAbsolute, "Playback.AbsolutePosition");
         SetCommand(_seekAbsolute, canSeekAbsolute, "Playback.SeekAbsolute");
@@ -295,11 +360,16 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         try
         {
             if (!_timeline.IsDragging)
+            {
                 _position.Value = state.Duration is { Ticks: > 0 } duration
                     ? Math.Clamp(state.Position.Ticks / (double)duration.Ticks * 1000, 0, 1000)
                     : 0;
+            }
+
             if (state.Capabilities.HasFlag(PlaybackCapabilities.Volume))
+            {
                 _volume.Value = double.IsFinite(state.Volume) ? Math.Clamp(state.Volume, 0, 1) * 100 : 100;
+            }
         }
         finally
         {
@@ -395,14 +465,21 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         finally
         {
             previous.Dispose();
-            if (IsCurrentSession(version, session)) await RunCommandAsync(() => _controller.StopAsync());
+            if (IsCurrentSession(version, session))
+            {
+                await RunCommandAsync(() => _controller.StopAsync());
+            }
         }
     }
 
     /// <summary>Dispatches stop through the shared controller.</summary>
     private async void OnStop(object sender, RoutedEventArgs args)
     {
-        if (_disposed || _timeline.IsCancelingDrag) return;
+        if (_disposed || _timeline.IsCancelingDrag)
+        {
+            return;
+        }
+
         var version = _sessionVersion;
         var session = _session;
         await RunCommandAsync(async () =>
@@ -425,17 +502,33 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     private async void OnSeek(object sender, RangeBaseValueChangedEventArgs args)
     {
         if (_updating || _disposed || _timeline.IsCancelingDrag || !_activity.IsActive ||
-            !double.IsFinite(args.NewValue)) return;
+            !double.IsFinite(args.NewValue))
+        {
+            return;
+        }
+
         var version = _sessionVersion;
         var session = _session;
         var state = _controller.Snapshot;
         if (!state.Capabilities.HasFlag(PlaybackCapabilities.Seek) ||
-            state.Duration is not { Ticks: > 0 } duration) return;
+            state.Duration is not { Ticks: > 0 } duration)
+        {
+            return;
+        }
+
         if (_timeline.IsDragging && (!ReferenceEquals(_dragSession, _session) ||
-                                     _dragVersion != _sessionVersion || _dragDuration != duration)) return;
+                                     _dragVersion != _sessionVersion || _dragDuration != duration))
+        {
+            return;
+        }
+
         var position = GetTimelinePosition(args.NewValue, duration);
         _elapsed.Text = PlaybackTimelinePresentation.FormatTime(position, _showFractionalSeconds);
-        if (!IsCurrentSession(version, session) || !_activity.IsActive || _timeline.IsCancelingDrag) return;
+        if (!IsCurrentSession(version, session) || !_activity.IsActive || _timeline.IsCancelingDrag)
+        {
+            return;
+        }
+
         var token = _playCancellation.Token;
         await RunCommandAsync(() => _controller.SeekAsync(position, token), token);
     }
@@ -453,7 +546,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     /// <param name="args">The native key event, handled only for Enter.</param>
     private async void OnAbsolutePositionKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key != VirtualKey.Enter) return;
+        if (args.Key != VirtualKey.Enter)
+        {
+            return;
+        }
+
         args.Handled = true;
         await SeekAbsoluteAsync();
     }
@@ -463,7 +560,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     /// <param name="args">The native text change event.</param>
     private void OnAbsolutePositionTextChanged(object sender, TextChangedEventArgs args)
     {
-        if (!_positionInputInvalid) return;
+        if (!_positionInputInvalid)
+        {
+            return;
+        }
+
         _positionInputInvalid = false;
         Refresh();
     }
@@ -472,11 +573,19 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     /// <returns>A task completing when validation or the current source's seek has finished.</returns>
     private async Task SeekAbsoluteAsync()
     {
-        if (_disposed || !_activity.IsActive || _timeline.IsCancelingDrag) return;
+        if (_disposed || !_activity.IsActive || _timeline.IsCancelingDrag)
+        {
+            return;
+        }
+
         var version = _sessionVersion;
         var session = _session;
         var state = _controller.Snapshot;
-        if (state.Duration is not null || !state.Capabilities.HasFlag(PlaybackCapabilities.Seek)) return;
+        if (state.Duration is not null || !state.Capabilities.HasFlag(PlaybackCapabilities.Seek))
+        {
+            return;
+        }
+
         if (!PlaybackPositionParser.TryParse(_absolutePosition.Text, out var position))
         {
             _positionInputInvalid = true;
@@ -485,7 +594,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         }
 
         _positionInputInvalid = false;
-        if (!IsCurrentSession(version, session) || !_activity.IsActive) return;
+        if (!IsCurrentSession(version, session) || !_activity.IsActive)
+        {
+            return;
+        }
+
         var token = _playCancellation.Token;
         await RunCommandAsync(() => _controller.SeekAsync(position, token), token);
     }
@@ -493,9 +606,16 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     /// <summary>Applies an explicit user volume gesture and notifies preference owners after successful completion.</summary>
     private async void OnVolume(object sender, RangeBaseValueChangedEventArgs args)
     {
-        if (_updating || _disposed || _timeline.IsCancelingDrag) return;
+        if (_updating || _disposed || _timeline.IsCancelingDrag)
+        {
+            return;
+        }
+
         var volume = args.NewValue / 100;
-        if (await RunCommandAsync(() => _controller.SetVolumeAsync(volume))) VolumeChanged?.Invoke(this, volume);
+        if (await RunCommandAsync(() => _controller.SetVolumeAsync(volume)))
+        {
+            VolumeChanged?.Invoke(this, volume);
+        }
     }
 
     /// <summary>
@@ -511,7 +631,11 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         {
             _commandError = null;
             var completed = await command();
-            if (!IsCurrentSession(version, session)) return false;
+            if (!IsCurrentSession(version, session))
+            {
+                return false;
+            }
+
             Refresh();
             return completed;
         }
@@ -576,7 +700,10 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         _dragSession = _session;
         _dragVersion = _sessionVersion;
         _dragDuration = _controller.Snapshot.Duration;
-        if (!CanShowTimeline()) _timeline.CancelDrag();
+        if (!CanShowTimeline())
+        {
+            _timeline.CancelDrag();
+        }
     }
 
     /// <summary>Releases gesture-only identity and restores the latest observed backend position without another seek.</summary>

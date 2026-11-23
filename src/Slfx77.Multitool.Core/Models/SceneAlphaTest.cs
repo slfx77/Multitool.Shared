@@ -16,8 +16,16 @@ public sealed class SceneAlphaTest
     public SceneAlphaTest(SceneCompareFunction compare, double reference, ulong? rawReference = null,
         bool enabled = true)
     {
-        if (!Enum.IsDefined(compare)) throw new ArgumentOutOfRangeException(nameof(compare));
-        if (!double.IsFinite(reference)) throw new ArgumentOutOfRangeException(nameof(reference));
+        if (!Enum.IsDefined(compare))
+        {
+            throw new ArgumentOutOfRangeException(nameof(compare));
+        }
+
+        if (!double.IsFinite(reference))
+        {
+            throw new ArgumentOutOfRangeException(nameof(reference));
+        }
+
         Compare = compare;
         Reference = reference;
         RawReference = rawReference;
@@ -42,8 +50,16 @@ public sealed class SceneAlphaTest
     /// <exception cref="ArgumentOutOfRangeException">The alpha is nonfinite, including for disabled tests, Always and Never.</exception>
     public bool Evaluate(double alpha)
     {
-        if (!double.IsFinite(alpha)) throw new ArgumentOutOfRangeException(nameof(alpha));
-        if (!Enabled) return true;
+        if (!double.IsFinite(alpha))
+        {
+            throw new ArgumentOutOfRangeException(nameof(alpha));
+        }
+
+        if (!Enabled)
+        {
+            return true;
+        }
+
         return Compare switch
         {
             SceneCompareFunction.Never => false,

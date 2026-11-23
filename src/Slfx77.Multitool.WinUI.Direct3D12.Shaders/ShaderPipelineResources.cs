@@ -101,7 +101,11 @@ public sealed class ShaderPipelineResources : IDisposable
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         cancellationToken.ThrowIfCancellationRequested();
-        if (_initializationAttempted) throw new InvalidOperationException("Root-signature initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Root-signature initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         Blob? signature = null;
         Blob? errors = null;
@@ -110,9 +114,12 @@ public sealed class ShaderPipelineResources : IDisposable
             // The pinned convenience overload can return success with a null root on serializer failure.
             var result = _device.SerializeRootSignature(description, out signature, out errors);
             if (result.Failure || signature is null)
+            {
                 throw new InvalidOperationException($"Root-signature serialization failed ({result}): " +
                                                     (errors?.AsString() ??
                                                      "No root-signature diagnostic blob was returned."));
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             _rootSignature = _device.CreateRootSignature(nodeMask, signature);
             cancellationToken.ThrowIfCancellationRequested();
@@ -156,17 +163,32 @@ public sealed class ShaderPipelineResources : IDisposable
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         cancellationToken.ThrowIfCancellationRequested();
-        if (_initializationAttempted) throw new InvalidOperationException("Root-signature initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Root-signature initialization is one-shot.");
+        }
+
         if (ReferenceEquals(rootOwner, this))
+        {
             throw new ArgumentException("A family cannot borrow its own root.", nameof(rootOwner));
+        }
+
         rootOwner.VerifyReady();
         if (!ReferenceEquals(_device, rootOwner._device))
+        {
             throw new ArgumentException("Shared roots require the exact same borrowed device object.",
                 nameof(rootOwner));
+        }
+
         if (rootOwner._sharedRootOwner is not null)
+        {
             throw new ArgumentException("Shared roots require a direct signature owner.", nameof(rootOwner));
+        }
+
         if (rootOwner._dependentFamilies == int.MaxValue)
+        {
             throw new InvalidOperationException("The root's dependent-family count is exhausted.");
+        }
 
         // All fallible checks precede this transfer; publication performs only field assignments.
         _initializationAttempted = true;
@@ -233,7 +255,10 @@ public sealed class ShaderPipelineResources : IDisposable
     public ID3D12PipelineState GetPipeline(int slot)
     {
         if (!TryGetPipeline(slot, out var pipeline))
+        {
             throw new InvalidOperationException("The pipeline slot has not been published.");
+        }
+
         return pipeline;
     }
 
@@ -262,16 +287,24 @@ public sealed class ShaderPipelineResources : IDisposable
         token.ThrowIfCancellationRequested();
         ValidateSlot(slot);
         if (!ReferenceEquals(root, _rootSignature))
+        {
             throw new ArgumentException("Pipeline creation requires this owner's exact root signature.", nameof(root));
+        }
+
         if (_pipelines[slot] is not null)
+        {
             throw new InvalidOperationException("The pipeline slot is already allocated.");
+        }
     }
 
     /// <summary>Checks the explicit fixed allocation domain.</summary>
     /// <param name="slot">A caller-selected graphics or compute slot.</param>
     private void ValidateSlot(int slot)
     {
-        if ((uint)slot >= (uint)_pipelines.Length) throw new ArgumentOutOfRangeException(nameof(slot));
+        if ((uint)slot >= (uint)_pipelines.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(slot));
+        }
     }
 
     /// <summary>Requires complete initialization and prevents access after retirement begins.</summary>
@@ -279,14 +312,19 @@ public sealed class ShaderPipelineResources : IDisposable
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_initialized) throw new InvalidOperationException("The root signature is not initialized.");
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("The root signature is not initialized.");
+        }
     }
 
     /// <summary>Rejects use outside the allocation owner's serialized thread.</summary>
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Shader pipeline resources belong to their creating thread.");
+        }
     }
 
     /// <summary>Releases an already-retired pipeline, retaining its slot if native release throws.</summary>
@@ -302,7 +340,10 @@ public sealed class ShaderPipelineResources : IDisposable
     private void ReleaseRootSignature()
     {
         if (_dependentFamilies != 0)
+        {
             throw new InvalidOperationException("The root signature still has dependent pipeline families.");
+        }
+
         if (_sharedRootOwner is not null)
         {
             _sharedRootOwner._dependentFamilies--;

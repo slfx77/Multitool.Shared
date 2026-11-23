@@ -1,16 +1,20 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Models.Export;
+
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Charges every complete or abandoned hierarchy proof attempt before allocating phase evidence.</summary>
-/// <remarks>Subdivision changes the number of visits, not the admitted resource ceilings. Counts include
-/// failed broad-window attempts. The object is local to one export plan and uses constant storage.</remarks>
+/// <remarks>
+///     Subdivision changes the number of visits, not the admitted resource ceilings. Counts include
+///     failed broad-window attempts. The object is local to one export plan and uses constant storage.
+/// </remarks>
 internal sealed class ModelGltfHierarchyWorkBudget
 {
-    private readonly int _nodes;
-    private readonly long _joints;
-    private readonly long _influences;
     private readonly long _directions;
+    private readonly long _influences;
+    private readonly long _joints;
+    private readonly int _nodes;
     private int _sourceWork;
 
     /// <summary>Retains nonnegative per-attempt costs from the already bounded selected geometry scan.</summary>
@@ -30,7 +34,7 @@ internal sealed class ModelGltfHierarchyWorkBudget
     internal int Attempts { get; private set; }
 
     /// <summary>Remaining original source node, palette, channel and native-cell visits across all attempts.</summary>
-    internal int RemainingSourceWork => Slfx77.Multitool.Core.Models.Export.SceneSourcePoseBounds.MaximumWorkItems - _sourceWork;
+    internal int RemainingSourceWork => SceneSourcePoseBounds.MaximumWorkItems - _sourceWork;
 
     /// <summary>Charges source preparation before work, including unselected palettes and abandoned source windows.</summary>
     /// <param name="count">Nonnegative number of original work items about to execute.</param>
@@ -39,7 +43,11 @@ internal sealed class ModelGltfHierarchyWorkBudget
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         if (count > RemainingSourceWork)
-            throw new NotSupportedException("GLB source geometry certification exceeds 1,048,576 aggregate source work items.");
+        {
+            throw new NotSupportedException(
+                "GLB source geometry certification exceeds 1,048,576 aggregate source work items.");
+        }
+
         _sourceWork += count;
     }
 
@@ -59,12 +67,23 @@ internal sealed class ModelGltfHierarchyWorkBudget
         // Divide first: an untrusted cost cannot overflow multiplication and accidentally pass admission.
         if (next > ModelGltfHierarchyProof.MaximumNodePhaseVisits ||
             _nodes > ModelGltfHierarchyProof.MaximumNodePhaseVisits / next)
+        {
             throw new NotSupportedException("GLB hierarchy certification exceeds 1,048,576 node-window visits.");
+        }
+
         if (_joints > ModelGltfHierarchyProof.MaximumNodePhaseVisits / next)
+        {
             throw new NotSupportedException("GLB skin certification exceeds 1,048,576 joint-window visits.");
+        }
+
         if (_influences > ModelGltfHierarchyGeometry.MaximumInfluencePhaseVisits / next)
+        {
             throw new NotSupportedException("GLB skin certification exceeds 67,108,864 influence-window visits.");
+        }
+
         if (_directions > ModelGltfHierarchyGeometry.MaximumInfluencePhaseVisits / next)
+        {
             throw new NotSupportedException("GLB direction certification exceeds 67,108,864 vertex-window visits.");
+        }
     }
 }

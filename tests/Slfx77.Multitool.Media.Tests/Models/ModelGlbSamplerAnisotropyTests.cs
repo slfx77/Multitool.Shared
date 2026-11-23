@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -32,7 +33,7 @@ public sealed class ModelGlbSamplerAnisotropyTests
         var source = Document(sampler);
         var writer = new ModelGlbWriter();
         var registry = new ModelWriterRegistry([writer]);
-        var options = new ModelConvertOptions("glb");
+        var options = new ModelConvertOptions();
         var environment = await registry.PreflightAsync(options, token);
         var plan = registry.Plan(source, environment, options, token);
         Assert.True(Assert.IsType<ModelGlbPlan>(plan).IsSupported);
@@ -41,7 +42,7 @@ public sealed class ModelGlbSamplerAnisotropyTests
         Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
         Assert.Null(row.Bounds);
         Assert.Contains("Appearance loss is unbounded", row.Description, StringComparison.Ordinal);
-        Assert.Contains(maximum?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "unspecified",
+        Assert.Contains(maximum?.ToString(CultureInfo.InvariantCulture) ?? "unspecified",
             row.Description, StringComparison.Ordinal);
         var output = Path.Combine(Path.GetTempPath(), "mt-anisotropy-" + Guid.NewGuid().ToString("N") + ".glb");
         try

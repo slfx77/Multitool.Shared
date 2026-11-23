@@ -55,10 +55,14 @@ public sealed class SceneMaterialLayerStackTests
     {
         var channels = new[] { Channel(SceneMaterialLayerChannel.BaseColor) };
         if (valid)
+        {
             Assert.Equal(layerIndex, new SceneMaterialLayerBlend(layerIndex, Maskless(), channels, Rule()).LayerIndex);
+        }
         else
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 new SceneMaterialLayerBlend(layerIndex, Maskless(), channels, Rule()));
+        }
     }
 
     /// <summary>
@@ -174,9 +178,14 @@ public sealed class SceneMaterialLayerStackTests
     [InlineData(null, 0, 4, true)]
     public void SelectionComponentDomain(string? name, int first, int count, bool valid)
     {
-        if (valid) Assert.Equal(count, new SceneVertexAttributeSelection(name, first, count).ComponentCount);
+        if (valid)
+        {
+            Assert.Equal(count, new SceneVertexAttributeSelection(name, first, count).ComponentCount);
+        }
         else
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => new SceneVertexAttributeSelection(name, first, count));
+        }
     }
 
     /// <summary>Selection names are null or text, and scales are finite.</summary>
@@ -240,7 +249,8 @@ public sealed class SceneMaterialLayerStackTests
             SceneMaterialLayerSample.Constant(Vector4.One, (SceneColorSpace)7));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             SceneMaterialLayerSample.Texture(new SceneTextureBinding(-1, 0), SceneTextureSwizzle.Identity));
-        Assert.Throws<ArgumentNullException>(() => SceneMaterialLayerSample.Texture(new SceneTextureBinding(0, 0), null!));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneMaterialLayerSample.Texture(new SceneTextureBinding(0, 0), null!));
     }
 
     /// <summary>Nonfinite tints, normal scales and intensities are refused; finite values pass.</summary>
@@ -281,10 +291,11 @@ public sealed class SceneMaterialLayerStackTests
         {
             NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
         });
-        Assert.Equal(SceneNormalEncoding.SignedXyReconstructZ, (Input(SceneMaterialLayerInputRole.Normal, Linear(0)) with
-        {
-            NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
-        }).NormalEncoding);
+        Assert.Equal(SceneNormalEncoding.SignedXyReconstructZ,
+            (Input(SceneMaterialLayerInputRole.Normal, Linear(0)) with
+            {
+                NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
+            }).NormalEncoding);
         Assert.Throws<ArgumentException>(() => Input(SceneMaterialLayerInputRole.Normal, Linear(0)) with
         {
             Mask = Maskless()

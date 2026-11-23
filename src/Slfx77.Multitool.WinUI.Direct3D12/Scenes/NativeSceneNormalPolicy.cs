@@ -9,7 +9,9 @@ public enum NativeSceneNormalPolicy
     Material,
 
     /// <summary>Evaluates the source primitive's existing normal policy even when its material is unlit.</summary>
-    /// <remarks>Flat, missing, singular and unsupported source directions retain their diagnostic outcomes.
-    /// This does not create authored normals, normalize directions or change the material or lighting model.</remarks>
+    /// <remarks>
+    ///     Flat, missing, singular and unsupported source directions retain their diagnostic outcomes.
+    ///     This does not create authored normals, normalize directions or change the material or lighting model.
+    /// </remarks>
     Source
 }

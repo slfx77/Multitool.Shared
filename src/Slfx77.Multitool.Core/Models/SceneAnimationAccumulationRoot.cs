@@ -19,12 +19,23 @@ public sealed class SceneAnimationAccumulationRoot
     public SceneAnimationAccumulationRoot(int? nodeIndex = null, string? sourceName = null,
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
-        if (nodeIndex is < 0) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        if (nodeIndex is < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        }
+
         if (nodeIndex is null && sourceName is null)
+        {
             throw new ArgumentException(
                 "An accumulation-root declaration requires a node reference or original source name.",
                 nameof(sourceName));
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         NodeIndex = nodeIndex;
         SourceName = sourceName;
         Provenance = provenance;

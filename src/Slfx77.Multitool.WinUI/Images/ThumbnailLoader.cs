@@ -71,9 +71,15 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheEntries);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheBytes);
         if (!double.IsFinite(deviceScale) || deviceScale <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(deviceScale));
+        }
+
         if (decoderOwner is not null && ReferenceEquals(decoderOwner, inputOwner))
+        {
             throw new ArgumentException("Thumbnail decoder and input ownership must be distinct.", nameof(inputOwner));
+        }
+
         _dispatcher = dispatcher;
         _cellPixels = cellPixels;
         _deviceScale = deviceScale;
@@ -102,7 +108,10 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     public ValueTask DisposeAsync()
     {
         if (_disposal is not null && (!_disposal.IsFaulted || !_retirement.IsCompletedSuccessfully))
+        {
             return new ValueTask(_disposal);
+        }
+
         _disposed = true;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _disposal = completion.Task;
@@ -193,7 +202,11 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <returns>The retained worker-drain task, including any previously detached sessions.</returns>
     private Task RetireAsync(ThumbnailSession<TReference>? session)
     {
-        if (session is null) return _retirement;
+        if (session is null)
+        {
+            return _retirement;
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _retirement = Task.WhenAll(_retirement, completion.Task);
         _retirementInvocationDepth++;
@@ -237,8 +250,10 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     private void ThrowIfSynchronousRetirementReentry()
     {
         if (_retirementInvocationDepth != 0)
+        {
             throw new InvalidOperationException(
                 "A thumbnail retirement callback cannot synchronously wait for its own completion.");
+        }
     }
 
     /// <summary>Queues one realized tile without duplicating an existing visual or pending request.</summary>
@@ -247,15 +262,26 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     {
         ArgumentNullException.ThrowIfNull(item);
         var session = Volatile.Read(ref _session);
-        if (session is null) return;
+        if (session is null)
+        {
+            return;
+        }
+
         if (!ReferenceEquals(item.SessionIdentity, session.Identity))
         {
             item.Reset();
             item.SessionIdentity = session.Identity;
         }
 
-        if (item.Thumbnail is not null || !item.TryBeginRequest(session.Identity)) return;
-        if (!session.Worker.Enqueue(item)) item.EndRequest(session.Identity);
+        if (item.Thumbnail is not null || !item.TryBeginRequest(session.Identity))
+        {
+            return;
+        }
+
+        if (!session.Worker.Enqueue(item))
+        {
+            item.EndRequest(session.Identity);
+        }
     }
 
     /// <summary>Releases each dependency only after all of its users are known to have retired.</summary>
@@ -334,10 +360,16 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
                 session.Token.ThrowIfCancellationRequested();
                 // A decoder that ignored or outran its tile's cancellation still produced nothing that tile wants.
                 decode.ThrowIfCanceled();
-                if (content?.Image is null) session.Cache.Set(item.Reference, content);
+                if (content?.Image is null)
+                {
+                    session.Cache.Set(item.Reference, content);
+                }
             }
 
-            if (content?.Image is { } fitted) bgra = BitmapHelper.ToPremultipliedBgra(fitted.Pixels.Span);
+            if (content?.Image is { } fitted)
+            {
+                bgra = BitmapHelper.ToPremultipliedBgra(fitted.Pixels.Span);
+            }
         }
         catch (OperationCanceledException) when (session.Token.IsCancellationRequested)
         {
@@ -354,7 +386,10 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
                                           or IndexOutOfRangeException or Win32Exception or TimeoutException)
         {
             content = null;
-            if (!session.Token.IsCancellationRequested) session.Cache.Set(item.Reference, null);
+            if (!session.Token.IsCancellationRequested)
+            {
+                session.Cache.Set(item.Reference, null);
+            }
         }
 
         if (session.Token.IsCancellationRequested)
@@ -379,7 +414,11 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         try
         {
             // Read once the decode is published: a tile recycled meanwhile has either canceled it or is seen here.
-            if (!item.IsRealized) decode.Cancel();
+            if (!item.IsRealized)
+            {
+                decode.Cancel();
+            }
+
             decode.Token.ThrowIfCancellationRequested();
             return session.Decode(item.Reference, _cellPixels, decode.Token);
         }
@@ -400,12 +439,23 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// </exception>
     private void Abandon(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item, ThumbnailDecode decode)
     {
-        if (decode.TakeCallbackFailure() is { } failure) ExceptionDispatchInfo.Throw(failure);
+        if (decode.TakeCallbackFailure() is { } failure)
+        {
+            ExceptionDispatchInfo.Throw(failure);
+        }
+
         item.EndRequest(session.Identity);
         // Released before realization is read: a tile realized again meanwhile either requests itself or is seen here.
         if (!item.IsRealized || !ReferenceEquals(item.SessionIdentity, session.Identity) ||
-            !ReferenceEquals(Volatile.Read(ref _session), session)) return;
-        if (item.TryBeginRequest(session.Identity) && !session.Worker.Enqueue(item)) item.EndRequest(session.Identity);
+            !ReferenceEquals(Volatile.Read(ref _session), session))
+        {
+            return;
+        }
+
+        if (item.TryBeginRequest(session.Identity) && !session.Worker.Enqueue(item))
+        {
+            item.EndRequest(session.Identity);
+        }
     }
 
     /// <summary>Queues publication on the UI thread, where the source generation and realization are checked again.</summary>
@@ -413,7 +463,8 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="item">The tile requesting artwork.</param>
     /// <param name="content">The cached or new content, or null for a failure.</param>
     /// <param name="bgra">The converted pixels of the content's image, or null when it has none.</param>
-    private void Publish(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item, ThumbnailContent? content,
+    private void Publish(ThumbnailSession<TReference> session, ThumbnailItem<TReference> item,
+        ThumbnailContent? content,
         byte[]? bgra)
     {
         var width = content?.Image?.Width ?? 0;
@@ -434,6 +485,9 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
                 item.EndRequest(session.Identity);
                 item.SetThumbnail(bgra is null ? null : BitmapHelper.CreateFromBgra(width, height, bgra), _deviceScale,
                     diagnostics, mediaMetadata, declineReason);
-            })) item.EndRequest(session.Identity);
+            }))
+        {
+            item.EndRequest(session.Identity);
+        }
     }
 }

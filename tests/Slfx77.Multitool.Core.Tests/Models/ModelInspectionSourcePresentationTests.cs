@@ -141,12 +141,17 @@ public sealed class ModelInspectionSourcePresentationTests
         {
             Assert.NotEqual(row.Name.Resolve(English), row.Name.Resolve(pseudo));
             if (row.Value.Resolve(English) != "None")
+            {
                 Assert.Equal(row.Value.Resolve(English), row.Value.Resolve(pseudo));
+            }
         }
 
         var transform = Section(detail, "Authored local transform");
         foreach (var row in transform.Properties)
+        {
             Assert.Equal(row.Value.Resolve(English), row.Value.Resolve(pseudo));
+        }
+
         var metadata = Section(detail, "Node metadata");
         Assert.Equal("001 {unchanged}", Value(metadata.Properties, "key"));
         Assert.Equal("1.25", Value(metadata.Properties, "number"));
@@ -183,7 +188,11 @@ public sealed class ModelInspectionSourcePresentationTests
     public void MalformedDisplayedReferencesFail(string failure)
     {
         var matrix = Matrix4x4.Identity;
-        if (failure == "transform") matrix.M11 = float.NaN;
+        if (failure == "transform")
+        {
+            matrix.M11 = float.NaN;
+        }
+
         var node = new SceneNode("node", matrix, failure == "child" ? [9] : [],
             failure == "mesh" ? 9 : 0, skinIndex: failure == "skin" ? 9 : 0);
         var skin = new SceneSkin("skin", failure == "joint" ? [9] : [0], [Matrix4x4.Identity],
@@ -229,8 +238,11 @@ public sealed class ModelInspectionSourcePresentationTests
             [new SceneMesh("mesh", Enumerable.Repeat(primitive, scopeCount + 1))]);
         var detail = Details(model);
         for (var index = 0; index < scopeCount; index++)
+        {
             Assert.Equal("value",
                 Assert.Single(Section(detail, $"Primitive {index} metadata").Properties).Name.Resolve(English));
+        }
+
         var omitted = Assert.Single(Section(detail, $"Primitive {scopeCount} metadata").Properties);
         Assert.Equal("Metadata display limit", omitted.Name.Resolve(English));
         Assert.Contains("0-character display limit", omitted.Value.Resolve(English), StringComparison.Ordinal);

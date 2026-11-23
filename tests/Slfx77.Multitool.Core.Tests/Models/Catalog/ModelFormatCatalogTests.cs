@@ -90,22 +90,32 @@ public sealed class ModelFormatCatalogTests
         if (readerMutation)
         {
             if (duringMetadata)
+            {
                 reader.OnMetadata = () =>
                 {
                     reader.FormatId = "fixture.changed";
                     return reader.Metadata;
                 };
-            else reader.FormatId = "fixture.changed";
+            }
+            else
+            {
+                reader.FormatId = "fixture.changed";
+            }
         }
         else
         {
             if (duringMetadata)
+            {
                 writer.OnMetadata = () =>
                 {
                     writer.Inner.Format = "changed";
                     return writer.Metadata;
                 };
-            else writer.Inner.Format = "changed";
+            }
+            else
+            {
+                writer.Inner.Format = "changed";
+            }
         }
 
         Assert.Throws<InvalidDataException>(() =>
@@ -129,8 +139,15 @@ public sealed class ModelFormatCatalogTests
     {
         var reader = new ModelCatalogTestReader();
         var writer = new ModelCatalogTestWriter();
-        if (readerMissing) reader.OnMetadata = () => null!;
-        else writer.OnMetadata = () => null!;
+        if (readerMissing)
+        {
+            reader.OnMetadata = () => null!;
+        }
+        else
+        {
+            writer.OnMetadata = () => null!;
+        }
+
         Assert.Throws<InvalidDataException>(() => ModelFormatCatalog.Capture(
             new ModelSourceRegistry([reader], TestContext.Current.CancellationToken), new ModelWriterRegistry([writer]),
             TestContext.Current.CancellationToken));
@@ -150,25 +167,40 @@ public sealed class ModelFormatCatalogTests
         var readers = new ModelSourceRegistry([reader], TestContext.Current.CancellationToken);
         var writers = new ModelWriterRegistry([writer]);
         if (stage == "reader")
+        {
             reader.OnMetadata = () =>
             {
                 cancellation.Cancel();
                 return reader.Metadata;
             };
+        }
         else if (stage == "writer")
+        {
             writer.OnMetadata = () =>
             {
                 cancellation.Cancel();
                 return writer.Metadata;
             };
-        else cancellation.Cancel();
+        }
+        else
+        {
+            cancellation.Cancel();
+        }
 
         var error = Assert.ThrowsAny<OperationCanceledException>(() =>
             ModelFormatCatalog.Capture(readers, writers, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
-        if (stage == "before") Assert.Equal(0, reader.MetadataCalls);
-        if (stage != "writer") Assert.Equal(0, writer.MetadataCalls);
+        if (stage == "before")
+        {
+            Assert.Equal(0, reader.MetadataCalls);
+        }
+
+        if (stage != "writer")
+        {
+            Assert.Equal(0, writer.MetadataCalls);
+        }
+
         Assert.Equal(0, reader.ProbeCalls);
         Assert.Equal(0, reader.ReadCalls);
         Assert.Equal(0, writer.Inner.PreflightCalls);

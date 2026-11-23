@@ -13,16 +13,19 @@ namespace Slfx77.Multitool.WinUI.Direct3D12;
 /// <summary>Owns one hardware D3D12 device, two-slot direct recorder and completion fence.</summary>
 internal sealed class Direct3D12Device : IDisposable
 {
+    /// <summary>Gets the fixed bounded number of native recordings allowed in flight.</summary>
+    internal const int FrameSlotCount = NativeFrameRecorder.FramesInFlight;
+
     private readonly RetiredResourceDisposal _resources = new();
     private readonly int _threadId = Environment.CurrentManagedThreadId;
     private readonly Direct3D12Trace _trace;
     private long _callbackGeneration;
     private bool _externalCallback;
     private ID3D12Fence? _fence;
-    private NativeFrameRecorder? _recorder;
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _notifyingSubmission;
+    private NativeFrameRecorder? _recorder;
     private IDirect3D12RenderTarget? _recordingSurface;
     private bool _releasingResources;
     private bool _retirementProven;
@@ -72,9 +75,6 @@ internal sealed class Direct3D12Device : IDisposable
     /// <summary>Gets the allocator/upload slot retired before the current recording began.</summary>
     internal int FrameSlotIndex => _recorder?.FrameIndex ?? 0;
 
-    /// <summary>Gets the fixed bounded number of native recordings allowed in flight.</summary>
-    internal const int FrameSlotCount = NativeFrameRecorder.FramesInFlight;
-
     /// <summary>Retains all native objects if GPU retirement is uncertain, then releases recorder prerequisites by stage.</summary>
     public void Dispose()
     {
@@ -83,7 +83,10 @@ internal sealed class Direct3D12Device : IDisposable
         if (!_retirementProven)
         {
             if (EstablishRetirement(out var failure) == NativeViewportRetirement.Uncertain)
+            {
                 throw new InvalidOperationException("Native graphics device retirement remains uncertain.", failure);
+            }
+
             _retirementProven = true;
         }
 
@@ -103,7 +106,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyNoExternalCallback();
         if (!IsInitialized)
+        {
             throw new InvalidOperationException("The native device is unavailable for an application callback.");
+        }
+
         _callbackGeneration = checked(_callbackGeneration + 1);
         _externalCallback = true;
         return _callbackGeneration;
@@ -125,8 +131,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         if (!IsInitialized || !_externalCallback || generation != _callbackGeneration)
+        {
             throw new InvalidOperationException(
                 "The borrowed native context is valid only during its exact application callback.");
+        }
     }
 
     /// <summary>Protects every shared device owner against mutation or retirement from inside an application callback.</summary>
@@ -135,8 +143,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         if (_externalCallback || _releasingResources || _notifyingSubmission)
+        {
             throw new InvalidOperationException(
                 "Native ownership and frame operations cannot reenter application, submission or resource-release callbacks.");
+        }
     }
 
     /// <summary>Rejects new adapter work before it could fault or discard another owner's current recording.</summary>
@@ -148,8 +158,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyNoExternalCallback();
         if (!IsInitialized || _recordingSurface is not null)
+        {
             throw new InvalidOperationException(
                 "The native device is unavailable or another frame is already being recorded.");
+        }
     }
 
     /// <summary>Creates one supported hardware device and registers each allocation before the next fallible operation.</summary>
@@ -157,7 +169,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         if (_initializationAttempted || _stopping)
+        {
             throw new InvalidOperationException("Device initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         Factory = DXGI.CreateDXGIFactory2<IDXGIFactory4>(false);
         _resources.Add(Factory, "DXGI factory", 3);
@@ -166,7 +181,11 @@ internal sealed class Direct3D12Device : IDisposable
             using (adapter)
             {
                 var description = adapter.Description1;
-                if ((description.Flags & AdapterFlags.Software) != 0) continue;
+                if ((description.Flags & AdapterFlags.Software) != 0)
+                {
+                    continue;
+                }
+
                 var result = D3D12.D3D12CreateDevice(adapter, FeatureLevel.Level_11_0, out ID3D12Device? device);
                 if (result.Failure || device is null)
                 {
@@ -182,7 +201,10 @@ internal sealed class Direct3D12Device : IDisposable
         }
 
         if (Device is null)
+        {
             throw new InvalidOperationException("Native rendering requires a supported hardware D3D12 adapter.");
+        }
+
         Queue = Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct));
         _resources.Add(Queue, "direct queue", 1);
         _fence = Device.CreateFence<ID3D12Fence>();
@@ -207,12 +229,18 @@ internal sealed class Direct3D12Device : IDisposable
     }
 
     /// <summary>Admits CPU writes after the exact last recorded use, without draining unrelated later work.</summary>
-    /// <param name="lastUseFence">Last successful submission using the storage; zero for unused storage, MaxValue for uncertain use.</param>
+    /// <param name="lastUseFence">
+    ///     Last successful submission using the storage; zero for unused storage, MaxValue for
+    ///     uncertain use.
+    /// </param>
     /// <remarks>The caller owns the complete use history. Unknown history requires the parameterless full-drain overload.</remarks>
     internal void PrepareResourceUpdates(ulong lastUseFence)
     {
         VerifyResourceUpdateAccess();
-        if (lastUseFence == ulong.MaxValue) WaitForCompletion(false);
+        if (lastUseFence == ulong.MaxValue)
+        {
+            WaitForCompletion(false);
+        }
         else
         {
             _recorder!.WaitForFence(lastUseFence);
@@ -225,7 +253,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         if (!IsInitialized || _recordingSurface is not null || _releasingResources || _notifyingSubmission)
+        {
             throw new InvalidOperationException("Scene resources can change only between native frames.");
+        }
+
         Device.DeviceRemovedReason.CheckError();
     }
 
@@ -239,7 +270,9 @@ internal sealed class Direct3D12Device : IDisposable
         ArgumentNullException.ThrowIfNull(commands);
         if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission ||
             !ReferenceEquals(commands, _recorder?.CommandList))
+        {
             throw new InvalidOperationException("Scene commands require this device's exact current frame recorder.");
+        }
     }
 
     /// <summary>Transfers resources whose last GPU use belongs exclusively to the currently open recording.</summary>
@@ -260,7 +293,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission)
+        {
             throw new InvalidOperationException("Deferred resource ownership requires the current native recording.");
+        }
+
         _recorder!.RetireAfterCurrentFrame(resource, label, stage);
     }
 
@@ -279,7 +315,10 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission)
+        {
             throw new InvalidOperationException("Submission participants require the current native recording.");
+        }
+
         _recorder!.EnlistCurrentFrame(participant);
     }
 
@@ -295,13 +334,23 @@ internal sealed class Direct3D12Device : IDisposable
         VerifyNoExternalCallback();
         ArgumentNullException.ThrowIfNull(surface);
         if (!IsInitialized || _recordingSurface is not null)
+        {
             throw new InvalidOperationException("The native device cannot begin another frame.");
+        }
+
         if (!ReferenceEquals(surface.Device, this))
+        {
             throw new ArgumentException("The surface belongs to a different graphics device.", nameof(surface));
+        }
+
         Device.DeviceRemovedReason.CheckError();
         _recorder!.WaitForFrameSlot();
         ReleaseRetiredResources(false, false);
-        if (reportCompletion) ReportCompletion();
+        if (reportCompletion)
+        {
+            ReportCompletion();
+        }
+
         var (buffer, _) = surface.CurrentTarget();
         _recorder.BeginFrame();
         _recordingSurface = surface;
@@ -323,17 +372,27 @@ internal sealed class Direct3D12Device : IDisposable
         VerifyNoExternalCallback();
         ArgumentNullException.ThrowIfNull(surface);
         if (!IsInitialized || !ReferenceEquals(_recordingSurface, surface))
+        {
             throw new InvalidOperationException("No matching native frame is being recorded.");
+        }
+
         var (buffer, _) = surface.CurrentTarget();
         _recorder!.CommandList.ResourceBarrierTransition(buffer, ResourceStates.RenderTarget, surface.RestingState);
         NativeFrameSubmissionResult result;
         _notifyingSubmission = true;
-        try { result = _recorder.EndFrame(); }
+        try
+        {
+            result = _recorder.EndFrame();
+        }
         finally
         {
             _notifyingSubmission = false;
-            if (!_recorder.IsFrameOpen) _recordingSurface = null;
+            if (!_recorder.IsFrameOpen)
+            {
+                _recordingSurface = null;
+            }
         }
+
         ThrowRecordingFailures(result.SubmissionFailure, result.NotificationFailure, result.CleanupFailure);
     }
 
@@ -343,12 +402,32 @@ internal sealed class Direct3D12Device : IDisposable
     /// <param name="cleanup">Independent retained cleanup failure.</param>
     private static void ThrowRecordingFailures(Exception? primary, Exception? notification, Exception? cleanup)
     {
-        if (primary is null && notification is null && cleanup is null) return;
+        if (primary is null && notification is null && cleanup is null)
+        {
+            return;
+        }
+
         var failures = new List<Exception>(3);
-        if (primary is not null) failures.Add(primary);
-        if (notification is not null) failures.Add(notification);
-        if (cleanup is not null) failures.Add(cleanup);
-        if (failures.Count == 1) ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        if (primary is not null)
+        {
+            failures.Add(primary);
+        }
+
+        if (notification is not null)
+        {
+            failures.Add(notification);
+        }
+
+        if (cleanup is not null)
+        {
+            failures.Add(cleanup);
+        }
+
+        if (failures.Count == 1)
+        {
+            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+
         throw new AggregateException("Native recording or independent lifetime callbacks failed.", failures);
     }
 
@@ -377,11 +456,14 @@ internal sealed class Direct3D12Device : IDisposable
                 ReleaseRetiredResources(true, false);
                 failure = null;
                 if (reportCompletion)
+                {
                     _trace.Write("device-terminal-retirement", new JsonObject
                     {
                         ["device"] = Identity, ["reason"] = Device.DeviceRemovedReason.Code,
                         ["fence"] = CompletedFenceValue, ["terminal"] = true
                     });
+                }
+
                 return NativeViewportRetirement.DeviceTerminal;
             }
 
@@ -390,11 +472,14 @@ internal sealed class Direct3D12Device : IDisposable
             ReleaseRetiredResources(true, false);
             failure = notificationFailure;
             if (reportCompletion)
+            {
                 _trace.Write("retirement-proven", new JsonObject
                 {
                     ["device"] = Identity, ["target"] = LastSignaledFence,
                     ["completed"] = LastCompletedFence, ["submitted"] = _recorder?.HasSubmittedWork ?? false
                 });
+            }
+
             return NativeViewportRetirement.Drained;
         }
         catch (Exception exception)
@@ -428,20 +513,39 @@ internal sealed class Direct3D12Device : IDisposable
     /// </param>
     private void WaitForCompletion(bool reportCompletion = true, bool releaseResources = true)
     {
-        if (_recorder is not { IsInitialized: true }) return;
+        if (_recorder is not { IsInitialized: true })
+        {
+            return;
+        }
+
         // Present may queue work after the frame's signal. A frame-only completion value
         // cannot prove full retirement for resize, readback or shutdown.
         var started = Stopwatch.GetTimestamp();
         if (reportCompletion)
+        {
             _trace.WriteVerbose("fence-wait-begin", new JsonObject
                 { ["device"] = Identity, ["target"] = LastSignaledFence, ["completed"] = CompletedFenceValue });
+        }
+
         _recorder.WaitForGpuIdle();
         if (reportCompletion)
+        {
             _trace.WriteVerbose("fence-wait-end", new JsonObject
-                { ["device"] = Identity, ["target"] = LastSignaledFence,
-                  ["elapsedMs"] = Stopwatch.GetElapsedTime(started).TotalMilliseconds });
-        if (releaseResources) ReleaseRetiredResources(false, false);
-        if (reportCompletion) ReportCompletion();
+            {
+                ["device"] = Identity, ["target"] = LastSignaledFence,
+                ["elapsedMs"] = Stopwatch.GetElapsedTime(started).TotalMilliseconds
+            });
+        }
+
+        if (releaseResources)
+        {
+            ReleaseRetiredResources(false, false);
+        }
+
+        if (reportCompletion)
+        {
+            ReportCompletion();
+        }
     }
 
     /// <summary>Reports observed completion without signaling or inferring a completed present.</summary>
@@ -449,9 +553,13 @@ internal sealed class Direct3D12Device : IDisposable
     {
         var target = LastCompletedFence;
         if (_trace.Verbose || target <= 3 || target % 30 == 0)
+        {
             _trace.Write("fence-completed", new JsonObject
-                { ["device"] = Identity, ["target"] = target, ["completed"] = LastCompletedFence,
-                  ["signaled"] = LastSignaledFence });
+            {
+                ["device"] = Identity, ["target"] = target, ["completed"] = LastCompletedFence,
+                ["signaled"] = LastSignaledFence
+            });
+        }
     }
 
     /// <summary>Closes an unsubmitted frame after retirement so a sibling host can reuse the recorder.</summary>
@@ -462,20 +570,48 @@ internal sealed class Direct3D12Device : IDisposable
     /// <returns>Any independent participant callback failures; these do not undo the definite abandonment proof.</returns>
     private AggregateException? DiscardRecording()
     {
-        if (_recorder is not { IsFrameOpen: true }) { _recordingSurface = null; return null; }
+        if (_recorder is not { IsFrameOpen: true })
+        {
+            _recordingSurface = null;
+            return null;
+        }
+
         NativeFrameAbortResult result;
         _notifyingSubmission = true;
-        try { result = _recorder.AbortFrame(); }
+        try
+        {
+            result = _recorder.AbortFrame();
+        }
         finally
         {
             _notifyingSubmission = false;
-            if (!_recorder.IsFrameOpen) _recordingSurface = null;
+            if (!_recorder.IsFrameOpen)
+            {
+                _recordingSurface = null;
+            }
         }
-        if (result.RecordingFailure is not null) ExceptionDispatchInfo.Capture(result.RecordingFailure).Throw();
-        if (result.NotificationFailure is null && result.CleanupFailure is null) return null;
+
+        if (result.RecordingFailure is not null)
+        {
+            ExceptionDispatchInfo.Capture(result.RecordingFailure).Throw();
+        }
+
+        if (result.NotificationFailure is null && result.CleanupFailure is null)
+        {
+            return null;
+        }
+
         var failures = new List<Exception>(2);
-        if (result.NotificationFailure is not null) failures.Add(result.NotificationFailure);
-        if (result.CleanupFailure is not null) failures.Add(result.CleanupFailure);
+        if (result.NotificationFailure is not null)
+        {
+            failures.Add(result.NotificationFailure);
+        }
+
+        if (result.CleanupFailure is not null)
+        {
+            failures.Add(result.CleanupFailure);
+        }
+
         return new AggregateException("Abandoned recording lifetime callbacks failed.", failures);
     }
 
@@ -492,8 +628,14 @@ internal sealed class Direct3D12Device : IDisposable
         _releasingResources = true;
         try
         {
-            if (all) _recorder?.ReleaseAllAfterRetirement();
-            else _recorder?.ReleaseCompletedResources();
+            if (all)
+            {
+                _recorder?.ReleaseAllAfterRetirement();
+            }
+            else
+            {
+                _recorder?.ReleaseCompletedResources();
+            }
         }
         catch (Exception failure) when (!propagateFailure)
         {
@@ -513,14 +655,22 @@ internal sealed class Direct3D12Device : IDisposable
     internal void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Native graphics must remain on its owning UI thread.");
+        }
     }
 
     /// <summary>Releases the caller-retired native recorder before its borrowed queue, fence and device.</summary>
     private void ReleaseRecorder()
     {
         _releasingResources = true;
-        try { _recorder?.DisposeAfterRetirement(); }
-        finally { _releasingResources = false; }
+        try
+        {
+            _recorder?.DisposeAfterRetirement();
+        }
+        finally
+        {
+            _releasingResources = false;
+        }
     }
 }

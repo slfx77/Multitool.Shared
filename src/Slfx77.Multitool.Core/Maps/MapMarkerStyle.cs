@@ -165,8 +165,16 @@ public sealed class MapMarkerStyle
     /// <exception cref="ArgumentOutOfRangeException">The scale is negative or non-finite.</exception>
     public double ResolveSizeFactor(double scale)
     {
-        if (!double.IsFinite(scale) || scale < 0) throw new ArgumentOutOfRangeException(nameof(scale));
-        if (FullSizeScale is not { } full) return 1;
+        if (!double.IsFinite(scale) || scale < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
+        if (FullSizeScale is not { } full)
+        {
+            return 1;
+        }
+
         return MinimumSizeFactor + (1 - MinimumSizeFactor) * Math.Clamp(scale / full, 0, 1);
     }
 

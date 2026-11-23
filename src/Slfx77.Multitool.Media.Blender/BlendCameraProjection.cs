@@ -31,22 +31,32 @@ internal static class BlendCameraProjection
             lens = 12 / Math.Tan(perspective.VerticalFieldOfViewRadians / 2);
             if (perspective.VerticalFieldOfViewRadians >= Math.PI || !double.IsFinite(lens.Value) || lens < 1 ||
                 lens > 5000)
+            {
                 unsupported =
                     "The source angle cannot use this importer's 24 mm vertical sensor with focal length in [1, 5000] mm. Its full angle is retained; no substitute lens or finite image-error bound is claimed.";
+            }
         }
         else if (orthographic is not null)
         {
             orthographicScale = 2 * orthographic.YMagnitude * rootScale;
             if (orthographic.XMagnitude < 0 || orthographic.YMagnitude < 0)
+            {
                 unsupported =
                     "The signed orthographic magnitudes require a reflected projection that this native camera carrier does not implement. Both signed extents are retained; no finite image-error bound is claimed.";
+            }
             else if (!double.IsFinite(orthographicScale.Value) || orthographicScale < MinimumDistance ||
                      orthographicScale > MaximumDistance)
+            {
                 unsupported =
                     "The full vertical orthographic extent is outside this importer's [1e-6, 1e30] meter carrier. The exact source extents are retained; no finite image-error bound is claimed.";
+            }
         }
 
-        if (unsupported.Length != 0) return null;
+        if (unsupported.Length != 0)
+        {
+            return null;
+        }
+
         var near = (perspective?.NearPlane ?? orthographic!.NearPlane) * rootScale;
         var far = (perspective is not null ? perspective.FarPlane : orthographic!.FarPlane) * rootScale;
         if (!double.IsFinite(near) || (far is { } finiteFar && !double.IsFinite(finiteFar)))
@@ -87,7 +97,11 @@ internal static class BlendCameraProjection
     internal static void AddRows(ModelDocument document, double rootScale, List<ModelFidelityRow> rows,
         CancellationToken cancellationToken)
     {
-        if (document.Cameras.Count == 0) return;
+        if (document.Cameras.Count == 0)
+        {
+            return;
+        }
+
         for (var index = 0; index < document.Cameras.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -107,19 +121,30 @@ internal static class BlendCameraProjection
                 "camera-native-projection",
                 "A native camera data block is instanced below each original node controller, looking along local -Z with +Y up. Perspective uses a 24 mm vertical sensor and lens 12/tan(yfov/2); orthographic scale is the full vertical source extent in output meters. Native scalar storage is checked against the actual Blender RNA carrier with relative error at most 2^-22; clamping outside that bound fails conversion rather than changing the projection silently."));
             if (native.AspectRatio is not null)
+            {
                 rows.Add(new ModelFidelityRow(target, "aspect", ModelFidelityOutcome.Degraded, "camera-render-aspect",
                     FormattableString.Invariant(
                         $"The authored width/height ratio {native.AspectRatio:R} is retained in mt_camera_aspect_ratio. Blender render aspect is scene-global, so selecting this camera also requires applying that ratio to render dimensions/pixel aspect. The importer does not invent a source active camera or alter other cameras; until the ratio is applied no finite image-space error bound is claimed.")));
+            }
+
             var sourceNear = (camera.Perspective?.NearPlane ?? camera.Orthographic!.NearPlane) * rootScale;
             var sourceFar =
                 (camera.Perspective is { } perspective ? perspective.FarPlane : camera.Orthographic!.FarPlane) *
                 rootScale;
             if (sourceFar is null)
+            {
                 rows.Add(new ModelFidelityRow(target, "farClip", ModelFidelityOutcome.Degraded, "camera-infinite-far",
                     "The source infinite far plane remains explicit metadata; Blender's native camera clips at 1e30 output meters. Geometry beyond that distance may disappear and there is no finite scene-visibility error bound."));
+            }
             else if (sourceFar != native.FarPlane)
+            {
                 AddClipRow(target, "farClip", sourceFar.Value, native.FarPlane, rows);
-            if (sourceNear != native.NearPlane) AddClipRow(target, "nearClip", sourceNear, native.NearPlane, rows);
+            }
+
+            if (sourceNear != native.NearPlane)
+            {
+                AddClipRow(target, "nearClip", sourceNear, native.NearPlane, rows);
+            }
         }
 
         AddTransformQualifications(document, rows, cancellationToken);
@@ -135,28 +160,52 @@ internal static class BlendCameraProjection
         {
             cancellationToken.ThrowIfCancellationRequested();
             uncertain[index] = !Rigid(document.Nodes[index].LocalTransform);
-            foreach (var child in document.Nodes[index].Children) parents[child] = index;
+            foreach (var child in document.Nodes[index].Children)
+            {
+                parents[child] = index;
+            }
         }
 
         foreach (var animation in document.Animations)
         {
             cancellationToken.ThrowIfCancellationRequested();
             foreach (var track in animation.TransformTracks)
+            {
                 if (track.Property == SceneTransformProperty.Scale)
+                {
                     uncertain[track.NodeIndex] = true;
-            foreach (var track in animation.MatrixTracks) uncertain[track.NodeIndex] = true;
+                }
+            }
+
+            foreach (var track in animation.MatrixTracks)
+            {
+                uncertain[track.NodeIndex] = true;
+            }
+
             foreach (var basis in animation.TransformBases)
+            {
                 if (!Rigid(basis.PostTransform))
+                {
                     uncertain[basis.NodeIndex] = true;
+                }
+            }
         }
 
         for (var index = 0; index < document.Nodes.Count; index++)
         {
-            if (document.Nodes[index].CameraIndex is null) continue;
+            if (document.Nodes[index].CameraIndex is null)
+            {
+                continue;
+            }
+
             for (var ancestor = index; ancestor >= 0; ancestor = parents[ancestor])
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (!uncertain[ancestor]) continue;
+                if (!uncertain[ancestor])
+                {
+                    continue;
+                }
+
                 rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "camera/transform",
                     ModelFidelityOutcome.Degraded,
                     "camera-nonrigid-transform",

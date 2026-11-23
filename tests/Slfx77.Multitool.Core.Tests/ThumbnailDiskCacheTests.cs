@@ -167,7 +167,10 @@ public sealed class ThumbnailDiskCacheTests
             cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
         Assert.Equal(1, cache.RecoveryScans);
         for (var index = 0; index < 5; index++)
+        {
             Assert.NotNull(cache.TryRead(keys[0], TestContext.Current.CancellationToken));
+        }
+
         Assert.True(
             cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
         Assert.Equal(1, cache.RecoveryScans);
@@ -192,8 +195,11 @@ public sealed class ThumbnailDiskCacheTests
             var cache = writer == 0 ? first : second;
             var results = new List<ThumbnailStoreOutcome>();
             for (var index = writer; index < keys.Length; index += 2)
+            {
                 results.Add(cache.Store(keys[index], ThumbnailCacheTestDirectory.Image((byte)index),
                     TestContext.Current.CancellationToken));
+            }
+
             return results;
         }, TestContext.Current.CancellationToken)));
         var all = outcomes.SelectMany(result => result).ToArray();
@@ -203,7 +209,9 @@ public sealed class ThumbnailDiskCacheTests
         {
             var hit = first.TryRead(key, TestContext.Current.CancellationToken);
             if (hit is not null)
+            {
                 Assert.All(hit.Pixels.ToArray(), pixel => Assert.Equal((byte)Array.IndexOf(keys, key), pixel));
+            }
         }
 
         Assert.Equal(3, Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Count());
@@ -312,12 +320,14 @@ public sealed class ThumbnailDiskCacheTests
     {
         using var bytes = new MemoryStream();
         using (var writer = new BinaryWriter(bytes, Encoding.UTF8, true))
+        {
             foreach (var field in fields)
             {
                 var encoded = Encoding.UTF8.GetBytes(field);
                 writer.Write(encoded.Length);
                 writer.Write(encoded);
             }
+        }
 
         return new ThumbnailCacheKey(bytes.ToArray());
     }

@@ -13,14 +13,24 @@ public sealed class SceneStoredNormalAcuteAngleTests
     private static readonly Bound[] UnitX = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(0)];
     private static readonly Bound[] NegativeX = [Bound.Exact(-1), Bound.Exact(0), Bound.Exact(0)];
     private static readonly Bound[] Zero = [Bound.Exact(0), Bound.Exact(-0d), Bound.Exact(0)];
-    private static readonly Bound[] SourceBox = [Bound.FromBounds(1, 1.01), Bound.FromBounds(2, 2.01), Bound.FromBounds(-.5, -.49)];
-    private static readonly Bound[] DestinationBox = [Bound.FromBounds(2, 2.03), Bound.FromBounds(4, 4.02), Bound.FromBounds(-1, -.97)];
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
-    private static readonly SceneAffineMatrixEnvelope Reflection = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(-1, 1, 1));
+
+    private static readonly Bound[] SourceBox =
+        [Bound.FromBounds(1, 1.01), Bound.FromBounds(2, 2.01), Bound.FromBounds(-.5, -.49)];
+
+    private static readonly Bound[] DestinationBox =
+        [Bound.FromBounds(2, 2.03), Bound.FromBounds(4, 4.02), Bound.FromBounds(-1, -.97)];
+
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
+    private static readonly SceneAffineMatrixEnvelope Reflection =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(-1, 1, 1));
 
     /// <summary>Independent positive axial amplitudes preserve direction and both original length ranges.</summary>
-    /// <param name="sourceLow">Positive lower source amplitude.</param><param name="sourceHigh">Upper source amplitude.</param>
-    /// <param name="destinationLow">Positive lower destination amplitude.</param><param name="destinationHigh">Upper destination amplitude.</param>
+    /// <param name="sourceLow">Positive lower source amplitude.</param>
+    /// <param name="sourceHigh">Upper source amplitude.</param>
+    /// <param name="destinationLow">Positive lower destination amplitude.</param>
+    /// <param name="destinationHigh">Upper destination amplitude.</param>
     [Theory]
     [InlineData(2d, 32d, 3d, 17d)]
     [InlineData(2e-30, 4e-30, 1e30, 3e30)]
@@ -81,6 +91,7 @@ public sealed class SceneStoredNormalAcuteAngleTests
                 Assert.InRange(angle, 0, proof.MaximumErrorDegrees);
             }
         }
+
         Assert.True(maximumObserved > .1);
     }
 
@@ -112,10 +123,12 @@ public sealed class SceneStoredNormalAcuteAngleTests
     public void NonacuteAndUndefinedDirectionsKeepOriginalPolicy()
     {
         var token = TestContext.Current.CancellationToken;
-        var opposite = SceneDirectionTransportCertificate.EncloseStoredNormalPair(UnitX, NegativeX, cancellationToken: token);
+        var opposite =
+            SceneDirectionTransportCertificate.EncloseStoredNormalPair(UnitX, NegativeX, cancellationToken: token);
         Assert.Equal(180, opposite.MaximumErrorDegrees);
         Bound[] crossingDot = [Bound.FromBounds(-.1, .1), Bound.Exact(1), Bound.Exact(0)];
-        var broad = SceneDirectionTransportCertificate.EncloseStoredNormalPair(UnitX, crossingDot, cancellationToken: token);
+        var broad = SceneDirectionTransportCertificate.EncloseStoredNormalPair(UnitX, crossingDot,
+            cancellationToken: token);
         Assert.Equal(180, broad.MaximumErrorDegrees);
         var reflected = SceneDirectionTransportCertificate.EncloseStoredNormalPair(UnitX, NegativeX, Reflection,
             cancellationToken: token);
@@ -123,19 +136,24 @@ public sealed class SceneStoredNormalAcuteAngleTests
         var zero = SceneDirectionTransportCertificate.EncloseStoredNormalPair(Zero, Zero, cancellationToken: token);
         Assert.True(zero.BothZero);
         Assert.Equal(0, zero.MaximumErrorDegrees);
-        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalPair(Zero, UnitX,
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalPair(Zero,
+            UnitX,
             cancellationToken: token));
         Bound[] includesZero = [Bound.FromBounds(-1, 1), Bound.Exact(0), Bound.Exact(0)];
-        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalPair(includesZero, UnitX,
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalPair(
+            includesZero, UnitX,
             cancellationToken: token));
         var canceled = new CancellationToken(true);
         Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
-            SceneDirectionTransportCertificate.EncloseStoredNormalPair(UnitX, UnitX, cancellationToken: canceled)).CancellationToken);
+                SceneDirectionTransportCertificate.EncloseStoredNormalPair(UnitX, UnitX, cancellationToken: canceled))
+            .CancellationToken);
     }
 
     /// <summary>Selects one independent endpoint per component and applies an optional exact X reflection.</summary>
-    /// <param name="box">The three retained component ranges.</param><param name="bits">Endpoint selection bits.</param>
-    /// <param name="reflected">Whether to negate X for the ideal reflection.</param><returns>A concrete ideal direction.</returns>
+    /// <param name="box">The three retained component ranges.</param>
+    /// <param name="bits">Endpoint selection bits.</param>
+    /// <param name="reflected">Whether to negate X for the ideal reflection.</param>
+    /// <returns>A concrete ideal direction.</returns>
     private static (double X, double Y, double Z) Corner(Bound[] box, int bits, bool reflected)
     {
         var x = (bits & 1) == 0 ? box[0].Low : box[0].High;
@@ -145,7 +163,8 @@ public sealed class SceneStoredNormalAcuteAngleTests
     }
 
     /// <summary>Measures one concrete ideal angle independently with cross/dot atan2 rather than an interval certificate.</summary>
-    /// <param name="first">The concrete source direction.</param><param name="last">The concrete destination direction.</param>
+    /// <param name="first">The concrete source direction.</param>
+    /// <param name="last">The concrete destination direction.</param>
     /// <returns>The angle in degrees, without normalizing either input's amplitude.</returns>
     private static double Angle((double X, double Y, double Z) first, (double X, double Y, double Z) last)
     {

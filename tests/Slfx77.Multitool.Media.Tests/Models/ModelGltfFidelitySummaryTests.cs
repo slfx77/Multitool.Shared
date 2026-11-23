@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Security.Cryptography;
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
@@ -93,8 +94,11 @@ public sealed class ModelGltfFidelitySummaryTests
         var rows = RepeatedRows().ToList();
         int[] targets = [RepeatedCount, RepeatedCount + 1, RepeatedCount + 4, RepeatedCount + 8, RepeatedCount + 9];
         for (var index = 0; index < targets.Length; index++)
+        {
             rows.Add(
                 Row(targets[index], "sparse", bounds: new ModelFidelityBounds("position", "meters", 1, index / 8d)));
+        }
+
         var graph = Graph();
         ModelGltfCarriers.Apply(graph, Source(RepeatedCount + 10), rows, TestContext.Current.CancellationToken);
         var carrier = graph.Extras!["multitoolFidelity"]!;
@@ -158,14 +162,23 @@ public sealed class ModelGltfFidelitySummaryTests
             Assert.Equal(first.ReasonCode, group["reasonCode"]!.GetValue<string>());
             Assert.Equal(first.Description, group["description"]!.GetValue<string>());
             Assert.Equal(first.Outcome?.ToString() ?? "Pending", group["outcome"]!.GetValue<string>());
-            if (first.Bounds is null) Assert.Null(group["bounds"]);
+            if (first.Bounds is null)
+            {
+                Assert.Null(group["bounds"]);
+            }
             else
             {
                 Assert.Equal(first.Bounds.Domain, group["bounds"]!["domain"]!.GetValue<string>());
                 Assert.Equal(first.Bounds.Unit, group["bounds"]!["unit"]!.GetValue<string>());
                 Assert.Equal(first.Bounds.MaximumError, group["bounds"]!["maximumError"]!.GetValue<double>());
-                if (first.Bounds.ObservedError is null) Assert.Null(group["bounds"]!["observedError"]);
-                else Assert.Equal(.75d, group["bounds"]!["observedError"]!.GetValue<double>());
+                if (first.Bounds.ObservedError is null)
+                {
+                    Assert.Null(group["bounds"]!["observedError"]);
+                }
+                else
+                {
+                    Assert.Equal(.75d, group["bounds"]!["observedError"]!.GetValue<double>());
+                }
             }
         }
 
@@ -277,7 +290,7 @@ public sealed class ModelGltfFidelitySummaryTests
         var description = new string(character, 1100);
         Assert.True((long)Encoding.UTF8.GetByteCount(description) * count < ModelGltfCarriers.MaximumMetadataBytes);
         Assert.True((long)JsonEncodedText.Encode(description).EncodedUtf8Bytes.Length * count >
-            ModelGltfCarriers.MaximumMetadataBytes);
+                    ModelGltfCarriers.MaximumMetadataBytes);
         var rows = Enumerable.Range(0, count).Select(primitive => ElementRow(SceneElementKind.Primitive, 0,
             description, primitive: primitive)).ToArray();
         var graph = Graph();
@@ -398,8 +411,10 @@ public sealed class ModelGltfFidelitySummaryTests
     {
         var rows = Enumerable.Range(0, RepeatedCount).Select(index => ElementRow(SceneElementKind.Image, index,
             RepeatedDescription + " Selected SHA-256: " + Hash(index) + ". Original SHA-256: absent.")).ToList();
-        rows.Add(ElementRow(SceneElementKind.Image, RepeatedCount, "Literal " + ModelGltfFidelitySummary.HashPlaceholder));
-        rows.Add(ElementRow(SceneElementKind.Image, RepeatedCount + 1, "Literal " + ModelGltfFidelitySummary.HashPlaceholder));
+        rows.Add(ElementRow(SceneElementKind.Image, RepeatedCount,
+            "Literal " + ModelGltfFidelitySummary.HashPlaceholder));
+        rows.Add(ElementRow(SceneElementKind.Image, RepeatedCount + 1,
+            "Literal " + ModelGltfFidelitySummary.HashPlaceholder));
         var graph = Graph();
         ModelGltfCarriers.Apply(graph, Source(1, imageCount: RepeatedCount + 2), rows,
             TestContext.Current.CancellationToken);
@@ -539,7 +554,7 @@ public sealed class ModelGltfFidelitySummaryTests
     /// <returns>Sixty-four lowercase hex characters.</returns>
     private static string Hash(int index)
     {
-        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(BitConverter.GetBytes(index)));
+        return Convert.ToHexStringLower(SHA256.HashData(BitConverter.GetBytes(index)));
     }
 
     /// <summary>A placeholder image; only its index is a fidelity target here.</summary>
@@ -612,11 +627,11 @@ public sealed class ModelGltfFidelitySummaryTests
         return new ModelDocument("synthetic", "fidelity summary", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
             Enumerable.Repeat(mesh, meshCount),
-            materials: Enumerable.Range(0, materialCount).Select(index => new SceneMaterial("material", Vector4.One)
+            Enumerable.Range(0, materialCount).Select(index => new SceneMaterial("material", Vector4.One)
             {
                 RenderState = renderState ? new SceneRenderState() : null
             }),
-            images: Enumerable.Range(0, imageCount).Select(_ => PlaceholderImage()),
+            Enumerable.Range(0, imageCount).Select(_ => PlaceholderImage()),
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));

@@ -21,19 +21,31 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
     private static readonly int[] JointNodes = [1, 2, 3, 4];
     private static readonly int[] Slots = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3];
     private static readonly byte[] WeightBytes = [128, 64, 32, 31, 128, 64, 32, 31, 128, 64, 32, 31];
-    private static readonly byte[] ExistingBytes = [71, 76, 66, 32, 111, 119, 110, 101, 100, 32, 98, 121, 116, 101, 115];
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), DirectoryPrefix + Guid.NewGuid().ToString("N"));
+
+    private static readonly byte[] ExistingBytes =
+        [71, 76, 66, 32, 111, 119, 110, 101, 100, 32, 98, 121, 116, 101, 115];
+
+    private readonly string _directory =
+        Path.Combine(Path.GetTempPath(), DirectoryPrefix + Guid.NewGuid().ToString("N"));
 
     /// <summary>Removes only this test instance's resolved direct child of the system temporary directory.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
     public void Dispose()
     {
         var resolved = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_directory));
         var temporaryRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
         if (!string.Equals(Path.GetDirectoryName(resolved), temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith(DirectoryPrefix, StringComparison.Ordinal))
-            throw new InvalidOperationException("Refusing to remove a directory outside this animated Granny 2 test's ownership.");
-        if (Directory.Exists(resolved)) Directory.Delete(resolved, true);
+        {
+            throw new InvalidOperationException(
+                "Refusing to remove a directory outside this animated Granny 2 test's ownership.");
+        }
+
+        if (Directory.Exists(resolved))
+        {
+            Directory.Delete(resolved, true);
+        }
     }
 
     /// <summary>Both complete native clips and ordinary descendant tracks retain their identities, geometry and original bits.</summary>
@@ -64,7 +76,8 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var graph = ModelRoot.Load(path);
         Assert.Equal(2, graph.LogicalAnimations.Count);
         Assert.All(graph.LogicalAnimations, static clip => Assert.Equal("same name", clip.Name));
-        Assert.Equal(source.Skins[0].JointNodeIndices, Assert.Single(graph.LogicalSkins).Joints.Select(static node => node.LogicalIndex));
+        Assert.Equal(source.Skins[0].JointNodeIndices,
+            Assert.Single(graph.LogicalSkins).Joints.Select(static node => node.LogicalIndex));
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);
@@ -85,11 +98,17 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
                 position = Math.Max(position, observed.Position);
                 normal = Math.Max(normal, observed.Normal);
             }
+
             Assert.True(AngleDegrees(initialNormal, RawNormal(source, pose, 0, token)) > 5);
-            AssertBounds(result.Fidelity, new SceneElementRef(SceneElementKind.Animation, sourceClip), "animated", (position, normal));
+            AssertBounds(result.Fidelity, new SceneElementRef(SceneElementKind.Animation, sourceClip), "animated",
+                (position, normal));
         }
+
         Assert.DoesNotContain(result.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Animation &&
-            row.Target.Index == 0 && row.FeatureId.StartsWith("transform/granny2-animated-", StringComparison.Ordinal));
+                                                                  row.Target.Index == 0 &&
+                                                                  row.FeatureId.StartsWith(
+                                                                      "transform/granny2-animated-",
+                                                                      StringComparison.Ordinal));
         AssertMetadata(graph, source);
         Assert.Equal(originalNodes, source.Nodes);
         Assert.Equal(originalClips, source.Animations);
@@ -166,6 +185,7 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
             times[key] = (float)key / (count - 1);
             values[key * 3] = times[key] * .003f;
         }
+
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, times, values),
             null, null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var source = CreateSource(token, new SceneAnimation("same name", [],
@@ -192,7 +212,11 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var path = CreateExistingOutput();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var progress = new CancelAtStage(cancellation);
-        if (!atStage) await cancellation.CancelAsync();
+        if (!atStage)
+        {
+            await cancellation.CancelAsync();
+        }
+
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(
             new ModelWriteRequest(plan, path, progress), cancellation.Token));
         Assert.Equal(atStage, progress.ReachedStage);
@@ -244,7 +268,8 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var path = CreateExistingOutput();
         var plan = writer.Plan(source, environment, options, token);
         Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
-        await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new ModelWriteRequest(plan, path), token));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, path), token));
         AssertExistingOutput(path);
     }
 
@@ -265,28 +290,41 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
     }
 
     /// <summary>Builds a native animated palette beside a driven ordinary descendant and a preceding metadata-only clip.</summary>
-    private static ModelDocument CreateSource(CancellationToken token, SceneAnimation? firstRaw = null, int[]? slots = null)
+    private static ModelDocument CreateSource(CancellationToken token, SceneAnimation? firstRaw = null,
+        int[]? slots = null)
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
-            SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation, SceneGranny2Precision.Pc53);
-        SceneVertex[] vertices = [new(Vector3.Zero, Vector3.UnitX * 2, Vector4.One, Vector2.Zero),
+            SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation,
+            SceneGranny2Precision.Pc53);
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, Vector3.UnitX * 2, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitX * 2, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitX * 2, Vector4.One, Vector2.UnitY)];
+            new(Vector3.UnitY, Vector3.UnitX * 2, Vector4.One, Vector2.UnitY)
+        ];
         var skinned = new ScenePrimitive("raw skin", vertices, [0, 1, 2],
             skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(slots ?? Slots, WeightBytes));
         var unskinned = new ScenePrimitive("ordinary descendant", vertices.Select(static vertex =>
             new SceneVertex(vertex.Position, Vector3.UnitX, vertex.Color, vertex.TexCoord)), [0, 1, 2]);
-        Matrix4x4[] binds = [Matrix4x4.Identity, Matrix4x4.CreateTranslation(.003f, 0, 0),
-            Matrix4x4.CreateTranslation(0, .005f, 0), Matrix4x4.CreateTranslation(0, 0, .007f)];
+        Matrix4x4[] binds =
+        [
+            Matrix4x4.Identity, Matrix4x4.CreateTranslation(.003f, 0, 0),
+            Matrix4x4.CreateTranslation(0, .005f, 0), Matrix4x4.CreateTranslation(0, 0, .007f)
+        ];
         return new ModelDocument("granny2", "complete raw animation", [new SceneDefinition("scene", [0, 6])],
-            [new SceneNode("animated root", frame, [1, 2, 3, 4, 5]), new SceneNode("joint", frame),
+            [
+                new SceneNode("animated root", frame, [1, 2, 3, 4, 5]), new SceneNode("joint", frame),
                 new SceneNode("joint", frame), new SceneNode("joint", frame), new SceneNode("joint", frame),
                 new SceneNode("ordinary descendant", identity, meshIndex: 1),
-                new SceneNode("skinned", identity, meshIndex: 0, skinIndex: 0)],
+                new SceneNode("skinned", identity, meshIndex: 0, skinIndex: 0)
+            ],
             [new SceneMesh("skin", [skinned]), new SceneMesh("ordinary", [unskinned])], animations:
-            [new SceneAnimation("same name", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "retained metadata event")]),
-                firstRaw ?? RawClip(1, token), RawClip(-1, token)],
+            [
+                new SceneAnimation("same name", [], durationSeconds: 1,
+                    events: [new SceneAnimationEvent(0, "retained metadata event")]),
+                firstRaw ?? RawClip(1, token), RawClip(-1, token)
+            ],
             skins: [new SceneSkin("original palette", JointNodes, binds, 0)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
@@ -303,9 +341,12 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
             new SceneGrannyCurve(1, 4, Times, [0, 0, 0, 1, rawRotation.X, rawRotation.Y, rawRotation.Z, rawRotation.W]),
             null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         return new SceneAnimation("same name", [], transformTracks:
-            [new SceneTransformTrack(5, SceneTransformProperty.Translation, Times, [0, 0, 0, 0, direction * .002f, 0]),
+            [
+                new SceneTransformTrack(5, SceneTransformProperty.Translation, Times,
+                    [0, 0, 0, 0, direction * .002f, 0]),
                 new SceneTransformTrack(5, SceneTransformProperty.Rotation, Times,
-                    [0, 0, 0, 1, ordinaryRotation.X, ordinaryRotation.Y, ordinaryRotation.Z, ordinaryRotation.W])],
+                    [0, 0, 0, 1, ordinaryRotation.X, ordinaryRotation.Y, ordinaryRotation.Z, ordinaryRotation.W])
+            ],
             matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1);
     }
 
@@ -323,7 +364,9 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
             var positions = primitive.GetVertexAccessor("POSITION").AsVector3Array();
             var normals = primitive.GetVertexAccessor("NORMAL").AsVector3Array();
             var indices = placement.SkinIndex is null ? null : primitive.GetVertexAccessor("JOINTS_0").AsVector4Array();
-            var weights = placement.SkinIndex is null ? null : primitive.GetVertexAccessor("WEIGHTS_0").AsVector4Array();
+            var weights = placement.SkinIndex is null
+                ? null
+                : primitive.GetVertexAccessor("WEIGHTS_0").AsVector4Array();
             for (var vertex = 0; vertex < positions.Count; vertex++)
             {
                 var writtenMap = World(node, animation, seconds);
@@ -333,16 +376,22 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
                     for (var lane = 0; lane < 4; lane++)
                     {
                         var joint = (int)indices![vertex][lane];
-                        writtenMap += node.Skin.InverseBindMatrices[joint] * World(node.Skin.Joints[joint], animation, seconds) * weights![vertex][lane];
+                        writtenMap += node.Skin.InverseBindMatrices[joint] *
+                                      World(node.Skin.Joints[joint], animation, seconds) * weights![vertex][lane];
                     }
                 }
+
                 var actual = Vector3.Transform(positions[vertex], writtenMap);
-                positionError = Math.Max(positionError, Vector3.Distance(pose.GetWorldPositions(instance).Span[vertex], actual));
-                var sourceNormal = placement.SkinIndex is not null ? RawNormal(source, pose, vertex, token)
+                positionError = Math.Max(positionError,
+                    Vector3.Distance(pose.GetWorldPositions(instance).Span[vertex], actual));
+                var sourceNormal = placement.SkinIndex is not null
+                    ? RawNormal(source, pose, vertex, token)
                     : TransformNormal(original.Vertices[vertex].Normal, pose.WorldMatrices.Span[placement.NodeIndex]);
-                normalError = Math.Max(normalError, AngleDegrees(sourceNormal, TransformNormal(normals[vertex], writtenMap)));
+                normalError = Math.Max(normalError,
+                    AngleDegrees(sourceNormal, TransformNormal(normals[vertex], writtenMap)));
             }
         }
+
         return (positionError, normalError);
     }
 
@@ -357,8 +406,10 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
     }
 
     /// <summary>Selects actual decoded rest or animated worlds without depending on source certificates.</summary>
-    private static Matrix4x4 World(Node node, Animation? animation, float seconds) =>
-        animation is null ? node.WorldMatrix : node.GetWorldMatrix(animation, seconds);
+    private static Matrix4x4 World(Node node, Animation? animation, float seconds)
+    {
+        return animation is null ? node.WorldMatrix : node.GetWorldMatrix(animation, seconds);
+    }
 
     /// <summary>Evaluates the ordinary inverse-transpose normal schedule of the decoded complete transform.</summary>
     private static Vector3 TransformNormal(Vector3 normal, Matrix4x4 map)
@@ -381,9 +432,12 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
     private static void AssertBounds(ModelFidelityReport report, SceneElementRef target, string kind,
         (double Position, double Normal) observed)
     {
-        var position = Assert.Single(report.Rows, row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-position");
-        var normal = Assert.Single(report.Rows, row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-normal");
-        var length = Assert.Single(report.Rows, row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-normal-length");
+        var position = Assert.Single(report.Rows,
+            row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-position");
+        var normal = Assert.Single(report.Rows,
+            row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-normal");
+        var length = Assert.Single(report.Rows,
+            row => row.Target == target && row.FeatureId == "transform/granny2-" + kind + "-normal-length");
         Assert.True(position.Bounds!.IsWithinLimit);
         Assert.True(normal.Bounds!.IsWithinLimit);
         Assert.Equal(.0005, position.Bounds.MaximumError);
@@ -409,17 +463,20 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
             var clip = clips[index]!;
             Assert.Equal(index, clip["sourceAnimation"]!.GetValue<int>());
             Assert.Equal("same name", clip["name"]!.GetValue<string>());
-            Assert.Equal(index == 0 ? (int?)null : index - 1, clip["preparedAnimation"]?.GetValue<int>());
-            Assert.Equal(index == 0 ? (int?)null : index - 1, clip["outputAnimation"]?.GetValue<int>());
-            AssertFloatBits(bytes, clip["durationByteOffset"]!.GetValue<int>(), source.Animations[index].DurationSeconds!.Value);
+            Assert.Equal(index == 0 ? null : index - 1, clip["preparedAnimation"]?.GetValue<int>());
+            Assert.Equal(index == 0 ? null : index - 1, clip["outputAnimation"]?.GetValue<int>());
+            AssertFloatBits(bytes, clip["durationByteOffset"]!.GetValue<int>(),
+                source.Animations[index].DurationSeconds!.Value);
             if (index == 0)
             {
                 Assert.Empty(clip["tracks"]!.AsArray());
                 var retainedEvent = Assert.Single(clip["events"]!.AsArray())!;
                 Assert.Equal(source.Animations[0].Events[0].Text, retainedEvent["text"]!.GetValue<string>());
-                AssertFloatBits(bytes, retainedEvent["timeByteOffset"]!.GetValue<int>(), source.Animations[0].Events[0].TimeSeconds);
+                AssertFloatBits(bytes, retainedEvent["timeByteOffset"]!.GetValue<int>(),
+                    source.Animations[0].Events[0].TimeSeconds);
                 continue;
             }
+
             var track = Assert.Single(clip["tracks"]!.AsArray())!;
             Assert.Equal(0, track["sourceTrack"]!.GetValue<int>());
             Assert.Equal(0, track["sourceNode"]!.GetValue<int>());
@@ -435,6 +492,7 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
             AssertCurve(bytes, track["translation"]!, raw.Translation!);
             AssertCurve(bytes, track["rotation"]!, raw.Rotation!);
         }
+
         var nodes = metadata["nodes"]!.AsArray();
         Assert.Equal(5, nodes.Count);
         foreach (var encoded in nodes)
@@ -444,7 +502,9 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
             Assert.Equal((int)frame.Components, node["components"]!.GetValue<int>());
             AssertFrame(bytes, node["frameByteOffset"]!.GetValue<int>(), frame.Transform);
         }
-        var primitive = Assert.Single(metadata["primitives"]!.AsArray(), static value => value!["sourceMesh"]!.GetValue<int>() == 0)!;
+
+        var primitive = Assert.Single(metadata["primitives"]!.AsArray(),
+            static value => value!["sourceMesh"]!.GetValue<int>() == 0)!;
         var weights = primitive["weightByteOffset"]!.GetValue<int>();
         Assert.Equal(WeightBytes, bytes.Slice(weights, WeightBytes.Length).ToArray());
         AssertFloatBits(bytes, primitive["normalByteOffset"]!.GetValue<int>(), 2);
@@ -457,23 +517,39 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         Assert.Equal(source.ComponentCount, encoded["width"]!.GetValue<int>());
         var knots = encoded["knotsByteOffset"]!.GetValue<int>();
         var controls = encoded["controlsByteOffset"]!.GetValue<int>();
-        for (var key = 0; key < source.Times.Count; key++) AssertFloatBits(bytes, knots + key * sizeof(float), source.Times[key]);
-        for (var lane = 0; lane < source.ControlPoints.Count; lane++) AssertFloatBits(bytes, controls + lane * sizeof(float), source.ControlPoints[lane]);
+        for (var key = 0; key < source.Times.Count; key++)
+        {
+            AssertFloatBits(bytes, knots + key * sizeof(float), source.Times[key]);
+        }
+
+        for (var lane = 0; lane < source.ControlPoints.Count; lane++)
+        {
+            AssertFloatBits(bytes, controls + lane * sizeof(float), source.ControlPoints[lane]);
+        }
     }
 
     /// <summary>Checks complete original translation, quaternion amplitude and scene-row scale/shear storage.</summary>
     private static void AssertFrame(ReadOnlySpan<byte> bytes, int offset, SceneGrannySrt frame)
     {
         var scale = frame.ScaleShear;
-        ReadOnlySpan<float> values = [frame.Translation.X, frame.Translation.Y, frame.Translation.Z,
+        ReadOnlySpan<float> values =
+        [
+            frame.Translation.X, frame.Translation.Y, frame.Translation.Z,
             frame.Rotation.X, frame.Rotation.Y, frame.Rotation.Z, frame.Rotation.W,
-            scale.M11, scale.M12, scale.M13, scale.M21, scale.M22, scale.M23, scale.M31, scale.M32, scale.M33];
-        for (var lane = 0; lane < values.Length; lane++) AssertFloatBits(bytes, offset + lane * sizeof(float), values[lane]);
+            scale.M11, scale.M12, scale.M13, scale.M21, scale.M22, scale.M23, scale.M31, scale.M32, scale.M33
+        ];
+        for (var lane = 0; lane < values.Length; lane++)
+        {
+            AssertFloatBits(bytes, offset + lane * sizeof(float), values[lane]);
+        }
     }
 
     /// <summary>Compares an original Float32 lane against the exact little-endian source payload.</summary>
-    private static void AssertFloatBits(ReadOnlySpan<byte> bytes, int offset, float expected) =>
-        Assert.Equal(BitConverter.SingleToInt32Bits(expected), BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, sizeof(float))));
+    private static void AssertFloatBits(ReadOnlySpan<byte> bytes, int offset, float expected)
+    {
+        Assert.Equal(BitConverter.SingleToInt32Bits(expected),
+            BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, sizeof(float))));
+    }
 
     /// <summary>Cancels synchronously at the real final staging boundary after the geometry and metadata were prepared.</summary>
     private sealed class CancelAtStage(CancellationTokenSource cancellation) : IProgress<ModelWriteProgress>
@@ -483,7 +559,11 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         /// <summary>Cancels only the requested final staging boundary and records that it was actually reached.</summary>
         public void Report(ModelWriteProgress value)
         {
-            if (value.Phase != "stage") return;
+            if (value.Phase != "stage")
+            {
+                return;
+            }
+
             ReachedStage = true;
             cancellation.Cancel();
         }

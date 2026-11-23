@@ -18,7 +18,8 @@ public sealed class ModelGltfGranny2AnimationPartitionTests
         var token = TestContext.Current.CancellationToken;
         float[] transformTimes = [1, .5f, 0, .5f];
         float[] morphTimes = [0, MathF.BitIncrement(.5f), 1];
-        var clip = new SceneAnimation("partition", [new SceneMorphTrack(0, 1, morphTimes, new float[morphTimes.Length])],
+        var clip = new SceneAnimation("partition",
+            [new SceneMorphTrack(0, 1, morphTimes, new float[morphTimes.Length])],
             transformTracks: [Track(transformTimes)]);
         var charged = 0;
         var partition = ModelGltfGranny2AnimationPartition.Prepare(clip, 1, count => charged += count, token);
@@ -31,7 +32,10 @@ public sealed class ModelGltfGranny2AnimationPartitionTests
         Assert.Equal(transformTimes.Length + morphTimes.Length, charged);
     }
 
-    /// <summary>Reference-identical immutable buffers skip repeat visits, but copied equal arrays each retain their own validation.</summary>
+    /// <summary>
+    ///     Reference-identical immutable buffers skip repeat visits, but copied equal arrays each retain their own
+    ///     validation.
+    /// </summary>
     [Fact]
     public void RepeatedOwnerDiffersFromEqualIndependentBuffers()
     {
@@ -45,7 +49,8 @@ public sealed class ModelGltfGranny2AnimationPartitionTests
         var distinctWork = 0;
 
         var shared = ModelGltfGranny2AnimationPartition.Prepare(repeated, 1, count => sharedWork += count, token);
-        var independent = ModelGltfGranny2AnimationPartition.Prepare(distinct, 1, count => distinctWork += count, token);
+        var independent =
+            ModelGltfGranny2AnimationPartition.Prepare(distinct, 1, count => distinctWork += count, token);
 
         Assert.Equal(shared.Windows(token), independent.Windows(token));
         Assert.Equal(OrdinaryTimes.Length, sharedWork);
@@ -83,7 +88,8 @@ public sealed class ModelGltfGranny2AnimationPartitionTests
         float[] zeroTimes = [negativeZero, 0];
         var clip = new SceneAnimation("zero", [], transformTracks: [Track(zeroTimes)]);
         var charged = 0;
-        var partition = ModelGltfGranny2AnimationPartition.Prepare(clip, negativeZero, count => charged += count, token);
+        var partition =
+            ModelGltfGranny2AnimationPartition.Prepare(clip, negativeZero, count => charged += count, token);
         var window = Assert.Single(partition.Windows(token));
         Assert.Equal(0, BitConverter.SingleToInt32Bits(window.First));
         Assert.Equal(0, BitConverter.SingleToInt32Bits(window.Last));
@@ -165,9 +171,14 @@ public sealed class ModelGltfGranny2AnimationPartitionTests
         Assert.Equal(2, partition.Windows(token).Count());
     }
 
-    /// <summary>Creates independently owned time buffers without relying on values, schemas or geometry for partition admission.</summary>
+    /// <summary>
+    ///     Creates independently owned time buffers without relying on values, schemas or geometry for partition
+    ///     admission.
+    /// </summary>
     /// <param name="times">Emitted times, including intentionally invalid test inputs.</param>
     /// <returns>A track whose constructor owns a copy of every supplied time.</returns>
-    private static SceneTransformTrack Track(float[] times) =>
-        new(0, SceneTransformProperty.Translation, times, new float[times.Length * 3]);
+    private static SceneTransformTrack Track(float[] times)
+    {
+        return new SceneTransformTrack(0, SceneTransformProperty.Translation, times, new float[times.Length * 3]);
+    }
 }

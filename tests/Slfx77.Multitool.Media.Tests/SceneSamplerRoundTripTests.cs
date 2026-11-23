@@ -63,7 +63,10 @@ public sealed class SceneSamplerRoundTripTests
             SceneTextureFilter.Linear))), root =>
         {
             root.Remove("samplers");
-            foreach (var texture in root["textures"]!.AsArray()) texture!.AsObject().Remove("sampler");
+            foreach (var texture in root["textures"]!.AsArray())
+            {
+                texture!.AsObject().Remove("sampler");
+            }
         });
         var imported = Read(input);
         var expected = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
@@ -183,7 +186,13 @@ public sealed class SceneSamplerRoundTripTests
     /// <summary>Distinguishes an absent filtering property from an explicitly invalid numeric zero.</summary>
     private static void SetFilter(JsonObject sampler, string property, int encoded)
     {
-        if (encoded == 0) sampler.Remove(property);
-        else sampler[property] = encoded;
+        if (encoded == 0)
+        {
+            sampler.Remove(property);
+        }
+        else
+        {
+            sampler[property] = encoded;
+        }
     }
 }

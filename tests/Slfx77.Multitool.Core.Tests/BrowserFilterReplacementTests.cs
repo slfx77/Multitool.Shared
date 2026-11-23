@@ -49,6 +49,7 @@ public sealed class BrowserFilterReplacementTests
                 Assert.Same(previousLast, Assert.Single(args.OldItems!.Cast<object>()));
                 Assert.Same(nextLast, Assert.Single(args.NewItems!.Cast<object>()));
             }
+
             Assert.Throws<InvalidOperationException>(() => controller.ReplaceItems([]));
             Assert.Throws<InvalidOperationException>(() => controller.SetFilter("other"));
             Assert.Throws<InvalidOperationException>(controller.Dispose);
@@ -56,12 +57,16 @@ public sealed class BrowserFilterReplacementTests
         };
         ((INotifyPropertyChanged)controller.VisibleItems).PropertyChanged += propertyChanged;
         ((INotifyCollectionChanged)controller.VisibleItems).CollectionChanged += collectionChanged;
-        try { controller.ReplaceItems([nextFirst, anchor, nextLast]); }
+        try
+        {
+            controller.ReplaceItems([nextFirst, anchor, nextLast]);
+        }
         finally
         {
             ((INotifyPropertyChanged)controller.VisibleItems).PropertyChanged -= propertyChanged;
             ((INotifyCollectionChanged)controller.VisibleItems).CollectionChanged -= collectionChanged;
         }
+
         Assert.Equal(IndexerProperties, properties);
         Assert.Equal(ReplacementIndices, indices);
         Assert.False(controller.IsUpdating);
@@ -114,7 +119,9 @@ public sealed class BrowserFilterReplacementTests
     {
         using var controller = new BrowserFilterController<BrowserFilterTestItem>(item => [item.Name]);
         var anchor = new BrowserFilterTestItem("anchor");
-        controller.ReplaceItems([new BrowserFilterTestItem("old first"), anchor, new BrowserFilterTestItem("old tail")]);
+        controller.ReplaceItems([
+            new BrowserFilterTestItem("old first"), anchor, new BrowserFilterTestItem("old tail")
+        ]);
         var nextFirst = new BrowserFilterTestItem("new first");
         var nextLast = new BrowserFilterTestItem("new tail");
         var failure = new IOException("replacement observer failed");
@@ -130,9 +137,14 @@ public sealed class BrowserFilterReplacementTests
         ((INotifyCollectionChanged)controller.VisibleItems).CollectionChanged += changed;
         try
         {
-            Assert.Same(failure, Assert.Throws<IOException>(() => controller.ReplaceItems([nextFirst, anchor, nextLast])));
+            Assert.Same(failure,
+                Assert.Throws<IOException>(() => controller.ReplaceItems([nextFirst, anchor, nextLast])));
         }
-        finally { ((INotifyCollectionChanged)controller.VisibleItems).CollectionChanged -= changed; }
+        finally
+        {
+            ((INotifyCollectionChanged)controller.VisibleItems).CollectionChanged -= changed;
+        }
+
         Assert.Equal(1, notifications);
         Assert.False(controller.IsUpdating);
         AssertReferences(controller, nextFirst, anchor, nextLast);
@@ -162,7 +174,11 @@ public sealed class BrowserFilterReplacementTests
         {
             Assert.Same(failure, Assert.Throws<IOException>(() => controller.ReplaceItems([nextFirst, nextLast])));
         }
-        finally { ((INotifyPropertyChanged)controller.VisibleItems).PropertyChanged -= changed; }
+        finally
+        {
+            ((INotifyPropertyChanged)controller.VisibleItems).PropertyChanged -= changed;
+        }
+
         Assert.Equal(0, notifications);
         Assert.False(controller.IsUpdating);
         AssertReferences(controller, nextFirst, nextLast);
@@ -178,6 +194,8 @@ public sealed class BrowserFilterReplacementTests
     {
         Assert.Equal(expected.Length, controller.VisibleItems.Count);
         for (var index = 0; index < expected.Length; index++)
+        {
             Assert.Same(expected[index], controller.VisibleItems[index]);
+        }
     }
 }

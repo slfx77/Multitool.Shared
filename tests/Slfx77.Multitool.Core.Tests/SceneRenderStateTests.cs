@@ -316,7 +316,7 @@ public sealed class SceneRenderStateTests
     {
         var scale = new Vector4(-1, 2, .5f, 4);
         var rgbIgnored = new SceneVertexColorUse(SceneVertexColorSource.Ignore,
-            SceneVertexLightingMode.EmissiveAmbientDiffuse, scale, true);
+            SceneVertexLightingMode.EmissiveAmbientDiffuse, scale);
         var emissive = new SceneVertexColorUse(SceneVertexColorSource.Emissive,
             SceneVertexLightingMode.Emissive, scale, false);
         scale.X = 100;

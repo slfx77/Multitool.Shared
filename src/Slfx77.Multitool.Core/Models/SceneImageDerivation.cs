@@ -31,18 +31,31 @@ public sealed class SceneImageDerivation
         ArgumentException.ThrowIfNullOrWhiteSpace(recipe);
         ArgumentNullException.ThrowIfNull(inputImageIndices);
         if (detailsJson?.Length > MaximumDetailsCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(detailsJson),
                 "Image derivation details exceed their text budget.");
-        if (reason is not null) ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        }
+
+        if (reason is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        }
+
         if (payload is null != descriptor is null)
+        {
             throw new ArgumentException("A produced image payload and its descriptor must be supplied together.",
                 nameof(payload));
+        }
+
         var indices = new List<int>();
         foreach (var index in inputImageIndices)
         {
             if (indices.Count == MaximumInputs)
+            {
                 throw new ArgumentOutOfRangeException(nameof(inputImageIndices),
                     "Image derivation inputs exceed their row budget.");
+            }
+
             ArgumentOutOfRangeException.ThrowIfNegative(index);
             indices.Add(index);
         }

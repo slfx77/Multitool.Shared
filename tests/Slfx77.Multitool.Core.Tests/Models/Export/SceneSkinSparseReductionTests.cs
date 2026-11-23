@@ -34,10 +34,15 @@ public sealed class SceneSkinSparseReductionTests
             Assert.True(proof.Error <= original.Error);
             Assert.Equal(sum.Value, proof.Value);
             foreach (var order in Orders())
+            {
                 for (var profile = 0; profile < 4; profile++)
                 {
                     var terms = order.Select(slot => Multiply(values[slot], weights[slot], profile)).ToArray();
-                    foreach (var result in Associations(terms, profile)) AssertEnclosed(result, proof);
+                    foreach (var result in Associations(terms, profile))
+                    {
+                        AssertEnclosed(result, proof);
+                    }
+
                     for (var fusion = 0; fusion < 16; fusion++)
                     {
                         float result = 0;
@@ -47,9 +52,11 @@ public sealed class SceneSkinSparseReductionTests
                             result = Accumulate(values[slot], weights[slot], result, profile,
                                 (fusion & (1 << step)) != 0);
                         }
+
                         AssertEnclosed(result, proof);
                     }
                 }
+            }
         }
     }
 
@@ -59,7 +66,7 @@ public sealed class SceneSkinSparseReductionTests
     {
         var unrounded = 1 + Math.ScaleB(1d, -24) + Math.ScaleB(1d, -48);
         var stored = (float)unrounded;
-        Assert.NotEqual(unrounded, (double)stored);
+        Assert.NotEqual(unrounded, stored);
         var sum = Scalar.Constant(unrounded);
         var proof = Arithmetic.FinishSparseFloatSum(sum, unrounded, 4, 1);
         AssertEnclosed(unrounded, proof);
@@ -82,7 +89,10 @@ public sealed class SceneSkinSparseReductionTests
         Assert.InRange(proof.Error, 12 * MinimumNormal, 13 * MinimumNormal);
         var singleSlot = Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), 0, 1, Math.Min(activeCount, 1));
         Assert.True(proof.Error > 3.9 * singleSlot.Error);
-        if (activeCount == 4) Assert.Equal(Arithmetic.FinishFloatSum(Scalar.Constant(0), 0, 4), proof);
+        if (activeCount == 4)
+        {
+            Assert.Equal(Arithmetic.FinishFloatSum(Scalar.Constant(0), 0, 4), proof);
+        }
     }
 
     /// <summary>Refinement changes only the new normal allowance and preserves reference derivatives and inherited error.</summary>
@@ -104,13 +114,16 @@ public sealed class SceneSkinSparseReductionTests
     [Fact]
     public void OriginalFiniteAdmissionRunsBeforeSparseRefinement()
     {
-        var nearLimit = (double)float.MaxValue * (1 - 1d / 512);
+        var nearLimit = float.MaxValue * (1 - 1d / 512);
         Assert.Throws<NotSupportedException>(() => Arithmetic.FinishFloatSum(Scalar.Constant(0), nearLimit, 65536));
-        Assert.Throws<NotSupportedException>(() => Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), nearLimit, 65536, 1));
-        Assert.Throws<NotSupportedException>(() => Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), 0, int.MaxValue, 0));
+        Assert.Throws<NotSupportedException>(() =>
+            Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), nearLimit, 65536, 1));
+        Assert.Throws<NotSupportedException>(() =>
+            Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), 0, int.MaxValue, 0));
         var nonfinite = new Scalar(Bound.Exact(0), Bound.Exact(double.NaN), default, 0);
         Assert.Throws<NotSupportedException>(() => Arithmetic.FinishSparseFloatSum(nonfinite, 0, 4, 0));
-        Assert.Throws<NotSupportedException>(() => Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), double.PositiveInfinity, 4, 0));
+        Assert.Throws<NotSupportedException>(() =>
+            Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), double.PositiveInfinity, 4, 0));
     }
 
     /// <summary>Invalid active counts do not authorize removing unrelated terms.</summary>
@@ -118,8 +131,11 @@ public sealed class SceneSkinSparseReductionTests
     [Theory]
     [InlineData(-1)]
     [InlineData(5)]
-    public void InvalidActiveCountsAreRejected(int activeCount) => Assert.Throws<ArgumentOutOfRangeException>(() =>
-        Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), 0, 4, activeCount));
+    public void InvalidActiveCountsAreRejected(int activeCount)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Arithmetic.FinishSparseFloatSum(Scalar.Constant(0), 0, 4, activeCount));
+    }
 
     /// <summary>Builds exact Float32-product references and independently measured leaf-rounding envelopes.</summary>
     /// <param name="values">Stored finite palette or point values.</param>
@@ -135,11 +151,15 @@ public sealed class SceneSkinSparseReductionTests
             var exact = (double)values[slot] * weights[slot];
             double error = 0;
             for (var profile = 0; profile < 4; profile++)
+            {
                 error = Math.Max(error, Math.Abs(Multiply(values[slot], weights[slot], profile) - exact));
+            }
+
             error = error == 0 ? 0 : Math.BitIncrement(error);
             sum = sum.Add(new Scalar(Bound.Exact(exact), default, default, error));
             magnitude = Math.BitIncrement(magnitude + Math.BitIncrement(Math.Abs(exact) + error));
         }
+
         return (sum, magnitude);
     }
 
@@ -148,12 +168,16 @@ public sealed class SceneSkinSparseReductionTests
     private static IEnumerable<int[]> Orders()
     {
         for (var first = 0; first < 4; first++)
-            for (var second = 0; second < 4; second++)
-                for (var third = 0; third < 4; third++)
-                    for (var fourth = 0; fourth < 4; fourth++)
-                        if (first != second && first != third && first != fourth && second != third &&
-                            second != fourth && third != fourth)
-                            yield return [first, second, third, fourth];
+        for (var second = 0; second < 4; second++)
+        for (var third = 0; third < 4; third++)
+        for (var fourth = 0; fourth < 4; fourth++)
+        {
+            if (first != second && first != third && first != fourth && second != third &&
+                second != fourth && third != fourth)
+            {
+                yield return [first, second, third, fourth];
+            }
+        }
     }
 
     /// <summary>Evaluates each binary association of four independently stored terms.</summary>
@@ -178,16 +202,20 @@ public sealed class SceneSkinSparseReductionTests
     /// <param name="right">Second stored Float32 operand.</param>
     /// <param name="profile">Bit zero enables DAZ; bit one enables FTZ.</param>
     /// <returns>The stored product after the selected flushing policy.</returns>
-    private static float Multiply(float left, float right, int profile) =>
-        Flush(Flush(left, (profile & 1) != 0) * Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    private static float Multiply(float left, float right, int profile)
+    {
+        return Flush(Flush(left, (profile & 1) != 0) * Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    }
 
     /// <summary>Performs an independent stored addition with explicit input and output flushing.</summary>
     /// <param name="left">First stored Float32 operand.</param>
     /// <param name="right">Second stored Float32 operand.</param>
     /// <param name="profile">Bit zero enables DAZ; bit one enables FTZ.</param>
     /// <returns>The stored sum after the selected flushing policy.</returns>
-    private static float Add(float left, float right, int profile) =>
-        Flush(Flush(left, (profile & 1) != 0) + Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    private static float Add(float left, float right, int profile)
+    {
+        return Flush(Flush(left, (profile & 1) != 0) + Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    }
 
     /// <summary>Executes one fused or separately stored weighted accumulation without certificate arithmetic.</summary>
     /// <param name="value">Stored palette or point value to weight.</param>
@@ -196,20 +224,30 @@ public sealed class SceneSkinSparseReductionTests
     /// <param name="profile">Bit zero enables DAZ; bit one enables FTZ.</param>
     /// <param name="fused">Whether multiplication and addition share one final rounding.</param>
     /// <returns>The stored accumulator after the selected arithmetic and flushing policy.</returns>
-    private static float Accumulate(float value, float weight, float sum, int profile, bool fused) => fused
-        ? Flush(MathF.FusedMultiplyAdd(Flush(value, (profile & 1) != 0), Flush(weight, (profile & 1) != 0),
-            Flush(sum, (profile & 1) != 0)), (profile & 2) != 0)
-        : Add(Multiply(value, weight, profile), sum, profile);
+    private static float Accumulate(float value, float weight, float sum, int profile, bool fused)
+    {
+        return fused
+            ? Flush(MathF.FusedMultiplyAdd(Flush(value, (profile & 1) != 0), Flush(weight, (profile & 1) != 0),
+                Flush(sum, (profile & 1) != 0)), (profile & 2) != 0)
+            : Add(Multiply(value, weight, profile), sum, profile);
+    }
 
     /// <summary>Simulates optional signed subnormal flushing without changing process arithmetic settings.</summary>
     /// <param name="value">Stored value before input or output flushing.</param>
     /// <param name="enabled">Whether subnormal values are replaced by signed zero.</param>
     /// <returns>The original value, or a zero retaining its sign when flushing applies.</returns>
-    private static float Flush(float value, bool enabled) => enabled && Math.Abs(value) < MinimumNormal
-        ? MathF.CopySign(0, value) : value;
+    private static float Flush(float value, bool enabled)
+    {
+        return enabled && Math.Abs(value) < MinimumNormal
+            ? MathF.CopySign(0, value)
+            : value;
+    }
 
     /// <summary>Checks an independent real or stored execution against the retained reference and error envelope.</summary>
     /// <param name="value">Independent execution result to enclose.</param>
     /// <param name="proof">Reference interval with its certified runtime error.</param>
-    private static void AssertEnclosed(double value, Scalar proof) => Assert.InRange(value, proof.LowInclusive, proof.HighInclusive);
+    private static void AssertEnclosed(double value, Scalar proof)
+    {
+        Assert.InRange(value, proof.LowInclusive, proof.HighInclusive);
+    }
 }

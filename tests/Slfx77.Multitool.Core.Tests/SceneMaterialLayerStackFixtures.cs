@@ -269,7 +269,8 @@ internal static class SceneMaterialLayerStackFixtures
     internal static SceneTextureLayer EnvironmentLayer(SceneTextureCoordinateGenerator? generator,
         SceneVertexAttributeSelection? factor, SceneTextureBinding? binding = null)
     {
-        var add = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationAlpha),
+        var add = new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationAlpha),
             SceneBlendTerm.One);
         var keep = new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One, clamp: false);
         return new SceneTextureLayer(SceneTextureLayerRole.Environment, binding ?? new SceneTextureBinding(2, 0),
@@ -332,10 +333,10 @@ internal static class SceneMaterialLayerStackFixtures
                 SourceSlot = 1
             },
             Input(SceneMaterialLayerInputRole.Emissive,
-                SceneMaterialLayerSample.Constant(new Vector4(1, 0.5f, 0.25f, 1), SceneColorSpace.Srgb)) with
-            {
-                Mask = emissiveMask
-            }
+                    SceneMaterialLayerSample.Constant(new Vector4(1, 0.5f, 0.25f, 1), SceneColorSpace.Srgb)) with
+                {
+                    Mask = emissiveMask
+                }
         ], tint, "base")
         {
             NormalScale = -2

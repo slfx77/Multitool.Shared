@@ -23,7 +23,10 @@ internal static class NativeMediaTrackCatalogEntry
             status);
         if (encoding is { SampleRate: > 0, ChannelCount: > 0 } &&
             encoding.SampleRate <= int.MaxValue && encoding.ChannelCount <= int.MaxValue)
+        {
             entry = entry with { Audio = new DecodedAudioFormat((int)encoding.SampleRate, (int)encoding.ChannelCount) };
+        }
+
         return (entry, status);
     }
 
@@ -41,7 +44,10 @@ internal static class NativeMediaTrackCatalogEntry
         var profileReason = NativeVideoProfilePolicy.GetUnsupportedReason(
             encoding?.Subtype, encoding?.Width ?? 0, encoding?.Height ?? 0);
         if (entry.IsSupported && profileReason is not null)
+        {
             entry = entry with { IsSupported = false, UnsupportedReason = profileReason };
+        }
+
         return (entry with { Video = VideoFormat(encoding) }, status);
     }
 
@@ -50,7 +56,11 @@ internal static class NativeMediaTrackCatalogEntry
     /// <returns>Exact representable geometry, or null when dimensions or aspect cannot be represented.</returns>
     private static DecodedVideoFormat? VideoFormat(VideoEncodingProperties? encoding)
     {
-        if (encoding is not { Width: > 0 and <= int.MaxValue, Height: > 0 and <= int.MaxValue }) return null;
+        if (encoding is not { Width: > 0 and <= int.MaxValue, Height: > 0 and <= int.MaxValue })
+        {
+            return null;
+        }
+
         var width = (int)encoding.Width;
         var height = (int)encoding.Height;
         var aspect = encoding.PixelAspectRatio;
@@ -62,7 +72,11 @@ internal static class NativeMediaTrackCatalogEntry
             var divisor = GreatestCommonDivisor(aspect.Numerator, aspect.Denominator);
             var numerator = aspect.Numerator / divisor;
             var denominator = aspect.Denominator / divisor;
-            if (numerator > int.MaxValue || denominator > int.MaxValue) return null;
+            if (numerator > int.MaxValue || denominator > int.MaxValue)
+            {
+                return null;
+            }
+
             pixelAspect = ((int)numerator, (int)denominator);
             displayWidth *= numerator;
             displayHeight *= denominator;
@@ -71,7 +85,10 @@ internal static class NativeMediaTrackCatalogEntry
                 var displayDivisor = GreatestCommonDivisor(displayWidth, displayHeight);
                 displayWidth /= displayDivisor;
                 displayHeight /= displayDivisor;
-                if (displayWidth > int.MaxValue || displayHeight > int.MaxValue) return null;
+                if (displayWidth > int.MaxValue || displayHeight > int.MaxValue)
+                {
+                    return null;
+                }
             }
         }
 
@@ -86,7 +103,11 @@ internal static class NativeMediaTrackCatalogEntry
     /// <summary>Reduces positive native aspect values while retaining their exact ratio.</summary>
     private static long GreatestCommonDivisor(long left, long right)
     {
-        while (right != 0) (left, right) = (right, left % right);
+        while (right != 0)
+        {
+            (left, right) = (right, left % right);
+        }
+
         return left;
     }
 

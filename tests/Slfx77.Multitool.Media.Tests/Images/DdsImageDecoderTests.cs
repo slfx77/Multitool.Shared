@@ -42,7 +42,10 @@ public sealed class DdsImageDecoderTests
         Assert.Equal(channels.Contains('A'), info.HasAlphaChannel);
         Assert.Equal(24, image.Pixels.Length);
         for (var offset = 0; offset < image.Pixels.Length; offset += 4)
+        {
             Assert.Equal(new byte[] { 255, (byte)green, 0, 255 }, image.Pixels.Slice(offset, 4).ToArray());
+        }
+
         Assert.Equal(original, bytes);
     }
 
@@ -215,12 +218,16 @@ public sealed class DdsImageDecoderTests
         Assert.Equal(expected, info.AlphaMode);
         Assert.True(info.HasAlphaChannel);
         if (alphaMode is 2 or 4)
+        {
             Assert.Throws<NotSupportedException>(() =>
                 DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        }
         else
+        {
             Assert.Equal(new byte[] { 1, 2, 3, 4 },
                 DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels
                     .ToArray());
+        }
     }
 
     /// <summary>Typeless, signed, floating-point, BC6 and unknown DXGI storage never fall through to UNORM decoding.</summary>
@@ -412,14 +419,24 @@ public sealed class DdsImageDecoderTests
         if (compression is "BC4" or "BC5")
         {
             bytes[0] = 255;
-            if (compression == "BC5") bytes[8] = 128;
+            if (compression == "BC5")
+            {
+                bytes[8] = 128;
+            }
         }
         else
         {
             var colorOffset = compression == "BC1" ? 0 : 8;
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(colorOffset), 0xF800);
-            if (compression == "BC2") bytes.AsSpan(0, 8).Fill(255);
-            if (compression == "BC3") bytes[0] = 255;
+            if (compression == "BC2")
+            {
+                bytes.AsSpan(0, 8).Fill(255);
+            }
+
+            if (compression == "BC3")
+            {
+                bytes[0] = 255;
+            }
         }
 
         return bytes;
@@ -429,7 +446,11 @@ public sealed class DdsImageDecoderTests
     private static byte[] Pixel(uint value, int byteCount)
     {
         var bytes = new byte[byteCount];
-        for (var index = 0; index < bytes.Length; index++) bytes[index] = (byte)(value >> (index * 8));
+        for (var index = 0; index < bytes.Length; index++)
+        {
+            bytes[index] = (byte)(value >> (index * 8));
+        }
+
         return bytes;
     }
 

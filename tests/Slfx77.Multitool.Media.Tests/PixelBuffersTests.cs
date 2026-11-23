@@ -69,12 +69,16 @@ public sealed class PixelBuffersTests
         byte[] shortOutput = [211, 212, 213];
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        var invalid = Assert.Throws<ArgumentException>(() => PixelBuffers.PremultiplyRgba(incomplete, shortOutput, canceled.Token));
+        var invalid =
+            Assert.Throws<ArgumentException>(() =>
+                PixelBuffers.PremultiplyRgba(incomplete, shortOutput, canceled.Token));
         Assert.Equal("rgba", invalid.ParamName);
         Assert.Equal<byte>([211, 212, 213], shortOutput);
         byte[] valid = [7, 31, 199, 255];
         byte[] output = [211, 212, 213, 214];
-        var failure = Assert.Throws<OperationCanceledException>(() => PixelBuffers.PremultiplyRgba(valid, output, canceled.Token));
+        var failure =
+            Assert.Throws<OperationCanceledException>(() =>
+                PixelBuffers.PremultiplyRgba(valid, output, canceled.Token));
         Assert.Equal(canceled.Token, failure.CancellationToken);
         Assert.Equal<byte>([211, 212, 213, 214], output);
         Assert.Equal<byte>([7, 31, 199, 255], valid);
@@ -90,13 +94,19 @@ public sealed class PixelBuffersTests
         var destination = Enumerable.Repeat((byte)213, source.Length).ToArray();
         for (var index = 0; index < source.Length; index += 4)
         {
-            source[index] = 90; source[index + 1] = 180; source[index + 2] = 240;
+            source[index] = 90;
+            source[index + 1] = 180;
+            source[index + 2] = 240;
             source[index + 3] = index % 8 == 0 ? (byte)85 : (byte)0;
         }
+
         var before = (byte[])source.Clone();
         PixelBuffers.PremultiplyRgba(source, destination, TestContext.Current.CancellationToken);
         for (var pixel = 0; pixel < 2051; pixel++)
-            Assert.Equal<byte>(pixel % 2 == 0 ? [80, 60, 30, 85] : [0, 0, 0, 0], destination[(pixel * 4)..(pixel * 4 + 4)]);
+        {
+            Assert.Equal(pixel % 2 == 0 ? [80, 60, 30, 85] : [0, 0, 0, 0], destination[(pixel * 4)..(pixel * 4 + 4)]);
+        }
+
         Assert.Equal(before, source);
     }
 
@@ -398,11 +408,12 @@ public sealed class PixelBuffersTests
         {
             indices[pixel] = pixel % 2 == 0 ? (byte)0 : (byte)1;
         }
+
         PixelBuffers.ExpandIndexedRgba(indices, [255, 17, 231, 0, 90, 180, 240, 85], destination,
             TestContext.Current.CancellationToken);
         for (var pixel = 0; pixel < indices.Length; pixel++)
         {
-            Assert.Equal<byte>(pixel % 2 == 0 ? [255, 17, 231, 0] : [90, 180, 240, 85],
+            Assert.Equal(pixel % 2 == 0 ? [255, 17, 231, 0] : [90, 180, 240, 85],
                 destination.AsSpan(pixel * 4, 4).ToArray());
         }
     }
@@ -421,6 +432,7 @@ public sealed class PixelBuffersTests
         {
             PixelBuffers.ExpandIndexedRgba(indices, palette, destination, token);
         }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(0L, allocated);
         Assert.Equal<byte>([11, 22, 33, 0, 44, 55, 66, 127, 11, 22, 33, 0, 44, 55, 66, 127], destination);

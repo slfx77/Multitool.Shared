@@ -14,14 +14,20 @@ internal static class Ps2GsPageMappingBuilder
     /// <param name="height">The original logical image height.</param>
     /// <returns>New upload-position-to-source-byte labels, with zero in unfilled slots.</returns>
     /// <remarks>Legacy page packing, unchecked dimension arithmetic and truncation remain boundary behavior.</remarks>
-    internal static int[] BuildConv8To32Mapping(int width, int height) => BuildPageMapping(width, height, false);
+    internal static int[] BuildConv8To32Mapping(int width, int height)
+    {
+        return BuildPageMapping(width, height, false);
+    }
 
     /// <summary>Maps indexed nibbles through GS memory into the existing CT32 upload rectangle.</summary>
     /// <param name="width">The original logical image width.</param>
     /// <param name="height">The original logical image height.</param>
     /// <returns>New upload-position-to-source-nibble labels, with zero in unfilled slots.</returns>
     /// <remarks>Legacy page packing, unchecked dimension arithmetic and truncation remain boundary behavior.</remarks>
-    internal static int[] BuildConv4To32Mapping(int width, int height) => BuildPageMapping(width, height, true);
+    internal static int[] BuildConv4To32Mapping(int width, int height)
+    {
+        return BuildPageMapping(width, height, true);
+    }
 
     /// <summary>Projects the historical source and upload rectangles through a fixed GS page of position labels.</summary>
     private static int[] BuildPageMapping(int width, int height, bool fourBit)
@@ -50,6 +56,7 @@ internal static class Ps2GsPageMappingBuilder
             destinationRowLength = pagesAcross == 1 ? width * 2 : uploadRowLength;
             destinationRows = pagesDown == 1 ? height / 2 : 32;
         }
+
         var destinationPageRows = fourBit ? 32 : destinationRows;
         var mapping = new int[width * height];
 
@@ -154,12 +161,16 @@ internal static class Ps2GsPageMappingBuilder
     }
 
     /// <summary>Interleaves the page's eight by four block coordinates for CT32 and T8.</summary>
-    private static int InterleaveBlock32(int x, int y) =>
-        (x & 1) | ((y & 1) << 1) | ((x & 2) << 1) | ((y & 2) << 2) | ((x & 4) << 2);
+    private static int InterleaveBlock32(int x, int y)
+    {
+        return (x & 1) | ((y & 1) << 1) | ((x & 2) << 1) | ((y & 2) << 2) | ((x & 4) << 2);
+    }
 
     /// <summary>Interleaves the four by eight standard CT16/T4 block coordinates (pp. 165 and 168).</summary>
-    internal static int Standard16Block(int x, int y) =>
-        (y & 1) | ((x & 1) << 1) | ((y & 2) << 1) | ((x & 2) << 2) | ((y & 4) << 2);
+    internal static int Standard16Block(int x, int y)
+    {
+        return (y & 1) | ((x & 1) << 1) | ((y & 2) << 1) | ((x & 2) << 2) | ((y & 4) << 2);
+    }
 
     /// <summary>Composes the indexed column word, including its alternating-column XOR (pp. 167 and 169).</summary>
     private static int IndexedColumnWord(int x, int y)

@@ -38,11 +38,17 @@ internal static class ModelGltfAffineMeasurement
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(after);
         if (!double.IsFinite(outputFactor) || outputFactor <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(outputFactor));
+        }
+
         token.ThrowIfCancellationRequested();
         if (before.Nodes.Count > after.Nodes.Count || before.Meshes.Count != after.Meshes.Count ||
             before.Skins.Count != after.Skins.Count || before.Scenes.Count != after.Scenes.Count)
+        {
             throw new InvalidDataException("Affine measurement requires retained source indices and resource domains.");
+        }
+
         var original = Worlds(before, token);
         var factored = Worlds(after, token);
         var maximum = 0d;
@@ -54,19 +60,32 @@ internal static class ModelGltfAffineMeasurement
             var actual = after.Nodes[nodeIndex];
             work = checked(work + (node.MorphWeights?.Count ?? 0));
             if (work > MaximumDeformationWork)
+            {
                 throw new InvalidDataException("Affine measurement exceeds its deformation work budget.");
+            }
+
             if (node.MeshIndex != actual.MeshIndex || node.SkinIndex != actual.SkinIndex ||
                 !EqualWeights(node.MorphWeights, actual.MorphWeights, token) ||
                 original.Reachable[nodeIndex] != factored.Reachable[nodeIndex])
+            {
                 throw new InvalidDataException(
                     "Affine measurement requires unchanged instance bindings, weights, and visibility.");
+            }
+
             maximum = Math.Max(maximum, Error(Transform((0, 0, 0), original.Values, nodeIndex),
                 Transform((0, 0, 0), factored.Values, nodeIndex), outputFactor));
-            if (!original.Reachable[nodeIndex] || node.MeshIndex is not { } meshIndex) continue;
+            if (!original.Reachable[nodeIndex] || node.MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             CheckIndex(meshIndex, before.Meshes.Count);
             var mesh = before.Meshes[meshIndex];
             if (!ReferenceEquals(mesh, after.Meshes[meshIndex]))
+            {
                 throw new InvalidDataException("Affine measurement requires the same immutable prepared mesh objects.");
+            }
+
             var weights = node.MorphWeights ?? mesh.MorphWeights;
             SceneSkin? skin = null;
             if (node.SkinIndex is { } skinIndex)
@@ -74,27 +93,46 @@ internal static class ModelGltfAffineMeasurement
                 CheckIndex(skinIndex, before.Skins.Count);
                 skin = before.Skins[skinIndex];
                 if (!ReferenceEquals(skin, after.Skins[skinIndex]))
+                {
                     throw new InvalidDataException(
                         "Affine measurement requires unchanged immutable skin palettes and inverse binds.");
+                }
+
                 if (skin.BindMode != SceneSkinBindMode.InverseBind)
+                {
                     throw new NotSupportedException(
                         "Affine measurement requires prepared inverse-bind skin semantics.");
+                }
+
                 if (skin.JointNodeIndices.Count == 0 || skin.JointNodeIndices.Count > MaximumNodes ||
                     skin.InverseBindMatrices.Count != skin.JointNodeIndices.Count)
+                {
                     throw new InvalidDataException(
                         "Affine measurement requires a bounded complete inverse-bind palette.");
+                }
             }
 
             foreach (var primitive in mesh.Primitives)
             {
                 token.ThrowIfCancellationRequested();
                 if (++work > MaximumDeformationWork)
+                {
                     throw new InvalidDataException("Affine measurement exceeds its primitive traversal budget.");
-                if (primitive.Indices.Count == 0) continue;
+                }
+
+                if (primitive.Indices.Count == 0)
+                {
+                    continue;
+                }
+
                 ValidatePrimitive(primitive, weights, skin, ref vertices, ref work, token);
                 for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
                 {
-                    if ((vertex & 1023) == 0) token.ThrowIfCancellationRequested();
+                    if ((vertex & 1023) == 0)
+                    {
+                        token.ThrowIfCancellationRequested();
+                    }
+
                     var position = MorphPosition(primitive, weights, vertex, token);
                     var pair = skin is null
                         ? (Transform(position, original.Values, nodeIndex),
@@ -110,8 +148,10 @@ internal static class ModelGltfAffineMeasurement
         {
             token.ThrowIfCancellationRequested();
             if (after.Nodes[index].MeshIndex is not null || after.Nodes[index].SkinIndex is not null)
+            {
                 throw new InvalidDataException(
                     "Affine helpers cannot introduce additional drawn geometry or skin bindings.");
+            }
         }
 
         token.ThrowIfCancellationRequested();
@@ -125,7 +165,11 @@ internal static class ModelGltfAffineMeasurement
     private static (double[] Values, bool[] Reachable) Worlds(ModelDocument document, CancellationToken token)
     {
         var count = document.Nodes.Count;
-        if (count > MaximumNodes) throw new InvalidDataException("Affine measurement exceeds 65,536 nodes.");
+        if (count > MaximumNodes)
+        {
+            throw new InvalidDataException("Affine measurement exceeds 65,536 nodes.");
+        }
+
         var parents = new int[count];
         Array.Fill(parents, -1);
         for (var index = 0; index < count; index++)
@@ -137,7 +181,10 @@ internal static class ModelGltfAffineMeasurement
                 token.ThrowIfCancellationRequested();
                 CheckIndex(child, count);
                 if (parents[child] >= 0)
+                {
                     throw new InvalidDataException("Affine measurement requires a single-parent hierarchy.");
+                }
+
                 parents[child] = index;
             }
         }
@@ -149,15 +196,23 @@ internal static class ModelGltfAffineMeasurement
             token.ThrowIfCancellationRequested();
             CheckIndex(root, count);
             if (parents[root] >= 0)
+            {
                 throw new InvalidDataException("Affine measurement requires topological scene roots.");
+            }
+
             reachable[root] = true;
         }
 
         var queue = new int[count];
         var tail = 0;
         for (var index = 0; index < count; index++)
+        {
             if (parents[index] < 0)
+            {
                 queue[tail++] = index;
+            }
+        }
+
         var values = new double[checked(count * 12)];
         var head = 0;
         while (head < tail)
@@ -176,7 +231,11 @@ internal static class ModelGltfAffineMeasurement
                         : local.X * values[parent * 12 + column] + local.Y * values[parent * 12 + 3 + column] +
                           local.Z * values[parent * 12 + 6 + column] +
                           (row == 3 ? values[parent * 12 + 9 + column] : 0);
-                    if (!double.IsFinite(value)) throw new InvalidDataException("Affine world composition overflowed.");
+                    if (!double.IsFinite(value))
+                    {
+                        throw new InvalidDataException("Affine world composition overflowed.");
+                    }
+
                     values[index * 12 + row * 3 + column] = value;
                 }
             }
@@ -188,7 +247,11 @@ internal static class ModelGltfAffineMeasurement
             }
         }
 
-        if (head != count) throw new InvalidDataException("Affine measurement cannot traverse cyclic transforms.");
+        if (head != count)
+        {
+            throw new InvalidDataException("Affine measurement cannot traverse cyclic transforms.");
+        }
+
         return (values, reachable);
     }
 
@@ -206,35 +269,54 @@ internal static class ModelGltfAffineMeasurement
         var targets = primitive.MorphTargets.Count;
         var influences = primitive.SkinInfluences;
         if (weights is not null && weights.Count != targets)
+        {
             throw new InvalidDataException("Affine measurement requires complete default morph weights.");
+        }
+
         if (skin is not null && influences is null)
+        {
             throw new InvalidDataException("Affine measurement requires influences for a bound skin instance.");
+        }
+
         var stride = skin is null ? 0 : influences!.InfluencesPerVertex;
         if (skin is not null)
         {
             var lanes = influences!;
             if (stride <= 0 || (long)count * stride != lanes.Weights.Count ||
                 lanes.JointIndices.Count != lanes.Weights.Count)
+            {
                 throw new InvalidDataException("Affine measurement requires complete influence buffers.");
+            }
         }
 
         vertices = checked(vertices + count);
         if (vertices > MaximumVertices)
+        {
             throw new InvalidDataException("Affine measurement exceeds its rendered vertex budget.");
+        }
+
         work = checked(work + targets + (long)count * targets + 2L * count * stride);
         if (work > MaximumDeformationWork)
+        {
             throw new InvalidDataException(
                 "Affine measurement exceeds its rendered vertex or deformation work budget.");
+        }
+
         for (var index = 0; index < targets; index++)
         {
             token.ThrowIfCancellationRequested();
             var target = primitive.MorphTargets[index];
             if (target.AbsolutePositions is not null)
+            {
                 throw new NotSupportedException(
                     "Affine measurement requires previously lowered relative morph positions.");
+            }
+
             if (target.PositionDeltas.Count != count || (weights is not null && !float.IsFinite(weights[index])))
+            {
                 throw new InvalidDataException(
                     "Affine measurement requires finite weights and vertex-parallel morph deltas.");
+            }
         }
     }
 
@@ -249,10 +331,18 @@ internal static class ModelGltfAffineMeasurement
     {
         var value = primitive.Vertices[vertex].Position;
         (double X, double Y, double Z) result = (value.X, value.Y, value.Z);
-        if (weights is null) return result;
+        if (weights is null)
+        {
+            return result;
+        }
+
         for (var index = 0; index < weights.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var delta = primitive.MorphTargets[index].PositionDeltas[vertex];
             var weight = (double)weights[index];
             result.X += delta.X * weight;
@@ -279,7 +369,11 @@ internal static class ModelGltfAffineMeasurement
         (double X, double Y, double Z) first = (0, 0, 0), second = (0, 0, 0);
         for (var lane = 0; lane < influences.InfluencesPerVertex; lane++)
         {
-            if ((lane & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((lane & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var offset = checked(vertex * influences.InfluencesPerVertex + lane);
             var paletteIndex = influences.JointIndices[offset];
             CheckIndex(paletteIndex, skin.JointNodeIndices.Count);
@@ -287,7 +381,10 @@ internal static class ModelGltfAffineMeasurement
             CheckIndex(joint, before.Length / 12);
             var weight = (double)influences.Weights[offset];
             if (!double.IsFinite(weight) || weight < 0)
+            {
                 throw new InvalidDataException("Affine measurement requires finite nonnegative prepared skin weights.");
+            }
+
             var matrix = skin.InverseBindMatrices[paletteIndex];
             ValidateAffine(matrix);
             var bound = (position.X * matrix.M11 + position.Y * matrix.M21 + position.Z * matrix.M31 + matrix.M41,
@@ -335,14 +432,21 @@ internal static class ModelGltfAffineMeasurement
         var y = (after.Y - before.Y) * factor;
         var z = (after.Z - before.Z) * factor;
         var magnitude = Math.Max(Math.Abs(x), Math.Max(Math.Abs(y), Math.Abs(z)));
-        if (magnitude == 0) return 0;
+        if (magnitude == 0)
+        {
+            return 0;
+        }
+
         x /= magnitude;
         y /= magnitude;
         z /= magnitude;
         var distance = magnitude * Math.Sqrt(x * x + y * y + z * z);
         if (!double.IsFinite(distance))
+        {
             throw new InvalidDataException(
                 "Affine static position measurement overflowed or encountered nonfinite values.");
+        }
+
         return distance;
     }
 
@@ -356,12 +460,27 @@ internal static class ModelGltfAffineMeasurement
     /// <returns>Whether both declarations match exactly.</returns>
     private static bool EqualWeights(IReadOnlyList<float>? before, IReadOnlyList<float>? after, CancellationToken token)
     {
-        if (before is null || after is null) return before is null && after is null;
-        if (before.Count != after.Count) return false;
+        if (before is null || after is null)
+        {
+            return before is null && after is null;
+        }
+
+        if (before.Count != after.Count)
+        {
+            return false;
+        }
+
         for (var index = 0; index < before.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
-            if (before[index] != after[index]) return false;
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (before[index] != after[index])
+            {
+                return false;
+            }
         }
 
         return true;
@@ -372,12 +491,17 @@ internal static class ModelGltfAffineMeasurement
     private static void ValidateAffine(Matrix4x4 matrix)
     {
         if (matrix.M14 != 0 || matrix.M24 != 0 || matrix.M34 != 0 || matrix.M44 != 1)
+        {
             throw new InvalidDataException("Affine measurement requires exact affine matrix rows.");
+        }
+
         for (var row = 0; row < 4; row++)
         {
             var value = Row(matrix, row);
             if (!double.IsFinite(value.X) || !double.IsFinite(value.Y) || !double.IsFinite(value.Z))
+            {
                 throw new InvalidDataException("Affine measurement requires finite matrix coefficients.");
+            }
         }
     }
 
@@ -416,6 +540,8 @@ internal static class ModelGltfAffineMeasurement
     private static void CheckIndex(int index, int count)
     {
         if ((uint)index >= (uint)count)
+        {
             throw new InvalidDataException("Affine measurement encountered an out-of-domain index.");
+        }
     }
 }

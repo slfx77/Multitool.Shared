@@ -12,13 +12,15 @@ namespace Slfx77.Multitool.Core.Tests.Models.Export;
 public sealed class SceneSourcePoseTaylorTests
 {
     /// <summary>Out-of-order parents, native roots, both rigid bind modes and ordinary children retain complete source worlds.</summary>
-    /// <param name="precision">The original source arithmetic policy.</param><param name="quadratic">The native translation degree.</param>
+    /// <param name="precision">The original source arithmetic policy.</param>
+    /// <param name="quadratic">The native translation degree.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24, false)]
     [InlineData(SceneGranny2Precision.Pc53, false)]
     [InlineData(SceneGranny2Precision.Pc24, true)]
     [InlineData(SceneGranny2Precision.Pc53, true)]
-    public void MixedForestPreservesActualMatricesAndAnalyticDerivatives(SceneGranny2Precision precision, bool quadratic)
+    public void MixedForestPreservesActualMatricesAndAnalyticDerivatives(SceneGranny2Precision precision,
+        bool quadratic)
     {
         var token = TestContext.Current.CancellationToken;
         var document = MixedDocument(precision, quadratic);
@@ -53,6 +55,7 @@ public sealed class SceneSourcePoseTaylorTests
             AssertContractedReference(result.Skin(1, 0, phase), result.World(4, phase));
             Assert.Equal(result.World(1, phase).ToArray(), result.Skin(1, 0, phase).ToArray());
         }
+
         Assert.Equal(originalWorld, source.WorldMatrices[1].Components);
         Assert.Empty(document.Skins[1].InverseBindMatrices);
     }
@@ -74,8 +77,11 @@ public sealed class SceneSourcePoseTaylorTests
             AssertReference(rest.World(1, phase)[12], 12, 0, 0);
             AssertReference(empty.World(1, phase)[12], 10, 0, 0);
             for (var node = 0; node < evaluator.Document.Nodes.Count; node++)
+            {
                 Assert.Equal(rest.World(node, phase).ToArray(), missing.World(node, phase).ToArray());
+            }
         }
+
         CheckSamples(evaluator, rest);
         CheckSamples(evaluator, missing);
         CheckSamples(evaluator, empty);
@@ -94,7 +100,8 @@ public sealed class SceneSourcePoseTaylorTests
         var clip = new SceneAnimation("clocked", [],
             matrixTracks: [new SceneMatrixTrack(0, source, clipClock ? null : clock)],
             clock: clipClock ? clock : null);
-        var rest = new SceneGranny2Frame(source.BindFrame, SceneGranny2TransformComponents.Translation, source.SamplingPrecision);
+        var rest = new SceneGranny2Frame(source.BindFrame, SceneGranny2TransformComponents.Translation,
+            source.SamplingPrecision);
         var document = new ModelDocument("fixture", "clock qualification", [new SceneDefinition("scene", [0])],
             [new SceneNode("native", rest)], [], animations: [clip]);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(document, token);
@@ -111,8 +118,10 @@ public sealed class SceneSourcePoseTaylorTests
         var matrix = Matrix4x4.CreateTranslation(1, 0, 0);
         var document = new ModelDocument("fixture", "ordinary input", [new SceneDefinition("scene", [0])],
             [new SceneNode("ordinary", Matrix4x4.Identity)], [], animations:
-            [new SceneAnimation("ordinary", [], matrixTracks:
-                [new SceneMatrixTrack(0, [0], [matrix], SceneMatrixInterpolation.PreviousKey)])]);
+            [
+                new SceneAnimation("ordinary", [], matrixTracks:
+                    [new SceneMatrixTrack(0, [0], [matrix], SceneMatrixInterpolation.PreviousKey)])
+            ]);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(document, token);
         var callbacks = 0;
         var ordinary = SceneSourcePoseBounds.Enclose(evaluator, 0, .125f, .375f, (_, _, _) =>
@@ -148,7 +157,8 @@ public sealed class SceneSourcePoseTaylorTests
         Assert.Null(published);
         using var cancellation = new CancellationTokenSource();
         Assert.Equal(cancellation.Token, Assert.Throws<OperationCanceledException>(() => published =
-            SceneSourcePoseTaylor.TryCreate(prior.Source, 100, _ => cancellation.Cancel(), cancellation.Token)).CancellationToken);
+                SceneSourcePoseTaylor.TryCreate(prior.Source, 100, _ => cancellation.Cancel(), cancellation.Token))
+            .CancellationToken);
         Assert.Null(published);
         var canceled = new CancellationToken(true);
         Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
@@ -187,8 +197,10 @@ public sealed class SceneSourcePoseTaylorTests
     }
 
     /// <summary>Creates one complete source owner and then requires the optional graph to qualify.</summary>
-    /// <param name="evaluator">The original validated evaluator.</param><param name="animation">Original clip or rest.</param>
-    /// <param name="start">Inclusive source time.</param><param name="stop">Inclusive source end.</param>
+    /// <param name="evaluator">The original validated evaluator.</param>
+    /// <param name="animation">Original clip or rest.</param>
+    /// <param name="start">Inclusive source time.</param>
+    /// <param name="stop">Inclusive source end.</param>
     /// <returns>The exact source identity and all three completed Taylor phases.</returns>
     private static SceneSourcePoseTaylor Create(ScenePoseEvaluator evaluator, int? animation, float start, float stop)
     {
@@ -200,7 +212,8 @@ public sealed class SceneSourcePoseTaylorTests
     }
 
     /// <summary>Checks every original world and palette lane at seventeen dyadic samples and both dedicated endpoints.</summary>
-    /// <param name="evaluator">The unchanged native source evaluator.</param><param name="result">The completed graph owner.</param>
+    /// <param name="evaluator">The unchanged native source evaluator.</param>
+    /// <param name="result">The completed graph owner.</param>
     private static void CheckSamples(ScenePoseEvaluator evaluator, SceneSourcePoseTaylor result)
     {
         var token = TestContext.Current.CancellationToken;
@@ -208,35 +221,51 @@ public sealed class SceneSourcePoseTaylorTests
         var pose = evaluator.CreateWorkspace(0, token);
         for (var sample = 0; sample <= 16; sample++)
         {
-            var seconds = (float)((double)source.StartSeconds + ((double)source.StopSeconds - source.StartSeconds) * sample / 16);
-            if (source.AnimationIndex is { } animation) evaluator.EvaluateClip(pose, animation, seconds, token);
-            else evaluator.EvaluateRest(pose, token);
+            var seconds =
+                (float)(source.StartSeconds + ((double)source.StopSeconds - source.StartSeconds) * sample / 16);
+            if (source.AnimationIndex is { } animation)
+            {
+                evaluator.EvaluateClip(pose, animation, seconds, token);
+            }
+            else
+            {
+                evaluator.EvaluateRest(pose, token);
+            }
+
             var endpoint = sample == 0 ? SceneSourcePoseTaylor.Start : SceneSourcePoseTaylor.End;
             for (var node = 0; node < source.Document.Nodes.Count; node++)
             {
                 AssertMatrix(result.World(node, SceneSourcePoseTaylor.Full), pose.WorldMatrices.Span[node]);
-                if (sample is 0 or 16) AssertMatrix(result.World(node, endpoint), pose.WorldMatrices.Span[node]);
+                if (sample is 0 or 16)
+                {
+                    AssertMatrix(result.World(node, endpoint), pose.WorldMatrices.Span[node]);
+                }
             }
+
             for (var skin = 0; skin < source.Document.Skins.Count; skin++)
             {
                 var palette = pose.GetSkinMatrices(skin).Span;
                 for (var joint = 0; joint < palette.Length; joint++)
                 {
                     AssertMatrix(result.Skin(skin, joint, SceneSourcePoseTaylor.Full), palette[joint]);
-                    if (sample is 0 or 16) AssertMatrix(result.Skin(skin, joint, endpoint), palette[joint]);
+                    if (sample is 0 or 16)
+                    {
+                        AssertMatrix(result.Skin(skin, joint, endpoint), palette[joint]);
+                    }
                 }
             }
         }
     }
 
     /// <summary>Checks every finite native result against its complete runtime-error enclosure.</summary>
-    /// <param name="certificate">Sixteen complete Taylor lanes.</param><param name="actual">The native stored matrix.</param>
+    /// <param name="certificate">Sixteen complete Taylor lanes.</param>
+    /// <param name="actual">The native stored matrix.</param>
     private static void AssertMatrix(ReadOnlySpan<Node> certificate, Matrix4x4 actual)
     {
         for (var lane = 0; lane < 16; lane++)
         {
             Assert.True(certificate[lane].IsFinite);
-            Assert.InRange((double)actual[lane / 4, lane % 4], certificate[lane].LowInclusive, certificate[lane].HighInclusive);
+            Assert.InRange(actual[lane / 4, lane % 4], certificate[lane].LowInclusive, certificate[lane].HighInclusive);
         }
     }
 
@@ -256,8 +285,10 @@ public sealed class SceneSourcePoseTaylorTests
     }
 
     /// <summary>Requires independently expanded values and narrow derivatives, separately from runtime roundoff.</summary>
-    /// <param name="node">One endpoint reference.</param><param name="value">The independent value.</param>
-    /// <param name="first">The independent slope.</param><param name="second">The independent curvature.</param>
+    /// <param name="node">One endpoint reference.</param>
+    /// <param name="value">The independent value.</param>
+    /// <param name="first">The independent slope.</param>
+    /// <param name="second">The independent curvature.</param>
     private static void AssertReference(Node node, double value, double first, double second)
     {
         Assert.InRange(value, node.Value.Low, node.Value.High);
@@ -268,7 +299,8 @@ public sealed class SceneSourcePoseTaylorTests
     }
 
     /// <summary>Creates a raw native source whose initial selector has independently known linear or quadratic translation.</summary>
-    /// <param name="precision">The original native arithmetic policy.</param><param name="quadratic">Whether to use degree two.</param>
+    /// <param name="precision">The original native arithmetic policy.</param>
+    /// <param name="quadratic">Whether to use degree two.</param>
     /// <returns>The unchanged source controls, nonunit rest quaternion and explicit identity rotation channel.</returns>
     private static SceneGranny2SrtCurve NativeSource(SceneGranny2Precision precision, bool quadratic)
     {
@@ -280,7 +312,8 @@ public sealed class SceneSourcePoseTaylorTests
     }
 
     /// <summary>Builds eight out-of-order mixed nodes, three exact bind interpretations and three distinct native clip states.</summary>
-    /// <param name="precision">The source policy retained in every native frame.</param><param name="quadratic">The translation degree.</param>
+    /// <param name="precision">The source policy retained in every native frame.</param>
+    /// <param name="quadratic">The translation degree.</param>
     /// <returns>A validated-shape source with static ancestors, rigid descendants and a native root.</returns>
     private static ModelDocument MixedDocument(SceneGranny2Precision precision, bool quadratic)
     {
@@ -291,25 +324,40 @@ public sealed class SceneSourcePoseTaylorTests
         var root = new SceneGranny2Frame(source.BindFrame, SceneGranny2TransformComponents.Rotation, precision);
         var empty = new SceneGranny2SrtCurve(source.BindFrame, null, null, null, precision, precision, token);
         var primitive = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2]);
         return new ModelDocument("fixture", "native Taylor forest", [new SceneDefinition("scene", [0, 6])],
-            [new SceneNode("ordinary ancestor", Matrix4x4.CreateTranslation(10, 20, 30), [3, 7]),
+            [
+                new SceneNode("ordinary ancestor", Matrix4x4.CreateTranslation(10, 20, 30), [3, 7]),
                 new SceneNode("animated native joint", rest, [2, 4]),
-                new SceneNode("inverse-bind rigid", Matrix4x4.Identity, [5], meshIndex: 0) { RigidSkinBinding = new(0, 0) },
+                new SceneNode("inverse-bind rigid", Matrix4x4.Identity, [5], 0)
+                    { RigidSkinBinding = new SceneRigidSkinBinding(0, 0) },
                 new SceneNode("native copy ancestor", ancestor, [1]),
-                new SceneNode("joint-local rigid", Matrix4x4.Identity, meshIndex: 0) { RigidSkinBinding = new(1, 0) },
+                new SceneNode("joint-local rigid", Matrix4x4.Identity, meshIndex: 0)
+                    { RigidSkinBinding = new SceneRigidSkinBinding(1, 0) },
                 new SceneNode("ordinary rigid child", Matrix4x4.CreateTranslation(0, 1, 0)),
                 new SceneNode("native root", root),
                 new SceneNode("static Granny1 child", Matrix4x4.CreateTranslation(1, 2, 3))
-                    { WorldComposition = SceneWorldComposition.Granny1Pc53 }],
+                    { WorldComposition = SceneWorldComposition.Granny1Pc53 }
+            ],
             [new SceneMesh("triangle", [primitive])],
-            skins: [new SceneSkin("inverse bind", [1], [Matrix4x4.CreateTranslation(-1, -.5f, .25f)], 1),
+            skins:
+            [
+                new SceneSkin("inverse bind", [1], [Matrix4x4.CreateTranslation(-1, -.5f, .25f)], 1),
                 new SceneSkin("joint local", [1], [], 1) { BindMode = SceneSkinBindMode.JointLocalIdentity },
-                new SceneSkin("ordinary descendant", [5], [Matrix4x4.CreateTranslation(.5f, .25f, 0)], 5)],
-            animations: [new SceneAnimation("native motion", [], matrixTracks: [new SceneMatrixTrack(1, source)], durationSeconds: 2),
-                new SceneAnimation("present empty", [], matrixTracks: [new SceneMatrixTrack(1, empty)], durationSeconds: 2),
-                new SceneAnimation("omitted source", [], durationSeconds: 2, events: [new SceneAnimationEvent(0, "marker")])]);
+                new SceneSkin("ordinary descendant", [5], [Matrix4x4.CreateTranslation(.5f, .25f, 0)], 5)
+            ],
+            animations:
+            [
+                new SceneAnimation("native motion", [], matrixTracks: [new SceneMatrixTrack(1, source)],
+                    durationSeconds: 2),
+                new SceneAnimation("present empty", [], matrixTracks: [new SceneMatrixTrack(1, empty)],
+                    durationSeconds: 2),
+                new SceneAnimation("omitted source", [], durationSeconds: 2,
+                    events: [new SceneAnimationEvent(0, "marker")])
+            ]);
     }
 }

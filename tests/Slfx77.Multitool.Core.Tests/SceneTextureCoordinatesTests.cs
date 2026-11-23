@@ -253,7 +253,11 @@ public sealed class SceneTextureCoordinatesTests
             for (var index = 0; index < 4096; index++)
             {
                 visited();
-                if (index == 512) cancellation.Cancel();
+                if (index == 512)
+                {
+                    cancellation.Cancel();
+                }
+
                 yield return new Vector2(index, index);
             }
         }

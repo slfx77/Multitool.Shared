@@ -12,6 +12,9 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// </summary>
 public sealed class BlendAdmissionMaterialRowTests
 {
+    private static readonly string[] BlendInputNames =
+        ["Zero", "SourceColor", "DestinationColor", "SourceAlpha", "DestinationAlpha", "SourceAlphaSaturate"];
+
     /// <summary>Unused resource identity remains metadata and does not certify an invented material binding.</summary>
     [Fact]
     public async Task UnusedMaterialHasPersistentSourceMetadata()
@@ -24,10 +27,10 @@ public sealed class BlendAdmissionMaterialRowTests
         Assert.Contains(rows, row => row.Target == new SceneElementRef(SceneElementKind.Material, 1));
     }
 
-    private static readonly string[] BlendInputNames =
-        ["Zero", "SourceColor", "DestinationColor", "SourceAlpha", "DestinationAlpha", "SourceAlphaSaturate"];
-
-    /// <summary>Every layer role has an explicit row, including converted transmission/clearcoat and unwired parallax/environment roles.</summary>
+    /// <summary>
+    ///     Every layer role has an explicit row, including converted transmission/clearcoat and unwired
+    ///     parallax/environment roles.
+    /// </summary>
     [Theory]
     [InlineData(SceneTextureLayerRole.BaseColor, ModelFidelityOutcome.Exact)]
     [InlineData(SceneTextureLayerRole.Normal, ModelFidelityOutcome.Exact)]
@@ -348,7 +351,10 @@ public sealed class BlendAdmissionMaterialRowTests
                      "blend-destination-alpha",
                      "billboard-constraint", "image-missing"
                  })
+        {
             Assert.Contains(code, constants);
+        }
+
         // the same-space codes are retired: no render-state blend row is judged by same-space algebra any more
         Assert.DoesNotContain("blend-graph", constants);
         Assert.DoesNotContain("blend-out-of-bound", constants);

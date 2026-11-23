@@ -17,7 +17,9 @@ public sealed class StringCatalog : IStringCatalog
         ArgumentNullException.ThrowIfNull(catalogs);
         ArgumentNullException.ThrowIfNull(culture);
         if (!catalogs.ContainsKey("en-US"))
+        {
             throw new ArgumentException("An en-US fallback catalog is required.", nameof(catalogs));
+        }
 
         _catalogs = catalogs;
         Culture = culture;
@@ -57,8 +59,12 @@ public sealed class StringCatalog : IStringCatalog
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         for (var culture = Culture; !culture.Equals(CultureInfo.InvariantCulture); culture = culture.Parent)
+        {
             if (_catalogs.TryGetValue(culture.Name, out var resources) && resources.TryGetValue(key, out var text))
+            {
                 return text;
+            }
+        }
 
         return _catalogs["en-US"].GetValueOrDefault(key, key);
     }

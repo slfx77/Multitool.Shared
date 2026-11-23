@@ -17,8 +17,11 @@ internal sealed class ModelGltfSplineBudget
     internal void ReserveMorphBytes(long count)
     {
         if (count < 0 || count > ModelGltfMorphTargetChannels.MaximumWorkingBytes - _numericBytes)
+        {
             throw new NotSupportedException(
                 "The document's packed numeric curves exceed the 128 MiB working-payload budget.");
+        }
+
         _numericBytes += count;
     }
 
@@ -28,8 +31,11 @@ internal sealed class ModelGltfSplineBudget
     internal void Reserve(int count)
     {
         if (count < 0 || count > MaximumKeys - _keys)
+        {
             throw new NotSupportedException(
                 "The document's derived animation curves exceed the aggregate output-key budget.");
+        }
+
         _keys += count;
     }
 }

@@ -2,7 +2,10 @@ using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
-/// <summary>Prepares one optional application replacement after native playback and every decoded provider explicitly decline.</summary>
+/// <summary>
+///     Prepares one optional application replacement after native playback and every decoded provider explicitly
+///     decline.
+/// </summary>
 /// <param name="context">The exact prepared input and final decline, with copied native observations when available.</param>
 /// <param name="inputLease">Ownership transfers on callback entry, including cancellation, throwing, and returning null.</param>
 /// <param name="cancellationToken">The existing session replacement/source lifetime.</param>

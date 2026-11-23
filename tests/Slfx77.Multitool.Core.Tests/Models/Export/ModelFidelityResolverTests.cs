@@ -71,18 +71,34 @@ public sealed class ModelFidelityResolverTests
         {
             OnResolve = (plan, token) =>
             {
-                if (fault == "null") return null!;
-                if (fault == "pending") return plan.Fidelity;
+                if (fault == "null")
+                {
+                    return null!;
+                }
+
+                if (fault == "pending")
+                {
+                    return plan.Fidelity;
+                }
+
                 var rows = ModelFidelityResolverTestWriter.Resolved(plan).Rows.ToList();
-                if (fault == "missing") rows.RemoveAt(0);
+                if (fault == "missing")
+                {
+                    rows.RemoveAt(0);
+                }
                 else if (fault == "added")
+                {
                     rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "fixture/extra",
                         ModelFidelityOutcome.Exact, "extra", "An unplanned feature."));
+                }
                 else
+                {
                     rows[0] = new ModelFidelityRow(
                         fault == "target" ? new SceneElementRef(SceneElementKind.Scene, 0) : rows[0].Target,
                         fault == "feature" ? "fixture/changed" : rows[0].FeatureId,
                         ModelFidelityOutcome.Exact, "changed", "A substituted planned identity.");
+                }
+
                 return new ModelFidelityReport(rows, token);
             }
         };
@@ -117,7 +133,11 @@ public sealed class ModelFidelityResolverTests
         };
         var registry = new ModelWriterRegistry([writer]);
         var plan = Plan(registry);
-        if (before) cancellation.Cancel();
+        if (before)
+        {
+            cancellation.Cancel();
+        }
+
         var error = Assert.ThrowsAny<OperationCanceledException>(() =>
             registry.ResolveFidelity(plan, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);

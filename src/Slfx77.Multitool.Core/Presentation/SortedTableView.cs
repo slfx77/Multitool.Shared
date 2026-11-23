@@ -24,9 +24,13 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     private readonly Func<Action, bool> _tryEnqueue;
     private TableRowSequence? _activeRows;
     private bool _ascending = true;
-    [SuppressMessage("Major Code Smell", "S1450:Private fields only used as local variables in methods should become local variables",
-        Justification = "Nested reentrant rebuilds share the latest successful completion until the outermost publication unwinds.")]
+
+    [SuppressMessage("Major Code Smell",
+        "S1450:Private fields only used as local variables in methods should become local variables",
+        Justification =
+            "Nested reentrant rebuilds share the latest successful completion until the outermost publication unwinds.")]
     private bool _completionPending;
+
     private bool _disposed;
     private Predicate<object?>? _filter;
     private List<object?> _items = [];
@@ -72,6 +76,33 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     /// </remarks>
     public bool IsUpdating => _updating != 0;
 
+    /// <summary>The currently displayed references, including every intermediate selected-row notification.</summary>
+    private IEnumerable<object?> CurrentItems => _activeRows is { } rows ? rows : _items;
+
+    /// <summary>The number of rows in the current displayed projection.</summary>
+    public int Count => _activeRows?.Count ?? _items.Count;
+
+    /// <summary>Indicates that callers cannot mutate source or projection through this IList.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Indicates that IList mutation is unsupported even when the borrowed source later changes.</summary>
+    public bool IsFixedSize => true;
+
+    /// <summary>Indicates that callers must serialize access on their presentation thread.</summary>
+    public bool IsSynchronized => false;
+
+    /// <summary>The retained compatibility synchronization token; this view does not perform external locking.</summary>
+    public object SyncRoot { get; } = new();
+
+    /// <summary>Reads the current projected row at an index; assigning through IList is unsupported.</summary>
+    /// <param name="index">The zero-based destination or projected row index.</param>
+    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
+    public object? this[int index]
+    {
+        get => _activeRows is { } rows ? rows[index] : _items[index];
+        set => throw new NotSupportedException();
+    }
+
     /// <summary>Releases owned subscriptions; borrowed source rows remain caller-owned.</summary>
     public void Dispose()
     {
@@ -93,33 +124,6 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         }
 
         _observedItems.Clear();
-    }
-
-    /// <summary>The number of rows in the current displayed projection.</summary>
-    public int Count => _activeRows?.Count ?? _items.Count;
-
-    /// <summary>The currently displayed references, including every intermediate selected-row notification.</summary>
-    private IEnumerable<object?> CurrentItems => _activeRows is { } rows ? rows : _items;
-
-    /// <summary>Indicates that callers cannot mutate source or projection through this IList.</summary>
-    public bool IsReadOnly => true;
-
-    /// <summary>Indicates that IList mutation is unsupported even when the borrowed source later changes.</summary>
-    public bool IsFixedSize => true;
-
-    /// <summary>Indicates that callers must serialize access on their presentation thread.</summary>
-    public bool IsSynchronized => false;
-
-    /// <summary>The retained compatibility synchronization token; this view does not perform external locking.</summary>
-    public object SyncRoot { get; } = new();
-
-    /// <summary>Reads the current projected row at an index; assigning through IList is unsupported.</summary>
-    /// <param name="index">The zero-based destination or projected row index.</param>
-    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
-    public object? this[int index]
-    {
-        get => _activeRows is { } rows ? rows[index] : _items[index];
-        set => throw new NotSupportedException();
     }
 
     /// <summary>Checks projected membership using the original list equality semantics.</summary>
@@ -294,7 +298,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         try
         {
             RebuildProjection(raiseChanged, preserveByMoves, publicationVersion);
-            if (IsCurrentPublication(publicationVersion)) _completionPending = raiseChanged;
+            if (IsCurrentPublication(publicationVersion))
+            {
+                _completionPending = raiseChanged;
+            }
         }
         finally
         {
@@ -326,7 +333,11 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         var ascending = _ascending;
         RefreshItemSubscriptions();
         var groups = BuildSortGroups(_source.Cast<object?>().ToList());
-        if (!IsCurrentPublication(publicationVersion)) return;
+        if (!IsCurrentPublication(publicationVersion))
+        {
+            return;
+        }
+
         // Filter whole groups on their parent row so children always
         // follow their parent; single-row tables filter per row since
         // every row is its own group.
@@ -336,8 +347,15 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             foreach (var group in groups)
             {
                 var included = filter(group.SortItem);
-                if (!IsCurrentPublication(publicationVersion)) return;
-                if (included) filteredGroups.Add(group);
+                if (!IsCurrentPublication(publicationVersion))
+                {
+                    return;
+                }
+
+                if (included)
+                {
+                    filteredGroups.Add(group);
+                }
             }
 
             groups = filteredGroups;
@@ -350,7 +368,11 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             foreach (var group in groups)
             {
                 var value = TablePropertyValue.Get(group.SortItem, property);
-                if (!IsCurrentPublication(publicationVersion)) return;
+                if (!IsCurrentPublication(publicationVersion))
+                {
+                    return;
+                }
+
                 keyedGroups.Add(new KeyedSortGroup(group, value));
             }
 
@@ -373,7 +395,11 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             newItems = groups.SelectMany(group => group.Items).ToList();
         }
 
-        if (!IsCurrentPublication(publicationVersion)) return;
+        if (!IsCurrentPublication(publicationVersion))
+        {
+            return;
+        }
+
         if (!raiseChanged)
         {
             _activeRows = null;
@@ -388,7 +414,11 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         // selected so ListView receives Move/Add/Remove notifications
         // and keeps selection; use one efficient Reset otherwise.
         var selected = _getSelectedItem();
-        if (!IsCurrentPublication(publicationVersion)) return;
+        if (!IsCurrentPublication(publicationVersion))
+        {
+            return;
+        }
+
         if (preserveByMoves &&
             selected != null &&
             CurrentItems.Any(item => ReferenceEquals(item, selected)) &&
@@ -414,7 +444,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     /// <param name="publicationVersion">The generation that owns these intermediate row changes.</param>
     private void ReconcileItems(List<object?> desired, long publicationVersion)
     {
-        if (CurrentItems.SequenceEqual(desired, ReferenceEqualityComparer.Instance)) return;
+        if (CurrentItems.SequenceEqual(desired, ReferenceEqualityComparer.Instance))
+        {
+            return;
+        }
 
         // Remove vanished rows first. Otherwise a single removal near
         // the top would be expressed as a Move for every following row.
@@ -432,7 +465,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
                 var node = backward!;
                 backward = TableRowSequence.GetPrevious(node);
                 var item = node.Item;
-                if (item == null ? retainsNull : desiredItems.Contains(item)) continue;
+                if (item == null ? retainsNull : desiredItems.Contains(item))
+                {
+                    continue;
+                }
 
                 rows.Remove(node);
                 CollectionChanged?.Invoke(
@@ -441,13 +477,17 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
                         NotifyCollectionChangedAction.Remove,
                         item,
                         index));
-                if (!IsCurrentPublication(publicationVersion)) return;
+                if (!IsCurrentPublication(publicationVersion))
+                {
+                    return;
+                }
             }
 
             // Moving a consumed occurrence into the completed prefix never changes
             // the relative order of the remaining occurrences of any reference.
             // Occurrence chains therefore preserve the donor's first remaining match.
-            var occurrences = new Dictionary<object, TableRowSequenceNode?>(rows.Count, ReferenceEqualityComparer.Instance);
+            var occurrences =
+                new Dictionary<object, TableRowSequenceNode?>(rows.Count, ReferenceEqualityComparer.Instance);
             TableRowSequenceNode? nullHead = null;
             backward = rows.Count == 0 ? null : rows.GetNode(rows.Count - 1);
             for (var node = backward; node != null; node = TableRowSequence.GetPrevious(node))
@@ -469,11 +509,21 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
                 var node = desiredItem == null ? nullHead : occurrences.GetValueOrDefault(desiredItem);
                 if (node != null)
                 {
-                    if (desiredItem == null) nullHead = node.NextOccurrence;
-                    else occurrences[desiredItem] = node.NextOccurrence;
+                    if (desiredItem == null)
+                    {
+                        nullHead = node.NextOccurrence;
+                    }
+                    else
+                    {
+                        occurrences[desiredItem] = node.NextOccurrence;
+                    }
+
                     node.NextOccurrence = null;
                     var currentIndex = TableRowSequence.GetIndex(node);
-                    if (currentIndex == targetIndex) continue;
+                    if (currentIndex == targetIndex)
+                    {
+                        continue;
+                    }
 
                     rows.Remove(node);
                     rows.Insert(targetIndex, node);
@@ -496,7 +546,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
                             targetIndex));
                 }
 
-                if (!IsCurrentPublication(publicationVersion)) return;
+                if (!IsCurrentPublication(publicationVersion))
+                {
+                    return;
+                }
             }
 
             for (var index = rows.Count - 1; index >= desired.Count; index--)
@@ -509,7 +562,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
                         NotifyCollectionChangedAction.Remove,
                         node.Item,
                         index));
-                if (!IsCurrentPublication(publicationVersion)) return;
+                if (!IsCurrentPublication(publicationVersion))
+                {
+                    return;
+                }
             }
         }
         finally

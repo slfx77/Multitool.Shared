@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -79,10 +80,16 @@ internal static class ModelGltfUnverifiedDiagnostic
             opening + " " + (refused is null
                 ? "No observed value is recorded: no visited-vertex position bound above the limit was recorded, and a lower visited-prefix value would not be a complete-clip bound."
                 : "The observed value is that refused visited-vertex bound; it exceeds the limit and is not a complete-clip bound."),
-            opening + " No observed value is recorded: a visited-prefix direction value is not a complete-clip bound and could read as within the limit.",
-            opening + " No observed value is recorded: a visited-prefix raw normal length change is not a complete-clip bound."
+            opening +
+            " No observed value is recorded: a visited-prefix direction value is not a complete-clip bound and could read as within the limit.",
+            opening +
+            " No observed value is recorded: a visited-prefix raw normal length change is not a complete-clip bound."
         ];
-        if (descriptions.Any(static description => description.Length > MaximumDescriptionCharacters)) return null;
+        if (descriptions.Any(static description => description.Length > MaximumDescriptionCharacters))
+        {
+            return null;
+        }
+
         var target = new SceneElementRef(SceneElementKind.Animation, clip);
         return
         [
@@ -112,7 +119,11 @@ internal static class ModelGltfUnverifiedDiagnostic
     internal static ModelFidelityReport Label(ModelFidelityReport report, CancellationToken token)
     {
         var statements = Statements(report, token);
-        if (statements.Count == 0) return report;
+        if (statements.Count == 0)
+        {
+            return report;
+        }
+
         var suffix = " [" + Opening + string.Join("; ", statements) + "]";
         var rows = new List<ModelFidelityRow>(report.Rows.Count);
         foreach (var row in report.Rows)
@@ -123,11 +134,17 @@ internal static class ModelGltfUnverifiedDiagnostic
                 rows.Add(row);
                 continue;
             }
+
             if (row.Description.Length > MaximumDescriptionCharacters - suffix.Length)
-                throw new InvalidDataException("The unverified diagnostic label does not fit a fidelity row description.");
+            {
+                throw new InvalidDataException(
+                    "The unverified diagnostic label does not fit a fidelity row description.");
+            }
+
             rows.Add(new ModelFidelityRow(row.Target, row.FeatureId, row.Outcome, row.ReasonCode,
                 row.Description + suffix, row.Bounds));
         }
+
         return new ModelFidelityReport(rows, token);
     }
 
@@ -156,9 +173,9 @@ internal static class ModelGltfUnverifiedDiagnostic
     {
         ArgumentNullException.ThrowIfNull(model);
         var statement = Reason(report, token) ??
-            throw new ArgumentException("The report has no unverified diagnostic rows.", nameof(report));
+                        throw new ArgumentException("The report has no unverified diagnostic rows.", nameof(report));
         var asset = model.Asset ??
-            throw new InvalidDataException("The GLB has no asset object for the unverified diagnostic label.");
+                    throw new InvalidDataException("The GLB has no asset object for the unverified diagnostic label.");
         var extras = asset.Extras switch
         {
             null => new JsonObject(),
@@ -169,7 +186,11 @@ internal static class ModelGltfUnverifiedDiagnostic
         foreach (var row in report.Rows)
         {
             token.ThrowIfCancellationRequested();
-            if (!IsUnverified(row)) continue;
+            if (!IsUnverified(row))
+            {
+                continue;
+            }
+
             rows.Add(new JsonObject
             {
                 ["target"] = new JsonObject
@@ -182,6 +203,7 @@ internal static class ModelGltfUnverifiedDiagnostic
                 ["maximumError"] = row.Bounds?.MaximumError, ["observedError"] = row.Bounds?.ObservedError
             });
         }
+
         extras[ExtrasName] = new JsonObject
         {
             ["verified"] = false, ["productOutput"] = false, ["writer"] = "glb", ["statement"] = statement,
@@ -221,16 +243,26 @@ internal static class ModelGltfUnverifiedDiagnostic
         foreach (var row in report.Rows)
         {
             token.ThrowIfCancellationRequested();
-            if (!IsUnverified(row)) continue;
+            if (!IsUnverified(row))
+            {
+                continue;
+            }
+
             var statement = Statement(row) ??
-                throw new InvalidDataException("An unverified Granny 2 diagnostic row has no refusal statement.");
-            if (!statements.Contains(statement, StringComparer.Ordinal)) statements.Add(statement);
+                            throw new InvalidDataException(
+                                "An unverified Granny 2 diagnostic row has no refusal statement.");
+            if (!statements.Contains(statement, StringComparer.Ordinal))
+            {
+                statements.Add(statement);
+            }
         }
+
         return statements;
     }
 
     /// <summary>Names the refused clip, admission time and any refused position bound, then quotes the refusal.</summary>
-    /// <param name="clip">The original animation index.</param><param name="message">The refusal, quoted unchanged.</param>
+    /// <param name="clip">The original animation index.</param>
+    /// <param name="message">The refusal, quoted unchanged.</param>
     /// <param name="window">The refused admission window, or null before any window.</param>
     /// <param name="refused">The finite visited-vertex position bound above the limit, if any.</param>
     /// <param name="limit">The scaled fixed position allowance.</param>
@@ -247,11 +279,15 @@ internal static class ModelGltfUnverifiedDiagnostic
     /// <summary>Formats the refused admission time as one instant or a closed interval.</summary>
     /// <param name="window">The refused admission window, or null before any window.</param>
     /// <returns>Invariant text with round-trip Float32 values.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    [SuppressMessage("Sonar", "S1244", Justification =
         "Only identical stored Float32 endpoints describe a singleton; nearby endpoints must remain an interval in the refusal label.")]
     private static string Time(float[]? window)
     {
-        if (window is null) return "no admission window";
+        if (window is null)
+        {
+            return "no admission window";
+        }
+
         return window[0].Equals(window[1])
             ? string.Create(CultureInfo.InvariantCulture, $"t={window[0]:R} s")
             : string.Create(CultureInfo.InvariantCulture, $"t=[{window[0]:R}, {window[1]:R}] s");
@@ -283,21 +319,29 @@ internal static class ModelGltfUnverifiedDiagnostic
     }
 
     /// <summary>Reads one boxed snapshot value of an exact value type.</summary>
-    /// <param name="progress">The attached snapshot, or null.</param><param name="key">The snapshot field.</param>
+    /// <param name="progress">The attached snapshot, or null.</param>
+    /// <param name="key">The snapshot field.</param>
     /// <returns>The value, or null when absent, null or of another type.</returns>
-    private static T? Number<T>(IReadOnlyDictionary<string, object?>? progress, string key) where T : struct =>
-        progress is not null && progress.TryGetValue(key, out var value) && value is T number ? number : null;
+    private static T? Number<T>(IReadOnlyDictionary<string, object?>? progress, string key) where T : struct
+    {
+        return progress is not null && progress.TryGetValue(key, out var value) && value is T number ? number : null;
+    }
 
     /// <summary>Reads one snapshot reference value of an exact type.</summary>
-    /// <param name="progress">The attached snapshot, or null.</param><param name="key">The snapshot field.</param>
+    /// <param name="progress">The attached snapshot, or null.</param>
+    /// <param name="key">The snapshot field.</param>
     /// <returns>The value, or null when absent, null or of another type.</returns>
-    private static T? Read<T>(IReadOnlyDictionary<string, object?>? progress, string key) where T : class =>
-        progress is not null && progress.TryGetValue(key, out var value) ? value as T : null;
+    private static T? Read<T>(IReadOnlyDictionary<string, object?>? progress, string key) where T : class
+    {
+        return progress is not null && progress.TryGetValue(key, out var value) ? value as T : null;
+    }
 
     /// <summary>Formats an optional snapshot number invariantly.</summary>
     /// <param name="value">The number, or null when not recorded.</param>
     /// <param name="format">The numeric format, such as "R" for round-trip floating point.</param>
     /// <returns>Invariant text, or "not recorded".</returns>
-    private static string Text<T>(T? value, string? format = null) where T : struct, IFormattable =>
-        value?.ToString(format, CultureInfo.InvariantCulture) ?? NotRecorded;
+    private static string Text<T>(T? value, string? format = null) where T : struct, IFormattable
+    {
+        return value?.ToString(format, CultureInfo.InvariantCulture) ?? NotRecorded;
+    }
 }

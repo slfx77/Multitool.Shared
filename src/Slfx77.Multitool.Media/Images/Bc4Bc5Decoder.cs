@@ -57,13 +57,21 @@ public static class Bc4Bc5Decoder
         var encodedLength = GetEncodedLength(width, height, format);
         var pixelCount = (long)width * height;
         if (pixelCount > Array.MaxLength / ComponentCount)
+        {
             throw new InvalidDataException("The decoded BC4/BC5 image exceeds managed array limits.");
+        }
+
         var decodedLength = checked((int)(pixelCount * ComponentCount));
         if (decodedLength > maximumDecodedBytes)
+        {
             throw new InvalidDataException("The decoded BC4/BC5 image exceeds the decoded-pixel budget.");
+        }
+
         if (pixels.Length != encodedLength)
+        {
             throw new InvalidDataException(
                 "BC4/BC5 encoded bytes must exactly match the declared image's complete blocks.");
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = new byte[decodedLength];
@@ -79,17 +87,27 @@ public static class Bc4Bc5Decoder
             cancellationToken.ThrowIfCancellationRequested();
             for (var blockX = 0; blockX < blocksWide; blockX++, source += blockBytes)
             {
-                if ((blockX & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((blockX & 255) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var block = pixels.Slice(source, blockBytes);
                 BcUnormChannelBlock.Decode(block, red);
                 if (format == Bc4Bc5Format.Bc5Unorm)
+                {
                     BcUnormChannelBlock.Decode(block[8..], green);
+                }
 
                 for (var pixel = 0; pixel < 16; pixel++)
                 {
                     var x = blockX * 4 + (pixel & 3);
                     var y = blockY * 4 + (pixel >> 2);
-                    if (x >= width || y >= height) continue;
+                    if (x >= width || y >= height)
+                    {
+                        continue;
+                    }
+
                     var target = (y * width + x) * ComponentCount;
                     rgba[target] = red[pixel];
                     rgba[target + 1] = green[pixel];

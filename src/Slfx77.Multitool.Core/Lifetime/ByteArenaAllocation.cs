@@ -48,5 +48,8 @@ public readonly record struct ByteArenaAllocation
     /// <summary>Checks allocator identity without granting ownership or modifying liveness.</summary>
     /// <param name="owner">Allocator checking an incoming value.</param>
     /// <returns>Whether this value was issued by that exact allocator.</returns>
-    internal bool BelongsTo(ByteArenaAllocator owner) => ReferenceEquals(_owner, owner);
+    internal bool BelongsTo(ByteArenaAllocator owner)
+    {
+        return ReferenceEquals(_owner, owner);
+    }
 }

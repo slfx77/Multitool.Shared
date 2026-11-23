@@ -74,7 +74,8 @@ public sealed class SceneGrannyQuadraticMatrixTests
         Assert.Equal(4f, actual.MatrixTracks[0].CurveDurationSeconds);
         var expected = new SceneMatrixCurve(source).Sample(1.5f, TestContext.Current.CancellationToken);
         Assert.NotEqual(new SceneMatrixCurve(fallback).Sample(1.5f, TestContext.Current.CancellationToken), expected);
-        Assert.Equal(expected, new SceneMatrixCurve(actual.MatrixTracks[0]).Sample(1.5f, TestContext.Current.CancellationToken));
+        Assert.Equal(expected,
+            new SceneMatrixCurve(actual.MatrixTracks[0]).Sample(1.5f, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Previous policies keep their four-field version-one track declarations and default curve duration.</summary>
@@ -221,7 +222,10 @@ public sealed class SceneGrannyQuadraticMatrixTests
         Assert.Equal(expected.Matrices, actual.Matrices);
         var sourceCurve = new SceneMatrixCurve(expected, TestContext.Current.CancellationToken);
         var restoredCurve = new SceneMatrixCurve(actual, TestContext.Current.CancellationToken);
-        foreach (var time in SampleTimes) Assert.Equal(sourceCurve.Sample(time), restoredCurve.Sample(time));
+        foreach (var time in SampleTimes)
+        {
+            Assert.Equal(sourceCurve.Sample(time), restoredCurve.Sample(time));
+        }
     }
 
     /// <summary>Uses an explicit matrix-capable intent and the maintained binary writer.</summary>

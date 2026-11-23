@@ -19,9 +19,11 @@ public sealed class BlendSkinNormalDestinationBoundsTests
     public void OriginalOrderedSlotsRetainRawAmplitudeAndIgnoreModifierSpaceFactors()
     {
         var token = TestContext.Current.CancellationToken;
-        Matrix4x4[] matrices = [
+        Matrix4x4[] matrices =
+        [
             new(2, .5f, -.25f, 0, -.5f, 1.5f, .25f, 0, .125f, -.25f, .75f, 0, 100, -200, 300, 1),
-            Matrix4x4.CreateRotationZ(.7f) * Matrix4x4.CreateTranslation(-400, 500, 600)];
+            Matrix4x4.CreateRotationZ(.7f) * Matrix4x4.CreateTranslation(-400, 500, 600)
+        ];
         var irrelevant = BlendMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(7));
         var palette = BlendArmatureDestinationPalette.FromRuntimeMatrices(
             [BlendMatrixEnvelope.FromMatrix(matrices[0]), BlendMatrixEnvelope.FromMatrix(matrices[1])],
@@ -72,6 +74,7 @@ public sealed class BlendSkinNormalDestinationBoundsTests
             second.M22 = .5f + sample * 1.25f / 16f;
             CheckKernels(normal, joints, weights, [first, second], raw, normalized);
         }
+
         Assert.True(raw[0].High - raw[0].Low > .4);
         Assert.True(normalized[0].Low > 0);
     }
@@ -81,8 +84,11 @@ public sealed class BlendSkinNormalDestinationBoundsTests
     public void CancellationSensitiveSlotsKeepTheSavedLeftToRightReduction()
     {
         var token = TestContext.Current.CancellationToken;
-        Matrix4x4[] matrices = [Matrix4x4.CreateScale(100_000_000, 1, 1), Matrix4x4.Identity,
-            Matrix4x4.CreateScale(-100_000_000, 1, 1), Matrix4x4.Identity];
+        Matrix4x4[] matrices =
+        [
+            Matrix4x4.CreateScale(100_000_000, 1, 1), Matrix4x4.Identity,
+            Matrix4x4.CreateScale(-100_000_000, 1, 1), Matrix4x4.Identity
+        ];
         var palette = Runtime(matrices);
         int[] joints = [0, 1, 2, 3];
         float[] weights = [1, 1, 1, 1];
@@ -113,12 +119,19 @@ public sealed class BlendSkinNormalDestinationBoundsTests
         Span<B> raw = stackalloc B[3];
         Span<B> normalized = stackalloc B[3];
 
-        BlendSkinNormalDestinationBounds.Enclose(normal, [0], [1], Runtime([Matrix4x4.Identity]), raw, normalized, token);
+        BlendSkinNormalDestinationBounds.Enclose(normal, [0], [1], Runtime([Matrix4x4.Identity]), raw, normalized,
+            token);
 
         CheckKernels(normal, [0], [1], [Matrix4x4.Identity], raw, normalized);
         Assert.InRange(amplitude, raw[0].Low, raw[0].High);
-        if (active) Assert.True(normalized[0].Low > .99);
-        else AssertZero(normalized);
+        if (active)
+        {
+            Assert.True(normalized[0].Low > .99);
+        }
+        else
+        {
+            AssertZero(normalized);
+        }
     }
 
     /// <summary>A complete window crossing the cutoff retains the normalized and zero outcomes.</summary>
@@ -128,7 +141,9 @@ public sealed class BlendSkinNormalDestinationBoundsTests
         var token = TestContext.Current.CancellationToken;
         var lanes = Identity.Components.ToArray();
         lanes[0] = B.FromBounds((float)2e-18, (float)4e-18);
-        var palette = BlendArmatureDestinationPalette.FromRuntimeMatrices([new BlendMatrixEnvelope(lanes)], Identity, Identity, token);
+        var palette =
+            BlendArmatureDestinationPalette.FromRuntimeMatrices([new BlendMatrixEnvelope(lanes)], Identity, Identity,
+                token);
         Span<B> raw = stackalloc B[3];
         Span<B> normalized = stackalloc B[3];
 
@@ -166,19 +181,38 @@ public sealed class BlendSkinNormalDestinationBoundsTests
         B[] normalized = [B.Exact(13), B.Exact(13), B.Exact(13), B.Exact(13)];
         int[][] invalidJoints = [[], [0, 0, 0, 0, 0], [-1], [1]];
         foreach (var joints in invalidJoints)
+        {
             Assert.ThrowsAny<ArgumentException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One,
                 joints, new float[joints.Length], palette, raw, normalized, token));
+        }
+
         foreach (var weight in new[] { -.1f, 1.01f, float.NaN, float.PositiveInfinity })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One,
                 [0], [weight], palette, raw, normalized, token));
-        Assert.Throws<ArgumentException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [], palette, raw, normalized, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => BlendSkinNormalDestinationBounds.Enclose(new Vector3(float.NaN), [0], [1], palette, raw, normalized, token));
-        Assert.Throws<ArgumentException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw.AsSpan(0, 2), normalized, token));
-        Assert.Throws<ArgumentException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw, normalized.AsSpan(0, 2), token));
-        Assert.Throws<ArgumentException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw.AsSpan(0, 3), raw.AsSpan(1, 3), token));
-        Assert.Throws<OperationCanceledException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw, normalized, new CancellationToken(true)));
-        var oversized = BlendArmatureDestinationPalette.FromRuntimeMatrices(Enumerable.Repeat(Identity, 1025).ToArray(), Identity, Identity, token);
-        Assert.Throws<NotSupportedException>(() => BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], oversized, raw, normalized, token));
+        }
+
+        Assert.Throws<ArgumentException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [], palette, raw, normalized, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(new Vector3(float.NaN), [0], [1], palette, raw, normalized,
+                token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw.AsSpan(0, 2), normalized,
+                token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw, normalized.AsSpan(0, 2),
+                token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw.AsSpan(0, 3), raw.AsSpan(1, 3),
+                token));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], palette, raw, normalized,
+                new CancellationToken(true)));
+        var oversized = BlendArmatureDestinationPalette.FromRuntimeMatrices(Enumerable.Repeat(Identity, 1025).ToArray(),
+            Identity, Identity, token);
+        Assert.Throws<NotSupportedException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(Vector3.One, [0], [1], oversized, raw, normalized, token));
         AssertUnchanged(raw, 11);
         AssertUnchanged(normalized, 13);
     }
@@ -193,8 +227,11 @@ public sealed class BlendSkinNormalDestinationBoundsTests
         B[] raw = [B.Exact(17), B.Exact(17), B.Exact(17)];
         B[] normalized = [B.Exact(19), B.Exact(19), B.Exact(19)];
 
-        Assert.Throws<NotSupportedException>(() => BlendSkinNormalDestinationBounds.Enclose(new Vector3(2), [0], [0], huge, raw, normalized, token));
-        Assert.Throws<NotSupportedException>(() => BlendSkinNormalDestinationBounds.Enclose(new Vector3(1e20f, 0, 0), [0], [1], identity, raw, normalized, token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(new Vector3(2), [0], [0], huge, raw, normalized, token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendSkinNormalDestinationBounds.Enclose(new Vector3(1e20f, 0, 0), [0], [1], identity, raw, normalized,
+                token));
 
         AssertUnchanged(raw, 17);
         AssertUnchanged(normalized, 19);
@@ -218,9 +255,12 @@ public sealed class BlendSkinNormalDestinationBoundsTests
     }
 
     /// <summary>Creates immutable actual-runtime palette points with identity modifier spaces.</summary>
-    private static BlendArmatureDestinationPalette Runtime(IReadOnlyList<Matrix4x4> matrices) =>
-        BlendArmatureDestinationPalette.FromRuntimeMatrices(matrices.Select(BlendMatrixEnvelope.FromMatrix).ToArray(),
+    private static BlendArmatureDestinationPalette Runtime(IReadOnlyList<Matrix4x4> matrices)
+    {
+        return BlendArmatureDestinationPalette.FromRuntimeMatrices(
+            matrices.Select(BlendMatrixEnvelope.FromMatrix).ToArray(),
             Identity, Identity, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Checks independent scalar kernels with and without multiply-add contraction and subnormal flushing.</summary>
     private static void CheckKernels(Vector3 normal, ReadOnlySpan<int> joints, ReadOnlySpan<float> weights,
@@ -240,15 +280,19 @@ public sealed class BlendSkinNormalDestinationBoundsTests
     {
         var raw = Vector3.Zero;
         for (var slot = 0; slot < joints.Length; slot++)
-            for (var axis = 0; axis < 3; axis++)
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var transformed = 0f;
+            for (var component = 0; component < 3; component++)
             {
-                var transformed = 0f;
-                for (var component = 0; component < 3; component++)
-                    transformed = MultiplyAdd(Flush(normal[component], flush),
-                        Flush(matrices[joints[slot]][component, axis], flush), transformed, fused, flush);
-                var weighted = Flush(Multiply(Flush(transformed, flush), Flush(weights[slot], flush)), flush);
-                raw[axis] = slot == 0 ? weighted : Flush(Add(Flush(raw[axis], flush), weighted), flush);
+                transformed = MultiplyAdd(Flush(normal[component], flush),
+                    Flush(matrices[joints[slot]][component, axis], flush), transformed, fused, flush);
             }
+
+            var weighted = Flush(Multiply(Flush(transformed, flush), Flush(weights[slot], flush)), flush);
+            raw[axis] = slot == 0 ? weighted : Flush(Add(Flush(raw[axis], flush), weighted), flush);
+        }
+
         var x = Flush(raw.X, flush);
         var squared = Flush(Multiply(x, x), flush);
         for (var axis = 1; axis < 3; axis++)
@@ -256,38 +300,65 @@ public sealed class BlendSkinNormalDestinationBoundsTests
             var value = Flush(raw[axis], flush);
             squared = MultiplyAdd(value, value, squared, fused, flush);
         }
-        if (!(squared > BitConverter.Int32BitsToSingle(0x0554AD2E))) return (raw, Vector3.Zero);
+
+        if (!(squared > BitConverter.Int32BitsToSingle(0x0554AD2E)))
+        {
+            return (raw, Vector3.Zero);
+        }
+
         var length = Flush(MathF.Sqrt(squared), flush);
         var normalized = Vector3.Zero;
-        for (var axis = 0; axis < 3; axis++) normalized[axis] = Flush(Divide(Flush(raw[axis], flush), length), flush);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            normalized[axis] = Flush(Divide(Flush(raw[axis], flush), length), flush);
+        }
+
         return (raw, normalized);
     }
 
     /// <summary>Separates scalar stores to prevent the independent unfused kernel from accidentally contracting.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static float Multiply(float left, float right) => left * right;
+    private static float Multiply(float left, float right)
+    {
+        return left * right;
+    }
 
     /// <summary>Preserves a scalar addition boundary in the independent point kernel.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static float Add(float left, float right) => left + right;
+    private static float Add(float left, float right)
+    {
+        return left + right;
+    }
 
     /// <summary>Preserves direct component division rather than reciprocal multiplication.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static float Divide(float numerator, float denominator) => numerator / denominator;
+    private static float Divide(float numerator, float denominator)
+    {
+        return numerator / denominator;
+    }
 
     /// <summary>Executes an admitted scalar contraction or the two separately stored point operations.</summary>
-    private static float MultiplyAdd(float left, float right, float sum, bool fused, bool flush) =>
-        Flush(fused ? MathF.FusedMultiplyAdd(left, right, Flush(sum, flush)) :
-            Add(Flush(Multiply(left, right), flush), Flush(sum, flush)), flush);
+    private static float MultiplyAdd(float left, float right, float sum, bool fused, bool flush)
+    {
+        return Flush(
+            fused
+                ? MathF.FusedMultiplyAdd(left, right, Flush(sum, flush))
+                : Add(Flush(Multiply(left, right), flush), Flush(sum, flush)), flush);
+    }
 
     /// <summary>Optionally flushes subnormal values while preserving ordinary Float32 values.</summary>
-    private static float Flush(float value, bool enabled) =>
-        enabled && MathF.Abs(value) < BitConverter.Int32BitsToSingle(0x00800000) ? 0 : value;
+    private static float Flush(float value, bool enabled)
+    {
+        return enabled && MathF.Abs(value) < BitConverter.Int32BitsToSingle(0x00800000) ? 0 : value;
+    }
 
     /// <summary>Compares all three independently executed components against their interval endpoints.</summary>
     private static void Contains(ReadOnlySpan<B> actual, Vector3 expected)
     {
-        for (var axis = 0; axis < 3; axis++) Assert.InRange(expected[axis], actual[axis].Low, actual[axis].High);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.InRange(expected[axis], actual[axis].Low, actual[axis].High);
+        }
     }
 
     /// <summary>Requires a true zero enclosure in every component without accepting a broad interval around it.</summary>

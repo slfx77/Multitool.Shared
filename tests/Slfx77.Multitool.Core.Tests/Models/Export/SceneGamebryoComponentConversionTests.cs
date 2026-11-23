@@ -29,7 +29,10 @@ public sealed class SceneGamebryoComponentConversionTests
         Assert.Equal(SceneInterpolation.CubicSpline, output.Interpolation);
         Assert.Equal(times, output.Times);
         for (var key = 0; key < times.Length; key++)
+        {
             Assert.Equal(values[(key * 4)..(key * 4 + 4)], output.Values[(key * 12 + 4)..(key * 12 + 8)]);
+        }
+
         Assert.All(output.Values[..4], value => Assert.Equal(0, value));
         Assert.All(output.Values[^4..], value => Assert.Equal(0, value));
         Assert.True(output.Values[8] > 0 && output.Values[20] < 0);
@@ -134,7 +137,10 @@ public sealed class SceneGamebryoComponentConversionTests
         Assert.Throws<InvalidDataException>(() => Analyze(Rotation([], [])));
         Assert.Throws<InvalidDataException>(() => Analyze(Rotation(UnitTimes, [0, 0, 0, 1])));
         foreach (var stop in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
+        {
             Assert.Throws<InvalidDataException>(() => Analyze(Rotation([0, stop], PerpendicularValues)));
+        }
+
         Assert.Throws<InvalidDataException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Translation,
             UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp)));
         Assert.Throws<InvalidDataException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Rotation,
@@ -157,14 +163,19 @@ public sealed class SceneGamebryoComponentConversionTests
                      SceneInterpolation.Hermite, SceneInterpolation.Tbc, SceneInterpolation.GamebryoSquad,
                      SceneInterpolation.BSpline
                  })
+        {
             Assert.Throws<NotSupportedException>(() => Analyze(new SceneTransformTrack(0,
                 SceneTransformProperty.Rotation,
                 UnitTimes, PerpendicularValues, interpolation)));
+        }
+
         foreach (var frequency in new[] { 0f, 1f, -1f })
+        {
             Assert.Throws<NotSupportedException>(() => Analyze(new SceneTransformTrack(0,
                 SceneTransformProperty.Rotation,
                 UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp,
                 new SceneAnimationClock(frequency, 0, 0, 1, SceneAnimationCycle.Clamp))));
+        }
     }
 
     /// <summary>Overflow and nonzero underflow in Float32 per-second derivative storage refuse explicitly.</summary>
@@ -273,10 +284,13 @@ public sealed class SceneGamebryoComponentConversionTests
                 var remaining = 1 - amount;
                 var reference = new double[4];
                 for (var component = 0; component < 4; component++)
+                {
                     reference[component] = remaining * remaining * remaining * controls[component] +
                                            3 * remaining * remaining * amount * controls[4 + component] +
                                            3 * remaining * amount * amount * controls[8 + component] +
                                            amount * amount * amount * controls[12 + component];
+                }
+
                 var destination = Sample(output, span, amount);
                 Assert.InRange(Norm(reference), analysis.MinimumNorm, analysis.MaximumNorm);
                 Assert.InRange(Distance(reference, destination), 0, analysis.MaximumComponentError + 1e-14);
@@ -294,10 +308,13 @@ public sealed class SceneGamebryoComponentConversionTests
         var duration = (double)curve.Times[span + 1] - curve.Times[span];
         var result = new double[4];
         for (var component = 0; component < 4; component++)
+        {
             result[component] = (2 * cubed - 3 * squared + 1) * curve.Values[span * 12 + 4 + component] +
                                 (-2 * cubed + 3 * squared) * curve.Values[(span + 1) * 12 + 4 + component] +
                                 (cubed - 2 * squared + amount) * duration * curve.Values[span * 12 + 8 + component] +
                                 (cubed - squared) * duration * curve.Values[(span + 1) * 12 + component];
+        }
+
         return result;
     }
 
@@ -316,7 +333,11 @@ public sealed class SceneGamebryoComponentConversionTests
     private static double Distance(double[] first, double[] last)
     {
         var squared = 0d;
-        for (var component = 0; component < 4; component++) squared += Math.Pow(first[component] - last[component], 2);
+        for (var component = 0; component < 4; component++)
+        {
+            squared += Math.Pow(first[component] - last[component], 2);
+        }
+
         return Math.Sqrt(squared);
     }
 

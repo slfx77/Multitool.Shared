@@ -28,13 +28,15 @@ internal sealed class ModelGltfImageWorkspace
     private readonly List<ModelFidelityRow> _fidelity;
     private readonly long _maximumWorkingBytes;
     private readonly bool[] _needsPixels;
+
     private readonly Dictionary<(SceneTextureBinding Normal, SceneTextureBinding? Scalar,
         SceneTextureChannel Channel, SceneNormalGreen? Green, bool Wide), int> _normalImages;
+
     private readonly List<SceneImage> _outputImages;
     private readonly Dictionary<int, DecodedImage> _pixels;
     private readonly Dictionary<int, Rgba16Image> _pixels16;
-    private readonly Dictionary<(int ImageIndex, SceneTextureChannel Channel), int> _scalarAlphaImages;
     private readonly ModelGlbPlan _plan;
+    private readonly Dictionary<(int ImageIndex, SceneTextureChannel Channel), int> _scalarAlphaImages;
     private long _encodedReservation;
     private long _pixelBytes;
     private int _preparedSourceImages;
@@ -52,7 +54,10 @@ internal sealed class ModelGltfImageWorkspace
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         cancellationToken.ThrowIfCancellationRequested();
         if (!ReferenceEquals(plan.Document, plan.Draw.Source))
+        {
             throw new ArgumentException("The draw map must belong to the exact original document.", nameof(plan));
+        }
+
         long retained = 0;
         foreach (var image in plan.Document.Images)
         {
@@ -61,8 +66,11 @@ internal sealed class ModelGltfImageWorkspace
         }
 
         if (retained > maximumWorkingBytes)
+        {
             throw new InvalidDataException(
                 "All retained source image payloads exceed the aggregate image budget, including unused images.");
+        }
+
         _plan = plan;
         _maximumWorkingBytes = maximumWorkingBytes;
         RetainedSourceBytes = retained;
@@ -80,7 +88,10 @@ internal sealed class ModelGltfImageWorkspace
         Fidelity = _fidelity.AsReadOnly();
     }
 
-    /// <summary>Prepared ordinary images in ImageMap order, followed by exact-operation derived outputs shared by their material occurrences.</summary>
+    /// <summary>
+    ///     Prepared ordinary images in ImageMap order, followed by exact-operation derived outputs shared by their
+    ///     material occurrences.
+    /// </summary>
     internal IReadOnlyList<SceneImage> OutputImages { get; }
 
     /// <summary>
@@ -114,21 +125,37 @@ internal sealed class ModelGltfImageWorkspace
             cancellationToken.ThrowIfCancellationRequested();
             var original = _plan.Draw.UsedImageIndices[_preparedSourceImages];
             var image = ImagePlan(original);
-            if (!image.IsSupported) throw new NotSupportedException(image.Description);
+            if (!image.IsSupported)
+            {
+                throw new NotSupportedException(image.Description);
+            }
+
             if (_plan.Draw.ImageMap[original] != _preparedSourceImages || _outputImages.Count != _preparedSourceImages)
+            {
                 throw new InvalidDataException("The selected image map is not in the recorded compact output order.");
+            }
+
             var encodedBound = image.Recipe == "png-copy" ? image.Content.Length : image.MaximumPngBytes;
             var retainPixels = _needsPixels[original] && image.CanPrepareNormalPixels && image.Recipe != "png-copy" &&
                                !_pixels.ContainsKey(original) && !_pixels16.ContainsKey(original);
             var futurePixels = retainPixels
-                ? checked((long)image.Width * image.Height * (image.CanPreparePixels16 ? 8 : 4)) : 0;
+                ? checked((long)image.Width * image.Height * (image.CanPreparePixels16 ? 8 : 4))
+                : 0;
             var required = Math.Max(image.RequiredWorkingBytes,
                 checked(EncodedReservationMultiplier * encodedBound + futurePixels));
             var available = Available(required, original, "prepare-image");
             var prepared = ModelGltfImages.Apply(image, available, retainPixels, cancellationToken);
             Append(prepared.Image);
-            if (prepared.PreparedPixels is { } pixels) CachePixels(original, pixels);
-            if (prepared.PreparedPixels16 is { } pixels16) CachePixels(original, pixels16);
+            if (prepared.PreparedPixels is { } pixels)
+            {
+                CachePixels(original, pixels);
+            }
+
+            if (prepared.PreparedPixels16 is { } pixels16)
+            {
+                CachePixels(original, pixels16);
+            }
+
             _fidelity.AddRange(prepared.Fidelity);
             _preparedSourceImages++;
         }
@@ -150,9 +177,21 @@ internal sealed class ModelGltfImageWorkspace
     {
         cancellationToken.ThrowIfCancellationRequested();
         var image = ImagePlan(originalIndex);
-        if (!image.IsSupported) throw new NotSupportedException(image.Description);
-        if (!image.CanPreparePixels) return null;
-        if (_pixels.TryGetValue(originalIndex, out var cached)) return cached;
+        if (!image.IsSupported)
+        {
+            throw new NotSupportedException(image.Description);
+        }
+
+        if (!image.CanPreparePixels)
+        {
+            return null;
+        }
+
+        if (_pixels.TryGetValue(originalIndex, out var cached))
+        {
+            return cached;
+        }
+
         var prepared =
             ModelGltfImages.PreparePixels(image,
                 Available(image.RequiredPixelWorkingBytes, originalIndex, "decode-rgba8"), cancellationToken);
@@ -169,25 +208,42 @@ internal sealed class ModelGltfImageWorkspace
         cancellationToken.ThrowIfCancellationRequested();
         var image = ImagePlan(originalIndex);
         if (!image.CanPrepareNormalPixels)
-            throw new NotSupportedException("The normal or scalar source has no admitted precision-preserving pixel path.");
-        if (_pixels16.TryGetValue(originalIndex, out var cached)) return cached;
+        {
+            throw new NotSupportedException(
+                "The normal or scalar source has no admitted precision-preserving pixel path.");
+        }
+
+        if (_pixels16.TryGetValue(originalIndex, out var cached))
+        {
+            return cached;
+        }
+
         Rgba16Image prepared;
         if (image.CanPreparePixels16)
+        {
             prepared = ModelGltfImages.PreparePixels16(image,
                 Available(image.RequiredPixelWorkingBytes, originalIndex, "decode-rgba16"),
                 cancellationToken).Image;
+        }
         else
         {
             var pixels = GetPixels(originalIndex, cancellationToken)!;
             var bytes = checked(pixels.Pixels.Length * 2L);
             _ = Available(bytes, originalIndex, "expand-rgba16");
             if (bytes > Array.MaxLength)
+            {
                 throw new NotSupportedException("Expanded RGBA16 samples exceed the managed array limit.");
+            }
+
             var expanded = new byte[(int)bytes];
             var input = pixels.Pixels.Span;
             for (var offset = 0; offset < input.Length; offset++)
             {
-                if ((offset & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((offset & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 BinaryPrimitives.WriteUInt16LittleEndian(expanded.AsSpan(offset * 2), (ushort)(input[offset] * 257));
             }
 
@@ -216,30 +272,44 @@ internal sealed class ModelGltfImageWorkspace
     {
         ArgumentNullException.ThrowIfNull(normalPlan);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!normalPlan.IsSupported) throw new NotSupportedException(normalPlan.Limitation);
+        if (!normalPlan.IsSupported)
+        {
+            throw new NotSupportedException(normalPlan.Limitation);
+        }
+
         PrepareImages(cancellationToken);
         if (!normalPlan.RequiresPixelChanges)
+        {
             return (ImageMapRemap(normalPlan.Normal).ImageIndex, normalPlan.Fidelity);
+        }
+
         var wide = ImagePlan(normalPlan.Normal.ImageIndex).CanPreparePixels16 ||
-                   normalPlan.Specular is { } wideScalar && ImagePlan(wideScalar.ImageIndex).CanPreparePixels16;
+                   (normalPlan.Specular is { } wideScalar && ImagePlan(wideScalar.ImageIndex).CanPreparePixels16);
         // Source identities and sampling declarations stay exact; caller provenance belongs to fresh fidelity rows.
         var key = (normalPlan.Normal, normalPlan.Specular, normalPlan.Channel, normalPlan.Green?.Green, wide);
         if (_normalImages.TryGetValue(key, out var cached))
+        {
             return (cached, ModelGltfNormalMaps.ResolvedFidelity(normalPlan, wide));
+        }
+
         if (wide)
         {
             var prepared = AddPreparedNormal16(normalPlan, cancellationToken);
             _normalImages.Add(key, prepared.OutputImageIndex);
             return prepared;
         }
+
         var normal = GetPixels(normalPlan.Normal.ImageIndex, cancellationToken) ??
                      throw new NotSupportedException(
                          "The normal image requires a higher-precision or otherwise unsupported pixel path.");
         DecodedImage? scalar = null;
         if (normalPlan.Specular is { } companion)
+        {
             scalar = GetPixels(companion.ImageIndex, cancellationToken) ??
                      throw new NotSupportedException(
                          "The scalar companion requires a higher-precision or otherwise unsupported pixel path.");
+        }
+
         var image = ImagePlan(normalPlan.Normal.ImageIndex);
         var required = checked(8L * normal.Pixels.Length + (scalar?.Pixels.Length ?? 0) +
                                6L * image.MaximumPngBytes + 8L * 1024 * 1024);
@@ -247,14 +317,21 @@ internal sealed class ModelGltfImageWorkspace
             Available(required, normalPlan.Normal.ImageIndex, "prepare-normal-rgba8"), cancellationToken);
         var encoded = PngExporter.Encode(merged.Image, cancellationToken);
         if (encoded.LongLength > image.MaximumPngBytes)
+        {
             throw new InvalidDataException("The prepared normal PNG exceeds its admitted output bound.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var output = new SceneImage(image.Source.Name, encoded);
         var index = _outputImages.Count;
         Append(output);
         _normalImages.Add(key, index);
         _derivedSources[normalPlan.Normal.ImageIndex] = true;
-        if (normalPlan.Specular is { } sourceScalar) _derivedSources[sourceScalar.ImageIndex] = true;
+        if (normalPlan.Specular is { } sourceScalar)
+        {
+            _derivedSources[sourceScalar.ImageIndex] = true;
+        }
+
         return (index, merged.Fidelity);
     }
 
@@ -275,12 +352,19 @@ internal sealed class ModelGltfImageWorkspace
             Available(required, normalPlan.Normal.ImageIndex, "prepare-normal-rgba16"), token);
         var encoded = PngExporter.Encode(merged.Image, token);
         if (encoded.LongLength > maximumPng)
+        {
             throw new InvalidDataException("The prepared normal PNG16 exceeds its admitted output bound.");
+        }
+
         token.ThrowIfCancellationRequested();
         var index = _outputImages.Count;
         Append(new SceneImage(image.Source.Name, encoded));
         _derivedSources[normalPlan.Normal.ImageIndex] = true;
-        if (normalPlan.Specular is { } sourceScalar) _derivedSources[sourceScalar.ImageIndex] = true;
+        if (normalPlan.Specular is { } sourceScalar)
+        {
+            _derivedSources[sourceScalar.ImageIndex] = true;
+        }
+
         return (index, merged.Fidelity);
     }
 
@@ -295,37 +379,56 @@ internal sealed class ModelGltfImageWorkspace
         token.ThrowIfCancellationRequested();
         if (!_plan.Materials.TryGetValue(scalarPlan.MaterialIndex, out var material) ||
             !ReferenceEquals(material.ScalarAlphaPlan, scalarPlan))
-            throw new ArgumentException("Scalar preparation requires the exact selected material plan.", nameof(scalarPlan));
+        {
+            throw new ArgumentException("Scalar preparation requires the exact selected material plan.",
+                nameof(scalarPlan));
+        }
+
         var original = scalarPlan.Binding.ImageIndex;
         var image = ImagePlan(original);
         if (image.Recipe == "dds-snorm-normal-to-png16")
-            throw new NotSupportedException("Signed normal reconstruction cannot represent an independent signed scalar in unsigned alpha.");
+        {
+            throw new NotSupportedException(
+                "Signed normal reconstruction cannot represent an independent signed scalar in unsigned alpha.");
+        }
+
         var key = (original, scalarPlan.Channel);
-        if (_scalarAlphaImages.TryGetValue(key, out var cached)) return (cached, scalarPlan.Fidelity(true));
+        if (_scalarAlphaImages.TryGetValue(key, out var cached))
+        {
+            return (cached, scalarPlan.Fidelity(true));
+        }
+
         PrepareImages(token);
         byte[] encoded;
         if (image.CanPreparePixels16)
         {
             var pixels = GetPixels16(original, token);
-            var maximumPng = checked((long)pixels.Pixels.Length + pixels.Height + pixels.Pixels.Length / 128 + 1024 * 1024);
+            var maximumPng =
+                checked((long)pixels.Pixels.Length + pixels.Height + pixels.Pixels.Length / 128 + 1024 * 1024);
             var required = checked(8L * pixels.Pixels.Length + 6L * maximumPng + 8L * 1024 * 1024);
             var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels,
                 Available(required, original, "prepare-scalar-alpha"), token);
             encoded = PngExporter.Encode(prepared, token);
             if (encoded.LongLength > maximumPng)
+            {
                 throw new InvalidDataException("The prepared scalar PNG16 exceeds its admitted output bound.");
+            }
         }
         else
         {
             var pixels = GetPixels(original, token) ??
-                         throw new NotSupportedException("The scalar source has no admitted precision-preserving pixel path.");
+                         throw new NotSupportedException(
+                             "The scalar source has no admitted precision-preserving pixel path.");
             var required = checked(8L * pixels.Pixels.Length + 6L * image.MaximumPngBytes + 8L * 1024 * 1024);
             var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels,
                 Available(required, original, "prepare-scalar-alpha"), token);
             encoded = PngExporter.Encode(prepared, token);
             if (encoded.LongLength > image.MaximumPngBytes)
+            {
                 throw new InvalidDataException("The prepared scalar PNG exceeds its admitted output bound.");
+            }
         }
+
         token.ThrowIfCancellationRequested();
         var index = _outputImages.Count;
         Append(new SceneImage(image.Source.Name, encoded));
@@ -351,13 +454,24 @@ internal sealed class ModelGltfImageWorkspace
         ModelGltfBlendPixelRecipe recipe, float alphaFactor, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Enum.IsDefined(recipe)) throw new ArgumentOutOfRangeException(nameof(recipe));
+        if (!Enum.IsDefined(recipe))
+        {
+            throw new ArgumentOutOfRangeException(nameof(recipe));
+        }
+
         if (recipe == ModelGltfBlendPixelRecipe.OneMinusAlpha &&
             (!float.IsFinite(alphaFactor) || alphaFactor is < 0 or > 1))
+        {
             throw new ArgumentOutOfRangeException(nameof(alphaFactor));
+        }
+
         var image = ImagePlan(originalIndex);
         var key = (originalIndex, recipe, alphaFactor);
-        if (_blendImages.TryGetValue(key, out var cached)) return cached;
+        if (_blendImages.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
         PrepareImages(cancellationToken);
         var pixels = GetPixels(originalIndex, cancellationToken) ??
                      throw new NotSupportedException(
@@ -390,22 +504,39 @@ internal sealed class ModelGltfImageWorkspace
     {
         cancellationToken.ThrowIfCancellationRequested();
         var image = ImagePlan(originalIndex);
-        if (_brightnessAlphaImages.TryGetValue(originalIndex, out var cached)) return cached;
-        if (!image.IsSupported) throw new NotSupportedException(image.Description);
+        if (_brightnessAlphaImages.TryGetValue(originalIndex, out var cached))
+        {
+            return cached;
+        }
+
+        if (!image.IsSupported)
+        {
+            throw new NotSupportedException(image.Description);
+        }
+
         if (!image.CanPreparePixels)
+        {
             throw new NotSupportedException(
                 "The brightness-to-alpha image requires a higher-precision or otherwise unsupported pixel path.");
+        }
+
         var ordinaryIndex = _plan.Draw.ImageMap[originalIndex];
         if (ordinaryIndex < 0)
+        {
             throw new InvalidDataException(
                 "Brightness-to-alpha preparation requires a selected ordinary output image.");
+        }
+
         PrepareImages(cancellationToken);
         var required = checked(8L * image.Width * image.Height * 4 + 6L * image.MaximumPngBytes + 8L * 1024 * 1024);
         _ = Available(required, originalIndex, "prepare-brightness-alpha");
         var encoded =
             PngExporter.BakeBrightnessIntoAlpha(_outputImages[ordinaryIndex].CopyContent(), cancellationToken);
         if (encoded.LongLength > image.MaximumPngBytes)
+        {
             throw new InvalidDataException("The brightness-to-alpha PNG exceeds its admitted encoded-output bound.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var index = _outputImages.Count;
         Append(new SceneImage(image.Source.Name, encoded));
@@ -421,7 +552,10 @@ internal sealed class ModelGltfImageWorkspace
     internal bool HasDerivedOutput(int originalIndex)
     {
         if (originalIndex < 0 || originalIndex >= _derivedSources.Length)
+        {
             throw new ArgumentOutOfRangeException(nameof(originalIndex));
+        }
+
         return _derivedSources[originalIndex];
     }
 
@@ -433,7 +567,10 @@ internal sealed class ModelGltfImageWorkspace
     {
         if (binding.ImageIndex < 0 || binding.ImageIndex >= _plan.Draw.ImageMap.Count ||
             _plan.Draw.ImageMap[binding.ImageIndex] < 0)
+        {
             throw new InvalidDataException("The texture binding does not identify a selected ordinary output image.");
+        }
+
         return binding with { ImageIndex = _plan.Draw.ImageMap[binding.ImageIndex] };
     }
 
@@ -460,11 +597,25 @@ internal sealed class ModelGltfImageWorkspace
         {
             token.ThrowIfCancellationRequested();
             if (material.BlendPlan is not null && material.PortableMaterial.Texture is { } blendTexture)
+            {
                 needed[blendTexture.ImageIndex] = true;
-            if (material.ScalarAlphaPlan is { } scalarAlpha) needed[scalarAlpha.Binding.ImageIndex] = true;
-            if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
+            }
+
+            if (material.ScalarAlphaPlan is { } scalarAlpha)
+            {
+                needed[scalarAlpha.Binding.ImageIndex] = true;
+            }
+
+            if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal)
+            {
+                continue;
+            }
+
             needed[normal.Normal.ImageIndex] = true;
-            if (normal.Specular is { } scalar) needed[scalar.ImageIndex] = true;
+            if (normal.Specular is { } scalar)
+            {
+                needed[scalar.ImageIndex] = true;
+            }
         }
 
         foreach (var meshIndex in plan.Draw.UsedMeshIndices)
@@ -476,7 +627,11 @@ internal sealed class ModelGltfImageWorkspace
                 primitive.Attributes[attribute].ColorSpace != SceneColorSpace.Srgb ||
                 ModelGltfMaterials.WritesUnitVertexColor(plan.Document, primitive.MaterialIndex) ||
                 primitive.MaterialIndex is not { } materialIndex ||
-                plan.Materials[materialIndex].PortableMaterial.Texture is not { } texture) continue;
+                plan.Materials[materialIndex].PortableMaterial.Texture is not { } texture)
+            {
+                continue;
+            }
+
             needed[texture.ImageIndex] = true;
         }
 
@@ -514,8 +669,11 @@ internal sealed class ModelGltfImageWorkspace
         if (originalIndex < 0 || originalIndex >= _plan.Document.Images.Count ||
             !_plan.Images.TryGetValue(originalIndex, out var image) || image.SourceImageIndex != originalIndex ||
             !ReferenceEquals(image.Source, _plan.Document.Images[originalIndex]))
+        {
             throw new InvalidDataException(
                 "The requested original image has no matching source-bound preparation plan.");
+        }
+
         return image;
     }
 
@@ -533,6 +691,7 @@ internal sealed class ModelGltfImageWorkspace
             throw new InvalidDataException(FormattableString.Invariant(
                 $"Aggregate source, PNG-copy, decoded-pixel and active-helper image memory exceeds the working-byte budget. Stage={operation}; sourceImage={originalIndex}; size={image.Width}x{image.Height}; recipe={image.Recipe}; retainedSourceBytes={RetainedSourceBytes}; pngReservationBytes={_encodedReservation}; decodedPixelBytes={_pixelBytes}; helperBytes={required}; totalBytes={total}; maximumBytes={_maximumWorkingBytes}."));
         }
+
         return checked(_maximumWorkingBytes - ReservedWorkingBytes);
     }
 
@@ -551,7 +710,9 @@ internal sealed class ModelGltfImageWorkspace
     private void RequireTotal(long bytes)
     {
         if (bytes > _maximumWorkingBytes)
+        {
             throw new InvalidDataException(
                 "Aggregate source, PNG-copy, decoded-pixel and active-helper image memory exceeds the working-byte budget.");
+        }
     }
 }

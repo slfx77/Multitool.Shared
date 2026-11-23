@@ -18,8 +18,10 @@ public sealed class SceneDirectionAngularError
 
     /// <summary>Source arithmetic and ideal output-direction conversion versus the common reference, in degrees.</summary>
     public double SourceErrorDegrees { get; }
+
     /// <summary>Destination matrix conversion and direction arithmetic versus the common reference, in degrees.</summary>
     public double DestinationErrorDegrees { get; }
+
     /// <summary>Combined maximum angular difference; no renderer's angular acceptance budget is applied here.</summary>
     public double MaximumErrorDegrees { get; }
 }

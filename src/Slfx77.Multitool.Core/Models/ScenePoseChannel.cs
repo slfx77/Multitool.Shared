@@ -17,7 +17,10 @@ internal static class ScenePoseChannel
     {
         if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline
             or SceneInterpolation.Hermite))
+        {
             throw new NotSupportedException("Source-curve interpolation requires its explicit payload sampler.");
+        }
+
         var upper = UpperBound(times, seconds);
         var cubic = interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
         var width = destination.Length;
@@ -28,7 +31,11 @@ internal static class ScenePoseChannel
             var offset = (lower * parts + (cubic ? 1 : 0)) * width;
             for (var component = 0; component < width; component++)
             {
-                if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((component & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 destination[component] = values[offset + component];
             }
 
@@ -42,7 +49,11 @@ internal static class ScenePoseChannel
         var cubed = squared * amount;
         for (var component = 0; component < width; component++)
         {
-            if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((component & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             double value;
             if (cubic)
             {
@@ -53,11 +64,16 @@ internal static class ScenePoseChannel
                         + (-2 * cubed + 3 * squared) * values[second + width]
                         + (cubed - squared) * tangentScale * values[second];
             }
-            else value = (1 - amount) * values[lower * width + component] + amount * values[upper * width + component];
+            else
+            {
+                value = (1 - amount) * values[lower * width + component] + amount * values[upper * width + component];
+            }
 
             destination[component] = (float)value;
             if (!float.IsFinite(destination[component]))
+            {
                 throw new ArithmeticException("Animation sampling produced a non-finite component.");
+            }
         }
     }
 
@@ -74,17 +90,34 @@ internal static class ScenePoseChannel
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (track.State == SceneAnimationChannelState.NotDriven)
+        {
             throw new InvalidOperationException("An undriven channel does not supply a sample.");
+        }
+
         if (track.State == SceneAnimationChannelState.Constant)
         {
-            for (var index = 0; index < destination.Length; index++) destination[index] = track.StaticValue![index];
+            for (var index = 0; index < destination.Length; index++)
+            {
+                destination[index] = track.StaticValue![index];
+            }
         }
-        else if (track.GrannyCurve is { } granny) granny.Sample(seconds, destination, cancellationToken);
-        else if (track.Spline is { } spline) spline.Sample(seconds, destination, cancellationToken);
+        else if (track.GrannyCurve is { } granny)
+        {
+            granny.Sample(seconds, destination, cancellationToken);
+        }
+        else if (track.Spline is { } spline)
+        {
+            spline.Sample(seconds, destination, cancellationToken);
+        }
         else if (track.Interpolation == SceneInterpolation.Tbc)
+        {
             SampleTbc(track.Times, track.Values, track.TbcParameters!, track.TbcEndpoints, seconds, destination,
                 cancellationToken);
-        else Sample(track.Times, track.Values, track.Interpolation, seconds, destination, cancellationToken);
+        }
+        else
+        {
+            Sample(track.Times, track.Values, track.Interpolation, seconds, destination, cancellationToken);
+        }
     }
 
     /// <summary>Samples the original morph policy into unpublished weights without adding a second playback clock.</summary>
@@ -96,9 +129,14 @@ internal static class ScenePoseChannel
         CancellationToken cancellationToken)
     {
         if (track.Interpolation == SceneInterpolation.Tbc)
+        {
             SampleTbc(track.Times, track.Weights, track.TbcParameters!, track.TbcEndpoints, seconds, destination,
                 cancellationToken);
-        else Sample(track.Times, track.Weights, track.Interpolation, seconds, destination, cancellationToken);
+        }
+        else
+        {
+            Sample(track.Times, track.Weights, track.Interpolation, seconds, destination, cancellationToken);
+        }
     }
 
     /// <summary>
@@ -125,7 +163,11 @@ internal static class ScenePoseChannel
         {
             for (var component = 0; component < width; component++)
             {
-                if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((component & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 destination[component] = values[lower * width + component];
             }
 
@@ -148,7 +190,9 @@ internal static class ScenePoseChannel
                         + (cubed - squared) * incoming;
             destination[component] = (float)value;
             if (!float.IsFinite(destination[component]))
+            {
                 throw new ArithmeticException("TBC sampling produced a nonfinite component.");
+            }
         }
     }
 
@@ -165,7 +209,9 @@ internal static class ScenePoseChannel
         var upper = UpperBound(track.Times, seconds);
         Quaternion result;
         if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+        {
             result = SceneGamebryoSquad.Sample(track, seconds, cancellationToken);
+        }
         else if (track.State == SceneAnimationChannelState.Keyed &&
                  track.Interpolation is SceneInterpolation.Linear or SceneInterpolation.GamebryoCounterWarpedNlerp &&
                  upper > 0 && upper < track.Times.Count)
@@ -181,7 +227,9 @@ internal static class ScenePoseChannel
         }
         else if (track.State == SceneAnimationChannelState.Keyed &&
                  track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
+        {
             result = ReadRotation(track.Values, Math.Max(0, upper - 1) * 4);
+        }
         else
         {
             Span<float> vector = stackalloc float[4];
@@ -204,7 +252,10 @@ internal static class ScenePoseChannel
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (track.Order != SceneEulerOrder.Xyz)
+        {
             throw new NotSupportedException("The declared Euler order is not implemented.");
+        }
+
         Span<float> angles = stackalloc float[3];
         track.X.Sample(seconds, angles[..1], cancellationToken);
         track.Y.Sample(seconds, angles.Slice(1, 1), cancellationToken);
@@ -225,7 +276,10 @@ internal static class ScenePoseChannel
         var length = Math.Sqrt((double)result.X * result.X + (double)result.Y * result.Y +
                                (double)result.Z * result.Z + (double)result.W * result.W);
         if (!double.IsFinite(length) || length == 0)
+        {
             throw new ArithmeticException("Animation sampling produced an undefined rotation.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new Quaternion((float)(result.X / length), (float)(result.Y / length), (float)(result.Z / length),
             (float)(result.W / length));
@@ -251,8 +305,14 @@ internal static class ScenePoseChannel
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (times[middle] <= seconds) lower = middle + 1;
-            else upper = middle;
+            if (times[middle] <= seconds)
+            {
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
+            }
         }
 
         return lower;

@@ -32,7 +32,10 @@ public sealed class NativeScenePreparationOptions
         ArgumentOutOfRangeException.ThrowIfNegative(maximumPixelBytes);
         if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 ||
             minimumReciprocalCondition >= 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
+        }
+
         MaximumSampleBytes = maximumSampleBytes;
         MaximumEncodedImageBytes = maximumEncodedImageBytes;
         MaximumPixelBytes = maximumPixelBytes;

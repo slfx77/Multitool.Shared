@@ -27,8 +27,11 @@ internal static class Iso9660DirectoryReader
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (depth > MaxDirectoryDepth)
+        {
             throw new InvalidDataException(
                 $"ISO9660 directory tree exceeds {MaxDirectoryDepth} levels at '{path}'; refusing to recurse further.");
+        }
+
         var sectorCount = ValidateExtent(reader, extent, length, path);
         var data = new byte[UserDataSize];
         for (long sector = 0; sector < sectorCount; sector++)
@@ -40,13 +43,23 @@ internal static class Iso9660DirectoryReader
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 int recordLength = data[position];
-                if (recordLength == 0) break; // Padding to the next sector.
+                if (recordLength == 0)
+                {
+                    break; // Padding to the next sector.
+                }
+
                 if (recordLength < 34 || recordLength > available - position)
+                {
                     throw new InvalidDataException($"ISO9660 directory '{path}' contains a truncated record.");
+                }
+
                 var record = data.AsSpan(position, recordLength);
                 int nameLength = record[32];
                 if (nameLength == 0 || nameLength > recordLength - 33)
+                {
                     throw new InvalidDataException($"ISO9660 directory '{path}' contains an invalid name length.");
+                }
+
                 if (nameLength != 1 || record[33] is not (0 or 1))
                 {
                     var childExtent = BinaryPrimitives.ReadUInt32LittleEndian(record.Slice(2, 4));
@@ -54,7 +67,9 @@ internal static class Iso9660DirectoryReader
                     var name = Encoding.ASCII.GetString(record.Slice(33, nameLength)).Split(';')[0].TrimEnd('.');
                     var full = string.IsNullOrEmpty(path) ? name : $"{path}/{name}";
                     if ((record[25] & 0x02) != 0)
+                    {
                         Walk(reader, childExtent, childLength, full, entries, depth + 1, cancellationToken);
+                    }
                     else
                     {
                         entries.Add(new Iso9660Entry(name, path, childLength, childExtent));
@@ -70,10 +85,16 @@ internal static class Iso9660DirectoryReader
     private static long ValidateExtent(DiscSectorReader reader, long extent, long length, string path)
     {
         if (length < 0)
+        {
             throw new InvalidDataException($"ISO9660 entry '{path}' has a negative length.");
+        }
+
         var sectorCount = length / UserDataSize + (length % UserDataSize == 0 ? 0 : 1);
         if (extent < 0 || extent > reader.SectorCount || sectorCount > reader.SectorCount - extent)
+        {
             throw new InvalidDataException($"ISO9660 entry '{path}' lies outside the image.");
+        }
+
         return sectorCount;
     }
 }

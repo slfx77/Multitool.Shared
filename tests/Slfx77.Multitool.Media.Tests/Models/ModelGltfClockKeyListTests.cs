@@ -84,7 +84,10 @@ public sealed class ModelGltfClockKeyListTests
     {
         var token = TestContext.Current.CancellationToken;
         var keys = new ModelGltfClockKeyList(1, cubic);
-        for (var time = 0; time < 8; time++) keys.Push(time, [5], null, null, false);
+        for (var time = 0; time < 8; time++)
+        {
+            keys.Push(time, [5], null, null, false);
+        }
 
         keys.TrimHolds(token);
         Assert.Equal(1, keys.Count);

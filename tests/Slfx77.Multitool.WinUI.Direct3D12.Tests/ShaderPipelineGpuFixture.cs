@@ -50,7 +50,11 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
     /// <exception cref="InvalidOperationException">Submitted work remains live, so resources are retained until process exit.</exception>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         if (_submitted && !_retired && Device.DeviceRemovedReason.Success)
         {
@@ -59,7 +63,11 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
                 "The test retained its device and submitted resources because GPU retirement is uncertain.");
         }
 
-        for (var index = _owned.Count - 1; index >= 0; index--) _owned[index].Dispose();
+        for (var index = _owned.Count - 1; index >= 0; index--)
+        {
+            _owned[index].Dispose();
+        }
+
         _owned.Clear();
     }
 
@@ -77,7 +85,11 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
     /// <exception cref="InvalidOperationException">The submission is repeated or its bounded retirement cannot be proven.</exception>
     internal void ExecuteAndWait()
     {
-        if (_submitted) throw new InvalidOperationException("The test submission is one-shot.");
+        if (_submitted)
+        {
+            throw new InvalidOperationException("The test submission is one-shot.");
+        }
+
         Commands.Close();
         _submitted = true;
         _queue.ExecuteCommandList(Commands);
@@ -86,13 +98,18 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
         {
             _fence.SetEventOnCompletion(1, _completed.SafeWaitHandle.DangerousGetHandle()).CheckError();
             if (!_completed.WaitOne(TimeSpan.FromSeconds(10)))
+            {
                 throw new InvalidOperationException(
                     "The test GPU did not complete its bounded submission within ten seconds.");
+            }
         }
 
         Device.DeviceRemovedReason.CheckError();
         if (_fence.CompletedValue is < 1 or ulong.MaxValue)
+        {
             throw new InvalidOperationException("The test GPU fence did not prove healthy completion.");
+        }
+
         _retired = true;
     }
 
@@ -105,9 +122,17 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
         {
             using (adapter)
             {
-                if ((adapter.Description1.Flags & AdapterFlags.Software) != 0) continue;
+                if ((adapter.Description1.Flags & AdapterFlags.Software) != 0)
+                {
+                    continue;
+                }
+
                 var result = D3D12.D3D12CreateDevice(adapter, FeatureLevel.Level_11_0, out ID3D12Device? device);
-                if (result.Success && device is not null) return device;
+                if (result.Success && device is not null)
+                {
+                    return device;
+                }
+
                 device?.Dispose();
             }
         }

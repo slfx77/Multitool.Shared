@@ -29,10 +29,17 @@ public static class ModelFormatTextFormatter
             Line(destination, "  metadata", reader.MetadataAvailable ? "available" : "unavailable", cancellationToken);
             Line(destination, "  pixelFreeInspection", reader.SupportsInspectionWithoutPixelDecoding ? "true" : "false",
                 cancellationToken);
-            if (reader.Metadata is not { } metadata) continue;
+            if (reader.Metadata is not { } metadata)
+            {
+                continue;
+            }
+
             Line(destination, "  name", metadata.DisplayName, cancellationToken);
             foreach (var variant in metadata.SupportedVariants)
+            {
                 Line(destination, "  variant", variant, cancellationToken);
+            }
+
             var units = metadata.DefaultUnits;
             Line(destination, "  units",
                 units.Provenance == SceneValueProvenance.Unknown
@@ -51,7 +58,11 @@ public static class ModelFormatTextFormatter
             Line(destination, "  metadata", writer.MetadataAvailable ? "available" : "unavailable", cancellationToken);
             Line(destination, "  resolvedFidelity", writer.SupportsResolvedFidelity ? "true" : "false",
                 cancellationToken);
-            if (writer.Metadata is not { } metadata) continue;
+            if (writer.Metadata is not { } metadata)
+            {
+                continue;
+            }
+
             Line(destination, "  name", metadata.DisplayName, cancellationToken);
             Rules(destination, metadata.AdmissionRules, cancellationToken);
         }

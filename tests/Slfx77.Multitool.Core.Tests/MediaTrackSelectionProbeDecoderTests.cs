@@ -61,7 +61,10 @@ public sealed class MediaTrackSelectionProbeDecoderTests
         {
             probe.ReleaseBlockedSeek();
             await forwarded;
-            if (blocked is not null) await blocked;
+            if (blocked is not null)
+            {
+                await blocked;
+            }
         }
     }
 

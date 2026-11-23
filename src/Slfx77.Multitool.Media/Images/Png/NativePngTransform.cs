@@ -47,7 +47,7 @@ internal static class NativePngTransform
             "PBM" => MagickFormat.Pnm,
             "QOI" => MagickFormat.Qoi,
             _ => throw new InvalidDataException("No in-process PNG normalization codec is registered for " +
-                                                       formatName + ".")
+                                                formatName + ".")
         };
         using var observed = new SourceReadObservationStream(relative, true);
         var encodedLength = NativeImageFrames.GetEncodedLength(observed, formatName, cancellationToken,
@@ -55,7 +55,11 @@ internal static class NativePngTransform
         using var nativeInput = new BorrowedReadOnlyRangeStream(observed, 0,
             encodedLength, cancellationToken);
         var settings = new MagickReadSettings { Format = format };
-        if (sizeUnspecified) settings.SetDefine("bmp:ignore-filesize", "true");
+        if (sizeUnspecified)
+        {
+            settings.SetDefine("bmp:ignore-filesize", "true");
+        }
+
         using var images = new MagickImageCollection();
         MagickCorruptImageWarningException? corrupt = null;
         images.Warning += (_, warning) =>
@@ -525,6 +529,7 @@ internal static class NativePngTransform
             densityX = densityY = 3780;
             unit = 1;
         }
+
         if (densityX > 0 && densityY > 0)
         {
             var data = new byte[9];

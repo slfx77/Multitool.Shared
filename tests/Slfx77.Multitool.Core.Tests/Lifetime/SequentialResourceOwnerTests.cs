@@ -23,8 +23,15 @@ public sealed class SequentialResourceOwnerTests
         var first = owner.GetOrOpen("source");
         Assert.Same(first, owner.GetOrOpen("source"));
         var second = owner.GetOrOpen("SOURCE");
-        if (ignoreCase) Assert.Same(first, second);
-        else Assert.NotSame(first, second);
+        if (ignoreCase)
+        {
+            Assert.Same(first, second);
+        }
+        else
+        {
+            Assert.NotSame(first, second);
+        }
+
         Assert.Equal(ignoreCase ? 0 : 1, first.DisposeCalls);
         Assert.False(owner.IsDisposed);
     }
@@ -94,7 +101,10 @@ public sealed class SequentialResourceOwnerTests
         var original = new SequentialResourceOwnerTestResource("original", events,
             () =>
             {
-                if (++attempts == 1) throw failure;
+                if (++attempts == 1)
+                {
+                    throw failure;
+                }
             });
         var opens = 0;
         using var owner = new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(_ =>
@@ -118,7 +128,11 @@ public sealed class SequentialResourceOwnerTests
             new SequentialResourceOwner<string, RetainedReadOnlySource>(_ => new RetainedReadOnlySource([11, 22, 33]));
         var source = owner.GetOrOpen("source");
         using var cursor = source.OpenRead(0, 3, TestContext.Current.CancellationToken);
-        if (disposeSynchronouslyFirst) owner.Dispose();
+        if (disposeSynchronouslyFirst)
+        {
+            owner.Dispose();
+        }
+
         var retirement = owner.DisposeAsync().AsTask();
         owner.Dispose();
         Assert.True(owner.IsDisposed);

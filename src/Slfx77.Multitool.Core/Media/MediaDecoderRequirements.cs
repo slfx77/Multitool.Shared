@@ -3,8 +3,10 @@
 namespace Slfx77.Multitool.Core.Media;
 
 /// <summary>Retains the required selected tracks independently of any decoder's possibly incomplete inventory.</summary>
-/// <remarks>Requirements come from an application's source interpretation. They do not infer codecs or
-/// identities from filenames. The current playback selection contains at most one track of each kind.</remarks>
+/// <remarks>
+///     Requirements come from an application's source interpretation. They do not infer codecs or
+///     identities from filenames. The current playback selection contains at most one track of each kind.
+/// </remarks>
 public sealed class MediaDecoderRequirements
 {
     /// <summary>Copies at most one immutable requirement per selected kind.</summary>
@@ -19,10 +21,14 @@ public sealed class MediaDecoderRequirements
         {
             ArgumentNullException.ThrowIfNull(track);
             if (tracks.Any(existing => existing.Kind == track.Kind))
+            {
                 throw new ArgumentException("Only one selected track of each media kind can be required.",
                     nameof(requiredTracks));
+            }
+
             tracks.Add(track);
         }
+
         Tracks = Array.AsReadOnly(tracks.ToArray());
     }
 
@@ -36,13 +42,17 @@ public sealed class MediaDecoderRequirements
     /// <param name="metadata">Actual admitted platform counts, without original stream or codec identities.</param>
     /// <returns>True only when every required kind is present and no unobservable identity or codec is required.</returns>
     /// <exception cref="ArgumentNullException">The metadata is null.</exception>
-    /// <remarks>A playable video does not prove private audio exists or is supported. Count-only native
-    /// metadata cannot establish an original stream identity or a particular decoding interpretation.</remarks>
+    /// <remarks>
+    ///     A playable video does not prove private audio exists or is supported. Count-only native
+    ///     metadata cannot establish an original stream identity or a particular decoding interpretation.
+    /// </remarks>
     public bool IsSatisfiedBy(MediaFileMetadata metadata)
     {
         ArgumentNullException.ThrowIfNull(metadata);
         return Tracks.All(track => track.NativeId is null && track.Codec is null &&
-            (track.Kind == DecodedMediaKind.Audio ? metadata.AudioTrackCount : metadata.VideoTrackCount) > 0);
+                                   (track.Kind == DecodedMediaKind.Audio
+                                       ? metadata.AudioTrackCount
+                                       : metadata.VideoTrackCount) > 0);
     }
 
     /// <summary>Checks the actual supported selected occurrences returned by a decoded provider.</summary>
@@ -57,15 +67,19 @@ public sealed class MediaDecoderRequirements
         foreach (var required in Tracks)
         {
             var selectedId = required.Kind == DecodedMediaKind.Audio
-                ? selection.AudioTrackId : selection.VideoTrackId;
+                ? selection.AudioTrackId
+                : selection.VideoTrackId;
             var track = description.Tracks.FirstOrDefault(candidate => candidate.Id == selectedId);
             if (track is null || !track.IsSupported || track.Kind != required.Kind ||
                 (required.NativeId is not null && !string.Equals(required.NativeId, track.NativeId,
                     StringComparison.Ordinal)) ||
                 (required.Codec is not null && !string.Equals(required.Codec, track.Codec,
                     StringComparison.Ordinal)))
+            {
                 return false;
+            }
         }
+
         return true;
     }
 }

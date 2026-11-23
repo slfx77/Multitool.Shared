@@ -18,6 +18,7 @@ public sealed class ModelCompositionMetadataTests
     private const string Digest = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
     private const string Opaque = "{ \"z\" : [2,1], \"a\" : \"quote\\\" slash\\\\ tab\\t unicode\\u0041\" }";
     private const string TextLimitMessage = "Original composition metadata exceeds one Mi UTF-16 characters.";
+
     private static readonly string[] RangeNames =
     [
         "nodes", "meshes", "materials", "images", "palettes", "cameras", "samplers", "skins", "animations",
@@ -41,7 +42,8 @@ public sealed class ModelCompositionMetadataTests
         {
             AssertPlacement(rows[index]!, index.ToString("D4", CultureInfo.InvariantCulture), 0, index % 2,
                 index, 0);
-            Assert.Equal(new SceneElementRef(SceneElementKind.Document), result.Document.NativeStates[index * 2].Target);
+            Assert.Equal(new SceneElementRef(SceneElementKind.Document),
+                result.Document.NativeStates[index * 2].Target);
             Assert.Equal(new SceneElementRef(SceneElementKind.Node, index * 4),
                 result.Document.NativeStates[index * 2 + 1].Target);
             Assert.Equal(index * 4 + 2 + index % 2, result.Document.Scenes[0].RootNodeIndices[index]);
@@ -254,7 +256,8 @@ public sealed class ModelCompositionMetadataTests
             Assert.Equal(evidence, sources[index]!["sourceUnits"]!["evidence"]!.GetValue<string>());
             Assert.Equal(Digest, sources[index]!["sourceProvenance"]!["sha256"]!.GetValue<string>());
             Assert.Equal(index, rows[index]!["source"]!.GetValue<int>());
-            Assert.Equal(index.ToString("D4", CultureInfo.InvariantCulture), rows[index]!["identity"]!.GetValue<string>());
+            Assert.Equal(index.ToString("D4", CultureInfo.InvariantCulture),
+                rows[index]!["identity"]!.GetValue<string>());
             Assert.Equal(index * 2, rows[index]!["ranges"]!["nodes"]![0]!.GetValue<int>());
         }
 
@@ -517,20 +520,27 @@ public sealed class ModelCompositionMetadataTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        var mesh = new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 1, 2], 0,
-            skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]))]);
+        var mesh = new SceneMesh("same", [
+            new ScenePrimitive("same", vertices, [0, 1, 2], 0,
+                skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]))
+        ]);
         var image = new SceneImage("same", new SceneImageSource("IMG", new SceneTextureDescriptor(),
             new SceneImagePayload("IMG", [0]), paletteIndex: 0));
         var palette = new ScenePalette("same", ScenePaletteEncoding.Unknown, "fixture", null,
             [new ScenePaletteEntry(1, 2, 3, 4)], new ScenePaletteRule("literal", SceneValueProvenance.Authored));
-        return new ModelDocument("fixture", "same", [new SceneDefinition("same", [0]), new SceneDefinition("same", [1])],
-            [new SceneNode("same", Matrix4x4.Identity),
+        return new ModelDocument("fixture", "same",
+            [new SceneDefinition("same", [0]), new SceneDefinition("same", [1])],
+            [
+                new SceneNode("same", Matrix4x4.Identity),
                 new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
-                    meshIndex: 0, skinIndex: 0, cameraIndex: 0)], [mesh],
+                    meshIndex: 0, skinIndex: 0, cameraIndex: 0)
+            ], [mesh],
             [new SceneMaterial("same", Vector4.One, new SceneTextureBinding(0, 0))], [image],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
-            [new SceneAnimation("same", [], transformTracks:
-                [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3])])],
+            [
+                new SceneAnimation("same", [], transformTracks:
+                    [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3])])
+            ],
             sourceIdentity: "same:identity", extrasJson: opaque,
             skins: [new SceneSkin("same", [1], [Matrix4x4.Identity], 1)],
             diagnostics: [new SceneDiagnostic("fixture.notice", DocumentText.Raw("Original diagnostic."))],
@@ -539,8 +549,10 @@ public sealed class ModelCompositionMetadataTests
                 true, SceneValueProvenance.Assumed, " basis\tproof\n", new Vector3(-4, 0, 0)),
             nativeStates:
             [
-                new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "fixture.document", 1, "{\"sourceNode\":0}"),
-                new SceneNativeState(new SceneElementRef(SceneElementKind.Node, 0), "fixture.node", 1, "{\"sourceNode\":0}",
+                new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "fixture.document", 1,
+                    "{\"sourceNode\":0}"),
+                new SceneNativeState(new SceneElementRef(SceneElementKind.Node, 0), "fixture.node", 1,
+                    "{\"sourceNode\":0}",
                     new SceneSourceLocation("same:identity", "node:0", 5, 3), new byte[] { 9, 8, 7 })
             ], palettes: [palette], cameras: [new SceneCamera("same", new ScenePerspectiveCamera(1, .1))])
         {

@@ -21,8 +21,11 @@ public sealed class SceneGray16PixelsTests
         for (var index = 0; index < samples.Length; index++)
         {
             for (var channel = 0; channel < 3; channel++)
+            {
                 Assert.Equal(samples[index],
                     BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + channel * 2, 2)));
+            }
+
             Assert.Equal(ushort.MaxValue, BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + 6, 2)));
         }
 
@@ -45,8 +48,11 @@ public sealed class SceneGray16PixelsTests
         for (var index = 0; index < samples.Length; index++)
         {
             for (var channel = 0; channel < 3; channel++)
+            {
                 Assert.Equal(samples[index],
                     BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + channel * 2, 2)));
+            }
+
             var expectedAlpha = samples[index] == marker ? (ushort)0 : ushort.MaxValue;
             Assert.Equal(expectedAlpha, BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + 6, 2)));
         }
@@ -119,7 +125,10 @@ public sealed class SceneGray16PixelsTests
     {
         var bytes = new byte[samples.Length * 2];
         for (var index = 0; index < samples.Length; index++)
+        {
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(index * 2, 2), samples[index]);
+        }
+
         return bytes;
     }
 
@@ -134,8 +143,11 @@ public sealed class SceneGray16PixelsTests
         var rowBytes = width * 2 + 1;
         var filtered = new byte[height * rowBytes];
         for (var index = 0; index < samples.Length; index++)
+        {
             BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(index / width * rowBytes + 1 + index % width * 2, 2),
                 samples[index]);
+        }
+
         var output = new List<byte>(ScenePngBuilder.Signature);
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(0, 4), width);

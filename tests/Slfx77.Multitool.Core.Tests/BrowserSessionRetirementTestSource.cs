@@ -53,7 +53,11 @@ internal sealed class BrowserSessionRetirementTestSource(
     public async ValueTask DisposeAsync()
     {
         var attempt = Interlocked.Increment(ref _disposeCount) - 1;
-        if (attempt < attempts.Length) await attempts[attempt].RunAsync();
+        if (attempt < attempts.Length)
+        {
+            await attempts[attempt].RunAsync();
+        }
+
         Interlocked.Increment(ref _successfulDisposeCount);
     }
 }

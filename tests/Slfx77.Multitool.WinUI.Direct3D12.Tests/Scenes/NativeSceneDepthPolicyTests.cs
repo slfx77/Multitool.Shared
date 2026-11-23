@@ -29,7 +29,11 @@ public sealed class NativeSceneDepthPolicyTests
         var options = new NativeWorldScenePresenterOptions
         {
             DepthFormat = depth,
-            DrawScheduleFactory = _ => { called = true; throw new InvalidOperationException("Must not run."); }
+            DrawScheduleFactory = _ =>
+            {
+                called = true;
+                throw new InvalidOperationException("Must not run.");
+            }
         };
         Assert.Throws<ArgumentOutOfRangeException>(() => options.CreateInput(document));
         Assert.False(called);
@@ -81,7 +85,8 @@ public sealed class NativeSceneDepthPolicyTests
         Assert.NotNull(floating);
         Assert.NotNull(integer);
         Assert.NotEqual(floating, integer);
-        Assert.Equal(integer, NativeSceneThumbnailIdentity.Create(key, Request(NativeSceneDepthFormat.D24UnormS8), token));
+        Assert.Equal(integer,
+            NativeSceneThumbnailIdentity.Create(key, Request(NativeSceneDepthFormat.D24UnormS8), token));
     }
 
     /// <summary>A rejected factory declaration leaves its supplied source owner with the caller.</summary>
@@ -96,15 +101,22 @@ public sealed class NativeSceneDepthPolicyTests
 
     /// <summary>Creates a tiny immutable source domain.</summary>
     /// <returns>A scene with no renderable geometry.</returns>
-    private static ModelDocument Document() => new("depth", "test", [new SceneDefinition("scene", [0])],
-        [new SceneNode("root", Matrix4x4.Identity)], [], [], [], []);
+    private static ModelDocument Document()
+    {
+        return new ModelDocument("depth", "test", [new SceneDefinition("scene", [0])],
+            [new SceneNode("root", Matrix4x4.Identity)], [], [], [], []);
+    }
 
     /// <summary>Creates an otherwise identical bounded capture recipe.</summary>
     /// <param name="depth">The requested representation.</param>
     /// <returns>A request with no custom callbacks.</returns>
-    private static NativeSceneCaptureRequest Request(NativeSceneDepthFormat depth) => new(2, 2,
-        new NativeSceneAppearance(new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
-            CameraLens.Perspective(1, .1f, 100), Vector3.Zero, Vector3.UnitY, 1, Vector3.One)) { DepthFormat = depth };
+    private static NativeSceneCaptureRequest Request(NativeSceneDepthFormat depth)
+    {
+        return new NativeSceneCaptureRequest(2, 2,
+                new NativeSceneAppearance(new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
+                    CameraLens.Perspective(1, .1f, 100), Vector3.Zero, Vector3.UnitY, 1, Vector3.One))
+            { DepthFormat = depth };
+    }
 
     /// <summary>Observes ownership without acquiring an external resource.</summary>
     private sealed class SourceOwner : IAsyncDisposable
@@ -114,6 +126,10 @@ public sealed class NativeSceneDepthPolicyTests
 
         /// <summary>Records caller-driven release.</summary>
         /// <returns>Completed synchronous disposal.</returns>
-        public ValueTask DisposeAsync() { Disposed = true; return ValueTask.CompletedTask; }
+        public ValueTask DisposeAsync()
+        {
+            Disposed = true;
+            return ValueTask.CompletedTask;
+        }
     }
 }

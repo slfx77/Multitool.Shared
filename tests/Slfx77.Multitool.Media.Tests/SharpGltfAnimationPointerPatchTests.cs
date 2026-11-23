@@ -73,16 +73,25 @@ public sealed class SharpGltfAnimationPointerPatchTests
         AssertOmittedDefault(model, path);
         var animation = model.CreateAnimation("default field");
         if (path == BaseColorPath)
+        {
             animation.DangerousCreatePointerChannel(path,
                 new Dictionary<float, Vector4> { [0] = Vector4.One, [1] = new(.5f) });
+        }
         else if (path is StrengthPath || path.EndsWith("/rotation", StringComparison.Ordinal))
+        {
             animation.DangerousCreatePointerChannel(path, new Dictionary<float, float> { [0] = 1, [1] = 2 });
+        }
         else if (path.StartsWith(TransformPath, StringComparison.Ordinal))
+        {
             animation.DangerousCreatePointerChannel(path,
                 new Dictionary<float, Vector2> { [0] = Vector2.Zero, [1] = Vector2.One });
+        }
         else
+        {
             animation.DangerousCreatePointerChannel(path,
                 new Dictionary<float, Vector3> { [0] = Vector3.Zero, [1] = Vector3.One });
+        }
+
         model.UseAnimationPointer();
 
         var restored = RoundTrip(model);
@@ -148,7 +157,10 @@ public sealed class SharpGltfAnimationPointerPatchTests
     {
         var model = Fixture();
         model.CreateAnimation("policy").DangerousCreatePointerChannel<float>(StrengthPath, ScalarKeys());
-        if (declare) model.UseAnimationPointer(required);
+        if (declare)
+        {
+            model.UseAnimationPointer(required);
+        }
 
         var restored = RoundTrip(model);
 
@@ -187,7 +199,11 @@ public sealed class SharpGltfAnimationPointerPatchTests
         model.UseAnimationPointer();
         string[] targetedExtensions =
             ["KHR_materials_specular", "KHR_materials_emissive_strength", "KHR_texture_transform"];
-        foreach (var extension in targetedExtensions) model.UseExtension(extension, false);
+        foreach (var extension in targetedExtensions)
+        {
+            model.UseExtension(extension, false);
+        }
+
         var optional = RoundTrip(model);
         foreach (var extension in targetedExtensions)
         {
@@ -269,8 +285,11 @@ public sealed class SharpGltfAnimationPointerPatchTests
 
         using var reloaded = JsonDocument.Parse(restored.GetJsonPreview());
         foreach (var property in new[] { "materials", "textures", "samplers" })
+        {
             Assert.Equal(before.RootElement.GetProperty(property).GetRawText(),
                 reloaded.RootElement.GetProperty(property).GetRawText());
+        }
+
         var restoredColor = restored.LogicalMaterials[0].FindChannel("BaseColor")!.Value;
         Assert.Equal(image.Content.Content.ToArray(), restoredColor.Texture.PrimaryImage.Content.Content.ToArray());
         Assert.Equal(1, restoredColor.TextureCoordinate);
@@ -393,9 +412,12 @@ public sealed class SharpGltfAnimationPointerPatchTests
         var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         var current = json.RootElement;
         for (var index = 0; index + 1 < parts.Length; index++)
+        {
             current = current.ValueKind == JsonValueKind.Array
                 ? current[int.Parse(parts[index], CultureInfo.InvariantCulture)]
                 : current.GetProperty(parts[index]);
+        }
+
         Assert.False(current.TryGetProperty(parts[^1], out _));
     }
 

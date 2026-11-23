@@ -29,7 +29,11 @@ internal sealed class ModelDumpDocumentTextJsonConverter : JsonConverter<Documen
         writer.WriteString("kind", value.IsResource ? "resource" : "raw");
         session.WriteStringProperty(writer, "value", value.SourceValue);
         writer.WriteStartArray("arguments");
-        foreach (var argument in value.SourceArguments) DocumentTextArgumentJsonWriter.Write(writer, argument, session);
+        foreach (var argument in value.SourceArguments)
+        {
+            DocumentTextArgumentJsonWriter.Write(writer, argument, session);
+        }
+
         writer.WriteEndArray();
         writer.WriteNumber("retainedCharacterCount", value.RetainedCharacterCount);
         writer.WriteNumber("textNodeCount", value.TextNodeCount);

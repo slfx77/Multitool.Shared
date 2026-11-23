@@ -102,7 +102,8 @@ public sealed class BlendLinearRestAdmissionTests
             MetersPerUnit, token).ToArray();
         Assert.Equal(2, expected.Length);
         Assert.Equal(expected, LinearRestRows(plan));
-        Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.Target == NodeRef(1) && row.FeatureId == "transform");
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            static row => row.Target == NodeRef(1) && row.FeatureId == "transform");
         Assert.Equal(BlendReasonCodes.NodeMatrix, TransformRow(plan, 3).ReasonCode);
         var unitless = SceneLinearRestFidelity.CreateRows(SceneLinearRestFidelity.Measure(source, token), null, token)
             .ToArray();
@@ -179,7 +180,10 @@ public sealed class BlendLinearRestAdmissionTests
         Assert.Equal(Bits(new Vector3(-1.5f, -2, -0.75f)), Bits(trs.Scale));
 
         var twin = ReflectedDocument(Diagonal(1.001f, 1, 0.999f));
-        for (var index = 0; index < twin.Animations.Count; index++) Assert.Null(Unsupported(twin, index));
+        for (var index = 0; index < twin.Animations.Count; index++)
+        {
+            Assert.Null(Unsupported(twin, index));
+        }
     }
 
     /// <summary>
@@ -265,7 +269,8 @@ public sealed class BlendLinearRestAdmissionTests
     {
         var token = TestContext.Current.CancellationToken;
         return BlendAnimationAdmission.Unsupported(document, document.Animations[clip],
-            BlendAnimationSkinAdmission.Create(document, token), BlendAnimationPresentationAdmission.Create(document, token),
+            BlendAnimationSkinAdmission.Create(document, token),
+            BlendAnimationPresentationAdmission.Create(document, token),
             token);
     }
 
@@ -337,8 +342,11 @@ public sealed class BlendLinearRestAdmissionTests
     /// <returns>Three IEEE single bit patterns.</returns>
     private static int[] Bits(Vector3 value)
     {
-        return [BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
-            BitConverter.SingleToInt32Bits(value.Z)];
+        return
+        [
+            BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
+            BitConverter.SingleToInt32Bits(value.Z)
+        ];
     }
 
     /// <summary>The bits of a list of Float32 values.</summary>
@@ -375,9 +383,11 @@ public sealed class BlendLinearRestAdmissionTests
     {
         Assert.Equal(16, actual.Count);
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-                Assert.Equal(BitConverter.SingleToInt32Bits(expected[row, column]),
-                    BitConverter.SingleToInt32Bits(actual[row * 4 + column]));
+        for (var column = 0; column < 4; column++)
+        {
+            Assert.Equal(BitConverter.SingleToInt32Bits(expected[row, column]),
+                BitConverter.SingleToInt32Bits(actual[row * 4 + column]));
+        }
     }
 
     /// <summary>Reinterprets IEEE single bits.</summary>

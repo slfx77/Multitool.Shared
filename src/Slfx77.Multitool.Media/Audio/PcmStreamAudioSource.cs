@@ -25,14 +25,14 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly bool _leaveOpen;
     private readonly int _sampleBytes;
-    private readonly bool _streaming;
 
     private readonly Stream _stream;
-    private bool _disposed;
+    private readonly bool _streaming;
     private ExceptionDispatchInfo? _disposeFailure;
-    private Exception? _readFailure;
+    private bool _disposed;
     private long _frameCount;
     private int _pendingBytes;
+    private Exception? _readFailure;
     private long _remainingFrames;
     private long _streamedFrames;
 
@@ -51,22 +51,6 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
     {
     }
 
-    /// <summary>Creates an explicitly forward-only PCM cursor whose complete extent is discovered at actual EOF.</summary>
-    /// <param name="stream">Readable PCM bytes beginning at the first sample; Length and Position are never queried.</param>
-    /// <param name="sampleRate">Positive frames per second.</param>
-    /// <param name="channels">One to 32 interleaved channels, retaining their original order.</param>
-    /// <param name="encoding">The adapter's exact sample-container interpretation.</param>
-    /// <param name="leaveOpen">Whether the caller retains stream disposal ownership.</param>
-    /// <returns>A bounded source with unknown FrameCount and no seeking, even when the underlying stream can seek.</returns>
-    /// <remarks>Reads return available complete frames without waiting to fill the caller's buffer. A final partial
-    /// frame is an error. FrameCount becomes known only after a successful read observes aligned EOF; external
-    /// decoder/process success remains the enclosing adapter's responsibility.</remarks>
-    public static PcmStreamAudioSource CreateStreaming(Stream stream, int sampleRate, int channels,
-        PcmSampleEncoding encoding, bool leaveOpen = false)
-    {
-        return new PcmStreamAudioSource(stream, sampleRate, channels, encoding, byteLength: null, leaveOpen);
-    }
-
     /// <summary>Validates metadata before allocating the shared working buffer or accepting stream ownership.</summary>
     /// <param name="stream">The readable source, borrowed until construction succeeds.</param>
     /// <param name="sampleRate">Positive PCM frame rate.</param>
@@ -82,6 +66,7 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
         {
             throw new ArgumentException("PCM input must be readable.", nameof(stream));
         }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
         ArgumentOutOfRangeException.ThrowIfLessThan(channels, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(channels, 32);
@@ -89,6 +74,7 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
         {
             throw new ArgumentOutOfRangeException(nameof(byteLength));
         }
+
         _sampleBytes = encoding switch
         {
             PcmSampleEncoding.Unsigned8 => 1,
@@ -103,6 +89,7 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
         {
             throw new ArgumentException("PCM data must contain complete interleaved frames.", nameof(byteLength));
         }
+
         _encoded = new byte[MaximumBufferBytes - MaximumBufferBytes % _frameBytes];
         _streaming = byteLength is null;
         SeekKind = !_streaming && stream.CanSeek ? DecodedMediaSeekKind.Indexed : DecodedMediaSeekKind.None;
@@ -158,11 +145,16 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(frameIndex, FrameCount!.Value);
         }
+
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (SeekKind == DecodedMediaSeekKind.None) throw new NotSupportedException("The PCM source cannot seek.");
+            if (SeekKind == DecodedMediaSeekKind.None)
+            {
+                throw new NotSupportedException("The PCM source cannot seek.");
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             var position = checked(_dataOrigin + checked(frameIndex * _frameBytes));
             try
@@ -194,17 +186,27 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
     public async ValueTask<int> ReadAsync(Memory<float> samples, CancellationToken cancellationToken = default)
     {
         if (samples.Length == 0 || samples.Length % Channels != 0)
+        {
             throw new ArgumentException("PCM output requires a positive whole-frame buffer.", nameof(samples));
+        }
+
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_readFailure is { } failure)
+            {
                 throw new InvalidOperationException("A failed PCM source must be reopened before reading.", failure);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             var maximumFrames = Math.Min(samples.Length / Channels, _encoded.Length / _frameBytes);
             var frames = _streaming ? maximumFrames : (int)Math.Min(_remainingFrames, maximumFrames);
-            if (frames == 0) return 0;
+            if (frames == 0)
+            {
+                return 0;
+            }
+
             try
             {
                 if (_streaming)
@@ -212,6 +214,7 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
                     return await ReadStreamingAsync(samples[..(frames * Channels)], cancellationToken)
                         .ConfigureAwait(false);
                 }
+
                 await _stream.ReadExactlyAsync(_encoded.AsMemory(0, frames * _frameBytes), cancellationToken)
                     .ConfigureAwait(false);
                 Decode(samples.Span[..(frames * Channels)], cancellationToken);
@@ -227,59 +230,6 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
         finally
         {
             _gate.Release();
-        }
-    }
-
-    /// <summary>Returns the first available whole frames while retaining only an incomplete interleaved frame.</summary>
-    /// <param name="samples">A complete-frame destination already limited by the shared encoded-buffer bound.</param>
-    /// <param name="token">Cancels every fragment read and sample conversion before publishing a new position.</param>
-    /// <returns>The available sample count, or zero after aligned actual EOF publishes the final frame count.</returns>
-    private async ValueTask<int> ReadStreamingAsync(Memory<float> samples, CancellationToken token)
-    {
-        if (FrameCount is not null)
-        {
-            return 0;
-        }
-        var byteLimit = samples.Length / Channels * _frameBytes;
-        while (true)
-        {
-            token.ThrowIfCancellationRequested();
-            var requested = byteLimit - _pendingBytes;
-            var read = await _stream.ReadAsync(_encoded.AsMemory(_pendingBytes, requested), token)
-                .ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
-            if (read < 0 || read > requested)
-            {
-                throw new InvalidDataException("PCM input returned an invalid byte count.");
-            }
-            if (read == 0)
-            {
-                if (_pendingBytes != 0)
-                {
-                    throw new EndOfStreamException("PCM input ended within an interleaved sample frame.");
-                }
-                Interlocked.Exchange(ref _frameCount, _streamedFrames);
-                return 0;
-            }
-            var available = _pendingBytes + read;
-            var frames = available / _frameBytes;
-            if (frames == 0)
-            {
-                _pendingBytes = available;
-                continue;
-            }
-            var end = checked(_streamedFrames + frames);
-            var sampleCount = frames * Channels;
-            Decode(samples.Span[..sampleCount], token);
-            var completeBytes = frames * _frameBytes;
-            var pendingBytes = available - completeBytes;
-            if (pendingBytes > 0)
-            {
-                _encoded.AsSpan(completeBytes, pendingBytes).CopyTo(_encoded);
-            }
-            _pendingBytes = pendingBytes;
-            Interlocked.Exchange(ref _streamedFrames, end);
-            return sampleCount;
         }
     }
 
@@ -301,7 +251,10 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
             _disposed = true;
             try
             {
-                if (!_leaveOpen) await _stream.DisposeAsync().ConfigureAwait(false);
+                if (!_leaveOpen)
+                {
+                    await _stream.DisposeAsync().ConfigureAwait(false);
+                }
             }
             catch (Exception failure)
             {
@@ -315,6 +268,83 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
         }
     }
 
+    /// <summary>Creates an explicitly forward-only PCM cursor whose complete extent is discovered at actual EOF.</summary>
+    /// <param name="stream">Readable PCM bytes beginning at the first sample; Length and Position are never queried.</param>
+    /// <param name="sampleRate">Positive frames per second.</param>
+    /// <param name="channels">One to 32 interleaved channels, retaining their original order.</param>
+    /// <param name="encoding">The adapter's exact sample-container interpretation.</param>
+    /// <param name="leaveOpen">Whether the caller retains stream disposal ownership.</param>
+    /// <returns>A bounded source with unknown FrameCount and no seeking, even when the underlying stream can seek.</returns>
+    /// <remarks>
+    ///     Reads return available complete frames without waiting to fill the caller's buffer. A final partial
+    ///     frame is an error. FrameCount becomes known only after a successful read observes aligned EOF; external
+    ///     decoder/process success remains the enclosing adapter's responsibility.
+    /// </remarks>
+    public static PcmStreamAudioSource CreateStreaming(Stream stream, int sampleRate, int channels,
+        PcmSampleEncoding encoding, bool leaveOpen = false)
+    {
+        return new PcmStreamAudioSource(stream, sampleRate, channels, encoding, null, leaveOpen);
+    }
+
+    /// <summary>Returns the first available whole frames while retaining only an incomplete interleaved frame.</summary>
+    /// <param name="samples">A complete-frame destination already limited by the shared encoded-buffer bound.</param>
+    /// <param name="token">Cancels every fragment read and sample conversion before publishing a new position.</param>
+    /// <returns>The available sample count, or zero after aligned actual EOF publishes the final frame count.</returns>
+    private async ValueTask<int> ReadStreamingAsync(Memory<float> samples, CancellationToken token)
+    {
+        if (FrameCount is not null)
+        {
+            return 0;
+        }
+
+        var byteLimit = samples.Length / Channels * _frameBytes;
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            var requested = byteLimit - _pendingBytes;
+            var read = await _stream.ReadAsync(_encoded.AsMemory(_pendingBytes, requested), token)
+                .ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (read < 0 || read > requested)
+            {
+                throw new InvalidDataException("PCM input returned an invalid byte count.");
+            }
+
+            if (read == 0)
+            {
+                if (_pendingBytes != 0)
+                {
+                    throw new EndOfStreamException("PCM input ended within an interleaved sample frame.");
+                }
+
+                Interlocked.Exchange(ref _frameCount, _streamedFrames);
+                return 0;
+            }
+
+            var available = _pendingBytes + read;
+            var frames = available / _frameBytes;
+            if (frames == 0)
+            {
+                _pendingBytes = available;
+                continue;
+            }
+
+            var end = checked(_streamedFrames + frames);
+            var sampleCount = frames * Channels;
+            Decode(samples.Span[..sampleCount], token);
+            var completeBytes = frames * _frameBytes;
+            var pendingBytes = available - completeBytes;
+            if (pendingBytes > 0)
+            {
+                _encoded.AsSpan(completeBytes, pendingBytes).CopyTo(_encoded);
+            }
+
+            _pendingBytes = pendingBytes;
+            Interlocked.Exchange(ref _streamedFrames, end);
+            return sampleCount;
+        }
+    }
+
     /// <summary>Converts one bounded block, preserving signed extremes and per-channel sample order.</summary>
     /// <param name="samples">The complete-frame output span for the bytes just read.</param>
     /// <param name="token">Cancels after at most 1,024 sample conversions.</param>
@@ -322,7 +352,11 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
     {
         for (var index = 0; index < samples.Length; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var bytes = _encoded.AsSpan(index * _sampleBytes, _sampleBytes);
             samples[index] = _encoding switch
             {

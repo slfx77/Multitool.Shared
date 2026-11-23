@@ -33,11 +33,13 @@ public sealed class BlendPackageManifestTests
         var bytes = package.Read("manifest.json");
         var manifest = JsonSerializer.Deserialize(bytes, BlenderPackageJsonContext.Default.BlenderPackageManifest);
         Assert.NotNull(manifest);
-        var typed = Assert.IsType<BlenderPackageViewDepthOffsetManifest>(manifest.Materials[0].RenderState?.ViewDepthOffset);
+        var typed = Assert.IsType<BlenderPackageViewDepthOffsetManifest>(manifest.Materials[0].RenderState
+            ?.ViewDepthOffset);
         Assert.Equal(.9984, typed.PerspectiveScale);
         Assert.Equal(-.0016, typed.PerspectiveOffset);
         Assert.Equal(-.00008, typed.OrthographicOffset);
-        Assert.Equal(bytes, JsonSerializer.SerializeToUtf8Bytes(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest));
+        Assert.Equal(bytes,
+            JsonSerializer.SerializeToUtf8Bytes(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest));
         using var snapshot = JsonDocument.Parse(package.Read("source/model-document.json"));
         var sourceOffset = snapshot.RootElement.GetProperty("document").GetProperty("materials")[0]
             .GetProperty("renderState").GetProperty("viewDepthOffset");

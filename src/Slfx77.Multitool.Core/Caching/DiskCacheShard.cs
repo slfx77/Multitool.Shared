@@ -38,7 +38,10 @@ internal sealed class DiskCacheShard(string directory)
     /// <summary>Removes one metadata record without deleting a file.</summary>
     public void Remove(DiskCacheDigest digest)
     {
-        if (Entries.Remove(digest, out var entry)) Bytes -= entry.Length;
+        if (Entries.Remove(digest, out var entry))
+        {
+            Bytes -= entry.Length;
+        }
     }
 
     /// <summary>The largest committed entry length, or zero for an empty shard.</summary>
@@ -46,7 +49,11 @@ internal sealed class DiskCacheShard(string directory)
     public long LargestEntry()
     {
         var largest = 0L;
-        foreach (var entry in Entries.Values) largest = Math.Max(largest, entry.Length);
+        foreach (var entry in Entries.Values)
+        {
+            largest = Math.Max(largest, entry.Length);
+        }
+
         return largest;
     }
 

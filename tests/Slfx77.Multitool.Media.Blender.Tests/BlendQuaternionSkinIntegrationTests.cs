@@ -110,7 +110,10 @@ public sealed class BlendQuaternionSkinIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender skin animation readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -170,7 +173,11 @@ public sealed class BlendQuaternionSkinIntegrationTests
     /// <returns>The source or an equivalent oracle snapshot: joint-local p times J equals p times identity times J.</returns>
     private static ModelDocument PoseOracle(ModelDocument source)
     {
-        if (source.Skins.All(skin => skin.BindMode == SceneSkinBindMode.InverseBind)) return source;
+        if (source.Skins.All(skin => skin.BindMode == SceneSkinBindMode.InverseBind))
+        {
+            return source;
+        }
+
         var skins = source.Skins.Select(skin => skin.BindMode == SceneSkinBindMode.JointLocalIdentity
             ? new SceneSkin(skin.Name, skin.JointNodeIndices, skin.JointNodeIndices.Select(_ => Matrix4x4.Identity),
                 skin.SkeletonRootNodeIndex, skin.ExtrasJson)

@@ -54,21 +54,35 @@ public static class SceneGamebryoSegments
             track.Interpolation != SceneInterpolation.GamebryoCounterWarpedNlerp || track.Spline is not null ||
             track.TbcParameters is not null || track.TbcEndpoints is not null ||
             (long)track.Times.Count * 4 != track.Values.Count)
+        {
             throw new InvalidDataException("Analytic Gamebryo controls require ordinary keyed quaternion components.");
+        }
+
         if (segmentIndex < 0 || segmentIndex >= track.Times.Count - 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(segmentIndex));
+        }
+
         if (controlPoints.Length < 16 || absoluteErrors.Length < 16 ||
             controlPoints[..16].Overlaps(absoluteErrors[..16]))
+        {
             throw new ArgumentException("Analytic controls and error bounds require separate sixteen-element buffers.");
+        }
+
         var start = track.Times[segmentIndex];
         var stop = track.Times[segmentIndex + 1];
         if (!float.IsFinite(start) || !float.IsFinite(stop) || stop <= start)
+        {
             throw new InvalidDataException("Gamebryo source segment times must be finite and increasing.");
+        }
+
         var first = ReadKey(track, segmentIndex);
         var second = ReadKey(track, segmentIndex + 1);
         var correction = SceneGamebryoRotation.GetCorrection(first, second);
         if (!float.IsFinite(correction) || correction < 0 || correction > 2)
+        {
             throw new NotSupportedException("Gamebryo rotation correction exceeds the proven rounding domain.");
+        }
 
         Span<double> result = stackalloc double[16];
         Span<double> errors = stackalloc double[16];
@@ -109,7 +123,10 @@ public static class SceneGamebryoSegments
         var value = new Quaternion(track.Values[offset], track.Values[offset + 1], track.Values[offset + 2],
             track.Values[offset + 3]);
         if (!SceneAnimationValidation.IsUnitRotation(value))
+        {
             throw new InvalidDataException("Gamebryo analytic controls require finite unit source keys.");
+        }
+
         return value;
     }
 }

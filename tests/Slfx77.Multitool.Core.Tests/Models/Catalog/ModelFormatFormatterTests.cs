@@ -202,7 +202,10 @@ public sealed class ModelFormatFormatterTests
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream))
+        {
             ModelFormatJsonFormatter.Write(writer, catalog, TestContext.Current.CancellationToken);
+        }
+
         return stream.ToArray();
     }
 }

@@ -99,11 +99,6 @@ public sealed class NativeSceneCameraInput : IDisposable
         }
     }
 
-    /// <summary>Checks that retained controls borrow this exact view's current input owner.</summary>
-    /// <param name="view">The view associated with the controls' source binding.</param>
-    /// <returns>True only for this view and a live, uncanceled input binding.</returns>
-    internal bool IsBoundToView(NativeSceneView view) => ReferenceEquals(_view, view) && IsBound;
-
     /// <summary>Gets the exact input generation for controls that retain a binding across queued callbacks.</summary>
     public long BindingIdentity
     {
@@ -199,6 +194,14 @@ public sealed class NativeSceneCameraInput : IDisposable
         DrainCleanup();
     }
 
+    /// <summary>Checks that retained controls borrow this exact view's current input owner.</summary>
+    /// <param name="view">The view associated with the controls' source binding.</param>
+    /// <returns>True only for this view and a live, uncanceled input binding.</returns>
+    internal bool IsBoundToView(NativeSceneView view)
+    {
+        return ReferenceEquals(_view, view) && IsBound;
+    }
+
     /// <summary>Reports queued input state after ownership mutations; subscriber errors are contained and retained.</summary>
     public event EventHandler? StateChanged;
 
@@ -265,8 +268,11 @@ public sealed class NativeSceneCameraInput : IDisposable
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(motionOptions);
         if (Vector3.Distance(motionOptions.WorldUp, _options.WorldUp) > 0.000001f)
+        {
             throw new ArgumentException("Movement and mouse navigation must use the same world up.",
                 nameof(motionOptions));
+        }
+
         var motion = CameraMotion.Create(motionOptions, mode, collision);
         _controller.AdvanceCameraInputCommand(this);
         var binding = RevokeBinding();
@@ -276,23 +282,32 @@ public sealed class NativeSceneCameraInput : IDisposable
         var domain = _controller.GetCameraInputDomain(this);
         var appearance = _controller.GetCameraAppearance(this, domain);
         if (!SameCamera(state.Pose, state.Lens, appearance.Camera, appearance.Lens))
+        {
             throw new ArgumentException("The navigation camera must exactly match the adopted appearance.",
                 nameof(state));
+        }
+
         if (!preserveCamera)
         {
             var fixedPose = CameraPose.LookAt(state.Pose.Position, state.Pivot, _options.WorldUp);
             if (fixedPose.Right != state.Pose.Right || fixedPose.Up != state.Pose.Up)
+            {
                 throw new ArgumentException("The navigation basis must use the configured fixed world up.",
                     nameof(state));
+            }
+
             var polar = Polar(state);
             if (polar < _options.MinimumPolarAngle || polar > _options.MaximumPolarAngle)
+            {
                 throw new ArgumentException("The camera lies outside the configured polar interval.", nameof(state));
+            }
         }
 
         if (domain.Session.Surface is { } surface)
         {
             _ = appearance.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         }
+
         _domain = domain;
         _state = state;
         _motion = motion;
@@ -305,6 +320,7 @@ public sealed class NativeSceneCameraInput : IDisposable
         {
             _perspectiveFieldOfView = MathF.PI / 3;
         }
+
         _sourceCancellation = sourceCancellation;
         _retiringSubscriptions = false;
         try
@@ -317,7 +333,11 @@ public sealed class NativeSceneCameraInput : IDisposable
         }
         catch (Exception failure)
         {
-            if (_binding == binding) RevokeBinding();
+            if (_binding == binding)
+            {
+                RevokeBinding();
+            }
+
             try
             {
                 DrainCleanup();
@@ -341,7 +361,10 @@ public sealed class NativeSceneCameraInput : IDisposable
         var motion = CameraMotion.ChangeMode(previous, mode, _collision);
         RequireCurrent(domain, binding);
         if (!ReferenceEquals(_motion, previous))
+        {
             throw new OperationCanceledException("A newer mode command superseded this command.");
+        }
+
         _motion = motion;
         RefreshMotionTimer(domain, binding);
         QueueState();
@@ -358,15 +381,25 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         VerifyAlive();
         if (_domain is not { } domain || !IsBindingCurrent(domain, _binding) || !_controller.CanNavigate(this, domain))
+        {
             throw new InvalidOperationException("Camera selection requires an active bound native viewport.");
+        }
+
         var binding = _binding;
         CancelMotion();
         CancelGesture();
         DrainCleanup();
         RequireCurrent(domain, binding);
-        if (HasPendingCleanup) throw new InvalidOperationException("Camera input cleanup remains pending.");
+        if (HasPendingCleanup)
+        {
+            throw new InvalidOperationException("Camera input cleanup remains pending.");
+        }
+
         if (!_controller.TrySetAuthoredCamera(this, domain, binding, nodeIndex))
+        {
             throw new OperationCanceledException("A newer source or camera command superseded selection.");
+        }
+
         _failure = null;
         QueueState();
     }
@@ -409,7 +442,10 @@ public sealed class NativeSceneCameraInput : IDisposable
     ///     the same mesh. The ordinary Frame command continues to frame the complete scene. This command changes
     ///     only the free camera and its pivot; inspection hit evidence expires through normal camera publication.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">The free camera, active surface or visible geometric selection is unavailable.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The free camera, active surface or visible geometric selection is
+    ///     unavailable.
+    /// </exception>
     /// <exception cref="OperationCanceledException">The source, input binding or selected placement changes.</exception>
     /// <exception cref="ArithmeticException">The selected geometry or fitted camera is not representable.</exception>
     public void FrameSelection()
@@ -425,7 +461,10 @@ public sealed class NativeSceneCameraInput : IDisposable
         if (!ReferenceEquals(_state, previous) || !ReferenceEquals(current.Domain, selected.Domain) ||
             !ReferenceEquals(current.SelectedTarget, selected.SelectedTarget) ||
             current.SelectedNodeIndex != selected.SelectedNodeIndex)
+        {
             throw new OperationCanceledException("The selected placement or camera changed before framing.");
+        }
+
         PublishCamera(domain, binding, candidate);
     }
 
@@ -440,13 +479,25 @@ public sealed class NativeSceneCameraInput : IDisposable
         ArgumentNullException.ThrowIfNull(coordinates);
         if (_domain is not { } original || !IsBindingCurrent(original, _binding) ||
             !_controller.CanNavigate(this, original) || AuthoredCameraNodeIndex.HasValue ||
-            _state is not { } previous) return false;
+            _state is not { } previous)
+        {
+            return false;
+        }
+
         var inspection = _view.Inspection;
         if (inspection.Domain is not { } domain ||
-            !focus.TryApplyToCamera(domain, coordinates, previous, out var candidate)) return false;
+            !focus.TryApplyToCamera(domain, coordinates, previous, out var candidate))
+        {
+            return false;
+        }
+
         var input = BeginCameraCommand();
         if (!ReferenceEquals(input, original) || !ReferenceEquals(previous, _state) ||
-            !ReferenceEquals(domain, _view.Inspection.Domain)) return false;
+            !ReferenceEquals(domain, _view.Inspection.Domain))
+        {
+            return false;
+        }
+
         PublishCamera(input, _binding, candidate);
         return ReferenceEquals(_state, candidate);
     }
@@ -457,9 +508,15 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         VerifyAlive();
         if (_domain is not { } domain || !IsBindingCurrent(domain, _binding) || !_controller.CanNavigate(this, domain))
+        {
             throw new InvalidOperationException("Camera commands require an active bound native viewport.");
+        }
+
         if (AuthoredCameraNodeIndex.HasValue)
+        {
             throw new InvalidOperationException("Select the free camera before changing navigation.");
+        }
+
         var binding = _binding;
         CancelMotion();
         CancelGesture();
@@ -471,11 +528,18 @@ public sealed class NativeSceneCameraInput : IDisposable
                 CameraMotionMode.Walk, _collision);
             RequireCurrent(domain, binding);
             if (!ReferenceEquals(_motion, motion))
+            {
                 throw new OperationCanceledException("A newer camera command superseded this command.");
+            }
+
             _motion = reset;
         }
 
-        if (HasPendingCleanup) throw new InvalidOperationException("Camera input cleanup remains pending.");
+        if (HasPendingCleanup)
+        {
+            throw new InvalidOperationException("Camera input cleanup remains pending.");
+        }
+
         return domain;
     }
 
@@ -536,7 +600,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         VerifyAccess();
         RevokeBinding();
-        if (!_cleaning && _installing == 0 && !_acquiringCapture && !_releasingCapture) DrainCleanup();
+        if (!_cleaning && _installing == 0 && !_acquiringCapture && !_releasingCapture)
+        {
+            DrainCleanup();
+        }
+
         QueueState();
     }
 
@@ -546,7 +614,10 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         try
         {
-            if (clearBinding) RevokeBinding();
+            if (clearBinding)
+            {
+                RevokeBinding();
+            }
             else
             {
                 _clickContextAuthority = new object();
@@ -586,7 +657,10 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void CancelGesture()
     {
         _gesture = null;
-        if (_capturePointer is not null || _acquiringCapture) _releaseRequested = true;
+        if (_capturePointer is not null || _acquiringCapture)
+        {
+            _releaseRequested = true;
+        }
     }
 
     /// <summary>Installs only binding-owned handlers, retaining every inverse operation before native subscription.</summary>
@@ -602,23 +676,38 @@ public sealed class NativeSceneCameraInput : IDisposable
         _motionTimer = timer;
         TypedEventHandler<DispatcherQueueTimer, object> tick = (_, _) =>
         {
-            if (OwnsSubscription(domain, binding)) OnMotionTick(domain, binding);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnMotionTick(domain, binding);
+            }
         };
         KeyEventHandler keyDown = (sender, args) =>
         {
-            if (OwnsSubscription(domain, binding)) OnKeyDown(sender, args, domain, binding);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnKeyDown(sender, args, domain, binding);
+            }
         };
         KeyEventHandler keyUp = (_, args) =>
         {
-            if (OwnsSubscription(domain, binding)) OnKeyUp(args, domain, binding);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnKeyUp(args, domain, binding);
+            }
         };
         RoutedEventHandler lostFocus = (_, _) =>
         {
-            if (OwnsSubscription(domain, binding)) RunPlatformCallback(() => InvalidateForLifecycle(false));
+            if (OwnsSubscription(domain, binding))
+            {
+                RunPlatformCallback(() => InvalidateForLifecycle(false));
+            }
         };
         RoutedEventHandler gotFocus = (_, _) =>
         {
-            if (OwnsSubscription(domain, binding)) OnMotionFocus(domain, binding);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnMotionFocus(domain, binding);
+            }
         };
         Install(() => timer.Tick += tick, () =>
         {
@@ -638,23 +727,38 @@ public sealed class NativeSceneCameraInput : IDisposable
         var wheel = BindPointerHandler(OnPointerWheel, domain, binding);
         TappedEventHandler tapped = (sender, args) =>
         {
-            if (OwnsSubscription(domain, binding)) OnTapped(sender, args);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnTapped(sender, args);
+            }
         };
         SizeChangedEventHandler size = (sender, args) =>
         {
-            if (OwnsSubscription(domain, binding)) OnSizeChanged(sender, args);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnSizeChanged(sender, args);
+            }
         };
         TypedEventHandler<SwapChainPanel, object> scale = (sender, args) =>
         {
-            if (OwnsSubscription(domain, binding)) OnScaleChanged(sender, args);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnScaleChanged(sender, args);
+            }
         };
         EventHandler suspended = (sender, args) =>
         {
-            if (OwnsSubscription(domain, binding)) OnSuspended(sender, args);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnSuspended(sender, args);
+            }
         };
         EventHandler changed = (sender, args) =>
         {
-            if (OwnsSubscription(domain, binding)) OnViewStateChanged(sender, args);
+            if (OwnsSubscription(domain, binding))
+            {
+                OnViewStateChanged(sender, args);
+            }
         };
         Install(() => panel.PointerPressed += pressed, () => panel.PointerPressed -= pressed, domain, binding);
         Install(() => panel.PointerMoved += moved, () => panel.PointerMoved -= moved, domain, binding);
@@ -687,7 +791,10 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         return (sender, args) =>
         {
-            if (OwnsSubscription(domain, binding)) handler(sender, args);
+            if (OwnsSubscription(domain, binding))
+            {
+                handler(sender, args);
+            }
         };
     }
 
@@ -731,11 +838,16 @@ public sealed class NativeSceneCameraInput : IDisposable
         {
             if (!_view.DispatcherQueue.TryEnqueue(() =>
                 {
-                    if (binding == _binding && ReferenceEquals(_domain, domain)) InvalidateForLifecycle(true);
+                    if (binding == _binding && ReferenceEquals(_domain, domain))
+                    {
+                        InvalidateForLifecycle(true);
+                    }
                 }))
+            {
                 Interlocked.CompareExchange(ref _cancellationDispatchFailure,
                     new InvalidOperationException("The UI dispatcher declined camera input cancellation cleanup."),
                     null);
+            }
         }
         catch (Exception failure)
         {
@@ -752,7 +864,10 @@ public sealed class NativeSceneCameraInput : IDisposable
         {
             _controller.UpdateCameraInputRetention(this);
             if (HasPendingCleanup)
+            {
                 throw new InvalidOperationException("Camera input cleanup is still executing a native callback.");
+            }
+
             return;
         }
 
@@ -780,7 +895,10 @@ public sealed class NativeSceneCameraInput : IDisposable
 
             try
             {
-                if (_retiringSubscriptions) _subscriptions.Dispose();
+                if (_retiringSubscriptions)
+                {
+                    _subscriptions.Dispose();
+                }
             }
             catch (Exception failure)
             {
@@ -824,7 +942,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// </remarks>
     private void QueueDeferredRelease()
     {
-        if (_deferredReleaseQueued) return;
+        if (_deferredReleaseQueued)
+        {
+            return;
+        }
+
         _deferredReleaseQueued = true;
         try
         {
@@ -840,7 +962,10 @@ public sealed class NativeSceneCameraInput : IDisposable
                     {
                         RecordFailure(failure);
                     }
-                })) return;
+                }))
+            {
+                return;
+            }
 
             _deferredReleaseQueued = false;
             Interlocked.CompareExchange(ref _cancellationDispatchFailure,
@@ -856,14 +981,24 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <summary>Releases only this owner's actual pointer and clears ownership only after verified absence.</summary>
     private void ReleaseCapture()
     {
-        if (!_releaseRequested || _capturePointer is not { } pointer || _capturePanel is not { } panel) return;
+        if (!_releaseRequested || _capturePointer is not { } pointer || _capturePanel is not { } panel)
+        {
+            return;
+        }
+
         _releasingCapture = true;
         try
         {
             if (panel.PointerCaptures?.Any(item => item.PointerId == pointer.PointerId) == true)
+            {
                 panel.ReleasePointerCapture(pointer);
+            }
+
             if (panel.PointerCaptures?.Any(item => item.PointerId == pointer.PointerId) == true)
+            {
                 throw new InvalidOperationException("The native panel still retains this camera pointer capture.");
+            }
+
             _capturePointer = null;
             _capturePanel = null;
             _releaseRequested = false;
@@ -882,12 +1017,24 @@ public sealed class NativeSceneCameraInput : IDisposable
         var binding = _binding;
         try
         {
-            if (!Admit(sender, out var domain) || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse) return;
+            if (!Admit(sender, out var domain) || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
+            {
+                return;
+            }
+
             var point = args.GetCurrentPoint(domain.Panel);
-            if (!IsBindingCurrent(domain, binding)) return;
+            if (!IsBindingCurrent(domain, binding))
+            {
+                return;
+            }
+
             var button = Buttons(point.Properties);
             var authored = AuthoredCameraNodeIndex.HasValue;
-            if (authored && button != 1) return;
+            if (authored && button != 1)
+            {
+                return;
+            }
+
             if (_gesture is not null || _capturePointer is not null || button is not (1 or 2 or 4))
             {
                 InvalidateForLifecycle(false);
@@ -898,11 +1045,15 @@ public sealed class NativeSceneCameraInput : IDisposable
             {
                 return;
             }
+
             var pan = button != 1;
             if (ViewportCameraInputPolicy.SwapsLookAndPan(_options.SwapPanWithControlOrShift,
                     !authored && Mode == CameraMotionMode.Orbit,
                     (args.KeyModifiers & (VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift)) != 0))
+            {
                 pan = !pan;
+            }
+
             var gesture = new NativeSceneCameraGesture(domain, _binding, args.Pointer.PointerId, button, pan,
                 point.Position, _controller.CameraCommand);
             _gesture = gesture;
@@ -911,13 +1062,20 @@ public sealed class NativeSceneCameraInput : IDisposable
             RefreshMotionTimer(domain, binding);
             if (!GestureCurrent(gesture))
             {
-                if (ReferenceEquals(_gesture, gesture)) CancelGesture();
+                if (ReferenceEquals(_gesture, gesture))
+                {
+                    CancelGesture();
+                }
+
                 return;
             }
 
             if (domain.Panel.PointerCaptures?.Any(item => item.PointerId == args.Pointer.PointerId) == true)
+            {
                 throw new InvalidOperationException(
                     "This pointer already has a panel capture owned by another interaction.");
+            }
+
             _capturePanel = domain.Panel;
             _capturePointer = args.Pointer;
             _acquiringCapture = true;
@@ -948,7 +1106,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="args">Native pointer event.</param>
     private void OnPointerMoved(object sender, PointerRoutedEventArgs args)
     {
-        if (_gesture is not { } gesture || args.Pointer.PointerId != gesture.PointerId) return;
+        if (_gesture is not { } gesture || args.Pointer.PointerId != gesture.PointerId)
+        {
+            return;
+        }
+
         args.Handled = true;
         try
         {
@@ -956,20 +1118,34 @@ public sealed class NativeSceneCameraInput : IDisposable
             if (!ReferenceEquals(sender, gesture.Domain.Panel) || !GestureCurrent(gesture) ||
                 Buttons(point.Properties) != gesture.Button)
             {
-                if (ReferenceEquals(_gesture, gesture)) InvalidateForLifecycle(false);
+                if (ReferenceEquals(_gesture, gesture))
+                {
+                    InvalidateForLifecycle(false);
+                }
+
                 return;
             }
 
             var x = point.Position.X;
             var y = point.Position.Y;
             if (!double.IsFinite(x) || !double.IsFinite(y))
+            {
                 throw new ArithmeticException("Pointer coordinates are not finite.");
+            }
+
             var fromX = x - gesture.Press.X;
             var fromY = y - gesture.Press.Y;
             if (!gesture.Dragged &&
                 ViewportCameraInputPolicy.ReachesDragThreshold(fromX, fromY, _options.DragThresholdDip))
+            {
                 gesture.Dragged = true;
-            if (!gesture.Dragged || AuthoredCameraNodeIndex.HasValue) return;
+            }
+
+            if (!gesture.Dragged || AuthoredCameraNodeIndex.HasValue)
+            {
+                return;
+            }
+
             var dx = x - gesture.Last.X;
             var dy = y - gesture.Last.Y;
             var state = _state!;
@@ -978,7 +1154,11 @@ public sealed class NativeSceneCameraInput : IDisposable
                 AdvanceMotion(gesture.Domain, gesture.Binding, new CameraMotionInput(Vector3.Zero,
                     ViewportCameraInputPolicy.LookPerHeight(dx, dy, _options.OrbitRadiansPerHeight,
                         gesture.ContentHeight)), 0);
-                if (GestureCurrent(gesture)) gesture.Last = point.Position;
+                if (GestureCurrent(gesture))
+                {
+                    gesture.Last = point.Position;
+                }
+
                 return;
             }
 
@@ -986,9 +1166,19 @@ public sealed class NativeSceneCameraInput : IDisposable
                 ? CameraNavigation.Pan(state, new Vector2((float)(dx * gesture.PixelWidth / gesture.Width),
                     (float)(dy * gesture.PixelHeight / gesture.Height)), gesture.Framing.Width, gesture.Framing.Height)
                 : Orbit(state, dx, dy, gesture.ContentHeight);
-            if (gesture.Pan && IsPole(state)) PublishCamera(gesture.Domain, gesture.Binding, candidate);
-            else CommitCamera(gesture.Domain, gesture.Binding, candidate);
-            if (GestureCurrent(gesture)) gesture.Last = point.Position;
+            if (gesture.Pan && IsPole(state))
+            {
+                PublishCamera(gesture.Domain, gesture.Binding, candidate);
+            }
+            else
+            {
+                CommitCamera(gesture.Domain, gesture.Binding, candidate);
+            }
+
+            if (GestureCurrent(gesture))
+            {
+                gesture.Last = point.Position;
+            }
         }
         catch (Exception failure)
         {
@@ -1006,14 +1196,21 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         var yaw = -_options.OrbitRadiansPerHeight * dx / height;
         if (!double.IsFinite(yaw) || !float.IsFinite((float)yaw))
+        {
             throw new ArithmeticException("Orbit yaw is unrepresentable.");
+        }
+
         var yawRotation = Quaternion.CreateFromAxisAngle(_options.WorldUp, (float)yaw);
         var yawed = IsPole(state)
             ? CameraNavigation.Orbit(state, yawRotation)
             : CameraNavigation.OrbitWithUpHint(state, yawRotation, _options.WorldUp);
         var polar = Polar(yawed);
         var desired = polar - _options.OrbitRadiansPerHeight * dy / height;
-        if (!double.IsFinite(desired)) throw new ArithmeticException("Orbit elevation is unrepresentable.");
+        if (!double.IsFinite(desired))
+        {
+            throw new ArithmeticException("Orbit elevation is unrepresentable.");
+        }
+
         desired = Math.Clamp(desired, _options.MinimumPolarAngle, _options.MaximumPolarAngle);
         return CameraNavigation.OrbitWithUpHint(yawed,
             Quaternion.CreateFromAxisAngle(yawed.Pose.Right, (float)(desired - polar)), _options.WorldUp);
@@ -1041,7 +1238,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="candidate">Calculated immutable camera; an original reference no-op stays unchanged.</param>
     private void CommitCamera(NativeSceneCameraInputDomain domain, long binding, CameraNavigationState candidate)
     {
-        if (ReferenceEquals(candidate, _state)) return;
+        if (ReferenceEquals(candidate, _state))
+        {
+            return;
+        }
+
         candidate = new CameraNavigationState(candidate.Pose.Position, candidate.Pivot, _options.WorldUp,
             candidate.Lens, candidate.Limits);
         candidate = AdmitPolar(candidate);
@@ -1054,11 +1255,19 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="candidate">Validated camera, including the explicit roll of named pole views.</param>
     private void PublishCamera(NativeSceneCameraInputDomain domain, long binding, CameraNavigationState candidate)
     {
-        if (ReferenceEquals(candidate, _state)) return;
+        if (ReferenceEquals(candidate, _state))
+        {
+            return;
+        }
+
         if (_controller.TrySetCamera(this, domain, binding, candidate))
         {
             _state = candidate;
-            if (candidate.Lens.IsPerspective) _perspectiveFieldOfView = candidate.Lens.VerticalExtent;
+            if (candidate.Lens.IsPerspective)
+            {
+                _perspectiveFieldOfView = candidate.Lens.VerticalExtent;
+            }
+
             QueueState();
         }
     }
@@ -1086,7 +1295,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     private static bool HasMotionFocus(NativeSceneCameraInputDomain domain)
     {
         var root = domain.Panel.XamlRoot;
-        if (root is null || !NativeSceneCameraFocus.IsForeground(root)) return false;
+        if (root is null || !NativeSceneCameraFocus.IsForeground(root))
+        {
+            return false;
+        }
+
         var focused = FocusManager.GetFocusedElement(root);
         return ReferenceEquals(focused, domain.Panel) || ReferenceEquals(focused, domain.Viewport);
     }
@@ -1137,8 +1350,16 @@ public sealed class NativeSceneCameraInput : IDisposable
         try
         {
             if (!ReferenceEquals(sender, domain.Viewport) || !IsBindingCurrent(domain, binding) ||
-                HasPendingCleanup || !_controller.CanNavigate(this, domain) || !HasMotionFocus(domain)) return;
-            if (AuthoredCameraNodeIndex.HasValue && args.Key != VirtualKey.Escape) return;
+                HasPendingCleanup || !_controller.CanNavigate(this, domain) || !HasMotionFocus(domain))
+            {
+                return;
+            }
+
+            if (AuthoredCameraNodeIndex.HasValue && args.Key != VirtualKey.Escape)
+            {
+                return;
+            }
+
             if (args.Key is VirtualKey.Home or VirtualKey.R)
             {
                 args.Handled = true;
@@ -1154,8 +1375,16 @@ public sealed class NativeSceneCameraInput : IDisposable
             }
 
             if (_motion!.Mode == CameraMotionMode.Orbit ||
-                !ViewportCameraInputPolicy.IsMovementKey((int)args.Key)) return;
-            if (args.Key == VirtualKey.Space && _motion.Mode != CameraMotionMode.Walk) return;
+                !ViewportCameraInputPolicy.IsMovementKey((int)args.Key))
+            {
+                return;
+            }
+
+            if (args.Key == VirtualKey.Space && _motion.Mode != CameraMotionMode.Walk)
+            {
+                return;
+            }
+
             args.Handled = true;
             _heldKeys.Add(args.Key);
             RefreshMotionTimer(domain, binding);
@@ -1174,7 +1403,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     {
         try
         {
-            if (!_heldKeys.Remove(args.Key)) return;
+            if (!_heldKeys.Remove(args.Key))
+            {
+                return;
+            }
+
             args.Handled = true;
             RefreshMotionTimer(domain, binding);
         }
@@ -1226,17 +1459,27 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void AdvanceMotion(NativeSceneCameraInputDomain domain, long binding, CameraMotionInput input,
         float seconds)
     {
-        if (AuthoredCameraNodeIndex.HasValue) return;
+        if (AuthoredCameraNodeIndex.HasValue)
+        {
+            return;
+        }
+
         var camera = _state!;
         var motion = _motion!;
         var command = _controller.CameraCommand;
         var result = CameraMotion.Advance(camera, motion, input, seconds, _collision, _sourceCancellation);
         if (!IsBindingCurrent(domain, binding) || !_controller.CanNavigate(this, domain) ||
             !ReferenceEquals(_state, camera) || !ReferenceEquals(_motion, motion) ||
-            command != _controller.CameraCommand) return;
+            command != _controller.CameraCommand)
+        {
+            return;
+        }
+
         PublishCamera(domain, binding, result.Camera);
         if (IsBindingCurrent(domain, binding) && ReferenceEquals(_state, result.Camera))
+        {
             _motion = result.Motion;
+        }
     }
 
     /// <summary>Sums the admitted keys' signed axes and modifiers; diagonal normalization belongs to portable motion.</summary>
@@ -1274,7 +1517,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     private CameraNavigationState AdmitPolar(CameraNavigationState candidate)
     {
         var polar = Polar(candidate);
-        if (polar >= _options.MinimumPolarAngle && polar <= _options.MaximumPolarAngle) return candidate;
+        if (polar >= _options.MinimumPolarAngle && polar <= _options.MaximumPolarAngle)
+        {
+            return candidate;
+        }
+
         var original = candidate.Pose.Position;
         CameraNavigationState? best = null;
         var bestError = double.PositiveInfinity;
@@ -1285,7 +1532,11 @@ public sealed class NativeSceneCameraInput : IDisposable
         {
             var eye = new Vector3(PolarNeighbor(original.X, ix), PolarNeighbor(original.Y, iy),
                 PolarNeighbor(original.Z, iz));
-            if (!float.IsFinite(eye.X) || !float.IsFinite(eye.Y) || !float.IsFinite(eye.Z)) continue;
+            if (!float.IsFinite(eye.X) || !float.IsFinite(eye.Y) || !float.IsFinite(eye.Z))
+            {
+                continue;
+            }
+
             CameraNavigationState neighbor;
             try
             {
@@ -1298,13 +1549,21 @@ public sealed class NativeSceneCameraInput : IDisposable
             }
 
             var angle = Polar(neighbor);
-            if (angle < _options.MinimumPolarAngle || angle > _options.MaximumPolarAngle) continue;
+            if (angle < _options.MinimumPolarAngle || angle > _options.MaximumPolarAngle)
+            {
+                continue;
+            }
+
             var dx = (double)eye.X - original.X;
             var dy = (double)eye.Y - original.Y;
             var dz = (double)eye.Z - original.Z;
             var error = dx * dx + dy * dy + dz * dz;
             var components = PolarOrderedErrors(dx, dy, dz);
-            if (error > bestError || (error == bestError && components.CompareTo(bestComponents) >= 0)) continue;
+            if (error > bestError || (error == bestError && components.CompareTo(bestComponents) >= 0))
+            {
+                continue;
+            }
+
             best = neighbor;
             bestError = error;
             bestComponents = components;
@@ -1339,9 +1598,21 @@ public sealed class NativeSceneCameraInput : IDisposable
         x = Math.Abs(x);
         y = Math.Abs(y);
         z = Math.Abs(z);
-        if (x < y) (x, y) = (y, x);
-        if (y < z) (y, z) = (z, y);
-        if (x < y) (x, y) = (y, x);
+        if (x < y)
+        {
+            (x, y) = (y, x);
+        }
+
+        if (y < z)
+        {
+            (y, z) = (z, y);
+        }
+
+        if (x < y)
+        {
+            (x, y) = (y, x);
+        }
+
         return (x, y, z);
     }
 
@@ -1354,11 +1625,23 @@ public sealed class NativeSceneCameraInput : IDisposable
         try
         {
             if (!Admit(sender, out var domain) || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse ||
-                _gesture is not null || AuthoredCameraNodeIndex.HasValue) return;
+                _gesture is not null || AuthoredCameraNodeIndex.HasValue)
+            {
+                return;
+            }
+
             var point = args.GetCurrentPoint(domain.Panel);
-            if (!IsBindingCurrent(domain, binding)) return;
+            if (!IsBindingCurrent(domain, binding))
+            {
+                return;
+            }
+
             if (point.Properties.IsHorizontalMouseWheel || point.Properties.MouseWheelDelta == 0 ||
-                !InsideContent(point.Position, domain)) return;
+                !InsideContent(point.Position, domain))
+            {
+                return;
+            }
+
             args.Handled = true;
             if (_motion!.Mode != CameraMotionMode.Orbit)
             {
@@ -1370,8 +1653,14 @@ public sealed class NativeSceneCameraInput : IDisposable
             var factor = ViewportCameraInputPolicy.DollyFactor(_options.WheelFactorPerDetent,
                 point.Properties.MouseWheelDelta);
             var candidate = CameraNavigation.Dolly(_state!, factor);
-            if (IsPole(_state!)) PublishCamera(domain, binding, candidate);
-            else CommitCamera(domain, binding, candidate);
+            if (IsPole(_state!))
+            {
+                PublishCamera(domain, binding, candidate);
+            }
+            else
+            {
+                CommitCamera(domain, binding, candidate);
+            }
         }
         catch (Exception failure)
         {
@@ -1384,7 +1673,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="args">Native release event.</param>
     private void OnPointerReleased(object sender, PointerRoutedEventArgs args)
     {
-        if (_gesture is not { } gesture || args.Pointer.PointerId != gesture.PointerId) return;
+        if (_gesture is not { } gesture || args.Pointer.PointerId != gesture.PointerId)
+        {
+            return;
+        }
+
         var inputAuthority = _clickContextAuthority;
         args.Handled = true;
         try
@@ -1397,9 +1690,16 @@ public sealed class NativeSceneCameraInput : IDisposable
                         !gesture.Pan && !gesture.Dragged &&
                         ViewportCameraInputPolicy.IsWithinClickDistance(dx, dy, _options.DragThresholdDip) &&
                         Buttons(point.Properties) == 0 && InsideContent(point.Position, gesture.Domain);
-            if (ReferenceEquals(_gesture, gesture)) CancelGesture();
+            if (ReferenceEquals(_gesture, gesture))
+            {
+                CancelGesture();
+            }
+
             DrainCleanup();
-            if (click) PublishClick(gesture, point.Position, inputAuthority);
+            if (click)
+            {
+                PublishClick(gesture, point.Position, inputAuthority);
+            }
         }
         catch (Exception failure)
         {
@@ -1414,7 +1714,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void PublishClick(NativeSceneCameraGesture gesture, Point position, object inputAuthority)
     {
         if (!IsClickContextCurrent(inputAuthority, gesture.Binding) || !DomainGeometryCurrent(gesture) ||
-            gesture.CameraCommand != _controller.CameraCommand || _state is not { } state) return;
+            gesture.CameraCommand != _controller.CameraCommand || _state is not { } state)
+        {
+            return;
+        }
+
         var snapshot = _view.Snapshot;
         if (snapshot.State != NativeSceneViewState.Presented || !snapshot.IsSourceCurrent ||
             snapshot.RequestIdentity != gesture.Domain.Request.Identity ||
@@ -1422,8 +1726,13 @@ public sealed class NativeSceneCameraInput : IDisposable
             snapshot.SceneIndex != gesture.Domain.SceneIndex || snapshot.SampleRevision <= 0 ||
             snapshot.SampleRevision != snapshot.PresentedRevision || snapshot.PresentedCamera is not { } camera ||
             snapshot.AuthoredCameraNodeIndex != AuthoredCameraNodeIndex ||
-            (!snapshot.AuthoredCameraNodeIndex.HasValue && !SameCamera(state.Pose, state.Lens, camera.Pose, camera.Lens)) ||
-            camera.AspectRatio != gesture.Framing.AspectRatio) return;
+            (!snapshot.AuthoredCameraNodeIndex.HasValue &&
+             !SameCamera(state.Pose, state.Lens, camera.Pose, camera.Lens)) ||
+            camera.AspectRatio != gesture.Framing.AspectRatio)
+        {
+            return;
+        }
+
         var normalized = new Vector2((float)(position.X / gesture.Width), (float)(position.Y / gesture.Height));
         if (!gesture.Framing.IsFullSurface)
         {
@@ -1434,22 +1743,35 @@ public sealed class NativeSceneCameraInput : IDisposable
             {
                 return;
             }
+
             normalized = new Vector2((column + .5f) / gesture.PixelWidth, (row + .5f) / gesture.PixelHeight);
         }
 
         var packet = _controller.CreateCameraClick(this, inputAuthority, gesture.Binding,
             gesture.CameraCommand, normalized, snapshot);
-        if (packet is null) return;
+        if (packet is null)
+        {
+            return;
+        }
+
         foreach (var handler in ClickRequested?.GetInvocationList() ?? [])
         {
             if (!IsClickContextCurrent(inputAuthority, gesture.Binding) || !DomainGeometryCurrent(gesture) ||
-                gesture.CameraCommand != _controller.CameraCommand) break;
+                gesture.CameraCommand != _controller.CameraCommand)
+            {
+                break;
+            }
+
             var current = _view.Snapshot;
             if (current.State != NativeSceneViewState.Presented || !current.IsSourceCurrent ||
                 current.RequestIdentity != snapshot.RequestIdentity ||
                 current.SampleRevision != snapshot.SampleRevision ||
                 current.PresentedRevision != snapshot.PresentedRevision ||
-                !ReferenceEquals(current.PresentedCamera, snapshot.PresentedCamera)) break;
+                !ReferenceEquals(current.PresentedCamera, snapshot.PresentedCamera))
+            {
+                break;
+            }
+
             try
             {
                 ((EventHandler<NativeSceneCameraClickEventArgs>)handler)(this, packet);
@@ -1470,7 +1792,10 @@ public sealed class NativeSceneCameraInput : IDisposable
         {
             CancelGesture();
             // The outer release verifies native absence; never recursively release the same capture.
-            if (!_releasingCapture && !_acquiringCapture) InvalidateForLifecycle(false);
+            if (!_releasingCapture && !_acquiringCapture)
+            {
+                InvalidateForLifecycle(false);
+            }
         }
     }
 
@@ -1479,7 +1804,10 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="args">Native synthesized tap.</param>
     private void OnTapped(object sender, TappedRoutedEventArgs args)
     {
-        if (_domain is { } domain && ReferenceEquals(sender, domain.Panel)) args.Handled = true;
+        if (_domain is { } domain && ReferenceEquals(sender, domain.Panel))
+        {
+            args.Handled = true;
+        }
     }
 
     /// <summary>Cancels a gesture before native surface retirement or presentation suspension.</summary>
@@ -1514,10 +1842,20 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <param name="args">Queued public state notification.</param>
     private void OnViewStateChanged(object? sender, EventArgs args)
     {
-        if (_domain is not { } domain) return;
-        if (!IsBindingCurrent(domain, _binding)) RunPlatformCallback(() => InvalidateForLifecycle(true));
+        if (_domain is not { } domain)
+        {
+            return;
+        }
+
+        if (!IsBindingCurrent(domain, _binding))
+        {
+            RunPlatformCallback(() => InvalidateForLifecycle(true));
+        }
         else if (!_controller.CanNavigate(this, domain) && (_gesture is not null || _motionTimer?.IsRunning == true))
+        {
             RunPlatformCallback(() => InvalidateForLifecycle(false));
+        }
+
         if (IsBindingCurrent(domain, _binding))
         {
             var failure = domain.Request.Playback?.CameraFailure;
@@ -1573,6 +1911,7 @@ public sealed class NativeSceneCameraInput : IDisposable
         {
             return false;
         }
+
         var framing = SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
             domain.Request.Playback!.Appearance.PreferredAspectRatio);
         return framing.TryGetPixel(point.X, point.Y, domain.Panel.ActualWidth, domain.Panel.ActualHeight,
@@ -1662,7 +2001,11 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <summary>Queues observers after mutations and contains each subscriber independently.</summary>
     private void QueueState()
     {
-        if (_notificationQueued || _disposed) return;
+        if (_notificationQueued || _disposed)
+        {
+            return;
+        }
+
         _notificationQueued = true;
         try
         {
@@ -1671,7 +2014,11 @@ public sealed class NativeSceneCameraInput : IDisposable
                     _notificationQueued = false;
                     foreach (var handler in StateChanged?.GetInvocationList() ?? [])
                     {
-                        if (_disposed) break;
+                        if (_disposed)
+                        {
+                            break;
+                        }
+
                         try
                         {
                             ((EventHandler)handler)(this, EventArgs.Empty);
@@ -1681,7 +2028,10 @@ public sealed class NativeSceneCameraInput : IDisposable
                             _failure = failure;
                         }
                     }
-                })) _notificationQueued = false;
+                }))
+            {
+                _notificationQueued = false;
+            }
         }
         catch (Exception failure)
         {
@@ -1696,7 +2046,9 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void RequireCurrent(NativeSceneCameraInputDomain domain, long binding)
     {
         if (!IsBindingCurrent(domain, binding))
+        {
             throw new OperationCanceledException("A newer source or input command superseded camera binding.");
+        }
     }
 
     /// <summary>Requires successful previous cleanup and no intervening command before installing a new binding.</summary>
@@ -1704,8 +2056,15 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void RequireVacant(long binding)
     {
         VerifyAlive();
-        if (_binding != binding) throw new OperationCanceledException("A newer input command superseded this binding.");
-        if (HasPendingCleanup) throw new InvalidOperationException("Previous camera input cleanup remains pending.");
+        if (_binding != binding)
+        {
+            throw new OperationCanceledException("A newer input command superseded this binding.");
+        }
+
+        if (HasPendingCleanup)
+        {
+            throw new InvalidOperationException("Previous camera input cleanup remains pending.");
+        }
     }
 
     /// <summary>Requires a live input owner on its actual WinUI thread.</summary>
@@ -1719,6 +2078,8 @@ public sealed class NativeSceneCameraInput : IDisposable
     private void VerifyAccess()
     {
         if (!_view.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Camera input requires the owning WinUI thread.");
+        }
     }
 }

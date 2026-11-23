@@ -68,7 +68,10 @@ internal static class SceneGrannyQuadraticMatrixSampler
     {
         var value = (float)(weightA * a + weightB * b + weightC * c);
         if (!float.IsFinite(value))
+        {
             throw new ArithmeticException("Quadratic matrix curve extrapolation is not finite.");
+        }
+
         return value;
     }
 }

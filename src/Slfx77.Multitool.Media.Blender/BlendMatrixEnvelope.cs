@@ -16,16 +16,25 @@ internal sealed class BlendMatrixEnvelope
     internal BlendMatrixEnvelope(IReadOnlyList<B> components)
     {
         ArgumentNullException.ThrowIfNull(components);
-        if (components.Count != 16) throw new ArgumentException("A Blender matrix enclosure requires sixteen lanes.", nameof(components));
+        if (components.Count != 16)
+        {
+            throw new ArgumentException("A Blender matrix enclosure requires sixteen lanes.", nameof(components));
+        }
+
         var copy = new B[16];
         for (var lane = 0; lane < copy.Length; lane++)
         {
             var value = components[lane];
             if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
                 value.Low < -float.MaxValue || value.High > float.MaxValue)
-                throw new ArgumentException("Blender matrix lanes must enclose finite stored Float32 values.", nameof(components));
+            {
+                throw new ArgumentException("Blender matrix lanes must enclose finite stored Float32 values.",
+                    nameof(components));
+            }
+
             copy[lane] = value;
         }
+
         Components = Array.AsReadOnly(copy);
     }
 
@@ -44,8 +53,11 @@ internal sealed class BlendMatrixEnvelope
     {
         var lanes = new B[16];
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-                lanes[row * 4 + column] = B.Exact(matrix[row, column]);
+        for (var column = 0; column < 4; column++)
+        {
+            lanes[row * 4 + column] = B.Exact(matrix[row, column]);
+        }
+
         return new BlendMatrixEnvelope(lanes);
     }
 }

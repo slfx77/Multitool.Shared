@@ -11,7 +11,7 @@ namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Presents one source-ordered palette entry without changing its color or transparency declaration.</summary>
 [GeneratedWinRTExposedType]
-public sealed partial class ImagePaletteEntryPresentation
+public sealed class ImagePaletteEntryPresentation
 {
     private readonly ScenePaletteEntry _entry;
     private readonly bool _transparent;
@@ -37,7 +37,8 @@ public sealed partial class ImagePaletteEntryPresentation
     public string IndexLabel => Index.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The exact reader-expanded RGBA bytes, written in that order.</summary>
-    public string RgbaHex => string.Create(CultureInfo.InvariantCulture, $"#{_entry.R:X2}{_entry.G:X2}{_entry.B:X2}{_entry.A:X2}");
+    public string RgbaHex =>
+        string.Create(CultureInfo.InvariantCulture, $"#{_entry.R:X2}{_entry.G:X2}{_entry.B:X2}{_entry.A:X2}");
 
     /// <summary>The opaque RGB swatch; alpha and transparent-index facts are conveyed explicitly in text.</summary>
     public SolidColorBrush Swatch => new(Color.FromArgb(255, _entry.R, _entry.G, _entry.B));

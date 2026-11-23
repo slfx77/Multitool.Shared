@@ -78,7 +78,9 @@ public sealed class SceneMorphDomainsTests
             ])
         ];
         foreach (var mesh in meshes)
+        {
             Assert.Same(mesh, SceneMorphDomains.CompleteTrailingTargets(mesh, TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Cancellation is observed even for no-op meshes and never changes any original target list.</summary>
@@ -180,8 +182,10 @@ public sealed class SceneMorphDomainsTests
     private static void AssertPositions(ScenePoseWorkspace pose, SceneMesh source, Vector3[] offsets)
     {
         for (var index = 0; index < source.Primitives.Count; index++)
+        {
             Assert.Equal(source.Primitives[index].Vertices.Select(vertex => vertex.Position + offsets[index]),
                 pose.GetWorldPositions(index).ToArray());
+        }
     }
 
     /// <summary>Builds a repeated uniform displacement without introducing an identity derived from its label.</summary>

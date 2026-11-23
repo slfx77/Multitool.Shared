@@ -63,7 +63,11 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_disposal is null || _disposal.IsFaulted || _disposal.IsCanceled) _disposal = DisposeCoreAsync();
+            if (_disposal is null || _disposal.IsFaulted || _disposal.IsCanceled)
+            {
+                _disposal = DisposeCoreAsync();
+            }
+
             return new ValueTask(_disposal);
         }
     }
@@ -103,7 +107,10 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
         {
             if (owner._process is null &&
                 failure.Data["StreamingMediaProcess.Retirement"] is StreamingMediaProcess partialProcess)
+            {
                 owner._process = partialProcess;
+            }
+
             await owner.CleanupPreservingFailureAsync(failure).ConfigureAwait(false);
             ExceptionDispatchInfo.Capture(owner.Classify(owner.RestoreCancellation(failure, cancellationToken)))
                 .Throw();
@@ -124,7 +131,10 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
             _failure?.Throw();
             ObjectDisposedException.ThrowIf(_disposal is not null, this);
             if (_activeRead is { IsCompleted: false })
+            {
                 throw new InvalidOperationException("Only one decoded track read may be pending.");
+            }
+
             _activeRead = ReadGuardedAsync(cancellationToken);
             return new ValueTask<FfmpegDecodedPacket?>(_activeRead);
         }
@@ -153,7 +163,11 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
         {
             await AbortPreservingFailureAsync(failure).ConfigureAwait(false);
             var actual = Classify(RestoreCancellation(failure, cancellationToken));
-            lock (_gate) _failure = ExceptionDispatchInfo.Capture(actual);
+            lock (_gate)
+            {
+                _failure = ExceptionDispatchInfo.Capture(actual);
+            }
+
             ExceptionDispatchInfo.Capture(actual).Throw();
             throw;
         }
@@ -164,20 +178,30 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
     /// <returns>A verified owned packet or fully validated EOF.</returns>
     private async Task<FfmpegDecodedPacket?> ReadCoreAsync(CancellationToken token)
     {
-        if (_ended) return null;
+        if (_ended)
+        {
+            return null;
+        }
+
         if (!await _metadata.Reader.WaitToReadAsync(token).AsTask().WaitAsync(DemandTimeout, token)
                 .ConfigureAwait(false))
         {
             var terminal = new byte[1];
             if (await _process!.StandardOutput.ReadAsync(terminal, token).ConfigureAwait(false) != 0)
+            {
                 throw new InvalidDataException("FFmpeg raw bytes remain after framehash metadata EOF.");
+            }
+
             await _process.CompleteAsync(token).ConfigureAwait(false);
             _ended = true;
             return null;
         }
 
         if (!_metadata.Reader.TryRead(out var metadata))
+        {
             throw new InvalidOperationException("Decoded packet metadata has another consumer.");
+        }
+
         ValidatePacket(metadata);
         var bytes = new byte[metadata.ByteCount];
         try
@@ -206,9 +230,15 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
         token.ThrowIfCancellationRequested();
         if (header.MediaType != _track.CodecType ||
             (_track.CodecType == "audio" && header.SampleRate != _track.SampleRate))
+        {
             throw new InvalidDataException("FFmpeg decoded stream format differs from the selected source metadata.");
+        }
+
         if (!_headerReady.TrySetResult(header))
+        {
             throw new InvalidDataException("FFmpeg published a second decoded stream header.");
+        }
+
         return ValueTask.CompletedTask;
     }
 
@@ -261,12 +291,18 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
     /// <param name="packet">The admitted packet whose raw data has not yet been allocated.</param>
     private void ValidatePacket(FfmpegFrameHashPacket packet)
     {
-        if (_track.CodecType != "audio") return;
+        if (_track.CodecType != "audio")
+        {
+            return;
+        }
+
         var bytesPerFrame = checked((long)_track.Channels!.Value * sizeof(float));
         if (packet.ByteCount % bytesPerFrame != 0 ||
             (Int128)packet.Duration * packet.Header.TimeBaseNumerator * _track.SampleRate!.Value !=
             (Int128)(packet.ByteCount / bytesPerFrame) * packet.Header.TimeBaseDenominator)
+        {
             throw new InvalidDataException("FFmpeg PCM byte count and exact sample duration disagree.");
+        }
     }
 
     /// <summary>Completes both opening and packet waiters with the same failure.</summary>
@@ -301,10 +337,17 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
     private Exception Classify(Exception failure)
     {
         if (failure is OperationCanceledException || failure.Data.Contains("FfmpegDecodedTrack.Retirement") ||
-            _parser.HasProtocolData || _process is null) return failure;
+            _parser.HasProtocolData || _process is null)
+        {
+            return failure;
+        }
+
         if (FfmpegDecodedTrackCommand.IsDecoderUnavailable(_process.StandardError, _track))
+        {
             return new FfmpegDecoderUnavailableException(_track.StreamIndex, _track.CodecName, failure,
                 standardError: _process.StandardError);
+        }
+
         return FfmpegDecodedTrackCommand.TryGetUnavailableTransport(_process.StandardError, _track, out var capability)
             ? new FfmpegDecoderUnavailableException(_track.StreamIndex, _track.CodecName, failure, capability,
                 _process.StandardError)
@@ -323,9 +366,16 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
         var token = _callerCancellation.IsCancellationRequested ? _callerCancellation : readToken;
         if (!token.IsCancellationRequested ||
             (failure is OperationCanceledException canceled && canceled.CancellationToken == token))
+        {
             return failure;
+        }
+
         var restored = new OperationCanceledException(failure.Message, failure, token);
-        foreach (DictionaryEntry entry in failure.Data) restored.Data[entry.Key] = entry.Value;
+        foreach (DictionaryEntry entry in failure.Data)
+        {
+            restored.Data[entry.Key] = entry.Value;
+        }
+
         return restored;
     }
 
@@ -336,9 +386,17 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
         await Task.Yield();
         await _lifetime.CancelAsync().ConfigureAwait(false);
         FailMetadata(new OperationCanceledException(_lifetimeToken));
-        if (_process is not null) await _process.DisposeAsync().ConfigureAwait(false);
+        if (_process is not null)
+        {
+            await _process.DisposeAsync().ConfigureAwait(false);
+        }
+
         Task<FfmpegDecodedPacket?>? active;
-        lock (_gate) active = _activeRead;
+        lock (_gate)
+        {
+            active = _activeRead;
+        }
+
         if (active is not null)
         {
             try
@@ -368,7 +426,10 @@ internal sealed class FfmpegDecodedTrack : IAsyncDisposable
         {
             await _lifetime.CancelAsync().ConfigureAwait(false);
             FailMetadata(failure);
-            if (_process is not null) await _process.DisposeAsync().ConfigureAwait(false);
+            if (_process is not null)
+            {
+                await _process.DisposeAsync().ConfigureAwait(false);
+            }
         }
         catch (Exception cleanup)
         {

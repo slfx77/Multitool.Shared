@@ -13,7 +13,11 @@ internal static class ModelGltfDirectionStorage
     internal static Vector3 Normal(Vector3 value)
     {
         var squared = (double)value.X * value.X + (double)value.Y * value.Y + (double)value.Z * value.Z;
-        if (squared.Equals(1d)) return value;
+        if (squared.Equals(1d))
+        {
+            return value;
+        }
+
         var length = Math.Sqrt(squared);
         return new Vector3((float)(value.X / length), (float)(value.Y / length), (float)(value.Z / length));
     }

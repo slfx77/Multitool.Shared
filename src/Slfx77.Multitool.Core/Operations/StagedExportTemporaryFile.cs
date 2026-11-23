@@ -5,8 +5,8 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <summary>Retries deletion of one exact exporter-created temporary without inspecting or deleting its parent.</summary>
 internal sealed class StagedExportTemporaryFile : IAsyncDisposable
 {
-    private readonly Lock _gate = new();
     private readonly Action<string> _delete;
+    private readonly Lock _gate = new();
     private string? _temporary;
 
     /// <summary>Takes only a temporary already created by the staging implementation.</summary>
@@ -31,6 +31,7 @@ internal sealed class StagedExportTemporaryFile : IAsyncDisposable
                 _temporary = null;
             }
         }
+
         return ValueTask.CompletedTask;
     }
 }

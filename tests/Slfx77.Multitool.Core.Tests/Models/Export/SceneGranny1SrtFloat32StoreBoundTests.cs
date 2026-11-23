@@ -24,14 +24,14 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
         var next = MathF.BitIncrement(boundary);
         var below = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(previous, boundary);
         var belowMidpoint = ((double)previous + boundary) * .5;
-        Assert.Equal(Math.Abs((double)(float)belowMidpoint - belowMidpoint), below);
+        Assert.Equal(Math.Abs((float)belowMidpoint - belowMidpoint), below);
         AssertBox(previous, boundary, below);
         AssertBox(-boundary, -previous, below);
-        AssertBox(previous, Math.BitDecrement((double)boundary), below);
+        AssertBox(previous, Math.BitDecrement(boundary), below);
 
         var crossing = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(previous, next);
         var aboveMidpoint = ((double)boundary + next) * .5;
-        Assert.Equal(Math.Abs((double)(float)aboveMidpoint - aboveMidpoint), crossing);
+        Assert.Equal(Math.Abs((float)aboveMidpoint - aboveMidpoint), crossing);
         AssertBox(previous, next, crossing);
         AssertBox(-next, -previous, crossing);
         AssertCast(Math.BitDecrement(aboveMidpoint), crossing);
@@ -44,10 +44,10 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
     public void SubnormalInputBoxRetainsHalfMinimumSpacing()
     {
         var bound = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(-3d * float.Epsilon, 3d * float.Epsilon);
-        Assert.Equal((double)float.Epsilon * .5, bound);
+        Assert.Equal(float.Epsilon * .5, bound);
         Assert.True(bound > 0);
         AssertBox(-3d * float.Epsilon, 3d * float.Epsilon, bound);
-        var midpoint = (double)float.Epsilon * .5;
+        var midpoint = float.Epsilon * .5;
         AssertCast(Math.BitDecrement(midpoint), bound);
         AssertCast(midpoint, bound);
         AssertCast(Math.BitIncrement(midpoint), bound);
@@ -64,7 +64,7 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
         var bound = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(low, high);
         AssertBox(low, high, bound);
         var midpoint = ((double)high + MathF.BitDecrement(high)) * .5;
-        Assert.Equal(Math.Abs((double)(float)midpoint - midpoint), bound);
+        Assert.Equal(Math.Abs((float)midpoint - midpoint), bound);
         AssertCast(midpoint, bound);
         var reflectedLow = -high;
         var reflectedHigh = -low;
@@ -78,7 +78,7 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
         var maximum = float.MaxValue;
         var previous = MathF.BitDecrement(maximum);
         var spacing = (double)maximum - previous;
-        var overflowMidpoint = (double)maximum + spacing * .5;
+        var overflowMidpoint = maximum + spacing * .5;
         var finiteHigh = Math.BitDecrement(overflowMidpoint);
         Assert.True(finiteHigh > maximum);
         Assert.Equal(maximum, (float)finiteHigh);
@@ -87,8 +87,10 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
         AssertBox(-finiteHigh, -previous, bound);
         AssertCast(((double)previous + maximum) * .5, bound);
         Assert.True(float.IsPositiveInfinity((float)overflowMidpoint));
-        Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(previous, overflowMidpoint)));
-        Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(-overflowMidpoint, -previous)));
+        Assert.True(
+            double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(previous, overflowMidpoint)));
+        Assert.True(
+            double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(-overflowMidpoint, -previous)));
     }
 
     /// <summary>Malformed or nonfinite complete input boxes never receive finite rounding evidence.</summary>
@@ -98,9 +100,13 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
         Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(1, -1)));
         Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(double.NaN, 1)));
         Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(0, double.NaN)));
-        Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(double.NegativeInfinity, 0)));
-        Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(0, double.PositiveInfinity)));
-        Assert.True(double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(-double.MaxValue, double.MaxValue)));
+        Assert.True(
+            double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(double.NegativeInfinity, 0)));
+        Assert.True(
+            double.IsPositiveInfinity(SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(0, double.PositiveInfinity)));
+        Assert.True(
+            double.IsPositiveInfinity(
+                SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(-double.MaxValue, double.MaxValue)));
     }
 
     /// <summary>Checks endpoints and evenly spaced binary64 values across the complete requested input box.</summary>
@@ -117,6 +123,7 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
             var value = (1 - amount) * low + amount * high;
             AssertCast(value, bound);
         }
+
         AssertCast(low, bound);
         AssertCast(high, bound);
     }
@@ -128,6 +135,6 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
     {
         var stored = (float)value;
         Assert.True(float.IsFinite(stored));
-        Assert.InRange(Math.Abs((double)stored - value), 0, bound);
+        Assert.InRange(Math.Abs(stored - value), 0, bound);
     }
 }

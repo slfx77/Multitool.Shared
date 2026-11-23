@@ -41,7 +41,8 @@ public sealed class SceneGranny2SrtCurveTests
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24, 1060439284)]
     [InlineData(SceneGranny2Precision.Pc53, 1060439283)]
-    public void InterpolationAndFinalizationRetainSeparateNativeStages(SceneGranny2Precision precision, int expectedLane)
+    public void InterpolationAndFinalizationRetainSeparateNativeStages(SceneGranny2Precision precision,
+        int expectedLane)
     {
         // LcpNativeRotation02 records the raw midpoint (.625,.625); LcpNativePoseNormalization01 records its final bits.
         var rotation = new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, 0, 0, 1, 6.123032e-17f]);
@@ -92,7 +93,8 @@ public sealed class SceneGranny2SrtCurveTests
         var translation = (components & SceneGranny2TransformComponents.Translation) != 0 ? ConstantRow(0, 0, 0) : null;
         var rotation = (components & SceneGranny2TransformComponents.Rotation) != 0 ? ConstantRotation(1) : null;
         SceneGrannyCurve[]? rows = (components & SceneGranny2TransformComponents.ScaleShear) != 0
-            ? [ConstantRow(1, 0, 0), ConstantRow(0, 1, 0), ConstantRow(0, 0, 1)] : null;
+            ? [ConstantRow(1, 0, 0), ConstantRow(0, 1, 0), ConstantRow(0, 0, 1)]
+            : null;
         var curve = Create(translation, rotation, rows);
         var frame = curve.SampleFrame(23, TestContext.Current.CancellationToken);
         Assert.Equal(components, curve.Components);
@@ -149,8 +151,9 @@ public sealed class SceneGranny2SrtCurveTests
     {
         // LcpNativeNumeric01 degree0-inclusive-boundaries: minimum index one and inclusive exact ties.
         var translation = new SceneGrannyCurve(0, 3, [0, 1, 2], [1, 2, 3, 4, -5, 6, -7, 8, 9]);
-        var curve = Create(translation: translation);
-        Assert.Equal(new Vector3(x, y, z), curve.SampleFrame(seconds, TestContext.Current.CancellationToken).Transform.Translation);
+        var curve = Create(translation);
+        Assert.Equal(new Vector3(x, y, z),
+            curve.SampleFrame(seconds, TestContext.Current.CancellationToken).Transform.Translation);
     }
 
     /// <summary>Unqualified source times fail instead of clamping, cycling or narrowing a nonfinite value.</summary>
@@ -162,8 +165,9 @@ public sealed class SceneGranny2SrtCurveTests
     [InlineData(double.PositiveInfinity)]
     public void InvalidTimeCannotPublishAFrame(double seconds)
     {
-        var curve = Create(translation: new SceneGrannyCurve(1, 3, [0, 2], [1, 2, 3, 4, 5, 6]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.SampleFrame(seconds, TestContext.Current.CancellationToken));
+        var curve = Create(new SceneGrannyCurve(1, 3, [0, 2], [1, 2, 3, 4, 5, 6]));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            curve.SampleFrame(seconds, TestContext.Current.CancellationToken));
     }
 
     /// <summary>A finite caller time that cannot survive the native Float32 store is refused before publication.</summary>
@@ -171,7 +175,8 @@ public sealed class SceneGranny2SrtCurveTests
     public void UnrepresentableStoredTimeCannotPublishAFrame()
     {
         var curve = Create();
-        Assert.Throws<ArithmeticException>(() => curve.SampleFrame(double.MaxValue, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            curve.SampleFrame(double.MaxValue, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Scale rows require exactly three complete compatible source domains, including bitwise knot identity.</summary>
@@ -203,11 +208,13 @@ public sealed class SceneGranny2SrtCurveTests
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<ArgumentException>(() => new SceneGranny2SrtCurve(default, null, null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, token));
-        Assert.Throws<ArgumentException>(() => Create(translation: ConstantRotation(1)));
+        Assert.Throws<ArgumentException>(() => Create(ConstantRotation(1)));
         Assert.Throws<ArgumentException>(() => Create(rotation: ConstantRow(0, 0, 1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null, null,
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null,
+            null,
             (SceneGranny2Precision)(-1), SceneGranny2Precision.Pc53, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null, null,
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null,
+            null,
             SceneGranny2Precision.Pc53, (SceneGranny2Precision)(-1), token));
     }
 
@@ -226,7 +233,8 @@ public sealed class SceneGranny2SrtCurveTests
         var frame = new SceneGranny2Frame(transform, SceneGranny2TransformComponents.Rotation, precision);
         Assert.Equal(rotation, frame.Transform.Rotation);
         Assert.Equal(precision, frame.Precision);
-        Assert.Equal(expectedLocalM11, BitConverter.SingleToInt32Bits(frame.ToLocalMatrix(TestContext.Current.CancellationToken).M11));
+        Assert.Equal(expectedLocalM11,
+            BitConverter.SingleToInt32Bits(frame.ToLocalMatrix(TestContext.Current.CancellationToken).M11));
         Assert.Equal(1033954936, BitConverter.SingleToInt32Bits(frame.ComposeWorld(Matrix4x4.Identity,
             TestContext.Current.CancellationToken).M11));
     }
@@ -254,7 +262,8 @@ public sealed class SceneGranny2SrtCurveTests
         var curve = Create();
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
             SceneGranny2Precision.Pc53);
-        Assert.Throws<OperationCanceledException>(() => new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null, null,
+        Assert.Throws<OperationCanceledException>(() => new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null,
+            null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, token));
         Assert.Throws<OperationCanceledException>(() => curve.SampleFrame(0, token));
         Assert.Throws<OperationCanceledException>(() => curve.Sample(0, token));
@@ -268,27 +277,42 @@ public sealed class SceneGranny2SrtCurveTests
     /// <param name="scaleRows">Optional original scene scale/shear row curves.</param>
     /// <returns>The immutable source controller used by the test.</returns>
     private static SceneGranny2SrtCurve Create(SceneGrannyCurve? translation = null, SceneGrannyCurve? rotation = null,
-        IEnumerable<SceneGrannyCurve>? scaleRows = null) => new(SceneGrannySrt.Identity, translation, rotation, scaleRows,
-        SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken);
+        IEnumerable<SceneGrannyCurve>? scaleRows = null)
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, translation, rotation, scaleRows,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates one unchanged width-three singleton control for an explicit test row.</summary>
-    /// <param name="x">The first scalar.</param><param name="y">The second scalar.</param><param name="z">The third scalar.</param>
+    /// <param name="x">The first scalar.</param>
+    /// <param name="y">The second scalar.</param>
+    /// <param name="z">The third scalar.</param>
     /// <returns>The owned original row curve.</returns>
-    private static SceneGrannyCurve ConstantRow(float x, float y, float z) => new(0, 3, [0], [x, y, z]);
+    private static SceneGrannyCurve ConstantRow(float x, float y, float z)
+    {
+        return new SceneGrannyCurve(0, 3, [0], [x, y, z]);
+    }
 
     /// <summary>Creates a raw scalar-axis quaternion singleton without normalizing its magnitude.</summary>
     /// <param name="w">The original scalar component.</param>
     /// <returns>The owned original quaternion curve.</returns>
-    private static SceneGrannyCurve ConstantRotation(float w) => new(0, 4, [0], [0, 0, 0, w]);
+    private static SceneGrannyCurve ConstantRotation(float w)
+    {
+        return new SceneGrannyCurve(0, 4, [0], [0, 0, 0, w]);
+    }
 
     /// <summary>Compares all quaternion bits, retaining the independently expected zero signs and amplitude.</summary>
-    /// <param name="x">Expected x bits.</param><param name="y">Expected y bits.</param>
-    /// <param name="z">Expected z bits.</param><param name="w">Expected w bits.</param>
+    /// <param name="x">Expected x bits.</param>
+    /// <param name="y">Expected y bits.</param>
+    /// <param name="z">Expected z bits.</param>
+    /// <param name="w">Expected w bits.</param>
     /// <param name="actual">The completed sampled quaternion.</param>
-    private static void AssertRotationBits(int x, int y, int z, int w, Quaternion actual) =>
+    private static void AssertRotationBits(int x, int y, int z, int w, Quaternion actual)
+    {
         Assert.Equal(new[] { x, y, z, w }, new[]
         {
             BitConverter.SingleToInt32Bits(actual.X), BitConverter.SingleToInt32Bits(actual.Y),
             BitConverter.SingleToInt32Bits(actual.Z), BitConverter.SingleToInt32Bits(actual.W)
         });
+    }
 }

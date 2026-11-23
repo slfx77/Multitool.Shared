@@ -208,7 +208,9 @@ public sealed class SubmissionParticipantTests
         owner.Enlist(last);
         AggregateException failure;
         if (outcome == SubmissionOutcome.DefinitelyAbandoned)
+        {
             failure = Assert.Throws<AggregateException>(owner.AbandonRecording);
+        }
         else
         {
             owner.MarkSubmissionPossible();
@@ -267,7 +269,10 @@ public sealed class SubmissionParticipantTests
         owner.BeginRecording();
         owner.Retain(retained, "recording resource");
         owner.Enlist(participant);
-        if (outcome == SubmissionOutcome.DefinitelyAbandoned) owner.AbandonRecording();
+        if (outcome == SubmissionOutcome.DefinitelyAbandoned)
+        {
+            owner.AbandonRecording();
+        }
         else
         {
             owner.MarkSubmissionPossible();
@@ -303,7 +308,10 @@ public sealed class SubmissionParticipantTests
         var healthyParticipant = new SubmissionTestParticipant();
         var retrying = new SubmissionRetirementTestResource(attempt =>
         {
-            if (attempt == 1) throw releaseFailure;
+            if (attempt == 1)
+            {
+                throw releaseFailure;
+            }
         });
         var independent = new SubmissionRetirementTestResource();
         owner.BeginRecording();
@@ -311,7 +319,11 @@ public sealed class SubmissionParticipantTests
         owner.Retain(independent, "independent release");
         owner.Enlist(participant);
         owner.Enlist(healthyParticipant);
-        if (submissionPossible) owner.MarkSubmissionPossible();
+        if (submissionPossible)
+        {
+            owner.MarkSubmissionPossible();
+        }
+
         var expected = submissionPossible
             ? SubmissionOutcome.SubmissionUncertain
             : SubmissionOutcome.DefinitelyAbandoned;
@@ -348,7 +360,11 @@ public sealed class SubmissionParticipantTests
         var participant = new SubmissionTestParticipant();
         owner.BeginRecording();
         owner.Enlist(participant);
-        if (submissionPossible) owner.MarkSubmissionPossible();
+        if (submissionPossible)
+        {
+            owner.MarkSubmissionPossible();
+        }
+
         owner.ReleaseAllAfterRetirement();
         var expected = submissionPossible
             ? SubmissionOutcome.SubmissionUncertain

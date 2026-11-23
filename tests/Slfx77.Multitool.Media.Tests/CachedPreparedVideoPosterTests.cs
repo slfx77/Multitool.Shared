@@ -51,9 +51,12 @@ public sealed class CachedPreparedVideoPosterTests
         }
 
         for (var i = 0; i < 2; i++)
+        {
             Assert.NotNull(await CachedVideoPoster.ReadPreparedFileAsync(fixture.InputPath, fixture.Reference,
                 "example.media", 8, fixture.Policy, fixture.Cache, Validate, Decode,
                 TestContext.Current.CancellationToken));
+        }
+
         Assert.Equal(2, validations);
         Assert.Equal(1, decodes);
         Assert.False(borrowed!.CanRead);

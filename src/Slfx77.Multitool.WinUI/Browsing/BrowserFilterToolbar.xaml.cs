@@ -18,8 +18,8 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
 {
     private readonly PresentationActivity _activity;
-    private bool _disposed;
     private Task? _disposeTask;
+    private bool _disposed;
     private LocalizationController? _localization;
 
     /// <summary>Creates retained native controls without reading settings or acquiring a browser source.</summary>
@@ -29,7 +29,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         _activity = new PresentationActivity(this, HideFlyouts);
         ViewSelector.SettingsFailed += OnSettingsFailed;
         foreach (var command in Commands.Children)
+        {
             ((FrameworkElement)command).SizeChanged += OnCommandSizeChanged;
+        }
+
         Unloaded += OnUnloaded;
     }
 
@@ -59,12 +62,18 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         set
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (ReferenceEquals(FiltersHost.Content, value)) return;
+            if (ReferenceEquals(FiltersHost.Content, value))
+            {
+                return;
+            }
+
             HideFilters();
             FiltersHost.Content = value;
             FiltersButton.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
             if (value is not null && _localization is not null)
+            {
                 DisplayLocalization.SetContext(value, _localization);
+            }
         }
     }
 
@@ -80,12 +89,18 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         set
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (ReferenceEquals(ActionsHost.Content, value)) return;
+            if (ReferenceEquals(ActionsHost.Content, value))
+            {
+                return;
+            }
+
             HideActions();
             ActionsHost.Content = value;
             ActionsButton.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
             if (value is not null && _localization is not null)
+            {
                 DisplayLocalization.SetContext(value, _localization);
+            }
         }
     }
 
@@ -149,9 +164,17 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         var commandCount = 0;
         foreach (var command in Commands.Children)
         {
-            if (command.Visibility != Visibility.Visible) continue;
+            if (command.Visibility != Visibility.Visible)
+            {
+                continue;
+            }
+
             command.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            if (commandCount++ > 0) commandWidth += 8;
+            if (commandCount++ > 0)
+            {
+                commandWidth += 8;
+            }
+
             commandWidth += command.DesiredSize.Width - ((FrameworkElement)command).Margin.Left;
         }
 
@@ -182,7 +205,11 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         foreach (var child in Commands.Children)
         {
             var command = (FrameworkElement)child;
-            if (command.Visibility != Visibility.Visible) continue;
+            if (command.Visibility != Visibility.Visible)
+            {
+                continue;
+            }
+
             var desiredWidth = Math.Max(0, command.DesiredSize.Width - command.Margin.Left);
             var left = rowWidth > 0 ? rowWidth + 8 : 0;
             if (left > 0 && left + desiredWidth > availableWidth)
@@ -190,14 +217,21 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
                 row++;
                 left = 0;
             }
+
             Grid.SetRow(command, row);
             command.Margin = new Thickness(left, 0, 0, 0);
             rowWidth = left + desiredWidth;
         }
+
         while (Commands.RowDefinitions.Count <= row)
+        {
             Commands.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+
         while (Commands.RowDefinitions.Count > row + 1)
+        {
             Commands.RowDefinitions.RemoveAt(Commands.RowDefinitions.Count - 1);
+        }
     }
 
     /// <summary>Remeasures command offsets after a retained native template adopts new text or font metrics.</summary>
@@ -206,7 +240,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <remarks>Template remeasurement can occur after the toolbar's measure pass during live localization.</remarks>
     private void OnCommandSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        if (!_disposed) InvalidateMeasure();
+        if (!_disposed)
+        {
+            InvalidateMeasure();
+        }
     }
 
     /// <summary>Configures both toolbar modes through the same live bindings without rewriting search, filter or action state.</summary>
@@ -219,7 +256,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(localization);
         if (_localization is not null)
+        {
             throw new InvalidOperationException("The browser filter toolbar is already configured.");
+        }
+
         _localization = localization;
         Bind(SearchBox, TextBox.PlaceholderTextProperty, "Browser.Search", localization);
         Bind(SearchBox, AutomationProperties.NameProperty, "Browser.Search", localization);
@@ -232,8 +272,15 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Bind(ActionsHeading, TextBlock.TextProperty, "Browser.Actions", localization);
         DisplayLocalization.SetContext(FiltersHost, localization);
         DisplayLocalization.SetContext(ActionsHost, localization);
-        if (Filters is { } filters) DisplayLocalization.SetContext(filters, localization);
-        if (Actions is { } actions) DisplayLocalization.SetContext(actions, localization);
+        if (Filters is { } filters)
+        {
+            DisplayLocalization.SetContext(filters, localization);
+        }
+
+        if (Actions is { } actions)
+        {
+            DisplayLocalization.SetContext(actions, localization);
+        }
     }
 
     /// <summary>Binds a shared caption directly to a retained target, including unopened flyout content.</summary>
@@ -253,7 +300,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <param name="args">The native text-change notification.</param>
     private void OnSearchTextChanged(object sender, TextChangedEventArgs args)
     {
-        if (!_disposed) SearchChanged?.Invoke(this, EventArgs.Empty);
+        if (!_disposed)
+        {
+            SearchChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Preserves the selector's failure object while exposing the composed toolbar as sender.</summary>
@@ -261,7 +311,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <param name="error">The recoverable read or write failure.</param>
     private void OnSettingsFailed(object? sender, Exception error)
     {
-        if (!_disposed) SettingsFailed?.Invoke(this, error);
+        if (!_disposed)
+        {
+            SettingsFailed?.Invoke(this, error);
+        }
     }
 
     /// <summary>Dismisses the detached filter flyout without resetting retained search or view state.</summary>
@@ -303,7 +356,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         SearchBox.TextChanged -= OnSearchTextChanged;
         ViewSelector.SettingsFailed -= OnSettingsFailed;
         foreach (var command in Commands.Children)
+        {
             ((FrameworkElement)command).SizeChanged -= OnCommandSizeChanged;
+        }
+
         SearchChanged = null;
         SettingsFailed = null;
         _localization = null;

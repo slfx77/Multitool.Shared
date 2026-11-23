@@ -28,8 +28,14 @@ public sealed class SceneHierarchyRoundingCellTests
         Assert.InRange(-sign * magnitude, signed.Low, signed.High);
         Assert.InRange(0, signed.Low, signed.High);
         Assert.InRange(magnitude, 0, error);
-        if (sign > 0) Assert.True(signed.High < magnitude / 1024);
-        else Assert.True(signed.Low > -magnitude / 1024);
+        if (sign > 0)
+        {
+            Assert.True(signed.High < magnitude / 1024);
+        }
+        else
+        {
+            Assert.True(signed.Low > -magnitude / 1024);
+        }
     }
 
     /// <summary>Opposite biased stores improve the preceding absolute-leaf proof without inventing shared execution.</summary>
@@ -47,7 +53,7 @@ public sealed class SceneHierarchyRoundingCellTests
         Assert.True(error < 2 * (double)residual);
         Assert.Equal(residual, MathF.FusedMultiplyAdd(a, a, -(a * a)));
         Assert.Equal(-residual, MathF.FusedMultiplyAdd(-a, a, a * a));
-        CheckOrders(left, right, error, allStorageChoices: true);
+        CheckOrders(left, right, error, true);
     }
 
     /// <summary>A common final store includes its incoming signed defect once while raw results remain possible.</summary>
@@ -63,7 +69,7 @@ public sealed class SceneHierarchyRoundingCellTests
         Assert.InRange(residual, 0, error);
         // The preceding proof separately charges the nonzero leaf and final store residuals.
         Assert.True(error < 2 * residual);
-        CheckOrders(left, right, error, allStorageChoices: true);
+        CheckOrders(left, right, error, true);
     }
 
     /// <summary>All independently chosen raw/stored nodes keep input and output subnormal losses.</summary>
@@ -75,7 +81,7 @@ public sealed class SceneHierarchyRoundingCellTests
         var (local, parent) = Matrices(left, right);
         var error = SceneHierarchyDotArithmetic.EncloseWithinCells(local, parent, 3, 0);
         Assert.True(error >= MinimumNormal / 2d);
-        CheckOrders(left, right, error, allStorageChoices: true);
+        CheckOrders(left, right, error, true);
     }
 
     /// <summary>Unsupported complete product domains publish neither a partial magnitude nor a signed residual.</summary>
@@ -136,7 +142,8 @@ public sealed class SceneHierarchyRoundingCellTests
         var before = local.ToArray();
         var original = SceneHierarchyArithmetic.FloatProduct(local, parent);
         var scratch = new double[16];
-        var refined = SceneHierarchyArithmetic.FloatProduct(local, parent, localImage, parentImage, out var image, scratch);
+        var refined =
+            SceneHierarchyArithmetic.FloatProduct(local, parent, localImage, parentImage, out var image, scratch);
         Assert.Equal(before, local);
         for (var lane = 0; lane < refined.Length; lane++)
         {
@@ -144,10 +151,12 @@ public sealed class SceneHierarchyRoundingCellTests
             Assert.Equal(original[lane].First, refined[lane].First);
             Assert.Equal(original[lane].Second, refined[lane].Second);
         }
+
         Assert.True(refined[12].Error >= offset * a);
         Assert.InRange(0, refined[12].LowInclusive, refined[12].HighInclusive);
         Assert.InRange(0, image.Components[12].Low, image.Components[12].High);
-        Assert.Equal(SceneHierarchyDotArithmetic.Enclose(SceneHierarchyArithmetic.Nodes(localImage), parent, 3, 0), scratch[12]);
+        Assert.Equal(SceneHierarchyDotArithmetic.Enclose(SceneHierarchyArithmetic.Nodes(localImage), parent, 3, 0),
+            scratch[12]);
     }
 
     /// <summary>Exact arithmetic tightens while real product residuals, fusion choices and flushing remain enclosed.</summary>
@@ -180,23 +189,30 @@ public sealed class SceneHierarchyRoundingCellTests
                 right = [1, 1, .5f, 2 * float.Epsilon];
                 break;
         }
+
         var (local, parent) = Matrices(left, right);
         var original = SceneHierarchyDotArithmetic.Enclose(local, parent, 3, 0);
         var refined = SceneHierarchyDotArithmetic.EncloseWithinCells(local, parent, 3, 0);
         Assert.InRange(refined, 0, original);
-        if (scenario is 0 or 2) Assert.True(refined < original * .001);
+        if (scenario is 0 or 2)
+        {
+            Assert.True(refined < original * .001);
+        }
+
         if (scenario == 1)
         {
-            var residual = Math.Abs((double)(left[0] * right[0]) - (double)left[0] * right[0]);
+            var residual = Math.Abs(left[0] * right[0] - (double)left[0] * right[0]);
             Assert.True(residual > 0);
             Assert.InRange(residual, 0, refined);
             Assert.True(refined < original);
         }
+
         if (scenario == 2)
         {
             Assert.Equal(0f, left[0] * right[0] - 1);
             Assert.Equal(-MathF.ScaleB(1, -46), MathF.FusedMultiplyAdd(left[0], right[0], -1));
         }
+
         CheckOrders(left, right, refined);
     }
 
@@ -228,7 +244,10 @@ public sealed class SceneHierarchyRoundingCellTests
         }
     }
 
-    /// <summary>The integrated optional path preserves reference derivatives, real inherited displacement and raw scratch semantics.</summary>
+    /// <summary>
+    ///     The integrated optional path preserves reference derivatives, real inherited displacement and raw scratch
+    ///     semantics.
+    /// </summary>
     [Fact]
     public void ProductRetainsInheritedErrorAndOriginalRawArithmetic()
     {
@@ -241,7 +260,8 @@ public sealed class SceneHierarchyRoundingCellTests
         var before = local.ToArray();
         var original = SceneHierarchyArithmetic.FloatProduct(local, parent);
         var scratch = new double[16];
-        var refined = SceneHierarchyArithmetic.FloatProduct(local, parent, localImage, parentImage, out var image, scratch);
+        var refined =
+            SceneHierarchyArithmetic.FloatProduct(local, parent, localImage, parentImage, out var image, scratch);
         Assert.Equal(before, local);
         for (var lane = 0; lane < refined.Length; lane++)
         {
@@ -249,6 +269,7 @@ public sealed class SceneHierarchyRoundingCellTests
             Assert.Equal(original[lane].First, refined[lane].First);
             Assert.Equal(original[lane].Second, refined[lane].Second);
         }
+
         Assert.True(refined[12].Error >= offset * 2.5);
         Assert.InRange(3.125, refined[12].LowInclusive, refined[12].HighInclusive);
         Assert.InRange(3.125, image.Components[12].Low, image.Components[12].High);
@@ -265,7 +286,8 @@ public sealed class SceneHierarchyRoundingCellTests
         var (local, parent) = Matrices(left, right);
         var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmetic.FloatProduct(local, parent));
-        Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmetic.FloatProduct(local, parent, identity, identity, out _));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneHierarchyArithmetic.FloatProduct(local, parent, identity, identity, out _));
     }
 
     /// <summary>Packs one independently chosen dot into the translation row of two valid affine matrices.</summary>
@@ -278,6 +300,7 @@ public sealed class SceneHierarchyRoundingCellTests
             local[12 + lane] = Scalar.Constant(left[lane]);
             parent[lane * 4] = Scalar.Constant(right[lane]);
         }
+
         return (local, parent);
     }
 
@@ -286,56 +309,84 @@ public sealed class SceneHierarchyRoundingCellTests
     private static void CheckOrders(float[] left, float[] right, double error, bool allStorageChoices = false)
     {
         var reference = (double)left[0] * right[0] + (double)left[1] * right[1] +
-            (double)left[2] * right[2] + (double)left[3] * right[3];
+                        (double)left[2] * right[2] + (double)left[3] * right[3];
         for (var profile = 0; profile < 4; profile++)
         {
             var daz = (profile & 1) != 0;
             var ftz = (profile & 2) != 0;
             for (var a = 0; a < 4; a++)
-                for (var b = 0; b < 4; b++)
+            for (var b = 0; b < 4; b++)
+            {
+                if (a == b)
                 {
-                    if (a == b) continue;
-                    for (var c = 0; c < 4; c++)
+                    continue;
+                }
+
+                for (var c = 0; c < 4; c++)
+                {
+                    if (c == a || c == b)
                     {
-                        if (c == a || c == b) continue;
-                        var d = 6 - a - b - c;
-                        var pa = Flush(Flush(left[a], daz) * Flush(right[a], daz), ftz);
-                        var pb = Flush(Flush(left[b], daz) * Flush(right[b], daz), ftz);
-                        var pc = Flush(Flush(left[c], daz) * Flush(right[c], daz), ftz);
-                        var pd = Flush(Flush(left[d], daz) * Flush(right[d], daz), ftz);
-                        Check(Add(Add(Add(pa, pb, daz, ftz), pc, daz, ftz), pd, daz, ftz));
-                        Check(Add(Add(pa, Add(pb, pc, daz, ftz), daz, ftz), pd, daz, ftz));
-                        Check(Add(pa, Add(Add(pb, pc, daz, ftz), pd, daz, ftz), daz, ftz));
-                        Check(Add(pa, Add(pb, Add(pc, pd, daz, ftz), daz, ftz), daz, ftz));
-                        Check(Add(Add(pa, pb, daz, ftz), Add(pc, pd, daz, ftz), daz, ftz));
-                        var fused = Fused(left[a], right[a], pb, daz, ftz);
-                        fused = Fused(left[c], right[c], fused, daz, ftz);
-                        Check(Fused(left[d], right[d], fused, daz, ftz));
-                        Check(Add(Fused(left[a], right[a], pb, daz, ftz), Fused(left[c], right[c], pd, daz, ftz), daz, ftz));
-                        if (!allStorageChoices) continue;
-                        for (var stores = 0; stores < 128; stores++)
-                        {
-                            var ra = OptionalProduct(left[a], right[a], 0, stores, daz, ftz);
-                            var rb = OptionalProduct(left[b], right[b], 1, stores, daz, ftz);
-                            var rc = OptionalProduct(left[c], right[c], 2, stores, daz, ftz);
-                            var rd = OptionalProduct(left[d], right[d], 3, stores, daz, ftz);
-                            Check(OptionalSum(OptionalSum(OptionalSum(ra, rb, 4, stores, daz, ftz), rc, 5, stores, daz, ftz), rd, 6, stores, daz, ftz).Value);
-                            Check(OptionalSum(OptionalSum(ra, OptionalSum(rb, rc, 4, stores, daz, ftz), 5, stores, daz, ftz), rd, 6, stores, daz, ftz).Value);
-                            Check(OptionalSum(ra, OptionalSum(OptionalSum(rb, rc, 4, stores, daz, ftz), rd, 5, stores, daz, ftz), 6, stores, daz, ftz).Value);
-                            Check(OptionalSum(ra, OptionalSum(rb, OptionalSum(rc, rd, 4, stores, daz, ftz), 5, stores, daz, ftz), 6, stores, daz, ftz).Value);
-                            Check(OptionalSum(OptionalSum(ra, rb, 4, stores, daz, ftz), OptionalSum(rc, rd, 5, stores, daz, ftz), 6, stores, daz, ftz).Value);
-                        }
+                        continue;
+                    }
+
+                    var d = 6 - a - b - c;
+                    var pa = Flush(Flush(left[a], daz) * Flush(right[a], daz), ftz);
+                    var pb = Flush(Flush(left[b], daz) * Flush(right[b], daz), ftz);
+                    var pc = Flush(Flush(left[c], daz) * Flush(right[c], daz), ftz);
+                    var pd = Flush(Flush(left[d], daz) * Flush(right[d], daz), ftz);
+                    Check(Add(Add(Add(pa, pb, daz, ftz), pc, daz, ftz), pd, daz, ftz));
+                    Check(Add(Add(pa, Add(pb, pc, daz, ftz), daz, ftz), pd, daz, ftz));
+                    Check(Add(pa, Add(Add(pb, pc, daz, ftz), pd, daz, ftz), daz, ftz));
+                    Check(Add(pa, Add(pb, Add(pc, pd, daz, ftz), daz, ftz), daz, ftz));
+                    Check(Add(Add(pa, pb, daz, ftz), Add(pc, pd, daz, ftz), daz, ftz));
+                    var fused = Fused(left[a], right[a], pb, daz, ftz);
+                    fused = Fused(left[c], right[c], fused, daz, ftz);
+                    Check(Fused(left[d], right[d], fused, daz, ftz));
+                    Check(Add(Fused(left[a], right[a], pb, daz, ftz), Fused(left[c], right[c], pd, daz, ftz), daz,
+                        ftz));
+                    if (!allStorageChoices)
+                    {
+                        continue;
+                    }
+
+                    for (var stores = 0; stores < 128; stores++)
+                    {
+                        var ra = OptionalProduct(left[a], right[a], 0, stores, daz, ftz);
+                        var rb = OptionalProduct(left[b], right[b], 1, stores, daz, ftz);
+                        var rc = OptionalProduct(left[c], right[c], 2, stores, daz, ftz);
+                        var rd = OptionalProduct(left[d], right[d], 3, stores, daz, ftz);
+                        Check(OptionalSum(
+                            OptionalSum(OptionalSum(ra, rb, 4, stores, daz, ftz), rc, 5, stores, daz, ftz), rd, 6,
+                            stores, daz, ftz).Value);
+                        Check(OptionalSum(
+                            OptionalSum(ra, OptionalSum(rb, rc, 4, stores, daz, ftz), 5, stores, daz, ftz), rd, 6,
+                            stores, daz, ftz).Value);
+                        Check(OptionalSum(ra,
+                            OptionalSum(OptionalSum(rb, rc, 4, stores, daz, ftz), rd, 5, stores, daz, ftz), 6, stores,
+                            daz, ftz).Value);
+                        Check(OptionalSum(ra,
+                            OptionalSum(rb, OptionalSum(rc, rd, 4, stores, daz, ftz), 5, stores, daz, ftz), 6, stores,
+                            daz, ftz).Value);
+                        Check(OptionalSum(OptionalSum(ra, rb, 4, stores, daz, ftz),
+                            OptionalSum(rc, rd, 5, stores, daz, ftz), 6, stores, daz, ftz).Value);
                     }
                 }
+            }
         }
 
         // <summary>Compares each independent execution with the same unflushed real dot.</summary>
-        void Check(double actual) => Assert.InRange(Math.Abs(actual - reference), 0, error);
+        void Check(double actual)
+        {
+            Assert.InRange(Math.Abs(actual - reference), 0, error);
+        }
     }
 
     /// <summary>Executes exact dyadic product arithmetic with an independently selected Float32 storage boundary.</summary>
-    private static (double Value, bool Stored) OptionalProduct(float first, float second, int node, int stores, bool daz, bool ftz) =>
-        OptionalStore((double)Flush(first, daz) * Flush(second, daz), node, stores, ftz);
+    private static (double Value, bool Stored) OptionalProduct(float first, float second, int node, int stores,
+        bool daz, bool ftz)
+    {
+        return OptionalStore((double)Flush(first, daz) * Flush(second, daz), node, stores, ftz);
+    }
 
     /// <summary>Executes a chosen expression-tree addition, flushing only previously stored inputs.</summary>
     private static (double Value, bool Stored) OptionalSum((double Value, bool Stored) first,
@@ -347,16 +398,26 @@ public sealed class SceneHierarchyRoundingCellTests
     }
 
     /// <summary>Preserves raw exact fixture arithmetic or performs the selected nearest Float32 store and FTZ.</summary>
-    private static (double Value, bool Stored) OptionalStore(double value, int node, int stores, bool ftz) =>
-        (stores & (1 << node)) == 0 ? (value, false) : (Flush((float)value, ftz), true);
+    private static (double Value, bool Stored) OptionalStore(double value, int node, int stores, bool ftz)
+    {
+        return (stores & (1 << node)) == 0 ? (value, false) : (Flush((float)value, ftz), true);
+    }
 
     /// <summary>Executes a stored sum under independently selected DAZ and FTZ behavior.</summary>
-    private static float Add(float first, float second, bool daz, bool ftz) => Flush(Flush(first, daz) + Flush(second, daz), ftz);
+    private static float Add(float first, float second, bool daz, bool ftz)
+    {
+        return Flush(Flush(first, daz) + Flush(second, daz), ftz);
+    }
 
     /// <summary>Executes one actual fused multiply-add without an intermediate product store.</summary>
-    private static float Fused(float first, float second, float third, bool daz, bool ftz) =>
-        Flush(MathF.FusedMultiplyAdd(Flush(first, daz), Flush(second, daz), Flush(third, daz)), ftz);
+    private static float Fused(float first, float second, float third, bool daz, bool ftz)
+    {
+        return Flush(MathF.FusedMultiplyAdd(Flush(first, daz), Flush(second, daz), Flush(third, daz)), ftz);
+    }
 
     /// <summary>Models flushing without changing the host floating-point control state.</summary>
-    private static float Flush(float value, bool enabled) => enabled && float.IsSubnormal(value) ? 0 : value;
+    private static float Flush(float value, bool enabled)
+    {
+        return enabled && float.IsSubnormal(value) ? 0 : value;
+    }
 }

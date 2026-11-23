@@ -24,7 +24,10 @@ public sealed class ModelGlbWindingTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-model-glb-winding-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
+        }
+
         Directory.Delete(resolved, true);
     }
 

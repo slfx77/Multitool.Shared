@@ -38,9 +38,12 @@ public sealed class ModelMorphTargetBSplineExportTests
         Assert.Equal(Mode(degree), sampler.InterpolationMode);
         Assert.Equal(new float[] { 0, 1, 2, 3 }, Times(sampler));
         foreach (var time in Samples(0, 3))
+        {
             AssertWeights(sampler, time,
                 [-0.75, DeBoor(spline, controls.Select(value => (double)value).ToArray(), time), 1.25],
                 AbsoluteAllowance);
+        }
+
         Assert.Equal(3f, animation.Duration);
         AssertDescriptor(graph, spline, 0, 1);
         AssertSourceUnchanged(source, weight, spline);
@@ -75,7 +78,10 @@ public sealed class ModelMorphTargetBSplineExportTests
         var decoded = controls.Select(value => Decode(value, bias, multiplier)).ToArray();
         Assert.True(decoded[0] > bias - multiplier);
         foreach (var time in Samples(0, 3))
+        {
             AssertWeights(sampler, time, [-0.75, DeBoor(spline, decoded, time), 1.25], AbsoluteAllowance);
+        }
+
         AssertDescriptor(graph, spline, 0, 1);
         AssertSourceUnchanged(source, weight, spline);
         Assert.Equal(controls, spline.QuantizedControlPoints);
@@ -280,15 +286,27 @@ public sealed class ModelMorphTargetBSplineExportTests
     /// </summary>
     private static double DeBoor(SceneBSplineCurve spline, double[] controls, double time)
     {
-        if (time <= spline.StartSeconds) return controls[0];
-        if (time >= spline.StopSeconds) return controls[^1];
+        if (time <= spline.StartSeconds)
+        {
+            return controls[0];
+        }
+
+        if (time >= spline.StopSeconds)
+        {
+            return controls[^1];
+        }
+
         var degree = spline.Degree;
         var spans = controls.Length - degree;
         var parameter = (time - spline.StartSeconds) / ((double)spline.StopSeconds - spline.StartSeconds) * spans;
         var knots = Enumerable.Range(0, controls.Length + degree + 1)
             .Select(index => (double)Math.Clamp(index - degree, 0, spans)).ToArray();
         var span = degree;
-        while (span + 1 < controls.Length && parameter >= knots[span + 1]) span++;
+        while (span + 1 < controls.Length && parameter >= knots[span + 1])
+        {
+            span++;
+        }
+
         var work = controls.Skip(span - degree).Take(degree + 1).ToArray();
         for (var order = 1; order <= degree; order++)
         for (var slot = degree; slot >= order; slot--)

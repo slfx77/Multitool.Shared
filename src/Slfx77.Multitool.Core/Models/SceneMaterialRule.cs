@@ -30,14 +30,26 @@ public sealed record SceneMaterialRule
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         if (id.Length > MaximumIdCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(id), "A rule identifier exceeds its character limit.");
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         if (evidence is not null)
         {
             if (string.IsNullOrWhiteSpace(evidence))
+            {
                 throw new ArgumentException("Rule evidence must be null or contain text.", nameof(evidence));
+            }
+
             if (evidence.Length > MaximumEvidenceCharacters)
+            {
                 throw new ArgumentOutOfRangeException(nameof(evidence), "Rule evidence exceeds its character limit.");
+            }
         }
 
         Id = id;

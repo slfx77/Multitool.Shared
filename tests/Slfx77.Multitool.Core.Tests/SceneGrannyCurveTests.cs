@@ -175,7 +175,10 @@ public sealed class SceneGrannyCurveTests
         var linear = new SceneGrannyCurve(1, 1, [1, 3, 3], [10, 20, 30]);
         var quadratic = new SceneGrannyCurve(2, 1, [1, 3, 3], [10, 20, 30], 4);
         foreach (var time in new[] { 3f, 10 })
+        {
             Assert.Equal(20, SampleScalar(linear, time));
+        }
+
         Assert.Equal(20, SampleScalar(quadratic, 3));
         Assert.Equal(55, SampleScalar(quadratic, 10));
 
@@ -211,8 +214,11 @@ public sealed class SceneGrannyCurveTests
     public void NumericWidthsMatchExistingMatrixComponents(int degree, SceneMatrixInterpolation policy)
     {
         float[] times = [-2, -.25f, -.25f, 2];
-        Vector4[] values = [new(1.3f, -5.7f, .12f, 2), new(-7.1f, 4, .81f, 3),
-            new(3.7f, -2.11f, 8, .01f), new(-9.3f, 6.83f, 2.87f, -4)];
+        Vector4[] values =
+        [
+            new(1.3f, -5.7f, .12f, 2), new(-7.1f, 4, .81f, 3),
+            new(3.7f, -2.11f, 8, .01f), new(-9.3f, 6.83f, 2.87f, -4)
+        ];
         var duration = degree == 2 ? 6 : 0;
         var matrix = new SceneMatrixCurve(new SceneMatrixTrack(0, times, values.Select(ToMatrix), policy, duration));
         var output = new float[4];
@@ -226,8 +232,10 @@ public sealed class SceneGrannyCurveTests
                 var expectedMatrix = matrix.Sample(time, TestContext.Current.CancellationToken);
                 float[] expected = [expectedMatrix.M11, expectedMatrix.M12, expectedMatrix.M13, expectedMatrix.M41];
                 for (var component = 0; component < width; component++)
+                {
                     Assert.Equal(BitConverter.SingleToInt32Bits(expected[component]),
                         BitConverter.SingleToInt32Bits(output[component]));
+                }
             }
         }
     }
@@ -292,9 +300,11 @@ public sealed class SceneGrannyCurveTests
         Assert.Equal(new[] { 70f, 80, 90 }, output);
         Assert.Throws<OperationCanceledException>(() => curve.Sample(0, output, new CancellationToken(true)));
         Assert.Equal(new[] { 70f, 80, 90 }, output);
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.NaN, output, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            curve.Sample(float.NaN, output, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 70f, 80, 90 }, output);
-        Assert.Throws<ArgumentException>(() => curve.Sample(0, output.AsSpan(0, 1), TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            curve.Sample(0, output.AsSpan(0, 1), TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 70f, 80, 90 }, output);
         curve.Sample(0, output, TestContext.Current.CancellationToken);
         Assert.Equal(new[] { 4f, 0, 90 }, output);
@@ -339,7 +349,8 @@ public sealed class SceneGrannyCurveTests
     public void UnknownLengthControlsRemainBounded()
     {
         var reads = 0;
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(1, 2, [0, 1], CountedValues(() => reads++)));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneGrannyCurve(1, 2, [0, 1], CountedValues(() => reads++)));
         Assert.Equal(5, reads);
     }
 

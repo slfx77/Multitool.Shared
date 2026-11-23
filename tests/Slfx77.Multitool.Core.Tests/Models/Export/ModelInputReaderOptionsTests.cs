@@ -20,7 +20,10 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
         Assert.StartsWith("multitool-reader-options-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
     /// <summary>Each read selects its captured ordinal, keeps unrelated batch options and retires its own cache.</summary>
@@ -39,7 +42,8 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
         var events = new List<string>();
         var caches = new List<ModelConversionTestCache>();
         var reader = new ModelConversionTestReader();
-        var expected = new Dictionary<string, string> { ["a.nif"] = "17", ["b.nif"] = "23", ["c.nif"] = "all", ["d.nif"] = "all" };
+        var expected = new Dictionary<string, string>
+            { ["a.nif"] = "17", ["b.nif"] = "23", ["c.nif"] = "all", ["d.nif"] = "all" };
         reader.OnRead = (item, context, token) =>
         {
             Assert.Same(item, context.Item);
@@ -67,8 +71,10 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
 
         Assert.Equal(0, result.ExitCode);
         Assert.All(result.Items, item => Assert.Equal(ModelItemOutcome.Converted, item.Outcome));
-        Assert.Equal([first.Source, second.Source, cleared.Source, ordinary.Source], reader.Reads.Select(read => read.Item));
-        Assert.Equal("17", await File.ReadAllTextAsync(At("output/shapes/body.glb"), TestContext.Current.CancellationToken));
+        Assert.Equal([first.Source, second.Source, cleared.Source, ordinary.Source],
+            reader.Reads.Select(read => read.Item));
+        Assert.Equal("17",
+            await File.ReadAllTextAsync(At("output/shapes/body.glb"), TestContext.Current.CancellationToken));
         Assert.Equal("23", await File.ReadAllTextAsync(At("output/b.glb"), TestContext.Current.CancellationToken));
         Assert.Equal("all", await File.ReadAllTextAsync(At("output/c.glb"), TestContext.Current.CancellationToken));
         Assert.Equal("all", await File.ReadAllTextAsync(At("output/d.glb"), TestContext.Current.CancellationToken));
@@ -96,8 +102,16 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
         var global = new Dictionary<string, string> { ["meshOrdinal"] = "all" };
         var overrides = new Dictionary<string, string> { ["meshOrdinal"] = "bad" };
         var value = textBudget ? new string('x', 32768) : "value";
-        for (var index = 0; index < (textBudget ? 16 : 255); index++) global.Add("global" + index, value);
-        for (var index = 0; index < (textBudget ? 16 : 1); index++) overrides.Add("item" + index, value);
+        for (var index = 0; index < (textBudget ? 16 : 255); index++)
+        {
+            global.Add("global" + index, value);
+        }
+
+        for (var index = 0; index < (textBudget ? 16 : 1); index++)
+        {
+            overrides.Add("item" + index, value);
+        }
+
         var first = Input(source, "a.nif").WithReaderOptions(overrides);
         var later = Input(source, "b.nif").WithReaderOptions(new Dictionary<string, string> { ["meshOrdinal"] = "23" });
         var caches = new List<ModelConversionTestCache>();
@@ -159,6 +173,7 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
             Assert.Empty(original.ReaderOptions);
             Assert.Null(original.OutputRelativePath);
         }
+
         var container = originals[2].WithReaderOptions(new Dictionary<string, string> { ["meshOrdinal"] = "17" })
             .WithOutputRelativePath("shapes/part.mesh");
         var result = await Operation(new ModelConversionTestReader { OnRead = ReadSelectedModel }).ExecuteAsync(
@@ -166,7 +181,8 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
                 _ => new ModelConversionTestCache("container", []), Estimate), TestContext.Current.CancellationToken);
         Assert.Equal(0, result.ExitCode);
         Assert.Equal(At("output/shapes/part.glb"), Assert.Single(result.Items).Item.OutputPath);
-        Assert.Equal("17", await File.ReadAllTextAsync(At("output/shapes/part.glb"), TestContext.Current.CancellationToken));
+        Assert.Equal("17",
+            await File.ReadAllTextAsync(At("output/shapes/part.glb"), TestContext.Current.CancellationToken));
         Assert.Equal(0, source.SourceDisposals);
     }
 
@@ -203,13 +219,23 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
         await using var source = new ModelOutputTestSource();
         var input = Input(source, "a.nif");
         var options = new Dictionary<string, string>();
-        if (limit == "key") options.Add(new string('k', 257), "value");
-        else if (limit == "value") options.Add("key", new string('v', 32769));
+        if (limit == "key")
+        {
+            options.Add(new string('k', 257), "value");
+        }
+        else if (limit == "value")
+        {
+            options.Add("key", new string('v', 32769));
+        }
         else
         {
             var value = limit == "text" ? new string('v', 32768) : "value";
-            for (var index = 0; index < (limit == "text" ? 32 : 257); index++) options.Add("key" + index, value);
+            for (var index = 0; index < (limit == "text" ? 32 : 257); index++)
+            {
+                options.Add("key" + index, value);
+            }
         }
+
         Assert.Throws<ArgumentException>(() => input.WithReaderOptions(options));
         Assert.Empty(input.ReaderOptions);
         Assert.Empty(source.Opened);
@@ -245,10 +271,10 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
         var unsupported = source.Add("a.nif", "UNS1"u8.ToArray());
         var nonModel = source.Add("b.nif", "TEXT"u8.ToArray());
         var first = explicitlyNamed
-            ? ModelInputItem.DirectoryFile(unsupported, At("input"), "a.nif", explicitlyNamed: true)
+            ? ModelInputItem.DirectoryFile(unsupported, At("input"), "a.nif", true)
             : ModelInputItem.DirectoryFile(unsupported, At("input"), "a.nif");
         var second = explicitlyNamed
-            ? ModelInputItem.DirectoryFile(nonModel, At("input"), "b.nif", explicitlyNamed: true)
+            ? ModelInputItem.DirectoryFile(nonModel, At("input"), "b.nif", true)
             : ModelInputItem.DirectoryFile(nonModel, At("input"), "b.nif");
         first = first.WithReaderOptions(new Dictionary<string, string> { ["meshOrdinal"] = "17" })
             .WithOutputRelativePath("shapes/first.mesh");
@@ -272,7 +298,8 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
     }
 
     /// <summary>Consumes a real source stream, then makes the reader's selected ordinal observable in the output document.</summary>
-    private static ModelReadResult ReadSelectedModel(ModelSourceItem item, ModelReadContext context, CancellationToken token)
+    private static ModelReadResult ReadSelectedModel(ModelSourceItem item, ModelReadContext context,
+        CancellationToken token)
     {
         var read = ModelConversionTestReader.ReadModel(item, context, token);
         var document = new ModelDocument("fixture.model", context.AppOptions["meshOrdinal"],
@@ -281,16 +308,20 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
     }
 
     /// <summary>Publishes the actual reader-selected document name to a real destination file.</summary>
-    private static ModelWriterContractTestWriter Writer() => new()
+    private static ModelWriterContractTestWriter Writer()
     {
-        OnWrite = async (request, token) =>
+        return new ModelWriterContractTestWriter
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(request.OutputPath)!);
-            var bytes = Encoding.UTF8.GetBytes(request.Plan.Document.Name);
-            await File.WriteAllBytesAsync(request.OutputPath, bytes, token);
-            return new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath, bytes.Length, request.Plan.Fidelity);
-        }
-    };
+            OnWrite = async (request, token) =>
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(request.OutputPath)!);
+                var bytes = Encoding.UTF8.GetBytes(request.Plan.Document.Name);
+                await File.WriteAllBytesAsync(request.OutputPath, bytes, token);
+                return new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath, bytes.Length,
+                    request.Plan.Fidelity);
+            }
+        };
+    }
 
     /// <summary>Runs production conversion under deterministic ample memory with the existing reader/writer fixtures.</summary>
     private static ModelConvertOperation Operation(ModelConversionTestReader reader)
@@ -301,14 +332,20 @@ public sealed class ModelInputReaderOptionsTests : IDisposable
     }
 
     /// <summary>Declares the fixture's exact source length without additional companion allocations.</summary>
-    private static ModelMemoryEstimate Estimate(ModelInputItem input) =>
-        new(input.Source.Entry.Length!.Value, 0, "Exact fixture length; no companion data.");
+    private static ModelMemoryEstimate Estimate(ModelInputItem input)
+    {
+        return new ModelMemoryEstimate(input.Source.Entry.Length!.Value, 0, "Exact fixture length; no companion data.");
+    }
 
     /// <summary>Creates a borrowed exact occurrence with its independent physical filename.</summary>
-    private ModelInputItem Input(ModelOutputTestSource source, string name) =>
-        ModelInputItem.File(source.Add(name), At("input/" + name));
+    private ModelInputItem Input(ModelOutputTestSource source, string name)
+    {
+        return ModelInputItem.File(source.Add(name), At("input/" + name));
+    }
 
     /// <summary>Resolves one test path beneath this instance's owned temporary directory.</summary>
-    private string At(string relative) =>
-        Path.GetFullPath(Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar)));
+    private string At(string relative)
+    {
+        return Path.GetFullPath(Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar)));
+    }
 }

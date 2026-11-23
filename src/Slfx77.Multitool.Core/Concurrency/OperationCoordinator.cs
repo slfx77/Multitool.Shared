@@ -18,8 +18,10 @@ public sealed class OperationCoordinator : IDisposable
     private long _latestGeneration;
 
     /// <summary>Closes admission, invalidates current mutations and requests cancellation without ending the active lease.</summary>
-    /// <remarks>Cancellation callbacks run synchronously outside the coordinator lock. The lease's caller must still
-    /// invoke Complete after its worker and callbacks drain; this method does not wait for processing.</remarks>
+    /// <remarks>
+    ///     Cancellation callbacks run synchronously outside the coordinator lock. The lease's caller must still
+    ///     invoke Complete after its worker and callbacks drain; this method does not wait for processing.
+    /// </remarks>
     /// <exception cref="AggregateException">One or more cancellation registrations throw after admission has closed.</exception>
     public void Dispose()
     {
@@ -50,9 +52,14 @@ public sealed class OperationCoordinator : IDisposable
     /// <returns>The newly installed lease; its token remains usable until its own Complete call.</returns>
     /// <exception cref="ObjectDisposedException">The coordinator has closed admission.</exception>
     /// <exception cref="OverflowException">The next generation exceeds Int64.MaxValue.</exception>
-    /// <exception cref="AggregateException">A predecessor's cancellation registration throws; the unreturned replacement is completed.</exception>
-    /// <remarks>If cancellation fails after admission, this method releases only its own unreturned lease.
-    /// A newer operation admitted by a cancellation callback retains its ownership.</remarks>
+    /// <exception cref="AggregateException">
+    ///     A predecessor's cancellation registration throws; the unreturned replacement is
+    ///     completed.
+    /// </exception>
+    /// <remarks>
+    ///     If cancellation fails after admission, this method releases only its own unreturned lease.
+    ///     A newer operation admitted by a cancellation callback retains its ownership.
+    /// </remarks>
     public OperationLease Begin()
     {
         OperationLease? previous;
@@ -78,6 +85,7 @@ public sealed class OperationCoordinator : IDisposable
             Complete(operation, null);
             throw;
         }
+
         return operation;
     }
 
@@ -258,8 +266,10 @@ public sealed class OperationCoordinator : IDisposable
         /// </summary>
         /// <param name="whenCurrent">Optional short teardown; null still releases this lease's token source.</param>
         /// <returns>Whether this first completion removed the current active lease.</returns>
-        /// <remarks>Call after workers and token registrations finish using the token. Callback failures propagate
-        /// after token release; subsequent completion calls return false without rerunning teardown.</remarks>
+        /// <remarks>
+        ///     Call after workers and token registrations finish using the token. Callback failures propagate
+        ///     after token release; subsequent completion calls return false without rerunning teardown.
+        /// </remarks>
         public bool Complete(Action? whenCurrent = null)
         {
             return _owner.Complete(this, whenCurrent);

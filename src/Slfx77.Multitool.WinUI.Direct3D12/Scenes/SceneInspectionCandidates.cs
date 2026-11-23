@@ -30,8 +30,11 @@ internal static class SceneInspectionCandidates
     {
         if (!ReferenceEquals(provider.Document, pose.Document) || provider.SceneIndex != pose.SceneIndex ||
             !pose.HasPose)
+        {
             throw new ArgumentException("Raster candidates require the current provider's complete pose.",
                 nameof(pose));
+        }
+
         var candidates = new List<SceneInspectionCandidate>();
         var origin = camera.CreateRay(location.Center).Origin;
         var nextInstance = 0;
@@ -41,18 +44,31 @@ internal static class SceneInspectionCandidates
             var node = provider.NodeIndices[target];
             var first = nextInstance;
             while (nextInstance < pose.Instances.Count && pose.Instances[nextInstance].NodeIndex == node)
+            {
                 nextInstance++;
+            }
+
             if (first == nextInstance)
+            {
                 throw new InvalidOperationException("Raster candidate layout differs from its source mapping.");
+            }
+
             if (!SceneSelectionGeometry.TryGetBounds(pose, node, presentation, out var bounds, cancellationToken) ||
-                !MayCover(bounds, camera, location)) continue;
+                !MayCover(bounds, camera, location))
+            {
+                continue;
+            }
+
             candidates.Add(new SceneInspectionCandidate(target, node, first, nextInstance - first,
                 bounds.ContainsWorldPoint(origin)));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         if (nextInstance != pose.Instances.Count)
+        {
             throw new InvalidOperationException("Raster candidates omitted an original instance.");
+        }
+
         return candidates.AsReadOnly();
     }
 
@@ -76,9 +92,17 @@ internal static class SceneInspectionCandidates
                 (corner & 4) == 0 ? bounds.Bounds.Minimum.Z : bounds.Bounds.Maximum.Z);
             var clip = Vector4.Transform(new Vector4(point, 1), transform);
             // Retain uncertain projections; no invisible geometry is promoted to hit evidence.
-            if (!float.IsFinite(clip.W) || clip.W <= 0) return true;
+            if (!float.IsFinite(clip.W) || clip.W <= 0)
+            {
+                return true;
+            }
+
             var screen = new Vector2(clip.X / clip.W, clip.Y / clip.W);
-            if (!float.IsFinite(screen.X) || !float.IsFinite(screen.Y)) return true;
+            if (!float.IsFinite(screen.X) || !float.IsFinite(screen.Y))
+            {
+                return true;
+            }
+
             minimum = Vector2.Min(minimum, screen);
             maximum = Vector2.Max(maximum, screen);
         }

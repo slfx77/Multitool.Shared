@@ -9,21 +9,33 @@ internal sealed class BlenderPackageCountingStream(long maximumBytes, Cancellati
 
     /// <inheritdoc />
     public override bool CanRead => false;
+
     /// <inheritdoc />
     public override bool CanSeek => false;
+
     /// <inheritdoc />
     public override bool CanWrite => true;
+
     /// <inheritdoc />
     public override long Length => _length;
+
     /// <inheritdoc />
-    public override long Position { get => _length; set => throw new NotSupportedException(); }
+    public override long Position
+    {
+        get => _length;
+        set => throw new NotSupportedException();
+    }
 
     /// <summary>Charges before counting and keeps cancellation effective even for synchronous source writers.</summary>
     private void Charge(int count)
     {
         token.ThrowIfCancellationRequested();
         if (count > maximumBytes - _length)
-            throw new NotSupportedException($"Blender package preflight exceeds its {maximumBytes}-byte counting allowance.");
+        {
+            throw new NotSupportedException(
+                $"Blender package preflight exceeds its {maximumBytes}-byte counting allowance.");
+        }
+
         _length += count;
     }
 
@@ -35,9 +47,17 @@ internal sealed class BlenderPackageCountingStream(long maximumBytes, Cancellati
     }
 
     /// <inheritdoc />
-    public override void Write(ReadOnlySpan<byte> buffer) => Charge(buffer.Length);
+    public override void Write(ReadOnlySpan<byte> buffer)
+    {
+        Charge(buffer.Length);
+    }
+
     /// <inheritdoc />
-    public override void WriteByte(byte value) => Charge(1);
+    public override void WriteByte(byte value)
+    {
+        Charge(1);
+    }
+
     /// <inheritdoc />
     public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
     {
@@ -55,7 +75,11 @@ internal sealed class BlenderPackageCountingStream(long maximumBytes, Cancellati
     }
 
     /// <inheritdoc />
-    public override void Flush() => token.ThrowIfCancellationRequested();
+    public override void Flush()
+    {
+        token.ThrowIfCancellationRequested();
+    }
+
     /// <inheritdoc />
     public override Task FlushAsync(CancellationToken cancellationToken)
     {
@@ -65,9 +89,20 @@ internal sealed class BlenderPackageCountingStream(long maximumBytes, Cancellati
     }
 
     /// <inheritdoc />
-    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
+
     /// <inheritdoc />
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
+
     /// <inheritdoc />
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 }

@@ -52,7 +52,7 @@ public sealed class BlendMatrixDestinationAccountingTests
         if (query is 2 or 4)
         {
             Assert.Equal(0, actual.Components[0].Low);
-            Assert.Equal((double)float.Epsilon, actual.Components[0].High);
+            Assert.Equal(float.Epsilon, actual.Components[0].High);
             Assert.Equal(-(double)float.Epsilon, actual.Components[1].Low);
             Assert.Equal(0, actual.Components[1].High);
             Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(matrix.Values[20]));
@@ -74,7 +74,8 @@ public sealed class BlendMatrixDestinationAccountingTests
     public void AffineWorkFailureAndCancellationPublishNothing(int query, bool cancel)
     {
         var token = TestContext.Current.CancellationToken;
-        var matrix = BlendMatrixDestinationCertificate.Prepare(Times, Values(), SceneInterpolation.Linear, null, token, 3);
+        var matrix =
+            BlendMatrixDestinationCertificate.Prepare(Times, Values(), SceneInterpolation.Linear, null, token, 3);
         var (first, last, _) = Window(query);
         var completeWork = 0;
         var expected = matrix.Enclose(first, last, token, count => completeWork += count);
@@ -89,20 +90,32 @@ public sealed class BlendMatrixDestinationAccountingTests
             {
                 if (admitted + count == stopAt)
                 {
-                    if (cancel) cancellation.Cancel();
-                    else throw refusal;
+                    if (cancel)
+                    {
+                        cancellation.Cancel();
+                    }
+                    else
+                    {
+                        throw refusal;
+                    }
                 }
+
                 admitted += count;
             }));
             Assert.Null(published);
-            if (cancel) Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(failure).CancellationToken);
+            if (cancel)
+            {
+                Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(failure).CancellationToken);
+            }
             else
             {
                 Assert.Same(refusal, failure);
                 Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
             }
+
             Assert.Equal(cancel ? stopAt : stopAt - 1, admitted);
         }
+
         AssertBounds(expected.Components, matrix.Enclose(first, last, token));
     }
 
@@ -113,7 +126,8 @@ public sealed class BlendMatrixDestinationAccountingTests
         var token = TestContext.Current.CancellationToken;
         var values = Values();
         values[3] = .25f;
-        var numeric = BlendNumericDestinationCertificate.Prepare(Times, values, 16, SceneInterpolation.Linear, null, token, 3);
+        var numeric =
+            BlendNumericDestinationCertificate.Prepare(Times, values, 16, SceneInterpolation.Linear, null, token, 3);
         Assert.Equal(.25, numeric.Enclose(0, 0, token)[3].Low);
         Assert.Equal(.25, numeric.Enclose(0, 0, token)[3].High);
         Assert.Throws<NotSupportedException>(() =>
@@ -129,10 +143,15 @@ public sealed class BlendMatrixDestinationAccountingTests
             for (var lane = 0; lane < 16; lane++)
             {
                 var value = (key * 17 + lane) / 8f;
-                if ((lane & 3) == 3) value = lane == 15 ? 1 : 0;
+                if ((lane & 3) == 3)
+                {
+                    value = lane == 15 ? 1 : 0;
+                }
+
                 values[key * 16 + lane] = value;
             }
         }
+
         values[16] = float.Epsilon;
         values[17] = -float.Epsilon;
         values[20] = BitConverter.Int32BitsToSingle(int.MinValue);
@@ -142,18 +161,21 @@ public sealed class BlendMatrixDestinationAccountingTests
     /// <summary>Supplies ranges that distinguish stored-load searches from the two-endpoint chord and native-error path.</summary>
     /// <param name="query">The fixed range identity.</param>
     /// <returns>Stored endpoints and the exact number of discarded border operations avoided.</returns>
-    private static (float First, float Last, int Saved) Window(int query) => query switch
+    private static (float First, float Last, int Saved) Window(int query)
     {
-        0 => (0, 3, 4),
-        1 => (.25f, .75f, 12),
-        2 => (1, 1, 0),
-        3 => (.5f, .5f, 12),
-        4 => (MathF.BitDecrement(1), MathF.BitIncrement(1), 0),
-        5 => (.5f, MathF.BitIncrement(.5f), 12),
-        6 => (.999996f, MathF.BitDecrement(1), 12),
-        7 => (2.25f, 3, 12),
-        _ => throw new ArgumentOutOfRangeException(nameof(query))
-    };
+        return query switch
+        {
+            0 => (0, 3, 4),
+            1 => (.25f, .75f, 12),
+            2 => (1, 1, 0),
+            3 => (.5f, .5f, 12),
+            4 => (MathF.BitDecrement(1), MathF.BitIncrement(1), 0),
+            5 => (.5f, MathF.BitIncrement(.5f), 12),
+            6 => (.999996f, MathF.BitDecrement(1), 12),
+            7 => (2.25f, 3, 12),
+            _ => throw new ArgumentOutOfRangeException(nameof(query))
+        };
+    }
 
     /// <summary>Checks every retained endpoint bit and independently asserts the four exact affine constants.</summary>
     /// <param name="expected">Unrestricted numeric bounds or a previous complete affine result.</param>
@@ -165,9 +187,15 @@ public sealed class BlendMatrixDestinationAccountingTests
         {
             var low = expected[lane].Low;
             var high = expected[lane].High;
-            if ((lane & 3) == 3) low = high = lane == 15 ? 1d : 0d;
-            Assert.Equal(BitConverter.DoubleToInt64Bits(low), BitConverter.DoubleToInt64Bits(actual.Components[lane].Low));
-            Assert.Equal(BitConverter.DoubleToInt64Bits(high), BitConverter.DoubleToInt64Bits(actual.Components[lane].High));
+            if ((lane & 3) == 3)
+            {
+                low = high = lane == 15 ? 1d : 0d;
+            }
+
+            Assert.Equal(BitConverter.DoubleToInt64Bits(low),
+                BitConverter.DoubleToInt64Bits(actual.Components[lane].Low));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(high),
+                BitConverter.DoubleToInt64Bits(actual.Components[lane].High));
         }
     }
 }

@@ -19,13 +19,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 internal sealed class SceneScreenBackgroundUploadState
 {
-    private ScreenBackgroundImage? _held;
     private int _nextBank;
     private ScreenBackgroundImage? _staged;
     private int _stagedBank;
 
     /// <summary>Gets the image the texture holds after the last submitted copy, or null.</summary>
-    internal ScreenBackgroundImage? HeldImage => _held;
+    internal ScreenBackgroundImage? HeldImage { get; private set; }
 
     /// <summary>Gets whether a fill is staged and its copy still has to be recorded and submitted.</summary>
     internal bool HasStagedFill => _staged is not null;
@@ -47,7 +46,7 @@ internal sealed class SceneScreenBackgroundUploadState
             throw new ArgumentException("The screen background image has no size.", nameof(image));
         }
 
-        if (_held == image)
+        if (HeldImage == image)
         {
             _staged = null;
             return -1;
@@ -61,7 +60,7 @@ internal sealed class SceneScreenBackgroundUploadState
     /// <summary>Forgets the held and staged images after the texture was replaced by a larger one.</summary>
     internal void Forget()
     {
-        _held = null;
+        HeldImage = null;
         _staged = null;
     }
 
@@ -84,14 +83,11 @@ internal sealed class SceneScreenBackgroundUploadState
         switch (outcome)
         {
             case SubmissionOutcome.Submitted:
-                _held = staged;
+                HeldImage = staged;
                 _nextBank = 1 - _stagedBank;
                 break;
             case SubmissionOutcome.SubmissionUncertain:
-                _held = null;
-                break;
-            default:
-                // An abandoned recording ran nothing: the texture and the next bank stay as they were.
+                HeldImage = null;
                 break;
         }
     }

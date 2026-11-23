@@ -69,7 +69,11 @@ public sealed class NativeEndOfStreamGateTests
             NativeEndOfStreamGate.HoldBudget(TimeSpan.FromMilliseconds(lastEndMs), TimeSpan.FromMilliseconds(clockMs));
         var remaining = Math.Max(0, lastEndMs - clockMs);
         var expected = TimeSpan.FromMilliseconds(remaining) + NativeEndOfStreamGate.Slack;
-        if (expected > NativeEndOfStreamGate.MaximumHold) expected = NativeEndOfStreamGate.MaximumHold;
+        if (expected > NativeEndOfStreamGate.MaximumHold)
+        {
+            expected = NativeEndOfStreamGate.MaximumHold;
+        }
+
         Assert.Equal(expected, budget);
         Assert.True(budget >= NativeEndOfStreamGate.Slack);
         Assert.True(budget <= NativeEndOfStreamGate.MaximumHold);

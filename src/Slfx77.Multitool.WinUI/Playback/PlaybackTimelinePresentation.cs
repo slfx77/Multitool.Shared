@@ -24,13 +24,13 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private static int _traceCount;
     private readonly Func<bool> _canShow;
     private readonly Func<double, string> _formatPosition;
-    private readonly Slider _slider;
     private readonly List<ScrollViewer> _scrollOwners = [];
+    private readonly Slider _slider;
     private string _automationId;
     private bool _disposed;
     private bool _dragging;
-    private uint? _seekPointer;
     private VirtualKey? _seekKey;
+    private uint? _seekPointer;
     private Thumb? _thumb;
     private ToolTip? _toolTip;
 
@@ -57,7 +57,10 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         slider.AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler(OnSeekKeyDown), true);
         slider.AddHandler(UIElement.KeyUpEvent, new KeyEventHandler(OnSeekKeyUp), true);
         ToolTipService.SetToolTip(slider, null);
-        if (slider.IsLoaded) AttachThumb();
+        if (slider.IsLoaded)
+        {
+            AttachThumb();
+        }
     }
 
     /// <summary>Whether the actual native thumb currently owns a drag gesture.</summary>
@@ -76,14 +79,21 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         set
         {
             _automationId = value;
-            if (_toolTip is not null) AutomationProperties.SetAutomationId(_toolTip, value);
+            if (_toolTip is not null)
+            {
+                AutomationProperties.SetAutomationId(_toolTip, value);
+            }
         }
     }
 
     /// <summary>Detaches all native observers without disposing the slider or issuing a playback command.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         DetachThumb();
         _slider.Loaded -= OnLoaded;
@@ -141,21 +151,32 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     internal void DismissTransientUi()
     {
         TraceState("dismiss-before");
-        if (_toolTip is not null) _toolTip.IsOpen = false;
+        if (_toolTip is not null)
+        {
+            _toolTip.IsOpen = false;
+        }
+
         TraceState("dismiss-after");
     }
 
     /// <summary>Cancels the actual thumb gesture while identifying its synchronous callbacks as obsolete commands.</summary>
     internal void CancelDrag()
     {
-        if (IsCancelingDrag) return;
+        if (IsCancelingDrag)
+        {
+            return;
+        }
+
         IsCancelingDrag = true;
         _seekPointer = null;
         _seekKey = null;
         try
         {
             DismissTransientUi();
-            if (_thumb?.IsDragging == true) _thumb.CancelDrag();
+            if (_thumb?.IsDragging == true)
+            {
+                _thumb.CancelDrag();
+            }
         }
         finally
         {
@@ -168,7 +189,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Refreshes converter output when the duration or display format changes without a native value change.</summary>
     internal void RefreshFormat()
     {
-        if (_disposed || _toolTip?.Content is not TextBlock text) return;
+        if (_disposed || _toolTip?.Content is not TextBlock text)
+        {
+            return;
+        }
+
         text.SetBinding(TextBlock.TextProperty, new Binding
         {
             Source = _slider,
@@ -200,7 +225,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         TraceState("loaded-before", sender);
-        if (!_disposed) AttachThumb();
+        if (!_disposed)
+        {
+            AttachThumb();
+        }
+
         TraceState("loaded-after", sender);
     }
 
@@ -210,7 +239,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         TraceState("unloaded-before", sender);
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (_slider.IsLoaded)
         {
             ObserveScrollOwners();
@@ -236,10 +269,15 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void ObserveScrollOwners()
     {
         ForgetScrollOwners();
-        for (DependencyObject? ancestor = VisualTreeHelper.GetParent(_slider); ancestor is not null;
+        for (var ancestor = VisualTreeHelper.GetParent(_slider);
+             ancestor is not null;
              ancestor = VisualTreeHelper.GetParent(ancestor))
         {
-            if (ancestor is not ScrollViewer scroll) continue;
+            if (ancestor is not ScrollViewer scroll)
+            {
+                continue;
+            }
+
             scroll.ViewChanging += OnScrollViewChanging;
             _scrollOwners.Add(scroll);
         }
@@ -248,7 +286,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Releases only scroll handlers installed by this presentation attachment.</summary>
     private void ForgetScrollOwners()
     {
-        foreach (var scroll in _scrollOwners) scroll.ViewChanging -= OnScrollViewChanging;
+        foreach (var scroll in _scrollOwners)
+        {
+            scroll.ViewChanging -= OnScrollViewChanging;
+        }
+
         _scrollOwners.Clear();
     }
 
@@ -258,7 +300,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void OnPointerEntered(object sender, PointerRoutedEventArgs args)
     {
         TraceState("pointer-enter", sender);
-        if (_disposed || IsCancelingDrag || !ReferenceEquals(sender, _thumb) || _toolTip is null || !_canShow()) return;
+        if (_disposed || IsCancelingDrag || !ReferenceEquals(sender, _thumb) || _toolTip is null || !_canShow())
+        {
+            return;
+        }
+
         RefreshFormat();
         _toolTip.IsOpen = true;
         TraceState("pointer-open", sender);
@@ -270,7 +316,10 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void OnPointerExited(object sender, PointerRoutedEventArgs args)
     {
         TraceState("pointer-exit", sender);
-        if (!IsDragging) DismissTransientUi();
+        if (!IsDragging)
+        {
+            DismissTransientUi();
+        }
     }
 
     /// <summary>Reports actual native drag admission without supplying a seek command.</summary>
@@ -278,7 +327,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native gesture start.</param>
     private void OnDragStarted(object sender, DragStartedEventArgs args)
     {
-        if (_disposed || !ReferenceEquals(sender, _thumb)) return;
+        if (_disposed || !ReferenceEquals(sender, _thumb))
+        {
+            return;
+        }
+
         _dragging = true;
         DragStarted?.Invoke(this, EventArgs.Empty);
     }
@@ -288,11 +341,23 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native gesture completion.</param>
     private void OnDragCompleted(object sender, DragCompletedEventArgs args)
     {
-        if (_disposed || !ReferenceEquals(sender, _thumb)) return;
+        if (_disposed || !ReferenceEquals(sender, _thumb))
+        {
+            return;
+        }
+
         _dragging = false;
         _seekPointer = null;
-        if (args.Canceled) DismissTransientUi();
-        if (!args.Canceled && CanCompleteSeek()) SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+        if (args.Canceled)
+        {
+            DismissTransientUi();
+        }
+
+        if (!args.Canceled && CanCompleteSeek())
+        {
+            SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+        }
+
         DragCompleted?.Invoke(this, EventArgs.Empty);
     }
 
@@ -300,14 +365,21 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private void OnSeekPointerPressed(object sender, PointerRoutedEventArgs args)
     {
         if (!CanCompleteSeek() || (args.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Mouse &&
-            !args.GetCurrentPoint(_slider).Properties.IsLeftButtonPressed)) return;
+                                   !args.GetCurrentPoint(_slider).Properties.IsLeftButtonPressed))
+        {
+            return;
+        }
+
         _seekPointer = args.Pointer.PointerId;
     }
 
     /// <summary>Rejects a canceled pointer before it can become a same-position seek.</summary>
     private void OnSeekPointerCanceled(object sender, PointerRoutedEventArgs args)
     {
-        if (_seekPointer == args.Pointer.PointerId) _seekPointer = null;
+        if (_seekPointer == args.Pointer.PointerId)
+        {
+            _seekPointer = null;
+        }
     }
 
     /// <summary>Observes a completed SDK track tap, including one that leaves the slider value unchanged.</summary>
@@ -315,31 +387,55 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     {
         var pending = _seekPointer is not null;
         _seekPointer = null;
-        if (pending && !IsDragging && CanCompleteSeek()) SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+        if (pending && !IsDragging && CanCompleteSeek())
+        {
+            SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Pairs only native slider navigation keys with their later key-up, before SDK value changes.</summary>
     private void OnSeekKeyDown(object sender, KeyRoutedEventArgs args)
     {
         if (!CanCompleteSeek() || args.Key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or
-            VirtualKey.Down or VirtualKey.Home or VirtualKey.End or VirtualKey.PageUp or VirtualKey.PageDown)) return;
-        if (_seekKey == args.Key) return;
+                VirtualKey.Down or VirtualKey.Home or VirtualKey.End or VirtualKey.PageUp or VirtualKey.PageDown))
+        {
+            return;
+        }
+
+        if (_seekKey == args.Key)
+        {
+            return;
+        }
+
         _seekKey = args.Key;
     }
 
     /// <summary>Observes an actual navigation gesture, including Home when already at zero.</summary>
     private void OnSeekKeyUp(object sender, KeyRoutedEventArgs args)
     {
-        if (_seekKey != args.Key) return;
+        if (_seekKey != args.Key)
+        {
+            return;
+        }
+
         _seekKey = null;
-        if (CanCompleteSeek()) SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+        if (CanCompleteSeek())
+        {
+            SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Prevents a key begun in an old focused surface from becoming a later seek.</summary>
-    private void OnSeekFocusLost(object sender, RoutedEventArgs args) => _seekKey = null;
+    private void OnSeekFocusLost(object sender, RoutedEventArgs args)
+    {
+        _seekKey = null;
+    }
 
     /// <summary>Excludes retirement, disabled controls and native drag cancellation from seek intent.</summary>
-    private bool CanCompleteSeek() => !_disposed && !IsCancelingDrag && _slider.IsEnabled && _canShow();
+    private bool CanCompleteSeek()
+    {
+        return !_disposed && !IsCancelingDrag && _slider.IsEnabled && _canShow();
+    }
 
     /// <summary>Borrows the pinned horizontal thumb and its converter-backed native tooltip.</summary>
     private void AttachThumb()
@@ -347,7 +443,11 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         _slider.ApplyTemplate();
         DetachThumb();
         _thumb = FindThumb(_slider);
-        if (_thumb is null) return;
+        if (_thumb is null)
+        {
+            return;
+        }
+
         ObserveScrollOwners();
         _toolTip = ToolTipService.GetToolTip(_thumb) as ToolTip;
         _thumb.PointerEntered += OnPointerEntered;
@@ -382,6 +482,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
             _toolTip.Opened -= OnToolTipOpened;
             _toolTip.Closed -= OnToolTipClosed;
         }
+
         if (_thumb is not null)
         {
             _thumb.PointerEntered -= OnPointerEntered;
@@ -400,12 +501,18 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Observes the native popup opening only when bounded diagnostics are explicitly enabled.</summary>
     /// <param name="sender">The attached native tooltip.</param>
     /// <param name="args">The native popup notification.</param>
-    private void OnToolTipOpened(object sender, RoutedEventArgs args) => TraceState("tooltip-opened", sender);
+    private void OnToolTipOpened(object sender, RoutedEventArgs args)
+    {
+        TraceState("tooltip-opened", sender);
+    }
 
     /// <summary>Observes the native popup closing without reopening it or modifying its SDK lifetime.</summary>
     /// <param name="sender">The attached native tooltip.</param>
     /// <param name="args">The native popup notification.</param>
-    private void OnToolTipClosed(object sender, RoutedEventArgs args) => TraceState("tooltip-closed", sender);
+    private void OnToolTipClosed(object sender, RoutedEventArgs args)
+    {
+        TraceState("tooltip-closed", sender);
+    }
 
     /// <summary>Records at most 512 opt-in native attachment observations without changing lifecycle decisions.</summary>
     /// <param name="action">The event or current operation being observed.</param>
@@ -413,9 +520,17 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <remarks>All inspected objects belong to this UI thread. Diagnostic failures never change playback.</remarks>
     private void TraceState(string action, object? sender = null)
     {
-        if (!TraceEnabled || Volatile.Read(ref _traceCount) >= 512) return;
+        if (!TraceEnabled || Volatile.Read(ref _traceCount) >= 512)
+        {
+            return;
+        }
+
         var sequence = Interlocked.Increment(ref _traceCount);
-        if (sequence > 512) return;
+        if (sequence > 512)
+        {
+            return;
+        }
+
         try
         {
             var actualThumb = FindThumb(_slider);
@@ -447,7 +562,10 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Names an observed object for this process without retaining it or inspecting source content.</summary>
     /// <param name="value">An existing native or managed object; null is represented by zero.</param>
     /// <returns>A runtime identity hash for correlation within this diagnostic process only.</returns>
-    private static int Identity(object? value) => value is null ? 0 : RuntimeHelpers.GetHashCode(value);
+    private static int Identity(object? value)
+    {
+        return value is null ? 0 : RuntimeHelpers.GetHashCode(value);
+    }
 
     /// <summary>Reports the actual SDK thumb extent after native measure or a theme change.</summary>
     private void OnThumbSizeChanged(object sender, SizeChangedEventArgs args)
@@ -463,8 +581,15 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
         {
             var child = VisualTreeHelper.GetChild(parent, index);
-            if (child is Thumb { Name: "HorizontalThumb" } thumb) return thumb;
-            if (FindThumb(child) is { } descendant) return descendant;
+            if (child is Thumb { Name: "HorizontalThumb" } thumb)
+            {
+                return thumb;
+            }
+
+            if (FindThumb(child) is { } descendant)
+            {
+                return descendant;
+            }
         }
 
         return null;

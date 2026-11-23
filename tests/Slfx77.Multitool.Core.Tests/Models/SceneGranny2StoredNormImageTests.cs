@@ -37,8 +37,10 @@ public sealed class SceneGranny2StoredNormImageTests
             AssertRetainedAdmission(original, actual);
             Assert.True(actual.High - actual.Low < original.High - original.Low);
             if (precision == SceneGranny2Precision.Pc53)
+            {
                 Assert.Contains(factors, factor => BitConverter.DoubleToInt64Bits(factor) !=
-                    BitConverter.DoubleToInt64Bits((double)(float)factor));
+                                                   BitConverter.DoubleToInt64Bits((float)factor));
+            }
         }
     }
 
@@ -58,9 +60,14 @@ public sealed class SceneGranny2StoredNormImageTests
         AssertExactHull(cappedFactors, atCap);
         AssertRetainedAdmission(original, atCap);
 
-        var beyondCap = SceneGranny2NormalizationImages.Polynomial(original, StoredNorms(firstBits, 257), precision, token);
+        var beyondCap =
+            SceneGranny2NormalizationImages.Polynomial(original, StoredNorms(firstBits, 257), precision, token);
         var completeFactors = NativeFactors(firstBits, 257, precision);
-        foreach (var factor in completeFactors) Assert.InRange(factor, beyondCap.Low, beyondCap.High);
+        foreach (var factor in completeFactors)
+        {
+            Assert.InRange(factor, beyondCap.Low, beyondCap.High);
+        }
+
         AssertRetainedAdmission(original, beyondCap);
         // The established centered polynomial proof still contracts the original; enumeration cannot publish a prefix.
         Assert.True(beyondCap.High - beyondCap.Low < original.High - original.Low);
@@ -85,13 +92,19 @@ public sealed class SceneGranny2StoredNormImageTests
 
     /// <summary>Constructs a complete positive Float32 domain by bit adjacency, including exponent transitions.</summary>
     /// <param name="firstBits">The first positive finite stored norm's representation.</param>
-    /// <param name="count">The inclusive number of adjacent stored values.</param><returns>The admitted stored-value range.</returns>
-    private static Domain StoredNorms(int firstBits, int count) => Domain.StoredRange(
-        BitConverter.Int32BitsToSingle(firstBits), BitConverter.Int32BitsToSingle(firstBits + count - 1));
+    /// <param name="count">The inclusive number of adjacent stored values.</param>
+    /// <returns>The admitted stored-value range.</returns>
+    private static Domain StoredNorms(int firstBits, int count)
+    {
+        return Domain.StoredRange(
+            BitConverter.Int32BitsToSingle(firstBits), BitConverter.Int32BitsToSingle(firstBits + count - 1));
+    }
 
     /// <summary>Executes the unchanged native factor kernel at every represented norm, retaining its binary64 register result.</summary>
-    /// <param name="firstBits">The first positive Float32 norm.</param><param name="count">The complete domain size.</param>
-    /// <param name="precision">The original arithmetic precision.</param><returns>Every actual factor without a Float32 store.</returns>
+    /// <param name="firstBits">The first positive Float32 norm.</param>
+    /// <param name="count">The complete domain size.</param>
+    /// <param name="precision">The original arithmetic precision.</param>
+    /// <returns>Every actual factor without a Float32 store.</returns>
     private static double[] NativeFactors(int firstBits, int count, SceneGranny2Precision precision)
     {
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
@@ -100,16 +113,22 @@ public sealed class SceneGranny2StoredNormImageTests
     }
 
     /// <summary>Requires the complete native image, rather than sampled endpoints or a prematurely stored factor.</summary>
-    /// <param name="factors">Every native factor in the complete bounded domain.</param><param name="actual">The refined factor image.</param>
+    /// <param name="factors">Every native factor in the complete bounded domain.</param>
+    /// <param name="actual">The refined factor image.</param>
     private static void AssertExactHull(double[] factors, Domain actual)
     {
-        foreach (var factor in factors) Assert.InRange(factor, actual.Low, actual.High);
+        foreach (var factor in factors)
+        {
+            Assert.InRange(factor, actual.Low, actual.High);
+        }
+
         Assert.Equal(BitConverter.DoubleToInt64Bits(factors.Min()), BitConverter.DoubleToInt64Bits(actual.Low));
         Assert.Equal(BitConverter.DoubleToInt64Bits(factors.Max()), BitConverter.DoubleToInt64Bits(actual.High));
     }
 
     /// <summary>Requires a subset of the admitted image with its original discrete-grid metadata.</summary>
-    /// <param name="original">The already admitted source factor.</param><param name="actual">The optional refinement result.</param>
+    /// <param name="original">The already admitted source factor.</param>
+    /// <param name="actual">The optional refinement result.</param>
     private static void AssertRetainedAdmission(Domain original, Domain actual)
     {
         Assert.Equal(original.QuantumExponent, actual.QuantumExponent);

@@ -9,7 +9,11 @@ public sealed class SceneStencilState
     /// <exception cref="ArgumentOutOfRangeException">The draw mode is undefined.</exception>
     public SceneStencilState(SceneStencilDrawMode drawMode, SceneStencilTest? test = null)
     {
-        if (!Enum.IsDefined(drawMode)) throw new ArgumentOutOfRangeException(nameof(drawMode));
+        if (!Enum.IsDefined(drawMode))
+        {
+            throw new ArgumentOutOfRangeException(nameof(drawMode));
+        }
+
         DrawMode = drawMode;
         Test = test;
     }

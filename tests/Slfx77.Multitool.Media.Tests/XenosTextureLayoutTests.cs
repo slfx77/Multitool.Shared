@@ -33,8 +33,10 @@ public sealed class XenosTextureLayoutTests
     [InlineData(0, 1, 32, 2, 8)]
     [InlineData(0, 1, 32, 4, 4)]
     [InlineData(0, 1, 32, 16, 1)]
-    public void AddressMatchesLiteralLaneCheckpoints(int x, int y, int pitch, int bytes, int expected) =>
+    public void AddressMatchesLiteralLaneCheckpoints(int x, int y, int pitch, int bytes, int expected)
+    {
         Assert.Equal(expected, XenosTextureLayout.TiledElementIndex(x, y, pitch, bytes));
+    }
 
     /// <summary>Checks that every coordinate of a padded 64-by-64 surface maps in range exactly once with no omitted element.</summary>
     /// <param name="bytesPerElement">The supported element width exercised by this theory row.</param>
@@ -61,7 +63,10 @@ public sealed class XenosTextureLayoutTests
         Assert.All(seen, value => Assert.True(value));
     }
 
-    /// <summary>Checks a two-by-two crop against four literal physical addresses while preserving sentinel bytes in destination row padding.</summary>
+    /// <summary>
+    ///     Checks a two-by-two crop against four literal physical addresses while preserving sentinel bytes in
+    ///     destination row padding.
+    /// </summary>
     [Fact]
     public void CroppedWindowKeepsPhysicalAddressingAndDestinationPadding()
     {
@@ -93,7 +98,10 @@ public sealed class XenosTextureLayoutTests
         Assert.Equal(source, destination);
     }
 
-    /// <summary>Checks that a source missing the final required byte throws InvalidDataException before changing any destination sentinel.</summary>
+    /// <summary>
+    ///     Checks that a source missing the final required byte throws InvalidDataException before changing any
+    ///     destination sentinel.
+    /// </summary>
     [Fact]
     public void ShortSourceFailsBeforeMutatingDestination()
     {
@@ -104,7 +112,10 @@ public sealed class XenosTextureLayoutTests
         Assert.All(destination, value => Assert.Equal((byte)0xCC, value));
     }
 
-    /// <summary>Checks that overlapping spans and a one-byte-short destination each throw ArgumentException without changing shared storage.</summary>
+    /// <summary>
+    ///     Checks that overlapping spans and a one-byte-short destination each throw ArgumentException without changing
+    ///     shared storage.
+    /// </summary>
     [Fact]
     public void OverlapAndShortDestinationFailBeforeMutation()
     {
@@ -116,7 +127,10 @@ public sealed class XenosTextureLayoutTests
         Assert.All(allocation, value => Assert.Equal((byte)0xCC, value));
     }
 
-    /// <summary>Checks exact argument and overflow exception types for invalid coordinates, pitch, element width, output stride and cropped origins.</summary>
+    /// <summary>
+    ///     Checks exact argument and overflow exception types for invalid coordinates, pitch, element width, output
+    ///     stride and cropped origins.
+    /// </summary>
     [Fact]
     public void InvalidExtentsAndOverflowAreRejected()
     {

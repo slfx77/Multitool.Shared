@@ -7,8 +7,10 @@ using Xunit;
 namespace Slfx77.Multitool.Core.Tests;
 
 /// <summary>Checks channel admission on linear-slot components against the same node declared matrix-only.</summary>
-/// <remarks>Every admission is paired with the node rebuilt from its bit-identical composite matrix, which must keep the
-/// unchanged refusal, so admission follows the declaration rather than the matrix value.</remarks>
+/// <remarks>
+///     Every admission is paired with the node rebuilt from its bit-identical composite matrix, which must keep the
+///     unchanged refusal, so admission follows the declaration rather than the matrix value.
+/// </remarks>
 public sealed class SceneLinearTrsValidationTests
 {
     private const string TransformRefusal =
@@ -26,8 +28,10 @@ public sealed class SceneLinearTrsValidationTests
     /// <summary>Driven channels are admitted on linear-slot components and refused, unchanged, on the equal matrix.</summary>
     /// <param name="channel">The driven channel family.</param>
     /// <param name="refusal">The unchanged message for the same channel on a matrix-only node.</param>
-    /// <remarks>Control: the matrix-only node has the bit-identical local transform and still receives the original
-    /// message from every validator (rejects "admit any node whose matrix could be decomposed").</remarks>
+    /// <remarks>
+    ///     Control: the matrix-only node has the bit-identical local transform and still receives the original
+    ///     message from every validator (rejects "admit any node whose matrix could be decomposed").
+    /// </remarks>
     [Theory]
     [InlineData("rotation-keyed", TransformRefusal)]
     [InlineData("rotation-constant", TransformRefusal)]
@@ -51,8 +55,10 @@ public sealed class SceneLinearTrsValidationTests
     }
 
     /// <summary>An undriven channel needs no component base on either form, so its skip still precedes the base check.</summary>
-    /// <remarks>Control: the same rotation channel made Constant is refused on the matrix-only form (previous test), so
-    /// only the NotDriven state admits it there.</remarks>
+    /// <remarks>
+    ///     Control: the same rotation channel made Constant is refused on the matrix-only form (previous test), so
+    ///     only the NotDriven state admits it there.
+    /// </remarks>
     [Fact]
     public void NotDrivenChannelsNeedNoComponentBase()
     {
@@ -67,7 +73,9 @@ public sealed class SceneLinearTrsValidationTests
         {
             var document = Document(linear, [clip]);
             foreach (var validate in Validators())
+            {
                 Assert.Null(Record.Exception(() => validate(document, token)));
+            }
         }
     }
 
@@ -75,8 +83,10 @@ public sealed class SceneLinearTrsValidationTests
     /// <param name="conflict">The competing driver pair on the linear-slot node.</param>
     /// <param name="message">The unchanged ownership refusal on the linear-slot node.</param>
     /// <param name="matrixOnlyRefusal">The earlier missing-base refusal of the same clip on the matrix-only node.</param>
-    /// <remarks>Control: the matrix-only node fails earlier with its missing-base message, so the ownership message on
-    /// the linear-slot node shows that the base check passed and the unchanged ownership rule then refused the clip.</remarks>
+    /// <remarks>
+    ///     Control: the matrix-only node fails earlier with its missing-base message, so the ownership message on
+    ///     the linear-slot node shows that the base check passed and the unchanged ownership rule then refused the clip.
+    /// </remarks>
     [Theory]
     [InlineData("matrix-and-translation", MatrixComponentConflict, TransformRefusal)]
     [InlineData("matrix-and-euler", MatrixComponentConflict, EulerRefusal)]
@@ -114,8 +124,10 @@ public sealed class SceneLinearTrsValidationTests
     }
 
     /// <summary>A matrix channel alone needs no component base and stays admitted on linear-slot components.</summary>
-    /// <remarks>Control: the previous test shows the same matrix channel refused beside a component driver, so admission
-    /// here is the exclusivity rule, not an absent check.</remarks>
+    /// <remarks>
+    ///     Control: the previous test shows the same matrix channel refused beside a component driver, so admission
+    ///     here is the exclusivity rule, not an absent check.
+    /// </remarks>
     [Fact]
     public void MatrixChannelsAloneStayAdmitted()
     {
@@ -130,12 +142,16 @@ public sealed class SceneLinearTrsValidationTests
         ]);
 
         foreach (var validate in Validators())
+        {
             Assert.Null(Record.Exception(() => validate(document, token)));
+        }
     }
 
     /// <summary>Linear-slot components require standard world composition, as a Granny 2 frame does.</summary>
-    /// <remarks>Control: the matrix-only node with the same composite and the same policy is admitted, so the refusal
-    /// follows the linear-slot declaration.</remarks>
+    /// <remarks>
+    ///     Control: the matrix-only node with the same composite and the same policy is admitted, so the refusal
+    ///     follows the linear-slot declaration.
+    /// </remarks>
     [Fact]
     public void LinearSlotComponentsRefuseAnotherWorldCompositionPolicy()
     {
@@ -144,15 +160,20 @@ public sealed class SceneLinearTrsValidationTests
         var matrixOnly = Document(false, composition: SceneWorldComposition.Granny1Pc53);
 
         foreach (var validate in Validators())
+        {
             Assert.Equal("Node 0 mixes linear-slot components with another world-composition policy.",
                 Assert.Throws<InvalidDataException>(() => validate(linear, token)).Message);
+        }
+
         Assert.Null(Record.Exception(() => SceneValidation.ValidateStructure(matrixOnly, token)));
         Assert.Null(Record.Exception(() => SceneValidation.ValidatePose(matrixOnly, token)));
     }
 
     /// <summary>A rigid palette binding refuses linear-slot components even when they compose to identity.</summary>
-    /// <remarks>Control: the identity matrix-only attachment with the same binding is admitted, and the linear-slot node's
-    /// composite is identity too, so only the declaration can refuse it.</remarks>
+    /// <remarks>
+    ///     Control: the identity matrix-only attachment with the same binding is admitted, and the linear-slot node's
+    ///     composite is identity too, so only the declaration can refuse it.
+    /// </remarks>
     [Fact]
     public void RigidPaletteBindingRefusesLinearSlotComponents()
     {
@@ -181,8 +202,10 @@ public sealed class SceneLinearTrsValidationTests
 
     /// <summary>Lists the structural, pose and legacy validators, which share the channel and node rules.</summary>
     /// <returns>Each public validation entry point as a delegate.</returns>
-    private static Action<ModelDocument, CancellationToken>[] Validators() =>
-        [SceneValidation.ValidateStructure, SceneValidation.ValidatePose, SceneValidation.Validate];
+    private static Action<ModelDocument, CancellationToken>[] Validators()
+    {
+        return [SceneValidation.ValidateStructure, SceneValidation.ValidatePose, SceneValidation.Validate];
+    }
 
     /// <summary>Builds one clip that drives node 0 with the named channel family.</summary>
     /// <param name="channel">The channel family.</param>

@@ -13,9 +13,16 @@ public sealed class AssetContentPage
     public AssetContentPage(long offset, long totalLength, ReadOnlySpan<byte> bytes)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(totalLength);
-        if (offset < 0 || offset > totalLength) throw new ArgumentOutOfRangeException(nameof(offset));
+        if (offset < 0 || offset > totalLength)
+        {
+            throw new ArgumentOutOfRangeException(nameof(offset));
+        }
+
         if (bytes.Length > AssetContentReader.MaximumReadBytes || bytes.Length > totalLength - offset)
+        {
             throw new ArgumentOutOfRangeException(nameof(bytes));
+        }
+
         _bytes = bytes.ToArray();
         Offset = offset;
         TotalLength = totalLength;

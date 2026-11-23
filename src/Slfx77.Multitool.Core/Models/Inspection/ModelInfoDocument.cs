@@ -39,7 +39,10 @@ public sealed class ModelInfoDocument
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (primitive.PointIndices?.SourceDomainId is not { } domain || pointDomains.Add(domain))
+                {
                     Vertices = checked(Vertices + (primitive.PointIndices?.PointCount ?? primitive.Vertices.Count));
+                }
+
                 Faces = checked(Faces + (primitive.Faces?.FaceCount ?? primitive.Indices.Count / 3));
             }
         }
@@ -51,7 +54,10 @@ public sealed class ModelInfoDocument
         }
 
         if (document.Images.Count > MaximumTextures)
+        {
             throw new InvalidDataException("The model exceeds the inspection texture-row budget.");
+        }
+
         var textures = new ModelTextureInfo[document.Images.Count];
         long textureCharacters = 0;
         for (var index = 0; index < textures.Length; index++)
@@ -62,7 +68,10 @@ public sealed class ModelInfoDocument
             if (image.Source?.PaletteIndex is { } paletteIndex)
             {
                 if ((uint)paletteIndex >= (uint)document.Palettes.Count)
+                {
                     throw new InvalidDataException("An image refers outside the model palette domain.");
+                }
+
                 paletteCharacters = document.Palettes[paletteIndex].Name.Length;
             }
 
@@ -73,7 +82,10 @@ public sealed class ModelInfoDocument
                                  (image.Source?.Descriptor.ColorSpaceEvidence?.Length ?? 0) +
                                  paletteCharacters;
             if (textureCharacters > MaximumTextureTextCharacters)
+            {
                 throw new InvalidDataException("The model exceeds the inspection texture-metadata text budget.");
+            }
+
             textures[index] = ModelTextureInspector.Inspect(index, document, cancellationToken);
         }
 
@@ -144,12 +156,19 @@ public sealed class ModelInfoDocument
         for (var index = 0; index < document.Materials.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (document.Materials[index].Source?.RequiredPreparation is not { } requirement) continue;
+            if (document.Materials[index].Source?.RequiredPreparation is not { } requirement)
+            {
+                continue;
+            }
+
             characters += (long)requirement.Code.Length + requirement.Reason.Length;
             if (result.Count == MaximumMaterialPreparationRequirements ||
                 characters > MaximumMaterialPreparationTextCharacters)
+            {
                 throw new InvalidDataException(
                     "The model exceeds the inspection material-preparation metadata budget.");
+            }
+
             result.Add(new ModelMaterialPreparationInfo(index, requirement));
         }
 

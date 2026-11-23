@@ -48,7 +48,11 @@ internal sealed class PcmDecodedDrainTestStream : MemoryStream
     {
         DisposeAttempts++;
         _events.Add("source");
-        if (DisposalFailure is { } failure) throw failure;
+        if (DisposalFailure is { } failure)
+        {
+            throw failure;
+        }
+
         await base.DisposeAsync();
         GC.SuppressFinalize(this);
     }

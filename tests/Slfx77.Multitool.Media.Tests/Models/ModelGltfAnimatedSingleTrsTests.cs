@@ -80,7 +80,10 @@ public sealed class ModelGltfAnimatedSingleTrsTests
     {
         var token = TestContext.Current.CancellationToken;
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, null,
-            [new(0, 3, [0], [2, .125f, 0]), new(0, 3, [0], [0, 3, 0]), new(0, 3, [0], [0, 0, 4])],
+            [
+                new SceneGrannyCurve(0, 3, [0], [2, .125f, 0]), new SceneGrannyCurve(0, 3, [0], [0, 3, 0]),
+                new SceneGrannyCurve(0, 3, [0], [0, 0, 4])
+            ],
             SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24, token);
         var matrix = curve.SampleFrame(0, token).ComposeWorld(Matrix4x4.Identity, token);
         var track = new SceneMatrixTrack(0, curve);
@@ -110,13 +113,17 @@ public sealed class ModelGltfAnimatedSingleTrsTests
         var input = Candidate(token, Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 2, 3));
         var failure = new NotSupportedException("Caller-owned work reservation exhausted.");
         var calls = 0;
+
         // <summary>Checks a nonnegative work charge and throws the captured resource failure at the chosen callback invocation.</summary>
         // <param name="count">The reported work quantity; this fixture counts invocations rather than accumulating the quantity.</param>
         // <remarks>The exact exception instance lets the test detect accidental fallback or failure replacement.</remarks>
         void Charge(int count)
         {
             Assert.True(count >= 0);
-            if (++calls == throwOnCall) throw failure;
+            if (++calls == throwOnCall)
+            {
+                throw failure;
+            }
         }
 
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() =>
@@ -132,13 +139,18 @@ public sealed class ModelGltfAnimatedSingleTrsTests
         var input = Candidate(token, Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 2, 3));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var calls = 0;
+
         // <summary>Checks a nonnegative work charge and cancels the captured operation on its third callback invocation.</summary>
         // <param name="count">The reported work quantity; only callback count determines the cancellation point.</param>
         void Charge(int count)
         {
             Assert.True(count >= 0);
-            if (++calls == 3) cancellation.Cancel();
+            if (++calls == 3)
+            {
+                cancellation.Cancel();
+            }
         }
+
         Assert.Equal(cancellation.Token, Assert.Throws<OperationCanceledException>(() =>
             ModelGltfAnimatedAffineConversion.Lower(input, 0, Charge, cancellation.Token)).CancellationToken);
         Assert.Equal(3, calls);
@@ -157,11 +169,17 @@ public sealed class ModelGltfAnimatedSingleTrsTests
     }
 
     /// <summary>Copies complete candidate matrices in the existing row-major input layout.</summary>
-    private static float[] Values(params Matrix4x4[] matrices) => matrices.SelectMany(matrix =>
-        Enumerable.Range(0, 16).Select(lane => matrix[lane / 4, lane % 4])).ToArray();
+    private static float[] Values(params Matrix4x4[] matrices)
+    {
+        return matrices.SelectMany(matrix =>
+            Enumerable.Range(0, 16).Select(lane => matrix[lane / 4, lane % 4])).ToArray();
+    }
 
     /// <summary>The exact child identity allowed by the existing two-factor representation.</summary>
-    private static SceneTrs Identity() => new(Vector3.Zero, Quaternion.Identity, Vector3.One);
+    private static SceneTrs Identity()
+    {
+        return new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+    }
 
     /// <summary>Checks independent point playback against every retained matrix chord and its component certificate.</summary>
     private static void AssertPointBounds(ModelGltfAnimatedAffineResult result, CancellationToken token)
@@ -179,7 +197,11 @@ public sealed class ModelGltfAnimatedSingleTrsTests
             Assert.InRange(segment.MaximumAbsoluteFactorError, 0,
                 ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError * segment.ReferenceMagnitude);
             var original = 0;
-            while (original + 1 < input.Segments.Count && segment.StartSeconds >= input.Times[original + 1]) original++;
+            while (original + 1 < input.Segments.Count && segment.StartSeconds >= input.Times[original + 1])
+            {
+                original++;
+            }
+
             for (var sample = 0; sample <= 4; sample++)
             {
                 var u = sample / 4d;
@@ -198,6 +220,7 @@ public sealed class ModelGltfAnimatedSingleTrsTests
                                         sourceU * input.Values[(original + 1) * 16 + lane];
                         expected += (row == 3 ? 1 : point[row]) * component;
                     }
+
                     Assert.InRange(Math.Abs(actual[axis] - expected), 0,
                         pointMagnitude * segment.MaximumAbsoluteFactorError);
                 }
@@ -213,26 +236,45 @@ public sealed class ModelGltfAnimatedSingleTrsTests
         var dot = a.Zip(b, static (left, right) => left * right).Sum();
         if (dot < 0)
         {
-            for (var lane = 0; lane < 4; lane++) b[lane] = -b[lane];
+            for (var lane = 0; lane < 4; lane++)
+            {
+                b[lane] = -b[lane];
+            }
+
             dot = -dot;
         }
+
         var angle = Math.Acos(Math.Clamp(dot, 0, 1));
         var leftWeight = angle < 1e-12 ? 1 - u : Math.Sin((1 - u) * angle) / Math.Sin(angle);
         var rightWeight = angle < 1e-12 ? u : Math.Sin(u * angle) / Math.Sin(angle);
         var q = a.Zip(b, (left, right) => leftWeight * left + rightWeight * right).ToArray();
         var norm = Math.Sqrt(q.Sum(static value => value * value));
-        for (var lane = 0; lane < 4; lane++) q[lane] /= norm;
-        var x = q[0]; var y = q[1]; var z = q[2]; var w = q[3];
-        double[] rotation = [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w),
+        for (var lane = 0; lane < 4; lane++)
+        {
+            q[lane] /= norm;
+        }
+
+        var x = q[0];
+        var y = q[1];
+        var z = q[2];
+        var w = q[3];
+        double[] rotation =
+        [
+            1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w),
             2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w),
-            2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)];
+            2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)
+        ];
         var result = new double[3];
         for (var axis = 0; axis < 3; axis++)
         {
             result[axis] = (1 - u) * first.Translation[axis] + u * last.Translation[axis];
             for (var row = 0; row < 3; row++)
-                result[axis] += point[row] * ((1 - u) * first.Scale[row] + u * last.Scale[row]) * rotation[row * 3 + axis];
+            {
+                result[axis] += point[row] * ((1 - u) * first.Scale[row] + u * last.Scale[row]) *
+                                rotation[row * 3 + axis];
+            }
         }
+
         return result;
     }
 
@@ -241,7 +283,11 @@ public sealed class ModelGltfAnimatedSingleTrsTests
     {
         double[] values = [rotation.X, rotation.Y, rotation.Z, rotation.W];
         var norm = Math.Sqrt(values.Sum(static value => value * value));
-        for (var lane = 0; lane < values.Length; lane++) values[lane] /= norm;
+        for (var lane = 0; lane < values.Length; lane++)
+        {
+            values[lane] /= norm;
+        }
+
         return values;
     }
 }

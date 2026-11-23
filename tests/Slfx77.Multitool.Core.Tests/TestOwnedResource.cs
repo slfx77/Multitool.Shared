@@ -10,6 +10,9 @@ internal sealed class TestOwnedResource(Func<Task>? dispose = null) : IAsyncDisp
     public async ValueTask DisposeAsync()
     {
         DisposeCount++;
-        if (dispose is not null) await dispose();
+        if (dispose is not null)
+        {
+            await dispose();
+        }
     }
 }

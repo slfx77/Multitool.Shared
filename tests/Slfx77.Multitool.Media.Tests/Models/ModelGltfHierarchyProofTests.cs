@@ -19,7 +19,8 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-hierarchy-").FullName;
 
     /// <summary>Deletes only the unique directory owned by this test instance.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must refuse an invalid ownership boundary before touching the filesystem.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Recursive cleanup must refuse an invalid ownership boundary before touching the filesystem.")]
     public void Dispose()
     {
         var path = Path.GetFullPath(_directory);
@@ -27,11 +28,17 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!path.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(path).StartsWith("mt-glb-hierarchy-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The hierarchy test does not own this directory.");
+        }
+
         Directory.Delete(path, true);
     }
 
-    /// <summary>Actual serialized animation, rest, helper ancestry and coordinate conversion satisfy their complete point bounds.</summary>
+    /// <summary>
+    ///     Actual serialized animation, rest, helper ancestry and coordinate conversion satisfy their complete point
+    ///     bounds.
+    /// </summary>
     /// <param name="declared">Whether the child also declares native composition while no typed track is active.</param>
     [Theory]
     [InlineData(false)]
@@ -39,7 +46,7 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
     public async Task EncodedHierarchyCoversRestEveryClipAndExactSelectedSourceIdentity(bool declared)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Fixture(token, declared: declared);
+        var source = Fixture(token, declared);
         var originalNodes = source.Nodes.ToArray();
         var originalClips = source.Animations.ToArray();
         var originalControls = source.Animations[0].MatrixTracks[0].GrannySrt!.Translation!.ControlPoints.ToArray();
@@ -84,7 +91,7 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         CheckPoints(source, workspace, graph, null, 0, result.Fidelity);
         for (var clip = 0; clip < source.Animations.Count; clip++)
         {
-            foreach (var time in new float[] { 0, .125f, .333f, .5f, .875f, 1 })
+            foreach (var time in new[] { 0, .125f, .333f, .5f, .875f, 1 })
             {
                 evaluator.EvaluateClip(workspace, clip, time, token);
                 if (clip < 2)
@@ -93,10 +100,12 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
                     Assert.Equal(SceneGrannySrtMath.ComposeWorld(local, source.Nodes[1].LocalTransform),
                         workspace.WorldMatrices.Span[0]);
                 }
+
                 CheckPoints(source, workspace, graph, clip < 2 ? graph.LogicalAnimations[clip] : null,
                     time, result.Fidelity);
             }
         }
+
         Assert.NotEqual(graph.LogicalNodes[0].GetWorldMatrix(graph.LogicalAnimations[0], 0),
             graph.LogicalNodes[0].GetWorldMatrix(graph.LogicalAnimations[0], 1));
         Assert.NotEqual(graph.LogicalNodes[0].GetWorldMatrix(graph.LogicalAnimations[0], .5f),
@@ -107,8 +116,16 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
             cancellationToken: token);
         Assert.All(imported.Nodes, static node => Assert.Equal(SceneWorldComposition.Standard, node.WorldComposition));
         Assert.All(imported.Animations, static clip => Assert.Empty(clip.MatrixTracks));
-        for (var index = 0; index < originalNodes.Length; index++) Assert.Same(originalNodes[index], source.Nodes[index]);
-        for (var index = 0; index < originalClips.Length; index++) Assert.Same(originalClips[index], source.Animations[index]);
+        for (var index = 0; index < originalNodes.Length; index++)
+        {
+            Assert.Same(originalNodes[index], source.Nodes[index]);
+        }
+
+        for (var index = 0; index < originalClips.Length; index++)
+        {
+            Assert.Same(originalClips[index], source.Animations[index]);
+        }
+
         Assert.Equal(originalControls, source.Animations[0].MatrixTracks[0].GrannySrt!.Translation!.ControlPoints);
         Assert.Equal([0, 2], source.Nodes[1].Children);
         Assert.Equal(SceneWorldComposition.Granny1Pc53, source.Nodes[2].WorldComposition);
@@ -127,7 +144,8 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         var source = Fixture(token, unsupported: unsupported);
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5), token));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(scale: 1.5),
+            token));
         Assert.False(plan.IsSupported);
         Assert.Null(plan.HierarchyProof);
         Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.ReasonCode == "node.rigid-world-positions-bounded");
@@ -140,7 +158,8 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         };
         Assert.Contains(plan.Limitations, reason => reason.Contains(limitation, StringComparison.Ordinal));
         var output = Path.Combine(_directory, unsupported + ".glb");
-        await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new ModelWriteRequest(plan, output), token));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, output), token));
         Assert.False(File.Exists(output));
         Assert.Empty(Directory.EnumerateFiles(_directory, "*", SearchOption.AllDirectories));
         Assert.Equal(-2f, source.Animations[0].MatrixTracks[0].GrannySrt!.Rotation!.ControlPoints[3]);
@@ -183,9 +202,10 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
             var bounds = Assert.IsType<ModelFidelityBounds>(row.Bounds);
             Assert.True(bounds.IsWithinLimit);
             var limit = Assert.IsType<double>(bounds.ObservedError);
-            var destination = animation is null ? graph.LogicalNodes[node].WorldMatrix :
-                graph.LogicalNodes[node].GetWorldMatrix(animation, time);
-            IEnumerable<Vector3> points = node == 0
+            var destination = animation is null
+                ? graph.LogicalNodes[node].WorldMatrix
+                : graph.LogicalNodes[node].GetWorldMatrix(animation, time);
+            var points = node == 0
                 ? source.Meshes[0].Primitives[0].Vertices.Select(static vertex => vertex.Position).Append(Vector3.Zero)
                 : [Vector3.Zero];
             foreach (var point in points)
@@ -230,10 +250,14 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
             Assert.Equal(clip, clips[clip]!["outputAnimation"]!.GetValue<int>());
             var raw = clips[clip]!["tracks"]![0]!["source"]!;
             var original = source.Animations[clip].MatrixTracks[0].GrannySrt!;
-            Assert.Equal(original.Translation!.Times, graph.LogicalAccessors[raw["translation"]!["input"]!.GetValue<int>()].AsScalarArray());
-            Assert.Equal(original.Translation.ControlPoints, graph.LogicalAccessors[raw["translation"]!["output"]!.GetValue<int>()].AsScalarArray());
-            Assert.Equal(original.Rotation!.ControlPoints, graph.LogicalAccessors[raw["rotation"]!["output"]!.GetValue<int>()].AsScalarArray());
+            Assert.Equal(original.Translation!.Times,
+                graph.LogicalAccessors[raw["translation"]!["input"]!.GetValue<int>()].AsScalarArray());
+            Assert.Equal(original.Translation.ControlPoints,
+                graph.LogicalAccessors[raw["translation"]!["output"]!.GetValue<int>()].AsScalarArray());
+            Assert.Equal(original.Rotation!.ControlPoints,
+                graph.LogicalAccessors[raw["rotation"]!["output"]!.GetValue<int>()].AsScalarArray());
         }
+
         Assert.Equal(2, clips[2]!["sourceAnimation"]!.GetValue<int>());
         Assert.Null(clips[2]!["outputAnimation"]);
         Assert.Equal(1f, clips[2]!["durationSeconds"]!.GetValue<float>());
@@ -243,36 +267,51 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
     private static ModelDocument Fixture(CancellationToken token, bool declared = false, string? unsupported = null)
     {
         var primitive = new ScenePrimitive("triangle",
-            [new(new Vector3(.125f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(new Vector3(.375f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(new Vector3(.125f, .5f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitY)],
-            [0, 1, 2], materialIndex: 0,
-            morphTargets: unsupported == "morph" ? [new SceneMorphTarget("morph", [Vector3.Zero, Vector3.UnitX, Vector3.Zero])] : null,
+            [
+                new SceneVertex(new Vector3(.125f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(new Vector3(.375f, .25f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(new Vector3(.125f, .5f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ],
+            [0, 1, 2], 0,
+            morphTargets: unsupported == "morph"
+                ? [new SceneMorphTarget("morph", [Vector3.Zero, Vector3.UnitX, Vector3.Zero])]
+                : null,
             normalMode: unsupported == "flat" ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
-        var excluded = new ScenePrimitive("excluded lit triangle", primitive.Vertices, primitive.Indices, materialIndex: 1);
+        var excluded = new ScenePrimitive("excluded lit triangle", primitive.Vertices, primitive.Indices, 1);
         var parent = Matrix4x4.CreateScale(.75f, 1, 1.25f) * Matrix4x4.CreateRotationZ(.125f) *
-            Matrix4x4.CreateTranslation(unsupported == "large-position" ? 1_000_000 : .5f, -.25f, .125f);
+                     Matrix4x4.CreateTranslation(unsupported == "large-position" ? 1_000_000 : .5f, -.25f, .125f);
         var clips = new List<SceneAnimation>();
         for (var clip = 0; clip < 2; clip++)
         {
             var curve = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
                 new SceneGrannyCurve(1, 3, [0, 1], [.125f, .25f, -.125f, .25f + clip * .125f, .375f, -.0625f]),
                 new SceneGrannyCurve(0, 4, [0], [0, 0, 0, -2]), cancellationToken: token);
-            clips.Add(new SceneAnimation("duplicate", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1));
+            clips.Add(new SceneAnimation("duplicate", [], matrixTracks: [new SceneMatrixTrack(0, curve)],
+                durationSeconds: 1));
         }
+
         clips.Add(unsupported == "component"
             ? new SceneAnimation("held", [], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, .25f, 0, 0])], durationSeconds: 1)
+                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, .25f, 0, 0])],
+                durationSeconds: 1)
             : new SceneAnimation("held", [], durationSeconds: 1,
                 clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp)));
         return new ModelDocument("fixture", "hierarchy", [new SceneDefinition("selected", [1])],
-            [new SceneNode("child", new SceneTrs(new Vector3(.125f, .25f, -.125f), Quaternion.Identity, Vector3.One), meshIndex: 0)
-                 { WorldComposition = declared ? SceneWorldComposition.Granny1Pc53 : SceneWorldComposition.Standard },
-             new SceneNode("matrix parent", parent, [0, 2]) { WorldComposition = SceneWorldComposition.Granny1Pc53 },
-             new SceneNode("excluded", Matrix4x4.CreateTranslation(1_000_000, 0, 0), meshIndex: 1)
-                 { WorldComposition = SceneWorldComposition.Granny1Pc53 }],
+            [
+                new SceneNode("child", new SceneTrs(new Vector3(.125f, .25f, -.125f), Quaternion.Identity, Vector3.One),
+                    meshIndex: 0)
+                {
+                    WorldComposition = declared ? SceneWorldComposition.Granny1Pc53 : SceneWorldComposition.Standard
+                },
+                new SceneNode("matrix parent", parent, [0, 2]) { WorldComposition = SceneWorldComposition.Granny1Pc53 },
+                new SceneNode("excluded", Matrix4x4.CreateTranslation(1_000_000, 0, 0), meshIndex: 1)
+                    { WorldComposition = SceneWorldComposition.Granny1Pc53 }
+            ],
             [new SceneMesh("selected", [primitive]), new SceneMesh("excluded", [excluded])],
-            [new SceneMaterial("surface", Vector4.One, unlit: unsupported != "flat"), new SceneMaterial("excluded lit", Vector4.One, unlit: false)],
+            [
+                new SceneMaterial("surface", Vector4.One, unlit: unsupported != "flat"),
+                new SceneMaterial("excluded lit", Vector4.One, unlit: false)
+            ],
             animations: clips,
             units: new SceneUnits(.5, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.RightHanded,
@@ -289,7 +328,11 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         /// <summary>Leaves preparation alone and cancels when publication is about to begin.</summary>
         public void Report(ModelWriteProgress value)
         {
-            if (value.Phase != "stage") return;
+            if (value.Phase != "stage")
+            {
+                return;
+            }
+
             ReachedStage = true;
             cancellation.Cancel();
         }

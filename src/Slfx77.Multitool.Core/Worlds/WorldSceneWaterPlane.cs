@@ -24,7 +24,11 @@ public sealed class WorldSceneWaterPlane
     public WorldSceneWaterPlane(ulong id, MapRectangle footprint, double height, string? materialKey = null)
     {
         MapValidation.Rectangle(footprint, nameof(footprint));
-        if (!double.IsFinite(height)) throw new ArgumentOutOfRangeException(nameof(height));
+        if (!double.IsFinite(height))
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
         MapValidation.OptionalIdentifier(materialKey, nameof(materialKey));
         Id = id;
         Footprint = footprint;

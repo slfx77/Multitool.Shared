@@ -19,8 +19,15 @@ public sealed class ModelSourceItem
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(entry.Reference);
         if (!StringComparer.Ordinal.Equals(source.Id, entry.Reference.SourceId))
+        {
             throw new ArgumentException("The occurrence must belong to the retained source.", nameof(entry));
-        if (entry.Length < 0) throw new ArgumentOutOfRangeException(nameof(entry), "Asset length cannot be negative.");
+        }
+
+        if (entry.Length < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(entry), "Asset length cannot be negative.");
+        }
+
         Source = source;
         Entry = entry;
     }

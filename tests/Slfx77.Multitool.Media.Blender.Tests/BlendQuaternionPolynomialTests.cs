@@ -48,7 +48,8 @@ public sealed class BlendQuaternionPolynomialTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal(0, clip.GetProperty("sourceIndex").GetInt32());
@@ -82,7 +83,10 @@ public sealed class BlendQuaternionPolynomialTests
             curve.Sample(time, expected, TestContext.Current.CancellationToken);
             var actual = Sample(times, values, "CubicSpline", time);
             for (var component = 0; component < 4; component++)
+            {
                 Assert.InRange(actual[component], expected[component] - .00001, expected[component] + .00001);
+            }
+
             Assert.InRange(AngleDegrees(new Quaternion(expected[0], expected[1], expected[2], expected[3]),
                 new Quaternion((float)actual[0], (float)actual[1], (float)actual[2], (float)actual[3])), 0, .1);
         }
@@ -370,7 +374,11 @@ public sealed class BlendQuaternionPolynomialTests
         var stride = cubic ? 12 : 4;
         var offset = cubic ? 4 : 0;
         var left = 0;
-        while (left + 1 < times.Length && times[left + 1] <= time) left++;
+        while (left + 1 < times.Length && times[left + 1] <= time)
+        {
+            left++;
+        }
+
         var output = new double[4];
         for (var component = 0; component < 4; component++)
         {
@@ -398,6 +406,7 @@ public sealed class BlendQuaternionPolynomialTests
     private sealed class CountOnlyList<T>(int count) : IReadOnlyList<T>
     {
         public int Count { get; } = count;
+
         /// <summary>Always throws to detect indexing before the native budget has been admitted.</summary>
         public T this[int index] => throw new InvalidOperationException("Budget admission must precede indexing.");
 

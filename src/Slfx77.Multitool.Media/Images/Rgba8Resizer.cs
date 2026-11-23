@@ -37,7 +37,11 @@ public static class Rgba8Resizer
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         var byteCount = checked(width * height * 4);
-        if (byteCount > Array.MaxLength) throw new OverflowException("The resized RGBA buffer exceeds the maximum array length.");
+        if (byteCount > Array.MaxLength)
+        {
+            throw new OverflowException("The resized RGBA buffer exceeds the maximum array length.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var output = new byte[byteCount];
         if (source.Width == width && source.Height == height)
@@ -49,6 +53,7 @@ public static class Rgba8Resizer
                 var length = Math.Min(copyBlock, byteCount - offset);
                 source.Pixels.Span.Slice(offset, length).CopyTo(output.AsSpan(offset, length));
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return new DecodedImage(width, height, output);
         }
@@ -76,7 +81,9 @@ public static class Rgba8Resizer
                         CheckCancellation(ref work, cancellationToken);
                         var offset = sourceRow + (kernelX.Start + kx) * 4;
                         const float normalize = 1f / 255f;
-                        var sample = new Vector4(input[offset], input[offset + 1], input[offset + 2], input[offset + 3]) * normalize;
+                        var sample =
+                            new Vector4(input[offset], input[offset + 1], input[offset + 2], input[offset + 3]) *
+                            normalize;
                         sample *= new Vector4(sample.W, sample.W, sample.W, 1f);
                         value += sample * kernelX.Weights[kx];
                     }
@@ -128,7 +135,11 @@ public static class Rgba8Resizer
         var kernels = new Kernel[targetLength];
         for (var target = 0; target < targetLength; target++)
         {
-            if ((target & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((target & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var center = (target + 0.5d) * ratio - 0.5d;
             var first = (int)Math.Max(0d, Math.Ceiling(center - radius));
             var last = (int)Math.Min(sourceLength - 1d, Math.Floor(center + radius));
@@ -136,7 +147,11 @@ public static class Rgba8Resizer
             double sum = 0;
             for (var index = 0; index < weights.Length; index++)
             {
-                if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var value = Cubic((float)((first + index - center) / scale));
                 weights[index] = value;
                 sum += value;
@@ -147,7 +162,11 @@ public static class Rgba8Resizer
                 var divisor = (float)sum;
                 for (var index = 0; index < weights.Length; index++)
                 {
-                    if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+                    if ((index & 1023) == 0)
+                    {
+                        token.ThrowIfCancellationRequested();
+                    }
+
                     weights[index] /= divisor;
                 }
             }
@@ -164,15 +183,26 @@ public static class Rgba8Resizer
     private static float Cubic(float distance)
     {
         var x = MathF.Abs(distance);
-        if (x <= 1f) return ((1.5f * x - 2.5f) * x) * x + 1f;
-        if (x < 2f) return ((-0.5f * x + 2.5f) * x - 4f) * x + 2f;
+        if (x <= 1f)
+        {
+            return (1.5f * x - 2.5f) * x * x + 1f;
+        }
+
+        if (x < 2f)
+        {
+            return ((-0.5f * x + 2.5f) * x - 4f) * x + 2f;
+        }
+
         return 0f;
     }
 
     /// <summary>Rounds one normalized channel to the nearest byte with half values rounded upward and saturation.</summary>
     /// <param name="value">Filtered straight channel value, which can overshoot the normalized interval.</param>
     /// <returns>The rounded channel clamped to the inclusive byte range.</returns>
-    private static byte Pack(float value) => (byte)Math.Clamp(value * 255f + 0.5f, 0f, 255f);
+    private static byte Pack(float value)
+    {
+        return (byte)Math.Clamp(value * 255f + 0.5f, 0f, 255f);
+    }
 
     /// <summary>Checks cancellation once per 1024 filtering operations, including the initial operation.</summary>
     /// <param name="work">Cyclic operation counter in the inclusive range zero through 1023.</param>
@@ -180,7 +210,11 @@ public static class Rgba8Resizer
     /// <exception cref="OperationCanceledException">Filtering was canceled.</exception>
     private static void CheckCancellation(ref int work, CancellationToken token)
     {
-        if (work == 0) token.ThrowIfCancellationRequested();
+        if (work == 0)
+        {
+            token.ThrowIfCancellationRequested();
+        }
+
         work = (work + 1) & 1023;
     }
 

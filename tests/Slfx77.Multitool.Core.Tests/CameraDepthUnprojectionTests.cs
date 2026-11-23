@@ -50,6 +50,7 @@ public sealed class CameraDepthUnprojectionTests
         var lens = perspective ? CameraLens.Perspective(1.2f, 1, 50) : CameraLens.Orthographic(8, 1, 50);
         var camera = new CameraFrame(pose, lens, 1.7f);
         foreach (var depth in Depths)
+        {
             for (var row = 0; row < 3; row++)
             for (var column = 0; column < 3; column++)
             {
@@ -57,6 +58,7 @@ public sealed class CameraDepthUnprojectionTests
                 var recovered = camera.Unproject(position, depth);
                 AssertVector(new Vector3(2 * position.X - 1, 1 - 2 * position.Y, depth), Project(camera, recovered));
             }
+        }
     }
 
     /// <summary>The actual rounded perspective coefficients determine depth recovery instead of an assumed lens far plane.</summary>

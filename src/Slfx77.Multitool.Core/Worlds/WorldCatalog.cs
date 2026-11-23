@@ -17,8 +17,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 public sealed class WorldCatalog
 {
     private readonly IReadOnlyList<WorldEntry>[] _children;
-    private readonly FrozenDictionary<string, int> _entryIndices;
     private readonly int[] _entryGroups;
+    private readonly FrozenDictionary<string, int> _entryIndices;
     private readonly IReadOnlyList<WorldEntry>[] _groupEntries;
     private readonly FrozenDictionary<string, int> _groupIndices;
     private readonly int[] _groupParents;
@@ -48,8 +48,11 @@ public sealed class WorldCatalog
             "World catalog entry identities must be unique.");
         _groupParents = new int[Groups.Count];
         for (var index = 0; index < Groups.Count; index++)
+        {
             _groupParents[index] = Resolve(_groupIndices, Groups[index].ParentId, nameof(groups),
                 "A world catalog group names a parent group that is not in the catalog.");
+        }
+
         RequireAcyclic(_groupParents, nameof(groups));
         var entryParents = new int[Entries.Count];
         _entryGroups = new int[Entries.Count];
@@ -57,8 +60,11 @@ public sealed class WorldCatalog
         {
             var entry = Entries[index];
             if (entry.SourceGeneration != sourceGeneration)
+            {
                 throw new ArgumentException("A world catalog entry belongs to another source generation.",
                     nameof(entries));
+            }
+
             _entryGroups[index] = Resolve(_groupIndices, entry.GroupId, nameof(entries),
                 "A world catalog entry names a group that is not in the catalog.");
             entryParents[index] = Resolve(_entryIndices, entry.ParentId, nameof(entries),
@@ -68,8 +74,10 @@ public sealed class WorldCatalog
         for (var index = 0; index < Entries.Count; index++)
         {
             if (entryParents[index] >= 0 && _entryGroups[entryParents[index]] != _entryGroups[index])
+            {
                 throw new ArgumentException("A child world catalog entry must belong to its parent's group.",
                     nameof(entries));
+            }
         }
 
         RequireAcyclic(entryParents, nameof(entries));
@@ -150,7 +158,10 @@ public sealed class WorldCatalog
     {
         var path = new List<WorldCatalogGroup>();
         for (var group = _entryGroups[EntryIndex(entryId)]; group >= 0; group = _groupParents[group])
+        {
             path.Add(Groups[group]);
+        }
+
         path.Reverse();
         return path.AsReadOnly();
     }
@@ -189,7 +200,10 @@ public sealed class WorldCatalog
         var indices = new Dictionary<string, int>(items.Count, StringComparer.Ordinal);
         for (var index = 0; index < items.Count; index++)
         {
-            if (!indices.TryAdd(identity(items[index]), index)) throw new ArgumentException(message, parameter);
+            if (!indices.TryAdd(identity(items[index]), index))
+            {
+                throw new ArgumentException(message, parameter);
+            }
         }
 
         return indices.ToFrozenDictionary(StringComparer.Ordinal);
@@ -203,7 +217,11 @@ public sealed class WorldCatalog
     /// <returns>The ordinal, or minus one when the identity is null.</returns>
     private static int Resolve(FrozenDictionary<string, int> indices, string? id, string parameter, string message)
     {
-        if (id is null) return -1;
+        if (id is null)
+        {
+            return -1;
+        }
+
         return indices.TryGetValue(id, out var index) ? index : throw new ArgumentException(message, parameter);
     }
 
@@ -228,12 +246,18 @@ public sealed class WorldCatalog
             }
 
             if (current >= 0 && depths[current] < 0)
+            {
                 throw new ArgumentException("World catalog parents must not form a cycle.", parameter);
+            }
+
             var depth = current < 0 ? 0 : depths[current];
             for (var index = chain.Count - 1; index >= 0; index--)
             {
                 if (++depth > WorldLimits.MaximumDepth)
+                {
                     throw new ArgumentOutOfRangeException(parameter, "World catalog nesting exceeds the depth limit.");
+                }
+
                 depths[chain[index]] = depth;
             }
         }
@@ -253,14 +277,23 @@ public sealed class WorldCatalog
         for (var index = 0; index < items.Count; index++)
         {
             var slot = owner(index);
-            if (slot < 0) rootList.Add(items[index]);
-            else (lists[slot] ??= []).Add(items[index]);
+            if (slot < 0)
+            {
+                rootList.Add(items[index]);
+            }
+            else
+            {
+                (lists[slot] ??= []).Add(items[index]);
+            }
         }
 
         roots = rootList.AsReadOnly();
         var result = new IReadOnlyList<T>[owners];
         for (var index = 0; index < owners; index++)
+        {
             result[index] = lists[index] is { } list ? list.AsReadOnly() : Array.Empty<T>();
+        }
+
         return result;
     }
 }

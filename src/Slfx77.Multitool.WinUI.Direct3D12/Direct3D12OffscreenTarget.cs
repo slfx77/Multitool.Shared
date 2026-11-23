@@ -46,7 +46,10 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (!_ready || !device.IsInitialized || _buffer is null || _targets is null)
+        {
             throw new InvalidOperationException("The offscreen render target is not ready.");
+        }
+
         return (_buffer, _targets.GetCPUDescriptorHandleForHeapStart());
     }
 
@@ -82,28 +85,47 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
         device.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_initializationAttempted)
+        {
             throw new InvalidOperationException("Offscreen target initialization is one-shot.");
-        if (width is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
+        if (width is 0 or > 16384)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
+        if (height is 0 or > 16384)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumTargetBytes);
         var colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
         if (allowDisplayBlends && colorDomain != NativeSceneColorDomain.LinearLightSrgb)
         {
             throw new NotSupportedException("Paired display-blend views require a linear-light scene.");
         }
+
         device.PrepareResourceUpdates();
         _initializationAttempted = true;
-        var description = ResourceDescription.Texture2D(allowDisplayBlends ? Format.B8G8R8A8_Typeless : colorFormat, width, height,
+        var description = ResourceDescription.Texture2D(allowDisplayBlends ? Format.B8G8R8A8_Typeless : colorFormat,
+            width, height,
             1, 1, 1, 0, ResourceFlags.AllowRenderTarget);
         var allocation = device.Device.GetResourceAllocationInfo(0, description);
         var descriptorBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
         if (allocation.SizeInBytes == 0 || allocation.SizeInBytes == ulong.MaxValue ||
             allocation.Alignment == 0 || allocation.SizeInBytes % allocation.Alignment != 0 || descriptorBytes == 0)
+        {
             throw new InvalidOperationException("The adapter rejected the offscreen target allocation.");
+        }
+
         var total = checked(allocation.SizeInBytes + descriptorBytes);
         if (total > (ulong)maximumTargetBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumTargetBytes),
                 "The offscreen target exceeds its allocation budget.");
+        }
+
         _buffer = device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
             HeapFlags.None, description, RestingState);
         _cleanup.Add(_buffer, "offscreen color target");

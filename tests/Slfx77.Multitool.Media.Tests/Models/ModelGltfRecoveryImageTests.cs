@@ -48,7 +48,10 @@ public sealed class ModelGltfRecoveryImageTests
         Assert.DoesNotContain("privateBytes", row.Description, StringComparison.Ordinal);
         Assert.All(prepared.Fidelity, row => Assert.Equal(new SceneElementRef(SceneElementKind.Image, 7), row.Target));
         Assert.True(plan.RequiredWorkingBytes >= original.LongLength + source.Derivation.Payload!.ByteLength);
-        if (!dds) Assert.Equal(Png(), prepared.Image.CopyContent());
+        if (!dds)
+        {
+            Assert.Equal(Png(), prepared.Image.CopyContent());
+        }
     }
 
     /// <summary>The registered GLB writer publishes recovery PNG and the loss report while preserving source bytes.</summary>

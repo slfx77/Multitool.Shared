@@ -15,33 +15,46 @@ internal static class SceneGranny1SrtCertificateArithmetic
     /// <param name="first">The first operand and its carried runtime error.</param>
     /// <param name="second">The second operand and its carried runtime error.</param>
     /// <returns>The enclosed rounded sum.</returns>
-    internal static Node Add(Node first, Node second) => Round(first.Add(second));
+    internal static Node Add(Node first, Node second)
+    {
+        return Round(first.Add(second));
+    }
 
     /// <summary>Subtracts in binary64, rejecting nonfinite intermediate enclosures.</summary>
     /// <param name="first">The minuend and its carried runtime error.</param>
     /// <param name="second">The subtrahend and its carried runtime error.</param>
     /// <returns>The enclosed rounded difference.</returns>
-    internal static Node Subtract(Node first, Node second) => Round(first.Subtract(second));
+    internal static Node Subtract(Node first, Node second)
+    {
+        return Round(first.Subtract(second));
+    }
 
     /// <summary>Multiplies in binary64 without fusing the following sum or adding a Float32 store.</summary>
     /// <param name="first">The first operand and its carried runtime error.</param>
     /// <param name="second">The second operand and its carried runtime error.</param>
     /// <returns>The enclosed rounded product.</returns>
-    internal static Node Multiply(Node first, Node second) => Round(first.Multiply(second));
+    internal static Node Multiply(Node first, Node second)
+    {
+        return Round(first.Multiply(second));
+    }
 
     /// <summary>Divides by an exact retained binary64 constant, with no zero-divisor substitution.</summary>
     /// <param name="value">The numerator's reference and runtime envelope.</param>
     /// <param name="divisor">The actual finite nonzero source-knot difference.</param>
     /// <returns>The enclosing quotient and derivatives in the same source-time domain.</returns>
-    [SuppressMessage("Sonar", "S1244", Justification = "Only an exactly zero source divisor is forbidden; no epsilon policy is inferred.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification = "Only an exactly zero source divisor is forbidden; no epsilon policy is inferred.")]
     internal static Node Divide(Node value, double divisor)
     {
         if (!double.IsFinite(divisor) || divisor == 0)
+        {
             throw new NotSupportedException("A Granny SRT certificate requires a finite nonzero source divisor.");
+        }
+
         var positive = Bound.Exact(Math.Abs(divisor));
         var sign = Bound.Exact(divisor < 0 ? -1 : 1);
-        return Round(new Node((value.Value / positive) * sign, (value.First / positive) * sign,
-            (value.Second / positive) * sign, (Bound.Exact(value.Error) / positive).High));
+        return Round(new Node(value.Value / positive * sign, value.First / positive * sign,
+            value.Second / positive * sign, (Bound.Exact(value.Error) / positive).High));
     }
 
     /// <summary>Bounds one Float32 store, retaining a unique rounded image when the complete runtime input proves it.</summary>
@@ -71,8 +84,11 @@ internal static class SceneGranny1SrtCertificateArithmetic
             // identical in this component-error proof, which does not certify sign-bit preservation.
             var error = (Bound.Exact(low) - value.Value).Magnitude();
             if (double.IsFinite(error))
+            {
                 return new Node(result.Value, result.First, result.Second, Math.Min(result.Error, error));
+            }
         }
+
         return result;
     }
 

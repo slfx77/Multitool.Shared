@@ -23,10 +23,26 @@ public sealed class SceneStencilTest
         SceneStencilOperation depthFailOperation = SceneStencilOperation.Keep,
         SceneStencilOperation passOperation = SceneStencilOperation.Keep, bool enabled = true)
     {
-        if (!Enum.IsDefined(compare)) throw new ArgumentOutOfRangeException(nameof(compare));
-        if (!Enum.IsDefined(failOperation)) throw new ArgumentOutOfRangeException(nameof(failOperation));
-        if (!Enum.IsDefined(depthFailOperation)) throw new ArgumentOutOfRangeException(nameof(depthFailOperation));
-        if (!Enum.IsDefined(passOperation)) throw new ArgumentOutOfRangeException(nameof(passOperation));
+        if (!Enum.IsDefined(compare))
+        {
+            throw new ArgumentOutOfRangeException(nameof(compare));
+        }
+
+        if (!Enum.IsDefined(failOperation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(failOperation));
+        }
+
+        if (!Enum.IsDefined(depthFailOperation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(depthFailOperation));
+        }
+
+        if (!Enum.IsDefined(passOperation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(passOperation));
+        }
+
         Compare = compare;
         Reference = reference;
         ReadMask = readMask;

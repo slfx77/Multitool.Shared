@@ -24,7 +24,10 @@ public sealed class WorldScenePresentation
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(document);
         if (!entry.HasScene3D)
+        {
             throw new ArgumentException("The world catalog entry does not offer a 3D scene.", nameof(entry));
+        }
+
         Entry = entry;
         Document = document;
     }
@@ -46,8 +49,11 @@ public sealed class WorldScenePresentation
         init
         {
             if (value is not null && value.Domain.SourceGeneration != Entry.SourceGeneration)
+            {
                 throw new ArgumentException("The element bridge belongs to another source generation than its entry.",
                     nameof(Elements));
+            }
+
             _elements = value;
         }
     }

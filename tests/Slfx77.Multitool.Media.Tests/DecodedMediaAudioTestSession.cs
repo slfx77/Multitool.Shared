@@ -62,7 +62,11 @@ internal sealed class DecodedMediaAudioTestSession : IDecodedMediaSession
         _activeReads++;
         try
         {
-            if (ReadOverride is not null) return await ReadOverride(cancellationToken);
+            if (ReadOverride is not null)
+            {
+                return await ReadOverride(cancellationToken);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             return _packets.TryDequeue(out var next) ? next() : null;
         }

@@ -55,20 +55,27 @@ public sealed class MaterializedMarkerTargets : IWorldElementTargets
         ArgumentNullException.ThrowIfNull(domain);
         _cells = cells is null ? [] : [.. cells];
         if (domain.TargetCount < (long)elementIds.Length + _cells.Length)
+        {
             throw new ArgumentOutOfRangeException(nameof(domain), "The inspection domain has too few targets.");
+        }
+
         var elements = new Dictionary<ulong, int>(elementIds.Length);
         for (var occurrence = 0; occurrence < elementIds.Length; occurrence++)
         {
             if (!elements.TryAdd(elementIds[occurrence], occurrence))
+            {
                 throw new ArgumentException("Element identities must be unique within one domain.",
                     elementsParameter);
+            }
         }
 
         var cellOccurrences = new Dictionary<MapGridCell, int>(_cells.Length);
         for (var index = 0; index < _cells.Length; index++)
         {
             if (!cellOccurrences.TryAdd(_cells[index], elementIds.Length + index))
+            {
                 throw new ArgumentException("Map grid cells must not repeat.", nameof(cells));
+            }
         }
 
         Domain = domain;
@@ -77,14 +84,44 @@ public sealed class MaterializedMarkerTargets : IWorldElementTargets
         _cellOccurrences = cellOccurrences.ToFrozenDictionary();
     }
 
-    /// <summary>Gets the exact domain of the occurrences.</summary>
-    public InspectionDomain Domain { get; }
-
     /// <summary>Gets the number of element occurrences, which come first.</summary>
     public int MarkerCount => _elementIds.Length;
 
     /// <summary>Gets the number of cell occurrences, which follow the elements.</summary>
     public int CellCount => _cells.Length;
+
+    /// <summary>Gets the exact domain of the occurrences.</summary>
+    public InspectionDomain Domain { get; }
+
+    /// <inheritdoc />
+    /// <summary>Looks up a materialized element identity and creates its target in this bridge's exact domain.</summary>
+    /// <param name="elementId">The full element identity to look up.</param>
+    /// <param name="target">The matching domain occurrence, or null when the identity was not materialized.</param>
+    /// <returns>True when the element belongs to this bridge; cell occurrences are resolved separately.</returns>
+    public bool TryGetTarget(ulong elementId, [NotNullWhen(true)] out InspectionTarget? target)
+    {
+        target = _elementOccurrences.TryGetValue(elementId, out var occurrence)
+            ? new InspectionTarget(Domain, occurrence)
+            : null;
+        return target is not null;
+    }
+
+    /// <inheritdoc />
+    /// <summary>Resolves an element occurrence only when its target belongs to this exact domain.</summary>
+    /// <param name="target">The target to resolve, or null.</param>
+    /// <param name="elementId">The full element identity on success; zero on failure.</param>
+    /// <returns>False for a null target, another domain, a cell occurrence or an occurrence beyond the materialized elements.</returns>
+    public bool TryGetElementId(InspectionTarget? target, out ulong elementId)
+    {
+        elementId = 0;
+        if (target is null || !ReferenceEquals(target.Domain, Domain) || target.OccurrenceIndex >= _elementIds.Length)
+        {
+            return false;
+        }
+
+        elementId = _elementIds[target.OccurrenceIndex];
+        return true;
+    }
 
     /// <summary>Counts the occurrences a bridge over these layers and cells needs; size the domain with it.</summary>
     /// <param name="layers">The document's layers.</param>
@@ -120,33 +157,6 @@ public sealed class MaterializedMarkerTargets : IWorldElementTargets
         return new MaterializedMarkerTargets(domain, [.. elementIds], null, nameof(elementIds));
     }
 
-    /// <inheritdoc />
-    /// <summary>Looks up a materialized element identity and creates its target in this bridge's exact domain.</summary>
-    /// <param name="elementId">The full element identity to look up.</param>
-    /// <param name="target">The matching domain occurrence, or null when the identity was not materialized.</param>
-    /// <returns>True when the element belongs to this bridge; cell occurrences are resolved separately.</returns>
-    public bool TryGetTarget(ulong elementId, [NotNullWhen(true)] out InspectionTarget? target)
-    {
-        target = _elementOccurrences.TryGetValue(elementId, out var occurrence)
-            ? new InspectionTarget(Domain, occurrence)
-            : null;
-        return target is not null;
-    }
-
-    /// <inheritdoc />
-    /// <summary>Resolves an element occurrence only when its target belongs to this exact domain.</summary>
-    /// <param name="target">The target to resolve, or null.</param>
-    /// <param name="elementId">The full element identity on success; zero on failure.</param>
-    /// <returns>False for a null target, another domain, a cell occurrence or an occurrence beyond the materialized elements.</returns>
-    public bool TryGetElementId(InspectionTarget? target, out ulong elementId)
-    {
-        elementId = 0;
-        if (target is null || !ReferenceEquals(target.Domain, Domain) || target.OccurrenceIndex >= _elementIds.Length)
-            return false;
-        elementId = _elementIds[target.OccurrenceIndex];
-        return true;
-    }
-
     /// <summary>Finds the occurrence of a cell supplied at construction.</summary>
     /// <param name="cell">The cell.</param>
     /// <param name="target">The occurrence when the cell was supplied; otherwise null.</param>
@@ -166,9 +176,17 @@ public sealed class MaterializedMarkerTargets : IWorldElementTargets
     public bool TryGetCell(InspectionTarget? target, out MapGridCell cell)
     {
         cell = default;
-        if (target is null || !ReferenceEquals(target.Domain, Domain)) return false;
+        if (target is null || !ReferenceEquals(target.Domain, Domain))
+        {
+            return false;
+        }
+
         var index = target.OccurrenceIndex - _elementIds.Length;
-        if (index < 0 || index >= _cells.Length) return false;
+        if (index < 0 || index >= _cells.Length)
+        {
+            return false;
+        }
+
         cell = _cells[index];
         return true;
     }
@@ -180,7 +198,11 @@ public sealed class MaterializedMarkerTargets : IWorldElementTargets
     {
         var ids = new ulong[Count(layers)];
         var occurrence = 0;
-        foreach (var marker in layers.SelectMany(static layer => layer.Markers)) ids[occurrence++] = marker.Id;
+        foreach (var marker in layers.SelectMany(static layer => layer.Markers))
+        {
+            ids[occurrence++] = marker.Id;
+        }
+
         return ids;
     }
 }

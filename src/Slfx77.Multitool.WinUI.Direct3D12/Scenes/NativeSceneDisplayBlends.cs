@@ -7,16 +7,16 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Opts exact stock materials into blending display-encoded RGB within a linear-light scene.</summary>
 /// <remarks>
-/// The existing sampled material, vertex and texture alpha supplies the blend factor. This changes only the
-/// framebuffer RGB domain, not texture sampling, lighting, coverage, ordering or alpha arithmetic. It does not
-/// reproduce a game's integer framebuffer rounding. The declaration is bound to one immutable document and scene.
-/// Opaque backing and opaque capture output are required; application draw routes cannot cover these materials.
+///     The existing sampled material, vertex and texture alpha supplies the blend factor. This changes only the
+///     framebuffer RGB domain, not texture sampling, lighting, coverage, ordering or alpha arithmetic. It does not
+///     reproduce a game's integer framebuffer rounding. The declaration is bound to one immutable document and scene.
+///     Opaque backing and opaque capture output are required; application draw routes cannot cover these materials.
 /// </remarks>
 public sealed class NativeSceneDisplayBlends
 {
     private readonly ModelDocument _document;
-    private readonly int _sceneIndex;
     private readonly int[] _materials;
+    private readonly int _sceneIndex;
 
     /// <summary>Copies a nonempty set of material ordinals for one exact scene.</summary>
     /// <param name="document">The immutable document whose material ordinals are supplied.</param>
@@ -47,16 +47,20 @@ public sealed class NativeSceneDisplayBlends
                 throw new NotSupportedException(
                     "Display-encoded blending requires stock Blend materials without transmission or view-depth offsets.");
             }
+
             _materials[index] = materialIndex;
         }
+
         Array.Sort(_materials);
         for (var index = 1; index < _materials.Length; index++)
         {
             if (_materials[index] == _materials[index - 1])
             {
-                throw new ArgumentException("Display-blend material ordinals must be distinct.", nameof(materialIndices));
+                throw new ArgumentException("Display-blend material ordinals must be distinct.",
+                    nameof(materialIndices));
             }
         }
+
         _document = document;
         _sceneIndex = sceneIndex;
         MaterialIndices = Array.AsReadOnly(_materials);
@@ -71,6 +75,7 @@ public sealed class NativeSceneDisplayBlends
                 writer.Write(material);
             }
         }
+
         Digest = Convert.ToHexString(SHA256.HashData(bytes.GetBuffer().AsSpan(0, checked((int)bytes.Length))));
     }
 
@@ -103,8 +108,10 @@ public sealed class NativeSceneDisplayBlends
         ValidateBinding(pose.Document, pose.SceneIndex);
         if (domain != NativeSceneColorDomain.LinearLightSrgb || schedule is not null)
         {
-            throw new NotSupportedException("Stock display blending requires a linear-light scene without an application draw schedule.");
+            throw new NotSupportedException(
+                "Stock display blending requires a linear-light scene without an application draw schedule.");
         }
+
         var seen = new HashSet<int>();
         foreach (var instance in pose.Instances)
         {
@@ -115,6 +122,7 @@ public sealed class NativeSceneDisplayBlends
                 seen.Add(material!.Value);
             }
         }
+
         if (seen.Count != _materials.Length)
         {
             throw new ArgumentException("Every display-blend material must occur in the selected scene.");
@@ -133,6 +141,7 @@ public sealed class NativeSceneDisplayBlends
             {
                 throw new ArgumentException("An application route names an invalid primitive.", nameof(routes));
             }
+
             if (Contains(_document.Meshes[route.MeshIndex].Primitives[route.PrimitiveIndex].MaterialIndex))
             {
                 throw new NotSupportedException("An application route cannot cover a stock display-blend material.");
@@ -145,7 +154,8 @@ public sealed class NativeSceneDisplayBlends
     {
         if (backgroundAlpha != 1 || hasScreenBackground)
         {
-            throw new NotSupportedException("Stock display blending requires an opaque clear without a screen background.");
+            throw new NotSupportedException(
+                "Stock display blending requires an opaque clear without a screen background.");
         }
     }
 
@@ -157,11 +167,14 @@ public sealed class NativeSceneDisplayBlends
         {
             return;
         }
+
         if (request.ColorDomain != NativeSceneColorDomain.LinearLightSrgb || !request.IgnoreOutputAlpha ||
             request.DrawScheduleDigest is not null)
         {
-            throw new NotSupportedException("Stock display-blend captures require linear-light scene rendering, opaque output and stock scheduling.");
+            throw new NotSupportedException(
+                "Stock display-blend captures require linear-light scene rendering, opaque output and stock scheduling.");
         }
+
         ValidateBackground(request.BackgroundAlpha, request.Appearance.ScreenBackground is not null);
     }
 

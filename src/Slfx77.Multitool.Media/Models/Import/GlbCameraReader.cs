@@ -25,7 +25,10 @@ internal static class GlbCameraReader
             var perspective = camera.TryGetProperty("perspective", out var perspectiveJson);
             var orthographic = camera.TryGetProperty("orthographic", out var orthographicJson);
             if (perspective == orthographic || type != (perspective ? "perspective" : "orthographic"))
+            {
                 throw new InvalidDataException("A camera requires exactly its declared projection type.");
+            }
+
             var index = result.Count;
             var name = GlbJson.Name(camera, "");
             var extras = GlbJson.Metadata(camera, index, context);
@@ -58,7 +61,10 @@ internal static class GlbCameraReader
     {
         if (!owner.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Number ||
             !value.TryGetDouble(out var number) || !double.IsFinite(number))
+        {
             throw new InvalidDataException($"Camera {name} must be a finite number.");
+        }
+
         return number;
     }
 

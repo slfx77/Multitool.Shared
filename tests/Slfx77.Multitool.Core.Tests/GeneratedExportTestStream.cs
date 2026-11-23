@@ -59,9 +59,17 @@ internal sealed class GeneratedExportTestStream(long length, int? invalidReadCou
     {
         ObjectDisposedException.ThrowIf(Disposals != 0, this);
         MaximumRequested = Math.Max(MaximumRequested, buffer.Length);
-        if (invalidReadCount is { } invalid) return invalid;
+        if (invalidReadCount is { } invalid)
+        {
+            return invalid;
+        }
+
         var count = (int)Math.Min(buffer.Length, length - _position);
-        for (var index = 0; index < count; index++) buffer[index] = unchecked((byte)((_position + index) * 31 + 17));
+        for (var index = 0; index < count; index++)
+        {
+            buffer[index] = unchecked((byte)((_position + index) * 31 + 17));
+        }
+
         _position += count;
         return count;
     }
@@ -70,7 +78,11 @@ internal sealed class GeneratedExportTestStream(long length, int? invalidReadCou
     /// <param name="disposing">Whether managed disposal was requested.</param>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) Disposals++;
+        if (disposing)
+        {
+            Disposals++;
+        }
+
         base.Dispose(disposing);
     }
 

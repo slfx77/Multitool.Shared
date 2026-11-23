@@ -89,7 +89,10 @@ public sealed class SceneSourceAdmissionTests
             : [];
         if (feature is not ("render-state" or "layer-set" or "collision-node" or "joint-local" or "authored-weights" or
             "material-source" or "source-lighting"))
+        {
             throw new ArgumentOutOfRangeException(nameof(feature));
+        }
+
         return new ModelDocument("fixture", "source admission",
             [new SceneDefinition("scene", skinned ? [0, 1] : [0])],
             skinned ? [node, new SceneNode("joint", Matrix4x4.Identity)] : [node],

@@ -69,7 +69,10 @@ public sealed class SceneSourceRouteNormalTests
 
         Assert.Equal(new SceneNormalDiagnostic(SceneNormalStatus.Defined, 3, 0, 0, 0, -1), normals.GetDiagnostic(0));
         foreach (var normal in normals.GetWorldNormals(0).ToArray())
+        {
             Near(new Vector3(.6f, .8f, 0), normal);
+        }
+
         Assert.Equal(SceneNormalStatus.Unlit, normals.GetStatus(1));
         Assert.All(normals.GetWorldNormals(1).ToArray(), normal => Assert.Equal(Vector3.Zero, normal));
         Assert.Equal(pose.Version, normals.PoseVersion);
@@ -210,8 +213,11 @@ public sealed class SceneSourceRouteNormalTests
             new(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
         ];
         SceneMorphTarget[] targets = mode == "zero"
-            ? [new SceneMorphTarget("cancel direction", new Vector3[3],
-                [-Vector3.UnitX, -Vector3.UnitX, -Vector3.UnitX])]
+            ?
+            [
+                new SceneMorphTarget("cancel direction", new Vector3[3],
+                    [-Vector3.UnitX, -Vector3.UnitX, -Vector3.UnitX])
+            ]
             : [];
         var source = new ScenePrimitive("selected", vertices, [0, 1, 2], 0, morphTargets: targets,
             normalMode: mode == "flat" ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
@@ -224,9 +230,12 @@ public sealed class SceneSourceRouteNormalTests
 
     /// <summary>Returns an ordinary camera presentation with no pose or normal transformation.</summary>
     /// <returns>A finite orthographic camera looking along negative Z.</returns>
-    private static CameraFrame Camera() => new(
-        new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
-        CameraLens.Orthographic(4, .1f, 20), 1);
+    private static CameraFrame Camera()
+    {
+        return new CameraFrame(
+            new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Orthographic(4, .1f, 20), 1);
+    }
 
     /// <summary>Compares a computed direction with independently calculated component values.</summary>
     /// <param name="expected">The literal analytic direction.</param>

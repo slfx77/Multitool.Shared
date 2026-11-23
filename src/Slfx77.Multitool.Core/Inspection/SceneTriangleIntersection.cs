@@ -41,9 +41,17 @@ internal static class SceneTriangleIntersection
         var py = dz * e2x - dx * e2z;
         var pz = dx * e2y - dy * e2x;
         var determinant = e1x * px + e1y * py + e1z * pz;
-        if (!double.IsFinite(determinant)) throw new ArithmeticException("Triangle determinant is not finite.");
+        if (!double.IsFinite(determinant))
+        {
+            throw new ArithmeticException("Triangle determinant is not finite.");
+        }
+
         if (determinant == 0 || (faces == InspectionTriangleFaces.Front && determinant < 0) ||
-            (faces == InspectionTriangleFaces.Back && determinant > 0)) return false;
+            (faces == InspectionTriangleFaces.Back && determinant > 0))
+        {
+            return false;
+        }
+
         var sx = (double)ray.Origin.X - a.X;
         var sy = (double)ray.Origin.Y - a.Y;
         var sz = (double)ray.Origin.Z - a.Z;
@@ -54,7 +62,10 @@ internal static class SceneTriangleIntersection
         var v = dx * qx + dy * qy + dz * qz;
         var t = e2x * qx + e2y * qy + e2z * qz;
         if (!double.IsFinite(u) || !double.IsFinite(v) || !double.IsFinite(t))
+        {
             throw new ArithmeticException("Triangle numerators are not finite.");
+        }
+
         if (determinant < 0)
         {
             determinant = -determinant;
@@ -63,10 +74,22 @@ internal static class SceneTriangleIntersection
             t = -t;
         }
 
-        if (u < 0 || v < 0 || u + v > determinant) return false;
+        if (u < 0 || v < 0 || u + v > determinant)
+        {
+            return false;
+        }
+
         var hit = t / determinant;
-        if (!double.IsFinite(hit)) throw new ArithmeticException("Triangle distance is not finite.");
-        if (hit < ray.MinimumDistance || hit > ray.MaximumDistance) return false;
+        if (!double.IsFinite(hit))
+        {
+            throw new ArithmeticException("Triangle distance is not finite.");
+        }
+
+        if (hit < ray.MinimumDistance || hit > ray.MaximumDistance)
+        {
+            return false;
+        }
+
         u /= determinant;
         v /= determinant;
         var point = new Vector3((float)(a.X + u * e1x + v * e2x),
@@ -83,6 +106,8 @@ internal static class SceneTriangleIntersection
     private static void RequireFinite(Vector3 value)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+        {
             throw new ArithmeticException("Inspection positions must be finite.");
+        }
     }
 }

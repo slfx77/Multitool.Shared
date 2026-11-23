@@ -27,15 +27,27 @@ internal static class FfmpegDecodedTrackCommand
         ArgumentOutOfRangeException.ThrowIfNegative(track.StreamIndex);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPacketBytes);
         if (!Path.IsPathFullyQualified(inputPath))
+        {
             throw new ArgumentException("Decoded media requires an absolute local input path.", nameof(inputPath));
+        }
+
         if (track.CodecType is not ("video" or "audio"))
+        {
             throw new NotSupportedException("Only an explicitly selected audio or video stream can be decoded.");
+        }
+
         if (track.CodecType == "video" && track.Width is { } width && track.Height is { } height &&
             (width <= 0 || height <= 0 || (long)width * height > maximumPacketBytes / 4))
+        {
             throw new InvalidDataException("FFmpeg video dimensions exceed the decoded packet budget.");
+        }
+
         if (track.CodecType == "audio" && (track.SampleRate is not > 0 || track.Channels is not > 0))
+        {
             throw new NotSupportedException(
                 "FFmpeg PCM decoding requires a known positive source sample rate and channel count.");
+        }
+
         var info = new ProcessStartInfo(ffmpegPath)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
@@ -44,7 +56,11 @@ internal static class FfmpegDecodedTrackCommand
                  {
                      "-hide_banner", "-loglevel", "error", "-nostdin", "-copyts", "-threads", "1",
                      "-filter_threads", "1", "-filter_complex_threads", "1"
-                 }) info.ArgumentList.Add(argument);
+                 })
+        {
+            info.ArgumentList.Add(argument);
+        }
+
         info.ArgumentList.Add("-i");
         info.ArgumentList.Add(inputPath);
         info.ArgumentList.Add("-map");
@@ -55,7 +71,10 @@ internal static class FfmpegDecodedTrackCommand
                      {
                          "-fps_mode", "passthrough", "-enc_time_base", "demux", "-c:v", "rawvideo",
                          "-threads:v", "1", "-pix_fmt", "rgba"
-                     }) info.ArgumentList.Add(argument);
+                     })
+            {
+                info.ArgumentList.Add(argument);
+            }
         }
         else
         {
@@ -65,7 +84,9 @@ internal static class FfmpegDecodedTrackCommand
                          track.SampleRate!.Value.ToString(CultureInfo.InvariantCulture), "-ac",
                          track.Channels!.Value.ToString(CultureInfo.InvariantCulture)
                      })
+            {
                 info.ArgumentList.Add(argument);
+            }
         }
 
         info.ArgumentList.Add("-avoid_negative_ts");
@@ -85,10 +106,18 @@ internal static class FfmpegDecodedTrackCommand
     {
         ArgumentNullException.ThrowIfNull(diagnostic);
         ArgumentNullException.ThrowIfNull(track);
-        if (track.StreamIndex < 0 || track.CodecType is not ("audio" or "video")) return false;
+        if (track.StreamIndex < 0 || track.CodecType is not ("audio" or "video"))
+        {
+            return false;
+        }
+
         var codec = track.CodecName;
         var unknown = string.IsNullOrEmpty(codec) || codec is "none" or "unknown";
-        if (!unknown && !codec!.All(value => char.IsAsciiLetterOrDigit(value) || value == '_')) return false;
+        if (!unknown && !codec!.All(value => char.IsAsciiLetterOrDigit(value) || value == '_'))
+        {
+            return false;
+        }
+
         const string modernPrefix = "Decoding requested, but no decoder found for: ";
         const string legacyPrefix = "Decoder (codec ";
         var legacySuffix = ") not found for input stream #0:" +
@@ -99,19 +128,28 @@ internal static class FfmpegDecodedTrackCommand
             if (line.StartsWith(modernPrefix, StringComparison.Ordinal))
             {
                 var reportedCodec = line[modernPrefix.Length..];
-                if (!MatchesCodec(reportedCodec, codec, unknown)) continue;
+                if (!MatchesCodec(reportedCodec, codec, unknown))
+                {
+                    continue;
+                }
+
                 var selectedComponent = (track.CodecType == "video" ? "vist" : "aist") + "#0:" +
                                         track.StreamIndex.ToString(CultureInfo.InvariantCulture) + "/" + reportedCodec;
                 if (component == selectedComponent || (!unknown &&
                                                        !component.StartsWith("vist#", StringComparison.Ordinal) &&
                                                        !component.StartsWith("aist#", StringComparison.Ordinal)))
+                {
                     return true;
+                }
             }
             else if (line.StartsWith(legacyPrefix, StringComparison.Ordinal) &&
                      line.EndsWith(legacySuffix, StringComparison.Ordinal))
             {
                 var reportedCodec = line[legacyPrefix.Length..^legacySuffix.Length];
-                if (MatchesCodec(reportedCodec, codec, unknown)) return true;
+                if (MatchesCodec(reportedCodec, codec, unknown))
+                {
+                    return true;
+                }
             }
         }
 
@@ -132,7 +170,11 @@ internal static class FfmpegDecodedTrackCommand
         ArgumentNullException.ThrowIfNull(diagnostic);
         ArgumentNullException.ThrowIfNull(track);
         capability = null;
-        if (track.CodecType is not ("audio" or "video")) return false;
+        if (track.CodecType is not ("audio" or "video"))
+        {
+            return false;
+        }
+
         var optionParsingFailed = diagnostic.Split('\n').Any(source =>
             DiagnosticLine(source, out _) == "Error splitting the argument list: Option not found");
         foreach (var source in diagnostic.Split('\n'))
@@ -140,16 +182,28 @@ internal static class FfmpegDecodedTrackCommand
             var line = DiagnosticLine(source, out _);
             if (TryQuotedValue(line, "Unknown encoder '", "'", out var encoder) &&
                 encoder == (track.CodecType == "video" ? "rawvideo" : "pcm_f32le"))
+            {
                 capability = "encoder:" + encoder;
+            }
             else if (TryQuotedValue(line, "Requested output format '", "' is not known.", out var muxer) &&
                      (muxer is "tee" or "framehash" || muxer == (track.CodecType == "video" ? "rawvideo" : "f32le")))
+            {
                 capability = "muxer:" + muxer;
+            }
             else if (optionParsingFailed && TryQuotedValue(line, "Unrecognized option '", "'.", out var option) &&
                      IsRequiredOption(option, track.CodecType))
+            {
                 capability = "option:" + option;
+            }
             else if (track.CodecType == "video" && line == "Invalid time base: demux")
+            {
                 capability = "option:enc_time_base=demux";
-            if (capability != null) return true;
+            }
+
+            if (capability != null)
+            {
+                return true;
+            }
         }
 
         return false;
@@ -177,7 +231,11 @@ internal static class FfmpegDecodedTrackCommand
         {
             component = line[1..end];
             var address = component.IndexOf(" @ ", StringComparison.Ordinal);
-            if (address >= 0) component = component[..address];
+            if (address >= 0)
+            {
+                component = component[..address];
+            }
+
             line = line[(end + 1)..].TrimStart();
         }
 
@@ -194,7 +252,11 @@ internal static class FfmpegDecodedTrackCommand
     {
         value = string.Empty;
         if (line.Length <= prefix.Length + suffix.Length || !line.StartsWith(prefix, StringComparison.Ordinal) ||
-            !line.EndsWith(suffix, StringComparison.Ordinal)) return false;
+            !line.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
         value = line[prefix.Length..^suffix.Length];
         return true;
     }

@@ -40,7 +40,11 @@ public sealed class ModelGltfGranny2RefinementPreflightTests
         var probes = new List<float>();
         var charged = 0;
         Assert.False(ModelGltfGranny2RefinementDiscovery.Preflight(BitConverter.Int32BitsToSingle(stopBits), null,
-            seconds => { probes.Add(seconds); return false; }, count => charged += count,
+            seconds =>
+            {
+                probes.Add(seconds);
+                return false;
+            }, count => charged += count,
             TestContext.Current.CancellationToken));
         Assert.Equal(0, BitConverter.SingleToInt32Bits(Assert.Single(probes)));
         Assert.Equal(1, charged);
@@ -53,7 +57,11 @@ public sealed class ModelGltfGranny2RefinementPreflightTests
         var probes = new List<float>();
         var charged = 0;
         Assert.False(ModelGltfGranny2RefinementDiscovery.Preflight(1, PriorRequests,
-            seconds => { probes.Add(seconds); return false; }, count => charged += count,
+            seconds =>
+            {
+                probes.Add(seconds);
+                return false;
+            }, count => charged += count,
             TestContext.Current.CancellationToken));
         Assert.Equal(UniqueRequests, probes);
         Assert.Equal(UniqueRequests.Length, charged);
@@ -85,7 +93,11 @@ public sealed class ModelGltfGranny2RefinementPreflightTests
         var probes = new List<float>();
         var charged = 0;
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() => ModelGltfGranny2RefinementDiscovery.Preflight(
-            1, initial ? null : RepresentedPoint, seconds => { probes.Add(seconds); throw failure; },
+            1, initial ? null : RepresentedPoint, seconds =>
+            {
+                probes.Add(seconds);
+                throw failure;
+            },
             count => charged += count, TestContext.Current.CancellationToken)));
         Assert.Equal(initial ? 0 : .25f, Assert.Single(probes));
         Assert.Equal(1, charged);
@@ -139,7 +151,12 @@ public sealed class ModelGltfGranny2RefinementPreflightTests
         var visits = 0;
         var charged = 0;
         var error = Assert.Throws<OperationCanceledException>(() => ModelGltfGranny2RefinementDiscovery.Preflight(1,
-            null, _ => { visits++; duringProof.Cancel(); return false; }, count => charged += count, duringProof.Token));
+            null, _ =>
+            {
+                visits++;
+                duringProof.Cancel();
+                return false;
+            }, count => charged += count, duringProof.Token));
         Assert.Equal(duringProof.Token, error.CancellationToken);
         Assert.Equal(1, visits);
         Assert.Equal(1, charged);

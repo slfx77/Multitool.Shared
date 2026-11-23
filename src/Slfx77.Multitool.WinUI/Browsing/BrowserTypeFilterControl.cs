@@ -54,12 +54,24 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     public void Dispose()
     {
         VerifyThread();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
-        if (_selection is not null) _selection.Changed -= OnSelectionChanged;
+        if (_selection is not null)
+        {
+            _selection.Changed -= OnSelectionChanged;
+        }
+
         _all.Checked -= OnAllChanged;
         _all.Unchecked -= OnAllChanged;
-        foreach (var row in _rows.Values) RetireRow(row);
+        foreach (var row in _rows.Values)
+        {
+            RetireRow(row);
+        }
+
         _rows.Clear();
         Unbind(_title, TextBlock.TextProperty);
         Unbind(_all, ContentControl.ContentProperty);
@@ -90,7 +102,11 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
         {
             if (ReferenceEquals(_selection, selection) && ReferenceEquals(_localization, localization)
                                                        && string.Equals(_automationId, automationId,
-                                                           StringComparison.Ordinal)) return;
+                                                           StringComparison.Ordinal))
+            {
+                return;
+            }
+
             throw new InvalidOperationException("The asset-type filter already has different bindings.");
         }
 
@@ -113,7 +129,10 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     /// <param name="args">The committed-state notification.</param>
     private void OnSelectionChanged(object? sender, EventArgs args)
     {
-        if (!_disposed) Refresh();
+        if (!_disposed)
+        {
+            Refresh();
+        }
     }
 
     /// <summary>Reuses surviving rows and display bindings, retaining native focus during counts or checkbox changes.</summary>
@@ -147,10 +166,17 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
 
                 if (row.Tag is not BrowserTypeFilterOption prior || prior.LabelKey != option.LabelKey ||
                     prior.Count != option.Count)
+                {
                     BindOption(row, option);
+                }
+
                 row.Tag = option;
                 row.IsChecked = selection.IsSelected(option.Id);
-                if (index < _options.Children.Count && ReferenceEquals(_options.Children[index], row)) continue;
+                if (index < _options.Children.Count && ReferenceEquals(_options.Children[index], row))
+                {
+                    continue;
+                }
+
                 _options.Children.Remove(row);
                 _options.Children.Insert(index, row);
             }
@@ -172,7 +198,11 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     {
         if (_disposed || _updating || _selection is null || _selection.IsUpdating
             || sender is not CheckBox row || row.Tag is not BrowserTypeFilterOption option
-            || !_rows.TryGetValue(option.Id, out var current) || !ReferenceEquals(current, row)) return;
+            || !_rows.TryGetValue(option.Id, out var current) || !ReferenceEquals(current, row))
+        {
+            return;
+        }
+
         _selection.SetSelected(option.Id, row.IsChecked == true);
     }
 
@@ -181,7 +211,11 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     /// <param name="args">Its checked-state event.</param>
     private void OnAllChanged(object sender, RoutedEventArgs args)
     {
-        if (_disposed || _updating || _selection is null || _selection.IsUpdating) return;
+        if (_disposed || _updating || _selection is null || _selection.IsUpdating)
+        {
+            return;
+        }
+
         _selection.SelectAll(_all.IsChecked == true);
     }
 
@@ -196,7 +230,10 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
             var shared = SharedStrings.Create(catalog.Culture);
             var label = shared.GetString(option.LabelKey);
             if (string.Equals(label, option.LabelKey, StringComparison.Ordinal))
+            {
                 label = catalog.GetString(option.LabelKey);
+            }
+
             return SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized)
                 .Format("Browser.AssetTypes.Count", label, option.Count);
         };
@@ -240,6 +277,8 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     private void VerifyThread()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Asset-type filters require their owning UI thread.");
+        }
     }
 }

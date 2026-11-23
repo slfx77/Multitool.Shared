@@ -17,14 +17,31 @@ public sealed class SceneWalkBody
     public SceneWalkBody(float eyeHeight, float maximumStepHeight, float radius, float headClearance,
         float contactOffset)
     {
-        if (!float.IsFinite(eyeHeight) || eyeHeight <= 0) throw new ArgumentOutOfRangeException(nameof(eyeHeight));
+        if (!float.IsFinite(eyeHeight) || eyeHeight <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(eyeHeight));
+        }
+
         if (!float.IsFinite(maximumStepHeight) || maximumStepHeight < 0 || maximumStepHeight >= eyeHeight)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumStepHeight));
-        if (!float.IsFinite(radius) || radius <= 0) throw new ArgumentOutOfRangeException(nameof(radius));
+        }
+
+        if (!float.IsFinite(radius) || radius <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(radius));
+        }
+
         if (!float.IsFinite(headClearance) || headClearance < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(headClearance));
+        }
+
         if (!float.IsFinite(contactOffset) || contactOffset < 0 || contactOffset > radius)
+        {
             throw new ArgumentOutOfRangeException(nameof(contactOffset));
+        }
+
         EyeHeight = eyeHeight;
         MaximumStepHeight = maximumStepHeight;
         Radius = radius;

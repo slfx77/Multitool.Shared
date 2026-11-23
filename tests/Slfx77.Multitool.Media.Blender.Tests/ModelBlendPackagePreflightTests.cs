@@ -18,9 +18,14 @@ public sealed class ModelBlendPackagePreflightTests
         using var tree = new BlendTestTree();
         Directory.CreateDirectory(tree.Root);
         if (corruptSettings)
+        {
             await File.WriteAllTextAsync(tree.StoragePath, "{broken settings", TestContext.Current.CancellationToken);
+        }
         else
+        {
             tree.Settings.SetPath("blender", Path.Combine(tree.Root, "missing", "blender.exe"));
+        }
+
         var savedBytes = await File.ReadAllBytesAsync(tree.StoragePath, TestContext.Current.CancellationToken);
         var writer = new ModelBlendWriter(tree.Settings);
         var options = BlendTestWriter.Options();

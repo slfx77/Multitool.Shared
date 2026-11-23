@@ -29,7 +29,10 @@ internal sealed class NativeMediaBufferBudget
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bytes);
         if (bytes > _maximumBytes)
+        {
             throw new InvalidDataException("The decoded media sample exceeds the native playback buffer budget.");
+        }
+
         while (true)
         {
             Task changed;

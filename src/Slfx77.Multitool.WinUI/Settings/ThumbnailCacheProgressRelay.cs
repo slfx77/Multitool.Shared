@@ -29,9 +29,20 @@ internal sealed class ThumbnailCacheProgressRelay : IProgress<ThumbnailCacheProg
     /// <param name="value">The worker's progress.</param>
     public void Report(ThumbnailCacheProgress value)
     {
-        lock (_gate) _latest = value;
-        if (Interlocked.Exchange(ref _queued, 1) != 0) return;
-        if (!_dispatcher.TryEnqueue(Show)) Volatile.Write(ref _queued, 0);
+        lock (_gate)
+        {
+            _latest = value;
+        }
+
+        if (Interlocked.Exchange(ref _queued, 1) != 0)
+        {
+            return;
+        }
+
+        if (!_dispatcher.TryEnqueue(Show))
+        {
+            Volatile.Write(ref _queued, 0);
+        }
     }
 
     /// <summary>Shows the newest value on the UI thread.</summary>
@@ -39,7 +50,11 @@ internal sealed class ThumbnailCacheProgressRelay : IProgress<ThumbnailCacheProg
     {
         Volatile.Write(ref _queued, 0);
         ThumbnailCacheProgress value;
-        lock (_gate) value = _latest;
+        lock (_gate)
+        {
+            value = _latest;
+        }
+
         _show(value);
     }
 }

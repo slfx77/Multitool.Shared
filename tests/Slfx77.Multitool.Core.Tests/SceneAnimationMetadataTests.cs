@@ -65,6 +65,8 @@ public sealed class SceneAnimationMetadataTests
             BitConverter.SingleToInt32Bits(new SceneAnimationEvent(-0.0f, "event").TimeSeconds));
         Assert.Throws<ArgumentNullException>(() => new SceneAnimationEvent(0, null!));
         foreach (var invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationEvent(invalid, "event"));
+        }
     }
 }

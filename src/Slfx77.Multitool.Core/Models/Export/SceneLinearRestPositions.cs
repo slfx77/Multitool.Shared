@@ -81,11 +81,19 @@ internal static class SceneLinearRestPositions
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(writtenLocals);
         cancellationToken.ThrowIfCancellationRequested();
-        if (document.Nodes.Count > MaximumNodes) return (0, null, 0, BoundsLimitation);
+        if (document.Nodes.Count > MaximumNodes)
+        {
+            return (0, null, 0, BoundsLimitation);
+        }
+
         var parents = Parents(document, cancellationToken);
         var order = Order(document, parents, cancellationToken);
         var reachable = Reachable(document, order, cancellationToken);
-        if (Limitation(document, reachable, cancellationToken) is { } limitation) return (0, null, 0, limitation);
+        if (Limitation(document, reachable, cancellationToken) is { } limitation)
+        {
+            return (0, null, 0, limitation);
+        }
+
         var exact = Worlds(document, order, parents, null, cancellationToken);
         var written = Worlds(document, order, parents, writtenLocals, cancellationToken);
         return Compare(document, reachable, exact, written, cancellationToken);
@@ -105,7 +113,11 @@ internal static class SceneLinearRestPositions
             cancellationToken.ThrowIfCancellationRequested();
             foreach (var child in document.Nodes[index].Children)
             {
-                if ((uint)child >= (uint)count || parents[child] >= 0) throw new InvalidDataException(ForestMessage);
+                if ((uint)child >= (uint)count || parents[child] >= 0)
+                {
+                    throw new InvalidDataException(ForestMessage);
+                }
+
                 parents[child] = index;
             }
         }
@@ -123,15 +135,27 @@ internal static class SceneLinearRestPositions
         var order = new int[parents.Length];
         var tail = 0;
         for (var index = 0; index < parents.Length; index++)
+        {
             if (parents[index] < 0)
+            {
                 order[tail++] = index;
+            }
+        }
+
         for (var head = 0; head < tail; head++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            foreach (var child in document.Nodes[order[head]].Children) order[tail++] = child;
+            foreach (var child in document.Nodes[order[head]].Children)
+            {
+                order[tail++] = child;
+            }
         }
 
-        if (tail != parents.Length) throw new InvalidDataException(ForestMessage);
+        if (tail != parents.Length)
+        {
+            throw new InvalidDataException(ForestMessage);
+        }
+
         return order;
     }
 
@@ -148,7 +172,11 @@ internal static class SceneLinearRestPositions
             foreach (var root in scene.RootNodeIndices)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if ((uint)root >= (uint)reachable.Length) throw new InvalidDataException(ForestMessage);
+                if ((uint)root >= (uint)reachable.Length)
+                {
+                    throw new InvalidDataException(ForestMessage);
+                }
+
                 reachable[root] = true;
             }
         }
@@ -156,8 +184,15 @@ internal static class SceneLinearRestPositions
         foreach (var index in order)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!reachable[index]) continue;
-            foreach (var child in document.Nodes[index].Children) reachable[child] = true;
+            if (!reachable[index])
+            {
+                continue;
+            }
+
+            foreach (var child in document.Nodes[index].Children)
+            {
+                reachable[child] = true;
+            }
         }
 
         return reachable;
@@ -179,27 +214,57 @@ internal static class SceneLinearRestPositions
         for (var index = 0; index < reachable.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!reachable[index]) continue;
+            if (!reachable[index])
+            {
+                continue;
+            }
+
             var node = document.Nodes[index];
             granny2 |= node.Granny2Transform is not null;
             rigid |= node.RigidSkinBinding is not null;
             composition |= node.WorldComposition != SceneWorldComposition.Standard;
-            if (node.MeshIndex is not { } meshIndex) continue;
+            if (node.MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             var mesh = Mesh(document, meshIndex);
             foreach (var primitive in mesh.Primitives)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                foreach (var target in primitive.MorphTargets) absolute |= target.AbsolutePositions is not null;
-                if (primitive.Indices.Count == 0) continue;
+                foreach (var target in primitive.MorphTargets)
+                {
+                    absolute |= target.AbsolutePositions is not null;
+                }
+
+                if (primitive.Indices.Count == 0)
+                {
+                    continue;
+                }
+
                 var influences = node.SkinIndex is null ? 0 : primitive.SkinInfluences?.InfluencesPerVertex ?? 0;
                 if (!Count(ref vertices, ref work, primitive.Vertices.Count, primitive.MorphTargets.Count, influences))
+                {
                     return BoundsLimitation;
+                }
             }
         }
 
-        if (granny2) return Granny2Limitation;
-        if (rigid) return RigidLimitation;
-        if (composition) return CompositionLimitation;
+        if (granny2)
+        {
+            return Granny2Limitation;
+        }
+
+        if (rigid)
+        {
+            return RigidLimitation;
+        }
+
+        if (composition)
+        {
+            return CompositionLimitation;
+        }
+
         return absolute ? AbsoluteMorphLimitation : null;
     }
 
@@ -212,11 +277,23 @@ internal static class SceneLinearRestPositions
     /// <returns>False when a bound is exceeded.</returns>
     private static bool Count(ref long vertices, ref long work, int count, int targets, int influences)
     {
-        if (count > MaximumVertices - vertices) return false;
+        if (count > MaximumVertices - vertices)
+        {
+            return false;
+        }
+
         vertices += count;
-        if (count == 0) return true;
+        if (count == 0)
+        {
+            return true;
+        }
+
         var perVertex = 1L + targets + Math.Max(influences, 0);
-        if (perVertex > (MaximumDeformationWork - work) / count) return false;
+        if (perVertex > (MaximumDeformationWork - work) / count)
+        {
+            return false;
+        }
+
         work += count * perVertex;
         return true;
     }
@@ -283,36 +360,65 @@ internal static class SceneLinearRestPositions
         for (var index = 0; index < reachable.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!reachable[index]) continue;
+            if (!reachable[index])
+            {
+                continue;
+            }
+
             if (!Accumulate(Transform((0, 0, 0), exact, index), Transform((0, 0, 0), written, index), index,
                     ref maximum, ref worst, box))
+            {
                 return (0, null, 0, NonFiniteLimitation);
+            }
+
             var node = document.Nodes[index];
-            if (node.MeshIndex is not { } meshIndex) continue;
+            if (node.MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             var mesh = Mesh(document, meshIndex);
             var weights = SceneMorphDefaults.Get(document, index);
             var skin = node.SkinIndex is { } skinIndex ? Skin(document, skinIndex) : null;
             foreach (var primitive in mesh.Primitives)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (primitive.Indices.Count == 0) continue;
+                if (primitive.Indices.Count == 0)
+                {
+                    continue;
+                }
+
                 RequireDomains(primitive, weights, skin, reachable.Length);
                 for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
                 {
-                    if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    if ((vertex & 1023) == 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                    }
+
                     var position = Morphed(primitive, weights, vertex);
                     var pair = skin is null
                         ? (Transform(position, exact, index), Transform(position, written, index))
                         : Skinned(position, primitive.SkinInfluences!, skin, vertex, exact, written);
                     if (!Accumulate(pair.Item1, pair.Item2, index, ref maximum, ref worst, box))
+                    {
                         return (0, null, 0, NonFiniteLimitation);
+                    }
                 }
             }
         }
 
-        if (worst is null) return (0, null, 0, null);
+        if (worst is null)
+        {
+            return (0, null, 0, null);
+        }
+
         var extent = Length(box[3] - box[0], box[4] - box[1], box[5] - box[2]);
-        if (!double.IsFinite(extent)) return (0, null, 0, NonFiniteLimitation);
+        if (!double.IsFinite(extent))
+        {
+            return (0, null, 0, NonFiniteLimitation);
+        }
+
         return (maximum, worst, extent, null);
     }
 
@@ -329,9 +435,16 @@ internal static class SceneLinearRestPositions
     {
         if (!double.IsFinite(exact.X) || !double.IsFinite(exact.Y) || !double.IsFinite(exact.Z) ||
             !double.IsFinite(written.X) || !double.IsFinite(written.Y) || !double.IsFinite(written.Z))
+        {
             return false;
+        }
+
         var distance = Length(written.X - exact.X, written.Y - exact.Y, written.Z - exact.Z);
-        if (!double.IsFinite(distance)) return false;
+        if (!double.IsFinite(distance))
+        {
+            return false;
+        }
+
         if (worst is null || distance > maximum)
         {
             maximum = distance;
@@ -400,7 +513,11 @@ internal static class SceneLinearRestPositions
     {
         var value = primitive.Vertices[vertex].Position;
         (double X, double Y, double Z) result = (value.X, value.Y, value.Z);
-        if (weights is null) return result;
+        if (weights is null)
+        {
+            return result;
+        }
+
         for (var index = 0; index < weights.Count; index++)
         {
             var delta = primitive.MorphTargets[index].PositionDeltas[vertex];
@@ -424,23 +541,47 @@ internal static class SceneLinearRestPositions
     {
         var count = primitive.Vertices.Count;
         if (weights is not null && weights.Count != primitive.MorphTargets.Count)
+        {
             throw new InvalidDataException(DomainMessage);
+        }
+
         foreach (var target in primitive.MorphTargets)
+        {
             if (target.PositionDeltas.Count != count)
+            {
                 throw new InvalidDataException(DomainMessage);
-        if (skin is null) return;
+            }
+        }
+
+        if (skin is null)
+        {
+            return;
+        }
+
         if (primitive.SkinInfluences is not { } influences || influences.InfluencesPerVertex <= 0 ||
             (long)influences.InfluencesPerVertex * count != influences.JointIndices.Count ||
             influences.Weights.Count != influences.JointIndices.Count ||
             (skin.BindMode == SceneSkinBindMode.InverseBind &&
              skin.InverseBindMatrices.Count != skin.JointNodeIndices.Count))
+        {
             throw new InvalidDataException(DomainMessage);
+        }
+
         foreach (var palette in influences.JointIndices)
+        {
             if ((uint)palette >= (uint)skin.JointNodeIndices.Count)
+            {
                 throw new InvalidDataException(DomainMessage);
+            }
+        }
+
         foreach (var joint in skin.JointNodeIndices)
+        {
             if ((uint)joint >= (uint)nodeCount)
+            {
                 throw new InvalidDataException(DomainMessage);
+            }
+        }
     }
 
     /// <summary>Returns a node's mesh after checking its index.</summary>
@@ -450,7 +591,11 @@ internal static class SceneLinearRestPositions
     /// <exception cref="InvalidDataException">The index lies outside the document.</exception>
     private static SceneMesh Mesh(ModelDocument document, int index)
     {
-        if ((uint)index >= (uint)document.Meshes.Count) throw new InvalidDataException(DomainMessage);
+        if ((uint)index >= (uint)document.Meshes.Count)
+        {
+            throw new InvalidDataException(DomainMessage);
+        }
+
         return document.Meshes[index];
     }
 
@@ -461,7 +606,11 @@ internal static class SceneLinearRestPositions
     /// <exception cref="InvalidDataException">The index lies outside the document.</exception>
     private static SceneSkin Skin(ModelDocument document, int index)
     {
-        if ((uint)index >= (uint)document.Skins.Count) throw new InvalidDataException(DomainMessage);
+        if ((uint)index >= (uint)document.Skins.Count)
+        {
+            throw new InvalidDataException(DomainMessage);
+        }
+
         return document.Skins[index];
     }
 
@@ -490,7 +639,11 @@ internal static class SceneLinearRestPositions
     private static double Length(double x, double y, double z)
     {
         var magnitude = Math.Max(Math.Abs(x), Math.Max(Math.Abs(y), Math.Abs(z)));
-        if (!(magnitude > 0) || !double.IsFinite(magnitude)) return magnitude;
+        if (!(magnitude > 0) || !double.IsFinite(magnitude))
+        {
+            return magnitude;
+        }
+
         x /= magnitude;
         y /= magnitude;
         z /= magnitude;

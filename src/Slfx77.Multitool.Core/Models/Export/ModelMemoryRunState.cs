@@ -36,18 +36,31 @@ internal sealed class ModelMemoryRunState
     {
         if (LastCapacity is { } previousCapacity &&
             !StringComparer.Ordinal.Equals(previousCapacity.PolicyId, sample.Capacity.PolicyId))
-            throw new IOException("The model memory observer returned a different system-capacity policy during one run.");
+        {
+            throw new IOException(
+                "The model memory observer returned a different system-capacity policy during one run.");
+        }
+
         LastCapacity = sample.Capacity;
         MinimumAvailable = MinimumAvailable is { } previous
             ? Math.Min(previous, sample.AvailablePhysicalBytes)
             : sample.AvailablePhysicalBytes;
         if (sample.Capacity.AvailableCommitBytes is { } commitBytes)
+        {
             MinimumAvailableCommit = MinimumAvailableCommit is { } previousCommit
-                ? Math.Min(previousCommit, commitBytes) : commitBytes;
+                ? Math.Min(previousCommit, commitBytes)
+                : commitBytes;
+        }
+
         if (sample.ProcessPrivateBytes is { } privateBytes)
+        {
             PeakPrivate = Math.Max(PeakPrivate ?? 0, privateBytes);
+        }
+
         if (sample.ProcessWorkingSetBytes is { } residentBytes)
+        {
             PeakWorkingSet = Math.Max(PeakWorkingSet ?? 0, residentBytes);
+        }
     }
 
     /// <summary>Freezes the observed bounds after the monitor has retired.</summary>

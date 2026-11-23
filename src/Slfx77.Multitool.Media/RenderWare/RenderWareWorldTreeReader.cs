@@ -18,9 +18,11 @@ public static class RenderWareWorldTreeReader
     /// <returns>Counts of delivered atomic payloads, unknown children and incomplete branches.</returns>
     /// <exception cref="ArgumentNullException">The visitor is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
-    /// <remarks>Plane STRUCT bytes are opaque and may be empty. Unknown child IDs consume a slot; later siblings
-    /// are ignored. A malformed subtree ends only that branch. Visitor exceptions propagate. Time is linear in
-    /// visited chunks plus callback costs; auxiliary storage is proportional to nesting depth.</remarks>
+    /// <remarks>
+    ///     Plane STRUCT bytes are opaque and may be empty. Unknown child IDs consume a slot; later siblings
+    ///     are ignored. A malformed subtree ends only that branch. Visitor exceptions propagate. Time is linear in
+    ///     visited chunks plus callback costs; auxiliary storage is proportional to nesting depth.
+    /// </remarks>
     public static RenderWareWorldTreeReadResult VisitAtomicSections(ReadOnlySpan<byte> data, int offset,
         int endOffset, Action<int, int> visitSection, CancellationToken cancellationToken = default)
     {
@@ -40,7 +42,8 @@ public static class RenderWareWorldTreeReader
         {
             cancellationToken.ThrowIfCancellationRequested();
             var cursor = branch.Offset;
-            if (!RenderWareChunkReader.TryReadChunk(data, ref cursor, branch.EndOffset, out var header, out var payload))
+            if (!RenderWareChunkReader.TryReadChunk(data, ref cursor, branch.EndOffset, out var header,
+                    out var payload))
             {
                 incompleteCount++;
                 continue;

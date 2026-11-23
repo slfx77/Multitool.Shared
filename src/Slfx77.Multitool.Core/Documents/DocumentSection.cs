@@ -22,14 +22,22 @@ public sealed class DocumentSection
         foreach (var property in properties)
         {
             if (propertyRows == StructuredDocument.MaximumRows - 1)
+            {
                 throw new ArgumentOutOfRangeException(nameof(properties),
                     "The section exceeds the document row limit.");
+            }
+
             if (property is null)
+            {
                 throw new ArgumentException("Document sections cannot contain null properties.", nameof(properties));
+            }
+
             if (property.RowCount > StructuredDocument.MaximumRows - 1 - propertyRows)
             {
-                throw new ArgumentOutOfRangeException(nameof(properties), "The section exceeds the document row limit.");
+                throw new ArgumentOutOfRangeException(nameof(properties),
+                    "The section exceeds the document row limit.");
             }
+
             copy.Add(property);
             propertyRows += property.RowCount;
         }
@@ -40,9 +48,15 @@ public sealed class DocumentSection
             foreach (var line in lines)
             {
                 if (propertyRows + lineCopy.Count == StructuredDocument.MaximumRows - 1)
+                {
                     throw new ArgumentOutOfRangeException(nameof(lines), "The section exceeds the document row limit.");
+                }
+
                 if (line is null)
+                {
                     throw new ArgumentException("Document sections cannot contain null lines.", nameof(lines));
+                }
+
                 lineCopy.Add(line);
             }
         }

@@ -22,7 +22,10 @@ public sealed class ExternalToolSettingsTests : IDisposable
         Assert.StartsWith("multitool-external-tools-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
     /// <summary>Every default instance uses the same platform configuration directory without an application key.</summary>
@@ -92,7 +95,10 @@ public sealed class ExternalToolSettingsTests : IDisposable
             TestContext.Current.CancellationToken)));
         var reader = new ExternalToolSettings(StoragePath);
         for (var index = 0; index < 12; index++)
+        {
             Assert.Equal(Path.Combine(_directory, "tool" + index), reader.GetPath("tool" + index));
+        }
+
         Assert.Empty(Directory.EnumerateFiles(_directory, "*.tmp"));
     }
 
@@ -159,7 +165,11 @@ public sealed class ExternalToolSettingsTests : IDisposable
     [Fact]
     public void WindowsCurrentDriveRelativeSelectionIsRejected()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
         var settings = new ExternalToolSettings(StoragePath);
         Assert.Throws<ArgumentException>(() => settings.SetPath("blender", "\\tools\\blender.exe"));
         Assert.False(Directory.Exists(_directory));

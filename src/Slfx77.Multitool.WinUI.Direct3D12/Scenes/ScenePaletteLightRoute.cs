@@ -34,15 +34,16 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         NativeSceneDepthPolicy.TargetFormat(NativeSceneDepthFormat.D32Float),
         NativeSceneDepthPolicy.TargetFormat(NativeSceneDepthFormat.D24UnormS8)
     ];
-    private readonly ScenePaletteLightRoutePlan _plan;
+
     private readonly ScenePaletteLightGpuData? _data;
     private readonly ScenePaletteLightEvaluator? _evaluator;
+    private readonly ScenePaletteLightRoutePlan _plan;
     private readonly int[] _signatures;
-    private ShaderPipelineResources? _pipelines;
     private ID3D12Resource? _arena;
     private ID3D12Resource? _capture;
-    private uint _sampleCount;
     private bool _initialized;
+    private ShaderPipelineResources? _pipelines;
+    private uint _sampleCount;
 
     /// <summary>Retains a planned route without native allocation.</summary>
     /// <param name="plan">The plan.</param>
@@ -72,7 +73,10 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     /// <summary>Initializes the owned palette arena, capture buffer and signature-specific native pipelines once.</summary>
     /// <param name="context">Borrowed device access valid only for the host preparation callback.</param>
     /// <param name="sampleCount">Nonzero color/depth sample count selected by the scene host.</param>
-    /// <exception cref="InvalidOperationException">Initialization was already attempted, device access is invalid, or the arena exceeds its budget.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Initialization was already attempted, device access is invalid, or the
+    ///     arena exceeds its budget.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is zero.</exception>
     /// <remarks>
     ///     An empty plan needs no native resources. For a nonempty plan, native children are retained on this owner as
@@ -83,11 +87,19 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     /// <inheritdoc />
     public void Initialize(in Direct3D12PreparationContext context, uint sampleCount)
     {
-        if (_initialized) throw new InvalidOperationException("The palette light route initializes once.");
+        if (_initialized)
+        {
+            throw new InvalidOperationException("The palette light route initializes once.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfZero(sampleCount);
         _initialized = true;
         _sampleCount = sampleCount;
-        if (_data is null || _plan.IsEmpty) return;
+        if (_data is null || _plan.IsEmpty)
+        {
+            return;
+        }
+
         var device = context.Device;
         var description = ResourceDescription.Buffer((ulong)Math.Max(_data.Bytes.Length, 16));
         ScenePaletteLightGpuData.CheckBudget((long)device.GetResourceAllocationInfo(0, description).SizeInBytes);
@@ -113,7 +125,8 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
             ScenePaletteLightPipelines.PixelProfile);
         _pipelines = new ShaderPipelineResources(device,
             _signatures.Length * ScenePaletteLightPipelines.VariantsPerSignature * DepthFormats.Length);
-        _pipelines.Initialize(new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()));
+        _pipelines.Initialize(
+            new VersionedRootSignatureDescription(ScenePaletteLightPipelines.CreateRootDescription()));
         for (var index = 0; index < _signatures.Length; index++)
         {
             var vertex = ScenePaletteLightPipelines.Compile(source, ScenePaletteLightPipelines.VertexEntry,
@@ -136,7 +149,10 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     /// <summary>Records one admitted palette-lit color primitive into the borrowed command list without submitting it.</summary>
     /// <param name="context">Current source instance, sampled pose, pass and invocation-scoped native bindings.</param>
     /// <exception cref="ArgumentException">The pass is inspection or the document or sample count does not match this route.</exception>
-    /// <exception cref="NotSupportedException">A split alpha pass, nondefault color domain or unsupported depth format is requested.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A split alpha pass, nondefault color domain or unsupported depth format is
+    ///     requested.
+    /// </exception>
     /// <exception cref="InvalidOperationException">The route is not ready or native callback access is invalid.</exception>
     /// <remarks>
     ///     The host retains resources through GPU retirement. This callback neither waits for GPU completion nor owns
@@ -146,18 +162,30 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     public void RecordColor(in NativeSceneDrawContext context)
     {
         if (context.Pass is NativeSceneDrawPass.OpaqueOnly or NativeSceneDrawPass.SoftOnly)
+        {
             throw new NotSupportedException(
                 $"The palette light route draws Opaque and Mask materials only; it received the {context.Pass} pass.");
+        }
+
         if (context.Pass == NativeSceneDrawPass.Inspection)
+        {
             throw new ArgumentException("Use the inspection entry for the inspection pass.", nameof(context));
+        }
+
         if (context.ColorDomain != NativeSceneColorDomain.LinearLightSrgb)
+        {
             throw new NotSupportedException("The palette light route draws in the default color domain only.");
+        }
+
         Record(in context, false);
     }
 
     /// <summary>Records the admitted primitive's source identity using its posed geometry and inspection coverage.</summary>
     /// <param name="context">Borrowed inspection pass with the original instance, face restriction and geometry bindings.</param>
-    /// <exception cref="ArgumentException">The pass is not inspection, the document differs, or inspection is not single-sampled.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The pass is not inspection, the document differs, or inspection is not
+    ///     single-sampled.
+    /// </exception>
     /// <exception cref="NotSupportedException">The requested depth format has no prepared pipeline.</exception>
     /// <exception cref="InvalidOperationException">The route is not ready or native callback access is invalid.</exception>
     /// <remarks>
@@ -168,7 +196,10 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     public void RecordInspection(in NativeSceneDrawContext context)
     {
         if (context.Pass != NativeSceneDrawPass.Inspection)
+        {
             throw new ArgumentException("The inspection entry needs the inspection pass.", nameof(context));
+        }
+
         Record(in context, true);
     }
 
@@ -196,14 +227,27 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     {
         if (!_initialized || _pipelines is null || _data is null || _evaluator is null || _arena is null ||
             _capture is null)
+        {
             throw new InvalidOperationException("The palette light route is not initialized.");
+        }
+
         if (!ReferenceEquals(context.Pose.Document, Document))
+        {
             throw new ArgumentException("The callback does not describe this route's document.", nameof(context));
+        }
+
         if (context.SampleCount != (inspection ? 1u : _sampleCount))
+        {
             throw new ArgumentException("The host sample count does not match the route's pipelines.",
                 nameof(context));
+        }
+
         var depth = Array.IndexOf(DepthFormats, context.DepthFormat);
-        if (depth < 0) throw new NotSupportedException($"The palette light route has no {context.DepthFormat} pipelines.");
+        if (depth < 0)
+        {
+            throw new NotSupportedException($"The palette light route has no {context.DepthFormat} pipelines.");
+        }
+
         var instance = context.Instance;
         var primitive = context.Primitive;
         var materialIndex = primitive.MaterialIndex!.Value;
@@ -224,10 +268,15 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         {
             placement = environment.FindPlacement(identity.Instance, identity.Ordinal);
             if (_data.PlacementLights.TryGetValue((identity.Instance, identity.Ordinal), out var lights))
+            {
                 placementLights = lights;
+            }
+
             if (_data.PlacementFaceTables.TryGetValue(
                     (identity.Instance, identity.Ordinal, instance.MeshIndex, instance.PrimitiveIndex), out var faces))
+            {
                 placementFaces = faces;
+            }
         }
 
         var instanceRow = 0;
@@ -270,8 +319,11 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         commands.SetGraphicsRootSignature(_pipelines.RootSignature);
         commands.SetPipelineState(_pipelines.GetPipeline(Slot(signature, depth, variant)));
         for (var index = 0; index < words.Length; index++)
+        {
             commands.SetGraphicsRoot32BitConstant(ScenePaletteLightPipelines.ConstantsRootParameter, words[index],
                 (uint)index);
+        }
+
         commands.SetGraphicsRootShaderResourceView(ScenePaletteLightPipelines.ArenaRootParameter,
             _arena.GPUVirtualAddress);
         commands.SetGraphicsRootUnorderedAccessView(ScenePaletteLightPipelines.CaptureRootParameter,

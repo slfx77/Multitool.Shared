@@ -8,7 +8,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Checks optional rest and complete-window destination refinement against independently evaluated authoritative raw source points.</summary>
+/// <summary>
+///     Checks optional rest and complete-window destination refinement against independently evaluated authoritative
+///     raw source points.
+/// </summary>
 public sealed class ModelGltfGranny2RestPositionTests
 {
     private static readonly int[] Slots = [0, 0, 0, 0];
@@ -16,8 +19,10 @@ public sealed class ModelGltfGranny2RestPositionTests
     private static readonly byte[] Bytes = [255, 0, 0, 0];
     private static readonly float[] Weights = [1, 0, 0, 0];
     private static readonly byte[] SplitBytes = [128, 127, 0, 0];
+
     private static readonly float[] SplitWeights = SplitBytes.Select(static value =>
         (float)(value * (double)BitConverter.Int32BitsToSingle(0x3b808081))).ToArray();
+
     private static readonly double[] SplitWrittenWeights = SplitWeights.Select(static value => (double)value).ToArray();
     private static readonly float[] PointTime = [0];
     private static readonly float[] ZeroTranslation = [0, 0, 0];
@@ -26,7 +31,10 @@ public sealed class ModelGltfGranny2RestPositionTests
     private static readonly int[] PairNodes = [0, 1];
     private static readonly int[] FinalJoint = [7];
 
-    /// <summary>The tighter primary single-unit proof remains selected while an independently shifted raw palette stays authoritative.</summary>
+    /// <summary>
+    ///     The tighter primary single-unit proof remains selected while an independently shifted raw palette stays
+    ///     authoritative.
+    /// </summary>
     /// <param name="sourceShift">An exact raw palette translation absent from the ordinary bind/world product.</param>
     [Theory]
     [InlineData(0f)]
@@ -36,7 +44,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         var token = TestContext.Current.CancellationToken;
         var charged = 0;
         var (owner, point, stored, destination) = Fixture(sourceShift, count => charged += count, token);
-        var original = SceneSkinPositionCertificate.EncloseGranny2Stored(owner.Palette, Slots, Bytes, Weights, point, token);
+        var original =
+            SceneSkinPositionCertificate.EncloseGranny2Stored(owner.Palette, Slots, Bytes, Weights, point, token);
         Assert.True(original.MaximumEuclideanDisplacement > .0005,
             $"Original bound {original.MaximumEuclideanDisplacement:R} must exceed 0.0005 to exercise refinement.");
         Assert.Equal(original.MaximumEuclideanDisplacement,
@@ -51,17 +60,22 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Equal(.5f + sourceShift, sourcePoint.X);
         var actual = Vector3.Transform(point, destination);
         Assert.InRange(Vector3.Distance(sourcePoint, actual), 0, bound);
-        Assert.InRange((double)sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
+        Assert.InRange(sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
     }
 
-    /// <summary>Two active byte slots retain a strict optional gain even when the corresponding unit-weight primary is already tighter.</summary>
+    /// <summary>
+    ///     Two active byte slots retain a strict optional gain even when the corresponding unit-weight primary is already
+    ///     tighter.
+    /// </summary>
     [Fact]
     public void TwoActiveSlotsStrictlyImproveTheStoredSourceComparison()
     {
         var token = TestContext.Current.CancellationToken;
         var charged = 0;
         var (owner, point, stored, destination) = Fixture(0, count => charged += count, token);
-        var original = SceneSkinPositionCertificate.EncloseGranny2Stored(owner.Palette, Slots, SplitBytes, SplitWeights, point, token);
+        var original =
+            SceneSkinPositionCertificate.EncloseGranny2Stored(owner.Palette, Slots, SplitBytes, SplitWeights, point,
+                token);
 
         var bound = owner.Enclose(Slots, SplitBytes, SplitWeights, point, .0005, token);
 
@@ -70,12 +84,19 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Equal(29, charged);
         var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, SplitBytes, stored, token);
         var actual = Vector3.Zero;
-        foreach (var weight in SplitWeights) actual += Vector3.Transform(point, destination) * weight;
+        foreach (var weight in SplitWeights)
+        {
+            actual += Vector3.Transform(point, destination) * weight;
+        }
+
         Assert.InRange(Vector3.Distance(sourcePoint, actual), 0, bound);
-        Assert.InRange((double)sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
+        Assert.InRange(sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
     }
 
-    /// <summary>A synchronized singleton tightens a matching bind while a shifted native bind retains its authoritative primary bound.</summary>
+    /// <summary>
+    ///     A synchronized singleton tightens a matching bind while a shifted native bind retains its authoritative
+    ///     primary bound.
+    /// </summary>
     /// <param name="sourceShift">Original native palette translation absent from the destination witness reference.</param>
     [Theory]
     [InlineData(0f)]
@@ -86,7 +107,9 @@ public sealed class ModelGltfGranny2RestPositionTests
         var charged = 0;
         var (owner, range, stored, destination) = SingletonFixture(sourceShift, count => charged += count, token);
         var point = new Vector3(262144.5f, 0, 0);
-        var original = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point, token);
+        var original =
+            SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point,
+                token);
         Assert.True(original.MaximumEuclideanDisplacement > .0005,
             $"Original singleton bound {original.MaximumEuclideanDisplacement:R} must exceed 0.0005 to exercise refinement.");
         Assert.Equal(original.MaximumEuclideanDisplacement,
@@ -97,19 +120,24 @@ public sealed class ModelGltfGranny2RestPositionTests
 
         Assert.Equal(54, charged);
         if (sourceShift.Equals(0f))
+        {
             Assert.True(bound >= 0 && bound < original.MaximumEuclideanDisplacement,
                 $"Refined singleton bound {bound:R} must be nonnegative and below original bound {original.MaximumEuclideanDisplacement:R}.");
+        }
         else
         {
             Assert.Equal(original.MaximumEuclideanDisplacement, bound);
             Assert.True(bound >= sourceShift);
         }
+
         Assert.True(owner.Matches(owner.Palette, range, 0));
         var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes, stored, token);
         Assert.Equal(.5f + sourceShift, sourcePoint.X);
-        Assert.InRange((double)sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
+        Assert.InRange(sourcePoint.X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
         Assert.InRange(Vector3.Distance(sourcePoint, Vector3.Transform(point, destination)), 0, bound);
-        var repeated = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point, token);
+        var repeated =
+            SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point,
+                token);
         Assert.Equal(original.ReferencePosition, repeated.ReferencePosition);
     }
 
@@ -122,7 +150,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         var (owner, range, _, _) = SingletonFixture(0, count => charged += count, token);
         var point = new Vector3(262144.5f, 0, 0);
         Assert.Throws<ArgumentException>(() => owner.Enclose(InvalidZeroSlot, Bytes, Weights, point, 0, token));
-        Assert.Throws<OperationCanceledException>(() => owner.Enclose(Slots, Bytes, Weights, point, 0, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            owner.Enclose(Slots, Bytes, Weights, point, 0, new CancellationToken(true)));
         Assert.Equal(0, charged);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(range.Document, token);
         var samePoint = SceneSourcePoseBounds.Enclose(evaluator, 0, .5f, .5f, cancellationToken: token);
@@ -139,7 +168,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.False(rangeOwner.Matches(rangeOwner.Palette, samePoint, 0));
         Assert.False(rangeOwner.Matches(rangeOwner.Palette, broad, 1));
         Assert.Throws<ArgumentException>(() => rangeOwner.Enclose(InvalidZeroSlot, Bytes, Weights, point, 0, token));
-        Assert.Throws<OperationCanceledException>(() => rangeOwner.Enclose(Slots, Bytes, Weights, point, 0, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            rangeOwner.Enclose(Slots, Bytes, Weights, point, 0, new CancellationToken(true)));
         Assert.Equal(0, charged);
 
         var identity = Matrix4x4.Identity;
@@ -151,8 +181,10 @@ public sealed class ModelGltfGranny2RestPositionTests
             cancellationToken: token);
         var output = Output();
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(sourceRange.WorldMatrices,
-            [new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(identity)]),
-             new SceneHierarchyDestinationNode(0, [SceneAffineMatrixEnvelope.FromMatrix(scale)])], output, token);
+        [
+            new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(identity)]),
+            new SceneHierarchyDestinationNode(0, [SceneAffineMatrixEnvelope.FromMatrix(scale)])
+        ], output, token);
         var overflow = new ModelGltfGranny2RestPosition(hierarchy, [identity, identity], sourceRange, 0, output,
             count => charged += count, token);
         Assert.Throws<ArithmeticException>(() => overflow.Enclose(InvalidZeroSlot, Bytes, Weights,
@@ -169,7 +201,9 @@ public sealed class ModelGltfGranny2RestPositionTests
         var charged = 0;
         var (owner, destination) = RangeOwner(range, count => charged += count, token);
         var point = new Vector3(262144.5f, 0, 0);
-        var original = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point, token);
+        var original =
+            SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point,
+                token);
         var bound = owner.Enclose(Slots, Bytes, Weights, point, 0, token);
         Assert.InRange(bound, 0, original.MaximumEuclideanDisplacement);
         Assert.True(charged > 0);
@@ -185,9 +219,14 @@ public sealed class ModelGltfGranny2RestPositionTests
             samples[sample] = SceneGranny2SkinMath.TransformPosition(point, Slots, Bytes,
                 pose.GetSkinMatrices(0).ToArray(), token);
             Assert.InRange(Vector3.Distance(samples[sample], Vector3.Transform(point, destination)), 0, bound);
-            Assert.InRange((double)samples[sample].X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
-            if (sample == 1) continue;
-            var endpoint = SceneSourcePoseBounds.Enclose(evaluator, 0, times[sample], times[sample], cancellationToken: token);
+            Assert.InRange(samples[sample].X, original.ReferencePosition[0].Low, original.ReferencePosition[0].High);
+            if (sample == 1)
+            {
+                continue;
+            }
+
+            var endpoint =
+                SceneSourcePoseBounds.Enclose(evaluator, 0, times[sample], times[sample], cancellationToken: token);
             var (endpointOwner, _) = RangeOwner(endpoint, _ => { }, token);
             endpointMaximum = Math.Max(endpointMaximum, endpointOwner.Enclose(Slots, Bytes, Weights, point, 0, token));
         }
@@ -197,7 +236,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.True(Vector3.Distance(samples[1], Vector3.Transform(point, destination)) > endpointMaximum);
         Assert.True(bound > endpointMaximum);
         Assert.Equal(original.ReferencePosition,
-            SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point, token).ReferencePosition);
+            SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, point, token)
+                .ReferencePosition);
     }
 
     /// <summary>The mandatory original proof rejects invalid zero slots and native overflow before optional work can run.</summary>
@@ -208,15 +248,18 @@ public sealed class ModelGltfGranny2RestPositionTests
         var charged = 0;
         var (owner, point, _, _) = Fixture(0, count => charged += count, token);
         Assert.Throws<ArgumentException>(() => owner.Enclose(InvalidZeroSlot, Bytes, Weights, point, 0, token));
-        Assert.Throws<OperationCanceledException>(() => owner.Enclose(Slots, Bytes, Weights, point, 0, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            owner.Enclose(Slots, Bytes, Weights, point, 0, new CancellationToken(true)));
         Assert.Equal(0, charged);
 
         var identity = Matrix4x4.Identity;
         var source = identity with { M11 = 2 };
         var output = Output();
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([identity, identity],
-            [new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(identity)]),
-             new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(identity)])], output, token);
+        [
+            new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(identity)]),
+            new SceneHierarchyDestinationNode(null, [SceneAffineMatrixEnvelope.FromMatrix(identity)])
+        ], output, token);
         var overflow = new ModelGltfGranny2RestPosition(hierarchy, [identity, identity], [identity, source], output,
             count => charged += count, token);
         Assert.Throws<ArithmeticException>(() => overflow.Enclose(InvalidZeroSlot, Bytes, Weights,
@@ -235,7 +278,11 @@ public sealed class ModelGltfGranny2RestPositionTests
             budget.Enclose(Slots, Bytes, Weights, point, 0, token)));
         using var canceled = new CancellationTokenSource();
         var charged = 0;
-        var (owner, _, _, _) = Fixture(0, count => { charged += count; canceled.Cancel(); }, token);
+        var (owner, _, _, _) = Fixture(0, count =>
+        {
+            charged += count;
+            canceled.Cancel();
+        }, token);
         Assert.Throws<OperationCanceledException>(() => owner.Enclose(Slots, Bytes, Weights, point, 0, canceled.Token));
         Assert.Equal(21, charged);
     }
@@ -297,7 +344,7 @@ public sealed class ModelGltfGranny2RestPositionTests
         Assert.Equal(3, witness.Length);
         var sourcePoint = SceneGranny2SkinMath.TransformPosition(point, Slots, SplitBytes, stored, token);
         var witnessPoint = .5 * SplitWrittenWeights.Sum();
-        Assert.InRange((double)sourcePoint.X, source[0][0], source[0][1]);
+        Assert.InRange(sourcePoint.X, source[0][0], source[0][1]);
         Assert.InRange(witnessPoint, witness[0][0], witness[0][1]);
         var differences = Assert.IsType<double[]>(firstData["referenceDifference"]);
         var residuals = Assert.IsType<double[]>(firstData["destinationResidual"]);
@@ -312,7 +359,11 @@ public sealed class ModelGltfGranny2RestPositionTests
         var witnessRefined = Assert.IsType<double[]>(attribution["witnessRefined"]);
         var refinedWins = Assert.IsType<bool[]>(attribution["witnessRefinedWins"]);
         for (var axis = 0; axis < 3; axis++)
-            Assert.Equal(refinementRan && refinedWins[axis] ? witnessRefined[axis] : witnessOriginal[axis], residuals[axis]);
+        {
+            Assert.Equal(refinementRan && refinedWins[axis] ? witnessRefined[axis] : witnessOriginal[axis],
+                residuals[axis]);
+        }
+
         Assert.All(Assert.IsType<double[]>(attribution["weightConversion"]), static value => Assert.Equal(0d, value));
         Assert.Equal(Slots, Assert.IsType<int[]>(attribution["slotJoints"]));
         Assert.Equal(SplitWrittenWeights, Assert.IsType<double[]>(attribution["writtenWeights"]));
@@ -330,8 +381,8 @@ public sealed class ModelGltfGranny2RestPositionTests
         var nextData = PositionData(progress);
         var nextSource = Assert.IsType<double[][]>(nextData["sourceReference"]);
         var nextPoint = SceneGranny2SkinMath.TransformPosition(otherPoint, Slots, SplitBytes, stored, token);
-        Assert.InRange((double)nextPoint.X, nextSource[0][0], nextSource[0][1]);
-        Assert.InRange((double)sourcePoint.X, source[0][0], source[0][1]);
+        Assert.InRange(nextPoint.X, nextSource[0][0], nextSource[0][1]);
+        Assert.InRange(sourcePoint.X, source[0][0], source[0][1]);
         Assert.NotSame(source, nextSource);
     }
 
@@ -357,6 +408,7 @@ public sealed class ModelGltfGranny2RestPositionTests
             request[0] = joint;
             owner.Enclose(request, Bytes, Weights, point, 0, token);
         }
+
         Assert.Equal(129 * 21, charged);
         request[0] = 0;
         owner.Enclose(request, Bytes, Weights, point, 0, token);
@@ -385,6 +437,7 @@ public sealed class ModelGltfGranny2RestPositionTests
                 [SceneAffineMatrixEnvelope.FromMatrix(local)]);
             world = local * world;
         }
+
         var output = Output();
         var hierarchy = SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(worlds, nodes, output, token);
         var bind = Matrix4x4.CreateTranslation(-center, 0, 0);
@@ -395,10 +448,12 @@ public sealed class ModelGltfGranny2RestPositionTests
     }
 
     /// <summary>Evaluates an original native clip and palette independently from the destination-only bind witness.</summary>
-    private static (ModelGltfGranny2RestPosition Owner, SceneSourcePoseEnclosure Range, Matrix4x4[] Stored, Matrix4x4 Destination)
+    private static (ModelGltfGranny2RestPosition Owner, SceneSourcePoseEnclosure Range, Matrix4x4[] Stored, Matrix4x4
+        Destination)
         SingletonFixture(float sourceShift, Action<int> chargeWork, CancellationToken token)
     {
-        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
+        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
+            SceneGranny2Precision.Pc24);
         var nodes = Enumerable.Range(0, 8).Select(index => new SceneNode("native joint", frame,
             index < 7 ? new[] { index + 1 } : [])).ToArray();
         var track = new SceneMatrixTrack(7, new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
@@ -406,9 +461,13 @@ public sealed class ModelGltfGranny2RestPositionTests
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token));
         // The original palette deliberately differs from the destination witness's ordinary reference.
         // Only the independently evaluated native source may supply the comparison reference.
-        var source = new ModelDocument("granny2", "native singleton source", [new SceneDefinition("scene", RootNode)], nodes, [],
+        var source = new ModelDocument("granny2", "native singleton source", [new SceneDefinition("scene", RootNode)],
+            nodes, [],
             animations: [new SceneAnimation("original", [], matrixTracks: [track], durationSeconds: 1)],
-            skins: [new SceneSkin("source skin", FinalJoint, [Matrix4x4.CreateTranslation(-262144 + sourceShift, 0, 0)], 0)]);
+            skins:
+            [
+                new SceneSkin("source skin", FinalJoint, [Matrix4x4.CreateTranslation(-262144 + sourceShift, 0, 0)], 0)
+            ]);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, .5f, token);
@@ -422,13 +481,15 @@ public sealed class ModelGltfGranny2RestPositionTests
     /// <returns>A source range whose endpoints are identical and whose midpoint has a distinct palette.</returns>
     private static SceneSourcePoseEnclosure MovingRange(CancellationToken token)
     {
-        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
+        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
+            SceneGranny2Precision.Pc24);
         var nodes = Enumerable.Range(0, 8).Select(index => new SceneNode("native joint", frame,
             index < 7 ? new[] { index + 1 } : [])).ToArray();
         var track = new SceneMatrixTrack(7, new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, [0, .5f, 1], [0, 0, 0, .25f, 0, 0, 0, 0, 0]), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token));
-        var source = new ModelDocument("granny2", "native interior motion", [new SceneDefinition("scene", RootNode)], nodes, [],
+        var source = new ModelDocument("granny2", "native interior motion", [new SceneDefinition("scene", RootNode)],
+            nodes, [],
             animations: [new SceneAnimation("original", [], matrixTracks: [track], durationSeconds: 1)],
             skins: [new SceneSkin("source skin", FinalJoint, [Matrix4x4.CreateTranslation(-262144, 0, 0)], 0)]);
         return SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(source, token), 0, 0, 1,
@@ -448,10 +509,13 @@ public sealed class ModelGltfGranny2RestPositionTests
                 [SceneAffineMatrixEnvelope.FromMatrix(local)]);
             world = local * world;
         }
+
         var output = Output();
-        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(range.WorldMatrices, nodes, output, token);
+        var hierarchy =
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(range.WorldMatrices, nodes, output, token);
         var bind = Matrix4x4.CreateTranslation(-262144, 0, 0);
-        return (new ModelGltfGranny2RestPosition([hierarchy[^1]], [bind], range, 0, output, chargeWork, token), bind * world);
+        return (new ModelGltfGranny2RestPosition([hierarchy[^1]], [bind], range, 0, output, chargeWork, token),
+            bind * world);
     }
 
     /// <summary>Uses the same explicit identity output edge for both ordinary destination witnesses.</summary>

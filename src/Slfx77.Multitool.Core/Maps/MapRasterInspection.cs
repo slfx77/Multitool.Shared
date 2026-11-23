@@ -45,8 +45,15 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
         MapValidation.Rectangle(clip, nameof(clip));
         cancellationToken.ThrowIfCancellationRequested();
         if (maximumCoverageBytes is < 0 or > MaximumCoverageBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumCoverageBytes));
-        if (placements.Count > MapLimits.MaximumRasters) throw new ArgumentOutOfRangeException(nameof(placements));
+        }
+
+        if (placements.Count > MapLimits.MaximumRasters)
+        {
+            throw new ArgumentOutOfRangeException(nameof(placements));
+        }
+
         _placements = new MapRasterInspectionPlacement[placements.Count];
         var masks = new HashSet<MapRasterCoverage>(ReferenceEqualityComparer.Instance);
         long coverageBytes = 0;
@@ -55,14 +62,19 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
             cancellationToken.ThrowIfCancellationRequested();
             var placement = placements[index];
             if (placement is null || !ReferenceEquals(placement.Target.Domain, domain))
+            {
                 throw new ArgumentException("Every raster placement must belong to the supplied inspection domain.",
                     nameof(placements));
+            }
+
             if (placement.Coverage is { } coverage && masks.Add(coverage))
             {
                 coverageBytes += coverage.StorageBytes;
                 if (coverageBytes > maximumCoverageBytes)
+                {
                     throw new ArgumentOutOfRangeException(nameof(placements),
                         "Unique raster coverage exceeds the map byte budget.");
+                }
             }
 
             _placements[index] = placement;
@@ -92,7 +104,11 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
     {
         ArgumentNullException.ThrowIfNull(context);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Contains(_clip, context.Point)) return [];
+        if (!Contains(_clip, context.Point))
+        {
+            return [];
+        }
+
         var results = new List<InspectionResult>();
         var positions = new Dictionary<InspectionTarget, int>();
         for (var index = _placements.Length - 1; index >= 0 && results.Count < MaximumResults; index--)
@@ -100,18 +116,28 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
             cancellationToken.ThrowIfCancellationRequested();
             var placement = _placements[index];
             if (!context.VisibleLayers.Contains(placement.LayerId) || Clip(placement.Bounds) is not { } visible ||
-                !ContainsPadded(visible, context.Point, context.Tolerance)) continue;
+                !ContainsPadded(visible, context.Point, context.Tolerance))
+            {
+                continue;
+            }
+
             var exact = Contains(visible, context.Point);
             var coverage = placement.Coverage;
             var pixel = coverage is null
                 ? RasterPixelCoverage.Translucent
                 : Sample(coverage, placement.Bounds, visible, context.Point);
-            if (pixel == RasterPixelCoverage.Transparent) continue;
+            if (pixel == RasterPixelCoverage.Transparent)
+            {
+                continue;
+            }
+
             var kind = coverage is not null && exact ? InspectionHitKind.RasterPixel : InspectionHitKind.Bounds;
             if (positions.TryGetValue(placement.Target, out var position))
             {
                 if (kind == InspectionHitKind.RasterPixel && results[position].Kind == InspectionHitKind.Bounds)
+                {
                     results[position] = new InspectionResult(placement.Target, kind);
+                }
             }
             else
             {
@@ -119,7 +145,10 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
                 results.Add(new InspectionResult(placement.Target, kind));
             }
 
-            if (kind == InspectionHitKind.RasterPixel && pixel == RasterPixelCoverage.Opaque) break;
+            if (kind == InspectionHitKind.RasterPixel && pixel == RasterPixelCoverage.Opaque)
+            {
+                break;
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();

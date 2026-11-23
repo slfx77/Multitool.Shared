@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: 0BSD
 
-using Slfx77.Multitool.Core.Models.Export;
-
 #pragma warning disable S1244 // Exact zero and equal stored Float32 values identify algebraically constant native operations.
+
+using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Bounds native scalar LINEAR evaluation using outward real arithmetic, never a sample fit.</summary>
 /// <remarks>
-/// Blender 5.1.1 uses Float32 differences followed by begin + change * time / duration:
-/// https://github.com/blender/blender/blob/v5.1.1/source/blender/blenlib/intern/easing.cc .
-/// Both product-first and quotient-first schedules are covered, including fused operations which remove a rounding.
-/// Round-to-nearest, optional subnormal input/output flushing, and finite normal divisors are the admitted domain.
-/// No claim is made for arbitrary reassociation, modified F-curves, NLA blending or a native cubic root solver.
+///     Blender 5.1.1 uses Float32 differences followed by begin + change * time / duration:
+///     https://github.com/blender/blender/blob/v5.1.1/source/blender/blenlib/intern/easing.cc .
+///     Both product-first and quotient-first schedules are covered, including fused operations which remove a rounding.
+///     Round-to-nearest, optional subnormal input/output flushing, and finite normal divisors are the admitted domain.
+///     No claim is made for arbitrary reassociation, modified F-curves, NLA blending or a native cubic root solver.
 /// </remarks>
 internal static class BlendGrannySrtDestinationArithmetic
 {
@@ -24,16 +24,20 @@ internal static class BlendGrannySrtDestinationArithmetic
     /// <param name="durationFrames">Positive difference of the stored Float32 frame coordinates, computed in double.</param>
     /// <returns>Whether the whole span, including subtraction rounding and operand flushing, fits the native lookup tolerance.</returns>
     /// <remarks>
-    /// Blender 5.1.1 fcurve.cc, BKE_fcurve_bezt_binarysearch_index_ex and fcurve_eval_keyframes_interpolate,
-    /// compare each search key against 0.0001 frames and return an exact-match value before interpolation:
-    /// https://github.com/blender/blender/blob/v5.1.1/source/blender/blenkernel/intern/fcurve.cc .
-    /// For a sorted adjacent interval this search must visit a bracketing key or an earlier tolerance match.
-    /// Its value displacement is charged separately by the certificate's complete key-snap variation bound.
-    /// This is a control-flow proof, not permission to divide by a subnormal or zero easing duration.
+    ///     Blender 5.1.1 fcurve.cc, BKE_fcurve_bezt_binarysearch_index_ex and fcurve_eval_keyframes_interpolate,
+    ///     compare each search key against 0.0001 frames and return an exact-match value before interpolation:
+    ///     https://github.com/blender/blender/blob/v5.1.1/source/blender/blenkernel/intern/fcurve.cc .
+    ///     For a sorted adjacent interval this search must visit a bracketing key or an earlier tolerance match.
+    ///     Its value displacement is charged separately by the certificate's complete key-snap variation bound.
+    ///     This is a control-flow proof, not permission to divide by a subnormal or zero easing duration.
     /// </remarks>
     internal static bool UsesOnlyKeyLoads(double durationFrames)
     {
-        if (!(durationFrames > 0) || !double.IsFinite(durationFrames)) return false;
+        if (!(durationFrames > 0) || !double.IsFinite(durationFrames))
+        {
+            return false;
+        }
+
         var extent = Add(durationFrames, Add(2 * MinimumNormal, Math.ScaleB(durationFrames, -52)));
         return Add(extent, Round(extent)) < KeySearchFrames;
     }
@@ -44,28 +48,44 @@ internal static class BlendGrannySrtDestinationArithmetic
     internal static double Round(double magnitude)
     {
         if (!double.IsFinite(magnitude) || magnitude > float.MaxValue)
+        {
             throw new NotSupportedException("A Blender matrix F-curve operation may overflow Float32.");
+        }
+
         return Add(Multiply(magnitude, UnitRoundoff), MinimumNormal);
     }
 
     /// <summary>Encloses an addition of nonnegative error or magnitude bounds, preserving exact zero.</summary>
     internal static double Add(double left, double right)
     {
-        if (left == 0) return right;
-        if (right == 0) return left;
+        if (left == 0)
+        {
+            return right;
+        }
+
+        if (right == 0)
+        {
+            return left;
+        }
+
         return (SceneClockInterval.Exact(left) + SceneClockInterval.Exact(right)).High;
     }
 
     /// <summary>Encloses a product of nonnegative bounds, preserving exact zero.</summary>
-    internal static double Multiply(double left, double right) => left == 0 || right == 0 ? 0 :
-        (SceneClockInterval.Exact(left) * SceneClockInterval.Exact(right)).High;
+    internal static double Multiply(double left, double right)
+    {
+        return left == 0 || right == 0 ? 0 : (SceneClockInterval.Exact(left) * SceneClockInterval.Exact(right)).High;
+    }
 
     /// <summary>Encloses division by a strictly positive real lower bound.</summary>
-    internal static double Divide(double numerator, double denominator) => numerator == 0 ? 0 :
-        (SceneClockInterval.Exact(numerator) / SceneClockInterval.Exact(denominator)).High;
+    internal static double Divide(double numerator, double denominator)
+    {
+        return numerator == 0 ? 0 : (SceneClockInterval.Exact(numerator) / SceneClockInterval.Exact(denominator)).High;
+    }
 
     /// <summary>Measures both native evaluation schedules against the exact real endpoint chord at the same frame.</summary>
-    /// <param name="left">Stored left component.</param><param name="right">Stored right component.</param>
+    /// <param name="left">Stored left component.</param>
+    /// <param name="right">Stored right component.</param>
     /// <param name="durationFrames">Exact positive difference of stored Float32 frame coordinates.</param>
     /// <returns>A component error covering operand flushing, intermediate rounding and final storage.</returns>
     internal static double Linear(float left, float right, double durationFrames)
@@ -75,9 +95,15 @@ internal static class BlendGrannySrtDestinationArithmetic
         var durationError = Add(Round(durationFrames), Add(2 * MinimumNormal, Math.ScaleB(durationFrames, -52)));
         var denominator = Math.BitDecrement(durationFrames - durationError);
         if (!(denominator >= MinimumNormal))
+        {
             throw new NotSupportedException("A Blender LINEAR matrix span has no certified normal Float32 divisor.");
+        }
+
         // A native zero change makes these affine structural constants exact in either schedule.
-        if (left == right && (left == 0 || Math.Abs((double)left) >= MinimumNormal)) return 0;
+        if (left == right && (left == 0 || Math.Abs((double)left) >= MinimumNormal))
+        {
+            return 0;
+        }
 
         var difference = (SceneClockInterval.Exact(right) - SceneClockInterval.Exact(left)).Magnitude();
         var inputError = (Math.Abs((double)left) is > 0 and < MinimumNormal ? MinimumNormal : 0) +

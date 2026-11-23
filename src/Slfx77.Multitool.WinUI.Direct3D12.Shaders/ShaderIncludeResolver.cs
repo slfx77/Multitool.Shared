@@ -33,7 +33,10 @@ internal sealed class ShaderIncludeResolver : CallbackBase, Include
         try
         {
             if (_provider is null)
+            {
                 throw new FileNotFoundException("No shader include provider was supplied.", fileName);
+            }
+
             var parent = parentStream is null ? _rootName : _sources[parentStream];
             var source = _provider.Load(fileName, parent);
             ArgumentException.ThrowIfNullOrWhiteSpace(source.Name);
@@ -60,7 +63,11 @@ internal sealed class ShaderIncludeResolver : CallbackBase, Include
     /// <summary>Releases any streams left open by a failed compiler call before retiring the COM callback.</summary>
     internal void CloseRemaining()
     {
-        foreach (var stream in _sources.Keys) stream.Dispose();
+        foreach (var stream in _sources.Keys)
+        {
+            stream.Dispose();
+        }
+
         _sources.Clear();
     }
 }

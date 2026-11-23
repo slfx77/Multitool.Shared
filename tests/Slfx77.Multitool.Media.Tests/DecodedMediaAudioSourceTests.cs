@@ -99,8 +99,16 @@ public sealed class DecodedMediaAudioSourceTests
             session.Enqueue(TimeSpan.Zero, invalid == 4 ? [1, 2, 3] : [1],
                 invalid == 2 ? 99 : null, invalid == 3 ? 48000 : null);
             var source = new DecodedMediaAudioSource(session, 2);
-            if (invalid == 0) session.Selection = new DecodedMediaTrackSelection(null, "foreign");
-            if (invalid == 1) session.Generation++;
+            if (invalid == 0)
+            {
+                session.Selection = new DecodedMediaTrackSelection(null, "foreign");
+            }
+
+            if (invalid == 1)
+            {
+                session.Generation++;
+            }
+
             await Assert.ThrowsAsync<InvalidDataException>(() =>
                 source.ReadAsync(new float[2], TestContext.Current.CancellationToken).AsTask());
             await source.DisposeAsync();

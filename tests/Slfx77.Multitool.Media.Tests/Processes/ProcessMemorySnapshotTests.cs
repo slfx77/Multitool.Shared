@@ -20,8 +20,15 @@ public sealed class ProcessMemorySnapshotTests
 
         using var process = Process.GetCurrentProcess();
         var snapshot = ProcessMemorySnapshot.Capture(process);
-        if (OperatingSystem.IsMacOS()) Assert.Null(snapshot.PrivateMemoryBytes);
-        else Assert.True(snapshot.PrivateMemoryBytes > 0);
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.Null(snapshot.PrivateMemoryBytes);
+        }
+        else
+        {
+            Assert.True(snapshot.PrivateMemoryBytes > 0);
+        }
+
         Assert.True(snapshot.WorkingSetBytes > 0);
         Assert.True(snapshot.AvailablePhysicalMemoryBytes >= 0);
         Assert.NotNull(snapshot.Capacity);
@@ -103,9 +110,14 @@ public sealed class ProcessMemorySnapshotTests
         Assert.False(capacity.MeetsRequirement(1));
     }
 
-    /// <summary>Native counter conversion rejects missing, inconsistent and overflowing observations before byte multiplication.</summary>
-    /// <param name="pageSize">The native byte size of a page.</param><param name="totalPhysical">Installed physical pages.</param>
-    /// <param name="availablePhysical">Reusable physical pages.</param><param name="committed">Current committed pages.</param>
+    /// <summary>
+    ///     Native counter conversion rejects missing, inconsistent and overflowing observations before byte
+    ///     multiplication.
+    /// </summary>
+    /// <param name="pageSize">The native byte size of a page.</param>
+    /// <param name="totalPhysical">Installed physical pages.</param>
+    /// <param name="availablePhysical">Reusable physical pages.</param>
+    /// <param name="committed">Current committed pages.</param>
     /// <param name="commitLimit">The current commit limit in pages.</param>
     [Theory]
     [InlineData(0UL, 1UL, 0UL, 0UL, 1UL)]

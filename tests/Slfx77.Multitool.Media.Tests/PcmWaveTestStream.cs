@@ -73,7 +73,10 @@ internal sealed class PcmWaveTestStream : Stream
             ObjectDisposedException.ThrowIf(_disposed, this);
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             _position = value;
-            if (value == CancelOnPosition) Cancellation?.Cancel();
+            if (value == CancelOnPosition)
+            {
+                Cancellation?.Cancel();
+            }
         }
     }
 
@@ -88,10 +91,18 @@ internal sealed class PcmWaveTestStream : Stream
         ReadCalls++;
         MaximumRequestedBytes = Math.Max(MaximumRequestedBytes, buffer.Length);
         var end = Math.Min(Length, EarlyEofPosition ?? Length);
-        if (_position >= end) return ValueTask.FromResult(0);
+        if (_position >= end)
+        {
+            return ValueTask.FromResult(0);
+        }
+
         foreach (var segment in _segments)
         {
-            if (_position < segment.Offset || _position - segment.Offset >= segment.Bytes.Length) continue;
+            if (_position < segment.Offset || _position - segment.Offset >= segment.Bytes.Length)
+            {
+                continue;
+            }
+
             var index = (int)(_position - segment.Offset);
             var count = (int)Math.Min(end - _position,
                 Math.Min(segment.Bytes.Length - index, Math.Min(buffer.Length, MaximumReadBytes)));

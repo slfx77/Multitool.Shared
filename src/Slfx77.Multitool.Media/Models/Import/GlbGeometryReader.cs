@@ -19,8 +19,11 @@ internal static class GlbGeometryReader
             var json = GlbJson.At(context.Root, "meshes", mesh.LogicalIndex);
             var primitives = new List<ScenePrimitive>(mesh.Primitives.Count);
             foreach (var primitive in mesh.Primitives)
+            {
                 primitives.Add(ReadPrimitive(primitive, GlbJson.At(json, "primitives", primitive.LogicalIndex), json,
                     context));
+            }
+
             result.Add(new SceneMesh(mesh.Name ?? "", primitives, GlbJson.Metadata(json, mesh.LogicalIndex, context),
                 GlbJson.Weights(json, context)));
         }
@@ -45,8 +48,10 @@ internal static class GlbGeometryReader
             var visible = GlbNodeVisibilityReader.Read(json);
             var camera = json.TryGetProperty("camera", out var cameraIndex) ? cameraIndex.GetInt32() : (int?)null;
             if (json.TryGetProperty("matrix", out var matrix))
+            {
                 result.Add(new SceneNode(name, Matrix(matrix), children, mesh, extras, skin, presentation, weights,
                     camera) { Visible = visible });
+            }
             else
             {
                 var rotation = GlbJson.Vector4(json, "rotation", new Vector4(0, 0, 0, 1));
@@ -75,7 +80,10 @@ internal static class GlbGeometryReader
                 ? context.Model.LogicalAccessors[index.GetInt32()].AsArrayOf<Matrix4x4>()
                 : null;
             if (binds is not null && binds.Count != joints.Length)
+            {
                 throw new InvalidDataException("Skin inverse bind count does not match its joint palette.");
+            }
+
             for (var joint = 0; joint < joints.Length; joint++)
             {
                 context.Check(joint);
@@ -103,22 +111,30 @@ internal static class GlbGeometryReader
         context.Check();
         if (primitive.DrawPrimitiveType is not (PrimitiveType.TRIANGLES or PrimitiveType.TRIANGLE_STRIP
             or PrimitiveType.TRIANGLE_FAN))
+        {
             throw new NotSupportedException(
                 $"glTF {primitive.DrawPrimitiveType} topology is not represented by triangle scene primitives.");
+        }
+
         var attributeDescriptors = GlbVertexAttributeReader.ReadDescriptors(json, context);
         foreach (var attribute in primitive.VertexAccessors.Keys)
         {
             context.Check();
             if (attribute.StartsWith("TEXCOORD_", StringComparison.Ordinal) &&
                 !IsNumberedAttribute(attribute, "TEXCOORD_"))
+            {
                 throw new InvalidDataException(
                     $"Texture-coordinate semantic '{attribute}' must have a canonical nonnegative index.");
+            }
+
             if (attribute is not ("POSITION" or "NORMAL" or "TANGENT" or "COLOR_0") &&
                 !IsNumberedAttribute(attribute, "TEXCOORD_") &&
                 !IsNumberedAttribute(attribute, "JOINTS_") && !IsNumberedAttribute(attribute, "WEIGHTS_") &&
                 !GlbVertexAttributeReader.IsDeclared(attributeDescriptors, attribute))
+            {
                 throw new NotSupportedException(
                     $"glTF vertex attribute '{attribute}' is not represented by the scene vertex contract.");
+            }
         }
 
         if (primitive.Material is { } material)
@@ -127,18 +143,27 @@ internal static class GlbGeometryReader
                 material.FindChannel("Normal")?.Texture is null &&
                 (primitive.GetVertexAccessor("NORMAL") is null ||
                  primitive.GetVertexAccessor("TANGENT") is null))
+            {
                 throw new InvalidDataException(
                     "A glTF clearcoat normal texture requires NORMAL and TANGENT attributes or a base normal texture.");
+            }
+
             foreach (var channel in material.Channels)
             {
                 context.Check();
-                if (channel.Texture is null) continue;
+                if (channel.Texture is null)
+                {
+                    continue;
+                }
+
                 var semantic = "TEXCOORD_" +
                                (channel.TextureTransform?.TextureCoordinateOverride ?? channel.TextureCoordinate)
                                .ToString(CultureInfo.InvariantCulture);
                 if (primitive.GetVertexAccessor(semantic) is null)
+                {
                     throw new InvalidDataException(
                         $"Textured glTF primitive is missing its selected {semantic} attribute.");
+                }
             }
         }
 
@@ -194,7 +219,11 @@ internal static class GlbGeometryReader
     {
         var count = primitive.VertexAccessors.Keys.Count(static name =>
             name.StartsWith("TEXCOORD_", StringComparison.Ordinal));
-        if (count == 0) return [];
+        if (count == 0)
+        {
+            return [];
+        }
+
         context.Budget.Add(checked(count * 64L + (count - 1L) * vertexCount * 16L));
         var result = new SceneTextureCoordinates[count - 1];
         for (var set = 0; set < count; set++)
@@ -205,10 +234,15 @@ internal static class GlbGeometryReader
                            throw new InvalidDataException(
                                "Texture-coordinate sets must be consecutive from TEXCOORD_0.");
             if (accessor.Count != vertexCount)
+            {
                 throw new InvalidDataException("Texture-coordinate sets must match the exact primitive vertex domain.");
+            }
+
             if (set > 0)
+            {
                 result[set - 1] = new SceneTextureCoordinates(Copy(accessor.AsVector2Array(), context),
                     context.CancellationToken);
+            }
         }
 
         return result;
@@ -224,15 +258,23 @@ internal static class GlbGeometryReader
             ? labels
             : default;
         if (names.ValueKind != JsonValueKind.Undefined && names.GetArrayLength() != primitive.MorphTargetsCount)
+        {
             throw new InvalidDataException("glTF targetNames must match the complete morph domain.");
+        }
+
         for (var target = 0; target < primitive.MorphTargetsCount; target++)
         {
             context.Check();
             var attributes = primitive.GetMorphTargetAccessors(target);
             foreach (var attribute in attributes.Keys)
+            {
                 if (attribute is not ("POSITION" or "NORMAL" or "TANGENT"))
+                {
                     throw new NotSupportedException(
                         $"Morph attribute '{attribute}' is not represented by SceneMorphTarget.");
+                }
+            }
+
             var positions = attributes.TryGetValue("POSITION", out var position) ? position.AsVector3Array() : null;
             var normals = attributes.TryGetValue("NORMAL", out var normal) ? normal.AsVector3Array() : null;
             var tangents = attributes.TryGetValue("TANGENT", out var tangent) ? tangent.AsVector3Array() : null;
@@ -253,9 +295,16 @@ internal static class GlbGeometryReader
     {
         var jointSets = primitive.VertexAccessors.Keys.Count(static name => IsNumberedAttribute(name, "JOINTS_"));
         var weightSets = primitive.VertexAccessors.Keys.Count(static name => IsNumberedAttribute(name, "WEIGHTS_"));
-        if (jointSets == 0 && weightSets == 0) return null;
+        if (jointSets == 0 && weightSets == 0)
+        {
+            return null;
+        }
+
         if (jointSets != weightSets)
+        {
             throw new InvalidDataException("Every glTF joint set requires its matching weight set.");
+        }
+
         var stride = checked(jointSets * 4);
         var slots = checked(vertexCount * stride);
         context.Budget.Add(checked(slots * 16L));
@@ -268,7 +317,10 @@ internal static class GlbGeometryReader
             var jointAccessor = primitive.GetVertexAccessor("JOINTS_" + suffix);
             var weightAccessor = primitive.GetVertexAccessor("WEIGHTS_" + suffix);
             if (jointAccessor is null || weightAccessor is null)
+            {
                 throw new NotSupportedException("Noncontiguous glTF skin attribute sets are not supported.");
+            }
+
             var sourceJoints = jointAccessor.AsVector4Array();
             var sourceWeights = weightAccessor.AsVector4Array();
             for (var vertex = 0; vertex < vertexCount; vertex++)
@@ -281,7 +333,10 @@ internal static class GlbGeometryReader
                 {
                     var joint = palette[slot];
                     if (joint < 0 || joint > int.MaxValue || MathF.Truncate(joint) != joint)
+                    {
                         throw new InvalidDataException("Invalid glTF joint palette index.");
+                    }
+
                     joints[offset + slot] = checked((int)joint);
                     weights[offset + slot] = contribution[slot];
                 }
@@ -315,7 +370,11 @@ internal static class GlbGeometryReader
     /// <summary>Retains column-major glTF matrix storage as the equivalent System.Numerics row-vector matrix.</summary>
     private static Matrix4x4 Matrix(JsonElement value)
     {
-        if (value.GetArrayLength() != 16) throw new InvalidDataException("A glTF matrix requires sixteen components.");
+        if (value.GetArrayLength() != 16)
+        {
+            throw new InvalidDataException("A glTF matrix requires sixteen components.");
+        }
+
         return new Matrix4x4(GlbJson.Finite(value[0]), GlbJson.Finite(value[1]), GlbJson.Finite(value[2]),
             GlbJson.Finite(value[3]),
             GlbJson.Finite(value[4]), GlbJson.Finite(value[5]), GlbJson.Finite(value[6]), GlbJson.Finite(value[7]),

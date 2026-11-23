@@ -102,7 +102,7 @@ public sealed class RgbaDisplayMipChainTests
             {
                 var offset = (y * 4 + x) * 4;
                 bytes[offset] = 30;
-                bytes[offset + 3] = blockAlpha[(y / 2) * 2 + x / 2];
+                bytes[offset + 3] = blockAlpha[y / 2 * 2 + x / 2];
             }
         }
 

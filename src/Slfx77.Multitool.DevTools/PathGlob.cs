@@ -40,9 +40,16 @@ public static class PathGlob
         var depth = 0;
         foreach (var segment in SourceDiscovery.Normalize(pattern).Split('/'))
         {
-            if (segment.Length == 0) continue;
+            if (segment.Length == 0)
+            {
+                continue;
+            }
+
             if (segment.Contains('*', StringComparison.Ordinal)
-                || segment.Contains('?', StringComparison.Ordinal)) break;
+                || segment.Contains('?', StringComparison.Ordinal))
+            {
+                break;
+            }
 
             depth++;
         }
@@ -54,7 +61,11 @@ public static class PathGlob
     private static Regex Compile(string pattern)
     {
         var normalized = SourceDiscovery.Normalize(pattern);
-        if (normalized.EndsWith('/')) normalized += "**";
+        if (normalized.EndsWith('/'))
+        {
+            normalized += "**";
+        }
+
         var builder = new StringBuilder("^");
         for (var index = 0; index < normalized.Length; index++)
         {

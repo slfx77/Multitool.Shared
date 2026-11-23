@@ -35,7 +35,11 @@ internal sealed class WorkflowStatusTestHost
         var count = 0;
         while (_queue.TryDequeue(out var action))
         {
-            if (++count > 1000) throw new InvalidOperationException("The status test did not reach a settled queue.");
+            if (++count > 1000)
+            {
+                throw new InvalidOperationException("The status test did not reach a settled queue.");
+            }
+
             action();
         }
     }

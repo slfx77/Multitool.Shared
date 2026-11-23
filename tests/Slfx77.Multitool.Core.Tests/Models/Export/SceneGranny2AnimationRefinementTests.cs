@@ -24,7 +24,8 @@ public sealed class SceneGranny2AnimationRefinementTests
         var token = TestContext.Current.CancellationToken;
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(0, 3, SourceTimes, SourceValues), null, null, precision, precision, token);
-        var track = new SceneMatrixTrack(0, raw, new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp));
+        var track = new SceneMatrixTrack(0, raw,
+            new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp));
         var clip = new SceneAnimation("incremental plateau", [], matrixTracks: [track], durationSeconds: 99,
             clock: new SceneAnimationClock(1, 16777216, 16777216, 16777220, SceneAnimationCycle.Clamp));
         var previous = SceneGranny2AnimationSampling.Prepare(clip, track, 4, cancellationToken: token);
@@ -34,21 +35,26 @@ public sealed class SceneGranny2AnimationRefinementTests
         var first = SceneGranny2AnimationSampling.Refine(previous, requested, cancellationToken: token);
         requested[0] = float.NaN;
         var result = SceneGranny2AnimationSampling.Refine(first, Later, cancellationToken: token);
-        var expected = SceneGranny2AnimationSampling.Prepare(clip, track, 4, Additional.Concat(Later).ToArray(), cancellationToken: token);
+        var expected = SceneGranny2AnimationSampling.Prepare(clip, track, 4, Additional.Concat(Later).ToArray(),
+            cancellationToken: token);
 
         Assert.Same(clip, result.Clip);
         Assert.Same(track, result.Track);
         Assert.Same(raw, result.Track.Granny2Srt);
         Assert.Equal(previous.PlaybackDurationSeconds, result.PlaybackDurationSeconds);
         Assert.Equal(expected.Times, result.Times);
-        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits), result.Values.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits),
+            result.Values.Select(BitConverter.SingleToInt32Bits));
         Assert.Equal(beforeTimes, previous.Times);
         Assert.Equal(beforeBits, previous.Values.Select(BitConverter.SingleToInt32Bits));
         Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<float>>(result.Times)[0] = 9);
         Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<float>>(result.Values)[0] = 9);
     }
 
-    /// <summary>All requests are validated even when earlier duplicates require no replacement, and exact no-ops reuse ownership.</summary>
+    /// <summary>
+    ///     All requests are validated even when earlier duplicates require no replacement, and exact no-ops reuse
+    ///     ownership.
+    /// </summary>
     [Fact]
     public void DuplicateAndInvalidRequestsPreserveThePreviousOwner()
     {
@@ -62,41 +68,59 @@ public sealed class SceneGranny2AnimationRefinementTests
             chargeWork: count => uniqueCharged += count, cancellationToken: token));
         Assert.True(charged > uniqueCharged);
         Assert.Same(previous, SceneGranny2AnimationSampling.Refine(previous, [], cancellationToken: token));
-        foreach (var invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1, BitConverter.Int32BitsToSingle(int.MinValue), 3 })
+        foreach (var invalid in new[]
+                 {
+                     float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1,
+                     BitConverter.Int32BitsToSingle(int.MinValue), 3
+                 })
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2AnimationSampling.Refine(previous,
                 [0, 0, invalid], cancellationToken: token));
         }
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2AnimationSampling.Refine(null!, [], cancellationToken: token));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2AnimationSampling.Refine(previous, null!, cancellationToken: token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2AnimationSampling.Refine(previous, [], -1, cancellationToken: token));
+
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2AnimationSampling.Refine(null!, [], cancellationToken: token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2AnimationSampling.Refine(previous, null!, cancellationToken: token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2AnimationSampling.Refine(previous, [], -1, cancellationToken: token));
         var resourceFailure = Assert.Throws<NotSupportedException>(() => SceneGranny2AnimationSampling.Refine(previous,
             new float[SceneGranny2AnimationSampling.MaximumKeys + 1], cancellationToken: token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(resourceFailure));
         Assert.Equal(new float[] { 0, 2 }, previous.Times);
     }
 
-    /// <summary>Copying a retained key domain consumes less admitted work than repartitioning and resampling the same full union.</summary>
+    /// <summary>
+    ///     Copying a retained key domain consumes less admitted work than repartitioning and resampling the same full
+    ///     union.
+    /// </summary>
     [Fact]
     public void RefinementAvoidsRepeatedFullPreparationWork()
     {
         var token = TestContext.Current.CancellationToken;
         var seed = ConstantSamples();
         var original = Enumerable.Range(1, 256).Select(static index => index / 257f).ToArray();
-        var previous = SceneGranny2AnimationSampling.Prepare(seed.Clip, seed.Track, 2, original, cancellationToken: token);
+        var previous =
+            SceneGranny2AnimationSampling.Prepare(seed.Clip, seed.Track, 2, original, cancellationToken: token);
         var refinedWork = 0;
         var completeWork = 0;
         var actual = SceneGranny2AnimationSampling.Refine(previous, [1.5f],
             chargeWork: count => refinedWork += count, cancellationToken: token);
-        var expected = SceneGranny2AnimationSampling.Prepare(seed.Clip, seed.Track, 2, previous.Times.Append(1.5f).ToArray(),
+        var expected = SceneGranny2AnimationSampling.Prepare(seed.Clip, seed.Track, 2,
+            previous.Times.Append(1.5f).ToArray(),
             chargeWork: count => completeWork += count, cancellationToken: token);
         Assert.Equal(expected.Times, actual.Times);
-        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits), actual.Values.Select(BitConverter.SingleToInt32Bits));
-        Assert.True(refinedWork < completeWork, $"Incremental work {refinedWork} must be below full preparation work {completeWork}.");
+        Assert.Equal(expected.Values.Select(BitConverter.SingleToInt32Bits),
+            actual.Values.Select(BitConverter.SingleToInt32Bits));
+        Assert.True(refinedWork < completeWork,
+            $"Incremental work {refinedWork} must be below full preparation work {completeWork}.");
         Assert.True(refinedWork >= actual.Times.Count);
     }
 
-    /// <summary>Failures from admission callbacks and cancellation remain unchanged and never publish or modify retained samples.</summary>
+    /// <summary>
+    ///     Failures from admission callbacks and cancellation remain unchanged and never publish or modify retained
+    ///     samples.
+    /// </summary>
     [Fact]
     public void FailureAndCancellationLeavePreviousSamplesUnchanged()
     {
@@ -107,17 +131,28 @@ public sealed class SceneGranny2AnimationRefinementTests
         var charged = 0;
         var failure = new InvalidDataException("Fixture rejects admitted work.");
         SceneGranny2AnimationSamples? published = null;
-        Assert.Same(failure, Assert.Throws<InvalidDataException>(() => published = SceneGranny2AnimationSampling.Refine(previous,
+        Assert.Same(failure, Assert.Throws<InvalidDataException>(() => published = SceneGranny2AnimationSampling.Refine(
+            previous,
             [.25f], chargeWork: count =>
             {
                 charged += count;
-                if (++calls == 2) throw failure;
+                if (++calls == 2)
+                {
+                    throw failure;
+                }
             }, cancellationToken: token)));
         Assert.True(charged > 0);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         calls = 0;
-        var canceled = Assert.Throws<OperationCanceledException>(() => published = SceneGranny2AnimationSampling.Refine(previous,
-            [.25f], chargeWork: _ => { if (++calls == 2) cancellation.Cancel(); }, cancellationToken: cancellation.Token));
+        var canceled = Assert.Throws<OperationCanceledException>(() => published = SceneGranny2AnimationSampling.Refine(
+            previous,
+            [.25f], chargeWork: _ =>
+            {
+                if (++calls == 2)
+                {
+                    cancellation.Cancel();
+                }
+            }, cancellationToken: cancellation.Token));
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
         Assert.Throws<OperationCanceledException>(() => published = SceneGranny2AnimationSampling.Refine(previous,
             [.25f], cancellationToken: cancellation.Token));
@@ -126,7 +161,10 @@ public sealed class SceneGranny2AnimationRefinementTests
         Assert.Equal(before, previous.Values.Select(BitConverter.SingleToInt32Bits));
     }
 
-    /// <summary>Previous samples, replacement keys and caller buffers share one unchanged memory allowance even without a work callback.</summary>
+    /// <summary>
+    ///     Previous samples, replacement keys and caller buffers share one unchanged memory allowance even without a work
+    ///     callback.
+    /// </summary>
     /// <param name="withCallback">Whether the caller requests persistent accounting.</param>
     [Theory]
     [InlineData(true)]
@@ -139,13 +177,19 @@ public sealed class SceneGranny2AnimationRefinementTests
         var charged = 0;
         Action<int>? charge = withCallback ? count => charged += count : null;
         SceneGranny2AnimationSamples? published = null;
-        var failure = Assert.Throws<NotSupportedException>(() => published = SceneGranny2AnimationSampling.Refine(previous, requested,
+        var failure = Assert.Throws<NotSupportedException>(() => published = SceneGranny2AnimationSampling.Refine(
+            previous, requested,
             SceneGranny2AnimationSampling.MaximumWorkingBytes - 256L * 1024, charge, token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
         Assert.Null(published);
         Assert.Equal(new float[] { 0, 2 }, previous.Times);
-        if (withCallback) Assert.True(charged > 0);
-        var retainedFailure = Assert.Throws<NotSupportedException>(() => SceneGranny2AnimationSampling.Refine(previous, [],
+        if (withCallback)
+        {
+            Assert.True(charged > 0);
+        }
+
+        var retainedFailure = Assert.Throws<NotSupportedException>(() => SceneGranny2AnimationSampling.Refine(previous,
+            [],
             SceneGranny2AnimationSampling.MaximumWorkingBytes, cancellationToken: token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(retainedFailure));
     }

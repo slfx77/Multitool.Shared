@@ -4,7 +4,6 @@ namespace Slfx77.Multitool.Media.Tests;
 internal sealed class WaveContainerReaderTestStream : Stream
 {
     private readonly (long Offset, byte[] Bytes)[] _segments;
-    private long _position;
     private bool _disposed;
 
     /// <summary>Provides one complete small fixture with the same observations as sparse input.</summary>
@@ -44,7 +43,7 @@ internal sealed class WaveContainerReaderTestStream : Stream
     internal Action? AfterPosition { get; set; }
 
     /// <summary>Gets the observed cursor without pretending forward-only Position is supported.</summary>
-    internal long Cursor => _position;
+    internal long Cursor { get; private set; }
 
     /// <summary>Gets actual fixture bytes read, excluding correctly skipped bodies.</summary>
     internal long BytesRead { get; private set; }
@@ -79,7 +78,11 @@ internal sealed class WaveContainerReaderTestStream : Stream
         get
         {
             LengthQueries++;
-            if (!SupportsSeek || !SupportsLength) throw new NotSupportedException();
+            if (!SupportsSeek || !SupportsLength)
+            {
+                throw new NotSupportedException();
+            }
+
             return ReportedLength;
         }
     }
@@ -90,14 +93,22 @@ internal sealed class WaveContainerReaderTestStream : Stream
         get
         {
             PositionQueries++;
-            if (!SupportsSeek) throw new NotSupportedException();
-            return _position;
+            if (!SupportsSeek)
+            {
+                throw new NotSupportedException();
+            }
+
+            return Cursor;
         }
         set
         {
-            if (!SupportsSeek) throw new NotSupportedException();
+            if (!SupportsSeek)
+            {
+                throw new NotSupportedException();
+            }
+
             ArgumentOutOfRangeException.ThrowIfNegative(value);
-            _position = value;
+            Cursor = value;
             AfterPosition?.Invoke();
         }
     }
@@ -112,7 +123,7 @@ internal sealed class WaveContainerReaderTestStream : Stream
         cancellationToken.ThrowIfCancellationRequested();
         MaximumRequestedBytes = Math.Max(MaximumRequestedBytes, buffer.Length);
         var end = ActualEof ?? ReportedLength;
-        if (_position >= end)
+        if (Cursor >= end)
         {
             EofReads++;
             AfterRead?.Invoke();
@@ -121,12 +132,16 @@ internal sealed class WaveContainerReaderTestStream : Stream
 
         foreach (var segment in _segments)
         {
-            if (_position < segment.Offset || _position - segment.Offset >= segment.Bytes.Length) continue;
-            var index = (int)(_position - segment.Offset);
-            var count = (int)Math.Min(end - _position,
+            if (Cursor < segment.Offset || Cursor - segment.Offset >= segment.Bytes.Length)
+            {
+                continue;
+            }
+
+            var index = (int)(Cursor - segment.Offset);
+            var count = (int)Math.Min(end - Cursor,
                 Math.Min(segment.Bytes.Length - index, Math.Min(buffer.Length, MaximumReadBytes)));
             segment.Bytes.AsMemory(index, count).CopyTo(buffer);
-            _position += count;
+            Cursor += count;
             BytesRead += count;
             AfterRead?.Invoke();
             return ValueTask.FromResult(count);
@@ -140,7 +155,10 @@ internal sealed class WaveContainerReaderTestStream : Stream
     /// <param name="offset">The unsupported destination start.</param>
     /// <param name="count">The unsupported request length.</param>
     /// <returns>Never returns a read result.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Moves the same observed cursor using explicit seek origins.</summary>
     /// <param name="offset">The requested displacement.</param>
@@ -151,7 +169,7 @@ internal sealed class WaveContainerReaderTestStream : Stream
         Position = origin switch
         {
             SeekOrigin.Begin => offset,
-            SeekOrigin.Current => checked(_position + offset),
+            SeekOrigin.Current => checked(Cursor + offset),
             SeekOrigin.End => checked(ReportedLength + offset),
             _ => throw new ArgumentOutOfRangeException(nameof(origin))
         };
@@ -159,17 +177,26 @@ internal sealed class WaveContainerReaderTestStream : Stream
     }
 
     /// <summary>Rejects flushing on this input-only fixture.</summary>
-    public override void Flush() => throw new NotSupportedException();
+    public override void Flush()
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects source resizing.</summary>
     /// <param name="value">The unsupported requested size.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects writes to borrowed fixture bytes.</summary>
     /// <param name="buffer">The unsupported bytes.</param>
     /// <param name="offset">The unsupported source offset.</param>
     /// <param name="count">The unsupported byte count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Records one distinct disposal without releasing the borrowed fixture arrays.</summary>
     /// <param name="disposing">Whether managed disposal was requested.</param>

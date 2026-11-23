@@ -34,7 +34,11 @@ public static class ScenePoseBounds
     {
         ArgumentNullException.ThrowIfNull(pose);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!pose.HasPose) throw new InvalidOperationException("Bounds require a complete scene pose.");
+        if (!pose.HasPose)
+        {
+            throw new InvalidOperationException("Bounds require a complete scene pose.");
+        }
+
         var minimum = new Vector3(float.PositiveInfinity);
         var maximum = new Vector3(float.NegativeInfinity);
         var found = false;
@@ -42,12 +46,20 @@ public static class ScenePoseBounds
         {
             cancellationToken.ThrowIfCancellationRequested();
             var instance = pose.Instances[instanceIndex];
-            if (includeNode is not null && !includeNode(instance.NodeIndex)) continue;
+            if (includeNode is not null && !includeNode(instance.NodeIndex))
+            {
+                continue;
+            }
+
             var indices = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
             var positions = pose.GetWorldPositions(instanceIndex).Span;
             for (var index = 0; index < indices.Count; index++)
             {
-                if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 4095) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var position = positions[indices[index]];
                 minimum = Vector3.Min(minimum, position);
                 maximum = Vector3.Max(maximum, position);

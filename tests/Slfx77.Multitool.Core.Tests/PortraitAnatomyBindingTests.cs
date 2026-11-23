@@ -359,7 +359,7 @@ public sealed class PortraitAnatomyBindingTests
     /// <returns>Head, left eye, right eye, upper lip and lower lip points in exact node order.</returns>
     private static Vector3[] Landmarks()
     {
-        return [Vector3.Zero, new(1, 2, 1), new(-1, 2, 1), new(0, 1, 1), new(0, -1, 1)];
+        return [Vector3.Zero, new Vector3(1, 2, 1), new Vector3(-1, 2, 1), new Vector3(0, 1, 1), new Vector3(0, -1, 1)];
     }
 
     /// <summary>Builds repeated labels, sibling landmarks, an excluded mesh descendant and a known animated rigid region.</summary>

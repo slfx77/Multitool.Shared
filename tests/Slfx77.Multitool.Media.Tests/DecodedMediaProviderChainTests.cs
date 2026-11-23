@@ -72,7 +72,8 @@ public sealed class DecodedMediaProviderChainTests
         switch (rejection)
         {
             case "missing-audio": tracks.RemoveAt(1); break;
-            case "unsupported-audio": tracks[1] = audio with { IsSupported = false, UnsupportedReason = "unsupported" }; break;
+            case "unsupported-audio":
+                tracks[1] = audio with { IsSupported = false, UnsupportedReason = "unsupported" }; break;
             case "unselected-audio": rejected.Selection = rejected.Selection with { AudioTrackId = null }; break;
             case "wrong-native-id": tracks[1] = audio with { NativeId = "bd:81" }; break;
             case "wrong-codec": tracks[1] = audio with { Codec = "pcm" }; break;
@@ -143,7 +144,10 @@ public sealed class DecodedMediaProviderChainTests
         var cleanup = new IOException("rejected decoder still owns its samples");
         var decoder = new DecodedMediaProviderTestDecoder(attempt =>
         {
-            if (attempt == 1) throw cleanup;
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
         });
         var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(2, decoder.Attempts));
         var laterCalls = 0;
@@ -188,8 +192,11 @@ public sealed class DecodedMediaProviderChainTests
                 ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))
         };
         if (hasLaterProvider)
+        {
             providers.Add(new DecodedMediaProviderTestProvider("unused", (_, _) =>
                 throw new InvalidOperationException("Canceled admission continued.")));
+        }
+
         var chain = new DecodedMediaProviderChain(providers);
         var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             chain.OpenAsync(Input(PrivateProgramStream()), lifetime, cancellation.Token).AsTask());
@@ -208,7 +215,10 @@ public sealed class DecodedMediaProviderChainTests
         var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
         {
             Assert.Equal(1, decoder.Disposals);
-            if (attempt == 1) throw cleanup;
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
         });
         var chain = new DecodedMediaProviderChain([
             new DecodedMediaProviderTestProvider("partial", (_, _) =>
@@ -282,7 +292,10 @@ public sealed class DecodedMediaProviderChainTests
         Assert.Equal(1, canceled.Attempts);
     }
 
-    /// <summary>Only complete null admission produces the structured decline while preserving the legacy message and base contract.</summary>
+    /// <summary>
+    ///     Only complete null admission produces the structured decline while preserving the legacy message and base
+    ///     contract.
+    /// </summary>
     /// <param name="providerCount">The number of registered providers explicitly declining in order.</param>
     [Theory]
     [InlineData(0)]
@@ -311,7 +324,10 @@ public sealed class DecodedMediaProviderChainTests
         Assert.False(failure.Data.Contains(DecodedMediaProviderChain.RetirementDataKey));
     }
 
-    /// <summary>A provider's identical-message unsupported error keeps its identity and blocks fallback even if input retirement fails.</summary>
+    /// <summary>
+    ///     A provider's identical-message unsupported error keeps its identity and blocks fallback even if input
+    ///     retirement fails.
+    /// </summary>
     /// <param name="cleanupFails">Whether the first input release fails and requires an explicit retry.</param>
     [Theory]
     [InlineData(false)]
@@ -364,7 +380,10 @@ public sealed class DecodedMediaProviderChainTests
         }
     }
 
-    /// <summary>Failed retirement does not replace the structured decline and leaves the exact input owner available for retry.</summary>
+    /// <summary>
+    ///     Failed retirement does not replace the structured decline and leaves the exact input owner available for
+    ///     retry.
+    /// </summary>
     [Fact]
     public async Task UniversalDeclineRetainsFailedInputRetirement()
     {
@@ -416,6 +435,7 @@ public sealed class DecodedMediaProviderChainTests
                 {
                     return null;
                 }
+
                 insideNested = true;
                 try
                 {
@@ -438,6 +458,7 @@ public sealed class DecodedMediaProviderChainTests
                 {
                     outerFallthrough++;
                 }
+
                 return ValueTask.FromResult<IDecodedMediaDecoder?>(null);
             })
         ]);
@@ -482,7 +503,10 @@ public sealed class DecodedMediaProviderChainTests
         var cleanup = new IOException("decoder still has outstanding work");
         var decoder = new DecodedMediaProviderTestDecoder(attempt =>
         {
-            if (attempt == 1) throw cleanup;
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
         });
         var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(2, decoder.Attempts));
         var chain = new DecodedMediaProviderChain([
@@ -516,7 +540,10 @@ public sealed class DecodedMediaProviderChainTests
         var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
         {
             Assert.Equal(1, decoder.Disposals);
-            if (attempt == 1) throw cleanup;
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
         });
         var chain = new DecodedMediaProviderChain([
             new DecodedMediaProviderTestProvider("one", (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))
@@ -539,7 +566,10 @@ public sealed class DecodedMediaProviderChainTests
         var cleanup = new IOException("input remains retained");
         var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
         {
-            if (attempt == 1) throw cleanup;
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
         });
         var chain = new DecodedMediaProviderChain([
             new DecodedMediaProviderTestProvider("broken", (_, _) => throw original)
@@ -563,7 +593,10 @@ public sealed class DecodedMediaProviderChainTests
         var cleanup = new IOException("partial decoder still active");
         var partial = new DecodedMediaProviderTestDecoder(attempt =>
         {
-            if (attempt == 1) throw cleanup;
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
         });
         original.Data[IMediaDecoderProvider.PartialDecoderDataKey] = partial;
         var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(2, partial.Attempts));
@@ -581,7 +614,10 @@ public sealed class DecodedMediaProviderChainTests
         Assert.Equal(2, partial.Attempts);
     }
 
-    /// <summary>Partial file/cursor failures retain input and retry only the unfinished resource, preserving the opening error.</summary>
+    /// <summary>
+    ///     Partial file/cursor failures retain input and retry only the unfinished resource, preserving the opening
+    ///     error.
+    /// </summary>
     /// <param name="failureKind">Malformed input, I/O failure, or cancellation with a foreign provider token.</param>
     [Theory]
     [InlineData(0)]
@@ -603,13 +639,19 @@ public sealed class DecodedMediaProviderChainTests
         var partial = new DecodedMediaProviderTestLifetime(attempt =>
         {
             events.Add("partial");
-            if (attempt == 1) throw cleanup;
+            if (attempt == 1)
+            {
+                throw cleanup;
+            }
         });
         var input = new DecodedMediaProviderTestLifetime(attempt =>
         {
             events.Add("input");
             Assert.Equal(2, partial.Attempts);
-            if (attempt == 1) throw inputCleanup;
+            if (attempt == 1)
+            {
+                throw inputCleanup;
+            }
         });
         var provenance = new object();
         original.Data[IMediaDecoderProvider.PartialDecoderDataKey] = partial;
@@ -618,17 +660,29 @@ public sealed class DecodedMediaProviderChainTests
             new DecodedMediaProviderTestProvider("partial", (_, token) =>
             {
                 Assert.Equal(cancellation.Token, token);
-                if (failureKind == 2) cancellation.Cancel();
+                if (failureKind == 2)
+                {
+                    cancellation.Cancel();
+                }
+
                 throw original;
             }),
             new DecodedMediaProviderTestProvider("unused",
                 (_, _) => throw new InvalidOperationException("Fallback concealed a partial opening failure."))
         ]);
 
-        var failure = await Assert.ThrowsAnyAsync<Exception>(() => chain.OpenAsync(Input(), input, cancellation.Token).AsTask());
+        var failure =
+            await Assert.ThrowsAnyAsync<Exception>(() => chain.OpenAsync(Input(), input, cancellation.Token).AsTask());
         Assert.IsType(original.GetType(), failure);
-        if (failure is OperationCanceledException canceled) Assert.Equal(cancellation.Token, canceled.CancellationToken);
-        else Assert.Same(original, failure);
+        if (failure is OperationCanceledException canceled)
+        {
+            Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        }
+        else
+        {
+            Assert.Same(original, failure);
+        }
+
         Assert.Same(provenance, failure.Data["partial-provenance"]);
         Assert.Same(partial, failure.Data[IMediaDecoderProvider.PartialDecoderDataKey]);
         Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
@@ -674,17 +728,29 @@ public sealed class DecodedMediaProviderChainTests
         var chain = new DecodedMediaProviderChain([
             new DecodedMediaProviderTestProvider("partial", (_, _) =>
             {
-                if (failureKind == 2) cancellation.Cancel();
+                if (failureKind == 2)
+                {
+                    cancellation.Cancel();
+                }
+
                 throw original;
             }),
             new DecodedMediaProviderTestProvider("unused",
                 (_, _) => throw new InvalidOperationException("Fallback concealed a partial opening failure."))
         ]);
 
-        var failure = await Assert.ThrowsAnyAsync<Exception>(() => chain.OpenAsync(Input(), input, cancellation.Token).AsTask());
+        var failure =
+            await Assert.ThrowsAnyAsync<Exception>(() => chain.OpenAsync(Input(), input, cancellation.Token).AsTask());
         Assert.IsType(original.GetType(), failure);
-        if (failure is OperationCanceledException canceled) Assert.Equal(cancellation.Token, canceled.CancellationToken);
-        else Assert.Same(original, failure);
+        if (failure is OperationCanceledException canceled)
+        {
+            Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        }
+        else
+        {
+            Assert.Same(original, failure);
+        }
+
         var expectedRetirement = new[] { "partial", "input" };
         Assert.Equal(expectedRetirement, events);
         Assert.Equal(1, partial.Attempts);
@@ -724,14 +790,18 @@ public sealed class DecodedMediaProviderChainTests
         ]);
     }
 
-    /// <summary>Adapts the existing decoder fixture to a complete private-audio program stream without new test ownership types.</summary>
+    /// <summary>
+    ///     Adapts the existing decoder fixture to a complete private-audio program stream without new test ownership
+    ///     types.
+    /// </summary>
     /// <returns>A decoder whose selected native identities satisfy the required audio and video pair.</returns>
     private static DecodedMediaTestDecoder ProgramStreamDecoder()
     {
         var decoder = new DecodedMediaTestDecoder();
         decoder.Description = decoder.Description with
         {
-            Tracks = [
+            Tracks =
+            [
                 decoder.Description.Tracks[0] with { NativeId = "e0", Codec = "mpeg2video" },
                 decoder.Description.Tracks[1] with { NativeId = "bd:80", Codec = "ps2-adpcm" }
             ]

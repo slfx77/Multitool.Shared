@@ -217,7 +217,11 @@ public sealed class NativeSceneColorPolicyTests
         Assert.Equal(authored, options.ResolveBackground(first));
         Assert.Equal(fallback, options.ResolveBackground(next));
         Assert.Equal(fallback, new NativeWorldScenePresenterOptions().ResolveBackground(first));
-        foreach (var value in new[] { new Vector3(float.NaN), new Vector3(-.1f, 0, 0), new Vector3(0, 1.1f, 0), new Vector3(0, 0, float.PositiveInfinity) })
+        foreach (var value in new[]
+                 {
+                     new Vector3(float.NaN), new Vector3(-.1f, 0, 0), new Vector3(0, 1.1f, 0),
+                     new Vector3(0, 0, float.PositiveInfinity)
+                 })
         {
             var invalid = new NativeWorldScenePresenterOptions { BackgroundFactory = _ => value };
             Assert.Throws<InvalidOperationException>(() => invalid.ResolveBackground(first));
@@ -230,8 +234,10 @@ public sealed class NativeSceneColorPolicyTests
     {
         var source = new ThumbnailCacheKey([1, 2, 3]);
         var token = TestContext.Current.CancellationToken;
-        var linear = NativeSceneThumbnailIdentity.Create(source, Request(NativeSceneColorDomain.LinearLightSrgb), token);
-        var display = NativeSceneThumbnailIdentity.Create(source, Request(NativeSceneColorDomain.DisplaySrgbOpaque), token);
+        var linear =
+            NativeSceneThumbnailIdentity.Create(source, Request(NativeSceneColorDomain.LinearLightSrgb), token);
+        var display =
+            NativeSceneThumbnailIdentity.Create(source, Request(NativeSceneColorDomain.DisplaySrgbOpaque), token);
         Assert.NotNull(linear);
         Assert.NotNull(display);
         Assert.NotEqual(linear, display);
@@ -283,16 +289,22 @@ public sealed class NativeSceneColorPolicyTests
         ];
         return new ModelDocument("domain fixture", "fixture",
             [new SceneDefinition("selected", [0, 1, 3]), new SceneDefinition("other", [2])],
-            [new SceneNode("first", Matrix4x4.Identity, meshIndex: 0),
+            [
+                new SceneNode("first", Matrix4x4.Identity, meshIndex: 0),
                 new SceneNode("hidden", Matrix4x4.Identity, meshIndex: 1) { Visible = false },
                 new SceneNode("other", Matrix4x4.Identity, meshIndex: 2),
-                new SceneNode("duplicate", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("first", [new ScenePrimitive("first", vertices, [0, 1, 2], 0)]),
+                new SceneNode("duplicate", Matrix4x4.Identity, meshIndex: 0)
+            ],
+            [
+                new SceneMesh("first", [new ScenePrimitive("first", vertices, [0, 1, 2], 0)]),
                 new SceneMesh("hidden", [new ScenePrimitive("hidden", vertices, [0, 1, 2], 1)]),
-                new SceneMesh("other", [new ScenePrimitive("other", vertices, [0, 1, 2], 2)])],
-            [new SceneMaterial("first", Vector4.One, alphaMode: alphaMode) { TransmissionFactor = transmission },
+                new SceneMesh("other", [new ScenePrimitive("other", vertices, [0, 1, 2], 2)])
+            ],
+            [
+                new SceneMaterial("first", Vector4.One, alphaMode: alphaMode) { TransmissionFactor = transmission },
                 new SceneMaterial("hidden", Vector4.One),
-                new SceneMaterial("other", Vector4.One) { TransmissionFactor = .5f }]);
+                new SceneMaterial("other", Vector4.One) { TransmissionFactor = .5f }
+            ]);
     }
 
     /// <summary>A resource-free declaration used only to observe the actual world input factory's identity and timing.</summary>

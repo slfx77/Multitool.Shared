@@ -36,24 +36,36 @@ public static class SceneGranny1CurveSampler
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
-        if (!double.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!double.IsFinite(seconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         if (destination.Length < curve.ComponentCount)
-            throw new ArgumentException("The destination is shorter than the curve component domain.", nameof(destination));
+        {
+            throw new ArgumentException("The destination is shorter than the curve component domain.",
+                nameof(destination));
+        }
+
         var selected = Select(curve.Times, seconds);
         var evaluationTime = Store(seconds);
         Span<float> result = stackalloc float[4];
         if (curve.Degree == 0)
         {
             for (var component = 0; component < curve.ComponentCount; component++)
+            {
                 result[component] = Control(curve, selected, component);
+            }
         }
         else if (curve.Degree == 1)
         {
             var priorTime = Knot(curve.Times, selected - 1);
             var amount = Divide((double)evaluationTime - priorTime, (double)Knot(curve.Times, selected) - priorTime);
             for (var component = 0; component < curve.ComponentCount; component++)
+            {
                 result[component] = Store((1 - amount) * Control(curve, selected - 1, component) +
-                    amount * Control(curve, selected, component));
+                                          amount * Control(curve, selected, component));
+            }
         }
         else
         {
@@ -75,8 +87,14 @@ public static class SceneGranny1CurveSampler
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (times[middle] < seconds) lower = middle + 1;
-            else upper = middle;
+            if (times[middle] < seconds)
+            {
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
+            }
         }
 
         return Math.Min(lower, times.Count - 1);
@@ -94,8 +112,11 @@ public static class SceneGranny1CurveSampler
             Knot(curve.Times, selected), Knot(curve.Times, selected + 1),
             new SceneGrannyCurveArithmetic(false));
         for (var component = 0; component < curve.ComponentCount; component++)
-            result[component] = Store((weights.Earlier * Control(curve, selected - 2, component) +
-                weights.Previous * Control(curve, selected - 1, component)) + weights.Current * Control(curve, selected, component));
+        {
+            result[component] = Store(weights.Earlier * Control(curve, selected - 2, component) +
+                                      weights.Previous * Control(curve, selected - 1, component) +
+                                      weights.Current * Control(curve, selected, component));
+        }
     }
 
     /// <summary>Reads implicit first-minus-three/two/one padding or repeated terminal knots without building a padded array.</summary>
@@ -104,7 +125,11 @@ public static class SceneGranny1CurveSampler
     /// <returns>The native knot after its individual Float32 store.</returns>
     private static float Knot(IReadOnlyList<float> times, int index)
     {
-        if (index >= 0) return times[Math.Min(index, times.Count - 1)];
+        if (index >= 0)
+        {
+            return times[Math.Min(index, times.Count - 1)];
+        }
+
         double first = times[0];
         var minusOne = first - 1;
         var minusTwo = minusOne - 1;
@@ -122,8 +147,11 @@ public static class SceneGranny1CurveSampler
     /// <param name="index">The source-relative control index, possibly in virtual padding.</param>
     /// <param name="component">A validated scalar lane within the source width.</param>
     /// <returns>The original Float32 scalar with its bit pattern unchanged.</returns>
-    private static float Control(SceneGrannyCurve curve, int index, int component) =>
-        curve.ControlPoints[Math.Clamp(index, 0, curve.ControlPointCount - 1) * curve.ComponentCount + component];
+    private static float Control(SceneGrannyCurve curve, int index, int component)
+    {
+        return curve.ControlPoints
+            [Math.Clamp(index, 0, curve.ControlPointCount - 1) * curve.ComponentCount + component];
+    }
 
     /// <summary>Executes a required binary64 division without inventing a zero-denominator fallback.</summary>
     /// <param name="numerator">The finite native numerator.</param>
@@ -134,9 +162,17 @@ public static class SceneGranny1CurveSampler
         "Only an exact zero divisor is invalid; an epsilon would change the qualified native source policy.")]
     private static double Divide(double numerator, double denominator)
     {
-        if (denominator == 0) throw new ArithmeticException("Granny 1 curve requires a nonzero knot divisor.");
+        if (denominator == 0)
+        {
+            throw new ArithmeticException("Granny 1 curve requires a nonzero knot divisor.");
+        }
+
         var quotient = numerator / denominator;
-        if (!double.IsFinite(quotient)) throw new ArithmeticException("Granny 1 curve division is not finite.");
+        if (!double.IsFinite(quotient))
+        {
+            throw new ArithmeticException("Granny 1 curve division is not finite.");
+        }
+
         return quotient;
     }
 
@@ -147,7 +183,11 @@ public static class SceneGranny1CurveSampler
     private static float Store(double value)
     {
         var stored = (float)value;
-        if (!float.IsFinite(stored)) throw new ArithmeticException("Granny 1 curve storage is not finite.");
+        if (!float.IsFinite(stored))
+        {
+            throw new ArithmeticException("Granny 1 curve storage is not finite.");
+        }
+
         return stored;
     }
 }

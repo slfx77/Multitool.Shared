@@ -37,8 +37,16 @@ public sealed class SceneMorphDirectionValidationTests
     {
         var normals = new Vector3[fault == "normal-count" ? 2 : 3];
         var tangents = new Vector3[fault == "tangent-count" ? 2 : 3];
-        if (fault == "normal-nonfinite") normals[1] = new Vector3(float.NaN, 0, 0);
-        if (fault == "tangent-nonfinite") tangents[1] = new Vector3(0, float.PositiveInfinity, 0);
+        if (fault == "normal-nonfinite")
+        {
+            normals[1] = new Vector3(float.NaN, 0, 0);
+        }
+
+        if (fault == "tangent-nonfinite")
+        {
+            tangents[1] = new Vector3(0, float.PositiveInfinity, 0);
+        }
+
         var target = new SceneMorphTarget("face", new Vector3[3], normals, tangents);
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(
             Document(target, fault != "missing-base"), TestContext.Current.CancellationToken));

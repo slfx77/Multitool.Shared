@@ -8,7 +8,9 @@ internal static class ModelSourceGuard
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
         if (value.Length > maximumLength)
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Text exceeds its bounded contract.");
+        }
     }
 
     /// <summary>Validates an explicit application-namespaced format identifier without changing its spelling.</summary>
@@ -19,7 +21,9 @@ internal static class ModelSourceGuard
             value.Contains("..", StringComparison.Ordinal) ||
             value.Any(character =>
                 !char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-'))
+        {
             throw new ArgumentException("A model reader requires an explicit namespaced format identifier.",
                 nameof(value));
+        }
     }
 }

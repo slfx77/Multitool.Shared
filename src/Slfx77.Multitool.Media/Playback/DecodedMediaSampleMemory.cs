@@ -23,7 +23,11 @@ internal sealed class DecodedMediaSampleMemory<T> : IMemoryOwner<T>
     public void Dispose()
     {
         var owner = Interlocked.Exchange(ref _owner, null);
-        if (owner is null) return;
+        if (owner is null)
+        {
+            return;
+        }
+
         try
         {
             owner.Dispose();

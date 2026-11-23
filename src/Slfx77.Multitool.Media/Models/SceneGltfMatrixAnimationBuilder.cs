@@ -33,25 +33,44 @@ internal static class SceneGltfMatrixAnimationBuilder
             ["name"] = source.Name,
             ["duration"] = source.DurationSeconds ?? LastKey(source, cancellationToken)
         };
-        if (animationIndex is { } animation) clip["animation"] = animation;
-        if (source.ExtrasJson is not null) clip["extras"] = JsonNode.Parse(source.ExtrasJson);
+        if (animationIndex is { } animation)
+        {
+            clip["animation"] = animation;
+        }
+
+        if (source.ExtrasJson is not null)
+        {
+            clip["extras"] = JsonNode.Parse(source.ExtrasJson);
+        }
+
         if (version == 2)
         {
             if (source.Clock is { } clock)
+            {
                 clip["clock"] = SceneGltfGrannySrtBuilder.Clock(model, clock, cancellationToken);
+            }
+
             if (source.SourcePolicy is { } policy)
+            {
                 clip["sourcePolicy"] = SceneGltfGrannySrtBuilder.ClipPolicy(model, policy, cancellationToken);
+            }
         }
+
         var tracks = new JsonArray();
         foreach (var track in source.MatrixTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (track.GrannySrt is not null)
             {
-                if (version != 2) throw new InvalidDataException("Granny SRT sources require matrix protocol version two.");
+                if (version != 2)
+                {
+                    throw new InvalidDataException("Granny SRT sources require matrix protocol version two.");
+                }
+
                 tracks.Add(SceneGltfGrannySrtBuilder.Track(model, track, cancellationToken));
                 continue;
             }
+
             var encoded = new JsonObject
             {
                 ["node"] = track.NodeIndex,
@@ -68,12 +87,16 @@ internal static class SceneGltfMatrixAnimationBuilder
                 }
             };
             if (track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2)
+            {
                 encoded["curveDuration"] = track.CurveDurationSeconds;
+            }
+
             if (version == 2)
             {
                 encoded["kind"] = "MATRIX_KEYS";
                 SceneGltfGrannySrtBuilder.AddTrackMetadata(model, encoded, track, cancellationToken);
             }
+
             tracks.Add(encoded);
         }
 
@@ -120,7 +143,11 @@ internal static class SceneGltfMatrixAnimationBuilder
         var bytes = new byte[checked(times.Count * sizeof(float))];
         for (var index = 0; index < times.Count; index++)
         {
-            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * sizeof(float)), times[index]);
         }
 
@@ -162,8 +189,10 @@ internal static class SceneGltfMatrixAnimationBuilder
             components[14] = matrix.M43;
             components[15] = matrix.M44;
             for (var component = 0; component < components.Length; component++)
+            {
                 BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 64 + component * 4),
                     components[component]);
+            }
         }
 
         var accessor = model.CreateAccessor();

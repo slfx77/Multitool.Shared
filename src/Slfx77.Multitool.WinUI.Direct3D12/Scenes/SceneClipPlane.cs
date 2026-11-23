@@ -43,7 +43,11 @@ internal readonly struct SceneClipPlane
         // Keep possible overflow and flushed subnormals rather than infer a GPU clipping result.
         const double unitRoundoff = 1.0 / 16777216;
         const double minimumNormal = 1.1754943508222875e-38;
-        if (!double.IsFinite(magnitude) || magnitude > float.MaxValue / 8d) return true;
+        if (!double.IsFinite(magnitude) || magnitude > float.MaxValue / 8d)
+        {
+            return true;
+        }
+
         return !(upper < -(32 * unitRoundoff * magnitude + 32 * minimumNormal));
     }
 }

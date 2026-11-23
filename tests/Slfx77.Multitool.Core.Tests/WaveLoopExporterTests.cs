@@ -82,7 +82,11 @@ public sealed class WaveLoopExporterTests
         const int loopStart = 70000;
         const long dataLength = 3L * 1024 * 1024 * 1024;
         var payload = new byte[prefixLength + 12];
-        for (var index = 0; index < prefixLength; index++) payload[12 + index] = (byte)(index % 251);
+        for (var index = 0; index < prefixLength; index++)
+        {
+            payload[12 + index] = (byte)(index % 251);
+        }
+
         var plan = new PcmWaveLoopPlan(new PcmWaveFormat(1, 8000, 8000, 1, 8), 7, dataLength,
             loopStart, prefixLength, 2);
         using var source = new WaveLoopSourceTestStream(payload)
@@ -146,8 +150,14 @@ public sealed class WaveLoopExporterTests
         };
         using var output = new WaveLoopOutputTestStream();
         var operation = WaveExporter.WriteLoopAsync(plan, source, output, TestContext.Current.CancellationToken);
-        if (readFailure) await Assert.ThrowsAsync<IOException>(() => operation);
-        else await Assert.ThrowsAsync<EndOfStreamException>(() => operation);
+        if (readFailure)
+        {
+            await Assert.ThrowsAsync<IOException>(() => operation);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<EndOfStreamException>(() => operation);
+        }
 
         Assert.Equal(1, source.Position);
         Assert.Equal(2, source.BytesRead);
@@ -189,7 +199,11 @@ public sealed class WaveLoopExporterTests
         var operation = WaveExporter.WriteLoopAsync(plan, source, output, cancellation.Token);
         var reached = await Task.WhenAny(source.ReadBlocked.Task, operation)
             .WaitAsync(TestContext.Current.CancellationToken);
-        if (ReferenceEquals(reached, operation)) await operation;
+        if (ReferenceEquals(reached, operation))
+        {
+            await operation;
+        }
+
         Assert.Same(source.ReadBlocked.Task, reached);
         Assert.Equal(3, source.Position);
         await cancellation.CancelAsync();

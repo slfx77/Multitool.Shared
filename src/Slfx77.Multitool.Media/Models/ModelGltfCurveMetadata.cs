@@ -41,6 +41,9 @@ internal static class ModelGltfCurveMetadata
         }
 
         ModelGltfSourceCurves.AppendMetadata(row, curve.TbcParameters, curve.TbcEndpoints, token);
-        if (curve.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
+        if (curve.Spline is { } spline)
+        {
+            row["spline"] = ModelGltfBSpline.Descriptor(spline);
+        }
     }
 }

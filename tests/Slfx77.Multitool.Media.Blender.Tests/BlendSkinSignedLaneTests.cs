@@ -531,8 +531,16 @@ public sealed class BlendSkinSignedLaneTests
         SceneLayerSet[] layers = [];
         if (frame > 0)
         {
-            if (frameOwnScene) scenes.Add(new SceneDefinition("frame scene", [7]));
-            if (frameLayerOn is { } on) layers = [new SceneLayerSet("frame", "frame", [7], on, "bmt.nif.hidden")];
+            if (frameOwnScene)
+            {
+                scenes.Add(new SceneDefinition("frame scene", [7]));
+            }
+
+            if (frameLayerOn is { } on)
+            {
+                layers = [new SceneLayerSet("frame", "frame", [7], on, "bmt.nif.hidden")];
+            }
+
             nodes.Add(new SceneNode("frame", identity, meshIndex: 1) { Role = frameRole });
             meshes.Add(new SceneMesh("frame", [
                 new ScenePrimitive("rigid",

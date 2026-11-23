@@ -16,9 +16,15 @@ public readonly record struct SceneGrannySrt
     public SceneGrannySrt(Vector3 translation, Quaternion rotation, Matrix4x4 scaleShear)
     {
         if (!SceneValidation.IsFinite(translation))
+        {
             throw new ArgumentException("Position components must be finite.", nameof(translation));
+        }
+
         if (!IsFinite(rotation))
+        {
             throw new ArgumentException("Quaternion components must be finite.", nameof(rotation));
+        }
+
         Translation = translation;
         Rotation = rotation;
         ScaleShear = scaleShear;
@@ -48,13 +54,19 @@ public readonly record struct SceneGrannySrt
         if (!SceneValidation.IsFinite(value.Translation) || !IsFinite(value.Rotation) ||
             !SceneValidation.IsFiniteAffine(matrix) || matrix.M41 != 0 || matrix.M42 != 0 || matrix.M43 != 0 ||
             matrix.M14 != 0 || matrix.M24 != 0 || matrix.M34 != 0 || matrix.M44 != 1)
-            throw new ArgumentException("A Granny SRT requires finite components and a pure affine scale/shear matrix.", argumentName);
+        {
+            throw new ArgumentException("A Granny SRT requires finite components and a pure affine scale/shear matrix.",
+                argumentName);
+        }
 #pragma warning restore S1244
     }
 
     /// <summary>Checks all four raw quaternion lanes without normalizing or rejecting a zero norm.</summary>
     /// <param name="value">The raw source quaternion.</param>
     /// <returns>Whether every lane is finite.</returns>
-    internal static bool IsFinite(Quaternion value) => float.IsFinite(value.X) && float.IsFinite(value.Y) &&
-        float.IsFinite(value.Z) && float.IsFinite(value.W);
+    internal static bool IsFinite(Quaternion value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) &&
+               float.IsFinite(value.Z) && float.IsFinite(value.W);
+    }
 }

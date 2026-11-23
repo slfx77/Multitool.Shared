@@ -32,8 +32,10 @@ public static class Bc1BlockInspector
         cancellationToken.ThrowIfCancellationRequested();
         var requiredBytes = S3tcDecoder.GetEncodedLength(width, height, S3tcFormat.Bc1PunchThroughAlpha);
         if (levelZeroBlocks.Length != requiredBytes)
+        {
             throw new InvalidDataException(
                 "BC1 level-zero bytes must exactly match the declared image's complete blocks.");
+        }
 
         var blocksWide = (int)(((long)width + 3) / 4);
         var blocksHigh = (int)(((long)height + 3) / 4);
@@ -47,7 +49,10 @@ public static class Bc1BlockInspector
                 var block = levelZeroBlocks.Slice(offset, 8);
                 var color0 = BinaryPrimitives.ReadUInt16LittleEndian(block);
                 var color1 = BinaryPrimitives.ReadUInt16LittleEndian(block[2..]);
-                if (color0 > color1) continue;
+                if (color0 > color1)
+                {
+                    continue;
+                }
 
                 var selectors = BinaryPrimitives.ReadUInt32LittleEndian(block[4..]);
                 var validColumns = Math.Min(4, width - blockX * 4);
@@ -56,7 +61,11 @@ public static class Bc1BlockInspector
                     for (var column = 0; column < validColumns; column++)
                     {
                         var shift = (row * 4 + column) * 2;
-                        if (((selectors >> shift) & 3) != 3) continue;
+                        if (((selectors >> shift) & 3) != 3)
+                        {
+                            continue;
+                        }
+
                         cancellationToken.ThrowIfCancellationRequested();
                         return true;
                     }

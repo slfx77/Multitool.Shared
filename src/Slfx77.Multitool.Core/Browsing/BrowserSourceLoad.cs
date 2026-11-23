@@ -13,14 +13,14 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// </remarks>
 public sealed class BrowserSourceLoad : IAsyncDisposable
 {
-    private readonly object _gate = new();
     private readonly HashSet<Task> _admittedLoads = [];
+    private readonly object _gate = new();
     private readonly HashSet<BrowserLease> _pendingCleanup = [];
-    private TaskCompletionSource? _completion;
-    private BrowserSnapshot? _snapshot;
-    private bool _disposed;
-    private Task? _disposal;
     private CleanupAttempt? _cleanup;
+    private TaskCompletionSource? _completion;
+    private Task? _disposal;
+    private bool _disposed;
+    private BrowserSnapshot? _snapshot;
 
     /// <summary>Whether admission is closed and all admitted loads and owned cleanup have finished successfully.</summary>
     /// <remarks>Historical catalog failures do not prevent retirement after their leases have been released.</remarks>
@@ -57,6 +57,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
                 _disposal = start.Task;
                 admitted = [.. _admittedLoads];
             }
+
             attempt = _disposal;
         }
 
@@ -64,6 +65,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
         {
             _ = CompleteDisposalAsync(admitted, start);
         }
+
         return new ValueTask(attempt);
     }
 
@@ -83,6 +85,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
             {
                 return Task.CompletedTask;
             }
+
             attempt = _cleanup ??= new CleanupAttempt();
             pending = _pendingCleanup.Except(attempt.Leases).ToArray();
             attempt.Leases.UnionWith(pending);
@@ -94,6 +97,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
         {
             _ = CompleteCleanupAsync(lease, attempt);
         }
+
         return attempt.Completion.Task;
     }
 
@@ -172,6 +176,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
                 {
                     _pendingCleanup.Add(lease);
                 }
+
                 failure = failure is null
                     ? exception
                     : new AggregateException(
@@ -200,6 +205,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
             {
                 completion.TrySetException(failure);
             }
+
             _admittedLoads.Remove(completion.Task);
         }
     }
@@ -253,6 +259,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
             {
                 attempt.Failures.Add(failure);
             }
+
             if (--attempt.Remaining != 0)
             {
                 return;
@@ -278,6 +285,7 @@ public sealed class BrowserSourceLoad : IAsyncDisposable
                 attempt.Completion.TrySetException(new AggregateException(
                     "Catalog source cleanup failed.", attempt.Failures));
             }
+
             _cleanup = null;
         }
     }

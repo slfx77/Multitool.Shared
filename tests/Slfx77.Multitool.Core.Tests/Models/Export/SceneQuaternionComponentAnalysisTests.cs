@@ -167,7 +167,11 @@ public sealed class SceneQuaternionComponentAnalysisTests
         var lower = upper < 0 ? curve.Times.Length - 1 : Math.Max(0, upper - 1);
         var at = lower * 4;
         var first = new Quaternion(curve.Values[at], curve.Values[at + 1], curve.Values[at + 2], curve.Values[at + 3]);
-        if (upper <= 0) return first;
+        if (upper <= 0)
+        {
+            return first;
+        }
+
         var last = upper * 4;
         var amount = (float)(((double)seconds - curve.Times[lower]) /
                              ((double)curve.Times[upper] - curve.Times[lower]));
@@ -201,16 +205,24 @@ public sealed class SceneQuaternionComponentAnalysisTests
     private sealed class CancelingValues(float[] values, CancellationTokenSource cancellation) : IReadOnlyList<float>
     {
         internal int Reads { get; private set; }
+
         /// <summary>Reports the wrapped component-array length without counting or triggering an indexed read.</summary>
         public int Count => values.Length;
 
-        /// <summary>Counts an indexed access, requests cancellation once reads exceed the array length, then returns the unchanged source value.</summary>
+        /// <summary>
+        ///     Counts an indexed access, requests cancellation once reads exceed the array length, then returns the unchanged
+        ///     source value.
+        /// </summary>
         /// <param name="index">The component index to read.</param>
         public float this[int index]
         {
             get
             {
-                if (++Reads > Count) cancellation.Cancel();
+                if (++Reads > Count)
+                {
+                    cancellation.Cancel();
+                }
+
                 return values[index];
             }
         }

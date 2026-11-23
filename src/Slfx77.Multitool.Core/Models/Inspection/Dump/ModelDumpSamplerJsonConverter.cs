@@ -20,8 +20,10 @@ internal sealed class ModelDumpSamplerJsonConverter : JsonConverter<SceneSampler
     /// <param name="options">The serializer settings; unused because reading is unsupported.</param>
     /// <returns>No value; this method always throws.</returns>
     /// <exception cref="NotSupportedException">Every attempt to read a sampler dump is rejected.</exception>
-    public override SceneSampler Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+    public override SceneSampler Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
         throw new NotSupportedException("Model dumps are write-only.");
+    }
 
     /// <inheritdoc />
     /// <summary>Writes sampler fields and optional anisotropy through the active bounded dump session.</summary>
@@ -42,10 +44,18 @@ internal sealed class ModelDumpSamplerJsonConverter : JsonConverter<SceneSampler
         if (value.Anisotropy is { } anisotropy)
         {
             writer.WriteStartObject("anisotropy");
-            if (anisotropy.Maximum is { } maximum) writer.WriteNumber("maximum", maximum);
-            else writer.WriteNull("maximum");
+            if (anisotropy.Maximum is { } maximum)
+            {
+                writer.WriteNumber("maximum", maximum);
+            }
+            else
+            {
+                writer.WriteNull("maximum");
+            }
+
             writer.WriteEndObject();
         }
+
         writer.WriteEndObject();
         session.Check(writer);
     }

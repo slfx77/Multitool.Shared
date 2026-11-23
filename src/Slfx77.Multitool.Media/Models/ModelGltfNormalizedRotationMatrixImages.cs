@@ -18,11 +18,13 @@ internal static class ModelGltfNormalizedRotationMatrixImages
     /// <returns>Whether the entire stored domain fits the cap and every tuple has a supported finite source matrix image.</returns>
     /// <exception cref="OperationCanceledException">Cancellation was requested before completion.</exception>
     /// <remarks>
-    /// Both signed zero representations are retained wherever the numeric interval contains zero. Cardinality is
-    /// checked before multiplication, so neither enumeration nor budget admission can overflow. Unsupported norm
-    /// or matrix construction never publishes a partial union. Existing normalization and polynomial helpers retain
-    /// all their arithmetic and Float32 storage allowances for every enumerated tuple.
+    ///     Both signed zero representations are retained wherever the numeric interval contains zero. Cardinality is
+    ///     checked before multiplication, so neither enumeration nor budget admission can overflow. Unsupported norm
+    ///     or matrix construction never publishes a partial union. Existing normalization and polynomial helpers retain
+    ///     all their arithmetic and Float32 storage allowances for every enumerated tuple.
     /// </remarks>
     internal static bool TryEnclose(IReadOnlyList<B> raw, out B[] images, CancellationToken token = default)
-        => SceneTrsNormalizedRotationMatrixImages.TryEnclose(raw, out images, token);
+    {
+        return SceneTrsNormalizedRotationMatrixImages.TryEnclose(raw, out images, token);
+    }
 }

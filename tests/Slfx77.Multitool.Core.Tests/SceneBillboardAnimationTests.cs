@@ -72,8 +72,14 @@ public sealed class SceneBillboardAnimationTests
 
             if (time == 0)
             {
-                if (firstSample is { } prior) Assert.Equal(prior, vertex);
-                else firstSample = vertex;
+                if (firstSample is { } prior)
+                {
+                    Assert.Equal(prior, vertex);
+                }
+                else
+                {
+                    firstSample = vertex;
+                }
             }
 
             Assert.Equal(uncorrected, pose.GetWorldPositions(0).ToArray());
@@ -123,8 +129,14 @@ public sealed class SceneBillboardAnimationTests
             Near(pivot - 2 * right - 3 * Vector3.UnitY, vertex);
             if (time == .5f)
             {
-                if (original is { } prior) Assert.Equal(prior, vertex);
-                else original = vertex;
+                if (original is { } prior)
+                {
+                    Assert.Equal(prior, vertex);
+                }
+                else
+                {
+                    original = vertex;
+                }
             }
         }
 
@@ -188,7 +200,11 @@ public sealed class SceneBillboardAnimationTests
     public void MatrixLaneChangesAreRejectedEvenWhenOnlyLastKeyDiffers(bool rotation)
     {
         var changed = rotation ? Matrix4x4.CreateRotationY(.1f) : Matrix4x4.Identity;
-        if (!rotation) changed.M11 = float.BitIncrement(1);
+        if (!rotation)
+        {
+            changed.M11 = float.BitIncrement(1);
+        }
+
         changed.Translation = new Vector3(0, 0, 4);
         var document = Document([Card()], new SceneAnimation("unsupported", [], matrixTracks:
             [new SceneMatrixTrack(0, [0, 1], [Matrix4x4.Identity, changed], SceneMatrixInterpolation.LinearClamped)]));

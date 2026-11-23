@@ -38,7 +38,11 @@ internal static class SceneGrannyQuadraticCoefficients
         double knotTime = times[knot];
         double nextTime = times[(knot + 1) % times.Count];
         // This terminal virtual knot applies even when control-index cycling is disabled.
-        if (nextTime < knotTime) nextTime += curveDurationSeconds;
+        if (nextTime < knotTime)
+        {
+            nextTime += curveDurationSeconds;
+        }
+
         var delta0 = knotTime - time1;
         var delta1A = knotTime - time2;
         var delta1B = nextTime - time1;

@@ -25,19 +25,34 @@ internal static class SceneGltfGrannySrtBuilder
         var encoded = new JsonObject
         {
             ["policy"] = PolicyName,
-            ["bind"] = Scalars(model, [bind.Translation.X, bind.Translation.Y, bind.Translation.Z,
+            ["bind"] = Scalars(model, [
+                bind.Translation.X, bind.Translation.Y, bind.Translation.Z,
                 bind.Rotation.X, bind.Rotation.Y, bind.Rotation.Z, bind.Rotation.W,
                 matrix.M11, matrix.M12, matrix.M13, matrix.M21, matrix.M22, matrix.M23,
-                matrix.M31, matrix.M32, matrix.M33], token)
+                matrix.M31, matrix.M32, matrix.M33
+            ], token)
         };
-        if (source.Translation is { } translation) encoded["translation"] = Curve(model, translation, token);
-        if (source.Rotation is { } rotation) encoded["rotation"] = Curve(model, rotation, token);
+        if (source.Translation is { } translation)
+        {
+            encoded["translation"] = Curve(model, translation, token);
+        }
+
+        if (source.Rotation is { } rotation)
+        {
+            encoded["rotation"] = Curve(model, rotation, token);
+        }
+
         if (source.ScaleRows.Count != 0)
         {
             var rows = new JsonArray();
-            foreach (var row in source.ScaleRows) rows.Add(Curve(model, row, token));
+            foreach (var row in source.ScaleRows)
+            {
+                rows.Add(Curve(model, row, token));
+            }
+
             encoded["scaleRows"] = rows;
         }
+
         var result = new JsonObject { ["node"] = track.NodeIndex, ["kind"] = "GRANNY1_SRT", ["source"] = encoded };
         AddTrackMetadata(model, result, track, token);
         return result;
@@ -48,26 +63,42 @@ internal static class SceneGltfGrannySrtBuilder
     /// <param name="curve">One immutable source component domain.</param>
     /// <param name="token">Cancels scalar encoding.</param>
     /// <returns>An accessor-based source declaration.</returns>
-    private static JsonObject Curve(ModelRoot model, SceneGrannyCurve curve, CancellationToken token) => new()
+    private static JsonObject Curve(ModelRoot model, SceneGrannyCurve curve, CancellationToken token)
     {
-        ["degree"] = curve.Degree, ["width"] = curve.ComponentCount,
-        ["input"] = Scalars(model, curve.Times, token),
-        ["output"] = Scalars(model, curve.ControlPoints, token),
-        ["duration"] = Scalars(model, [curve.CurveDurationSeconds], token),
-        ["knotSelection"] = curve.KnotSelection.ToString()
-    };
+        return new JsonObject
+        {
+            ["degree"] = curve.Degree, ["width"] = curve.ComponentCount,
+            ["input"] = Scalars(model, curve.Times, token),
+            ["output"] = Scalars(model, curve.ControlPoints, token),
+            ["duration"] = Scalars(model, [curve.CurveDurationSeconds], token),
+            ["knotSelection"] = curve.KnotSelection.ToString()
+        };
+    }
 
     /// <summary>Adds optional controller and original-priority declarations without implying arbitration.</summary>
     /// <param name="model">The owning graph.</param>
     /// <param name="encoded">The native track metadata receiving the optional values.</param>
     /// <param name="track">The original keyed or typed-source matrix channel.</param>
     /// <param name="token">Cancels binary and text retention.</param>
-    internal static void AddTrackMetadata(ModelRoot model, JsonObject encoded, SceneMatrixTrack track, CancellationToken token)
+    internal static void AddTrackMetadata(ModelRoot model, JsonObject encoded, SceneMatrixTrack track,
+        CancellationToken token)
     {
-        if (track.Clock is { } clock) encoded["clock"] = Clock(model, clock, token);
-        if (track.SourcePolicy is not { } policy) return;
+        if (track.Clock is { } clock)
+        {
+            encoded["clock"] = Clock(model, clock, token);
+        }
+
+        if (track.SourcePolicy is not { } policy)
+        {
+            return;
+        }
+
         var value = Evidence(policy.Provenance, policy.Evidence, token);
-        if (policy.Priority is { } priority) value["priority"] = priority;
+        if (policy.Priority is { } priority)
+        {
+            value["priority"] = priority;
+        }
+
         encoded["sourcePolicy"] = value;
     }
 
@@ -76,11 +107,15 @@ internal static class SceneGltfGrannySrtBuilder
     /// <param name="clock">An already validated source clock.</param>
     /// <param name="token">Cancels scalar encoding.</param>
     /// <returns>An immutable-input clock descriptor using binary scalar storage.</returns>
-    internal static JsonObject Clock(ModelRoot model, SceneAnimationClock clock, CancellationToken token) => new()
+    internal static JsonObject Clock(ModelRoot model, SceneAnimationClock clock, CancellationToken token)
     {
-        ["values"] = Scalars(model, [clock.Frequency, clock.PhaseSeconds, clock.StartSeconds, clock.StopSeconds], token),
-        ["cycle"] = clock.Cycle.ToString()
-    };
+        return new JsonObject
+        {
+            ["values"] = Scalars(model, [clock.Frequency, clock.PhaseSeconds, clock.StartSeconds, clock.StopSeconds],
+                token),
+            ["cycle"] = clock.Cycle.ToString()
+        };
+    }
 
     /// <summary>Preserves the original clip weight, root identity and evidence without deriving root motion.</summary>
     /// <param name="model">The owning graph.</param>
@@ -90,15 +125,28 @@ internal static class SceneGltfGrannySrtBuilder
     internal static JsonObject ClipPolicy(ModelRoot model, SceneAnimationSourcePolicy policy, CancellationToken token)
     {
         var result = Evidence(policy.Provenance, policy.Evidence, token);
-        if (policy.Weight is { } weight) result["weight"] = Scalars(model, [weight], token);
-        if (policy.AccumulationRoot is not { } root) return result;
+        if (policy.Weight is { } weight)
+        {
+            result["weight"] = Scalars(model, [weight], token);
+        }
+
+        if (policy.AccumulationRoot is not { } root)
+        {
+            return result;
+        }
+
         var encodedRoot = Evidence(root.Provenance, root.Evidence, token);
-        if (root.NodeIndex is { } node) encodedRoot["node"] = node;
+        if (root.NodeIndex is { } node)
+        {
+            encodedRoot["node"] = node;
+        }
+
         if (root.SourceName is { } name)
         {
             ModelGltfAnimationMetadata.RequireUnicodeText(name, token);
             encodedRoot["name"] = name;
         }
+
         result["root"] = encodedRoot;
         return result;
     }
@@ -112,7 +160,11 @@ internal static class SceneGltfGrannySrtBuilder
     {
         ModelGltfAnimationMetadata.RequireUnicodeText(evidence, token);
         var result = new JsonObject { ["provenance"] = provenance.ToString() };
-        if (evidence is not null) result["evidence"] = evidence;
+        if (evidence is not null)
+        {
+            result["evidence"] = evidence;
+        }
+
         return result;
     }
 
@@ -121,6 +173,8 @@ internal static class SceneGltfGrannySrtBuilder
     /// <param name="values">Finite source scalars.</param>
     /// <param name="token">Cancels bounded binary copies.</param>
     /// <returns>The exact accessor index.</returns>
-    private static int Scalars(ModelRoot model, IReadOnlyList<float> values, CancellationToken token) =>
-        SceneGltfMatrixAnimationBuilder.ScalarAccessor(model, values, token).LogicalIndex;
+    private static int Scalars(ModelRoot model, IReadOnlyList<float> values, CancellationToken token)
+    {
+        return SceneGltfMatrixAnimationBuilder.ScalarAccessor(model, values, token).LogicalIndex;
+    }
 }

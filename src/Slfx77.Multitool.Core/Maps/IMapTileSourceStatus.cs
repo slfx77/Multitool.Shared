@@ -23,9 +23,15 @@ public interface IMapTileSourceStatus
     /// <summary>Gets the current state of the content behind the tiles.</summary>
     MapTileSourceState State { get; }
 
-    /// <summary>Gets the reason when <see cref="State" /> is <see cref="MapTileSourceState.Failed" />; otherwise optional detail.</summary>
+    /// <summary>
+    ///     Gets the reason when <see cref="State" /> is <see cref="MapTileSourceState.Failed" />; otherwise optional
+    ///     detail.
+    /// </summary>
     string? Message { get; }
 
-    /// <summary>Raised on any thread, with this source as the sender, after <see cref="State" /> or <see cref="Message" /> changes.</summary>
+    /// <summary>
+    ///     Raised on any thread, with this source as the sender, after <see cref="State" /> or <see cref="Message" />
+    ///     changes.
+    /// </summary>
     event EventHandler? StatusChanged;
 }

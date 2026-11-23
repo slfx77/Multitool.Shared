@@ -7,18 +7,22 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Retains actual ordinary Blender component inputs independently of source sampling and fidelity.</summary>
-/// <remarks>The caller supplies the exact native LINEAR/STEP buffers emitted by the importer and admits their
-/// original channel policies. An input cubic converted to chords is not permission to replace an ordinary channel.
-/// Authored TRS uses its original components and identity child residual in import_model.py _node_local. This
-/// owner describes an ordinary object with default delta transforms, quaternion rotation mode, one full-influence
-/// action and no constraints. Parent topology and any inherited residual remain the hierarchy caller's obligation.</remarks>
+/// <remarks>
+///     The caller supplies the exact native LINEAR/STEP buffers emitted by the importer and admits their
+///     original channel policies. An input cubic converted to chords is not permission to replace an ordinary channel.
+///     Authored TRS uses its original components and identity child residual in import_model.py _node_local. This
+///     owner describes an ordinary object with default delta transforms, quaternion rotation mode, one full-influence
+///     action and no constraints. Parent topology and any inherited residual remain the hierarchy caller's obligation.
+/// </remarks>
 internal sealed class BlendOrdinaryLocalDestinationBounds
 {
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private readonly SceneTrs _rest;
-    private readonly BlendNumericDestinationResult? _translation;
     private readonly BlendNumericDestinationResult? _rotation;
     private readonly BlendNumericDestinationResult? _scale;
+    private readonly BlendNumericDestinationResult? _translation;
 
     /// <summary>Retains immutable prepared native curves and the exact authored rest owner after complete admission.</summary>
     private BlendOrdinaryLocalDestinationBounds(SceneNode node, SceneTrs rest,
@@ -70,7 +74,11 @@ internal sealed class BlendOrdinaryLocalDestinationBounds
         token.ThrowIfCancellationRequested();
         if (node.LocalTrs is not { } rest || !float.IsFinite(duration) || duration < 0 ||
             duration > BlendAnimationAdmission.MaximumDurationSeconds)
-            throw new NotSupportedException("Ordinary Blender destination bounds require authored TRS and a finite playback extent.");
+        {
+            throw new NotSupportedException(
+                "Ordinary Blender destination bounds require authored TRS and a finite playback extent.");
+        }
+
         RequireCurve(translation, 3, duration);
         RequireCurve(rotation, 4, duration);
         RequireCurve(scale, 3, duration);
@@ -78,7 +86,10 @@ internal sealed class BlendOrdinaryLocalDestinationBounds
         RequireFinite(rest.Scale);
         if (!float.IsFinite(rest.Rotation.X) || !float.IsFinite(rest.Rotation.Y) ||
             !float.IsFinite(rest.Rotation.Z) || !float.IsFinite(rest.Rotation.W))
+        {
             throw new NotSupportedException("An ordinary Blender rest quaternion is nonfinite.");
+        }
+
         token.ThrowIfCancellationRequested();
         return new BlendOrdinaryLocalDestinationBounds(node, rest, translation, rotation, scale, duration);
     }
@@ -95,9 +106,15 @@ internal sealed class BlendOrdinaryLocalDestinationBounds
     {
         token.ThrowIfCancellationRequested();
         if (!float.IsFinite(first) || first < 0 || first > PlaybackDurationSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(first));
+        }
+
         if (!float.IsFinite(last) || last < first || last > PlaybackDurationSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(last));
+        }
+
         var translation = _translation?.Enclose(first, last, token) ?? Vector(_rest.Translation);
         var scale = _scale?.Enclose(first, last, token) ?? Vector(_rest.Scale);
         var rotation = _rotation?.Enclose(first, last, token) ?? Rotation(_rest.Rotation);
@@ -111,8 +128,11 @@ internal sealed class BlendOrdinaryLocalDestinationBounds
     {
 #pragma warning disable S1244 // Prepared extent and zero chord loss require exact equality; tolerance would admit different controls.
         if (curve is not null && (curve.Components != width || !curve.PlaybackDurationSeconds.Equals(duration) ||
-            !curve.ChordAbsoluteError.Equals(0d)))
-            throw new NotSupportedException("An ordinary Blender destination channel has incompatible width, extent or chord loss.");
+                                  !curve.ChordAbsoluteError.Equals(0d)))
+        {
+            throw new NotSupportedException(
+                "An ordinary Blender destination channel has incompatible width, extent or chord loss.");
+        }
 #pragma warning restore S1244
     }
 
@@ -120,15 +140,25 @@ internal sealed class BlendOrdinaryLocalDestinationBounds
     private static void RequireFinite(Vector3 value)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+        {
             throw new NotSupportedException("An ordinary Blender rest vector is nonfinite.");
+        }
     }
 
     /// <summary>Retains authored stored vector components without introducing interpolation or normalization.</summary>
-    private static SceneClockInterval[] Vector(Vector3 value) =>
-        [SceneClockInterval.Exact(value.X), SceneClockInterval.Exact(value.Y), SceneClockInterval.Exact(value.Z)];
+    private static SceneClockInterval[] Vector(Vector3 value)
+    {
+        return
+            [SceneClockInterval.Exact(value.X), SceneClockInterval.Exact(value.Y), SceneClockInterval.Exact(value.Z)];
+    }
 
     /// <summary>Keeps XYZW order; the importer assigns WXYZ slots without changing any component's amplitude.</summary>
-    private static SceneClockInterval[] Rotation(Quaternion value) =>
-        [SceneClockInterval.Exact(value.X), SceneClockInterval.Exact(value.Y),
-            SceneClockInterval.Exact(value.Z), SceneClockInterval.Exact(value.W)];
+    private static SceneClockInterval[] Rotation(Quaternion value)
+    {
+        return
+        [
+            SceneClockInterval.Exact(value.X), SceneClockInterval.Exact(value.Y),
+            SceneClockInterval.Exact(value.Z), SceneClockInterval.Exact(value.W)
+        ];
+    }
 }

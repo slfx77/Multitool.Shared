@@ -104,10 +104,16 @@ internal static class BlendFidelityRows
     {
         Assert.True(row.Outcome == outcome,
             $"Row '{row.FeatureId}' is {row.Outcome?.ToString() ?? "pending"} ({row.ReasonCode}), expected {outcome}.");
-        if (reasonCode is not null) Assert.Equal(reasonCode, row.ReasonCode);
+        if (reasonCode is not null)
+        {
+            Assert.Equal(reasonCode, row.ReasonCode);
+        }
     }
 
-    /// <summary>Formats an assertion failure with the expected match, target identity, count and all fidelity rows for that target.</summary>
+    /// <summary>
+    ///     Formats an assertion failure with the expected match, target identity, count and all fidelity rows for that
+    ///     target.
+    /// </summary>
     /// <param name="expectation">Expected match description.</param>
     /// <param name="plan">Plan supplying the target rows.</param>
     /// <param name="target">Element whose rows are included.</param>

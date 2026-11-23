@@ -123,7 +123,10 @@ public sealed class SourceReadObservationTests
     {
         using var streamed = new SourceReadFingerprint();
         using (var observer = streamed.ObserveReads("source", new MemoryStream([1, 2, 3])))
+        {
             observer.ReadExactly(new byte[3]);
+        }
+
         using var buffered = new SourceReadFingerprint();
         buffered.Record("source", [1, 2, 3]);
         Assert.NotEqual(buffered.Complete(), streamed.Complete());
@@ -163,7 +166,10 @@ public sealed class SourceReadObservationTests
 
         using (var observer =
                synchronous.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length }))
+        {
             Assert.Equal(length, observer.Read(new byte[length]));
+        }
+
         Assert.Equal(synchronous.Complete(), asynchronous.Complete());
     }
 
@@ -232,7 +238,10 @@ public sealed class SourceReadObservationTests
         using var fingerprint = new SourceReadFingerprint(cancellation.Token);
         var source = new FingerprintSourceTestStream { CancelAfterRead = cancellation, DeclaredLength = 200000 };
         using (var observer = fingerprint.ObserveReads("source", source))
+        {
             Assert.Throws<OperationCanceledException>(() => observer.Read(new byte[200000]));
+        }
+
         Assert.Equal(1, source.Disposals);
         Assert.Throws<OperationCanceledException>(() => fingerprint.Complete());
     }
@@ -253,8 +262,16 @@ public sealed class SourceReadObservationTests
         first.Dispose();
         first.Dispose();
         using var ordered = new SourceReadFingerprint();
-        using (var observer = ordered.ObserveReads("second", new MemoryStream([2]))) observer.ReadByte();
-        using (var observer = ordered.ObserveReads("first", new MemoryStream([1]))) observer.ReadByte();
+        using (var observer = ordered.ObserveReads("second", new MemoryStream([2])))
+        {
+            observer.ReadByte();
+        }
+
+        using (var observer = ordered.ObserveReads("first", new MemoryStream([1])))
+        {
+            observer.ReadByte();
+        }
+
         Assert.Equal(ordered.Complete(), nested.Complete());
         Assert.Equal(2, nested.Count);
     }
@@ -276,7 +293,10 @@ public sealed class SourceReadObservationTests
         Assert.Equal(leaveOpen ? 0 : 1, source.Disposals);
         Assert.False(observer.CanRead);
         Assert.False(observer.CanSeek);
-        if (leaveOpen) source.Dispose();
+        if (leaveOpen)
+        {
+            source.Dispose();
+        }
     }
 
     /// <summary>Invalid calls after completion preserve the immutable digest and still clean up newly owned inputs.</summary>
@@ -377,7 +397,10 @@ public sealed class SourceReadObservationTests
         {
             source.DisposeFailure = null;
             await observer.DisposeAsync();
-            if (source.SuccessfulDisposals == 0) source.Dispose();
+            if (source.SuccessfulDisposals == 0)
+            {
+                source.Dispose();
+            }
         }
     }
 
@@ -399,12 +422,21 @@ public sealed class SourceReadObservationTests
         try
         {
             Assert.Equal(0, observer.ReadByte());
-            Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => DisposeObserverAsync(observer, firstAsync)));
+            Assert.Same(failure,
+                await Assert.ThrowsAsync<IOException>(() => DisposeObserverAsync(observer, firstAsync)));
             Assert.Throws<InvalidOperationException>(() => fingerprint.Complete());
-            if (disposeParent) fingerprint.Dispose();
-            else cancellation.Cancel();
+            if (disposeParent)
+            {
+                fingerprint.Dispose();
+            }
+            else
+            {
+                cancellation.Cancel();
+            }
+
             await AssertObserverAccessStoppedAsync(observer, source);
-            Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => DisposeObserverAsync(observer, !firstAsync)));
+            Assert.Same(failure,
+                await Assert.ThrowsAsync<IOException>(() => DisposeObserverAsync(observer, !firstAsync)));
             Assert.Equal(2, source.Disposals);
             Assert.Equal(0, source.SuccessfulDisposals);
             Assert.True(source.CanRead);
@@ -418,16 +450,23 @@ public sealed class SourceReadObservationTests
             Assert.False(source.CanRead);
             Assert.Equal(0, fingerprint.Count);
             if (disposeParent)
+            {
                 Assert.Throws<ObjectDisposedException>(() => fingerprint.Complete());
+            }
             else
+            {
                 Assert.Equal(cancellation.Token,
                     Assert.Throws<OperationCanceledException>(() => fingerprint.Complete()).CancellationToken);
+            }
         }
         finally
         {
             source.DisposeFailure = null;
             await observer.DisposeAsync();
-            if (source.SuccessfulDisposals == 0) source.Dispose();
+            if (source.SuccessfulDisposals == 0)
+            {
+                source.Dispose();
+            }
         }
     }
 
@@ -475,7 +514,10 @@ public sealed class SourceReadObservationTests
         Assert.Throws<ArgumentException>(() => fingerprint.ObserveReads("source", source, leaveOpen));
         Assert.Equal(leaveOpen ? 0 : 1, source.Disposals);
         Assert.Null(fingerprint.Complete());
-        if (leaveOpen) source.Dispose();
+        if (leaveOpen)
+        {
+            source.Dispose();
+        }
     }
 
     /// <summary>Identity and entry limits disable caching while keeping decoding and cleanup functional.</summary>
@@ -487,8 +529,13 @@ public sealed class SourceReadObservationTests
     {
         using var fingerprint = new SourceReadFingerprint();
         if (limit == "entries")
+        {
             for (var index = 0; index < SourceReadFingerprint.MaximumReads; index++)
+            {
                 fingerprint.Record("existing", []);
+            }
+        }
+
         var identity = limit switch
         {
             "identity" => new string('é', SourceReadFingerprint.MaximumIdentityBytes / 2 + 1),
@@ -513,7 +560,11 @@ public sealed class SourceReadObservationTests
         using var admitted = new SourceReadFingerprint();
         using (var observer = admitted.ObserveReads("source", new MemoryStream([1])))
         {
-            for (var index = 1; index < SourceReadFingerprint.MaximumReads; index++) admitted.Record("entry", []);
+            for (var index = 1; index < SourceReadFingerprint.MaximumReads; index++)
+            {
+                admitted.Record("entry", []);
+            }
+
             observer.ReadByte();
         }
 
@@ -522,7 +573,11 @@ public sealed class SourceReadObservationTests
         using var exceeded = new SourceReadFingerprint();
         using (var observer = exceeded.ObserveReads("source", new MemoryStream([1])))
         {
-            for (var index = 0; index < SourceReadFingerprint.MaximumReads; index++) exceeded.Record("entry", []);
+            for (var index = 0; index < SourceReadFingerprint.MaximumReads; index++)
+            {
+                exceeded.Record("entry", []);
+            }
+
             observer.ReadByte();
         }
 
@@ -560,8 +615,14 @@ public sealed class SourceReadObservationTests
     /// <param name="asynchronous">Whether to enter through Stream.DisposeAsync.</param>
     private static async Task DisposeObserverAsync(Stream observer, bool asynchronous)
     {
-        if (asynchronous) await observer.DisposeAsync();
-        else observer.Dispose();
+        if (asynchronous)
+        {
+            await observer.DisposeAsync();
+        }
+        else
+        {
+            observer.Dispose();
+        }
     }
 
     /// <summary>Completes a deterministic fixed-size source through a chosen fragment and optional EOF observation.</summary>
@@ -575,7 +636,10 @@ public sealed class SourceReadObservationTests
                fingerprint.ObserveReads("source", new FingerprintSourceTestStream { FragmentBytes = fragment }))
         {
             observer.ReadExactly(new byte[8]);
-            if (observeEof) Assert.Equal(-1, observer.ReadByte());
+            if (observeEof)
+            {
+                Assert.Equal(-1, observer.ReadByte());
+            }
         }
 
         return Assert.IsType<byte[]>(fingerprint.Complete());

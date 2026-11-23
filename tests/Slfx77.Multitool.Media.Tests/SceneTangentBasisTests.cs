@@ -161,9 +161,17 @@ public sealed class SceneTangentBasisTests
         Assert.Equal(pose.Version, output.PoseVersion);
         Assert.Equal(Vector3.UnitZ, output.GetWorldTangents(0).Span[0]);
         Assert.Equal(Vector3.UnitX, output.GetWorldBitangents(0).Span[0]);
-        for (var index = 0; index < 32; index++) normals.Evaluate(pose, output, token);
+        for (var index = 0; index < 32; index++)
+        {
+            normals.Evaluate(pose, output, token);
+        }
+
         var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var index = 0; index < 100; index++) normals.Evaluate(pose, output, token);
+        for (var index = 0; index < 100; index++)
+        {
+            normals.Evaluate(pose, output, token);
+        }
+
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 

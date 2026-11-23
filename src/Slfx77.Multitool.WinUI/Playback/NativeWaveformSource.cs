@@ -39,7 +39,10 @@ internal sealed class NativeWaveformSource : IAudioSource
     /// <summary>Records cleanup failure before propagating it to the generator; no source bytes are retained separately.</summary>
     public ValueTask DisposeAsync()
     {
-        lock (_gate) return new ValueTask(_retirement ??= RetireAsync());
+        lock (_gate)
+        {
+            return new ValueTask(_retirement ??= RetireAsync());
+        }
     }
 
     /// <summary>Performs exactly one decoder retirement shared by generator and cache-lookup cleanup.</summary>

@@ -6,8 +6,10 @@ using System.Runtime.InteropServices;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Serializes legacy packed sixteen-bit DDS headers and pixels into a caller-owned output stream.</summary>
-/// <remarks>Applications own dimension/chain admission, output planning and publication. These primitives do not
-/// resample, reinterpret or allocate complete pixel payloads, close the borrowed output, or create directories.</remarks>
+/// <remarks>
+///     Applications own dimension/chain admission, output planning and publication. These primitives do not
+///     resample, reinterpret or allocate complete pixel payloads, close the borrowed output, or create directories.
+/// </remarks>
 public static class DdsExporter
 {
     private const int BufferBytes = 64 * 1024;
@@ -21,8 +23,10 @@ public static class DdsExporter
     /// <exception cref="ArgumentNullException">The output stream is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The mask profile is unsupported.</exception>
     /// <exception cref="IOException">The borrowed destination fails while writing the fixed header.</exception>
-    /// <remarks>No dimension, payload-length or chain consistency checks occur here. This preserves the adapter's
-    /// existing admission and failure ordering; a stream failure retains its original exception and partial bytes.</remarks>
+    /// <remarks>
+    ///     No dimension, payload-length or chain consistency checks occur here. This preserves the adapter's
+    ///     existing admission and failure ordering; a stream failure retains its original exception and partial bytes.
+    /// </remarks>
     public static void WritePacked16Header(Stream output, int width, int height, DdsPacked16Format format,
         int mipMapCount = 0)
     {
@@ -39,9 +43,11 @@ public static class DdsExporter
     /// <exception cref="ArgumentNullException">The output stream is null.</exception>
     /// <exception cref="OperationCanceledException">The requested output is canceled with the original caller token.</exception>
     /// <exception cref="IOException">The destination fails; its original exception and already written bytes are preserved.</exception>
-    /// <remarks>These bytes are appended without header or dimension validation. A failed/canceled direct output
-    /// remains the caller's partial file; no rollback, flush or destination disposal is performed. Little-endian
-    /// hosts write the stable borrowed words directly; big-endian hosts reuse one bounded conversion buffer.</remarks>
+    /// <remarks>
+    ///     These bytes are appended without header or dimension validation. A failed/canceled direct output
+    ///     remains the caller's partial file; no rollback, flush or destination disposal is performed. Little-endian
+    ///     hosts write the stable borrowed words directly; big-endian hosts reuse one bounded conversion buffer.
+    /// </remarks>
     public static void WritePacked16Pixels(Stream output, ReadOnlySpan<ushort> pixels,
         CancellationToken cancellationToken = default)
     {
@@ -51,8 +57,10 @@ public static class DdsExporter
         {
             return;
         }
+
         var bytes = BitConverter.IsLittleEndian
-            ? null : new byte[(int)Math.Min(BufferBytes, (long)pixels.Length * sizeof(ushort))];
+            ? null
+            : new byte[(int)Math.Min(BufferBytes, (long)pixels.Length * sizeof(ushort))];
         var wordsPerBuffer = BufferBytes / sizeof(ushort);
         while (!pixels.IsEmpty)
         {
@@ -67,10 +75,13 @@ public static class DdsExporter
                 var target = bytes.AsSpan(0, count * sizeof(ushort));
                 for (var index = 0; index < count; index++)
                 {
-                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(index * sizeof(ushort), sizeof(ushort)), pixels[index]);
+                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(index * sizeof(ushort), sizeof(ushort)),
+                        pixels[index]);
                 }
+
                 output.Write(target);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             pixels = pixels[count..];
         }

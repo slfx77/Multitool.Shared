@@ -49,17 +49,28 @@ internal static class BlendBindProjectionReceipt
         token.ThrowIfCancellationRequested();
         RequireResolvedIdentities(plan.Fidelity, report, token);
         var rowIndices = ValidatePlan(plan, report, token);
-        if (rowIndices.All(static index => index < 0)) return report;
+        if (rowIndices.All(static index => index < 0))
+        {
+            return report;
+        }
+
         var errors = ReadReceipt(run.StandardOutput, plan.Recipe.BindProjections, token);
         var rows = report.Rows.ToArray();
         for (var skin = 0; skin < rowIndices.Length; skin++)
         {
             token.ThrowIfCancellationRequested();
-            if (rowIndices[skin] < 0) continue;
+            if (rowIndices[skin] < 0)
+            {
+                continue;
+            }
+
             var row = rows[rowIndices[skin]];
             if (row.Description.Length > 8192 - MeasuredDescription.Length)
+            {
                 throw Invalid(
                     "The projected bind description cannot retain its measured validation within the row text budget.");
+            }
+
             rows[rowIndices[skin]] = new ModelFidelityRow(row.Target, row.FeatureId, row.Outcome, row.ReasonCode,
                 row.Description + MeasuredDescription, BlendFidelityBounds.Position(plan.Options.Scale, errors[skin]));
         }
@@ -72,22 +83,33 @@ internal static class BlendBindProjectionReceipt
     /// <param name="report">The completed report to publish or package.</param>
     /// <param name="token">Cancels bounded identity comparisons.</param>
     /// <exception cref="InvalidDataException">Features are missing, substituted or still pending.</exception>
-    internal static void RequireResolvedIdentities(ModelFidelityReport planned, ModelFidelityReport report, CancellationToken token)
+    internal static void RequireResolvedIdentities(ModelFidelityReport planned, ModelFidelityReport report,
+        CancellationToken token)
     {
         if (report.PendingCount != 0 || report.Rows.Count != planned.Rows.Count)
+        {
             throw Invalid("The resolved bind report must account for every planned feature without pending rows.");
-        if (ReferenceEquals(planned, report)) return;
+        }
+
+        if (ReferenceEquals(planned, report))
+        {
+            return;
+        }
+
         var identities = new HashSet<(SceneElementRef Target, string Feature)>();
         foreach (var row in planned.Rows)
         {
             token.ThrowIfCancellationRequested();
             identities.Add((row.Target, row.FeatureId));
         }
+
         foreach (var row in report.Rows)
         {
             token.ThrowIfCancellationRequested();
             if (!identities.Remove((row.Target, row.FeatureId)))
+            {
                 throw Invalid("The resolved bind report changes a planned source target or feature identity.");
+            }
         }
     }
 
@@ -96,8 +118,11 @@ internal static class BlendBindProjectionReceipt
     {
         var projections = plan.Recipe.BindProjections;
         if (projections.Count != plan.Document.Skins.Count || projections.Count > ModelFidelityReport.MaximumRows)
+        {
             throw Invalid(
                 "The projection vector must match the complete document skin count within the fidelity row budget.");
+        }
+
         var rows = new int[projections.Count];
         Array.Fill(rows, -1);
         var bounds = BlendFidelityBounds.Position(plan.Options.Scale);
@@ -108,15 +133,26 @@ internal static class BlendBindProjectionReceipt
             var projectedReason = row.ReasonCode == BlendReasonCodes.BindProjected;
             if (row.Target.Kind != SceneElementKind.Skin || row.FeatureId != "bind")
             {
-                if (projectedReason) throw Invalid("A projected-bind reason belongs to a different feature or target.");
+                if (projectedReason)
+                {
+                    throw Invalid("A projected-bind reason belongs to a different feature or target.");
+                }
+
                 continue;
             }
 
             if (row.Target.Index is not { } skin || (uint)skin >= (uint)projections.Count)
+            {
                 throw Invalid("A bind row must retain a valid original skin identity.");
+            }
+
             if (projections[skin] is not { } projection)
             {
-                if (projectedReason) throw Invalid("A projected bind row has no corresponding projection.");
+                if (projectedReason)
+                {
+                    throw Invalid("A projected bind row has no corresponding projection.");
+                }
+
                 continue;
             }
 
@@ -126,8 +162,11 @@ internal static class BlendBindProjectionReceipt
                 projection.MaximumAllowedErrorMeters != bounds.MaximumError ||
                 rowBounds.MaximumError != projection.MaximumAllowedErrorMeters ||
                 rowBounds.ObservedError != projection.MaximumErrorMeters)
+            {
                 throw Invalid(
                     "A projection does not match its approximated bind row, analytic admission error or position budget.");
+            }
+
             rows[skin] = index;
         }
 
@@ -135,7 +174,9 @@ internal static class BlendBindProjectionReceipt
         {
             token.ThrowIfCancellationRequested();
             if (projections[skin] is not null && rows[skin] < 0)
+            {
                 throw Invalid("A projected skin is missing its approximated bind row.");
+            }
         }
 
         return rows;
@@ -146,16 +187,31 @@ internal static class BlendBindProjectionReceipt
         CancellationToken token)
     {
         if (output is null || output.Length > BlenderRun.MaximumStandardOutputBytes)
+        {
             throw Invalid("The retained stdout exceeds the bounded receipt text allowance.");
+        }
+
         double[]? errors = null;
         foreach (var rawLine in output.AsSpan().EnumerateLines())
         {
             token.ThrowIfCancellationRequested();
             var line = rawLine.Trim();
-            if (line.IsEmpty || line[0] != '{') continue;
+            if (line.IsEmpty || line[0] != '{')
+            {
+                continue;
+            }
+
             using var json = ParseLine(line);
-            if (json is null || !IsSummary(json.RootElement, token)) continue;
-            if (errors is not null) throw Invalid("Blender emitted more than one import summary.");
+            if (json is null || !IsSummary(json.RootElement, token))
+            {
+                continue;
+            }
+
+            if (errors is not null)
+            {
+                throw Invalid("Blender emitted more than one import summary.");
+            }
+
             errors = ReadErrors(json.RootElement, projections, token);
         }
 
@@ -173,7 +229,10 @@ internal static class BlendBindProjectionReceipt
         catch (JsonException error)
         {
             if (line.Contains("multitool.blender-import", StringComparison.Ordinal))
+            {
                 throw new InvalidDataException("Blender emitted a malformed bind-projection summary.", error);
+            }
+
             return null;
         }
     }
@@ -187,9 +246,17 @@ internal static class BlendBindProjectionReceipt
         foreach (var property in root.EnumerateObject())
         {
             token.ThrowIfCancellationRequested();
-            if (!property.NameEquals("schema")) continue;
+            if (!property.NameEquals("schema"))
+            {
+                continue;
+            }
+
             schemaCount++;
-            if (property.Value.ValueKind != JsonValueKind.String) continue;
+            if (property.Value.ValueKind != JsonValueKind.String)
+            {
+                continue;
+            }
+
             var schema = property.Value.GetString()!;
             recognized |= schema == SummarySchema;
             unexpectedRevision |= schema.StartsWith("multitool.blender-import/", StringComparison.Ordinal) &&
@@ -197,7 +264,10 @@ internal static class BlendBindProjectionReceipt
         }
 
         if (unexpectedRevision || (recognized && schemaCount != 1))
+        {
             throw Invalid("Blender's import summary has a duplicate schema or unsupported schema revision.");
+        }
+
         return recognized;
     }
 
@@ -207,23 +277,39 @@ internal static class BlendBindProjectionReceipt
     {
         var records = RequiredProperty(summary, "bindProjectionErrors", token);
         if (records.ValueKind != JsonValueKind.Array || records.GetArrayLength() > projections.Count)
+        {
             throw Invalid("The bind-projection errors must be a bounded array of projected skin records.");
+        }
+
         var errors = new double[projections.Count];
         Array.Fill(errors, double.NaN);
         foreach (var record in records.EnumerateArray())
         {
             token.ThrowIfCancellationRequested();
             if (record.ValueKind != JsonValueKind.Object)
+            {
                 throw Invalid("A bind-projection error record is not an object.");
+            }
+
             var index = RequiredProperty(record, "skinIndex", token);
             var error = RequiredProperty(record, "maximumErrorMeters", token);
             if (index.ValueKind != JsonValueKind.Number || !index.TryGetInt32(out var skin) ||
                 (uint)skin >= (uint)projections.Count || projections[skin] is not { } projection)
+            {
                 throw Invalid("A bind-projection receipt identifies an invalid or unprojected skin.");
-            if (!double.IsNaN(errors[skin])) throw Invalid("Blender reported the same projected skin more than once.");
+            }
+
+            if (!double.IsNaN(errors[skin]))
+            {
+                throw Invalid("Blender reported the same projected skin more than once.");
+            }
+
             if (error.ValueKind != JsonValueKind.Number || !error.TryGetDouble(out var measured) ||
                 !double.IsFinite(measured) || measured < 0 || measured > projection.MaximumAllowedErrorMeters)
+            {
                 throw Invalid("A measured bind-projection error is invalid or exceeds its admitted position budget.");
+            }
+
             errors[skin] = measured;
         }
 
@@ -231,7 +317,9 @@ internal static class BlendBindProjectionReceipt
         {
             token.ThrowIfCancellationRequested();
             if (projections[skin] is not null && double.IsNaN(errors[skin]))
+            {
                 throw Invalid("Blender omitted a projected skin's measured error.");
+            }
         }
 
         return errors;
@@ -245,8 +333,16 @@ internal static class BlendBindProjectionReceipt
         foreach (var property in value.EnumerateObject())
         {
             token.ThrowIfCancellationRequested();
-            if (!property.NameEquals(name)) continue;
-            if (found) throw Invalid("A bind-projection summary or record contains a duplicate required property.");
+            if (!property.NameEquals(name))
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                throw Invalid("A bind-projection summary or record contains a duplicate required property.");
+            }
+
             result = property.Value;
             found = true;
         }

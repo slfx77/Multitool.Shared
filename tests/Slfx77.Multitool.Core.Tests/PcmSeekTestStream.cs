@@ -70,7 +70,11 @@ internal sealed class PcmSeekTestStream : MemoryStream
     {
         DisposalCalls++;
         DisposalStarted.TrySetResult();
-        if (BlockDisposal) await AllowDisposal.Task;
+        if (BlockDisposal)
+        {
+            await AllowDisposal.Task;
+        }
+
         await base.DisposeAsync();
         GC.SuppressFinalize(this);
     }

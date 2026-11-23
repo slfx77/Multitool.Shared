@@ -30,17 +30,23 @@ public sealed class WorldSceneSourceLoweringTests
     // 1 x 1 RGBA PNGs: opaque green and opaque red.
     private static readonly byte[] GreenPng =
     [
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
-        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41,
-        0x54, 0x78, 0xDA, 0x63, 0x60, 0xF8, 0xCF, 0xF0, 0x1F, 0x00, 0x04, 0x01, 0x01, 0xFF, 0xAE, 0xB5, 0x55, 0xF5, 0x00, 0x00,
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+        0x00, 0x01,
+        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49,
+        0x44, 0x41,
+        0x54, 0x78, 0xDA, 0x63, 0x60, 0xF8, 0xCF, 0xF0, 0x1F, 0x00, 0x04, 0x01, 0x01, 0xFF, 0xAE, 0xB5, 0x55, 0xF5,
+        0x00, 0x00,
         0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
     ];
 
     private static readonly byte[] RedPng =
     [
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01,
-        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41,
-        0x54, 0x78, 0xDA, 0x63, 0xF8, 0xCF, 0xC0, 0xF0, 0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x56, 0xC7, 0x2F, 0x0D, 0x00, 0x00,
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+        0x00, 0x01,
+        0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49,
+        0x44, 0x41,
+        0x54, 0x78, 0xDA, 0x63, 0xF8, 0xCF, 0xC0, 0xF0, 0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x56, 0xC7, 0x2F, 0x0D,
+        0x00, 0x00,
         0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
     ];
 
@@ -135,10 +141,10 @@ public sealed class WorldSceneSourceLoweringTests
         var lowered = WorldSceneSourceLowering.Lower(source, cancellationToken: token).Document;
         Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(lowered, true, token));
 
-        var formsOnly = Single(Quad(QuadNormals, sourceForms: false));
+        var formsOnly = Single(Quad(QuadNormals, false));
         Assert.Equal(NormalRefusal, Assert.Throws<InvalidDataException>(() =>
             ScenePoseEvaluator.CreateInSourceCoordinates(formsOnly, true, token)).Message);
-        var unitOnly = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), sourceForms: true));
+        var unitOnly = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), true));
         Assert.Equal(SourceRefusal, Assert.Throws<InvalidDataException>(() =>
             ScenePoseEvaluator.CreateInSourceCoordinates(unitOnly, true, token)).Message);
         Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(
@@ -156,7 +162,7 @@ public sealed class WorldSceneSourceLoweringTests
     {
         var token = TestContext.Current.CancellationToken;
         var large = "{\"multitoolComposition\":\"" + new string('x', 1024 * 1024) + "\"}";
-        var source = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), sourceForms: false), large);
+        var source = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), false), large);
         var failure = Assert.Throws<NotSupportedException>(() => ModelSceneComposer.Compose("world",
             [new ModelScenePlacement("a", source, Matrix4x4.Identity)], SceneUnits.Unknown, cancellationToken: token));
         Assert.Equal(BudgetRefusal, failure.Message);
@@ -167,10 +173,10 @@ public sealed class WorldSceneSourceLoweringTests
         Assert.Equal(large.Length, lowering.ExtrasCharacterCount);
         Assert.Same(source.Meshes[0], lowering.Document.Meshes[0]);
         var composition = ModelSceneComposer.Compose("world",
-            [
-                new ModelScenePlacement("a", lowering.Document, Matrix4x4.Identity),
-                new ModelScenePlacement("b", lowering.Document, Matrix4x4.CreateTranslation(4, 0, 0))
-            ], SceneUnits.Unknown, cancellationToken: token);
+        [
+            new ModelScenePlacement("a", lowering.Document, Matrix4x4.Identity),
+            new ModelScenePlacement("b", lowering.Document, Matrix4x4.CreateTranslation(4, 0, 0))
+        ], SceneUnits.Unknown, cancellationToken: token);
         Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(composition.Document, true, token));
     }
 
@@ -186,7 +192,7 @@ public sealed class WorldSceneSourceLoweringTests
         var unit = QuadNormals.Select(Vector3.Normalize).ToArray();
         var color = new SceneAttributeStream("color", "color", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.Float32, 4, 4, new byte[64]);
-        var primary = Quad(unit, sourceForms: false);
+        var primary = Quad(unit, false);
         AssertRefused(Single(new ScenePrimitive("quad", primary.Vertices, primary.Indices)
             { Attributes = [color], PrimaryColorAttributeIndex = 0 }), "primary color", token);
         AssertRefused(Single(new ScenePrimitive("quad", primary.Vertices, primary.Indices)
@@ -194,12 +200,12 @@ public sealed class WorldSceneSourceLoweringTests
 
         var zero = (Vector3[])unit.Clone();
         zero[1] = Vector3.Zero;
-        var zeroFailure = AssertRefused(Single(Quad(zero, sourceForms: false)), "zero vertex normal (vertex 1)", token);
+        var zeroFailure = AssertRefused(Single(Quad(zero, false)), "zero vertex normal (vertex 1)", token);
         Assert.Contains("World model 'key' mesh 0 primitive 0 ('quad')", zeroFailure.Message, StringComparison.Ordinal);
 
         var morph = new SceneMorphTarget("shape", [Vector3.Zero, Vector3.Zero, Vector3.Zero, Vector3.Zero]);
         var tangents = new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 4));
-        var quantized = Quad(QuadNormals, sourceForms: false);
+        var quantized = Quad(QuadNormals, false);
         AssertRefused(Single(new ScenePrimitive("quad", quantized.Vertices, quantized.Indices, morphTargets: [morph])),
             "morph targets or tangents", token);
         AssertRefused(Single(new ScenePrimitive("quad", quantized.Vertices, quantized.Indices, tangents: tangents)),
@@ -207,7 +213,7 @@ public sealed class WorldSceneSourceLoweringTests
 
         // Controls: flat shading never reads a stored normal, and unit normals need no rescale.
         var flat = WorldSceneSourceLowering.Lower(Single(new ScenePrimitive("quad",
-            Quad(zero, sourceForms: false).Vertices, QuadIndices, normalMode: SceneNormalMode.Flat)),
+                Quad(zero, false).Vertices, QuadIndices, normalMode: SceneNormalMode.Flat)),
             cancellationToken: token);
         Assert.False(flat.IsLowered);
         var unitMorphs = WorldSceneSourceLowering.Lower(Single(new ScenePrimitive("quad", primary.Vertices,
@@ -219,7 +225,7 @@ public sealed class WorldSceneSourceLoweringTests
     [Fact]
     public void RetainedGrannySkinsKeepTheirNormals()
     {
-        var quantized = Quad(QuadNormals, sourceForms: false);
+        var quantized = Quad(QuadNormals, false);
         var skin = SceneSkinInfluences.FromGranny2FourWeightSse(Enumerable.Repeat(0, 16),
             Enumerable.Range(0, 16).Select(static index => (byte)(index % 4 == 0 ? 255 : 0)));
         var source = Single(new ScenePrimitive("quad", quantized.Vertices, QuadIndices, skinInfluences: skin));
@@ -234,7 +240,7 @@ public sealed class WorldSceneSourceLoweringTests
     [Fact]
     public void ModelsWithoutSourceFormsAreReturnedUnchanged()
     {
-        var source = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), sourceForms: false));
+        var source = Single(Quad(QuadNormals.Select(Vector3.Normalize).ToArray(), false));
         var lowering = WorldSceneSourceLowering.Lower(source, "plain", TestContext.Current.CancellationToken);
         Assert.False(lowering.IsLowered);
         Assert.Same(source, lowering.Document);
@@ -393,8 +399,8 @@ public sealed class WorldSceneSourceLoweringTests
         AssertImageRefused(new SceneImageSource("TEXTURE.nnn", Descriptor(), null, missingReason: "not shipped",
             origin: SceneImageOrigin.SourceReference), "has no content (not shipped)", token);
         AssertImageRefused(new SceneImageSource("TEXTURE.nnn", Descriptor(), Payload("TEXTURE.nnn", [1]),
-            standardPayload: new SceneStandardImagePayload(Payload("image/vnd-ms.dds", [0x44]), Descriptor(), "dds",
-                "fixture"), derivation: Derivation(GreenPng), origin: SceneImageOrigin.SourceReference),
+                standardPayload: new SceneStandardImagePayload(Payload("image/vnd-ms.dds", [0x44]), Descriptor(), "dds",
+                    "fixture"), derivation: Derivation(GreenPng), origin: SceneImageOrigin.SourceReference),
             "a image/vnd-ms.dds payload", token);
 
         var control = WithImages([
@@ -482,7 +488,8 @@ public sealed class WorldSceneSourceLoweringTests
             .. Enumerable.Range(0, 321).Select(static index =>
                 new SceneMaterial("m" + index, Vector4.One, new SceneTextureBinding(0, index)))
         ]);
-        Assert.Equal(321, source.Materials.Select(static material => material.Texture?.SamplerIndex).Distinct().Count());
+        Assert.Equal(321,
+            source.Materials.Select(static material => material.Texture?.SamplerIndex).Distinct().Count());
 
         var lowering = WorldSceneSourceLowering.Lower(source, cancellationToken: token);
 
@@ -523,10 +530,10 @@ public sealed class WorldSceneSourceLoweringTests
             [new SceneMaterial("b", Vector4.One, new SceneTextureBinding(0, 2))]), cancellationToken: token).Document;
 
         var composition = ModelSceneComposer.Compose("world",
-            [
-                new ModelScenePlacement("a", first, Matrix4x4.Identity),
-                new ModelScenePlacement("b", second, Matrix4x4.CreateTranslation(4, 0, 0))
-            ], SceneUnits.Unknown, cancellationToken: token);
+        [
+            new ModelScenePlacement("a", first, Matrix4x4.Identity),
+            new ModelScenePlacement("b", second, Matrix4x4.CreateTranslation(4, 0, 0))
+        ], SceneUnits.Unknown, cancellationToken: token);
 
         Assert.Equal(new[] { repeat, clamp }, composition.Document.Samplers);
         Assert.Equal(new SceneTextureBinding(0, 0), composition.Document.Materials[0].Texture);
@@ -534,14 +541,18 @@ public sealed class WorldSceneSourceLoweringTests
         Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(composition.Document, true, token));
     }
 
-    /// <summary>Asserts that lowering the supplied image source refuses it with both the world/image identity prefix and the expected diagnostic phrase.</summary>
+    /// <summary>
+    ///     Asserts that lowering the supplied image source refuses it with both the world/image identity prefix and the
+    ///     expected diagnostic phrase.
+    /// </summary>
     /// <param name="source">The image source expected to be unsupported.</param>
     /// <param name="phrase">The ordinal message fragment describing the refusal.</param>
     /// <param name="token">The token forwarded to source lowering.</param>
     private static void AssertImageRefused(SceneImageSource source, string phrase, CancellationToken token)
     {
         var document = WithImages([Image("bad", source)]);
-        var failure = Assert.Throws<NotSupportedException>(() => WorldSceneSourceLowering.Lower(document, "key", token));
+        var failure =
+            Assert.Throws<NotSupportedException>(() => WorldSceneSourceLowering.Lower(document, "key", token));
         Assert.StartsWith("World model 'key' image 0 ('bad')", failure.Message, StringComparison.Ordinal);
         Assert.Contains(phrase, failure.Message, StringComparison.Ordinal);
     }
@@ -616,7 +627,8 @@ public sealed class WorldSceneSourceLoweringTests
     /// <returns>The refusal.</returns>
     private static NotSupportedException AssertRefused(ModelDocument document, string phrase, CancellationToken token)
     {
-        var failure = Assert.Throws<NotSupportedException>(() => WorldSceneSourceLowering.Lower(document, "key", token));
+        var failure =
+            Assert.Throws<NotSupportedException>(() => WorldSceneSourceLowering.Lower(document, "key", token));
         Assert.Contains(phrase, failure.Message, StringComparison.Ordinal);
         Assert.StartsWith("World model 'key' mesh 0 primitive 0", failure.Message, StringComparison.Ordinal);
         return failure;
@@ -645,7 +657,7 @@ public sealed class WorldSceneSourceLoweringTests
                 new SceneNode("plain", Matrix4x4.CreateTranslation(3, 0, 0), meshIndex: 1)
             ],
             [
-                new SceneMesh("planes", [Quad(QuadNormals, sourceForms: true), flat, Plain()], "{\"mesh\":true}"),
+                new SceneMesh("planes", [Quad(QuadNormals, true), flat, Plain()], "{\"mesh\":true}"),
                 new SceneMesh("plain", [Plain()])
             ], [new SceneMaterial("flat", Vector4.One)], sourceIdentity: "fixture:block", extrasJson: Extras,
             units: SceneUnits.Unknown);
@@ -661,17 +673,22 @@ public sealed class WorldSceneSourceLoweringTests
     private static ModelDocument WithRoles(SceneNodeRole markerRole = SceneNodeRole.Marker)
     {
         var lowered = markerRole == SceneNodeRole.Marker;
+
         // <summary>Keeps the requested semantic role only when the surrounding fixture uses its marker role; otherwise substitutes Transform.</summary>
         // <param name="role">The role for a non-marker fixture node.</param>
         // <returns>The requested role or the neutral Transform control.</returns>
-        SceneNodeRole Other(SceneNodeRole role) => lowered ? role : SceneNodeRole.Transform;
+        SceneNodeRole Other(SceneNodeRole role)
+        {
+            return lowered ? role : SceneNodeRole.Transform;
+        }
+
         var markerTrs = new SceneTrs(new Vector3(4, 0, -2), Quaternion.CreateFromYawPitchRoll(0.5f, 0, 0), Vector3.One);
         return new ModelDocument("fixture", "level", [new SceneDefinition("main", [0])],
             [
                 new SceneNode("root", Matrix4x4.Identity, [1, 2, 3, 4, 5]),
                 new SceneNode("joint", Matrix4x4.Identity, meshIndex: 0) { Role = Other(SceneNodeRole.Joint) },
                 new SceneNode("marker", markerTrs) { Role = markerRole },
-                new SceneNode("collision", Matrix4x4.Identity, [6], meshIndex: 0) { Role = Other(SceneNodeRole.Collision) },
+                new SceneNode("collision", Matrix4x4.Identity, [6], 0) { Role = Other(SceneNodeRole.Collision) },
                 new SceneNode("helper", Matrix4x4.Identity, meshIndex: 0)
                     { Role = Other(SceneNodeRole.Helper), Visible = false },
                 new SceneNode("nodraw", Matrix4x4.CreateTranslation(0, 2, 0), meshIndex: 0)
@@ -709,7 +726,11 @@ public sealed class WorldSceneSourceLoweringTests
             new(new Vector3(-1, 1, -2), normals[3], new Vector4(1, .5f, .25f, 1), new Vector2(0, 1))
         ];
         var quad = new ScenePrimitive("quad", vertices, QuadIndices, 0, extrasJson: "{\"plane\":7}");
-        if (!sourceForms) return quad;
+        if (!sourceForms)
+        {
+            return quad;
+        }
+
         byte[] texels = [0, 0, 0, 0, 64, 0, 0, 0, 64, 0, 64, 0, 0, 0, 64, 0];
         byte[] plane = [7, 0, 0, 0];
         return new ScenePrimitive("quad", vertices, QuadIndices, 0, extrasJson: "{\"plane\":7}")

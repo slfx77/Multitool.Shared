@@ -22,7 +22,11 @@ internal static class NativeVideoProfilePolicy
     /// </remarks>
     internal static string? GetUnsupportedReason(string? subtype, uint width, uint height)
     {
-        if (width == 0 || height == 0 || (width >= 48 && height >= 48) || !IsH264(subtype)) return null;
+        if (width == 0 || height == 0 || (width >= 48 && height >= 48) || !IsH264(subtype))
+        {
+            return null;
+        }
+
         return FormattableString.Invariant(
             $"Windows H.264 decoding requires at least 48 x 48 pixels; this track is {width} x {height}.");
     }

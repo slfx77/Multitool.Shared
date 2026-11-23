@@ -9,11 +9,20 @@ public sealed class SceneNormalProvenance
     /// <exception cref="ArgumentException">The kind is unknown or its recipe presence is inconsistent.</exception>
     public SceneNormalProvenance(SceneNormalProvenanceKind kind, string? ruleId = null)
     {
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(kind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         if (kind == SceneNormalProvenanceKind.DerivedSmooth)
+        {
             ArgumentException.ThrowIfNullOrWhiteSpace(ruleId);
+        }
         else if (ruleId is not null)
+        {
             throw new ArgumentException("Only derived smooth normals declare a smoothing recipe.", nameof(ruleId));
+        }
+
         Kind = kind;
         RuleId = ruleId;
     }

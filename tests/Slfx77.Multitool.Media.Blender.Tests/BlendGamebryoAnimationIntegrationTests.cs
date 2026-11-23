@@ -103,7 +103,10 @@ public sealed class BlendGamebryoAnimationIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender Gamebryo readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -192,8 +195,10 @@ public sealed class BlendGamebryoAnimationIntegrationTests
             var vertices = sample.GetProperty("vertices");
             Assert.Equal(expected.Length, vertices.GetArrayLength());
             for (var vertex = 0; vertex < expected.Length; vertex++)
+            {
                 maximumVertex = Math.Max(maximumVertex,
                     MaximumError([expected[vertex].X, expected[vertex].Y, expected[vertex].Z], vertices[vertex]));
+            }
         }
 
         TestContext.Current.TestOutputHelper?.WriteLine(
@@ -209,7 +214,10 @@ public sealed class BlendGamebryoAnimationIntegrationTests
         Assert.Equal(expected.Length, actual.GetArrayLength());
         var maximum = 0d;
         for (var component = 0; component < expected.Length; component++)
+        {
             maximum = Math.Max(maximum, Math.Abs((double)actual[component].GetSingle() - expected[component]));
+        }
+
         return maximum;
     }
 }

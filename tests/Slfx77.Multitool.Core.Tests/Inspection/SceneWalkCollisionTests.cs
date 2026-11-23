@@ -126,7 +126,11 @@ public sealed class SceneWalkCollisionTests
         var support = query.NearestGround(pose, new Vector3(0, 3, 0), Vector3.UnitY * 3, 5,
             TestContext.Current.CancellationToken);
         Assert.Equal(ground, support.HasValue);
-        if (support is { } point) Near(new Vector3(0, 1, 0), point);
+        if (support is { } point)
+        {
+            Near(new Vector3(0, 1, 0), point);
+        }
+
         var move = query.ResolveHorizontal(pose, new Vector3(-2, 1.6f, 0), new Vector3(4, 0, 0), Vector3.UnitY,
             Body(), TestContext.Current.CancellationToken);
         Assert.InRange(move.X, 0, 2);

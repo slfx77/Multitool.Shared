@@ -20,9 +20,11 @@ public sealed class ModelGltfPreparedNormalReuseTests
     [InlineData(true)]
     public async Task RepeatedMaterialsReuseOutputAndRegenerateTheirOwnFidelity(bool wide)
     {
-        var normal = wide ? Dds16("normal-name", [0x1234, 0x2345, 0x3456, 0x4567])
+        var normal = wide
+            ? Dds16("normal-name", [0x1234, 0x2345, 0x3456, 0x4567])
             : Png("normal-name", [11, 22, 33, 44]);
-        var scalar = wide ? Dds16("scalar", [0x5678, 0x6789, 0x789a, 0x89ab])
+        var scalar = wide
+            ? Dds16("scalar", [0x5678, 0x6789, 0x789a, 0x89ab])
             : Png("scalar", [99, 1, 2, 3]);
         var normalBefore = SourceBytes(normal);
         var scalarBefore = SourceBytes(scalar);
@@ -93,9 +95,11 @@ public sealed class ModelGltfPreparedNormalReuseTests
         var workspace = Workspace([
             Png("same-name", [11, 22, 33, 44]), Png("scalar", [99, 1, 2, 3]),
             Png("same-name", [11, 22, 33, 44]), Png("scalar", [41, 42, 43, 44]),
-            Dds16("scalar", [0x1234, 0x2345, 0x3456, 0x4567])]);
+            Dds16("scalar", [0x1234, 0x2345, 0x3456, 0x4567])
+        ]);
         var normal = new SceneTextureBinding(difference == "normal" ? 2 : 0, 0);
-        SceneTextureBinding? scalar = difference == "presence" ? null
+        SceneTextureBinding? scalar = difference == "presence"
+            ? null
             : new SceneTextureBinding(difference == "scalar" ? 3 : difference == "wide" ? 4 : 1, 0);
         var baseline = NormalPlan(0, new(0, 0), new(1, 0), SceneTextureChannel.Red,
             SceneNormalGreen.Down, SceneValueProvenance.Authored);
@@ -123,12 +127,17 @@ public sealed class ModelGltfPreparedNormalReuseTests
         {
             using var decoded = await Image.LoadAsync<Rgba32>(stream, TestContext.Current.CancellationToken);
             var green = (byte)(difference == "direction" ? 22 : 233);
-            var alpha = (byte)(difference == "scalar" ? 41 : difference == "channel" ? 1 : difference == "presence" ? 44 : 99);
+            var alpha = (byte)(difference == "scalar" ? 41 :
+                difference == "channel" ? 1 :
+                difference == "presence" ? 44 : 99);
             Assert.Equal(new Rgba32(11, green, 33, alpha), decoded[0, 0]);
             if (difference == "normal")
+            {
                 Assert.Equal(workspace.OutputImages[first.OutputImageIndex].CopyContent(),
                     workspace.OutputImages[second.OutputImageIndex].CopyContent());
+            }
         }
+
         workspace.ReleasePixels();
     }
 
@@ -142,19 +151,24 @@ public sealed class ModelGltfPreparedNormalReuseTests
     /// <returns>The existing normal-map plan with pending dimensions and packing evidence.</returns>
     private static ModelGltfNormalMapPlan NormalPlan(int material, SceneTextureBinding normal,
         SceneTextureBinding? scalar, SceneTextureChannel channel, SceneNormalGreen green,
-        SceneValueProvenance provenance) => ModelGltfNormalMaps.Plan(material, normal,
-        new SceneNormalGreenConvention(green, provenance, "occurrence-" + material), scalar, channel,
-        TestContext.Current.CancellationToken);
+        SceneValueProvenance provenance)
+    {
+        return ModelGltfNormalMaps.Plan(material, normal,
+            new SceneNormalGreenConvention(green, provenance, "occurrence-" + material), scalar, channel,
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates an actual writer plan that selects every fixture image without merging equal bytes or names.</summary>
     /// <param name="images">Owned source images in their independent identity order.</param>
     /// <returns>A source-bound workspace with the existing 128 MiB fixture allowance.</returns>
     private static ModelGltfImageWorkspace Workspace(SceneImage[] images)
     {
-        SceneVertex[] vertices = [
+        SceneVertex[] vertices =
+        [
             new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)];
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
         var materials = images.Select((_, i) => new SceneMaterial("material-" + i, Vector4.One,
             new SceneTextureBinding(i, 0), unlit: true)).ToArray();
         var primitives = images.Select((_, i) => new ScenePrimitive("triangle-" + i, vertices, [0, 1, 2], i)).ToArray();
@@ -173,20 +187,30 @@ public sealed class ModelGltfPreparedNormalReuseTests
     /// <param name="name">The source label, never a cache identity.</param>
     /// <param name="samples">Four exact unsigned byte values.</param>
     /// <returns>An owned legacy PNG image.</returns>
-    private static SceneImage Png(string name, ushort[] samples) => new(name,
-        Rgba16DdsFixture.Png(1, 1, 6, 8, samples));
+    private static SceneImage Png(string name, ushort[] samples)
+    {
+        return new(name,
+            Rgba16DdsFixture.Png(1, 1, 6, 8, samples));
+    }
 
     /// <summary>Authors independent one-pixel DDS16 bytes without narrowing any source word.</summary>
     /// <param name="name">The source label.</param>
     /// <param name="samples">Four exact unsigned sixteen-bit values.</param>
     /// <returns>An owned source-form DDS image.</returns>
-    private static SceneImage Dds16(string name, ushort[] samples) => new(name,
-        new SceneImageSource("DDS", new SceneTextureDescriptor(1, 1),
-            new SceneImagePayload("DDS", Rgba16DdsFixture.Dds(1, 1, samples))));
+    private static SceneImage Dds16(string name, ushort[] samples)
+    {
+        return new(name,
+            new SceneImageSource("DDS", new SceneTextureDescriptor(1, 1),
+                new SceneImagePayload("DDS", Rgba16DdsFixture.Dds(1, 1, samples))));
+    }
 
     /// <summary>Copies the exact fixture payload for an unchanged-input assertion.</summary>
     /// <param name="image">The source-form or legacy fixture image.</param>
     /// <returns>Owned original container bytes.</returns>
-    private static byte[] SourceBytes(SceneImage image) => image.Source is { } source
-        ? source.Original!.Content.ToArray() : image.CopyContent();
+    private static byte[] SourceBytes(SceneImage image)
+    {
+        return image.Source is { } source
+            ? source.Original!.Content.ToArray()
+            : image.CopyContent();
+    }
 }

@@ -176,7 +176,9 @@ public sealed class SceneTypedBillboardPresentationTests
             presentation.Update(pose, camera, TestContext.Current.CancellationToken);
             var correction = presentation.GetWorldCorrection(2);
             foreach (var position in pose.GetWorldPositions(0).Span)
+            {
                 Inside(bounds, Vector3.Transform(position, correction));
+            }
         }
 
         var repeated =
@@ -208,14 +210,19 @@ public sealed class SceneTypedBillboardPresentationTests
         presentation.Update(pose, near, TestContext.Current.CancellationToken);
         Assert.Equal(transform, presentation.GetWorldTransform(0));
         Assert.Equal(Matrix4x4.Identity, presentation.GetWorldCorrection(0));
-        foreach (var point in sourcePositions) Inside(bounds, point);
+        foreach (var point in sourcePositions)
+        {
+            Inside(bounds, point);
+        }
 
         presentation.Update(pose, Frame(anchor + 10 * Vector3.UnitZ, -Vector3.UnitZ, Vector3.UnitY),
             TestContext.Current.CancellationToken);
         Near(new Vector3(93, 4, 5), presentation.GetWorldTransform(0).Translation);
         Near(anchor, Vector3.Transform(pivot, presentation.GetWorldTransform(0)));
         foreach (var point in sourcePositions)
+        {
             Inside(bounds, Vector3.Transform(point, presentation.GetWorldCorrection(0)));
+        }
 
         presentation.Update(pose, near, TestContext.Current.CancellationToken);
         Assert.Equal(transform, presentation.GetWorldTransform(0));

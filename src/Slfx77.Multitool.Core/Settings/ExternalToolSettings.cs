@@ -47,7 +47,11 @@ public sealed class ExternalToolSettings
     public string? GetPath(string toolId)
     {
         ValidateToolId(toolId);
-        if (!_store.Load().TryGetValue(toolId, out var path)) return null;
+        if (!_store.Load().TryGetValue(toolId, out var path))
+        {
+            return null;
+        }
+
         try
         {
             return NormalizePath(path, nameof(path));
@@ -101,9 +105,11 @@ public sealed class ExternalToolSettings
         ArgumentException.ThrowIfNullOrWhiteSpace(toolId);
         if (toolId[0] is < 'a' or > 'z' || toolId.Any(character =>
                 character is not (>= 'a' and <= 'z') and not (>= '0' and <= '9') and not '.' and not '-' and not '_'))
+        {
             throw new ArgumentException(
                 "Tool identifiers must start with a lowercase ASCII letter and contain only lowercase ASCII letters, digits, dots, hyphens, or underscores.",
                 nameof(toolId));
+        }
     }
 
     /// <summary>Normalizes a path only after excluding working-directory-dependent selections.</summary>
@@ -114,7 +120,10 @@ public sealed class ExternalToolSettings
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path, parameterName);
         if (!Path.IsPathFullyQualified(path))
+        {
             throw new ArgumentException("The path must be fully qualified.", parameterName);
+        }
+
         return Path.GetFullPath(path);
     }
 }

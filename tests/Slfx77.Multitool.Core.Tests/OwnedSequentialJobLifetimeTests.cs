@@ -30,7 +30,11 @@ public sealed class OwnedSequentialJobLifetimeTests
             Assert.Equal(1, Interlocked.Increment(ref active));
             try
             {
-                if (input == 1) await writer.HoldAsync(token);
+                if (input == 1)
+                {
+                    await writer.HoldAsync(token);
+                }
+
                 return true;
             }
             finally
@@ -87,7 +91,11 @@ public sealed class OwnedSequentialJobLifetimeTests
         var handler = new SequentialTestOperation<int, bool>(async (input, _) =>
         {
             calls.Enqueue(input);
-            if (input == 1) await writer.HoldAsync(token);
+            if (input == 1)
+            {
+                await writer.HoldAsync(token);
+            }
+
             return true;
         });
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);

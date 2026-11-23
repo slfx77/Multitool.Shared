@@ -68,7 +68,10 @@ public sealed class BlendMatrixClockTests
         Assert.InRange(times[^1], 0, 2);
         if (channel.TryGetProperty("segmentInterpolations", out var segments) &&
             segments.ValueKind == JsonValueKind.Array)
+        {
             Assert.Equal(times.Length - 1, segments.GetArrayLength());
+        }
+
         var sampler = new SceneMatrixCurve(track, TestContext.Current.CancellationToken);
         var tolerance = policy is SceneMatrixInterpolation.PreviousKey or SceneMatrixInterpolation.NextKey ? 0 : .00005;
         foreach (var time in SampleTimes.Concat(Boundaries.SelectMany(value => new[]
@@ -77,7 +80,9 @@ public sealed class BlendMatrixClockTests
             var expected = BlendMatrixAnimationTests.Components(sampler.Sample(inner.Map(outer.Map(time))));
             var actual = Sample(channel, times, values, time);
             for (var component = 0; component < 16; component++)
+            {
                 Assert.InRange(actual[component], expected[component] - tolerance, expected[component] + tolerance);
+            }
         }
 
         AssertMetadata(clip, exported.GetProperty("metadata"));
@@ -109,7 +114,10 @@ public sealed class BlendMatrixClockTests
         var values = Read(package, channel, "values");
         var expected = BlendMatrixAnimationTests.Components(singular);
         foreach (var time in SampleTimes)
+        {
             Assert.Equal(expected.Select(value => (double)value), Sample(channel, times, values, time));
+        }
+
         Assert.Equal(singular, track.Matrices[1]);
     }
 
@@ -149,7 +157,11 @@ public sealed class BlendMatrixClockTests
                     for (var component = 0; component < 16; component++)
                     {
                         var error = Math.Abs(actual[component] - expected[component]);
-                        if (error <= maximum) continue;
+                        if (error <= maximum)
+                        {
+                            continue;
+                        }
+
                         maximum = error;
                         worst =
                             $"clip={clipIndex}, node={track.NodeIndex}, sourceTrack={ordinal}, outputTime={time:R}, " +
@@ -331,10 +343,17 @@ public sealed class BlendMatrixClockTests
         var stride = cubic ? 48 : 16;
         var offset = cubic ? 16 : 0;
         var left = 0;
-        while (left + 1 < times.Length && times[left + 1] <= time) left++;
+        while (left + 1 < times.Length && times[left + 1] <= time)
+        {
+            left++;
+        }
+
         if (left + 1 < times.Length && channel.TryGetProperty("segmentInterpolations", out var segments) &&
             segments.ValueKind == JsonValueKind.Array)
+        {
             policy = segments[left].GetString();
+        }
+
         var result = new double[16];
         for (var component = 0; component < 16; component++)
         {

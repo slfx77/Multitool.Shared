@@ -52,7 +52,11 @@ internal sealed class CachedVideoPosterTestSource : IAssetSource
     {
         ObjectDisposedException.ThrowIf(Disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
-        if (reference != Reference) throw new ArgumentException("Unknown test occurrence.", nameof(reference));
+        if (reference != Reference)
+        {
+            throw new ArgumentException("Unknown test occurrence.", nameof(reference));
+        }
+
         OpenCalls++;
         return ValueTask.FromResult(_open());
     }

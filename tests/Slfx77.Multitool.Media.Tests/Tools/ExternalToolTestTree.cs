@@ -21,7 +21,10 @@ internal sealed class ExternalToolTestTree : IDisposable
         Assert.StartsWith("multitool-tool-locator-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(Root)) Directory.Delete(Root, true);
+        if (Directory.Exists(Root))
+        {
+            Directory.Delete(Root, true);
+        }
     }
 
     /// <summary>Writes an inert candidate and grants Unix execute permission so discovery can inspect it.</summary>
@@ -31,7 +34,10 @@ internal sealed class ExternalToolTestTree : IDisposable
         var path = Path.Combine(parent, name);
         File.WriteAllText(path, "Inert test fixture, deliberately not a valid executable.");
         if (!OperatingSystem.IsWindows())
+        {
             File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
         return path;
     }
 

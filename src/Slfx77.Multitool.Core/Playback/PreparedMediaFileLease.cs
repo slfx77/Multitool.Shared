@@ -21,8 +21,15 @@ internal sealed class PreparedMediaFileLease : IAsyncDisposable
     {
         lock (_sync)
         {
-            if (_owner is null) return ValueTask.CompletedTask;
-            if (_released) _owner.RetryRetiredCleanup();
+            if (_owner is null)
+            {
+                return ValueTask.CompletedTask;
+            }
+
+            if (_released)
+            {
+                _owner.RetryRetiredCleanup();
+            }
             else
             {
                 _released = true;

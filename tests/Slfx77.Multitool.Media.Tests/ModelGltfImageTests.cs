@@ -219,8 +219,11 @@ public sealed class ModelGltfImageTests
             new(1, 1, mipLevels: [new SceneTextureMip(0, SceneTextureMipPresence.Missing)])
         ];
         foreach (var descriptor in descriptors)
+        {
             Assert.False(ModelGltfImages
                 .Plan(Original("PNG", png, descriptor), 0, TestContext.Current.CancellationToken).IsSupported);
+        }
+
         var missing = new SceneImage("missing", new SceneImageSource("PNG", new SceneTextureDescriptor(), null,
             missingReason: "Companion absent"));
         Assert.False(ModelGltfImages.Plan(missing, 0, TestContext.Current.CancellationToken).IsSupported);
@@ -507,10 +510,22 @@ public sealed class ModelGltfImageTests
         header[8] = depth;
         header[9] = color;
         Chunk(stream, "IHDR"u8, header);
-        if (palette is not null) Chunk(stream, "PLTE"u8, palette);
-        if (transparency is not null) Chunk(stream, "tRNS"u8, transparency);
+        if (palette is not null)
+        {
+            Chunk(stream, "PLTE"u8, palette);
+        }
+
+        if (transparency is not null)
+        {
+            Chunk(stream, "tRNS"u8, transparency);
+        }
+
         using var compressed = new MemoryStream();
-        using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, true)) zlib.Write(scanline);
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, true))
+        {
+            zlib.Write(scanline);
+        }
+
         Chunk(stream, "IDAT"u8, compressed.ToArray());
         Chunk(stream, "IEND"u8, []);
         return stream.ToArray();
@@ -528,8 +543,16 @@ public sealed class ModelGltfImageTests
         stream.Write(tag);
         stream.Write(content);
         var crc = uint.MaxValue;
-        foreach (var value in tag) crc = UpdateCrc(crc, value);
-        foreach (var value in content) crc = UpdateCrc(crc, value);
+        foreach (var value in tag)
+        {
+            crc = UpdateCrc(crc, value);
+        }
+
+        foreach (var value in content)
+        {
+            crc = UpdateCrc(crc, value);
+        }
+
         BinaryPrimitives.WriteUInt32BigEndian(integer, ~crc);
         stream.Write(integer);
     }
@@ -541,7 +564,11 @@ public sealed class ModelGltfImageTests
     private static uint UpdateCrc(uint crc, byte value)
     {
         crc ^= value;
-        for (var bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0u : 0xEDB88320u);
+        for (var bit = 0; bit < 8; bit++)
+        {
+            crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0u : 0xEDB88320u);
+        }
+
         return crc;
     }
 
@@ -599,8 +626,15 @@ public sealed class ModelGltfImageTests
         bytes[14] = 1;
         bytes[16] = rle ? (byte)32 : (byte)24;
         bytes[17] = rle ? (byte)0x28 : (byte)0x20;
-        if (rle) new byte[] { 0x81, 33, 22, 11, 44 }.CopyTo(bytes, 18);
-        else new byte[] { 33, 22, 11, 33, 22, 11 }.CopyTo(bytes, 18);
+        if (rle)
+        {
+            new byte[] { 0x81, 33, 22, 11, 44 }.CopyTo(bytes, 18);
+        }
+        else
+        {
+            new byte[] { 33, 22, 11, 33, 22, 11 }.CopyTo(bytes, 18);
+        }
+
         return bytes;
     }
 }

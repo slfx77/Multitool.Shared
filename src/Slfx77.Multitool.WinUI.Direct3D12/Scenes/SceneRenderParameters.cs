@@ -61,17 +61,37 @@ internal sealed class SceneRenderParameters
         Vector3 background, Vector3 lightDirection, float lightIntensity, Vector3 ambient,
         float backgroundAlpha = 1, bool wireframe = false, bool perspective = true)
     {
-        if (!Finite(viewProjection)) throw new ArgumentOutOfRangeException(nameof(viewProjection));
-        if (!Finite(eye)) throw new ArgumentOutOfRangeException(nameof(eye));
+        if (!Finite(viewProjection))
+        {
+            throw new ArgumentOutOfRangeException(nameof(viewProjection));
+        }
+
+        if (!Finite(eye))
+        {
+            throw new ArgumentOutOfRangeException(nameof(eye));
+        }
+
         if (!Finite(background) || background.X < 0 || background.Y < 0 || background.Z < 0 ||
             background.X > 1 || background.Y > 1 || background.Z > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(background));
+        }
+
         if (!float.IsFinite(lightIntensity) || lightIntensity < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(lightIntensity));
+        }
+
         if (!Finite(ambient) || ambient.X < 0 || ambient.Y < 0 || ambient.Z < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(ambient));
+        }
+
         if (!float.IsFinite(backgroundAlpha) || backgroundAlpha < 0 || backgroundAlpha > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(backgroundAlpha));
+        }
+
         ViewProjection = viewProjection;
         Eye = eye;
         Forward = Unit(forward, nameof(forward));
@@ -149,9 +169,17 @@ internal sealed class SceneRenderParameters
     /// <exception cref="ArgumentOutOfRangeException">The direction is zero or nonfinite.</exception>
     private static Vector3 Unit(Vector3 value, string parameter)
     {
-        if (!Finite(value)) throw new ArgumentOutOfRangeException(parameter);
+        if (!Finite(value))
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
+
         var scale = Math.Max(Math.Abs((double)value.X), Math.Max(Math.Abs((double)value.Y), Math.Abs((double)value.Z)));
-        if (scale == 0) throw new ArgumentOutOfRangeException(parameter);
+        if (scale == 0)
+        {
+            throw new ArgumentOutOfRangeException(parameter);
+        }
+
         var x = value.X / scale;
         var y = value.Y / scale;
         var z = value.Z / scale;

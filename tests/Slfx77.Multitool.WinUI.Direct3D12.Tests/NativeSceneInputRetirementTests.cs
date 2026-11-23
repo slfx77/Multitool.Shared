@@ -24,8 +24,10 @@ public sealed class NativeSceneInputRetirementTests
         var preparation = new OwnedPreparation<NativeSceneInputRetryOwner>((_, error) => retirement.Retain(error));
         // PreparedScene uses this exact claimant release, which is portable independently of its sample/image work.
         var result = new NativeSceneInputRetryOwner("result", history, _ => input.ReleaseAsync());
-        var returned = new TaskCompletionSource<NativeSceneInputRetryOwner>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var pending = preparation.RunAsync(_ => returned.Task, _ => throw new InvalidOperationException("Must not adopt."),
+        var returned =
+            new TaskCompletionSource<NativeSceneInputRetryOwner>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = preparation.RunAsync(_ => returned.Task,
+            _ => throw new InvalidOperationException("Must not adopt."),
             TestContext.Current.CancellationToken);
         var drainage = preparation.DisposeAsync().AsTask();
         returned.SetResult(result);
@@ -34,13 +36,13 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Same(original, Assert.Single(retirement.SnapshotFailures()));
         Assert.Equal(1, prerequisite.Calls);
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
         Assert.Equal(2, prerequisite.Calls);
         Assert.Equal(0, source.Calls);
         Assert.True(retirement.HasPendingInputs);
         Assert.Same(drainage, preparation.DisposeAsync().AsTask());
         Assert.Equal(1, result.Calls);
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
         Assert.Equal(3, prerequisite.Calls);
         Assert.Equal(1, source.Calls);
         Assert.Equal(1, result.Calls);
@@ -74,7 +76,7 @@ public sealed class NativeSceneInputRetirementTests
         Assert.True(retirement.HasPendingInputs);
         Assert.True(retirement.Contains(input));
         Assert.Same(original, Assert.Single(retirement.SnapshotFailures()));
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
         Assert.Equal(2, prepared.Calls);
         Assert.False(retirement.HasPendingInputs);
     }
@@ -100,8 +102,8 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Equal(1, retirement.FailureCount);
         Assert.Same(replacement, Assert.Single(retirement.SnapshotFailures()));
         Assert.Equal(1, prepared.Calls);
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.Equal(2, prepared.Calls);
         Assert.Equal(0, retirement.FailureCount);
@@ -110,7 +112,10 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Same(failure, original.CleanupFailure);
     }
 
-    /// <summary>Earlier preparation context remains diagnostic until the exact input actually drains, then clears with its wrapper.</summary>
+    /// <summary>
+    ///     Earlier preparation context remains diagnostic until the exact input actually drains, then clears with its
+    ///     wrapper.
+    /// </summary>
     [Fact]
     public async Task PreparationWrapperClearsOnlyAfterActualInputRelease()
     {
@@ -121,7 +126,11 @@ public sealed class NativeSceneInputRetirementTests
         var drain = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var prepared = new NativeSceneInputRetryOwner("prepared", history, attempt =>
         {
-            if (attempt == 1) return ValueTask.FromException(failure);
+            if (attempt == 1)
+            {
+                return ValueTask.FromException(failure);
+            }
+
             entered.SetResult();
             return new ValueTask(drain.Task);
         });
@@ -132,7 +141,7 @@ public sealed class NativeSceneInputRetirementTests
         var wrapper = new NativeSceneCleanupException(input, original, preparation);
         var retirement = new NativeSceneInputRetirement();
         retirement.Retain(wrapper);
-        var pending = retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        var pending = retirement.ReleasePendingAsync(true, true);
         try
         {
             await entered.Task.WaitAsync(token);
@@ -147,6 +156,7 @@ public sealed class NativeSceneInputRetirementTests
         {
             drain.TrySetResult();
         }
+
         await pending.WaitAsync(token);
 
         Assert.Equal(0, retirement.FailureCount);
@@ -156,7 +166,10 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Null(input.RetainedSourceOwner);
     }
 
-    /// <summary>A failed helper attempt retains the input while later retry resumes only unfinished prerequisites before its source.</summary>
+    /// <summary>
+    ///     A failed helper attempt retains the input while later retry resumes only unfinished prerequisites before its
+    ///     source.
+    /// </summary>
     [Fact]
     public async Task OrderedRetryPreservesSuccessfulStagesAndReleasesSourceLast()
     {
@@ -171,7 +184,7 @@ public sealed class NativeSceneInputRetirementTests
         var retirement = new NativeSceneInputRetirement();
         retirement.Retain(original);
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.Equal(1, retirement.FailureCount);
         Assert.True(retirement.Contains(input));
@@ -181,7 +194,7 @@ public sealed class NativeSceneInputRetirementTests
         var repeated = Assert.IsType<NativeSceneCleanupException>(Assert.Single(retirement.SnapshotFailures()));
         Assert.Same(input, repeated.FailedInput);
         Assert.Same(failure, repeated.CleanupFailure);
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.Equal(["decoder", "prepared", "prepared", "prepared", "source"], history);
         Assert.Equal(1, decoder.Calls);
@@ -191,7 +204,10 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Same(failure, original.CleanupFailure);
     }
 
-    /// <summary>The input's final media lease retains retry authority while previously released root and sibling references remain inert.</summary>
+    /// <summary>
+    ///     The input's final media lease retains retry authority while previously released root and sibling references
+    ///     remain inert.
+    /// </summary>
     [Fact]
     public async Task FinalLeaseAuthorityIsPreservedAcrossHelperRetry()
     {
@@ -215,7 +231,7 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Equal(1, prepared.Calls);
         Assert.Equal(0, source.Calls);
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
         await owner.DisposeAsync();
         await priorLease.DisposeAsync();
 
@@ -248,7 +264,7 @@ public sealed class NativeSceneInputRetirementTests
         var snapshot = retirement.SnapshotFailures();
         snapshot[0] = new IOException("An external snapshot cannot alter the registry.");
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.False(retirement.HasPendingInputs);
         Assert.False(retirement.Contains(input));
@@ -280,8 +296,8 @@ public sealed class NativeSceneInputRetirementTests
         var retirement = new NativeSceneInputRetirement();
         retirement.Retain(original);
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.Equal(1, prerequisite.Calls);
         Assert.Equal(["source"], history);
@@ -315,14 +331,14 @@ public sealed class NativeSceneInputRetirementTests
         retirement.Retain(await InitialFailureAsync(first));
         retirement.Retain(await InitialFailureAsync(second));
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.Equal(2, firstOwner.Calls);
         Assert.Equal(2, secondOwner.Calls);
         Assert.True(retirement.Contains(first));
         Assert.False(retirement.Contains(second));
         Assert.Equal(1, retirement.FailureCount);
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
         Assert.Equal(3, firstOwner.Calls);
         Assert.Equal(2, secondOwner.Calls);
         Assert.Equal(0, retirement.FailureCount);
@@ -346,7 +362,7 @@ public sealed class NativeSceneInputRetirementTests
         var retirement = new NativeSceneInputRetirement();
         retirement.Retain(original);
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.True(input.IsSourceReleaseComplete);
         Assert.True(NativeSceneInputRetirement.IsResolvedFailure(original));
@@ -367,7 +383,11 @@ public sealed class NativeSceneInputRetirementTests
         var drain = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var source = new NativeSceneInputRetryOwner("source", history, attempt =>
         {
-            if (attempt == 1) return ValueTask.FromException(failure);
+            if (attempt == 1)
+            {
+                return ValueTask.FromException(failure);
+            }
+
             entered.SetResult();
             return new ValueTask(drain.Task);
         });
@@ -375,7 +395,7 @@ public sealed class NativeSceneInputRetirementTests
         var original = await InitialFailureAsync(input);
         var retirement = new NativeSceneInputRetirement();
         retirement.Retain(original);
-        var pending = retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        var pending = retirement.ReleasePendingAsync(true, true);
         try
         {
             await entered.Task.WaitAsync(token);
@@ -388,6 +408,7 @@ public sealed class NativeSceneInputRetirementTests
         {
             drain.TrySetResult();
         }
+
         await pending.WaitAsync(token);
 
         Assert.True(input.IsSourceReleaseComplete);
@@ -395,15 +416,22 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Equal(2, source.Calls);
     }
 
-    /// <summary>A nested aggregate of exact input failures resolves only after every distinct input actually completes release.</summary>
+    /// <summary>
+    ///     A nested aggregate of exact input failures resolves only after every distinct input actually completes
+    ///     release.
+    /// </summary>
     [Fact]
     public async Task AggregateClassificationWaitsForEveryExactInput()
     {
         var history = new List<string>();
         var firstOwner = new NativeSceneInputRetryOwner("first", history,
-            attempt => attempt == 1 ? ValueTask.FromException(new IOException("First release failed.")) : ValueTask.CompletedTask);
+            attempt => attempt == 1
+                ? ValueTask.FromException(new IOException("First release failed."))
+                : ValueTask.CompletedTask);
         var secondOwner = new NativeSceneInputRetryOwner("second", history,
-            attempt => attempt == 1 ? ValueTask.FromException(new IOException("Second release failed.")) : ValueTask.CompletedTask);
+            attempt => attempt == 1
+                ? ValueTask.FromException(new IOException("Second release failed."))
+                : ValueTask.CompletedTask);
         var first = Input(new MediaInputOwner(firstOwner));
         var second = Input(new MediaInputOwner(secondOwner));
         var firstFailure = await InitialFailureAsync(first);
@@ -415,29 +443,34 @@ public sealed class NativeSceneInputRetirementTests
         secondRetirement.Retain(secondFailure);
         Assert.False(NativeSceneInputRetirement.IsResolvedFailure(aggregate));
 
-        await firstRetirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await firstRetirement.ReleasePendingAsync(true, true);
 
         Assert.True(NativeSceneInputRetirement.IsResolvedFailure(firstFailure));
         Assert.False(NativeSceneInputRetirement.IsResolvedFailure(secondFailure));
         Assert.False(NativeSceneInputRetirement.IsResolvedFailure(aggregate));
-        await secondRetirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await secondRetirement.ReleasePendingAsync(true, true);
         Assert.True(NativeSceneInputRetirement.IsResolvedFailure(aggregate));
         Assert.Equal(2, firstOwner.Calls);
         Assert.Equal(2, secondOwner.Calls);
     }
 
-    /// <summary>Resolved input identity cannot classify mixed, empty, ordinary or canceled errors as successful source cleanup.</summary>
+    /// <summary>
+    ///     Resolved input identity cannot classify mixed, empty, ordinary or canceled errors as successful source
+    ///     cleanup.
+    /// </summary>
     [Fact]
     public async Task UnrelatedAndOpaqueErrorsRemainUnresolvedAfterInputRecovery()
     {
         var history = new List<string>();
         var owner = new NativeSceneInputRetryOwner("source", history,
-            attempt => attempt == 1 ? ValueTask.FromException(new IOException("Source release failed.")) : ValueTask.CompletedTask);
+            attempt => attempt == 1
+                ? ValueTask.FromException(new IOException("Source release failed."))
+                : ValueTask.CompletedTask);
         var input = Input(new MediaInputOwner(owner));
         var original = await InitialFailureAsync(input);
         var retirement = new NativeSceneInputRetirement();
         retirement.Retain(original);
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
         Assert.True(NativeSceneInputRetirement.IsResolvedFailure(original));
         var unrelated = new IOException("An independent native cleanup failure remains.");
         var empty = new AggregateException();
@@ -465,7 +498,9 @@ public sealed class NativeSceneInputRetirementTests
     {
         var history = new List<string>();
         var owner = new NativeSceneInputRetryOwner("source", history,
-            attempt => attempt == 1 ? ValueTask.FromException(new IOException("Source release failed.")) : ValueTask.CompletedTask);
+            attempt => attempt == 1
+                ? ValueTask.FromException(new IOException("Source release failed."))
+                : ValueTask.CompletedTask);
         var input = Input(new MediaInputOwner(owner));
         var original = await InitialFailureAsync(input);
         Exception preparation = canceledPreparation
@@ -477,7 +512,7 @@ public sealed class NativeSceneInputRetirementTests
         Assert.False(NativeSceneInputRetirement.IsResolvedFailure(contextual));
         Assert.Equal(1, retirement.FailureCount);
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.True(NativeSceneInputRetirement.IsResolvedFailure(contextual));
         Assert.False(NativeSceneInputRetirement.IsResolvedFailure(contextual.InnerException!));
@@ -486,7 +521,10 @@ public sealed class NativeSceneInputRetirementTests
         Assert.Equal(0, retirement.FailureCount);
     }
 
-    /// <summary>Classification cannot manufacture completion or retry authority for arbitrary owners or public unclaimed inputs.</summary>
+    /// <summary>
+    ///     Classification cannot manufacture completion or retry authority for arbitrary owners or public unclaimed
+    ///     inputs.
+    /// </summary>
     /// <param name="unclaimedMediaOwner">Whether an otherwise retryable owner failed through public unclaimed disposal.</param>
     [Theory]
     [InlineData(false)]
@@ -495,7 +533,9 @@ public sealed class NativeSceneInputRetirementTests
     {
         var history = new List<string>();
         var source = new NativeSceneInputRetryOwner("source", history,
-            attempt => attempt == 1 ? ValueTask.FromException(new IOException("Source release failed.")) : ValueTask.CompletedTask);
+            attempt => attempt == 1
+                ? ValueTask.FromException(new IOException("Source release failed."))
+                : ValueTask.CompletedTask);
         IAsyncDisposable owner = unclaimedMediaOwner ? new MediaInputOwner(source) : source;
         var input = Input(owner);
         var original = unclaimedMediaOwner
@@ -506,7 +546,7 @@ public sealed class NativeSceneInputRetirementTests
         Assert.False(input.IsSourceReleaseComplete);
         Assert.False(NativeSceneInputRetirement.IsResolvedFailure(original));
 
-        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        await retirement.ReleasePendingAsync(true, true);
 
         Assert.False(input.IsSourceReleaseComplete);
         Assert.False(NativeSceneInputRetirement.IsResolvedFailure(original));
@@ -518,13 +558,18 @@ public sealed class NativeSceneInputRetirementTests
     /// <param name="input">The already claimed input retaining the real source owner.</param>
     /// <returns>The immutable observation of this release attempt, including its original failure.</returns>
     private static async Task ObserveClaimantReleaseAsync(NativeSceneInput input)
-        => await input.ReleaseAsync();
+    {
+        await input.ReleaseAsync();
+    }
 
     /// <summary>Creates a validated source-owning input without invoking any evaluator, renderer or native resources.</summary>
     /// <param name="owner">The exact ordered media owner, lease or deliberately arbitrary source owner.</param>
     /// <returns>An input with one empty scene used only for ownership admission.</returns>
     private static NativeSceneInput Input(IAsyncDisposable owner)
-        => new(new ModelDocument("test", "retirement", [new SceneDefinition("scene", [])], [], []), 0, owner);
+    {
+        return new NativeSceneInput(new ModelDocument("test", "retirement", [new SceneDefinition("scene", [])], [], []),
+            0, owner);
+    }
 
     /// <summary>Claims the actual input and observes its original failed source release exactly once.</summary>
     /// <param name="input">The new input whose owner is configured to fail its initial release.</param>

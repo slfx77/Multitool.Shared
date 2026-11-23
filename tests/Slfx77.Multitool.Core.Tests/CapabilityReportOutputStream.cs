@@ -39,11 +39,19 @@ internal sealed class CapabilityReportOutputStream : MemoryStream
         AsyncWrites++;
         if (WriteFailure is { } failure)
         {
-            foreach (var value in buffer.Span[..Math.Min(8, buffer.Length)]) WriteByte(value);
+            foreach (var value in buffer.Span[..Math.Min(8, buffer.Length)])
+            {
+                WriteByte(value);
+            }
+
             return ValueTask.FromException(failure);
         }
 
-        foreach (var value in buffer.Span) WriteByte(value);
+        foreach (var value in buffer.Span)
+        {
+            WriteByte(value);
+        }
+
         Written?.Invoke();
         return ValueTask.CompletedTask;
     }

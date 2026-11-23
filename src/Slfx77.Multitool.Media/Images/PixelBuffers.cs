@@ -9,15 +9,18 @@ public static class PixelBuffers
     /// <param name="paletteRgba">Complete four-byte straight RGBA entries, including RGB beneath zero alpha.</param>
     /// <param name="destinationRgba">Exactly four bytes per index; it must not overlap either input.</param>
     /// <param name="cancellationToken">Checked before index validation, every 1024 pixels in both passes, and before return.</param>
-    /// <exception cref="ArgumentException">The palette is incomplete, destination length differs, spans overlap, or an index has no palette entry.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The palette is incomplete, destination length differs, spans overlap, or an index
+    ///     has no palette entry.
+    /// </exception>
     /// <exception cref="OverflowException">Four bytes per input index cannot fit in one span.</exception>
     /// <exception cref="OperationCanceledException">Conversion was canceled; destination can be partially written.</exception>
     /// <remarks>
-    /// Shape and overlap checks precede cancellation. A cancellable first pass validates every index before any write,
-    /// so malformed input never changes the destination. Cancellation during expansion can leave partial output;
-    /// callers must publish only after successful return. Empty inputs are supported. Palette interpretation,
-    /// missing-entry fallback, row layout, alpha policy and image ownership remain adapter responsibilities.
-    /// Successful work takes O(indices.Length) time and O(1) auxiliary space without allocating an image or buffer.
+    ///     Shape and overlap checks precede cancellation. A cancellable first pass validates every index before any write,
+    ///     so malformed input never changes the destination. Cancellation during expansion can leave partial output;
+    ///     callers must publish only after successful return. Empty inputs are supported. Palette interpretation,
+    ///     missing-entry fallback, row layout, alpha policy and image ownership remain adapter responsibilities.
+    ///     Successful work takes O(indices.Length) time and O(1) auxiliary space without allocating an image or buffer.
     /// </remarks>
     public static void ExpandIndexedRgba(ReadOnlySpan<byte> indices, ReadOnlySpan<byte> paletteRgba,
         Span<byte> destinationRgba, CancellationToken cancellationToken = default)
@@ -26,14 +29,17 @@ public static class PixelBuffers
         {
             throw new ArgumentException("The palette must contain complete RGBA entries.", nameof(paletteRgba));
         }
+
         if (destinationRgba.Length != checked(indices.Length * 4))
         {
             throw new ArgumentException("Destination length must be four bytes per index.", nameof(destinationRgba));
         }
+
         if (indices.Overlaps(destinationRgba) || paletteRgba.Overlaps(destinationRgba))
         {
             throw new ArgumentException("Destination must not overlap indices or palette.", nameof(destinationRgba));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var paletteEntries = paletteRgba.Length / 4;
         for (var pixel = 0; pixel < indices.Length; pixel++)
@@ -42,11 +48,13 @@ public static class PixelBuffers
             {
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             if (indices[pixel] >= paletteEntries)
             {
                 throw new ArgumentException("An index has no matching palette entry.", nameof(indices));
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         for (var pixel = 0; pixel < indices.Length; pixel++)
         {
@@ -54,8 +62,10 @@ public static class PixelBuffers
             {
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             paletteRgba.Slice(indices[pixel] * 4, 4).CopyTo(destinationRgba.Slice(pixel * 4, 4));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -76,7 +86,11 @@ public static class PixelBuffers
     /// <exception cref="OperationCanceledException">Conversion is canceled before completion.</exception>
     public static byte[] PremultiplyRgba(ReadOnlySpan<byte> rgba, CancellationToken cancellationToken)
     {
-        if (rgba.Length % 4 != 0) throw new ArgumentException("RGBA data must contain complete pixels.", nameof(rgba));
+        if (rgba.Length % 4 != 0)
+        {
+            throw new ArgumentException("RGBA data must contain complete pixels.", nameof(rgba));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var bgra = new byte[rgba.Length];
         PremultiplyRgba(rgba, bgra, cancellationToken);
@@ -92,19 +106,36 @@ public static class PixelBuffers
     /// <remarks>Validate all span arguments before cancellation or writes. The caller must not publish a partial destination.</remarks>
     public static void PremultiplyRgba(ReadOnlySpan<byte> rgba, Span<byte> bgra, CancellationToken cancellationToken)
     {
-        if (rgba.Length % 4 != 0) throw new ArgumentException("RGBA data must contain complete pixels.", nameof(rgba));
-        if (bgra.Length != rgba.Length) throw new ArgumentException("Destination length must match the RGBA input.", nameof(bgra));
-        if (rgba.Overlaps(bgra)) throw new ArgumentException("Source and destination must not overlap.", nameof(bgra));
+        if (rgba.Length % 4 != 0)
+        {
+            throw new ArgumentException("RGBA data must contain complete pixels.", nameof(rgba));
+        }
+
+        if (bgra.Length != rgba.Length)
+        {
+            throw new ArgumentException("Destination length must match the RGBA input.", nameof(bgra));
+        }
+
+        if (rgba.Overlaps(bgra))
+        {
+            throw new ArgumentException("Source and destination must not overlap.", nameof(bgra));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         for (var index = 0; index < rgba.Length; index += 4)
         {
-            if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var alpha = rgba[index + 3];
             if (alpha == 0)
             {
                 bgra.Slice(index, 4).Clear();
                 continue;
             }
+
             if (alpha == byte.MaxValue)
             {
                 bgra[index] = rgba[index + 2];
@@ -130,12 +161,15 @@ public static class PixelBuffers
     /// <exception cref="OverflowException">The expanded pixel count cannot fit in a managed buffer.</exception>
     public static byte[] OpaqueRgb(ReadOnlySpan<byte> rgb)
     {
-        return ConvertOpaqueRgb(rgb, blueFirst: true, CancellationToken.None);
+        return ConvertOpaqueRgb(rgb, true, CancellationToken.None);
     }
 
     /// <summary>Expands borrowed RGB24 pixels to a separate straight-alpha RGBA8 buffer with full alpha.</summary>
     /// <param name="rgb">Complete three-byte pixels in red, green, blue order, retained unchanged.</param>
-    /// <param name="cancellationToken">Checked before allocation, every 1024 pixels, and before returning the completed buffer.</param>
+    /// <param name="cancellationToken">
+    ///     Checked before allocation, every 1024 pixels, and before returning the completed
+    ///     buffer.
+    /// </param>
     /// <returns>One new four-byte RGBA pixel per source pixel; empty input returns an empty buffer.</returns>
     /// <exception cref="ArgumentException">The input ends with an incomplete pixel, checked before cancellation.</exception>
     /// <exception cref="OverflowException">The expanded pixel count cannot fit in a managed buffer.</exception>
@@ -143,7 +177,7 @@ public static class PixelBuffers
     /// <remarks>Time and output storage are linear in the pixel count; auxiliary storage is constant.</remarks>
     public static byte[] OpaqueRgba(ReadOnlySpan<byte> rgb, CancellationToken cancellationToken)
     {
-        return ConvertOpaqueRgb(rgb, blueFirst: false, cancellationToken);
+        return ConvertOpaqueRgb(rgb, false, cancellationToken);
     }
 
     /// <summary>Expands opaque RGB once, choosing only the red/blue destination order.</summary>
@@ -160,6 +194,7 @@ public static class PixelBuffers
         {
             throw new ArgumentException("RGB data must contain complete pixels.", nameof(rgb));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var pixels = new byte[checked(rgb.Length / 3 * 4)];
         var firstChannel = blueFirst ? 2 : 0;
@@ -171,6 +206,7 @@ public static class PixelBuffers
             {
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             pixels[target] = rgb[source + firstChannel];
             pixels[target + 1] = rgb[source + 1];
             pixels[target + 2] = rgb[source + thirdChannel];

@@ -86,7 +86,11 @@ public sealed class ResourceRangePool : IDisposable
     public void Dispose()
     {
         VerifyAccess();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _allocations.Clear();
         _freeRanges.Clear();
@@ -113,11 +117,19 @@ public sealed class ResourceRangePool : IDisposable
         VerifyOpen();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
         if (count > _capacity)
+        {
             throw new ArgumentOutOfRangeException(nameof(count), "A range cannot exceed pool capacity.");
+        }
+
         if (_generation == long.MaxValue)
+        {
             throw new InvalidOperationException("Range allocation generations are exhausted.");
+        }
+
         if (count > _capacity - _allocatedCount)
+        {
             throw new InvalidOperationException("The pool does not have enough free units.");
+        }
 
         var range = FindRange(count);
         var generation = _generation + 1;
@@ -156,9 +168,14 @@ public sealed class ResourceRangePool : IDisposable
         VerifyOpen();
         ArgumentNullException.ThrowIfNull(lease);
         if (!lease.BelongsTo(this))
+        {
             throw new ArgumentException("The range lease belongs to another pool.", nameof(lease));
+        }
+
         if (!_allocations.Contains(lease))
+        {
             throw new ObjectDisposedException(nameof(ResourceRangeLease), "The range lease has been returned.");
+        }
     }
 
     /// <summary>Returns this pool's exact live lease and coalesces only its immediately adjacent free intervals.</summary>
@@ -169,8 +186,15 @@ public sealed class ResourceRangePool : IDisposable
     {
         VerifyAccess();
         if (!lease.BelongsTo(this))
+        {
             throw new ArgumentException("The range lease belongs to another pool.", nameof(lease));
-        if (_disposed || !_allocations.Contains(lease)) return;
+        }
+
+        if (_disposed || !_allocations.Contains(lease))
+        {
+            return;
+        }
+
         var start = lease.Start;
         var count = lease.Count;
         var end = start + count;
@@ -182,10 +206,25 @@ public sealed class ResourceRangePool : IDisposable
 
         // Reserve hash storage and any new tree node before removing neighbors or relinquishing the lease.
         _freeEnds.EnsureCapacity(checked(_freeEnds.Count + (hasLeft || hasRight ? 0 : 1)));
-        if (hasLeft) _freeRanges[leftStart] = mergedCount;
-        else _freeRanges.Add(start, mergedCount);
-        if (hasRight) _freeRanges.Remove(end);
-        if (hasLeft) _freeEnds.Remove(start);
+        if (hasLeft)
+        {
+            _freeRanges[leftStart] = mergedCount;
+        }
+        else
+        {
+            _freeRanges.Add(start, mergedCount);
+        }
+
+        if (hasRight)
+        {
+            _freeRanges.Remove(end);
+        }
+
+        if (hasLeft)
+        {
+            _freeEnds.Remove(start);
+        }
+
         _freeEnds[mergedEnd] = mergedStart;
         _allocations.Remove(lease);
         _allocatedCount -= count;
@@ -198,8 +237,13 @@ public sealed class ResourceRangePool : IDisposable
     private KeyValuePair<int, int> FindRange(int count)
     {
         foreach (var range in _freeRanges)
+        {
             if (range.Value >= count)
+            {
                 return range;
+            }
+        }
+
         throw new InvalidOperationException("No contiguous free range is large enough for the request.");
     }
 
@@ -217,6 +261,8 @@ public sealed class ResourceRangePool : IDisposable
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Resource range ownership is restricted to its creating thread.");
+        }
     }
 }

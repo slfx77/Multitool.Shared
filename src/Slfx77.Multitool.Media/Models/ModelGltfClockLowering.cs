@@ -43,41 +43,63 @@ internal static class ModelGltfClockLowering
     /// <returns>Whether this stage has a clock to lower or to retain as metadata.</returns>
     internal static bool HasClock(SceneAnimation clip, CancellationToken token)
     {
-        if (clip.Clock is not null) return true;
+        if (clip.Clock is not null)
+        {
+            return true;
+        }
+
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Clock is not null) return true;
+            if (track.Clock is not null)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.EulerRotationTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Clock is not null) return true;
+            if (track.Clock is not null)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.MorphTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Clock is not null) return true;
+            if (track.Clock is not null)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.MorphTargetTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Clock is not null) return true;
+            if (track.Clock is not null)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.PropertyTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Clock is not null) return true;
+            if (track.Clock is not null)
+            {
+                return true;
+            }
         }
 
         foreach (var track in clip.MatrixTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Clock is not null) return true;
+            if (track.Clock is not null)
+            {
+                return true;
+            }
         }
 
         return false;
@@ -233,14 +255,21 @@ internal static class ModelGltfClockLowering
     internal static IEnumerable<ModelFidelityRow> Plan(SceneAnimation clip, int clipIndex, ModelGltfSplineBudget budget,
         List<string> limitations, CancellationToken token, double outputFactor = 1)
     {
-        if (!HasClock(clip, token)) yield break;
+        if (!HasClock(clip, token))
+        {
+            yield break;
+        }
+
         var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
         if (!ModelGltfTransformChannels.HasPlayback(clip, token))
         {
             foreach (var row in MetadataRows(clip, target,
                          "The clip has no playing channel; its clock is retained in root metadata and no animation is invented.",
                          token))
+            {
                 yield return row;
+            }
+
             yield break;
         }
 
@@ -276,22 +305,32 @@ internal static class ModelGltfClockLowering
         var clipExact = true;
         var clipFailed = false;
         var clipFailureReported = false;
-        var grannyClock = clip.MatrixTracks.Any(static track => track.GrannySrt is not null || track.Granny2Srt is not null);
+        var grannyClock =
+            clip.MatrixTracks.Any(static track => track.GrannySrt is not null || track.Granny2Srt is not null);
         for (var index = 0; index < clip.TransformTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var track = clip.TransformTracks[index];
-            if (clip.Clock is null && track.Clock is null) continue;
+            if (clip.Clock is null && track.Clock is null)
+            {
+                continue;
+            }
+
             if (track.GrannyCurve is not null)
             {
                 // Its reached hull, mixed policies and value/time certificates are admitted together by the Granny planner.
                 grannyClock = true;
                 continue;
             }
+
             var feature = "animation/transform-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
             if (track.State != SceneAnimationChannelState.Keyed)
             {
-                if (track.Clock is not null) yield return StaticRow(target, feature);
+                if (track.Clock is not null)
+                {
+                    yield return StaticRow(target, feature);
+                }
+
                 continue;
             }
 
@@ -315,7 +354,10 @@ internal static class ModelGltfClockLowering
                 feature + "/value",
                 feature + "/time", limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow,
                 out var timeRow);
-            if (row is not null && track.Clock is not null) yield return row;
+            if (row is not null && track.Clock is not null)
+            {
+                yield return row;
+            }
             else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
             {
                 // Several channels may fail the same outer clock. Preserve its existing feature identity
@@ -324,15 +366,26 @@ internal static class ModelGltfClockLowering
                 yield return row;
             }
 
-            if (valueRow is not null) yield return valueRow;
-            if (timeRow is not null) yield return timeRow;
+            if (valueRow is not null)
+            {
+                yield return valueRow;
+            }
+
+            if (timeRow is not null)
+            {
+                yield return timeRow;
+            }
         }
 
         for (var index = 0; index < clip.EulerRotationTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var track = clip.EulerRotationTracks[index];
-            if (clip.Clock is null && track.Clock is null) continue;
+            if (clip.Clock is null && track.Clock is null)
+            {
+                continue;
+            }
+
             var feature = "animation/euler-rotation-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
             ModelGltfClockPrecision precision;
             (SceneInterpolation Interpolation, float[] Times, float[] Values) lowered;
@@ -351,7 +404,11 @@ internal static class ModelGltfClockLowering
 
             if (!ModelGltfEulerChannels.HasKeyedAxis(track))
             {
-                if (track.Clock is not null) yield return StaticRow(target, feature);
+                if (track.Clock is not null)
+                {
+                    yield return StaticRow(target, feature);
+                }
+
                 continue;
             }
 
@@ -360,22 +417,36 @@ internal static class ModelGltfClockLowering
                 feature + "/value",
                 feature + "/time", limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow,
                 out var timeRow, ModelGltfEulerRotation.MaximumKeys, 80);
-            if (row is not null && track.Clock is not null) yield return row;
+            if (row is not null && track.Clock is not null)
+            {
+                yield return row;
+            }
             else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
             {
                 clipFailureReported = true;
                 yield return row;
             }
 
-            if (valueRow is not null) yield return valueRow;
-            if (timeRow is not null) yield return timeRow;
+            if (valueRow is not null)
+            {
+                yield return valueRow;
+            }
+
+            if (timeRow is not null)
+            {
+                yield return timeRow;
+            }
         }
 
         for (var index = 0; index < clip.MorphTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var track = clip.MorphTracks[index];
-            if (clip.Clock is null && track.Clock is null) continue;
+            if (clip.Clock is null && track.Clock is null)
+            {
+                continue;
+            }
+
             var feature = "animation/morph-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
             SceneMorphTrack lowered;
             try
@@ -394,7 +465,10 @@ internal static class ModelGltfClockLowering
                 track.Clock is null ? "animation/clock" : feature,
                 feature + "/value", feature + "/time", limitations, token, ref clipError, ref clipExact, ref clipFailed,
                 out var valueRow, out var timeRow);
-            if (row is not null && track.Clock is not null) yield return row;
+            if (row is not null && track.Clock is not null)
+            {
+                yield return row;
+            }
             else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
             {
                 // Several channels may fail the same outer clock. Preserve its existing feature identity
@@ -403,19 +477,34 @@ internal static class ModelGltfClockLowering
                 yield return row;
             }
 
-            if (valueRow is not null) yield return valueRow;
-            if (timeRow is not null) yield return timeRow;
+            if (valueRow is not null)
+            {
+                yield return valueRow;
+            }
+
+            if (timeRow is not null)
+            {
+                yield return timeRow;
+            }
         }
 
         for (var index = 0; index < clip.MorphTargetTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var track = clip.MorphTargetTracks[index];
-            if (clip.Clock is null && track.Clock is null) continue;
+            if (clip.Clock is null && track.Clock is null)
+            {
+                continue;
+            }
+
             var feature = "animation/morph-target-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
             if (track.Weight.State != SceneAnimationChannelState.Keyed)
             {
-                if (track.Clock is not null) yield return StaticRow(target, feature);
+                if (track.Clock is not null)
+                {
+                    yield return StaticRow(target, feature);
+                }
+
                 continue;
             }
 
@@ -439,7 +528,10 @@ internal static class ModelGltfClockLowering
                 feature + "/value",
                 feature + "/time", limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow,
                 out var timeRow, MaximumScalarMorphKeys);
-            if (row is not null && track.Clock is not null) yield return row;
+            if (row is not null && track.Clock is not null)
+            {
+                yield return row;
+            }
             else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
             {
                 // Keep the original outer-clock identity while retaining each scalar target's value certificate.
@@ -447,19 +539,34 @@ internal static class ModelGltfClockLowering
                 yield return row;
             }
 
-            if (valueRow is not null) yield return valueRow;
-            if (timeRow is not null) yield return timeRow;
+            if (valueRow is not null)
+            {
+                yield return valueRow;
+            }
+
+            if (timeRow is not null)
+            {
+                yield return timeRow;
+            }
         }
 
         for (var index = 0; index < clip.PropertyTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var track = clip.PropertyTracks[index];
-            if (clip.Clock is null && track.Clock is null) continue;
+            if (clip.Clock is null && track.Clock is null)
+            {
+                continue;
+            }
+
             var feature = "animation/property-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
             if (track.Curve.State != SceneAnimationChannelState.Keyed)
             {
-                if (track.Clock is not null) yield return StaticRow(target, feature);
+                if (track.Clock is not null)
+                {
+                    yield return StaticRow(target, feature);
+                }
+
                 continue;
             }
 
@@ -482,7 +589,10 @@ internal static class ModelGltfClockLowering
                 feature + "/value",
                 feature + "/time", limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow,
                 out var timeRow, ModelGltfPropertyCurves.MaximumKeys);
-            if (row is not null && track.Clock is not null) yield return row;
+            if (row is not null && track.Clock is not null)
+            {
+                yield return row;
+            }
             else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
             {
                 // Keep the original outer-clock identity while retaining each property's value certificate.
@@ -490,21 +600,35 @@ internal static class ModelGltfClockLowering
                 yield return row;
             }
 
-            if (valueRow is not null) yield return valueRow;
-            if (timeRow is not null) yield return timeRow;
+            if (valueRow is not null)
+            {
+                yield return valueRow;
+            }
+
+            if (timeRow is not null)
+            {
+                yield return timeRow;
+            }
         }
 
         if (clip.Clock is not null && !clipFailed && grannyClock)
+        {
             yield return new ModelFidelityRow(target, "animation/clock", ModelFidelityOutcome.Metadata,
                 "animation.clock-channel-certificates",
                 "The source clip clock remains in metadata. Qualified Granny channels retain their source-indexed clock certificates; raw Granny 2 channels compare exact composed-clock source evaluation with emitted geometry over the complete stored-time domain in their clip geometry rows. Other channel certificates retain their own identities.");
+        }
         else if (clip.Clock is not null && !clipFailed)
+        {
             yield return clipExact
                 ? IdentityRow(target, "animation/clock")
                 : RetimedRow(target, "animation/clock", window.Seconds, clipError);
+        }
+
         if (window.Repeats && !clipFailed)
+        {
             yield return new ModelFidelityRow(target, "animation/cycle", ModelFidelityOutcome.Metadata,
                 "animation.cycle-metadata", CycleText(clip, window, token));
+        }
     }
 
     /// <summary>Retimes a numeric property through the same certified clip/controller clock used by other channels.</summary>
@@ -650,8 +774,15 @@ internal static class ModelGltfClockLowering
         try
         {
             var extra = result.Times.Length - times.Count;
-            if (extra > 0) budget.Reserve(extra);
-            if (numericBytesPerKey > 0) budget.ReserveMorphBytes((long)numericBytesPerKey * result.Times.Length);
+            if (extra > 0)
+            {
+                budget.Reserve(extra);
+            }
+
+            if (numericBytesPerKey > 0)
+            {
+                budget.ReserveMorphBytes((long)numericBytesPerKey * result.Times.Length);
+            }
         }
         catch (NotSupportedException exception)
         {
@@ -664,8 +795,16 @@ internal static class ModelGltfClockLowering
         clipError = Math.Max(clipError, result.ErrorUlp);
         clipExact &= identity;
         valueRow = ValueRow(target, valueFeature, precision, result.ValueError, result.TimeTier);
-        if (result.TimeTier.Used) timeRow = TimeRow(target, timeFeature, valueFeature, result.TimeTier);
-        if (trackClock is null) return null;
+        if (result.TimeTier.Used)
+        {
+            timeRow = TimeRow(target, timeFeature, valueFeature, result.TimeTier);
+        }
+
+        if (trackClock is null)
+        {
+            return null;
+        }
+
         return identity ? IdentityRow(target, feature) : RetimedRow(target, feature, window.Seconds, result.ErrorUlp);
     }
 
@@ -673,13 +812,27 @@ internal static class ModelGltfClockLowering
     private static bool SameKeys(IReadOnlyList<float> times, IReadOnlyList<float> values, float[] outputTimes,
         float[] outputValues)
     {
-        if (times.Count != outputTimes.Length || values.Count != outputValues.Length) return false;
+        if (times.Count != outputTimes.Length || values.Count != outputValues.Length)
+        {
+            return false;
+        }
+
         for (var index = 0; index < outputTimes.Length; index++)
+        {
             if (BitConverter.SingleToInt32Bits(times[index]) != BitConverter.SingleToInt32Bits(outputTimes[index]))
+            {
                 return false;
+            }
+        }
+
         for (var index = 0; index < outputValues.Length; index++)
+        {
             if (BitConverter.SingleToInt32Bits(values[index]) != BitConverter.SingleToInt32Bits(outputValues[index]))
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -687,7 +840,11 @@ internal static class ModelGltfClockLowering
     private static ModelGltfClockPrecision EulerPrecision(SceneEulerRotationTrack source, CancellationToken token)
     {
         var analysis = ModelGltfEulerRotation.Analyze(source, token);
-        if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+        if (!analysis.IsSupported)
+        {
+            throw new NotSupportedException(analysis.Reason);
+        }
+
         return ModelGltfClockPrecision.Euler(analysis.MaximumErrorRadians <= 0 ? 0 : analysis.MaximumErrorDegrees);
     }
 
@@ -704,38 +861,49 @@ internal static class ModelGltfClockLowering
         CancellationToken token)
     {
         if (clip.Clock is not null)
+        {
             yield return new ModelFidelityRow(target, "animation/clock", ModelFidelityOutcome.Metadata,
                 "animation.clock-metadata", description);
+        }
+
         for (var index = 0; index < clip.TransformTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (clip.TransformTracks[index].Clock is not null)
+            {
                 yield return StaticRow(target,
                     "animation/transform-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
+            }
         }
 
         for (var index = 0; index < clip.EulerRotationTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (clip.EulerRotationTracks[index].Clock is not null)
+            {
                 yield return StaticRow(target,
                     "animation/euler-rotation-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
+            }
         }
 
         for (var index = 0; index < clip.MorphTargetTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (clip.MorphTargetTracks[index].Clock is not null)
+            {
                 yield return StaticRow(target,
                     "animation/morph-target-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
+            }
         }
 
         for (var index = 0; index < clip.PropertyTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (clip.PropertyTracks[index].Clock is not null)
+            {
                 yield return StaticRow(target,
                     "animation/property-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
+            }
         }
     }
 
@@ -770,6 +938,7 @@ internal static class ModelGltfClockLowering
         double clockError, SceneClockTimeTier tier)
     {
         if (!tier.Used)
+        {
             return new ModelFidelityRow(target, feature,
                 clockError > 0 || precision.PriorError > 0
                     ? ModelFidelityOutcome.Approximated
@@ -778,6 +947,8 @@ internal static class ModelGltfClockLowering
                     $"Analytic curve bounds admit at most {clockError:R} {precision.Unit} additional channel error from source-clock arithmetic. The preceding source-curve certificate contributes {precision.PriorError:R} {precision.Unit}; their outward-rounded aggregate stays within {precision.Maximum:R} {precision.Unit}. Output key placement retains its separate two-ULP bound. This certificate excludes key-value storage rounding and conversion stages without a declared aggregate bound, which require zero additional clock error."),
                 new ModelFidelityBounds(precision.Domain, precision.Unit, precision.Maximum,
                     precision.Combined(clockError)));
+        }
+
         var limit = Math.Max(precision.Maximum, precision.Combined(tier.ValueBound));
         return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Approximated, "animation.clock-value-bounded",
             string.Create(CultureInfo.InvariantCulture,
@@ -819,8 +990,11 @@ internal static class ModelGltfClockLowering
         var text = string.Create(CultureInfo.InvariantCulture,
             $"glTF has no repeat setting. The output covers one window of {window.Seconds:R} s under the separate clock-placement and channel-value bounds; the repeating Loop or Reverse cycle is retained in root metadata. ");
         if (!window.Commensurate)
+        {
             return text +
                    "The repeating track periods have no common multiple within 64 repetitions, so a player that repeats the clip restarts every track together, which the source does not.";
+        }
+
         var holds = false;
         if (clip.Clock is null)
         {
@@ -839,7 +1013,10 @@ internal static class ModelGltfClockLowering
             }
 
             foreach (var track in clip.MorphTracks)
+            {
                 holds |= track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock);
+            }
+
             foreach (var track in clip.MorphTargetTracks)
             {
                 token.ThrowIfCancellationRequested();

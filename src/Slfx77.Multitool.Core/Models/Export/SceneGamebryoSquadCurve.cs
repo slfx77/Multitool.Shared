@@ -86,7 +86,11 @@ internal static class SceneGamebryoSquadCurve
         var center = track.GamebryoSquadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate;
         var parameter = Node.Parameter(domain, ParameterError(track, segment, domain, roundingUnit));
         Span<Node> source = stackalloc Node[24];
-        for (var index = 0; index < 24; index++) source[index] = Node.Constant(track.Values[segment * 12 + index]);
+        for (var index = 0; index < 24; index++)
+        {
+            source[index] = Node.Constant(track.Values[segment * 12 + index]);
+        }
+
         Span<Node> endpoints = stackalloc Node[4];
         Span<Node> controls = stackalloc Node[4];
         // Inner endpoints: key i to key i + 1. Inner controls: outgoing of key i to incoming of key i + 1.
@@ -142,8 +146,11 @@ internal static class SceneGamebryoSquadCurve
         var durationError = Node.Rounding(duration, 0, roundingUnit);
         var denominator = duration - Bound.Exact(durationError);
         if (!(denominator.Low > 0))
+        {
             throw new NotSupportedException(
                 "A Gamebryo Squad segment duration is not provably positive under Float32 rounding.");
+        }
+
         return (duration, denominator);
     }
 
@@ -203,17 +210,28 @@ internal static class SceneGamebryoSquadCurve
             .Multiply(attenuation.Multiply(attenuation, roundingUnit), roundingUnit);
         var discontinuous = false;
         Node warp;
-        if (amount.HighInclusive <= Half) warp = CounterWarp(amount, correction, roundingUnit);
+        if (amount.HighInclusive <= Half)
+        {
+            warp = CounterWarp(amount, correction, roundingUnit);
+        }
         else if (amount.LowInclusive > Half)
+        {
             warp = one.Subtract(CounterWarp(one.Subtract(amount, roundingUnit), correction, roundingUnit),
                 roundingUnit);
+        }
         else
+        {
             warp = Node.Hull(CounterWarp(amount, correction, roundingUnit),
                 one.Subtract(CounterWarp(one.Subtract(amount, roundingUnit), correction, roundingUnit), roundingUnit));
+        }
+
         Span<Node> value = stackalloc Node[4];
         for (var c = 0; c < 4; c++)
+        {
             value[c] = first[c].Add(warp.Multiply(second[c].Subtract(first[c], roundingUnit), roundingUnit),
                 roundingUnit);
+        }
+
         var squared = value[0].Multiply(value[0], roundingUnit)
             .Add(value[1].Multiply(value[1], roundingUnit), roundingUnit)
             .Add(value[2].Multiply(value[2], roundingUnit), roundingUnit)
@@ -221,7 +239,11 @@ internal static class SceneGamebryoSquadCurve
         var factor = center
             ? squared.ReciprocalSquareRoot(roundingUnit)
             : Factor(squared, roundingUnit, ref discontinuous);
-        for (var c = 0; c < 4; c++) result[c] = value[c].Multiply(factor, roundingUnit);
+        for (var c = 0; c < 4; c++)
+        {
+            result[c] = value[c].Multiply(factor, roundingUnit);
+        }
+
         return discontinuous;
     }
 
@@ -247,9 +269,16 @@ internal static class SceneGamebryoSquadCurve
     private static Node Factor(Node squared, double roundingUnit, ref bool discontinuous)
     {
         var initial = Step(squared, roundingUnit);
-        if (squared.LowInclusive > FirstThreshold) return initial;
+        if (squared.LowInclusive > FirstThreshold)
+        {
+            return initial;
+        }
+
         if (squared.HighInclusive <= FirstThreshold)
+        {
             return SecondRefinement(Refine(initial, squared, roundingUnit), squared, roundingUnit, ref discontinuous);
+        }
+
         discontinuous = true;
         return Node.Hull(initial,
             SecondRefinement(Refine(initial, squared, roundingUnit), squared, roundingUnit, ref discontinuous));
@@ -263,8 +292,16 @@ internal static class SceneGamebryoSquadCurve
     /// <returns>The refined factor, its second refinement, or the hull of both.</returns>
     private static Node SecondRefinement(Node refined, Node squared, double roundingUnit, ref bool discontinuous)
     {
-        if (squared.LowInclusive > SecondThreshold) return refined;
-        if (squared.HighInclusive <= SecondThreshold) return Refine(refined, squared, roundingUnit);
+        if (squared.LowInclusive > SecondThreshold)
+        {
+            return refined;
+        }
+
+        if (squared.HighInclusive <= SecondThreshold)
+        {
+            return Refine(refined, squared, roundingUnit);
+        }
+
         discontinuous = true;
         return Node.Hull(refined, Refine(refined, squared, roundingUnit));
     }

@@ -290,7 +290,9 @@ public sealed class CameraNavigationTests
         Assert.Equal(Separation(expected, Vector3.Zero), Separation(symmetric, Vector3.Zero));
         Assert.True(expected.X < symmetric.X);
         for (var index = 0; index < 8; index++)
+        {
             Assert.Equal(expected, CameraNavigation.Dolly(state, .01).Pose.Position);
+        }
     }
 
     /// <summary>Repeated non-axis rotations at a distance boundary keep a translated camera inside the exact bounds.</summary>

@@ -174,7 +174,10 @@ public sealed class FileTableBehavior : DependencyObject
     /// <summary>Reads the explicitly borrowed native hierarchy, if any.</summary>
     /// <param name="element">The table host.</param>
     /// <returns>The original tree; its root nodes and internal projection are never replaced by this behavior.</returns>
-    public static TreeView? GetTreeView(DependencyObject element) => element.GetValue(TreeViewProperty) as TreeView;
+    public static TreeView? GetTreeView(DependencyObject element)
+    {
+        return element.GetValue(TreeViewProperty) as TreeView;
+    }
 
     /// <summary>Supplies a tree before enabling the host; native indentation is included in column sizing.</summary>
     /// <param name="element">The table host, containing this tree and its schema header.</param>
@@ -186,14 +189,20 @@ public sealed class FileTableBehavior : DependencyObject
     /// <exception cref="InvalidOperationException">The host is already enabled.</exception>
     public static void SetTreeView(DependencyObject element, TreeView? value)
     {
-        if (GetIsEnabled(element)) throw new InvalidOperationException("Compose the tree before enabling its table.");
+        if (GetIsEnabled(element))
+        {
+            throw new InvalidOperationException("Compose the tree before enabling its table.");
+        }
+
         element.SetValue(TreeViewProperty, value);
     }
 
     /// <summary>Delegates native tree sorting to its owner while retaining shared headers, sizing and copying.</summary>
     /// <param name="host">An enabled table with an explicitly supplied TreeView.</param>
-    /// <param name="handler">Synchronous presentation-thread callback receiving property and ascending direction;
-    /// return true only after applying the requested sibling order, or null to disable header sorting.</param>
+    /// <param name="handler">
+    ///     Synchronous presentation-thread callback receiving property and ascending direction;
+    ///     return true only after applying the requested sibling order, or null to disable header sorting.
+    /// </param>
     /// <param name="currentProperty">The already applied invariant key, or null for no active sort.</param>
     /// <param name="ascending">The already applied direction.</param>
     /// <remarks>Registration does not sort. Rejected requests retain the prior indicator. Disable releases the callback.</remarks>
@@ -202,7 +211,11 @@ public sealed class FileTableBehavior : DependencyObject
         string? currentProperty = null, bool ascending = true)
     {
         if (!Tables.TryGetValue(host, out var state) || GetTreeView(host) is null)
-            throw new InvalidOperationException("Enable an explicitly composed tree table before assigning its sort callback.");
+        {
+            throw new InvalidOperationException(
+                "Enable an explicitly composed tree table before assigning its sort callback.");
+        }
+
         state.SetSortRequestedHandler(handler, currentProperty, ascending);
     }
 
@@ -211,7 +224,10 @@ public sealed class FileTableBehavior : DependencyObject
     /// <param name="filter">The parent-row predicate, or null to remove filtering. Children follow accepted parents.</param>
     public static void SetRowFilter(Grid host, Predicate<object?>? filter)
     {
-        if (Tables.TryGetValue(host, out var state)) state.SetRowFilter(filter);
+        if (Tables.TryGetValue(host, out var state))
+        {
+            state.SetRowFilter(filter);
+        }
     }
 
     /// <summary>Replaces the borrowed complete source while retaining the table's sort, filter and column widths.</summary>
@@ -228,7 +244,10 @@ public sealed class FileTableBehavior : DependencyObject
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(source);
         if (!Tables.TryGetValue(host, out var state))
+        {
             throw new InvalidOperationException("Enable the table behavior before assigning its source.");
+        }
+
         state.SetSource(source);
     }
 
@@ -254,7 +273,10 @@ public sealed class FileTableBehavior : DependencyObject
     public static void SetProjectionChangedHandler(Grid host, Action? handler)
     {
         if (!Tables.TryGetValue(host, out var state))
+        {
             throw new InvalidOperationException("Enable the table behavior before assigning a projection callback.");
+        }
+
         state.ProjectionChangedHandler = handler;
     }
 
@@ -263,7 +285,11 @@ public sealed class FileTableBehavior : DependencyObject
     /// <param name="args">The committed attached-property change.</param>
     private static void IsEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        if (sender is not Grid host) return;
+        if (sender is not Grid host)
+        {
+            return;
+        }
+
         if (args.NewValue is true)
         {
             Tables.GetValue(host, static grid => new TableState(grid)).Enable();

@@ -44,7 +44,11 @@ internal sealed class NativeMapRenderer : IDisposable
     /// <summary>Releases device images, text layouts and geometry before their canvas or source binding retires.</summary>
     public void Dispose()
     {
-        foreach (var image in _images.Values) image.Dispose();
+        foreach (var image in _images.Values)
+        {
+            image.Dispose();
+        }
+
         _images.Clear();
         _shapes.Dispose();
         _markerItems.Clear();
@@ -68,33 +72,57 @@ internal sealed class NativeMapRenderer : IDisposable
         _shapes.BeginFrame();
         frame.Tiles?.BeginFrame(device);
         if (frame.Options.Background == MapBackgroundMode.Solid)
+        {
             drawing.Clear(MapMarkerRenderer.ToColor(frame.Options.BackgroundColor));
-        else DrawCheckerboard(drawing, view.ViewportWidth, view.ViewportHeight);
+        }
+        else
+        {
+            DrawCheckerboard(drawing, view.ViewportWidth, view.ViewportHeight);
+        }
+
         _superseded.Clear();
         foreach (var visible in document.Layers.Where(candidate => frame.VisibleLayers.Contains(candidate.Id)))
+        {
             _superseded.UnionWith(visible.SupersedesLayerIds);
+        }
+
         _markerItems.Clear();
         MapMarkerDrawPlan.Build(document, view, frame.VisibleLayers, frame.VisibleCategories, frame.IncludeDisabled,
             _markerItems, token);
         var gridAfter = frame.ShowGrid && document.Grid is not null ? GridPosition(document) : int.MinValue;
-        if (gridAfter == -1) _grid.Draw(device, drawing, document.Grid!, view);
+        if (gridAfter == -1)
+        {
+            _grid.Draw(device, drawing, document.Grid!, view);
+        }
+
         var nextMarker = 0;
         for (var layerIndex = 0; layerIndex < document.Layers.Count; layerIndex++)
         {
             token.ThrowIfCancellationRequested();
             var layer = document.Layers[layerIndex];
             if (frame.VisibleLayers.Contains(layer.Id) && !_superseded.Contains(layer.Id))
+            {
                 DrawContent(device, drawing, layer, view, extent, frame, token);
+            }
+
             for (; nextMarker < _markerItems.Count && _markerItems[nextMarker].LayerIndex == layerIndex; nextMarker++)
+            {
                 _markers.Draw(device, drawing, _markerItems[nextMarker], frame.Options.MarkerLabelColor);
-            if (layerIndex == gridAfter) _grid.Draw(device, drawing, document.Grid!, view);
+            }
+
+            if (layerIndex == gridAfter)
+            {
+                _grid.Draw(device, drawing, document.Grid!, view);
+            }
         }
 
         frame.Tiles?.EndFrame();
         DrawSelection(device, drawing, view, extent, frame);
         if (frame.HoverItem is { } hover)
+        {
             MapMarkerRenderer.DrawHighlight(device, drawing, hover, Highlight(frame.Options.HoverColor,
                 frame.Options.HoverStroke, frame.Options.SelectionUnderlayColor, 0, frame.Options.HoverFallbackRadius));
+        }
     }
 
     /// <summary>Draws one visible layer's streamed tiles and placed rasters, then its shapes through the geometry cache.</summary>
@@ -122,7 +150,10 @@ internal sealed class NativeMapRenderer : IDisposable
             if (!Overlaps(raster.Bounds, extent) ||
                 Place(raster.Bounds, raster.Image.Width, raster.Image.Height, view, devicePixelsPerDip) is not
                     { } placement)
+            {
                 continue;
+            }
+
             var bitmap = GetBitmap(device, raster, token);
             var interpolation = MapRasterSampling.Choose(raster.Image.Width / raster.Bounds.Width,
                 raster.Image.Height / raster.Bounds.Height, view.Scale * devicePixelsPerDip, filtering,
@@ -155,11 +186,18 @@ internal sealed class NativeMapRenderer : IDisposable
             return;
         }
 
-        if (frame.SelectionBounds is not { } bounds || !bounds.Intersects(extent)) return;
+        if (frame.SelectionBounds is not { } bounds || !bounds.Intersects(extent))
+        {
+            return;
+        }
+
         var rectangle = ScreenRect(bounds, view);
         if (options.SelectionUnderlayStroke > 0)
+        {
             drawing.DrawRectangle(rectangle, MapMarkerRenderer.ToColor(options.SelectionUnderlayColor),
                 (float)options.SelectionUnderlayStroke);
+        }
+
         drawing.DrawRectangle(rectangle, MapMarkerRenderer.ToColor(options.SelectionColor),
             (float)options.SelectionStroke);
     }
@@ -188,12 +226,24 @@ internal sealed class NativeMapRenderer : IDisposable
     {
         var position = -1;
         for (var index = 0; index < document.Layers.Count; index++)
+        {
             if (document.Layers[index].ExclusiveGroupId is not null)
+            {
                 position = index;
-        if (position >= 0) return position;
+            }
+        }
+
+        if (position >= 0)
+        {
+            return position;
+        }
+
         while (position + 1 < document.Layers.Count && document.Layers[position + 1].Markers.Count == 0 &&
                document.Layers[position + 1].MarkerSource is null)
+        {
             position++;
+        }
+
         return position;
     }
 
@@ -204,12 +254,19 @@ internal sealed class NativeMapRenderer : IDisposable
     /// <returns>The cached device-owned bitmap.</returns>
     private CanvasBitmap GetBitmap(CanvasDevice device, MapRaster raster, CancellationToken token)
     {
-        if (_images.TryGetValue(raster, out var existing)) return existing;
+        if (_images.TryGetValue(raster, out var existing))
+        {
+            return existing;
+        }
+
         token.ThrowIfCancellationRequested();
         var maximumDimension = device.MaximumBitmapSizeInPixels;
         if (raster.Image.Width > maximumDimension || raster.Image.Height > maximumDimension)
+        {
             throw new NotSupportedException(
                 $"The map raster is {raster.Image.Width} by {raster.Image.Height} pixels; this device supports bitmap dimensions up to {maximumDimension}. The adapter must provide bounded tiles.");
+        }
+
         // Direct2D does not admit straight alpha for RGBA/BGRA CanvasBitmap formats. A straight raster takes the same
         // conversion as the native image controls, retaining the producer's straight-alpha pixels; only this one
         // image-sized temporary is allocated, and document admission bounds it to 256 MiB. A premultiplied or opaque
@@ -244,8 +301,12 @@ internal sealed class NativeMapRenderer : IDisposable
         const int cell = 16;
         for (var y = 0; y < height; y += cell)
         for (var x = 0; x < width; x += cell)
+        {
             if (((x / cell + y / cell) & 1) == 0)
+            {
                 drawing.FillRectangle(x, y, cell, cell, Color.FromArgb(255, 148, 148, 148));
+            }
+        }
     }
 
     /// <summary>Finds strictly positive raster overlap; touching edges have no pixels and require no upload.</summary>

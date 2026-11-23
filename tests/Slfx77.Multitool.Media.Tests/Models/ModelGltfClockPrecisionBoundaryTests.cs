@@ -64,7 +64,9 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
         var track = new SceneAnimationClock(1, -16777216, 0, 16777216, SceneAnimationCycle.Clamp);
         foreach (var instant in new[]
                      { 0f, float.Epsilon, 1e-12f, 1e-9f, 1e-6f, 0.5f, 1.5f, 2.5f, 3.5f, MathF.BitDecrement(4), 4f })
+        {
             AssertMatchesSource(clip, track, instant);
+        }
     }
 
     /// <summary>A narrow authored feature cannot disappear behind a broad clock range or an ordinary origin.</summary>

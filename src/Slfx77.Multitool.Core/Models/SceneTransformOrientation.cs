@@ -45,7 +45,10 @@ public static class SceneTransformOrientation
             {
                 token.ThrowIfCancellationRequested();
                 if ((uint)child >= (uint)local.Length || parents[child] >= 0)
+                {
                     throw new InvalidDataException("Reflection lowering requires an acyclic single-parent hierarchy.");
+                }
+
                 parents[child] = index;
             }
         }
@@ -57,15 +60,24 @@ public static class SceneTransformOrientation
             {
                 token.ThrowIfCancellationRequested();
                 if (track.Property == SceneTransformProperty.Scale &&
-                    !PreservesScale(track, document.Nodes[track.NodeIndex], token)) local[track.NodeIndex] = 0;
-                if (track.Property == SceneTransformProperty.Rotation && !PreservesRotation(track))
+                    !PreservesScale(track, document.Nodes[track.NodeIndex], token))
+                {
                     local[track.NodeIndex] = 0;
+                }
+
+                if (track.Property == SceneTransformProperty.Rotation && !PreservesRotation(track))
+                {
+                    local[track.NodeIndex] = 0;
+                }
+
                 // A driven rotation replaces a stored linear slot with a proper rotation, so the rest sign holds
                 // across the clip only when the slot itself is reliably proper.
                 if (track.Property == SceneTransformProperty.Rotation &&
                     track.State != SceneAnimationChannelState.NotDriven &&
                     document.Nodes[track.NodeIndex].LocalLinearTrs is { } linear && Sign(linear.RotationSlot) != 1)
+                {
                     local[track.NodeIndex] = 0;
+                }
             }
 
             // Source layouts require an all-time proof, never a sign check at their keys alone.
@@ -93,7 +105,10 @@ public static class SceneTransformOrientation
         for (var index = 0; index < local.Length; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (parents[index] < 0) pending.Push(index);
+            if (parents[index] < 0)
+            {
+                pending.Push(index);
+            }
         }
 
         var visited = 0;
@@ -110,7 +125,10 @@ public static class SceneTransformOrientation
         }
 
         if (visited != local.Length)
+        {
             throw new InvalidDataException("Reflection lowering cannot traverse a cyclic hierarchy.");
+        }
+
         return result;
     }
 
@@ -134,14 +152,33 @@ public static class SceneTransformOrientation
     /// <returns>True when all components remain strictly in the same signed half-space as rest.</returns>
     private static bool PreservesScale(SceneTransformTrack track, SceneNode node, CancellationToken token)
     {
-        if (track.State == SceneAnimationChannelState.NotDriven) return true;
-        if ((node.LocalTrs?.Scale ?? node.LocalLinearTrs?.Scale) is not { } restScale) return false;
+        if (track.State == SceneAnimationChannelState.NotDriven)
+        {
+            return true;
+        }
+
+        if ((node.LocalTrs?.Scale ?? node.LocalLinearTrs?.Scale) is not { } restScale)
+        {
+            return false;
+        }
+
         if (track.State == SceneAnimationChannelState.Constant)
+        {
             return track.StaticValue is { Count: 3 } value && SameSide(value[0], restScale.X) &&
                    SameSide(value[1], restScale.Y) && SameSide(value[2], restScale.Z);
+        }
+
         var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
-        if (!cubic && track.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step)) return false;
-        if (track.Times.Count == 0) return false;
+        if (!cubic && track.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step))
+        {
+            return false;
+        }
+
+        if (track.Times.Count == 0)
+        {
+            return false;
+        }
+
         var stride = cubic ? 9 : 3;
         for (var key = 0; key < track.Times.Count; key++)
         {
@@ -155,13 +192,24 @@ public static class SceneTransformOrientation
                     _ => restScale.Z
                 };
                 var value = track.Values[key * stride + (cubic ? 3 : 0) + axis];
-                if (!SameSide(value, expected)) return false;
-                if (!cubic || key + 1 == track.Times.Count) continue;
+                if (!SameSide(value, expected))
+                {
+                    return false;
+                }
+
+                if (!cubic || key + 1 == track.Times.Count)
+                {
+                    continue;
+                }
+
                 var duration = (double)track.Times[key + 1] - track.Times[key];
                 var outgoing = value + duration * track.Values[key * stride + 6 + axis] / 3;
                 var incoming = track.Values[(key + 1) * stride + 3 + axis] -
                                duration * track.Values[(key + 1) * stride + axis] / 3;
-                if (!SameSide(outgoing, expected) || !SameSide(incoming, expected)) return false;
+                if (!SameSide(outgoing, expected) || !SameSide(incoming, expected))
+                {
+                    return false;
+                }
             }
         }
 
@@ -174,7 +222,7 @@ public static class SceneTransformOrientation
     /// <returns>Whether both values lie strictly in the same finite signed half-space.</returns>
     private static bool SameSide(double value, double rest)
     {
-        return double.IsFinite(value) && double.IsFinite(rest) && (value > 0 && rest > 0 || value < 0 && rest < 0);
+        return double.IsFinite(value) && double.IsFinite(rest) && ((value > 0 && rest > 0) || (value < 0 && rest < 0));
     }
 
     /// <summary>Computes a scale-resistant linear determinant sign, rejecting cancellation near singularity.</summary>

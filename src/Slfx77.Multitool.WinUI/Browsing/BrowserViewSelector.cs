@@ -48,14 +48,20 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
             IsEnabled = false;
             _list.Click -= OnListClick;
             _thumbnails.Click -= OnThumbnailsClick;
-            if (_gallery is not null) _gallery.ViewModeChanged -= OnViewModeChanged;
+            if (_gallery is not null)
+            {
+                _gallery.ViewModeChanged -= OnViewModeChanged;
+            }
+
             _gallery = null;
         }
 
         await _pending;
         SettingsFailed = null;
         if (_pendingSaveFailure is { } failure)
+        {
             throw new IOException("The last browser view choice could not be saved.", failure);
+        }
     }
 
     /// <summary>Connects a retained gallery without settings; its host explicitly refreshes live display strings.</summary>
@@ -67,7 +73,11 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(gallery);
         ArgumentNullException.ThrowIfNull(strings);
-        if (_gallery is not null) throw new InvalidOperationException("The browser view selector is already configured.");
+        if (_gallery is not null)
+        {
+            throw new InvalidOperationException("The browser view selector is already configured.");
+        }
+
         _gallery = gallery;
         SetStrings(strings);
         gallery.ViewModeChanged += OnViewModeChanged;
@@ -104,7 +114,10 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(gallery);
         ArgumentNullException.ThrowIfNull(localization);
         if (_gallery is not null)
+        {
             throw new InvalidOperationException("The browser view selector is already configured.");
+        }
+
         _gallery = gallery;
         _settings = settings;
         Bind(_list, "Browser.View.List", localization);
@@ -112,16 +125,26 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         gallery.ViewModeChanged += OnViewModeChanged;
         RefreshChecks();
         IsEnabled = true;
-        if (settings is null) return;
+        if (settings is null)
+        {
+            return;
+        }
+
         var revision = _choiceRevision;
         try
         {
             var saved = await settings.LoadAsync(gallery.ViewMode);
-            if (!_disposed && revision == _choiceRevision) gallery.ViewMode = saved;
+            if (!_disposed && revision == _choiceRevision)
+            {
+                gallery.ViewMode = saved;
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
-            if (!_disposed) SettingsFailed?.Invoke(this, error);
+            if (!_disposed)
+            {
+                SettingsFailed?.Invoke(this, error);
+            }
         }
     }
 
@@ -149,11 +172,18 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
     /// <summary>Publishes a user choice and queues its durable write after earlier choices.</summary>
     private void Choose(BrowserViewMode mode)
     {
-        if (_disposed || _gallery is null) return;
+        if (_disposed || _gallery is null)
+        {
+            return;
+        }
+
         ++_choiceRevision;
         _gallery.ViewMode = mode;
         RefreshChecks();
-        if (_settings is { } settings) _pending = SaveAsync(_pending, settings, mode);
+        if (_settings is { } settings)
+        {
+            _pending = SaveAsync(_pending, settings, mode);
+        }
     }
 
     /// <summary>Preserves selection order without blocking pointer input while file locks are held.</summary>
@@ -168,7 +198,10 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
             _pendingSaveFailure = error;
-            if (!_disposed) SettingsFailed?.Invoke(this, error);
+            if (!_disposed)
+            {
+                SettingsFailed?.Invoke(this, error);
+            }
         }
     }
 

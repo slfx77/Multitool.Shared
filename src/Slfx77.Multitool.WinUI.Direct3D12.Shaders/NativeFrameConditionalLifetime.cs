@@ -7,20 +7,30 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 /// <param name="resource">Caller-owned lifetime borrowed until execution and signal establish its ownership.</param>
 internal sealed class NativeFrameConditionalLifetime(IDisposable resource) : IDisposable
 {
-    private IDisposable? _resource = resource;
     private bool _ownsResource;
-
-    /// <summary>Transfers the borrowed lifetime without allocating after native execution becomes uncertain.</summary>
-    internal void TakeOwnership() => _ownsResource = true;
-
-    /// <summary>Ends the borrow after success or definite abandonment without disposing the caller's lifetime.</summary>
-    internal void KeepCallerOwnership() => _resource = null;
+    private IDisposable? _resource = resource;
 
     /// <summary>Releases an uncertain lifetime only after retirement, retaining failed releases for retry.</summary>
     public void Dispose()
     {
-        if (!_ownsResource) return;
+        if (!_ownsResource)
+        {
+            return;
+        }
+
         _resource?.Dispose();
+        _resource = null;
+    }
+
+    /// <summary>Transfers the borrowed lifetime without allocating after native execution becomes uncertain.</summary>
+    internal void TakeOwnership()
+    {
+        _ownsResource = true;
+    }
+
+    /// <summary>Ends the borrow after success or definite abandonment without disposing the caller's lifetime.</summary>
+    internal void KeepCallerOwnership()
+    {
         _resource = null;
     }
 }

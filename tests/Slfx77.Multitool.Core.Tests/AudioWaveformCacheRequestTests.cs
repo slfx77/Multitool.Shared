@@ -48,7 +48,10 @@ public sealed class AudioWaveformCacheRequestTests
         Assert.True(original.TryStore(CreateEnvelope(), TestContext.Current.CancellationToken));
 
         if (changedInput == "bytes")
+        {
             await File.WriteAllBytesAsync(path, [1, 2, 3, 5], TestContext.Current.CancellationToken);
+        }
+
         var changedRequest = AudioWaveformCacheRequest.FromPreparedFile(directory, path,
             changedInput == "decoder" ? "test-pcm-v2" : "test-pcm-v1",
             new AudioWaveformOptions(changedInput == "maximumBins" ? 64 : 32,

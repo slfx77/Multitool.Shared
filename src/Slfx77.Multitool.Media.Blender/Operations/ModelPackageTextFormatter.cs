@@ -39,10 +39,21 @@ public static class ModelPackageTextFormatter
                 cancellationToken);
         }
 
-        if (result.Reason is not null) Line(output, "reason", result.Reason, cancellationToken);
-        if (result.CleanupFailure is not null) Line(output, "cleanupFailure", result.CleanupFailure, cancellationToken);
+        if (result.Reason is not null)
+        {
+            Line(output, "reason", result.Reason, cancellationToken);
+        }
+
+        if (result.CleanupFailure is not null)
+        {
+            Line(output, "cleanupFailure", result.CleanupFailure, cancellationToken);
+        }
+
         if (result.ExitCode != 0)
+        {
             Line(output, "exitCode", result.ExitCode.ToString(CultureInfo.InvariantCulture), cancellationToken);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 

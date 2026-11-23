@@ -22,8 +22,9 @@ internal static class ModelGltfHierarchyMetadata
         CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var extras = graph.Extras as JsonObject ?? throw new InvalidDataException("The model writer's root carriers are missing.");
-        long reserved = Encoding.UTF8.GetByteCount(extras.ToJsonString()) + 256L;
+        var extras = graph.Extras as JsonObject ??
+                     throw new InvalidDataException("The model writer's root carriers are missing.");
+        var reserved = Encoding.UTF8.GetByteCount(extras.ToJsonString()) + 256L;
         var nativeTargets = granny.Tracks.Where(static track => track.Source.GrannySrt is not null)
             .Select(static track => track.Source.NodeIndex).ToHashSet();
         var nodes = new JsonArray();
@@ -31,10 +32,18 @@ internal static class ModelGltfHierarchyMetadata
         {
             token.ThrowIfCancellationRequested();
             var policy = source.Nodes[index].WorldComposition;
-            if (policy == SceneWorldComposition.Standard && !nativeTargets.Contains(index)) continue;
+            if (policy == SceneWorldComposition.Standard && !nativeTargets.Contains(index))
+            {
+                continue;
+            }
+
             reserved += 192;
             if (reserved > ModelGltfCarriers.MaximumMetadataBytes)
-                throw new NotSupportedException("The source hierarchy declarations exceed the four MiB carrier budget.");
+            {
+                throw new NotSupportedException(
+                    "The source hierarchy declarations exceed the four MiB carrier budget.");
+            }
+
             nodes.Add(new JsonObject
             {
                 ["sourceNode"] = index,
@@ -42,12 +51,16 @@ internal static class ModelGltfHierarchyMetadata
                 ["implicitGrannyWhenTracked"] = nativeTargets.Contains(index)
             });
         }
+
         extras[ExtrasName] = new JsonObject
         {
             ["version"] = 1, ["execution"] = "sourceMetadataOnly", ["nodes"] = nodes
         };
         if (Encoding.UTF8.GetByteCount(extras.ToJsonString()) > ModelGltfCarriers.MaximumMetadataBytes)
+        {
             throw new NotSupportedException("The complete GLB source metadata exceeds the four MiB carrier budget.");
+        }
+
         token.ThrowIfCancellationRequested();
     }
 }

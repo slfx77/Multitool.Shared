@@ -45,7 +45,9 @@ internal static class ScenePngAdmission
         var channels =
             header.Color switch { 0 or 3 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new InvalidDataException() };
         if (header.Interlace == 0)
+        {
             CheckPass(inflater, header.Width, header.Height, channels, header.Depth, scratch, cancellationToken);
+        }
         else
         {
             for (var pass = 0; pass < 7; pass++)
@@ -57,7 +59,10 @@ internal static class ScenePngAdmission
 
         cancellationToken.ThrowIfCancellationRequested();
         if (inflater.Read(scratch[..1]) != 0)
+        {
             throw new InvalidDataException("The PNG zlib stream has extra filtered image bytes.");
+        }
+
         return ((uint)header.Width, (uint)header.Height, header.Bytes);
     }
 
@@ -71,11 +76,17 @@ internal static class ScenePngAdmission
         if (encoded.Length < 33 || BinaryPrimitives.ReadUInt64BigEndian(encoded) != 0x89504E470D0A1A0AUL ||
             BinaryPrimitives.ReadUInt32BigEndian(encoded[8..]) != 13 ||
             BinaryPrimitives.ReadUInt32BigEndian(encoded[12..]) != Ihdr)
+        {
             throw new InvalidDataException("The scene PNG has no complete leading IHDR chunk.");
+        }
+
         var width = BinaryPrimitives.ReadUInt32BigEndian(encoded[16..]);
         var height = BinaryPrimitives.ReadUInt32BigEndian(encoded[20..]);
         if (width == 0 || height == 0 || width > 16384 || height > 16384)
+        {
             throw new InvalidDataException("The scene PNG exceeds the native texture dimension domain.");
+        }
+
         var depth = encoded[24];
         var color = encoded[25];
         var legalDepth = color switch
@@ -86,11 +97,17 @@ internal static class ScenePngAdmission
             _ => false
         };
         if (!legalDepth || encoded[26] != 0 || encoded[27] != 0 || encoded[28] > 1)
+        {
             throw new InvalidDataException(
                 "The PNG header has an invalid color, bit depth, compression, filter or interlace method.");
+        }
+
         var bytes = checked((long)width * height * (depth == 16 ? 8 : 4));
         if (bytes > remainingPixelBytes || bytes > int.MaxValue)
+        {
             throw new InvalidDataException("The scene PNG exceeds the retained pixel budget.");
+        }
+
         return ((int)width, (int)height, depth, color, encoded[28], bytes);
     }
 
@@ -115,10 +132,16 @@ internal static class ScenePngAdmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (encoded.Length - offset < 12)
+            {
                 throw new InvalidDataException("The PNG has a truncated chunk header or CRC.");
+            }
+
             var length = BinaryPrimitives.ReadUInt32BigEndian(encoded[offset..]);
             if (length > (uint)(encoded.Length - offset - 12))
+            {
                 throw new InvalidDataException("The PNG chunk exceeds the encoded input.");
+            }
+
             var count = checked((int)length);
             var name = encoded.Slice(offset + 4, 4);
             CheckName(name);
@@ -126,31 +149,52 @@ internal static class ScenePngAdmission
             var data = encoded.Slice(offset + 8, count);
             if (Crc(encoded.Slice(offset + 4, count + 4), cancellationToken) !=
                 BinaryPrimitives.ReadUInt32BigEndian(encoded[(offset + 8 + count)..]))
+            {
                 throw new InvalidDataException("The PNG chunk CRC does not match its type and contents.");
+            }
+
             var next = checked(offset + 12 + count);
             if (kind == Ihdr)
             {
                 if (offset != 8 || count != 13)
+                {
                     throw new InvalidDataException("The PNG has a repeated or misplaced IHDR.");
+                }
             }
             else if (kind == Idat)
             {
                 if (endedIdat || (color == 3 && paletteEntries == 0))
+                {
                     throw new InvalidDataException("The PNG IDAT ordering or palette is invalid.");
-                if (first < 0) first = offset;
+                }
+
+                if (first < 0)
+                {
+                    first = offset;
+                }
+
                 afterLast = next;
                 for (var index = 0; index < data.Length && zlibHeaderBytes < 2; index++, zlibHeaderBytes++)
+                {
                     zlibHeader = (zlibHeader << 8) | data[index];
+                }
             }
             else
             {
-                if (first >= 0) endedIdat = true;
+                if (first >= 0)
+                {
+                    endedIdat = true;
+                }
+
                 if (kind == Plte)
                 {
                     if (first >= 0 || paletteEntries != 0 || transparency || color is 0 or 4 || count == 0 ||
                         count % 3 != 0 ||
                         count > 768 || (color == 3 && count / 3 > 1 << depth))
+                    {
                         throw new InvalidDataException("The PNG palette length or ordering is invalid.");
+                    }
+
                     paletteEntries = count / 3;
                 }
                 else if (kind == Trns)
@@ -161,20 +205,31 @@ internal static class ScenePngAdmission
                         _ => false
                     };
                     if (first >= 0 || transparency || !legal)
+                    {
                         throw new InvalidDataException("The PNG transparency chunk is invalid.");
+                    }
+
                     transparency = true;
                 }
                 else if (kind == Iend)
                 {
                     if (count != 0 || first < 0 || next != encoded.Length)
+                    {
                         throw new InvalidDataException("The PNG has no exact terminal IEND after image data.");
+                    }
+
                     if (zlibHeaderBytes != 2 || zlibHeader % 31 != 0 || ((zlibHeader >> 8) & 15) != 8 ||
                         zlibHeader >> 12 > 7 || (zlibHeader & 32) != 0)
+                    {
                         throw new InvalidDataException("The PNG zlib header or preset-dictionary flag is invalid.");
+                    }
+
                     return (first, afterLast);
                 }
                 else if ((name[0] & 32) == 0)
+                {
                     throw new NotSupportedException("The PNG contains an unsupported critical chunk.");
+                }
             }
 
             offset = next;
@@ -188,10 +243,17 @@ internal static class ScenePngAdmission
     private static void CheckName(ReadOnlySpan<byte> name)
     {
         foreach (var value in name)
+        {
             if (value is not (>= (byte)'A' and <= (byte)'Z') and not (>= (byte)'a' and <= (byte)'z'))
+            {
                 throw new InvalidDataException("The PNG chunk type is not four ASCII letters.");
+            }
+        }
+
         if ((name[2] & 32) != 0)
+        {
             throw new InvalidDataException("The PNG chunk type uses the reserved lowercase third letter.");
+        }
     }
 
     /// <summary>Checks filtered row boundaries and tags without reversing filters or allocating a pixel image.</summary>
@@ -205,21 +267,31 @@ internal static class ScenePngAdmission
     private static void CheckPass(ZLibStream inflater, int width, int height, int channels, int depth,
         Span<byte> scratch, CancellationToken cancellationToken)
     {
-        if (width == 0 || height == 0) return;
+        if (width == 0 || height == 0)
+        {
+            return;
+        }
+
         var rowBytes = checked((width * channels * depth + 7) / 8);
         for (var row = 0; row < height; row++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var filter = inflater.ReadByte();
             if (filter is < 0 or > 4)
+            {
                 throw new InvalidDataException("The PNG filtered scanline is missing or has an invalid filter tag.");
+            }
+
             var remaining = rowBytes;
             while (remaining != 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var count = inflater.Read(scratch[..Math.Min(remaining, scratch.Length)]);
                 if (count == 0)
+                {
                     throw new InvalidDataException("The PNG zlib stream ends before all filtered image bytes.");
+                }
+
                 remaining -= count;
             }
         }
@@ -252,7 +324,11 @@ internal static class ScenePngAdmission
         var crc = uint.MaxValue;
         for (var index = 0; index < bytes.Length; index++)
         {
-            if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             crc = CrcTable[(crc ^ bytes[index]) & 255] ^ (crc >> 8);
         }
 
@@ -267,7 +343,11 @@ internal static class ScenePngAdmission
         for (uint index = 0; index < table.Length; index++)
         {
             var value = index;
-            for (var bit = 0; bit < 8; bit++) value = (value >> 1) ^ ((value & 1) == 0 ? 0 : 0xEDB88320u);
+            for (var bit = 0; bit < 8; bit++)
+            {
+                value = (value >> 1) ^ ((value & 1) == 0 ? 0 : 0xEDB88320u);
+            }
+
             table[index] = value;
         }
 

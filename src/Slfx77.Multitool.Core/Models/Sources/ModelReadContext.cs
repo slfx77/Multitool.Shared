@@ -24,9 +24,20 @@ public sealed class ModelReadContext
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(cacheScope);
         if (!input.CanRead || (input.CanSeek && input.Position != 0))
+        {
             throw new ArgumentException("The borrowed input must be readable at source start.", nameof(input));
-        if (!Enum.IsDefined(nativeDetail)) throw new ArgumentOutOfRangeException(nameof(nativeDetail));
-        if (!Enum.IsDefined(purpose)) throw new ArgumentOutOfRangeException(nameof(purpose));
+        }
+
+        if (!Enum.IsDefined(nativeDetail))
+        {
+            throw new ArgumentOutOfRangeException(nameof(nativeDetail));
+        }
+
+        if (!Enum.IsDefined(purpose))
+        {
+            throw new ArgumentOutOfRangeException(nameof(purpose));
+        }
+
         Item = item;
         Input = input;
         CacheScope = cacheScope;

@@ -28,7 +28,8 @@ internal ref struct SceneGranny1SrtCertificateMath
     internal static void Enclose(SceneGranny1SrtCurve source, float start, float stop, Span<Scalar> matrix,
         CancellationToken token)
     {
-        Span<SceneGranny1SrtCertificateTraceStep> steps = stackalloc SceneGranny1SrtCertificateTraceStep[SceneGranny1SrtCertificateTrace.Capacity];
+        Span<SceneGranny1SrtCertificateTraceStep> steps =
+            stackalloc SceneGranny1SrtCertificateTraceStep[SceneGranny1SrtCertificateTrace.Capacity];
         Span<SceneClockInterval> adjoints = stackalloc SceneClockInterval[SceneGranny1SrtCertificateTrace.Capacity];
         Span<Node> values = stackalloc Node[16];
         var graph = new SceneGranny1SrtCertificateMath(steps);
@@ -53,7 +54,10 @@ internal ref struct SceneGranny1SrtCertificateMath
         Span<Node> values = stackalloc Node[16];
         var graph = new SceneGranny1SrtCertificateMath([]);
         graph.Evaluate(source, start, stop, values, token);
-        for (var lane = 0; lane < 16; lane++) matrix[lane] = values[lane].Taylor;
+        for (var lane = 0; lane < 16; lane++)
+        {
+            matrix[lane] = values[lane].Taylor;
+        }
     }
 
     /// <summary>Executes the existing Taylor graph once while recording the same native operations for error correlation.</summary>
@@ -62,7 +66,8 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="stop">The inclusive stable-selector stop.</param>
     /// <param name="matrix">Sixteen private output terms.</param>
     /// <param name="token">Cancels between fixed-size expression stages.</param>
-    private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, scoped Span<Node> matrix, CancellationToken token)
+    private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, scoped Span<Node> matrix,
+        CancellationToken token)
     {
         Span<Node> position = stackalloc Node[3];
         Span<Node> rotation = stackalloc Node[4];
@@ -72,13 +77,17 @@ internal ref struct SceneGranny1SrtCertificateMath
         rotation[3] = Node.Constant(1);
         ReadColumnMatrix(Matrix4x4.Identity, scale);
         if (source.Translation is { } translation)
+        {
             ReadCurve(translation, start, stop, position);
+        }
+
         token.ThrowIfCancellationRequested();
         if (source.Rotation is { } orientation)
         {
             ReadCurve(orientation, start, stop, rotation);
-            Normalize(rotation, composed: false);
+            Normalize(rotation, false);
         }
+
         if (source.ScaleRows.Count != 0)
         {
             Span<Node> rows = stackalloc Node[9];
@@ -87,12 +96,14 @@ internal ref struct SceneGranny1SrtCertificateMath
                 token.ThrowIfCancellationRequested();
                 ReadCurve(source.ScaleRows[row], start, stop, rows.Slice(row * 3, 3));
             }
+
             Transpose(rows, scale);
         }
+
         token.ThrowIfCancellationRequested();
         Compose(source.Mapping, position, rotation, scale);
         token.ThrowIfCancellationRequested();
-        Normalize(rotation, composed: false);
+        Normalize(rotation, false);
         Span<Node> rotationMatrix = stackalloc Node[9];
         Span<Node> geometry = stackalloc Node[9];
         RotationMatrix(rotation, rotationMatrix);
@@ -100,9 +111,14 @@ internal ref struct SceneGranny1SrtCertificateMath
         matrix.Fill(Node.Constant(0));
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) matrix[row * 4 + column] = geometry[column * 3 + row];
+            for (var column = 0; column < 3; column++)
+            {
+                matrix[row * 4 + column] = geometry[column * 3 + row];
+            }
+
             matrix[12 + row] = position[row];
         }
+
         matrix[15] = Node.Constant(1);
         token.ThrowIfCancellationRequested();
     }
@@ -112,7 +128,8 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="position">Three sampled position nodes, replaced with composed output.</param>
     /// <param name="rotation">Four sampled quaternion nodes, replaced with the composed nonunit quaternion.</param>
     /// <param name="scale">Nine sampled native column-layout scale nodes, replaced with corrected scale/shear.</param>
-    private void Compose(SceneGrannySrt mapping, scoped Span<Node> position, scoped Span<Node> rotation, scoped Span<Node> scale)
+    private void Compose(SceneGrannySrt mapping, scoped Span<Node> position, scoped Span<Node> rotation,
+        scoped Span<Node> scale)
     {
         Span<Node> mapRotation = stackalloc Node[4];
         ReadRotation(mapping.Rotation, mapRotation);
@@ -143,14 +160,23 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="mapping">Four original mapping quaternion constants.</param>
     private void ComposeRotation(scoped Span<Node> source, scoped ReadOnlySpan<Node> mapping)
     {
-        var ax = source[0]; var ay = source[1]; var az = source[2]; var aw = source[3];
-        var bx = mapping[0]; var by = mapping[1]; var bz = mapping[2]; var bw = mapping[3];
+        var ax = source[0];
+        var ay = source[1];
+        var az = source[2];
+        var aw = source[3];
+        var bx = mapping[0];
+        var by = mapping[1];
+        var bz = mapping[2];
+        var bw = mapping[3];
         var x = Store(Add(Add(Subtract(Multiply(az, by), Multiply(ay, bz)), Multiply(ax, bw)), Multiply(aw, bx)));
         var y = Store(Add(Add(Subtract(Multiply(ax, bz), Multiply(az, bx)), Multiply(ay, bw)), Multiply(aw, by)));
         var z = Store(Add(Add(Subtract(Multiply(ay, bx), Multiply(ax, by)), Multiply(az, bw)), Multiply(aw, bz)));
         var w = Subtract(Multiply(aw, bw), Add(Add(Multiply(ax, bx), Multiply(az, bz)), Multiply(ay, by)));
-        source[0] = x; source[1] = y; source[2] = z; source[3] = w;
-        Normalize(source, composed: true);
+        source[0] = x;
+        source[1] = y;
+        source[2] = z;
+        source[3] = w;
+        Normalize(source, true);
     }
 
     /// <summary>Builds the unrenormalized quaternion matrix with exactly the four native partial-product stores.</summary>
@@ -158,12 +184,21 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="result">Nine private column-layout matrix nodes.</param>
     private void RotationMatrix(scoped ReadOnlySpan<Node> rotation, scoped Span<Node> result)
     {
-        var x = rotation[0]; var y = rotation[1]; var z = rotation[2]; var w = rotation[3];
-        var xx = Multiply(x, x); var yy = Multiply(y, y); var zz = Multiply(z, z);
-        var xy = Multiply(x, y); var zw = Multiply(z, w);
-        var xz = Store(Multiply(x, z)); var yz = Store(Multiply(y, z));
-        var xw = Store(Multiply(x, w)); var yw = Store(Multiply(y, w));
-        var one = Node.Constant(1); var two = Node.Constant(2);
+        var x = rotation[0];
+        var y = rotation[1];
+        var z = rotation[2];
+        var w = rotation[3];
+        var xx = Multiply(x, x);
+        var yy = Multiply(y, y);
+        var zz = Multiply(z, z);
+        var xy = Multiply(x, y);
+        var zw = Multiply(z, w);
+        var xz = Store(Multiply(x, z));
+        var yz = Store(Multiply(y, z));
+        var xw = Store(Multiply(x, w));
+        var yw = Store(Multiply(y, w));
+        var one = Node.Constant(1);
+        var two = Node.Constant(2);
         result[0] = Store(Subtract(one, Multiply(two, Add(yy, zz))));
         result[1] = Store(Multiply(two, Subtract(xy, zw)));
         result[2] = Store(Multiply(two, Add(yw, xz)));
@@ -180,16 +215,19 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="right">Nine right operand nodes.</param>
     /// <param name="result">Nine separate output nodes.</param>
     /// <param name="order">Three independent three-index reduction permutations.</param>
-    private void MatrixProduct(scoped ReadOnlySpan<Node> left, scoped ReadOnlySpan<Node> right, scoped Span<Node> result,
+    private void MatrixProduct(scoped ReadOnlySpan<Node> left, scoped ReadOnlySpan<Node> right,
+        scoped Span<Node> result,
         scoped ReadOnlySpan<int> order)
     {
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
             {
-                var first = order[column * 3]; var second = order[column * 3 + 1]; var third = order[column * 3 + 2];
+                var first = order[column * 3];
+                var second = order[column * 3 + 1];
+                var third = order[column * 3 + 2];
                 result[row * 3 + column] = Store(Add(Add(Multiply(left[row * 3 + first], right[first * 3 + column]),
-                    Multiply(left[row * 3 + second], right[second * 3 + column])),
+                        Multiply(left[row * 3 + second], right[second * 3 + column])),
                     Multiply(left[row * 3 + third], right[third * 3 + column])));
             }
         }
@@ -213,8 +251,10 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="result">Four constant output nodes.</param>
     private static void ReadRotation(Quaternion value, Span<Node> result)
     {
-        result[0] = Node.Constant(value.X); result[1] = Node.Constant(value.Y);
-        result[2] = Node.Constant(value.Z); result[3] = Node.Constant(value.W);
+        result[0] = Node.Constant(value.X);
+        result[1] = Node.Constant(value.Y);
+        result[2] = Node.Constant(value.Z);
+        result[3] = Node.Constant(value.W);
     }
 
     /// <summary>Transposes exact row-vector source matrix constants into native column-layout scratch.</summary>
@@ -222,9 +262,15 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="result">Nine exact constant nodes.</param>
     private static void ReadColumnMatrix(Matrix4x4 value, Span<Node> result)
     {
-        result[0] = Node.Constant(value.M11); result[1] = Node.Constant(value.M21); result[2] = Node.Constant(value.M31);
-        result[3] = Node.Constant(value.M12); result[4] = Node.Constant(value.M22); result[5] = Node.Constant(value.M32);
-        result[6] = Node.Constant(value.M13); result[7] = Node.Constant(value.M23); result[8] = Node.Constant(value.M33);
+        result[0] = Node.Constant(value.M11);
+        result[1] = Node.Constant(value.M21);
+        result[2] = Node.Constant(value.M31);
+        result[3] = Node.Constant(value.M12);
+        result[4] = Node.Constant(value.M22);
+        result[5] = Node.Constant(value.M32);
+        result[6] = Node.Constant(value.M13);
+        result[7] = Node.Constant(value.M23);
+        result[8] = Node.Constant(value.M33);
     }
 
     /// <summary>Transposes separate fixed-size node arrays without arithmetic or new rounding charges.</summary>
@@ -234,7 +280,10 @@ internal ref struct SceneGranny1SrtCertificateMath
     {
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) destination[row * 3 + column] = source[column * 3 + row];
+            for (var column = 0; column < 3; column++)
+            {
+                destination[row * 3 + column] = source[column * 3 + row];
+            }
         }
     }
 
@@ -244,19 +293,42 @@ internal ref struct SceneGranny1SrtCertificateMath
     private void Normalize(scoped Span<Node> rotation, bool composed)
     {
         Span<Scalar> scalar = stackalloc Scalar[4];
-        for (var lane = 0; lane < 4; lane++) scalar[lane] = rotation[lane].Taylor;
+        for (var lane = 0; lane < 4; lane++)
+        {
+            scalar[lane] = rotation[lane].Taylor;
+        }
+
         Node sum;
         if (composed)
+        {
             sum = Add(Add(Add(Multiply(rotation[3], rotation[3]), Multiply(rotation[2], rotation[2])),
                 Multiply(rotation[1], rotation[1])), Multiply(rotation[0], rotation[0]));
+        }
         else
+        {
             sum = Add(Add(Add(Multiply(rotation[0], rotation[0]), Multiply(rotation[1], rotation[1])),
                 Multiply(rotation[2], rotation[2])), Multiply(rotation[3], rotation[3]));
+        }
+
         var factor = Multiply(Subtract(Node.Constant(3), sum), Node.Constant(.5));
-        for (var lane = 0; lane < 4; lane++) rotation[lane] = Store(Multiply(rotation[lane], factor));
-        if (composed) SceneGranny1SrtCertificateNormalization.ApplyComposed(scalar);
-        else SceneGranny1SrtCertificateNormalization.Apply(scalar);
-        for (var lane = 0; lane < 4; lane++) rotation[lane] = new Node(scalar[lane], rotation[lane].Index);
+        for (var lane = 0; lane < 4; lane++)
+        {
+            rotation[lane] = Store(Multiply(rotation[lane], factor));
+        }
+
+        if (composed)
+        {
+            SceneGranny1SrtCertificateNormalization.ApplyComposed(scalar);
+        }
+        else
+        {
+            SceneGranny1SrtCertificateNormalization.Apply(scalar);
+        }
+
+        for (var lane = 0; lane < 4; lane++)
+        {
+            rotation[lane] = new Node(scalar[lane], rotation[lane].Index);
+        }
     }
 
     /// <summary>Retains numeric source bounds without changing their interpolation, time store or original controls.</summary>
@@ -270,22 +342,37 @@ internal ref struct SceneGranny1SrtCertificateMath
     }
 
     /// <summary>Records exactly one qualified addition while retaining its original Taylor result.</summary>
-    /// <param name="first">The first source term.</param><param name="second">The second source term.</param>
+    /// <param name="first">The first source term.</param>
+    /// <param name="second">The second source term.</param>
     /// <returns>The unchanged sum and its optional trace identity.</returns>
-    private Node Add(Node first, Node second) => _trace.Sum(first, second, Arithmetic.Add(first.Taylor, second.Taylor), false);
+    private Node Add(Node first, Node second)
+    {
+        return _trace.Sum(first, second, Arithmetic.Add(first.Taylor, second.Taylor), false);
+    }
 
     /// <summary>Records exactly one qualified subtraction while retaining its original Taylor result.</summary>
-    /// <param name="first">The minuend.</param><param name="second">The subtrahend.</param>
+    /// <param name="first">The minuend.</param>
+    /// <param name="second">The subtrahend.</param>
     /// <returns>The unchanged difference and its optional trace identity.</returns>
-    private Node Subtract(Node first, Node second) => _trace.Sum(first, second, Arithmetic.Subtract(first.Taylor, second.Taylor), true);
+    private Node Subtract(Node first, Node second)
+    {
+        return _trace.Sum(first, second, Arithmetic.Subtract(first.Taylor, second.Taylor), true);
+    }
 
     /// <summary>Records exactly one qualified multiplication, including repeated use of the same source term.</summary>
-    /// <param name="first">The first factor.</param><param name="second">The second factor.</param>
+    /// <param name="first">The first factor.</param>
+    /// <param name="second">The second factor.</param>
     /// <returns>The unchanged product and its optional trace identity.</returns>
-    private Node Multiply(Node first, Node second) => _trace.Product(first, second, Arithmetic.Multiply(first.Taylor, second.Taylor));
+    private Node Multiply(Node first, Node second)
+    {
+        return _trace.Product(first, second, Arithmetic.Multiply(first.Taylor, second.Taylor));
+    }
 
     /// <summary>Records exactly one native Float32 store without changing the original scalar admission.</summary>
     /// <param name="value">The original unstored term.</param>
     /// <returns>The unchanged stored node and its optional trace identity.</returns>
-    private Node Store(Node value) => _trace.Store(value, Arithmetic.Store(value.Taylor));
+    private Node Store(Node value)
+    {
+        return _trace.Store(value, Arithmetic.Store(value.Taylor));
+    }
 }

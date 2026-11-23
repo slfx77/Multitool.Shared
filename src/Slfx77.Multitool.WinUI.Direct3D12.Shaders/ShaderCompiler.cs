@@ -72,7 +72,10 @@ public static class ShaderCompiler
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
         cancellationToken.ThrowIfCancellationRequested();
         if (!OperatingSystem.IsWindows())
+        {
             throw new PlatformNotSupportedException("HLSL compilation requires Windows D3DCompiler.");
+        }
+
         var definitions = macros?.ToArray() ?? [];
         using var include = new ShaderIncludeResolver(includes, source.Name);
         Blob? bytecode = null;
@@ -86,9 +89,11 @@ public static class ShaderCompiler
                     definitions, include, entryPoint, profile, flags, EffectFlags.None, out bytecode, out errors);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (result.Failure || bytecode is null)
+                {
                     throw new InvalidOperationException(
                         $"HLSL compile failed for {source.Name} [{entryPoint}/{profile}]: {errors?.AsString() ?? "No compiler diagnostic blob was returned."}",
                         include.Failure);
+                }
             }
 
             return bytecode.AsBytes().ToArray();

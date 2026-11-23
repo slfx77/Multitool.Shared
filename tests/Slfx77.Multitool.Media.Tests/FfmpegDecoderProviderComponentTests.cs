@@ -26,7 +26,8 @@ public sealed class FfmpegDecoderProviderComponentTests
         try
         {
             await using (var decoder = await provider.TryOpenAsync(Input(path), mediaKind, deadline.Token)
-                                      ?? throw new InvalidOperationException("The requested component was not admitted."))
+                                       ?? throw new InvalidOperationException(
+                                           "The requested component was not admitted."))
             {
                 Assert.Equal(2, decoder.Description.Tracks.Count);
                 Assert.All(decoder.Description.Tracks, track => Assert.Equal(mediaKind, track.Kind));
@@ -80,7 +81,7 @@ public sealed class FfmpegDecoderProviderComponentTests
             Assert.Null(await provider.TryOpenAsync(Input(path), deadline.Token));
             Assert.Null(await provider.TryOpenAsync(Input(path), DecodedMediaKind.Audio, deadline.Token));
             await using (var video = await provider.TryOpenAsync(Input(path), DecodedMediaKind.Video, deadline.Token)
-                                    ?? throw new InvalidOperationException("The supported video was not admitted."))
+                                     ?? throw new InvalidOperationException("The supported video was not admitted."))
             {
                 Assert.Equal(new DecodedMediaTrackSelection("stream:2", null), video.Selection);
                 Assert.Equal(2, video.Description.Tracks.Count);
@@ -108,7 +109,8 @@ public sealed class FfmpegDecoderProviderComponentTests
         try
         {
             await using (var decoder = await provider.TryOpenAsync(Input(path), DecodedMediaKind.Audio, deadline.Token)
-                                      ?? throw new InvalidOperationException("The supported default audio was not admitted."))
+                                       ?? throw new InvalidOperationException(
+                                           "The supported default audio was not admitted."))
             {
                 Assert.Equal(2, decoder.Description.Tracks.Count);
                 var unsupported = decoder.Description.Tracks.Single(track => track.Id == "stream:1");
@@ -155,7 +157,8 @@ public sealed class FfmpegDecoderProviderComponentTests
         {
             Assert.Null(await provider.TryOpenAsync(Input(path), DecodedMediaKind.Video, deadline.Token));
             await using (var decoder = await provider.TryOpenAsync(Input(path), deadline.Token)
-                                      ?? throw new InvalidOperationException("The ordinary audio source was not admitted."))
+                                       ?? throw new InvalidOperationException(
+                                           "The ordinary audio source was not admitted."))
             {
                 Assert.Null(decoder.Selection.VideoTrackId);
                 Assert.Equal(DecodedMediaKind.Audio, Assert.Single(decoder.Description.Tracks).Kind);
@@ -211,13 +214,14 @@ public sealed class FfmpegDecoderProviderComponentTests
             Assert.Null(Assert.Single(probe.Tracks, track => track.Kind == DecodedMediaKind.Video)
                 .DurationTimestamp);
             await using (var ordinary = await provider.TryOpenAsync(Input(path), deadline.Token)
-                                       ?? throw new InvalidOperationException("The complete remux was not admitted."))
+                                        ?? throw new InvalidOperationException("The complete remux was not admitted."))
             {
                 Assert.Equal(TimeSpan.FromMilliseconds(750), ordinary.Description.Duration);
             }
 
             await using (var video = await provider.TryOpenAsync(Input(path), DecodedMediaKind.Video, deadline.Token)
-                                    ?? throw new InvalidOperationException("The remux's video component was not admitted."))
+                                     ?? throw new InvalidOperationException(
+                                         "The remux's video component was not admitted."))
             {
                 Assert.Equal(TimeSpan.Zero, video.Description.TimelineOrigin);
                 Assert.Null(video.Description.Duration);
@@ -277,7 +281,8 @@ public sealed class FfmpegDecoderProviderComponentTests
     private static async Task<string> WriteFixtureAsync(byte[] bytes, string extension,
         CancellationToken cancellationToken)
     {
-        var path = Path.Combine(Path.GetTempPath(), "multitool-ffmpeg-component-" + Guid.NewGuid().ToString("N") + extension);
+        var path = Path.Combine(Path.GetTempPath(),
+            "multitool-ffmpeg-component-" + Guid.NewGuid().ToString("N") + extension);
         await File.WriteAllBytesAsync(path, bytes, cancellationToken);
         return path;
     }

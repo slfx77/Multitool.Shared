@@ -40,7 +40,8 @@ public sealed class ThumbnailCacheLimitTests
     public void OffGridAndOutOfRangeValuesAreRejected()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => ThumbnailCacheLimit.FromBytes(15L * 1024 * 1024));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ThumbnailCacheLimit.FromBytes(ThumbnailCacheLimit.MaximumBytes + ThumbnailCacheLimit.StepBytes));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ThumbnailCacheLimit.FromBytes(ThumbnailCacheLimit.MaximumBytes + ThumbnailCacheLimit.StepBytes));
         Assert.Throws<ArgumentOutOfRangeException>(() => ThumbnailCacheLimit.FromBytes(-ThumbnailCacheLimit.StepBytes));
         Assert.Throws<ArgumentOutOfRangeException>(() => ThumbnailCacheLimit.FromSteps(1025));
         Assert.Throws<ArgumentOutOfRangeException>(() => ThumbnailCacheLimit.FromSteps(-1));
@@ -84,9 +85,12 @@ public sealed class ThumbnailCacheLimitTests
         Assert.Equal("Measuring\u2026", ThumbnailCachePresentation.FormatUsage(null, catalog));
         var usage = new ThumbnailCacheUsage("C:\\cache", 512L * 1024 * 1024, 16384, 3_271_648, 13_802, 0,
             ThumbnailCacheState.Ready, null);
-        Assert.Equal("In use: 3.12 MB of 512 MB (13,802 thumbnails)", ThumbnailCachePresentation.FormatUsage(usage, catalog));
+        Assert.Equal("In use: 3.12 MB of 512 MB (13,802 thumbnails)",
+            ThumbnailCachePresentation.FormatUsage(usage, catalog));
         Assert.Equal("In use: 0 MB (0 thumbnails)",
-            ThumbnailCachePresentation.FormatUsage(usage with { LimitBytes = 0, PictureBytes = 0, PictureCount = 0, State = ThumbnailCacheState.Off }, catalog));
+            ThumbnailCachePresentation.FormatUsage(
+                usage with { LimitBytes = 0, PictureBytes = 0, PictureCount = 0, State = ThumbnailCacheState.Off },
+                catalog));
     }
 
     /// <summary>One status at a time: unavailable, a failed action, Off, Full, Nearly full, then a successful action.</summary>
@@ -94,13 +98,15 @@ public sealed class ThumbnailCacheLimitTests
     public void StatusPrecedenceShowsTheHighestMessage()
     {
         var catalog = Catalog("en-US");
-        var ready = new ThumbnailCacheUsage("C:\\cache", 512L * 1024 * 1024, 16384, 0, 0, 0, ThumbnailCacheState.Ready, null);
+        var ready = new ThumbnailCacheUsage("C:\\cache", 512L * 1024 * 1024, 16384, 0, 0, 0, ThumbnailCacheState.Ready,
+            null);
         var applied = new ThumbnailCacheAction(ThumbnailCacheActionKind.LimitApplied);
         var failed = new ThumbnailCacheAction(ThumbnailCacheActionKind.ApplyFailed, "disk full");
         Assert.Null(ThumbnailCachePresentation.FormatStatus(ready, null, catalog));
         Assert.Equal("Limit applied.", ThumbnailCachePresentation.FormatStatus(ready, applied, catalog));
         Assert.Equal("The cache is nearly full. Some new thumbnails are not saved.",
-            ThumbnailCachePresentation.FormatStatus(ready with { State = ThumbnailCacheState.NearlyFull }, applied, catalog));
+            ThumbnailCachePresentation.FormatStatus(ready with { State = ThumbnailCacheState.NearlyFull }, applied,
+                catalog));
         Assert.Equal("The cache is full. New thumbnails are drawn when shown and are not saved.",
             ThumbnailCachePresentation.FormatStatus(ready with { State = ThumbnailCacheState.Full }, applied, catalog));
         Assert.Equal("The cache is off. Thumbnails are drawn when shown and are not saved.",
@@ -108,9 +114,11 @@ public sealed class ThumbnailCacheLimitTests
         Assert.Equal("The limit could not be applied: disk full",
             ThumbnailCachePresentation.FormatStatus(ready with { State = ThumbnailCacheState.Full }, failed, catalog));
         Assert.Equal("The cache cannot be used. Thumbnails are drawn when shown. locked",
-            ThumbnailCachePresentation.FormatStatus(ready with { State = ThumbnailCacheState.Unavailable, Error = "locked" }, failed, catalog));
+            ThumbnailCachePresentation.FormatStatus(
+                ready with { State = ThumbnailCacheState.Unavailable, Error = "locked" }, failed, catalog));
         Assert.Equal("Stored thumbnail artwork cleared.",
-            ThumbnailCachePresentation.FormatStatus(ready, new ThumbnailCacheAction(ThumbnailCacheActionKind.Cleared), catalog));
+            ThumbnailCachePresentation.FormatStatus(ready, new ThumbnailCacheAction(ThumbnailCacheActionKind.Cleared),
+                catalog));
     }
 
     /// <summary>Progress never reports more removed than total.</summary>

@@ -35,7 +35,10 @@ public static class VideoPosterCacheIdentity
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, VideoPoster.MaximumDimension);
         if (contentHash.Length != 32)
+        {
             throw new ArgumentException("A poster content hash must contain 32 bytes.", nameof(contentHash));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         using var identity = new MemoryStream(512);
         using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
@@ -74,7 +77,10 @@ public static class VideoPosterCacheIdentity
             cancellationToken.ThrowIfCancellationRequested();
             var count = Math.Min(buffer.Length / 2, value.Length - offset);
             for (var index = 0; index < count; index++)
+            {
                 BinaryPrimitives.WriteUInt16LittleEndian(buffer.Slice(index * 2, 2), value[offset + index]);
+            }
+
             hash.AppendData(buffer[..(count * 2)]);
             offset += count;
         }

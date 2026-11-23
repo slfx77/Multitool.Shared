@@ -38,7 +38,10 @@ internal sealed class NativeMediaTrackIdentityMap<TTrack> where TTrack : class
             occurrences[track] = occurrence + 1;
             var key = (track, occurrence);
             if (!_identities.TryGetValue(key, out var id))
+            {
                 id = _prefix + checked(_nextIdentity++).ToString(CultureInfo.InvariantCulture);
+            }
+
             next.Add(key, id);
             result[index] = id;
         }

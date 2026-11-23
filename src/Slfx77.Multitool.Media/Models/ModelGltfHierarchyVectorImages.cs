@@ -6,10 +6,12 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Refines ordinary vector interpolation with actual stored images on one unchanged key branch.</summary>
-/// <remarks>The source evaluates weighted interpolation in binary64 and stores Float32. The destination
-/// uses a stored Float32 fraction and either weighted or difference-form Lerp, including fused operations.
-/// Interval operations enclose binary64 rounding; optional Float32 stores include both rounded and fused
-/// results. Work and auxiliary storage are constant per lane. This does not change keys or playback times.</remarks>
+/// <remarks>
+///     The source evaluates weighted interpolation in binary64 and stores Float32. The destination
+///     uses a stored Float32 fraction and either weighted or difference-form Lerp, including fused operations.
+///     Interval operations enclose binary64 rounding; optional Float32 stores include both rounded and fused
+///     results. Work and auxiliary storage are constant per lane. This does not change keys or playback times.
+/// </remarks>
 internal static class ModelGltfHierarchyVectorImages
 {
     /// <summary>Retains actual stored source and destination ranges on one unchanged interpolation branch.</summary>
@@ -24,7 +26,11 @@ internal static class ModelGltfHierarchyVectorImages
     {
         source = destination = default;
         if (!SceneTrsVectorBounds.TryImage(keys, window, values, true, out var sourceImage) ||
-            !SceneTrsVectorBounds.TryImage(keys, window, values, false, out var destinationImage)) return false;
+            !SceneTrsVectorBounds.TryImage(keys, window, values, false, out var destinationImage))
+        {
+            return false;
+        }
+
         source = sourceImage;
         destination = destinationImage;
         return true;

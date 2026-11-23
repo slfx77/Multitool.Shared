@@ -51,7 +51,10 @@ public sealed class BlendAdmissionPremultipliedTexelTests
             Assert.False(row.Bounds.IsWithinLimit);
             Assert.Contains("no established rendered error bound", row.Description, StringComparison.Ordinal);
         }
-        else Assert.Null(row.Bounds);
+        else
+        {
+            Assert.Null(row.Bounds);
+        }
     }
 
     /// <summary>
@@ -219,10 +222,13 @@ public sealed class BlendAdmissionPremultipliedTexelTests
         var sourceDescriptor = new SceneTextureDescriptor(1, 1, alphaMeaning: sourceMeaning);
         var descriptor = new SceneTextureDescriptor(1, 1, alphaMeaning: payloadMeaning);
         if (derived)
+        {
             return new SceneImage("produced", new SceneImageSource("ddx", sourceDescriptor, null,
                 derivation: new SceneImageDerivation("fixture", [],
                     payload: new SceneImagePayload("png", BlendTestPng.Create(200, 120, 40)),
                     descriptor: descriptor), origin: SceneImageOrigin.Derived));
+        }
+
         var original = BlendTestScenes.DdxStandardImage("ddx").Source!;
         return new SceneImage("standard", new SceneImageSource("ddx", sourceDescriptor, original.Original,
             standardPayload: new SceneStandardImagePayload(original.StandardPayload!.Payload, descriptor,

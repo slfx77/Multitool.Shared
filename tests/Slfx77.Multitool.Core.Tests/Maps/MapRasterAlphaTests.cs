@@ -60,8 +60,8 @@ public sealed class MapRasterAlphaTests
             new MapLayer("over", "Over", Enumerable.Repeat(raster, 257).ToArray(), []));
         MapLayer[] split =
         [
-            new MapLayer("a", "A", Enumerable.Repeat(raster, 128).ToArray(), []),
-            new MapLayer("b", "B", Enumerable.Repeat(raster, 129).ToArray(), [])
+            new("a", "A", Enumerable.Repeat(raster, 128).ToArray(), []),
+            new("b", "B", Enumerable.Repeat(raster, 129).ToArray(), [])
         ];
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapDocument(Domain(),
             new MapCoordinateSpace("world", null, "pixels"), new MapRectangle(0, 0, 512, 512), split));
@@ -73,7 +73,8 @@ public sealed class MapRasterAlphaTests
     /// <returns>The raster.</returns>
     private static MapRaster Raster(MapRasterAlpha alpha, int size = 1)
     {
-        return new MapRaster(new DecodedImage(size, size, new byte[size * size * 4]), new MapRectangle(0, 0, size, size))
+        return new MapRaster(new DecodedImage(size, size, new byte[size * size * 4]),
+                new MapRectangle(0, 0, size, size))
             { Alpha = alpha };
     }
 

@@ -136,7 +136,10 @@ public sealed class ModelInfoResolvedFidelityTests
         Assert.Equal(0, writer.Inner.WriteCalls);
         using var stream = new MemoryStream();
         using (var output = new Utf8JsonWriter(stream))
+        {
             ModelInfoJsonFormatter.Write(output, result, true, TestContext.Current.CancellationToken);
+        }
+
         using var json = JsonDocument.Parse(stream.ToArray());
         Assert.Equal("multitool.mesh-info/1", json.RootElement.GetProperty("schema").GetString());
         Assert.False(json.RootElement.TryGetProperty("resolveFidelity", out _));

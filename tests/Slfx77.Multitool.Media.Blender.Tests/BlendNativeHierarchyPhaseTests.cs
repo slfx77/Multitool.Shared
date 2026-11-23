@@ -7,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Checks original source ownership and complete mixed transform phases independently of actual Blender execution.</summary>
+/// <summary>
+///     Checks original source ownership and complete mixed transform phases independently of actual Blender
+///     execution.
+/// </summary>
 public sealed class BlendNativeHierarchyPhaseTests
 {
     private static readonly int[] DirectNodes = [0, 2];
@@ -79,24 +82,32 @@ public sealed class BlendNativeHierarchyPhaseTests
         Assert.Equal(0, first.SourcePose.AnimationIndex);
         Assert.Equal(1, second.SourcePose.AnimationIndex);
         Assert.Equal(2, third.SourcePose.AnimationIndex);
-        Assert.True(first.SourcePose.LocalMatrices[0].Components[12].High < second.SourcePose.LocalMatrices[0].Components[12].Low);
-        Assert.True(first.SourcePose.LocalMatrices[2].Components[12].Low > second.SourcePose.LocalMatrices[2].Components[12].High);
+        Assert.True(first.SourcePose.LocalMatrices[0].Components[12].High <
+                    second.SourcePose.LocalMatrices[0].Components[12].Low);
+        Assert.True(first.SourcePose.LocalMatrices[2].Components[12].Low >
+                    second.SourcePose.LocalMatrices[2].Components[12].High);
         Contains(second.SourcePose.LocalMatrices[0], source.Nodes[0].LocalTransform);
         Contains(second.SourcePose.LocalMatrices[2], source.Nodes[2].LocalTransform);
         Contains(second.SourcePose.LocalMatrices[1], Matrix4x4.CreateTranslation(7, 8, 9));
         Contains(third.SourcePose.LocalMatrices[1], source.Nodes[1].LocalTransform);
         for (var node = 0; node < source.Nodes.Count; node++)
         {
-            Assert.Equal(first.SourcePose.LocalMatrices[node].Components, restored.SourcePose.LocalMatrices[node].Components);
-            Assert.Equal(first.SourcePose.WorldMatrices[node].Components, restored.SourcePose.WorldMatrices[node].Components);
+            Assert.Equal(first.SourcePose.LocalMatrices[node].Components,
+                restored.SourcePose.LocalMatrices[node].Components);
+            Assert.Equal(first.SourcePose.WorldMatrices[node].Components,
+                restored.SourcePose.WorldMatrices[node].Components);
         }
+
         CheckSamples(evaluator, first);
         CheckSamples(evaluator, second);
         CheckSamples(evaluator, third);
         CheckSamples(evaluator, restored);
     }
 
-    /// <summary>Output conversion changes the comparison reference while the independently retained source pose stays in document space.</summary>
+    /// <summary>
+    ///     Output conversion changes the comparison reference while the independently retained source pose stays in
+    ///     document space.
+    /// </summary>
     [Fact]
     public void OutputScaleDoesNotReplaceSourceDocumentWorlds()
     {
@@ -105,14 +116,19 @@ public sealed class BlendNativeHierarchyPhaseTests
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var layout = BlendNativeHierarchyLayout.Create(source, DirectNodes, token);
         var preparation = new BlendGrannySrtPreparation();
-        var ordinary = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1, token).Enclose(.5f, .5f, token);
-        var scaled = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 2, token).Enclose(.5f, .5f, token);
+        var ordinary = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1, token)
+            .Enclose(.5f, .5f, token);
+        var scaled = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 2, token)
+            .Enclose(.5f, .5f, token);
 
         for (var node = 0; node < source.Nodes.Count; node++)
         {
-            Assert.Equal(ordinary.SourcePose.WorldMatrices[node].Components, scaled.SourcePose.WorldMatrices[node].Components);
-            Assert.Equal(ordinary.Hierarchy[node].SourceDocumentWorld.Components, scaled.Hierarchy[node].SourceDocumentWorld.Components);
+            Assert.Equal(ordinary.SourcePose.WorldMatrices[node].Components,
+                scaled.SourcePose.WorldMatrices[node].Components);
+            Assert.Equal(ordinary.Hierarchy[node].SourceDocumentWorld.Components,
+                scaled.Hierarchy[node].SourceDocumentWorld.Components);
         }
+
         CheckSamples(evaluator, scaled, 2);
     }
 
@@ -139,7 +155,8 @@ public sealed class BlendNativeHierarchyPhaseTests
         Assert.True(phase.WorkItems > secondWork);
         Assert.Equal(retainedBytes, phase.RetainedBytes);
         Assert.Equal(original, prior.SourcePose.WorldMatrices[1].Components);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<SceneHierarchyNodeError>>(prior.Hierarchy).Clear());
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<SceneHierarchyNodeError>>(prior.Hierarchy).Clear());
         CheckSamples(evaluator, prior);
     }
 
@@ -179,19 +196,27 @@ public sealed class BlendNativeHierarchyPhaseTests
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, .75f, token);
         var layout = BlendNativeHierarchyLayout.Create(source, DirectNodes, token);
-        var phase = BlendNativeHierarchyPhase.Prepare(evaluator, layout, null, new BlendGrannySrtPreparation(), 1, token);
+        var phase = BlendNativeHierarchyPhase.Prepare(evaluator, layout, null, new BlendGrannySrtPreparation(), 1,
+            token);
         var rest = phase.Enclose(0, 0, token);
 
         Assert.Null(phase.AnimationIndex);
         Assert.Equal(0, phase.PlaybackDurationSeconds);
         Assert.Null(rest.SourcePose.AnimationIndex);
-        for (var node = 0; node < source.Nodes.Count; node++) Contains(rest.SourcePose.LocalMatrices[node], source.Nodes[node].LocalTransform);
+        for (var node = 0; node < source.Nodes.Count; node++)
+        {
+            Contains(rest.SourcePose.LocalMatrices[node], source.Nodes[node].LocalTransform);
+        }
+
         CheckSamples(evaluator, rest);
         Assert.Throws<ArgumentOutOfRangeException>(() => phase.Enclose(0, float.Epsilon, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => phase.Enclose(float.Epsilon, float.Epsilon, token));
     }
 
-    /// <summary>Foreign layouts, invalid clip indices, invalid windows and canceled work cannot publish substituted source evidence.</summary>
+    /// <summary>
+    ///     Foreign layouts, invalid clip indices, invalid windows and canceled work cannot publish substituted source
+    ///     evidence.
+    /// </summary>
     [Fact]
     public void OwnershipValidationAndCancellationPreserveEarlierResults()
     {
@@ -202,9 +227,12 @@ public sealed class BlendNativeHierarchyPhaseTests
         var foreignSource = MixedDocument(SceneGranny2Precision.Pc53, SceneInterpolation.Linear);
         var foreignLayout = BlendNativeHierarchyLayout.Create(foreignSource, DirectNodes, token);
         var preparation = new BlendGrannySrtPreparation();
-        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyPhase.Prepare(evaluator, foreignLayout, 0, preparation, 1, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => BlendNativeHierarchyPhase.Prepare(evaluator, layout, -1, preparation, 1, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => BlendNativeHierarchyPhase.Prepare(evaluator, layout, 3, preparation, 1, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendNativeHierarchyPhase.Prepare(evaluator, foreignLayout, 0, preparation, 1, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BlendNativeHierarchyPhase.Prepare(evaluator, layout, -1, preparation, 1, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BlendNativeHierarchyPhase.Prepare(evaluator, layout, 3, preparation, 1, token));
         var phase = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1, token);
         var prior = phase.Enclose(.5f, .5f, token);
         var original = prior.SourcePose.WorldMatrices[1].Components.ToArray();
@@ -217,7 +245,8 @@ public sealed class BlendNativeHierarchyPhaseTests
         Assert.Throws<ArgumentOutOfRangeException>(() => phase.Enclose(.75f, .25f, token));
         Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
             BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1, canceled)).CancellationToken);
-        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => phase.Enclose(.5f, .5f, canceled)).CancellationToken);
+        Assert.Equal(canceled,
+            Assert.Throws<OperationCanceledException>(() => phase.Enclose(.5f, .5f, canceled)).CancellationToken);
         Assert.Equal(original, prior.SourcePose.WorldMatrices[1].Components);
         CheckSamples(evaluator, prior);
     }
@@ -235,15 +264,19 @@ public sealed class BlendNativeHierarchyPhaseTests
         var clip = policy switch
         {
             0 => new SceneAnimation("general matrix", [], matrixTracks:
-                [new SceneMatrixTrack(0, UnitTimes, GenericMatrices, SceneMatrixInterpolation.LinearClamped)], durationSeconds: 1),
+                [new SceneMatrixTrack(0, UnitTimes, GenericMatrices, SceneMatrixInterpolation.LinearClamped)],
+                durationSeconds: 1),
             1 => new SceneAnimation("Euler", [], eulerRotationTracks:
                 [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, axis, axis, axis)], durationSeconds: 1),
-            _ => new SceneAnimation("basis", [], transformBases: [new SceneTransformBasis(1, Matrix4x4.CreateTranslation(7, 0, 0))],
+            _ => new SceneAnimation("basis", [],
+                transformBases: [new SceneTransformBasis(1, Matrix4x4.CreateTranslation(7, 0, 0))],
                 durationSeconds: 1)
         };
         var source = new ModelDocument("fixture", "unsupported phase", [new SceneDefinition("scene", [0])],
-            [new SceneNode("matrix root", Matrix4x4.Identity, [1]),
-                new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [], animations: [clip]);
+        [
+            new SceneNode("matrix root", Matrix4x4.Identity, [1]),
+            new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+        ], [], animations: [clip]);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var layout = BlendNativeHierarchyLayout.Create(source, RootNode, token);
 
@@ -265,26 +298,40 @@ public sealed class BlendNativeHierarchyPhaseTests
         var granny1 = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, UnitTimes, Granny1Translations), null, cancellationToken: token);
         var active = new SceneAnimation("same", [], transformTracks:
-            [new SceneTransformTrack(1, SceneTransformProperty.Translation, UnitTimes, OrdinaryTranslations, interpolation),
-                new SceneTransformTrack(1, SceneTransformProperty.Scale, [], [], state: SceneAnimationChannelState.Constant,
-                    staticValue: ConstantScale)],
+            [
+                new SceneTransformTrack(1, SceneTransformProperty.Translation, UnitTimes, OrdinaryTranslations,
+                    interpolation),
+                new SceneTransformTrack(1, SceneTransformProperty.Scale, [], [],
+                    state: SceneAnimationChannelState.Constant,
+                    staticValue: ConstantScale)
+            ],
             matrixTracks: [new SceneMatrixTrack(0, native), new SceneMatrixTrack(2, granny1)], durationSeconds: 1);
         var partial = new SceneAnimation("same", [], transformTracks:
-            [new SceneTransformTrack(1, SceneTransformProperty.Translation, [], [], state: SceneAnimationChannelState.Constant,
-                staticValue: ConstantTranslation)], durationSeconds: 1);
+        [
+            new SceneTransformTrack(1, SceneTransformProperty.Translation, [], [],
+                state: SceneAnimationChannelState.Constant,
+                staticValue: ConstantTranslation)
+        ], durationSeconds: 1);
         var absent = new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]);
         return new ModelDocument("fixture", "mixed native hierarchy", [new SceneDefinition("scene", [0])],
-            [new SceneNode("same", restFrame, [1, 2]),
+            [
+                new SceneNode("same", restFrame, [1, 2]),
                 new SceneNode("same", new SceneTrs(new Vector3(3, 5, 7), Quaternion.Identity, Vector3.One)),
-                new SceneNode("same", Matrix4x4.CreateTranslation(-2, 0, 1)) { WorldComposition = SceneWorldComposition.Granny1Pc53 }], [],
+                new SceneNode("same", Matrix4x4.CreateTranslation(-2, 0, 1))
+                    { WorldComposition = SceneWorldComposition.Granny1Pc53 }
+            ], [],
             animations: [active, partial, absent]);
     }
 
-    /// <summary>Checks source locals and worlds against actual evaluation and the comparison reference against the explicit ideal output scale.</summary>
+    /// <summary>
+    ///     Checks source locals and worlds against actual evaluation and the comparison reference against the explicit
+    ///     ideal output scale.
+    /// </summary>
     /// <param name="evaluator">The unchanged original source evaluator.</param>
     /// <param name="window">The completed mixed hierarchy result.</param>
     /// <param name="outputScale">The exactly representable output scale used by this test phase.</param>
-    private static void CheckSamples(ScenePoseEvaluator evaluator, BlendNativeHierarchyWindow window, float outputScale = 1)
+    private static void CheckSamples(ScenePoseEvaluator evaluator, BlendNativeHierarchyWindow window,
+        float outputScale = 1)
     {
         var token = TestContext.Current.CancellationToken;
         var source = window.SourcePose;
@@ -299,11 +346,20 @@ public sealed class BlendNativeHierarchyPhaseTests
             Assert.All(comparison.SourceArithmeticErrors, static error => Assert.Equal(0d, error));
             Assert.InRange(comparison.MaximumAbsoluteComponentError, 0, double.MaxValue);
         }
+
         for (var sample = 0; sample <= 16; sample++)
         {
-            var seconds = (float)((double)source.StartSeconds + ((double)source.StopSeconds - source.StartSeconds) * sample / 16);
-            if (source.AnimationIndex is { } clip) evaluator.EvaluateClip(pose, clip, seconds, token);
-            else evaluator.EvaluateRest(pose, token);
+            var seconds =
+                (float)(source.StartSeconds + ((double)source.StopSeconds - source.StartSeconds) * sample / 16);
+            if (source.AnimationIndex is { } clip)
+            {
+                evaluator.EvaluateClip(pose, clip, seconds, token);
+            }
+            else
+            {
+                evaluator.EvaluateRest(pose, token);
+            }
+
             for (var node = 0; node < evaluator.Document.Nodes.Count; node++)
             {
                 Contains(source.LocalMatrices[node], pose.LocalMatrices.Span[node]);
@@ -319,10 +375,10 @@ public sealed class BlendNativeHierarchyPhaseTests
     private static void Contains(SceneAffineMatrixEnvelope bounds, Matrix4x4 actual)
     {
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-            {
-                var component = bounds.Components[row * 4 + column];
-                Assert.InRange((double)actual[row, column], component.Low, component.High);
-            }
+        for (var column = 0; column < 4; column++)
+        {
+            var component = bounds.Components[row * 4 + column];
+            Assert.InRange(actual[row, column], component.Low, component.High);
+        }
     }
 }

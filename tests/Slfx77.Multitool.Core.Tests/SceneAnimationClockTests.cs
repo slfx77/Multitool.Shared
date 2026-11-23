@@ -96,7 +96,10 @@ public sealed class SceneAnimationClockTests
                 var mapped = clock.Map(time);
                 Assert.True(float.IsFinite(mapped));
                 Assert.InRange(mapped, float.MinValue, float.MaxValue);
-                if (cycle == SceneAnimationCycle.Loop) Assert.True(mapped < float.MaxValue);
+                if (cycle == SceneAnimationCycle.Loop)
+                {
+                    Assert.True(mapped < float.MaxValue);
+                }
             }
         }
 

@@ -9,12 +9,18 @@ using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks tighter native stores against the qualified runtime, retained inherited errors and original finite admission.</summary>
+/// <summary>
+///     Checks tighter native stores against the qualified runtime, retained inherited errors and original finite
+///     admission.
+/// </summary>
 public sealed class SceneHierarchyNativeStoreTests
 {
     private const double DoubleRoundoff = 1d / 9007199254740992;
 
-    /// <summary>A moving parent and canceling translation retain exact runtime outcomes without demanding gain from a saturated store.</summary>
+    /// <summary>
+    ///     A moving parent and canceling translation retain exact runtime outcomes without demanding gain from a
+    ///     saturated store.
+    /// </summary>
     [Fact]
     public void NarrowMovingParentAndCancellationTightenNativeStores()
     {
@@ -45,7 +51,10 @@ public sealed class SceneHierarchyNativeStoreTests
         }
     }
 
-    /// <summary>Refining stores preserves declared local and parent errors as well as the original value and derivative fields.</summary>
+    /// <summary>
+    ///     Refining stores preserves declared local and parent errors as well as the original value and derivative
+    ///     fields.
+    /// </summary>
     [Fact]
     public void InheritedErrorsSurviveTheIndependentStoreRefinement()
     {
@@ -65,7 +74,10 @@ public sealed class SceneHierarchyNativeStoreTests
             foreach (var parentDirection in directions)
             {
                 var sampledLocal = localMatrix with { M41 = localMatrix.M41 + localDirection * .125f };
-                var sampledParent = parentMatrix with { M11 = parentMatrix.M11 + parentDirection * MathF.ScaleB(1, -20) };
+                var sampledParent = parentMatrix with
+                {
+                    M11 = parentMatrix.M11 + parentDirection * MathF.ScaleB(1, -20)
+                };
                 AssertRuntimeEnclosed(actual, SceneGrannySrtMath.ComposeWorld(sampledLocal, sampledParent),
                     localMatrix, parentMatrix);
             }
@@ -101,7 +113,10 @@ public sealed class SceneHierarchyNativeStoreTests
         Assert.True(proof[12].Error >= .5 * float.Epsilon);
     }
 
-    /// <summary>Even an exactly finite copy cannot bypass the original conservative overflow check; true overflow also refuses.</summary>
+    /// <summary>
+    ///     Even an exactly finite copy cannot bypass the original conservative overflow check; true overflow also
+    ///     refuses.
+    /// </summary>
     [Fact]
     public void OriginalFiniteAdmissionStillPrecedesOptionalRefinement()
     {
@@ -119,8 +134,10 @@ public sealed class SceneHierarchyNativeStoreTests
     /// <summary>Creates exact stored affine operands without executing hierarchy arithmetic.</summary>
     /// <param name="matrix">The finite fixture matrix.</param>
     /// <returns>Sixteen independent scalar references with no inherited error.</returns>
-    private static Scalar[] Nodes(Matrix4x4 matrix) =>
-        SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(matrix));
+    private static Scalar[] Nodes(Matrix4x4 matrix)
+    {
+        return SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(matrix));
+    }
 
     /// <summary>Reconstructs the previous native certificate using the exact generic store from frozen commit 2ab113f2.</summary>
     /// <param name="local">Original local values, derivatives and inherited errors.</param>
@@ -136,46 +153,59 @@ public sealed class SceneHierarchyNativeStoreTests
             for (var column = 0; column < 3; column++)
             {
                 var first = order[row * 3];
-                var value = local[row * 4 + first].Multiply(parent[first * 4 + column]).Round(DoubleRoundoff, double.Epsilon);
+                var value = local[row * 4 + first].Multiply(parent[first * 4 + column])
+                    .Round(DoubleRoundoff, double.Epsilon);
                 for (var term = 1; term < 3; term++)
                 {
                     var lane = order[row * 3 + term];
-                    var product = local[row * 4 + lane].Multiply(parent[lane * 4 + column]).Round(DoubleRoundoff, double.Epsilon);
+                    var product = local[row * 4 + lane].Multiply(parent[lane * 4 + column])
+                        .Round(DoubleRoundoff, double.Epsilon);
                     value = value.Add(product).Round(DoubleRoundoff, double.Epsilon);
                 }
+
                 value = FrozenStoreFloat32(value);
                 if (row == 3)
                 {
                     value = FrozenStoreFloat32(value.Add(parent[12 + column]).Round(DoubleRoundoff, double.Epsilon));
                 }
+
                 value.RequireFinite();
                 var magnitude = (Bound.Exact(value.Value.Magnitude()) + Bound.Exact(value.Error)).High;
                 if (!double.IsFinite(magnitude) || magnitude > float.MaxValue)
                 {
                     throw new NotSupportedException("The legacy native fixture has no finite Float32 enclosure.");
                 }
+
                 result[row * 4 + column] = value;
             }
         }
+
         return result;
     }
 
-    /// <summary>Reproduces the complete generic Float32 store from frozen commit 2ab113f2, including its stored-image contraction.</summary>
+    /// <summary>
+    ///     Reproduces the complete generic Float32 store from frozen commit 2ab113f2, including its stored-image
+    ///     contraction.
+    /// </summary>
     /// <param name="value">The original reference, derivative and complete incoming-error node.</param>
     /// <returns>The historical enclosure using the unchanged coarse half-spacing API.</returns>
     private static Scalar FrozenStoreFloat32(Scalar value)
     {
-        if (!value.IsFinite || !float.IsFinite((float)value.LowInclusive) || !float.IsFinite((float)value.HighInclusive))
+        if (!value.IsFinite || !float.IsFinite((float)value.LowInclusive) ||
+            !float.IsFinite((float)value.HighInclusive))
         {
             return new Scalar(Bound.Around(0, double.PositiveInfinity), Bound.Around(0, double.PositiveInfinity),
                 Bound.Around(0, double.PositiveInfinity), double.PositiveInfinity);
         }
+
         var original = value.Round(Scalar.Float32RoundingUnit, Scalar.Float32SubnormalUnit);
         var stored = Bound.FromBounds((float)value.LowInclusive, (float)value.HighInclusive);
         var error = (stored - value.Value).Magnitude();
         var spacingError = (Bound.Exact(value.Error) +
-            Bound.Exact(Float32RoundingBound.MaximumRoundoff(value.LowInclusive, value.HighInclusive))).High;
-        return new Scalar(value.Value, value.First, value.Second, Math.Min(original.Error, Math.Min(error, spacingError)));
+                            Bound.Exact(Float32RoundingBound.MaximumRoundoff(value.LowInclusive, value.HighInclusive)))
+            .High;
+        return new Scalar(value.Value, value.First, value.Second,
+            Math.Min(original.Error, Math.Min(error, spacingError)));
     }
 
     /// <summary>Checks that optional error tightening never changes the original Taylor fields or increases any allowance.</summary>
@@ -192,12 +222,18 @@ public sealed class SceneHierarchyNativeStoreTests
         }
     }
 
-    /// <summary>Compares the actual native composition to a separately evaluated exact-real product for these binary-rational fixtures.</summary>
+    /// <summary>
+    ///     Compares the actual native composition to a separately evaluated exact-real product for these binary-rational
+    ///     fixtures.
+    /// </summary>
     /// <param name="proof">Certified reference and runtime deviations over the admitted input domain.</param>
     /// <param name="runtime">The actual qualified native execution, including its intermediate translation store.</param>
     /// <param name="referenceLocal">Unperturbed local reference at the selected parameter.</param>
     /// <param name="referenceParent">Unperturbed parent reference at that same parameter.</param>
-    /// <remarks>Every fixture product and exact sum fits binary64, including gradual Float32 subnormals. No native runtime result is used as its own reference.</remarks>
+    /// <remarks>
+    ///     Every fixture product and exact sum fits binary64, including gradual Float32 subnormals. No native runtime
+    ///     result is used as its own reference.
+    /// </remarks>
     private static void AssertRuntimeEnclosed(Scalar[] proof, Matrix4x4 runtime,
         Matrix4x4 referenceLocal, Matrix4x4 referenceParent)
     {
@@ -210,9 +246,10 @@ public sealed class SceneHierarchyNativeStoreTests
                 {
                     reference += (double)referenceLocal[row, term] * referenceParent[term, column];
                 }
+
                 var scalar = proof[row * 4 + column];
                 Assert.InRange(reference, scalar.Value.Low, scalar.Value.High);
-                Assert.InRange((double)runtime[row, column], scalar.LowInclusive, scalar.HighInclusive);
+                Assert.InRange(runtime[row, column], scalar.LowInclusive, scalar.HighInclusive);
                 Assert.InRange(Math.Abs(runtime[row, column] - reference), 0, scalar.Error);
             }
         }

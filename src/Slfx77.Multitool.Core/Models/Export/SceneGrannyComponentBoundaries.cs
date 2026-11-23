@@ -2,7 +2,10 @@
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Classifies source-time intervals whose finite-Float32 endpoint preservation needs a separate time-domain certificate.</summary>
+/// <summary>
+///     Classifies source-time intervals whose finite-Float32 endpoint preservation needs a separate time-domain
+///     certificate.
+/// </summary>
 public static class SceneGrannyComponentBoundaries
 {
     /// <summary>Measures genuine repeated-knot jumps and uncertified quadratic chord interiors in lowered source time.</summary>
@@ -31,27 +34,50 @@ public static class SceneGrannyComponentBoundaries
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(times);
-        if (times.Count == 0 || interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline) ||
-            segmentInterpolations is { } policies && policies.Count != times.Count - 1)
-            throw new ArgumentException("A lowered Granny timeline requires keys and matching standard segment policies.", nameof(times));
+        if (times.Count == 0 ||
+            interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear
+                or SceneInterpolation.CubicSpline) ||
+            (segmentInterpolations is { } policies && policies.Count != times.Count - 1))
+        {
+            throw new ArgumentException(
+                "A lowered Granny timeline requires keys and matching standard segment policies.", nameof(times));
+        }
+
         if (times.Count > SceneGrannyComponentConversion.MaximumKeys)
+        {
             throw new NotSupportedException("Granny boundary analysis exceeds the component lowerer's key budget.");
+        }
+
         var result = 0d;
         for (var index = 0; index < times.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!float.IsFinite(times[index]) || index > 0 && times[index] <= times[index - 1])
-                throw new ArgumentException("Lowered Granny times must be finite and strictly increasing.", nameof(times));
-            if (index == 0) continue;
+            if (!float.IsFinite(times[index]) || (index > 0 && times[index] <= times[index - 1]))
+            {
+                throw new ArgumentException("Lowered Granny times must be finite and strictly increasing.",
+                    nameof(times));
+            }
+
+            if (index == 0)
+            {
+                continue;
+            }
+
             var policy = segmentInterpolations?[index - 1] ?? interpolation;
             if (policy is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline))
-                throw new ArgumentException("A lowered Granny interval requires a standard interpolation policy.", nameof(segmentInterpolations));
+            {
+                throw new ArgumentException("A lowered Granny interval requires a standard interpolation policy.",
+                    nameof(segmentInterpolations));
+            }
 #pragma warning disable S1244 // Exact Float32 adjacency is the domain boundary; an epsilon could include representable interior times.
             if (policy == SceneInterpolation.Linear && MathF.BitIncrement(times[index - 1]).Equals(times[index]) &&
                 (source.Degree == 2 || SourceJumpsAt(source, times[index])))
+            {
                 result = Math.Max(result, Math.BitIncrement((double)times[index] - times[index - 1]));
+            }
 #pragma warning restore S1244
         }
+
         return result;
     }
 
@@ -69,19 +95,35 @@ public static class SceneGrannyComponentBoundaries
     /// </remarks>
     private static bool SourceJumpsAt(SceneGrannyCurve source, float boundary)
     {
-        if (source.Degree == 0) return false;
+        if (source.Degree == 0)
+        {
+            return false;
+        }
+
         var first = KnotBoundary(source.Times, boundary, false);
         var end = KnotBoundary(source.Times, boundary, true);
-        if (end - first < 2) return false;
+        if (end - first < 2)
+        {
+            return false;
+        }
+
         var destination = end - source.Degree - (end == source.ControlPointCount ? 1 : 0);
-        if (destination <= first) return false;
+        if (destination <= first)
+        {
+            return false;
+        }
+
         for (var component = 0; component < source.ComponentCount; component++)
         {
 #pragma warning disable S1244 // Exact authored component equality, including equal signed zeros, determines whether a mathematical jump exists.
             if (!source.ControlPoints[first * source.ComponentCount + component].Equals(
-                    source.ControlPoints[destination * source.ComponentCount + component])) return true;
+                    source.ControlPoints[destination * source.ComponentCount + component]))
+            {
+                return true;
+            }
 #pragma warning restore S1244
         }
+
         return false;
     }
 
@@ -97,9 +139,16 @@ public static class SceneGrannyComponentBoundaries
         while (first < end)
         {
             var middle = first + (end - first) / 2;
-            if (afterEquals ? times[middle] <= value : times[middle] < value) first = middle + 1;
-            else end = middle;
+            if (afterEquals ? times[middle] <= value : times[middle] < value)
+            {
+                first = middle + 1;
+            }
+            else
+            {
+                end = middle;
+            }
         }
+
         return first;
     }
 }

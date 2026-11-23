@@ -19,40 +19,64 @@ internal static class GlbVertexAttributeReader
     {
         context.Check();
         if (!primitive.TryGetProperty("extras", out var extras) || extras.ValueKind != JsonValueKind.Object)
+        {
             return [];
+        }
+
         var declared = false;
         var memberIndex = 0;
         foreach (var member in extras.EnumerateObject())
         {
             context.Check(memberIndex++);
             if (member.NameEquals(SceneGltfVertexAttributes.MetadataKey) ||
-                member.NameEquals("glTFExtras") && member.Value.ValueKind == JsonValueKind.Object &&
-                member.Value.TryGetProperty(SceneGltfVertexAttributes.MetadataKey, out _))
+                (member.NameEquals("glTFExtras") && member.Value.ValueKind == JsonValueKind.Object &&
+                 member.Value.TryGetProperty(SceneGltfVertexAttributes.MetadataKey, out _)))
+            {
                 declared = true;
+            }
         }
-        if (!declared) return [];
+
+        if (!declared)
+        {
+            return [];
+        }
 
         // The initial JSON allowance covers GetRawText's temporary string. This charge covers the additional
         // descriptor strings and both possible direct/wrapped parses before the common parser allocates them.
         context.Budget.Add(checked(8L * extras.GetRawText().Length + 512L));
-        if (!SceneGltfVertexAttributes.TryGetMetadata(extras, out var metadata, context.CancellationToken)) return [];
+        if (!SceneGltfVertexAttributes.TryGetMetadata(extras, out var metadata, context.CancellationToken))
+        {
+            return [];
+        }
+
         if (metadata.ValueKind == JsonValueKind.Object && metadata.TryGetProperty("attributes", out var items) &&
             items.ValueKind == JsonValueKind.Array)
         {
             if (items.GetArrayLength() > context.Limits.MaximumCollectionCount)
+            {
                 throw new InvalidDataException("Typed vertex attributes exceed the collection limit.");
+            }
+
             context.Budget.Add(checked(items.GetArrayLength() * 512L));
         }
+
         return SceneGltfVertexAttributes.ReadMetadata(metadata, context.CancellationToken);
     }
 
     /// <summary>Tests exact generated attribute identity without admitting arbitrary custom semantics.</summary>
-    /// <param name="descriptors">Already validated declarations.</param><param name="attribute">The actual glTF attribute key.</param>
+    /// <param name="descriptors">Already validated declarations.</param>
+    /// <param name="attribute">The actual glTF attribute key.</param>
     /// <returns>Whether that exact key has a descriptor.</returns>
     internal static bool IsDeclared(IReadOnlyList<SceneGltfVertexAttributeDescriptor> descriptors, string attribute)
     {
         foreach (var descriptor in descriptors)
-            if (descriptor.Attribute == attribute) return true;
+        {
+            if (descriptor.Attribute == attribute)
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -68,7 +92,11 @@ internal static class GlbVertexAttributeReader
         IReadOnlyList<SceneGltfVertexAttributeDescriptor> descriptors, int vertexCount, GlbImportContext context)
     {
         context.Check();
-        if (descriptors.Count == 0) return [];
+        if (descriptors.Count == 0)
+        {
+            return [];
+        }
+
         context.Budget.Add(checked(descriptors.Count * 128L));
         foreach (var descriptor in descriptors)
         {
@@ -77,7 +105,10 @@ internal static class GlbVertexAttributeReader
             var length = checked((long)descriptor.Count * descriptor.SourceByteStride);
             if (descriptor.Count > SceneAttributeStream.DefaultMaximumCount ||
                 length > SceneAttributeStream.DefaultMaximumBytes)
+            {
                 throw new InvalidDataException("Typed vertex attribute storage exceeds its retained-stream limit.");
+            }
+
             context.Budget.Add(checked(length * 2L));
         }
 
@@ -95,6 +126,7 @@ internal static class GlbVertexAttributeReader
                 source.Slice(checked(accessor.ByteOffset + vertex * descriptor.ByteStride), descriptor.SourceByteStride)
                     .CopyTo(bytes.AsSpan(vertex * descriptor.SourceByteStride, descriptor.SourceByteStride));
             }
+
             context.Check();
             var stream = new SceneAttributeStream(descriptor.Name, descriptor.Semantic, SceneAttributeDomain.Vertex,
                 descriptor.ComponentType, descriptor.Components, descriptor.Count, bytes, descriptor.Normalized,
@@ -103,12 +135,14 @@ internal static class GlbVertexAttributeReader
             SceneGltfVertexAttributes.ValidateDescriptor(descriptor, stream, vertexCount, context.CancellationToken);
             result[index] = stream;
         }
+
         context.Check();
         return result;
     }
 
     /// <summary>Checks an accessor's actual format and complete last-tuple prefix without allocating or decoding samples.</summary>
-    /// <param name="primitive">The actual primitive binding.</param><param name="descriptor">The validated version-one declaration.</param>
+    /// <param name="primitive">The actual primitive binding.</param>
+    /// <param name="descriptor">The validated version-one declaration.</param>
     /// <param name="vertexCount">The POSITION count every restored stream must match.</param>
     /// <exception cref="InvalidDataException">The binding, shape, normalization, stride, sparse state or extent disagrees.</exception>
     private static void ValidateAccessor(MeshPrimitive primitive, SceneGltfVertexAttributeDescriptor descriptor,
@@ -132,10 +166,16 @@ internal static class GlbVertexAttributeReader
         };
         if (descriptor.Count != vertexCount || accessor.Count != vertexCount || accessor.Dimensions != dimensions ||
             accessor.Encoding != encoding || accessor.Normalized != descriptor.Normalized || accessor.IsSparse)
+        {
             throw new InvalidDataException("A typed vertex attribute descriptor disagrees with its dense accessor.");
+        }
+
         var view = accessor.SourceBufferView;
         if (view is null || view.IsIndexBuffer)
+        {
             throw new InvalidDataException("A typed vertex attribute requires a dense non-index buffer view.");
+        }
+
         var componentBytes = descriptor.ComponentType switch
         {
             SceneAttributeComponentType.Int8 or SceneAttributeComponentType.UInt8 => 1,
@@ -144,9 +184,12 @@ internal static class GlbVertexAttributeReader
         };
         var stride = view.ByteStride == 0 ? descriptor.Components * componentBytes : view.ByteStride;
         var content = view.Content;
-        var end = checked((long)accessor.ByteOffset + (vertexCount - 1L) * stride + descriptor.SourceByteStride);
+        var end = checked(accessor.ByteOffset + (vertexCount - 1L) * stride + descriptor.SourceByteStride);
         if (stride != descriptor.ByteStride || accessor.ByteOffset < 0 || (accessor.ByteOffset & 3) != 0 ||
             (content.Offset & 3) != 0 || end > content.Count)
-            throw new InvalidDataException("A typed vertex attribute view omits declared stride or tuple-padding bytes.");
+        {
+            throw new InvalidDataException(
+                "A typed vertex attribute view omits declared stride or tuple-padding bytes.");
+        }
     }
 }

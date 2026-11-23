@@ -100,7 +100,8 @@ public sealed class SceneLinearRestFidelityTests
                 new SceneTransformTrack(3, SceneTransformProperty.Rotation, [], [],
                     state: SceneAnimationChannelState.NotDriven)
             ]),
-            new("euler", [], transformTracks: [new SceneTransformTrack(2, SceneTransformProperty.Translation, [0], [0, 0, 0])],
+            new("euler", [],
+                transformTracks: [new SceneTransformTrack(2, SceneTransformProperty.Translation, [0], [0, 0, 0])],
                 eulerRotationTracks: [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, zero, zero, zero)]),
             new("matrix and basis", [], matrixTracks:
                 [
@@ -137,7 +138,10 @@ public sealed class SceneLinearRestFidelityTests
         var clip = channel switch
         {
             "transform" => new SceneAnimation("outside", [], transformTracks:
-                [new SceneTransformTrack(2, SceneTransformProperty.Rotation, [], [], state: SceneAnimationChannelState.NotDriven)]),
+            [
+                new SceneTransformTrack(2, SceneTransformProperty.Rotation, [], [],
+                    state: SceneAnimationChannelState.NotDriven)
+            ]),
             "euler" => new SceneAnimation("outside", [], eulerRotationTracks:
                 [new SceneEulerRotationTrack(2, SceneEulerOrder.Xyz, zero, zero, zero)]),
             _ => new SceneAnimation("outside", [], transformBases: [new SceneTransformBasis(-1, Matrix4x4.Identity)])
@@ -235,16 +239,29 @@ public sealed class SceneLinearRestFidelityTests
             "reflected" => new Quaternion(1, 0, 0, 0),
             _ => null
         };
-        if (expected is { } rotation) AssertValue(rotation, written.Rotation);
+        if (expected is { } rotation)
+        {
+            AssertValue(rotation, written.Rotation);
+        }
+
         var stored = Upper(slot);
         if (reflected)
+        {
             for (var index = 0; index < 9; index++)
+            {
                 stored[index] = -stored[index];
+            }
+        }
+
         var rotationMatrix = RotationMatrix(written.Rotation);
         var product = Multiply(stored, Transpose(rotationMatrix));
         Assert.InRange(Asymmetry(product), 0, 1e-6);
         Assert.True(IsPositiveSemidefinite(product));
-        if (kind != "singular") Assert.True(IsPositiveDefinite(product));
+        if (kind != "singular")
+        {
+            Assert.True(IsPositiveDefinite(product));
+        }
+
         Assert.InRange(Determinant(rotationMatrix), 1 - 1e-6, 1 + 1e-6);
     }
 
@@ -341,7 +358,10 @@ public sealed class SceneLinearRestFidelityTests
             {
                 var value = 0d;
                 for (var rank = 0; rank < 3; rank++)
+                {
                     value += u[3 * row + rank] * singularValues[rank] * v[3 * column + rank];
+                }
+
                 Assert.InRange(Math.Abs(value - sheared[3 * row + column]), 0, 1e-14);
             }
         }
@@ -474,7 +494,8 @@ public sealed class SceneLinearRestFidelityTests
             _ => "normalized-weights"
         };
         var control = Positions(document, WrittenPolar, variation);
-        Assert.True(Math.Abs(control.Maximum - measurement.MaximumDisplacement) > 1e-3 * measurement.MaximumDisplacement);
+        Assert.True(
+            Math.Abs(control.Maximum - measurement.MaximumDisplacement) > 1e-3 * measurement.MaximumDisplacement);
     }
 
     /// <summary>
@@ -553,12 +574,29 @@ public sealed class SceneLinearRestFidelityTests
         var linear = Linear(Diagonal(1.001f, 1, 0.999f));
         SceneNode[] nodes = defect switch
         {
-            "child" => [new("linear", linear, [3]), new("a", Identity()), new("b", Identity())],
-            "repeated" => [new("linear", linear, [1, 1]), new("a", Identity()), new("b", Identity())],
-            "parents" => [new("linear", linear, [2]), new("a", Identity(), [2]), new("b", Identity())],
-            "cycle" => [new("linear", linear), new("a", Identity(), [2]), new("b", Identity(), [1])],
-            "self" => [new("linear", linear), new("a", Identity(), [1]), new("b", Identity())],
-            _ => [new("linear", linear), new("a", Identity()), new("b", Identity())]
+            "child" =>
+            [
+                new SceneNode("linear", linear, [3]), new SceneNode("a", Identity()), new SceneNode("b", Identity())
+            ],
+            "repeated" =>
+            [
+                new SceneNode("linear", linear, [1, 1]), new SceneNode("a", Identity()), new SceneNode("b", Identity())
+            ],
+            "parents" =>
+            [
+                new SceneNode("linear", linear, [2]), new SceneNode("a", Identity(), [2]),
+                new SceneNode("b", Identity())
+            ],
+            "cycle" =>
+            [
+                new SceneNode("linear", linear), new SceneNode("a", Identity(), [2]),
+                new SceneNode("b", Identity(), [1])
+            ],
+            "self" =>
+            [
+                new SceneNode("linear", linear), new SceneNode("a", Identity(), [1]), new SceneNode("b", Identity())
+            ],
+            _ => [new SceneNode("linear", linear), new SceneNode("a", Identity()), new SceneNode("b", Identity())]
         };
         int[] roots = defect == "root" ? [0, 3] : [0];
         var document = new ModelDocument("fixture", "forest", [new SceneDefinition("scene", roots)], nodes, [],
@@ -784,7 +822,11 @@ public sealed class SceneLinearRestFidelityTests
         var measurement = new SceneLinearRestMeasurement([NodeEntry(5, 0.05), NodeEntry(2, 0.05)], 0.25, 5, 1000, null);
 
         foreach (var factor in new[] { 0d, -1d, double.NaN, double.PositiveInfinity })
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneLinearRestFidelity.CreateRows(measurement, factor, token));
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneLinearRestFidelity.CreateRows(measurement, factor, token));
+        }
+
         Assert.Throws<ArgumentException>(() => SceneLinearRestFidelity.CreateRows(
             new SceneLinearRestMeasurement([null!], 0, null, 0, null), null, token));
         Assert.Empty(SceneLinearRestFidelity.CreateRows(
@@ -871,7 +913,7 @@ public sealed class SceneLinearRestFidelityTests
             new("root", Identity(), [1, 4, 5]),
             new("slot", new SceneLinearTrs(SlotTranslation, SyntheticSlot(), Vector3.One), [2, 3]),
             new("tail", At(0, 0, -14.7f)),
-            new("thigh", At(0, 52, 0), meshIndex: mesh == "rigid" ? 0 : (int?)null),
+            new("thigh", At(0, 52, 0), meshIndex: mesh == "rigid" ? 0 : null),
             new("far", At(0, 0, 48.5f)),
             skinned
         ];
@@ -880,7 +922,8 @@ public sealed class SceneLinearRestFidelityTests
             RotationClip(1),
             new("translation", [], transformTracks:
                 [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0], [0, 1, 2])]),
-            new("euler", [], eulerRotationTracks: [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, zero, zero, zero)]),
+            new("euler", [],
+                eulerRotationTracks: [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, zero, zero, zero)]),
             new("undriven", [], transformTracks:
             [
                 new SceneTransformTrack(1, SceneTransformProperty.Rotation, [], [],
@@ -946,7 +989,8 @@ public sealed class SceneLinearRestFidelityTests
         SceneMesh[] meshes =
         [
             ScenePoseTestScenes.Triangle(),
-            new("absolute", [new ScenePrimitive("absolute", ScenePoseTestScenes.Vertices(), [0, 1, 2], morphTargets: [absolute])])
+            new("absolute",
+                [new ScenePrimitive("absolute", ScenePoseTestScenes.Vertices(), [0, 1, 2], morphTargets: [absolute])])
         ];
         return new ModelDocument("fixture", "limitations", [new SceneDefinition("scene", [0])], nodes, meshes,
             animations: [RotationClip(1)]);
@@ -970,7 +1014,11 @@ public sealed class SceneLinearRestFidelityTests
     {
         var nodes = new SceneNode[count];
         nodes[0] = new SceneNode("linear", Linear(Diagonal(1.001f, 1, 0.999f)));
-        for (var index = 1; index < count; index++) nodes[index] = new SceneNode("node", Matrix4x4.Identity);
+        for (var index = 1; index < count; index++)
+        {
+            nodes[index] = new SceneNode("node", Matrix4x4.Identity);
+        }
+
         return new ModelDocument("fixture", "many nodes", [new SceneDefinition("scene", Enumerable.Range(0, count))],
             nodes, [], animations: [RotationClip(0)]);
     }
@@ -985,7 +1033,10 @@ public sealed class SceneLinearRestFidelityTests
         var nodes = new SceneNode[instances + 1];
         nodes[0] = new SceneNode("linear", Linear(Diagonal(1.001f, 1, 0.999f)));
         for (var index = 1; index <= instances; index++)
+        {
             nodes[index] = new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0);
+        }
+
         return new ModelDocument("fixture", "many vertices",
             [new SceneDefinition("scene", Enumerable.Range(0, instances + 1))], nodes, [mesh],
             animations: [RotationClip(0)]);
@@ -1031,15 +1082,27 @@ public sealed class SceneLinearRestFidelityTests
         var parents = new int[count];
         Array.Fill(parents, -1);
         for (var index = 0; index < count; index++)
+        {
             foreach (var child in document.Nodes[index].Children)
+            {
                 parents[child] = index;
+            }
+        }
+
         var reachable = new bool[count];
         var pending = new Stack<int>(document.Scenes.SelectMany(static scene => scene.RootNodeIndices));
         while (pending.TryPop(out var next))
         {
-            if (reachable[next]) continue;
+            if (reachable[next])
+            {
+                continue;
+            }
+
             reachable[next] = true;
-            foreach (var child in document.Nodes[next].Children) pending.Push(child);
+            foreach (var child in document.Nodes[next].Children)
+            {
+                pending.Push(child);
+            }
         }
 
         var exactWorlds = new double[count][,];
@@ -1057,10 +1120,18 @@ public sealed class SceneLinearRestFidelityTests
         ];
         for (var index = 0; index < count; index++)
         {
-            if (!reachable[index]) continue;
+            if (!reachable[index])
+            {
+                continue;
+            }
+
             Record(state, index, Apply([0, 0, 0], exactWorlds[index]), Apply([0, 0, 0], writtenWorlds[index]));
             var node = document.Nodes[index];
-            if (node.MeshIndex is not { } meshIndex) continue;
+            if (node.MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             var mesh = document.Meshes[meshIndex];
             var primitive = mesh.Primitives[0];
             var weights = variation == "no-morph" ? null : node.MorphWeights ?? mesh.MorphWeights;
@@ -1126,14 +1197,22 @@ public sealed class SceneLinearRestFidelityTests
         var written = new double[3];
         var stride = influences.InfluencesPerVertex;
         var total = 0d;
-        for (var lane = 0; lane < stride; lane++) total += influences.Weights[vertex * stride + lane];
+        for (var lane = 0; lane < stride; lane++)
+        {
+            total += influences.Weights[vertex * stride + lane];
+        }
+
         for (var lane = 0; lane < stride; lane++)
         {
             var offset = vertex * stride + lane;
             var palette = influences.JointIndices[offset];
             var joint = skin.JointNodeIndices[palette];
             double weight = influences.Weights[offset];
-            if (variation == "normalized-weights") weight /= total;
+            if (variation == "normalized-weights")
+            {
+                weight /= total;
+            }
+
             var bound = skin.BindMode == SceneSkinBindMode.InverseBind && variation != "no-inverse-bind"
                 ? Apply(position, Matrix(skin.InverseBindMatrices[palette]))
                 : position;
@@ -1158,7 +1237,11 @@ public sealed class SceneLinearRestFidelityTests
     {
         var position = primitive.Vertices[vertex].Position;
         double[] result = [position.X, position.Y, position.Z];
-        if (weights is null) return result;
+        if (weights is null)
+        {
+            return result;
+        }
+
         for (var target = 0; target < weights.Count; target++)
         {
             var delta = primitive.MorphTargets[target].PositionDeltas[vertex];
@@ -1212,7 +1295,9 @@ public sealed class SceneLinearRestFidelityTests
             for (var column = 0; column < 4; column++)
             {
                 for (var inner = 0; inner < 4; inner++)
+                {
                     result[row, column] += left[row, inner] * right[inner, column];
+                }
             }
         }
 
@@ -1231,7 +1316,9 @@ public sealed class SceneLinearRestFidelityTests
             for (var column = 0; column < 3; column++)
             {
                 for (var inner = 0; inner < 3; inner++)
+                {
                     result[3 * row + column] += left[3 * row + inner] * right[3 * inner + column];
+                }
             }
         }
 
@@ -1246,8 +1333,11 @@ public sealed class SceneLinearRestFidelityTests
     {
         var result = new double[3];
         for (var column = 0; column < 3; column++)
+        {
             result[column] = point[0] * matrix[0, column] + point[1] * matrix[1, column] +
                              point[2] * matrix[2, column] + matrix[3, column];
+        }
+
         return result;
     }
 
@@ -1256,7 +1346,10 @@ public sealed class SceneLinearRestFidelityTests
     /// <returns>Nine entries.</returns>
     private static double[] Upper(Matrix4x4 matrix)
     {
-        return [matrix.M11, matrix.M12, matrix.M13, matrix.M21, matrix.M22, matrix.M23, matrix.M31, matrix.M32, matrix.M33];
+        return
+        [
+            matrix.M11, matrix.M12, matrix.M13, matrix.M21, matrix.M22, matrix.M23, matrix.M31, matrix.M32, matrix.M33
+        ];
     }
 
     /// <summary>Returns the IEEE single bits of the upper 3x3 of a matrix, row-major.</summary>
@@ -1330,7 +1423,9 @@ public sealed class SceneLinearRestFidelityTests
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
+            {
                 result[3 * row + column] = (matrix[3 * row + column] + matrix[3 * column + row]) / 2;
+            }
         }
 
         return result;

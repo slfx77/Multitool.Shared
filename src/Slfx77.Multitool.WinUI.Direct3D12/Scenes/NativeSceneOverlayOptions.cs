@@ -66,10 +66,12 @@ internal sealed class NativeSceneOverlayOptions
     internal void Localize(LocalizationController? localization)
     {
         NativeSceneOverlayStage.Display(localization, Button, ContentControl.ContentProperty, "SceneOverlay.Options");
-        NativeSceneOverlayStage.Display(localization, Button, AutomationProperties.NameProperty, "SceneOverlay.Options");
+        NativeSceneOverlayStage.Display(localization, Button, AutomationProperties.NameProperty,
+            "SceneOverlay.Options");
         NativeSceneOverlayStage.Display(localization, Button, AutomationProperties.HelpTextProperty,
             "SceneOverlay.OptionsHelp");
-        NativeSceneOverlayStage.Display(localization, Button, ToolTipService.ToolTipProperty, "SceneOverlay.OptionsHelp");
+        NativeSceneOverlayStage.Display(localization, Button, ToolTipService.ToolTipProperty,
+            "SceneOverlay.OptionsHelp");
         NativeSceneOverlayStage.Display(localization, StatisticsItem, MenuFlyoutItem.TextProperty,
             "SceneOverlay.ShowStatistics");
         NativeSceneOverlayStage.Display(localization, ControlsHelpItem, MenuFlyoutItem.TextProperty,
@@ -98,7 +100,11 @@ internal sealed class NativeSceneOverlayOptions
     /// <param name="property">The checked-state property.</param>
     private void OnItemChecked(DependencyObject sender, DependencyProperty property)
     {
-        if (_syncing) return;
+        if (_syncing)
+        {
+            return;
+        }
+
         _requested(new SceneOverlayVisibility(StatisticsItem.IsChecked, ControlsHelpItem.IsChecked));
     }
 }

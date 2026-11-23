@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -8,8 +9,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Retains bounded ordinary channel groups and their actual written keys for one hierarchy proof phase.</summary>
 internal sealed class ModelGltfHierarchyTrsClip
 {
-    private readonly ModelDocument _source;
     private readonly SceneOrdinaryTrsSourceBounds _ordinary;
+    private readonly ModelDocument _source;
     private readonly Dictionary<int, SceneTransformTrack[]> _tracks;
     private readonly Dictionary<int, SceneTransformTrack[]> _written;
 
@@ -42,40 +43,59 @@ internal sealed class ModelGltfHierarchyTrsClip
     }
 
     /// <summary>Admits only source policies whose complete local runtime is certified by this component.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    [SuppressMessage("Sonar", "S1244", Justification =
         "The playback extent must be exactly representable as Float32; an epsilon would admit an uncovered time interval.")]
     internal static ModelGltfHierarchyTrsClip Prepare(ModelDocument source, SceneAnimation clip,
         HashSet<int> selected, ModelGltfGrannySrtPlan granny, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var ordinary = clip.TransformTracks.Where(track => selected.Contains(track.NodeIndex) &&
-            track.State != SceneAnimationChannelState.NotDriven).ToArray();
+                                                           track.State != SceneAnimationChannelState.NotDriven)
+            .ToArray();
         var groups = new Dictionary<int, SceneTransformTrack[]>();
         var written = new Dictionary<int, SceneTransformTrack[]>();
         if (ordinary.Length == 0)
+        {
             return new ModelGltfHierarchyTrsClip(source, groups, written,
                 SceneOrdinaryTrsSourceBounds.Prepare(source, clip, selected, 0, token));
+        }
+
         var extent = ModelGltfGrannySrtInput.Window(clip, token).Seconds;
-        if (!double.IsFinite(extent) || extent < 0 || extent > float.MaxValue || !((double)(float)extent).Equals(extent))
+        if (!double.IsFinite(extent) || extent < 0 || extent > float.MaxValue ||
+            !((double)(float)extent).Equals(extent))
+        {
             throw new NotSupportedException("Ordinary hierarchy requires a finite exact Float32 output extent.");
+        }
+
         var sourceBounds = SceneOrdinaryTrsSourceBounds.Prepare(source, clip, selected, (float)extent, token);
         foreach (var track in ordinary)
         {
             token.ThrowIfCancellationRequested();
             if (granny.Recipes.ContainsKey(track.NodeIndex))
-                throw new NotSupportedException("A component animation on a factored matrix target needs its separate reset/topology certificate.");
+            {
+                throw new NotSupportedException(
+                    "A component animation on a factored matrix target needs its separate reset/topology certificate.");
+            }
         }
+
         if (ordinary.Length != 0)
         {
-            foreach (var group in ordinary.GroupBy(static track => track.NodeIndex)) groups.Add(group.Key, group.ToArray());
+            foreach (var group in ordinary.GroupBy(static track => track.NodeIndex))
+            {
+                groups.Add(group.Key, group.ToArray());
+            }
+
             // This is the same executable lowering used by the writer. Ordinary keyed payloads are unchanged;
             // constants retain its actual derived normalized quaternion keys rather than assuming raw equality.
             var selectedClip = new SceneAnimation(clip.Name, [], transformTracks: ordinary,
                 durationSeconds: clip.DurationSeconds);
             foreach (var group in ModelGltfTransformChannels.Lower(selectedClip, token)
                          .GroupBy(static track => track.NodeIndex))
+            {
                 written.Add(group.Key, group.ToArray());
+            }
         }
+
         return new ModelGltfHierarchyTrsClip(source, groups, written, sourceBounds);
     }
 

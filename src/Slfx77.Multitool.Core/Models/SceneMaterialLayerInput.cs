@@ -24,7 +24,11 @@ public sealed record SceneMaterialLayerInput
     /// <exception cref="ArgumentOutOfRangeException">The role is undefined.</exception>
     public SceneMaterialLayerInput(SceneMaterialLayerInputRole role, SceneMaterialLayerSample sample)
     {
-        if (!Enum.IsDefined(role)) throw new ArgumentOutOfRangeException(nameof(role));
+        if (!Enum.IsDefined(role))
+        {
+            throw new ArgumentOutOfRangeException(nameof(role));
+        }
+
         ArgumentNullException.ThrowIfNull(sample);
         Role = role;
         Sample = sample;
@@ -44,9 +48,16 @@ public sealed record SceneMaterialLayerInput
         get => _normalEncoding;
         init
         {
-            if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             if (value != SceneNormalEncoding.UnsignedXyz && Role != SceneMaterialLayerInputRole.Normal)
+            {
                 throw new ArgumentException("Only a Normal input declares a normal encoding.", nameof(value));
+            }
+
             _normalEncoding = value;
         }
     }
@@ -58,7 +69,11 @@ public sealed record SceneMaterialLayerInput
         get => _sourceSlot;
         init
         {
-            if (value < 0) throw new ArgumentOutOfRangeException(nameof(value), "Source slots are nonnegative.");
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), "Source slots are nonnegative.");
+            }
+
             _sourceSlot = value;
         }
     }
@@ -71,7 +86,10 @@ public sealed record SceneMaterialLayerInput
         init
         {
             if (value is not null && Role == SceneMaterialLayerInputRole.Normal)
+            {
                 throw new ArgumentException("A Normal input cannot be masked.", nameof(value));
+            }
+
             _mask = value;
         }
     }

@@ -29,14 +29,27 @@ public sealed class ModelScenePlacement
         ArgumentException.ThrowIfNullOrWhiteSpace(identity);
         ArgumentNullException.ThrowIfNull(model);
         if (identity.Length > 4096)
+        {
             throw new ArgumentException("Placement identity exceeds 4,096 characters.", nameof(identity));
+        }
+
         if (!SceneAffineTransform.IsFiniteAffine(transform))
+        {
             throw new ArgumentException("Placement requires a finite affine transform.", nameof(transform));
+        }
+
         if (presentation?.Flipbook is not null)
+        {
             throw new ArgumentException("Placement flipbooks must be declared on original source nodes.",
                 nameof(presentation));
+        }
+
         var selected = sceneIndex ?? model.DefaultSceneIndex;
-        if ((uint)selected >= (uint)model.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        if ((uint)selected >= (uint)model.Scenes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sceneIndex));
+        }
+
         Identity = identity;
         Model = model;
         Transform = transform;

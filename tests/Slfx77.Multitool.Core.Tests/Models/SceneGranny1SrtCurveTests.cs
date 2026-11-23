@@ -92,7 +92,8 @@ public sealed class SceneGranny1SrtCurveTests
         var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity, position, null,
             cancellationToken: TestContext.Current.CancellationToken);
         Assert.Throws<OperationCanceledException>(() => source.Sample(0, new CancellationToken(true)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => source.Sample(double.NaN, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            source.Sample(double.NaN, TestContext.Current.CancellationToken));
         Assert.Throws<ArithmeticException>(() => source.Sample(double.MaxValue, TestContext.Current.CancellationToken));
         Assert.Throws<ArithmeticException>(() => source.Sample(2, TestContext.Current.CancellationToken));
         Assert.Equal(new Vector3(1, 2, 3), source.Sample(1, TestContext.Current.CancellationToken).Translation);

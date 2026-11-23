@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using A = Slfx77.Multitool.Core.Models.Export.SceneTrsBoundArithmetic;
 
@@ -9,23 +10,30 @@ namespace Slfx77.Multitool.Core.Models.Export;
 public static class SceneTrsVectorBounds
 {
     /// <summary>Bounds both qualified Float32 Lerp schedules around the same exact-time affine reference.</summary>
-    /// <param name="first">Finite original first stored component.</param><param name="last">Finite final stored component.</param>
+    /// <param name="first">Finite original first stored component.</param>
+    /// <param name="last">Finite final stored component.</param>
     /// <param name="fractionError">The previously admitted nonnegative stored-time fraction error.</param>
     /// <returns>Complete absolute deviation for weighted, difference-form and fused interpolation.</returns>
     /// <exception cref="NotSupportedException">A required operation may leave the finite Float32 profile.</exception>
-    /// <remarks>The rounded fraction remains in zero through one. The same fraction occurs in both weighted
-    /// terms; only the complement and executed arithmetic receive independent rounding allowances.
-    /// Equal signed-unit controls retain their exact stored result after the original finite checks:
-    /// difference-form interpolation has zero delta; weighted interpolation has exact unit products.
-    /// For a stored fraction at least one half the complement is exact by Sterbenz's lemma. Below
-    /// one half its rounding deviation is at most 2^-25, inside the unit's nearest-even rounding
-    /// cell, including the lower midpoint which rounds to the even unit. Fused evaluation removes
-    /// intermediate rounding without changing that result. Arbitrary equal controls are not exact.</remarks>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    /// <remarks>
+    ///     The rounded fraction remains in zero through one. The same fraction occurs in both weighted
+    ///     terms; only the complement and executed arithmetic receive independent rounding allowances.
+    ///     Equal signed-unit controls retain their exact stored result after the original finite checks:
+    ///     difference-form interpolation has zero delta; weighted interpolation has exact unit products.
+    ///     For a stored fraction at least one half the complement is exact by Sterbenz's lemma. Below
+    ///     one half its rounding deviation is at most 2^-25, inside the unit's nearest-even rounding
+    ///     cell, including the lower midpoint which rounds to the even unit. Fused evaluation removes
+    ///     intermediate rounding without changing that result. Arbitrary equal controls are not exact.
+    /// </remarks>
+    [SuppressMessage("Sonar", "S1244", Justification =
         "Only exactly equal signed-unit controls prove zero interpolation error; a tolerance would erase real motion or rounding.")]
     public static double DestinationError(float first, float last, double fractionError)
     {
-        if (first.Equals(0f) && last.Equals(0f)) return 0;
+        if (first.Equals(0f) && last.Equals(0f))
+        {
+            return 0;
+        }
+
         var a = Math.Abs((double)first);
         var b = Math.Abs((double)last);
         var magnitude = Math.Max(a, b);
@@ -71,7 +79,11 @@ public static class SceneTrsVectorBounds
         if (!float.IsFinite(keys.First) || !float.IsFinite(keys.Last) || keys.First >= keys.Last ||
             !float.IsFinite(window.First) || !float.IsFinite(window.Last) || window.First > window.Last ||
             window.First < keys.First || window.Last > keys.Last ||
-            !float.IsFinite(values.First) || !float.IsFinite(values.Last)) return false;
+            !float.IsFinite(values.First) || !float.IsFinite(values.Last))
+        {
+            return false;
+        }
+
         try
         {
             var numerator = B.FromBounds(window.First, window.Last) - B.Exact(keys.First);
@@ -89,9 +101,11 @@ public static class SceneTrsVectorBounds
                 var amount = UnitDomain(Store(Store(numerator) / Store(denominator)));
                 var weighted = Store(Optional(Optional(B.Exact(1) - amount) * first) + Optional(amount * last));
                 var difference = Store(first + Optional(Optional(last - first) * amount));
-                weighted = SceneTrsWeightedInterpolationImages.Refine(weighted, amount, values.First, values.Last, false);
+                weighted = SceneTrsWeightedInterpolationImages.Refine(weighted, amount, values.First, values.Last,
+                    false);
                 image = Hull(weighted, difference);
             }
+
             return true;
         }
         catch (NotSupportedException)
@@ -103,21 +117,34 @@ public static class SceneTrsVectorBounds
     /// <summary>Intersects a rounded fraction with its independently known bracketed-time domain.</summary>
     /// <param name="amount">An enclosure of the rounded quotient of monotone nonnegative time differences.</param>
     /// <returns>The same actual fraction enclosed within zero and one, including both endpoints.</returns>
-    private static B UnitDomain(B amount) => B.FromBounds(Math.Max(0, amount.Low), Math.Min(1, amount.High));
+    private static B UnitDomain(B amount)
+    {
+        return B.FromBounds(Math.Max(0, amount.Low), Math.Min(1, amount.High));
+    }
 
     /// <summary>Retains a rounded intermediate and the unrounded value permitted by fused evaluation.</summary>
     /// <param name="value">The complete pre-store interval.</param>
     /// <returns>Both legal execution images.</returns>
-    private static B Optional(B value) => Hull(value, Store(value));
+    private static B Optional(B value)
+    {
+        return Hull(value, Store(value));
+    }
 
     /// <summary>Reuses the finite, gradual-underflow, round-to-nearest Float32 image operation.</summary>
     /// <param name="value">The complete real input to a mandatory store.</param>
     /// <returns>Monotone stored endpoints, without a symmetric rounding allowance.</returns>
     /// <exception cref="NotSupportedException">The input or stored endpoints are nonfinite.</exception>
-    private static B Store(B value) => SceneTrsQuaternionImages.Store(value);
+    private static B Store(B value)
+    {
+        return SceneTrsQuaternionImages.Store(value);
+    }
 
     /// <summary>Contains two qualified execution alternatives without widening their retained endpoints.</summary>
-    /// <param name="first">The first actual image.</param><param name="second">The alternative image.</param>
+    /// <param name="first">The first actual image.</param>
+    /// <param name="second">The alternative image.</param>
     /// <returns>The smallest closed interval containing both alternatives.</returns>
-    private static B Hull(B first, B second) => B.FromBounds(Math.Min(first.Low, second.Low), Math.Max(first.High, second.High));
+    private static B Hull(B first, B second)
+    {
+        return B.FromBounds(Math.Min(first.Low, second.Low), Math.Max(first.High, second.High));
+    }
 }

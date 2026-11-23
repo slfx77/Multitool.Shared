@@ -22,7 +22,10 @@ public sealed class ModelGltfAnimationMapTests
     private static readonly int[][] InvalidPreparedSources = [[1, 1], [2, 1], [-1], [3]];
     private static readonly int[] InvalidPointerSources = [-1, 3];
 
-    /// <summary>Duplicate names cannot conflate metadata, pointer-only, geometry-only and combined clips at either lowering stage.</summary>
+    /// <summary>
+    ///     Duplicate names cannot conflate metadata, pointer-only, geometry-only and combined clips at either lowering
+    ///     stage.
+    /// </summary>
     /// <param name="singleton">Whether the geometry-only clip uses ordinary singleton matrix factoring.</param>
     [Theory]
     [InlineData(false)]
@@ -33,7 +36,10 @@ public sealed class ModelGltfAnimationMapTests
         var componentNode = singleton ? 1 : 0;
         var geometry = singleton
             ? new SceneAnimation("same", [], matrixTracks:
-                [new SceneMatrixTrack(0, [0], [Matrix4x4.CreateTranslation(4, 0, 0)], SceneMatrixInterpolation.LinearClamped)],
+                [
+                    new SceneMatrixTrack(0, [0], [Matrix4x4.CreateTranslation(4, 0, 0)],
+                        SceneMatrixInterpolation.LinearClamped)
+                ],
                 durationSeconds: 2, events: [new SceneAnimationEvent(0, "source 3")])
             : new SceneAnimation("same", [], transformTracks: [Translation(4)],
                 events: [new SceneAnimationEvent(0, "source 3")]);
@@ -60,7 +66,8 @@ public sealed class ModelGltfAnimationMapTests
         Assert.Equal(ExpectedPreparedClips, Enumerable.Range(0, 5).Select(map.PreparedIndex));
         Assert.Equal(ExpectedOutputClips, Enumerable.Range(0, 5).Select(map.OutputIndex));
         map.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);
-        Assert.Equal(ExpectedPropertySources, prepared.PropertyChannels.Select(static channel => channel.SourceAnimation));
+        Assert.Equal(ExpectedPropertySources,
+            prepared.PropertyChannels.Select(static channel => channel.SourceAnimation));
         Assert.Equal(4, Assert.Single(prepared.VisibilityChannels).SourceAnimation);
 
         var directory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
@@ -70,22 +77,26 @@ public sealed class ModelGltfAnimationMapTests
             var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
             Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
             var graph = ModelRoot.Load(path);
-            map.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count, graph.LogicalAnimations.Count);
+            map.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count,
+                graph.LogicalAnimations.Count);
             Assert.Equal(3, graph.LogicalAnimations.Count);
             Assert.All(graph.LogicalAnimations, static clip => Assert.Equal("same", clip.Name));
             var pointerOnly = graph.LogicalAnimations[0];
             Assert.Equal(PropertyPath.pointer, Assert.Single(pointerOnly.Channels).TargetNodePath);
             Assert.InRange(AlphaSampler(pointerOnly).CreateCurveSampler().GetPoint(1).W, .299999f, .300001f);
             var geometryOnly = graph.LogicalAnimations[1];
-            Assert.DoesNotContain(geometryOnly.Channels, static channel => channel.TargetNodePath == PropertyPath.pointer);
+            Assert.DoesNotContain(geometryOnly.Channels,
+                static channel => channel.TargetNodePath == PropertyPath.pointer);
             Assert.InRange(graph.LogicalNodes[0].GetWorldMatrix(geometryOnly, 1).Translation.X,
                 singleton ? 3.99999f : 1.99999f, singleton ? 4.00001f : 2.00001f);
             var combined = graph.LogicalAnimations[2];
             Assert.Equal(2, combined.Channels.Count(static channel => channel.TargetNodePath == PropertyPath.pointer));
             Assert.InRange(AlphaSampler(combined).CreateCurveSampler().GetPoint(1).W, .699999f, .700001f);
-            var translation = Assert.Single(combined.Channels, static channel => channel.TargetNodePath == PropertyPath.translation);
+            var translation = Assert.Single(combined.Channels,
+                static channel => channel.TargetNodePath == PropertyPath.translation);
             Assert.Same(graph.LogicalNodes[componentNode], translation.TargetNode);
-            Assert.InRange(graph.LogicalNodes[componentNode].GetWorldMatrix(combined, 1).Translation.X, 3.99999f, 4.00001f);
+            Assert.InRange(graph.LogicalNodes[componentNode].GetWorldMatrix(combined, 1).Translation.X, 3.99999f,
+                4.00001f);
             var json = JsonNode.Parse(graph.GetJsonPreview())!;
             var metadata = json["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
             Assert.Equal(source.Animations.Count, metadata.Count);
@@ -96,9 +107,11 @@ public sealed class ModelGltfAnimationMapTests
                 Assert.Equal(map.OutputIndex(index), row["outputAnimation"]?.GetValue<int>());
                 Assert.Equal("source " + index, row["events"]![0]!["text"]!.GetValue<string>());
             }
+
             if (singleton)
             {
-                var retained = Assert.Single(json["extras"]![ModelGltfSingletonMatrixMetadata.ExtrasName]!["clips"]!.AsArray())!;
+                var retained =
+                    Assert.Single(json["extras"]![ModelGltfSingletonMatrixMetadata.ExtrasName]!["clips"]!.AsArray())!;
                 Assert.Equal(3, retained["clip"]!.GetValue<int>());
                 Assert.Equal(map.OutputIndex(3), retained["animation"]!.GetValue<int>());
             }
@@ -107,6 +120,7 @@ public sealed class ModelGltfAnimationMapTests
         {
             DeleteTestDirectory(directory);
         }
+
         Assert.Same(geometry, source.Animations[3]);
         Assert.Equal(5, source.Animations.Count);
     }
@@ -136,9 +150,15 @@ public sealed class ModelGltfAnimationMapTests
         Assert.Throws<ArgumentNullException>(() => ModelGltfAnimationMap.Create(3, [], null!, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfAnimationMap.Create(-1, [], [], token));
         foreach (var prepared in InvalidPreparedSources)
+        {
             Assert.Throws<ArgumentException>(() => ModelGltfAnimationMap.Create(3, prepared, [], token));
+        }
+
         foreach (var pointer in InvalidPointerSources)
+        {
             Assert.Throws<ArgumentException>(() => ModelGltfAnimationMap.Create(3, [], [pointer], token));
+        }
+
         var map = ModelGltfAnimationMap.Create(3, [1], [2], token);
         Assert.Throws<ArgumentOutOfRangeException>(() => map.PreparedIndex(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => map.OutputIndex(3));
@@ -154,7 +174,8 @@ public sealed class ModelGltfAnimationMapTests
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<NotSupportedException>(() => ModelGltfAnimationMap.Create(1_048_577, [], [], token));
         Assert.Throws<NotSupportedException>(() => ModelGltfAnimationMap.Create(1, [0, 0], [], token));
-        Assert.Throws<NotSupportedException>(() => ModelGltfAnimationMap.Create(1, [], Enumerable.Repeat(0, 1_048_577), token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfAnimationMap.Create(1, [], Enumerable.Repeat(0, 1_048_577), token));
         var empty = ModelGltfAnimationMap.Create(0, [], [], token);
         empty.RequireCounts(0, 0, 0);
         Assert.Equal(0, empty.OutputCount);
@@ -182,8 +203,11 @@ public sealed class ModelGltfAnimationMapTests
             new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 0, 0]), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.Translation |
-            SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);
-        var source = Document([new SceneAnimation("source only", [], matrixTracks: [new SceneMatrixTrack(0, raw)])], rest);
+                                                                  SceneGranny2TransformComponents.Rotation |
+                                                                  SceneGranny2TransformComponents.ScaleShear,
+            SceneGranny2Precision.Pc53);
+        var source = Document([new SceneAnimation("source only", [], matrixTracks: [new SceneMatrixTrack(0, raw)])],
+            rest);
         SceneValidation.ValidateStructure(source, token);
         var writer = new ModelGlbWriter();
         var environment = Assert.IsType<ModelGlbEnvironment>(
@@ -198,12 +222,14 @@ public sealed class ModelGltfAnimationMapTests
         Assert.NotEmpty(clip.TransformTracks);
         Assert.Equal(0, prepared.Fidelity.PendingCount);
         Assert.Contains(prepared.Fidelity.Rows, static row => row.FeatureId == "transform/granny2-animated-position" &&
-            row.Target == new SceneElementRef(SceneElementKind.Animation, 0));
+                                                              row.Target ==
+                                                              new SceneElementRef(SceneElementKind.Animation, 0));
         Assert.Same(raw, Assert.Single(source.Animations[0].MatrixTracks).Granny2Srt);
     }
 
     /// <summary>Cancels between two otherwise valid pointer entries.</summary>
-    /// <param name="cancellation">Cancellation observed by the map builder.</param><returns>A partially traversable sequence.</returns>
+    /// <param name="cancellation">Cancellation observed by the map builder.</param>
+    /// <returns>A partially traversable sequence.</returns>
     private static IEnumerable<int> CancelingPointers(CancellationTokenSource cancellation)
     {
         yield return 0;
@@ -220,7 +246,10 @@ public sealed class ModelGltfAnimationMapTests
         var temporaryRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
         if (!string.Equals(Path.GetDirectoryName(resolved), temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith(TemporaryDirectoryPrefix, StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The animation map test does not own this temporary directory.");
+        }
+
         Directory.Delete(resolved, true);
     }
 
@@ -238,18 +267,28 @@ public sealed class ModelGltfAnimationMapTests
     /// <param name="end">Final X translation at two seconds.</param>
     /// <param name="nodeIndex">The actual ordinary node, independent of any node factored by another clip.</param>
     /// <returns>The authored translation channel.</returns>
-    private static SceneTransformTrack Translation(float end, int nodeIndex = 0) =>
-        new(nodeIndex, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, end, 0, 0]);
+    private static SceneTransformTrack Translation(float end, int nodeIndex = 0)
+    {
+        return new SceneTransformTrack(nodeIndex, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, end, 0, 0]);
+    }
 
     /// <summary>Creates a material alpha curve whose midpoint identifies the pointer source clip.</summary>
-    /// <param name="first">Initial alpha.</param><param name="last">Final alpha.</param><returns>The authored alpha pointer.</returns>
-    private static ScenePropertyTrack Alpha(float first, float last) =>
-        new(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0), new SceneCurve(1, [0, 2], [first, last]));
+    /// <param name="first">Initial alpha.</param>
+    /// <param name="last">Final alpha.</param>
+    /// <returns>The authored alpha pointer.</returns>
+    private static ScenePropertyTrack Alpha(float first, float last)
+    {
+        return new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0),
+            new SceneCurve(1, [0, 2], [first, last]));
+    }
 
     /// <summary>Supplies a second pointer kind on a clip that also retains geometry playback.</summary>
     /// <returns>A supported boolean node visibility controller.</returns>
-    private static ScenePropertyTrack Visibility() =>
-        new(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 2], [1, 0], SceneInterpolation.Step));
+    private static ScenePropertyTrack Visibility()
+    {
+        return new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+            new SceneCurve(1, [0, 2], [1, 0], SceneInterpolation.Step));
+    }
 
     /// <summary>Creates drawable geometry, a used blend material and explicit coordinates without obscuring clip identity.</summary>
     /// <param name="clips">The original ordered source animations.</param>

@@ -12,8 +12,8 @@ namespace Slfx77.Multitool.WinUI.Playback;
 internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
 {
     private readonly MediaWaveformCacheOptions? _cacheOptions;
-    private readonly Lock _gate = new();
     private readonly NativeMediaFinalDeclineRecovery? _finalDeclineRecovery;
+    private readonly Lock _gate = new();
     private readonly MediaDecoderInput _input;
     private readonly MediaInputLease _lease;
     private readonly DecodedMediaProviderChain _providers;
@@ -76,9 +76,16 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
         lock (_gate)
         {
             _disposed = true;
-            if (_transferred) return ValueTask.CompletedTask;
+            if (_transferred)
+            {
+                return ValueTask.CompletedTask;
+            }
+
             if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
+            {
                 _retirement = _lease.DisposeAsync().AsTask();
+            }
+
             return new ValueTask(_retirement);
         }
     }
@@ -101,7 +108,11 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_transferred) throw new InvalidOperationException("A media fallback request can prepare only once.");
+            if (_transferred)
+            {
+                throw new InvalidOperationException("A media fallback request can prepare only once.");
+            }
+
             _transferred = true;
         }
 
@@ -117,7 +128,9 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     private async Task<PreparedMediaInput> PrepareCoreAsync(CancellationToken cancellationToken)
     {
         if (_finalDeclineRecovery is not null)
+        {
             return await PrepareWithFinalDeclineRecoveryAsync(cancellationToken).ConfigureAwait(false);
+        }
 
         var prepared = await WindowsFirstMediaInput
             .PrepareDecodedAsync(_input, _lease, _providers, _cacheOptions, cancellationToken, _selection)
@@ -127,7 +140,10 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
             // A source-only override carries no track correspondence. The decoded factory already
             // supplies an independent cursor bound to the restored selected audio occurrence.
             if (_selection is null && _waveformSource is not null)
+            {
                 prepared.WithWaveformSource(_waveformSource, _waveformCache);
+            }
+
             return prepared;
         }
         catch (Exception failure)
@@ -137,7 +153,10 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
         }
     }
 
-    /// <summary>Keeps the original bytes across the decoded attempt and one application attempt without replacing the session owner.</summary>
+    /// <summary>
+    ///     Keeps the original bytes across the decoded attempt and one application attempt without replacing the session
+    ///     owner.
+    /// </summary>
     /// <param name="cancellationToken">The existing replacement preparation token.</param>
     /// <returns>An owning decoded or application input; null application results rethrow the exact caught decline.</returns>
     private async Task<PreparedMediaInput> PrepareWithFinalDeclineRecoveryAsync(CancellationToken cancellationToken)
@@ -164,15 +183,22 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
                 // Ownership transfers as the callback is invoked, including a synchronous throw.
                 prepared = await _finalDeclineRecovery!(context, owner.AcquireLease(), cancellationToken)
                     .ConfigureAwait(false);
-                if (prepared is null) throw;
+                if (prepared is null)
+                {
+                    throw;
+                }
+
                 recovered = true;
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            var result = prepared ?? throw new InvalidOperationException("Fallback preparation returned no owning input.");
+            var result = prepared ??
+                         throw new InvalidOperationException("Fallback preparation returned no owning input.");
             // A converted replacement cannot inherit analysis factories or cache identity over the original bytes.
             if (!recovered && _selection is null && _waveformSource is not null)
+            {
                 result.WithWaveformSource(_waveformSource, _waveformCache);
+            }
 
             try
             {
@@ -185,6 +211,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
                 retained = null;
                 throw;
             }
+
             return result;
         }
         catch (Exception failure)
@@ -192,20 +219,28 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
             // A callback result has not been activated. Close it before releasing original prerequisites;
             // OwnedPreparation remains responsible for stale results returned successfully from this factory.
             if (prepared is not null)
+            {
                 await RetirePreservingFailureAsync(prepared, failure).ConfigureAwait(false);
+            }
+
             if (retained is not null)
+            {
                 await RetirePreservingFailureAsync(retained, failure).ConfigureAwait(false);
+            }
+
             throw;
         }
     }
 
     /// <summary>Accepts only the directly caught chain marker after complete successful cleanup of the failed attempt.</summary>
-    private static bool CanRecover(MediaDecoderProvidersDeclinedException decline) =>
-        decline.IsFinalChainDecline &&
-        !decline.Data.Contains(DecodedMediaProviderChain.CleanupFailureDataKey) &&
-        !decline.Data.Contains(DecodedMediaProviderChain.RetirementDataKey) &&
-        !decline.Data.Contains(WindowsFirstMediaInput.CleanupFailureDataKey) &&
-        !decline.Data.Contains(WindowsFirstMediaInput.RetirementDataKey);
+    private static bool CanRecover(MediaDecoderProvidersDeclinedException decline)
+    {
+        return decline.IsFinalChainDecline &&
+               !decline.Data.Contains(DecodedMediaProviderChain.CleanupFailureDataKey) &&
+               !decline.Data.Contains(DecodedMediaProviderChain.RetirementDataKey) &&
+               !decline.Data.Contains(WindowsFirstMediaInput.CleanupFailureDataKey) &&
+               !decline.Data.Contains(WindowsFirstMediaInput.RetirementDataKey);
+    }
 
     /// <summary>Retires one owner while preserving the first error and every already recorded retry owner.</summary>
     /// <param name="owner">The unadopted result or request-local original-input owner.</param>
@@ -227,9 +262,12 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     {
         var previousFailure = failure.Data[WindowsFirstMediaInput.CleanupFailureDataKey] as Exception;
         failure.Data[WindowsFirstMediaInput.CleanupFailureDataKey] = previousFailure is null
-            ? cleanup : new AggregateException(previousFailure, cleanup);
+            ? cleanup
+            : new AggregateException(previousFailure, cleanup);
         var previousOwner = failure.Data[WindowsFirstMediaInput.RetirementDataKey] as IAsyncDisposable;
-        failure.Data[WindowsFirstMediaInput.RetirementDataKey] = previousOwner is null || ReferenceEquals(previousOwner, owner)
-            ? owner : new MediaInputOwner(previousOwner, owner);
+        failure.Data[WindowsFirstMediaInput.RetirementDataKey] =
+            previousOwner is null || ReferenceEquals(previousOwner, owner)
+                ? owner
+                : new MediaInputOwner(previousOwner, owner);
     }
 }

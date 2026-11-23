@@ -36,7 +36,11 @@ public sealed class SortedTableViewReconciliationTests
             AssertReferences(replay, view.Cast<object?>());
             Assert.Contains(view.Cast<object?>(), item => ReferenceEquals(item, selected));
             Assert.Equal(replay.Count, list.Count);
-            for (var index = 0; index < replay.Count; index++) Assert.Same(replay[index], list[index]);
+            for (var index = 0; index < replay.Count; index++)
+            {
+                Assert.Same(replay[index], list[index]);
+            }
+
             Assert.True(list.Contains(equalityProbe));
             Assert.Equal(replay.IndexOf(equalityProbe), list.IndexOf(equalityProbe));
             Assert.True(list.Contains(null));
@@ -58,7 +62,11 @@ public sealed class SortedTableViewReconciliationTests
         };
 
         source.Clear();
-        foreach (var item in expected) source.Add(item);
+        foreach (var item in expected)
+        {
+            source.Add(item);
+        }
+
         queue.Drain();
 
         Assert.Equal(7, events.Count);
@@ -116,14 +124,20 @@ public sealed class SortedTableViewReconciliationTests
                 desired.Add(selected);
                 desired.Add(null);
             }
+
             for (var index = desired.Count - 1; index > 0; index--)
             {
                 var otherIndex = shuffle.Next(index + 1);
                 (desired[index], desired[otherIndex]) = (desired[otherIndex], desired[index]);
             }
+
             expected = desired.ToArray();
             source.Clear();
-            foreach (var item in expected) source.Add(item);
+            foreach (var item in expected)
+            {
+                source.Add(item);
+            }
+
             queue.Drain();
 
             AssertReferences(expected, replay);
@@ -149,7 +163,8 @@ public sealed class SortedTableViewReconciliationTests
         var first = new SortedTableTestRow("a");
         var middle = new SortedTableTestRow("b");
         var queue = new SortedTableTestQueue();
-        using var view = new SortedTableView(new object[] { selected, first, middle }, queue.TryEnqueue, () => selected);
+        using var view =
+            new SortedTableView(new object[] { selected, first, middle }, queue.TryEnqueue, () => selected);
         var replay = view.Cast<object?>().ToList();
         var events = new List<NotifyCollectionChangedEventArgs>();
         var completions = new List<object?[]>();
@@ -160,10 +175,21 @@ public sealed class SortedTableViewReconciliationTests
             events.Add(change);
             ReplayChange(replay, change);
             AssertReferences(replay, view.Cast<object?>());
-            if (replaced) return;
+            if (replaced)
+            {
+                return;
+            }
+
             replaced = true;
-            if (replaceFilter) view.SetRowFilter(item => !ReferenceEquals(item, first));
-            else view.SetSort(nameof(SortedTableTestRow.Name), false);
+            if (replaceFilter)
+            {
+                view.SetRowFilter(item => !ReferenceEquals(item, first));
+            }
+            else
+            {
+                view.SetSort(nameof(SortedTableTestRow.Name), false);
+            }
+
             Assert.True(view.IsUpdating);
             Assert.Empty(completions);
         };
@@ -190,6 +216,7 @@ public sealed class SortedTableViewReconciliationTests
             AssertChange(events[1], NotifyCollectionChangedAction.Move, selected, 1, 0);
             AssertChange(events[2], NotifyCollectionChangedAction.Move, middle, 2, 1);
         }
+
         Assert.False(view.IsUpdating);
     }
 
@@ -204,7 +231,8 @@ public sealed class SortedTableViewReconciliationTests
         var first = new SortedTableTestRow("a");
         var middle = new SortedTableTestRow("b");
         var queue = new SortedTableTestQueue();
-        using var view = new SortedTableView(new object[] { selected, first, middle }, queue.TryEnqueue, () => selected);
+        using var view =
+            new SortedTableView(new object[] { selected, first, middle }, queue.TryEnqueue, () => selected);
         var events = new List<NotifyCollectionChangedEventArgs>();
         var completions = new List<object?[]>();
         var replaced = false;
@@ -222,10 +250,21 @@ public sealed class SortedTableViewReconciliationTests
         view.SetRowFilter(_ =>
         {
             Assert.True(view.IsUpdating);
-            if (replaced) return true;
+            if (replaced)
+            {
+                return true;
+            }
+
             replaced = true;
-            if (replaceFilter) view.SetRowFilter(item => !ReferenceEquals(item, first));
-            else view.SetSort(nameof(SortedTableTestRow.Name), false);
+            if (replaceFilter)
+            {
+                view.SetRowFilter(item => !ReferenceEquals(item, first));
+            }
+            else
+            {
+                view.SetSort(nameof(SortedTableTestRow.Name), false);
+            }
+
             Assert.Empty(completions);
             return false;
         });
@@ -234,8 +273,15 @@ public sealed class SortedTableViewReconciliationTests
         AssertReferences(expected, view.Cast<object?>());
         AssertReferences(expected, Assert.Single(completions));
         var change = Assert.Single(events);
-        if (replaceFilter) AssertChange(change, NotifyCollectionChangedAction.Remove, first, 1, -1);
-        else AssertChange(change, NotifyCollectionChangedAction.Move, middle, 2, 1);
+        if (replaceFilter)
+        {
+            AssertChange(change, NotifyCollectionChangedAction.Remove, first, 1, -1);
+        }
+        else
+        {
+            AssertChange(change, NotifyCollectionChangedAction.Move, middle, 2, 1);
+        }
+
         Assert.False(view.IsUpdating);
     }
 
@@ -247,7 +293,8 @@ public sealed class SortedTableViewReconciliationTests
         var middle = new SortedTableTestRow("b");
         var first = new SortedTableTestRow("a");
         var queue = new SortedTableTestQueue();
-        using var view = new SortedTableView(new object[] { selected, middle, first }, queue.TryEnqueue, () => selected);
+        using var view =
+            new SortedTableView(new object[] { selected, middle, first }, queue.TryEnqueue, () => selected);
         var events = new List<NotifyCollectionChangedEventArgs>();
         var completions = 0;
         view.CollectionChanged += (_, change) =>
@@ -276,10 +323,23 @@ public sealed class SortedTableViewReconciliationTests
         Assert.Equal(action, change.Action);
         Assert.Equal(oldIndex, change.OldStartingIndex);
         Assert.Equal(newIndex, change.NewStartingIndex);
-        if (oldIndex >= 0) Assert.Same(item, Assert.Single(change.OldItems!.Cast<object?>()));
-        else Assert.Null(change.OldItems);
-        if (newIndex >= 0) Assert.Same(item, Assert.Single(change.NewItems!.Cast<object?>()));
-        else Assert.Null(change.NewItems);
+        if (oldIndex >= 0)
+        {
+            Assert.Same(item, Assert.Single(change.OldItems!.Cast<object?>()));
+        }
+        else
+        {
+            Assert.Null(change.OldItems);
+        }
+
+        if (newIndex >= 0)
+        {
+            Assert.Same(item, Assert.Single(change.NewItems!.Cast<object?>()));
+        }
+        else
+        {
+            Assert.Null(change.NewItems);
+        }
     }
 
     /// <summary>Applies the public notification contract to an independent consumer-side list.</summary>
@@ -292,8 +352,11 @@ public sealed class SortedTableViewReconciliationTests
             Assert.Same(replay[change.OldStartingIndex], Assert.Single(change.OldItems!.Cast<object?>()));
             replay.RemoveAt(change.OldStartingIndex);
         }
+
         if (change.NewStartingIndex >= 0)
+        {
             replay.Insert(change.NewStartingIndex, Assert.Single(change.NewItems!.Cast<object?>()));
+        }
     }
 
     /// <summary>Checks count, position and exact reference identity, including repeated null entries.</summary>
@@ -302,6 +365,9 @@ public sealed class SortedTableViewReconciliationTests
         var expectedItems = expected.ToArray();
         var actualItems = actual.ToArray();
         Assert.Equal(expectedItems.Length, actualItems.Length);
-        for (var index = 0; index < expectedItems.Length; index++) Assert.Same(expectedItems[index], actualItems[index]);
+        for (var index = 0; index < expectedItems.Length; index++)
+        {
+            Assert.Same(expectedItems[index], actualItems[index]);
+        }
     }
 }

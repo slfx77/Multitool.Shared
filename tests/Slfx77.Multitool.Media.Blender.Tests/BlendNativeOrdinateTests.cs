@@ -88,6 +88,7 @@ public sealed class BlendNativeOrdinateTests
         var erased = 0;
         foreach (var key in keys)
         foreach (var span in spans)
+        {
             for (var side = 0; side < 2; side++)
             {
                 var seconds = side == 0 ? ((double)span - 0f) / 3 : -((double)span - 0f) / 3;
@@ -98,6 +99,7 @@ public sealed class BlendNativeOrdinateTests
                     erased += Case(key, span, side, derivative) ? 1 : 0;
                 }
             }
+        }
 
         Assert.Equal(SweepErasedCount, erased);
     }
@@ -161,7 +163,11 @@ public sealed class BlendNativeOrdinateTests
         Assert.Equal(0u, BitConverter.SingleToUInt32Bits(noise.Native[6]));
         Assert.Equal(0u, BitConverter.SingleToUInt32Bits(noise.Native[8]));
         var expected = Bits(noise.Source);
-        foreach (var index in noise.Erased) expected[index] = 0;
+        foreach (var index in noise.Erased)
+        {
+            expected[index] = 0;
+        }
+
         Assert.Equal(expected, Bits(noise.Native));
         Assert.Equal(expected, Bits(noise.Package));
         var row = Assert.Single(noise.Rows);
@@ -415,9 +421,16 @@ public sealed class BlendNativeOrdinateTests
 
         var (flattened, evidence) = Flatten(times, values);
         if (evidence.Count != (refused ? 1 : 0) || refused == ReferenceEquals(values, flattened))
+        {
             Assert.Fail(FormattableString.Invariant(
                 $"key {key:R}, span {span:R}, side {side}, derivative {derivative:R}: validator refused {refused}, flatten zeroed {evidence.Count}"));
-        if (refused) Assert.Equal(0u, BitConverter.SingleToUInt32Bits(flattened[side == 0 ? 2 : 3]));
+        }
+
+        if (refused)
+        {
+            Assert.Equal(0u, BitConverter.SingleToUInt32Bits(flattened[side == 0 ? 2 : 3]));
+        }
+
         Assert.InRange(evidence.MaximumSpacingRatio, 0, BlendAnimationNativeOrdinates.MaximumSpacingRatio);
         Validate(times, flattened);
         return refused;
@@ -567,16 +580,25 @@ public sealed class BlendNativeOrdinateTests
         var result = new List<int>();
         for (var span = 0; span + 1 < times.Count; span++)
         {
-            if (segments is not null && segments[span] != SceneInterpolation.CubicSpline) continue;
+            if (segments is not null && segments[span] != SceneInterpolation.CubicSpline)
+            {
+                continue;
+            }
+
             var seconds = ((double)times[span + 1] - times[span]) / 3;
             for (var component = 0; component < width; component++)
             {
                 var outgoing = (span * 3 + 2) * width + component;
                 if (RoundsOntoKey(values[(span * 3 + 1) * width + component], values[outgoing], seconds))
+                {
                     result.Add(outgoing);
+                }
+
                 var incoming = (span + 1) * 3 * width + component;
                 if (RoundsOntoKey(values[((span + 1) * 3 + 1) * width + component], values[incoming], -seconds))
+                {
                     result.Add(incoming);
+                }
             }
         }
 

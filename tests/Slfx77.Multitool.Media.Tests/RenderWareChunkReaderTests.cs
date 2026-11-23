@@ -36,7 +36,8 @@ public sealed class RenderWareChunkReaderTests
     public void InvalidRangeLeavesCursorUnchanged(int offset, int end)
     {
         var original = offset;
-        Assert.False(RenderWareChunkReader.TryReadChunk(new byte[12], ref offset, end, out var header, out var payload));
+        Assert.False(
+            RenderWareChunkReader.TryReadChunk(new byte[12], ref offset, end, out var header, out var payload));
         Assert.Equal(original, offset);
         Assert.Equal(default, header);
         Assert.True(payload.IsEmpty);
@@ -64,7 +65,8 @@ public sealed class RenderWareChunkReaderTests
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(8), 0x1300);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16), 3);
         var offset = 0;
-        Assert.True(RenderWareChunkReader.TryReadChunk(bytes, ref offset, bytes.Length, out var first, out var payload));
+        Assert.True(RenderWareChunkReader.TryReadChunk(bytes, ref offset, bytes.Length, out var first,
+            out var payload));
         Assert.Equal(16, offset);
         Assert.Equal(4u, first.DeclaredSize); // No implicit PSP size correction.
         bytes[12] = 123;
@@ -86,6 +88,8 @@ public sealed class RenderWareChunkReaderTests
     [InlineData(0x1003FFFFu, 0x34003u)]
     [InlineData(0x1803FFFFu, 0x36003u)]
     [InlineData(0u, 0u)]
-    public void UnpacksLibraryVersionWithoutChangingRawHeader(uint libraryId, uint expected) =>
+    public void UnpacksLibraryVersionWithoutChangingRawHeader(uint libraryId, uint expected)
+    {
         Assert.Equal(expected, RenderWareLibraryVersion.Decode(libraryId));
+    }
 }

@@ -30,7 +30,10 @@ public sealed class CameraFrame
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(lens);
         if (!float.IsFinite(aspectRatio) || aspectRatio <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(aspectRatio));
+        }
+
         Pose = pose;
         Lens = lens;
         AspectRatio = aspectRatio;
@@ -53,10 +56,14 @@ public sealed class CameraFrame
                 : Matrix4x4.CreateOrthographic(CameraMath.Scalar((double)lens.VerticalExtent * aspectRatio),
                     lens.VerticalExtent, lens.Near, lens.Far);
         }
+
         CameraMath.RequireShaderMatrix(Projection);
         if (Projection.M11 == 0 || Projection.M22 == 0 || Projection.M33 == 0 ||
             (lens.IsPerspective && Projection.M43 == 0))
+        {
             throw new ArithmeticException("The camera projection loses a required scale in Float32.");
+        }
+
         ViewProjection = View * Projection;
         CameraMath.RequireShaderMatrix(ViewProjection);
     }
@@ -81,7 +88,7 @@ public sealed class CameraFrame
     ///     Exactly one negative authored orthographic half-extent reverses projected winding. Backends can combine
     ///     this value with their existing geometry, view and viewport orientation policies when choosing culling.
     /// </remarks>
-    public bool ProjectionReversesOrientation => (Projection.M11 < 0) != (Projection.M22 < 0);
+    public bool ProjectionReversesOrientation => Projection.M11 < 0 != Projection.M22 < 0;
 
     /// <summary>Gets the row-vector product View * Projection used for drawing.</summary>
     public Matrix4x4 ViewProjection { get; }
@@ -99,7 +106,10 @@ public sealed class CameraFrame
     {
         if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) ||
             position.X < 0 || position.X > 1 || position.Y < 0 || position.Y > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(position));
+        }
+
         var x = (2d * position.X - 1) / Projection.M11;
         var y = (1 - 2d * position.Y) / Projection.M22;
         var forward = Pose.Forward;
@@ -111,7 +121,10 @@ public sealed class CameraFrame
                 forward.Y + right.Y * x + up.Y * y, forward.Z + right.Z * x + up.Z * y, nameof(position));
             var cosine = CameraMath.Dot(direction, forward);
             if (cosine <= 0 || !double.IsFinite(cosine))
+            {
                 throw new ArithmeticException("The perspective ray cannot intersect the forward clipping planes.");
+            }
+
             var far = Lens.SourceFar ?? double.PositiveInfinity;
             return new CameraRay(Pose.Position, direction, Lens.SourceNear / cosine, far / cosine);
         }
@@ -139,11 +152,15 @@ public sealed class CameraFrame
     ///     returned. Raster depth does not establish a continuous CPU ray-triangle intersection or remove depth bias.
     /// </remarks>
     [SuppressMessage("ReSharper", "CompareOfFloatsByEqualityOperator")]
-    [SuppressMessage("Major Code Smell", "S1244", Justification = "Zero-depth recovery is permitted only for an exactly zero authored orthographic near plane.")]
+    [SuppressMessage("Major Code Smell", "S1244",
+        Justification = "Zero-depth recovery is permitted only for an exactly zero authored orthographic near plane.")]
     public Vector3 Unproject(Vector2 position, float depth)
     {
         if (!float.IsFinite(depth) || depth < 0 || depth > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(depth));
+        }
+
         var ray = CreateRay(position);
         var forwardDistance = Lens.IsPerspective
             ? Projection.M43 / ((double)depth + Projection.M33)
@@ -152,7 +169,10 @@ public sealed class CameraFrame
         var permitsZero = Lens.IsAuthored && !Lens.IsPerspective && Lens.SourceNear == 0;
         if (!double.IsFinite(forwardDistance) || forwardDistance < 0 || (forwardDistance == 0 && !permitsZero) ||
             !double.IsFinite(cosine) || cosine <= 0)
+        {
             throw new ArithmeticException("The sampled depth cannot be recovered as a finite forward camera position.");
+        }
+
         var distance = forwardDistance / cosine;
         return new Vector3(CameraMath.Scalar(ray.Origin.X + ray.Direction.X * distance),
             CameraMath.Scalar(ray.Origin.Y + ray.Direction.Y * distance),
@@ -186,9 +206,13 @@ public sealed class CameraFrame
 
         var authoredAspect = Math.Abs(verticalScale / horizontalScale);
         if (viewportAspect < authoredAspect)
+        {
             horizontalScale = Math.CopySign(Math.Abs(verticalScale) / viewportAspect, horizontalScale);
+        }
         else
+        {
             verticalScale = Math.CopySign(Math.Abs(horizontalScale) * viewportAspect, verticalScale);
+        }
 
         var projection = new Matrix4x4
         {
@@ -199,7 +223,10 @@ public sealed class CameraFrame
         {
             var depthScale = -1d;
             if (lens.SourceFar.HasValue)
+            {
                 depthScale = lens.SourceFar.Value / (lens.SourceNear - lens.SourceFar.Value);
+            }
+
             projection.M33 = ProjectionCoefficient(depthScale);
             projection.M34 = -1;
             projection.M43 = ProjectionCoefficient(lens.SourceNear * depthScale);
@@ -220,12 +247,16 @@ public sealed class CameraFrame
     /// <returns>The finite Float32 coefficient with zero versus nonzero preserved.</returns>
     /// <exception cref="ArithmeticException">Float32 cannot retain the coefficient's finite nonzero value.</exception>
     [SuppressMessage("ReSharper", "CompareOfFloatsByEqualityOperator")]
-    [SuppressMessage("Major Code Smell", "S1244", Justification = "Exact zero comparisons detect a projection coefficient erased by Float32 rounding.")]
+    [SuppressMessage("Major Code Smell", "S1244",
+        Justification = "Exact zero comparisons detect a projection coefficient erased by Float32 rounding.")]
     private static float ProjectionCoefficient(double value)
     {
         var result = CameraMath.Scalar(value);
         if (value != 0 && result == 0)
+        {
             throw new ArithmeticException("The authored camera projection loses a nonzero coefficient in Float32.");
+        }
+
         return result;
     }
 }

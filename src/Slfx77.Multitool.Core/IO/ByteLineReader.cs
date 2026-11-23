@@ -76,7 +76,11 @@ public static class ByteLineReader
                     var end = separator < 0 ? count : separator;
                     Append(ref lineBuffer, ref lineLength, readBuffer, offset, end - offset, token);
                     offset = separator < 0 ? count : separator + 1;
-                    if (separator < 0) continue;
+                    if (separator < 0)
+                    {
+                        continue;
+                    }
+
                     var line = Snapshot(lineBuffer, lineLength, token);
                     lineLength = 0;
                     token.ThrowIfCancellationRequested();
@@ -86,7 +90,11 @@ public static class ByteLineReader
         }
         finally
         {
-            if (lineBuffer is not null) ArrayPool<byte>.Shared.Return(lineBuffer);
+            if (lineBuffer is not null)
+            {
+                ArrayPool<byte>.Shared.Return(lineBuffer);
+            }
+
             ArrayPool<byte>.Shared.Return(readBuffer);
         }
     }
@@ -105,17 +113,27 @@ public static class ByteLineReader
         CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (count == 0) return;
+        if (count == 0)
+        {
+            return;
+        }
+
         var required = checked(length + count);
         if (buffer is null || required > buffer.Length)
         {
             var capacity = ReadBufferSize;
             if (buffer is not null)
+            {
                 capacity = buffer.Length <= Array.MaxLength / 2 ? checked(buffer.Length * 2) : Array.MaxLength;
+            }
+
             var replacement = ArrayPool<byte>.Shared.Rent(Math.Max(required, capacity));
             try
             {
-                if (buffer is not null) Copy(buffer, 0, replacement, 0, length, token);
+                if (buffer is not null)
+                {
+                    Copy(buffer, 0, replacement, 0, length, token);
+                }
             }
             catch
             {
@@ -123,7 +141,11 @@ public static class ByteLineReader
                 throw;
             }
 
-            if (buffer is not null) ArrayPool<byte>.Shared.Return(buffer);
+            if (buffer is not null)
+            {
+                ArrayPool<byte>.Shared.Return(buffer);
+            }
+
             buffer = replacement;
         }
 
@@ -139,7 +161,11 @@ public static class ByteLineReader
     private static byte[] Snapshot(byte[]? buffer, int length, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (length == 0) return [];
+        if (length == 0)
+        {
+            return [];
+        }
+
         var result = new byte[length];
         Copy(buffer!, 0, result, 0, length, token);
         return result;

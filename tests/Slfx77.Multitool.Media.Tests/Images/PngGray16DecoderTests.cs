@@ -33,7 +33,10 @@ public sealed class PngGray16DecoderTests
             : PngGray16Decoder.Decode(encoded, 256, 256, TestContext.Current.CancellationToken);
         Assert.Equal(65536 * 2, decoded.Length);
         for (var index = 0; index < values.Length; index++)
+        {
             Assert.Equal(values[index], BinaryPrimitives.ReadUInt16LittleEndian(decoded.AsSpan(index * 2, 2)));
+        }
+
         Assert.Equal(original, encoded);
     }
 
@@ -167,7 +170,11 @@ public sealed class PngGray16DecoderTests
         animation.Clear();
         BinaryPrimitives.WriteInt32BigEndian(animation, defaultAnimated ? 2 : 1);
         Chunk(output, "acTL"u8, animation);
-        if (defaultAnimated) FrameControl(output, 0);
+        if (defaultAnimated)
+        {
+            FrameControl(output, 0);
+        }
+
         Chunk(output, "IDAT"u8, Compress([0, 128, 0, 128, 1]));
         FrameControl(output, defaultAnimated ? 1 : 0);
         using var frame = new MemoryStream();
@@ -200,8 +207,16 @@ public sealed class PngGray16DecoderTests
             _ => [0, 128, 0, 128, 1]
         };
         var compressed = Compress(rows);
-        if (damage == "checksum") compressed[^1] ^= 1;
-        if (damage == "truncated-zlib") compressed = compressed[..^4];
+        if (damage == "checksum")
+        {
+            compressed[^1] ^= 1;
+        }
+
+        if (damage == "truncated-zlib")
+        {
+            compressed = compressed[..^4];
+        }
+
         using var output = new MemoryStream();
         WriteHeader(output, 2, 1, false);
         Chunk(output, "IDAT"u8, compressed);
@@ -222,12 +237,24 @@ public sealed class PngGray16DecoderTests
         WriteHeader(output, 2, 1, false);
         var data = Compress([0, 128, 0, 128, 1]);
         Chunk(output, "IDAT"u8, data.AsSpan(0, 3));
-        if (damage == "separated-idat") Chunk(output, "tEXt"u8, "a\0b"u8);
+        if (damage == "separated-idat")
+        {
+            Chunk(output, "tEXt"u8, "a\0b"u8);
+        }
+
         Chunk(output, "IDAT"u8, data.AsSpan(3));
         Chunk(output, "IEND"u8, []);
         var encoded = output.ToArray();
-        if (damage == "crc") encoded[41] ^= 1;
-        if (damage == "truncated-chunk") encoded = encoded[..^1];
+        if (damage == "crc")
+        {
+            encoded[41] ^= 1;
+        }
+
+        if (damage == "truncated-chunk")
+        {
+            encoded = encoded[..^1];
+        }
+
         Assert.Throws<InvalidDataException>(() => PngGray16Decoder.DecodeDefaultImage(encoded, 2, 1,
             TestContext.Current.CancellationToken));
     }
@@ -250,15 +277,20 @@ public sealed class PngGray16DecoderTests
     }
 
     /// <summary>Creates distinct words whose high and low bytes both vary across scanlines and interlace passes.</summary>
-    private static ushort[] Samples(int width, int height) => Enumerable.Range(0, width * height)
-        .Select(index => unchecked((ushort)(index * 997 + index / width * 257))).ToArray();
+    private static ushort[] Samples(int width, int height)
+    {
+        return Enumerable.Range(0, width * height)
+            .Select(index => unchecked((ushort)(index * 997 + index / width * 257))).ToArray();
+    }
 
     /// <summary>Compares literal words without asking another image decoder to establish the expected answer.</summary>
     private static void AssertWords(ushort[] values, byte[] decoded)
     {
         Assert.Equal(values.Length * 2, decoded.Length);
         for (var index = 0; index < values.Length; index++)
+        {
             Assert.Equal(values[index], BinaryPrimitives.ReadUInt16LittleEndian(decoded.AsSpan(index * 2, 2)));
+        }
     }
 
     /// <summary>Writes a two-pixel full-canvas APNG control with exact sequence and source timing.</summary>
@@ -340,6 +372,7 @@ public sealed class PngGray16DecoderTests
             Chunk(output, "IDAT"u8, compressed.AsSpan(offset, count));
             offset += count;
         }
+
         Chunk(output, "IEND"u8, []);
         return output.ToArray();
     }
@@ -354,10 +387,15 @@ public sealed class PngGray16DecoderTests
         foreach (var candidate in candidates)
         {
             var candidateDistance = Math.Abs(candidate - estimate);
-            if (candidateDistance >= distance) continue;
+            if (candidateDistance >= distance)
+            {
+                continue;
+            }
+
             selected = candidate;
             distance = candidateDistance;
         }
+
         return selected;
     }
 
@@ -378,7 +416,11 @@ public sealed class PngGray16DecoderTests
     private static byte[] Compress(byte[] filtered)
     {
         using var output = new MemoryStream();
-        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, true)) compressor.Write(filtered);
+        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, true))
+        {
+            compressor.Write(filtered);
+        }
+
         return output.ToArray();
     }
 
@@ -394,8 +436,16 @@ public sealed class PngGray16DecoderTests
         output.Write(type);
         output.Write(payload);
         var crc = 0xffffffffu;
-        foreach (var value in type) crc = AddCrc(crc, value);
-        foreach (var value in payload) crc = AddCrc(crc, value);
+        foreach (var value in type)
+        {
+            crc = AddCrc(crc, value);
+        }
+
+        foreach (var value in payload)
+        {
+            crc = AddCrc(crc, value);
+        }
+
         BinaryPrimitives.WriteUInt32BigEndian(count, crc ^ 0xffffffffu);
         output.Write(count);
     }
@@ -407,7 +457,11 @@ public sealed class PngGray16DecoderTests
     private static uint AddCrc(uint crc, byte value)
     {
         crc ^= value;
-        for (var bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? 0xedb88320u ^ (crc >> 1) : crc >> 1;
+        for (var bit = 0; bit < 8; bit++)
+        {
+            crc = (crc & 1) != 0 ? 0xedb88320u ^ (crc >> 1) : crc >> 1;
+        }
+
         return crc;
     }
 }

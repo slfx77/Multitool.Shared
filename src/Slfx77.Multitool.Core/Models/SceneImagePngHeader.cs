@@ -14,11 +14,17 @@ internal static class SceneImagePngHeader
         ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10];
         if (content.Length < 33 || !content.StartsWith(signature) ||
             BinaryPrimitives.ReadUInt32BigEndian(content[8..]) != 13 || !content.Slice(12, 4).SequenceEqual("IHDR"u8))
+        {
             throw new InvalidDataException("An authored mip chain requires PNG dimension headers.");
+        }
+
         var width = BinaryPrimitives.ReadInt32BigEndian(content[16..]);
         var height = BinaryPrimitives.ReadInt32BigEndian(content[20..]);
         if (width <= 0 || height <= 0)
+        {
             throw new InvalidDataException("PNG dimensions must be positive managed integers.");
+        }
+
         return (width, height);
     }
 }

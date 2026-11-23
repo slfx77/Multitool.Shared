@@ -26,13 +26,15 @@ public sealed class SceneGranny1SrtCertificateLinearTests
         SceneGranny1SrtCertificateCurve.Enclose(source, start, lastTime, time, refined);
         for (var lane = 0; lane < 3; lane++)
         {
-            var original = Store(Add(Multiply(Subtract(Node.Constant(1), amount), Node.Constant(source.ControlPoints[lane])),
+            var original = Store(Add(
+                Multiply(Subtract(Node.Constant(1), amount), Node.Constant(source.ControlPoints[lane])),
                 Multiply(amount, Node.Constant(source.ControlPoints[3 + lane]))));
             Assert.Equal(original.Value, refined[lane].Value);
             Assert.Equal(original.First, refined[lane].First);
             Assert.Equal(original.Second, refined[lane].Second);
             Assert.True(refined[lane].Error < original.Error / 16);
         }
+
         var token = TestContext.Current.CancellationToken;
         Span<float> actual = stackalloc float[3];
         for (var sample = 0; sample <= 64; sample++)
@@ -72,6 +74,7 @@ public sealed class SceneGranny1SrtCertificateLinearTests
                 Assert.InRange(Math.Abs(actual[lane] - expected), 0, lanes[lane].Error);
             }
         }
+
         Assert.Equal(controls, source.ControlPoints);
     }
 
@@ -82,17 +85,29 @@ public sealed class SceneGranny1SrtCertificateLinearTests
         var token = TestContext.Current.CancellationToken;
         var times = Enumerable.Range(0, 513).Select(static index => index / 512f).ToArray();
         var controls = new float[times.Length * 3];
-        for (var index = 0; index < times.Length; index++) controls[index * 3] = times[index];
+        for (var index = 0; index < times.Length; index++)
+        {
+            controls[index * 3] = times[index];
+        }
+
         var translation = new SceneGrannyCurve(1, 3, times, controls);
         var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity, translation, null, cancellationToken: token);
         var result = SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 1, token);
         Assert.Same(source, result.Source);
-        Assert.InRange(result.MaximumNormalizedComponentError, 0, SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError);
+        Assert.InRange(result.MaximumNormalizedComponentError, 0,
+            SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError);
         var emitted = result.Times.ToHashSet();
-        foreach (var time in times) Assert.Contains(time, emitted);
+        foreach (var time in times)
+        {
+            Assert.Contains(time, emitted);
+        }
+
         for (var key = 0; key < result.Times.Count; key++)
+        {
             Assert.InRange(Math.Abs(result.Values[key * 16 + 12] - (double)result.Times[key]), 0,
                 result.MaximumAbsoluteComponentError);
+        }
+
         Assert.Equal(times, translation.Times);
         Assert.Equal(controls, translation.ControlPoints);
     }

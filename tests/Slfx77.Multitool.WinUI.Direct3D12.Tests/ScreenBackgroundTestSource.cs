@@ -11,7 +11,10 @@ internal sealed class ScreenBackgroundTestSource(double framesPerSecond = 0, lon
     : IScreenBackgroundSource
 {
     /// <inheritdoc />
-    /// <summary>Returns the captured declared frame rate unchanged, including values intentionally invalid for admission tests.</summary>
+    /// <summary>
+    ///     Returns the captured declared frame rate unchanged, including values intentionally invalid for admission
+    ///     tests.
+    /// </summary>
     public double FramesPerSecond => framesPerSecond;
 
     /// <inheritdoc />

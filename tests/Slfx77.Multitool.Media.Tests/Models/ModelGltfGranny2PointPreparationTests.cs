@@ -29,7 +29,8 @@ public sealed class ModelGltfGranny2PointPreparationTests
     }
 
     /// <summary>Only genuine all-skinned intervals omit evidence their palette path never consumes.</summary>
-    /// <param name="first">Phase start; zero also covers the rest caller.</param><param name="last">Phase end.</param>
+    /// <param name="first">Phase start; zero also covers the rest caller.</param>
+    /// <param name="last">Phase end.</param>
     /// <param name="allSkinned">Whether every drawn placement is skinned.</param>
     /// <param name="expectedWitness">Whether this phase's visitors need optional contraction.</param>
     [Theory]
@@ -67,7 +68,7 @@ public sealed class ModelGltfGranny2PointPreparationTests
         var initial = ModelGltfGranny2StaticEvidence.EncloseHierarchy(worlds, nodes, null,
             .25f, .5f, true, token);
         var retry = ModelGltfGranny2StaticEvidence.EncloseHierarchy(worlds, nodes, null,
-            .25f, .5f, true, token, includeRangeComparison: true);
+            .25f, .5f, true, token, true);
 
         for (var node = 0; node < nodes.Length; node++)
         {
@@ -77,7 +78,8 @@ public sealed class ModelGltfGranny2PointPreparationTests
             Assert.Equal(initial[node].SourceArithmeticErrors, retry[node].SourceArithmeticErrors);
             Assert.Equal(initial[node].SourceDocumentArithmeticErrors, retry[node].SourceDocumentArithmeticErrors);
             Assert.Equal(initial[node].DestinationErrors, retry[node].DestinationErrors);
-            Assert.Equal(initial[node].DestinationRuntimeWorld.Components, retry[node].DestinationRuntimeWorld.Components);
+            Assert.Equal(initial[node].DestinationRuntimeWorld.Components,
+                retry[node].DestinationRuntimeWorld.Components);
         }
     }
 }

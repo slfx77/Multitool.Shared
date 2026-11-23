@@ -44,7 +44,10 @@ public sealed class MapRasterPlacementTests
                      (placement.DeviceLeft, 10.1 * scale), (placement.DeviceTop, 3.3 * scale),
                      (placement.DeviceRight, 50.3 * scale), (placement.DeviceBottom, 20.05 * scale)
                  })
-            Assert.True(Math.Abs(snapped - exact) <= .5, $"An edge moved by {Math.Abs(snapped - exact)} device pixels.");
+        {
+            Assert.True(Math.Abs(snapped - exact) <= .5,
+                $"An edge moved by {Math.Abs(snapped - exact)} device pixels.");
+        }
     }
 
     /// <summary>Two rasters sharing a map edge get the same snapped edge: no gap and no overlap.</summary>
@@ -131,7 +134,8 @@ public sealed class MapRasterPlacementTests
         const double scale = 1.25;
         var whole = Snap(-40, 8, 80, 48, scale, 300, 100);
         var clipped = whole.Clip(64, 40) ?? throw new InvalidOperationException("The visible part was refused.");
-        Assert.Equal((-50d, 10d, 100d, 60d), (whole.DeviceLeft, whole.DeviceTop, whole.DeviceRight, whole.DeviceBottom));
+        Assert.Equal((-50d, 10d, 100d, 60d),
+            (whole.DeviceLeft, whole.DeviceTop, whole.DeviceRight, whole.DeviceBottom));
         Assert.Equal((0d, 10d, 80d, 50d),
             (clipped.DeviceLeft, clipped.DeviceTop, clipped.DeviceRight, clipped.DeviceBottom));
         Assert.Equal((100d, 0d, 260d, 80d),
@@ -161,7 +165,10 @@ public sealed class MapRasterPlacementTests
         Assert.True(Math.Abs(unsnapped - clipped.SourceLeft) > .4, $"The unsnapped source starts at {unsnapped}.");
     }
 
-    /// <summary>A raster narrower than half a device pixel snaps to nothing, and a raster outside the viewport clips to nothing.</summary>
+    /// <summary>
+    ///     A raster narrower than half a device pixel snaps to nothing, and a raster outside the viewport clips to
+    ///     nothing.
+    /// </summary>
     [Fact]
     public void EmptyPlacementsAreNull()
     {

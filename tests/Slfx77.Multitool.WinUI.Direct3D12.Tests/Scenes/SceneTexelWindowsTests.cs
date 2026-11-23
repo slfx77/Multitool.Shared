@@ -83,7 +83,7 @@ public sealed class SceneTexelWindowsTests
     {
         var coordinates = new SceneTextureCoordinates(
             [new Vector2(0.25f, 0.25f), new Vector2(0.75f, 0.25f), new Vector2(0.25f, 0.75f)]);
-        var primitive = Triangle(0, 1, 0, 1, additional: [coordinates]);
+        var primitive = Triangle(0, 1, 0, 1, [coordinates]);
         var binding = new SceneTextureBinding(0, 0) { TextureCoordinateSet = 1 };
         var windows = Infer(Document([primitive], [Material(role, binding)]), [(0, 0)]);
         Assert.Equal(new SceneTexelWindows.Window(1, 1, 3, 3), Assert.Single(windows).Value);
@@ -207,9 +207,11 @@ public sealed class SceneTexelWindowsTests
         IEnumerable<SceneTextureCoordinates>? additional = null)
     {
         return new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(low, top)),
-             new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, new Vector2(high, top)),
-             new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, new Vector2(low, bottom))],
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(low, top)),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, new Vector2(high, top)),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, new Vector2(low, bottom))
+            ],
             [0, 1, 2], 0, additionalTextureCoordinates: additional);
     }
 

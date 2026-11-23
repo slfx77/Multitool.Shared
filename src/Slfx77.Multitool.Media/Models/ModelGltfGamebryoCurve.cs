@@ -25,8 +25,11 @@ internal sealed class ModelGltfGamebryoCurve : IModelGltfQuaternionCurve
             track.Times.Count < 2 || (long)track.Times.Count * 4 != track.Values.Count ||
             !float.IsFinite(track.Times[0]) ||
             !float.IsFinite(track.Times[^1]) || track.Times[^1] <= track.Times[0])
+        {
             throw new NotSupportedException(
                 "Gamebryo GLB conversion requires a valid clock-free keyed rotation domain.");
+        }
+
         _track = track;
     }
 
@@ -54,7 +57,10 @@ internal sealed class ModelGltfGamebryoCurve : IModelGltfQuaternionCurve
         Span<double> centers = stackalloc double[16];
         Span<double> errors = stackalloc double[16];
         SceneGamebryoSegments.GetCubicBezierSpan(_track, span, centers, errors, cancellationToken);
-        for (var index = 0; index < 16; index++) controls[index] = Bound.Around(centers[index], errors[index]);
+        for (var index = 0; index < 16; index++)
+        {
+            controls[index] = Bound.Around(centers[index], errors[index]);
+        }
     }
 
     /// <summary>Returns an exact authored Float32 boundary, retaining variable segment lengths.</summary>

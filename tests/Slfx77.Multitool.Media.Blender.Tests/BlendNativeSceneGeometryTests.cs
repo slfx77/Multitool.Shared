@@ -23,7 +23,10 @@ public sealed class BlendNativeSceneGeometryTests
     private static readonly float[] OrdinaryWeights = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
     private static readonly Vector3[] ZeroDeltas = new Vector3[3];
     private static readonly Matrix4x4[] Binds = [Matrix4x4.Identity];
-    private static readonly SceneAffineMatrixEnvelope[] Identity = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+
+    private static readonly SceneAffineMatrixEnvelope[] Identity =
+        [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+
     private static readonly int?[] PhaseIndices = [null, 0, 1];
     private static readonly float[] NativeTimes = [0, 1];
     private static readonly float[] NativePositions = [0, 0, 0, 1, 0, 0];
@@ -31,7 +34,10 @@ public sealed class BlendNativeSceneGeometryTests
     private static readonly float[] OtherFailureTime = [.5f];
     private static readonly float[] ZeroFailureTime = [0];
 
-    /// <summary>Rest and duplicate-named original clips include raw skin vertices and both placements of the same unskinned mesh.</summary>
+    /// <summary>
+    ///     Rest and duplicate-named original clips include raw skin vertices and both placements of the same unskinned
+    ///     mesh.
+    /// </summary>
     [Fact]
     public void CompleteGeometryRetainsEveryPhasePlacementAndPreparedLaneOwner()
     {
@@ -58,7 +64,8 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Same(raw, result.SkinLanes.Primitive(0, 0)!.Source);
         Assert.Same(raw, result.SkinLanes.Emitted(0, 0));
         Assert.Equal(FullBytes, raw!.Granny2FourWeightBytes);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<BlendNativeSceneGeometryPhase>>(result.Phases).Clear());
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<BlendNativeSceneGeometryPhase>>(result.Phases).Clear());
         result.Hierarchy.RequireCurrentPreparation(preparation);
         var work = owner.WorkItems;
         var repeated = owner.AnalyzeGeometry(token);
@@ -112,7 +119,7 @@ public sealed class BlendNativeSceneGeometryTests
     public void PositionLossCannotReplaceTheFixedAllowanceOrPublishPartialPhases(double scale)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Source(profile: 4);
+        var source = Source(4);
         var (owner, _, factors) = Prepare(source, scale);
         owner.PrepareArmatures([factors], token);
         var work = owner.WorkItems;
@@ -121,7 +128,8 @@ public sealed class BlendNativeSceneGeometryTests
         var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeGeometry(token));
 
         Assert.Null(published);
-        Assert.StartsWith("Native Blender rest geometry exceeds its fixed bounds:", failure.Message, StringComparison.Ordinal);
+        Assert.StartsWith("Native Blender rest geometry exceeds its fixed bounds:", failure.Message,
+            StringComparison.Ordinal);
         Assert.Contains("Rest has no animation keys to refine.", failure.Message, StringComparison.Ordinal);
         Assert.Contains("node 1, mesh 0, primitive 0, vertex 2, skin 0", failure.Message, StringComparison.Ordinal);
         Assert.Contains("output comparison space (meters), dominant axis Y", failure.Message, StringComparison.Ordinal);
@@ -143,13 +151,17 @@ public sealed class BlendNativeSceneGeometryTests
         var token = TestContext.Current.CancellationToken;
         // An exactly representable nonidentity root retains the existing evaluated-root precision allowance.
         // A scale that rounds to identity receives zero allowance and cannot exercise this diagnostic case.
-        var (owner, _, factors) = Prepare(Source(profile: 5), 2);
+        var (owner, _, factors) = Prepare(Source(5), 2);
         owner.PrepareArmatures([factors], token);
         var expectedNode = -1;
         BlendNativeSkinGeometryWindow? expected = null;
         owner.Analyze((phase, _, _, window) =>
         {
-            if (phase is not null) return true;
+            if (phase is not null)
+            {
+                return true;
+            }
+
             for (var node = 2; node <= 3; node++)
             {
                 var measured = BlendNativePlacementGeometry.Enclose(window, node, 0, owner.ChargeWork, token);
@@ -159,6 +171,7 @@ public sealed class BlendNativeSceneGeometryTests
                     expected = measured;
                 }
             }
+
             return true;
         }, token);
         var maximum = Assert.IsType<BlendNativeSkinGeometryWindow>(expected);
@@ -173,7 +186,8 @@ public sealed class BlendNativeSceneGeometryTests
 
         Assert.Contains($"position {maximum.MaximumPositionError.ToString("R", CultureInfo.InvariantCulture)} m",
             failure.Message, StringComparison.Ordinal);
-        Assert.Contains($"node {expectedNode}, mesh 1, primitive 0, vertex 2, skin none", failure.Message, StringComparison.Ordinal);
+        Assert.Contains($"node {expectedNode}, mesh 1, primitive 0, vertex 2, skin none", failure.Message,
+            StringComparison.Ordinal);
         Assert.Contains($"dominant axis {(char)('X' + diagnostic.Axis)}", failure.Message, StringComparison.Ordinal);
         Assert.Contains("reference-relative source error interval", failure.Message, StringComparison.Ordinal);
         Assert.Contains("reference-relative destination error interval", failure.Message, StringComparison.Ordinal);
@@ -191,7 +205,7 @@ public sealed class BlendNativeSceneGeometryTests
     public void TerminalGeometryDiagnosticRequiresTheSameFailedSingleton(int mismatch)
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, _, factors) = Prepare(Source(profile: 4));
+        var (owner, _, factors) = Prepare(Source(4));
         var binding = BlendArmatureSceneBinding.Prepare(owner.Layout, factors, token, owner.ChargeWork);
         var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
         var geometry = BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token);
@@ -204,7 +218,11 @@ public sealed class BlendNativeSceneGeometryTests
         {
             begin(0);
             Assert.False(accept(0, first, last, window));
-            if (mismatch == 4) begin(0);
+            if (mismatch == 4)
+            {
+                begin(0);
+            }
+
             var terminalPhase = mismatch == 2 ? 1 : 0;
             var terminalTimes = mismatch switch { 1 => OtherFailureTime, 2 => ZeroFailureTime, _ => AddedNativeKey };
             try
@@ -216,6 +234,7 @@ public sealed class BlendNativeSceneGeometryTests
                 primary = error;
                 throw;
             }
+
             throw new InvalidOperationException("An absent-track phase cannot add a native sample.");
         }, token));
         Assert.NotNull(primary);
@@ -234,14 +253,16 @@ public sealed class BlendNativeSceneGeometryTests
         }
     }
 
-    /// <summary>A refused interval skips later placements without publishing geometry; the same static scene's
-    /// singleton still traverses every placement for its terminal diagnostic.</summary>
+    /// <summary>
+    ///     A refused interval skips later placements without publishing geometry; the same static scene's
+    ///     singleton still traverses every placement for its terminal diagnostic.
+    /// </summary>
     [Fact]
     public void RejectedIntervalSkipsRemainingPlacementsWithoutPublishingEvidence()
     {
         var token = TestContext.Current.CancellationToken;
-        var withoutTail = Measure(includeRigidPlacements: false);
-        var withTail = Measure(includeRigidPlacements: true);
+        var withoutTail = Measure(false);
+        var withTail = Measure(true);
 
         Assert.Equal(withoutTail.RejectedWork, withTail.RejectedWork);
         Assert.True(withTail.DiagnosticWork > withoutTail.DiagnosticWork,
@@ -252,7 +273,7 @@ public sealed class BlendNativeSceneGeometryTests
         // <returns>The charged interval-refusal and complete singleton work, without publishing geometry.</returns>
         (long RejectedWork, long DiagnosticWork) Measure(bool includeRigidPlacements)
         {
-            var (owner, _, factors) = Prepare(Source(profile: 4, includeRigidPlacements: includeRigidPlacements));
+            var (owner, _, factors) = Prepare(Source(4, includeRigidPlacements));
             var binding = BlendArmatureSceneBinding.Prepare(owner.Layout, factors, token, owner.ChargeWork);
             var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
             var geometry = BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token);
@@ -314,12 +335,16 @@ public sealed class BlendNativeSceneGeometryTests
             published = owner.AnalyzeGeometry(token);
         });
 
-        Assert.Equal("Source geometry requires explicit lowering before legacy scene validation or pose evaluation.", failure.Message);
+        Assert.Equal("Source geometry requires explicit lowering before legacy scene validation or pose evaluation.",
+            failure.Message);
         Assert.Null(owner);
         Assert.Null(published);
     }
 
-    /// <summary>Canceled and resource-exhausted analyses publish nothing while prepared lane reuse retains the spent-work counter.</summary>
+    /// <summary>
+    ///     Canceled and resource-exhausted analyses publish nothing while prepared lane reuse retains the spent-work
+    ///     counter.
+    /// </summary>
     [Fact]
     public void CancellationAndPersistentBudgetFailureCannotPublishGeometry()
     {
@@ -328,7 +353,9 @@ public sealed class BlendNativeSceneGeometryTests
         owner.PrepareArmatures([factors], token);
         var canceled = new CancellationToken(true);
         BlendNativeSceneGeometryResult? published = null;
-        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => published = owner.AnalyzeGeometry(canceled)).CancellationToken);
+        Assert.Equal(canceled,
+            Assert.Throws<OperationCanceledException>(() => published = owner.AnalyzeGeometry(canceled))
+                .CancellationToken);
         Assert.Null(published);
         var complete = owner.AnalyzeGeometry(token);
         Assert.Equal(3, complete.Phases.Count);
@@ -339,7 +366,10 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, owner.WorkItems);
     }
 
-    /// <summary>Equal-sized foreign layouts or poses cannot borrow another window's rigid hierarchy evidence or spend geometry work.</summary>
+    /// <summary>
+    ///     Equal-sized foreign layouts or poses cannot borrow another window's rigid hierarchy evidence or spend geometry
+    ///     work.
+    /// </summary>
     [Fact]
     public void RigidGeometryRejectsForeignWindowEvidenceBeforeChargingWork()
     {
@@ -350,12 +380,20 @@ public sealed class BlendNativeSceneGeometryTests
         BlendNativeHierarchyWindow? foreign = null;
         owner.Analyze((phase, _, _, window) =>
         {
-            if (phase is null) captured = window;
+            if (phase is null)
+            {
+                captured = window;
+            }
+
             return true;
         }, token);
         other.Analyze((phase, _, _, window) =>
         {
-            if (phase is null) foreign = window;
+            if (phase is null)
+            {
+                foreign = window;
+            }
+
             return true;
         }, token);
         var current = Assert.IsType<BlendNativeHierarchyWindow>(captured);
@@ -374,7 +412,10 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Equal(0, charged);
     }
 
-    /// <summary>The completed geometry and exact source lane owner survive plan forwarding and produce actual package skin bytes.</summary>
+    /// <summary>
+    ///     The completed geometry and exact source lane owner survive plan forwarding and produce actual package skin
+    ///     bytes.
+    /// </summary>
     [Fact]
     public async Task PackageMappingRetainsCompletedGeometryAndPreparedLaneSource()
     {
@@ -403,8 +444,11 @@ public sealed class BlendNativeSceneGeometryTests
         var emitted = result.SkinLanes.Emitted(0, 0)!;
         Assert.Equal(emitted.Weights.Count * sizeof(float), bytes.Length);
         for (var index = 0; index < emitted.Weights.Count; index++)
+        {
             Assert.Equal(BitConverter.SingleToInt32Bits(emitted.Weights[index]),
                 BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(index * sizeof(float), sizeof(float))));
+        }
+
         var normals = Assert.IsType<BlenderPackageNormalInfluencesManifest>(meshes[0].Primitives[0].NormalInfluences);
         Assert.NotNull(normals.Granny2FourWeightBytes);
 
@@ -412,7 +456,8 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Throws<ArgumentException>(() => BlenderPackageGeometryMapper.Map(Source(), untouched, out _, token,
             preparedSkinLanes: result.SkinLanes));
         Assert.Empty(untouched);
-        var incompleteReport = Assert.Throws<ArgumentException>(() => BlenderPackageWriter.BuildManifest(request, token));
+        var incompleteReport =
+            Assert.Throws<ArgumentException>(() => BlenderPackageWriter.BuildManifest(request, token));
         Assert.Contains("complete original phase domain", incompleteReport.Message, StringComparison.Ordinal);
     }
 
@@ -436,7 +481,10 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Same(BlendInverseProfile.Admitted, admitted.InverseProfile);
     }
 
-    /// <summary>Resolved phase rows state a qualified executable premise, and a report without it cannot accompany that geometry.</summary>
+    /// <summary>
+    ///     Resolved phase rows state a qualified executable premise, and a report without it cannot accompany that
+    ///     geometry.
+    /// </summary>
     [Fact]
     public void QualifiedGeometryRowsStateTheirExecutablePremise()
     {
@@ -460,6 +508,7 @@ public sealed class BlendNativeSceneGeometryTests
             Assert.All(plain.Rows.Where(row => row.FeatureId == feature),
                 row => Assert.DoesNotContain("SHA-256", row.Description, StringComparison.Ordinal));
         }
+
         Assert.All(scoped.Rows.Where(static row => row.FeatureId == "geometry/native-zero-normals"),
             row => Assert.DoesNotContain(profile.Scope, row.Description, StringComparison.Ordinal));
         BlendNativeFidelity.RequireComplete(qualified, scoped, 1, token);
@@ -467,7 +516,10 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Throws<ArgumentException>(() => BlendNativeFidelity.RequireComplete(admitted, scoped, 1, token));
     }
 
-    /// <summary>Same-shaped foreign lanes, independently completed hierarchy evidence and later native revisions cannot be substituted.</summary>
+    /// <summary>
+    ///     Same-shaped foreign lanes, independently completed hierarchy evidence and later native revisions cannot be
+    ///     substituted.
+    /// </summary>
     [Fact]
     public void GeometryPackageOwnersRejectForeignLanesMismatchedHierarchyAndStaleRevision()
     {
@@ -486,7 +538,8 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Throws<ArgumentException>(() => new BlendRecipe(Matrix4x4.Identity, 1, Vector3.Zero, 0, [], [],
             grannySrtPreparation: preparation, nativeHierarchyLayout: owner.Layout, staticArmatureBounds: [factors],
             nativeHierarchyResult: another.Hierarchy, nativeGeometryResult: result));
-        Assert.Throws<ArgumentException>(() => result.RequireSource(owner.Source, result.Hierarchy, new BlendGrannySrtPreparation()));
+        Assert.Throws<ArgumentException>(() =>
+            result.RequireSource(owner.Source, result.Hierarchy, new BlendGrannySrtPreparation()));
 
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, NativeTimes, NativePositions), null, null,
@@ -508,36 +561,51 @@ public sealed class BlendNativeSceneGeometryTests
         var rows = new List<ModelFidelityRow>();
         for (var phase = 0; phase < geometry.Phases.Count; phase++)
         {
-            var target = phase == 0 ? new SceneElementRef(SceneElementKind.Document)
+            var target = phase == 0
+                ? new SceneElementRef(SceneElementKind.Document)
                 : new SceneElementRef(SceneElementKind.Animation, phase - 1);
-            foreach (var feature in new[] { "geometry/native-position", "geometry/native-normal",
-                         "geometry/native-normal-amplitude", "geometry/native-zero-normals" })
+            foreach (var feature in new[]
+                     {
+                         "geometry/native-position", "geometry/native-normal",
+                         "geometry/native-normal-amplitude", "geometry/native-zero-normals"
+                     })
+            {
                 rows.Add(BlendNativeFidelity.Pending(target, feature, "Pending native phase."));
+            }
         }
+
         var recipe = new BlendRecipe(Matrix4x4.Identity, 1, Vector3.Zero, 0, [], [],
             grannySrtPreparation: preparation, nativeHierarchyLayout: hierarchy.Layout, staticArmatureBounds: [factors],
             nativeHierarchyResult: hierarchy, nativeGeometryResult: geometry);
-        var plan = new BlendWritePlan(hierarchy.Source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(),
+        var plan = new BlendWritePlan(hierarchy.Source, BlendTestDocuments.UnlocatedEnvironment(),
+            BlendTestWriter.Options(),
             new ModelFidelityReport(rows, token), recipe, hierarchy.Layout, token);
         return BlendNativeFidelity.Resolve(plan, recipe, token);
     }
 
-    /// <summary>Builds a test write plan from existing geometry evidence, adding bounded world-composition rows for its hierarchy.</summary>
+    /// <summary>
+    ///     Builds a test write plan from existing geometry evidence, adding bounded world-composition rows for its
+    ///     hierarchy.
+    /// </summary>
     /// <param name="result">Prepared geometry result and its owning hierarchy.</param>
     /// <param name="preparation">Granny preparation retained in the test recipe.</param>
     /// <param name="factors">Static armature bounds retained beside the supplied results.</param>
-    private static BlendWritePlan GeometryPlan(BlendNativeSceneGeometryResult result, BlendGrannySrtPreparation preparation,
+    private static BlendWritePlan GeometryPlan(BlendNativeSceneGeometryResult result,
+        BlendGrannySrtPreparation preparation,
         BlendArmatureStaticBounds factors)
     {
         var hierarchy = result.Hierarchy;
-        var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, node) => new ModelFidelityRow(
-            new SceneElementRef(SceneElementKind.Node, node), "transform/world-composition", ModelFidelityOutcome.Approximated,
-            BlendReasonCodes.NodeWorldCompositionBounded, "Completed conditional hierarchy fixture evidence.",
-            new ModelFidelityBounds("output world", "matrix-component", 1, error))));
+        var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, node) =>
+            new ModelFidelityRow(
+                new SceneElementRef(SceneElementKind.Node, node), "transform/world-composition",
+                ModelFidelityOutcome.Approximated,
+                BlendReasonCodes.NodeWorldCompositionBounded, "Completed conditional hierarchy fixture evidence.",
+                new ModelFidelityBounds("output world", "matrix-component", 1, error))));
         var recipe = new BlendRecipe(Matrix4x4.Identity, 1, Vector3.Zero, 0, [], [],
             grannySrtPreparation: preparation, nativeHierarchyLayout: hierarchy.Layout, staticArmatureBounds: [factors],
             nativeHierarchyResult: hierarchy, nativeGeometryResult: result);
-        return new BlendWritePlan(hierarchy.Source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(),
+        return new BlendWritePlan(hierarchy.Source, BlendTestDocuments.UnlocatedEnvironment(),
+            BlendTestWriter.Options(),
             report, recipe, TestContext.Current.CancellationToken);
     }
 
@@ -547,34 +615,45 @@ public sealed class BlendNativeSceneGeometryTests
     /// <param name="inverseProfile">The optional qualified inverse schedule.</param>
     /// <param name="batches">Optional real suspended-stack scheduling for the identical fixture.</param>
     /// <returns>The persistent owner, cache and original skin recipe.</returns>
-    private static (BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation, BlendArmatureStaticBounds Factors)
+    private static (BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation,
+        BlendArmatureStaticBounds Factors)
         Prepare(ModelDocument source, double scale = 1, BlendInverseProfile? inverseProfile = null,
             BlendNativePreparationBatches? batches = null)
     {
         var token = batches?.Token ?? TestContext.Current.CancellationToken;
         var layout = BlendNativeHierarchyLayout.Create(source, RootNode, token);
         var preparation = new BlendGrannySrtPreparation();
-        var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout, preparation, scale, token,
+        var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout,
+            preparation, scale, token,
             inverseProfile: inverseProfile, batches: batches);
         return (owner, preparation, BlendArmatureStaticBounds.Create(source, 0, scale, Identity, Identity, token));
     }
 
     /// <summary>Retains one raw skin placement, two unskinned instances and absent-track/zero-duration original phases.</summary>
-    /// <param name="profile">Zero is qualified; one through three select unsupported domains; four retains partial raw byte sums;
-    /// five adds a large rigid point whose evaluated-root precision allowance produces a later placement maximum;
-    /// six replaces the stored-zero normal so every original normal direction is defined.</param>
-    /// <param name="includeRigidPlacements">Whether both rigid nodes retain their mesh attachments; their transforms and hierarchy remain unchanged.</param>
+    /// <param name="profile">
+    ///     Zero is qualified; one through three select unsupported domains; four retains partial raw byte sums;
+    ///     five adds a large rigid point whose evaluated-root precision allowance produces a later placement maximum;
+    ///     six replaces the stored-zero normal so every original normal direction is defined.
+    /// </param>
+    /// <param name="includeRigidPlacements">
+    ///     Whether both rigid nodes retain their mesh attachments; their transforms and
+    ///     hierarchy remain unchanged.
+    /// </param>
     /// <returns>A small source-only scene with observably different original normal amplitudes.</returns>
     private static ModelDocument Source(int profile = 0, bool includeRigidPlacements = true)
     {
         SceneVertex[] skinned =
-        [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
+        [
+            new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, profile == 6 ? Vector3.UnitY : Vector3.Zero, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
         SceneVertex[] plain =
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(profile == 5 ? new Vector3(100_000_000, 1, 0) : Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+            new(profile == 5 ? new Vector3(100_000_000, 1, 0) : Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
         var rawBytes = profile is 4 or 5 ? PartialBytes : FullBytes;
         var influences = profile == 1
             ? new SceneSkinInfluences(4, Slots, OrdinaryWeights)
@@ -585,14 +664,23 @@ public sealed class BlendNativeSceneGeometryTests
             PointIndices = profile == 3 ? new ScenePointIndices(3, Triangle) : null
         };
         return new ModelDocument("fixture", "complete native geometry", [new SceneDefinition("scene", Roots)],
-            [new SceneNode("joint", Matrix4x4.Identity),
-                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0),
-                new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: includeRigidPlacements ? 1 : null),
-                new SceneNode("same", new SceneTrs(new Vector3(-3, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: includeRigidPlacements ? 1 : null)],
+            [
+                new SceneNode("joint", Matrix4x4.Identity),
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                    skinIndex: 0),
+                new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One),
+                    meshIndex: includeRigidPlacements ? 1 : null),
+                new SceneNode("same", new SceneTrs(new Vector3(-3, 0, 0), Quaternion.Identity, Vector3.One),
+                    meshIndex: includeRigidPlacements ? 1 : null)
+            ],
             [new SceneMesh("raw", [primitive]), new SceneMesh("plain", [new ScenePrimitive("plain", plain, Triangle)])],
             skins: [new SceneSkin("skin", RootNode, Binds)],
-            animations: [new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]),
-                new SceneAnimation("same", [], durationSeconds: 0, clock: new SceneAnimationClock(0, 1, 0, 1, SceneAnimationCycle.Clamp))],
+            animations:
+            [
+                new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]),
+                new SceneAnimation("same", [], durationSeconds: 0,
+                    clock: new SceneAnimationClock(0, 1, 0, 1, SceneAnimationCycle.Clamp))
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 }

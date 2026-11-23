@@ -36,13 +36,15 @@ public sealed class BlendNativeSkinClockCellsTests
             Assert.InRange(0d, differences[axis].Low, differences[axis].High);
             Assert.InRange(differences[axis].Magnitude(), 0, result);
         }
+
         Assert.InRange(result, 0, BlendNativeSkinPositionBounds.DisplacementNorm(differences));
         var pose = fixture.Evaluator.CreateWorkspace(0, token);
         for (var sample = 0; sample <= 32; sample++)
         {
             var time = .5f + .25f * sample / 32;
             fixture.Evaluator.EvaluateClip(pose, 0, time, token);
-            var actual = SceneGranny2SkinMath.TransformPosition(Vector3.Zero, Slots, Bytes, pose.GetSkinMatrices(0).Span, token);
+            var actual =
+                SceneGranny2SkinMath.TransformPosition(Vector3.Zero, Slots, Bytes, pose.GetSkinMatrices(0).Span, token);
             // The authored LINEAR translation and offset clock give this independently known destination.
             var nominal = new Vector3(1, 2, 3) * (time + .125f);
             double[] delta = [(double)nominal.X - actual.X, (double)nominal.Y - actual.Y, (double)nominal.Z - actual.Z];
@@ -50,6 +52,7 @@ public sealed class BlendNativeSkinClockCellsTests
             {
                 Assert.InRange(delta[axis], differences[axis].Low, differences[axis].High);
             }
+
             Assert.InRange(Math.Sqrt(delta.Sum(static component => component * component)), 0, result);
         }
     }
@@ -75,6 +78,7 @@ public sealed class BlendNativeSkinClockCellsTests
         {
             Assert.InRange(axis.Magnitude(), 0, result);
         }
+
         Assert.True(fixture.Phase.WorkItems > before);
         Assert.Equal(0, fixture.Preparation.NativeRevision);
         var pose = fixture.Evaluator.CreateWorkspace(0, token);
@@ -82,7 +86,8 @@ public sealed class BlendNativeSkinClockCellsTests
         {
             var time = .5f + .25f * sample / 32;
             fixture.Evaluator.EvaluateClip(pose, 0, time, token);
-            var actual = SceneGranny2SkinMath.TransformPosition(Vector3.Zero, Slots, Bytes, pose.GetSkinMatrices(0).Span, token);
+            var actual =
+                SceneGranny2SkinMath.TransformPosition(Vector3.Zero, Slots, Bytes, pose.GetSkinMatrices(0).Span, token);
             var sourceTime = time + .125f;
             var expected = new Vector3(MathF.Min(sourceTime, .75f), MathF.Max(sourceTime - .75f, 0), 0);
             var dx = (double)expected.X - actual.X;
@@ -105,7 +110,8 @@ public sealed class BlendNativeSkinClockCellsTests
         var coarse = Compare(fixture, differences, out _);
         var result = BlendNativeSkinPositionBounds.EncloseForAdmission(fixture.Weights, 0, Vector3.Zero, Vector3.Zero,
             fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette, fixture.Window.Output.IdealSourceTransform,
-            fixture.Binding.MeshWorld, differences, coarse * .3, out var diagnostic, token, fixture.Window.SourcePose, 0,
+            fixture.Binding.MeshWorld, differences, coarse * .3, out var diagnostic, token, fixture.Window.SourcePose,
+            0,
             count => fixture.Phase.ChargeSelectedWork(count, token));
         Assert.InRange(result, 0, coarse * .3);
         Assert.Equal(0, diagnostic.Vertex);
@@ -122,7 +128,8 @@ public sealed class BlendNativeSkinClockCellsTests
     public void ClosedCellBoundariesCoverRealIntervalsAndEveryStoredInstant(int first, int last, int count)
     {
         Assert.Equal(first, BitConverter.SingleToInt32Bits(BlendNativeSkinClockCells.Boundary(first, last, 0, count)));
-        Assert.Equal(last, BitConverter.SingleToInt32Bits(BlendNativeSkinClockCells.Boundary(first, last, count, count)));
+        Assert.Equal(last,
+            BitConverter.SingleToInt32Bits(BlendNativeSkinClockCells.Boundary(first, last, count, count)));
         var previous = BitConverter.Int32BitsToSingle(first);
         for (var cell = 0; cell < count; cell++)
         {
@@ -166,11 +173,14 @@ public sealed class BlendNativeSkinClockCellsTests
         if (!cancel)
         {
             // Keep enough actual persistent allowance for one completed cover, then fail during the next one.
-            fixture.Phase.ChargeSelectedWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - countdown)), token);
+            fixture.Phase.ChargeSelectedWork(
+                checked((int)(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - countdown)), token);
         }
+
         var before = fixture.Phase.WorkItems;
         var failure = Record.Exception(() => fixture.Palette.RefineClockCells(fixture.Window.SourcePose,
-            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic, stop.Token));
+            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic,
+            stop.Token));
         if (cancel)
         {
             Assert.IsAssignableFrom<OperationCanceledException>(failure);
@@ -179,12 +189,14 @@ public sealed class BlendNativeSkinClockCellsTests
         {
             Assert.True(SceneBoundResourceFailure.IsResourceFailure(Assert.IsType<NotSupportedException>(failure)));
         }
+
         Assert.True(fixture.Phase.WorkItems >= before + coverWork);
         Assert.Equal(expected, differences);
         Assert.Equal(expectedDiagnostic, diagnostic);
         var retained = fixture.Phase.WorkItems;
         Assert.NotNull(Record.Exception(() => fixture.Palette.RefineClockCells(fixture.Window.SourcePose,
-            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic, stop.Token)));
+            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic,
+            stop.Token)));
         Assert.True(fixture.Phase.WorkItems >= retained);
         Assert.Equal(expected, differences);
     }
@@ -234,10 +246,12 @@ public sealed class BlendNativeSkinClockCellsTests
     }
 
     private static double Compare(Fixture fixture, B[] differences, out BlendNativePositionDiagnostic diagnostic)
-        => BlendNativeSkinPositionBounds.Enclose(fixture.Weights, 0, Vector3.Zero, Vector3.Zero,
+    {
+        return BlendNativeSkinPositionBounds.Enclose(fixture.Weights, 0, Vector3.Zero, Vector3.Zero,
             fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette, fixture.Window.Output.IdealSourceTransform,
             fixture.Binding.MeshWorld, differences, out diagnostic, TestContext.Current.CancellationToken,
             fixture.Window.SourcePose, 0);
+    }
 
     internal static Fixture Create(Action<int>? charge = null, int jointCount = 1,
         int ancestorCount = 0, bool separateAncestry = false, bool turnAxes = false)
@@ -249,19 +263,22 @@ public sealed class BlendNativeSkinClockCellsTests
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
             translation, null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
-        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
+        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
+            SceneGranny2Precision.Pc24);
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes);
         var chainCount = separateAncestry ? jointCount : 1;
         var sharedRootCount = jointCount > 1 ? 1 : 0;
         var jointNodes = Enumerable.Range(sharedRootCount + ancestorCount * chainCount, jointCount).ToArray();
-        var roots = ancestorCount == 0 ? jointNodes :
-            Enumerable.Range(0, chainCount).Select(chain => sharedRootCount + chain * ancestorCount).ToArray();
+        var roots = ancestorCount == 0
+            ? jointNodes
+            : Enumerable.Range(0, chainCount).Select(chain => sharedRootCount + chain * ancestorCount).ToArray();
         var nodes = new List<SceneNode>();
         if (sharedRootCount != 0)
         {
             // Every palette has one skeleton; independent branches retain their distinct motion below it.
             nodes.Add(new SceneNode("skeleton", Matrix4x4.Identity, roots));
         }
+
         for (var chain = 0; chain < chainCount; chain++)
         {
             for (var depth = 0; depth < ancestorCount; depth++)
@@ -276,23 +293,31 @@ public sealed class BlendNativeSkinClockCellsTests
                 {
                     children = [node + 1];
                 }
+
                 nodes.Add(new SceneNode("ancestor", frame, children));
             }
         }
+
         var tracks = new List<SceneMatrixTrack>();
         for (var joint = 0; joint < jointCount; joint++)
         {
             nodes.Add(new SceneNode("joint", frame));
-            var motion = joint == 0 ? curve : new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-                new SceneGrannyCurve(1, 3, [0, 2], [10, 0, 0, 12, 4, 6]), null, null,
-                SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+            var motion = joint == 0
+                ? curve
+                : new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+                    new SceneGrannyCurve(1, 3, [0, 2], [10, 0, 0, 12, 4, 6]), null, null,
+                    SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
             tracks.Add(new SceneMatrixTrack(jointNodes[joint], motion));
         }
+
         var source = new ModelDocument("fixture", "closed clock cells",
             [new SceneDefinition("scene", sharedRootCount == 0 ? roots : [0])], nodes, [],
             skins: [new SceneSkin("skin", jointNodes, Enumerable.Repeat(Matrix4x4.Identity, jointCount))],
-            animations: [new SceneAnimation("offset", [], matrixTracks: tracks,
-                durationSeconds: 1, clock: new SceneAnimationClock(1, .125f, 0, 2, SceneAnimationCycle.Clamp))],
+            animations:
+            [
+                new SceneAnimation("offset", [], matrixTracks: tracks,
+                    durationSeconds: 1, clock: new SceneAnimationClock(1, .125f, 0, 2, SceneAnimationCycle.Clamp))
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var layout = BlendNativeHierarchyLayout.Create(source, Enumerable.Range(0, nodes.Count).ToArray(), token);
@@ -308,7 +333,12 @@ public sealed class BlendNativeSkinClockCellsTests
         return new Fixture(evaluator, preparation, phase, binding, window, binding.Enclose(window, token), weights);
     }
 
-    internal sealed record Fixture(ScenePoseEvaluator Evaluator, BlendGrannySrtPreparation Preparation,
-        BlendNativeHierarchyPhase Phase, BlendArmatureSceneBinding Binding, BlendNativeHierarchyWindow Window,
-        BlendArmatureDestinationPalette Palette, BlendNativeSkinWeights Weights);
+    internal sealed record Fixture(
+        ScenePoseEvaluator Evaluator,
+        BlendGrannySrtPreparation Preparation,
+        BlendNativeHierarchyPhase Phase,
+        BlendArmatureSceneBinding Binding,
+        BlendNativeHierarchyWindow Window,
+        BlendArmatureDestinationPalette Palette,
+        BlendNativeSkinWeights Weights);
 }

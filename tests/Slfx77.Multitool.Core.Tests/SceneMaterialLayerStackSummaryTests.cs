@@ -42,6 +42,7 @@ public sealed class SceneMaterialLayerStackSummaryTests
     public void LerpTintBlocksTheTextureUnlessItIsTheIdentity()
     {
         var source = new Vector4(0.5f, 1, 0.5f, 1);
+
         // <summary>Derives a summary for one textured layer with fixed gray Lerp tint RGB and the requested tint alpha.</summary>
         // <param name="alpha">The tint interpolation amount to compare with the zero-alpha identity.</param>
         // <returns>The ordinary material projection and its reported losses.</returns>
@@ -120,6 +121,7 @@ public sealed class SceneMaterialLayerStackSummaryTests
         [
             new("emissivity", "LayeredEmissivity is not typed."), new("translucency", "Translucency is not typed.")
         ];
+
         // <summary>Derives the four-layer fixture with two blends and two untyped features, varying only the layer selected by the second blend.</summary>
         // <param name="secondLayer">The index consumed by the second base-color blend.</param>
         // <returns>The summary used to check issue order and unused-layer reporting.</returns>
@@ -153,18 +155,22 @@ public sealed class SceneMaterialLayerStackSummaryTests
     [Fact]
     public void XyNormalEncodingNeedsPreparation()
     {
-        var signed = Source(Stack([Layer(Input(SceneMaterialLayerInputRole.Normal, Texture(1)) with
-        {
-            NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
-        })]));
+        var signed = Source(Stack([
+            Layer(Input(SceneMaterialLayerInputRole.Normal, Texture(1)) with
+            {
+                NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
+            })
+        ]));
         var blocked = SceneMaterialSummary.Derive("signed", signed, OpaqueState());
         Assert.Null(blocked.Material.NormalTexture);
         Assert.Equal(Prefix + "layers/0/normal-encoding", Assert.Single(blocked.Issues).Feature);
 
-        var unsigned = Source(Stack([new SceneMaterialLayer([Input(SceneMaterialLayerInputRole.Normal, Texture(1))])
-        {
-            NormalScale = 0.825f
-        }]));
+        var unsigned = Source(Stack([
+            new SceneMaterialLayer([Input(SceneMaterialLayerInputRole.Normal, Texture(1))])
+            {
+                NormalScale = 0.825f
+            }
+        ]));
         var projected = SceneMaterialSummary.Derive("unsigned", unsigned, OpaqueState());
         Assert.Equal(new SceneTextureBinding(1, 0), projected.Material.NormalTexture);
         Assert.Equal(0.825f, projected.Material.NormalScale);
@@ -218,8 +224,10 @@ public sealed class SceneMaterialLayerStackSummaryTests
     [Fact]
     public void ConstantBaseColorProjectsItsLinearValue()
     {
-        var srgb = Source(Stack([Layer(Input(SceneMaterialLayerInputRole.BaseColor,
-            SceneMaterialLayerSample.Constant(new Vector4(0.5f, 0.25f, 1, 0.5f), SceneColorSpace.Srgb)))]));
+        var srgb = Source(Stack([
+            Layer(Input(SceneMaterialLayerInputRole.BaseColor,
+                SceneMaterialLayerSample.Constant(new Vector4(0.5f, 0.25f, 1, 0.5f), SceneColorSpace.Srgb)))
+        ]));
         var linear = SceneMaterialSummary.Derive("srgb", srgb, OpaqueState());
         Assert.Null(linear.Material.Texture);
         Assert.Equal((float)Math.Pow((0.5 + 0.055) / 1.055, 2.4), linear.Material.BaseColor.X);
@@ -228,8 +236,10 @@ public sealed class SceneMaterialLayerStackSummaryTests
         Assert.Equal(1f, linear.Material.BaseColor.W);
         Assert.Empty(linear.Issues);
 
-        var unknown = Source(Stack([Layer(Input(SceneMaterialLayerInputRole.BaseColor,
-            SceneMaterialLayerSample.Constant(new Vector4(0.5f), SceneColorSpace.Unknown)))]));
+        var unknown = Source(Stack([
+            Layer(Input(SceneMaterialLayerInputRole.BaseColor,
+                SceneMaterialLayerSample.Constant(new Vector4(0.5f), SceneColorSpace.Unknown)))
+        ]));
         var reported = SceneMaterialSummary.Derive("unknown", unknown, OpaqueState());
         Assert.Equal(Prefix + "layers/0/base-color", Assert.Single(reported.Issues).Feature);
         Assert.Equal(Vector4.One, reported.Material.BaseColor);

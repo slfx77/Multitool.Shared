@@ -39,6 +39,7 @@ public sealed class ModelGltfTrsDestinationWindowTests
             var seconds = .25f + .5f * index / 16;
             AssertActual(proof, model, seconds, source.Sample(seconds, token));
         }
+
         var point = ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, 1, 1, token);
         AssertActual(point, model, 1, source.Sample(1, token));
         Assert.True(point.SourceRuntimeLocalEnvelope.Components[12].Low > 7.99);
@@ -66,11 +67,16 @@ public sealed class ModelGltfTrsDestinationWindowTests
         Assert.InRange(proof.SourceRuntimeLocalEnvelope.Components[12].High, 2.5, 2.51);
         var model = Encode(factors, token);
         foreach (var seconds in new[] { .25f, .5f, .75f })
+        {
             AssertActual(proof, model, seconds, source.Sample(clock.Map(seconds), token));
+        }
     }
 
     /// <summary>Both retained STEP and explicitly bridged LINEAR inputs retain transition errors and their closed endpoints.</summary>
-    /// <param name="linearBridge">Whether the production output preparation replaces the source selector hold with a disclosed chord.</param>
+    /// <param name="linearBridge">
+    ///     Whether the production output preparation replaces the source selector hold with a disclosed
+    ///     chord.
+    /// </param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -82,11 +88,15 @@ public sealed class ModelGltfTrsDestinationWindowTests
                 knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter), null, cancellationToken: token);
         var track = new SceneMatrixTrack(0, source);
         var clip = new SceneAnimation("selector", [], matrixTracks: [track], durationSeconds: 2);
-        var input = linearBridge ? ModelGltfGrannySrtInput.Prepare(clip, track, token) :
-            ModelGltfAnimatedAffineInput.Unchanged(SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 2, token));
+        var input = linearBridge
+            ? ModelGltfGrannySrtInput.Prepare(clip, track, token)
+            : ModelGltfAnimatedAffineInput.Unchanged(
+                SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 2, token));
         var factors = ModelGltfAnimatedAffineConversion.Lower(input, token);
-        var bridge = factors.Segments.First(static segment => segment.MaximumBoundaryShiftSeconds > 0 && segment.StartSeconds >= .5f);
-        var proof = ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, bridge.StartSeconds, bridge.StopSeconds, token);
+        var bridge = factors.Segments.First(static segment =>
+            segment.MaximumBoundaryShiftSeconds > 0 && segment.StartSeconds >= .5f);
+        var proof = ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, bridge.StartSeconds, bridge.StopSeconds,
+            token);
         Assert.Same(input, proof.Factors.Input);
         Assert.True(proof.MaximumAbsoluteBridgeLocalError >= bridge.MaximumAbsoluteBridgedComponentError);
         Assert.True(proof.Factors.Source.MaximumBoundaryShiftSeconds > 0);
@@ -108,7 +118,8 @@ public sealed class ModelGltfTrsDestinationWindowTests
             new SceneGrannyCurve(0, 4, [0, 1, 2], [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0],
                 knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter), cancellationToken: token);
         var track = new SceneMatrixTrack(0, source);
-        var input = ModelGltfGrannySrtInput.Prepare(new SceneAnimation("turn", [], matrixTracks: [track], durationSeconds: 2), track, token);
+        var input = ModelGltfGrannySrtInput.Prepare(
+            new SceneAnimation("turn", [], matrixTracks: [track], durationSeconds: 2), track, token);
         var factors = ModelGltfAnimatedAffineConversion.Lower(input, token);
         var whole = ModelGltfTrsDestinationCertificate.Analyze(factors, token);
         var proof = ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, .25f, .75f, token);
@@ -131,19 +142,28 @@ public sealed class ModelGltfTrsDestinationWindowTests
         var proof = ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, .5f, .5f, token);
         Assert.Single(proof.Factors.Times);
         AssertActual(proof, Encode(factors, token), .5f, source.Sample(.5f, token));
-        foreach (var (first, last) in new (float, float)[]
-                 { (.4f, .5f), (.5f, .6f), (.6f, .4f), (float.NaN, .5f), (.5f, float.PositiveInfinity) })
-            Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, first, last, token));
+        foreach (var (first, last) in new[]
+                     { (.4f, .5f), (.5f, .6f), (.6f, .4f), (float.NaN, .5f), (.5f, float.PositiveInfinity) })
+        {
+            Assert.Throws<NotSupportedException>(() =>
+                ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, first, last, token));
+        }
+
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, .5f, .5f, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, .5f, .5f, canceled.Token));
         Assert.Single(factors.Times);
         var oversized = new ModelGltfAnimatedAffineResult(factors.Input,
             new float[ModelGltfAnimatedAffineConversion.MaximumKeys + 1], [], [], factors.FirstPoint, []);
-        Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationCertificate.AnalyzeWindow(oversized, 0, 0, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfTrsDestinationCertificate.AnalyzeWindow(oversized, 0, 0, token));
     }
 
-    /// <summary>A late point reads logarithmic key metadata and only adjacent source chords, with no enumeration or key copies.</summary>
+    /// <summary>
+    ///     A late point reads logarithmic key metadata and only adjacent source chords, with no enumeration or key
+    ///     copies.
+    /// </summary>
     [Fact]
     public void LateWindowDoesNotScanOrCopyAllInputKeys()
     {
@@ -168,8 +188,11 @@ public sealed class ModelGltfTrsDestinationWindowTests
     }
 
     /// <summary>Creates a retained position source without modifying native quaternion or mapping policies.</summary>
-    private static SceneGranny1SrtCurve Translation(float[] times, float[] values, CancellationToken token) =>
-        new(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, times, values), null, cancellationToken: token);
+    private static SceneGranny1SrtCurve Translation(float[] times, float[] values, CancellationToken token)
+    {
+        return new SceneGranny1SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, times, values), null,
+            cancellationToken: token);
+    }
 
     /// <summary>Encodes the actual factor keys as ordinary GLB channels and reads them with the pinned consumer.</summary>
     private static ModelRoot Encode(ModelGltfAnimatedAffineResult factors, CancellationToken token)
@@ -179,12 +202,15 @@ public sealed class ModelGltfTrsDestinationWindowTests
         {
             var values = node == 0 ? factors.Children : factors.Parents;
             tracks.Add(new SceneTransformTrack(node, SceneTransformProperty.Rotation, factors.Times,
-                values.SelectMany(static value => new[] { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })));
+                values.SelectMany(static value => new[]
+                    { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })));
             tracks.Add(new SceneTransformTrack(node, SceneTransformProperty.Scale, factors.Times,
                 values.SelectMany(static value => new[] { value.Scale.X, value.Scale.Y, value.Scale.Z })));
             tracks.Add(new SceneTransformTrack(node, SceneTransformProperty.Translation, factors.Times,
-                values.SelectMany(static value => new[] { value.Translation.X, value.Translation.Y, value.Translation.Z })));
+                values.SelectMany(static value =>
+                    new[] { value.Translation.X, value.Translation.Y, value.Translation.Z })));
         }
+
         var document = new ModelDocument("fixture", "window factors", [new SceneDefinition("scene", [1])],
             [new SceneNode("child", factors.Children[0]), new SceneNode("parent", factors.Parents[0], [0])], [],
             animations: [new SceneAnimation("motion", [], transformTracks: tracks)]);
@@ -194,7 +220,8 @@ public sealed class ModelGltfTrsDestinationWindowTests
     }
 
     /// <summary>Checks actual decoded factor matrices and their exact product against every published local envelope.</summary>
-    private static void AssertActual(ModelGltfTrsDestinationResult proof, ModelRoot model, float seconds, Matrix4x4 source)
+    private static void AssertActual(ModelGltfTrsDestinationResult proof, ModelRoot model, float seconds,
+        Matrix4x4 source)
     {
         AssertSource(proof, source);
         var clip = Assert.Single(model.LogicalAnimations);
@@ -207,10 +234,14 @@ public sealed class ModelGltfTrsDestinationWindowTests
                 var lane = row * 4 + column;
                 var a = proof.ChildRuntimeEnvelope.Components[lane];
                 var b = proof.ParentRuntimeEnvelope.Components[lane];
-                Assert.InRange((double)child[row, column], a.Low, a.High);
-                Assert.InRange((double)parent[row, column], b.Low, b.High);
+                Assert.InRange(child[row, column], a.Low, a.High);
+                Assert.InRange(parent[row, column], b.Low, b.High);
                 double product = 0;
-                for (var inner = 0; inner < 4; inner++) product += (double)child[row, inner] * parent[inner, column];
+                for (var inner = 0; inner < 4; inner++)
+                {
+                    product += (double)child[row, inner] * parent[inner, column];
+                }
+
                 Assert.InRange(Math.Abs(product - source[row, column]), 0, proof.CompleteAbsoluteLocalError);
             }
         }
@@ -222,7 +253,7 @@ public sealed class ModelGltfTrsDestinationWindowTests
         for (var lane = 0; lane < 16; lane++)
         {
             var interval = proof.SourceRuntimeLocalEnvelope.Components[lane];
-            Assert.InRange((double)source[lane / 4, lane % 4], interval.Low, interval.High);
+            Assert.InRange(source[lane / 4, lane % 4], interval.Low, interval.High);
         }
     }
 
@@ -238,10 +269,12 @@ public sealed class ModelGltfTrsDestinationWindowTests
     /// <summary>Counts indexed reads and refuses enumeration, exposing accidental full source scans or copies.</summary>
     private sealed class CountedList<T>(IReadOnlyList<T> source) : IReadOnlyList<T>
     {
-        /// <summary>The unchanged retained item count.</summary>
-        public int Count => source.Count;
         /// <summary>Indexed reads performed by the window operation.</summary>
         internal int Reads { get; private set; }
+
+        /// <summary>The unchanged retained item count.</summary>
+        public int Count => source.Count;
+
         /// <summary>Returns the exact retained item while counting one indexed access.</summary>
         public T this[int index]
         {
@@ -251,9 +284,17 @@ public sealed class ModelGltfTrsDestinationWindowTests
                 return source[index];
             }
         }
+
         /// <summary>Rejects enumeration because a narrow window must use bounded indexed overlap lookup.</summary>
-        public IEnumerator<T> GetEnumerator() => throw new InvalidOperationException("Window certification must not enumerate complete input buffers.");
+        public IEnumerator<T> GetEnumerator()
+        {
+            throw new InvalidOperationException("Window certification must not enumerate complete input buffers.");
+        }
+
         /// <summary>Rejects untyped enumeration for the same bounded-work requirement.</summary>
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

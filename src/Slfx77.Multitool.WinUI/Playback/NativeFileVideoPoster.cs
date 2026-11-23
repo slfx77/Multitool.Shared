@@ -19,7 +19,10 @@ public static class NativeFileVideoPoster
     public static string CacheIdentity { get; } = RecipeId + "|windows=" + Environment.OSVersion.Version;
 
     /// <summary>Returns an owned poster after draining capture work and disposing the player, source and graphics resources.</summary>
-    /// <param name="borrowedImmutablePath">An absolute local file path kept unchanged until completion and any marked native retirement succeeds.</param>
+    /// <param name="borrowedImmutablePath">
+    ///     An absolute local file path kept unchanged until completion and any marked native
+    ///     retirement succeeds.
+    /// </param>
     /// <param name="cellPixels">The positive width and height bound, at most <see cref="VideoPoster.MaximumDimension" />.</param>
     /// <param name="cancellationToken">Cancels opening, seeking and pixel copying before publication.</param>
     /// <returns>

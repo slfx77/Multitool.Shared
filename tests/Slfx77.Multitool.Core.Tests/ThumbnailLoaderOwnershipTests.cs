@@ -43,7 +43,10 @@ public sealed class ThumbnailLoaderOwnershipTests
             workerEntered.TrySetResult();
             // The decoder deliberately finishes its own input access after cancellation has been requested.
             if (!releaseWorker.Wait(WaitLimit, CancellationToken.None))
+            {
                 throw new TimeoutException("The test decoder was not released.");
+            }
+
             releases.Enqueue("worker completed");
             return null;
         }, TestContext.Current.CancellationToken);
@@ -254,7 +257,11 @@ public sealed class ThumbnailLoaderOwnershipTests
         async ValueTask ReleaseAsync(string name, bool fail)
         {
             releases.Add(name);
-            if (!fail) return;
+            if (!fail)
+            {
+                return;
+            }
+
             if (!failed)
             {
                 failed = true;
@@ -271,7 +278,8 @@ public sealed class ThumbnailLoaderOwnershipTests
         loader = new ThumbnailLoader<int>(dispatcher, 64, 1, decoderOwner: decoder, inputOwner: input);
         loader.BeginSession((_, _, _) => null, TestContext.Current.CancellationToken);
         var original = RequestDisposal(loader);
-        await Assert.ThrowsAsync<IOException>(() => original.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<IOException>(() =>
+            original.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
         Assert.Equal(failDecoder ? ["decoder"] : ["decoder", "input"], releases);
         Assert.Throws<ObjectDisposedException>(() => loader.BeginSession((_, _, _) => null, CancellationToken.None));
 
@@ -365,9 +373,16 @@ public sealed class ThumbnailLoaderOwnershipTests
         }
         finally
         {
-            try { await retained.RetryFailedAsync().WaitAsync(WaitLimit, CancellationToken.None); }
-            finally { await liveHandle.DisposeAsync(); }
+            try
+            {
+                await retained.RetryFailedAsync().WaitAsync(WaitLimit, CancellationToken.None);
+            }
+            finally
+            {
+                await liveHandle.DisposeAsync();
+            }
         }
+
         Assert.False(retained.HasPending);
         Assert.Equal(1, liveDecoder.Calls);
         Assert.Equal(1, liveInput.Calls);
@@ -377,7 +392,10 @@ public sealed class ThumbnailLoaderOwnershipTests
     /// <summary>Consumes one newly returned value task while preserving the underlying attempt identity for assertions.</summary>
     /// <param name="loader">The owner being asked to start, join or retry retirement.</param>
     /// <returns>The shared task for this particular retirement attempt.</returns>
-    private static Task RequestDisposal(ThumbnailLoader<int> loader) => loader.DisposeAsync().AsTask();
+    private static Task RequestDisposal(ThumbnailLoader<int> loader)
+    {
+        return loader.DisposeAsync().AsTask();
+    }
 
     /// <summary>Creates one realized request without adding an unrelated image decoder to the lifecycle tests.</summary>
     /// <returns>A tile whose negative result still traverses the production worker and dispatcher.</returns>

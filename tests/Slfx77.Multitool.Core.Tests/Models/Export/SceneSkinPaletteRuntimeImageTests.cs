@@ -10,7 +10,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks retained actual palette images independently from their unchanged common-reference error evidence.</summary>
 public sealed class SceneSkinPaletteRuntimeImageTests
 {
-    /// <summary>Public hierarchy preparation preserves asymmetric palette images containing independently multiplied stored matrices.</summary>
+    /// <summary>
+    ///     Public hierarchy preparation preserves asymmetric palette images containing independently multiplied stored
+    ///     matrices.
+    /// </summary>
     [Fact]
     public void ActualPaletteImagesSurvivePreparationWithoutRecentering()
     {
@@ -36,14 +39,19 @@ public sealed class SceneSkinPaletteRuntimeImageTests
                 Assert.InRange(actualDestination.Low, broadDestination.Low, broadDestination.High);
                 Assert.InRange(actualDestination.High, broadDestination.Low, broadDestination.High);
                 sourceTightened |= actualSource.High - actualSource.Low < broadSource.High - broadSource.Low;
-                destinationTightened |= actualDestination.High - actualDestination.Low < broadDestination.High - broadDestination.Low;
+                destinationTightened |= actualDestination.High - actualDestination.Low <
+                                        broadDestination.High - broadDestination.Low;
             }
         }
+
         Assert.True(sourceTightened);
         Assert.True(destinationTightened);
     }
 
-    /// <summary>An exact zero source palette point avoids invented store rounding without removing its inherited reference error.</summary>
+    /// <summary>
+    ///     An exact zero source palette point avoids invented store rounding without removing its inherited reference
+    ///     error.
+    /// </summary>
     [Fact]
     public void ArithmeticRefinementUsesActualPaletteMagnitudeAndPreservesInheritedError()
     {
@@ -68,7 +76,8 @@ public sealed class SceneSkinPaletteRuntimeImageTests
         Assert.Equal(savedDestination, palette.Joint(0).Destination);
         Assert.Equal(broadProof.Position.ReferencePosition, narrowProof.Position.ReferencePosition);
         Assert.True(narrowProof.Position.SourceArithmeticErrors[0] < broadProof.Position.SourceArithmeticErrors[0]);
-        Assert.True(narrowProof.Position.SourceArithmeticErrors[0] >= .25, "The actual source still differs from the unchanged reference.");
+        Assert.True(narrowProof.Position.SourceArithmeticErrors[0] >= .25,
+            "The actual source still differs from the unchanged reference.");
         CheckLinearMap(broadProof.LinearMap, narrowProof.LinearMap);
         var source = Vector3.Transform(Vector3.Zero, inverseBind * sourceWorld);
         var destination = Vector3.Transform(Vector3.Zero, inverseBind * destinationWorld);
@@ -78,7 +87,10 @@ public sealed class SceneSkinPaletteRuntimeImageTests
         AssertContained(broadProof, [source.X, source.Y, source.Z], destination);
     }
 
-    /// <summary>Retained images preserve signed, changed, duplicate and zero slots under both destination groupings and output spaces.</summary>
+    /// <summary>
+    ///     Retained images preserve signed, changed, duplicate and zero slots under both destination groupings and output
+    ///     spaces.
+    /// </summary>
     /// <param name="output">Whether a signed linear output transform is applied after source point storage.</param>
     [Theory]
     [InlineData(false)]
@@ -91,11 +103,13 @@ public sealed class SceneSkinPaletteRuntimeImageTests
         int[] indices = [0, 1, 0, 1, 0, 1];
         float[] original = [.5f, -.125f, .25f, 0, .375f, .25f];
         float[] written = [.625f, -.0625f, .125f, 0, .3125f, .25f];
-        var prepared = SceneSkinPositionCertificate.PrepareInfluences(fixture.Palette, indices, original, written, token);
+        var prepared =
+            SceneSkinPositionCertificate.PrepareInfluences(fixture.Palette, indices, original, written, token);
         var broadPrepared = SceneSkinPositionCertificate.PrepareInfluences(broad, indices, original, written, token);
         CheckLinearMap(broadPrepared.LinearMap, prepared.LinearMap);
         var influences = new SceneSkinInfluences(indices.Length, indices, original);
-        Vector3[] points = [Vector3.Zero, new(127.5f, -63.25f, 31.125f), new(-127.25f, 63.5f, .03125f), new(.1f, -.2f, .3f)];
+        Vector3[] points =
+            [Vector3.Zero, new(127.5f, -63.25f, 31.125f), new(-127.25f, 63.5f, .03125f), new(.1f, -.2f, .3f)];
         foreach (var point in points)
         {
             var proof = SceneSkinPositionCertificate.Enclose(prepared, point, token);
@@ -105,11 +119,17 @@ public sealed class SceneSkinPaletteRuntimeImageTests
             Assert.Same(prepared.LinearMap, proof.LinearMap);
             for (var axis = 0; axis < 3; axis++)
             {
-                Assert.InRange(proof.Position.SourceArithmeticErrors[axis], 0, broadProof.Position.SourceArithmeticErrors[axis]);
+                Assert.InRange(proof.Position.SourceArithmeticErrors[axis], 0,
+                    broadProof.Position.SourceArithmeticErrors[axis]);
                 Assert.InRange(proof.Position.DestinationErrors[axis], 0, broadProof.Position.DestinationErrors[axis]);
             }
+
             var source = ScenePositionDeformation.Skin(point, influences, 0, fixture.Source, token);
-            double[] expected = [(double)source.X * fixture.Output.M11, (double)source.Y * fixture.Output.M22, (double)source.Z * fixture.Output.M33];
+            double[] expected =
+            [
+                (double)source.X * fixture.Output.M11, (double)source.Y * fixture.Output.M22,
+                (double)source.Z * fixture.Output.M33
+            ];
             AssertContained(proof, expected, WeightedPoints(point, fixture.Destination, indices, written));
             AssertContained(proof, expected, WeightedMatrix(point, fixture.Destination, indices, written));
         }
@@ -125,8 +145,10 @@ public sealed class SceneSkinPaletteRuntimeImageTests
         {
             var joint = palette.Joint(index);
             joints[index] = new SceneSkinPositionJoint(joint.Source.ToArray(), joint.Destination.ToArray(),
-                SceneHierarchyArithmetic.RuntimeEnvelope(joint.Source), SceneHierarchyArithmetic.RuntimeEnvelope(joint.Destination), joint.BindError);
+                SceneHierarchyArithmetic.RuntimeEnvelope(joint.Source),
+                SceneHierarchyArithmetic.RuntimeEnvelope(joint.Destination), joint.BindError);
         }
+
         return new SceneSkinPositionPalette(joints, palette.Output);
     }
 
@@ -147,35 +169,46 @@ public sealed class SceneSkinPaletteRuntimeImageTests
         var output = convertOutput ? new SceneHierarchyOutputTransform(envelope, envelope, new double[16]) : null;
         var hierarchy = SceneHierarchyArithmeticCertificate.Enclose(
             [Node(null, parent, parent), Node(0, first, changedFirst), Node(0, second, changedSecond)], output, token);
-        Matrix4x4[] binds = [Matrix4x4.CreateTranslation(-127.5f, 63.25f, -31.125f), Matrix4x4.CreateTranslation(.25f, -.5f, .75f)];
+        Matrix4x4[] binds =
+            [Matrix4x4.CreateTranslation(-127.5f, 63.25f, -31.125f), Matrix4x4.CreateTranslation(.25f, -.5f, .75f)];
         var palette = SceneSkinPositionCertificate.Prepare([hierarchy[1], hierarchy[2]], binds, output, token);
-        Matrix4x4[] sources = [binds[0] * (first * parent), binds[1] * (second * parent)];
-        Matrix4x4[] destinations = [binds[0] * (changedFirst * (parent * root)), binds[1] * (changedSecond * (parent * root))];
+        Matrix4x4[] sources = [binds[0] * first * parent, binds[1] * second * parent];
+        Matrix4x4[] destinations =
+            [binds[0] * changedFirst * parent * root, binds[1] * changedSecond * parent * root];
         return (palette, sources, destinations, root);
     }
 
     /// <summary>Retains exact stored factors and independent component conversion bounds for one hierarchy edge.</summary>
-    /// <param name="parent">The compact parent, or null for a root.</param><param name="source">Source local matrix.</param>
-    /// <param name="destination">Actual destination local matrix.</param><returns>The unchanged affine conversion contract.</returns>
+    /// <param name="parent">The compact parent, or null for a root.</param>
+    /// <param name="source">Source local matrix.</param>
+    /// <param name="destination">Actual destination local matrix.</param>
+    /// <returns>The unchanged affine conversion contract.</returns>
     private static SceneHierarchyConversionNode Node(int? parent, Matrix4x4 source, Matrix4x4 destination)
     {
         var errors = new double[16];
         for (var lane = 0; lane < errors.Length; lane++)
+        {
             errors[lane] = Math.Abs((double)destination[lane / 4, lane % 4] - source[lane / 4, lane % 4]);
+        }
+
         return new SceneHierarchyConversionNode(parent, SceneAffineMatrixEnvelope.FromMatrix(source), errors,
             [SceneAffineMatrixEnvelope.FromMatrix(destination)]);
     }
 
     /// <summary>Checks actual stored matrix products against independently retained runtime envelopes.</summary>
-    /// <param name="actual">A matrix produced by actual Float32 multiplication.</param><param name="image">Its runtime envelope.</param>
+    /// <param name="actual">A matrix produced by actual Float32 multiplication.</param>
+    /// <param name="image">Its runtime envelope.</param>
     private static void Check(Matrix4x4 actual, SceneAffineMatrixEnvelope image)
     {
         for (var lane = 0; lane < 16; lane++)
-            Assert.InRange((double)actual[lane / 4, lane % 4], image.Components[lane].Low, image.Components[lane].High);
+        {
+            Assert.InRange(actual[lane / 4, lane % 4], image.Components[lane].Low, image.Components[lane].High);
+        }
     }
 
     /// <summary>Requires runtime-image refinement to leave the separately published direction-map contract unchanged.</summary>
-    /// <param name="expected">The original scalar-reference map.</param><param name="actual">The map with retained runtime images.</param>
+    /// <param name="expected">The original scalar-reference map.</param>
+    /// <param name="actual">The map with retained runtime images.</param>
     private static void CheckLinearMap(SceneSkinLinearMapEvidence expected, SceneSkinLinearMapEvidence actual)
     {
         Assert.Equal(expected.SourceDocumentReference.Components, actual.SourceDocumentReference.Components);
@@ -186,40 +219,49 @@ public sealed class SceneSkinPaletteRuntimeImageTests
     }
 
     /// <summary>Independently executes all Float32 weighted-point terms in retained slot order.</summary>
-    /// <param name="point">Stored position.</param><param name="palette">Actual destination palette.</param>
-    /// <param name="indices">Complete joint slots.</param><param name="weights">Actual written weights.</param>
+    /// <param name="point">Stored position.</param>
+    /// <param name="palette">Actual destination palette.</param>
+    /// <param name="indices">Complete joint slots.</param>
+    /// <param name="weights">Actual written weights.</param>
     /// <returns>The unnormalized destination position.</returns>
     private static Vector3 WeightedPoints(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights)
     {
         var result = Vector3.Zero;
         for (var slot = 0; slot < indices.Length; slot++)
-            for (var axis = 0; axis < 3; axis++)
-            {
-                var matrix = palette[indices[slot]];
-                var x = point.X * matrix[0, axis];
-                var y = point.Y * matrix[1, axis];
-                var z = point.Z * matrix[2, axis];
-                result[axis] += weights[slot] * (((x + y) + z) + matrix[3, axis]);
-            }
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var matrix = palette[indices[slot]];
+            var x = point.X * matrix[0, axis];
+            var y = point.Y * matrix[1, axis];
+            var z = point.Z * matrix[2, axis];
+            result[axis] += weights[slot] * (x + y + z + matrix[3, axis]);
+        }
+
         return result;
     }
 
     /// <summary>Independently blends stored matrices before transforming the same point.</summary>
-    /// <param name="point">Stored position.</param><param name="palette">Actual destination palette.</param>
-    /// <param name="indices">Complete joint slots.</param><param name="weights">Actual written weights.</param>
+    /// <param name="point">Stored position.</param>
+    /// <param name="palette">Actual destination palette.</param>
+    /// <param name="indices">Complete joint slots.</param>
+    /// <param name="weights">Actual written weights.</param>
     /// <returns>The destination's matrix-weighted grouping.</returns>
     private static Vector3 WeightedMatrix(Vector3 point, Matrix4x4[] palette, int[] indices, float[] weights)
     {
         var matrix = new Matrix4x4();
         for (var slot = 0; slot < indices.Length; slot++)
-            for (var row = 0; row < 4; row++)
-                for (var axis = 0; axis < 3; axis++)
-                    matrix[row, axis] += weights[slot] * palette[indices[slot]][row, axis];
+        for (var row = 0; row < 4; row++)
+        for (var axis = 0; axis < 3; axis++)
+        {
+            matrix[row, axis] += weights[slot] * palette[indices[slot]][row, axis];
+        }
+
         return Vector3.Transform(point, matrix);
     }
 
     /// <summary>Checks independent actual skin outputs against separate arithmetic errors and total displacement.</summary>
-    /// <param name="result">Public point certificate.</param><param name="source">Actual source output followed by ideal conversion.</param>
+    /// <param name="result">Public point certificate.</param>
+    /// <param name="source">Actual source output followed by ideal conversion.</param>
     /// <param name="destination">An independently executed destination grouping.</param>
     private static void AssertContained(SceneSkinPositionError result, double[] source, Vector3 destination)
     {
@@ -230,12 +272,13 @@ public sealed class SceneSkinPaletteRuntimeImageTests
             var reference = proof.ReferencePosition[axis];
             Assert.InRange(source[axis], Math.BitDecrement(reference.Low - proof.SourceArithmeticErrors[axis]),
                 Math.BitIncrement(reference.High + proof.SourceArithmeticErrors[axis]));
-            Assert.InRange((double)destination[axis], Math.BitDecrement(reference.Low - proof.DestinationErrors[axis]),
+            Assert.InRange(destination[axis], Math.BitDecrement(reference.Low - proof.DestinationErrors[axis]),
                 Math.BitIncrement(reference.High + proof.DestinationErrors[axis]));
             var difference = source[axis] - destination[axis];
             Assert.InRange(Math.Abs(difference), 0, proof.MaximumAbsoluteAxisErrors[axis]);
             squared += difference * difference;
         }
+
         Assert.InRange(Math.Sqrt(squared), 0, result.MaximumEuclideanDisplacement);
     }
 }

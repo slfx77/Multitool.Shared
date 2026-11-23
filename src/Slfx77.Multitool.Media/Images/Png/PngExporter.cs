@@ -71,9 +71,12 @@ public static class PngExporter
         ArgumentNullException.ThrowIfNull(rgbaPixels);
         var expected = (long)width * height * 4;
         if (rgbaPixels.Length != expected)
+        {
             throw new ArgumentException(
                 $"Expected {expected} bytes of RGBA for a {width}x{height} image, got {rgbaPixels.Length}.",
                 nameof(rgbaPixels));
+        }
+
         SavePngAsync(new DecodedImage(width, height, rgbaPixels), outputPath).GetAwaiter().GetResult();
     }
 
@@ -168,7 +171,10 @@ public static class PngExporter
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(destination);
         if (!destination.CanWrite)
+        {
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         await RawPngEncoder.EncodeAsync(image, destination, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
@@ -194,7 +200,10 @@ public static class PngExporter
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(destination);
         if (!destination.CanWrite)
+        {
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         // TryGetArray alone can unwrap a custom manager whose GetSpan may fault on a later row.
         // Exclude every manager first, retaining its exact copy-before-output behavior below.
@@ -251,7 +260,11 @@ public static class PngExporter
     {
         ArgumentNullException.ThrowIfNull(encoded);
         cancellationToken.ThrowIfCancellationRequested();
-        if (IsPng(encoded)) return encoded;
+        if (IsPng(encoded))
+        {
+            return encoded;
+        }
+
         using var source = new MemoryStream(encoded, false);
         using var buffer = new MemoryStream();
         NormalizeAsync(source, buffer, cancellationToken).GetAwaiter().GetResult();
@@ -288,17 +301,26 @@ public static class PngExporter
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
         if (!source.CanRead || !source.CanSeek)
+        {
             throw new NotSupportedException("PNG normalization requires readable, seekable input.");
+        }
+
         var origin = source.Position;
         var length = source.Length;
-        if (origin < 0 || origin > length) throw new IOException("The source cursor is outside its declared extent.");
+        if (origin < 0 || origin > length)
+        {
+            throw new IOException("The source cursor is outside its declared extent.");
+        }
+
         Span<byte> header = stackalloc byte[8];
         var read = source.ReadAtLeast(header, header.Length, false);
         cancellationToken.ThrowIfCancellationRequested();
         source.Position = origin;
         byte[] result;
         if (IsPng(header[..read]))
+        {
             result = SourceFileRead.ReadBoundedBytes(source, Array.MaxLength, null, cancellationToken);
+        }
         else
         {
             using var buffer = new MemoryStream();
@@ -308,7 +330,11 @@ public static class PngExporter
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        if (source.Length != length) throw new IOException("The encoded image changed length while reading.");
+        if (source.Length != length)
+        {
+            throw new IOException("The encoded image changed length while reading.");
+        }
+
         return result;
     }
 
@@ -355,12 +381,19 @@ public static class PngExporter
         cancellationToken.ThrowIfCancellationRequested();
         var editedDigest = RootDigest(pixels, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        if (originalDigest.AsSpan().SequenceEqual(editedDigest)) return png;
+        if (originalDigest.AsSpan().SequenceEqual(editedDigest))
+        {
+            return png;
+        }
 
         // Arbitrary RGB/alpha edits invalidate sBIT. Preserve all other metadata and its IDAT-side ordering.
         for (var index = image.Metadata.Count - 1; index >= 0; index--)
         {
-            if (image.Metadata[index].Type != "sBIT") continue;
+            if (image.Metadata[index].Type != "sBIT")
+            {
+                continue;
+            }
+
             image.Metadata.RemoveAt(index);
             image.MetadataAfterImageData.Remove(index);
             foreach (var following in image.MetadataAfterImageData.Where(value => value > index).Order().ToArray())
@@ -369,6 +402,7 @@ public static class PngExporter
                 image.MetadataAfterImageData.Add(following - 1);
             }
         }
+
         image.AlphaWasReplaced = true;
         using var output = new MemoryStream();
         RawPngEncoder.EncodeSequenceAsync(image, 6, image.SourceBitDepth == 16 ? 16 : 8,
@@ -393,6 +427,7 @@ public static class PngExporter
             hash.AppendData(pixels.Slice(offset, count));
             offset += count;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return hash.GetHashAndReset();
     }
@@ -459,16 +494,36 @@ public static class PngExporter
     /// <returns>False only for an opaque declaration; malformed or uncertain headers return true.</returns>
     public static bool PngDeclaresAlpha(ReadOnlySpan<byte> png)
     {
-        if (!IsPng(png) || png.Length < 26 || !png.Slice(12, 4).SequenceEqual("IHDR"u8)) return true;
-        if (png[25] is 4 or 6) return true;
+        if (!IsPng(png) || png.Length < 26 || !png.Slice(12, 4).SequenceEqual("IHDR"u8))
+        {
+            return true;
+        }
+
+        if (png[25] is 4 or 6)
+        {
+            return true;
+        }
+
         var offset = 8;
         while (offset <= png.Length - 8)
         {
             var length = BinaryPrimitives.ReadUInt32BigEndian(png[offset..]);
             var tag = png.Slice(offset + 4, 4);
-            if (tag.SequenceEqual("tRNS"u8)) return true;
-            if (tag.SequenceEqual("IDAT"u8) || tag.SequenceEqual("IEND"u8)) return false;
-            if (length > int.MaxValue - 12 || length + 12L > png.Length - offset) return true;
+            if (tag.SequenceEqual("tRNS"u8))
+            {
+                return true;
+            }
+
+            if (tag.SequenceEqual("IDAT"u8) || tag.SequenceEqual("IEND"u8))
+            {
+                return false;
+            }
+
+            if (length > int.MaxValue - 12 || length + 12L > png.Length - offset)
+            {
+                return true;
+            }
+
             offset += 12 + (int)length;
         }
 

@@ -51,8 +51,11 @@ public sealed class SceneScreenBackgroundShaderGpuTests
     [InlineData(9, 4, 4)]
     public void ContainedBackgroundKeepsBlackBarsAndTexelOrigin(int width, int height, int samples)
     {
-        uint[] texels = [ScreenBackgroundPixels.Pack(255, 0, 0), ScreenBackgroundPixels.Pack(0, 255, 0),
-            ScreenBackgroundPixels.Pack(0, 0, 255), ScreenBackgroundPixels.Pack(255, 255, 255)];
+        uint[] texels =
+        [
+            ScreenBackgroundPixels.Pack(255, 0, 0), ScreenBackgroundPixels.Pack(0, 255, 0),
+            ScreenBackgroundPixels.Pack(0, 0, 255), ScreenBackgroundPixels.Pack(255, 255, 255)
+        ];
         var pixels = Render(texels, 2, 2, width, height, (uint)samples, true, 1);
         Assert.Equal(width * height, pixels.Length);
         var left = (width - 4) / 2;
@@ -107,7 +110,8 @@ public sealed class SceneScreenBackgroundShaderGpuTests
             var row = ScreenBackgroundSampling.SourceIndex(y, targetHeight, imageHeight);
             for (var x = 0; x < targetWidth; x++)
             {
-                var expected = texels[row * imageWidth + ScreenBackgroundSampling.SourceIndex(x, targetWidth, imageWidth)];
+                var expected =
+                    texels[row * imageWidth + ScreenBackgroundSampling.SourceIndex(x, targetWidth, imageWidth)];
                 var actual = pixels[y * targetWidth + x];
                 if (actual == expected)
                 {
@@ -160,7 +164,7 @@ public sealed class SceneScreenBackgroundShaderGpuTests
     public void PipelineIsOpaqueDepthFreeAndCullFreeAtTheScenesFormats()
     {
         var token = TestContext.Current.CancellationToken;
-        using var fixture = new ShaderPipelineGpuFixture(warpOnly: true);
+        using var fixture = new ShaderPipelineGpuFixture(true);
         var pipelines = fixture.Own(new ShaderPipelineResources(fixture.Device, 2));
         pipelines.Initialize(
             new VersionedRootSignatureDescription(SceneScreenBackgroundPipeline.CreateRootDescription()),
@@ -257,7 +261,8 @@ public sealed class SceneScreenBackgroundShaderGpuTests
         commands.OMSetRenderTargets(colorView.Cpu(), depthView.Cpu());
         // The clear's alpha is zero and every texel's is 255, so a pixel the pass left undrawn cannot match.
         commands.ClearRenderTargetView(colorView.Cpu(), preferredAspectRatio.HasValue
-            ? new Color4(0, 0, 0, 1) : new Color4(1, 0, 1, 0));
+            ? new Color4(0, 0, 0, 1)
+            : new Color4(1, 0, 1, 0));
         commands.ClearDepthStencilView(depthView.Cpu(), ClearFlags.Depth, 1, 0);
         SceneScreenBackgroundPipeline.RecordDraw(commands, pipelines.RootSignature, pipeline, view.Gpu(),
             new ScreenBackgroundImage(imageWidth, imageHeight, 0), (uint)framing.Width, (uint)framing.Height,
@@ -299,7 +304,8 @@ public sealed class SceneScreenBackgroundShaderGpuTests
 
         fixture.Commands.CopyTextureRegion(new TextureCopyLocation(texture), 0, 0, 0,
             new TextureCopyLocation(upload, footprints[0]));
-        fixture.Commands.ResourceBarrierTransition(texture, ResourceStates.CopyDest, ResourceStates.PixelShaderResource);
+        fixture.Commands.ResourceBarrierTransition(texture, ResourceStates.CopyDest,
+            ResourceStates.PixelShaderResource);
         device.CreateShaderResourceView(texture, new ShaderResourceViewDescription
         {
             Format = SceneScreenBackgroundPipeline.TextureFormat,
@@ -386,7 +392,8 @@ public sealed class SceneScreenBackgroundShaderGpuTests
     /// <exception cref="FileNotFoundException">The source checkout is unavailable.</exception>
     private static string ProductionSource()
     {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null;
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
              directory = directory.Parent)
         {
             var path = Path.Combine(directory.FullName, "src", "Slfx77.Multitool.WinUI.Direct3D12", "Scenes", "Shaders",

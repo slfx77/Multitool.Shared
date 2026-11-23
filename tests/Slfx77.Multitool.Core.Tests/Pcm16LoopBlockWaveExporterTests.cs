@@ -36,7 +36,10 @@ public sealed class Pcm16LoopBlockWaveExporterTests
                 yield return reused.AsMemory(1, 2);
                 Assert.Equal(59, output.Length); // No sampler metadata is published before actual EOF.
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         var frames = WaveExporter.WritePcm16Blocks(output, 1024, 2, 3, Blocks(),
@@ -74,7 +77,9 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         Pcm16WaveLoop? loop = withLoop ? new Pcm16WaveLoop(4096, 35_000, 0) : null;
         using var reference = new MemoryStream();
         WaveExporter.WritePcm16(reference, 44_100, 2, samples, loop);
-        var blocks = new ObservedBlocks([samples.AsMemory(0, 32_768), ReadOnlyMemory<short>.Empty, samples.AsMemory(32_768)]);
+        var blocks = new ObservedBlocks([
+            samples.AsMemory(0, 32_768), ReadOnlyMemory<short>.Empty, samples.AsMemory(32_768)
+        ]);
         using var actual = new ModelReportTestStream();
 
         var frames = WaveExporter.WritePcm16Blocks(actual, 44_100, 2, samples.Length / 2, blocks, loop,
@@ -98,7 +103,8 @@ public sealed class Pcm16LoopBlockWaveExporterTests
     [InlineData(2L, 0u, 2u, true)]
     [InlineData(2_147_483_596L, 0u, 0u, true)]
     [InlineData(long.MaxValue, 0u, 0u, false)]
-    public void InvalidDeclaredExtentOrLoopPrecedesEnumerationAndOutput(long frames, uint start, uint end, bool withLoop)
+    public void InvalidDeclaredExtentOrLoopPrecedesEnumerationAndOutput(long frames, uint start, uint end,
+        bool withLoop)
     {
         using var output = new MemoryStream();
         var blocks = new ObservedBlocks([]);
@@ -126,7 +132,8 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         var failure = Assert.Throws<InvalidDataException>(() => WaveExporter.WritePcm16Blocks(output, 8_000, 2,
             excess ? 2 : 3, blocks, new Pcm16WaveLoop(0, 1, 0), TestContext.Current.CancellationToken));
 
-        Assert.Equal(excess ? "The PCM16 producer exceeded the declared frame count."
+        Assert.Equal(excess
+            ? "The PCM16 producer exceeded the declared frame count."
             : "The PCM16 producer ended before supplying the declared frame count.", failure.Message);
         Assert.Equal(excess ? 48 : 52, output.Length);
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(output.ToArray().AsSpan(4)));
@@ -136,7 +143,10 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         Assert.True(output.CanWrite);
     }
 
-    /// <summary>The new overload preserves the old complete-frame-per-block policy even if a later block could complete a frame.</summary>
+    /// <summary>
+    ///     The new overload preserves the old complete-frame-per-block policy even if a later block could complete a
+    ///     frame.
+    /// </summary>
     [Fact]
     public void LatePartialFrameFailsBeforeItsWriteAndBeforeSamplerFinalization()
     {
@@ -189,7 +199,13 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         short[] words = [1, -1];
         var blocks = new ObservedBlocks(ending ? [words] : [words, words]);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        blocks.BeforeMove = move => { if (move == 2) { cancellation.Cancel(); } };
+        blocks.BeforeMove = move =>
+        {
+            if (move == 2)
+            {
+                cancellation.Cancel();
+            }
+        };
         using var output = new MemoryStream();
 
         var failure = Assert.ThrowsAny<OperationCanceledException>(() => WaveExporter.WritePcm16Blocks(output, 8_000, 2,
@@ -227,7 +243,13 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         using var output = new ModelReportTestStream();
         var blocks = new ObservedBlocks([words, words])
         {
-            BeforeMove = move => { if (move == 2) { output.FailWrites = true; } }
+            BeforeMove = move =>
+            {
+                if (move == 2)
+                {
+                    output.FailWrites = true;
+                }
+            }
         };
 
         var failure = Assert.Throws<IOException>(() => WaveExporter.WritePcm16Blocks(output, 8_000, 2,
@@ -250,7 +272,7 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         using var declaredOutput = new MemoryStream();
         var blocks = Array.Empty<ReadOnlyMemory<short>>();
 
-        Assert.Equal(0, WaveExporter.WritePcm16Blocks(oldOutput, 8_000, 1, blocks, default));
+        Assert.Equal(0, WaveExporter.WritePcm16Blocks(oldOutput, 8_000, 1, blocks));
         Assert.Equal(0, WaveExporter.WritePcm16Blocks(declaredOutput, 8_000, 1, 0, blocks, null,
             TestContext.Current.CancellationToken));
 
@@ -275,13 +297,19 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         short[] words = [1, -1];
         var blocks = new ObservedBlocks([words]);
         Task? canceled = null;
-        blocks.BeforeMove = move => { if (cancel && move == 2) { canceled = cancellation.CancelAsync(); } };
+        blocks.BeforeMove = move =>
+        {
+            if (cancel && move == 2)
+            {
+                canceled = cancellation.CancelAsync();
+            }
+        };
 
         var operation = StagedStreamExport.WriteGeneratedAsync(path, (output, currentToken) =>
         {
             WaveExporter.WritePcm16Blocks(output, 8_000, 2, 2, blocks, new Pcm16WaveLoop(0, 1, 0), currentToken);
             return Task.CompletedTask;
-        }, overwrite: true, cancellationToken: cancellation.Token);
+        }, true, cancellationToken: cancellation.Token);
         if (cancel)
         {
             var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation);
@@ -289,16 +317,23 @@ public sealed class Pcm16LoopBlockWaveExporterTests
             Assert.NotNull(canceled);
             await canceled;
         }
-        else { await Assert.ThrowsAsync<InvalidDataException>(() => operation); }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => operation);
+        }
 
         Assert.True(blocks.Disposed);
         Assert.Equal(original, await File.ReadAllBytesAsync(path, token));
         Assert.Equal(path, Assert.Single(Directory.GetFiles(folder.Output)));
     }
 
-    /// <summary>Retains PCM blocks for a single-enumeration fixture with observable moves and injectable production or disposal failures.</summary>
+    /// <summary>
+    ///     Retains PCM blocks for a single-enumeration fixture with observable moves and injectable production or
+    ///     disposal failures.
+    /// </summary>
     /// <param name="blocks">The borrowed block list and sample storage, retained without copying.</param>
-    private sealed class ObservedBlocks(IReadOnlyList<ReadOnlyMemory<short>> blocks) : IEnumerable<ReadOnlyMemory<short>>
+    private sealed class ObservedBlocks(IReadOnlyList<ReadOnlyMemory<short>> blocks)
+        : IEnumerable<ReadOnlyMemory<short>>
     {
         internal int Enumerations { get; private set; }
         internal int Moves { get; private set; }
@@ -310,17 +345,27 @@ public sealed class Pcm16LoopBlockWaveExporterTests
 
         /// <summary>Counts enumeration attempts and creates the fixture's only admitted cursor.</summary>
         /// <returns>A new cursor borrowing this fixture and its block list.</returns>
-        /// <exception cref="InvalidOperationException">An earlier enumeration was already requested, even if its cursor has retired.</exception>
+        /// <exception cref="InvalidOperationException">
+        ///     An earlier enumeration was already requested, even if its cursor has
+        ///     retired.
+        /// </exception>
         public IEnumerator<ReadOnlyMemory<short>> GetEnumerator()
         {
             Enumerations++;
-            if (Enumerations != 1) { throw new InvalidOperationException("The producer was enumerated twice."); }
+            if (Enumerations != 1)
+            {
+                throw new InvalidOperationException("The producer was enumerated twice.");
+            }
+
             return new Cursor(this, blocks);
         }
 
         /// <summary>Uses the same single-enumeration guard for a nongeneric enumeration request.</summary>
         /// <returns>The newly admitted generic cursor exposed as a nongeneric enumerator.</returns>
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
 
         /// <summary>Walks the retained block list while reporting advances and retirement to its fixture owner.</summary>
         /// <param name="owner">The borrowed fixture carrying counters, callbacks and injected failures.</param>
@@ -329,35 +374,57 @@ public sealed class Pcm16LoopBlockWaveExporterTests
             : IEnumerator<ReadOnlyMemory<short>>
         {
             private int _index = -1;
+
             /// <summary>Gets the current borrowed block directly by index, requiring a successful advance and no subsequent EOF.</summary>
             public ReadOnlyMemory<short> Current => blocks[_index];
+
             /// <summary>Boxes the current memory view for nongeneric enumeration without copying its sample storage.</summary>
             object IEnumerator.Current => Current;
-            /// <summary>Counts the attempt, invokes the move callback and injects any configured failure before advancing the block index.</summary>
+
+            /// <summary>
+            ///     Counts the attempt, invokes the move callback and injects any configured failure before advancing the block
+            ///     index.
+            /// </summary>
             /// <returns>Whether the advanced index names a block; callbacks and configured failures propagate unchanged.</returns>
             public bool MoveNext()
             {
                 owner.Moves++;
                 owner.BeforeMove?.Invoke(owner.Moves);
-                if (owner.Moves == owner.FailureMove && owner.FailureOnMove is { } failure) { throw failure; }
+                if (owner.Moves == owner.FailureMove && owner.FailureOnMove is { } failure)
+                {
+                    throw failure;
+                }
+
                 return ++_index < blocks.Count;
             }
+
             /// <summary>Records retirement before throwing any configured disposal exception, leaving borrowed blocks untouched.</summary>
-            /// <remarks>The exact injected exception is propagated so the enclosing test can verify preservation of an earlier producer failure.</remarks>
+            /// <remarks>
+            ///     The exact injected exception is propagated so the enclosing test can verify preservation of an earlier
+            ///     producer failure.
+            /// </remarks>
             public void Dispose()
             {
                 owner.Disposed = true;
-                if (owner.DisposeFailure is { } failure) { throw failure; }
+                if (owner.DisposeFailure is { } failure)
+                {
+                    throw failure;
+                }
             }
+
             /// <summary>Rejects rewinding the fixture cursor so consumers must remain single pass.</summary>
             /// <exception cref="NotSupportedException">Every reset request is unsupported.</exception>
-            public void Reset() => throw new NotSupportedException();
+            public void Reset()
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
     private sealed class FailedFlushStream : MemoryStream
     {
         internal int Flushes { get; private set; }
+
         /// <summary>Counts the flush attempt and throws a synthetic destination failure without flushing the base stream.</summary>
         /// <exception cref="IOException">Every attempt injects the independent cleanup failure used by the preservation test.</exception>
         public override void Flush()

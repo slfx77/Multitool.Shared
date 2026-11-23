@@ -211,7 +211,10 @@ public sealed class BlendReflectedFaceIntegrationTests
                      "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
                      "--python", scriptPath, "--", blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender reflected-face readback")
         {
             // Rendering includes GPU-driver shader compilation; retain a bounded 3 GiB job plus the 2 GiB reserve.
@@ -352,7 +355,10 @@ public sealed class BlendReflectedFaceIntegrationTests
             var side = pixel.GetProperty("side").GetInt32();
             var front = node is 2 or 7 ? -1 : 1;
             if (drawn)
+            {
                 front *= (sample == 4 ? -1 : 1) * (node == 1 && sample is not (1 or 4) ? -1 : 1);
+            }
+
             var visible = node == 3 || (node is not (4 or 5) && side == front);
             var brightness = pixel.GetProperty("brightness").GetDouble();
             Assert.True(visible ? brightness > .8 : brightness < .02,

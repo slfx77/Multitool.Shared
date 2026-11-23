@@ -36,7 +36,10 @@ internal sealed class MediaTrackSelectionProbeTestDecoder : IDecodedMediaDecoder
     public DecodedMediaTrackSelection Selection { get; private set; } = new("video-original", "audio-original");
 
     /// <inheritdoc />
-    /// <summary>Validates a live, uncanceled seek selecting at least one declared same-kind track, then records the request and token and adopts its selection.</summary>
+    /// <summary>
+    ///     Validates a live, uncanceled seek selecting at least one declared same-kind track, then records the request
+    ///     and token and adopts its selection.
+    /// </summary>
     /// <param name="request">The original coordinated seek request to retain without copying.</param>
     /// <param name="cancellationToken">The token checked before recording the seek.</param>
     /// <returns>The requested position with the adopted selection.</returns>
@@ -51,10 +54,18 @@ internal sealed class MediaTrackSelectionProbeTestDecoder : IDecodedMediaDecoder
                      (request.Selection.VideoTrackId, DecodedMediaKind.Video),
                      (request.Selection.AudioTrackId, DecodedMediaKind.Audio)
                  })
+        {
             if (id is not null && !Description.Tracks.Any(track => track.Id == id && track.Kind == kind))
+            {
                 throw new ArgumentException("The seek does not identify a declared same-kind track.", nameof(request));
+            }
+        }
+
         if (request.Selection.VideoTrackId is null && request.Selection.AudioTrackId is null)
+        {
             throw new ArgumentException("A selected track is required.", nameof(request));
+        }
+
         _seeks.Add(request);
         LastSeekToken = cancellationToken;
         Selection = request.Selection;

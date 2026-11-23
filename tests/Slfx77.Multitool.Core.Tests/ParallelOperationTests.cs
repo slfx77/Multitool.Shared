@@ -33,11 +33,18 @@ public sealed class ParallelOperationTests
             concurrency.Add(Interlocked.Increment(ref active));
             try
             {
-                if (Interlocked.Increment(ref calls) == 2) entered.TrySetResult();
+                if (Interlocked.Increment(ref calls) == 2)
+                {
+                    entered.TrySetResult();
+                }
+
                 await release.Task.WaitAsync(TimeSpan.FromSeconds(10), workerToken);
                 return input;
             }
-            finally { Interlocked.Decrement(ref active); }
+            finally
+            {
+                Interlocked.Decrement(ref active);
+            }
         });
         var request = new ParallelOperationRequest<object, object>(inputs, 2);
         inputs.Clear();
@@ -54,6 +61,7 @@ public sealed class ParallelOperationTests
             release.TrySetResult();
             await execution.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         }
+
         var result = await execution.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         Assert.Null(result.ExecutionFailure);
@@ -84,8 +92,20 @@ public sealed class ParallelOperationTests
             return Task.FromResult(input + 10);
         });
         var request = new ParallelOperationRequest<int, int>(ThreeIndices, 1,
-            completed: _ => { if (!failProgress) throw expected; },
-            progress: _ => { if (failProgress) throw expected; });
+            completed: _ =>
+            {
+                if (!failProgress)
+                {
+                    throw expected;
+                }
+            },
+            progress: _ =>
+            {
+                if (failProgress)
+                {
+                    throw expected;
+                }
+            });
 
         var result = await new ParallelOperation<int, int>(handler)
             .ExecuteAsync(request, TestContext.Current.CancellationToken);
@@ -165,11 +185,16 @@ public sealed class ParallelOperationTests
                 peerEntered.TrySetResult();
                 await peerRelease.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             }
+
             return input;
         });
         var request = new ParallelOperationRequest<int, int>(TwoIndices, 2, completed: item =>
         {
-            if (item.Index != 0) return;
+            if (item.Index != 0)
+            {
+                return;
+            }
+
             failed.TrySetResult();
             throw expected;
         });
@@ -185,6 +210,7 @@ public sealed class ParallelOperationTests
             peerRelease.TrySetResult();
             await execution.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         }
+
         var result = await execution.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         Assert.Same(expected, result.ExecutionFailure);

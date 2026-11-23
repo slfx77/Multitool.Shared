@@ -5,10 +5,12 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Retains actual local matrix images after already-qualified ordinary TRS sampling.</summary>
-/// <remarks>Source and destination sampling and normalization remain separate caller responsibilities.
-/// Matrix construction reuses the quaternion polynomial/store kernel and diagonal scale products. The
-/// source's final pure translation product copies the finite linear lanes and stored translation exactly.
-/// Work and storage are constant per local; failed optional images leave the original proof intact.</remarks>
+/// <remarks>
+///     Source and destination sampling and normalization remain separate caller responsibilities.
+///     Matrix construction reuses the quaternion polynomial/store kernel and diagonal scale products. The
+///     source's final pure translation product copies the finite linear lanes and stored translation exactly.
+///     Work and storage are constant per local; failed optional images leave the original proof intact.
+/// </remarks>
 public static class SceneTrsLocalImages
 {
     /// <summary>Retains actual written TRS operands beside an unchanged, completely admitted local matrix.</summary>
@@ -18,10 +20,12 @@ public static class SceneTrsLocalImages
     /// <param name="scale">Three actual stored diagonal-scale ranges from the same complete window.</param>
     /// <returns>An immutable enriched envelope, or the identical original when optional evidence is unsupported.</returns>
     /// <exception cref="ArgumentNullException">A required owner or operand collection is null.</exception>
-    /// <remarks>The caller establishes correspondence with the original local and covers every window branch.
-    /// This factory copies ten operands and retains existing matrix/scale construction losses; it does not
-    /// normalize a quaternion, sample a track, change matrix bounds, or establish source/written correlation.
-    /// Work and storage are O(1). Unsupported shapes, nonfinite domains or arithmetic retain the original.</remarks>
+    /// <remarks>
+    ///     The caller establishes correspondence with the original local and covers every window branch.
+    ///     This factory copies ten operands and retains existing matrix/scale construction losses; it does not
+    ///     normalize a quaternion, sample a track, change matrix bounds, or establish source/written correlation.
+    ///     Work and storage are O(1). Unsupported shapes, nonfinite domains or arithmetic retain the original.
+    /// </remarks>
     public static SceneAffineMatrixEnvelope WithPointEvidence(SceneAffineMatrixEnvelope original,
         IReadOnlyList<B> rotation, IReadOnlyList<B> translation, IReadOnlyList<B> scale)
     {
@@ -43,12 +47,24 @@ public static class SceneTrsLocalImages
         IReadOnlyList<B> scale, out B[] images)
     {
         images = [];
-        if (rotation.Count != 4 || translation.Count != 3 || scale.Count != 3) return false;
+        if (rotation.Count != 4 || translation.Count != 3 || scale.Count != 3)
+        {
+            return false;
+        }
+
         try
         {
             var quaternion = new B[4];
-            for (var lane = 0; lane < quaternion.Length; lane++) quaternion[lane] = Stored(rotation[lane]);
-            if (!SceneTrsQuaternionImages.TryRuntimeImages(quaternion, out var matrix)) return false;
+            for (var lane = 0; lane < quaternion.Length; lane++)
+            {
+                quaternion[lane] = Stored(rotation[lane]);
+            }
+
+            if (!SceneTrsQuaternionImages.TryRuntimeImages(quaternion, out var matrix))
+            {
+                return false;
+            }
+
             for (var row = 0; row < 3; row++)
             {
                 var factor = Stored(scale[row]);
@@ -57,8 +73,10 @@ public static class SceneTrsLocalImages
                     var lane = row * 4 + column;
                     matrix[lane] = SceneTrsQuaternionImages.Store(factor * matrix[lane]);
                 }
+
                 matrix[12 + row] = Stored(translation[row]);
             }
+
             images = matrix;
             return true;
         }
@@ -76,14 +94,20 @@ public static class SceneTrsLocalImages
     /// <param name="token">Cancels the bounded tuple enumeration before a result is returned.</param>
     /// <returns>A complete no-wider source image, or the unchanged original on unsupported arithmetic or tuple counts.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    /// <remarks>The destination, reference-relative losses and previous branches are not modified. The capped
-    /// enumeration uses constant work and storage per local. No partial intersection is published.</remarks>
+    /// <remarks>
+    ///     The destination, reference-relative losses and previous branches are not modified. The capped
+    ///     enumeration uses constant work and storage per local. No partial intersection is published.
+    /// </remarks>
     public static B[] RefineNormalizedSource(B[] original, IReadOnlyList<B> raw,
         IReadOnlyList<B> translation, IReadOnlyList<B> scale, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (original.Length != 16 || translation.Count != 3 || scale.Count != 3 ||
-            !SceneTrsNormalizedRotationMatrixImages.TryEnclose(raw, out var candidate, token)) return original;
+            !SceneTrsNormalizedRotationMatrixImages.TryEnclose(raw, out var candidate, token))
+        {
+            return original;
+        }
+
         try
         {
             for (var row = 0; row < 3; row++)
@@ -94,15 +118,22 @@ public static class SceneTrsLocalImages
                     var lane = row * 4 + column;
                     candidate[lane] = SceneTrsQuaternionImages.Store(factor * candidate[lane]);
                 }
+
                 candidate[12 + row] = Stored(translation[row]);
             }
+
             for (var lane = 0; lane < candidate.Length; lane++)
             {
                 var low = Math.Max(original[lane].Low, candidate[lane].Low);
                 var high = Math.Min(original[lane].High, candidate[lane].High);
-                if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return original;
+                if (!double.IsFinite(low) || !double.IsFinite(high) || low > high)
+                {
+                    return original;
+                }
+
                 candidate[lane] = B.FromBounds(low, high);
             }
+
             token.ThrowIfCancellationRequested();
             return candidate;
         }
@@ -120,7 +151,10 @@ public static class SceneTrsLocalImages
     {
         var result = new B[reference.Count];
         for (var lane = 0; lane < result.Length; lane++)
+        {
             result[lane] = error.Equals(0d) ? reference[lane] : reference[lane] + B.Around(0, error);
+        }
+
         return result;
     }
 
@@ -131,13 +165,27 @@ public static class SceneTrsLocalImages
     internal static B Stored(B value)
     {
         if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Magnitude() > float.MaxValue)
+        {
             throw new NotSupportedException("An animated TRS operand has no finite stored image.");
+        }
+
         var low = (float)value.Low;
         var high = (float)value.High;
-        if (low < value.Low) low = MathF.BitIncrement(low);
-        if (high > value.High) high = MathF.BitDecrement(high);
+        if (low < value.Low)
+        {
+            low = MathF.BitIncrement(low);
+        }
+
+        if (high > value.High)
+        {
+            high = MathF.BitDecrement(high);
+        }
+
         if (!float.IsFinite(low) || !float.IsFinite(high) || low > high)
+        {
             throw new NotSupportedException("An animated TRS envelope contains no stored operand.");
+        }
+
         return B.FromBounds(low, high);
     }
 }

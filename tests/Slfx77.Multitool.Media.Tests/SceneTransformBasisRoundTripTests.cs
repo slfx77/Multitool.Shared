@@ -214,7 +214,9 @@ public sealed class SceneTransformBasisRoundTripTests
     private static void AssertPoints(Matrix4x4 expected, Matrix4x4 actual)
     {
         foreach (var point in new[] { Vector3.Zero, Vector3.UnitX, Vector3.UnitY, new Vector3(2, -3, 4) })
+        {
             Assert.InRange(Vector3.Distance(Vector3.Transform(point, expected), Vector3.Transform(point, actual)), 0,
                 0.00002f);
+        }
     }
 }

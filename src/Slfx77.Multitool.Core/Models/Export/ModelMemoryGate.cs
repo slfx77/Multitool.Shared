@@ -87,8 +87,10 @@ public sealed class ModelMemoryGate
 
         var admissionWait = _timeProvider.GetElapsedTime(started);
         if (!admitted)
+        {
             return new ModelMemoryRunResult<T>(default, state.Failure, false, cancellationToken.IsCancellationRequested,
                 state.MemoryPressure, state.Snapshot(estimate, admissionWait));
+        }
 
         using var itemCancellation = new CancellationTokenSource();
         using var monitorStop = new CancellationTokenSource();
@@ -107,7 +109,9 @@ public sealed class ModelMemoryGate
         {
             await monitorReady.Task.ConfigureAwait(false);
             if (!itemCancellation.IsCancellationRequested)
+            {
                 result = await execute(itemCancellation.Token).ConfigureAwait(false);
+            }
         }
         catch (OperationCanceledException exception) when
             (itemCancellation.IsCancellationRequested && exception.CancellationToken == itemCancellation.Token)
@@ -130,7 +134,10 @@ public sealed class ModelMemoryGate
                 await callerRegistration.DisposeAsync().ConfigureAwait(false);
                 try
                 {
-                    if (callerCancellation is not null) await callerCancellation.ConfigureAwait(false);
+                    if (callerCancellation is not null)
+                    {
+                        await callerCancellation.ConfigureAwait(false);
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -188,7 +195,10 @@ public sealed class ModelMemoryGate
         {
             state.Failure = exception;
             await CancelItemAsync(itemCancellation, state).ConfigureAwait(false);
-            if (IsFatal(exception)) throw;
+            if (IsFatal(exception))
+            {
+                throw;
+            }
         }
         finally
         {

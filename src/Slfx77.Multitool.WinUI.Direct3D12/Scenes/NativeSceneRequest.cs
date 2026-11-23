@@ -75,7 +75,10 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         VerifyAccess();
         if (_retirement is not null && (!_retirement.IsFaulted || !_nativeRetired ||
                                         !_preparationDrained || !_inputRetirement.HasPendingInputs))
+        {
             return new ValueTask(_retirement);
+        }
+
         IsRetiring = true;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _retirement = completion.Task;
@@ -99,7 +102,11 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         ObjectDisposedException.ThrowIf(IsRetiring, this);
         ArgumentNullException.ThrowIfNull(acquire);
         ArgumentNullException.ThrowIfNull(options);
-        if (_started) throw new InvalidOperationException("A native scene request prepares at most one input.");
+        if (_started)
+        {
+            throw new InvalidOperationException("A native scene request prepares at most one input.");
+        }
+
         _started = true;
         try
         {
@@ -151,7 +158,10 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         ObjectDisposedException.ThrowIf(IsRetiring, this);
         _token.ThrowIfCancellationRequested();
         if (Prepared is null || Viewport is not null)
+        {
             throw new InvalidOperationException("An adopted source creates exactly one native viewport.");
+        }
+
         Viewport = new NativeViewport();
         Playback = new ScenePlaybackRenderer(Prepared, appearance, limits, _token);
         return Viewport;
@@ -165,7 +175,10 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         ObjectDisposedException.ThrowIf(IsRetiring, this);
         _token.ThrowIfCancellationRequested();
         if (Viewport is null || Playback is null || Viewport.Session is not null)
+        {
             throw new InvalidOperationException("The native scene request has no unconfigured viewport.");
+        }
+
         Viewport.Configure(graphics.ForPanel(Viewport.Panel, FormattableString.Invariant($"scene-request-{Identity}")),
             Playback);
     }
@@ -205,12 +218,18 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
                         if (session is not null && (!session.IsRetired || session.IsOperating ||
                                                     session.CleanupPending || session.RetirementPending ||
                                                     session.Surface is not null || session.Graphics is not null))
+                        {
                             throw new InvalidOperationException(
                                 "Native scene retirement remains incomplete; its source stays retained.");
+                        }
                     }
 
                     // Configure transfers ownership when it creates a session. Before that point the request owns the renderer directly.
-                    if (Viewport?.Session is null) Playback?.Dispose();
+                    if (Viewport?.Session is null)
+                    {
+                        Playback?.Dispose();
+                    }
+
                     _nativeRetired = true;
                 }
                 catch (Exception failure)
@@ -280,12 +299,16 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
             var failures = _inputRetirement.SnapshotFailures();
             if (failures.Length != 0)
             {
-                completion.TrySetException(new AggregateException("Native scene request cleanup remains incomplete.", failures));
+                completion.TrySetException(new AggregateException("Native scene request cleanup remains incomplete.",
+                    failures));
                 return;
             }
 
             if (!_nativeRetired || !_preparationDrained || Prepared is not null)
+            {
                 throw new InvalidOperationException("Native scene request retirement remains incomplete.");
+            }
+
             IsRetired = true;
             completion.TrySetResult();
         }
@@ -300,6 +323,8 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _thread)
+        {
             throw new InvalidOperationException("Native scene request ownership requires its creating UI thread.");
+        }
     }
 }

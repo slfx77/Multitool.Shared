@@ -14,9 +14,16 @@ internal static class ScenePaletteValidation
     internal static long Text(string value, string parameter, int maximumCharacters, bool allowBlank = false)
     {
         ArgumentNullException.ThrowIfNull(value, parameter);
-        if (!allowBlank) ArgumentException.ThrowIfNullOrWhiteSpace(value, parameter);
+        if (!allowBlank)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(value, parameter);
+        }
+
         if (value.Length > maximumCharacters)
+        {
             throw new ArgumentOutOfRangeException(parameter, "Palette metadata exceeds its text bound.");
+        }
+
         return value.Length;
     }
 
@@ -27,19 +34,31 @@ internal static class ScenePaletteValidation
     /// <exception cref="ArgumentException">A known declared extent differs from the retained bytes.</exception>
     internal static long Location(SceneSourceLocation? location, long? byteLength)
     {
-        if (location is null) return 0;
+        if (location is null)
+        {
+            return 0;
+        }
+
         if (byteLength is { } actual && location.ByteLength is { } declared && actual != declared)
+        {
             throw new ArgumentException("The palette source extent must match its retained content length.",
                 nameof(location));
+        }
+
         var characters = Text(location.SourceIdentity, nameof(location), ScenePalette.MaximumNameCharacters);
         if (location.ElementIdentity is { } element)
+        {
             characters += Text(element, nameof(location), ScenePalette.MaximumNameCharacters, true);
+        }
+
         if (location.AssetReference is { } asset)
         {
             characters += Text(asset.SourceId, nameof(location), ScenePalette.MaximumNameCharacters);
             characters += Text(asset.Path, nameof(location), ScenePalette.MaximumNameCharacters, true);
             if (asset.OccurrenceId is { } occurrence)
+            {
                 characters += Text(occurrence, nameof(location), ScenePalette.MaximumNameCharacters);
+            }
         }
 
         return characters;

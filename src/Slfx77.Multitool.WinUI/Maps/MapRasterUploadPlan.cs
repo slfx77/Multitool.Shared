@@ -27,19 +27,6 @@ internal sealed class MapRasterUploadPlan
         Bytes = bytes;
     }
 
-    /// <summary>The ways pixels reach the GPU.</summary>
-    internal enum UploadRoute
-    {
-        /// <summary>The producer's own whole array, uploaded unchanged as premultiplied R8G8B8A8.</summary>
-        Direct,
-
-        /// <summary>One copy of pixel memory that is not a whole array, uploaded unchanged as premultiplied R8G8B8A8.</summary>
-        Copy,
-
-        /// <summary>Straight pixels premultiplied and swizzled into a new B8G8R8A8 buffer before the upload.</summary>
-        PremultiplyAndSwizzle
-    }
-
     /// <summary>Gets how the pixels reach the GPU.</summary>
     internal UploadRoute Route { get; }
 
@@ -65,13 +52,37 @@ internal sealed class MapRasterUploadPlan
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
-        if (!Enum.IsDefined(alpha)) throw new ArgumentOutOfRangeException(nameof(alpha));
+        if (!Enum.IsDefined(alpha))
+        {
+            throw new ArgumentOutOfRangeException(nameof(alpha));
+        }
+
         if (checked((long)width * height * 4) != pixels.Length)
+        {
             throw new ArgumentException("The pixel memory does not hold width by height RGBA pixels.", nameof(pixels));
-        if (alpha == MapRasterAlpha.Straight) return new MapRasterUploadPlan(UploadRoute.PremultiplyAndSwizzle, null);
+        }
+
+        if (alpha == MapRasterAlpha.Straight)
+        {
+            return new MapRasterUploadPlan(UploadRoute.PremultiplyAndSwizzle, null);
+        }
+
         return MemoryMarshal.TryGetArray(pixels, out var segment) && segment.Array is { } array &&
                segment.Offset == 0 && segment.Count == array.Length
             ? new MapRasterUploadPlan(UploadRoute.Direct, array)
             : new MapRasterUploadPlan(UploadRoute.Copy, pixels.ToArray());
+    }
+
+    /// <summary>The ways pixels reach the GPU.</summary>
+    internal enum UploadRoute
+    {
+        /// <summary>The producer's own whole array, uploaded unchanged as premultiplied R8G8B8A8.</summary>
+        Direct,
+
+        /// <summary>One copy of pixel memory that is not a whole array, uploaded unchanged as premultiplied R8G8B8A8.</summary>
+        Copy,
+
+        /// <summary>Straight pixels premultiplied and swizzled into a new B8G8R8A8 buffer before the upload.</summary>
+        PremultiplyAndSwizzle
     }
 }

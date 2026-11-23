@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Security.Cryptography;
 using System.Text;
 using Slfx77.Multitool.Media.IO;
@@ -32,7 +33,10 @@ public sealed class SourceFileReadUtf8Tests
         Assert.False(input.IsDisposed);
     }
 
-    /// <summary>Strict UTF-8 rejects malformed sequences and other encoding markers instead of replacing or auto-detecting them.</summary>
+    /// <summary>
+    ///     Strict UTF-8 rejects malformed sequences and other encoding markers instead of replacing or auto-detecting
+    ///     them.
+    /// </summary>
     /// <param name="hex">Invalid UTF-8, including UTF-16/32 BOMs and an incomplete final character.</param>
     [Theory]
     [InlineData("FFFE4100")]
@@ -126,7 +130,10 @@ public sealed class SourceFileReadUtf8Tests
         Assert.False(input.IsDisposed);
     }
 
-    /// <summary>Captured extents reject early EOF, unreported extra bytes and changed length before publishing text provenance.</summary>
+    /// <summary>
+    ///     Captured extents reject early EOF, unreported extra bytes and changed length before publishing text
+    ///     provenance.
+    /// </summary>
     /// <param name="declaredLength">The length reported before reading.</param>
     /// <param name="laterLength">The length reported after the first read, if changed.</param>
     [Theory]
@@ -155,14 +162,22 @@ public sealed class SourceFileReadUtf8Tests
     public void CancellationPreventsPublicationAndPreservesOwnership(int cancelOnRead)
     {
         using var cancellation = new CancellationTokenSource();
-        if (cancelOnRead == 0) cancellation.Cancel();
+        if (cancelOnRead == 0)
+        {
+            cancellation.Cancel();
+        }
+
         var reads = 0;
         using var input = new SourceReadForwardTestStream([0x41, 0xc3, 0xa9, 0x42], 2, () =>
         {
-            if (++reads == cancelOnRead) cancellation.Cancel();
+            if (++reads == cancelOnRead)
+            {
+                cancellation.Cancel();
+            }
         });
 
-        var failure = Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadToEndUtf8(input, 4, cancellation.Token));
+        var failure =
+            Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadToEndUtf8(input, 4, cancellation.Token));
 
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(cancelOnRead, reads);
@@ -177,7 +192,10 @@ public sealed class SourceFileReadUtf8Tests
         var reads = 0;
         using var input = new SourceReadForwardTestStream([0x41, 0x42], 1, () =>
         {
-            if (++reads == 2) throw failure;
+            if (++reads == 2)
+            {
+                throw failure;
+            }
         });
 
         Assert.Same(failure, Assert.Throws<IOException>(() =>
@@ -210,9 +228,15 @@ public sealed class SourceFileReadUtf8Tests
     {
         var token = TestContext.Current.CancellationToken;
         using (var warmup = new SourceReadForwardTestStream([0x41]))
+        {
             SourceFileRead.ReadToEndUtf8(warmup, 1, token);
+        }
+
         using (var warmup = new MemoryStream([0x41]))
+        {
             SourceFileRead.ReadToEndUtf8(warmup, 1, token);
+        }
+
         var expected = new string('\u754c', 2 * 1024 * 1024);
         var payload = Encoding.UTF8.GetBytes(expected);
         using Stream input = seekable ? new MemoryStream(payload, false) : new SourceReadForwardTestStream(payload);

@@ -18,12 +18,16 @@ internal static class ModelGltfTimelineMetadata
     /// <param name="report">The already qualified model's complete feature report.</param>
     /// <param name="token">Cancellation while copying bounded feature rows.</param>
     /// <returns>A report retaining existing rows and one explicit timeline metadata row.</returns>
-    internal static ModelFidelityReport AddFidelity(ModelFidelityReport report, CancellationToken token) =>
-        new(report.Rows.Append(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
-            "animation/presentation-timeline", ModelFidelityOutcome.Metadata, "glb-independent-timeline",
-            "Selection order, independent intervals, loops and weights are retained in multitoolAnimationTimeline. " +
-            "Compatible consumers apply this policy; ordinary glTF players expose individual clips. " +
-            "Every rendered dependency uses at most one selected clip, so its existing per-clip bounds apply.")), token);
+    internal static ModelFidelityReport AddFidelity(ModelFidelityReport report, CancellationToken token)
+    {
+        return new ModelFidelityReport(report.Rows.Append(new ModelFidelityRow(
+                new SceneElementRef(SceneElementKind.Document),
+                "animation/presentation-timeline", ModelFidelityOutcome.Metadata, "glb-independent-timeline",
+                "Selection order, independent intervals, loops and weights are retained in multitoolAnimationTimeline. " +
+                "Compatible consumers apply this policy; ordinary glTF players expose individual clips. " +
+                "Every rendered dependency uses at most one selected clip, so its existing per-clip bounds apply.")),
+            token);
+    }
 
     /// <summary>Adds the bounded policy only after final animation ordering and combined-pose admission succeed.</summary>
     /// <param name="graph">The exclusively owned completed output graph.</param>
@@ -39,24 +43,35 @@ internal static class ModelGltfTimelineMetadata
         map.RequireCounts(timeline.Document.Animations.Count, map.PreparedCount, graph.LogicalAnimations.Count);
         if (graph.Extras is not JsonObject original || original.ContainsKey(Key) ||
             original.ContainsKey("aweAnimationTimeline"))
+        {
             throw new InvalidDataException("GLB timeline metadata requires unambiguous root carriers.");
+        }
+
         var clips = new JsonArray();
         foreach (var clip in timeline.Clips)
         {
             token.ThrowIfCancellationRequested();
             var output = map.OutputIndex(clip.ClipIndex) ??
-                throw new InvalidDataException("A selected timeline clip has no final output animation.");
+                         throw new InvalidDataException("A selected timeline clip has no final output animation.");
             clips.Add(new JsonObject
             {
                 ["sourceClipIndex"] = clip.ClipIndex, ["animationIndex"] = output,
                 ["intervalEndSeconds"] = clip.IntervalEndSeconds, ["loop"] = clip.Loop, ["weight"] = clip.Weight
             });
         }
+
         var extras = (JsonObject)original.DeepClone();
-        extras.Add(Key, new JsonObject { ["version"] = 1, ["sourceAnimationCount"] = map.SourceCount,
-            ["animationCount"] = map.OutputCount, ["clips"] = clips });
+        extras.Add(Key, new JsonObject
+        {
+            ["version"] = 1, ["sourceAnimationCount"] = map.SourceCount,
+            ["animationCount"] = map.OutputCount, ["clips"] = clips
+        });
         if (Encoding.UTF8.GetByteCount(extras.ToJsonString()) > ModelGltfCarriers.MaximumMetadataBytes)
-            throw new NotSupportedException("The complete GLB timeline metadata exceeds the four MiB carrier allowance.");
+        {
+            throw new NotSupportedException(
+                "The complete GLB timeline metadata exceeds the four MiB carrier allowance.");
+        }
+
         token.ThrowIfCancellationRequested();
         graph.Extras = extras;
     }

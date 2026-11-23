@@ -71,12 +71,16 @@ public sealed class PngRootTransformTests
         Assert.Equal(text, Assert.Single(actual, chunk => chunk.Type == "tEXt").Data);
         Assert.Equal(new byte[] { 3, 5, 7 }, Assert.Single(actual, chunk => chunk.Type == "vpAg").Data);
         Assert.True(actual.FindIndex(chunk => chunk.Type == "tEXt") < actual.FindIndex(chunk => chunk.Type == "IDAT"));
-        Assert.True(actual.FindIndex(chunk => chunk.Type == "vpAg") > actual.FindLastIndex(chunk => chunk.Type == "IDAT"));
+        Assert.True(actual.FindIndex(chunk => chunk.Type == "vpAg") >
+                    actual.FindLastIndex(chunk => chunk.Type == "IDAT"));
         using var decoded = Image.Load<Rgba32>(result);
         Assert.Equal(new Rgba32(18, 86, 154, 73), decoded[0, 0]);
     }
 
-    /// <summary>Eight-bit working edits preserve later displayed frames, original depth, delays, plays and default participation.</summary>
+    /// <summary>
+    ///     Eight-bit working edits preserve later displayed frames, original depth, delays, plays and default
+    ///     participation.
+    /// </summary>
     [Theory]
     [InlineData(8, true)]
     [InlineData(8, false)]
@@ -84,15 +88,17 @@ public sealed class PngRootTransformTests
     [InlineData(16, false)]
     public void AnimationRetainsLaterCanvasesAndGenericEightBitPrecision(int depth, bool animateRoot)
     {
-        var png = PngTextureFixture.Create(1, 1, 6, depth, Samples(depth), animateRoot, animationFrames: 2);
+        var png = PngTextureFixture.Create(1, 1, 6, depth, Samples(depth), animateRoot, 2);
         var chunks = Chunks(png);
         BinaryPrimitives.WriteUInt32BigEndian(chunks.Single(chunk => chunk.Type == "acTL").Data.AsSpan(4), 7);
         var controlIndex = 0;
         foreach (var control in chunks.Where(chunk => chunk.Type == "fcTL"))
         {
             BinaryPrimitives.WriteUInt16BigEndian(control.Data.AsSpan(20), (ushort)(6 + controlIndex));
-            BinaryPrimitives.WriteUInt16BigEndian(control.Data.AsSpan(22), controlIndex++ == 0 ? (ushort)0 : ushort.MaxValue);
+            BinaryPrimitives.WriteUInt16BigEndian(control.Data.AsSpan(22),
+                controlIndex++ == 0 ? (ushort)0 : ushort.MaxValue);
         }
+
         png = Pack(chunks);
         var original = png.ToArray();
         using var legacy = Image.Load<Rgba32>(png);
@@ -111,7 +117,10 @@ public sealed class PngRootTransformTests
         Assert.Equal(animateRoot ? 2 : 3, actual.Frames.Count);
         Assert.Equal(expected.Frames.Count, actual.Frames.Count);
         for (var frame = 0; frame < actual.Frames.Count; frame++)
+        {
             Assert.Equal(expected.Frames[frame][0, 0], actual.Frames[frame][0, 0]);
+        }
+
         Assert.Equal(new Rgba64(17 * 257, 33 * 257, 65 * 257, 99 * 257), actual[0, 0]);
         Assert.Equal(new Rgba64(18 * 257, 86 * 257, 154 * 257, 128 * 257), actual.Frames[1][0, 0]);
         var encoded = Chunks(result);
@@ -120,7 +129,11 @@ public sealed class PngRootTransformTests
         var beforeControls = chunks.Where(chunk => chunk.Type == "fcTL").ToArray();
         var afterControls = encoded.Where(chunk => chunk.Type == "fcTL").ToArray();
         for (var frame = 0; frame < beforeControls.Length; frame++)
-            Assert.Equal(beforeControls[frame].Data.AsSpan(20, 4).ToArray(), afterControls[frame].Data.AsSpan(20, 4).ToArray());
+        {
+            Assert.Equal(beforeControls[frame].Data.AsSpan(20, 4).ToArray(),
+                afterControls[frame].Data.AsSpan(20, 4).ToArray());
+        }
+
         Assert.Equal(animateRoot,
             encoded.FindIndex(chunk => chunk.Type == "fcTL") < encoded.FindIndex(chunk => chunk.Type == "IDAT"));
     }
@@ -129,7 +142,8 @@ public sealed class PngRootTransformTests
     [Fact]
     public void PaletteRootEditRetainsHiddenColorAndFullAlphaPrecision()
     {
-        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAgMAAAAP2OW3AAAABGdBTUEAAYagMeiWXwAAAAxQTFRFChQeFCg8/wAAAQIDAtOOngAAAAR0Uk5TAID//puHX3MAAAAMSURBVHicYxBg2AAAAOQAwSeo6FcAAAAASUVORK5CYII=");
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAgMAAAAP2OW3AAAABGdBTUEAAYagMeiWXwAAAAxQTFRFChQeFCg8/wAAAQIDAtOOngAAAAR0Uk5TAID//puHX3MAAAAMSURBVHicYxBg2AAAAOQAwSeo6FcAAAAASUVORK5CYII=");
         using var original = Image.Load<Rgba32>(png);
         var result = PngExporter.TransformRootRgba8(png, (_, _, pixels) => pixels.Span[3] = 91,
             TestContext.Current.CancellationToken);
@@ -152,8 +166,16 @@ public sealed class PngRootTransformTests
         var png = fault == "later-frame"
             ? PngTextureFixture.Create(1, 1, 6, 8, Samples(8), animationFrames: 2, corruptPhysicalFrame: 1)
             : Static(8);
-        if (fault == "missing-end") png = png[..^12];
-        if (fault == "signature") png[0] = 0;
+        if (fault == "missing-end")
+        {
+            png = png[..^12];
+        }
+
+        if (fault == "signature")
+        {
+            png[0] = 0;
+        }
+
         var original = png.ToArray();
         var invoked = false;
 
@@ -194,7 +216,11 @@ public sealed class PngRootTransformTests
         var failure = Assert.ThrowsAny<OperationCanceledException>(() => PngExporter.TransformRootRgba8(png,
             (_, _, pixels) =>
             {
-                if (edit) pixels.Span[0] = 0;
+                if (edit)
+                {
+                    pixels.Span[0] = 0;
+                }
+
                 cancellation.Cancel();
             }, cancellation.Token));
 
@@ -218,10 +244,16 @@ public sealed class PngRootTransformTests
     }
 
     /// <summary>Supplies literal straight-alpha samples whose high bytes match across source depths.</summary>
-    private static ushort[] Samples(int depth) => depth == 16 ? [0x1234, 0x5678, 0x9ABC, 0x8000] : [18, 86, 154, 128];
+    private static ushort[] Samples(int depth)
+    {
+        return depth == 16 ? [0x1234, 0x5678, 0x9ABC, 0x8000] : [18, 86, 154, 128];
+    }
 
     /// <summary>Builds an independently authored one-pixel static PNG.</summary>
-    private static byte[] Static(int depth) => Rgba16DdsFixture.Png(1, 1, 6, depth, Samples(depth));
+    private static byte[] Static(int depth)
+    {
+        return Rgba16DdsFixture.Png(1, 1, 6, depth, Samples(depth));
+    }
 
     /// <summary>Reads exact literal chunk payloads for independent ordering and metadata assertions.</summary>
     private static List<(string Type, byte[] Data)> Chunks(byte[] png)
@@ -233,6 +265,7 @@ public sealed class PngRootTransformTests
             chunks.Add((Encoding.ASCII.GetString(png, offset + 4, 4), png.AsSpan(offset + 8, length).ToArray()));
             offset += length + 12;
         }
+
         return chunks;
     }
 
@@ -253,11 +286,16 @@ public sealed class PngRootTransformTests
             foreach (var value in name.Concat(data))
             {
                 crc ^= value;
-                for (var bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0 : 0xEDB88320U);
+                for (var bit = 0; bit < 8; bit++)
+                {
+                    crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0 : 0xEDB88320U);
+                }
             }
+
             BinaryPrimitives.WriteUInt32BigEndian(field, ~crc);
             output.Write(field);
         }
+
         return output.ToArray();
     }
 }

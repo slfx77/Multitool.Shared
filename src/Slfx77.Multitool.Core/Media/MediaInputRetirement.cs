@@ -10,22 +10,26 @@ public static class MediaInputRetirement
     /// <param name="cacheKey">The caller's Data key for one cached projected owner.</param>
     /// <param name="ownerStages">Marker groups visited in stage order, then failure order, then key order.</param>
     /// <param name="preparationKeys">Caller-declared Data keys linking retained preparation failures.</param>
-    /// <param name="adaptSynchronous">Creates a nonnull asynchronous adapter for each unique synchronous resource
-    /// without disposing it. The caller retains its existing synchronous disposal behavior.</param>
+    /// <param name="adaptSynchronous">
+    ///     Creates a nonnull asynchronous adapter for each unique synchronous resource
+    ///     without disposing it. The caller retains its existing synchronous disposal behavior.
+    /// </param>
     /// <returns>The cached owner, or null when no declared marker contains a recognized disposable resource.</returns>
-    /// <exception cref="ArgumentNullException">A failure, adapter, marker collection, stage or marker key is null,
-    /// or the adapter returns a null owner.</exception>
+    /// <exception cref="ArgumentNullException">
+    ///     A failure, adapter, marker collection, stage or marker key is null,
+    ///     or the adapter returns a null owner.
+    /// </exception>
     /// <exception cref="ArgumentException">The cache key is empty or whitespace.</exception>
     /// <exception cref="Exception">The caller's adapter fails; no projected owner is cached and no resource is disposed.</exception>
     /// <remarks>
-    /// Declared preparation links and aggregate children are visited once by reference identity. Synchronous and
-    /// asynchronous markers and lists preserve their declared order; repeated resources are retained once.
-    /// Resources implementing both interfaces use the caller's synchronous adapter. Adapter creation occurs during
-    /// an uncached lookup; resource retirement remains deferred to the returned <see cref="MediaInputOwner"/>.
-    /// Lookup does not dispose resources or alter existing markers. Retain the returned owner before the original
-    /// borrowed source lease and retry retirement explicitly after readers have drained. Call only after the failure's
-    /// declared markers are fully published. One owner is cached per original exception and cache key; later marker
-    /// additions are not incorporated, and distinct exceptions do not share the cache. An empty projection is not cached.
+    ///     Declared preparation links and aggregate children are visited once by reference identity. Synchronous and
+    ///     asynchronous markers and lists preserve their declared order; repeated resources are retained once.
+    ///     Resources implementing both interfaces use the caller's synchronous adapter. Adapter creation occurs during
+    ///     an uncached lookup; resource retirement remains deferred to the returned <see cref="MediaInputOwner" />.
+    ///     Lookup does not dispose resources or alter existing markers. Retain the returned owner before the original
+    ///     borrowed source lease and retry retirement explicitly after readers have drained. Call only after the failure's
+    ///     declared markers are fully published. One owner is cached per original exception and cache key; later marker
+    ///     additions are not incorporated, and distinct exceptions do not share the cache. An empty projection is not cached.
     /// </remarks>
     public static IAsyncDisposable? GetRetirement(Exception error, string cacheKey,
         IReadOnlyList<IReadOnlyList<string>> ownerStages, IReadOnlyList<string> preparationKeys,
@@ -60,8 +64,10 @@ public static class MediaInputRetirement
     /// <param name="preparationKeys">Declared links to earlier preparation failures.</param>
     /// <param name="adaptSynchronous">The existing caller policy for synchronous resource adapters.</param>
     /// <returns>A new ordered owner or null; no result is cached, disposed or installed on the failure.</returns>
-    /// <remarks>The publishing caller retains the returned owner within its completed superset. Public completed-failure
-    /// lookups still use GetRetirement, so subsequent retries share one cached owner.</remarks>
+    /// <remarks>
+    ///     The publishing caller retains the returned owner within its completed superset. Public completed-failure
+    ///     lookups still use GetRetirement, so subsequent retries share one cached owner.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">A failure, collection, stage, marker key or adapter is null.</exception>
     /// <exception cref="Exception">The adapter fails; no owner has been disposed or cached.</exception>
     internal static IAsyncDisposable? CreateRetirement(Exception error,
@@ -120,6 +126,7 @@ public static class MediaInputRetirement
                 }
             }
         }
+
         return failures;
     }
 

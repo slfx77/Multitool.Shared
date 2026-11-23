@@ -96,7 +96,10 @@ public sealed class SortedTableViewPublicationTests
             Assert.Equal(NotifyCollectionChangedAction.Reset, change.Action);
             // Model the native control clearing SelectedItem during Reset. Only user changes retire logical focus.
             visibleSelection = null;
-            if (!view.IsUpdating) logicalSelection = visibleSelection;
+            if (!view.IsUpdating)
+            {
+                logicalSelection = visibleSelection;
+            }
         };
         view.ProjectionChanged += (_, _) =>
         {
@@ -143,7 +146,11 @@ public sealed class SortedTableViewPublicationTests
         view.CollectionChanged += (_, _) =>
         {
             Assert.True(view.IsUpdating);
-            if (laterQueued) return;
+            if (laterQueued)
+            {
+                return;
+            }
+
             laterQueued = true;
             source.Add(later);
         };
@@ -238,10 +245,18 @@ public sealed class SortedTableViewPublicationTests
         Predicate<object?> filter = _ =>
         {
             Assert.True(view.IsUpdating);
-            if (fail) throw failure;
+            if (fail)
+            {
+                throw failure;
+            }
+
             return true;
         };
-        if (deferred) view.SetRowFilter(filter);
+        if (deferred)
+        {
+            view.SetRowFilter(filter);
+        }
+
         var collections = 0;
         var completions = 0;
         view.CollectionChanged += (_, _) =>
@@ -276,7 +291,10 @@ public sealed class SortedTableViewPublicationTests
             source.Remove(second);
             queue.Drain();
         }
-        else view.SetRowFilter(null);
+        else
+        {
+            view.SetRowFilter(null);
+        }
 
         Assert.False(view.IsUpdating);
         Assert.Equal(1, collections);

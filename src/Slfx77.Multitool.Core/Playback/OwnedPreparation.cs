@@ -11,9 +11,9 @@ namespace Slfx77.Multitool.Core.Playback;
 /// </remarks>
 public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsyncDisposable
 {
+    private readonly RetainedAsyncDisposal _discarded = new();
     private readonly object _gate = new();
     private readonly HashSet<Task> _pending = [];
-    private readonly RetainedAsyncDisposal _discarded = new();
     private readonly Action<T, Exception>? _retainFailedCleanup;
     private CancellationTokenSource? _current;
     private bool _disposed;
@@ -21,13 +21,19 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
     private Exception? _shutdownFailure;
 
     /// <summary>Retains discarded results locally until their asynchronous cleanup succeeds.</summary>
-    public OwnedPreparation() { }
+    public OwnedPreparation()
+    {
+    }
 
     /// <summary>Transfers failed discarded cleanup to an existing caller-owned retirement holder.</summary>
-    /// <param name="retainFailedCleanup">Synchronously retains the result's exact unfinished cleanup ownership and failure before returning.
-    /// Returning normally transfers cleanup ownership; a throwing callback must not retain the result.</param>
-    /// <remarks>The callback runs on the cleanup continuation's context and may observe shutdown without awaiting
-    /// its own pending request. If transfer throws, this preparation retains the result for explicit cleanup retry.</remarks>
+    /// <param name="retainFailedCleanup">
+    ///     Synchronously retains the result's exact unfinished cleanup ownership and failure before returning.
+    ///     Returning normally transfers cleanup ownership; a throwing callback must not retain the result.
+    /// </param>
+    /// <remarks>
+    ///     The callback runs on the cleanup continuation's context and may observe shutdown without awaiting
+    ///     its own pending request. If transfer throws, this preparation retains the result for explicit cleanup retry.
+    /// </remarks>
     public OwnedPreparation(Action<T, Exception> retainFailedCleanup)
     {
         ArgumentNullException.ThrowIfNull(retainFailedCleanup);
@@ -36,9 +42,11 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
 
     /// <summary>Rejects new requests, cancels pending preparation, and waits for stale-result cleanup.</summary>
     /// <returns>The same in-flight shutdown operation, or one explicit retry of retained failed cleanup.</returns>
-    /// <remarks>Each attempt retries only cleanup that had already failed when its snapshot was taken.
-    /// Results whose initial cleanup fails during this attempt remain retained for a later explicit call.
-    /// Once no failed owner remains, repeated calls preserve the last shutdown outcome.</remarks>
+    /// <remarks>
+    ///     Each attempt retries only cleanup that had already failed when its snapshot was taken.
+    ///     Results whose initial cleanup fails during this attempt remain retained for a later explicit call.
+    ///     Once no failed owner remains, repeated calls preserve the last shutdown outcome.
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource completion;
@@ -67,7 +75,8 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
             catch (Exception ex)
             {
                 _shutdownFailure = cancellationFailure = cancellationFailure is null
-                    ? ex : new AggregateException(cancellationFailure, ex);
+                    ? ex
+                    : new AggregateException(cancellationFailure, ex);
             }
         }
 
@@ -98,6 +107,7 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
             {
                 throw new InvalidOperationException("Failed preparation cleanup must complete before another request.");
             }
+
             work = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             var previous = _current;
             _current = work;
@@ -114,7 +124,12 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
                 {
                     _shutdownFailure = _shutdownFailure is null ? ex : new AggregateException(_shutdownFailure, ex);
                 }
-                if (ReferenceEquals(_current, work)) _current = null;
+
+                if (ReferenceEquals(_current, work))
+                {
+                    _current = null;
+                }
+
                 work.Dispose();
                 completion.TrySetException(ex);
                 _pending.Remove(completion.Task);
@@ -149,7 +164,11 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
         {
             work.Token.ThrowIfCancellationRequested();
             result = await prepare(work.Token);
-            if (result is null) throw new InvalidOperationException("Preparation returned a null owned result.");
+            if (result is null)
+            {
+                throw new InvalidOperationException("Preparation returned a null owned result.");
+            }
+
             lock (_gate)
             {
                 if (!_disposed && !work.IsCancellationRequested && ReferenceEquals(_current, work))
@@ -164,7 +183,10 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
         {
             lock (_gate)
             {
-                if (!_disposed && !work.IsCancellationRequested && ReferenceEquals(_current, work)) failure = ex;
+                if (!_disposed && !work.IsCancellationRequested && ReferenceEquals(_current, work))
+                {
+                    failure = ex;
+                }
             }
         }
         finally
@@ -179,7 +201,7 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
                 catch (Exception ex)
                 {
                     var transferred = false;
-                    Exception cleanupFailure = ex;
+                    var cleanupFailure = ex;
                     if (_retainFailedCleanup is not null)
                     {
                         try
@@ -190,15 +212,20 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
                         catch (Exception transferFailure)
                         {
                             cleanupFailure = new AggregateException(ex, transferFailure);
-                            nonCleanupFailure = nonCleanupFailure is null ? transferFailure
+                            nonCleanupFailure = nonCleanupFailure is null
+                                ? transferFailure
                                 : new AggregateException(nonCleanupFailure, transferFailure);
                         }
                     }
 
                     if (!transferred)
                     {
-                        lock (_gate) _discarded.RetainFailed(result);
+                        lock (_gate)
+                        {
+                            _discarded.RetainFailed(result);
+                        }
                     }
+
                     failure = failure is null ? cleanupFailure : new AggregateException(failure, cleanupFailure);
                 }
             }
@@ -207,13 +234,26 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
             {
                 if (_disposed && nonCleanupFailure is not null)
                 {
-                    _shutdownFailure = _shutdownFailure is null ? nonCleanupFailure
+                    _shutdownFailure = _shutdownFailure is null
+                        ? nonCleanupFailure
                         : new AggregateException(_shutdownFailure, nonCleanupFailure);
                 }
-                if (ReferenceEquals(_current, work)) _current = null;
+
+                if (ReferenceEquals(_current, work))
+                {
+                    _current = null;
+                }
+
                 work.Dispose();
-                if (failure is null) completion.TrySetResult(accepted);
-                else completion.TrySetException(failure);
+                if (failure is null)
+                {
+                    completion.TrySetResult(accepted);
+                }
+                else
+                {
+                    completion.TrySetException(failure);
+                }
+
                 _pending.Remove(completion.Task);
             }
         }
@@ -242,8 +282,17 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
             failure = failure is null ? ex : new AggregateException(failure, ex);
         }
 
-        if (failure is null) completion.TrySetResult();
-        else if (failure is OperationCanceledException canceled) completion.TrySetCanceled(canceled.CancellationToken);
-        else completion.TrySetException(failure);
+        if (failure is null)
+        {
+            completion.TrySetResult();
+        }
+        else if (failure is OperationCanceledException canceled)
+        {
+            completion.TrySetCanceled(canceled.CancellationToken);
+        }
+        else
+        {
+            completion.TrySetException(failure);
+        }
     }
 }

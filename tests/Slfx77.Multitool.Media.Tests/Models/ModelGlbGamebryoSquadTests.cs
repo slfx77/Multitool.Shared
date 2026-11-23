@@ -61,7 +61,11 @@ public sealed class ModelGlbGamebryoSquadTests
             var keys = ReadKeys(path, out var mode);
             Assert.Equal(AnimationInterpolationMode.LINEAR, mode);
             Assert.Equal(leaves.Count + 1, keys.Length);
-            foreach (var time in track.Times) Assert.Contains(keys, key => key.Time == time);
+            foreach (var time in track.Times)
+            {
+                Assert.Contains(keys, key => key.Time == time);
+            }
+
             var evaluator = new ScenePoseEvaluator(source, token);
             var pose = evaluator.CreateWorkspace(0, token);
             for (var index = 0; index < leaves.Count; index++)
@@ -82,7 +86,11 @@ public sealed class ModelGlbGamebryoSquadTests
 
             foreach (var time in SampleTimes(track))
             {
-                if (time < 0) continue;
+                if (time < 0)
+                {
+                    continue;
+                }
+
                 evaluator.EvaluateClip(pose, 0, time, token);
                 var expected = ToDouble(Quaternion.CreateFromRotationMatrix(pose.LocalMatrices.Span[0]));
                 var error = AngularRadians(expected, Playback(keys, time)) * 180 / Math.PI;
@@ -96,7 +104,11 @@ public sealed class ModelGlbGamebryoSquadTests
                 var textbook = 0d;
                 foreach (var time in SampleTimes(track))
                 {
-                    if (time < 0) continue;
+                    if (time < 0)
+                    {
+                        continue;
+                    }
+
                     textbook = Math.Max(textbook,
                         AngularRadians(Textbook(track, time), Playback(keys, time)) * 180 / Math.PI);
                 }
@@ -182,8 +194,11 @@ public sealed class ModelGlbGamebryoSquadTests
         Assert.Equal(leaves.Count + 1, times.Length);
         var keys = new (float Time, Quaternion Value)[times.Length];
         for (var key = 0; key < times.Length; key++)
+        {
             keys[key] = (times[key],
                 new Quaternion(values[key * 4], values[key * 4 + 1], values[key * 4 + 2], values[key * 4 + 3]));
+        }
+
         for (var leaf = 0; leaf < leaves.Count; leaf++)
         {
             var (start, stop, errorRadians) = leaves[leaf];
@@ -231,7 +246,11 @@ public sealed class ModelGlbGamebryoSquadTests
         for (var u = 0.25f; u <= 0.75f; u = MathF.BitIncrement(u))
         {
             var weight = 2f * u * (1f - u);
-            if (weight > 0.5f) Assert.Fail($"u = {u:R} gives {weight:R}");
+            if (weight > 0.5f)
+            {
+                Assert.Fail($"u = {u:R} gives {weight:R}");
+            }
+
             reachesHalf |= weight == 0.5f;
             count++;
         }
@@ -241,9 +260,16 @@ public sealed class ModelGlbGamebryoSquadTests
         for (var index = 0; index < 10_000; index++)
         {
             var u = (float)(random.NextDouble() * 0.25);
-            if (index % 2 == 1) u = 1f - u;
+            if (index % 2 == 1)
+            {
+                u = 1f - u;
+            }
+
             var weight = 2f * u * (1f - u);
-            if (weight > 0.5f) Assert.Fail($"u = {u:R} gives {weight:R}");
+            if (weight > 0.5f)
+            {
+                Assert.Fail($"u = {u:R} gives {weight:R}");
+            }
         }
 
         // Control: the bound is tight, so a strictly smaller bound would fail.
@@ -271,8 +297,10 @@ public sealed class ModelGlbGamebryoSquadTests
             Assert.True(index >= 0);
             var expected = RoundNormalized(SceneGamebryoSquad.Sample(track, time, token));
             for (var c = 0; c < 4; c++)
+            {
                 Assert.Equal(BitConverter.SingleToUInt32Bits(Component(expected, c)),
                     BitConverter.SingleToUInt32Bits(values[index * 4 + c]));
+            }
         }
 
         if (fixture == "segment choice")
@@ -322,8 +350,10 @@ public sealed class ModelGlbGamebryoSquadTests
         {
             var expected = RoundNormalized(SceneGamebryoSquad.Sample(xbox, lowered.Times[index], token));
             for (var c = 0; c < 4; c++)
+            {
                 Assert.Equal(BitConverter.SingleToUInt32Bits(Component(expected, c)),
                     BitConverter.SingleToUInt32Bits(lowered.Values[index * 4 + c]));
+            }
         }
 
         // Control: the identical values under the PC policy certify the Blow sampler, with a different bound and wording.
@@ -606,7 +636,10 @@ public sealed class ModelGlbGamebryoSquadTests
         for (var index = 1; index <= 64; index++)
         {
             var time = (float)(start + ((double)stop - start) * index / 65);
-            if (time > start && time < stop) yield return time;
+            if (time > start && time < stop)
+            {
+                yield return time;
+            }
         }
 
         yield return stop;
@@ -620,7 +653,10 @@ public sealed class ModelGlbGamebryoSquadTests
         {
             var start = (double)times[segment];
             var duration = times[segment + 1] - start;
-            for (var index = 0; index <= 4096; index++) yield return (float)(start + duration * index / 4096);
+            for (var index = 0; index <= 4096; index++)
+            {
+                yield return (float)(start + duration * index / 4096);
+            }
         }
 
         foreach (var time in times)
@@ -639,7 +675,11 @@ public sealed class ModelGlbGamebryoSquadTests
         var sampler = animation.FindRotationChannel(graph.LogicalNodes[0]).GetRotationSampler();
         mode = sampler.InterpolationMode;
         var keys = sampler.GetLinearKeys().Select(key => (Time: key.Key, key.Value)).ToArray();
-        for (var index = 1; index < keys.Length; index++) Assert.True(keys[index].Time > keys[index - 1].Time);
+        for (var index = 1; index < keys.Length; index++)
+        {
+            Assert.True(keys[index].Time > keys[index - 1].Time);
+        }
+
         return keys;
     }
 
@@ -649,10 +689,22 @@ public sealed class ModelGlbGamebryoSquadTests
     /// </summary>
     private static double[] Playback((float Time, Quaternion Value)[] keys, float time)
     {
-        if (time <= keys[0].Time) return ToDouble(keys[0].Value);
-        if (time >= keys[^1].Time) return ToDouble(keys[^1].Value);
+        if (time <= keys[0].Time)
+        {
+            return ToDouble(keys[0].Value);
+        }
+
+        if (time >= keys[^1].Time)
+        {
+            return ToDouble(keys[^1].Value);
+        }
+
         var index = 0;
-        while (keys[index + 1].Time < time) index++;
+        while (keys[index + 1].Time < time)
+        {
+            index++;
+        }
+
         var amount = ((double)time - keys[index].Time) / ((double)keys[index + 1].Time - keys[index].Time);
         return Slerp(ToDouble(keys[index].Value), ToDouble(keys[index + 1].Value), amount, true);
     }
@@ -664,10 +716,22 @@ public sealed class ModelGlbGamebryoSquadTests
     private static double[] Textbook(SceneTransformTrack track, float time)
     {
         var times = track.Times;
-        if (time <= times[0]) return Unit(Read(track.Values, 4));
-        if (time >= times[^1]) return Unit(Read(track.Values, (times.Count - 1) * 12 + 4));
+        if (time <= times[0])
+        {
+            return Unit(Read(track.Values, 4));
+        }
+
+        if (time >= times[^1])
+        {
+            return Unit(Read(track.Values, (times.Count - 1) * 12 + 4));
+        }
+
         var segment = 0;
-        while (times[segment + 1] < time) segment++;
+        while (times[segment + 1] < time)
+        {
+            segment++;
+        }
+
         var u = ((double)time - times[segment]) / ((double)times[segment + 1] - times[segment]);
         var first = Unit(Read(track.Values, segment * 12 + 4));
         var second = Unit(Read(track.Values, segment * 12 + 16));
@@ -713,7 +777,11 @@ public sealed class ModelGlbGamebryoSquadTests
         var result = new double[4];
         if (dot > 1 - 1e-12)
         {
-            for (var c = 0; c < 4; c++) result[c] = a[c] + amount * (b[c] - a[c]);
+            for (var c = 0; c < 4; c++)
+            {
+                result[c] = a[c] + amount * (b[c] - a[c]);
+            }
+
             return Unit(result);
         }
 
@@ -721,7 +789,11 @@ public sealed class ModelGlbGamebryoSquadTests
         var sine = Math.Sin(theta);
         var weightA = Math.Sin((1 - amount) * theta) / sine;
         var weightB = Math.Sin(amount * theta) / sine;
-        for (var c = 0; c < 4; c++) result[c] = weightA * a[c] + weightB * b[c];
+        for (var c = 0; c < 4; c++)
+        {
+            result[c] = weightA * a[c] + weightB * b[c];
+        }
+
         return Unit(result);
     }
 
@@ -815,7 +887,10 @@ public sealed class ModelGlbGamebryoSquadTests
             var candidate = new Quaternion((float)(random.NextDouble() * 2 - 1), (float)(random.NextDouble() * 2 - 1),
                 (float)(random.NextDouble() * 2 - 1), (float)(random.NextDouble() * 2 - 1));
             var length = candidate.Length();
-            if (length is > 0.1f and <= 1f) return Quaternion.Normalize(candidate);
+            if (length is > 0.1f and <= 1f)
+            {
+                return Quaternion.Normalize(candidate);
+            }
         }
     }
 
@@ -824,7 +899,11 @@ public sealed class ModelGlbGamebryoSquadTests
     {
         var axis = Vector3.Normalize(new Vector3((float)(random.NextDouble() * 2 - 1),
             (float)(random.NextDouble() * 2 - 1), (float)(random.NextDouble() * 2 - 1)));
-        if (!float.IsFinite(axis.X)) axis = Vector3.UnitZ;
+        if (!float.IsFinite(axis.X))
+        {
+            axis = Vector3.UnitZ;
+        }
+
         return Quaternion.CreateFromAxisAngle(axis, (float)(random.NextDouble() * maximumDegrees * Math.PI / 180));
     }
 

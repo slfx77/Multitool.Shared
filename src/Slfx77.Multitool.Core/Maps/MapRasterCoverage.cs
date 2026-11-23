@@ -58,12 +58,19 @@ public sealed class MapRasterCoverage
         var pixelCount = checked((long)image.Width * image.Height);
         var storageBytes = checked((pixelCount + 3) / 4);
         if (storageBytes > maximumBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(image), "The raster coverage exceeds its storage budget.");
+        }
+
         var packed = new byte[checked((int)storageBytes)];
         var rgba = image.Pixels.Span;
         for (var index = 0; index < pixelCount; index++)
         {
-            if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var alpha = rgba[checked(index * 4 + 3)];
             var coverage = alpha switch
             {
@@ -85,8 +92,16 @@ public sealed class MapRasterCoverage
     /// <exception cref="ArgumentOutOfRangeException">Either coordinate is outside the source image.</exception>
     public RasterPixelCoverage GetPixel(int x, int y)
     {
-        if ((uint)x >= (uint)Width) throw new ArgumentOutOfRangeException(nameof(x));
-        if ((uint)y >= (uint)Height) throw new ArgumentOutOfRangeException(nameof(y));
+        if ((uint)x >= (uint)Width)
+        {
+            throw new ArgumentOutOfRangeException(nameof(x));
+        }
+
+        if ((uint)y >= (uint)Height)
+        {
+            throw new ArgumentOutOfRangeException(nameof(y));
+        }
+
         var index = checked(y * Width + x);
         return (RasterPixelCoverage)((_pixels[index >> 2] >> ((index & 3) * 2)) & 3);
     }

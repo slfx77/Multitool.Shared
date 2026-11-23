@@ -27,7 +27,10 @@ public sealed class ModelGlbSourceCurveTests : IProgress<ModelWriteProgress>
     /// <summary>Cancels synchronously at the writer's lowering boundary so the cancellation test is deterministic.</summary>
     void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
     {
-        if (value.Phase == "lower") _cancelAtLower?.Cancel();
+        if (value.Phase == "lower")
+        {
+            _cancelAtLower?.Cancel();
+        }
     }
 
     /// <summary>
@@ -254,10 +257,18 @@ public sealed class ModelGlbSourceCurveTests : IProgress<ModelWriteProgress>
     private static double SampleGlbCubic<T>(IReadOnlyList<(float Key, (T TangentIn, T Value, T TangentOut) Value)> keys,
         float time, Func<T, double> component)
     {
-        if (time <= keys[0].Key) return component(keys[0].Value.Value);
+        if (time <= keys[0].Key)
+        {
+            return component(keys[0].Value.Value);
+        }
+
         for (var index = 1; index < keys.Count; index++)
         {
-            if (time > keys[index].Key) continue;
+            if (time > keys[index].Key)
+            {
+                continue;
+            }
+
             var previous = keys[index - 1];
             var next = keys[index];
             var duration = (double)next.Key - previous.Key;
@@ -296,7 +307,11 @@ public sealed class ModelGlbSourceCurveTests : IProgress<ModelWriteProgress>
         var scalars = single ? interpolation == SceneInterpolation.Hermite ? [99, 4, 77] : [4]
             : interpolation == SceneInterpolation.Hermite ? HermiteValues : KeyValues;
         var vectors = new float[scalars.Length * 3];
-        for (var index = 0; index < scalars.Length; index++) vectors[index * 3] = scalars[index];
+        for (var index = 0; index < scalars.Length; index++)
+        {
+            vectors[index * 3] = scalars[index];
+        }
+
         var parameters = interpolation == SceneInterpolation.Tbc ? single ? [Parameters[0]] : Parameters : null;
         var scalarEnds = interpolation == SceneInterpolation.Tbc && !single
             ? new SceneTbcEndpointTangents([2], [9])

@@ -23,9 +23,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="pose">Exact immutable document and selected instance domain supplied by its pose workspace.</param>
 internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWorkspace pose) : IDisposable
 {
+    private readonly SceneBufferUse[] _bankUses = [new(device), new(device)];
     private readonly Dictionary<(int Mesh, int Primitive), SceneUploadPacking.PackedRange> _indices = [];
     private readonly RetiredResourceDisposal _resources = new();
-    private readonly SceneBufferUse[] _bankUses = [new(device), new(device)];
     private SceneUploadBuffer[] _indexPages = [];
     private bool _initializationAttempted;
     private bool _initialized;
@@ -77,11 +77,18 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_initializationAttempted) throw new InvalidOperationException("Scene buffer initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Scene buffer initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         cancellationToken.ThrowIfCancellationRequested();
         if (Unsafe.SizeOf<SceneGpuVertex>() != SceneGpuVertex.Stride)
+        {
             throw new InvalidOperationException("The native scene vertex layout differs from its declared stride.");
+        }
+
         var instances = pose.Instances;
         var vertexLengths = new int[instances.Count];
         var indexKeys = new List<(int Mesh, int Primitive)>();
@@ -94,26 +101,39 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
             var primitive = GetPrimitive(instance);
             vertexLengths[instanceIndex] = checked(primitive.Vertices.Count * SceneGpuVertex.Stride);
             var key = (instance.MeshIndex, instance.PrimitiveIndex);
-            if (!known.Add(key)) continue;
+            if (!known.Add(key))
+            {
+                continue;
+            }
+
             indexKeys.Add(key);
             indexLengths.Add(checked(primitive.Indices.Count * sizeof(uint)));
         }
 
-        var vertexLayout = SceneUploadPacking.Pack(vertexLengths, SceneUploadPacking.PageBytes, SceneUploadPacking.RangeAlignment,
+        var vertexLayout = SceneUploadPacking.Pack(vertexLengths, SceneUploadPacking.PageBytes,
+            SceneUploadPacking.RangeAlignment,
             cancellationToken);
-        var indexLayout = SceneUploadPacking.Pack(indexLengths, SceneUploadPacking.PageBytes, SceneUploadPacking.RangeAlignment,
+        var indexLayout = SceneUploadPacking.Pack(indexLengths, SceneUploadPacking.PageBytes,
+            SceneUploadPacking.RangeAlignment,
             cancellationToken);
         ulong total = 0;
         foreach (var length in vertexLayout.PageLengths)
+        {
             total = Charge(total, checked(2 * SceneUploadBuffer.GetAllocationSize(device, length)),
                 maximumAllocationBytes);
+        }
+
         foreach (var length in indexLayout.PageLengths)
+        {
             total = Charge(total, SceneUploadBuffer.GetAllocationSize(device, length), maximumAllocationBytes);
+        }
 
         AllocationBytes = total;
         _vertexRanges = vertexLayout.Ranges;
         _vertexPages =
-            [new SceneUploadBuffer[vertexLayout.PageLengths.Count], new SceneUploadBuffer[vertexLayout.PageLengths.Count]];
+        [
+            new SceneUploadBuffer[vertexLayout.PageLengths.Count], new SceneUploadBuffer[vertexLayout.PageLengths.Count]
+        ];
         for (var bank = 0; bank < _vertexPages.Length; bank++)
         {
             for (var page = 0; page < vertexLayout.PageLengths.Count; page++)
@@ -149,7 +169,11 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var count = Math.Min(chunk.Length, source.Count - offset);
-                for (var index = 0; index < count; index++) chunk[index] = checked((uint)source[offset + index]);
+                for (var index = 0; index < count; index++)
+                {
+                    chunk[index] = checked((uint)source[offset + index]);
+                }
+
                 buffer.Write(chunk[..count], checked(range.Offset + offset * sizeof(uint)));
                 offset += count;
             }
@@ -215,30 +239,54 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     {
         VerifyReady();
         if (!_staging || instanceIndex != _nextInstance || (uint)instanceIndex >= (uint)pose.Instances.Count)
+        {
             throw new InvalidOperationException("Scene instances must be staged once in their exact source order.");
+        }
+
         var instance = pose.Instances[instanceIndex];
         var primitive = GetPrimitive(instance);
         if (positions.Length != primitive.Vertices.Count || normals.Length != positions.Length)
+        {
             throw new ArgumentException("Posed attributes differ from the original vertex domain.");
+        }
+
         var hasSampledBasis = !worldTangents.IsEmpty || !worldBitangents.IsEmpty;
         if (hasSampledBasis && (worldTangents.Length != positions.Length || worldBitangents.Length != positions.Length))
+        {
             throw new ArgumentException("The sampled tangent basis differs from the original vertex domain.");
+        }
+
         if (hasSampledBasis && primitive.Tangents is null)
+        {
             throw new ArgumentException("A sampled tangent basis requires authored source tangents.");
+        }
+
         var tangents = primitive.Tangents;
         if (!hasSampledBasis && tangents is not null &&
             (instance.SkinIndex is not null || primitive.MorphTargets.Count != 0))
+        {
             throw new InvalidOperationException("Deformed authored tangents require their complete sampled basis.");
+        }
+
         var world = Matrix4x4.Identity;
         if (!hasSampledBasis && tangents is not null)
         {
             if (tangents.Values.Count != primitive.Vertices.Count)
+            {
                 throw new ArgumentException("Authored tangents differ from the original vertex domain.");
-            if (sampledWorld is { } supplied) world = supplied;
+            }
+
+            if (sampledWorld is { } supplied)
+            {
+                world = supplied;
+            }
             else
             {
                 if (!pose.HasPose)
+                {
                     throw new InvalidOperationException("A rigid tangent basis requires a sampled world transform.");
+                }
+
                 world = pose.WorldMatrices.Span[instance.NodeIndex];
             }
         }
@@ -246,8 +294,11 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         var material = primitive.MaterialIndex is { } materialIndex ? pose.Document.Materials[materialIndex] : null;
         if (sampledPose is not null && (!ReferenceEquals(sampledPose.Document, pose.Document) ||
                                         sampledPose.SceneIndex != pose.SceneIndex))
+        {
             throw new ArgumentException("Texture sampling requires the same exact scene document and selection.",
                 nameof(sampledPose));
+        }
+
         var textureCoordinates =
             new SceneTextureCoordinateSelection(primitive, material, sampledPose, primitive.MaterialIndex ?? -1);
         Span<SceneGpuVertex> chunk = stackalloc SceneGpuVertex[256];
@@ -288,7 +339,10 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     {
         VerifyReady();
         if (!_staging || _nextInstance != pose.Instances.Count)
+        {
             throw new InvalidOperationException("A partial scene pose cannot be published.");
+        }
+
         _stagingCancellationToken.ThrowIfCancellationRequested();
         _publishedBank = _stagingBank;
         PoseVersion = _stagingVersion;
@@ -299,7 +353,11 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     internal void EnlistRead()
     {
         VerifyReady();
-        if (!HasPose) throw new InvalidOperationException("No complete pose bank is available for recording.");
+        if (!HasPose)
+        {
+            throw new InvalidOperationException("No complete pose bank is available for recording.");
+        }
+
         _bankUses[_publishedBank].EnlistRead();
     }
 
@@ -311,9 +369,16 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     internal VertexBufferView GetVertexView(int instanceIndex)
     {
         VerifyReady();
-        if (!HasPose) throw new InvalidOperationException("The scene has no complete native pose.");
+        if (!HasPose)
+        {
+            throw new InvalidOperationException("The scene has no complete native pose.");
+        }
+
         if ((uint)instanceIndex >= (uint)pose.Instances.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
+
         var range = _vertexRanges[instanceIndex];
         var page = _vertexPages[_publishedBank][range.Page];
         return new VertexBufferView(checked(page.GpuAddress + (ulong)range.Offset), checked((uint)range.Length),
@@ -328,7 +393,10 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     {
         VerifyReady();
         if ((uint)instanceIndex >= (uint)pose.Instances.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
+
         var instance = pose.Instances[instanceIndex];
         var range = _indices[(instance.MeshIndex, instance.PrimitiveIndex)];
         var page = _indexPages[range.Page];
@@ -342,11 +410,20 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     /// <returns>The borrowed page, valid until disposal, and the placement's range in it.</returns>
     /// <exception cref="InvalidOperationException">The graph is not initialized.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The bank or instance is outside the graph.</exception>
-    internal (SceneUploadBuffer Page, SceneUploadPacking.PackedRange Range) GetVertexStorage(int bank, int instanceIndex)
+    internal (SceneUploadBuffer Page, SceneUploadPacking.PackedRange Range) GetVertexStorage(int bank,
+        int instanceIndex)
     {
         VerifyReady();
-        if ((uint)bank >= (uint)_vertexPages.Length) throw new ArgumentOutOfRangeException(nameof(bank));
-        if ((uint)instanceIndex >= (uint)_vertexRanges.Count) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        if ((uint)bank >= (uint)_vertexPages.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(bank));
+        }
+
+        if ((uint)instanceIndex >= (uint)_vertexRanges.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
+
         var range = _vertexRanges[instanceIndex];
         return (_vertexPages[bank][range.Page], range);
     }
@@ -359,7 +436,11 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     internal (SceneUploadBuffer Page, SceneUploadPacking.PackedRange Range) GetIndexStorage(int instanceIndex)
     {
         VerifyReady();
-        if ((uint)instanceIndex >= (uint)pose.Instances.Count) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        if ((uint)instanceIndex >= (uint)pose.Instances.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
+
         var instance = pose.Instances[instanceIndex];
         var range = _indices[(instance.MeshIndex, instance.PrimitiveIndex)];
         return (_indexPages[range.Page], range);
@@ -376,8 +457,11 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     {
         var next = checked(total + bytes);
         if (next > maximumAllocationBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumAllocationBytes),
                 "The complete scene buffer graph exceeds its native allocation budget.");
+        }
+
         return next;
     }
 
@@ -396,6 +480,9 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_initialized) throw new InvalidOperationException("The scene buffer graph is not initialized.");
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("The scene buffer graph is not initialized.");
+        }
     }
 }

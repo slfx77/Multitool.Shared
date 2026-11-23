@@ -44,8 +44,10 @@ public sealed class SceneTextureUploadPackingTests
 
         var layout = SceneUploadPacking.PackTextureFootprints(lengths, TestContext.Current.CancellationToken);
 
-        Assert.Equal([new PackedRange(0, 0, FullChain64), new PackedRange(0, 32_768, Single64),
-            new PackedRange(0, 49_152, Single32), new PackedRange(0, 57_344, White)], layout.Ranges);
+        Assert.Equal([
+            new PackedRange(0, 0, FullChain64), new PackedRange(0, 32_768, Single64),
+            new PackedRange(0, 49_152, Single32), new PackedRange(0, 57_344, White)
+        ], layout.Ranges);
         Assert.Equal([57_348], layout.PageLengths);
         Assert.All(layout.Ranges, static range => Assert.Equal(0, range.Offset % 512));
     }
@@ -96,8 +98,10 @@ public sealed class SceneTextureUploadPackingTests
 
         var layout = SceneUploadPacking.PackTextureFootprints(lengths, TestContext.Current.CancellationToken);
 
-        Assert.Equal([new PackedRange(0, 0, Single64), new PackedRange(1, 0, SceneUploadPacking.PageBytes + 4),
-            new PackedRange(2, 0, Single64)], layout.Ranges);
+        Assert.Equal([
+            new PackedRange(0, 0, Single64), new PackedRange(1, 0, SceneUploadPacking.PageBytes + 4),
+            new PackedRange(2, 0, Single64)
+        ], layout.Ranges);
         Assert.Equal([Single64, SceneUploadPacking.PageBytes + 4, Single64], layout.PageLengths);
     }
 

@@ -112,7 +112,7 @@ public sealed class ModelGltfExclusiveMorphTests
             : [];
         var clip = new SceneAnimation("same", vectors, morphTargetTracks: targets);
         var source = Fixture(scalar, animations: [clip]);
-        ModelLayerSelection selection = alternate
+        var selection = alternate
             ? new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["skins/1"])
             : new ModelLayerSelection();
         var (graph, _, result) = await ExportSelection(source, selection);
@@ -266,7 +266,10 @@ public sealed class ModelGltfExclusiveMorphTests
         var clips = json["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
         Assert.Equal(3, clips.Count);
         for (var index = 0; index < clips.Count; index++)
+        {
             Assert.Equal(index, clips[index]!["sourceAnimation"]!.GetValue<int>());
+        }
+
         Assert.Null(clips[0]!["outputAnimation"]);
         Assert.Equal(0, clips[1]!["outputAnimation"]!.GetValue<int>());
         Assert.Equal(1, clips[2]!["outputAnimation"]!.GetValue<int>());

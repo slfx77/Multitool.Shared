@@ -15,7 +15,7 @@ public sealed class OwnedReadStreamTests
     public async Task SnapshotRangesKeepIndependentReadOnlyCursors()
     {
         var token = TestContext.Current.CancellationToken;
-        using var input = new MemoryStream(SnapshotBytes, writable: false);
+        using var input = new MemoryStream(SnapshotBytes, false);
         using var snapshot = SeekableInputSnapshot.Create(input, SnapshotBytes.Length, token);
         snapshot.Stream.Position = 11;
         using var first = snapshot.OpenRead(2, 6, token);
@@ -45,14 +45,15 @@ public sealed class OwnedReadStreamTests
     public async Task SnapshotCancellationStaysWithAdmissionOrRead()
     {
         var token = TestContext.Current.CancellationToken;
-        using var input = new MemoryStream(SnapshotBytes, writable: false);
+        using var input = new MemoryStream(SnapshotBytes, false);
         using var snapshot = SeekableInputSnapshot.Create(input, SnapshotBytes.Length, token);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         using var admitted = snapshot.OpenRead(0, 4, cancellation.Token);
         using var sibling = snapshot.OpenRead(4, 4, token);
         Assert.Equal(0, admitted.ReadByte());
         await cancellation.CancelAsync();
-        var admissionFailure = Assert.ThrowsAny<OperationCanceledException>(() => snapshot.OpenRead(0, 4, cancellation.Token));
+        var admissionFailure =
+            Assert.ThrowsAny<OperationCanceledException>(() => snapshot.OpenRead(0, 4, cancellation.Token));
         Assert.Equal(cancellation.Token, admissionFailure.CancellationToken);
         Assert.Equal(1, admitted.ReadByte());
         var buffer = new byte[2];
@@ -64,7 +65,10 @@ public sealed class OwnedReadStreamTests
         Assert.Equal(0, snapshot.Stream.ReadByte());
     }
 
-    /// <summary>The owning wrapper delegates cursor and per-read token behavior while closing cursor before owner exactly once.</summary>
+    /// <summary>
+    ///     The owning wrapper delegates cursor and per-read token behavior while closing cursor before owner exactly
+    ///     once.
+    /// </summary>
     [Fact]
     public async Task OwnedCursorDelegatesReadsAndRetiresInOrder()
     {
@@ -92,6 +96,7 @@ public sealed class OwnedReadStreamTests
             Assert.Throws<NotSupportedException>(() => stream.WriteByte(1));
             Assert.Throws<NotSupportedException>(() => stream.SetLength(0));
         }
+
         Assert.Equal("cursor,owner", string.Join(',', events));
         Assert.Equal(1, cursor.DisposalAttempts);
         Assert.Equal(1, owner.DisposalAttempts);

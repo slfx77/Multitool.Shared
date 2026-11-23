@@ -39,7 +39,8 @@ public interface IScreenBackgroundSource
 {
     /// <summary>
     ///     Gets how many times a second a host that shows the background advances
-    ///     <see cref="ScreenBackgroundRequest.Frame" />: finite, 0 to <see cref="ScreenBackgroundClock.MaximumFramesPerSecond" />,
+    ///     <see cref="ScreenBackgroundRequest.Frame" />: finite, 0 to
+    ///     <see cref="ScreenBackgroundClock.MaximumFramesPerSecond" />,
     ///     and constant for the source's life. Zero when the image depends on no clock.
     /// </summary>
     double FramesPerSecond { get; }

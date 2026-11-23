@@ -27,7 +27,10 @@ public static class SceneKeyOrder
             cancellationToken.ThrowIfCancellationRequested();
             var time = times[index];
             if (!float.IsFinite(time) || time < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(times), "Scene key times must be finite and nonnegative.");
+            }
+
             lastIndices[time] = index;
         }
 

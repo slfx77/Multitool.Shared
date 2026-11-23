@@ -19,7 +19,7 @@ public sealed class ModelStaticAdmissionRule
     /// <exception cref="ArgumentException">A field is null, blank or exceeds its declared bound.</exception>
     public ModelStaticAdmissionRule(string id, string condition, string handling)
     {
-        ModelFormatMetadataGuard.Text(id, nameof(id), MaximumIdLength);
+        ModelFormatMetadataGuard.Text(id, nameof(id));
         ModelFormatMetadataGuard.Text(condition, nameof(condition));
         ModelFormatMetadataGuard.Text(handling, nameof(handling));
         Id = id;

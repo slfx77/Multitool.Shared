@@ -14,7 +14,10 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Exercises actual encoded SharpGLTF playback against source-local bounds and independent factor products.</summary>
 public sealed class ModelGltfTrsDestinationCertificateTests
 {
-    /// <summary>Equivalent stored signs use the actual weighted branch, retaining a nonzero arithmetic and normalization bound.</summary>
+    /// <summary>
+    ///     Equivalent stored signs use the actual weighted branch, retaining a nonzero arithmetic and normalization
+    ///     bound.
+    /// </summary>
     /// <param name="oppositeSign">Whether the second encoded quaternion uses its equivalent antipodal representation.</param>
     [Theory]
     [InlineData(false)]
@@ -31,10 +34,13 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         // The old general sine allowance exceeds this useful local budget even though no sine branch executes.
         Assert.InRange(errors.Take(12).Max(), double.Epsilon, .00015);
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [2, 3],
-            [rotation.X, rotation.Y, rotation.Z, rotation.W,
-             lastRotation.X, lastRotation.Y, lastRotation.Z, lastRotation.W]);
+        [
+            rotation.X, rotation.Y, rotation.Z, rotation.W,
+            lastRotation.X, lastRotation.Y, lastRotation.Z, lastRotation.W
+        ]);
         var document = new ModelDocument("fixture", "equivalent rotations", [new SceneDefinition("scene", [0])],
-            [new SceneNode("factor", first)], [], animations: [new SceneAnimation("rotation", [], transformTracks: [track])]);
+            [new SceneNode("factor", first)], [],
+            animations: [new SceneAnimation("rotation", [], transformTracks: [track])]);
         var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
         using var stream = new MemoryStream(bytes, false);
         var model = ModelRoot.ReadGLB(stream);
@@ -53,7 +59,9 @@ public sealed class ModelGltfTrsDestinationCertificateTests
             var seconds = 2 + index / 128f;
             var actual = node.GetLocalTransform(clip, seconds).Matrix;
             for (var lane = 0; lane < 16; lane++)
+            {
                 Assert.InRange(Math.Abs(actual[lane / 4, lane % 4] - ideal[lane]), 0, errors[lane]);
+            }
         }
     }
 
@@ -77,7 +85,8 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [2, 3],
             [a.X, a.Y, a.Z, a.W, storedB.X, storedB.Y, storedB.Z, storedB.W]);
         var document = new ModelDocument("fixture", "changing weighted rotation", [new SceneDefinition("scene", [0])],
-            [new SceneNode("factor", first)], [], animations: [new SceneAnimation("rotation", [], transformTracks: [track])]);
+            [new SceneNode("factor", first)], [],
+            animations: [new SceneAnimation("rotation", [], transformTracks: [track])]);
         var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
         using var stream = new MemoryStream(bytes, false);
         var model = ModelRoot.ReadGLB(stream);
@@ -98,6 +107,7 @@ public sealed class ModelGltfTrsDestinationCertificateTests
             Assert.InRange(Math.Abs(actual.M21 + Math.Sin(angle)), 0, errors[4]);
             Assert.InRange(Math.Abs(actual.M22 - Math.Cos(angle)), 0, errors[5]);
         }
+
         Assert.NotEqual(node.GetLocalTransform(clip, 2).Matrix, node.GetLocalTransform(clip, 3).Matrix);
     }
 
@@ -107,7 +117,10 @@ public sealed class ModelGltfTrsDestinationCertificateTests
     {
         var first = new SceneTrs(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2f), Vector3.One);
         var last = first with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2008f) };
-        var uncertain = last with { Rotation = last.Rotation * (1 - 12 * (float)ModelGltfTrsDestinationArithmetic.UnitRoundoff) };
+        var uncertain = last with
+        {
+            Rotation = last.Rotation * (1 - 12 * (float)ModelGltfTrsDestinationArithmetic.UnitRoundoff)
+        };
         var fraction = ModelGltfTrsDestinationArithmetic.FractionError(0, 1);
         var tight = ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, true, fraction);
         var fallback = ModelGltfTrsDestinationArithmetic.FactorErrors(first, uncertain, true, fraction);
@@ -117,14 +130,18 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         for (var sample = 0; sample <= 64; sample++)
         {
             var amount = sample / 64f;
-            var actual = new AffineTransform(Vector3.One, Quaternion.Slerp(first.Rotation, uncertain.Rotation, amount), Vector3.Zero).Matrix;
+            var actual = new AffineTransform(Vector3.One, Quaternion.Slerp(first.Rotation, uncertain.Rotation, amount),
+                Vector3.Zero).Matrix;
             var angle = angleA + (angleB - angleA) * amount;
             Assert.InRange(Math.Abs(actual.M11 - Math.Cos(angle)), 0, fallback[0]);
             Assert.InRange(Math.Abs(actual.M12 - Math.Sin(angle)), 0, fallback[1]);
         }
     }
 
-    /// <summary>Equal amplitudes below the exact branch threshold retain the general SLERP proof and its real amplitude change.</summary>
+    /// <summary>
+    ///     Equal amplitudes below the exact branch threshold retain the general SLERP proof and its real amplitude
+    ///     change.
+    /// </summary>
     [Fact]
     public void EquivalentEndpointsBelowLinearThresholdKeepGeneralCertificate()
     {
@@ -145,7 +162,10 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         }
     }
 
-    /// <summary>Full varying rotations, reflected shear and translation survive the actual writer/consumer path within the proof.</summary>
+    /// <summary>
+    ///     Full varying rotations, reflected shear and translation survive the actual writer/consumer path within the
+    ///     proof.
+    /// </summary>
     [Fact]
     public void EncodedVaryingFactorsBoundActualSharpGltfLocalPlayback()
     {
@@ -166,6 +186,7 @@ public sealed class ModelGltfTrsDestinationCertificateTests
             var seconds = .25f + .5f * index / 128;
             AssertActual(proof, model, seconds, source.Sample(seconds, token));
         }
+
         // Endpoint holds use the same retained factors; source comparison deliberately stays inside the proven window.
         AssertMatricesEqual(model, -.5f, .25f);
         AssertMatricesEqual(model, .75f, 2);
@@ -180,8 +201,11 @@ public sealed class ModelGltfTrsDestinationCertificateTests
     {
         var first = new SceneTrs(new Vector3(2, -3, 4),
             Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3f) * magnitude, new Vector3(2, -1, 3));
-        var last = first with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .7f) * magnitude,
-            Translation = new Vector3(3, 7, -1), Scale = new Vector3(3, -.5f, 4) };
+        var last = first with
+        {
+            Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .7f) * magnitude,
+            Translation = new Vector3(3, 7, -1), Scale = new Vector3(3, -.5f, 4)
+        };
         var error = ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, true,
             ModelGltfTrsDestinationArithmetic.FractionError(2, 3));
         for (var index = 0; index <= 64; index++)
@@ -190,13 +214,21 @@ public sealed class ModelGltfTrsDestinationCertificateTests
             var sampled = Quaternion.Slerp(first.Rotation, last.Rotation, amount);
             var actual = new AffineTransform(Vector3.Lerp(first.Scale, last.Scale, amount), sampled,
                 Vector3.Lerp(first.Translation, last.Translation, amount));
-            if (magnitude < 1.01f) Assert.Equal(sampled, actual.Rotation);
-            else Assert.NotEqual(sampled, actual.Rotation);
+            if (magnitude < 1.01f)
+            {
+                Assert.Equal(sampled, actual.Rotation);
+            }
+            else
+            {
+                Assert.NotEqual(sampled, actual.Rotation);
+            }
+
             // Same-axis quaternion motion has an independent exact-real sine/cosine reference.
             var angle = .3d + .4d * amount;
-            var cosine = Math.Cos(angle); var sine = Math.Sin(angle);
-            var scaleX = (double)first.Scale.X + (last.Scale.X - (double)first.Scale.X) * amount;
-            var scaleY = (double)first.Scale.Y + (last.Scale.Y - (double)first.Scale.Y) * amount;
+            var cosine = Math.Cos(angle);
+            var sine = Math.Sin(angle);
+            var scaleX = first.Scale.X + (last.Scale.X - (double)first.Scale.X) * amount;
+            var scaleY = first.Scale.Y + (last.Scale.Y - (double)first.Scale.Y) * amount;
             var matrix = actual.Matrix;
             Assert.InRange(Math.Abs(matrix.M11 - cosine * scaleX), 0, error[0]);
             Assert.InRange(Math.Abs(matrix.M12 - sine * scaleX), 0, error[1]);
@@ -231,7 +263,8 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         AssertActual(proof, Encode(factors, token), .5f, source.Sample(.5f, token));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfTrsDestinationCertificate.Analyze(factors, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfTrsDestinationCertificate.Analyze(factors, canceled.Token));
         Assert.Single(factors.Times);
     }
 
@@ -276,14 +309,17 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         Assert.Contains(proof.Factors.Segments, static segment => segment.MaximumBoundaryShiftSeconds > 0);
         var model = Encode(factors, token);
         foreach (var seconds in new[] { MathF.BitDecrement(1), 1, MathF.BitIncrement(1), 1.5f, 2 })
+        {
             AssertActual(proof, model, seconds, source.Sample(seconds, token));
+        }
     }
 
     /// <summary>Actual pinned key selection admits adjacent playback times, including signed zero and subnormals.</summary>
     [Fact]
     public void AdjacentFloat32TimesUseExactEndpointSelection()
     {
-        foreach (var first in new[] { -float.Epsilon, -0f, 0f, float.Epsilon, 8192f, MathF.BitDecrement(float.MaxValue) })
+        foreach (var first in new[]
+                     { -float.Epsilon, -0f, 0f, float.Epsilon, 8192f, MathF.BitDecrement(float.MaxValue) })
         {
             var last = MathF.BitIncrement(first);
             (float Key, int Value)[] keys = [(first, 0), (last, 1)];
@@ -323,7 +359,8 @@ public sealed class ModelGltfTrsDestinationCertificateTests
     {
         Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FractionError(0, 0));
         Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FractionError(1, 0));
-        Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FractionError(0, float.PositiveInfinity));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfTrsDestinationArithmetic.FractionError(0, float.PositiveInfinity));
         var first = new SceneTrs(new Vector3(float.MaxValue), Quaternion.Identity, Vector3.One);
         var last = first with { Translation = new Vector3(-float.MaxValue) };
         Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, true,
@@ -331,11 +368,17 @@ public sealed class ModelGltfTrsDestinationCertificateTests
     }
 
     /// <summary>Creates complete typed source motion with nonzero quaternion vector lanes, signed scale and shear.</summary>
-    private static SceneGranny1SrtCurve Source(CancellationToken token) => new(SceneGrannySrt.Identity,
-        new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 2, 3]),
-        new SceneGrannyCurve(1, 4, [0, 1], [.05f, .02f, 0, .95f, .06f, .03f, .01f, .98f]),
-        [new(1, 3, [0, 1], [2, .125f, 0, 2, .2f, 0]),
-         new(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]), new(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])], token);
+    private static SceneGranny1SrtCurve Source(CancellationToken token)
+    {
+        return new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 2, 3]),
+            new SceneGrannyCurve(1, 4, [0, 1], [.05f, .02f, 0, .95f, .06f, .03f, .01f, .98f]),
+            [
+                new SceneGrannyCurve(1, 3, [0, 1], [2, .125f, 0, 2, .2f, 0]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]),
+                new SceneGrannyCurve(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])
+            ], token);
+    }
 
     /// <summary>Runs ordinary GLB encoding, retaining the parsed SharpGLTF graph used by actual local playback.</summary>
     private static ModelRoot Encode(ModelGltfAnimatedAffineResult factors, CancellationToken token)
@@ -345,12 +388,15 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         {
             var values = node == 0 ? factors.Children : factors.Parents;
             tracks.Add(new SceneTransformTrack(node, SceneTransformProperty.Rotation, factors.Times,
-                values.SelectMany(static value => new[] { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })));
+                values.SelectMany(static value => new[]
+                    { value.Rotation.X, value.Rotation.Y, value.Rotation.Z, value.Rotation.W })));
             tracks.Add(new SceneTransformTrack(node, SceneTransformProperty.Scale, factors.Times,
                 values.SelectMany(static value => new[] { value.Scale.X, value.Scale.Y, value.Scale.Z })));
             tracks.Add(new SceneTransformTrack(node, SceneTransformProperty.Translation, factors.Times,
-                values.SelectMany(static value => new[] { value.Translation.X, value.Translation.Y, value.Translation.Z })));
+                values.SelectMany(static value =>
+                    new[] { value.Translation.X, value.Translation.Y, value.Translation.Z })));
         }
+
         var document = new ModelDocument("fixture", "runtime factors", [new SceneDefinition("scene", [1])],
             [new SceneNode("child", factors.Children[0]), new SceneNode("parent", factors.Parents[0], [0])], [],
             animations: [new SceneAnimation("motion", [], transformTracks: tracks)]);
@@ -360,8 +406,12 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         return ModelRoot.ReadGLB(stream);
     }
 
-    /// <summary>Compares exact products of actual Float32 factor matrices without charging an unproved hierarchy multiplication.</summary>
-    private static void AssertActual(ModelGltfTrsDestinationResult proof, ModelRoot model, float seconds, Matrix4x4 source)
+    /// <summary>
+    ///     Compares exact products of actual Float32 factor matrices without charging an unproved hierarchy
+    ///     multiplication.
+    /// </summary>
+    private static void AssertActual(ModelGltfTrsDestinationResult proof, ModelRoot model, float seconds,
+        Matrix4x4 source)
     {
         var clip = Assert.Single(model.LogicalAnimations);
         var child = model.LogicalNodes[0].GetLocalTransform(clip, seconds).Matrix;
@@ -373,12 +423,16 @@ public sealed class ModelGltfTrsDestinationCertificateTests
                 var lane = row * 4 + column;
                 var a = proof.ChildRuntimeEnvelope.Components[lane];
                 var b = proof.ParentRuntimeEnvelope.Components[lane];
-                Assert.InRange((double)child[row, column], a.Low, a.High);
-                Assert.InRange((double)parent[row, column], b.Low, b.High);
+                Assert.InRange(child[row, column], a.Low, a.High);
+                Assert.InRange(parent[row, column], b.Low, b.High);
                 var original = proof.SourceRuntimeLocalEnvelope.Components[lane];
-                Assert.InRange((double)source[row, column], original.Low, original.High);
+                Assert.InRange(source[row, column], original.Low, original.High);
                 double product = 0;
-                for (var inner = 0; inner < 4; inner++) product += (double)child[row, inner] * parent[inner, column];
+                for (var inner = 0; inner < 4; inner++)
+                {
+                    product += (double)child[row, inner] * parent[inner, column];
+                }
+
                 Assert.InRange(Math.Abs(product - source[row, column]), 0, proof.CompleteAbsoluteLocalError);
             }
         }
@@ -389,6 +443,8 @@ public sealed class ModelGltfTrsDestinationCertificateTests
     {
         var clip = Assert.Single(model.LogicalAnimations);
         foreach (var node in model.LogicalNodes)
+        {
             Assert.Equal(node.GetLocalTransform(clip, first).Matrix, node.GetLocalTransform(clip, last).Matrix);
+        }
     }
 }

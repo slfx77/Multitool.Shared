@@ -71,7 +71,8 @@ public sealed class RenderWareFrameReaderTests
     [Fact]
     public void ListPreservesRecordsAndBorrowedSuffix()
     {
-        byte[] body = [.. CreateList(2, CreateFrame(0, 1, 0x81234567), CreateFrame(100, 0, uint.MaxValue)), .. ExpectedSuffix];
+        byte[] body =
+            [.. CreateList(2, CreateFrame(0, 1, 0x81234567), CreateFrame(100, 0, uint.MaxValue)), .. ExpectedSuffix];
         Assert.True(RenderWareFrameListReader.TryRead(body, out var view, TestContext.Current.CancellationToken));
         Assert.Equal(2, view.Count);
         Assert.Equal(1, view.GetFrame(0).ParentIndex);
@@ -92,7 +93,7 @@ public sealed class RenderWareFrameReaderTests
     [InlineData(true)]
     public void AllowsEmptyList(bool withSuffix)
     {
-        byte[] body = withSuffix ? [.. CreateList(0), .. ExpectedSuffix] : CreateList(0);
+        var body = withSuffix ? [.. CreateList(0), .. ExpectedSuffix] : CreateList(0);
         Assert.True(RenderWareFrameListReader.TryRead(body, out var view, TestContext.Current.CancellationToken));
         Assert.Equal(0, view.Count);
         Assert.Equal(withSuffix ? ExpectedSuffix.Length : 0, view.TrailingBytes.Length);
@@ -149,7 +150,7 @@ public sealed class RenderWareFrameReaderTests
     {
         var body = CreateList(1, CreateFrame(0, -1, 0));
         Assert.True(RenderWareFrameListReader.TryRead(body, out var view, TestContext.Current.CancellationToken));
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
         OperationCanceledException? canceled = null;
         try
         {
@@ -159,6 +160,7 @@ public sealed class RenderWareFrameReaderTests
         {
             canceled = exception;
         }
+
         Assert.NotNull(canceled);
         Assert.Equal(token, canceled.CancellationToken);
         Assert.Equal(0, view.Count);
@@ -177,6 +179,7 @@ public sealed class RenderWareFrameReaderTests
         {
             checksum += ReadChecksum(body);
         }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(expected * 32, checksum);
         Assert.Equal(0L, allocated);
@@ -194,6 +197,7 @@ public sealed class RenderWareFrameReaderTests
         {
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(component * 4), seed + component + 1);
         }
+
         BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(48), parent);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(52), flags);
         return bytes;
@@ -212,6 +216,7 @@ public sealed class RenderWareFrameReaderTests
         {
             writer.Write(record);
         }
+
         writer.Flush();
         return stream.ToArray();
     }
@@ -226,6 +231,7 @@ public sealed class RenderWareFrameReaderTests
         {
             throw new InvalidDataException("The test frame list is incomplete.");
         }
+
         return view.GetFrame(index);
     }
 
@@ -238,12 +244,14 @@ public sealed class RenderWareFrameReaderTests
         {
             return -1;
         }
+
         var checksum = 0L;
         for (var index = 0; index < view.Count; index++)
         {
             var frame = view.GetFrame(index);
             checksum += (long)frame.Transform.M11 + (long)frame.Transform.M43 + frame.ParentIndex + frame.Flags;
         }
+
         return checksum;
     }
 }

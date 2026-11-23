@@ -44,22 +44,43 @@ public static class MediaProcessRunner
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var options = new StreamingMediaProcessOptions(completionGrace, diagnosticName: diagnosticName);
         var owner = await StreamingMediaProcess.StartConversionAsync(startInfo, options, inputOwner, cancellationToken)
             .ConfigureAwait(false);
         return await CompleteOwnedAsync(owner, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Runs a stderr-reporting conversion with optional binary input and sequential borrowed progress callbacks.</summary>
-    /// <param name="startInfo">Hidden executable using literal ArgumentList entries, redirected stderr, no redirected stdout, and stdin redirected exactly when a producer is supplied.</param>
-    /// <param name="produceStandardInput">Optional producer borrowing binary stdin until its task completes. Return promptly, honor cancellation and retain neither the pipe nor input buffers; the owner closes stdin.</param>
-    /// <param name="consumeStandardError">Optional sequential consumer of borrowed diagnostic chunks, valid only until its ValueTask completes. Awaited callbacks apply bounded pipe backpressure and must honor cancellation.</param>
-    /// <param name="completeStandardError">Optional callback after actual stderr EOF and all preceding chunks; failures and cancellation never synthesize EOF.</param>
-    /// <param name="inputOwner">Input lifetime transferred after launch-policy validation and the initial cancellation check; it remains retained until process and callbacks retire.</param>
-    /// <param name="completionGrace">Grace after stderr EOF/parser completion or parent exit; null selects thirty seconds. Finishing stdin alone does not start the grace.</param>
+    /// <param name="startInfo">
+    ///     Hidden executable using literal ArgumentList entries, redirected stderr, no redirected stdout,
+    ///     and stdin redirected exactly when a producer is supplied.
+    /// </param>
+    /// <param name="produceStandardInput">
+    ///     Optional producer borrowing binary stdin until its task completes. Return promptly,
+    ///     honor cancellation and retain neither the pipe nor input buffers; the owner closes stdin.
+    /// </param>
+    /// <param name="consumeStandardError">
+    ///     Optional sequential consumer of borrowed diagnostic chunks, valid only until its
+    ///     ValueTask completes. Awaited callbacks apply bounded pipe backpressure and must honor cancellation.
+    /// </param>
+    /// <param name="completeStandardError">
+    ///     Optional callback after actual stderr EOF and all preceding chunks; failures and
+    ///     cancellation never synthesize EOF.
+    /// </param>
+    /// <param name="inputOwner">
+    ///     Input lifetime transferred after launch-policy validation and the initial cancellation check;
+    ///     it remains retained until process and callbacks retire.
+    /// </param>
+    /// <param name="completionGrace">
+    ///     Grace after stderr EOF/parser completion or parent exit; null selects thirty seconds.
+    ///     Finishing stdin alone does not start the grace.
+    /// </param>
     /// <param name="diagnosticName">Stable nonblank context for process and retirement failures.</param>
     /// <param name="cancellationToken">Original conversion cancellation, also initiating ordered retirement.</param>
-    /// <returns>The original exit code and bounded stderr after producer, callbacks, process and transferred input retire; stdout is not captured.</returns>
+    /// <returns>
+    ///     The original exit code and bounded stderr after producer, callbacks, process and transferred input retire;
+    ///     stdout is not captured.
+    /// </returns>
     /// <exception cref="ArgumentException">Launch settings or diagnostic context violate the owning conversion profile.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Completion grace is outside its supported range.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels; the original token is retained.</exception>
@@ -78,10 +99,11 @@ public static class MediaProcessRunner
         Func<Stream, CancellationToken, Task>? produceStandardInput = null,
         Func<ReadOnlyMemory<char>, CancellationToken, ValueTask>? consumeStandardError = null,
         Func<CancellationToken, ValueTask>? completeStandardError = null, IAsyncDisposable? inputOwner = null,
-        TimeSpan? completionGrace = null, string diagnosticName = "Media", CancellationToken cancellationToken = default)
+        TimeSpan? completionGrace = null, string diagnosticName = "Media",
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var options = new StreamingMediaProcessOptions(completionGrace, diagnosticName: diagnosticName);
         var owner = await StreamingMediaProcess.StartConversionAsync(startInfo, produceStandardInput, options,
             inputOwner, consumeStandardError, completeStandardError, cancellationToken).ConfigureAwait(false);
         return await CompleteOwnedAsync(owner, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -89,11 +111,17 @@ public static class MediaProcessRunner
 
     /// <summary>Runs a streamed conversion whose completion grace starts after stdin closes or the parent exits.</summary>
     /// <param name="startInfo">Hidden literal-argument launch with stderr and stdin redirected and stdout unredirected.</param>
-    /// <param name="produceStandardInput">Required cancellable producer borrowing binary stdin; return a task promptly and retain neither the pipe nor buffers after completion.</param>
+    /// <param name="produceStandardInput">
+    ///     Required cancellable producer borrowing binary stdin; return a task promptly and
+    ///     retain neither the pipe nor buffers after completion.
+    /// </param>
     /// <param name="consumeStandardError">Optional sequential consumer of chunks borrowed until its ValueTask completes.</param>
     /// <param name="completeStandardError">Optional callback after actual stderr EOF and all preceding chunks.</param>
     /// <param name="inputOwner">Transferred input retained until the process, producer and callbacks retire.</param>
-    /// <param name="completionGrace">Grace after producer completion and stdin closure, or parent exit; null selects thirty seconds.</param>
+    /// <param name="completionGrace">
+    ///     Grace after producer completion and stdin closure, or parent exit; null selects thirty
+    ///     seconds.
+    /// </param>
     /// <param name="diagnosticName">Nonblank diagnostic context without changing executable arguments.</param>
     /// <param name="cancellationToken">Original cancellation token, also initiating ordered retirement.</param>
     /// <returns>Original exit status and bounded stderr after successful retirement, including nonzero conversion results.</returns>
@@ -114,11 +142,12 @@ public static class MediaProcessRunner
         Func<Stream, CancellationToken, Task> produceStandardInput,
         Func<ReadOnlyMemory<char>, CancellationToken, ValueTask>? consumeStandardError = null,
         Func<CancellationToken, ValueTask>? completeStandardError = null, IAsyncDisposable? inputOwner = null,
-        TimeSpan? completionGrace = null, string diagnosticName = "Media", CancellationToken cancellationToken = default)
+        TimeSpan? completionGrace = null, string diagnosticName = "Media",
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(produceStandardInput);
-        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var options = new StreamingMediaProcessOptions(completionGrace, diagnosticName: diagnosticName);
         var owner = await StreamingMediaProcess.StartConversionAsync(startInfo, produceStandardInput, options,
             inputOwner, consumeStandardError, completeStandardError, cancellationToken).ConfigureAwait(false);
         return await CompleteOwnedAsync(owner, () => owner.CompleteConversionAfterInputAsync(cancellationToken),
@@ -128,8 +157,8 @@ public static class MediaProcessRunner
     /// <summary>Runs a streamed-input conversion while retaining bounded stdout and stderr diagnostics and input retirement.</summary>
     /// <param name="startInfo">Hidden executable with literal ArgumentList entries and stdin, stdout and stderr redirected.</param>
     /// <param name="produceStandardInput">
-    /// Produces the complete binary input through a borrowed pipe and returns a task promptly. The callback must honor
-    /// cancellation and retain neither the pipe nor input buffers after completion; this owner closes stdin afterward.
+    ///     Produces the complete binary input through a borrowed pipe and returns a task promptly. The callback must honor
+    ///     cancellation and retain neither the pipe nor input buffers after completion; this owner closes stdin afterward.
     /// </param>
     /// <param name="inputOwner">Input lifetime transferred after validation and the initial cancellation check.</param>
     /// <param name="completionGrace">Grace after parent exit or actual diagnostic EOF; null selects thirty seconds.</param>
@@ -143,14 +172,14 @@ public static class MediaProcessRunner
     /// <exception cref="TimeoutException">Output does not complete after parent exit or diagnostic EOF.</exception>
     /// <exception cref="IOException">Retirement fails; exception data retains the owner for explicit retry.</exception>
     /// <remarks>
-    /// Nonzero exits remain results for the application to interpret. Each diagnostic stream uses the existing
-    /// prefix and suffix retention budget; StandardOutputText contains text and StandardOutput remains empty.
-    /// There is no whole-run timer, including after the producer finishes while the process remains quietly active.
-    /// Windows owns assigned descendants; the launch-to-assignment interval and non-Windows exited-parent orphans
-    /// remain unsupported.
-    /// Output publication must wait for retirement; failures carrying StreamingMediaProcess.Retirement retain output
-    /// stages and other prerequisites until that owner retires. Synchronous producers must supply their existing
-    /// worker boundary so launch can return and diagnostics can drain under backpressure.
+    ///     Nonzero exits remain results for the application to interpret. Each diagnostic stream uses the existing
+    ///     prefix and suffix retention budget; StandardOutputText contains text and StandardOutput remains empty.
+    ///     There is no whole-run timer, including after the producer finishes while the process remains quietly active.
+    ///     Windows owns assigned descendants; the launch-to-assignment interval and non-Windows exited-parent orphans
+    ///     remain unsupported.
+    ///     Output publication must wait for retirement; failures carrying StreamingMediaProcess.Retirement retain output
+    ///     stages and other prerequisites until that owner retires. Synchronous producers must supply their existing
+    ///     worker boundary so launch can return and diagnostics can drain under backpressure.
     /// </remarks>
     public static async Task<MediaProcessResult> RunOwnedWithInputAsync(ProcessStartInfo startInfo,
         Func<Stream, CancellationToken, Task> produceStandardInput,
@@ -159,27 +188,48 @@ public static class MediaProcessRunner
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(produceStandardInput);
-        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var options = new StreamingMediaProcessOptions(completionGrace, diagnosticName: diagnosticName);
         var owner = await StreamingMediaProcess.StartDiagnosticConversionAsync(startInfo, produceStandardInput,
             options, inputOwner, cancellationToken).ConfigureAwait(false);
         return await CompleteOwnedAsync(owner, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Captures complete bounded binary stdout while retaining the process, optional streamed input and input lifetime.</summary>
-    /// <param name="startInfo">Hidden executable with literal ArgumentList entries and redirected stdout/stderr; stdin is redirected exactly when a producer is supplied.</param>
-    /// <param name="maximumStandardOutputBytes">Inclusive capture limit from one byte through <see cref="MediaProcessOptions.MaximumCapturedOutputBytes"/>; overflow fails without returning partial output.</param>
-    /// <param name="produceStandardInput">Optional producer borrowing stdin until its task completes. It must return promptly, honor cancellation and retain neither the pipe nor input buffers afterward; the owner closes stdin.</param>
-    /// <param name="inputOwner">Input lifetime transferred only after policy and launch validation and the initial cancellation check.</param>
+    /// <summary>
+    ///     Captures complete bounded binary stdout while retaining the process, optional streamed input and input
+    ///     lifetime.
+    /// </summary>
+    /// <param name="startInfo">
+    ///     Hidden executable with literal ArgumentList entries and redirected stdout/stderr; stdin is
+    ///     redirected exactly when a producer is supplied.
+    /// </param>
+    /// <param name="maximumStandardOutputBytes">
+    ///     Inclusive capture limit from one byte through
+    ///     <see cref="MediaProcessOptions.MaximumCapturedOutputBytes" />; overflow fails without returning partial output.
+    /// </param>
+    /// <param name="produceStandardInput">
+    ///     Optional producer borrowing stdin until its task completes. It must return promptly,
+    ///     honor cancellation and retain neither the pipe nor input buffers afterward; the owner closes stdin.
+    /// </param>
+    /// <param name="inputOwner">
+    ///     Input lifetime transferred only after policy and launch validation and the initial
+    ///     cancellation check.
+    /// </param>
     /// <param name="completionGrace">Grace after parent exit, input completion or output EOF; null selects thirty seconds.</param>
     /// <param name="diagnosticName">Stable nonblank context for process failures and capture overflow.</param>
     /// <param name="cancellationToken">Original lifetime cancellation; callers supply any overall deadline through this token.</param>
-    /// <returns>A zero exit result with independently owned complete binary stdout and bounded stderr, after every process resource and transferred input retires.</returns>
+    /// <returns>
+    ///     A zero exit result with independently owned complete binary stdout and bounded stderr, after every process
+    ///     resource and transferred input retires.
+    /// </returns>
     /// <exception cref="ArgumentException">Launch settings or diagnostic context violate the owning streaming profile.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The capture limit or completion grace is outside its supported range.</exception>
     /// <exception cref="InvalidDataException">Stdout exceeds the limit or the process exits unsuccessfully.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels; the original token is retained.</exception>
     /// <exception cref="TimeoutException">The process or its pipes do not complete within the completion grace.</exception>
-    /// <exception cref="IOException">Process or transferred-input retirement fails; the exact owner remains available for explicit retry.</exception>
+    /// <exception cref="IOException">
+    ///     Process or transferred-input retirement fails; the exact owner remains available for
+    ///     explicit retry.
+    /// </exception>
     /// <remarks>
     ///     Captured bytes are never replaced by diagnostic prefix/suffix truncation. No whole-run deadline is added.
     ///     Stderr drains concurrently with stdout and any input producer. A producer may explicitly tolerate a child's
@@ -196,7 +246,7 @@ public static class MediaProcessRunner
     {
         cancellationToken.ThrowIfCancellationRequested();
         var captureOptions = new MediaProcessOptions(maximumStandardOutputBytes, completionGrace, diagnosticName);
-        var options = new StreamingMediaProcessOptions(completionGrace: captureOptions.CompletionGrace,
+        var options = new StreamingMediaProcessOptions(captureOptions.CompletionGrace,
             diagnosticName: captureOptions.DiagnosticName);
         var owner = await StreamingMediaProcess.StartAsync(startInfo, produceStandardInput, options, inputOwner,
             cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -205,13 +255,17 @@ public static class MediaProcessRunner
             var bytes = await ProcessStandardOutput.CaptureAsync(owner.StandardOutput, maximumStandardOutputBytes,
                 diagnosticName, cancellationToken).ConfigureAwait(false);
             var result = await owner.CompleteAsync(cancellationToken).ConfigureAwait(false);
-            return new MediaProcessResult(result.ExitCode, result.StandardError, bytes) { MemoryUsage = result.MemoryUsage };
+            return new MediaProcessResult(result.ExitCode, result.StandardError, bytes)
+                { MemoryUsage = result.MemoryUsage };
         }, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Runs a file-input conversion with bounded diagnostic stdout and stderr and confirmed process retirement.</summary>
     /// <param name="startInfo">Hidden executable with literal arguments, redirected stdout/stderr and no redirected stdin.</param>
-    /// <param name="inputOwner">Input lifetime transferred after policy validation, initial cancellation and optional memory admission.</param>
+    /// <param name="inputOwner">
+    ///     Input lifetime transferred after policy validation, initial cancellation and optional memory
+    ///     admission.
+    /// </param>
     /// <param name="executionLimits">Optional whole-run deadline and memory policy; null retains untimed quiet conversion.</param>
     /// <param name="completionGrace">Grace after parent exit or diagnostic EOF; null selects thirty seconds.</param>
     /// <param name="diagnosticName">Stable nonblank failure context.</param>
@@ -222,15 +276,19 @@ public static class MediaProcessRunner
     /// <exception cref="TimeoutException">The explicit deadline or output-completion grace expires.</exception>
     /// <exception cref="ProcessMemoryLimitException">Memory admission or observation rejects the operation.</exception>
     /// <exception cref="IOException">Retirement failed; exception data retains the same process owner for retry.</exception>
-    /// <remarks>Nonzero exit remains a result. StandardOutput stays empty; StandardOutputText holds bounded text.
-    /// One streaming owner assigns and confirms drainage of the Windows job before releasing inputs. Playback and
-    /// legacy runner APIs remain unchanged. The launch-assignment gap and non-Windows exited-parent orphans remain unsupported.</remarks>
+    /// <remarks>
+    ///     Nonzero exit remains a result. StandardOutput stays empty; StandardOutputText holds bounded text.
+    ///     One streaming owner assigns and confirms drainage of the Windows job before releasing inputs. Playback and
+    ///     legacy runner APIs remain unchanged. The launch-assignment gap and non-Windows exited-parent orphans remain
+    ///     unsupported.
+    /// </remarks>
     public static async Task<MediaProcessResult> RunOwnedDiagnosticsAsync(ProcessStartInfo startInfo,
         IAsyncDisposable? inputOwner = null, MediaProcessExecutionLimits? executionLimits = null,
-        TimeSpan? completionGrace = null, string diagnosticName = "Media", CancellationToken cancellationToken = default)
+        TimeSpan? completionGrace = null, string diagnosticName = "Media",
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName)
+        var options = new StreamingMediaProcessOptions(completionGrace, diagnosticName: diagnosticName)
         {
             ExecutionLimits = executionLimits
         };
@@ -273,8 +331,10 @@ public static class MediaProcessRunner
             {
                 throw;
             }
+
             retainedFailure.Data["StreamingMediaProcess.CleanupFailure"] = cleanupFailure;
         }
+
         primaryFailure?.Throw();
         return result!;
     }
@@ -320,11 +380,18 @@ public static class MediaProcessRunner
             executionToken.ThrowIfCancellationRequested();
             started = process.Start();
             if (!started)
+            {
                 throw new InvalidOperationException($"{options.DiagnosticName} process could not be started.");
+            }
+
             execution?.Attach(process);
 
             // Parent exit remains independent of pipe EOF; inherited write handles can outlive it.
-            if (process.HasExited) exit.TrySetResult();
+            if (process.HasExited)
+            {
+                exit.TrySetResult();
+            }
+
             errorReader = process.StandardError;
             var errorDrain = DrainStandardErrorAsync(errorReader, diagnostics, ioCancellation.Token);
             drains.Add(errorDrain);
@@ -380,14 +447,25 @@ public static class MediaProcessRunner
         finally
         {
             await ioCancellation.CancelAsync().ConfigureAwait(false);
-            if (execution is not null) await execution.StopAsync().ConfigureAwait(false);
+            if (execution is not null)
+            {
+                await execution.StopAsync().ConfigureAwait(false);
+            }
+
             if (started)
             {
                 try
                 {
                     // Target only the exact owned live tree; an exited parent's orphaned descendants are not rediscovered.
-                    if (!process.HasExited) process.Kill(true);
-                    else exit.TrySetResult();
+                    if (!process.HasExited)
+                    {
+                        process.Kill(true);
+                    }
+                    else
+                    {
+                        exit.TrySetResult();
+                    }
+
                     await exit.Task.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or TimeoutException
@@ -411,7 +489,11 @@ public static class MediaProcessRunner
                 }
             }
 
-            if (completion != null) ObserveLaterFault(completion);
+            if (completion != null)
+            {
+                ObserveLaterFault(completion);
+            }
+
             ObserveLaterFault(pipeFailure.Task);
             process.Exited -= exited;
         }
@@ -425,7 +507,11 @@ public static class MediaProcessRunner
     {
         var capture = options.MaximumStandardOutputBytes.HasValue;
         if (!startInfo.UseShellExecute && startInfo.RedirectStandardError && startInfo.CreateNoWindow &&
-            !startInfo.RedirectStandardInput && startInfo.RedirectStandardOutput == capture) return;
+            !startInfo.RedirectStandardInput && startInfo.RedirectStandardOutput == capture)
+        {
+            return;
+        }
+
         var pipes = capture ? "redirected stdout, and no redirected stdin." : "and no redirected stdin or stdout.";
         throw new ArgumentException(
             $"{options.DiagnosticName} processes require UseShellExecute=false, CreateNoWindow=true, redirected stderr, " +
@@ -443,7 +529,11 @@ public static class MediaProcessRunner
         while (true)
         {
             var read = await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
-            if (read == 0) return;
+            if (read == 0)
+            {
+                return;
+            }
+
             diagnostics.Append(buffer.AsSpan(0, read));
         }
     }

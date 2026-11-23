@@ -17,9 +17,9 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
 {
     private readonly Dictionary<AudioTrack, Exception?> _audio = [];
     private readonly object _gate = new();
-    private readonly object _retirementGate = new();
     private readonly MediaPlaybackItem _item;
     private readonly Action<Exception> _reportFailure;
+    private readonly object _retirementGate = new();
     private readonly Dictionary<VideoTrack, Exception?> _video = [];
     private bool _active;
     private bool _disposed;
@@ -45,17 +45,32 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
             _item.VideoTracksChanged += OnTracksChanged;
             _item.AudioTracks.SelectedIndexChanged += OnSelectionChanged;
             _item.VideoTracks.SelectedIndexChanged += OnSelectionChanged;
-            lock (_gate) RefreshTracks();
+            lock (_gate)
+            {
+                RefreshTracks();
+            }
         }
         catch (Exception failure)
         {
-            try { Dispose(); }
+            try
+            {
+                Dispose();
+            }
             catch (Exception cleanup)
             {
                 WindowsFirstMediaInput.RetainAfterFailure(MediaInputLease.Own(this), failure, cleanup);
             }
+
             throw;
         }
+    }
+
+    /// <summary>Retires the same partially constructed observer through existing ordered media ownership.</summary>
+    /// <returns>Completion after every still-owned subscription has been removed.</returns>
+    ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
     }
 
     /// <summary>Rejects late callbacks and retries unfinished removals without disposing the borrowed playback item.</summary>
@@ -72,20 +87,16 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
                 _audio.Clear();
                 _video.Clear();
             }
-            try { _retirement.Dispose(); }
+
+            try
+            {
+                _retirement.Dispose();
+            }
             catch (AggregateException failure) when (failure.InnerExceptions.Count == 1)
             {
                 ExceptionDispatchInfo.Throw(failure.InnerExceptions[0]);
             }
         }
-    }
-
-    /// <summary>Retires the same partially constructed observer through existing ordered media ownership.</summary>
-    /// <returns>Completion after every still-owned subscription has been removed.</returns>
-    ValueTask IAsyncDisposable.DisposeAsync()
-    {
-        Dispose();
-        return ValueTask.CompletedTask;
     }
 
     /// <summary>Captures all known subscriptions before clearing their tracked dictionaries.</summary>
@@ -96,16 +107,20 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
         var retired = new RetiredResourceDisposal();
         retired.Add(() => _item.AudioTracksChanged -= OnTracksChanged, "Native audio collection observer");
         retired.Add(() => _item.VideoTracksChanged -= OnTracksChanged, "Native video collection observer");
-        retired.Add(() => _item.AudioTracks.SelectedIndexChanged -= OnSelectionChanged, "Native audio selection observer");
-        retired.Add(() => _item.VideoTracks.SelectedIndexChanged -= OnSelectionChanged, "Native video selection observer");
+        retired.Add(() => _item.AudioTracks.SelectedIndexChanged -= OnSelectionChanged,
+            "Native audio selection observer");
+        retired.Add(() => _item.VideoTracks.SelectedIndexChanged -= OnSelectionChanged,
+            "Native video selection observer");
         foreach (var track in _audio.Keys)
         {
             retired.Add(() => track.OpenFailed -= OnAudioOpenFailed, "Native audio opening observer");
         }
+
         foreach (var track in _video.Keys)
         {
             retired.Add(() => track.OpenFailed -= OnVideoOpenFailed, "Native video opening observer");
         }
+
         return retired;
     }
 
@@ -129,7 +144,10 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
             RefreshTracks();
             var failure = Inspect(!_active);
             _active = true;
-            if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+            if (failure is not null)
+            {
+                ExceptionDispatchInfo.Capture(failure).Throw();
+            }
         }
     }
 
@@ -139,20 +157,31 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
         var audioCount = _item.AudioTracks.Count;
         var videoCount = _item.VideoTracks.Count;
         if ((long)audioCount + videoCount > NativeMediaTrackSupportPolicy.MaximumTracks)
+        {
             throw new InvalidDataException("Native media exceeds the supported audio/video track count.");
+        }
+
         var currentAudio = new HashSet<AudioTrack>();
         for (var index = 0; index < audioCount; index++)
         {
             var track = _item.AudioTracks[index];
             currentAudio.Add(track);
-            if (_audio.ContainsKey(track)) continue;
+            if (_audio.ContainsKey(track))
+            {
+                continue;
+            }
+
             _audio.Add(track, null);
             track.OpenFailed += OnAudioOpenFailed;
         }
 
         foreach (var track in _audio.Keys.ToArray())
         {
-            if (currentAudio.Contains(track)) continue;
+            if (currentAudio.Contains(track))
+            {
+                continue;
+            }
+
             track.OpenFailed -= OnAudioOpenFailed;
             _audio.Remove(track);
         }
@@ -162,14 +191,22 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
         {
             var track = _item.VideoTracks[index];
             currentVideo.Add(track);
-            if (_video.ContainsKey(track)) continue;
+            if (_video.ContainsKey(track))
+            {
+                continue;
+            }
+
             _video.Add(track, null);
             track.OpenFailed += OnVideoOpenFailed;
         }
 
         foreach (var track in _video.Keys.ToArray())
         {
-            if (currentVideo.Contains(track)) continue;
+            if (currentVideo.Contains(track))
+            {
+                continue;
+            }
+
             track.OpenFailed -= OnVideoOpenFailed;
             _video.Remove(track);
         }
@@ -183,7 +220,10 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
         var audioCount = _item.AudioTracks.Count;
         var videoCount = _item.VideoTracks.Count;
         if ((long)audioCount + videoCount > NativeMediaTrackSupportPolicy.MaximumTracks)
+        {
             throw new InvalidDataException("Native media exceeds the supported audio/video track count.");
+        }
+
         var audio = new NativeMediaTrackSupportState[audioCount];
         for (var index = 0; index < audio.Length; index++)
         {
@@ -194,7 +234,11 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
 
         var failure =
             NativeMediaTrackSupportPolicy.Inspect(audio, _item.AudioTracks.SelectedIndex, initialAdmission, "audio");
-        if (failure is not null) return failure;
+        if (failure is not null)
+        {
+            return failure;
+        }
+
         var video = new NativeMediaTrackSupportState[videoCount];
         for (var index = 0; index < video.Length; index++)
         {
@@ -248,13 +292,28 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
         Exception? failure = null;
         lock (_gate)
         {
-            if (_disposed) return;
+            if (_disposed)
+            {
+                return;
+            }
+
             try
             {
                 RefreshTracks();
-                if (audioTrack is not null && _audio.ContainsKey(audioTrack)) _audio[audioTrack] = error;
-                if (videoTrack is not null && _video.ContainsKey(videoTrack)) _video[videoTrack] = error;
-                if (_active) failure = Inspect(false);
+                if (audioTrack is not null && _audio.ContainsKey(audioTrack))
+                {
+                    _audio[audioTrack] = error;
+                }
+
+                if (videoTrack is not null && _video.ContainsKey(videoTrack))
+                {
+                    _video[videoTrack] = error;
+                }
+
+                if (_active)
+                {
+                    failure = Inspect(false);
+                }
             }
             catch (Exception caught)
             {
@@ -262,7 +321,9 @@ public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
             }
         }
 
-        if (failure is not null) _reportFailure(failure);
+        if (failure is not null)
+        {
+            _reportFailure(failure);
+        }
     }
-
 }

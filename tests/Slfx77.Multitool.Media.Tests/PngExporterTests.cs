@@ -136,17 +136,25 @@ public sealed class PngExporterTests
             memory.WhenRead = () =>
             {
                 accessedDuringStaging = Directory.GetFiles(root).Length == 2;
-                if (!cancel) throw failure;
+                if (!cancel)
+                {
+                    throw failure;
+                }
+
                 cancellation.Cancel();
                 cancellation.Token.ThrowIfCancellationRequested();
             };
 
             if (cancel)
+            {
                 await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                     PngExporter.SavePngAsync(image, path, cancellationToken: cancellation.Token));
+            }
             else
+            {
                 Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() =>
                     PngExporter.SavePngAsync(image, path, cancellationToken: cancellation.Token)));
+            }
 
             Assert.True(accessedDuringStaging);
             Assert.False(memory.IsDisposed);
@@ -179,7 +187,10 @@ public sealed class PngExporterTests
     {
         var expected = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-png-tests"));
         if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(root)), expected, StringComparison.OrdinalIgnoreCase))
+        {
             throw new InvalidOperationException("PNG fixture escaped its temporary root.");
+        }
+
         Directory.Delete(root, true);
     }
 }

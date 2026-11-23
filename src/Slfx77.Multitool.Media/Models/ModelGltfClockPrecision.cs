@@ -47,7 +47,10 @@ internal sealed class ModelGltfClockPrecision
         CancellationToken token)
     {
         if (!double.IsFinite(outputFactor) || outputFactor <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(outputFactor));
+        }
+
         token.ThrowIfCancellationRequested();
         var sourceTangents = ModelGltfSourceCurves.IsSource(source.Interpolation);
         var exact = false;
@@ -60,11 +63,13 @@ internal sealed class ModelGltfClockPrecision
                 source.Interpolation, source.TbcParameters, source.TbcEndpoints, rotation,
                 out var componentError, out var angularError, token);
             if (!exact)
+            {
                 prior = rotation
                     ? angularError
                     : source.Property == SceneTransformProperty.Translation && componentError > 0
                         ? Math.BitIncrement(componentError * translationFactor)
                         : componentError;
+            }
         }
 
         return source.Property switch
@@ -92,7 +97,11 @@ internal sealed class ModelGltfClockPrecision
     {
         if (source.Spline is null &&
             source.Interpolation is not (SceneInterpolation.GamebryoCounterWarpedNlerp
-                or SceneInterpolation.GamebryoSquad)) return 0;
+                or SceneInterpolation.GamebryoSquad))
+        {
+            return 0;
+        }
+
         var budget = new ModelGltfSplineBudget();
         var limitations = new List<string>();
         var track = ModelGltfClockLowering.WithoutClock(source);
@@ -103,8 +112,11 @@ internal sealed class ModelGltfClockPrecision
                 : ModelGltfGamebryoRotation.Plan(track, 0, 0, budget, limitations, token);
         if (row.Outcome == ModelFidelityOutcome.Degraded ||
             row.Bounds is not { IsWithinLimit: true, ObservedError: { } error })
+        {
             throw new NotSupportedException(
                 "The preceding source-curve conversion has no admitted channel-value bound.");
+        }
+
         return error;
     }
 
@@ -129,7 +141,10 @@ internal sealed class ModelGltfClockPrecision
         CancellationToken token = default)
     {
         if (!double.IsFinite(maximumError) || maximumError <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumError));
+        }
+
         token.ThrowIfCancellationRequested();
         var sourceTangents = ModelGltfSourceCurves.IsSource(source.Interpolation);
         var prior = 0d;
@@ -151,10 +166,16 @@ internal sealed class ModelGltfClockPrecision
         CancellationToken token)
     {
         if (!double.IsFinite(maximumError) || maximumError <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumError));
+        }
+
         token.ThrowIfCancellationRequested();
         if (source.Weight.Spline is not { } spline)
+        {
             return Morph(ModelGltfMorphTargetChannels.SourceScalar(source), maximumError, token);
+        }
+
         var analysis = ModelGltfBSpline.AnalyzeNumeric(spline, token);
         return new ModelGltfClockPrecision(maximumError,
             "clock and spline-conversion morph component (conservative normalization denominator 1)",
@@ -172,10 +193,15 @@ internal sealed class ModelGltfClockPrecision
         var exact = false;
         if (curve.State == SceneAnimationChannelState.Keyed)
         {
-            if (curve.Spline is { } spline) prior = ModelGltfBSpline.AnalyzeNumeric(spline, token).Error;
+            if (curve.Spline is { } spline)
+            {
+                prior = ModelGltfBSpline.AnalyzeNumeric(spline, token).Error;
+            }
             else if (ModelGltfSourceCurves.IsSource(curve.Interpolation))
+            {
                 exact = !ModelGltfSourceTangentBounds.TryError(curve.Times, curve.Values, curve.ComponentCount,
                     curve.Interpolation, curve.TbcParameters, curve.TbcEndpoints, false, out prior, out _, token);
+            }
         }
 
         return new ModelGltfClockPrecision(ModelGltfPropertyCurves.StageAllowance,
@@ -189,7 +215,10 @@ internal sealed class ModelGltfClockPrecision
     internal static ModelGltfClockPrecision Euler(double priorErrorDegrees)
     {
         if (!double.IsFinite(priorErrorDegrees) || priorErrorDegrees < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(priorErrorDegrees));
+        }
+
         return new ModelGltfClockPrecision(0.1, "clock and Euler-conversion normalized local rotation", "degrees", 1,
             false, false, priorErrorDegrees);
     }

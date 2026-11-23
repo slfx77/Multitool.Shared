@@ -52,12 +52,17 @@ public sealed class SceneGranny2QuaternionSamplerTests
     {
         // LcpNativeRotationWindows01/samples.json, cases 3 and 8: independent EvaluateCurveAtT outputs.
         var curve = new SceneGrannyCurve(2, 4, [0, .7f, 1.3f, 3],
-            [0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
-                .3f, .15f, .2f, .92059761f], 3);
+        [
+            0, 0, 0, 1, .1f, .2f, .3f, .92736185f, .2f, .1f, .4f, .88881946f,
+            .3f, .15f, .2f, .92059761f
+        ], 3);
         Assert.Equal(new[] { expectedX, expectedY, expectedZ, expectedW }, Bits(Sample(curve, seconds, precision)));
     }
 
-    /// <summary>A native intermediate smaller than the Float32 exponent range survives until a later multiplication restores it.</summary>
+    /// <summary>
+    ///     A native intermediate smaller than the Float32 exponent range survives until a later multiplication restores
+    ///     it.
+    /// </summary>
     /// <param name="precision">The explicit x87 significand precision, independently of its exponent range.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -69,7 +74,10 @@ public sealed class SceneGranny2QuaternionSamplerTests
         Assert.Equal(TinyLinearNativeBits, Bits(Sample(curve, 1e-40f, precision)));
     }
 
-    /// <summary>The half-turn midpoint preserves native amplitude instead of becoming an exactly normalized or spherical blend.</summary>
+    /// <summary>
+    ///     The half-turn midpoint preserves native amplitude instead of becoming an exactly normalized or spherical
+    ///     blend.
+    /// </summary>
     /// <param name="precision">The explicitly selected arithmetic precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -102,7 +110,10 @@ public sealed class SceneGranny2QuaternionSamplerTests
         Assert.Equal(last, Bits(Sample(curve, 2, precision)));
     }
 
-    /// <summary>A singleton bypasses interpolation and normalization at every finite time, irrespective of its retained degree.</summary>
+    /// <summary>
+    ///     A singleton bypasses interpolation and normalization at every finite time, irrespective of its retained
+    ///     degree.
+    /// </summary>
     /// <param name="degree">The retained polynomial degree.</param>
     /// <param name="precision">The explicitly selected arithmetic precision.</param>
     [Theory]
@@ -163,7 +174,10 @@ public sealed class SceneGranny2QuaternionSamplerTests
         Assert.Equal(new Quaternion(0, 0, 1, 0), Sample(unrelatedDuration, 2, precision));
     }
 
-    /// <summary>Multicontrol sampling rejects times outside the qualified noncycling domain instead of clamping or extrapolating.</summary>
+    /// <summary>
+    ///     Multicontrol sampling rejects times outside the qualified noncycling domain instead of clamping or
+    ///     extrapolating.
+    /// </summary>
     /// <param name="degree">The raw source degree.</param>
     [Theory]
     [InlineData(0)]
@@ -172,8 +186,10 @@ public sealed class SceneGranny2QuaternionSamplerTests
     public void OutsideSourceDomainIsRejected(int degree)
     {
         var curve = new SceneGrannyCurve(degree, 4, [-2, 3], [0, 0, 0, 1, 0, 0, 1, 0], degree == 2 ? 3 : 0);
-        Assert.Throws<ArgumentOutOfRangeException>(() => Sample(curve, MathF.BitDecrement(-2), SceneGranny2Precision.Pc53));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Sample(curve, MathF.BitIncrement(3), SceneGranny2Precision.Pc53));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Sample(curve, MathF.BitDecrement(-2), SceneGranny2Precision.Pc53));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Sample(curve, MathF.BitIncrement(3), SceneGranny2Precision.Pc53));
     }
 
     /// <summary>Duplicate knots cannot replace a required native zero divisor with a held control or invented coefficient.</summary>
@@ -205,7 +221,10 @@ public sealed class SceneGranny2QuaternionSamplerTests
         Assert.Equal(float.MaxValue, curve.ControlPoints[7]);
     }
 
-    /// <summary>Invalid source width, precision and time are rejected even when a singleton could otherwise return immediately.</summary>
+    /// <summary>
+    ///     Invalid source width, precision and time are rejected even when a singleton could otherwise return
+    ///     immediately.
+    /// </summary>
     [Fact]
     public void InvalidArgumentsCannotBypassSingletonValidation()
     {
@@ -215,8 +234,10 @@ public sealed class SceneGranny2QuaternionSamplerTests
         Assert.Throws<ArgumentException>(() => Sample(numeric, 0, SceneGranny2Precision.Pc53));
         Assert.Throws<ArgumentOutOfRangeException>(() => Sample(singleton, 0, (SceneGranny2Precision)(-1)));
         Assert.Throws<ArgumentOutOfRangeException>(() => Sample(singleton, float.NaN, SceneGranny2Precision.Pc53));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Sample(singleton, float.PositiveInfinity, SceneGranny2Precision.Pc53));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Sample(singleton, float.NegativeInfinity, SceneGranny2Precision.Pc53));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Sample(singleton, float.PositiveInfinity, SceneGranny2Precision.Pc53));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Sample(singleton, float.NegativeInfinity, SceneGranny2Precision.Pc53));
     }
 
     /// <summary>Preexisting cancellation is observed before both raw copying and interpolated boundary sampling.</summary>
@@ -240,15 +261,20 @@ public sealed class SceneGranny2QuaternionSamplerTests
     /// <param name="seconds">The explicit source time.</param>
     /// <param name="precision">The selected native arithmetic precision.</param>
     /// <returns>The complete quaternion without further normalization.</returns>
-    private static Quaternion Sample(SceneGrannyCurve curve, float seconds, SceneGranny2Precision precision) =>
-        SceneGranny2QuaternionSampler.Sample(curve, seconds, precision, TestContext.Current.CancellationToken);
+    private static Quaternion Sample(SceneGrannyCurve curve, float seconds, SceneGranny2Precision precision)
+    {
+        return SceneGranny2QuaternionSampler.Sample(curve, seconds, precision, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Exposes all four stored lanes for exact native and signed-zero comparisons.</summary>
     /// <param name="value">The sampled or independently expected quaternion.</param>
     /// <returns>The four Float32 bit patterns in source component order.</returns>
-    private static int[] Bits(Quaternion value) =>
-    [
-        BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
-        BitConverter.SingleToInt32Bits(value.Z), BitConverter.SingleToInt32Bits(value.W)
-    ];
+    private static int[] Bits(Quaternion value)
+    {
+        return
+        [
+            BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
+            BitConverter.SingleToInt32Bits(value.Z), BitConverter.SingleToInt32Bits(value.W)
+        ];
+    }
 }

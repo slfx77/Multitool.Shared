@@ -29,11 +29,12 @@ public sealed class SceneSourceGeometrySampleTests
             Assert.Throws<InvalidDataException>(() =>
                 SceneSampleEvaluator.CreateRetainingSourceGeometry(source, cancellationToken: token));
         }
+
         var evaluator = SceneSampleEvaluator.CreateRetainingSourceGeometry(source, sourceCoordinates,
-            minimumReciprocalCondition: .125, cancellationToken: token);
+            .125, token);
         var sample = evaluator.CreateWorkspace(0, token);
         var baseline = SceneSampleEvaluator.CreateRetainingSourceMaterials(Fixture(false),
-            minimumReciprocalCondition: .125, cancellationToken: token);
+            .125, token);
         var reference = baseline.CreateWorkspace(0, token);
         Assert.False(sample.HasSample);
         evaluator.EvaluateRest(sample, token);
@@ -126,7 +127,8 @@ public sealed class SceneSourceGeometrySampleTests
     {
         Assert.Equal(expected.Pose.GetWorldPositions(0).ToArray(), actual.Pose.GetWorldPositions(0).ToArray());
         Assert.Equal(expected.Normals.GetWorldNormals(0).ToArray(), actual.Normals.GetWorldNormals(0).ToArray());
-        Assert.Equal(new[] { Vector3.UnitX, Vector3.UnitX, Vector3.UnitX }, actual.Normals.GetWorldNormals(0).ToArray());
+        Assert.Equal(new[] { Vector3.UnitX, Vector3.UnitX, Vector3.UnitX },
+            actual.Normals.GetWorldNormals(0).ToArray());
         Assert.Equal(SceneNormalStatus.Defined, actual.Normals.GetStatus(0));
         Assert.Equal(actual.Pose.Version, actual.Normals.PoseVersion);
         Assert.Same(actual.Pose.Instances, actual.Normals.Instances);
@@ -147,14 +149,22 @@ public sealed class SceneSourceGeometrySampleTests
         {
             Faces = auxiliary ? new SceneFaceList([3], [2, 1, 0]) : null,
             PointIndices = auxiliary ? new ScenePointIndices(5, [4, 0, 2]) : null,
-            Attributes = auxiliary ? [new SceneAttributeStream("raw", "source.byte", SceneAttributeDomain.Vertex,
-                SceneAttributeComponentType.UInt8, 1, 3, new byte[] { 1, 241, 2, 242, 3, 243 }, byteStride: 2)] : []
+            Attributes = auxiliary
+                ?
+                [
+                    new SceneAttributeStream("raw", "source.byte", SceneAttributeDomain.Vertex,
+                        SceneAttributeComponentType.UInt8, 1, 3, new byte[] { 1, 241, 2, 242, 3, 243 }, byteStride: 2)
+                ]
+                : []
         };
         return new ModelDocument("fixture", "sample", [new SceneDefinition("same", [0])],
             [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [new SceneMesh("same", [primitive])],
-            [SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, false, SceneLightingModel.Lambert,
-                requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture", "Decode source.")))],
+            [
+                SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, false,
+                    SceneLightingModel.Lambert,
+                    requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture", "Decode source.")))
+            ],
             animations:
             [
                 new SceneAnimation("same", [], transformTracks:
@@ -163,7 +173,9 @@ public sealed class SceneSourceGeometrySampleTests
                     [new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 1], [1, 1, 1, float.MaxValue, 1, 1])])
             ],
             units: sourceCoordinates ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
-            sourceBasis: sourceCoordinates ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ,
-                SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX) : null);
+            sourceBasis: sourceCoordinates
+                ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ,
+                    SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX)
+                : null);
     }
 }

@@ -31,24 +31,33 @@ internal static class ModelGltfNormalMaps
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentOutOfRangeException.ThrowIfNegative(materialIndex);
-        if (!Enum.IsDefined(channel)) throw new ArgumentOutOfRangeException(nameof(channel));
+        if (!Enum.IsDefined(channel))
+        {
+            throw new ArgumentOutOfRangeException(nameof(channel));
+        }
+
         Validate(normal);
         string? limitation = null;
         if (specular is { } scalar)
         {
             Validate(scalar);
             if (!SameSampling(normal, scalar))
+            {
                 limitation =
                     "Normal and scalar companion use different sampler identities, coordinate sets or transforms; one packed image cannot retain both bindings.";
+            }
         }
 
         var rows = new List<ModelFidelityRow> { GreenRow(materialIndex, green) };
         if (specular is not null)
+        {
             rows.Add(Row(materialIndex, "normal-map/specular-alpha",
                 limitation is null ? null : ModelFidelityOutcome.Degraded,
                 limitation is null ? "normal-map.merge-pending" : "normal-map.incompatible-sampling",
                 limitation ??
                 "Sampling identities agree; equal decoded dimensions and exact scalar-to-alpha packing remain pending."));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfNormalMapPlan(materialIndex, normal, specular, channel, green, limitation,
             rows.AsReadOnly());
@@ -80,24 +89,41 @@ internal static class ModelGltfNormalMaps
         ArgumentNullException.ThrowIfNull(normal);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!plan.IsSupported) throw new NotSupportedException(plan.Limitation);
+        if (!plan.IsSupported)
+        {
+            throw new NotSupportedException(plan.Limitation);
+        }
+
         if (plan.Specular is not null != specular is not null)
+        {
             throw new ArgumentException("The supplied scalar companion must match the plan's presence.",
                 nameof(specular));
+        }
+
         if (specular is not null && (normal.Width != specular.Width || normal.Height != specular.Height))
+        {
             throw new NotSupportedException(
                 "Normal and scalar companion dimensions differ; packing would require an unapproved resampling step.");
+        }
+
         var bytes = (long)normal.Pixels.Length * 2 + (specular?.Pixels.Length ?? 0);
         if (bytes > maximumWorkingBytes)
+        {
             throw new InvalidDataException(
                 "Normal-map channel preparation exceeds its simultaneous pixel-byte budget.");
+        }
+
         var output = new byte[normal.Pixels.Length];
         var input = normal.Pixels.Span;
         var scalar = specular is null ? [] : specular.Pixels.Span;
         var invert = plan.Green?.Green == SceneNormalGreen.Down;
         for (var offset = 0; offset < output.Length; offset += 4)
         {
-            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 4095) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             output[offset] = input[offset];
             output[offset + 1] = invert ? (byte)(255 - input[offset + 1]) : input[offset + 1];
             output[offset + 2] = input[offset + 2];
@@ -124,19 +150,39 @@ internal static class ModelGltfNormalMaps
         ArgumentNullException.ThrowIfNull(normal);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!plan.IsSupported) throw new NotSupportedException(plan.Limitation);
+        if (!plan.IsSupported)
+        {
+            throw new NotSupportedException(plan.Limitation);
+        }
+
         if (plan.Specular is not null != specular is not null)
-            throw new ArgumentException("The supplied scalar companion must match the plan's presence.", nameof(specular));
+        {
+            throw new ArgumentException("The supplied scalar companion must match the plan's presence.",
+                nameof(specular));
+        }
+
         if (specular is not null && (normal.Width != specular.Width || normal.Height != specular.Height))
-            throw new NotSupportedException("Normal and scalar companion dimensions differ; packing would require an unapproved resampling step.");
+        {
+            throw new NotSupportedException(
+                "Normal and scalar companion dimensions differ; packing would require an unapproved resampling step.");
+        }
+
         if ((long)normal.Pixels.Length * 2 + (specular?.Pixels.Length ?? 0) > maximumWorkingBytes)
-            throw new InvalidDataException("Normal-map channel preparation exceeds its simultaneous pixel-byte budget.");
+        {
+            throw new InvalidDataException(
+                "Normal-map channel preparation exceeds its simultaneous pixel-byte budget.");
+        }
+
         var output = normal.Pixels.ToArray();
         var scalar = specular is null ? [] : specular.Pixels.Span;
         var invert = plan.Green?.Green == SceneNormalGreen.Down;
         for (var offset = 0; offset < output.Length; offset += 8)
         {
-            if ((offset & 8191) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((offset & 8191) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             if (invert)
             {
                 var green = BinaryPrimitives.ReadUInt16LittleEndian(output.AsSpan(offset + 2));
@@ -144,7 +190,10 @@ internal static class ModelGltfNormalMaps
             }
 
             if (specular is not null)
-                BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(offset + 6), Select16(scalar, offset, plan.Channel));
+            {
+                BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(offset + 6),
+                    Select16(scalar, offset, plan.Channel));
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -161,10 +210,13 @@ internal static class ModelGltfNormalMaps
     {
         var rows = new List<ModelFidelityRow> { GreenRow(plan.MaterialIndex, plan.Green) };
         if (plan.Specular is not null)
+        {
             rows.Add(Row(plan.MaterialIndex, "normal-map/specular-alpha", ModelFidelityOutcome.Converted,
                 "normal-map.scalar-packed", wide
                     ? "Equal-sized data samples share one sampling domain. The declared scalar word is copied exactly into RGBA16 alpha; any RGBA8 promotion is exact over 65535. RGB retains only the declared green reflection, without further quantization."
                     : "Equal-sized data samples share one sampling domain. The declared scalar channel is copied byte-for-byte into normal-map alpha; RGB retains only the declared green conversion."));
+        }
+
         return rows.AsReadOnly();
     }
 
@@ -190,7 +242,10 @@ internal static class ModelGltfNormalMaps
         ArgumentOutOfRangeException.ThrowIfNegative(binding.ImageIndex);
         ArgumentOutOfRangeException.ThrowIfNegative(binding.SamplerIndex);
         ArgumentOutOfRangeException.ThrowIfNegative(binding.TextureCoordinateSet);
-        if (binding.Transform is { } transform) _ = transform.ToMatrix();
+        if (binding.Transform is { } transform)
+        {
+            _ = transform.ToMatrix();
+        }
     }
 
     /// <summary>Resolves the exact scalar channel or constant selected by the reader.</summary>
@@ -216,8 +271,16 @@ internal static class ModelGltfNormalMaps
     /// <returns>The exact scalar word.</returns>
     private static ushort Select16(ReadOnlySpan<byte> pixels, int offset, SceneTextureChannel channel)
     {
-        if (channel == SceneTextureChannel.Zero) return 0;
-        if (channel == SceneTextureChannel.One) return ushort.MaxValue;
+        if (channel == SceneTextureChannel.Zero)
+        {
+            return 0;
+        }
+
+        if (channel == SceneTextureChannel.One)
+        {
+            return ushort.MaxValue;
+        }
+
         var component = channel switch
         {
             SceneTextureChannel.Red => 0, SceneTextureChannel.Green => 2,
@@ -239,9 +302,15 @@ internal static class ModelGltfNormalMaps
             ? "Green is reflected across its full unsigned sample range (one minus normalized green); red, blue and existing alpha remain unchanged before any companion packing."
             : "Prepared normal samples retain their green channel; the output uses glTF's increasing-green tangent Y convention.";
         if (!known)
+        {
             description +=
                 " Source convention evidence is Unknown; the selected handling is not verified game interpretation.";
-        else description += " Source interpretation provenance: " + green!.Provenance + ".";
+        }
+        else
+        {
+            description += " Source interpretation provenance: " + green!.Provenance + ".";
+        }
+
         return Row(materialIndex, "normal-map/green", !known ? ModelFidelityOutcome.Degraded :
             invert ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
             !known ? "normal-map.green-unknown" : invert ? "normal-map.green-inverted" : "normal-map.green-preserved",

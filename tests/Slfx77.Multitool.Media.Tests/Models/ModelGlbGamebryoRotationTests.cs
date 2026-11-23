@@ -18,7 +18,10 @@ public sealed class ModelGlbGamebryoRotationTests : IProgress<ModelWriteProgress
     /// <summary>Cancels synchronously before derived key allocation begins.</summary>
     void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
     {
-        if (value.Phase == "lower") _cancelAtLower?.Cancel();
+        if (value.Phase == "lower")
+        {
+            _cancelAtLower?.Cancel();
+        }
     }
 
     /// <summary>Playable keys retain the authored path, exact source metadata and a declared continuous angular bound.</summary>
@@ -59,12 +62,27 @@ public sealed class ModelGlbGamebryoRotationTests : IProgress<ModelWriteProgress
             Assert.Equal(singleton ? AnimationInterpolationMode.STEP : AnimationInterpolationMode.LINEAR,
                 sampler.InterpolationMode);
             var keys = sampler.GetLinearKeys().ToArray();
-            if (singleton) Assert.Single(keys);
-            else Assert.True(keys.Length > channel.Times.Count);
+            if (singleton)
+            {
+                Assert.Single(keys);
+            }
+            else
+            {
+                Assert.True(keys.Length > channel.Times.Count);
+            }
+
             Assert.Equal(channel.Times[0], keys[0].Key);
             Assert.Equal(channel.Times[^1], keys[^1].Key);
-            foreach (var time in channel.Times) Assert.Contains(keys, key => key.Key == time);
-            for (var index = 1; index < keys.Length; index++) Assert.True(keys[index].Key > keys[index - 1].Key);
+            foreach (var time in channel.Times)
+            {
+                Assert.Contains(keys, key => key.Key == time);
+            }
+
+            for (var index = 1; index < keys.Length; index++)
+            {
+                Assert.True(keys[index].Key > keys[index - 1].Key);
+            }
+
             Assert.All(keys, key => Assert.InRange(key.Value.Length(), 0.999999f, 1.000001f));
             var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
             var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
@@ -91,7 +109,11 @@ public sealed class ModelGlbGamebryoRotationTests : IProgress<ModelWriteProgress
                 Assert.InRange(Vector3.Distance(new Vector3(0.37388271f, 0.92747599f, 0), actual), 0, 0.001746f);
             }
 
-            if (singleton) Assert.True(Quaternion.Dot(new Quaternion(0, -1, 0, 0), keys[0].Value) > 0.999999f);
+            if (singleton)
+            {
+                Assert.True(Quaternion.Dot(new Quaternion(0, -1, 0, 0), keys[0].Value) > 0.999999f);
+            }
+
             var metadata = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!;
             Assert.Equal(1, metadata["version"]!.GetValue<int>());
             var clip = Assert.Single(metadata["clips"]!.AsArray())!;

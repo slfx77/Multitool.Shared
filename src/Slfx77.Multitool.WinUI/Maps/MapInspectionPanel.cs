@@ -87,7 +87,11 @@ internal sealed partial class MapInspectionPanel : UserControl, IDisposable
     /// <summary>Retires detail bindings and native event handlers before the map's source owner is released.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _back.Click -= BackClicked;
         _clear.Click -= ClearClicked;
@@ -111,7 +115,11 @@ internal sealed partial class MapInspectionPanel : UserControl, IDisposable
     internal void Present(MapInspectionDetails? details, InspectionTarget? target, InspectionResult? result,
         bool history, IStringCatalog strings, CancellationToken sourceCancellation)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         var selected = details is not null && target is not null && !sourceCancellation.IsCancellationRequested;
         _back.Content = strings.GetString("Map.Back");
         _clear.Content = strings.GetString("Map.ClearSelection");
@@ -137,7 +145,10 @@ internal sealed partial class MapInspectionPanel : UserControl, IDisposable
                 return;
             }
         }
-        else if (_hasDetails) _details.Clear();
+        else if (_hasDetails)
+        {
+            _details.Clear();
+        }
 
         _hasDetails = selected;
     }
@@ -146,7 +157,11 @@ internal sealed partial class MapInspectionPanel : UserControl, IDisposable
     /// <param name="active">Whether the map remains visible and interactive.</param>
     internal void SetPresentationActive(bool active)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         IsEnabled = active;
         _details.SetPresentationActive(active);
     }
@@ -156,7 +171,10 @@ internal sealed partial class MapInspectionPanel : UserControl, IDisposable
     /// <param name="args">Its native invocation.</param>
     private void BackClicked(object sender, RoutedEventArgs args)
     {
-        if (!_disposed) _goBack();
+        if (!_disposed)
+        {
+            _goBack();
+        }
     }
 
     /// <summary>Delegates selection clearing without replacing the map or its source.</summary>
@@ -164,6 +182,9 @@ internal sealed partial class MapInspectionPanel : UserControl, IDisposable
     /// <param name="args">Its native invocation.</param>
     private void ClearClicked(object sender, RoutedEventArgs args)
     {
-        if (!_disposed) _clearSelection();
+        if (!_disposed)
+        {
+            _clearSelection();
+        }
     }
 }

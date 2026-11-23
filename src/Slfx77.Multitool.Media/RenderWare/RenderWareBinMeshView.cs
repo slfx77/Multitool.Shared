@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>A validated BinMesh declaration that borrows its batch storage.</summary>
 /// <remarks>
-/// The caller owns the underlying bytes and must keep them unchanged while using this view or
-/// any derived enumerator or batch. Structural validity does not establish renderable topology.
+///     The caller owns the underlying bytes and must keep them unchanged while using this view or
+///     any derived enumerator or batch. Structural validity does not establish renderable topology.
 /// </remarks>
 public readonly ref struct RenderWareBinMeshView
 {
@@ -44,5 +44,8 @@ public readonly ref struct RenderWareBinMeshView
 
     /// <summary>Creates an allocation-free enumerator over the borrowed batches in source order.</summary>
     /// <returns>An enumerator positioned before the first batch.</returns>
-    public RenderWareBinMeshEnumerator GetEnumerator() => new(_batches, BatchCount);
+    public RenderWareBinMeshEnumerator GetEnumerator()
+    {
+        return new RenderWareBinMeshEnumerator(_batches, BatchCount);
+    }
 }

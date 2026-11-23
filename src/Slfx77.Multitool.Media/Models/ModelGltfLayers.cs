@@ -42,7 +42,10 @@ internal static class ModelGltfLayers
         var exclusiveMorphs = ModelGltfExclusiveMorphs.Select(document, selection, selected, roots, cancellationToken);
         var variants = selection.Mode == ModelLayerSelectionMode.All ? document.LayerSets.Count + 1L : 1;
         if (variants * document.Scenes.Count > MaximumScenes || document.LayerSets.Count >= 65536)
+        {
             throw new InvalidDataException("Layer scene or fidelity output exceeds its bounded row budget.");
+        }
+
         var ownMeshEligibility = ModelGltfDrawSelection.OwnMeshEligibility(document, cancellationToken);
         var requiredJoints = RequiredJointAncestors(document, parents, cancellationToken);
         var morphNodes = new bool[count];
@@ -90,7 +93,11 @@ internal static class ModelGltfLayers
             foreach (var node in order)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (!declared[node]) active[node] = parents[node] < 0 || active[parents[node]];
+                if (!declared[node])
+                {
+                    active[node] = parents[node] < 0 || active[parents[node]];
+                }
+
                 needed[node] = active[node] || requiredJoints[node];
             }
 
@@ -98,7 +105,10 @@ internal static class ModelGltfLayers
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var node = order[index];
-                if (needed[node] && parents[node] >= 0) needed[parents[node]] = true;
+                if (needed[node] && parents[node] >= 0)
+                {
+                    needed[parents[node]] = true;
+                }
             }
 
             var includedRoots = new bool[count];
@@ -109,9 +119,16 @@ internal static class ModelGltfLayers
                 foreach (var root in document.Scenes[sourceScene].RootNodeIndices)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    if (!needed[root]) continue;
+                    if (!needed[root])
+                    {
+                        continue;
+                    }
+
                     if (++rootReferences > MaximumRootReferences)
+                    {
                         throw new InvalidDataException("Layer scene-root output exceeds its reference budget.");
+                    }
+
                     retained.Add(root);
                     includedRoots[root] = true;
                 }
@@ -125,14 +142,21 @@ internal static class ModelGltfLayers
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var root = roots[node];
-                if (!includedRoots[root]) continue;
+                if (!includedRoots[root])
+                {
+                    continue;
+                }
+
                 unionNeeded[node] |= needed[node];
                 unionActive[node] |= active[node];
                 if (needed[node] && !active[node] && document.Nodes[node].MeshIndex is not null && morphNodes[node] &&
                     exclusiveMorphs[node] is null &&
                     (selection.Mode != ModelLayerSelectionMode.All || !ownMeshEligibility[node]))
+                {
                     limitation ??=
                         "A disabled mesh is required as an ancestor or joint and has morph animation. Removing its mesh would invalidate the unchanged animation target; this visibility case remains unsupported.";
+                }
+
                 if (!chosenRoots[root])
                 {
                     globalNeeded[node] = needed[node];
@@ -140,12 +164,18 @@ internal static class ModelGltfLayers
                 }
                 else if (!SameNodeDecision(document.Nodes[node], node, ownMeshEligibility[node], globalNeeded,
                              globalActive, needed, active))
+                {
                     requiresInstances = true;
+                }
             }
 
             for (var index = 0; index < count; index++)
             {
-                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 chosenRoots[index] |= includedRoots[index];
             }
         }
@@ -169,10 +199,16 @@ internal static class ModelGltfLayers
                 foreach (var child in source.Children)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    if (globalNeeded[child]) retained.Add(child);
+                    if (globalNeeded[child])
+                    {
+                        retained.Add(child);
+                    }
                 }
 
-                if (retained.Count != source.Children.Count) children = retained.AsReadOnly();
+                if (retained.Count != source.Children.Count)
+                {
+                    children = retained.AsReadOnly();
+                }
             }
 
             nodes[index] = new ModelGltfLayerNode(index, !globalNeeded[index] || globalActive[index], children);
@@ -181,7 +217,7 @@ internal static class ModelGltfLayers
         var fidelity = Evidence(document, selection, limitation, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfLayerPlan(document, selection, scenes.AsReadOnly(), Array.AsReadOnly(nodes), limitation,
-                fidelity)
+            fidelity)
         {
             UnselectedExclusiveLayers = Array.AsReadOnly(exclusiveMorphs),
             InstanceChoices = requiresInstances
@@ -205,16 +241,29 @@ internal static class ModelGltfLayers
         ArgumentNullException.ThrowIfNull(plan);
         cancellationToken.ThrowIfCancellationRequested();
         if (!ReferenceEquals(document, plan.Source))
+        {
             throw new ArgumentException("The layer plan belongs to a different source document.", nameof(plan));
-        if (!plan.IsSupported) throw new NotSupportedException(plan.Limitation);
+        }
+
+        if (!plan.IsSupported)
+        {
+            throw new NotSupportedException(plan.Limitation);
+        }
+
         var nodes = new SceneNode[document.Nodes.Count];
         for (var index = 0; index < nodes.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var source = document.Nodes[index];
             var decision = plan.Nodes[index];
-            if (decision.KeepMesh && ReferenceEquals(source.Children, decision.Children)) nodes[index] = source;
-            else nodes[index] = CopyNode(source, decision);
+            if (decision.KeepMesh && ReferenceEquals(source.Children, decision.Children))
+            {
+                nodes[index] = source;
+            }
+            else
+            {
+                nodes[index] = CopyNode(source, decision);
+            }
         }
 
         var scenes = new SceneDefinition[plan.Scenes.Count];
@@ -252,35 +301,53 @@ internal static class ModelGltfLayers
         order = new int[count];
         roots = new int[count];
         for (var node = 0; node < count; node++)
+        {
             foreach (var child in document.Nodes[node].Children)
             {
                 token.ThrowIfCancellationRequested();
                 RequireIndex(child, count, "child");
                 if (parents[child] >= 0)
+                {
                     throw new InvalidDataException("Layer selection requires unique original node parents.");
+                }
+
                 parents[child] = node;
             }
+        }
 
         var tail = 0;
         for (var node = 0; node < count; node++)
         {
             token.ThrowIfCancellationRequested();
-            if (parents[node] >= 0) continue;
+            if (parents[node] >= 0)
+            {
+                continue;
+            }
+
             order[tail++] = node;
             roots[node] = node;
         }
 
         for (var head = 0; head < tail; head++)
+        {
             foreach (var child in document.Nodes[order[head]].Children)
             {
                 token.ThrowIfCancellationRequested();
                 roots[child] = roots[order[head]];
                 order[tail++] = child;
             }
+        }
 
-        if (tail != count) throw new InvalidDataException("Layer selection cannot apply to a cyclic hierarchy.");
+        if (tail != count)
+        {
+            throw new InvalidDataException("Layer selection cannot apply to a cyclic hierarchy.");
+        }
+
         if (document.Scenes.Count == 0 || (uint)document.DefaultSceneIndex >= (uint)document.Scenes.Count)
+        {
             throw new InvalidDataException("Layer selection requires a valid original default scene.");
+        }
+
         foreach (var scene in document.Scenes)
         {
             token.ThrowIfCancellationRequested();
@@ -290,7 +357,9 @@ internal static class ModelGltfLayers
                 token.ThrowIfCancellationRequested();
                 RequireIndex(root, count, "scene root");
                 if (parents[root] >= 0 || !seen.Add(root))
+                {
                     throw new InvalidDataException("Original scenes must contain distinct topological roots.");
+                }
             }
         }
 
@@ -315,10 +384,16 @@ internal static class ModelGltfLayers
             token.ThrowIfCancellationRequested();
             var layer = document.LayerSets[index];
             if (layer.Id.Length > 1024 || !ids.TryAdd(layer.Id, index))
+            {
                 throw new InvalidDataException(
                     "Layer IDs must be unique ordinal values within the bounded metadata limit.");
+            }
+
             if (layer.DefaultOn && layer.ExclusiveGroup is { } group && !defaults.Add(group))
+            {
                 throw new InvalidDataException("An exclusive layer group cannot declare multiple default-on choices.");
+            }
+
             foreach (var member in layer.Members)
             {
                 token.ThrowIfCancellationRequested();
@@ -341,13 +416,18 @@ internal static class ModelGltfLayers
     {
         var requested = new HashSet<int>();
         if (selection.Mode == ModelLayerSelectionMode.Explicit)
+        {
             foreach (var id in selection.Ids)
             {
                 token.ThrowIfCancellationRequested();
                 if (!ids.TryGetValue(id, out var index))
+                {
                     throw new ArgumentException("Unknown layer ID: " + id, nameof(selection));
+                }
+
                 requested.Add(index);
             }
+        }
 
         var chosen = new List<int>();
         var exclusive = new HashSet<string>(StringComparer.Ordinal);
@@ -357,9 +437,16 @@ internal static class ModelGltfLayers
             var layer = document.LayerSets[index];
             if (!(selection.Mode == ModelLayerSelectionMode.Explicit
                     ? requested.Contains(index)
-                    : layer.DefaultOn)) continue;
+                    : layer.DefaultOn))
+            {
+                continue;
+            }
+
             if (layer.ExclusiveGroup is { } group && !exclusive.Add(group))
+            {
                 throw new ArgumentException("Selected layers violate an exclusive group.", nameof(selection));
+            }
+
             chosen.Add(index);
         }
 
@@ -411,15 +498,24 @@ internal static class ModelGltfLayers
     /// <param name="secondNeeded">The proposed alternative hierarchy.</param>
     /// <param name="secondActive">Its own-node draw choices.</param>
     /// <returns>Whether one original node can serve both scene alternatives unchanged.</returns>
-    private static bool SameNodeDecision(SceneNode source, int index, bool ownMeshEligible, bool[] firstNeeded, bool[] firstActive,
+    private static bool SameNodeDecision(SceneNode source, int index, bool ownMeshEligible, bool[] firstNeeded,
+        bool[] firstActive,
         bool[] secondNeeded, bool[] secondActive)
     {
         if (ownMeshEligible && (!firstNeeded[index] || firstActive[index]) !=
             (!secondNeeded[index] || secondActive[index]))
+        {
             return false;
+        }
+
         foreach (var child in source.Children)
+        {
             if ((!firstNeeded[index] || firstNeeded[child]) != (!secondNeeded[index] || secondNeeded[child]))
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -437,25 +533,46 @@ internal static class ModelGltfLayers
     private static SceneNode CopyNode(SceneNode source, ModelGltfLayerNode decision)
     {
         if (source.RigidSkinBinding is not null && !decision.KeepMesh)
-            throw new NotSupportedException("Removing a rigid palette mesh while retaining its node requires explicit transform lowering.");
+        {
+            throw new NotSupportedException(
+                "Removing a rigid palette mesh while retaining its node requires explicit transform lowering.");
+        }
+
         var mesh = decision.KeepMesh ? source.MeshIndex : null;
         var skin = decision.KeepMesh ? source.SkinIndex : null;
         var weights = decision.KeepMesh ? source.MorphWeights : null;
         if (source.LocalLinearTrs is { } linear)
+        {
             return new SceneNode(source.Name, linear, decision.Children, mesh, source.ExtrasJson, skin,
-                    source.Presentation, weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding };
+                source.Presentation, weights, source.CameraIndex)
+            {
+                Visible = source.Visible, Role = source.Role, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
+                RigidSkinBinding = source.RigidSkinBinding
+            };
+        }
+
         return source.Granny2Transform is { } granny2
             ? new SceneNode(source.Name, granny2, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
-                    weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding }
+                weights, source.CameraIndex)
+            {
+                Visible = source.Visible, Role = source.Role, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
+                RigidSkinBinding = source.RigidSkinBinding
+            }
             : source.LocalTrs is { } trs
-            ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
+                ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
                     weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding }
-            : new SceneNode(source.Name, source.LocalTransform, decision.Children, mesh, source.ExtrasJson, skin,
+                {
+                    Visible = source.Visible, Role = source.Role, Billboard = source.Billboard,
+                    WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding
+                }
+                : new SceneNode(source.Name, source.LocalTransform, decision.Children, mesh, source.ExtrasJson, skin,
                     source.Presentation, weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding };
+                {
+                    Visible = source.Visible, Role = source.Role, Billboard = source.Billboard,
+                    WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding
+                };
     }
 
     /// <summary>
@@ -499,6 +616,9 @@ internal static class ModelGltfLayers
     /// <param name="role">The failing reference's role.</param>
     private static void RequireIndex(int index, int count, string role)
     {
-        if ((uint)index >= (uint)count) throw new InvalidDataException("Invalid layer " + role + " index.");
+        if ((uint)index >= (uint)count)
+        {
+            throw new InvalidDataException("Invalid layer " + role + " index.");
+        }
     }
 }

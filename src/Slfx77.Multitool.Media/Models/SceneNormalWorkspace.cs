@@ -185,7 +185,10 @@ public sealed class SceneNormalWorkspace
     internal SceneNormalState BeginEvaluation()
     {
         if (Interlocked.CompareExchange(ref _evaluating, 1, 0) != 0)
+        {
             throw new InvalidOperationException("A normal workspace cannot be evaluated concurrently or reentrantly.");
+        }
+
         return _working;
     }
 
@@ -209,7 +212,10 @@ public sealed class SceneNormalWorkspace
     /// <param name="instanceIndex">The proposed selected draw index.</param>
     private void RequireInstance(int instanceIndex)
     {
-        if ((uint)instanceIndex >= (uint)Instances.Count) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        if ((uint)instanceIndex >= (uint)Instances.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
     }
 
     /// <summary>Requires one complete normal evaluation before returning any output.</summary>

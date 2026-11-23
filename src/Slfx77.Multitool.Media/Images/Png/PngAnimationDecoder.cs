@@ -61,7 +61,11 @@ internal static class PngAnimationDecoder
     internal static ReadOnlyMemory<byte> ReadTexture(Stream source, int width, int height, int pixelBytes,
         long maximumWorkingBytes, CancellationToken token)
     {
-        if (pixelBytes is not (4 or 8)) throw new ArgumentOutOfRangeException(nameof(pixelBytes));
+        if (pixelBytes is not (4 or 8))
+        {
+            throw new ArgumentOutOfRangeException(nameof(pixelBytes));
+        }
+
         var result = ReadCore(source, pixelBytes == 4, 2, true, true, token, pixelBytes,
             maximumWorkingBytes, width, height);
         return result.Frames[0].Pixels;
@@ -129,7 +133,11 @@ internal static class PngAnimationDecoder
         }
 
         var bits = texturePixelBytes == 8 || (!quantizeToRgba8 && header.Data[8] == 16) ? 16 : 8;
-        if (!alphaOnly) _ = CanvasByteCount(width, height, bits / 2);
+        if (!alphaOnly)
+        {
+            _ = CanvasByteCount(width, height, bits / 2);
+        }
+
         var frames = new List<EncodedFrame>();
         var root = new EncodedFrame(width, height);
         frames.Add(root);
@@ -196,10 +204,13 @@ internal static class PngAnimationDecoder
                     }
 
                     if (texturePixelBytes == 0 && !alphaOnly)
+                    {
                         NativePngTransform.AdmitCanvases(width, height,
                             maximumFrames is { } limit
                                 ? (int)Math.Min(expectedFrames, (uint)limit)
                                 : checked((int)expectedFrames), bits);
+                    }
+
                     hasAnimation = true;
                     break;
                 case "fcTL":
@@ -226,8 +237,11 @@ internal static class PngAnimationDecoder
                         // A default image excluded from animation consumes an additional retained canvas.
                         var count = expectedFrames + (seenData ? 1 : 0);
                         if (texturePixelBytes == 0 && !alphaOnly)
+                        {
                             NativePngTransform.AdmitCanvases(width, height,
-                                checked((int)(maximumFrames is { } requested ? Math.Min(count, requested) : count)), bits);
+                                checked((int)(maximumFrames is { } requested ? Math.Min(count, requested) : count)),
+                                bits);
+                        }
                     }
 
                     if (!seenData)
@@ -290,7 +304,10 @@ internal static class PngAnimationDecoder
                     }
 
                     if (texturePixelBytes == 0 && !alphaOnly)
+                    {
                         NativePngTransform.AdmitCanvases(width, height, frames.Count, bits);
+                    }
+
                     var end = source.Position;
                     var result = new PngImageSequence
                     {
@@ -310,11 +327,19 @@ internal static class PngAnimationDecoder
                         ? PngColorProfile.ReadPngProfile(result, token)
                         : null;
                     if (alphaConsumer is not null)
-                        alphaConsumer(DecodeAlphaFrames(source, origin, end, missingEnd, header.Data, frames, result, token));
+                    {
+                        alphaConsumer(DecodeAlphaFrames(source, origin, end, missingEnd, header.Data, frames, result,
+                            token));
+                    }
                     else if (texturePixelBytes == 0)
+                    {
                         DecodeFrames(source, header.Data, frames, result, profile, token);
+                    }
                     else
+                    {
                         DecodeTextureFrames(source, header.Data, frames, result, textureWorkingBytes, token);
+                    }
+
                     if (profile is not null)
                     {
                         PngColorProfile.ReplaceWithSrgb(result, profile, token);
@@ -349,7 +374,10 @@ internal static class PngAnimationDecoder
                     else if (chunk.Type == "tRNS")
                     {
                         if (hasTransparency || seenData)
+                        {
                             throw Invalid("Invalid PNG transparency metadata.");
+                        }
+
                         if (samplesOnly && !requireCompleteMetadata && header.Data[9] is 4 or 6)
                         {
                             // Legacy sample decoders ignore forbidden tRNS when alpha is already inline.
@@ -359,6 +387,7 @@ internal static class PngAnimationDecoder
                             retainedMetadataBytes = checked(retainedMetadataBytes + chunk.Data.Length + 12);
                             break;
                         }
+
                         if (!ValidTransparency(header.Data[9], chunk.Length, paletteEntries))
                         {
                             throw Invalid("Invalid PNG transparency metadata.");
@@ -708,7 +737,10 @@ internal static class PngAnimationDecoder
                 if (samplesOnly && type == "iCCP" && profileBytes >= 128 && profileHeaderBytes == 40 &&
                     BinaryPrimitives.ReadUInt32BigEndian(profileHeader) == profileBytes &&
                     profileHeader[36..40].SequenceEqual("acsp"u8))
+                {
                     return;
+                }
+
                 throw Invalid("PNG compressed metadata has an invalid Adler checksum.");
             }
         }
@@ -825,10 +857,12 @@ internal static class PngAnimationDecoder
 
         return result.BitsPerSample == 16
             ? CopyPixels(
-                StaticImagePixels.DecodeRgba16(encoded, frame.Width, frame.Height, maximumWorkingBytes, token).Pixels.Span,
+                StaticImagePixels.DecodeRgba16(encoded, frame.Width, frame.Height, maximumWorkingBytes, token).Pixels
+                    .Span,
                 token)
             : CopyPixels(
-                StaticImagePixels.Decode(encoded, "PNG", frame.Width, frame.Height, maximumWorkingBytes, token).Pixels.Span,
+                StaticImagePixels.Decode(encoded, "PNG", frame.Width, frame.Height, maximumWorkingBytes, token).Pixels
+                    .Span,
                 token);
     }
 
@@ -1057,7 +1091,10 @@ internal static class PngAnimationDecoder
 
             DataEnd = checked(offset + length + 4);
             CompressedBytes = checked(CompressedBytes + length);
-            if (retainRange) Ranges.Add((offset, length));
+            if (retainRange)
+            {
+                Ranges.Add((offset, length));
+            }
         }
     }
 }

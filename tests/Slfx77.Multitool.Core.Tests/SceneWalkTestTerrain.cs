@@ -30,15 +30,6 @@ internal sealed class SceneWalkTestTerrain : ICameraCollisionProvider
     /// <summary>Gets that the terrain would answer a horizontal query (by blocking it).</summary>
     public bool CanResolveHorizontal => true;
 
-    /// <summary>The terrain height under a position.</summary>
-    /// <param name="x">The position's X.</param>
-    /// <returns>0 up to x = 2, 3 (x - 2) to x = 4, then 6.</returns>
-    internal static float Height(float x)
-    {
-        if (x <= 2) return 0;
-        return x >= 4 ? 6 : 3 * (x - 2);
-    }
-
     /// <summary>Returns the terrain height under the eye, at any eye height.</summary>
     /// <param name="eye">The eye.</param>
     /// <param name="worldUp">Unused: the fixture is Y up.</param>
@@ -74,5 +65,18 @@ internal sealed class SceneWalkTestTerrain : ICameraCollisionProvider
         cancellationToken.ThrowIfCancellationRequested();
         HorizontalQueries++;
         return Vector3.Zero;
+    }
+
+    /// <summary>The terrain height under a position.</summary>
+    /// <param name="x">The position's X.</param>
+    /// <returns>0 up to x = 2, 3 (x - 2) to x = 4, then 6.</returns>
+    internal static float Height(float x)
+    {
+        if (x <= 2)
+        {
+            return 0;
+        }
+
+        return x >= 4 ? 6 : 3 * (x - 2);
     }
 }

@@ -25,7 +25,10 @@ internal sealed class ThumbnailCacheTestDirectory : IDisposable
                              Path.DirectorySeparatorChar;
         if (!Path.GetFullPath(Root).StartsWith(expectedParent, StringComparison.Ordinal) ||
             !Path.GetFileName(Root).StartsWith("thumbnail-cache-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The cache fixture escaped its test output directory.");
+        }
+
         Directory.Delete(Root, true);
     }
 
@@ -50,7 +53,10 @@ internal sealed class ThumbnailCacheTestDirectory : IDisposable
         for (var index = 0; keys.Count < count; index++)
         {
             var key = Key("entry-" + index.ToString(CultureInfo.InvariantCulture));
-            if (Convert.ToByte(key.Digest[..2], 16) % 16 == 0) keys.Add(key);
+            if (Convert.ToByte(key.Digest[..2], 16) % 16 == 0)
+            {
+                keys.Add(key);
+            }
         }
 
         return keys.ToArray();

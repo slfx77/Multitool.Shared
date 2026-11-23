@@ -36,7 +36,7 @@ public sealed class SceneGranny2Pc24StoreTests
             var actual = arithmetic.Round(low + (high - low) * index / 64);
             var output = SceneGrannyCurveArithmetic.Store(actual);
             Assert.Equal(BitConverter.DoubleToInt64Bits(actual), BitConverter.DoubleToInt64Bits(output));
-            Assert.InRange((double)output, stored.LowInclusive, stored.HighInclusive);
+            Assert.InRange(output, stored.LowInclusive, stored.HighInclusive);
         }
     }
 
@@ -60,9 +60,11 @@ public sealed class SceneGranny2Pc24StoreTests
             "subnormal" => Node.Constant(minimumNormal / 2),
             "negative-subnormal" => Node.Constant(-minimumNormal / 2),
             "cross-zero" => Node.Parameter(Bound.FromBounds(-minimumNormal, minimumNormal), 0),
-            "uncertain-underflow" => new Node(Bound.Exact(2 * minimumNormal), Bound.Exact(0), Bound.Exact(0), 1.5 * minimumNormal),
+            "uncertain-underflow" => new Node(Bound.Exact(2 * minimumNormal), Bound.Exact(0), Bound.Exact(0),
+                1.5 * minimumNormal),
             "uncertain-zero" => new Node(Bound.Exact(1), Bound.Exact(0), Bound.Exact(0), 2),
-            "uncertain-overflow" => new Node(Bound.Exact(float.MaxValue), Bound.Exact(0), Bound.Exact(0), Math.ScaleB(1d, 104)),
+            "uncertain-overflow" => new Node(Bound.Exact(float.MaxValue), Bound.Exact(0), Bound.Exact(0),
+                Math.ScaleB(1d, 104)),
             "overflow" => Node.Constant(2d * float.MaxValue),
             _ => Node.Parameter(Bound.FromBounds(.75, .7501), 0)
         };
@@ -71,7 +73,10 @@ public sealed class SceneGranny2Pc24StoreTests
         var stored = SceneGranny2ImageRefinement.StoreRoundedRegister(rounded, precision);
 
         Assert.Equal(original, stored);
-        if (domain is "overflow" or "uncertain-overflow") Assert.False(stored.IsFinite);
+        if (domain is "overflow" or "uncertain-overflow")
+        {
+            Assert.False(stored.IsFinite);
+        }
     }
 
     /// <summary>A proved zero-only register retains its exact reference and sign instead of acquiring a storage allowance.</summary>

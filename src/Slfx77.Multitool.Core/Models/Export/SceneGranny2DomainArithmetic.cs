@@ -7,10 +7,10 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Uses the existing native range operations while tracking their discrete source domain.</summary>
 /// <remarks>
-/// The strict mode proves that no interior PC24 operation can produce a rejected nonzero binary64 subnormal.
-/// Other finite-range, divisor, square-root and storage checks remain in the original range implementation.
-/// Non-strict mode retains its successful-value contract, enabling both public APIs to share one expression graph.
-/// All arithmetic nodes have constant time and auxiliary space; no control arrays or sampled grids are allocated.
+///     The strict mode proves that no interior PC24 operation can produce a rejected nonzero binary64 subnormal.
+///     Other finite-range, divisor, square-root and storage checks remain in the original range implementation.
+///     Non-strict mode retains its successful-value contract, enabling both public APIs to share one expression graph.
+///     All arithmetic nodes have constant time and auxiliary space; no control arrays or sampled grids are allocated.
 /// </remarks>
 internal readonly struct SceneGranny2DomainArithmetic
 {
@@ -26,7 +26,11 @@ internal readonly struct SceneGranny2DomainArithmetic
     /// <exception cref="ArgumentOutOfRangeException">The precision is unknown.</exception>
     internal SceneGranny2DomainArithmetic(SceneGranny2Precision precision, bool requireDefinedDomain)
     {
-        if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
+        if (!Enum.IsDefined(precision))
+        {
+            throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+
         _ranges = new SceneGranny2BoundArithmetic(precision);
         _pc24 = precision == SceneGranny2Precision.Pc24;
         _fractionBits = _pc24 ? 23 : 52;
@@ -34,7 +38,8 @@ internal readonly struct SceneGranny2DomainArithmetic
     }
 
     /// <summary>Adds ranges and retains the finest input grid through exact cancellation and separate rounding.</summary>
-    /// <param name="first">First already admitted source operand.</param><param name="second">Second operand.</param>
+    /// <param name="first">First already admitted source operand.</param>
+    /// <param name="second">Second operand.</param>
     /// <returns>The original rounded sum image and its output grid.</returns>
     internal Value Add(Value first, Value second)
     {
@@ -44,7 +49,8 @@ internal readonly struct SceneGranny2DomainArithmetic
     }
 
     /// <summary>Subtracts ranges without assuming cancellation cannot create a very small nonzero result.</summary>
-    /// <param name="first">The admitted minuend.</param><param name="second">The admitted subtrahend.</param>
+    /// <param name="first">The admitted minuend.</param>
+    /// <param name="second">The admitted subtrahend.</param>
     /// <returns>The original difference image and shared input grid after rounding.</returns>
     internal Value Subtract(Value first, Value second)
     {
@@ -54,7 +60,8 @@ internal readonly struct SceneGranny2DomainArithmetic
     }
 
     /// <summary>Multiplies source grids while retaining all original corner operations and their failures.</summary>
-    /// <param name="first">First admitted factor.</param><param name="second">Second admitted factor.</param>
+    /// <param name="first">First admitted factor.</param>
+    /// <param name="second">Second admitted factor.</param>
     /// <returns>The native product image with the product lattice.</returns>
     internal Value Multiply(Value first, Value second)
     {
@@ -81,7 +88,11 @@ internal readonly struct SceneGranny2DomainArithmetic
     internal Value Divide(Value numerator, Value denominator)
     {
         var range = _ranges.Divide(numerator.Range, denominator.Range);
-        if (numerator.IsZero) return new Value(range, 0);
+        if (numerator.IsZero)
+        {
+            return new Value(range, 0);
+        }
+
         // |denominator| < 2^upper. The exponent may be 1024; do not construct that power as a double.
         var upper = Math.ILogB(denominator.Range.Magnitude()) + 1;
         var lower = NonzeroLowerPower(numerator) - upper;
@@ -95,7 +106,11 @@ internal readonly struct SceneGranny2DomainArithmetic
     internal Value SquareRoot(Value value)
     {
         var range = _ranges.SquareRoot(value.Range);
-        if (value.IsZero) return new Value(range, 0);
+        if (value.IsZero)
+        {
+            return new Value(range, 0);
+        }
+
         var lower = (int)Math.Floor(NonzeroLowerPower(value) / 2d);
         return Complete(range, lower - _fractionBits, -537);
     }
@@ -113,14 +128,19 @@ internal readonly struct SceneGranny2DomainArithmetic
     /// <summary>Negates an already admitted range exactly, with no new source rounding operation.</summary>
     /// <param name="value">The source range with its existing grid.</param>
     /// <returns>The sign-reversed range with unchanged grid metadata.</returns>
-    internal static Value Negate(Value value) =>
-        new(SceneGranny2BoundArithmetic.Negate(value.Range), value.QuantumExponent);
+    internal static Value Negate(Value value)
+    {
+        return new Value(SceneGranny2BoundArithmetic.Negate(value.Range), value.QuantumExponent);
+    }
 
     /// <summary>Unions admitted branch outcomes without selecting an unproved branch or imposing new precision.</summary>
-    /// <param name="first">One admitted branch image.</param><param name="second">The other admitted image.</param>
+    /// <param name="first">One admitted branch image.</param>
+    /// <param name="second">The other admitted image.</param>
     /// <returns>The existing range union and the finest nonzero branch grid.</returns>
-    internal static Value Union(Value first, Value second) =>
-        new(SceneGranny2BoundArithmetic.Union(first.Range, second.Range), CommonQuantum(first, second));
+    internal static Value Union(Value first, Value second)
+    {
+        return new Value(SceneGranny2BoundArithmetic.Union(first.Range, second.Range), CommonQuantum(first, second));
+    }
 
     /// <summary>Admits each primitive before publishing its rounded image and precision-derived grid.</summary>
     /// <param name="range">Successful extrema from the existing monotone or corner calculation.</param>
@@ -128,17 +148,31 @@ internal readonly struct SceneGranny2DomainArithmetic
     /// <param name="nonzeroLowerPower">A lower power-of-two magnitude for any nonzero exact primitive result.</param>
     /// <returns>The original image with valid metadata for the next expression node.</returns>
     /// <exception cref="NotSupportedException">Interior PC24 binary64-subnormal arithmetic cannot be excluded.</exception>
-    /// <remarks>Zero-only or sign-separated successful endpoint images prove safety independently of the lattice.
-    /// This is valid only after every ancestor operation has been admitted; later zero stores cannot excuse a failure.</remarks>
+    /// <remarks>
+    ///     Zero-only or sign-separated successful endpoint images prove safety independently of the lattice.
+    ///     This is valid only after every ancestor operation has been admitted; later zero stores cannot excuse a failure.
+    /// </remarks>
     private Value Complete(Bound range, int quantum, int nonzeroLowerPower)
     {
         var zero = IsZero(range);
         var minimum = MinimumAbsolute(range);
         if (_requireDefinedDomain && _pc24 && nonzeroLowerPower < -1022 && !zero && minimum < MinimumNormal)
-            throw new NotSupportedException("The Granny 2 source interval cannot exclude rejected interior PC24 subnormal arithmetic.");
-        if (zero) return new Value(range, 0);
+        {
+            throw new NotSupportedException(
+                "The Granny 2 source interval cannot exclude rejected interior PC24 subnormal arithmetic.");
+        }
+
+        if (zero)
+        {
+            return new Value(range, 0);
+        }
+
         var outputQuantum = Math.Max(quantum, _pc24 ? -1045 : -1074);
-        if (minimum > 0) outputQuantum = Math.Max(outputQuantum, Math.ILogB(minimum) - _fractionBits);
+        if (minimum > 0)
+        {
+            outputQuantum = Math.Max(outputQuantum, Math.ILogB(minimum) - _fractionBits);
+        }
+
         return new Value(range, outputQuantum);
     }
 
@@ -152,11 +186,16 @@ internal readonly struct SceneGranny2DomainArithmetic
     }
 
     /// <summary>Retains a common grid for addition or branch union without letting exact zero degrade it.</summary>
-    /// <param name="first">First admitted range.</param><param name="second">Second admitted range.</param>
+    /// <param name="first">First admitted range.</param>
+    /// <param name="second">Second admitted range.</param>
     /// <returns>The nonzero operand's grid or the minimum exponent of both grids.</returns>
     private static int CommonQuantum(Value first, Value second)
     {
-        if (first.IsZero) return second.QuantumExponent;
+        if (first.IsZero)
+        {
+            return second.QuantumExponent;
+        }
+
         return second.IsZero ? first.QuantumExponent : Math.Min(first.QuantumExponent, second.QuantumExponent);
     }
 
@@ -165,12 +204,19 @@ internal readonly struct SceneGranny2DomainArithmetic
     /// <returns>The smallest possible magnitude in the interval.</returns>
     private static double MinimumAbsolute(Bound range)
     {
-        if (range.Low > 0) return range.Low;
+        if (range.Low > 0)
+        {
+            return range.Low;
+        }
+
         return range.High < 0 ? -range.High : 0;
     }
 
     /// <summary>Recognizes a zero-only image without discarding either endpoint's sign bit.</summary>
     /// <param name="range">The existing rounded operation image.</param>
     /// <returns>True when every attainable numeric value must be zero.</returns>
-    private static bool IsZero(Bound range) => range.Low.Equals(0d) && range.High.Equals(0d);
+    private static bool IsZero(Bound range)
+    {
+        return range.Low.Equals(0d) && range.High.Equals(0d);
+    }
 }

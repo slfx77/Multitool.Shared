@@ -10,8 +10,8 @@ namespace Slfx77.Multitool.Media.Models;
 internal sealed class SceneGltfAnimationInputs : IDisposable
 {
     private readonly ModelRoot _model;
-    private readonly CancellationToken _token;
     private readonly Func<IReadOnlyList<float>, BufferView>? _previous;
+    private readonly CancellationToken _token;
     private readonly Dictionary<ulong, List<BufferView>> _views = [];
 
     /// <summary>Installs a graph-local factory until this construction scope is disposed.</summary>
@@ -41,19 +41,29 @@ internal sealed class SceneGltfAnimationInputs : IDisposable
         var byteCount = checked(times.Count * sizeof(float));
         var hash = Hash(times);
         if (_views.TryGetValue(hash, out var candidates))
+        {
             for (var candidateIndex = 0; candidateIndex < candidates.Count; candidateIndex++)
             {
                 var candidate = candidates[candidateIndex];
-                if (Equal(times, candidate.Content.AsSpan())) return candidate;
+                if (Equal(times, candidate.Content.AsSpan()))
+                {
+                    return candidate;
+                }
             }
+        }
 
         var bytes = new byte[byteCount];
         for (var index = 0; index < times.Count; index++)
         {
-            if ((index & 1023) == 0) _token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                _token.ThrowIfCancellationRequested();
+            }
+
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(index * sizeof(float)),
                 BitConverter.SingleToInt32Bits(times[index]));
         }
+
         _token.ThrowIfCancellationRequested();
         var view = _model.UseBufferView(bytes);
         if (candidates is null)
@@ -61,6 +71,7 @@ internal sealed class SceneGltfAnimationInputs : IDisposable
             candidates = [];
             _views.Add(hash, candidates);
         }
+
         candidates.Add(view);
         return view;
     }
@@ -73,9 +84,14 @@ internal sealed class SceneGltfAnimationInputs : IDisposable
         var hash = unchecked((14695981039346656037UL ^ (uint)times.Count) * 1099511628211UL);
         for (var index = 0; index < times.Count; index++)
         {
-            if ((index & 1023) == 0) _token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                _token.ThrowIfCancellationRequested();
+            }
+
             hash = unchecked((hash ^ (uint)BitConverter.SingleToInt32Bits(times[index])) * 1099511628211UL);
         }
+
         _token.ThrowIfCancellationRequested();
         return hash;
     }
@@ -86,13 +102,25 @@ internal sealed class SceneGltfAnimationInputs : IDisposable
     /// <returns>Whether both sequences are exactly identical.</returns>
     private bool Equal(IReadOnlyList<float> times, ReadOnlySpan<byte> bytes)
     {
-        if (bytes.Length != checked(times.Count * sizeof(float))) return false;
+        if (bytes.Length != checked(times.Count * sizeof(float)))
+        {
+            return false;
+        }
+
         for (var index = 0; index < times.Count; index++)
         {
-            if ((index & 1023) == 0) _token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                _token.ThrowIfCancellationRequested();
+            }
+
             if (BitConverter.SingleToInt32Bits(times[index]) !=
-                BinaryPrimitives.ReadInt32LittleEndian(bytes[(index * sizeof(float))..])) return false;
+                BinaryPrimitives.ReadInt32LittleEndian(bytes[(index * sizeof(float))..]))
+            {
+                return false;
+            }
         }
+
         _token.ThrowIfCancellationRequested();
         return true;
     }

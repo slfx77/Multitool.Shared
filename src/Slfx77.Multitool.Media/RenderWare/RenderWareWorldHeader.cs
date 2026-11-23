@@ -14,6 +14,13 @@ namespace Slfx77.Multitool.Media.RenderWare;
 /// <param name="AtomicSectorCount">The signed declared atomic-sector count.</param>
 /// <param name="CollisionSectorSize">The stored collision-sector size word.</param>
 /// <param name="FormatFlags">The original format bits; interpretation belongs to the caller.</param>
-public readonly record struct RenderWareWorldHeader(uint LeadingWord, Vector3 InverseOrigin,
-    Vector3 SurfaceProperties, int TriangleCount, int VertexCount, int PlaneSectorCount,
-    int AtomicSectorCount, int CollisionSectorSize, uint FormatFlags);
+public readonly record struct RenderWareWorldHeader(
+    uint LeadingWord,
+    Vector3 InverseOrigin,
+    Vector3 SurfaceProperties,
+    int TriangleCount,
+    int VertexCount,
+    int PlaneSectorCount,
+    int AtomicSectorCount,
+    int CollisionSectorSize,
+    uint FormatFlags);

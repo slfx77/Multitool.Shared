@@ -3,7 +3,10 @@ using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
-/// <summary>Immutable preparation context for one direct, cleanup-safe final decoded-provider decline after native failure.</summary>
+/// <summary>
+///     Immutable preparation context for one direct, cleanup-safe final decoded-provider decline after native
+///     failure.
+/// </summary>
 /// <remarks>
 ///     Input and Decline preserve their exact original identities. Collections, nested channel labels, coverage and
 ///     the native selection are copied; no live native item or playback session is exposed. A null catalog and
@@ -23,12 +26,16 @@ public sealed class NativeMediaFinalDeclineContext
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(decline);
-        if ((nativeTracks is null) != (nativeSelection is null))
+        if (nativeTracks is null != nativeSelection is null)
+        {
             throw new ArgumentException("Native observations require both a catalog and its matching selection.");
+        }
+
         Input = input;
         Decline = decline;
         NativeTracks = nativeTracks is null ? null : Array.AsReadOnly(nativeTracks.Select(CopyTrack).ToArray());
-        NativeSelection = nativeSelection is null ? null
+        NativeSelection = nativeSelection is null
+            ? null
             : new DecodedMediaTrackSelection(nativeSelection.VideoTrackId, nativeSelection.AudioTrackId);
     }
 
@@ -49,13 +56,18 @@ public sealed class NativeMediaFinalDeclineContext
     {
         var audio = track.Audio;
         if (audio is not null)
+        {
             audio = audio with
             {
                 ChannelLabels = audio.ChannelLabels is null ? null : Array.AsReadOnly(audio.ChannelLabels.ToArray())
             };
+        }
+
         return track with
         {
-            VerifiedCoverage = track.VerifiedCoverage is null ? null : Array.AsReadOnly(track.VerifiedCoverage.ToArray()),
+            VerifiedCoverage = track.VerifiedCoverage is null
+                ? null
+                : Array.AsReadOnly(track.VerifiedCoverage.ToArray()),
             Audio = audio
         };
     }

@@ -125,7 +125,9 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
                      "lockedAxisFrame", "reflection", "planeFallbackCosine", "unfacedDistanceSquared",
                      "planeFallbackEdge", "facingProvenance", "facingEvidence", "scheduleProvenance", "scheduleEvidence"
                  })
+        {
             Assert.False(stored.ContainsKey(name), name);
+        }
     }
 
     /// <summary>Builds indexed duplicate-label billboard placements over a single unchanged triangle.</summary>

@@ -7,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Checks exact completed transform ownership and failure-atomic package publication without admitting raw geometry.</summary>
+/// <summary>
+///     Checks exact completed transform ownership and failure-atomic package publication without admitting raw
+///     geometry.
+/// </summary>
 public sealed class BlendNativeHierarchyPackageOwnershipTests
 {
     private static readonly int[] Root = [0];
@@ -28,22 +31,28 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         Assert.Same(result.Layout, request.NativeHierarchyLayout);
         Assert.Same(preparation, request.GrannySrtPreparation);
         var anotherLayout = BlendNativeHierarchyLayout.Create(result.Source, Root, token);
-        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(), report,
+        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(),
+            report,
             [], null, null, preparation, anotherLayout, nativeHierarchyResult: result));
-        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(), report,
+        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(),
+            report,
             [], null, null, preparation, nativeHierarchyResult: result));
-        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, new ModelConvertOptions("blend", scale: 2), report,
+        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source,
+            new ModelConvertOptions("blend", 2), report,
             [], null, null, preparation, result.Layout, nativeHierarchyResult: result));
         Assert.Throws<ArgumentException>(() => Request(result, new BlendGrannySrtPreparation()));
-        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(), report,
+        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(),
+            report,
             [], null, null, nativeHierarchyLayout: result.Layout, nativeHierarchyResult: result));
         var foreign = BlendTestScenes.Minimal();
         var foreignLayout = BlendNativeHierarchyLayout.Create(foreign, Root, token);
         Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(foreign, BlendTestWriter.Options(), report,
             [], null, null, preparation, foreignLayout, nativeHierarchyResult: result));
-        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(), Report(result, 1),
+        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(),
+            Report(result, 1),
             [], null, null, preparation, result.Layout, nativeHierarchyResult: result));
-        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(), new ModelFidelityReport([]),
+        Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(result.Source, BlendTestWriter.Options(),
+            new ModelFidelityReport([]),
             [], null, null, preparation, result.Layout, nativeHierarchyResult: result));
     }
 
@@ -54,8 +63,10 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         var token = TestContext.Current.CancellationToken;
         var curve = Raw();
         var source = new ModelDocument("granny2", "raw hierarchy", [new SceneDefinition("scene", Root)],
-            [new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))], [], animations: [curve.SourceAnimation!],
+            [
+                new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                    SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))
+            ], [], animations: [curve.SourceAnimation!],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
         var (result, preparation) = Prepare(source);
         var request = Request(result, preparation);
@@ -75,7 +86,8 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         using var tree = new BlendTestTree();
         var directory = tree.OutputDirectory;
         var path = Path.Combine(directory, "stale.zip");
-        await Assert.ThrowsAsync<InvalidOperationException>(() => BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
         Assert.Empty(Directory.EnumerateFileSystemEntries(directory));
     }
 
@@ -92,13 +104,18 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         var observed = false;
         var progress = new BlendTestProgress(update =>
         {
-            if (update.Unit != "bytes") return;
+            if (update.Unit != "bytes")
+            {
+                return;
+            }
+
             observed = true;
             Assert.False(File.Exists(path));
             Assert.Single(Directory.EnumerateFiles(directory));
             preparation.RefineGranny2(Raw(), AddedKey, token);
         });
-        await Assert.ThrowsAsync<InvalidOperationException>(() => BlenderPackageWriter.WriteAsync(request, path, progress, token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            BlenderPackageWriter.WriteAsync(request, path, progress, token));
         Assert.True(observed);
         Assert.Equal(1, preparation.NativeRevision);
         Assert.Empty(Directory.EnumerateFileSystemEntries(directory));
@@ -123,11 +140,21 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         var observed = false;
         var progress = new BlendTestProgress(update =>
         {
-            if (update.Unit != unit) return;
+            if (update.Unit != unit)
+            {
+                return;
+            }
+
             observed = true;
             Assert.False(File.Exists(path));
-            if (cancel) cancellation.Cancel();
-            else throw failure;
+            if (cancel)
+            {
+                cancellation.Cancel();
+            }
+            else
+            {
+                throw failure;
+            }
         });
         if (cancel)
         {
@@ -141,6 +168,7 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
                 BlenderPackageWriter.WriteAsync(Request(result, preparation), path, progress, cancellation.Token));
             Assert.Same(failure, error);
         }
+
         Assert.True(observed);
         Assert.Empty(Directory.EnumerateFileSystemEntries(directory));
     }
@@ -157,10 +185,17 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         using var tree = new BlendTestTree();
         var directory = tree.OutputDirectory;
         var path = Path.Combine(directory, "existing.zip");
-        if (!appearsAtPublication) await File.WriteAllBytesAsync(path, ExistingBytes, token);
+        if (!appearsAtPublication)
+        {
+            await File.WriteAllBytesAsync(path, ExistingBytes, token);
+        }
+
         var progress = new BlendTestProgress(update =>
         {
-            if (appearsAtPublication && update.Unit == "bytes") File.WriteAllBytes(path, ExistingBytes);
+            if (appearsAtPublication && update.Unit == "bytes")
+            {
+                File.WriteAllBytes(path, ExistingBytes);
+            }
         });
         await Assert.ThrowsAsync<IOException>(() =>
             BlenderPackageWriter.WriteAsync(Request(result, preparation), path, progress, token));
@@ -184,7 +219,10 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         var progress = new BlendTestProgress(update =>
         {
             Assert.False(File.Exists(path));
-            if (update.Unit == "bytes") observed = true;
+            if (update.Unit == "bytes")
+            {
+                observed = true;
+            }
         });
         var written = await BlenderPackageWriter.WriteAsync(request, path, progress, token);
         Assert.True(observed);
@@ -212,7 +250,11 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
         var checkedActive = false;
         preparation.RefineGranny2(curve, AddedKey, token, chargeWork: _ =>
         {
-            if (checkedActive) return;
+            if (checkedActive)
+            {
+                return;
+            }
+
             checkedActive = true;
             Assert.Throws<InvalidOperationException>(() => result.ExecuteWithCurrentPreparation(preparation,
                 () => throw new InvalidDataException("A publication action must not be entered during refinement.")));
@@ -223,7 +265,8 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
     }
 
     /// <summary>Obtains actual complete transform evidence over an ordinary mesh scene or a supplied original document.</summary>
-    private static (BlendNativeHierarchyResult Result, BlendGrannySrtPreparation Preparation) Prepare(ModelDocument? source = null)
+    private static (BlendNativeHierarchyResult Result, BlendGrannySrtPreparation Preparation) Prepare(
+        ModelDocument? source = null)
     {
         var token = TestContext.Current.CancellationToken;
         source ??= BlendTestScenes.Minimal();
@@ -235,23 +278,34 @@ public sealed class BlendNativeHierarchyPackageOwnershipTests
     }
 
     /// <summary>Retains the producer's exact transform maxima; the generous test allowance makes no geometry claim.</summary>
-    private static ModelFidelityReport Report(BlendNativeHierarchyResult result, double extraObserved = 0) =>
-        new(result.MaximumAbsoluteComponentErrors.Select((error, node) => new ModelFidelityRow(
-            new SceneElementRef(SceneElementKind.Node, node), "transform/world-composition", ModelFidelityOutcome.Approximated,
-            BlendReasonCodes.NodeWorldCompositionBounded, "Completed transform-only fixture evidence.",
-            new ModelFidelityBounds("output world", "matrix-component", Math.Max(1, error + extraObserved), error + extraObserved))));
+    private static ModelFidelityReport Report(BlendNativeHierarchyResult result, double extraObserved = 0)
+    {
+        return new ModelFidelityReport(result.MaximumAbsoluteComponentErrors.Select((error, node) =>
+            new ModelFidelityRow(
+                new SceneElementRef(SceneElementKind.Node, node), "transform/world-composition",
+                ModelFidelityOutcome.Approximated,
+                BlendReasonCodes.NodeWorldCompositionBounded, "Completed transform-only fixture evidence.",
+                new ModelFidelityBounds("output world", "matrix-component", Math.Max(1, error + extraObserved),
+                    error + extraObserved))));
+    }
 
     /// <summary>Associates one complete result with the same cache used by subsequent package mapping.</summary>
-    private static BlenderPackageRequest Request(BlendNativeHierarchyResult result, BlendGrannySrtPreparation preparation) =>
-        new(result.Source, BlendTestWriter.Options(), Report(result), [], null, null, preparation, result.Layout,
+    private static BlenderPackageRequest Request(BlendNativeHierarchyResult result,
+        BlendGrannySrtPreparation preparation)
+    {
+        return new BlenderPackageRequest(result.Source, BlendTestWriter.Options(), Report(result), [], null, null,
+            preparation, result.Layout,
             nativeHierarchyResult: result);
+    }
 
     /// <summary>Creates a separate native candidate whose successful refinement invalidates the shared owner's revision.</summary>
     private static BlendAnimationCurve Raw()
     {
-        var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Values), null, null,
+        var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Values), null,
+            null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
-        var clip = new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(0, source)], durationSeconds: 1);
+        var clip = new SceneAnimation("native", [], matrixTracks: [new SceneMatrixTrack(0, source)],
+            durationSeconds: 1);
         return Assert.Single(BlendAnimationCurves.Enumerate(clip));
     }
 }

@@ -9,9 +9,15 @@ public readonly record struct MapRectangle
     {
         MapValidation.Point(new MapPoint(x, y), nameof(x));
         if (!double.IsFinite(width) || width <= 0 || !double.IsFinite(x + width) || x + width <= x)
+        {
             throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
         if (!double.IsFinite(height) || height <= 0 || !double.IsFinite(y + height) || y + height <= y)
+        {
             throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
         X = x;
         Y = y;
         Width = width;

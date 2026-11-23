@@ -53,7 +53,10 @@ internal readonly record struct SceneWalkVector(double X, double Y, double Z)
     {
         var length = Math.Sqrt(LengthSquared);
         if (!double.IsFinite(length) || length == 0)
+        {
             throw new ArgumentException("Walk directions must be finite and nonzero.");
+        }
+
         return this * (1 / length);
     }
 }

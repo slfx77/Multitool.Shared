@@ -15,8 +15,10 @@ public sealed class ParallelOperationRequest<TInput, TResult>
     /// <param name="progress">Runs after processed accounting advances; concurrent notifications may arrive out of order.</param>
     /// <exception cref="ArgumentNullException">The input sequence is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The concurrency bound is not positive.</exception>
-    /// <remarks>Observers run on worker threads, may overlap, and must not be async-void. An observer exception stops
-    /// new scheduling through the existing parallel loop; already admitted workers drain before a terminal result returns.</remarks>
+    /// <remarks>
+    ///     Observers run on worker threads, may overlap, and must not be async-void. An observer exception stops
+    ///     new scheduling through the existing parallel loop; already admitted workers drain before a terminal result returns.
+    /// </remarks>
     public ParallelOperationRequest(IEnumerable<TInput> items, int maximumConcurrency,
         Action<int, TInput>? starting = null,
         Action<SequentialOperationItemResult<TInput, TResult>>? completed = null,

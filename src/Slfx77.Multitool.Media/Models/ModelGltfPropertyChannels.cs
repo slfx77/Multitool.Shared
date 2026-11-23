@@ -28,13 +28,21 @@ internal static class ModelGltfPropertyChannels
         {
             token.ThrowIfCancellationRequested();
             var curve = clip.PropertyTracks[index].Curve;
-            if (curve.Spline is null && !ModelGltfSourceCurves.IsSource(curve.Interpolation)) continue;
+            if (curve.Spline is null && !ModelGltfSourceCurves.IsSource(curve.Interpolation))
+            {
+                continue;
+            }
+
             yield return CurveRow(curve, clipIndex, index, limitations, token);
         }
 
         foreach (var group in Groups(clip, token))
         {
-            if (group[0].Target.Kind == ScenePropertyKind.NodeVisibility) continue;
+            if (group[0].Target.Kind == ScenePropertyKind.NodeVisibility)
+            {
+                continue;
+            }
+
             var groupTarget = ModelGltfPropertyBinding.GroupTarget(group[0].Target);
             var feature = "animation/property-targets/" + groupTarget.Index.ToString(CultureInfo.InvariantCulture) +
                           (groupTarget.Kind == ScenePropertyKind.MaterialBaseColor
@@ -81,7 +89,9 @@ internal static class ModelGltfPropertyChannels
         }
 
         foreach (var row in ModelGltfVisibilityChannels.Plan(clip, clipIndex, budget, limitations, token))
+        {
             yield return row;
+        }
     }
 
     /// <summary>Reports the original curve's conversion certificate independently of later clocks and vector packing.</summary>
@@ -124,7 +134,11 @@ internal static class ModelGltfPropertyChannels
             var clip = plan.Document.Animations[index];
             foreach (var group in Groups(clip, token))
             {
-                if (group[0].Target.Kind == ScenePropertyKind.NodeVisibility) continue;
+                if (group[0].Target.Kind == ScenePropertyKind.NodeVisibility)
+                {
+                    continue;
+                }
+
                 var curve = Build(plan.Document, clip, group, plan.Draw, plan.Materials, token, out var binding,
                     out var bytes, out _,
                     out _, out _);
@@ -147,7 +161,11 @@ internal static class ModelGltfPropertyChannels
         {
             token.ThrowIfCancellationRequested();
             var target = ModelGltfPropertyBinding.GroupTarget(track.Target);
-            if (!result.TryGetValue(target, out var group)) result.Add(target, group = []);
+            if (!result.TryGetValue(target, out var group))
+            {
+                result.Add(target, group = []);
+            }
+
             group.Add(track);
         }
 
@@ -181,11 +199,17 @@ internal static class ModelGltfPropertyChannels
     {
         var target = ModelGltfPropertyBinding.GroupTarget(group[0].Target);
         if (target.Kind is ScenePropertyKind.NodeVisibility or ScenePropertyKind.MaterialAmbientColor)
+        {
             throw new NotSupportedException("This property requires additional GLB extension lowering: " + target.Kind);
+        }
+
         var index = target.Index;
         if (draw.MaterialMap[index] < 0 || !materials.TryGetValue(index, out var material))
+        {
             throw new NotSupportedException(
                 "An animated material is omitted from the selected draw domain; its property channels cannot be silently dropped.");
+        }
+
         var rest = source.Materials[index];
         var first = group[0];
         var firstProof =
@@ -209,9 +233,12 @@ internal static class ModelGltfPropertyChannels
             double trackTier = 0, trackBound = 0;
             if (track.Curve.State == SceneAnimationChannelState.Keyed &&
                 (clip.Clock is not null || track.Clock is not null))
+            {
                 curve = ModelGltfClockLowering.RetimeProperty(curve, clip, track, window, token, out error,
                     out trackTier,
                     out trackBound);
+            }
+
             curve = ModelGltfPropertyAffine.Apply(curve, proof, error, token, out error, out var amplification,
                 out var storage);
             conversionError = Math.Max(conversionError, error);
@@ -225,10 +252,15 @@ internal static class ModelGltfPropertyChannels
 
             preparationBytes = checked(preparationBytes + 32L * (curve.Times.Count + curve.Values.Count));
             if (preparationBytes > ModelGltfMorphTargetChannels.MaximumWorkingBytes / 2)
+            {
                 throw new NotSupportedException("Property conversion exceeds its bounded numeric preparation payload.");
+            }
+
             var start = ModelGltfPropertyBinding.ComponentOffset(track.Target.Kind);
             for (var component = 0; component < curve.Width; component++)
+            {
                 components.Add(new ModelGltfNumericComponent(curve, component, start + component));
+            }
         }
 
         var packed = ModelGltfNumericPacking.Build(components, binding.Defaults.Count,
@@ -236,11 +268,17 @@ internal static class ModelGltfPropertyChannels
             maximumKeys: ModelGltfPropertyCurves.MaximumKeys)!;
         workingBytes = checked(workingBytes + preparationBytes);
         if (workingBytes > ModelGltfMorphTargetChannels.MaximumWorkingBytes)
+        {
             throw new NotSupportedException("Property packing exceeds the bounded numeric working payload.");
+        }
+
         maximumError = conversionError == 0 ? packingError :
             packingError == 0 ? conversionError : Math.BitIncrement(conversionError + packingError);
         if (maximumError > 2 * ModelGltfPropertyCurves.StageAllowance)
+        {
             throw new NotSupportedException("The projected property exceeds its combined component-error allowance.");
+        }
+
         visualError = tierError == 0 ? 0 : packingError == 0 ? tierError : Math.BitIncrement(tierError + packingError);
         visualBound = tierBound == 0 ? 0 : packingError == 0 ? tierBound : Math.BitIncrement(tierBound + packingError);
         ModelGltfPropertyRange.Require(packed, binding.Minimum, binding.Maximum, token);

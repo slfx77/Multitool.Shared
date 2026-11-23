@@ -59,7 +59,7 @@ public sealed class ScenePresentationSourceCoordinatesTests
     public void PoseBasedPresentationRetainsJointLocalBindRejection()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Document(true, true, jointLocal: true);
+        var source = Document(true, true, true);
         Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(source, token));
         var broaderEvaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var broaderPose = broaderEvaluator.CreateWorkspace(0, token);
@@ -101,12 +101,16 @@ public sealed class ScenePresentationSourceCoordinatesTests
                 new SceneNode("card", translation, meshIndex: 0,
                     presentation: new SceneNodePresentation(billboard: SceneBillboardMode.CameraPlane))
             ],
-            [new SceneMesh("triangle", [new ScenePrimitive("surface",
             [
-                new SceneVertex(Vector3.Zero, Vector3.UnitY, Vector4.One, Vector2.Zero),
-                new SceneVertex(2 * Vector3.UnitX, Vector3.UnitY, Vector4.One, Vector2.Zero),
-                new SceneVertex(2 * Vector3.UnitZ, Vector3.UnitY, Vector4.One, Vector2.Zero)
-            ], [0, 1, 2])])],
+                new SceneMesh("triangle", [
+                    new ScenePrimitive("surface",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitY, Vector4.One, Vector2.Zero),
+                        new SceneVertex(2 * Vector3.UnitX, Vector3.UnitY, Vector4.One, Vector2.Zero),
+                        new SceneVertex(2 * Vector3.UnitZ, Vector3.UnitY, Vector4.One, Vector2.Zero)
+                    ], [0, 1, 2])
+                ])
+            ],
             skins: jointLocal
                 ? [new SceneSkin("joint local", [0], [], 0) { BindMode = SceneSkinBindMode.JointLocalIdentity }]
                 : null,

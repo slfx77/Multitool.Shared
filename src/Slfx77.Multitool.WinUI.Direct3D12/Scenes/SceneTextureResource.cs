@@ -50,7 +50,11 @@ internal sealed class SceneTextureResource(
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_initializationAttempted) throw new InvalidOperationException("Scene texture initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Scene texture initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         device.PrepareResourceUpdates();
         _resource = device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
@@ -66,8 +70,11 @@ internal sealed class SceneTextureResource(
     internal void RecordUpload(ID3D12GraphicsCommandList commands)
     {
         for (var mip = 0; mip < allocation.Mips.Count; mip++)
+        {
             commands.CopyTextureRegion(new TextureCopyLocation(Resource, checked((uint)mip)), 0, 0, 0,
                 new TextureCopyLocation(upload.Resource, allocation.Mips[mip].Footprint));
+        }
+
         commands.ResourceBarrierTransition(Resource, ResourceStates.CopyDest, ResourceStates.PixelShaderResource);
     }
 }

@@ -32,7 +32,10 @@ public sealed class
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentOutOfRangeException.ThrowIfNegative(request.ExpectedLength);
         if (!StringComparer.Ordinal.Equals(request.Reference.SourceId, request.Source.Id))
+        {
             throw new ArgumentException("The export reference belongs to a different source.", nameof(request));
+        }
+
         var (root, relative, destination) = OriginalAssetExportPath.Resolve(request.OutputRoot, request.RelativePath);
         var directory = Path.GetDirectoryName(destination)!;
         OriginalAssetExportPath.EnsureDirectory(root, directory);
@@ -42,39 +45,45 @@ public sealed class
         try
         {
             var result = await StagedStreamExport.WriteOwnedAsync(input, destination, request.ExpectedLength,
-                computeSha256: true,
-                progress: written => request.Progress?.Report(
+                true,
+                written => request.Progress?.Report(
                     new OriginalAssetExportProgress(request.Reference, written, request.ExpectedLength)),
-                validateBeforePublish: () =>
+                () =>
                 {
                     OriginalAssetExportPath.EnsureDirectory(root, directory);
                     OriginalAssetExportPath.RefuseExisting(destination);
-                }, cancellationToken: cancellationToken).ConfigureAwait(false);
+                }, cancellationToken).ConfigureAwait(false);
             return new OriginalAssetExportResult(request.Reference, relative, destination, result.BytesWritten,
                 result.Sha256!);
         }
         catch (EndOfStreamException error) when ((error.Data[StagedStreamExport.InputRetirementDataKey] is null
-            || error.Data[StagedStreamExport.InputCleanupFailureDataKey] is Exception)
-            && (error.Data[StagedStreamExport.OutputRetirementDataKey] is null
-                || error.Data[StagedStreamExport.OutputCleanupFailureDataKey] is Exception))
+                                                  || error.Data[StagedStreamExport.InputCleanupFailureDataKey] is
+                                                      Exception)
+                                                 && (error.Data[StagedStreamExport.OutputRetirementDataKey] is null
+                                                     || error.Data[StagedStreamExport.OutputCleanupFailureDataKey] is
+                                                         Exception))
         {
             var failure = new InvalidDataException("Cabinet entry ended before its declared decoded size.", error);
             if (error.Data[StagedStreamExport.InputRetirementDataKey] is { } retirement)
             {
                 failure.Data[StagedStreamExport.InputRetirementDataKey] = retirement;
             }
+
             if (error.Data[StagedStreamExport.InputCleanupFailureDataKey] is { } cleanup)
             {
                 failure.Data[StagedStreamExport.InputCleanupFailureDataKey] = cleanup;
             }
+
             if (error.Data[StagedStreamExport.OutputRetirementDataKey] is { } outputRetirement)
             {
                 failure.Data[StagedStreamExport.OutputRetirementDataKey] = outputRetirement;
             }
+
             if (error.Data[StagedStreamExport.OutputCleanupFailureDataKey] is { } outputCleanup)
             {
                 failure.Data[StagedStreamExport.OutputCleanupFailureDataKey] = outputCleanup;
             }
+
             throw failure;
         }
     }

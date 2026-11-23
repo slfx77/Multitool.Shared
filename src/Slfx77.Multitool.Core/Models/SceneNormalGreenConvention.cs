@@ -12,8 +12,16 @@ public sealed record SceneNormalGreenConvention
     public SceneNormalGreenConvention(SceneNormalGreen green,
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
-        if (!Enum.IsDefined(green)) throw new ArgumentOutOfRangeException(nameof(green));
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!Enum.IsDefined(green))
+        {
+            throw new ArgumentOutOfRangeException(nameof(green));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         Green = green;
         Provenance = provenance;
         Evidence = evidence;

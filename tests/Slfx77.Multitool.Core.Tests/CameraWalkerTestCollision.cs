@@ -93,7 +93,11 @@ internal sealed class CameraWalkerTestCollision : ICameraWalkerCollisionProvider
     {
         cancellationToken.ThrowIfCancellationRequested();
         var serial = Record("ground", walkerStep, Vector3.Zero);
-        if (GroundFailure is { } failure) throw failure;
+        if (GroundFailure is { } failure)
+        {
+            throw failure;
+        }
+
         return EmptyAnswers ? default : new CameraWalkerGround(Ground, JumpAdmitted, Next(serial));
     }
 

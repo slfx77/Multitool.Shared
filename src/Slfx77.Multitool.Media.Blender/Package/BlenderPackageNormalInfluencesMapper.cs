@@ -24,18 +24,34 @@ internal static class BlenderPackageNormalInfluencesMapper
         {
             token.ThrowIfCancellationRequested();
             sizes[mesh] = document.Meshes[mesh].Primitives.Any(static primitive =>
-                primitive.NormalMode == SceneNormalMode.Vertex && primitive.SkinInfluences is not null) ? -1 : -2;
+                primitive.NormalMode == SceneNormalMode.Vertex && primitive.SkinInfluences is not null)
+                ? -1
+                : -2;
         }
+
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.MeshIndex is not { } mesh || node.SkinIndex is not { } skin) continue;
-            if (sizes[mesh] == -2) continue;
+            if (node.MeshIndex is not { } mesh || node.SkinIndex is not { } skin)
+            {
+                continue;
+            }
+
+            if (sizes[mesh] == -2)
+            {
+                continue;
+            }
+
             var count = document.Skins[skin].JointNodeIndices.Count;
             if (count is < 1 or > MaximumJoints)
-                throw new NotSupportedException("Native normal transport requires one through 1,024 joints per bound palette.");
+            {
+                throw new NotSupportedException(
+                    "Native normal transport requires one through 1,024 joints per bound palette.");
+            }
+
             sizes[mesh] = sizes[mesh] < 0 ? count : Math.Min(sizes[mesh], count);
         }
+
         return sizes;
     }
 
@@ -53,44 +69,81 @@ internal static class BlenderPackageNormalInfluencesMapper
         int meshIndex, int primitiveIndex, List<BlenderPackageEntry> entries, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (paletteSize < 0 || primitive.NormalMode != SceneNormalMode.Vertex || primitive.SkinInfluences is not { } source)
+        if (paletteSize < 0 || primitive.NormalMode != SceneNormalMode.Vertex ||
+            primitive.SkinInfluences is not { } source)
+        {
             return null;
+        }
+
         if (paletteSize is < 1 or > MaximumJoints)
+        {
             throw new NotSupportedException("Native normal transport has an unsupported bound palette.");
+        }
+
         var slots = source.InfluencesPerVertex;
         var vertices = primitive.Vertices.Count;
         var corners = primitive.Faces?.CornerCount ?? primitive.Indices.Count;
         if (slots is < 1 or > 4)
-            throw new NotSupportedException("Native normal transport currently requires one through four original slots.");
+        {
+            throw new NotSupportedException(
+                "Native normal transport currently requires one through four original slots.");
+        }
+
         var lanes = (long)vertices * slots;
         var bytes = lanes * (source.Granny2FourWeightBytes is null ? 8 : 9) + (long)corners * (slots * 16 + 40);
         if (bytes > MaximumBytes)
-            throw new NotSupportedException("Native normal transport exceeds its 64 MiB original-input and corner-field allowance.");
+        {
+            throw new NotSupportedException(
+                "Native normal transport exceeds its 64 MiB original-input and corner-field allowance.");
+        }
+
         if (source.JointIndices.Count != lanes || source.Weights.Count != lanes ||
-            source.Granny2FourWeightBytes is { } original && (slots != 4 || original.Count != lanes))
-            throw new InvalidDataException("Original normal influence streams must cover every ordered primitive vertex slot.");
+            (source.Granny2FourWeightBytes is { } original && (slots != 4 || original.Count != lanes)))
+        {
+            throw new InvalidDataException(
+                "Original normal influence streams must cover every ordered primitive vertex slot.");
+        }
+
         if (primitive.MorphTargets.Any(static morph => morph.NormalDeltas is not null))
-            throw new NotSupportedException("Native skin-normal transport requires separate support for authored morph normals.");
+        {
+            throw new NotSupportedException(
+                "Native skin-normal transport requires separate support for authored morph normals.");
+        }
+
         for (var index = 0; index < source.Weights.Count; index++)
         {
-            if ((index & 255) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 255) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var weight = source.Weights[index];
-            if ((uint)source.JointIndices[index] >= (uint)paletteSize || !float.IsFinite(weight) || weight is < 0 or > 1)
-                throw new NotSupportedException("Original normal slots require present joints and finite weights in [0, 1].");
+            if ((uint)source.JointIndices[index] >= (uint)paletteSize || !float.IsFinite(weight) ||
+                weight is < 0 or > 1)
+            {
+                throw new NotSupportedException(
+                    "Original normal slots require present joints and finite weights in [0, 1].");
+            }
         }
+
         foreach (var normal in primitive.Vertices.Select(static vertex => vertex.Normal))
         {
             token.ThrowIfCancellationRequested();
             if (!float.IsFinite(normal.X) || !float.IsFinite(normal.Y) || !float.IsFinite(normal.Z))
+            {
                 throw new NotSupportedException("Original normal directions must be finite for native transport.");
+            }
         }
+
         token.ThrowIfCancellationRequested();
         var jointPath = StreamPath(meshIndex, primitiveIndex, "normal.skin.joints");
         var weightPath = StreamPath(meshIndex, primitiveIndex, "normal.skin.weights");
         entries.Add(new BlenderPackageEntry(jointPath,
-            (stream, cancellation) => BlenderPackageStreams.WriteInt32Async(stream, source.JointIndices, cancellation), false));
+            (stream, cancellation) => BlenderPackageStreams.WriteInt32Async(stream, source.JointIndices, cancellation),
+            false));
         entries.Add(new BlenderPackageEntry(weightPath,
-            (stream, cancellation) => BlenderPackageStreams.WriteSingleAsync(stream, source.Weights, cancellation), false));
+            (stream, cancellation) => BlenderPackageStreams.WriteSingleAsync(stream, source.Weights, cancellation),
+            false));
         var joints = new BlenderPackageStreamManifest(jointPath, Int32Name, slots, vertices, slots * 4, lanes * 4);
         var weights = new BlenderPackageStreamManifest(weightPath, Float32Name, slots, vertices, slots * 4, lanes * 4);
         BlenderPackageStreamManifest? raw = null;
@@ -98,9 +151,11 @@ internal static class BlenderPackageNormalInfluencesMapper
         {
             var path = StreamPath(meshIndex, primitiveIndex, "normal.skin.bytes");
             entries.Add(new BlenderPackageEntry(path,
-                (stream, cancellation) => BlenderPackageStreams.WriteByteAsync(stream, rawWeights, cancellation), false));
+                (stream, cancellation) => BlenderPackageStreams.WriteByteAsync(stream, rawWeights, cancellation),
+                false));
             raw = new BlenderPackageStreamManifest(path, "UInt8", slots, vertices, slots, lanes);
         }
+
         return new BlenderPackageNormalInfluencesManifest(slots, joints, weights, raw);
     }
 }

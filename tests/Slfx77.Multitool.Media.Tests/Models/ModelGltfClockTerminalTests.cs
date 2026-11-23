@@ -34,7 +34,9 @@ public sealed class ModelGltfClockTerminalTests
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         if (cycle == SceneAnimationCycle.Loop)
+        {
             Assert.DoesNotContain(plan.Fidelity.Rows, row => row.ReasonCode == "animation.clock-identity");
+        }
 
         var directory = Directory.CreateTempSubdirectory("multitool-terminal-clock-").FullName;
         try
@@ -50,7 +52,10 @@ public sealed class ModelGltfClockTerminalTests
                 var mapped = inner.Map(outer.Map(time));
                 var expected = mapped;
                 if (interpolation == SceneInterpolation.Step && mapped < 1)
+                {
                     expected = mapped < 0.5f ? 0 : 0.5f;
+                }
+
                 Assert.Equal(expected, sampler.GetPoint(time).X, 5);
             }
         }

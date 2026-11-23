@@ -65,7 +65,10 @@ public sealed class BoundedLruCacheTests
                 var key = worker * 200 + index;
                 cache.Set(key, new byte[4]);
                 cache.TryGet(key, out _);
-                if (index % 7 == 0) cache.TrimToBytes(16);
+                if (index % 7 == 0)
+                {
+                    cache.TrimToBytes(16);
+                }
             }
         }, TestContext.Current.CancellationToken)));
         Assert.InRange(cache.Statistics.Count, 0, 8);

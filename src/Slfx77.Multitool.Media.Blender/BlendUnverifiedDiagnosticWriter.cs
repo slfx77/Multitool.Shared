@@ -17,7 +17,8 @@ namespace Slfx77.Multitool.Media.Blender;
 ///     Reached only through <see cref="ModelBlendWriter.UnverifiedDiagnostic" />, which product code never sets. Every
 ///     pending native row becomes a Degraded <see cref="ReasonCode" /> row that quotes the refusal word for word and
 ///     establishes no bound: the position and normal rows keep their fixed limits with no observed error, and every other
-///     relabelled row carries no bound. Every other row keeps its outcome, reason and bounds and gains a suffix quoting the
+///     relabelled row carries no bound. Every other row keeps its outcome, reason and bounds and gains a suffix quoting
+///     the
 ///     same refusal. No row is made Approximated, no observed error is invented, and no tolerance or resource limit
 ///     changes. The package carries <see cref="BlenderPackageRequest.UnverifiedRefusal" />, and Blender runs the seam's
 ///     importer wrapper (or the writer's test stub) with the unchanged importer arguments; the shipped import script is
@@ -72,15 +73,24 @@ internal static class BlendUnverifiedDiagnosticWriter
         ArgumentNullException.ThrowIfNull(attempt);
         ArgumentNullException.ThrowIfNull(diagnostic);
         if (!ReferenceEquals(request.Plan, plan))
+        {
             throw new ArgumentException("The diagnostic request belongs to another plan.", nameof(request));
+        }
+
         if (attempt.Refusal is not { } failure || plan.NativeLayout is not { } layout ||
             !ReferenceEquals(attempt.Layout, layout))
-            throw new ArgumentException("The diagnostic preparation must carry a refusal for the plan's exact native layout.",
+        {
+            throw new ArgumentException(
+                "The diagnostic preparation must carry a refusal for the plan's exact native layout.",
                 nameof(attempt));
+        }
+
         token.ThrowIfCancellationRequested();
         var refusal = failure.Message;
         if (string.IsNullOrWhiteSpace(refusal))
+        {
             throw new ArgumentException("An unverified diagnostic requires the refusal's text.", nameof(attempt));
+        }
 
         // Everything that can refuse runs before any file exists.
         var report = Relabel(plan, refusal, token);
@@ -125,8 +135,15 @@ internal static class BlendUnverifiedDiagnosticWriter
         }
         finally
         {
-            if (stagedPath is not null) BlendOutputCommit.DeleteStaged(stagedPath);
-            if (temporaryDirectory is not null) DeleteTemporaryDirectory(temporaryDirectory);
+            if (stagedPath is not null)
+            {
+                BlendOutputCommit.DeleteStaged(stagedPath);
+            }
+
+            if (temporaryDirectory is not null)
+            {
+                DeleteTemporaryDirectory(temporaryDirectory);
+            }
         }
     }
 
@@ -151,8 +168,11 @@ internal static class BlendUnverifiedDiagnosticWriter
         var unverified = UnverifiedDescription(refusal);
         var suffix = Suffix(refusal);
         if (unverified.Length > MaximumDescriptionLength)
+        {
             throw new InvalidOperationException(
                 "The refusal is too long to label an unverified row within the shared description limit; nothing is published.");
+        }
+
         var rows = new ModelFidelityRow[plan.Fidelity.Rows.Count];
         for (var index = 0; index < rows.Length; index++)
         {
@@ -161,49 +181,68 @@ internal static class BlendUnverifiedDiagnosticWriter
             if (row.IsPending)
             {
                 if (row.ReasonCode != BlendNativeFidelity.PendingReason)
+                {
                     throw new InvalidOperationException(
                         "The unverified diagnostic cannot relabel an unrelated pending fidelity row.");
+                }
+
                 rows[index] = new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Degraded, ReasonCode,
                     unverified, UnestablishedBounds(row.FeatureId, plan.Options.Scale));
                 continue;
             }
+
             if (row.Description.Length > MaximumDescriptionLength - suffix.Length)
+            {
                 throw new InvalidOperationException(
                     "A fidelity row cannot carry the unverified label within the shared description limit; nothing is published.");
+            }
+
             rows[index] = new ModelFidelityRow(row.Target, row.FeatureId, row.Outcome, row.ReasonCode,
                 row.Description + suffix, row.Bounds);
         }
+
         return new ModelFidelityReport(rows, token);
     }
 
     /// <summary>The description of every relabelled row: the label, the refusal word for word, and no bound.</summary>
     /// <param name="refusal">The exact refusal text.</param>
     /// <returns>The complete row description.</returns>
-    internal static string UnverifiedDescription(string refusal) =>
-        Label + " (internal test seam; not a product conversion). The native Blender proof refused: " + refusal +
-        " No bound was established for this feature.";
+    internal static string UnverifiedDescription(string refusal)
+    {
+        return Label + " (internal test seam; not a product conversion). The native Blender proof refused: " + refusal +
+               " No bound was established for this feature.";
+    }
 
     /// <summary>The suffix every other row's unchanged description gains: the label and the refusal word for word.</summary>
     /// <param name="refusal">The exact refusal text.</param>
     /// <returns>The suffix, starting with a space.</returns>
-    internal static string Suffix(string refusal) => " [" + Label + ": native Blender proof refused: " + refusal + "]";
+    internal static string Suffix(string refusal)
+    {
+        return " [" + Label + ": native Blender proof refused: " + refusal + "]";
+    }
 
     /// <summary>The result reason: the label, the refusal word for word, and the absence of any bound.</summary>
     /// <param name="refusal">The exact refusal text.</param>
     /// <returns>The reason carried by the diagnostic write result.</returns>
-    internal static string ResultReason(string refusal) =>
-        Label + ": native Blender proof refused: " + refusal + " No geometry or hierarchy bound was established.";
+    internal static string ResultReason(string refusal)
+    {
+        return Label + ": native Blender proof refused: " + refusal +
+               " No geometry or hierarchy bound was established.";
+    }
 
     /// <summary>The fixed limit a relabelled position or normal row keeps, without an observed error; other rows have none.</summary>
     /// <param name="feature">The relabelled row's feature identity.</param>
     /// <param name="scale">The unchanged output scale defining the position limit.</param>
     /// <returns>The unchanged limit with no observation, or null.</returns>
-    private static ModelFidelityBounds? UnestablishedBounds(string feature, double scale) => feature switch
+    private static ModelFidelityBounds? UnestablishedBounds(string feature, double scale)
     {
-        PositionFeature => BlendFidelityBounds.Position(scale),
-        NormalFeature => BlendFidelityBounds.Angle(),
-        _ => null
-    };
+        return feature switch
+        {
+            PositionFeature => BlendFidelityBounds.Position(scale),
+            NormalFeature => BlendFidelityBounds.Angle(),
+            _ => null
+        };
+    }
 
     /// <summary>Returns the committed or skipped result with the labelled reason; nothing here can fail after publication.</summary>
     /// <param name="committed">The commit's result with the relabelled report.</param>
@@ -234,10 +273,16 @@ internal static class BlendUnverifiedDiagnosticWriter
         string packagePath, string stagedOutputPath, CancellationToken token)
     {
         if (environment.ExecutablePath is not { } executable)
+        {
             throw new InvalidOperationException(ModelBlendWriter.NotLocatedMessage);
+        }
+
         token.ThrowIfCancellationRequested();
         if (!File.Exists(wrapperPath))
+        {
             throw new FileNotFoundException("The unverified diagnostic importer wrapper is missing.", wrapperPath);
+        }
+
         var startInfo = new ProcessStartInfo(executable)
         {
             UseShellExecute = false,
@@ -246,15 +291,21 @@ internal static class BlendUnverifiedDiagnosticWriter
             RedirectStandardOutput = true
         };
         foreach (var argument in BlenderRun.BuildArguments(wrapperPath, packagePath, stagedOutputPath))
+        {
             startInfo.ArgumentList.Add(argument);
+        }
+
         var options = new MediaProcessOptions(BlenderRun.MaximumStandardOutputBytes, diagnosticName: DiagnosticName)
         {
             ExecutionLimits = environment.ExecutionLimits
         };
         var result = await MediaProcessRunner.RunAsync(startInfo, options, token).ConfigureAwait(false);
         if (result.ExitCode != 0)
+        {
             throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture,
                 $"Blender exited with code {result.ExitCode} running the unverified diagnostic importer wrapper. {BlenderRun.Tail(result.StandardError)}"));
+        }
+
         return new BlenderRunResult(result.StandardError, Encoding.UTF8.GetString(result.StandardOutput.Span),
             result.MemoryUsage);
     }
@@ -264,9 +315,16 @@ internal static class BlendUnverifiedDiagnosticWriter
     /// <param name="run">The completed run.</param>
     private static void ReportMemory(IProgress<ModelWriteProgress>? progress, BlenderRunResult run)
     {
-        if (progress is null || run.MemoryUsage is not { } memory) return;
+        if (progress is null || run.MemoryUsage is not { } memory)
+        {
+            return;
+        }
+
         var peak = memory.PeakJobMemoryBytes ?? memory.PeakPrivateMemoryBytes ?? memory.PeakWorkingSetBytes;
-        if (peak is { } bytes && bytes >= 0) progress.Report(new ModelWriteProgress(BlenderPhase, BytesUnit, bytes));
+        if (peak is { } bytes && bytes >= 0)
+        {
+            progress.Report(new ModelWriteProgress(BlenderPhase, BytesUnit, bytes));
+        }
     }
 
     /// <summary>Removes the package's temporary directory without masking the operation's own failure.</summary>
@@ -275,7 +333,10 @@ internal static class BlendUnverifiedDiagnosticWriter
     {
         try
         {
-            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (Directory.Exists(directory))
+            {
+                Directory.Delete(directory, true);
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

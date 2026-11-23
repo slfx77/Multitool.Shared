@@ -173,11 +173,18 @@ public sealed partial class ApplicationShell : UserControl
     /// <summary>Retains one presenter for arbitrary host content and leaves an empty native title bar compact.</summary>
     private void ApplyTitleActions()
     {
-        if (WindowTitleBar is null) return;
+        if (WindowTitleBar is null)
+        {
+            return;
+        }
+
         if (TitleActions is null)
         {
             WindowTitleBar.Content = null;
-            if (_titleActionsPresenter is not null) _titleActionsPresenter.Content = null;
+            if (_titleActionsPresenter is not null)
+            {
+                _titleActionsPresenter.Content = null;
+            }
         }
         else
         {
@@ -189,7 +196,10 @@ public sealed partial class ApplicationShell : UserControl
         if (TrailingTitleActions is null)
         {
             WindowTitleBar.RightHeader = null;
-            if (_trailingTitleActionsPresenter is not null) _trailingTitleActionsPresenter.Content = null;
+            if (_trailingTitleActionsPresenter is not null)
+            {
+                _trailingTitleActionsPresenter.Content = null;
+            }
         }
         else
         {
@@ -214,7 +224,11 @@ public sealed partial class ApplicationShell : UserControl
     /// <param name="args">The framework loaded notification.</param>
     private void OnShellLoaded(object sender, RoutedEventArgs args)
     {
-        if (_titleLayoutSubscribed) return;
+        if (_titleLayoutSubscribed)
+        {
+            return;
+        }
+
         _titleLayoutSubscribed = true;
         LayoutUpdated += OnTitleLayoutUpdated;
         UpdateTitleAlignment();
@@ -225,7 +239,11 @@ public sealed partial class ApplicationShell : UserControl
     /// <param name="args">The framework unloaded notification.</param>
     private void OnShellUnloaded(object sender, RoutedEventArgs args)
     {
-        if (!_titleLayoutSubscribed) return;
+        if (!_titleLayoutSubscribed)
+        {
+            return;
+        }
+
         LayoutUpdated -= OnTitleLayoutUpdated;
         _titleLayoutSubscribed = false;
         RestoreTitleWidth();
@@ -243,7 +261,11 @@ public sealed partial class ApplicationShell : UserControl
     /// </remarks>
     private void UpdateTitleAlignment()
     {
-        if (WindowTitleBar is null || MainNavigation is null) return;
+        if (WindowTitleBar is null || MainNavigation is null)
+        {
+            return;
+        }
+
         var hasNavigation = TitleActions is not null &&
                             TitleActions is not FrameworkElement { Visibility: Visibility.Collapsed };
         var sidebarWidth = 0d;
@@ -257,7 +279,11 @@ public sealed partial class ApplicationShell : UserControl
         }
 
         var displayedTitle = !hasNavigation || sidebarWidth >= MainNavigation.OpenPaneLength ? Title : string.Empty;
-        if (WindowTitleBar.Title != displayedTitle) WindowTitleBar.Title = displayedTitle;
+        if (WindowTitleBar.Title != displayedTitle)
+        {
+            WindowTitleBar.Title = displayedTitle;
+        }
+
         if (!hasNavigation)
         {
             RestoreTitleWidth();
@@ -269,7 +295,10 @@ public sealed partial class ApplicationShell : UserControl
             return;
         }
 
-        if (_titleActionsPresenter is not { IsLoaded: true } presenter) return;
+        if (_titleActionsPresenter is not { IsLoaded: true } presenter)
+        {
+            return;
+        }
 
         var currentLeft = presenter.TransformToVisual(this).TransformPoint(new Point()).X;
         var unpaddedLeft = currentLeft - presenter.Margin.Left;
@@ -306,10 +335,18 @@ public sealed partial class ApplicationShell : UserControl
     /// <remarks>WinUI 2.3.6 places PART_TitleText directly inside the template's root Grid and already uses CharacterEllipsis.</remarks>
     private TextBlock? GetNativeTitleText()
     {
-        if (_nativeTitleText is { IsLoaded: true }) return _nativeTitleText;
+        if (_nativeTitleText is { IsLoaded: true })
+        {
+            return _nativeTitleText;
+        }
+
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(WindowTitleBar); index++)
         {
-            if (VisualTreeHelper.GetChild(WindowTitleBar, index) is not Panel root) continue;
+            if (VisualTreeHelper.GetChild(WindowTitleBar, index) is not Panel root)
+            {
+                continue;
+            }
+
             foreach (var child in root.Children)
             {
                 if (child is TextBlock { Name: "PART_TitleText" } text)
@@ -326,7 +363,11 @@ public sealed partial class ApplicationShell : UserControl
     /// <summary>Restores the native title's previous width constraint when leading navigation no longer needs space.</summary>
     private void RestoreTitleWidth()
     {
-        if (!_titleWidthConstrained || _nativeTitleText is null) return;
+        if (!_titleWidthConstrained || _nativeTitleText is null)
+        {
+            return;
+        }
+
         _nativeTitleText.MaxWidth = _unconstrainedTitleMaxWidth;
         _titleWidthConstrained = false;
     }

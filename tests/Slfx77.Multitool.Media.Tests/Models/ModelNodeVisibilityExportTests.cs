@@ -250,7 +250,11 @@ public sealed class ModelNodeVisibilityExportTests
         foreach (var time in times)
         {
             var key = 0;
-            while (key + 1 < keys.Length && time >= keys[key + 1]) key++;
+            while (key + 1 < keys.Length && time >= keys[key + 1])
+            {
+                key++;
+            }
+
             evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
             Assert.True(pose.IsNodeVisible(0) == (values[key] != 0),
                 $"At {time}: Core visibility {pose.IsNodeVisible(0)}, serialized {values[key]}.");

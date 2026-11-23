@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections;
 using Slfx77.Multitool.WinUI.Tables;
 using Xunit;
@@ -229,24 +230,69 @@ public sealed class TableSourceItemsTests
         internal LazyRows Rows { get; } = new(rows);
         public int Count => Rows.Count;
         public bool IsReadOnly => true;
-        public object? this[int index] { get => Rows[index]; set => throw new NotSupportedException(); }
-        public int IndexOf(object? item) => Rows.IndexOf(item);
-        public bool Contains(object? item) => Rows.Contains(item);
-        public IEnumerator<object?> GetEnumerator() => throw new InvalidOperationException("Native list must not be enumerated.");
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-        public void CopyTo(object?[] array, int arrayIndex) => Rows.CopyTo(array, arrayIndex);
-        public void Add(object? item) => throw new NotSupportedException();
-        public void Insert(int index, object? item) => throw new NotSupportedException();
-        public bool Remove(object? item) => throw new NotSupportedException();
-        public void RemoveAt(int index) => throw new NotSupportedException();
-        public void Clear() => throw new NotSupportedException();
+
+        public object? this[int index]
+        {
+            get => Rows[index];
+            set => throw new NotSupportedException();
+        }
+
+        public int IndexOf(object? item)
+        {
+            return Rows.IndexOf(item);
+        }
+
+        public bool Contains(object? item)
+        {
+            return Rows.Contains(item);
+        }
+
+        public IEnumerator<object?> GetEnumerator()
+        {
+            throw new InvalidOperationException("Native list must not be enumerated.");
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        public void CopyTo(object?[] array, int arrayIndex)
+        {
+            Rows.CopyTo(array, arrayIndex);
+        }
+
+        public void Add(object? item)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Insert(int index, object? item)
+        {
+            throw new NotSupportedException();
+        }
+
+        public bool Remove(object? item)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void RemoveAt(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Clear()
+        {
+            throw new NotSupportedException();
+        }
     }
 
     /// <summary>Any whole-source read fails; only efficient existing-occurrence lookup is supported.</summary>
     private sealed class LazyRows : IList
     {
-        private readonly object[] _rows;
         private readonly Dictionary<object, int> _indices = new(ReferenceEqualityComparer.Instance);
+        private readonly object[] _rows;
 
         internal LazyRows(params object[] rows)
         {
@@ -281,13 +327,44 @@ public sealed class TableSourceItemsTests
             return value is not null && _indices.TryGetValue(value, out var index) ? index : -1;
         }
 
-        public bool Contains(object? value) => throw new InvalidOperationException("Only exact index lookup is needed.");
-        public IEnumerator GetEnumerator() => throw new InvalidOperationException("Lazy source must not be enumerated.");
-        public void CopyTo(Array array, int index) => throw new InvalidOperationException("Lazy source must not be copied.");
-        public int Add(object? value) => throw new NotSupportedException();
-        public void Insert(int index, object? value) => throw new NotSupportedException();
-        public void Remove(object? value) => throw new NotSupportedException();
-        public void RemoveAt(int index) => throw new NotSupportedException();
-        public void Clear() => throw new NotSupportedException();
+        public bool Contains(object? value)
+        {
+            throw new InvalidOperationException("Only exact index lookup is needed.");
+        }
+
+        public IEnumerator GetEnumerator()
+        {
+            throw new InvalidOperationException("Lazy source must not be enumerated.");
+        }
+
+        public void CopyTo(Array array, int index)
+        {
+            throw new InvalidOperationException("Lazy source must not be copied.");
+        }
+
+        public int Add(object? value)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Insert(int index, object? value)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Remove(object? value)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void RemoveAt(int index)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Clear()
+        {
+            throw new NotSupportedException();
+        }
     }
 }

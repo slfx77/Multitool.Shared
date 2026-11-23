@@ -47,20 +47,23 @@ public sealed class SceneMaterialMapsTests
     {
         return
         [
-            new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest,
+            new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest,
                 SceneTextureFilter.Nearest),
-            new(SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat, SceneTextureFilter.Linear,
+            new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat, SceneTextureFilter.Linear,
                 SceneTextureFilter.Nearest),
-            new(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Nearest,
+            new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Nearest,
                 SceneTextureFilter.Linear),
-            new(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.Repeat, SceneTextureFilter.Linear,
+            new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.Repeat, SceneTextureFilter.Linear,
                 SceneTextureFilter.Linear),
-            new(SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.Nearest,
+            new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.Nearest,
                 SceneTextureFilter.Nearest)
         ];
     }
 
-    /// <summary>Creates one indexed triangle with the supplied material, one encoded image and five deliberately distinct samplers.</summary>
+    /// <summary>
+    ///     Creates one indexed triangle with the supplied material, one encoded image and five deliberately distinct
+    ///     samplers.
+    /// </summary>
     /// <param name="material">The material under test, including invalid bindings used by refusal assertions.</param>
     /// <returns>The unvalidated scene fixture with fixed geometry and resource domains.</returns>
     private static ModelDocument Document(SceneMaterial material)
@@ -98,7 +101,10 @@ public sealed class SceneMaterialMapsTests
         };
     }
 
-    /// <summary>Validates the source, exports it through the viewer glTF route and reparses the encoded GLB for independent channel inspection.</summary>
+    /// <summary>
+    ///     Validates the source, exports it through the viewer glTF route and reparses the encoded GLB for independent
+    ///     channel inspection.
+    /// </summary>
     /// <param name="source">The source document retained unchanged by this helper.</param>
     /// <returns>The reparsed glTF model; validation and export failures propagate under the active test token.</returns>
     private static ModelRoot RoundTrip(ModelDocument source)
@@ -146,7 +152,10 @@ public sealed class SceneMaterialMapsTests
         Assert.All(samplers, sampler => Assert.NotNull(sampler));
     }
 
-    /// <summary>Checks the five distinct normal, metallic, roughness, specular and occlusion factors in their exported channels.</summary>
+    /// <summary>
+    ///     Checks the five distinct normal, metallic, roughness, specular and occlusion factors in their exported
+    ///     channels.
+    /// </summary>
     [Fact]
     public void EveryScalarFactorReachesItsOwnChannel()
     {
@@ -160,7 +169,10 @@ public sealed class SceneMaterialMapsTests
         Assert.Equal(0.625f, Channel(model, "Occlusion").GetFactor("OcclusionStrength"));
     }
 
-    /// <summary>Requires one logical image and the same image object in every channel despite the five independent sampler bindings.</summary>
+    /// <summary>
+    ///     Requires one logical image and the same image object in every channel despite the five independent sampler
+    ///     bindings.
+    /// </summary>
     [Fact]
     public void AllFiveImagesShareOneEncodedPayload()
     {
@@ -189,7 +201,10 @@ public sealed class SceneMaterialMapsTests
         Assert.NotNull(Channel(withoutSpecular, "Normal").Texture);
     }
 
-    /// <summary>Checks a base-only lit material keeps absent optional textures, black emission, no extensions and dielectric/rough factors.</summary>
+    /// <summary>
+    ///     Checks a base-only lit material keeps absent optional textures, black emission, no extensions and
+    ///     dielectric/rough factors.
+    /// </summary>
     [Fact]
     public void AMaterialThatSetsNoNewMapEmitsWhatItAlwaysDid()
     {
@@ -357,7 +372,10 @@ public sealed class SceneMaterialMapsTests
             SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Checks that normal scale eight passes validation and reaches the exported channel unchanged rather than being clamped to one.</summary>
+    /// <summary>
+    ///     Checks that normal scale eight passes validation and reaches the exported channel unchanged rather than being
+    ///     clamped to one.
+    /// </summary>
     [Fact]
     public void ALargeButFiniteNormalScaleIsAccepted()
     {
@@ -370,7 +388,10 @@ public sealed class SceneMaterialMapsTests
         Assert.Equal(8f, Channel(RoundTrip(Document(material)), "Normal").GetFactor("NormalScale"));
     }
 
-    /// <summary>Requires an unlit diagnostic and InvalidDataException when an unlit surface carries a normal map that export could otherwise discard.</summary>
+    /// <summary>
+    ///     Requires an unlit diagnostic and InvalidDataException when an unlit surface carries a normal map that export
+    ///     could otherwise discard.
+    /// </summary>
     [Fact]
     public void AnUnlitSurfaceCannotCarryALightingMap()
     {

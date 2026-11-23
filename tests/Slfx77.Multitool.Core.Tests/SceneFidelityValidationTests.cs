@@ -26,10 +26,26 @@ public sealed class SceneFidelityValidationTests
     {
         int[] joints = [0, 1, 0, 1, 0, 1];
         float[] weights = [.25f, .75f, .25f, .75f, .25f, .75f];
-        if (fault == "sum") weights[0] = .5f;
-        if (fault == "negative-weight") weights[0] = -.25f;
-        if (fault == "nan-weight") weights[0] = float.NaN;
-        if (fault == "duplicate-weighted-joint") joints[1] = 0;
+        if (fault == "sum")
+        {
+            weights[0] = .5f;
+        }
+
+        if (fault == "negative-weight")
+        {
+            weights[0] = -.25f;
+        }
+
+        if (fault == "nan-weight")
+        {
+            weights[0] = float.NaN;
+        }
+
+        if (fault == "duplicate-weighted-joint")
+        {
+            joints[1] = 0;
+        }
+
         if (fault == "zero-weight-out-of-domain")
         {
             joints[0] = 2;
@@ -37,7 +53,11 @@ public sealed class SceneFidelityValidationTests
             weights[1] = 1;
         }
 
-        if (fault == "negative-joint") joints[0] = -1;
+        if (fault == "negative-joint")
+        {
+            joints[0] = -1;
+        }
+
         var influences = new SceneSkinInfluences(fault == "zero-stride" ? 0 : 2,
             fault == "short-buffer" ? joints[..5] : joints, weights);
         int[] palette = fault switch { "duplicate-palette-node" => [0, 0], "bad-palette-node" => [0, 99], _ => [1, 0] };

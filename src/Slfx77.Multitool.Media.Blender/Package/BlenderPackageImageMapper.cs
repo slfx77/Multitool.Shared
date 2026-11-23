@@ -59,10 +59,21 @@ internal static class BlenderPackageImageMapper
         if (packing == BlenderPackageImagePacking.LegacyPng)
         {
             if (source is not null)
+            {
                 Fail("The " + label + " carries a source form and cannot be packed as a legacy PNG.");
-            if (image.ByteLength == 0) Fail("The " + label + " has no legacy PNG bytes.");
+            }
+
+            if (image.ByteLength == 0)
+            {
+                Fail("The " + label + " has no legacy PNG bytes.");
+            }
+
             var bytes = image.CopyContent();
-            if (!HasPngSignature(bytes)) Fail("The " + label + " legacy bytes are not a PNG.");
+            if (!HasPngSignature(bytes))
+            {
+                Fail("The " + label + " legacy bytes are not a PNG.");
+            }
+
             var sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes));
             var path = Register(entries, sha256, "png", (stream, token) => stream.WriteAsync(bytes, token));
             return new BlenderPackageImageManifest(image.Name, Name(packing), path, sha256, bytes.Length, "png", null,
@@ -72,8 +83,11 @@ internal static class BlenderPackageImageMapper
         }
 
         if (source is null)
+        {
             throw new InvalidDataException("The " + label +
                                            " has no source form; only the legacy PNG packing applies.");
+        }
+
         var descriptor = MapDescriptor(source.Descriptor);
         var location = MapLocation(source.Location);
         var derivation = MapDerivation(source.Derivation);
@@ -82,7 +96,10 @@ internal static class BlenderPackageImageMapper
         if (packing == BlenderPackageImagePacking.Missing)
         {
             if (source.Original is not null)
+            {
                 Fail("The " + label + " has original content and cannot be packed as missing.");
+            }
+
             var reason = source.MissingReason ?? "no original content";
             return new BlenderPackageImageManifest(image.Name, Name(packing), null, null, null, null, reason,
                 colorSpace,
@@ -97,18 +114,30 @@ internal static class BlenderPackageImageMapper
         switch (packing)
         {
             case BlenderPackageImagePacking.Original:
-                if (source.Original is null) Fail("The " + label + " has no original bytes to pack.");
+                if (source.Original is null)
+                {
+                    Fail("The " + label + " has no original bytes to pack.");
+                }
+
                 payload = source.Original!;
                 break;
             case BlenderPackageImagePacking.StandardPayload:
-                if (source.StandardPayload is null) Fail("The " + label + " declares no standard payload to pack.");
+                if (source.StandardPayload is null)
+                {
+                    Fail("The " + label + " declares no standard payload to pack.");
+                }
+
                 payload = source.StandardPayload!.Payload;
                 payloadDescriptor = MapDescriptor(source.StandardPayload.Descriptor);
                 note = source.StandardPayload.Note;
                 evidence = source.StandardPayload.Evidence;
                 break;
             case BlenderPackageImagePacking.Derivation:
-                if (source.Derivation?.Payload is null) Fail("The " + label + " carries no produced payload to pack.");
+                if (source.Derivation?.Payload is null)
+                {
+                    Fail("The " + label + " carries no produced payload to pack.");
+                }
+
                 payload = source.Derivation!.Payload!;
                 payloadDescriptor = source.Derivation.Descriptor is { } produced ? MapDescriptor(produced) : null;
                 break;
@@ -135,7 +164,11 @@ internal static class BlenderPackageImageMapper
         Func<Stream, CancellationToken, ValueTask> write)
     {
         var path = "images/" + sha256 + "." + extension;
-        if (!entries.ContainsKey(path)) entries.Add(path, new BlenderPackageEntry(path, write, false));
+        if (!entries.ContainsKey(path))
+        {
+            entries.Add(path, new BlenderPackageEntry(path, write, false));
+        }
+
         return path;
     }
 
@@ -147,10 +180,17 @@ internal static class BlenderPackageImageMapper
         var characters = new List<char>(container.Length);
         foreach (var character in container)
         {
-            if (char.IsAsciiLetterOrDigit(character)) characters.Add(char.ToLowerInvariant(character));
+            if (char.IsAsciiLetterOrDigit(character))
+            {
+                characters.Add(char.ToLowerInvariant(character));
+            }
         }
 
-        if (characters.Count == 0 || characters.Count > 16) return "bin";
+        if (characters.Count == 0 || characters.Count > 16)
+        {
+            return "bin";
+        }
+
         return new string(characters.ToArray());
     }
 
@@ -182,9 +222,15 @@ internal static class BlenderPackageImageMapper
             Bind(dataBound, material.ClearcoatTexture);
             Bind(dataBound, material.ClearcoatRoughnessTexture);
             Bind(dataBound, material.ClearcoatNormalTexture);
-            if (material.Source is not { } source) continue;
+            if (material.Source is not { } source)
+            {
+                continue;
+            }
+
             foreach (var layer in source.Layers)
+            {
                 (IsColorRole(layer.Role) ? colorBound : dataBound).Add(layer.Binding.ImageIndex);
+            }
         }
     }
 
@@ -193,7 +239,10 @@ internal static class BlenderPackageImageMapper
     /// <param name="binding">The optional slot.</param>
     private static void Bind(HashSet<int> set, SceneTextureBinding? binding)
     {
-        if (binding is { } value) set.Add(value.ImageIndex);
+        if (binding is { } value)
+        {
+            set.Add(value.ImageIndex);
+        }
     }
 
     /// <summary>Classifies a layer role as color (sRGB) or data (Non-Color) for Blender's image color space.</summary>
@@ -224,8 +273,11 @@ internal static class BlenderPackageImageMapper
     {
         var mips = new List<BlenderPackageTextureMipManifest>(descriptor.MipLevels.Count);
         foreach (var mip in descriptor.MipLevels)
+        {
             mips.Add(new BlenderPackageTextureMipManifest(mip.Level, Name(mip.Presence), mip.Width, mip.Height,
                 mip.Depth));
+        }
+
         return new BlenderPackageTextureDescriptorManifest(descriptor.Width, descriptor.Height, descriptor.Depth,
             descriptor.ArrayLayers, descriptor.IsCube, mips.AsReadOnly(), descriptor.PixelFormatNamespace,
             descriptor.PixelFormatCode,

@@ -51,7 +51,10 @@ internal sealed class NativeTimelinePreparation : IAsyncDisposable
         {
             failure = error;
             if (error.Data.Contains(WindowsFirstMediaInput.RetirementDataKey) ||
-                error.Data.Contains(DecodedMediaProviderChain.RetirementDataKey)) _retirementFailure = error;
+                error.Data.Contains(DecodedMediaProviderChain.RetirementDataKey))
+            {
+                _retirementFailure = error;
+            }
         }
 
         if (_source is not null)
@@ -68,7 +71,11 @@ internal sealed class NativeTimelinePreparation : IAsyncDisposable
             }
         }
 
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
         token.ThrowIfCancellationRequested();
         await publish(result!, token).ConfigureAwait(false);
     }

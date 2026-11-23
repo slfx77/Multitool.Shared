@@ -264,7 +264,10 @@ public sealed class ResourceResidencyCacheTests
         var releaseFailure = new IOException("native release must be retried");
         var resource = new ResourceResidencyTestResource(attempt =>
         {
-            if (attempt == 1) throw releaseFailure;
+            if (attempt == 1)
+            {
+                throw releaseFailure;
+            }
         });
         var entry = Publish(cache, "mesh", 40, resource);
         cache.Remove("mesh");
@@ -295,7 +298,10 @@ public sealed class ResourceResidencyCacheTests
         var failure = new IOException("retry independent resource");
         var retrying = new ResourceResidencyTestResource(attempt =>
         {
-            if (attempt == 1) throw failure;
+            if (attempt == 1)
+            {
+                throw failure;
+            }
         });
         Publish(cache, "retry", 30, retrying);
         var independent = new ResourceResidencyTestResource();
@@ -432,7 +438,10 @@ public sealed class ResourceResidencyCacheTests
         var errors = new List<Exception?>();
         var worker = new Thread(() =>
         {
-            foreach (var action in actions) errors.Add(Record.Exception(action));
+            foreach (var action in actions)
+            {
+                errors.Add(Record.Exception(action));
+            }
         }) { IsBackground = true };
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(10)),

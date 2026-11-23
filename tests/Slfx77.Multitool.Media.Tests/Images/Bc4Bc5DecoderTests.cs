@@ -71,13 +71,29 @@ public sealed class Bc4Bc5DecoderTests
     {
         var source = new List<byte>();
         source.AddRange(Convert.FromHexString("0101000000000000"));
-        if (format == Bc4Bc5Format.Bc5Unorm) source.AddRange(Convert.FromHexString("0B0B000000000000"));
+        if (format == Bc4Bc5Format.Bc5Unorm)
+        {
+            source.AddRange(Convert.FromHexString("0B0B000000000000"));
+        }
+
         source.AddRange(Convert.FromHexString("0202000000000000"));
-        if (format == Bc4Bc5Format.Bc5Unorm) source.AddRange(Convert.FromHexString("0C0C000000000000"));
+        if (format == Bc4Bc5Format.Bc5Unorm)
+        {
+            source.AddRange(Convert.FromHexString("0C0C000000000000"));
+        }
+
         source.AddRange(Convert.FromHexString("0303000000000000"));
-        if (format == Bc4Bc5Format.Bc5Unorm) source.AddRange(Convert.FromHexString("0D0D000000000000"));
+        if (format == Bc4Bc5Format.Bc5Unorm)
+        {
+            source.AddRange(Convert.FromHexString("0D0D000000000000"));
+        }
+
         source.AddRange(Convert.FromHexString("0404000000000000"));
-        if (format == Bc4Bc5Format.Bc5Unorm) source.AddRange(Convert.FromHexString("0E0E000000000000"));
+        if (format == Bc4Bc5Format.Bc5Unorm)
+        {
+            source.AddRange(Convert.FromHexString("0E0E000000000000"));
+        }
+
         byte[] red = [1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 3, 3, 3, 3, 4];
         var green = format == Bc4Bc5Format.Bc5Unorm
             ? [11, 11, 11, 11, 12, 11, 11, 11, 11, 12, 11, 11, 11, 11, 12, 11, 11, 11, 11, 12, 13, 13, 13, 13, 14]

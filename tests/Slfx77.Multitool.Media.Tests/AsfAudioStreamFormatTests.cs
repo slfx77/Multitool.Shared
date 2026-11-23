@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using Slfx77.Multitool.Media.Audio;
 using Xunit;
@@ -22,7 +23,7 @@ public sealed class AsfAudioStreamFormatTests
         BinaryPrimitives.WriteUInt16LittleEndian(declaration.AsSpan(90), ushort.MaxValue);
         BinaryPrimitives.WriteUInt16LittleEndian(declaration.AsSpan(92), 0);
         var bytes = AsfAudioContainerTestStream.Build([AsfAudioContainerTestStream.FileProperties(), declaration]);
-        using var source = new AsfAudioContainerTestStream(bytes, seekable: seekable, fragment: 3);
+        using var source = new AsfAudioContainerTestStream(bytes, seekable, 3);
 
         var info = await AsfAudioContainerReader.ReadAsync(source,
             cancellationToken: TestContext.Current.CancellationToken);
@@ -56,9 +57,10 @@ public sealed class AsfAudioStreamFormatTests
         BinaryPrimitives.WriteUInt16LittleEndian(later.AsSpan(78), 0x0160);
         var bytes = AsfAudioContainerTestStream.Build([
             AsfAudioContainerTestStream.FileProperties(),
-            AsfAudioContainerTestStream.StreamProperties(audio: false), first, later,
-            AsfAudioContainerTestStream.FileProperties()]);
-        using var source = new AsfAudioContainerTestStream(bytes, seekable: seekable, fragment: 3);
+            AsfAudioContainerTestStream.StreamProperties(false), first, later,
+            AsfAudioContainerTestStream.FileProperties()
+        ]);
+        using var source = new AsfAudioContainerTestStream(bytes, seekable, 3);
 
         var info = await AsfAudioContainerReader.ReadAsync(source,
             cancellationToken: TestContext.Current.CancellationToken);
@@ -78,8 +80,9 @@ public sealed class AsfAudioStreamFormatTests
     {
         var bytes = AsfAudioContainerTestStream.Build([
             AsfAudioContainerTestStream.FileProperties(), AsfAudioContainerTestStream.StreamProperties(),
-            AsfAudioContainerTestStream.StreamProperties(sampleRate: 0)]);
-        using var source = new AsfAudioContainerTestStream(bytes, seekable: seekable, fragment: 3);
+            AsfAudioContainerTestStream.StreamProperties(sampleRate: 0)
+        ]);
+        using var source = new AsfAudioContainerTestStream(bytes, seekable, 3);
 
         Assert.Null(await AsfAudioContainerReader.ReadAsync(source,
             cancellationToken: TestContext.Current.CancellationToken));
@@ -88,6 +91,7 @@ public sealed class AsfAudioStreamFormatTests
         {
             Assert.Equal(0, source.Observations.Cursor);
         }
+
         Assert.Equal(0, source.Observations.Disposals);
     }
 }

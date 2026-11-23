@@ -25,10 +25,16 @@ public sealed class PreparedMediaProducerTests
             Assert.False(output.CanSeek);
             output.Write(bytes, 0, 7);
             for (var offset = 7; offset < bytes.Length; offset += 65536)
+            {
                 await output.WriteAsync(bytes.AsMemory(offset, Math.Min(65536, bytes.Length - offset)), token);
+            }
+
             Assert.Equal(bytes.LongLength, output.Length);
             await output.FlushAsync(token);
-            if (disposeView) await output.DisposeAsync();
+            if (disposeView)
+            {
+                await output.DisposeAsync();
+            }
         }, ".wav", bytes.Length, TestContext.Current.CancellationToken);
         var path = prepared.FilePath;
         try
@@ -77,15 +83,35 @@ public sealed class PreparedMediaProducerTests
         {
             borrowed = output;
             await output.WriteAsync(new byte[] { 1, 2 }, token);
-            if (kind == "throw") throw new InvalidOperationException("Synthetic producer failure.");
-            if (kind.StartsWith("cancel", StringComparison.Ordinal)) await cancellation.CancelAsync();
-            if (kind == "cancel-write") await output.WriteAsync(new byte[] { 3, 4 }, CancellationToken.None);
+            if (kind == "throw")
+            {
+                throw new InvalidOperationException("Synthetic producer failure.");
+            }
+
+            if (kind.StartsWith("cancel", StringComparison.Ordinal))
+            {
+                await cancellation.CancelAsync();
+            }
+
+            if (kind == "cancel-write")
+            {
+                await output.WriteAsync(new byte[] { 3, 4 }, CancellationToken.None);
+            }
         }, ".wav", kind == "cancel-return" ? 2 : 4, cancellation.Token);
-        if (kind == "short") await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
+        if (kind == "short")
+        {
+            await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
+        }
         else if (kind == "throw")
+        {
             Assert.Equal("Synthetic producer failure.",
                 (await Assert.ThrowsAsync<InvalidOperationException>(() => pending)).Message);
-        else await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        }
+        else
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        }
+
         Assert.Equal(directories, MediaDirectories());
         Assert.Equal(new byte[] { 9 },
             await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
@@ -163,7 +189,10 @@ public sealed class PreparedMediaProducerTests
         Assert.Equal(directories, MediaDirectories());
     }
 
-    /// <summary>Retains failed creation storage without deleting an unexpected child or replacing the original producer failure.</summary>
+    /// <summary>
+    ///     Retains failed creation storage without deleting an unexpected child or replacing the original producer
+    ///     failure.
+    /// </summary>
     /// <param name="cancel">Whether the producer throws its exact requested-token cancellation after writing a real fragment.</param>
     /// <returns>Completion after explicit retry refuses the child, then removes only the operation's empty directory.</returns>
     [Theory]
@@ -199,6 +228,7 @@ public sealed class PreparedMediaProducerTests
                 {
                     await cancellation.CancelAsync();
                 }
+
                 throw original;
             }, ".wav", 4, cancellation.Token);
             var failure = await Record.ExceptionAsync(() => pending);
@@ -210,6 +240,7 @@ public sealed class PreparedMediaProducerTests
             {
                 Assert.Equal(cancellation.Token, canceled.CancellationToken);
             }
+
             Assert.IsAssignableFrom<IOException>(failure.Data[PreparedMediaFile.CleanupFailureDataKey]);
             Assert.IsAssignableFrom<IAsyncDisposable>(failure.Data[PreparedMediaFile.RetirementDataKey]);
             Assert.NotNull(retirement);
@@ -226,7 +257,8 @@ public sealed class PreparedMediaProducerTests
             await Assert.ThrowsAnyAsync<IOException>(() => retirement.DisposeAsync().AsTask());
             Assert.True(Directory.Exists(directory));
             Assert.Equal(blockerBytes, await File.ReadAllBytesAsync(blocker, TestContext.Current.CancellationToken));
-            Assert.Equal(sentinelBytes, await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
+            Assert.Equal(sentinelBytes,
+                await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
 
             File.Delete(blocker);
             await retirement.DisposeAsync();
@@ -240,6 +272,7 @@ public sealed class PreparedMediaProducerTests
             {
                 File.Delete(blocker);
             }
+
             if (retirement is not null)
             {
                 await retirement.DisposeAsync();
@@ -252,7 +285,10 @@ public sealed class PreparedMediaProducerTests
     }
 
     /// <summary>Aggregate-wrapped nested storage retires before its enclosing preparation, without losing either exact owner.</summary>
-    /// <returns>Completion after an inner blocker protects the already empty outer directory until explicit ordered retry succeeds.</returns>
+    /// <returns>
+    ///     Completion after an inner blocker protects the already empty outer directory until explicit ordered retry
+    ///     succeeds.
+    /// </returns>
     [Fact]
     public async Task NestedAggregateRetainsInnerStorageBeforeEnclosingDirectory()
     {
@@ -324,8 +360,10 @@ public sealed class PreparedMediaProducerTests
             await Assert.ThrowsAnyAsync<IOException>(() => retirement.DisposeAsync().AsTask());
             Assert.True(Directory.Exists(outerDirectory));
             Assert.Empty(Directory.GetFiles(outerDirectory));
-            Assert.Equal(blockerBytes, await File.ReadAllBytesAsync(innerBlocker, TestContext.Current.CancellationToken));
-            Assert.Equal(sentinelBytes, await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
+            Assert.Equal(blockerBytes,
+                await File.ReadAllBytesAsync(innerBlocker, TestContext.Current.CancellationToken));
+            Assert.Equal(sentinelBytes,
+                await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
             File.Delete(innerBlocker);
             await retirement.DisposeAsync();
             Assert.False(Directory.Exists(innerDirectory));
@@ -339,18 +377,22 @@ public sealed class PreparedMediaProducerTests
             {
                 File.Delete(innerBlocker);
             }
+
             if (outerBlocker is not null && File.Exists(outerBlocker))
             {
                 File.Delete(outerBlocker);
             }
+
             if (retirement is not null)
             {
                 await retirement.DisposeAsync();
             }
+
             if (innerDirectory is not null && Directory.Exists(innerDirectory))
             {
                 Directory.Delete(innerDirectory);
             }
+
             if (outerDirectory is not null && Directory.Exists(outerDirectory))
             {
                 Directory.Delete(outerDirectory);

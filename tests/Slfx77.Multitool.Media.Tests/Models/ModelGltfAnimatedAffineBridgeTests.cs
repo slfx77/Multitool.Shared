@@ -33,8 +33,10 @@ public sealed class ModelGltfAnimatedAffineBridgeTests
         for (var step = 0; step <= 8; step++)
         {
             var amount = step / 8f;
-            var actualChild = Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(first.Child.Rotation, child.Rotation, amount));
-            var actualParent = Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(first.Parent.Rotation, parent.Rotation, amount));
+            var actualChild =
+                Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(first.Child.Rotation, child.Rotation, amount));
+            var actualParent =
+                Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(first.Parent.Rotation, parent.Rotation, amount));
             actualParent.Translation = parent.Translation * amount;
             AssertMatrixInside(actualChild, childBounds);
             AssertMatrixInside(actualParent, parentBounds);
@@ -47,7 +49,8 @@ public sealed class ModelGltfAnimatedAffineBridgeTests
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var first = Endpoint(1, identity, identity, 0);
-        var last = Endpoint(MathF.BitIncrement(1), identity with { Rotation = new Quaternion(1, 0, 0, 0) }, identity, 0);
+        var last = Endpoint(MathF.BitIncrement(1), identity with { Rotation = new Quaternion(1, 0, 0, 0) }, identity,
+            0);
         Assert.False(ModelGltfAnimatedAffineCertificate.TryBound(first, last, false, out _, out _, out _));
 
         Assert.True(ModelGltfAnimatedAffineCertificate.TryBoundBridge(first, last, out var error,
@@ -55,15 +58,19 @@ public sealed class ModelGltfAnimatedAffineBridgeTests
 
         Assert.True(double.IsFinite(error));
         foreach (var sign in new[] { -1f, 1f })
+        {
             for (var step = 0; step <= 8; step++)
             {
                 var rotation = Quaternion.Slerp(Quaternion.Identity, new Quaternion(sign, 0, 0, 0), step / 8f);
                 AssertMatrixInside(Matrix4x4.CreateFromQuaternion(rotation), childBounds);
             }
+        }
     }
 
     /// <summary>Actual source lowering preserves a genuine discontinuity's large value loss and adjacent-float time window.</summary>
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact authored key identity selects the selector interval; a tolerance could select its adjacent-float neighbor.")]
+    [SuppressMessage("Sonar", "S1244",
+        Justification =
+            "Exact authored key identity selects the selector interval; a tolerance could select its adjacent-float neighbor.")]
     [Fact]
     public void LinearizedSelectorRetainsSourceDeltaAndTimeWithTightHelperBound()
     {
@@ -93,12 +100,16 @@ public sealed class ModelGltfAnimatedAffineBridgeTests
     }
 
     /// <summary>Creates exact endpoint references independently from the interval certificate.</summary>
-    private static ModelGltfAnimatedAffineEndpoint Endpoint(float seconds, SceneTrs child, SceneTrs parent, double error)
+    private static ModelGltfAnimatedAffineEndpoint Endpoint(float seconds, SceneTrs child, SceneTrs parent,
+        double error)
     {
         var matrix = child.ToMatrix() * parent.ToMatrix();
         var reference = new SceneClockInterval[16];
         for (var lane = 0; lane < reference.Length; lane++)
+        {
             reference[lane] = SceneClockInterval.Exact(matrix[lane / 4, lane % 4]);
+        }
+
         return new ModelGltfAnimatedAffineEndpoint(seconds, child, parent, reference, error);
     }
 
@@ -106,6 +117,8 @@ public sealed class ModelGltfAnimatedAffineBridgeTests
     private static void AssertMatrixInside(Matrix4x4 actual, SceneClockInterval[] enclosure)
     {
         for (var lane = 0; lane < 16; lane++)
-            Assert.InRange((double)actual[lane / 4, lane % 4], enclosure[lane].Low, enclosure[lane].High);
+        {
+            Assert.InRange(actual[lane / 4, lane % 4], enclosure[lane].Low, enclosure[lane].High);
+        }
     }
 }

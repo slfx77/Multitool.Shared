@@ -17,7 +17,11 @@ public sealed class VideoPosterOwnershipTests
         var readOrdinal = 0;
         var source = new VideoPosterTestSource(_ =>
         {
-            if (readOrdinal++ > 0) Array.Fill(borrowed, (byte)99);
+            if (readOrdinal++ > 0)
+            {
+                Array.Fill(borrowed, (byte)99);
+            }
+
             return VideoPosterTestSource.Frame(image);
         }, () => Array.Clear(borrowed));
 

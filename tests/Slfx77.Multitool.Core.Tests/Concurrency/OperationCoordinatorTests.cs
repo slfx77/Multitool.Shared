@@ -36,7 +36,7 @@ public sealed class OperationCoordinatorTests
         var first = coordinator.Begin();
         var replacement = coordinator.Begin();
 
-        CancellationToken lateToken = CancellationToken.None;
+        var lateToken = CancellationToken.None;
         var accessException = Record.Exception(() => lateToken = first.Token);
 
         Assert.Null(accessException);

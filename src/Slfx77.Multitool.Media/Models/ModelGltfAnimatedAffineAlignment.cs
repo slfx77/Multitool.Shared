@@ -39,6 +39,7 @@ internal static class ModelGltfAnimatedAffineAlignment
                             b[row, column] = right[permutation[row], column] * signs[row];
                         }
                     }
+
                     var candidateChild = child with { Rotation = Unit(Quaternion.CreateFromRotationMatrix(a)) };
                     var candidateParent = parent with
                     {
@@ -46,19 +47,26 @@ internal static class ModelGltfAnimatedAffineAlignment
                         Scale = new Vector3(scales[permutation[0]], scales[permutation[1]], scales[permutation[2]])
                     };
                     var candidateScore = Score(candidateChild, candidateParent, previous);
-                    if (!(candidateScore < score)) continue;
+                    if (!(candidateScore < score))
+                    {
+                        continue;
+                    }
+
                     best = (candidateChild, candidateParent);
                     score = candidateScore;
                 }
             }
         }
+
         return best;
     }
 
     /// <summary>Scores complete child and parent quaternion motion with the same outward arc proof used by admission.</summary>
-    private static double Score(SceneTrs child, SceneTrs parent, ModelGltfAnimatedAffineEndpoint previous) =>
-        ModelGltfAnimatedAffineCertificate.Angle(previous.Child.Rotation, child.Rotation) +
-        ModelGltfAnimatedAffineCertificate.Angle(previous.Parent.Rotation, parent.Rotation);
+    private static double Score(SceneTrs child, SceneTrs parent, ModelGltfAnimatedAffineEndpoint previous)
+    {
+        return ModelGltfAnimatedAffineCertificate.Angle(previous.Child.Rotation, child.Rotation) +
+               ModelGltfAnimatedAffineCertificate.Angle(previous.Parent.Rotation, parent.Rotation);
+    }
 
     /// <summary>Returns the determinant sign of one three-axis permutation.</summary>
     private static int Parity(int[] permutation)
@@ -68,9 +76,13 @@ internal static class ModelGltfAnimatedAffineAlignment
         {
             for (var second = first + 1; second < 3; second++)
             {
-                if (permutation[first] > permutation[second]) inversions++;
+                if (permutation[first] > permutation[second])
+                {
+                    inversions++;
+                }
             }
         }
+
         return (inversions & 1) == 0 ? 1 : -1;
     }
 

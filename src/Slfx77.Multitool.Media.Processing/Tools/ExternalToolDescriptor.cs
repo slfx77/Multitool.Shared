@@ -14,11 +14,17 @@ public sealed record ExternalToolDescriptor
         ArgumentNullException.ThrowIfNull(executableNames);
         if (toolId[0] is < 'a' or > 'z' || toolId.Any(character =>
                 character is not (>= 'a' and <= 'z') and not (>= '0' and <= '9') and not '.' and not '-' and not '_'))
+        {
             throw new ArgumentException("The tool identifier must use the shared settings key syntax.", nameof(toolId));
+        }
+
         if (executableNames.Count is < 1 or > 16 || executableNames.Any(name => string.IsNullOrWhiteSpace(name) ||
                 name.Length > 255 || name is "." or ".." || name.IndexOfAny(['/', '\\', ':', '\0']) >= 0))
+        {
             throw new ArgumentException("Provide 1 to 16 plain executable file names, each at most 255 characters.",
                 nameof(executableNames));
+        }
+
         ToolId = toolId;
         DisplayName = displayName;
         ExecutableNames = Array.AsReadOnly(executableNames.ToArray());

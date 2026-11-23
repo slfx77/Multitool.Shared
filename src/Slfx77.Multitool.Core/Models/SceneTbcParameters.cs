@@ -12,9 +12,21 @@ public sealed class SceneTbcParameters
     /// <exception cref="ArgumentOutOfRangeException">A parameter is nonfinite.</exception>
     public SceneTbcParameters(float tension, float continuity, float bias)
     {
-        if (!float.IsFinite(tension)) throw new ArgumentOutOfRangeException(nameof(tension));
-        if (!float.IsFinite(continuity)) throw new ArgumentOutOfRangeException(nameof(continuity));
-        if (!float.IsFinite(bias)) throw new ArgumentOutOfRangeException(nameof(bias));
+        if (!float.IsFinite(tension))
+        {
+            throw new ArgumentOutOfRangeException(nameof(tension));
+        }
+
+        if (!float.IsFinite(continuity))
+        {
+            throw new ArgumentOutOfRangeException(nameof(continuity));
+        }
+
+        if (!float.IsFinite(bias))
+        {
+            throw new ArgumentOutOfRangeException(nameof(bias));
+        }
+
         Tension = tension;
         Continuity = continuity;
         Bias = bias;

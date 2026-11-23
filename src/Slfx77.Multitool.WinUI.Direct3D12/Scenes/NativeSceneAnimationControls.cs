@@ -77,7 +77,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     public void Dispose()
     {
         VerifyAccess();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         try
         {
@@ -89,7 +93,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
             _selector.SelectionChanged -= OnClipChanged;
             _rest.Click -= OnRest;
             _loop.Click -= OnLoop;
-            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            if (_localization is not null)
+            {
+                _localization.Language.Changed -= OnLanguageChanged;
+            }
+
             _localization = null;
             _transport.Dispose();
         }
@@ -116,7 +124,10 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         if (!snapshot.IsSourceCurrent || !ReferenceEquals(snapshot.AnimationTimeline, timeline) ||
             !ReferenceEquals(snapshot.Document, timeline.Document) || snapshot.SceneIndex is not { } scene ||
             snapshot.State is not (NativeSceneViewState.Prepared or NativeSceneViewState.Presented))
+        {
             throw new InvalidOperationException("Adopt and sample the exact timeline before binding its transport.");
+        }
+
         var generation = ClearBindingCore();
         RequireGeneration(generation);
         _view = view;
@@ -139,14 +150,20 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <exception cref="ArgumentException">An index is duplicated or absent from the exact document.</exception>
     /// <exception cref="InvalidOperationException">The view has no usable adopted source.</exception>
     public void Bind(NativeSceneView view, IEnumerable<NativeSceneAnimationClip> clips,
-        CancellationToken sourceCancellation = default) => Bind(view, clips, null, sourceCancellation);
+        CancellationToken sourceCancellation = default)
+    {
+        Bind(view, clips, null, sourceCancellation);
+    }
 
     /// <summary>Binds explicit clip intervals with copied display labels while retaining original clip identities.</summary>
     /// <param name="view">The window-owned native view.</param>
     /// <param name="clips">Original clip indices and authored or explicitly verified interval ends.</param>
     /// <param name="animationLabels">Optional immutable labels in original document order; null retains authored names.</param>
     /// <param name="sourceCancellation">The same source lifetime supplied when the view was opened.</param>
-    /// <exception cref="ArgumentException">An index is duplicated or absent, or the label count differs from the exact document.</exception>
+    /// <exception cref="ArgumentException">
+    ///     An index is duplicated or absent, or the label count differs from the exact
+    ///     document.
+    /// </exception>
     /// <exception cref="InvalidOperationException">The view has no usable adopted source.</exception>
     public void Bind(NativeSceneView view, IEnumerable<NativeSceneAnimationClip> clips,
         NativeSceneAnimationLabels? animationLabels, CancellationToken sourceCancellation)
@@ -160,10 +177,16 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         if (!snapshot.IsSourceCurrent || snapshot.Document is not { } document ||
             snapshot.SceneIndex is not { } scene ||
             snapshot.State is not (NativeSceneViewState.Prepared or NativeSceneViewState.Presented))
+        {
             throw new InvalidOperationException("Adopt a usable scene before binding animation controls.");
+        }
+
         if (snapshot.AnimationTimeline is not null)
+        {
             throw new ArgumentException("Use timeline binding for an independently timed clip selection.",
                 nameof(view));
+        }
+
         animationLabels?.RequireClipCount(document.Animations.Count);
         var rows = clips.ToArray();
         var indices = new HashSet<int>();
@@ -171,31 +194,46 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         {
             ArgumentNullException.ThrowIfNull(clip);
             if (clip.ClipIndex >= document.Animations.Count || !indices.Add(clip.ClipIndex))
+            {
                 throw new ArgumentException("Animation controls require distinct original document clip indices.",
                     nameof(clips));
-            if (clip.IntervalEndSeconds is > 0) _ = NativeScenePlaybackSession.GetDuration(clip);
+            }
+
+            if (clip.IntervalEndSeconds is > 0)
+            {
+                _ = NativeScenePlaybackSession.GetDuration(clip);
+            }
         }
 
         RequireGeneration(generation);
         var current = view.Snapshot;
         if (!current.IsSourceCurrent || current.RequestIdentity != snapshot.RequestIdentity ||
             !ReferenceEquals(current.Document, document) || current.SceneIndex != scene)
+        {
             throw new InvalidOperationException("The scene changed while animation descriptors were enumerated.");
+        }
+
         sourceCancellation.ThrowIfCancellationRequested();
         snapshot = current;
         var selected = rows.FirstOrDefault(clip => clip.ClipIndex == snapshot.ClipIndex);
         if (snapshot.ClipIndex.HasValue && selected is null)
+        {
             throw new ArgumentException("Include the currently selected clip when binding animation controls.",
                 nameof(clips));
+        }
+
         if (selected is not null && snapshot.PlaybackIntervalEndSeconds is { } configured &&
             selected.IntervalEndSeconds != configured)
+        {
             throw new ArgumentException("The selected clip interval differs from the configured scene clock.",
                 nameof(clips));
+        }
+
         var items = rows.Select(clip => new ComboBoxItem
         {
             Tag = clip,
             Content = animationLabels?.GetDisplayName(clip.ClipIndex, document.Animations[clip.ClipIndex].Name)
-                ?? document.Animations[clip.ClipIndex].Name
+                      ?? document.Animations[clip.ClipIndex].Name
         }).ToArray();
         RequireGeneration(generation);
         generation = ClearBindingCore();
@@ -240,7 +278,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     private long ClearBindingCore()
     {
         var generation = checked(++_bindingGeneration);
-        if (_view is not null) _view.StateChanged -= OnViewChanged;
+        if (_view is not null)
+        {
+            _view.StateChanged -= OnViewChanged;
+        }
+
         _view = null;
         _document = null;
         _request = 0;
@@ -259,7 +301,10 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
                 try
                 {
                     _selector.ItemsSource = null;
-                    if (generation == _bindingGeneration) _loop.IsChecked = false;
+                    if (generation == _bindingGeneration)
+                    {
+                        _loop.IsChecked = false;
+                    }
                 }
                 finally
                 {
@@ -282,10 +327,22 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     public void SetLocalization(LocalizationController? localization)
     {
         VerifyAlive();
-        if (ReferenceEquals(_localization, localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (ReferenceEquals(_localization, localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = localization;
-        if (_localization is not null) _localization.Language.Changed += OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed += OnLanguageChanged;
+        }
+
         _transport.SetLocalization(localization);
         OnLanguageChanged(this, EventArgs.Empty);
     }
@@ -294,7 +351,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <returns>Whether the adopted source and its lifetime still match this binding.</returns>
     private bool IsCurrent()
     {
-        if (_disposed || _view is null || _sourceCancellation.IsCancellationRequested) return false;
+        if (_disposed || _view is null || _sourceCancellation.IsCancellationRequested)
+        {
+            return false;
+        }
+
         var snapshot = _view.Snapshot;
         return snapshot.IsSourceCurrent && snapshot.RequestIdentity == _request &&
                ReferenceEquals(snapshot.Document, _document) &&
@@ -335,7 +396,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         }
 
         if (!IsCurrent() || SelectedClip is not { IntervalEndSeconds: > 0 } clip ||
-            _view!.Snapshot.ClipIndex != clip.ClipIndex) return;
+            _view!.Snapshot.ClipIndex != clip.ClipIndex)
+        {
+            return;
+        }
+
         _session = new NativeScenePlaybackSession(_view, _request, _document!, _scene, clip,
             _loop.IsChecked == true, _sourceCancellation);
         _transport.Session = _session;
@@ -354,18 +419,32 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <param name="args">The native selection change.</param>
     private void OnClipChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_updating || _disposed) return;
+        if (_updating || _disposed)
+        {
+            return;
+        }
+
         RunSceneCommand((view, generation) =>
         {
-            if (SelectedClip is not { } clip) return;
+            if (SelectedClip is not { } clip)
+            {
+                return;
+            }
+
             var loop = _loop.IsChecked == true;
             DetachSession();
             RequireBinding(generation, view);
             view.Pause();
             if (clip.IntervalEndSeconds is > 0)
+            {
                 RequireSample(view, view.SeekPlayback(clip.ClipIndex, 0, clip.IntervalEndSeconds.Value,
                     loop, _sourceCancellation));
-            else RequireSample(view, view.Seek(clip.ClipIndex, 0, _sourceCancellation));
+            }
+            else
+            {
+                RequireSample(view, view.Seek(clip.ClipIndex, 0, _sourceCancellation));
+            }
+
             RequireBinding(generation, view);
             AttachSession(generation, view);
         });
@@ -401,7 +480,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     {
         RunSceneCommand((view, generation) =>
         {
-            if (SelectedClip is not { IntervalEndSeconds: > 0 } clip) return;
+            if (SelectedClip is not { IntervalEndSeconds: > 0 } clip)
+            {
+                return;
+            }
+
             var loop = _loop.IsChecked == true;
             DetachSession();
             RequireBinding(generation, view);
@@ -418,14 +501,21 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <param name="success">The actual view command result.</param>
     private static void RequireSample(NativeSceneView view, bool success)
     {
-        if (!success) throw view.Snapshot.Failure ?? new InvalidOperationException("The scene sample is unavailable.");
+        if (!success)
+        {
+            throw view.Snapshot.Failure ?? new InvalidOperationException("The scene sample is unavailable.");
+        }
     }
 
     /// <summary>Contains native event failures while keeping the controls aligned with the last actual scene sample.</summary>
     /// <param name="command">A synchronous command using only the current borrowed view.</param>
     private void RunSceneCommand(Action<NativeSceneView, long> command)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (!IsCurrent())
         {
             ClearBinding();
@@ -442,7 +532,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         }
         catch (Exception failure)
         {
-            if (_disposed || generation != _bindingGeneration || !ReferenceEquals(view, _view)) return;
+            if (_disposed || generation != _bindingGeneration || !ReferenceEquals(view, _view))
+            {
+                return;
+            }
+
             _error = failure.Message;
             _errorSampleRevision = view.Snapshot.SampleRevision;
             if (!IsCurrent())
@@ -471,11 +565,18 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
             }
             catch (Exception recoveryFailure)
             {
-                if (!_disposed && generation == _bindingGeneration) _error = recoveryFailure.Message;
+                if (!_disposed && generation == _bindingGeneration)
+                {
+                    _error = recoveryFailure.Message;
+                }
             }
         }
 
-        if (_disposed || generation != _bindingGeneration) return;
+        if (_disposed || generation != _bindingGeneration)
+        {
+            return;
+        }
+
         RefreshAvailability();
     }
 
@@ -484,7 +585,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <param name="args">The queued state notification.</param>
     private void OnViewChanged(object? sender, EventArgs args)
     {
-        if (!ReferenceEquals(sender, _view)) return;
+        if (!ReferenceEquals(sender, _view))
+        {
+            return;
+        }
+
         if (!IsCurrent())
         {
             ClearBinding();
@@ -493,7 +598,10 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
 
         var snapshot = _view!.Snapshot;
         if (_error is not null && snapshot.Failure is null && snapshot.SampleRevision > _errorSampleRevision)
+        {
             _error = null;
+        }
+
         if (_timeline is null && (snapshot.ClipIndex != SelectedClip?.ClipIndex ||
                                   (snapshot.PlaybackIntervalEndSeconds is { } interval &&
                                    (SelectedClip?.IntervalEndSeconds != interval ||
@@ -518,10 +626,8 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         _transport.Visibility = _session is null ? Visibility.Collapsed : Visibility.Visible;
         _status.Text = _error is not null
             ? _strings.Format("Playback.Error", _error)
-            :
-            current && SelectedClip is { IntervalEndSeconds: null or 0 }
-                ?
-                _strings.GetString("SceneAnimation.NoInterval")
+            : current && SelectedClip is { IntervalEndSeconds: null or 0 }
+                ? _strings.GetString("SceneAnimation.NoInterval")
                 : "";
         _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -544,7 +650,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <param name="args">The display-only change.</param>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _strings = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
         RefreshCaptions();
@@ -571,7 +681,9 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     {
         VerifyAlive();
         if (generation != _bindingGeneration)
+        {
             throw new OperationCanceledException("A newer animation binding superseded this operation.");
+        }
     }
 
     /// <summary>Rechecks source and binding identity before resuming a command after observer callbacks.</summary>
@@ -581,13 +693,17 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     {
         RequireGeneration(generation);
         if (!ReferenceEquals(view, _view) || !IsCurrent())
+        {
             throw new OperationCanceledException("The animation source changed during this operation.");
+        }
     }
 
     /// <summary>Rejects commands from a non-owning thread before accessing native controls.</summary>
     private void VerifyAccess()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Scene animation controls require their owning UI thread.");
+        }
     }
 }

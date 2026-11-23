@@ -15,7 +15,10 @@ public sealed class NativeSceneAnimationClip
     {
         ArgumentOutOfRangeException.ThrowIfNegative(clipIndex);
         if (intervalEndSeconds is { } seconds && (!float.IsFinite(seconds) || seconds < 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(intervalEndSeconds));
+        }
+
         ClipIndex = clipIndex;
         IntervalEndSeconds = intervalEndSeconds;
     }
@@ -32,11 +35,17 @@ public sealed class NativeSceneAnimationClip
     internal TimeSpan GetDuration()
     {
         if (IntervalEndSeconds is not { } seconds || seconds <= 0)
+        {
             throw new ArgumentException("A playback session requires an explicit positive interval.");
+        }
+
         // Compare before conversion: the double representation of long.MaxValue rounds upward to 2^63.
         var ticks = Math.Round((double)seconds * TimeSpan.TicksPerSecond, MidpointRounding.ToEven);
         if (!double.IsFinite(ticks) || ticks < 1 || ticks >= 9223372036854775808d)
+        {
             throw new ArgumentException("The playback interval must fit at least one TimeSpan tick without overflow.");
+        }
+
         return TimeSpan.FromTicks((long)ticks);
     }
 

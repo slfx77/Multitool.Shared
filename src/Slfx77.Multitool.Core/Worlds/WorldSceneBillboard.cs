@@ -32,10 +32,21 @@ public readonly record struct WorldSceneBillboard
         MapValidation.Identifier(spriteKey, nameof(spriteKey));
         CameraMath.RequireFinite(position, nameof(position));
         if (!float.IsFinite(size.X) || !float.IsFinite(size.Y) || size.X <= 0 || size.Y <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(size));
-        if (!Enum.IsDefined(facing)) throw new ArgumentOutOfRangeException(nameof(facing));
+        }
+
+        if (!Enum.IsDefined(facing))
+        {
+            throw new ArgumentOutOfRangeException(nameof(facing));
+        }
+
         var point = anchor ?? new Vector2(.5f, 1);
-        if (!float.IsFinite(point.X) || !float.IsFinite(point.Y)) throw new ArgumentOutOfRangeException(nameof(anchor));
+        if (!float.IsFinite(point.X) || !float.IsFinite(point.Y))
+        {
+            throw new ArgumentOutOfRangeException(nameof(anchor));
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThan(categoryIndex, -1);
         WorldValidation.Flags(flags, nameof(flags));
         Id = id;

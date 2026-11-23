@@ -22,9 +22,13 @@ public sealed class SceneHierarchyComponentErrorTests
         Assert.Equal(.125, node.MaximumLocalComponentError);
         Assert.Equal(.125, node.MaximumLocalComponentErrors[12]);
         Assert.Throws<NotSupportedException>(() => ((IList<double>)node.MaximumLocalComponentErrors)[12] = 4);
-        var proof = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
+        var proof = Assert.Single(
+            SceneHierarchyArithmeticCertificate.Enclose([node], TestContext.Current.CancellationToken));
         for (var lane = 0; lane < 16; lane++)
+        {
             Assert.Equal(lane == 12 ? .125 : 0d, proof.DestinationErrors[lane]);
+        }
+
         Assert.All(proof.SourceArithmeticErrors, static error => Assert.Equal(0d, error));
     }
 
@@ -57,8 +61,11 @@ public sealed class SceneHierarchyComponentErrorTests
         var errors = new double[16];
         errors[12] = .125;
         SceneHierarchyConversionNode[] nodes =
-        [new(1, SceneAffineMatrixEnvelope.FromMatrix(source), errors, [SceneAffineMatrixEnvelope.FromMatrix(destination)]),
-         new(null, envelope, 0, [envelope])];
+        [
+            new(1, SceneAffineMatrixEnvelope.FromMatrix(source), errors,
+                [SceneAffineMatrixEnvelope.FromMatrix(destination)]),
+            new(null, envelope, 0, [envelope])
+        ];
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, token);
         var sourceWorld = source * parent;
         var targetWorld = destination * parent;
@@ -67,12 +74,16 @@ public sealed class SceneHierarchyComponentErrorTests
         Assert.InRange(proof[0].DestinationErrors[13], 0, .001);
         Assert.InRange(proof[0].DestinationErrors[14], 0, .001);
         for (var lane = 0; lane < 16; lane++)
+        {
             Assert.InRange(Math.Abs((double)sourceWorld[lane / 4, lane % 4] - targetWorld[lane / 4, lane % 4]),
                 0, proof[0].SourceArithmeticErrors[lane] + proof[0].DestinationErrors[lane]);
+        }
+
         var position = new Vector3(1, -2, 3);
         var points = SceneHierarchyPositionCertificate.Enclose(proof[0], position, cancellationToken: token);
-        var actual = Vector3.Distance(Vector3.Transform(position, sourceWorld), Vector3.Transform(position, targetWorld));
-        Assert.InRange((double)actual, 0, points.MaximumEuclideanDisplacement);
+        var actual = Vector3.Distance(Vector3.Transform(position, sourceWorld),
+            Vector3.Transform(position, targetWorld));
+        Assert.InRange(actual, 0, points.MaximumEuclideanDisplacement);
     }
 
     /// <summary>Finite copied evidence requires all sixteen lanes and exactly zero structural affine-border errors.</summary>
@@ -81,15 +92,21 @@ public sealed class SceneHierarchyComponentErrorTests
     {
         var source = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         Assert.Throws<ArgumentNullException>(() => new SceneHierarchyConversionNode(null, source,
-            (IReadOnlyList<double>)null!, [source]));
+            null!, [source]));
         foreach (var count in new[] { 15, 17 })
-            Assert.Throws<ArgumentException>(() => new SceneHierarchyConversionNode(null, source, new double[count], [source]));
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new SceneHierarchyConversionNode(null, source, new double[count], [source]));
+        }
+
         foreach (var value in new[] { -1d, double.NaN, double.PositiveInfinity })
         {
             var errors = new double[16];
             errors[0] = value;
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneHierarchyConversionNode(null, source, errors, [source]));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneHierarchyConversionNode(null, source, errors, [source]));
         }
+
         foreach (var border in new[] { 3, 7, 11, 15 })
         {
             var errors = new double[16];

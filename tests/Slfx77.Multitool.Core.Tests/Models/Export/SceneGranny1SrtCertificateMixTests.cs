@@ -77,6 +77,7 @@ public sealed class SceneGranny1SrtCertificateMixTests
                 Assert.InRange(Math.Abs(actual[lane] - ideal), 0, proof[lane].Error);
             }
         }
+
         Assert.Equal(controls, curve.ControlPoints);
     }
 
@@ -85,8 +86,11 @@ public sealed class SceneGranny1SrtCertificateMixTests
     public void OptionalOverflowNeverReplacesTheOriginalScalarCertificate()
     {
         var original = new Node(Bound.Exact(.5), Bound.Exact(2), Bound.Exact(-3), .001);
-        Node[] invalid = [new(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), double.PositiveInfinity),
-            Node.Constant(1e200)];
+        Node[] invalid =
+        [
+            new(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), double.PositiveInfinity),
+            Node.Constant(1e200)
+        ];
         foreach (var first in invalid)
         {
             var refined = SceneGranny1SrtCertificateMix.Refine(first, Node.Constant(2), original);
@@ -101,9 +105,15 @@ public sealed class SceneGranny1SrtCertificateMixTests
     /// <param name="u">First ideal input with complete runtime error.</param>
     /// <param name="v">Second ideal input with complete runtime error.</param>
     /// <returns>The existing independently propagated coefficient certificate.</returns>
-    private static Node Original(Node u, Node v) => Store(Subtract(Add(u, v), Multiply(v, u)));
+    private static Node Original(Node u, Node v)
+    {
+        return Store(Subtract(Add(u, v), Multiply(v, u)));
+    }
 
-    /// <summary>Exercises both error signs and interior reference points against an independently evaluated actual weighted coefficient.</summary>
+    /// <summary>
+    ///     Exercises both error signs and interior reference points against an independently evaluated actual weighted
+    ///     coefficient.
+    /// </summary>
     /// <param name="first">The bounded ideal first input and its perturbation radius.</param>
     /// <param name="second">The bounded ideal second input and its perturbation radius.</param>
     /// <param name="proof">The analytic refined coefficient bound, without sampled fitting.</param>
@@ -114,13 +124,13 @@ public sealed class SceneGranny1SrtCertificateMixTests
             // All fixture values and fractions are small dyadics. These reference operations are exact binary64.
             var u = first.Value.Low + (first.Value.High - first.Value.Low) * sample / 16;
             var v = second.Value.Low + (second.Value.High - second.Value.Low) * (16 - sample) / 16;
-            var ideal = (u + v) - v * u;
+            var ideal = u + v - v * u;
             for (var signs = 0; signs < 4; signs++)
             {
                 var actualU = u + ((signs & 1) == 0 ? -first.Error : first.Error);
                 var actualV = v + ((signs & 2) == 0 ? -second.Error : second.Error);
-                var actual = (float)((actualU + actualV) - actualV * actualU);
-                Assert.InRange(Math.Abs((double)actual - ideal), 0, proof.Error);
+                var actual = (float)(actualU + actualV - actualV * actualU);
+                Assert.InRange(Math.Abs(actual - ideal), 0, proof.Error);
                 Assert.InRange(actual, proof.LowInclusive, proof.HighInclusive);
             }
         }
@@ -133,18 +143,24 @@ public sealed class SceneGranny1SrtCertificateMixTests
     /// <returns>The reference quadratic value, without native Float32 coefficient or output stores.</returns>
     private static double Ideal(SceneGrannyCurve curve, double seconds, int lane)
     {
-        if (seconds < -2) return curve.ControlPoints[lane];
+        if (seconds < -2)
+        {
+            return curve.ControlPoints[lane];
+        }
+
         var selected = seconds <= 1 ? 2 : 3;
-        decimal t0 = (decimal)curve.Times[selected], t1 = (decimal)curve.Times[selected - 1], t2 = (decimal)curve.Times[selected - 2];
-        decimal next = (decimal)curve.Times[Math.Min(selected + 1, curve.Times.Count - 1)];
+        decimal t0 = (decimal)curve.Times[selected],
+            t1 = (decimal)curve.Times[selected - 1],
+            t2 = (decimal)curve.Times[selected - 2];
+        var next = (decimal)curve.Times[Math.Min(selected + 1, curve.Times.Count - 1)];
         var time = (decimal)seconds;
         var u = (time - t1) / (t0 - t1);
         var v = (time - t2) / (t0 - t2);
-        var mix = (u + v) - v * u;
-        var current = ((time - t1) / (next - t1)) * u;
-        decimal a = (decimal)curve.ControlPoints[(selected - 2) * 3 + lane];
-        decimal b = (decimal)curve.ControlPoints[(selected - 1) * 3 + lane];
-        decimal c = (decimal)curve.ControlPoints[selected * 3 + lane];
+        var mix = u + v - v * u;
+        var current = (time - t1) / (next - t1) * u;
+        var a = (decimal)curve.ControlPoints[(selected - 2) * 3 + lane];
+        var b = (decimal)curve.ControlPoints[(selected - 1) * 3 + lane];
+        var c = (decimal)curve.ControlPoints[selected * 3 + lane];
         return (double)((1 - mix) * a + (mix - current) * b + current * c);
     }
 }

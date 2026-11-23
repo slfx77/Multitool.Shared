@@ -21,7 +21,10 @@ internal static class ThumbnailCacheLimitFixtures
         for (var index = 0; keys.Count < count; index++)
         {
             var key = ThumbnailCacheTestDirectory.Key(prefix + "-" + index.ToString(CultureInfo.InvariantCulture));
-            if ((Convert.ToByte(key.Digest[..2], 16) & 15) == shard) keys.Add(key);
+            if ((Convert.ToByte(key.Digest[..2], 16) & 15) == shard)
+            {
+                keys.Add(key);
+            }
         }
 
         return keys.ToArray();

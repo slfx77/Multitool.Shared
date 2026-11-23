@@ -15,10 +15,14 @@ internal static class ModelGltfWeightedInterpolationImages
     /// <param name="last">Exact retained last Float32 lane, including its sign.</param>
     /// <param name="binary64">Whether complement, products and addition use binary64 before the final Float32 store.</param>
     /// <returns>A no-wider output image retaining independent stores and fused alternatives.</returns>
-    /// <remarks>The identity c*A+r*B = A+r*(B-A)+(c-(1-r))*A preserves the shared fraction.
-    /// Complement and both product losses remain separate. Binary32 addition is covered by the final monotone
-    /// store; binary64 addition retains its own allowance before that store. A removed fused-operation store
-    /// contributes zero and is therefore inside the same symmetric allowances.</remarks>
+    /// <remarks>
+    ///     The identity c*A+r*B = A+r*(B-A)+(c-(1-r))*A preserves the shared fraction.
+    ///     Complement and both product losses remain separate. Binary32 addition is covered by the final monotone
+    ///     store; binary64 addition retains its own allowance before that store. A removed fused-operation store
+    ///     contributes zero and is therefore inside the same symmetric allowances.
+    /// </remarks>
     internal static B Refine(B original, B amount, float first, float last, bool binary64)
-        => SceneTrsWeightedInterpolationImages.Refine(original, amount, first, last, binary64);
+    {
+        return SceneTrsWeightedInterpolationImages.Refine(original, amount, first, last, binary64);
+    }
 }

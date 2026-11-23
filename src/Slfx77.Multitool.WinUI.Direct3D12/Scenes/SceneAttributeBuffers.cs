@@ -7,22 +7,24 @@ using Vortice.Direct3D12;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owns immutable, source-exact auxiliary vertex streams shared by placements of each source primitive.</summary>
-/// <remarks>Construction preflights packed pages and their actual adapter allocation without creating a GPU resource.
-/// The containing renderer registers this owner before Initialize, charges AllocationBytes against its geometry
-/// budget, and proves retirement of every GPU reader before Dispose. Failed allocation or release remains owned.</remarks>
+/// <remarks>
+///     Construction preflights packed pages and their actual adapter allocation without creating a GPU resource.
+///     The containing renderer registers this owner before Initialize, charges AllocationBytes against its geometry
+///     budget, and proves retirement of every GPU reader before Dispose. Failed allocation or release remains owned.
+/// </remarks>
 internal sealed class SceneAttributeBuffers : IDisposable
 {
     private const int ChunkBytes = 64 * 1024;
+    private readonly List<(int Mesh, int Primitive, int Attribute)> _attributeKeys = [];
     private readonly Direct3D12Device _device;
+    private readonly IReadOnlyList<int> _pageLengths;
     private readonly ScenePoseWorkspace _pose;
+    private readonly Dictionary<(int Mesh, int Primitive, int Attribute), SceneUploadPacking.PackedRange> _ranges = [];
     private readonly RetiredResourceDisposal _resources = new();
     private readonly Dictionary<(int Mesh, int Primitive), NativeScenePrimitiveDrawRoute> _routes = [];
-    private readonly Dictionary<(int Mesh, int Primitive, int Attribute), SceneUploadPacking.PackedRange> _ranges = [];
-    private readonly List<(int Mesh, int Primitive, int Attribute)> _attributeKeys = [];
-    private readonly IReadOnlyList<int> _pageLengths;
-    private SceneUploadBuffer[] _pages = [];
     private bool _initializationAttempted;
     private bool _initialized;
+    private SceneUploadBuffer[] _pages = [];
     private bool _stopping;
 
     /// <summary>Checks explicit source coverage and plans one immutable range per selected source attribute identity.</summary>
@@ -42,7 +44,11 @@ internal sealed class SceneAttributeBuffers : IDisposable
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(routePrimitives);
         device.VerifyAccess();
-        if (!device.IsInitialized) throw new InvalidOperationException("Attribute staging requires an initialized device.");
+        if (!device.IsInitialized)
+        {
+            throw new InvalidOperationException("Attribute staging requires an initialized device.");
+        }
+
         _device = device;
         _pose = pose;
         foreach (var route in routePrimitives)
@@ -50,9 +56,16 @@ internal sealed class SceneAttributeBuffers : IDisposable
             ArgumentNullException.ThrowIfNull(route);
             if ((uint)route.MeshIndex >= (uint)pose.Document.Meshes.Count ||
                 (uint)route.PrimitiveIndex >= (uint)pose.Document.Meshes[route.MeshIndex].Primitives.Count)
-                throw new ArgumentOutOfRangeException(nameof(routePrimitives), "A route names an absent source primitive.");
+            {
+                throw new ArgumentOutOfRangeException(nameof(routePrimitives),
+                    "A route names an absent source primitive.");
+            }
+
             if (!_routes.TryAdd((route.MeshIndex, route.PrimitiveIndex), route))
-                throw new ArgumentException("Each source primitive can have only one draw route.", nameof(routePrimitives));
+            {
+                throw new ArgumentException("Each source primitive can have only one draw route.",
+                    nameof(routePrimitives));
+            }
         }
 
         var lengths = new List<int>();
@@ -61,22 +74,37 @@ internal sealed class SceneAttributeBuffers : IDisposable
         foreach (var instance in pose.Instances)
         {
             var key = (instance.MeshIndex, instance.PrimitiveIndex);
-            if (!primitives.Add(key)) continue;
+            if (!primitives.Add(key))
+            {
+                continue;
+            }
+
             var primitive = pose.Document.Meshes[key.MeshIndex].Primitives[key.PrimitiveIndex];
             if (!_routes.TryGetValue(key, out var route))
             {
                 if (HasAuxiliaryGeometry(primitive))
-                    throw new NotSupportedException("Selected auxiliary source geometry requires an explicit draw route.");
+                {
+                    throw new NotSupportedException(
+                        "Selected auxiliary source geometry requires an explicit draw route.");
+                }
+
                 continue;
             }
 
             foreach (var attributeIndex in route.Attributes.Select(static binding => binding.AttributeIndex))
             {
                 var attributeKey = (key.MeshIndex, key.PrimitiveIndex, attributeIndex);
-                if (!attributes.Add(attributeKey)) continue;
+                if (!attributes.Add(attributeKey))
+                {
+                    continue;
+                }
+
                 var length = SceneAttributeVertexPacking.GetByteLength(primitive, attributeIndex);
                 if (length <= 0)
+                {
                     throw new InvalidDataException("An attribute draw requires a nonempty primitive vertex domain.");
+                }
+
                 _attributeKeys.Add(attributeKey);
                 lengths.Add(length);
             }
@@ -85,15 +113,33 @@ internal sealed class SceneAttributeBuffers : IDisposable
         var layout = SceneUploadPacking.Pack(lengths, SceneUploadPacking.PageBytes,
             SceneUploadPacking.RangeAlignment, CancellationToken.None);
         _pageLengths = layout.PageLengths;
-        for (var index = 0; index < _attributeKeys.Count; index++) _ranges.Add(_attributeKeys[index], layout.Ranges[index]);
+        for (var index = 0; index < _attributeKeys.Count; index++)
+        {
+            _ranges.Add(_attributeKeys[index], layout.Ranges[index]);
+        }
+
         ulong allocation = 0;
         foreach (var length in _pageLengths)
+        {
             allocation = checked(allocation + SceneUploadBuffer.GetAllocationSize(device, length));
+        }
+
         AllocationBytes = allocation;
     }
 
     /// <summary>Gets the complete adapter-reported immutable page allocation, available before any native allocation.</summary>
     internal ulong AllocationBytes { get; }
+
+    /// <summary>Releases only caller-retired pages; failed releases remain reachable for explicit retry.</summary>
+    /// <exception cref="AggregateException">A native page release failed and retains its original owner.</exception>
+    public void Dispose()
+    {
+        _device.VerifyAccess();
+        _stopping = true;
+        _resources.Dispose();
+        _pages = [];
+        _initialized = false;
+    }
 
     /// <summary>Creates owned packed pages and fills each range in bounded vertex-major chunks before publication.</summary>
     /// <param name="cancellationToken">Checked before allocation and before every unpublished chunk copy.</param>
@@ -103,7 +149,11 @@ internal sealed class SceneAttributeBuffers : IDisposable
     internal void Initialize(CancellationToken cancellationToken)
     {
         VerifyAlive();
-        if (_initializationAttempted) throw new InvalidOperationException("Attribute buffer initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Attribute buffer initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         cancellationToken.ThrowIfCancellationRequested();
         _pages = new SceneUploadBuffer[_pageLengths.Count];
@@ -133,7 +183,7 @@ internal sealed class SceneAttributeBuffers : IDisposable
                     var length = count * stride;
                     SceneAttributeVertexPacking.CopyVertices(primitive, key.Attribute, firstVertex,
                         chunk.AsSpan(0, length), cancellationToken);
-                    _pages[range.Page].Write<byte>(chunk.AsSpan(0, length),
+                    _pages[range.Page].Write(chunk.AsSpan(0, length),
                         checked(range.Offset + firstVertex * stride));
                     firstVertex += count;
                 }
@@ -166,35 +216,36 @@ internal sealed class SceneAttributeBuffers : IDisposable
     internal VertexBufferView GetVertexView(int instanceIndex, int attributeIndex)
     {
         VerifyAlive();
-        if (!_initialized) throw new InvalidOperationException("Attribute staging is not initialized.");
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("Attribute staging is not initialized.");
+        }
+
         var instance = GetInstance(instanceIndex);
         var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
         if ((uint)attributeIndex >= (uint)primitive.Attributes.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(attributeIndex));
+        }
+
         if (!_ranges.TryGetValue((instance.MeshIndex, instance.PrimitiveIndex, attributeIndex), out var range))
+        {
             throw new InvalidOperationException("The source attribute was not requested by this draw route.");
+        }
+
         return new VertexBufferView(checked(_pages[range.Page].GpuAddress + (ulong)range.Offset),
             checked((uint)range.Length), checked((uint)primitive.Attributes[attributeIndex].ByteStride));
-    }
-
-    /// <summary>Releases only caller-retired pages; failed releases remain reachable for explicit retry.</summary>
-    /// <exception cref="AggregateException">A native page release failed and retains its original owner.</exception>
-    public void Dispose()
-    {
-        _device.VerifyAccess();
-        _stopping = true;
-        _resources.Dispose();
-        _pages = [];
-        _initialized = false;
     }
 
     /// <summary>Identifies retained source declarations which ordinary stock drawing may not silently discard.</summary>
     /// <param name="primitive">The exact immutable source primitive.</param>
     /// <returns>True when an explicit route must accept this source's auxiliary interpretation.</returns>
     private static bool HasAuxiliaryGeometry(ScenePrimitive primitive)
-        => primitive.Attributes.Count != 0 || primitive.PointIndices is not null || primitive.Faces is not null ||
-           primitive.PrimaryColorAttributeIndex is not null || primitive.Purpose != ScenePrimitivePurpose.Render ||
-           primitive.NormalProvenance is not null;
+    {
+        return primitive.Attributes.Count != 0 || primitive.PointIndices is not null || primitive.Faces is not null ||
+               primitive.PrimaryColorAttributeIndex is not null || primitive.Purpose != ScenePrimitivePurpose.Render ||
+               primitive.NormalProvenance is not null;
+    }
 
     /// <summary>Returns only the original instance ordinal, never a name-based or placement-equivalent match.</summary>
     /// <param name="instanceIndex">Caller-selected exact pose instance.</param>
@@ -203,7 +254,10 @@ internal sealed class SceneAttributeBuffers : IDisposable
     private ScenePoseInstance GetInstance(int instanceIndex)
     {
         if ((uint)instanceIndex >= (uint)_pose.Instances.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
+
         return _pose.Instances[instanceIndex];
     }
 

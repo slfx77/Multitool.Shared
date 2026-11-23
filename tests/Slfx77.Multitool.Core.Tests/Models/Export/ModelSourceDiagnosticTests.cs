@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks bounded source warnings survive terminal accounting and resolve only at presentation time.</summary>
 public sealed class ModelSourceDiagnosticTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "model-source-warning-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory =
+        Path.Combine(Path.GetTempPath(), "model-source-warning-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>Removes only the unique temporary tree owned by this fixture.</summary>
     public void Dispose()
@@ -22,10 +23,16 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
         Assert.StartsWith("model-source-warning-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, true);
+        }
     }
 
-    /// <summary>Every post-read terminal path preserves source warnings after stream/cache retirement and result reconstruction.</summary>
+    /// <summary>
+    ///     Every post-read terminal path preserves source warnings after stream/cache retirement and result
+    ///     reconstruction.
+    /// </summary>
     /// <param name="mode">The independent write, admission, cancellation or retirement path.</param>
     /// <param name="outcome">The established item outcome, independent of its warning.</param>
     [Theory]
@@ -39,7 +46,8 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
     {
         await using var source = new ModelOutputTestSource();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var warning = new SceneDiagnostic("source.embedded-clips", DocumentText.Raw("3 embedded clips were not selected."));
+        var warning = new SceneDiagnostic("source.embedded-clips",
+            DocumentText.Raw("3 embedded clips were not selected."));
         IReadOnlyList<SceneDiagnostic>? originalRows = null;
         var reader = new ModelConversionTestReader
         {
@@ -63,12 +71,17 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
                 : new ModelWriterContractTestPlan(document, environment, options, cancellationToken: token),
             OnWrite = async (request, token) =>
             {
-                if (mode == "failed") throw new IOException("write failed");
+                if (mode == "failed")
+                {
+                    throw new IOException("write failed");
+                }
+
                 if (mode == "canceled")
                 {
                     await cancellation.CancelAsync();
                     token.ThrowIfCancellationRequested();
                 }
+
                 Directory.CreateDirectory(Path.GetDirectoryName(request.OutputPath)!);
                 await File.WriteAllTextAsync(request.OutputPath, "published", token);
                 if (mode == "late-callback")
@@ -83,13 +96,15 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
                     await cancellation.CancelAsync();
                     await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
                 }
+
                 return new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath, 9, request.Plan.Fidelity);
             }
         };
         var writers = new ModelWriterRegistry([writer]);
         var operation = new ModelConvertOperation(new ModelOutputPlanner(new ModelSourceRegistry([reader]), writers),
             writers, new ModelMemoryGate(static () => new ModelMemorySample(128L * 1024 * 1024 * 1024)));
-        var input = ModelInputItem.File(source.Add("source.nif", occurrence: "entry:17"), Path.Combine(_directory, "source.nif"));
+        var input = ModelInputItem.File(source.Add("source.nif", occurrence: "entry:17"),
+            Path.Combine(_directory, "source.nif"));
         var request = new ModelConvertRequest(new ModelOutputRequest([input], Path.Combine(_directory, "output")),
             _ => cache, static item => new ModelMemoryEstimate(item.Source.Length!.Value, 0, "known fixture"));
 
@@ -103,14 +118,30 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
         Assert.Equal(1, cache.DisposeCalls);
         Assert.Equal(2, source.StreamDisposals);
         Assert.NotNull(item.Memory);
-        if (mode is "cleanup" or "late-callback") Assert.NotNull(item.CleanupFailure);
-        if (mode == "cleanup") Assert.Same(cache, item.UnretiredCache);
-        else Assert.Null(item.UnretiredCache);
-        if (mode == "converted") Assert.Equal(0, result.ExitCode);
+        if (mode is "cleanup" or "late-callback")
+        {
+            Assert.NotNull(item.CleanupFailure);
+        }
+
+        if (mode == "cleanup")
+        {
+            Assert.Same(cache, item.UnretiredCache);
+        }
+        else
+        {
+            Assert.Null(item.UnretiredCache);
+        }
+
+        if (mode == "converted")
+        {
+            Assert.Equal(0, result.ExitCode);
+        }
+
         await source.DisposeAsync();
         Assert.Equal(1, source.SourceDisposals);
         var text = Render(result);
-        Assert.Contains("source warning [source.embedded-clips]: source.nif [occurrence: entry:17] | 3 embedded clips were not selected.",
+        Assert.Contains(
+            "source warning [source.embedded-clips]: source.nif [occurrence: entry:17] | 3 embedded clips were not selected.",
             text, StringComparison.Ordinal);
     }
 
@@ -128,7 +159,8 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
             new(new string('c', 257), DocumentText.Raw("oversized code")),
             new("long-message", DocumentText.Raw(new string('m', 2049))),
             new("large-tree", oversizedTree), new("bounded-tree", allowedTree),
-            .. Enumerable.Range(5, 15).Select(static index => new SceneDiagnostic("row-" + index, DocumentText.Raw("retained")))
+            .. Enumerable.Range(5, 15)
+                .Select(static index => new SceneDiagnostic("row-" + index, DocumentText.Raw("retained")))
         ];
         var first = rows[0];
         var snapshot = ModelSourceDiagnosticSnapshot.Capture(rows, token);
@@ -147,7 +179,10 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
         });
     }
 
-    /// <summary>Retained resource expressions localize after retirement while codes, raw braces and control characters stay explicit.</summary>
+    /// <summary>
+    ///     Retained resource expressions localize after retirement while codes, raw braces and control characters stay
+    ///     explicit.
+    /// </summary>
     [Fact]
     public async Task FormatterLocalizesEscapesAndDisclosesOmittedRows()
     {
@@ -221,13 +256,14 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
     /// <summary>Builds one converted item without parsing a model or creating an output directory.</summary>
     private ModelConvertResult Final(ModelOutputTestSource source, ModelSourceDiagnosticSnapshot diagnostics)
     {
-        var input = ModelInputItem.ContainerEntry(source.Add("source.nif", occurrence: "entry:17"), Path.Combine(_directory, "source.bsa"));
+        var input = ModelInputItem.ContainerEntry(source.Add("source.nif", occurrence: "entry:17"),
+            Path.Combine(_directory, "source.bsa"));
         var item = new ModelOutputItem(input, Path.Combine(_directory, "model.glb"), null, null, null);
         var plan = new ModelOutputPlan(new ModelOutputRequest([input], _directory), [item], null,
-            new ModelWriterContractTestEnvironment("glb"), [], []);
+            new ModelWriterContractTestEnvironment(), [], []);
         return new ModelConvertResult(plan,
             [new ModelConversionItemResult(item, ModelItemOutcome.Converted, null, 9, sourceDiagnostics: diagnostics)],
-            false, false, TimeSpan.Zero, null, null, null);
+            false, false, TimeSpan.Zero, null, null);
     }
 
     /// <summary>Creates a real catalog with independently localized templates and one large catalog expansion.</summary>
@@ -235,7 +271,8 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
     {
         return new StringCatalog(new Dictionary<string, IReadOnlyDictionary<string, string>>
         {
-            ["en-US"] = new Dictionary<string, string> { ["selection"] = "{0} clips omitted", ["long"] = new string('x', 5000) },
+            ["en-US"] = new Dictionary<string, string>
+                { ["selection"] = "{0} clips omitted", ["long"] = new('x', 5000) },
             ["fr-FR"] = new Dictionary<string, string> { ["selection"] = "{0} clips omis" }
         }, CultureInfo.GetCultureInfo(culture));
     }
@@ -244,8 +281,15 @@ public sealed class ModelSourceDiagnosticTests : IDisposable
     private static string Render(ModelConvertResult result, IStringCatalog? catalog = null)
     {
         using var output = new StringWriter(CultureInfo.InvariantCulture);
-        if (catalog is null) ModelConvertTextFormatter.Write(output, result, TestContext.Current.CancellationToken);
-        else ModelConvertTextFormatter.Write(output, result, catalog, TestContext.Current.CancellationToken);
+        if (catalog is null)
+        {
+            ModelConvertTextFormatter.Write(output, result, TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            ModelConvertTextFormatter.Write(output, result, catalog, TestContext.Current.CancellationToken);
+        }
+
         return output.ToString();
     }
 }

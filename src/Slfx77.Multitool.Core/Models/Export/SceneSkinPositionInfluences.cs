@@ -1,21 +1,24 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Owns reusable position-independent skin evidence for one exact palette and ordered influence vector.</summary>
-/// <remarks>Input identities and weights are copied without normalization, pruning or reordering. The retained
-/// palette fixes the hierarchy phase and output context; this owner must be prepared again for a different palette.
-/// Preparation and owned storage are O(influences), capped at 65,536 slots. The immutable palette is borrowed,
-/// while weighted matrices and linear-map evidence use constant additional storage.</remarks>
+/// <remarks>
+///     Input identities and weights are copied without normalization, pruning or reordering. The retained
+///     palette fixes the hierarchy phase and output context; this owner must be prepared again for a different palette.
+///     Preparation and owned storage are O(influences), capped at 65,536 slots. The immutable palette is borrowed,
+///     while weighted matrices and linear-map evidence use constant additional storage.
+/// </remarks>
 public sealed class SceneSkinPositionInfluences
 {
-    private readonly int[] _jointIndices;
-    private readonly float[] _sourceWeights;
     private readonly float[] _destinationWeights;
+    private readonly int[] _jointIndices;
     private readonly Scalar[] _matrix;
     private readonly Scalar[]? _refinementMatrix;
+    private readonly float[] _sourceWeights;
 
     /// <summary>Takes ownership of copied influence arrays and completed matrix evidence after validation.</summary>
     /// <param name="palette">Immutable palette for this exact hierarchy phase and coordinate context.</param>
@@ -26,7 +29,7 @@ public sealed class SceneSkinPositionInfluences
     /// <param name="refinementMatrix">Optional arithmetic-only weighted-matrix evidence over actual palette domains.</param>
     /// <param name="linearMap">Completed original all-influence source/destination linear-map evidence.</param>
     /// <param name="destinationRuntimeLinearMap">Optional completed destination linear-map hull over actual stored inputs.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+    [SuppressMessage("Sonar", "S107", Justification =
         "One immutable owner retains copied inputs, original point evidence and separate completed destination inputs without replacing either proof.")]
     internal SceneSkinPositionInfluences(SceneSkinPositionPalette palette, int[] jointIndices,
         float[] sourceWeights, float[] destinationWeights, Scalar[] matrix, Scalar[]? refinementMatrix,
@@ -49,11 +52,13 @@ public sealed class SceneSkinPositionInfluences
     public SceneSkinLinearMapEvidence LinearMap { get; }
 
     /// <summary>Optional completed destination linear-map hull for this exact palette phase and written influence vector.</summary>
-    /// <remarks>The three-by-three hull contains actual destination hierarchy, output, inverse-bind and weighted-map
-    /// arithmetic, including existing fused-subset and denormal-flushing allowances. It is a completed stored-input
-    /// domain for subsequent normal transport, not the original ideal source reference. Translation is structurally
-    /// zero and the affine border is identity. Do not add source-relative matrix errors or reapply the output transform
-    /// to this hull. Null retains the original <see cref="LinearMap"/> path when optional preparation is unavailable.</remarks>
+    /// <remarks>
+    ///     The three-by-three hull contains actual destination hierarchy, output, inverse-bind and weighted-map
+    ///     arithmetic, including existing fused-subset and denormal-flushing allowances. It is a completed stored-input
+    ///     domain for subsequent normal transport, not the original ideal source reference. Translation is structurally
+    ///     zero and the affine border is identity. Do not add source-relative matrix errors or reapply the output transform
+    ///     to this hull. Null retains the original <see cref="LinearMap" /> path when optional preparation is unavailable.
+    /// </remarks>
     public SceneAffineMatrixEnvelope? DestinationRuntimeLinearMap { get; }
 
     /// <summary>The immutable palette whose exact phase and coordinate context qualify this prepared evidence.</summary>

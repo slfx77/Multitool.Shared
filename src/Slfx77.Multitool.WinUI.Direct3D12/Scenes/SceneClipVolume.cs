@@ -35,7 +35,11 @@ internal readonly struct SceneClipVolume
     internal bool MayIntersect(Vector3 minimum, Vector3 maximum)
     {
         if (!Finite(minimum) || !Finite(maximum) || minimum.X > maximum.X ||
-            minimum.Y > maximum.Y || minimum.Z > maximum.Z) return true;
+            minimum.Y > maximum.Y || minimum.Z > maximum.Z)
+        {
+            return true;
+        }
+
         return _left.MayIntersect(minimum, maximum) && _right.MayIntersect(minimum, maximum) &&
                _bottom.MayIntersect(minimum, maximum) && _top.MayIntersect(minimum, maximum) &&
                _near.MayIntersect(minimum, maximum) && _far.MayIntersect(minimum, maximum);

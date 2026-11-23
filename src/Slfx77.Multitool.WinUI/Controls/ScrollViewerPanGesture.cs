@@ -16,13 +16,21 @@ namespace Slfx77.Multitool.WinUI.Controls;
 public sealed class ScrollViewerPanGesture : IDisposable
 {
     private UIElement? _captureHost;
+    private bool _disposed;
+    private bool _dragging;
+    private bool _releasing;
     private ScrollViewer? _scroller;
     private Point _start;
     private double _startHorizontal;
     private double _startVertical;
-    private bool _dragging;
-    private bool _releasing;
-    private bool _disposed;
+
+    /// <summary>Fences new presses and releases borrowed native capture without disposing either control.</summary>
+    /// <remarks>Repeated disposal retries a failed native release; successful disposal retains no control references.</remarks>
+    public void Dispose()
+    {
+        _disposed = true;
+        End();
+    }
 
     /// <summary>Starts an already-admitted press without changing focus, zoom or pointer-button policy.</summary>
     /// <param name="captureHost">The borrowed native surface that captures the pointer.</param>
@@ -106,13 +114,5 @@ public sealed class ScrollViewerPanGesture : IDisposable
         {
             _releasing = false;
         }
-    }
-
-    /// <summary>Fences new presses and releases borrowed native capture without disposing either control.</summary>
-    /// <remarks>Repeated disposal retries a failed native release; successful disposal retains no control references.</remarks>
-    public void Dispose()
-    {
-        _disposed = true;
-        End();
     }
 }

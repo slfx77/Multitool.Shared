@@ -32,8 +32,27 @@ internal sealed class ThumbnailDecode : IDisposable
     {
         get
         {
-            lock (_gate) return _canceled;
+            lock (_gate)
+            {
+                return _canceled;
+            }
         }
+    }
+
+    /// <summary>Releases the token once the decoder has returned; later cancellation only marks the decode.</summary>
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            if (_finished)
+            {
+                return;
+            }
+
+            _finished = true;
+        }
+
+        _cancellation.Dispose();
     }
 
     /// <summary>Cancels this decode once; after the decoder has returned, only marks it canceled.</summary>
@@ -45,9 +64,17 @@ internal sealed class ThumbnailDecode : IDisposable
     {
         lock (_gate)
         {
-            if (_canceled) return;
+            if (_canceled)
+            {
+                return;
+            }
+
             _canceled = true;
-            if (_finished) return;
+            if (_finished)
+            {
+                return;
+            }
+
             try
             {
                 _cancellation.Cancel();
@@ -63,7 +90,10 @@ internal sealed class ThumbnailDecode : IDisposable
     /// <exception cref="OperationCanceledException">The tile canceled this decode.</exception>
     internal void ThrowIfCanceled()
     {
-        if (IsCanceled) throw new OperationCanceledException("The tile abandoned this thumbnail decode.", Token);
+        if (IsCanceled)
+        {
+            throw new OperationCanceledException("The tile abandoned this thumbnail decode.", Token);
+        }
     }
 
     /// <summary>Takes the failure raised by one of the decoder's cancellation callbacks, at most once.</summary>
@@ -76,17 +106,5 @@ internal sealed class ThumbnailDecode : IDisposable
             _callbackFailure = null;
             return failure;
         }
-    }
-
-    /// <summary>Releases the token once the decoder has returned; later cancellation only marks the decode.</summary>
-    public void Dispose()
-    {
-        lock (_gate)
-        {
-            if (_finished) return;
-            _finished = true;
-        }
-
-        _cancellation.Dispose();
     }
 }

@@ -108,8 +108,10 @@ public sealed class SceneLinearTrsAnalysisTests
         var keyed = new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 1], [stored, 2, 2, sampled, 2, 2]);
 
         foreach (var track in new[] { constant, keyed })
+        {
             Assert.Equal(expected, Assert.Single(Evaluate(Document([node],
                 [new SceneAnimation("scale", [], transformTracks: [track])]))));
+        }
     }
 
     /// <summary>

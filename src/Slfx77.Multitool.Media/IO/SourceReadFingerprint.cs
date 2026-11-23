@@ -48,7 +48,11 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <summary>Releases the incremental hash; repeated disposal is harmless.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _transcript?.Dispose();
         _transcript = null;
         _digest = null;
@@ -66,7 +70,10 @@ public sealed class SourceReadFingerprint : IDisposable
     public void Record(string identity, ReadOnlySpan<byte> bytes)
     {
         var encodedIdentity = EncodeRecordIdentity(identity);
-        if (encodedIdentity is null) return;
+        if (encodedIdentity is null)
+        {
+            return;
+        }
 
         using var payload = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (var offset = 0; offset < bytes.Length;)
@@ -88,14 +95,23 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <param name="payloadDigest">The SHA-256 of those raw bytes, including encoding markers and invalid sequences.</param>
     /// <exception cref="ArgumentOutOfRangeException">The length is negative.</exception>
     /// <exception cref="ArgumentException">The digest is not exactly 32 bytes.</exception>
-    /// <remarks>The caller publishes only after a successful complete read. This uses the ordinary record domain,
-    /// not the separate decoder-observation domain, and applies identical identity and entry admission.</remarks>
+    /// <remarks>
+    ///     The caller publishes only after a successful complete read. This uses the ordinary record domain,
+    ///     not the separate decoder-observation domain, and applies identical identity and entry admission.
+    /// </remarks>
     internal void RecordDigest(string identity, long length, ReadOnlySpan<byte> payloadDigest)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(length);
-        if (payloadDigest.Length != 32) throw new ArgumentException("A payload digest must be SHA-256.", nameof(payloadDigest));
+        if (payloadDigest.Length != 32)
+        {
+            throw new ArgumentException("A payload digest must be SHA-256.", nameof(payloadDigest));
+        }
+
         var encodedIdentity = EncodeRecordIdentity(identity);
-        if (encodedIdentity is not null) AppendRecord(encodedIdentity, length, payloadDigest);
+        if (encodedIdentity is not null)
+        {
+            AppendRecord(encodedIdentity, length, payloadDigest);
+        }
     }
 
     /// <summary>Applies the ordinary record lifetime, entry and strict identity checks before publication.</summary>
@@ -107,9 +123,17 @@ public sealed class SourceReadFingerprint : IDisposable
     {
         ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_complete) throw new InvalidOperationException("The source-read transcript has already been completed.");
+        if (_complete)
+        {
+            throw new InvalidOperationException("The source-read transcript has already been completed.");
+        }
+
         ArgumentNullException.ThrowIfNull(identity);
-        if (_unavailable) return null;
+        if (_unavailable)
+        {
+            return null;
+        }
+
         if (Count + _openObservations >= MaximumReads || identity.Length > MaximumIdentityBytes)
         {
             MakeUnavailable();
@@ -211,11 +235,21 @@ public sealed class SourceReadFingerprint : IDisposable
             ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_complete)
+            {
                 throw new InvalidOperationException("The source-read transcript has already been completed.");
+            }
+
             ArgumentNullException.ThrowIfNull(identity);
-            if (knownLength is { } extent) ArgumentOutOfRangeException.ThrowIfNegative(extent, nameof(knownLength));
+            if (knownLength is { } extent)
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(extent, nameof(knownLength));
+            }
+
             if (!stream.CanRead || (!stream.CanSeek && knownLength is null))
+            {
                 throw new ArgumentException("Observed sources must be readable and seekable.", nameof(stream));
+            }
+
             var encodedIdentity = EncodeObservationIdentity(identity);
             var observer = new SourceReadObservationStream(this, stream, encodedIdentity, leaveOpen, knownLength,
                 _cancellationToken);
@@ -246,7 +280,11 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <returns>Strict UTF-8 bytes, or null when the transcript can no longer be persisted.</returns>
     private byte[]? EncodeObservationIdentity(string identity)
     {
-        if (_unavailable) return null;
+        if (_unavailable)
+        {
+            return null;
+        }
+
         if (Count + _openObservations >= MaximumReads || identity.Length > MaximumIdentityBytes)
         {
             DisableObservation();
@@ -256,7 +294,9 @@ public sealed class SourceReadFingerprint : IDisposable
         try
         {
             if (IdentityEncoding.GetByteCount(identity) <= MaximumIdentityBytes)
+            {
                 return IdentityEncoding.GetBytes(identity);
+            }
         }
         catch (EncoderFallbackException)
         {
@@ -277,7 +317,11 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <summary>Disables a failed observation without masking its original IO or cancellation exception.</summary>
     internal void DisableObservation()
     {
-        if (_complete || _disposed) return;
+        if (_complete || _disposed)
+        {
+            return;
+        }
+
         _unavailable = true;
         _digest = null;
         _transcript?.Dispose();
@@ -290,7 +334,11 @@ public sealed class SourceReadFingerprint : IDisposable
     internal void FinishObservation(byte[]? identity, byte[]? digest)
     {
         _openObservations--;
-        if (_disposed || _unavailable) return;
+        if (_disposed || _unavailable)
+        {
+            return;
+        }
+
         if (identity is null || digest is null || _cancellationToken.IsCancellationRequested)
         {
             DisableObservation();
@@ -317,8 +365,11 @@ public sealed class SourceReadFingerprint : IDisposable
         ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_openObservations != 0)
+        {
             throw new InvalidOperationException(
                 "Dispose observed streams before completing the source-read transcript.");
+        }
+
         if (!_complete)
         {
             _digest = _unavailable ? null : _transcript!.GetHashAndReset();

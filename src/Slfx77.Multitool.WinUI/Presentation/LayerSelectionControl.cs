@@ -105,12 +105,24 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     public void Dispose()
     {
         VerifyThread();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
-        if (_selection is not null) _selection.Changed -= SelectionChanged;
+        if (_selection is not null)
+        {
+            _selection.Changed -= SelectionChanged;
+        }
+
         _all.Click -= SelectAllClicked;
         _none.Click -= SelectNoneClicked;
-        foreach (var row in _rows.Values) RetireRow(row);
+        foreach (var row in _rows.Values)
+        {
+            RetireRow(row);
+        }
+
         UnbindAll();
         _rows.Clear();
         _rowsPanel.Children.Clear();
@@ -136,7 +148,10 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
         if (_selection is not null && (!ReferenceEquals(_selection, selection) || _automationId != automationId))
+        {
             throw new InvalidOperationException("Layer selection already has different bindings.");
+        }
+
         if (_selection is null)
         {
             _selection = selection;
@@ -159,7 +174,11 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     {
         VerifyThread();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (ReferenceEquals(_localization, localization)) return;
+        if (ReferenceEquals(_localization, localization))
+        {
+            return;
+        }
+
         UnbindAll();
         _localization = localization;
         RefreshText();
@@ -168,14 +187,21 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     /// <summary>Mirrors a fully committed model snapshot without writing through its notification.</summary>
     private void SelectionChanged(object? sender, EventArgs args)
     {
-        if (!_disposed) Refresh();
+        if (!_disposed)
+        {
+            Refresh();
+        }
     }
 
     /// <summary>Reconciles retained native rows in source order; temporary storage is linear in current options.</summary>
     private void Refresh()
     {
         VerifyThread();
-        if (_selection is null) return;
+        if (_selection is null)
+        {
+            return;
+        }
+
         _updating = true;
         try
         {
@@ -227,9 +253,17 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     {
         if (_disposed || _updating || _selection is null || _selection.IsUpdating || !IsEnabled ||
             sender is not CheckBox { Tag: LayerSelectionOption option } row ||
-            !_rows.TryGetValue(option.Id, out var current) || !ReferenceEquals(current, row)) return;
+            !_rows.TryGetValue(option.Id, out var current) || !ReferenceEquals(current, row))
+        {
+            return;
+        }
+
         var selected = row.IsChecked == true;
-        if (_selection.IsSelected(option.Id) == selected) return;
+        if (_selection.IsSelected(option.Id) == selected)
+        {
+            return;
+        }
+
         _selection.SetSelected(option.Id, selected);
         UserSelectionChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -250,16 +284,27 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     /// <param name="selected">The new choice for every current layer.</param>
     private void SelectAll(bool selected)
     {
-        if (_disposed || _updating || _selection is null || _selection.IsUpdating || !IsEnabled) return;
+        if (_disposed || _updating || _selection is null || _selection.IsUpdating || !IsEnabled)
+        {
+            return;
+        }
+
         var before = _selection.SelectedCount;
         _selection.SelectAll(selected);
-        if (before != _selection.SelectedCount) UserSelectionChanged?.Invoke(this, EventArgs.Empty);
+        if (before != _selection.SelectedCount)
+        {
+            UserSelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Updates only display bindings; language changes neither recreate rows nor execute layer operations.</summary>
     private void RefreshText()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         Bind(_all, ContentControl.ContentProperty, _ => Shared().GetString("Layers.ShowAll"));
         Bind(_none, ContentControl.ContentProperty, _ => Shared().GetString("Layers.HideAll"));
         Bind(_summary, TextBlock.TextProperty,
@@ -296,8 +341,14 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     /// <summary>Uses the existing window binding implementation, or immediately resolves standalone shared text.</summary>
     private void Bind(DependencyObject target, DependencyProperty property, Func<IStringCatalog, string> render)
     {
-        if (_localization is { } owner) owner.Bind(target, property, render);
-        else target.SetValue(property, render(Shared()));
+        if (_localization is { } owner)
+        {
+            owner.Bind(target, property, render);
+        }
+        else
+        {
+            target.SetValue(property, render(Shared()));
+        }
     }
 
     /// <summary>Shows optional controls and empty state without altering source decisions.</summary>
@@ -320,7 +371,11 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     /// <summary>Detaches all label and accessibility formatters for one removed native row.</summary>
     private void UnbindRow(CheckBox row)
     {
-        foreach (TextBlock label in ((StackPanel)row.Content).Children) Unbind(label, TextBlock.TextProperty);
+        foreach (TextBlock label in ((StackPanel)row.Content).Children)
+        {
+            Unbind(label, TextBlock.TextProperty);
+        }
+
         Unbind(row, AutomationProperties.NameProperty);
         Unbind(row, AutomationProperties.HelpTextProperty);
         Unbind(row, ToolTipService.ToolTipProperty);
@@ -337,7 +392,11 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     /// <summary>Releases borrowed localization bindings before rebinding or retirement.</summary>
     private void UnbindAll()
     {
-        foreach (var row in _rows.Values) UnbindRow(row);
+        foreach (var row in _rows.Values)
+        {
+            UnbindRow(row);
+        }
+
         Unbind(_all, ContentControl.ContentProperty);
         Unbind(_none, ContentControl.ContentProperty);
         Unbind(_summary, TextBlock.TextProperty);
@@ -348,6 +407,8 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     private void VerifyThread()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Layer selection requires its owning UI thread.");
+        }
     }
 }

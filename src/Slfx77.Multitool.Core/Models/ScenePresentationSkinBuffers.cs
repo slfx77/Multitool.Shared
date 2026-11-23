@@ -24,13 +24,20 @@ internal sealed class ScenePresentationSkinBuffers
         var instanceCount = 0;
         var bytes = checked((long)document.Skins.Count * (IntPtr.Size + sizeof(byte)));
         if (bytes > remainingBytes)
+        {
             throw new InvalidOperationException("Scene presentation skin storage budget exceeded.");
+        }
+
         var skins = new bool[document.Skins.Count];
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
             token.ThrowIfCancellationRequested();
             var node = document.Nodes[nodeIndex];
-            if (!selected[nodeIndex] || node.MeshIndex is not { } mesh) continue;
+            if (!selected[nodeIndex] || node.MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
             var primitives = document.Meshes[mesh].Primitives;
             instanceCount = checked(instanceCount + primitives.Count);
             bytes = checked(bytes + 2L * IntPtr.Size * primitives.Count);
@@ -51,7 +58,9 @@ internal sealed class ScenePresentationSkinBuffers
             }
 
             if (bytes > remainingBytes)
+            {
                 throw new InvalidOperationException("Scene presentation skin storage budget exceeded.");
+            }
         }
 
         BufferByteCount = bytes;
@@ -68,7 +77,11 @@ internal sealed class ScenePresentationSkinBuffers
         for (var node = 0; node < document.Nodes.Count; node++)
         {
             token.ThrowIfCancellationRequested();
-            if (!selected[node] || document.Nodes[node].MeshIndex is not { } mesh) continue;
+            if (!selected[node] || document.Nodes[node].MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
             foreach (var primitive in document.Meshes[mesh].Primitives)
             {
                 token.ThrowIfCancellationRequested();
@@ -99,7 +112,10 @@ internal sealed class ScenePresentationSkinBuffers
                 token.ThrowIfCancellationRequested();
                 var matrix = skin.InverseBindMatrices[joint] * worlds[skin.JointNodeIndices[joint]];
                 if (!SceneAffineTransform.IsFiniteAffine(matrix))
+                {
                     throw new ArithmeticException("A presented skin matrix is not finite affine.");
+                }
+
                 palette[joint] = matrix;
             }
         }
@@ -108,18 +124,29 @@ internal sealed class ScenePresentationSkinBuffers
         {
             token.ThrowIfCancellationRequested();
             var output = _working[instanceIndex];
-            if (output.Length == 0) continue;
+            if (output.Length == 0)
+            {
+                continue;
+            }
+
             var instance = pose.Instances[instanceIndex];
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var weights = pose.GetMorphWeights(instance.NodeIndex).Span;
             var palette = _palettes[instance.SkinIndex!.Value];
             for (var vertex = 0; vertex < output.Length; vertex++)
             {
-                if ((vertex & 255) == 0) token.ThrowIfCancellationRequested();
+                if ((vertex & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var local = ScenePositionDeformation.Morph(primitive, vertex, weights, token);
                 var position = ScenePositionDeformation.Skin(local, primitive.SkinInfluences!, vertex, palette, token);
                 if (!SceneValidation.IsFinite(position))
+                {
                     throw new ArithmeticException("Presented skin deformation produced a non-finite position.");
+                }
+
                 output[vertex] = position;
             }
         }
@@ -138,7 +165,10 @@ internal sealed class ScenePresentationSkinBuffers
     internal ReadOnlyMemory<Vector3> GetWorldPositions(ScenePoseWorkspace pose, int instanceIndex)
     {
         if ((uint)instanceIndex >= (uint)_positions.Length)
+        {
             throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        }
+
         return _positions[instanceIndex].Length == 0
             ? pose.GetWorldPositions(instanceIndex)
             : _positions[instanceIndex];

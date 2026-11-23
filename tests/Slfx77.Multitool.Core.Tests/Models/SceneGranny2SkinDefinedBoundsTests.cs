@@ -9,7 +9,10 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks complete stored-palette skin execution domains, including every intermediate store and zero-weight slot.</summary>
+/// <summary>
+///     Checks complete stored-palette skin execution domains, including every intermediate store and zero-weight
+///     slot.
+/// </summary>
 public sealed class SceneGranny2SkinDefinedBoundsTests
 {
     private static readonly int[] SameJoint = [0, 0, 0, 0];
@@ -20,7 +23,10 @@ public sealed class SceneGranny2SkinDefinedBoundsTests
     private static readonly byte[] DoubleWeight = [255, 255, 0, 0];
     private static readonly byte[] FourWeights = [255, 255, 255, 255];
     private static readonly byte[] RawWeights = [23, 0, 151, 41];
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private static readonly SceneAffineMatrixEnvelope[] IdentityPalette = [Identity];
 
     /// <summary>Defined entries preserve legacy bounds and enclose native samples across independent varying stored palettes.</summary>
@@ -46,21 +52,32 @@ public sealed class SceneGranny2SkinDefinedBoundsTests
         var defined = Sentinels();
         Apply(position, value, DuplicateJoints, RawWeights, palette, defined, token);
         var legacy = Sentinels();
-        if (position) SceneGranny2SkinBounds.TransformPosition(value, DuplicateJoints, RawWeights, palette, legacy, token);
-        else SceneGranny2SkinBounds.TransformDirection(value, DuplicateJoints, RawWeights, palette, legacy, token);
+        if (position)
+        {
+            SceneGranny2SkinBounds.TransformPosition(value, DuplicateJoints, RawWeights, palette, legacy, token);
+        }
+        else
+        {
+            SceneGranny2SkinBounds.TransformDirection(value, DuplicateJoints, RawWeights, palette, legacy, token);
+        }
+
         Assert.Equal(legacy, defined);
         for (var sample = 0; sample <= 16; sample++)
         {
             Matrix4x4[] actual =
             [
                 Matrix4x4.Lerp(first[0], last[0], sample / 16f),
-                Matrix4x4.Lerp(first[1], last[1], ((sample * 7) % 17) / 16f)
+                Matrix4x4.Lerp(first[1], last[1], sample * 7 % 17 / 16f)
             ];
             var result = position
                 ? SceneGranny2SkinMath.TransformPosition(value, DuplicateJoints, RawWeights, actual, token)
                 : SceneGranny2SkinMath.TransformDirection(value, DuplicateJoints, RawWeights, actual, token);
-            for (var lane = 0; lane < 3; lane++) Assert.InRange((double)result[lane], defined[lane].Low, defined[lane].High);
+            for (var lane = 0; lane < 3; lane++)
+            {
+                Assert.InRange(result[lane], defined[lane].Low, defined[lane].High);
+            }
         }
+
         Assert.Equal(94, defined[3].Low);
     }
 
@@ -82,8 +99,9 @@ public sealed class SceneGranny2SkinDefinedBoundsTests
             var actual = position
                 ? SceneGranny2SkinMath.TransformPosition(Vector3.UnitX, SameJoint, DoubleWeight, palette, token)
                 : SceneGranny2SkinMath.TransformDirection(Vector3.UnitX, SameJoint, DoubleWeight, palette, token);
-            Assert.InRange((double)actual.X, bounds[0].Low, bounds[0].High);
+            Assert.InRange(actual.X, bounds[0].Low, bounds[0].High);
         }
+
         Assert.Equal(-4d * float.Epsilon, bounds[0].Low);
         Assert.Equal(4d * float.Epsilon, bounds[0].High);
     }
@@ -117,8 +135,8 @@ public sealed class SceneGranny2SkinDefinedBoundsTests
     {
         var token = TestContext.Current.CancellationToken;
         var lanes = Identity.Components.ToArray();
-        lanes[12] = Bound.Exact(Math.BitIncrement((double)float.MaxValue));
-        SceneAffineMatrixEnvelope[] palette = [Identity, new SceneAffineMatrixEnvelope(lanes)];
+        lanes[12] = Bound.Exact(Math.BitIncrement(float.MaxValue));
+        SceneAffineMatrixEnvelope[] palette = [Identity, new(lanes)];
         var legacy = Sentinels();
         SceneGranny2SkinBounds.TransformDirection(Vector3.UnitX, ZeroWeightJoint, SingleWeight, palette, legacy, token);
         Assert.Equal(1, legacy[0].Low);
@@ -137,45 +155,66 @@ public sealed class SceneGranny2SkinDefinedBoundsTests
     {
         var token = TestContext.Current.CancellationToken;
         var result = Sentinels();
-        Assert.Throws<ArgumentException>(() => Apply(position, Vector3.One, [], SingleWeight, IdentityPalette, result, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Apply(position, Vector3.One, ZeroWeightJoint, SingleWeight, IdentityPalette, result, token));
+        Assert.Throws<ArgumentException>(() =>
+            Apply(position, Vector3.One, [], SingleWeight, IdentityPalette, result, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Apply(position, Vector3.One, ZeroWeightJoint, SingleWeight, IdentityPalette, result, token));
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         canceled.Cancel();
         Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
-            Apply(position, Vector3.One, SameJoint, SingleWeight, IdentityPalette, result, canceled.Token)).CancellationToken);
+                Apply(position, Vector3.One, SameJoint, SingleWeight, IdentityPalette, result, canceled.Token))
+            .CancellationToken);
         using var during = CancellationTokenSource.CreateLinkedTokenSource(token);
         Assert.Equal(during.Token, Assert.Throws<OperationCanceledException>(() =>
-            Apply(position, Vector3.One, SameJoint, SingleWeight, new CancelingPalette(during), result, during.Token)).CancellationToken);
+                Apply(position, Vector3.One, SameJoint, SingleWeight, new CancelingPalette(during), result,
+                    during.Token))
+            .CancellationToken);
         AssertSentinels(result);
     }
 
     /// <summary>Calls the selected whole-domain API with capturable arrays and the test's cancellation token.</summary>
-    /// <param name="position">Whether translation participates.</param><param name="value">Original tuple.</param>
-    /// <param name="indices">Original four slots.</param><param name="weights">Original four bytes.</param>
-    /// <param name="palette">Already stored palette boxes.</param><param name="destination">Caller output buffer.</param>
+    /// <param name="position">Whether translation participates.</param>
+    /// <param name="value">Original tuple.</param>
+    /// <param name="indices">Original four slots.</param>
+    /// <param name="weights">Original four bytes.</param>
+    /// <param name="palette">Already stored palette boxes.</param>
+    /// <param name="destination">Caller output buffer.</param>
     /// <param name="token">Cancellation for the requested operation.</param>
     private static void Apply(bool position, Vector3 value, int[] indices, byte[] weights,
         IReadOnlyList<SceneAffineMatrixEnvelope> palette, Bound[] destination, CancellationToken token)
     {
-        if (position) SceneGranny2SkinBounds.TransformPositionDefined(value, indices, weights, palette, destination, token);
-        else SceneGranny2SkinBounds.TransformDirectionDefined(value, indices, weights, palette, destination, token);
+        if (position)
+        {
+            SceneGranny2SkinBounds.TransformPositionDefined(value, indices, weights, palette, destination, token);
+        }
+        else
+        {
+            SceneGranny2SkinBounds.TransformDirectionDefined(value, indices, weights, palette, destination, token);
+        }
     }
 
     /// <summary>Encloses every independent component between two finite stored palette matrices.</summary>
-    /// <param name="first">First endpoint matrix.</param><param name="last">Last endpoint matrix.</param>
+    /// <param name="first">First endpoint matrix.</param>
+    /// <param name="last">Last endpoint matrix.</param>
     /// <returns>The complete affine component box.</returns>
     private static SceneAffineMatrixEnvelope Hull(Matrix4x4 first, Matrix4x4 last)
     {
         var values = new Bound[16];
         for (var lane = 0; lane < values.Length; lane++)
+        {
             values[lane] = Bound.FromBounds(Math.Min(first[lane / 4, lane % 4], last[lane / 4, lane % 4]),
                 Math.Max(first[lane / 4, lane % 4], last[lane / 4, lane % 4]));
+        }
+
         return new SceneAffineMatrixEnvelope(values);
     }
 
     /// <summary>Allocates distinct caller-owned sentinel lanes, including one untouched trailing lane.</summary>
     /// <returns>The original output buffer.</returns>
-    private static Bound[] Sentinels() => [Bound.Exact(91), Bound.Exact(92), Bound.Exact(93), Bound.Exact(94)];
+    private static Bound[] Sentinels()
+    {
+        return [Bound.Exact(91), Bound.Exact(92), Bound.Exact(93), Bound.Exact(94)];
+    }
 
     /// <summary>Checks atomic failure without accepting a partial write to any result or trailing lane.</summary>
     /// <param name="actual">The caller-owned output buffer after a refused operation.</param>
@@ -190,10 +229,12 @@ public sealed class SceneGranny2SkinDefinedBoundsTests
 
     /// <summary>Requests cancellation during palette access without introducing malformed matrix evidence.</summary>
     /// <param name="cancellation">The active operation's cancellation source.</param>
-    private sealed class CancelingPalette(CancellationTokenSource cancellation) : IReadOnlyList<SceneAffineMatrixEnvelope>
+    private sealed class CancelingPalette(CancellationTokenSource cancellation)
+        : IReadOnlyList<SceneAffineMatrixEnvelope>
     {
         /// <summary>The one valid palette slot.</summary>
         public int Count => 1;
+
         /// <summary>Returns valid evidence after deterministically canceling the active operation.</summary>
         public SceneAffineMatrixEnvelope this[int index]
         {
@@ -203,11 +244,19 @@ public sealed class SceneGranny2SkinDefinedBoundsTests
                 return IdentityPalette[index];
             }
         }
+
         /// <summary>Enumerates the retained valid palette.</summary>
         /// <returns>The identity palette enumerator.</returns>
-        public IEnumerator<SceneAffineMatrixEnvelope> GetEnumerator() => ((IEnumerable<SceneAffineMatrixEnvelope>)IdentityPalette).GetEnumerator();
+        public IEnumerator<SceneAffineMatrixEnvelope> GetEnumerator()
+        {
+            return ((IEnumerable<SceneAffineMatrixEnvelope>)IdentityPalette).GetEnumerator();
+        }
+
         /// <summary>Provides the nongeneric palette enumerator.</summary>
         /// <returns>The same retained palette enumeration.</returns>
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

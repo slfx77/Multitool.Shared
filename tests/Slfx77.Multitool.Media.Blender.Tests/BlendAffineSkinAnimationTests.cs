@@ -35,7 +35,8 @@ public sealed class BlendAffineSkinAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         var skin = package.Root.GetProperty("skins")[0];
         Assert.True(!skin.TryGetProperty("bindProjection", out var projection) ||
                     projection.ValueKind == JsonValueKind.Null);
@@ -43,8 +44,11 @@ public sealed class BlendAffineSkinAnimationTests
         var inverseBinds = skin.GetProperty("inverseBinds");
         Assert.Equal(6, inverseBinds.GetArrayLength());
         for (var index = 0; index < 6; index++)
+        {
             Assert.Equal(Components(source.Skins[0].InverseBindMatrices[index]),
                 inverseBinds[index].EnumerateArray().Select(value => value.GetSingle()));
+        }
+
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(5, clip.GetProperty("channels").GetArrayLength());
         var scale = Assert.Single(clip.GetProperty("channels").EnumerateArray(), channel =>
@@ -76,10 +80,12 @@ public sealed class BlendAffineSkinAnimationTests
                     pair => pair.value.NodeIndex == node);
                 var actual = pose.GetWorldPositions(instance.index).Span;
                 for (var vertex = 0; vertex < actual.Length; vertex++)
+                {
                     Assert.InRange(
                         Vector3.Distance(actual[vertex],
                             new Vector3((float)expected[vertex][0], (float)expected[vertex][1],
                                 (float)expected[vertex][2])), 0, .00002f);
+                }
             }
         }
     }

@@ -138,13 +138,15 @@ public sealed class OwnedPreparationTests
         var factoryCalls = 0;
         var adoptionCalls = 0;
         var staleOwner = new TestOwnedResource(() => ++cleanupCalls == 1
-            ? Task.FromException(originalFailure) : Task.CompletedTask);
+            ? Task.FromException(originalFailure)
+            : Task.CompletedTask);
         var acceptedOwner = new TestOwnedResource();
         var pending = jobs.RunAsync(_ =>
-        {
-            factoryCalls++;
-            return returned.Task;
-        }, _ => throw new InvalidOperationException("Must not adopt stale result."), TestContext.Current.CancellationToken);
+            {
+                factoryCalls++;
+                return returned.Task;
+            }, _ => throw new InvalidOperationException("Must not adopt stale result."),
+            TestContext.Current.CancellationToken);
         Assert.True(await jobs.RunAsync(_ =>
         {
             factoryCalls++;
@@ -191,7 +193,11 @@ public sealed class OwnedPreparationTests
         CancellationTokenRegistration callback = default;
         var owner = new TestOwnedResource(async () =>
         {
-            if (++cleanupCalls == 1) throw originalFailure;
+            if (++cleanupCalls == 1)
+            {
+                throw originalFailure;
+            }
+
             retryStarted.SetResult();
             await releaseRetry.Task;
         });
@@ -240,7 +246,8 @@ public sealed class OwnedPreparationTests
         var originalFailure = new IOException("delete still fails");
         var cleanupCalls = 0;
         var owner = new TestOwnedResource(() => ++cleanupCalls < 3
-            ? Task.FromException(originalFailure) : Task.CompletedTask);
+            ? Task.FromException(originalFailure)
+            : Task.CompletedTask);
         var pending = jobs.RunAsync(_ => returned.Task, _ => throw new InvalidOperationException("Must not adopt."),
             TestContext.Current.CancellationToken);
         jobs.Cancel();
@@ -270,7 +277,8 @@ public sealed class OwnedPreparationTests
         var calls = 0;
         var originalFailure = new IOException("cleanup transferred");
         var owner = new TestOwnedResource(() => ++calls == 1
-            ? Task.FromException(originalFailure) : Task.CompletedTask);
+            ? Task.FromException(originalFailure)
+            : Task.CompletedTask);
         jobs = new OwnedPreparation<TestOwnedResource>((failedOwner, failure) =>
         {
             transferredOwner = failedOwner;
@@ -314,7 +322,8 @@ public sealed class OwnedPreparationTests
         });
         var returned = new TaskCompletionSource<TestOwnedResource>(TaskCreationOptions.RunContinuationsAsynchronously);
         var owner = new TestOwnedResource(() => ++cleanupCalls == 1
-            ? Task.FromException(cleanupFailure) : Task.CompletedTask);
+            ? Task.FromException(cleanupFailure)
+            : Task.CompletedTask);
         var pending = jobs.RunAsync(_ => returned.Task, _ => throw new InvalidOperationException("Must not adopt."),
             TestContext.Current.CancellationToken);
         jobs.Cancel();
@@ -338,7 +347,8 @@ public sealed class OwnedPreparationTests
         var cleanupFailure = new IOException("late cleanup failed");
         var calls = 0;
         var owner = new TestOwnedResource(() => ++calls == 1
-            ? Task.FromException(cleanupFailure) : Task.CompletedTask);
+            ? Task.FromException(cleanupFailure)
+            : Task.CompletedTask);
         CancellationTokenRegistration callback = default;
         var pending = jobs.RunAsync(token =>
         {

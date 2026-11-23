@@ -56,7 +56,11 @@ internal static class BlendSkinLaneDisplacement
         }
 
         var result = new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
-        if (replacements.Count == 0) return result;
+        if (replacements.Count == 0)
+        {
+            return result;
+        }
+
         var poses = Poses(document, lanes, nativeAnimation, token);
         var shown = BlendLayerVisibility.ShownNodes(document, layers, token);
         var evidence = poses is null
@@ -65,7 +69,11 @@ internal static class BlendSkinLaneDisplacement
             : SceneSkinLaneDisplacement.Measure(document, replacements, poses, MaximumWork,
                 (node, primitive) => Frames(document, shown, node, primitive),
                 static primitive => primitive.Faces?.CornerIndices ?? primitive.Indices, token);
-        for (var index = 0; index < keys.Count; index++) result.Add(keys[index], evidence[index]);
+        for (var index = 0; index < keys.Count; index++)
+        {
+            result.Add(keys[index], evidence[index]);
+        }
+
         return result;
     }
 
@@ -92,7 +100,11 @@ internal static class BlendSkinLaneDisplacement
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(shown);
         var source = document.Nodes[node];
-        if (!shown[node] || source.Role == SceneNodeRole.NoDraw || source.MeshIndex is not { } mesh) return false;
+        if (!shown[node] || source.Role == SceneNodeRole.NoDraw || source.MeshIndex is not { } mesh)
+        {
+            return false;
+        }
+
         return document.Meshes[mesh].Primitives[primitive].MaterialIndex is not { } material ||
                (uint)material >= (uint)document.Materials.Count ||
                document.Materials[material].RenderState?.Cull != SceneCullMode.FrontAndBack;
@@ -108,26 +120,61 @@ internal static class BlendSkinLaneDisplacement
         bool nativeAnimation, CancellationToken token)
     {
         var poses = new List<SceneSkinPoseSample> { new(null, 0) };
-        if (!nativeAnimation) return poses;
+        if (!nativeAnimation)
+        {
+            return poses;
+        }
+
         var skins = BlendAnimationSkinAdmission.Create(document, lanes, token);
         var presentation = BlendAnimationPresentationAdmission.Create(document, token);
         for (var clipIndex = 0; clipIndex < document.Animations.Count; clipIndex++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[clipIndex];
-            if (BlendAnimationAdmission.Unsupported(document, clip, skins, presentation, token) is not null) continue;
+            if (BlendAnimationAdmission.Unsupported(document, clip, skins, presentation, token) is not null)
+            {
+                continue;
+            }
+
             var duration = BlendAnimationAdmission.Duration(clip, token);
             if (!float.IsFinite(duration) || duration < 0 ||
-                duration > BlendAnimationAdmission.MaximumDurationSeconds) continue;
+                duration > BlendAnimationAdmission.MaximumDurationSeconds)
+            {
+                continue;
+            }
+
             var frames = (long)Math.Floor(duration * (double)BlendAnimationAdmission.FramesPerSecond);
-            if (poses.Count + frames + 1 > MaximumPoses) return null;
+            if (poses.Count + frames + 1 > MaximumPoses)
+            {
+                return null;
+            }
+
             var times = new SortedSet<float> { duration };
             for (var frame = 0; frame <= frames; frame++)
+            {
                 times.Add((float)frame / BlendAnimationAdmission.FramesPerSecond);
-            foreach (var track in clip.TransformTracks) AddKeys(times, track.Times, duration);
-            foreach (var track in clip.MatrixTracks) AddKeys(times, track.Times, duration);
-            foreach (var track in clip.MorphTracks) AddKeys(times, track.Times, duration);
-            foreach (var track in clip.MorphTargetTracks) AddKeys(times, track.Weight.Times, duration);
+            }
+
+            foreach (var track in clip.TransformTracks)
+            {
+                AddKeys(times, track.Times, duration);
+            }
+
+            foreach (var track in clip.MatrixTracks)
+            {
+                AddKeys(times, track.Times, duration);
+            }
+
+            foreach (var track in clip.MorphTracks)
+            {
+                AddKeys(times, track.Times, duration);
+            }
+
+            foreach (var track in clip.MorphTargetTracks)
+            {
+                AddKeys(times, track.Weight.Times, duration);
+            }
+
             foreach (var track in clip.EulerRotationTracks)
             {
                 AddKeys(times, track.X.Times, duration);
@@ -135,8 +182,15 @@ internal static class BlendSkinLaneDisplacement
                 AddKeys(times, track.Z.Times, duration);
             }
 
-            if (poses.Count + times.Count > MaximumPoses) return null;
-            foreach (var time in times) poses.Add(new SceneSkinPoseSample(clipIndex, time));
+            if (poses.Count + times.Count > MaximumPoses)
+            {
+                return null;
+            }
+
+            foreach (var time in times)
+            {
+                poses.Add(new SceneSkinPoseSample(clipIndex, time));
+            }
         }
 
         return poses;
@@ -146,7 +200,11 @@ internal static class BlendSkinLaneDisplacement
     private static void AddKeys(SortedSet<float> times, IReadOnlyList<float> keys, float duration)
     {
         foreach (var time in keys)
+        {
             if (float.IsFinite(time) && time >= 0 && time <= duration)
+            {
                 times.Add(time);
+            }
+        }
     }
 }

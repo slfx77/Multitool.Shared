@@ -516,7 +516,10 @@ public sealed class ScenePoseLinearTrsTests
         var right = Elements(second);
         var maximum = 0d;
         for (var index = 0; index < left.Length; index++)
+        {
             maximum = Math.Max(maximum, Math.Abs((double)left[index] - right[index]));
+        }
+
         return maximum;
     }
 
@@ -535,7 +538,11 @@ public sealed class ScenePoseLinearTrsTests
             {
                 var dot = 0d;
                 for (var column = 0; column < 3; column++)
-                    dot += upper[3 * first + column] / divisors[first] * (upper[3 * second + column] / divisors[second]);
+                {
+                    dot += upper[3 * first + column] / divisors[first] *
+                           (upper[3 * second + column] / divisors[second]);
+                }
+
                 error = Math.Max(error, Math.Abs(dot - (first == second ? 1 : 0)));
             }
         }
@@ -585,7 +592,10 @@ public sealed class ScenePoseLinearTrsTests
         var right = Upper(second);
         var maximum = 0d;
         for (var column = 0; column < 3; column++)
+        {
             maximum = Math.Max(maximum, Math.Abs((double)left[3 * row + column] - right[3 * row + column]));
+        }
+
         return maximum;
     }
 
@@ -598,7 +608,10 @@ public sealed class ScenePoseLinearTrsTests
         var upper = Upper(value);
         var squared = 0d;
         for (var column = 0; column < 3; column++)
+        {
             squared += (double)upper[3 * row + column] * upper[3 * row + column];
+        }
+
         return Math.Sqrt(squared);
     }
 

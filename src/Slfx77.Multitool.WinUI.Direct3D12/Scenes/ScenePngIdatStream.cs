@@ -27,7 +27,10 @@ internal sealed class ScenePngIdatStream : Stream
         CancellationToken cancellationToken)
     {
         if (firstChunk < 8 || afterLastChunk <= firstChunk || afterLastChunk > encoded.Length)
+        {
             throw new ArgumentOutOfRangeException(nameof(firstChunk));
+        }
+
         _encoded = encoded;
         _nextChunk = firstChunk;
         _afterLastChunk = afterLastChunk;
@@ -62,7 +65,11 @@ internal sealed class ScenePngIdatStream : Stream
     public override int Read(Span<byte> buffer)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (buffer.IsEmpty) return 0;
+        if (buffer.IsEmpty)
+        {
+            return 0;
+        }
+
         _cancellationToken.ThrowIfCancellationRequested();
         var written = 0;
         while (written < buffer.Length)
@@ -72,21 +79,34 @@ internal sealed class ScenePngIdatStream : Stream
             {
                 if (_nextChunk == _afterLastChunk)
                 {
-                    if (written != 0) return written;
+                    if (written != 0)
+                    {
+                        return written;
+                    }
+
                     throw new InvalidDataException("The PNG zlib stream requested missing compressed input.");
                 }
 
                 if (_afterLastChunk - _nextChunk < 12)
+                {
                     throw new InvalidDataException("The PNG IDAT run has a truncated chunk.");
+                }
+
                 var chunk = _encoded.Span[_nextChunk..];
                 var length = BinaryPrimitives.ReadUInt32BigEndian(chunk);
                 if (length > (uint)(_afterLastChunk - _nextChunk - 12) ||
                     BinaryPrimitives.ReadUInt32BigEndian(chunk[4..]) != 0x49444154)
+                {
                     throw new InvalidDataException("The PNG IDAT run changed after admission.");
+                }
+
                 _remaining = checked((int)length);
                 _payloadOffset = _nextChunk + 8;
                 _nextChunk = checked(_payloadOffset + _remaining + 4);
-                if (_remaining == 0) continue;
+                if (_remaining == 0)
+                {
+                    continue;
+                }
             }
 
             var count = Math.Min(buffer.Length - written, _remaining);

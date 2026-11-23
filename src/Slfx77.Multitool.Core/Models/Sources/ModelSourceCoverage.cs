@@ -44,13 +44,22 @@ public sealed class ModelSourceCoverage
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (census.Count == MaximumElements)
+            {
                 throw new ArgumentOutOfRangeException(nameof(elements),
                     "The source census exceeds its element budget.");
+            }
+
             if (element is null)
+            {
                 throw new ArgumentException("The source census contains a null element.", nameof(elements));
+            }
+
             if (!declared.Add(element.Identity))
+            {
                 throw new ArgumentException($"The source census repeats identity '{element.Identity}'.",
                     nameof(elements));
+            }
+
             textCharacters += (long)element.Identity.Length + element.Kind.Length;
             CheckTextBudget(textCharacters);
             census.Add(element);
@@ -62,16 +71,28 @@ public sealed class ModelSourceCoverage
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (rows.Count == census.Count)
+            {
                 throw new ArgumentException("The reader yielded more classifications than the independent census.",
                     nameof(classifications));
+            }
+
             if (row is null)
+            {
                 throw new ArgumentException("Source classifications contain a null row.", nameof(classifications));
+            }
+
             if (!declared.Contains(row.ElementIdentity))
+            {
                 throw new ArgumentException($"The reader classified undeclared element '{row.ElementIdentity}'.",
                     nameof(classifications));
+            }
+
             if (!_byIdentity.TryAdd(row.ElementIdentity, row))
+            {
                 throw new ArgumentException($"The reader classified element '{row.ElementIdentity}' more than once.",
                     nameof(classifications));
+            }
+
             textCharacters += (long)row.ElementIdentity.Length + (row.Reason?.Length ?? 0);
             CheckTextBudget(textCharacters);
             rows.Add(row);
@@ -85,8 +106,11 @@ public sealed class ModelSourceCoverage
 
         cancellationToken.ThrowIfCancellationRequested();
         if (rows.Count != census.Count)
+        {
             throw new ArgumentException("The reader omitted classifications from the independent source census.",
                 nameof(classifications));
+        }
+
         Source = source;
         CensusEvidence = censusEvidence;
         Elements = census.AsReadOnly();
@@ -131,6 +155,8 @@ public sealed class ModelSourceCoverage
     private static void CheckTextBudget(long characters)
     {
         if (characters > MaximumTextCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(characters), "The source coverage exceeds its text budget.");
+        }
     }
 }

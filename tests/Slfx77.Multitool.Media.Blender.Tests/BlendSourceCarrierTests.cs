@@ -113,7 +113,11 @@ public sealed class BlendSourceCarrierTests
         var budget = new BlenderPackageSourceSnapshot.Budget(["first", "second"], CancellationToken.None, 5);
         using var first = new MemoryStream();
         using var second = new MemoryStream();
-        using (var bounded = budget.Borrow(first, CancellationToken.None)) bounded.Write([1, 2, 3]);
+        using (var bounded = budget.Borrow(first, CancellationToken.None))
+        {
+            bounded.Write([1, 2, 3]);
+        }
+
         using (var bounded = budget.Borrow(second, CancellationToken.None))
         {
             Assert.Throws<NotSupportedException>(() => bounded.Write(new byte[] { 4, 5, 6 }));
@@ -136,20 +140,31 @@ public sealed class BlendSourceCarrierTests
         using var destination = new MemoryStream();
         using (var bounded = budget.Borrow(destination, cancellation.Token))
         {
-            if (canceled) await cancellation.CancelAsync();
+            if (canceled)
+            {
+                await cancellation.CancelAsync();
+            }
+
             var entry = BlenderPackageSourceSnapshot.CreateEntry(Document());
             var write = async () => await entry.Write(bounded, cancellation.Token);
             if (canceled)
+            {
                 await Assert.ThrowsAsync<OperationCanceledException>(write);
+            }
             else
+            {
                 await Assert.ThrowsAsync<NotSupportedException>(write);
+            }
         }
 
         Assert.True(destination.CanWrite);
         Assert.Equal(0, destination.Length);
     }
 
-    /// <summary>The opt-in writer factors identity only while replay preserves exact payload roles, metadata and malformed UTF-16.</summary>
+    /// <summary>
+    ///     The opt-in writer factors identity only while replay preserves exact payload roles, metadata and malformed
+    ///     UTF-16.
+    /// </summary>
     [Theory]
     [InlineData("png")]
     [InlineData("payload\"\\\n")]
@@ -157,7 +172,11 @@ public sealed class BlendSourceCarrierTests
     public async Task IdentitySnapshotReplaysExactOrdinaryDumpWithoutMergingEqualObjects(string container)
     {
         // Convert this literal to an actual unpaired source code unit without relying on attribute encoding.
-        if (container == "unpaired") container = "payload" + (char)0xD800;
+        if (container == "unpaired")
+        {
+            container = "payload" + (char)0xD800;
+        }
+
         var bytes = Enumerable.Range(0, 32768).Select(index => (byte)index).ToArray();
         var first = new SceneImagePayload(container, bytes);
         var equalButDistinct = new SceneImagePayload(container, bytes);
@@ -175,6 +194,7 @@ public sealed class BlendSourceCarrierTests
             parts.Add(plan.Entries[ordinal].Path, output.ToArray());
             Assert.True(output.CanWrite);
         }
+
         using var index = JsonDocument.Parse(parts[BlenderPackageSourceSnapshot.EntryName]);
         var root = index.RootElement;
         Assert.Equal(2, root.GetProperty("schemaVersion").GetInt32());
@@ -197,6 +217,7 @@ public sealed class BlendSourceCarrierTests
             replay.Write(data);
             position = offset + 4;
         }
+
         replay.Write(structure.AsSpan(position));
         Assert.Equal(ordinary.ToArray(), replay.ToArray());
         using var snapshot = JsonDocument.Parse(replay.ToArray());
@@ -261,28 +282,36 @@ public sealed class BlendSourceCarrierTests
         layout = layout with
         {
             Streams = streams,
-            Images = [new BlenderPackageEntry("images/count-only-filler.bin", (output, ct) =>
-            {
-                var block = new byte[65536];
-                for (var index = 0; index < 126 * 16; index++)
+            Images =
+            [
+                new BlenderPackageEntry("images/count-only-filler.bin", (output, ct) =>
                 {
-                    ct.ThrowIfCancellationRequested();
-                    output.Write(block);
-                }
-                return ValueTask.CompletedTask;
-            }, false)]
+                    var block = new byte[65536];
+                    for (var index = 0; index < 126 * 16; index++)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        output.Write(block);
+                    }
+
+                    return ValueTask.CompletedTask;
+                }, false)
+            ]
         };
         var transport = await BlenderPackageTransport.CreateAsync(layout, token);
         using var header = new MemoryStream();
         await transport.Entries[0].Write(header, token);
         using var manifest = JsonDocument.Parse(header.ToArray());
-        Assert.Equal(2, manifest.RootElement.GetProperty("manifest").GetProperty("sourceSnapshotSchemaVersion").GetInt32());
+        Assert.Equal(2,
+            manifest.RootElement.GetProperty("manifest").GetProperty("sourceSnapshotSchemaVersion").GetInt32());
         Assert.True(transport.Measurement.SourceSnapshotLogicalBytes > transport.Measurement.SourceSnapshotBytes);
         Assert.Equal(transport.EntryLengths.Sum(), transport.Measurement.TotalOriginalBytes);
         Assert.InRange(transport.Measurement.TotalOriginalBytes, 1, BlenderPackageSourceSnapshot.MaximumBytes);
     }
 
-    /// <summary>The public writer result reports the source schema actually saved, while retaining complete semantic collections.</summary>
+    /// <summary>
+    ///     The public writer result reports the source schema actually saved, while retaining complete semantic
+    ///     collections.
+    /// </summary>
     [Fact]
     public async Task WrittenSnapshotVersionMatchesReturnedSemanticManifest()
     {
@@ -326,8 +355,11 @@ public sealed class BlendSourceCarrierTests
                     descriptor: descriptor), origin: SceneImageOrigin.SourceReference)));
         return new ModelDocument("snapshot test", "exact", [], [], [], images: images,
             extrasJson: "{\"literalNull\":null}",
-            nativeStates: [new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "test.exact", 1,
-                "{\"unrelated\":null}", rawBytes: new byte[] { 9, 0, 3 })]);
+            nativeStates:
+            [
+                new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "test.exact", 1,
+                    "{\"unrelated\":null}", rawBytes: new byte[] { 9, 0, 3 })
+            ]);
     }
 
     /// <summary>Checks independently authored values beyond the prepared package's selected native representation.</summary>

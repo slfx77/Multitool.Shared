@@ -31,13 +31,29 @@ internal static class BlendAnimationCubicBridges
         SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, CancellationToken token)
     {
-        if (interpolation != SceneInterpolation.CubicSpline) return segments;
+        if (interpolation != SceneInterpolation.CubicSpline)
+        {
+            return segments;
+        }
+
         SceneInterpolation[]? result = null;
         for (var key = 0; key + 1 < times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
-            if (segments is not null && segments[key] != SceneInterpolation.CubicSpline) continue;
-            if (!Collapses(times[key], times[key + 1])) continue;
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (segments is not null && segments[key] != SceneInterpolation.CubicSpline)
+            {
+                continue;
+            }
+
+            if (!Collapses(times[key], times[key + 1]))
+            {
+                continue;
+            }
+
             result ??= segments?.ToArray() ??
                        Enumerable.Repeat(SceneInterpolation.CubicSpline, times.Count - 1).ToArray();
             result[key] = SceneInterpolation.Linear;

@@ -32,9 +32,17 @@ public sealed class ModelProcessMemoryObserverTests
             Assert.Null(sample.Capacity.CommitLimitBytes);
             Assert.Null(sample.Capacity.AvailableCommitBytes);
         }
+
         Assert.True(sample.ProcessWorkingSetBytes > 0);
-        if (OperatingSystem.IsMacOS()) Assert.Null(sample.ProcessPrivateBytes);
-        else Assert.True(sample.ProcessPrivateBytes > 0);
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.Null(sample.ProcessPrivateBytes);
+        }
+        else
+        {
+            Assert.True(sample.ProcessPrivateBytes > 0);
+        }
+
         Assert.NotNull(ModelProcessMemoryObserver.CreateGate());
     }
 }

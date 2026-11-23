@@ -98,10 +98,18 @@ public sealed class ModelInfoPresentation
         ArgumentOutOfRangeException.ThrowIfNegative(sectionIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sectionIndex, Sections.Count);
         ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
-        if (pageSize is < 1 or > MaximumPageSize) throw new ArgumentOutOfRangeException(nameof(pageSize));
+        if (pageSize is < 1 or > MaximumPageSize)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pageSize));
+        }
+
         var section = Sections[sectionIndex];
         var pageCount = Math.Max(1, ((long)section.TotalItems + pageSize - 1) / pageSize);
-        if (pageIndex >= pageCount) throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        if (pageIndex >= pageCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        }
+
         var start = checked(pageIndex * pageSize);
         var end = (int)Math.Min((long)start + pageSize, section.TotalItems);
         var rows = new List<DocumentSection>();
@@ -110,9 +118,13 @@ public sealed class ModelInfoPresentation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (section.Kind == ModelInfoSectionKind.Summary)
+            {
                 properties.Add(Property(_summary[index].Label, _summary[index].Value));
+            }
             else
+            {
                 rows.Add(Entry(section, index));
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -190,12 +202,15 @@ public sealed class ModelInfoPresentation
     {
         var coverage = _coverage!;
         if (index == 0)
+        {
             return Section("Coverage", [
                 Property("SourceId", coverage.Source.SourceId), Property("Path", coverage.Source.Path),
                 Property("Occurrence", coverage.Source.OccurrenceId), Property("Evidence", coverage.CensusEvidence),
                 Property("Total", coverage.TotalCount), Property("Typed", coverage.TypedCount),
                 Property("NativeOnly", coverage.NativeOnlyCount), Property("Dropped", coverage.DroppedCount)
             ]);
+        }
+
         var element = coverage.Elements[index - 1];
         var disposition = coverage.GetClassification(element.Identity);
         return Section("CoverageTitle", [
@@ -220,10 +235,13 @@ public sealed class ModelInfoPresentation
         var (parent, child) = Locate(_layerOffsets, index);
         var layer = _document!.Layers[parent];
         if (child >= 0)
+        {
             return Section("MemberTitle", [
                 Property("LayerIndex", parent), Property("Identity", layer.Id),
                 Property("MemberOrdinal", child), Property("NodeIndex", layer.Members[child])
             ], parent, child);
+        }
+
         return Section("LayerTitle", [
             Property("LayerIndex", parent), Property("Identity", layer.Id), Property("Name", layer.Label),
             Property("DefaultOn", layer.DefaultOn), Property("SourceKind", layer.SourceKind),
@@ -250,7 +268,10 @@ public sealed class ModelInfoPresentation
                 Property("Resolved", report is null ? null : report.Rows.Count - report.PendingCount)
             };
             foreach (var outcome in Enum.GetValues<ModelFidelityOutcome>())
+            {
                 properties.Add(Property("Outcome." + outcome, report?.Count(outcome)));
+            }
+
             return Section("Fidelity", properties);
         }
 

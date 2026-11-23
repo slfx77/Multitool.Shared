@@ -21,7 +21,11 @@ internal static class ScenePositionDeformation
         double x = source.X, y = source.Y, z = source.Z;
         for (var target = 0; target < weights.Length; target++)
         {
-            if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((target & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var delta = primitive.MorphTargets[target].PositionDeltas[vertex];
             x += (double)weights[target] * delta.X;
             y += (double)weights[target] * delta.Y;
@@ -30,7 +34,10 @@ internal static class ScenePositionDeformation
 
         var result = new Vector3((float)x, (float)y, (float)z);
         if (!SceneValidation.IsFinite(result))
+        {
             throw new ArithmeticException("Morph deformation produced a non-finite position.");
+        }
+
         return result;
     }
 
@@ -54,15 +61,25 @@ internal static class ScenePositionDeformation
                 joints[slot] = influences.JointIndices[start + slot];
                 weights[slot] = raw[start + slot];
             }
+
             return SceneGranny2SkinMath.TransformPosition(position, joints, weights, palette, cancellationToken);
         }
+
         double x = 0, y = 0, z = 0;
         var offset = vertex * influences.InfluencesPerVertex;
         for (var slot = 0; slot < influences.InfluencesPerVertex; slot++)
         {
-            if ((slot & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((slot & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var weight = influences.Weights[offset + slot];
-            if (weight == 0) continue;
+            if (weight == 0)
+            {
+                continue;
+            }
+
             var matrix = palette[influences.JointIndices[offset + slot]];
             x += weight * ((double)position.X * matrix.M11 + (double)position.Y * matrix.M21 +
                            (double)position.Z * matrix.M31 + matrix.M41);

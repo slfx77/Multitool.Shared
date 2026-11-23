@@ -15,9 +15,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
 {
     private readonly ApplicationThumbnailCache? _cache;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "This managed-only semaphore never exposes AvailableWaitHandle. Retaining it lets admitted requests, concurrent DisposeAsync callers and failed native-retirement retries release the same gate safely.")]
     private readonly SemaphoreSlim _gate = new(1, 1);
+
     private NativeSceneCapture? _capture;
     private bool _disposed;
     private volatile bool _stopping;
@@ -43,8 +45,16 @@ public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_disposed) return;
-            if (_capture is not null) await _capture.DisposeAsync().ConfigureAwait(false);
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (_capture is not null)
+            {
+                await _capture.DisposeAsync().ConfigureAwait(false);
+            }
+
             _capture = null;
             _disposed = true;
         }
@@ -96,10 +106,16 @@ public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
             var storageKey = key is null ? null : NativeSceneThumbnailIdentity.Create(key, request, cancellationToken);
             (ThumbnailDiskCache? Cache, DecodedImage? Image) cached = default;
             if (storageKey is not null && _cache is not null)
+            {
                 cached = await Task.Run(() => ReadCache(storageKey, cancellationToken), cancellationToken)
                     .ConfigureAwait(false);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
-            if (cached.Image is { } hit && hit.Width == request.Width && hit.Height == request.Height) return hit;
+            if (cached.Image is { } hit && hit.Width == request.Width && hit.Height == request.Height)
+            {
+                return hit;
+            }
 
             _capture ??= new NativeSceneCapture();
             var image = await _capture.CaptureAsync(acquire, request, cancellationToken).ConfigureAwait(false);

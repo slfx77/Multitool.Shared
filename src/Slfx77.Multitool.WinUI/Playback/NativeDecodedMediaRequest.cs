@@ -52,7 +52,10 @@ internal sealed class NativeDecodedMediaRequest : IDisposable
         {
             try
             {
-                if (cleanup) ReleaseCancellation();
+                if (cleanup)
+                {
+                    ReleaseCancellation();
+                }
             }
             finally
             {
@@ -66,7 +69,11 @@ internal sealed class NativeDecodedMediaRequest : IDisposable
     {
         lock (_gate)
         {
-            if (_complete is null) return;
+            if (_complete is null)
+            {
+                return;
+            }
+
             _canceling++;
         }
 
@@ -83,14 +90,21 @@ internal sealed class NativeDecodedMediaRequest : IDisposable
                 cleanup = BeginCleanup();
             }
 
-            if (cleanup) ReleaseCancellation();
+            if (cleanup)
+            {
+                ReleaseCancellation();
+            }
         }
     }
 
     /// <summary>Claims cancellation cleanup after completion and all explicit cancellation callbacks have returned.</summary>
     private bool BeginCleanup()
     {
-        if (_cleanupStarted || _complete is not null || _canceling != 0) return false;
+        if (_cleanupStarted || _complete is not null || _canceling != 0)
+        {
+            return false;
+        }
+
         _cleanupStarted = true;
         return true;
     }

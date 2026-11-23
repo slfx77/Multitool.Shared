@@ -30,7 +30,10 @@ public sealed class SceneTriangleInspectionRequest
         ArgumentNullException.ThrowIfNull(ray);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expectedPoseVersion);
         if (faces is < InspectionTriangleFaces.Both or > InspectionTriangleFaces.Back)
+        {
             throw new ArgumentOutOfRangeException(nameof(faces));
+        }
+
         Domain = domain;
         Pose = pose;
         ExpectedPoseVersion = expectedPoseVersion;

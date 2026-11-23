@@ -149,9 +149,15 @@ internal static class BlendGraphCompiler
     private static BlendGraphClass Worse(BlendGraphClass current, BlendGraphClass candidate)
     {
         if (current == BlendGraphClass.NonAffine || candidate == BlendGraphClass.NonAffine)
+        {
             return BlendGraphClass.NonAffine;
+        }
+
         if (current == BlendGraphClass.DestinationAlpha || candidate == BlendGraphClass.DestinationAlpha)
+        {
             return BlendGraphClass.DestinationAlpha;
+        }
+
         return BlendGraphClass.Affine;
     }
 }

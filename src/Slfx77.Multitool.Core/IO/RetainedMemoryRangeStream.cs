@@ -54,7 +54,10 @@ internal sealed class RetainedMemoryRangeStream : MemoryStream
         }
 
         if (position < 0 || position > Length)
+        {
             throw new IOException("The seek extends beyond the declared byte range.");
+        }
+
         Position = position;
         return position;
     }
@@ -69,7 +72,10 @@ internal sealed class RetainedMemoryRangeStream : MemoryStream
         }
         finally
         {
-            if (disposing) Interlocked.Exchange(ref _releaseRead, null)?.Invoke();
+            if (disposing)
+            {
+                Interlocked.Exchange(ref _releaseRead, null)?.Invoke();
+            }
         }
     }
 }

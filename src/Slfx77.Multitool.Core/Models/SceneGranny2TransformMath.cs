@@ -5,10 +5,12 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Preserves the qualified Granny 2.4.0.10 composite and SSE-dispatch world matrix operations.</summary>
-/// <remarks>The dispatch policy is explicit and does not inspect the host CPU or change its floating-point mode.
-/// SSE operations use separately rounded binary32 results with nearest-even rounding and gradual underflow;
-/// x87 operations use the selected retained PC24 or PC53 significand. Native fallback dispatch and flush-to-zero
-/// policies are not qualified. Quaternions are consumed unchanged. Every method uses constant time and space.</remarks>
+/// <remarks>
+///     The dispatch policy is explicit and does not inspect the host CPU or change its floating-point mode.
+///     SSE operations use separately rounded binary32 results with nearest-even rounding and gradual underflow;
+///     x87 operations use the selected retained PC24 or PC53 significand. Native fallback dispatch and flush-to-zero
+///     policies are not qualified. Quaternions are consumed unchanged. Every method uses constant time and space.
+/// </remarks>
 public static class SceneGranny2TransformMath
 {
     /// <summary>Builds the public composite export's matrix with its x87 arithmetic and explicit scalar stores.</summary>
@@ -21,8 +23,10 @@ public static class SceneGranny2TransformMath
     /// <exception cref="ArgumentOutOfRangeException">The flags contain unknown bits or the precision is undefined.</exception>
     /// <exception cref="ArithmeticException">A required operation or Float32 store is nonfinite.</exception>
     /// <exception cref="OperationCanceledException">Matrix construction is canceled.</exception>
-    /// <remarks>This export always reads translation and rotation, even when their flags are absent.
-    /// It is a separate operation from world composition and must not replace the world builder's flag dispatch.</remarks>
+    /// <remarks>
+    ///     This export always reads translation and rotation, even when their flags are absent.
+    ///     It is a separate operation from world composition and must not replace the world builder's flag dispatch.
+    /// </remarks>
     public static Matrix4x4 BuildLocalComposite(in SceneGrannySrt local, SceneGranny2TransformComponents flags,
         SceneGranny2Precision precision, CancellationToken cancellationToken = default)
     {
@@ -45,9 +49,11 @@ public static class SceneGranny2TransformMath
     /// <exception cref="ArgumentOutOfRangeException">The flags contain unknown bits or the precision is undefined.</exception>
     /// <exception cref="ArithmeticException">A required operation or Float32 store is nonfinite.</exception>
     /// <exception cref="OperationCanceledException">Matrix composition is canceled.</exception>
-    /// <remarks>Scale/shear selects the complete x87 path first. Translation alone copies the parent basis and
-    /// translates with x87 operations. Zero flags copy the parent. Other admitted flags use separately rounded
-    /// SSE quaternion and parent operations, even for an identity parent. No inverse-bind product is included.</remarks>
+    /// <remarks>
+    ///     Scale/shear selects the complete x87 path first. Translation alone copies the parent basis and
+    ///     translates with x87 operations. Zero flags copy the parent. Other admitted flags use separately rounded
+    ///     SSE quaternion and parent operations, even for an identity parent. No inverse-bind product is included.
+    /// </remarks>
     public static Matrix4x4 ComposeWorld(in SceneGrannySrt local, Matrix4x4 parent,
         SceneGranny2TransformComponents flags, SceneGranny2Precision precision,
         CancellationToken cancellationToken = default)
@@ -55,17 +61,29 @@ public static class SceneGranny2TransformMath
         cancellationToken.ThrowIfCancellationRequested();
         Validate(local, flags, precision);
         if (!SceneValidation.IsFiniteAffine(parent))
+        {
             throw new ArgumentException("A finite affine parent matrix is required.", nameof(parent));
+        }
+
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
         Matrix4x4 result;
         if ((flags & SceneGranny2TransformComponents.ScaleShear) != 0)
+        {
             result = ComposeFull(BuildComposite(local, flags, arithmetic), parent, arithmetic);
+        }
         else if (flags == SceneGranny2TransformComponents.Translation)
+        {
             result = ComposeTranslation(local.Translation, parent, arithmetic);
+        }
         else if (flags == SceneGranny2TransformComponents.None)
+        {
             result = parent;
+        }
         else
+        {
             result = ComposeRotation(local, parent);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
@@ -80,9 +98,11 @@ public static class SceneGranny2TransformMath
     /// <exception cref="ArgumentException">An input matrix, component mask or precision is invalid.</exception>
     /// <exception cref="ArithmeticException">Required operations or final stores cannot remain finite.</exception>
     /// <exception cref="OperationCanceledException">Composition is canceled.</exception>
-    /// <remarks>Granny 2.4.0.10's SSE-capable dispatch uses the full x87 affine helper when the scale/shear bit (4) is set.
-    /// Otherwise each product and addition rounds to binary32, and translation adds world translation before
-    /// the third product. This is distinct from generic matrix multiplication and from world-builder dispatch.</remarks>
+    /// <remarks>
+    ///     Granny 2.4.0.10's SSE-capable dispatch uses the full x87 affine helper when the scale/shear bit (4) is set.
+    ///     Otherwise each product and addition rounds to binary32, and translation adds world translation before
+    ///     the third product. This is distinct from generic matrix multiplication and from world-builder dispatch.
+    /// </remarks>
     public static Matrix4x4 ComposeSkinMatrix(Matrix4x4 inverseBind, Matrix4x4 world,
         SceneGranny2TransformComponents flags, SceneGranny2Precision precision,
         CancellationToken cancellationToken = default)
@@ -90,9 +110,15 @@ public static class SceneGranny2TransformMath
         cancellationToken.ThrowIfCancellationRequested();
         Validate(SceneGrannySrt.Identity, flags, precision);
         if (!SceneValidation.IsFiniteAffine(inverseBind))
+        {
             throw new ArgumentException("A finite affine original inverse bind is required.", nameof(inverseBind));
+        }
+
         if (!SceneValidation.IsFiniteAffine(world))
+        {
             throw new ArgumentException("A finite affine stored world matrix is required.", nameof(world));
+        }
+
         Matrix4x4 result;
         if ((flags & SceneGranny2TransformComponents.ScaleShear) != 0)
         {
@@ -101,10 +127,14 @@ public static class SceneGranny2TransformMath
         }
         else
         {
-            ReadOnlySpan<float> basis = [inverseBind.M11, inverseBind.M12, inverseBind.M13,
-                inverseBind.M21, inverseBind.M22, inverseBind.M23, inverseBind.M31, inverseBind.M32, inverseBind.M33];
+            ReadOnlySpan<float> basis =
+            [
+                inverseBind.M11, inverseBind.M12, inverseBind.M13,
+                inverseBind.M21, inverseBind.M22, inverseBind.M23, inverseBind.M31, inverseBind.M32, inverseBind.M33
+            ];
             result = ComposeSseAffine(basis, inverseBind.Translation, world);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
@@ -113,13 +143,22 @@ public static class SceneGranny2TransformMath
     /// <param name="local">The finite source frame, including components unused by a selected path.</param>
     /// <param name="flags">Only the three known transform bits are admitted.</param>
     /// <param name="precision">The required explicit x87 precision.</param>
-    private static void Validate(in SceneGrannySrt local, SceneGranny2TransformComponents flags, SceneGranny2Precision precision)
+    private static void Validate(in SceneGrannySrt local, SceneGranny2TransformComponents flags,
+        SceneGranny2Precision precision)
     {
         SceneGrannySrt.Validate(local, nameof(local));
         const SceneGranny2TransformComponents known = SceneGranny2TransformComponents.Translation |
-            SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear;
-        if ((flags & ~known) != 0) throw new ArgumentOutOfRangeException(nameof(flags));
-        if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
+                                                      SceneGranny2TransformComponents.Rotation |
+                                                      SceneGranny2TransformComponents.ScaleShear;
+        if ((flags & ~known) != 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(flags));
+        }
+
+        if (!Enum.IsDefined(precision))
+        {
+            throw new ArgumentOutOfRangeException(nameof(precision));
+        }
     }
 
     /// <summary>Builds the native column block, optionally applies scale, and transposes it into scene geometry.</summary>
@@ -133,7 +172,10 @@ public static class SceneGranny2TransformMath
         Span<float> rotation = stackalloc float[9];
         X87Rotation(local.Rotation, arithmetic, rotation);
         if ((flags & SceneGranny2TransformComponents.ScaleShear) == 0)
+        {
             return FromColumnBlock(rotation, local.Translation);
+        }
+
         Span<float> scale = stackalloc float[9];
         Span<float> scaled = stackalloc float[9];
         ReadColumnBlock(local.ScaleShear, scale);
@@ -171,7 +213,10 @@ public static class SceneGranny2TransformMath
     /// <param name="value">The finite retained intermediate.</param>
     /// <param name="arithmetic">The selected x87 operation precision.</param>
     /// <returns>The separately rounded doubled value without a Float32 store.</returns>
-    private static double Twice(double value, SceneGrannyCurveArithmetic arithmetic) => arithmetic.Add(value, value);
+    private static double Twice(double value, SceneGrannyCurveArithmetic arithmetic)
+    {
+        return arithmetic.Add(value, value);
+    }
 
     /// <summary>Multiplies the native upper blocks with their nine distinct ordered three-term reductions.</summary>
     /// <param name="left">A private three-by-three or affine row-packed input.</param>
@@ -229,7 +274,8 @@ public static class SceneGranny2TransformMath
     /// <param name="parent">The validated parent, copied before replacing its translated spatial lanes.</param>
     /// <param name="arithmetic">The selected x87 operation precision.</param>
     /// <returns>The translation-only world matrix, retaining the copied parent border bits.</returns>
-    private static Matrix4x4 ComposeTranslation(Vector3 translation, Matrix4x4 parent, SceneGrannyCurveArithmetic arithmetic)
+    private static Matrix4x4 ComposeTranslation(Vector3 translation, Matrix4x4 parent,
+        SceneGrannyCurveArithmetic arithmetic)
     {
         var result = parent;
         result.M41 = TranslationLane(translation.X, parent.M11, translation.Z, parent.M31,
@@ -242,9 +288,12 @@ public static class SceneGranny2TransformMath
     }
 
     /// <summary>Applies an explicitly ordered x87 translation dot, adds parent translation, then stores once.</summary>
-    /// <param name="first">First local factor.</param><param name="firstParent">First parent factor.</param>
-    /// <param name="second">Second local factor.</param><param name="secondParent">Second parent factor.</param>
-    /// <param name="third">Third local factor.</param><param name="thirdParent">Third parent factor.</param>
+    /// <param name="first">First local factor.</param>
+    /// <param name="firstParent">First parent factor.</param>
+    /// <param name="second">Second local factor.</param>
+    /// <param name="secondParent">Second parent factor.</param>
+    /// <param name="third">Third local factor.</param>
+    /// <param name="thirdParent">Third parent factor.</param>
     /// <param name="parentTranslation">The parent translation added after all three products.</param>
     /// <param name="arithmetic">The selected x87 operation precision.</param>
     /// <returns>The finite explicitly stored translated lane.</returns>
@@ -287,6 +336,7 @@ public static class SceneGranny2TransformMath
                 result[row * 4 + column] = SseAdd(SseAdd(first, second), third);
             }
         }
+
         for (var column = 0; column < 4; column++)
         {
             var first = SseMultiply(translation.X, right[column]);
@@ -294,6 +344,7 @@ public static class SceneGranny2TransformMath
             var third = SseMultiply(translation.Z, right[8 + column]);
             result[12 + column] = SseAdd(SseAdd(SseAdd(first, second), right[12 + column]), third);
         }
+
         return FromRows(result);
     }
 
@@ -323,7 +374,8 @@ public static class SceneGranny2TransformMath
     }
 
     /// <summary>Rounds a product before independently rounding its addition to itself, as SSE does.</summary>
-    /// <param name="left">The first stored factor.</param><param name="right">The second stored factor.</param>
+    /// <param name="left">The first stored factor.</param>
+    /// <param name="right">The second stored factor.</param>
     /// <returns>The finite binary32 doubled product.</returns>
     private static float SseDoubledProduct(float left, float right)
     {
@@ -332,52 +384,89 @@ public static class SceneGranny2TransformMath
     }
 
     /// <summary>Models one separate binary32 addition without an extended-precision result escaping the operation.</summary>
-    /// <param name="left">First stored operand.</param><param name="right">Second stored operand.</param>
+    /// <param name="left">First stored operand.</param>
+    /// <param name="right">Second stored operand.</param>
     /// <returns>The finite Float32 sum, including signed zero.</returns>
-    private static float SseAdd(float left, float right) => SceneGrannyCurveArithmetic.Store((double)left + right);
+    private static float SseAdd(float left, float right)
+    {
+        return SceneGrannyCurveArithmetic.Store((double)left + right);
+    }
 
     /// <summary>Models one separate binary32 subtraction without fusing adjacent operations.</summary>
-    /// <param name="left">The stored minuend.</param><param name="right">The stored subtrahend.</param>
+    /// <param name="left">The stored minuend.</param>
+    /// <param name="right">The stored subtrahend.</param>
     /// <returns>The finite Float32 difference.</returns>
-    private static float SseSubtract(float left, float right) => SceneGrannyCurveArithmetic.Store((double)left - right);
+    private static float SseSubtract(float left, float right)
+    {
+        return SceneGrannyCurveArithmetic.Store((double)left - right);
+    }
 
     /// <summary>Models one separate binary32 multiplication before any subsequent addition.</summary>
-    /// <param name="left">First stored factor.</param><param name="right">Second stored factor.</param>
+    /// <param name="left">First stored factor.</param>
+    /// <param name="right">Second stored factor.</param>
     /// <returns>The finite Float32 product, retaining gradual underflow and signed zero.</returns>
-    private static float SseMultiply(float left, float right) => SceneGrannyCurveArithmetic.Store((double)left * right);
+    private static float SseMultiply(float left, float right)
+    {
+        return SceneGrannyCurveArithmetic.Store((double)left * right);
+    }
 
     /// <summary>Copies row-vector scale/shear into native column-vector block layout without arithmetic.</summary>
     /// <param name="matrix">The validated complete row-vector scale/shear.</param>
     /// <param name="result">Nine private output lanes receiving the transposed block.</param>
     private static void ReadColumnBlock(Matrix4x4 matrix, Span<float> result)
     {
-        result[0] = matrix.M11; result[1] = matrix.M21; result[2] = matrix.M31;
-        result[3] = matrix.M12; result[4] = matrix.M22; result[5] = matrix.M32;
-        result[6] = matrix.M13; result[7] = matrix.M23; result[8] = matrix.M33;
+        result[0] = matrix.M11;
+        result[1] = matrix.M21;
+        result[2] = matrix.M31;
+        result[3] = matrix.M12;
+        result[4] = matrix.M22;
+        result[5] = matrix.M32;
+        result[6] = matrix.M13;
+        result[7] = matrix.M23;
+        result[8] = matrix.M33;
     }
 
     /// <summary>Transpose-packs a stored native block with literal affine border and copied translation.</summary>
     /// <param name="matrix">Nine stored native column-vector block lanes.</param>
     /// <param name="translation">The original finite translation, copied without arithmetic.</param>
     /// <returns>The scene row-vector affine composite matrix.</returns>
-    private static Matrix4x4 FromColumnBlock(ReadOnlySpan<float> matrix, Vector3 translation) => new(
-        matrix[0], matrix[3], matrix[6], 0, matrix[1], matrix[4], matrix[7], 0,
-        matrix[2], matrix[5], matrix[8], 0, translation.X, translation.Y, translation.Z, 1);
+    private static Matrix4x4 FromColumnBlock(ReadOnlySpan<float> matrix, Vector3 translation)
+    {
+        return new Matrix4x4(
+            matrix[0], matrix[3], matrix[6], 0, matrix[1], matrix[4], matrix[7], 0,
+            matrix[2], matrix[5], matrix[8], 0, translation.X, translation.Y, translation.Z, 1);
+    }
 
     /// <summary>Copies all sixteen parent or local lanes into row-major scratch storage without canonicalizing zero.</summary>
-    /// <param name="matrix">The finite affine input.</param><param name="result">Sixteen private output lanes.</param>
+    /// <param name="matrix">The finite affine input.</param>
+    /// <param name="result">Sixteen private output lanes.</param>
     private static void ReadRows(Matrix4x4 matrix, Span<float> result)
     {
-        result[0] = matrix.M11; result[1] = matrix.M12; result[2] = matrix.M13; result[3] = matrix.M14;
-        result[4] = matrix.M21; result[5] = matrix.M22; result[6] = matrix.M23; result[7] = matrix.M24;
-        result[8] = matrix.M31; result[9] = matrix.M32; result[10] = matrix.M33; result[11] = matrix.M34;
-        result[12] = matrix.M41; result[13] = matrix.M42; result[14] = matrix.M43; result[15] = matrix.M44;
+        result[0] = matrix.M11;
+        result[1] = matrix.M12;
+        result[2] = matrix.M13;
+        result[3] = matrix.M14;
+        result[4] = matrix.M21;
+        result[5] = matrix.M22;
+        result[6] = matrix.M23;
+        result[7] = matrix.M24;
+        result[8] = matrix.M31;
+        result[9] = matrix.M32;
+        result[10] = matrix.M33;
+        result[11] = matrix.M34;
+        result[12] = matrix.M41;
+        result[13] = matrix.M42;
+        result[14] = matrix.M43;
+        result[15] = matrix.M44;
     }
 
     /// <summary>Publishes sixteen fully computed finite row-major lanes without replacing affine signed zeros.</summary>
     /// <param name="matrix">Sixteen private stored result lanes.</param>
     /// <returns>The exact stored matrix lanes.</returns>
-    private static Matrix4x4 FromRows(ReadOnlySpan<float> matrix) => new(
-        matrix[0], matrix[1], matrix[2], matrix[3], matrix[4], matrix[5], matrix[6], matrix[7],
-        matrix[8], matrix[9], matrix[10], matrix[11], matrix[12], matrix[13], matrix[14], matrix[15]);
+    private static Matrix4x4 FromRows(ReadOnlySpan<float> matrix)
+    {
+        return new Matrix4x4(
+            matrix[0], matrix[1], matrix[2], matrix[3], matrix[4], matrix[5], matrix[6], matrix[7],
+            matrix[8], matrix[9], matrix[10], matrix[11], matrix[12], matrix[13], matrix[14], matrix[15]);
+    }
 }

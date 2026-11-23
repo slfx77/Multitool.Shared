@@ -25,7 +25,10 @@ public static class CameraFraming
     {
         var radius = Radius(bounds, aspectRatio, minimumRadius, padding);
         if (!float.IsFinite(fieldOfViewRadians) || fieldOfViewRadians <= 0 || fieldOfViewRadians >= Math.PI)
+        {
             throw new ArgumentOutOfRangeException(nameof(fieldOfViewRadians));
+        }
+
         var tangent = Math.Tan(fieldOfViewRadians / 2d) * Math.Min(1d, aspectRatio);
         var halfAngle = Math.Atan(tangent);
         var distance = radius / Math.Sin(halfAngle);
@@ -60,12 +63,26 @@ public static class CameraFraming
     {
         ArgumentNullException.ThrowIfNull(bounds);
         if (!float.IsFinite(aspectRatio) || aspectRatio <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(aspectRatio));
+        }
+
         if (!double.IsFinite(minimumRadius) || minimumRadius <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumRadius));
-        if (!double.IsFinite(padding) || padding <= 1) throw new ArgumentOutOfRangeException(nameof(padding));
+        }
+
+        if (!double.IsFinite(padding) || padding <= 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(padding));
+        }
+
         var radius = Math.Max(bounds.Radius, minimumRadius) * padding;
-        if (!double.IsFinite(radius)) throw new ArithmeticException("The padded framing radius is not finite.");
+        if (!double.IsFinite(radius))
+        {
+            throw new ArithmeticException("The padded framing radius is not finite.");
+        }
+
         return radius;
     }
 
@@ -87,18 +104,32 @@ public static class CameraFraming
         var eye = new Vector3(CameraMath.Scalar(center.X + direction.X * distance),
             CameraMath.Scalar(center.Y + direction.Y * distance), CameraMath.Scalar(center.Z + direction.Z * distance));
         if (eye == center)
+        {
             throw new ArithmeticException("The framing eye cannot be separated from its center in Float32.");
+        }
+
         var pose = CameraPose.LookAt(eye, center, upHint);
         var dx = (double)eye.X - center.X;
         var dy = (double)eye.Y - center.Y;
         var dz = (double)eye.Z - center.Z;
         var actualDistance = Math.Sqrt(dx * dx + dy * dy + dz * dz);
         var near = (float)(actualDistance - radius);
-        if (near > actualDistance - radius) near = float.BitDecrement(near);
+        if (near > actualDistance - radius)
+        {
+            near = float.BitDecrement(near);
+        }
+
         var far = (float)(actualDistance + radius);
-        if (far < actualDistance + radius) far = float.BitIncrement(far);
+        if (far < actualDistance + radius)
+        {
+            far = float.BitIncrement(far);
+        }
+
         if (!float.IsFinite(near) || near <= 0 || !float.IsFinite(far) || far <= near)
+        {
             throw new ArithmeticException("The framing clipping interval cannot be represented in Float32.");
+        }
+
         var lens = perspective ? CameraLens.Perspective(extent, near, far) : CameraLens.Orthographic(extent, near, far);
         var frame = new CameraFrame(pose, lens, aspect);
         for (var index = 0; index < 8; index++)
@@ -110,7 +141,9 @@ public static class CameraFraming
             if (!float.IsFinite(clip.X) || !float.IsFinite(clip.Y) || !float.IsFinite(clip.Z) ||
                 !float.IsFinite(clip.W) ||
                 clip.W <= 0 || Math.Abs(clip.X) > clip.W || Math.Abs(clip.Y) > clip.W || clip.Z < 0 || clip.Z > clip.W)
+            {
                 throw new ArithmeticException("The finite camera transform cannot contain the requested bounds.");
+            }
         }
 
         return frame;

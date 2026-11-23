@@ -28,22 +28,44 @@ public static class WindowProgressRenderer
         {
             throw new InvalidOperationException("Window progress presentation requires the owning UI thread.");
         }
-        if (!isCurrent()) { return; }
+
+        if (!isCurrent())
+        {
+            return;
+        }
+
         if (snapshot is null)
         {
             panel.Visibility = Visibility.Collapsed;
-            if (isCurrent()) { progress.IsIndeterminate = false; }
+            if (isCurrent())
+            {
+                progress.IsIndeterminate = false;
+            }
+
             return;
         }
+
         panel.Visibility = Visibility.Visible;
-        if (!isCurrent()) { return; }
+        if (!isCurrent())
+        {
+            return;
+        }
+
         progress.IsIndeterminate = snapshot.Indeterminate;
-        if (!isCurrent()) { return; }
+        if (!isCurrent())
+        {
+            return;
+        }
+
         if (!snapshot.Indeterminate)
         {
             progress.Value = snapshot.Fraction * 100;
-            if (!isCurrent()) { return; }
+            if (!isCurrent())
+            {
+                return;
+            }
         }
+
         caption.Text = snapshot.FormatCaption();
     }
 }

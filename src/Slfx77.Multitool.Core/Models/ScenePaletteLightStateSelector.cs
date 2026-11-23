@@ -17,7 +17,11 @@ public sealed class ScenePaletteLightStateSelector
     /// <exception cref="ArgumentException">The state id is blank.</exception>
     public ScenePaletteLightStateSelector(ScenePaletteLightAxis axis, long height, string state)
     {
-        if (!Enum.IsDefined(axis)) throw new ArgumentOutOfRangeException(nameof(axis));
+        if (!Enum.IsDefined(axis))
+        {
+            throw new ArgumentOutOfRangeException(nameof(axis));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(state);
         Axis = axis;
         Height = height;

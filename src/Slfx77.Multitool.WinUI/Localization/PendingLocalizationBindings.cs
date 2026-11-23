@@ -31,7 +31,11 @@ internal sealed class PendingLocalizationBindings
     /// <param name="render">The controller's existing formatter with arguments already captured.</param>
     internal void Set(DependencyProperty property, Func<IStringCatalog, string> render)
     {
-        if (!_target.TryGetTarget(out var target)) return;
+        if (!_target.TryGetTarget(out var target))
+        {
+            return;
+        }
+
         RemoveBinding(target, property);
         try
         {
@@ -55,7 +59,11 @@ internal sealed class PendingLocalizationBindings
     /// <param name="property">The property whose pending observer and formatter are retired.</param>
     internal void Remove(DependencyProperty property)
     {
-        if (!_target.TryGetTarget(out var target)) return;
+        if (!_target.TryGetTarget(out var target))
+        {
+            return;
+        }
+
         RemoveBinding(target, property);
         ReleaseIfEmpty(target);
     }
@@ -69,7 +77,11 @@ internal sealed class PendingLocalizationBindings
     /// </remarks>
     internal void Apply()
     {
-        if (_applying || !_target.TryGetTarget(out var target)) return;
+        if (_applying || !_target.TryGetTarget(out var target))
+        {
+            return;
+        }
+
         _applying = true;
         try
         {
@@ -77,8 +89,16 @@ internal sealed class PendingLocalizationBindings
             {
                 foreach (var property in _pending.Keys.ToArray())
                 {
-                    if (Localization.GetContext(target) is not { } owner) return;
-                    if (!_pending.TryGetValue(property, out var declaration)) continue;
+                    if (Localization.GetContext(target) is not { } owner)
+                    {
+                        return;
+                    }
+
+                    if (!_pending.TryGetValue(property, out var declaration))
+                    {
+                        continue;
+                    }
+
                     RemoveBinding(target, property);
                     owner.Bind(target, property, declaration.Render);
                 }
@@ -97,14 +117,20 @@ internal sealed class PendingLocalizationBindings
     private void RemoveBinding(DependencyObject target, DependencyProperty property)
     {
         if (_pending.Remove(property, out var previous))
+        {
             target.UnregisterPropertyChangedCallback(property, previous.Callback);
+        }
     }
 
     /// <summary>Detaches the one Loaded subscription after the last pending property retires.</summary>
     /// <param name="target">The target whose empty attached state can be released.</param>
     private void ReleaseIfEmpty(DependencyObject target)
     {
-        if (_applying || _pending.Count != 0) return;
+        if (_applying || _pending.Count != 0)
+        {
+            return;
+        }
+
         if (_loadedHooked && target is FrameworkElement element)
         {
             element.Loaded -= OnLoaded;

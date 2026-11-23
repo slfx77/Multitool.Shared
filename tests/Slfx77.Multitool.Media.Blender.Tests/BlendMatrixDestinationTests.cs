@@ -41,9 +41,12 @@ public sealed class BlendMatrixDestinationTests
         Assert.Equal(old.Magnitude, Math.Max(source.Magnitude, actual.Magnitude));
         for (var lane = 0; lane < 16; lane++)
         {
-            Assert.Equal(old.RuntimeLocalEnvelope.Components[lane].Low, actual.RuntimeLocalEnvelope.Components[lane].Low);
-            Assert.Equal(old.RuntimeLocalEnvelope.Components[lane].High, actual.RuntimeLocalEnvelope.Components[lane].High);
+            Assert.Equal(old.RuntimeLocalEnvelope.Components[lane].Low,
+                actual.RuntimeLocalEnvelope.Components[lane].Low);
+            Assert.Equal(old.RuntimeLocalEnvelope.Components[lane].High,
+                actual.RuntimeLocalEnvelope.Components[lane].High);
         }
+
         Assert.True(old.CompleteAbsoluteLocalError >= .125 + actual.EvaluationAbsoluteError + actual.SnapAbsoluteError);
     }
 
@@ -86,6 +89,7 @@ public sealed class BlendMatrixDestinationTests
             Assert.InRange(productFirst, window.Components[12].Low, window.Components[12].High);
             Assert.InRange(quotientFirst, window.Components[12].Low, window.Components[12].High);
         }
+
         for (var lane = 3; lane < 16; lane += 4)
         {
             Assert.Equal(lane == 15 ? 1 : 0, window.Components[lane].Low);
@@ -93,7 +97,10 @@ public sealed class BlendMatrixDestinationTests
         }
     }
 
-    /// <summary>A point just before a STEP fuzzy-matches the right key as Blender 5.1.1 does; distant held windows remain exact.</summary>
+    /// <summary>
+    ///     A point just before a STEP fuzzy-matches the right key as Blender 5.1.1 does; distant held windows remain
+    ///     exact.
+    /// </summary>
     [Fact]
     public void StepWindowsIncludeFuzzyMatchesAndEndpointHolds()
     {
@@ -142,7 +149,8 @@ public sealed class BlendMatrixDestinationTests
         Assert.InRange(1, window.Low, window.High);
         values = Matrices(UnitTranslations);
         values[12] = values[28] = float.Epsilon;
-        var flushed = BlendMatrixDestinationCertificate.Prepare(UnitTimes, values, SceneInterpolation.Step, null, token);
+        var flushed =
+            BlendMatrixDestinationCertificate.Prepare(UnitTimes, values, SceneInterpolation.Step, null, token);
         Assert.Equal(BlendGrannySrtDestinationArithmetic.MinimumNormal, flushed.EvaluationAbsoluteError);
         var flushWindow = flushed.Enclose(.5f, .5f, token).Components[12];
         Assert.InRange(0, flushWindow.Low, flushWindow.High);
@@ -168,7 +176,8 @@ public sealed class BlendMatrixDestinationTests
             SceneInterpolation.Linear, null, token, .5f));
         Assert.Throws<NotSupportedException>(() => BlendMatrixDestinationCertificate.Prepare(UnitTimes, values,
             SceneInterpolation.Linear, null, token, float.PositiveInfinity));
-        var result = BlendMatrixDestinationCertificate.Prepare(UnitTimes, values, SceneInterpolation.Linear, null, token);
+        var result =
+            BlendMatrixDestinationCertificate.Prepare(UnitTimes, values, SceneInterpolation.Linear, null, token);
         Assert.Throws<ArgumentOutOfRangeException>(() => result.Enclose(-1, 1, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => result.Enclose(float.NaN, 1, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => result.Enclose(0, 2, token));
@@ -198,6 +207,7 @@ public sealed class BlendMatrixDestinationTests
             values[key * 16] = values[key * 16 + 5] = values[key * 16 + 10] = values[key * 16 + 15] = 1;
             values[key * 16 + 12] = translations[key];
         }
+
         return values;
     }
 

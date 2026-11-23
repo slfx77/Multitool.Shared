@@ -46,11 +46,11 @@ public static class RenderWareWorldHeaderReader
     /// <param name="header">The raw declaration, or default when the identifier or size does not match.</param>
     /// <returns>Whether the identifier is 0x1C020065 and the body has exactly 64 bytes.</returns>
     /// <remarks>
-    /// The observed version is 3.7.0.2 with build 0x65. Other builds, revisions, and wrapper identifiers
-    /// are refused even when they decode to a similar version. No layout is guessed from byte length.
-    /// This constant-time, allocation-free reader preserves signed declarations and raw flags; native
-    /// geometry admission, count agreement, root-kind interpretation and bounds checks belong to callers.
-    /// The returned value contains no borrowed byte storage.
+    ///     The observed version is 3.7.0.2 with build 0x65. Other builds, revisions, and wrapper identifiers
+    ///     are refused even when they decode to a similar version. No layout is guessed from byte length.
+    ///     This constant-time, allocation-free reader preserves signed declarations and raw flags; native
+    ///     geometry admission, count agreement, root-kind interpretation and bounds checks belong to callers.
+    ///     The returned value contains no borrowed byte storage.
     /// </remarks>
     public static bool TryRead3702(ReadOnlySpan<byte> payload, uint libraryId, out RenderWareWorldHeader3702 header)
     {
@@ -75,7 +75,10 @@ public static class RenderWareWorldHeaderReader
     /// <summary>Reads three floats from a caller-validated twelve-byte prefix, preserving source component order.</summary>
     /// <param name="bytes">A span containing at least twelve bytes.</param>
     /// <returns>The stored components without coordinate conversion.</returns>
-    private static Vector3 ReadVector(ReadOnlySpan<byte> bytes) => new(
-        BinaryPrimitives.ReadSingleLittleEndian(bytes), BinaryPrimitives.ReadSingleLittleEndian(bytes[4..]),
-        BinaryPrimitives.ReadSingleLittleEndian(bytes[8..]));
+    private static Vector3 ReadVector(ReadOnlySpan<byte> bytes)
+    {
+        return new Vector3(
+            BinaryPrimitives.ReadSingleLittleEndian(bytes), BinaryPrimitives.ReadSingleLittleEndian(bytes[4..]),
+            BinaryPrimitives.ReadSingleLittleEndian(bytes[8..]));
+    }
 }

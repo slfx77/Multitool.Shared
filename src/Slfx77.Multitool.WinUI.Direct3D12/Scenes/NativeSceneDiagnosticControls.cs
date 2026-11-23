@@ -21,16 +21,23 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private readonly Button _details = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private readonly Flyout _flyout = new();
     private readonly TextBlock _message = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-    private readonly InfoBar _panel = new() { Severity = InfoBarSeverity.Informational, IsClosable = false, IsOpen = false };
+
+    private readonly InfoBar _panel = new()
+        { Severity = InfoBarSeverity.Informational, IsClosable = false, IsOpen = false };
+
     private readonly ScrollViewer _scroll;
     private long _binding;
     private bool _disposed;
     private ModelDocument? _document;
     private LocalizationController? _localization;
-    private bool _refreshing;
-    [SuppressMessage("Major Code Smell", "S1450:Private fields only used as local variables in methods should become local variables",
+
+    [SuppressMessage("Major Code Smell",
+        "S1450:Private fields only used as local variables in methods should become local variables",
         Justification = "Pending state survives reentrant refresh calls; a local would discard the queued update.")]
     private bool _refreshPending;
+
+    private bool _refreshing;
+
     private CancellationToken _sourceCancellation;
     private CancellationTokenRegistration _sourceRetired;
     private IStringCatalog _strings = SharedStrings.Create();
@@ -72,12 +79,20 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     public void Dispose()
     {
         VerifyAccess();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         Loaded -= OnLoaded;
         _details.Click -= OnDetailsClick;
         _activity.Dispose();
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = null;
         ClearBindingCore();
     }
@@ -97,18 +112,31 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         VerifyAlive();
         sourceCancellation.ThrowIfCancellationRequested();
         if (_binding != binding)
+        {
             throw new OperationCanceledException("The scene diagnostic binding was replaced.", sourceCancellation);
-        if (document.Diagnostics.Count == 0) return;
+        }
+
+        if (document.Diagnostics.Count == 0)
+        {
+            return;
+        }
+
         _document = document;
         _sourceCancellation = sourceCancellation;
         _sourceRetired = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_disposed && _binding == binding && sourceCancellation.IsCancellationRequested) ClearBinding();
+            if (!_disposed && _binding == binding && sourceCancellation.IsCancellationRequested)
+            {
+                ClearBinding();
+            }
         }));
         Refresh();
     }
 
-    /// <summary>Revokes the current observations before source replacement or retirement without changing the camera or playback.</summary>
+    /// <summary>
+    ///     Revokes the current observations before source replacement or retirement without changing the camera or
+    ///     playback.
+    /// </summary>
     public void ClearBinding()
     {
         VerifyAlive();
@@ -137,10 +165,22 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     public void SetLocalization(LocalizationController? localization)
     {
         VerifyAlive();
-        if (ReferenceEquals(_localization, localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (ReferenceEquals(_localization, localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = localization;
-        if (_localization is not null) _localization.Language.Changed += OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed += OnLanguageChanged;
+        }
+
         OnLanguageChanged(this, EventArgs.Empty);
     }
 
@@ -148,7 +188,11 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private void Refresh()
     {
         _refreshPending = true;
-        if (_refreshing) return;
+        if (_refreshing)
+        {
+            return;
+        }
+
         _refreshing = true;
         try
         {
@@ -166,8 +210,11 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                     text.Append(_strings.Format("SceneDiagnostics.Source", document.Name, document.SourceFormat,
                         document.SourceIdentity ?? _strings.GetString("SceneDiagnostics.Unknown")));
                     if (document.SourceProvenance is { } provenance)
+                    {
                         text.AppendLine().Append(_strings.Format("SceneDiagnostics.Provenance",
                             provenance.RelativePath, provenance.Sha256));
+                    }
+
                     foreach (var diagnostic in document.Diagnostics)
                     {
                         switch (diagnostic.Severity)
@@ -183,9 +230,19 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                     }
                 }
 
-                if (errors > 0) _panel.Severity = InfoBarSeverity.Error;
-                else if (warnings > 0) _panel.Severity = InfoBarSeverity.Warning;
-                else _panel.Severity = InfoBarSeverity.Informational;
+                if (errors > 0)
+                {
+                    _panel.Severity = InfoBarSeverity.Error;
+                }
+                else if (warnings > 0)
+                {
+                    _panel.Severity = InfoBarSeverity.Warning;
+                }
+                else
+                {
+                    _panel.Severity = InfoBarSeverity.Informational;
+                }
+
                 var count = document?.Diagnostics.Count ?? 0;
                 var summary = FormatSummary(information, warnings, errors);
                 var details = _strings.GetString("SceneDiagnostics.Details");
@@ -202,7 +259,11 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                 AutomationProperties.SetName(_scroll, title);
                 var hasNotes = count > 0;
                 _details.IsEnabled = hasNotes;
-                if (!hasNotes) _flyout.Hide();
+                if (!hasNotes)
+                {
+                    _flyout.Hide();
+                }
+
                 _panel.IsOpen = hasNotes;
                 Visibility = hasNotes ? Visibility.Visible : Visibility.Collapsed;
             }
@@ -221,7 +282,11 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private string FormatSummary(int information, int warnings, int errors)
     {
         var summary = "";
-        if (errors > 0) summary = _strings.Format("SceneDiagnostics.ErrorCount", errors);
+        if (errors > 0)
+        {
+            summary = _strings.Format("SceneDiagnostics.ErrorCount", errors);
+        }
+
         if (warnings > 0)
         {
             var count = _strings.Format("SceneDiagnostics.WarningCount", warnings);
@@ -237,19 +302,30 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         return summary;
     }
 
-    /// <summary>Opens complete source facts and technical evidence through the standard keyboard- and pointer-activated native button.</summary>
+    /// <summary>
+    ///     Opens complete source facts and technical evidence through the standard keyboard- and pointer-activated native
+    ///     button.
+    /// </summary>
     /// <param name="sender">The retained Details button.</param>
     /// <param name="args">The native invocation notification.</param>
     private void OnDetailsClick(object sender, RoutedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (_sourceCancellation.IsCancellationRequested)
         {
             ClearBinding();
             return;
         }
 
-        if (_document is null || !_activity.IsActive) return;
+        if (_document is null || !_activity.IsActive)
+        {
+            return;
+        }
+
         if (XamlRoot is { } root)
         {
             _scroll.MaxWidth = Math.Min(560, Math.Max(1, root.Size.Width - 64));
@@ -264,7 +340,11 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     /// <param name="args">The completed display-language change.</param>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _strings = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
         Refresh();
@@ -276,7 +356,9 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (!_disposed && Localization.Localization.GetContext(this) is { } localization)
+        {
             SetLocalization(localization);
+        }
     }
 
     /// <summary>Requires a live control on its owning native dispatcher.</summary>
@@ -290,6 +372,8 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private void VerifyAccess()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Scene diagnostic controls require their owning UI thread.");
+        }
     }
 }

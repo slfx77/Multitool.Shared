@@ -13,7 +13,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///     The constructor fixes the frame: the same <see cref="MapCoordinateSpace" /> as the map document (which is what
 ///     lets a focus move between the 2D and 3D views), the world-up axis, the units and the bounds. Content is either
 ///     placed in the document (<see cref="Instances" />, <see cref="Billboards" />, <see cref="Lights" />,
-///     <see cref="WaterPlanes" />), streamed by cell through <see cref="ChunkSource" />, or both (for example always-loaded
+///     <see cref="WaterPlanes" />), streamed by cell through <see cref="ChunkSource" />, or both (for example
+///     always-loaded
 ///     persistent objects plus streamed cells). Models and sprites are referenced by key and never copied here; a
 ///     consumer renderer resolves the keys itself, and the shared default renderer resolves them through
 ///     <see cref="Content" />. A screen-space background image (<see cref="ScreenBackground" />, such as a game's sky
@@ -24,15 +25,15 @@ namespace Slfx77.Multitool.Core.Worlds;
 public sealed class WorldSceneDocument
 {
     private readonly IReadOnlyList<WorldSceneBillboard> _billboards = Array.Empty<WorldSceneBillboard>();
-    private readonly IReadOnlyList<WorldSceneInstance> _instances = Array.Empty<WorldSceneInstance>();
-    private readonly IReadOnlyList<WorldSceneLight> _lights = Array.Empty<WorldSceneLight>();
-    private readonly IReadOnlyList<WorldSceneWaterPlane> _waterPlanes = Array.Empty<WorldSceneWaterPlane>();
     private readonly ICameraCollisionProvider? _collision;
     private readonly WorldSceneGroundCollision? _groundCollision;
+    private readonly IReadOnlyList<WorldSceneInstance> _instances = Array.Empty<WorldSceneInstance>();
+    private readonly IReadOnlyList<WorldSceneLight> _lights = Array.Empty<WorldSceneLight>();
     private readonly CameraMotionOptions? _motionOptions;
-    private readonly SceneWalkBody? _walkBody;
     private readonly double? _preferredAspectRatio;
     private readonly float? _verticalFieldOfViewRadians;
+    private readonly SceneWalkBody? _walkBody;
+    private readonly IReadOnlyList<WorldSceneWaterPlane> _waterPlanes = Array.Empty<WorldSceneWaterPlane>();
 
     /// <summary>Validates and retains the scene's frame.</summary>
     /// <param name="coordinates">The coordinate space shared with the world's map document.</param>
@@ -58,7 +59,10 @@ public sealed class WorldSceneDocument
                 (double)vertical.Z * horizontal.X - (double)vertical.X * horizontal.Z,
                 (double)vertical.X * horizontal.Y - (double)vertical.Y * horizontal.X, nameof(coordinates));
             if (Math.Abs(CameraMath.Dot(up, normal)) <= 1e-6)
+            {
                 throw new ArgumentException("World up must not lie in the map plane.", nameof(worldUp));
+            }
+
             MapPlaneNormal = normal;
         }
 
@@ -145,8 +149,11 @@ public sealed class WorldSceneDocument
         {
             var copy = MapValidation.Copy(value, WorldLimits.MaximumWaterPlanes, nameof(WaterPlanes));
             if (copy.Count > 0 && !Coordinates.HasWorldMapping)
+            {
                 throw new ArgumentException("Water planes need a coordinate space with a world mapping.",
                     nameof(WaterPlanes));
+            }
+
             _waterPlanes = copy;
         }
     }
@@ -260,7 +267,10 @@ public sealed class WorldSceneDocument
         init
         {
             if (value is not null && Vector3.Distance(value.WorldUp, WorldUp) > 1e-6f)
+            {
                 throw new ArgumentException("Motion options must use the document's world up.", nameof(MotionOptions));
+            }
+
             RequireMatchingEyeHeight(value, _walkBody, nameof(MotionOptions));
             _motionOptions = value;
         }
@@ -307,8 +317,11 @@ public sealed class WorldSceneDocument
     {
         ArgumentNullException.ThrowIfNull(motion);
         if (_walkBody is null)
+        {
             return new SceneWalkBody(motion.EyeHeight, motion.EyeHeight * .35f, 24f * motion.UnitScale,
                 motion.CeilingHeadroom, .05f * motion.UnitScale);
+        }
+
         RequireMatchingEyeHeight(motion, _walkBody, nameof(motion));
         return _walkBody;
     }
@@ -323,9 +336,14 @@ public sealed class WorldSceneDocument
     {
         ArgumentNullException.ThrowIfNull(chunk);
         if (WorldValidation.MaximumCategory(chunk.Instances, chunk.Billboards) >= Legend.Categories.Count)
+        {
             throw new InvalidDataException("A world scene chunk names a category that is not in the legend.");
+        }
+
         if (chunk.WaterPlanes.Count > 0 && !Coordinates.HasWorldMapping)
+        {
             throw new InvalidDataException("A world scene chunk has water but the scene has no world mapping.");
+        }
     }
 
     /// <summary>Rejects a document that declares both a full collision and a ground collision.</summary>
@@ -337,8 +355,10 @@ public sealed class WorldSceneDocument
         string parameter)
     {
         if (collision is not null && ground is not null)
+        {
             throw new ArgumentException("A world scene declares a full collision or a ground collision, not both.",
                 parameter);
+        }
     }
 
     /// <summary>Rejects motion options and a walk body that stand the eye at different heights.</summary>
@@ -348,9 +368,16 @@ public sealed class WorldSceneDocument
     /// <exception cref="ArgumentException">Both are present and their eye heights differ by more than a relative 1e-5.</exception>
     private static void RequireMatchingEyeHeight(CameraMotionOptions? motion, SceneWalkBody? body, string parameter)
     {
-        if (motion is null || body is null) return;
+        if (motion is null || body is null)
+        {
+            return;
+        }
+
         if (Math.Abs(motion.EyeHeight - body.EyeHeight) > 1e-5f * Math.Max(1f, motion.EyeHeight))
-            throw new ArgumentException("The walk body must stand its eye at the motion options' eye height.", parameter);
+        {
+            throw new ArgumentException("The walk body must stand its eye at the motion options' eye height.",
+                parameter);
+        }
     }
 
     /// <summary>Rejects a category ordinal outside the legend.</summary>
@@ -359,7 +386,9 @@ public sealed class WorldSceneDocument
     private void RequireCategories(int maximum, string parameter)
     {
         if (maximum >= Legend.Categories.Count)
+        {
             throw new ArgumentException("A world scene element names a category that is not in the legend.",
                 parameter);
+        }
     }
 }

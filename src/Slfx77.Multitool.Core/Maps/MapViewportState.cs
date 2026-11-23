@@ -16,7 +16,10 @@ public sealed class MapViewportState
     {
         MapValidation.Point(center, nameof(center));
         if (!double.IsFinite(scale) || scale < MinScale || scale > MaxScale)
+        {
             throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
         RequireSize(viewportWidth, viewportHeight);
         Center = center;
         Scale = scale;
@@ -47,7 +50,10 @@ public sealed class MapViewportState
         MapValidation.Rectangle(bounds, nameof(bounds));
         RequireSize(width, height);
         if (!double.IsFinite(margin) || margin <= 0 || margin > 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(margin));
+        }
+
         var scale = Math.Clamp(Math.Min(width / bounds.Width, height / bounds.Height) * margin, MinScale, MaxScale);
         return new MapViewportState(bounds.Center, scale, width, height);
     }
@@ -83,7 +89,11 @@ public sealed class MapViewportState
     /// <summary>Changes scale while keeping the document point beneath the supplied screen position fixed.</summary>
     public MapViewportState ZoomAt(MapPoint screen, double factor)
     {
-        if (!double.IsFinite(factor) || factor <= 0) throw new ArgumentOutOfRangeException(nameof(factor));
+        if (!double.IsFinite(factor) || factor <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(factor));
+        }
+
         var anchor = ToMap(screen);
         var scale = Math.Clamp(Scale * factor, MinScale, MaxScale);
         var center = new MapPoint(anchor.X - (screen.X - ViewportWidth * .5) / scale,
@@ -106,7 +116,14 @@ public sealed class MapViewportState
     /// <summary>Rejects zero, negative, or non-finite viewport dimensions.</summary>
     private static void RequireSize(double width, double height)
     {
-        if (!double.IsFinite(width) || width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
-        if (!double.IsFinite(height) || height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
+        if (!double.IsFinite(width) || width <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
+        if (!double.IsFinite(height) || height <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
     }
 }

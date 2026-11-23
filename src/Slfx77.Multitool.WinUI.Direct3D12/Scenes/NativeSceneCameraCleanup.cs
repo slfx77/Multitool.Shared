@@ -27,7 +27,10 @@ internal static class NativeSceneCameraCleanup
         bool releasingCapture, int platformCallbackDepth, bool releaseRequested, bool hasCapturePointer)
     {
         if (cleaning || installing != 0 || acquiringCapture || releasingCapture)
+        {
             return NativeSceneCameraCleanupAction.Busy;
+        }
+
         return platformCallbackDepth != 0 && releaseRequested && hasCapturePointer
             ? NativeSceneCameraCleanupAction.Defer
             : NativeSceneCameraCleanupAction.Release;

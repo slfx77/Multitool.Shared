@@ -14,10 +14,10 @@ public static class RenderWareFrameListReader
     /// <returns>Whether every declared frame record fits the body.</returns>
     /// <exception cref="OperationCanceledException">Cancellation was requested before publication.</exception>
     /// <remarks>
-    /// Validation takes constant time and auxiliary space and allocates nothing. Zero frames and an
-    /// opaque suffix are allowed. The caller must keep the bytes unchanged during validation and
-    /// every use of the view. Extension chunks, finite values, parent ranges and cycles remain
-    /// application concerns; this method only admits storage inside the supplied STRUCT body.
+    ///     Validation takes constant time and auxiliary space and allocates nothing. Zero frames and an
+    ///     opaque suffix are allowed. The caller must keep the bytes unchanged during validation and
+    ///     every use of the view. Extension chunks, finite values, parent ranges and cycles remain
+    ///     application concerns; this method only admits storage inside the supplied STRUCT body.
     /// </remarks>
     public static bool TryRead(ReadOnlySpan<byte> exactStruct, out RenderWareFrameListView view,
         CancellationToken cancellationToken = default)

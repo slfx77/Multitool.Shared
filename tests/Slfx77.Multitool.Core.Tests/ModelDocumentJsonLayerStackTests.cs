@@ -49,7 +49,11 @@ public sealed class ModelDocumentJsonLayerStackTests
         Assert.Equal(SourceProperties, Names(retained));
         var layers = retained.GetProperty("layers");
         Assert.Equal(2, layers.GetArrayLength());
-        foreach (var layer in layers.EnumerateArray()) Assert.Equal(LayerProperties, Names(layer));
+        foreach (var layer in layers.EnumerateArray())
+        {
+            Assert.Equal(LayerProperties, Names(layer));
+        }
+
         Assert.Empty(Keys(json.RootElement).Intersect(AddedMembers));
     }
 
@@ -114,8 +118,10 @@ public sealed class ModelDocumentJsonLayerStackTests
         Singles([1, 0.5f, 0.25f, 1], constant.GetProperty("value"));
 
         var inputMask = inputs[2].GetProperty("mask");
-        Assert.Equal(["texture", "vertex", "detail", "intensity", "remap", "vertexShift", "saturate", "rule",
-            "sourceParameters"], Names(inputMask));
+        Assert.Equal([
+            "texture", "vertex", "detail", "intensity", "remap", "vertexShift", "saturate", "rule",
+            "sourceParameters"
+        ], Names(inputMask));
         Assert.Equal(["low", "width"], Names(inputMask.GetProperty("remap")));
         Assert.Equal(-0.25f, inputMask.GetProperty("remap").GetProperty("low").GetSingle());
         Assert.Equal(1f, inputMask.GetProperty("remap").GetProperty("width").GetSingle());
@@ -178,8 +184,10 @@ public sealed class ModelDocumentJsonLayerStackTests
         Assert.True(layers[1].GetProperty("clampSample").GetBoolean());
 
         var generator = layers[1].GetProperty("coordinateGenerator");
-        Assert.Equal(["kind", "vectorAttribute", "vectorSpace", "origin", "vectorScale", "screenScale",
-            "projectionScale", "texelSize", "interpolation", "staticAverageSample", "staticAverageRule", "rule"],
+        Assert.Equal([
+                "kind", "vectorAttribute", "vectorSpace", "origin", "vectorScale", "screenScale",
+                "projectionScale", "texelSize", "interpolation", "staticAverageSample", "staticAverageRule", "rule"
+            ],
             Names(generator));
         Assert.Equal("ViewSphereScreen", generator.GetProperty("kind").GetString());
         Assert.Equal(NormalStream, generator.GetProperty("vectorAttribute").GetString());

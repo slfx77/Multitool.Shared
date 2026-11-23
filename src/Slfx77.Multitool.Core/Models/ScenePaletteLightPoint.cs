@@ -71,7 +71,11 @@ public readonly struct ScenePaletteLightPoint
     /// <returns>The floored, bounded integer.</returns>
     public static long FloorBounded(double value)
     {
-        if (double.IsNaN(value)) return 0;
+        if (double.IsNaN(value))
+        {
+            return 0;
+        }
+
         return (long)Math.Clamp(Math.Floor(value), -IntegerBound, IntegerBound);
     }
 }

@@ -38,11 +38,20 @@ public sealed class ExternalToolVersionProbe
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
         if (!Path.IsPathFullyQualified(executablePath))
+        {
             throw new ArgumentException("The executable path must be fully qualified.", nameof(executablePath));
-        if (!Enum.IsDefined(profile)) throw new ArgumentOutOfRangeException(nameof(profile));
+        }
+
+        if (!Enum.IsDefined(profile))
+        {
+            throw new ArgumentOutOfRangeException(nameof(profile));
+        }
+
         if (profile == ExternalToolVersionReaderProfile.None)
+        {
             return new ExternalToolVersionResult(null, ExternalToolVersionEvidence.None,
                 "No version metadata was requested.");
+        }
 
         var evidence = UsesDirectory(profile)
             ? ExternalToolVersionEvidence.AdjacentVersionDirectory
@@ -52,12 +61,19 @@ public sealed class ExternalToolVersionProbe
             var path = Path.GetFullPath(executablePath);
             var snapshot = UsesDirectory(profile) ? ReadDirectories(path) : null;
             var key = GetKey(path, profile, snapshot);
-            if (TryGetCached(key, out var cached)) return cached!;
+            if (TryGetCached(key, out var cached))
+            {
+                return cached!;
+            }
+
             var result = snapshot is null ? ReadFileVersion(path) : ReadDirectoryVersion(snapshot);
             var after = UsesDirectory(profile) ? ReadDirectories(path) : null;
             if (key != GetKey(path, profile, after))
+            {
                 return new ExternalToolVersionResult(null, evidence,
                     $"Version metadata changed while reading {path}; retry discovery.");
+            }
+
             AddCached(key, result);
             return result;
         }
@@ -82,8 +98,11 @@ public sealed class ExternalToolVersionProbe
     {
         var information = FileVersionInfo.GetVersionInfo(path);
         if (string.IsNullOrWhiteSpace(information.FileVersion))
+        {
             return new ExternalToolVersionResult(null, ExternalToolVersionEvidence.FileVersionResource,
                 $"No PE file-version resource was found in {path}.");
+        }
+
         var version = new Version(information.FileMajorPart, information.FileMinorPart,
             information.FileBuildPart, information.FilePrivatePart);
         return new ExternalToolVersionResult(version, ExternalToolVersionEvidence.FileVersionResource,
@@ -94,13 +113,22 @@ public sealed class ExternalToolVersionProbe
     private static ExternalToolVersionResult ReadDirectoryVersion(ExternalToolVersionDirectorySnapshot snapshot)
     {
         if (snapshot.Problem is { } problem)
+        {
             return new ExternalToolVersionResult(null, ExternalToolVersionEvidence.AdjacentVersionDirectory, problem);
+        }
+
         if (snapshot.Directories.Count == 0)
+        {
             return new ExternalToolVersionResult(null, ExternalToolVersionEvidence.AdjacentVersionDirectory,
                 $"No adjacent numeric version directory was found beside {snapshot.Dependency}.");
+        }
+
         if (snapshot.Directories.Count != 1)
+        {
             return new ExternalToolVersionResult(null, ExternalToolVersionEvidence.AdjacentVersionDirectory,
                 "Ambiguous adjacent version directories: " + string.Join(", ", snapshot.Directories) + ".");
+        }
+
         var directory = snapshot.Directories[0];
         var version = Version.Parse(Path.GetFileName(directory));
         return new ExternalToolVersionResult(version, ExternalToolVersionEvidence.AdjacentVersionDirectory,
@@ -118,7 +146,10 @@ public sealed class ExternalToolVersionProbe
             string.Equals(Path.GetFileName(Path.GetDirectoryName(parent)), "Contents", StringComparison.Ordinal))
         {
             var resources = Path.Combine(Path.GetDirectoryName(parent)!, "Resources");
-            if (Directory.Exists(resources)) roots.Add(resources);
+            if (Directory.Exists(resources))
+            {
+                roots.Add(resources);
+            }
         }
 
         List<string> directories = [];
@@ -128,15 +159,24 @@ public sealed class ExternalToolVersionProbe
             foreach (var directory in Directory.EnumerateDirectories(root))
             {
                 if (++scanned > MaximumScannedDirectories)
+                {
                     return new ExternalToolVersionDirectorySnapshot([], resolved,
                         $"Version directory discovery beside {resolved} exceeded {MaximumScannedDirectories} entries.");
+                }
+
                 var name = Path.GetFileName(directory);
                 if (name.Any(character => character is not (>= '0' and <= '9') and not '.') ||
-                    !Version.TryParse(name, out _)) continue;
+                    !Version.TryParse(name, out _))
+                {
+                    continue;
+                }
+
                 directories.Add(directory);
                 if (directories.Count > MaximumVersionDirectories)
+                {
                     return new ExternalToolVersionDirectorySnapshot([], resolved,
                         $"Ambiguous version metadata beside {resolved}: more than {MaximumVersionDirectories} version directories.");
+                }
             }
         }
 
@@ -150,7 +190,11 @@ public sealed class ExternalToolVersionProbe
         ExternalToolVersionDirectorySnapshot? snapshot)
     {
         var information = new FileInfo(path);
-        if (!information.Exists) throw new FileNotFoundException("The executable does not exist.", path);
+        if (!information.Exists)
+        {
+            throw new FileNotFoundException("The executable does not exist.", path);
+        }
+
         var normalized = OperatingSystem.IsWindows() ? information.FullName.ToUpperInvariant() : information.FullName;
         return new ExternalToolVersionCacheKey(normalized, information.Length, information.LastWriteTimeUtc.Ticks,
             profile, snapshot is null ? string.Empty : snapshot.Dependency + "\n" + snapshot.Problem);
@@ -179,11 +223,19 @@ public sealed class ExternalToolVersionProbe
     {
         lock (_sync)
         {
-            if (_cache.Remove(key, out var existing)) _recent.Remove(existing);
+            if (_cache.Remove(key, out var existing))
+            {
+                _recent.Remove(existing);
+            }
+
             var node = _recent.AddFirst(
                 new KeyValuePair<ExternalToolVersionCacheKey, ExternalToolVersionResult>(key, result));
             _cache.Add(key, node);
-            if (_cache.Count <= _capacity) return;
+            if (_cache.Count <= _capacity)
+            {
+                return;
+            }
+
             var oldest = _recent.Last!;
             _cache.Remove(oldest.Value.Key);
             _recent.RemoveLast();

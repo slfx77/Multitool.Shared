@@ -35,7 +35,8 @@ public sealed class BlendPointSkinAnimationTests
             await BlendTestPackage.WriteAsync(plan, Path.Combine(tree.OutputDirectory, "point-skin.zip"));
         Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
             package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, package.Root.GetProperty("evaluationVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion,
+            package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.Equal([0, 1],
             package.Root.GetProperty("animations").EnumerateArray()
                 .Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
@@ -148,16 +149,32 @@ public sealed class BlendPointSkinAnimationTests
             new(-.1f, .05f, .1f), new(0, 0, .3f)
         ];
         var spread = positions.Select(position => new Vector3(position.X * .1f, position.Y * -.15f, .05f)).ToArray();
-        if (mismatch == "position") vertices[3] = vertices[3] with { Position = new Vector3(.000001f, 0, 0) };
-        if (mismatch == "morph") spread[3] += new Vector3(0, 0, .000001f);
+        if (mismatch == "position")
+        {
+            vertices[3] = vertices[3] with { Position = new Vector3(.000001f, 0, 0) };
+        }
+
+        if (mismatch == "morph")
+        {
+            spread[3] += new Vector3(0, 0, .000001f);
+        }
+
         if (mismatch == "weights")
         {
             weights[21] += .0625f;
             weights[22] -= .0625f;
         }
 
-        if (mismatch == "joint") joints[21] = 1;
-        if (mismatch == "zero-joint") joints[27] = 5;
+        if (mismatch == "joint")
+        {
+            joints[21] = 1;
+        }
+
+        if (mismatch == "zero-joint")
+        {
+            joints[27] = 5;
+        }
+
         if (mismatch == "reordered-lanes")
         {
             (joints[21], joints[23]) = (joints[23], joints[21]);
@@ -269,7 +286,10 @@ public sealed class BlendPointSkinAnimationTests
     {
         var bytes = new byte[values.Length * 4];
         for (var index = 0; index < values.Length; index++)
+        {
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 4), values[index]);
+        }
+
         return bytes;
     }
 }

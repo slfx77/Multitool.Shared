@@ -21,33 +21,34 @@ public sealed class NativeFrameRecorder : IDisposable
     /// <summary>Number of independently protected command allocator and dynamic-resource slots.</summary>
     public const int FramesInFlight = 2;
 
-    private readonly ID3D12Device _device;
-    private readonly ID3D12CommandQueue _queue;
-    private readonly ID3D12Fence _fence;
-    private readonly uint _waitTimeoutMilliseconds;
     private readonly ID3D12CommandAllocator?[] _allocators = new ID3D12CommandAllocator?[FramesInFlight];
+
+    private readonly ID3D12Device _device;
+    private readonly ID3D12Fence _fence;
+    private readonly ID3D12CommandQueue _queue;
+    private readonly RetiredResourceDisposal _resources = new();
     private readonly ulong[] _slotFences = new ulong[FramesInFlight];
     private readonly SubmissionResourceRetirement _submissions = new(65_536);
-    private readonly RetiredResourceDisposal _resources = new();
     private readonly int _threadId = Environment.CurrentManagedThreadId;
+    private readonly uint _waitTimeoutMilliseconds;
+    private bool _callbackActive;
     private ID3D12GraphicsCommandList? _commands;
-    private AutoResetEvent? _waitEvent;
-    private ulong _nextFence = 1;
+    private bool _frameOpen;
     private bool _initializationAttempted;
     private bool _initialized;
-    private bool _frameOpen;
-    private bool _callbackActive;
-    private bool _waitAccumulating;
-    private bool _submissionPoisoned;
-    private bool _hasUnfencedSubmission;
+    private ulong _nextFence = 1;
     private bool _retirementProven;
-    private bool _stopping;
+    private bool _waitAccumulating;
+    private AutoResetEvent? _waitEvent;
 
     /// <summary>Creates an empty owner and registers cleanup before any native allocation.</summary>
     /// <param name="device">Borrowed device used to allocate direct command machinery.</param>
     /// <param name="queue">Borrowed direct queue on that exact device, also used by caller-owned presentation.</param>
     /// <param name="fence">Borrowed exclusive recorder fence, with no uncompleted external signals.</param>
-    /// <param name="waitTimeoutMilliseconds">Positive native wait deadline, defaulting to five seconds; uint.MaxValue explicitly preserves an unlimited owner policy.</param>
+    /// <param name="waitTimeoutMilliseconds">
+    ///     Positive native wait deadline, defaulting to five seconds; uint.MaxValue
+    ///     explicitly preserves an unlimited owner policy.
+    /// </param>
     /// <exception cref="ArgumentNullException">A borrowed prerequisite is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The wait deadline is zero.</exception>
     public NativeFrameRecorder(ID3D12Device device, ID3D12CommandQueue queue, ID3D12Fence fence,
@@ -68,6 +69,7 @@ public sealed class NativeFrameRecorder : IDisposable
             var slot = index;
             _resources.Add(() => ReleaseAllocator(slot), "frame command allocator", 2);
         }
+
         _resources.Add(ReleaseWaitEvent, "frame completion event", 3);
     }
 
@@ -78,16 +80,16 @@ public sealed class NativeFrameRecorder : IDisposable
     public ulong RecordingGeneration { get; private set; }
 
     /// <summary>Gets whether initialization completed and retirement has not begun.</summary>
-    public bool IsInitialized => _initialized && !_stopping;
+    public bool IsInitialized => _initialized && !IsDisposed;
 
     /// <summary>Gets whether retirement has begun, including cleanup retained for retry.</summary>
-    public bool IsDisposed => _stopping;
+    public bool IsDisposed { get; private set; }
 
     /// <summary>Gets whether an active list remains available for caller recording.</summary>
-    public bool IsFrameOpen => _frameOpen && !_stopping;
+    public bool IsFrameOpen => _frameOpen && !IsDisposed;
 
     /// <summary>Gets whether a native recording/submission failure permanently prevents further frames.</summary>
-    public bool IsSubmissionPoisoned => _submissionPoisoned;
+    public bool IsSubmissionPoisoned { get; private set; }
 
     /// <summary>Gets the exact last-use signal protecting the current allocator slot.</summary>
     public ulong CurrentSlotFenceValue => _slotFences[FrameIndex];
@@ -102,16 +104,30 @@ public sealed class NativeFrameRecorder : IDisposable
     public ulong LastCompletedFenceValue { get; private set; }
 
     /// <summary>Gets the borrowed fence's actual value, including its device-removal sentinel, on the owner thread.</summary>
-    public ulong CompletedFenceValue { get { VerifyThread(); return _fence.CompletedValue; } }
+    public ulong CompletedFenceValue
+    {
+        get
+        {
+            VerifyThread();
+            return _fence.CompletedValue;
+        }
+    }
 
     /// <summary>Gets whether possible execution still lacks a successful covering signal.</summary>
-    public bool HasUnfencedSubmission => _hasUnfencedSubmission;
+    public bool HasUnfencedSubmission { get; private set; }
 
     /// <summary>Gets whether recorded native work remains conservatively outstanding.</summary>
-    public bool HasSubmittedWork => _hasUnfencedSubmission || LastSubmittedFenceValue > LastCompletedFenceValue;
+    public bool HasSubmittedWork => HasUnfencedSubmission || LastSubmittedFenceValue > LastCompletedFenceValue;
 
     /// <summary>Gets retained recording resource registrations, including failed cleanup, on the owner thread.</summary>
-    public int PendingResourceCount { get { VerifyThread(); return _submissions.PendingResourceCount; } }
+    public int PendingResourceCount
+    {
+        get
+        {
+            VerifyThread();
+            return _submissions.PendingResourceCount;
+        }
+    }
 
     /// <summary>Gets whether recording resources remain retained, independently of completed GPU execution.</summary>
     public bool HasPendingResources => PendingResourceCount != 0;
@@ -126,24 +142,73 @@ public sealed class NativeFrameRecorder : IDisposable
     /// <remarks>Do not close, reset, execute or dispose this borrowed object independently.</remarks>
     public ID3D12GraphicsCommandList CommandList => GetCommandListForRecovery();
 
+    /// <summary>Establishes queue retirement or observes actual device removal before retryable native cleanup.</summary>
+    /// <remarks>
+    ///     A failed wait retains the event, allocators, list and submission resources. The borrowed device is never
+    ///     removed here.
+    /// </remarks>
+    public void Dispose()
+    {
+        VerifyMutation();
+        IsDisposed = true;
+        if (!_retirementProven)
+        {
+            if (!_initialized || _device.DeviceRemovedReason.Failure)
+            {
+                _retirementProven = true;
+            }
+            else
+            {
+                try
+                {
+                    WaitForGpuIdleCore();
+                }
+                catch
+                {
+                    if (!_device.DeviceRemovedReason.Failure)
+                    {
+                        throw;
+                    }
+
+                    _retirementProven = true;
+                }
+            }
+        }
+
+        _resources.Dispose();
+    }
+
     /// <summary>Creates both allocators, the reusable list and completion event, retaining partial initialization.</summary>
-    /// <exception cref="InvalidOperationException">Initialization was already attempted, access is invalid, or the device is removed.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Initialization was already attempted, access is invalid, or the device is
+    ///     removed.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     public void Initialize()
     {
         VerifyMutation();
-        ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_initializationAttempted) throw new InvalidOperationException("Native recorder initialization is one-shot.");
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Native recorder initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         _device.DeviceRemovedReason.CheckError();
         var completed = ReadHealthyCompletion();
         if (completed == ulong.MaxValue - 1)
+        {
             throw new InvalidOperationException("The borrowed fence has exhausted ordinary signal values.");
+        }
+
         _nextFence = completed + 1;
         LastSignaledFenceValue = completed;
         _waitEvent = new AutoResetEvent(false);
         for (var index = 0; index < FramesInFlight; index++)
+        {
             _allocators[index] = _device.CreateCommandAllocator<ID3D12CommandAllocator>(CommandListType.Direct);
+        }
+
         _commands = _device.CreateCommandList<ID3D12GraphicsCommandList>(0, CommandListType.Direct, _allocators[0]!);
         _commands.Close();
         _initialized = true;
@@ -151,7 +216,10 @@ public sealed class NativeFrameRecorder : IDisposable
 
     /// <summary>Returns the owned list for application recovery without requiring an open recording.</summary>
     /// <returns>A borrowed list retained until successful recorder cleanup.</returns>
-    /// <exception cref="InvalidOperationException">The list is absent, access is on another thread, or a lifetime callback is active.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The list is absent, access is on another thread, or a lifetime callback is
+    ///     active.
+    /// </exception>
     public ID3D12GraphicsCommandList GetCommandListForRecovery()
     {
         VerifyMutation();
@@ -163,19 +231,33 @@ public sealed class NativeFrameRecorder : IDisposable
     public void WaitForFrameSlot()
     {
         VerifyRecordingAdmission();
-        if (_frameOpen) return;
+        if (_frameOpen)
+        {
+            return;
+        }
+
         WaitForCurrentSlot();
     }
 
     /// <summary>Waits for the selected slot, resets its allocator/list and opens a new recording.</summary>
     /// <remarks>Cleanup is explicit through ReleaseCompletedResources, so adapters choose their existing failure policy.</remarks>
-    /// <exception cref="InvalidOperationException">A frame is already open, generation is exhausted, or native admission failed.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     A frame is already open, generation is exhausted, or native admission
+    ///     failed.
+    /// </exception>
     public void BeginFrame()
     {
         VerifyRecordingAdmission();
-        if (_frameOpen) throw new InvalidOperationException("A native frame is already being recorded.");
+        if (_frameOpen)
+        {
+            throw new InvalidOperationException("A native frame is already being recorded.");
+        }
+
         if (RecordingGeneration == ulong.MaxValue)
+        {
             throw new InvalidOperationException("Native recording generations are exhausted.");
+        }
+
         WaitForCurrentSlot();
         try
         {
@@ -188,7 +270,7 @@ public sealed class NativeFrameRecorder : IDisposable
         }
         catch
         {
-            _submissionPoisoned = true;
+            IsSubmissionPoisoned = true;
             throw;
         }
     }
@@ -197,7 +279,8 @@ public sealed class NativeFrameRecorder : IDisposable
     /// <param name="resource">Owned resource or retryable group whose last use belongs to this recording.</param>
     /// <param name="label">Stable diagnostic label.</param>
     /// <param name="stage">Nonnegative release stage within this recording's group.</param>
-    public void RetireAfterCurrentFrame(IDisposable resource, string label = "current-frame GPU resource", int stage = 0)
+    public void RetireAfterCurrentFrame(IDisposable resource, string label = "current-frame GPU resource",
+        int stage = 0)
     {
         VerifyOpenRecording();
         _submissions.Retain(resource, label, stage);
@@ -229,16 +312,18 @@ public sealed class NativeFrameRecorder : IDisposable
                 conditional = new NativeFrameConditionalLifetime(retainIfUnfenced);
                 _submissions.Retain(conditional, "conditional unfenced lifetime");
             }
+
             _submissions.MarkSubmissionPossible();
         }
         catch (Exception failure)
         {
             return FinishFailedSubmission(failure, false, conditional);
         }
+
         // A caller may have drained earlier queue work while this recording remained open.
         // That earlier proof cannot cover the execution we are about to attempt.
         _retirementProven = false;
-        _hasUnfencedSubmission = true;
+        HasUnfencedSubmission = true;
         try
         {
             _queue.ExecuteCommandList(_commands);
@@ -258,14 +343,18 @@ public sealed class NativeFrameRecorder : IDisposable
         try
         {
             _submissions.AssociateUnfenced(signal);
-            _hasUnfencedSubmission = false;
+            HasUnfencedSubmission = false;
         }
         catch (Exception failure)
         {
-            _submissionPoisoned = true;
+            IsSubmissionPoisoned = true;
             associationFailure = failure;
         }
-        finally { AdvanceFrame(); }
+        finally
+        {
+            AdvanceFrame();
+        }
+
         return new NativeFrameSubmissionResult(SubmissionOutcome.Submitted, signal,
             associationFailure, notification, null);
     }
@@ -276,15 +365,37 @@ public sealed class NativeFrameRecorder : IDisposable
     public NativeFrameAbortResult AbortFrame()
     {
         VerifyMutation();
-        if (!_frameOpen) return default;
+        if (!_frameOpen)
+        {
+            return default;
+        }
+
         Exception? recordingFailure = null;
-        try { _commands!.Close(); }
-        catch (Exception failure) { _submissionPoisoned = true; recordingFailure = failure; }
+        try
+        {
+            _commands!.Close();
+        }
+        catch (Exception failure)
+        {
+            IsSubmissionPoisoned = true;
+            recordingFailure = failure;
+        }
+
         var notification = NotifyOutcome(SubmissionOutcome.DefinitelyAbandoned);
         Exception? cleanup = null;
-        try { ReleaseCompletedCore(0); }
-        catch (Exception failure) { cleanup = failure; }
-        finally { AdvanceFrame(); }
+        try
+        {
+            ReleaseCompletedCore(0);
+        }
+        catch (Exception failure)
+        {
+            cleanup = failure;
+        }
+        finally
+        {
+            AdvanceFrame();
+        }
+
         return new NativeFrameAbortResult(true, recordingFailure, notification, cleanup);
     }
 
@@ -294,9 +405,16 @@ public sealed class NativeFrameRecorder : IDisposable
     public void WaitForFence(ulong target)
     {
         VerifyInitialized();
-        if (target == 0) return;
+        if (target == 0)
+        {
+            return;
+        }
+
         if (target == ulong.MaxValue || target > LastSignaledFenceValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(target), "The target has no successful recorder signal.");
+        }
+
         WaitForFenceCore(target);
     }
 
@@ -326,47 +444,54 @@ public sealed class NativeFrameRecorder : IDisposable
         Exception? closeFailure = null;
         if (_frameOpen)
         {
-            try { _commands!.Close(); }
-            catch (Exception failure) { _submissionPoisoned = true; closeFailure = failure; }
+            try
+            {
+                _commands!.Close();
+            }
+            catch (Exception failure)
+            {
+                IsSubmissionPoisoned = true;
+                closeFailure = failure;
+            }
         }
+
         Exception? releaseFailure = null;
-        try { ReleaseSubmissionResourcesAfterRetirement(); }
-        catch (Exception failure) { releaseFailure = failure; }
+        try
+        {
+            ReleaseSubmissionResourcesAfterRetirement();
+        }
+        catch (Exception failure)
+        {
+            releaseFailure = failure;
+        }
+
         if (closeFailure is not null && releaseFailure is not null)
-            throw new AggregateException("Native frame retirement reported independent failures.", closeFailure, releaseFailure);
-        if (closeFailure is not null) throw new AggregateException("Native recording could not close after retirement.", closeFailure);
-        if (releaseFailure is not null) throw new AggregateException("Native submission cleanup remains pending.", releaseFailure);
+        {
+            throw new AggregateException("Native frame retirement reported independent failures.", closeFailure,
+                releaseFailure);
+        }
+
+        if (closeFailure is not null)
+        {
+            throw new AggregateException("Native recording could not close after retirement.", closeFailure);
+        }
+
+        if (releaseFailure is not null)
+        {
+            throw new AggregateException("Native submission cleanup remains pending.", releaseFailure);
+        }
     }
 
-    /// <summary>Stops and releases this owner after the caller proves all GPU uses retired; partial initialization is supported.</summary>
+    /// <summary>
+    ///     Stops and releases this owner after the caller proves all GPU uses retired; partial initialization is
+    ///     supported.
+    /// </summary>
     /// <remarks>Failed child releases retain their fields and dependent native objects for another disposal attempt.</remarks>
     public void DisposeAfterRetirement()
     {
         VerifyMutation();
-        _stopping = true;
+        IsDisposed = true;
         _retirementProven = true;
-        _resources.Dispose();
-    }
-
-    /// <summary>Establishes queue retirement or observes actual device removal before retryable native cleanup.</summary>
-    /// <remarks>A failed wait retains the event, allocators, list and submission resources. The borrowed device is never removed here.</remarks>
-    public void Dispose()
-    {
-        VerifyMutation();
-        _stopping = true;
-        if (!_retirementProven)
-        {
-            if (!_initialized || _device.DeviceRemovedReason.Failure) _retirementProven = true;
-            else
-            {
-                try { WaitForGpuIdleCore(); }
-                catch
-                {
-                    if (!_device.DeviceRemovedReason.Failure) throw;
-                    _retirementProven = true;
-                }
-            }
-        }
         _resources.Dispose();
     }
 
@@ -380,12 +505,23 @@ public sealed class NativeFrameRecorder : IDisposable
             LastFrameFenceWaitMilliseconds = 0;
             _waitAccumulating = true;
         }
+
         var target = CurrentSlotFenceValue;
-        if (target == 0 || ReadHealthyCompletion() >= target) return;
+        if (target == 0 || ReadHealthyCompletion() >= target)
+        {
+            return;
+        }
+
         LastFrameWaitedOnFence = true;
         var started = Stopwatch.GetTimestamp();
-        try { WaitForFenceCore(target); }
-        finally { LastFrameFenceWaitMilliseconds += Stopwatch.GetElapsedTime(started).TotalMilliseconds; }
+        try
+        {
+            WaitForFenceCore(target);
+        }
+        finally
+        {
+            LastFrameFenceWaitMilliseconds += Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        }
     }
 
     /// <summary>Verifies an exact healthy signal completion without signaling or invoking resource callbacks.</summary>
@@ -406,7 +542,7 @@ public sealed class NativeFrameRecorder : IDisposable
         _queue.Signal(_fence, signal).CheckError();
         LastSignaledFenceValue = signal;
         _submissions.AssociateUnfenced(signal);
-        _hasUnfencedSubmission = false;
+        HasUnfencedSubmission = false;
         WaitForFenceCore(signal);
         Array.Clear(_slotFences);
         _retirementProven = true;
@@ -418,7 +554,11 @@ public sealed class NativeFrameRecorder : IDisposable
     {
         var completed = _fence.CompletedValue;
         if (completed == ulong.MaxValue)
-            throw new InvalidOperationException("The native frame fence reports device removal, not ordinary completion.");
+        {
+            throw new InvalidOperationException(
+                "The native frame fence reports device removal, not ordinary completion.");
+        }
+
         LastCompletedFenceValue = Math.Max(LastCompletedFenceValue, completed);
         return completed;
     }
@@ -432,20 +572,34 @@ public sealed class NativeFrameRecorder : IDisposable
         NativeFrameConditionalLifetime? conditional)
     {
         var outcome = possible ? SubmissionOutcome.SubmissionUncertain : SubmissionOutcome.DefinitelyAbandoned;
-        if (possible) conditional?.TakeOwnership();
-        else conditional?.KeepCallerOwnership();
+        if (possible)
+        {
+            conditional?.TakeOwnership();
+        }
+        else
+        {
+            conditional?.KeepCallerOwnership();
+        }
+
         var notification = NotifyOutcome(outcome);
         Exception? cleanup = null;
         try
         {
-            if (!possible) ReleaseCompletedCore(0);
+            if (!possible)
+            {
+                ReleaseCompletedCore(0);
+            }
         }
-        catch (Exception cleanupFailure) { cleanup = cleanupFailure; }
+        catch (Exception cleanupFailure)
+        {
+            cleanup = cleanupFailure;
+        }
         finally
         {
-            _submissionPoisoned = true;
+            IsSubmissionPoisoned = true;
             AdvanceFrame();
         }
+
         return new NativeFrameSubmissionResult(outcome, 0, failure, notification, cleanup);
     }
 
@@ -457,12 +611,25 @@ public sealed class NativeFrameRecorder : IDisposable
         _callbackActive = true;
         try
         {
-            if (outcome == SubmissionOutcome.DefinitelyAbandoned) _submissions.AbandonRecording();
-            else _submissions.ReportSubmission(outcome);
+            if (outcome == SubmissionOutcome.DefinitelyAbandoned)
+            {
+                _submissions.AbandonRecording();
+            }
+            else
+            {
+                _submissions.ReportSubmission(outcome);
+            }
+
             return null;
         }
-        catch (Exception failure) { return failure; }
-        finally { _callbackActive = false; }
+        catch (Exception failure)
+        {
+            return failure;
+        }
+        finally
+        {
+            _callbackActive = false;
+        }
     }
 
     /// <summary>Runs only eligible releases under the recorder's callback guard.</summary>
@@ -470,20 +637,29 @@ public sealed class NativeFrameRecorder : IDisposable
     private void ReleaseCompletedCore(ulong completed)
     {
         _callbackActive = true;
-        try { _submissions.ReleaseCompleted(completed); }
-        finally { _callbackActive = false; }
+        try
+        {
+            _submissions.ReleaseCompleted(completed);
+        }
+        finally
+        {
+            _callbackActive = false;
+        }
     }
 
     /// <summary>Drains all submissions after established retirement before native recording objects may release.</summary>
     private void ReleaseSubmissionResourcesAfterRetirement()
     {
         _callbackActive = true;
-        try { _submissions.ReleaseAllAfterRetirement(); }
+        try
+        {
+            _submissions.ReleaseAllAfterRetirement();
+        }
         finally
         {
             _callbackActive = false;
             _frameOpen = false;
-            _hasUnfencedSubmission = false;
+            HasUnfencedSubmission = false;
         }
     }
 
@@ -492,7 +668,10 @@ public sealed class NativeFrameRecorder : IDisposable
     private ulong ReserveSignalValue()
     {
         if (_nextFence == ulong.MaxValue)
+        {
             throw new InvalidOperationException("Native frame signals have exhausted the ordinary fence domain.");
+        }
+
         return _nextFence++;
     }
 
@@ -505,49 +684,75 @@ public sealed class NativeFrameRecorder : IDisposable
     }
 
     /// <summary>Releases the owned command list once, keeping its field when native release fails.</summary>
-    private void ReleaseCommandList() { _commands?.Dispose(); _commands = null; }
+    private void ReleaseCommandList()
+    {
+        _commands?.Dispose();
+        _commands = null;
+    }
 
     /// <summary>Releases one exact allocator only after the command list's cleanup succeeds.</summary>
     /// <param name="slot">Stable owned allocator slot.</param>
-    private void ReleaseAllocator(int slot) { _allocators[slot]?.Dispose(); _allocators[slot] = null; }
+    private void ReleaseAllocator(int slot)
+    {
+        _allocators[slot]?.Dispose();
+        _allocators[slot] = null;
+    }
 
     /// <summary>Closes the event only after every native object and GPU wait registration has retired.</summary>
-    private void ReleaseWaitEvent() { _waitEvent?.Dispose(); _waitEvent = null; }
+    private void ReleaseWaitEvent()
+    {
+        _waitEvent?.Dispose();
+        _waitEvent = null;
+    }
 
     /// <summary>Rejects absent or stopped native initialization without rejecting recovery after a poisoned submission.</summary>
     private void VerifyInitialized()
     {
         VerifyMutation();
-        ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_initialized) throw new InvalidOperationException("The native recorder is not initialized.");
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("The native recorder is not initialized.");
+        }
     }
 
     /// <summary>Rejects a failed recorder before its protected allocator can be reset again.</summary>
     private void VerifyRecordingAdmission()
     {
         VerifyInitialized();
-        if (_submissionPoisoned)
-            throw new InvalidOperationException("A failed native recording or submission requires recorder replacement.");
+        if (IsSubmissionPoisoned)
+        {
+            throw new InvalidOperationException(
+                "A failed native recording or submission requires recorder replacement.");
+        }
     }
 
     /// <summary>Requires an initialized current recording before transferring ownership or submitting commands.</summary>
     private void VerifyOpenRecording()
     {
         VerifyRecordingAdmission();
-        if (!_frameOpen) throw new InvalidOperationException("No native frame is being recorded.");
+        if (!_frameOpen)
+        {
+            throw new InvalidOperationException("No native frame is being recorded.");
+        }
     }
 
     /// <summary>Prevents native and ownership transitions from reentering submission or cleanup callbacks.</summary>
     private void VerifyMutation()
     {
         VerifyThread();
-        if (_callbackActive) throw new InvalidOperationException("Native frame lifetime callbacks cannot reenter the recorder.");
+        if (_callbackActive)
+        {
+            throw new InvalidOperationException("Native frame lifetime callbacks cannot reenter the recorder.");
+        }
     }
 
     /// <summary>Rejects native access from any thread other than the owner that constructed the recorder.</summary>
     private void VerifyThread()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Native frame recording belongs to its creating thread.");
+        }
     }
 }

@@ -91,8 +91,11 @@ public sealed class CameraPose
         RequireUnitDirection(up, nameof(up));
         if (Math.Abs(CameraMath.Dot(forward, right)) > .00001 || Math.Abs(CameraMath.Dot(forward, up)) > .00001 ||
             Math.Abs(CameraMath.Dot(right, up)) > .00001 || CameraMath.Dot(Vector3.Cross(forward, up), right) < .99999)
+        {
             throw new ArgumentOutOfRangeException(nameof(right),
                 "The saved camera basis must be orthonormal and right-handed.");
+        }
+
         return new CameraPose(position, forward, right, up);
     }
 
@@ -107,7 +110,9 @@ public sealed class CameraPose
     {
         CameraMath.RequireFinite(direction, parameter);
         if (Math.Abs(CameraMath.Dot(direction, direction) - 1) > .00001)
+        {
             throw new ArgumentOutOfRangeException(parameter, "A saved camera direction must already have unit length.");
+        }
     }
 
     /// <summary>Constructs a target-facing pose without overflowing the subtraction of finite endpoints.</summary>

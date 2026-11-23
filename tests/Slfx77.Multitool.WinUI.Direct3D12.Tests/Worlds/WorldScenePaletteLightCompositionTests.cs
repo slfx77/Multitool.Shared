@@ -37,7 +37,8 @@ public sealed class WorldScenePaletteLightCompositionTests
         var program = Placed(digest);
         var near = new ScenePaletteLightPlacement(1, 0, [new ScenePaletteLight(Vector3.Zero, 10, intensity: 50)],
             [new ScenePaletteLightPlacementStream("quad", 0, "lights", 5, Ordinals)]);
-        var far = new ScenePaletteLightPlacement(1, 1, [new ScenePaletteLight(new Vector3(100, 0, 0), 1, intensity: 50)],
+        var far = new ScenePaletteLightPlacement(1, 1,
+            [new ScenePaletteLight(new Vector3(100, 0, 0), 1, intensity: 50)],
             [new ScenePaletteLightPlacementStream("quad", 0, "lights", 5, Ordinals)]);
         var environment = FixtureEnvironment([ShiftTable("shift", 64)], [image], [new ScenePaletteLightSet("none", [])],
             [near, far]);
@@ -66,6 +67,7 @@ public sealed class WorldScenePaletteLightCompositionTests
 
         // Each drawn node evaluates through the record its own identity names, not one the test picks.
         var evaluator = new ScenePaletteLightEvaluator(environment);
+
         // <summary>Evaluates light using the full instance-and-ordinal identity assigned to the drawn node at the requested translation.</summary>
         // <param name="translation">The rounded world x translation locating the drawn occurrence.</param>
         // <returns>The fixture light value read through that occurrence's environment placement record.</returns>
@@ -134,8 +136,12 @@ public sealed class WorldScenePaletteLightCompositionTests
         IReadOnlyList<WorldSceneInstance> instances, CancellationToken token)
     {
         var model = Document([ScenePaletteLightMaterials.Create("lit", new SceneTextureBinding(0, 0), program)], [png],
-            [Quad(0, [Positions("mesh", Vector3.Zero, Vector3.Zero, Vector3.Zero, Vector3.Zero),
-                Ints("other", SceneAttributeDomain.Vertex, 1, 1, 2, 3, 4)])]);
+        [
+            Quad(0, [
+                Positions("mesh", Vector3.Zero, Vector3.Zero, Vector3.Zero, Vector3.Zero),
+                Ints("other", SceneAttributeDomain.Vertex, 1, 1, 2, 3, 4)
+            ])
+        ]);
         var entry = new WorldEntry("w", "World", WorldEntryKind.Exterior, "g", WorldCapabilities.Scene3D, 1);
         var scene = new WorldSceneDocument(new MapCoordinateSpace("w", null, "u"), Vector3.UnitZ, SceneUnits.Unknown,
             new Bounds3(new Vector3(-100), new Vector3(100)))
@@ -156,6 +162,7 @@ public sealed class WorldScenePaletteLightCompositionTests
         ScenePaletteLightRoutePlan routePlan)
     {
         var worlds = new Dictionary<int, Matrix4x4>();
+
         // <summary>Recursively records local-times-parent world transforms for the fixture hierarchy before matching drawn nodes to placement identities.</summary>
         // <param name="index">The current document node index.</param>
         // <param name="parent">The accumulated parent world transform.</param>
@@ -164,18 +171,28 @@ public sealed class WorldScenePaletteLightCompositionTests
         {
             var world = document.Nodes[index].LocalTransform * parent;
             worlds[index] = world;
-            foreach (var child in document.Nodes[index].Children) Walk(child, world);
+            foreach (var child in document.Nodes[index].Children)
+            {
+                Walk(child, world);
+            }
         }
 
         foreach (var definition in document.Scenes)
         {
-            foreach (var root in definition.RootNodeIndices) Walk(root, Matrix4x4.Identity);
+            foreach (var root in definition.RootNodeIndices)
+            {
+                Walk(root, Matrix4x4.Identity);
+            }
         }
 
         var identities = new Dictionary<int, (ulong Instance, int Ordinal)>();
         foreach (var (index, world) in worlds)
         {
-            if (document.Nodes[index].MeshIndex is null) continue;
+            if (document.Nodes[index].MeshIndex is null)
+            {
+                continue;
+            }
+
             var identity = routePlan.NodePlacements[index] ??
                            throw new InvalidOperationException($"The drawn node {index} maps to no placement record.");
             identities.Add((int)MathF.Round(world.M41), identity);

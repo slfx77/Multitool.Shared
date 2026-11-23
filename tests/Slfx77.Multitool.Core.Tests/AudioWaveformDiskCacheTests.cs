@@ -99,8 +99,15 @@ public sealed class AudioWaveformDiskCacheTests
         var path = Entry(folder.Root, key);
         var bytes = File.ReadAllBytes(path);
         Damage(bytes, damage);
-        if (damage == "truncated") bytes = bytes[..20];
-        else if (damage == "trailing") bytes = [.. bytes, 0];
+        if (damage == "truncated")
+        {
+            bytes = bytes[..20];
+        }
+        else if (damage == "trailing")
+        {
+            bytes = [.. bytes, 0];
+        }
+
         File.WriteAllBytes(path, bytes);
 
         Assert.Null(cache.TryRead(key, TestContext.Current.CancellationToken));
@@ -303,7 +310,9 @@ public sealed class AudioWaveformDiskCacheTests
         {
             Assert.Equal(expected.GetBinFrameCount(bin), actual.GetBinFrameCount(bin));
             for (var channel = 0; channel < expected.Channels; channel++)
+            {
                 Assert.Equal(expected.GetPeak(bin, channel), actual.GetPeak(bin, channel));
+            }
         }
     }
 
@@ -318,12 +327,14 @@ public sealed class AudioWaveformDiskCacheTests
     {
         using var bytes = new MemoryStream();
         using (var writer = new BinaryWriter(bytes, Encoding.UTF8, true))
+        {
             foreach (var field in fields)
             {
                 var value = Encoding.UTF8.GetBytes(field);
                 writer.Write(value.Length);
                 writer.Write(value);
             }
+        }
 
         return new AudioWaveformCacheKey(bytes.ToArray());
     }
@@ -335,7 +346,10 @@ public sealed class AudioWaveformDiskCacheTests
         for (var index = 0; result.Count < count; index++)
         {
             var key = Key("waveform-" + index.ToString(CultureInfo.InvariantCulture));
-            if (Convert.ToByte(key.Digest[..2], 16) % 16 == 0) result.Add(key);
+            if (Convert.ToByte(key.Digest[..2], 16) % 16 == 0)
+            {
+                result.Add(key);
+            }
         }
 
         return result.ToArray();

@@ -22,13 +22,23 @@ internal static class ProcessStandardOutput
             var requested = Math.Min(buffer.Length, remaining + 1);
             var read = await stream.ReadAsync(buffer.AsMemory(0, requested), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            if (read == 0) return output.ToArray();
+            if (read == 0)
+            {
+                return output.ToArray();
+            }
+
             if (read > remaining)
+            {
                 throw new InvalidDataException(
                     $"{diagnosticName} process stdout exceeded the configured byte limit ({maximumBytes}).");
+            }
+
             var required = checked((int)output.Length + read);
             if (output.Capacity < required)
+            {
                 output.Capacity = Math.Min(maximumBytes, Math.Max(required, Math.Max(256, output.Capacity * 2)));
+            }
+
             output.Write(buffer, 0, read);
         }
     }

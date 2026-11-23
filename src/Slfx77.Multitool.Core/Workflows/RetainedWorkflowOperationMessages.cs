@@ -8,7 +8,16 @@ namespace Slfx77.Multitool.Core.Workflows;
 /// <param name="InputPreparation">The aggregate message for several projected prerequisite failures.</param>
 /// <param name="ActionAndCleanup">The aggregate message when the action and its source release both fail.</param>
 /// <param name="CleanupReporting">The aggregate message when reporting a source-release failure also fails.</param>
-/// <param name="InputRetirementRetry">The aggregate message retaining an original input failure and its failed cleanup retry.</param>
+/// <param name="InputRetirementRetry">
+///     The aggregate message retaining an original input failure and its failed cleanup
+///     retry.
+/// </param>
 /// <param name="Retirement">The aggregate message for a failed explicit retirement attempt.</param>
-public sealed record RetainedWorkflowOperationMessages(string NoAction, string Drained, string InputPreparation,
-    string ActionAndCleanup, string CleanupReporting, string InputRetirementRetry, string Retirement);
+public sealed record RetainedWorkflowOperationMessages(
+    string NoAction,
+    string Drained,
+    string InputPreparation,
+    string ActionAndCleanup,
+    string CleanupReporting,
+    string InputRetirementRetry,
+    string Retirement);

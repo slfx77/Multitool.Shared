@@ -74,7 +74,10 @@ public sealed class ModelSourceCandidate
             var read = await input.ReadAsync(bytes.AsMemory(count), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (read < 0 || read > bytes.Length - count)
+            {
                 throw new InvalidDataException("The source returned an invalid probe read count.");
+            }
+
             if (read == 0)
             {
                 complete = true;
@@ -93,8 +96,13 @@ public sealed class ModelSourceCandidate
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(entry.Reference);
         if (contentLength > MaximumProbeBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(contentLength), "The content probe exceeds 64 KiB.");
+        }
+
         if (entry.Length < 0)
+        {
             throw new ArgumentException("The source declares a negative length.", nameof(entry));
+        }
     }
 }

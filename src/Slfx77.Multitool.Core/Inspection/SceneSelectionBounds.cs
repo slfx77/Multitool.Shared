@@ -19,11 +19,17 @@ public sealed class SceneSelectionBounds
     {
         ArgumentNullException.ThrowIfNull(bounds);
         if (usesWorldBounds && transform != Matrix4x4.Identity)
+        {
             throw new ArgumentException("World-axis selection bounds require an identity transform.",
                 nameof(transform));
+        }
+
         if (!SceneAffineTransform.TryInvert(transform, out _inverse))
+        {
             throw new ArgumentException("Selection bounds require a finite invertible affine transform.",
                 nameof(transform));
+        }
+
         Bounds = bounds;
         Transform = transform;
         UsesWorldBounds = usesWorldBounds;
@@ -44,7 +50,11 @@ public sealed class SceneSelectionBounds
     /// <exception cref="ArgumentOutOfRangeException">The supplied point is nonfinite.</exception>
     public bool ContainsWorldPoint(Vector3 position)
     {
-        if (!IsFinite(position)) throw new ArgumentOutOfRangeException(nameof(position));
+        if (!IsFinite(position))
+        {
+            throw new ArgumentOutOfRangeException(nameof(position));
+        }
+
         var local = Vector3.Transform(position, _inverse);
         return IsFinite(local) && local.X >= Bounds.Minimum.X && local.X <= Bounds.Maximum.X &&
                local.Y >= Bounds.Minimum.Y && local.Y <= Bounds.Maximum.Y &&

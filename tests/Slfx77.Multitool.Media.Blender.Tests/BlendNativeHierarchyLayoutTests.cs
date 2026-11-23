@@ -31,9 +31,12 @@ public sealed class BlendNativeHierarchyLayoutTests
         Assert.False(layout.IsDirectMatrix(1));
         layout.RequireSource(source);
         Assert.Throws<ArgumentException>(() => layout.RequireSource(Document()));
-        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyLayout.Create(source, DuplicateNodes, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => BlendNativeHierarchyLayout.Create(source, AbsentNode, TestContext.Current.CancellationToken));
-        Assert.Throws<OperationCanceledException>(() => BlendNativeHierarchyLayout.Create(source, RootNode, new CancellationToken(true)));
+        Assert.Throws<ArgumentException>(() =>
+            BlendNativeHierarchyLayout.Create(source, DuplicateNodes, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            BlendNativeHierarchyLayout.Create(source, AbsentNode, TestContext.Current.CancellationToken));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendNativeHierarchyLayout.Create(source, RootNode, new CancellationToken(true)));
     }
 
     /// <summary>Conflicts in later original clips cannot erase ordinary rest components on a selected object.</summary>
@@ -47,12 +50,17 @@ public sealed class BlendNativeHierarchyLayoutTests
         var axis = new SceneCurve(1, [0, 1], [0, 1]);
         var conflict = kind switch
         {
-            0 => new SceneAnimation("same", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])]),
-            1 => new SceneAnimation("same", [], eulerRotationTracks: [new SceneEulerRotationTrack(0, SceneEulerOrder.Xyz, axis, axis, axis)]),
-            _ => new SceneAnimation("same", [], transformBases: [new SceneTransformBasis(0, Matrix4x4.Identity)], durationSeconds: 1)
+            0 => new SceneAnimation("same", [],
+                transformTracks:
+                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])]),
+            1 => new SceneAnimation("same", [],
+                eulerRotationTracks: [new SceneEulerRotationTrack(0, SceneEulerOrder.Xyz, axis, axis, axis)]),
+            _ => new SceneAnimation("same", [], transformBases: [new SceneTransformBasis(0, Matrix4x4.Identity)],
+                durationSeconds: 1)
         };
         var source = Document([Motion(), conflict]);
-        Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Native-policy and matrix-only nodes cannot silently revert to an ordinary component layout.</summary>
@@ -61,10 +69,13 @@ public sealed class BlendNativeHierarchyLayoutTests
     {
         var source = new ModelDocument("test", "layout", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", Matrix4x4.Identity, [1]), new SceneNode("same", IdentityTrs)], []);
-        Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyLayout.Create(source, ChildNode, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendNativeHierarchyLayout.Create(source, ChildNode, TestContext.Current.CancellationToken));
         var layout = BlendNativeHierarchyLayout.Create(source, RootNode, TestContext.Current.CancellationToken);
-        Assert.Throws<ArgumentException>(() => layout.RequireFidelity(new ModelFidelityReport([]), TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => layout.RequireFidelity(Report(1), TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            layout.RequireFidelity(new ModelFidelityReport([]), TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            layout.RequireFidelity(Report(1), TestContext.Current.CancellationToken));
         layout.RequireFidelity(Report(2), TestContext.Current.CancellationToken);
     }
 
@@ -99,17 +110,27 @@ public sealed class BlendNativeHierarchyLayoutTests
     }
 
     /// <summary>Creates duplicate names with stable original indices and ordinary authored component rests.</summary>
-    private static ModelDocument Document(IEnumerable<SceneAnimation>? clips = null) =>
-        new("test", "layout", [new SceneDefinition("scene", [0])],
+    private static ModelDocument Document(IEnumerable<SceneAnimation>? clips = null)
+    {
+        return new ModelDocument("test", "layout", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", IdentityTrs, [1]), new SceneNode("same", IdentityTrs)], [], animations: clips);
+    }
 
     /// <summary>Drives only the ordinary descendant; the selected parent's rest must remain independent.</summary>
-    private static SceneAnimation Motion() => new("same", [], transformTracks:
-        [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])], durationSeconds: 1);
+    private static SceneAnimation Motion()
+    {
+        return new SceneAnimation("same", [], transformTracks:
+            [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])],
+            durationSeconds: 1);
+    }
 
     /// <summary>Supplies explicit finite test evidence to exercise declaration gating independently of the proof producer.</summary>
-    private static ModelFidelityReport Report(int count) => new(Enumerable.Range(0, count).Select(static index =>
-        new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
-            ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded, "Test layout evidence.",
-            new ModelFidelityBounds("output world", "matrix-component", .001, .001))));
+    private static ModelFidelityReport Report(int count)
+    {
+        return new ModelFidelityReport(Enumerable.Range(0, count).Select(static index =>
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
+                ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded,
+                "Test layout evidence.",
+                new ModelFidelityBounds("output world", "matrix-component", .001, .001))));
+    }
 }

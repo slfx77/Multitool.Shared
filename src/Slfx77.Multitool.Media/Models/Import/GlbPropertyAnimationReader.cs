@@ -55,12 +55,21 @@ internal static class GlbPropertyAnimationReader
         foreach (var name in TexturePath(role).Split('/').Skip(1))
         {
             if (current.ValueKind != JsonValueKind.Object)
+            {
                 throw new InvalidDataException("A glTF material texture path requires object members.");
-            if (!current.TryGetProperty(name, out current)) return false;
+            }
+
+            if (!current.TryGetProperty(name, out current))
+            {
+                return false;
+            }
         }
 
         if (current.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("A glTF texture-info must be an object.");
+        }
+
         return true;
     }
 
@@ -82,16 +91,25 @@ internal static class GlbPropertyAnimationReader
             !extensions.TryGetProperty(ExtensionName, out var extension) ||
             extension.ValueKind != JsonValueKind.Object || !extension.TryGetProperty("pointer", out var pointerValue) ||
             pointerValue.ValueKind != JsonValueKind.String)
+        {
             throw new InvalidDataException(
                 "A pointer channel requires KHR_animation_pointer.pointer and forbids target.node.");
+        }
+
         var pointer = pointerValue.GetString()!;
         if (pointer.Length > 512)
+        {
             throw new NotSupportedException("The animation pointer has no represented property path.");
+        }
+
         var parts = pointer.Split('/');
         if (parts.Length < 4 || parts[0].Length != 0 ||
             !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var index) ||
             index < 0 || parts[2] != index.ToString(CultureInfo.InvariantCulture))
+        {
             throw new InvalidDataException("Animation pointer indices must be canonical nonnegative decimal integers.");
+        }
+
         var suffix = "/" + string.Join("/", parts, 3, parts.Length - 3);
         var layer = -1;
         ScenePropertyKind kind;
@@ -100,11 +118,17 @@ internal static class GlbPropertyAnimationReader
         {
             var node = Indexed(context.Root, "nodes", index);
             if (suffix != "/extensions/KHR_node_visibility/visible")
+            {
                 throw new NotSupportedException($"The node animation pointer '{pointer}' is not represented.");
+            }
+
             RequireEnclosingObjects(node, suffix);
             if (interpolation != SceneInterpolation.Step || output.Encoding != EncodingType.UNSIGNED_BYTE)
+            {
                 throw new InvalidDataException(
                     "Node visibility requires STEP interpolation and UNSIGNED_BYTE SCALAR output.");
+            }
+
             kind = ScenePropertyKind.NodeVisibility;
             width = 1;
         }
@@ -129,7 +153,10 @@ internal static class GlbPropertyAnimationReader
                 : suffix;
             RequireEnclosingObjects(material, definition);
         }
-        else throw new NotSupportedException($"The animation pointer '{pointer}' is not represented.");
+        else
+        {
+            throw new NotSupportedException($"The animation pointer '{pointer}' is not represented.");
+        }
 
         var multiplier = interpolation == SceneInterpolation.CubicSpline ? 3 : 1;
         var values = GlbAnimationAccessors.Components(output, width, checked(times.Length * multiplier), context);
@@ -161,7 +188,10 @@ internal static class GlbPropertyAnimationReader
     {
         if (!root.TryGetProperty(name, out var array) || array.ValueKind != JsonValueKind.Array ||
             (uint)index >= (uint)array.GetArrayLength() || array[index].ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException($"The animation pointer references a missing {name} object.");
+        }
+
         return array[index];
     }
 
@@ -176,8 +206,10 @@ internal static class GlbPropertyAnimationReader
         {
             if (owner.ValueKind != JsonValueKind.Object || !owner.TryGetProperty(path[index], out owner) ||
                 owner.ValueKind != JsonValueKind.Object)
+            {
                 throw new InvalidDataException(
                     "An animation pointer targets a property whose enclosing object is absent.");
+            }
         }
     }
 
@@ -192,8 +224,11 @@ internal static class GlbPropertyAnimationReader
             if (suffix.StartsWith(prefix, StringComparison.Ordinal))
             {
                 if (!HasTexture(material, role))
+                {
                     throw new InvalidDataException(
                         "An animated texture transform has no corresponding texture-info occurrence.");
+                }
+
                 layer = ordinal;
                 return suffix[prefix.Length..] switch
                 {
@@ -208,7 +243,10 @@ internal static class GlbPropertyAnimationReader
                 };
             }
 
-            if (HasTexture(material, role)) ordinal++;
+            if (HasTexture(material, role))
+            {
+                ordinal++;
+            }
         }
 
         throw new NotSupportedException($"Material animation pointer '{suffix}' is not represented.");
@@ -222,13 +260,23 @@ internal static class GlbPropertyAnimationReader
             or ScenePropertyKind.MaterialEmissiveColor;
         var nonnegative = bounded ||
                           kind is ScenePropertyKind.MaterialSpecularColor or ScenePropertyKind.MaterialEmissiveStrength;
-        if (!nonnegative) return;
+        if (!nonnegative)
+        {
+            return;
+        }
+
         for (var index = 0; index < values.Length; index++)
         {
             context.Check(index);
-            if (interpolation == SceneInterpolation.CubicSpline && index / width % 3 != 1) continue;
+            if (interpolation == SceneInterpolation.CubicSpline && index / width % 3 != 1)
+            {
+                continue;
+            }
+
             if (values[index] < 0 || (bounded && values[index] > 1))
+            {
                 throw new InvalidDataException("A glTF property key lies outside its declared property domain.");
+            }
         }
     }
 

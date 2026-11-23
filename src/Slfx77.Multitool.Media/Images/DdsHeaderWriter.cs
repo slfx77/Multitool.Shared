@@ -5,8 +5,10 @@ using System.Buffers.Binary;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Serializes the common fixed DDS header for existing RGBA output and borrowed packed-pixel exports.</summary>
-/// <remarks>These fixed-size primitives do not validate dimensions, pitches or mip-chain consistency.
-/// Their callers retain format admission and choose the exact declared single-level mip-count convention.</remarks>
+/// <remarks>
+///     These fixed-size primitives do not validate dimensions, pitches or mip-chain consistency.
+///     Their callers retain format admission and choose the exact declared single-level mip-count convention.
+/// </remarks>
 internal static class DdsHeaderWriter
 {
     internal const int LegacyHeaderBytes = 128;
@@ -102,5 +104,7 @@ internal static class DdsHeaderWriter
     /// <param name="offset">The constant byte offset within the admitted header.</param>
     /// <param name="value">The exact unsigned field value.</param>
     private static void Write(Span<byte> destination, int offset, uint value)
-        => BinaryPrimitives.WriteUInt32LittleEndian(destination[offset..], value);
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(destination[offset..], value);
+    }
 }

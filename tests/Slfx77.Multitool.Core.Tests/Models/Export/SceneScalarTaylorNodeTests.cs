@@ -80,7 +80,10 @@ public sealed class SceneScalarTaylorNodeTests
         Assert.Equal(source.Second.High, stored.Second.High);
     }
 
-    /// <summary>Finite Float32 endpoints remain usable while overflowing stores and reference products cannot authorize output.</summary>
+    /// <summary>
+    ///     Finite Float32 endpoints remain usable while overflowing stores and reference products cannot authorize
+    ///     output.
+    /// </summary>
     [Fact]
     public void NonfiniteOperationsRemainInadmissible()
     {

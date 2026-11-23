@@ -10,8 +10,10 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Constructs and encloses nine generated NORMAL morph lanes using explicitly supplied linear maps.</summary>
-/// <remarks>No source-engine normal policy, normalization or destination palette is inferred here.
-/// The caller owns complete source/destination direction certification and aggregate allocation admission.</remarks>
+/// <remarks>
+///     No source-engine normal policy, normalization or destination palette is inferred here.
+///     The caller owns complete source/destination direction certification and aggregate allocation admission.
+/// </remarks>
 internal static class ModelGltfNormalCorrectionBasis
 {
     /// <summary>The complete row-major three-by-three correction basis target count.</summary>
@@ -36,9 +38,11 @@ internal static class ModelGltfNormalCorrectionBasis
     /// <exception cref="InvalidDataException">Any base normal, including an unreferenced vertex, is nonfinite.</exception>
     /// <exception cref="NotSupportedException">The primitive derives flat normals instead of carrying a vertex basis.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested; no partial target list is returned.</exception>
-    /// <remarks>The callback's original failures propagate. Charges remain consumed after a failed attempt;
-    /// there is no separate allowance or budget refund here. Existing targets, attributes, indices, positions,
-    /// tangents and metadata are neither modified nor silently copied into replacement geometry.</remarks>
+    /// <remarks>
+    ///     The callback's original failures propagate. Charges remain consumed after a failed attempt;
+    ///     there is no separate allowance or budget refund here. Existing targets, attributes, indices, positions,
+    ///     tangents and metadata are neither modified nor silently copied into replacement geometry.
+    /// </remarks>
     internal static IReadOnlyList<SceneMorphTarget> BuildTargets(ScenePrimitive prepared, Action<long> chargeBytes,
         CancellationToken token)
     {
@@ -46,7 +50,10 @@ internal static class ModelGltfNormalCorrectionBasis
         ArgumentNullException.ThrowIfNull(chargeBytes);
         token.ThrowIfCancellationRequested();
         if (prepared.NormalMode != SceneNormalMode.Vertex)
+        {
             throw new NotSupportedException("Normal correction requires an explicit vertex-normal basis.");
+        }
+
         chargeBytes(WorkingBytes(prepared.Vertices.Count));
         token.ThrowIfCancellationRequested();
         var positions = new Vector3[prepared.Vertices.Count];
@@ -58,18 +65,29 @@ internal static class ModelGltfNormalCorrectionBasis
             {
                 for (var vertex = 0; vertex < normals.Length; vertex++)
                 {
-                    if ((vertex & 255) == 0) token.ThrowIfCancellationRequested();
+                    if ((vertex & 255) == 0)
+                    {
+                        token.ThrowIfCancellationRequested();
+                    }
+
                     var normal = prepared.Vertices[vertex].Normal;
                     if (!float.IsFinite(normal.X) || !float.IsFinite(normal.Y) || !float.IsFinite(normal.Z))
-                        throw new InvalidDataException($"Normal correction vertex {vertex} has a nonfinite base normal.");
+                    {
+                        throw new InvalidDataException(
+                            $"Normal correction vertex {vertex} has a nonfinite base normal.");
+                    }
+
                     var value = Vector3.Zero;
                     value[output] = normal[input];
                     normals[vertex] = value;
                 }
+
                 token.ThrowIfCancellationRequested();
-                targets[input * 3 + output] = new SceneMorphTarget($"normal-correction-{input}-{output}", positions, normals);
+                targets[input * 3 + output] =
+                    new SceneMorphTarget($"normal-correction-{input}-{output}", positions, normals);
             }
         }
+
         token.ThrowIfCancellationRequested();
         return Array.AsReadOnly(targets);
     }
@@ -83,9 +101,11 @@ internal static class ModelGltfNormalCorrectionBasis
     /// <exception cref="ArgumentOutOfRangeException">Any matrix component is nonfinite.</exception>
     /// <exception cref="NotSupportedException">A correction weight cannot be represented as finite Float32.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
-    /// <remarks>Composition uses binary64 intermediates and a final Float32 weight store. Its approximation is
-    /// not claimed exact: the caller certifies the resulting written tracks against authoritative source stores.
-    /// Translation and homogeneous components are checked for finiteness but do not enter a normal map.</remarks>
+    /// <remarks>
+    ///     Composition uses binary64 intermediates and a final Float32 weight store. Its approximation is
+    ///     not claimed exact: the caller certifies the resulting written tracks against authoritative source stores.
+    ///     Translation and homogeneous components are checked for finiteness but do not enter a normal map.
+    /// </remarks>
     internal static float[] Weights(Matrix4x4 sourcePalette, Matrix4x4 outputNormalTransform,
         Matrix4x4 destinationPalette, CancellationToken token = default)
     {
@@ -99,35 +119,55 @@ internal static class ModelGltfNormalCorrectionBasis
             for (var column = 0; column < 3; column++)
             {
                 var value = 0d;
-                for (var lane = 0; lane < 3; lane++) value += (double)sourcePalette[row, lane] * outputNormalTransform[lane, column];
+                for (var lane = 0; lane < 3; lane++)
+                {
+                    value += (double)sourcePalette[row, lane] * outputNormalTransform[lane, column];
+                }
+
                 intermediate[row * 3 + column] = value;
             }
         }
+
         var weights = new float[TargetCount];
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
             {
                 var value = 0d;
-                for (var lane = 0; lane < 3; lane++) value += intermediate[row * 3 + lane] * destinationPalette[column, lane];
+                for (var lane = 0; lane < 3; lane++)
+                {
+                    value += intermediate[row * 3 + lane] * destinationPalette[column, lane];
+                }
+
                 var weight = (float)(value - (row == column ? 1 : 0));
-                if (!float.IsFinite(weight)) throw new NotSupportedException("A normal-correction weight exceeds Float32 range.");
+                if (!float.IsFinite(weight))
+                {
+                    throw new NotSupportedException("A normal-correction weight exceeds Float32 range.");
+                }
+
                 weights[row * 3 + column] = weight;
             }
         }
+
         token.ThrowIfCancellationRequested();
         return weights;
     }
 
     /// <summary>Delegates the actual stored normal accumulation to the shared destination arithmetic certificate.</summary>
-    /// <param name="baseNormal">Exact normal actually written in the primitive.</param><param name="nineWeights">Complete stored weight boxes.</param>
-    /// <param name="token">Cancellation for validation and bounded arithmetic.</param><returns>Three unnormalized stored normal boxes.</returns>
+    /// <param name="baseNormal">Exact normal actually written in the primitive.</param>
+    /// <param name="nineWeights">Complete stored weight boxes.</param>
+    /// <param name="token">Cancellation for validation and bounded arithmetic.</param>
+    /// <returns>Three unnormalized stored normal boxes.</returns>
     internal static IReadOnlyList<B> EncloseNormal(Vector3 baseNormal, IReadOnlyList<B> nineWeights,
-        CancellationToken token) => SceneMorphArithmeticCertificate.EncloseNineLaneNormal(baseNormal, nineWeights, token);
+        CancellationToken token)
+    {
+        return SceneMorphArithmeticCertificate.EncloseNineLaneNormal(baseNormal, nineWeights, token);
+    }
 
     /// <summary>Encloses all nine actual generated linear weight lanes, retaining held endpoints and every crossed segment.</summary>
     /// <param name="track">A generated nine-lane linear track without controller clocks or TBC parameters.</param>
-    /// <param name="first">Inclusive finite output-time start.</param><param name="last">Inclusive finite output-time end.</param>
+    /// <param name="first">Inclusive finite output-time start.</param>
+    /// <param name="last">Inclusive finite output-time end.</param>
     /// <param name="token">Cancels through validation and segment visits and before publication.</param>
     /// <returns>Nine immutable complete destination stored-weight images.</returns>
     /// <exception cref="ArgumentNullException">The track is null.</exception>
@@ -135,7 +175,8 @@ internal static class ModelGltfNormalCorrectionBasis
     /// <exception cref="InvalidDataException">Key, value, target or node domains are invalid.</exception>
     /// <exception cref="NotSupportedException">A track policy or required arithmetic cannot be qualified.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
-    internal static IReadOnlyList<B> EncloseWeights(SceneMorphTrack track, float first, float last, CancellationToken token)
+    internal static IReadOnlyList<B> EncloseWeights(SceneMorphTrack track, float first, float last,
+        CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(track);
         token.ThrowIfCancellationRequested();
@@ -146,7 +187,8 @@ internal static class ModelGltfNormalCorrectionBasis
 
     /// <summary>Queries an exact immutable track whose complete key and value domains were already validated by its owner.</summary>
     /// <param name="owner">The validating owner of the exact generated channel.</param>
-    /// <param name="first">Inclusive finite output-time start.</param><param name="last">Inclusive finite output-time end.</param>
+    /// <param name="first">Inclusive finite output-time start.</param>
+    /// <param name="last">Inclusive finite output-time end.</param>
     /// <param name="token">Cancels every query and visited segment, including previously queried windows.</param>
     /// <returns>The same complete stored-weight images as standalone validation followed by enclosure.</returns>
     internal static IReadOnlyList<B> EncloseOwnedWeights(ModelGltfNormalCorrectionTrack owner, float first, float last,
@@ -159,24 +201,36 @@ internal static class ModelGltfNormalCorrectionBasis
     }
 
     /// <summary>Rejects a malformed query window before track validation or arithmetic.</summary>
-    /// <param name="first">Inclusive output-time start.</param><param name="last">Inclusive output-time end.</param>
+    /// <param name="first">Inclusive output-time start.</param>
+    /// <param name="last">Inclusive output-time end.</param>
     /// <exception cref="ArgumentOutOfRangeException">An endpoint is nonfinite or the window is reversed.</exception>
     private static void ValidateWindow(float first, float last)
     {
-        if (!float.IsFinite(first) || !float.IsFinite(last) || first > last) throw new ArgumentOutOfRangeException(nameof(first));
+        if (!float.IsFinite(first) || !float.IsFinite(last) || first > last)
+        {
+            throw new ArgumentOutOfRangeException(nameof(first));
+        }
     }
 
     /// <summary>Shares unchanged endpoint, adjacency and interpolation arithmetic for validated standalone and owned queries.</summary>
     /// <param name="track">The complete immutable channel whose domain has already been validated.</param>
-    /// <param name="first">Inclusive validated output-time start.</param><param name="last">Inclusive validated output-time end.</param>
+    /// <param name="first">Inclusive validated output-time start.</param>
+    /// <param name="last">Inclusive validated output-time end.</param>
     /// <param name="token">Cancels after binary search, during crossed segments and before publication.</param>
     /// <returns>Nine immutable stored-weight images with identical endpoint bits for either entry path.</returns>
-    [SuppressMessage("Sonar", "S1244", Justification = "Exact stored-key equality and Float32 adjacency select copy-only endpoints; tolerance could omit an actual interior sample.")]
-    private static ReadOnlyCollection<B> EncloseWeightsCore(SceneMorphTrack track, float first, float last, CancellationToken token)
+    [SuppressMessage("Sonar", "S1244",
+        Justification =
+            "Exact stored-key equality and Float32 adjacency select copy-only endpoints; tolerance could omit an actual interior sample.")]
+    private static ReadOnlyCollection<B> EncloseWeightsCore(SceneMorphTrack track, float first, float last,
+        CancellationToken token)
     {
         var result = new B[TargetCount];
         var initialized = false;
-        if (first <= track.Times[0]) IncludeKey(track, 0, result, ref initialized);
+        if (first <= track.Times[0])
+        {
+            IncludeKey(track, 0, result, ref initialized);
+        }
+
         var firstKey = Math.Max(0, SceneTrsSourceChannels.Upper(track.Times, first) - 1);
         token.ThrowIfCancellationRequested();
         for (var key = firstKey; key + 1 < track.Times.Count && track.Times[key] <= last; key++)
@@ -184,55 +238,96 @@ internal static class ModelGltfNormalCorrectionBasis
             token.ThrowIfCancellationRequested();
             var start = Math.Max(first, track.Times[key]);
             var stop = Math.Min(last, track.Times[key + 1]);
-            if (start > stop) continue;
+            if (start > stop)
+            {
+                continue;
+            }
+
             for (var lane = 0; lane < TargetCount; lane++)
             {
                 var a = track.Weights[key * TargetCount + lane];
                 var b = track.Weights[(key + 1) * TargetCount + lane];
                 B value;
-                if (start == stop && start == track.Times[key]) value = B.Exact(a);
-                else if (start == stop && stop == track.Times[key + 1]) value = B.Exact(b);
+                if (start == stop && start == track.Times[key])
+                {
+                    value = B.Exact(a);
+                }
+                else if (start == stop && stop == track.Times[key + 1])
+                {
+                    value = B.Exact(b);
+                }
                 else if (MathF.BitIncrement(track.Times[key]) == track.Times[key + 1])
+                {
                     value = B.FromBounds(Math.Min(a, b), Math.Max(a, b));
-                else value = SceneMorphArithmeticCertificate.EncloseLinearWeight(a, b,
-                    track.Times[key], track.Times[key + 1], start, stop, token);
+                }
+                else
+                {
+                    value = SceneMorphArithmeticCertificate.EncloseLinearWeight(a, b,
+                        track.Times[key], track.Times[key + 1], start, stop, token);
+                }
+
                 result[lane] = initialized ? Hull(result[lane], value) : value;
             }
+
             initialized = true;
         }
-        if (last >= track.Times[^1]) IncludeKey(track, track.Times.Count - 1, result, ref initialized);
+
+        if (last >= track.Times[^1])
+        {
+            IncludeKey(track, track.Times.Count - 1, result, ref initialized);
+        }
+
         token.ThrowIfCancellationRequested();
         return Array.AsReadOnly(result);
     }
 
     /// <summary>Checks every generated key/value slot rather than silently omitting malformed distant data.</summary>
-    /// <param name="track">The complete retained generated track.</param><param name="token">Cancellation during key and value scans.</param>
+    /// <param name="track">The complete retained generated track.</param>
+    /// <param name="token">Cancellation during key and value scans.</param>
     /// <exception cref="NotSupportedException">Clock or interpolation semantics are outside this generated profile.</exception>
     /// <exception cref="InvalidDataException">A key, value or identity is invalid.</exception>
     internal static void ValidateTrack(SceneMorphTrack track, CancellationToken token)
     {
-        if (track.Interpolation != SceneInterpolation.Linear || track.Clock is not null || track.SourcePolicy is not null ||
+        if (track.Interpolation != SceneInterpolation.Linear || track.Clock is not null ||
+            track.SourcePolicy is not null ||
             track.TbcParameters is not null || track.TbcEndpoints is not null)
-            throw new NotSupportedException("Normal-correction tracks require ordinary linear interpolation without clocks or source policies.");
+        {
+            throw new NotSupportedException(
+                "Normal-correction tracks require ordinary linear interpolation without clocks or source policies.");
+        }
+
         if (track.NodeIndex < 0 || track.TargetCount != TargetCount || track.Times.Count == 0 ||
             track.Weights.Count != (long)track.Times.Count * TargetCount)
-            throw new InvalidDataException("A normal-correction track has an invalid target, node or key/value domain.");
+        {
+            throw new InvalidDataException(
+                "A normal-correction track has an invalid target, node or key/value domain.");
+        }
+
         for (var key = 0; key < track.Times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
-            if (!float.IsFinite(track.Times[key]) || track.Times[key] < 0 || key > 0 && track.Times[key] <= track.Times[key - 1])
-                throw new InvalidDataException("Normal-correction keys must be finite, nonnegative and strictly increasing.");
+            if (!float.IsFinite(track.Times[key]) || track.Times[key] < 0 ||
+                (key > 0 && track.Times[key] <= track.Times[key - 1]))
+            {
+                throw new InvalidDataException(
+                    "Normal-correction keys must be finite, nonnegative and strictly increasing.");
+            }
+
             for (var lane = 0; lane < TargetCount; lane++)
             {
                 if (!float.IsFinite(track.Weights[key * TargetCount + lane]))
+                {
                     throw new InvalidDataException("A normal-correction weight is nonfinite.");
+                }
             }
         }
     }
 
     /// <summary>Unions one exact held key without treating a stored copy as a fresh arithmetic operation.</summary>
-    /// <param name="track">Validated generated track.</param><param name="key">Existing key index.</param>
-    /// <param name="result">Nine output images.</param><param name="initialized">Whether a prior segment/key contributed.</param>
+    /// <param name="track">Validated generated track.</param>
+    /// <param name="key">Existing key index.</param>
+    /// <param name="result">Nine output images.</param>
+    /// <param name="initialized">Whether a prior segment/key contributed.</param>
     private static void IncludeKey(SceneMorphTrack track, int key, B[] result, ref bool initialized)
     {
         for (var lane = 0; lane < TargetCount; lane++)
@@ -240,11 +335,13 @@ internal static class ModelGltfNormalCorrectionBasis
             var value = B.Exact(track.Weights[key * TargetCount + lane]);
             result[lane] = initialized ? Hull(result[lane], value) : value;
         }
+
         initialized = true;
     }
 
     /// <summary>Checks a supplied finite map without assuming affine, orthogonal or shared source/destination semantics.</summary>
-    /// <param name="matrix">The caller's exact stored matrix.</param><param name="name">Invalid-argument identity.</param>
+    /// <param name="matrix">The caller's exact stored matrix.</param>
+    /// <param name="name">Invalid-argument identity.</param>
     /// <exception cref="ArgumentOutOfRangeException">Any supplied component is nonfinite.</exception>
     private static void RequireFinite(Matrix4x4 matrix, string name)
     {
@@ -252,12 +349,20 @@ internal static class ModelGltfNormalCorrectionBasis
         {
             for (var column = 0; column < 4; column++)
             {
-                if (!float.IsFinite(matrix[row, column])) throw new ArgumentOutOfRangeException(name);
+                if (!float.IsFinite(matrix[row, column]))
+                {
+                    throw new ArgumentOutOfRangeException(name);
+                }
             }
         }
     }
 
     /// <summary>Retains all values from two already enclosed time portions.</summary>
-    /// <param name="first">One image.</param><param name="last">Another image.</param><returns>The closed union hull.</returns>
-    private static B Hull(B first, B last) => B.FromBounds(Math.Min(first.Low, last.Low), Math.Max(first.High, last.High));
+    /// <param name="first">One image.</param>
+    /// <param name="last">Another image.</param>
+    /// <returns>The closed union hull.</returns>
+    private static B Hull(B first, B last)
+    {
+        return B.FromBounds(Math.Min(first.Low, last.Low), Math.Max(first.High, last.High));
+    }
 }

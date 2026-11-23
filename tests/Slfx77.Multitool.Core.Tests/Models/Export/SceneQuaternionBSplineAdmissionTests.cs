@@ -96,7 +96,10 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         Assert.True(analysis.MinimumNorm > 3);
         Assert.True(analysis.MaximumNorm < 5);
         for (var index = 0; index < controls.Length; index++)
+        {
             Assert.Equal(2 + controls[index] / 32767f * -.25f, result.Values[index]);
+        }
+
         Assert.True(result.Values[0] > 2.25f); // -32768 is decoded without saturating to -32767.
         Assert.Equal(controls, curve.QuantizedControlPoints);
     }
@@ -157,7 +160,10 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         var curve = new SceneBSplineCurve(0, 4, 0, 1, [0, 0, 0, 1]);
         Assert.Throws<ArgumentNullException>(() => Analyze(null!, 0));
         foreach (var error in new[] { -1d, double.NaN, double.PositiveInfinity })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => Analyze(curve, error));
+        }
+
         Assert.Throws<NotSupportedException>(() => Analyze(new SceneBSplineCurve(1, 3, 0, 1, [0, 0, 1, 0, 1, 0]), 0));
         Assert.Throws<OperationCanceledException>(() =>
             SceneQuaternionBSplineAdmission.Analyze(curve, 0, new CancellationToken(true)));
@@ -186,7 +192,10 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         var result = new double[4];
         for (var point = 0; point < 4; point++)
         for (var component = 0; component < 4; component++)
+        {
             result[component] += basis[point] * controls[point * 4 + component];
+        }
+
         return result;
     }
 
@@ -200,15 +209,25 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         var stride = cubic ? 12 : 4;
         var result = new double[4];
         for (var component = 0; component < 4; component++)
+        {
             result[component] = curve.Values[lower * stride + (cubic ? 4 : 0) + component];
-        if (upper <= 0 || curve.Interpolation == SceneInterpolation.Step) return result;
+        }
+
+        if (upper <= 0 || curve.Interpolation == SceneInterpolation.Step)
+        {
+            return result;
+        }
+
         var width = (double)curve.Times[upper] - curve.Times[lower];
         var amount = (seconds - curve.Times[lower]) / width;
         for (var component = 0; component < 4; component++)
         {
             var first = result[component];
             var last = curve.Values[upper * stride + (cubic ? 4 : 0) + component];
-            if (!cubic) result[component] = first + (last - first) * amount;
+            if (!cubic)
+            {
+                result[component] = first + (last - first) * amount;
+            }
             else
             {
                 var squared = amount * amount;

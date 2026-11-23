@@ -7,17 +7,25 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Conditions both actual skin executions on shared closed clock cells and combines their complete error certificates.</summary>
-/// <remarks>Only completed 2/4/8-cell covers can replace the earlier proof. Boundaries overlap, so even
-/// continuous destination interpolation has no omitted real-time gap. Each cell runs ordinary source clock
-/// partitioning and destination key lookup, or reuses their identical completed images for the exact
-/// window/support. Each completed cover uses the maximum of its cell norms; the XYZ diagnostic hull is
-/// independently conservative and need not have that same norm. Point arithmetic is always repeated.
-/// No endpoint sampling or monotonicity premise is used; neither keys, persistent work nor native revision are reset by reuse.</remarks>
+/// <summary>
+///     Conditions both actual skin executions on shared closed clock cells and combines their complete error
+///     certificates.
+/// </summary>
+/// <remarks>
+///     Only completed 2/4/8-cell covers can replace the earlier proof. Boundaries overlap, so even
+///     continuous destination interpolation has no omitted real-time gap. Each cell runs ordinary source clock
+///     partitioning and destination key lookup, or reuses their identical completed images for the exact
+///     window/support. Each completed cover uses the maximum of its cell norms; the XYZ diagnostic hull is
+///     independently conservative and need not have that same norm. Point arithmetic is always repeated.
+///     No endpoint sampling or monotonicity premise is used; neither keys, persistent work nor native revision are reset
+///     by reuse.
+/// </remarks>
 internal static class BlendNativeSkinClockCells
 {
     /// <summary>Admits only a completed retained cover, before the ordinary full-window contraction pipeline.</summary>
-    [SuppressMessage("Sonar", "S107", Justification = "Keeps current point, weights and output transforms independent of the retained pose evidence.")]
+    [SuppressMessage("Sonar", "S107",
+        Justification =
+            "Keeps current point, weights and output transforms independent of the retained pose evidence.")]
     internal static bool TryAdmit(BlendArmatureSceneBinding binding, BlendNativeHierarchyPhase phase,
         BlendNativeHierarchyWindow window, BlendNativeSkinClockCache cache, ReadOnlySpan<int> slots,
         ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, Vector3 originalPosition,
@@ -31,6 +39,7 @@ internal static class BlendNativeSkinClockCells
         var first = BitConverter.SingleToInt32Bits(window.SourcePose.StartSeconds);
         var last = BitConverter.SingleToInt32Bits(window.SourcePose.StopSeconds);
         var chargeFailed = false;
+
         void Charge(int count)
         {
             try
@@ -43,11 +52,13 @@ internal static class BlendNativeSkinClockCells
                 throw;
             }
         }
+
         Span<BlendNativeSkinGroup> compactGroups = stackalloc BlendNativeSkinGroup[4];
         for (var group = 0; group < groups.Length; group++)
         {
             compactGroups[group] = new BlendNativeSkinGroup(group, groups[group].Weight);
         }
+
         Span<B> sourcePoint = stackalloc B[3];
         Span<B> cellError = stackalloc B[3];
         Span<B> cellSource = stackalloc B[3];
@@ -63,6 +74,7 @@ internal static class BlendNativeSkinClockCells
                 {
                     continue;
                 }
+
                 var candidate = 0d;
                 for (var cell = 0; cell < cells; cell++)
                 {
@@ -72,6 +84,7 @@ internal static class BlendNativeSkinClockCells
                     {
                         throw new InvalidOperationException("A guarded complete clock cover lost retained evidence.");
                     }
+
                     source.EnclosePosition(originalPosition, bytes, sourcePoint, token);
                     var cellBound = BlendNativeSkinPositionBounds.EncloseCell(writtenPosition,
                         compactGroups[..groups.Length], sourcePoint, palette, sourceOutput, destinationOutput,
@@ -85,6 +98,7 @@ internal static class BlendNativeSkinClockCells
                         unionDestination[axis] = Hull(unionDestination[axis], cellDestination[axis], cell == 0);
                     }
                 }
+
                 phase.RequireMotionWindow(window);
                 token.ThrowIfCancellationRequested();
                 if (candidate <= allowance)
@@ -97,7 +111,9 @@ internal static class BlendNativeSkinClockCells
                             axis = next;
                         }
                     }
-                    diagnostic = new BlendNativePositionDiagnostic(vertex, axis, unionSource[axis], unionDestination[axis],
+
+                    diagnostic = new BlendNativePositionDiagnostic(vertex, axis, unionSource[axis],
+                        unionDestination[axis],
                         unionError[axis].Magnitude(), false);
                     unionError.CopyTo(differences);
                     bound = candidate;
@@ -113,14 +129,17 @@ internal static class BlendNativeSkinClockCells
         {
             // Work-owner failures are never optional numerical refusal.
         }
+
         phase.RequireMotionWindow(window);
         token.ThrowIfCancellationRequested();
         return false;
     }
 
-    [SuppressMessage("Sonar", "S107", Justification = "Retains both original arithmetic inputs, exact owners, and complete earlier proof outputs.")]
+    [SuppressMessage("Sonar", "S107",
+        Justification = "Retains both original arithmetic inputs, exact owners, and complete earlier proof outputs.")]
     internal static double Refine(BlendArmatureSceneBinding binding, BlendNativeHierarchyPhase phase,
-        BlendNativeHierarchyWindow window, BlendNativeSkinClockCache cache, ReadOnlySpan<int> slots, ReadOnlySpan<byte> bytes,
+        BlendNativeHierarchyWindow window, BlendNativeSkinClockCache cache, ReadOnlySpan<int> slots,
+        ReadOnlySpan<byte> bytes,
         ReadOnlySpan<BlendNativeSkinGroup> groups, Vector3 originalPosition, Vector3 writtenPosition,
         int vertex, double allowance, double bound, Span<B> differences,
         ref BlendNativePositionDiagnostic diagnostic, CancellationToken token)
@@ -132,7 +151,9 @@ internal static class BlendNativeSkinClockCells
         {
             return bound;
         }
+
         var chargeFailed = false;
+
         void Charge(int count)
         {
             try
@@ -145,16 +166,19 @@ internal static class BlendNativeSkinClockCells
                 throw;
             }
         }
+
         var selection = cache.Select(binding, phase, window, slots, groups, Charge, token);
         if (selection is null)
         {
             return bound;
         }
+
         Span<BlendNativeSkinGroup> compactGroups = stackalloc BlendNativeSkinGroup[4];
         for (var group = 0; group < groups.Length; group++)
         {
             compactGroups[group] = new BlendNativeSkinGroup(group, groups[group].Weight);
         }
+
         Span<B> sourcePoint = stackalloc B[3];
         Span<B> cellError = stackalloc B[3];
         Span<B> cellSource = stackalloc B[3];
@@ -191,8 +215,11 @@ internal static class BlendNativeSkinClockCells
                         phase.RequireMotionWindow(window);
                         cache.Retain(start, stop, selected.Source, palette, Charge, token);
                     }
-                    var cellBound = BlendNativeSkinPositionBounds.EncloseCell(writtenPosition, compactGroups[..groups.Length], sourcePoint,
-                        palette, window.Output.IdealSourceTransform, binding.MeshWorld, cellError, cellSource, cellDestination, token);
+
+                    var cellBound = BlendNativeSkinPositionBounds.EncloseCell(writtenPosition,
+                        compactGroups[..groups.Length], sourcePoint,
+                        palette, window.Output.IdealSourceTransform, binding.MeshWorld, cellError, cellSource,
+                        cellDestination, token);
                     Charge(1);
                     candidate = Math.Max(candidate, cellBound);
                     for (var axis = 0; axis < 3; axis++)
@@ -202,6 +229,7 @@ internal static class BlendNativeSkinClockCells
                         unionDestination[axis] = Hull(unionDestination[axis], cellDestination[axis], cell == 0);
                     }
                 }
+
                 phase.RequireMotionWindow(window);
                 token.ThrowIfCancellationRequested();
                 if (candidate < bound)
@@ -216,10 +244,12 @@ internal static class BlendNativeSkinClockCells
                             axis = next;
                         }
                     }
+
                     context = new BlendNativePositionDiagnostic(vertex, axis, unionSource[axis], unionDestination[axis],
                         unionError[axis].Magnitude(), false);
                     improved = true;
                 }
+
                 if (bound <= allowance)
                 {
                     break;
@@ -234,6 +264,7 @@ internal static class BlendNativeSkinClockCells
         {
             // No partially completed level contributes an axis to the retained proof.
         }
+
         phase.RequireMotionWindow(window);
         token.ThrowIfCancellationRequested();
         if (improved)
@@ -241,13 +272,18 @@ internal static class BlendNativeSkinClockCells
             best.CopyTo(differences);
             diagnostic = context;
         }
+
         return bound;
     }
 
     /// <summary>Uses one identical inclusive boundary on both neighboring cells, including adjacent Float32 values.</summary>
     internal static float Boundary(int firstBits, int lastBits, int index, int count)
-        => BitConverter.Int32BitsToSingle(checked(firstBits + (int)((long)(lastBits - firstBits) * index / count)));
+    {
+        return BitConverter.Int32BitsToSingle(checked(firstBits + (int)((long)(lastBits - firstBits) * index / count)));
+    }
 
     private static B Hull(B earlier, B current, bool first)
-        => first ? current : B.FromBounds(Math.Min(earlier.Low, current.Low), Math.Max(earlier.High, current.High));
+    {
+        return first ? current : B.FromBounds(Math.Min(earlier.Low, current.Low), Math.Max(earlier.High, current.High));
+    }
 }

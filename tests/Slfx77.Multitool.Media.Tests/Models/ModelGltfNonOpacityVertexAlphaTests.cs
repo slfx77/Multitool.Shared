@@ -44,8 +44,11 @@ public sealed class ModelGltfNonOpacityVertexAlphaTests
         Assert.Equal("material.vertex-color-rgb-modulation", row.ReasonCode);
         Assert.Equal(SceneAlphaMode.Mask, promised.PortableMaterial.AlphaMode);
         foreach (var refused in new[] { ordinary, promiseFree })
+        {
             Assert.Equal("material.vertex-color-routing-unavailable",
                 Assert.Single(refused.Limitations).ReasonCode);
+        }
+
         Assert.True(ModelGltfMaterials.WritesUnitVertexAlpha(document, 0));
         Assert.False(ModelGltfMaterials.WritesUnitVertexAlpha(document, null));
     }

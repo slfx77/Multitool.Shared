@@ -92,9 +92,12 @@ public sealed class BlendClockWindowIntegrationTests
         Assert.DoesNotContain(plan.Fidelity.Rows,
             row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         foreach (var clip in new[] { 0, 1 })
+        {
             BlendFidelityRows.Expect(
                 BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(clip), "playback-window"),
                 ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockWindow);
+        }
+
         var blendPath = Path.Combine(tree.OutputDirectory, "clock-window.blend");
         Assert.Equal(ModelItemOutcome.Converted,
             (await writer.WriteAsync(new ModelWriteRequest(plan, blendPath), token)).Outcome);
@@ -110,7 +113,10 @@ public sealed class BlendClockWindowIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender clock-window readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -163,14 +169,20 @@ public sealed class BlendClockWindowIntegrationTests
         var matrix = sample.GetProperty("matrix");
         double maximum = 0;
         for (var component = 0; component < local.Length; component++)
+        {
             maximum = Math.Max(maximum, Math.Abs((double)matrix[component].GetSingle() - local[component]));
+        }
+
         var expected = pose.GetWorldPositions(0).Span;
         var vertices = sample.GetProperty("vertices");
         Assert.Equal(expected.Length, vertices.GetArrayLength());
         for (var vertex = 0; vertex < expected.Length; vertex++)
+        {
             maximum = Math.Max(maximum, Vector3.Distance(expected[vertex],
                 new Vector3(vertices[vertex][0].GetSingle(), vertices[vertex][1].GetSingle(),
                     vertices[vertex][2].GetSingle())));
+        }
+
         return maximum;
     }
 

@@ -75,10 +75,19 @@ internal static class BlendAnimationQuaternionDomain
     internal static void Require(BlendAnimationCurve curve, IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation, IReadOnlyList<SceneInterpolation>? segments, CancellationToken token)
     {
-        if (curve.Property != "Rotation") return;
+        if (curve.Property != "Rotation")
+        {
+            return;
+        }
+
         if (BlendAnimationQuaternionCurves.IsComponentPolynomial(curve))
+        {
             RequirePolynomial(times, values, interpolation, segments, token);
-        else RequireOrdinary(times, values, interpolation, segments, token);
+        }
+        else
+        {
+            RequireOrdinary(times, values, interpolation, segments, token);
+        }
     }
 
     /// <summary>
@@ -95,22 +104,38 @@ internal static class BlendAnimationQuaternionDomain
         SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, CancellationToken token)
     {
-        if (interpolation == SceneInterpolation.CubicSpline) throw new NotSupportedException(OrdinaryCubicMessage);
+        if (interpolation == SceneInterpolation.CubicSpline)
+        {
+            throw new NotSupportedException(OrdinaryCubicMessage);
+        }
+
         RequireLayout(times, values, 4);
         for (var key = 0; key < times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var squared = BlendAnimationQuaternionSigns.Dot(values, key * 4, key * 4);
             if (squared < MinimumSquaredLength || squared > MaximumSquaredLength)
+            {
                 throw new NotSupportedException(OrdinaryKnotMessage);
+            }
         }
 
         for (var key = 1; key < times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var linear = (segments is null ? interpolation : segments[key - 1]) == SceneInterpolation.Linear;
             if (linear && BlendAnimationQuaternionSigns.Dot(values, (key - 1) * 4, key * 4) < 0)
+            {
                 throw new NotSupportedException(OrdinaryHemisphereMessage);
+            }
         }
     }
 
@@ -131,10 +156,16 @@ internal static class BlendAnimationQuaternionDomain
         RequireLayout(times, values, stride);
         for (var key = 0; key < times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var squared = BlendAnimationQuaternionSigns.Dot(values, key * stride + offset, key * stride + offset);
             if (squared < MinimumSquaredLength || squared > MaximumSquaredLength)
+            {
                 throw new NotSupportedException(PolynomialKnotMessage);
+            }
         }
 
         var proof = new Proof(token);
@@ -143,7 +174,11 @@ internal static class BlendAnimationQuaternionDomain
         {
             token.ThrowIfCancellationRequested();
             var mode = segments is null ? interpolation : segments[key];
-            if (mode == SceneInterpolation.Step) continue;
+            if (mode == SceneInterpolation.Step)
+            {
+                continue;
+            }
+
             var count = mode == SceneInterpolation.CubicSpline ? 4 : 2;
             var first = key * stride + offset;
             var second = (key + 1) * stride + offset;
@@ -178,8 +213,10 @@ internal static class BlendAnimationQuaternionDomain
     private static void RequireLayout(IReadOnlyList<float> times, IReadOnlyList<float> values, int stride)
     {
         if ((long)times.Count * stride != values.Count)
+        {
             throw new ArgumentException(
                 "A native quaternion channel requires four components per key in its declared layout.", nameof(values));
+        }
     }
 
     /// <summary>The importer's outward-rounded Bernstein hull proof, depth first, with one node budget per channel.</summary>
@@ -205,10 +242,26 @@ internal static class BlendAnimationQuaternionDomain
         /// <exception cref="NotSupportedException">The node budget is exhausted or the depth limit is reached unproved.</exception>
         internal void Visit(double[] lower, double[] upper, int count, int depth)
         {
-            if (++_work > MaximumProofNodes) throw new NotSupportedException(PolynomialWorkMessage);
-            if ((_work & 4095) == 0) token.ThrowIfCancellationRequested();
-            if (Proved(lower, upper, count)) return;
-            if (depth >= MaximumProofDepth) throw new NotSupportedException(PolynomialConditioningMessage);
+            if (++_work > MaximumProofNodes)
+            {
+                throw new NotSupportedException(PolynomialWorkMessage);
+            }
+
+            if ((_work & 4095) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
+            if (Proved(lower, upper, count))
+            {
+                return;
+            }
+
+            if (depth >= MaximumProofDepth)
+            {
+                throw new NotSupportedException(PolynomialConditioningMessage);
+            }
+
             var level = depth + 1;
             Subdivide(lower, upper, count, level);
             Visit(_leftLower[level], _leftUpper[level], count, level);
@@ -280,7 +333,11 @@ internal static class BlendAnimationQuaternionDomain
         private static double[][] Levels()
         {
             var result = new double[MaximumProofDepth + 1][];
-            for (var level = 0; level < result.Length; level++) result[level] = new double[16];
+            for (var level = 0; level < result.Length; level++)
+            {
+                result[level] = new double[16];
+            }
+
             return result;
         }
     }

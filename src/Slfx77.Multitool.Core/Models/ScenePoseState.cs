@@ -43,7 +43,11 @@ internal sealed class ScenePoseState
                 ? document.Meshes[mesh].Primitives[0].MorphTargets.Count
                 : 0;
             MorphWeights[node] = new float[count];
-            if (hasMorphTargetTracks) MorphTargetBlendWeights[node] = new double[count];
+            if (hasMorphTargetTracks)
+            {
+                MorphTargetBlendWeights[node] = new double[count];
+            }
+
             maximumMorphTargets = Math.Max(maximumMorphTargets, count);
         }
 

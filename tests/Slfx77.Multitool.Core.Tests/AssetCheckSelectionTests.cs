@@ -291,7 +291,11 @@ public sealed class AssetCheckSelectionTests
         await using var owner = await OpenAsync();
         var leaf = new Node("deep");
         var deep = leaf;
-        for (var depth = 0; depth < 10000; depth++) deep = new Node(null, deep);
+        for (var depth = 0; depth < 10000; depth++)
+        {
+            deep = new Node(null, deep);
+        }
+
         var wide = Enumerable.Range(0, 2000).Select(index => new Node("wide/" + index)).ToArray();
         var root = new Node(null, [deep, .. wide]);
         var visits = 0;

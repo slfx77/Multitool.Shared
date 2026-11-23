@@ -51,7 +51,10 @@ internal sealed class CachedVideoPosterFixture : IAsyncDisposable
                      Path.DirectorySeparatorChar;
         if (!Path.GetFullPath(_directory).StartsWith(parent, StringComparison.Ordinal) ||
             !Path.GetFileName(_directory).StartsWith("cached-video-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The poster fixture escaped its private directory.");
+        }
+
         Directory.Delete(_directory, true);
     }
 

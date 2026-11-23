@@ -14,7 +14,10 @@ public sealed class ModelGltfHierarchyCheckedAdmissionTests
     private static readonly int[] FirstCallback = [0];
     private static readonly int[] CompleteCallbacks = [0, 0, 0, 0, 1, 1, 1, 1];
 
-    /// <summary>An excessive first-node bound stops later geometry, retains its diagnostic, and permits a cleared complete retry.</summary>
+    /// <summary>
+    ///     An excessive first-node bound stops later geometry, retains its diagnostic, and permits a cleared complete
+    ///     retry.
+    /// </summary>
     [Fact]
     public void FirstRejectedBoundStopsBeforeLaterGeometryAndDoesNotContaminateRetry()
     {
@@ -59,7 +62,10 @@ public sealed class ModelGltfHierarchyCheckedAdmissionTests
         Assert.Equal(unrestricted.Directions, scratch.Directions);
     }
 
-    /// <summary>Cancellation after the first completed bound leaves the attempt incomplete and skips its later directions and node.</summary>
+    /// <summary>
+    ///     Cancellation after the first completed bound leaves the attempt incomplete and skips its later directions and
+    ///     node.
+    /// </summary>
     [Fact]
     public void CallbackCancellationCannotReturnACompletedAttempt()
     {
@@ -90,11 +96,17 @@ public sealed class ModelGltfHierarchyCheckedAdmissionTests
         SceneHierarchyOutputTransform Output) Fixture(bool rejectFirst, CancellationToken token)
     {
         var primitive = new ScenePrimitive("lit triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0);
-        var document = new ModelDocument("fixture", "checked hierarchy admission", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("first", Matrix4x4.Identity, meshIndex: 0), new SceneNode("second", Matrix4x4.Identity, meshIndex: 0)],
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2], 0);
+        var document = new ModelDocument("fixture", "checked hierarchy admission",
+            [new SceneDefinition("scene", [0, 1])],
+            [
+                new SceneNode("first", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("second", Matrix4x4.Identity, meshIndex: 0)
+            ],
             [new SceneMesh("triangle", [primitive])], [new SceneMaterial("lit", Vector4.One, unlit: false)]);
         var layers = ModelGltfLayers.Plan(document, new ModelLayerSelection(), token);
         var draw = ModelGltfDrawSelection.Plan(document, layers, token);
@@ -108,8 +120,10 @@ public sealed class ModelGltfHierarchyCheckedAdmissionTests
             var target = translated ? Matrix4x4.CreateTranslation(.01f, 0, 0) : Matrix4x4.Identity;
             var errors = new double[16];
             errors[12] = Math.Abs((double)target.M41);
-            nodes[index] = new SceneHierarchyConversionNode(null, identity, errors, [SceneAffineMatrixEnvelope.FromMatrix(target)]);
+            nodes[index] = new SceneHierarchyConversionNode(null, identity, errors,
+                [SceneAffineMatrixEnvelope.FromMatrix(target)]);
         }
+
         return (geometry, nodes, new SceneHierarchyOutputTransform(identity, identity, new double[16]));
     }
 }

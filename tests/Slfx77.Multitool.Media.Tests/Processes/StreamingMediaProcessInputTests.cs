@@ -231,12 +231,14 @@ public sealed class StreamingMediaProcessInputTests
         command.RedirectStandardInput = redirectInput;
         var lease = new StreamingMediaProcessTestLease();
         var calls = 0;
-        Func<Stream, CancellationToken, Task>? producer = redirectInput ? null : (_, token) =>
-        {
-            token.ThrowIfCancellationRequested();
-            Interlocked.Increment(ref calls);
-            return Task.CompletedTask;
-        };
+        Func<Stream, CancellationToken, Task>? producer = redirectInput
+            ? null
+            : (_, token) =>
+            {
+                token.ThrowIfCancellationRequested();
+                Interlocked.Increment(ref calls);
+                return Task.CompletedTask;
+            };
         await Assert.ThrowsAsync<ArgumentException>(() => StreamingMediaProcess.StartAsync(command,
             inputOwner: lease, cancellationToken: TestContext.Current.CancellationToken,
             produceStandardInput: producer));
@@ -348,7 +350,8 @@ public sealed class StreamingMediaProcessInputTests
             var retirement = releaseAttempt.AsTask();
             await callbackEntered.Task.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);
             releaseProducer.TrySetResult();
-            await owner.StandardInputCompletion.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);
+            await owner.StandardInputCompletion.WaitAsync(TimeSpan.FromSeconds(8),
+                TestContext.Current.CancellationToken);
             var failure = await Assert.ThrowsAsync<IOException>(() =>
                 retirement.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
             Assert.IsType<TimeoutException>(failure.InnerException);

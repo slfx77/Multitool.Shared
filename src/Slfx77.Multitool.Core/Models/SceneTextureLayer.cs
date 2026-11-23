@@ -39,7 +39,11 @@ public sealed record SceneTextureLayer
         SceneTextureSwizzle swizzle, SceneBlendEquation colorOp, SceneBlendEquation alphaOp,
         Vector4 resultScale, Vector4 constant, bool clampResult = false)
     {
-        if (!Enum.IsDefined(role)) throw new ArgumentOutOfRangeException(nameof(role));
+        if (!Enum.IsDefined(role))
+        {
+            throw new ArgumentOutOfRangeException(nameof(role));
+        }
+
         ValidateBinding(binding);
         ArgumentNullException.ThrowIfNull(swizzle);
         ArgumentNullException.ThrowIfNull(colorOp);
@@ -84,9 +88,12 @@ public sealed record SceneTextureLayer
         : this(role, binding, swizzle, colorOp, alphaOp, resultScale, constant, clampResult)
     {
         if (coordinateGenerator is not null && (binding.TextureCoordinateSet != 0 || binding.Transform is not null))
+        {
             throw new ArgumentException(
                 "A layer whose coordinates are generated binds coordinate set 0 without a transform.",
                 nameof(binding));
+        }
+
         CoordinateGenerator = coordinateGenerator;
         VertexFactor = vertexFactor;
     }
@@ -205,8 +212,11 @@ public sealed record SceneTextureLayer
     public Vector4 Evaluate(Vector4 sampledTexture, Vector4 accumulated)
     {
         if (VertexFactor is not null)
+        {
             throw new InvalidOperationException(
                 "This layer multiplies its sample by a per-vertex factor; evaluate it with the factor's value.");
+        }
+
         return Evaluate(sampledTexture, accumulated, 1, 1, 1, 1);
     }
 
@@ -224,14 +234,19 @@ public sealed record SceneTextureLayer
     public Vector4 Evaluate(Vector4 sampledTexture, Vector4 accumulated, Vector4 vertexFactor)
     {
         if (VertexFactor is not { } factor)
+        {
             throw new InvalidOperationException("This layer declares no per-vertex factor; evaluate it without one.");
+        }
+
         Span<double> lanes = stackalloc double[4];
         for (var lane = 0; lane < lanes.Length; lane++)
         {
             lanes[lane] = factor.Lane(vertexFactor, lane);
             if (!double.IsFinite(lanes[lane]))
+            {
                 throw new ArgumentOutOfRangeException(nameof(vertexFactor),
                     "A selected factor component is nonfinite.");
+            }
         }
 
         return Evaluate(sampledTexture, accumulated, lanes[0], lanes[1], lanes[2], lanes[3]);
@@ -286,7 +301,11 @@ public sealed record SceneTextureLayer
         var equation = component == 3 ? AlphaOp : ColorOp;
         var result = equation.EvaluateComponent(source, destination, component) *
                      SceneBlendTerm.GetComponent(ResultScale, component);
-        if (!double.IsFinite(result)) throw new InvalidDataException("The texture layer produced a nonfinite result.");
+        if (!double.IsFinite(result))
+        {
+            throw new InvalidDataException("The texture layer produced a nonfinite result.");
+        }
+
         return SceneBlendTerm.ToSingle(ClampResult ? Math.Clamp(result, 0, 1) : result);
     }
 
@@ -296,12 +315,21 @@ public sealed record SceneTextureLayer
     private static void ValidateBinding(SceneTextureBinding binding)
     {
         if (binding.ImageIndex < 0 || binding.SamplerIndex < 0 || binding.TextureCoordinateSet < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(binding), "Texture binding indices must be nonnegative.");
-        if (binding.Transform is not { } transform) return;
+        }
+
+        if (binding.Transform is not { } transform)
+        {
+            return;
+        }
+
         if (!float.IsFinite(transform.Offset.X) || !float.IsFinite(transform.Offset.Y) ||
             !float.IsFinite(transform.Scale.X) || !float.IsFinite(transform.Scale.Y) ||
             !float.IsFinite(transform.Rotation) || transform.TextureCoordinateOverride is < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(binding),
                 "Texture transforms require finite parameters and a nonnegative coordinate override.");
+        }
     }
 }

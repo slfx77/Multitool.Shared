@@ -18,7 +18,11 @@ internal static class ModelGltfSamplerFidelity
         for (var index = 0; index < source.Samplers.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (source.Samplers[index].Anisotropy is not { } anisotropy) continue;
+            if (source.Samplers[index].Anisotropy is not { } anisotropy)
+            {
+                continue;
+            }
+
             var maximum = anisotropy.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "unspecified";
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Sampler, index),
                 "filter/anisotropy", ModelFidelityOutcome.Degraded, "sampler.anisotropy-standard-unsupported",

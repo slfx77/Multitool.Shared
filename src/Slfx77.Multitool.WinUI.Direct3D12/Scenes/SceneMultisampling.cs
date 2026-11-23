@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Admits a common scene color/depth sample count from the actual graphics adapter's capabilities.</summary>
 internal static class SceneMultisampling
 {
-    /// <summary>Selects four samples only when the declared color format supports rendering, blending, resolve and matching depth.</summary>
+    /// <summary>
+    ///     Selects four samples only when the declared color format supports rendering, blending, resolve and matching
+    ///     depth.
+    /// </summary>
     /// <param name="device">Borrowed initialized device queried on its owning thread.</param>
     /// <param name="preferred">Four for multisampling when supported, or one for the existing direct-target path.</param>
     /// <param name="requireSampleLoad">Also requires typed multisample shader reads for the opaque transmission snapshot.</param>
@@ -29,33 +32,56 @@ internal static class SceneMultisampling
         ArgumentNullException.ThrowIfNull(device);
         device.VerifyAccess();
         if (!device.IsInitialized)
+        {
             throw new InvalidOperationException("Scene sample admission requires an initialized device.");
+        }
+
         if (preferred is not (1 or 4))
+        {
             throw new ArgumentOutOfRangeException(nameof(preferred), "Scene targets support one or four samples.");
+        }
+
         var colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
         if (displayBlends && (colorDomain != NativeSceneColorDomain.LinearLightSrgb ||
-            !SupportsFormat(device.Device, colorFormat, FormatSupport1.Texture2D | FormatSupport1.RenderTarget | FormatSupport1.Blendable)))
+                              !SupportsFormat(device.Device, colorFormat,
+                                  FormatSupport1.Texture2D | FormatSupport1.RenderTarget | FormatSupport1.Blendable)))
         {
             throw new NotSupportedException("Stock display blending requires both sRGB and UNORM render/blend views.");
         }
+
         if ((colorDomain == NativeSceneColorDomain.DisplaySrgbOpaque || displayBlends) &&
-            !SupportsFormat(device.Device, Format.B8G8R8A8_UNorm, FormatSupport1.Texture2D | FormatSupport1.RenderTarget | FormatSupport1.Blendable))
+            !SupportsFormat(device.Device, Format.B8G8R8A8_UNorm,
+                FormatSupport1.Texture2D | FormatSupport1.RenderTarget | FormatSupport1.Blendable))
         {
             throw new NotSupportedException("The adapter does not support display-space UNORM rendering and blending.");
         }
+
         var depthTargetFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
         const FormatSupport1 depthRequired = FormatSupport1.Texture2D | FormatSupport1.DepthStencil;
         if (!SupportsFormat(device.Device, depthTargetFormat, depthRequired))
-            throw new NotSupportedException($"The adapter does not support the declared depth format {depthTargetFormat}.");
-        if (preferred == 1) return 1;
+        {
+            throw new NotSupportedException(
+                $"The adapter does not support the declared depth format {depthTargetFormat}.");
+        }
+
+        if (preferred == 1)
+        {
+            return 1;
+        }
+
         var colorRequired = FormatSupport1.Texture2D | FormatSupport1.RenderTarget |
                             FormatSupport1.Blendable | FormatSupport1.MultisampleRendertarget |
                             FormatSupport1.MultisampleResolve;
-        if (requireSampleLoad) colorRequired |= FormatSupport1.MultisampleLoad | FormatSupport1.ShaderLoad;
+        if (requireSampleLoad)
+        {
+            colorRequired |= FormatSupport1.MultisampleLoad | FormatSupport1.ShaderLoad;
+        }
+
         var displaySupported = !displayBlends ||
-            (SupportsFormat(device.Device, Format.B8G8R8A8_UNorm, FormatSupport1.Texture2D |
-                FormatSupport1.RenderTarget | FormatSupport1.Blendable | FormatSupport1.MultisampleRendertarget) &&
-             SupportsSamples(device.Device, Format.B8G8R8A8_UNorm, preferred));
+                               (SupportsFormat(device.Device, Format.B8G8R8A8_UNorm, FormatSupport1.Texture2D |
+                                    FormatSupport1.RenderTarget | FormatSupport1.Blendable |
+                                    FormatSupport1.MultisampleRendertarget) &&
+                                SupportsSamples(device.Device, Format.B8G8R8A8_UNorm, preferred));
         return displaySupported && SupportsFormat(device.Device, colorFormat, colorRequired) &&
                SupportsSamples(device.Device, colorFormat, preferred) &&
                SupportsSamples(device.Device, depthTargetFormat, preferred)

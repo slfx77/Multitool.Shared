@@ -24,8 +24,11 @@ internal static class ModelGltfMorphTargetMetadata
                          ModelGltfSourceCurves.Reservation(curve.TbcParameters, curve.TbcEndpoints) +
                          (curve.Spline is null ? 0 : 512) + (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
             if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
+            {
                 throw new NotSupportedException(
                     "The GLB per-target morph metadata exceeds the four MiB carrier budget.");
+            }
+
             bytes += amount;
             ModelGltfAnimationMetadata.RequireUnicodeText(track.SourcePolicy?.Evidence, token);
         }
@@ -70,14 +73,25 @@ internal static class ModelGltfMorphTargetMetadata
             }
 
             ModelGltfSourceCurves.AppendMetadata(row, curve.TbcParameters, curve.TbcEndpoints, token);
-            if (curve.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
-            if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            if (curve.Spline is { } spline)
+            {
+                row["spline"] = ModelGltfBSpline.Descriptor(spline);
+            }
+
+            if (track.Clock is { } clock)
+            {
+                row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            }
+
             if (track.SourcePolicy is { } policy)
+            {
                 row["sourcePolicy"] = new JsonObject
                 {
                     ["priority"] = policy.Priority, ["provenance"] = policy.Provenance.ToString(),
                     ["evidence"] = policy.Evidence
                 };
+            }
+
             result.Add(row);
         }
 

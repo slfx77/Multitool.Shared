@@ -15,8 +15,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private readonly string _displayName = string.Empty;
     private bool _broken;
     private IStringCatalog _catalog = SharedStrings.Create();
-    private ThumbnailDecode? _decode;
     private DocumentText? _declineReason;
+    private ThumbnailDecode? _decode;
     private bool _isChecked;
     private bool _isRealized;
     private Func<bool?>? _readExportCheck;
@@ -69,9 +69,20 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         get => _readExportCheck is { } read ? read() == true : _isChecked;
         set
         {
-            if (ExportCheckState == value) return;
-            if (_writeExportCheck is { } write) write(value);
-            else _isChecked = value;
+            if (ExportCheckState == value)
+            {
+                return;
+            }
+
+            if (_writeExportCheck is { } write)
+            {
+                write(value);
+            }
+            else
+            {
+                _isChecked = value;
+            }
+
             NotifyCheckStateChanged();
         }
     }
@@ -144,7 +155,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     {
         get
         {
-            if (_declineReason is not null) return DeclinedGlyph;
+            if (_declineReason is not null)
+            {
+                return DeclinedGlyph;
+            }
+
             return _broken ? "\uE783" : NoArtworkGlyph;
         }
     }
@@ -160,7 +175,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         get => _isRealized;
         set
         {
-            if (_isRealized == value) return;
+            if (_isRealized == value)
+            {
+                return;
+            }
+
             _isRealized = value;
             if (!value)
             {
@@ -177,7 +196,10 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
                 OnPropertyChanged(nameof(PlaceholderVisibility));
             }
 
-            if (!value) ClearDiagnostics();
+            if (!value)
+            {
+                ClearDiagnostics();
+            }
         }
     }
 
@@ -187,7 +209,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         get => Volatile.Read(ref _sessionIdentity);
         set
         {
-            if (ReferenceEquals(Volatile.Read(ref _sessionIdentity), value)) return;
+            if (ReferenceEquals(Volatile.Read(ref _sessionIdentity), value))
+            {
+                return;
+            }
+
             Volatile.Write(ref _sessionIdentity, value);
             SetMediaMetadata(null);
         }
@@ -317,7 +343,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
-        if (declineChanged) NotifyDeclineChanged();
+        if (declineChanged)
+        {
+            NotifyDeclineChanged();
+        }
+
         OnPropertyChanged(nameof(Diagnostics));
         OnPropertyChanged(nameof(PresentationMetadata));
     }
@@ -340,7 +370,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
-        if (!declineChanged) return;
+        if (!declineChanged)
+        {
+            return;
+        }
+
         NotifyDeclineChanged();
         OnPropertyChanged(nameof(PresentationMetadata));
     }
@@ -377,7 +411,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <returns>Whether the declined state or its reason changed.</returns>
     private bool SetDeclineReason(DocumentText? reason)
     {
-        if (ReferenceEquals(_declineReason, reason)) return false;
+        if (ReferenceEquals(_declineReason, reason))
+        {
+            return false;
+        }
+
         _declineReason = reason;
         return true;
     }
@@ -393,7 +431,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <param name="metadata">The current file's inspected metadata, or null after replacement or a failed result.</param>
     private void SetMediaMetadata(MediaFileMetadata? metadata)
     {
-        if (Equals(MediaMetadata, metadata)) return;
+        if (Equals(MediaMetadata, metadata))
+        {
+            return;
+        }
+
         MediaMetadata = metadata;
         OnPropertyChanged(nameof(MediaMetadata));
         RefreshMetadata();
@@ -402,7 +444,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Releases published message graphs while the bounded session cache remains their only reusable owner.</summary>
     private void ClearDiagnostics()
     {
-        if (Diagnostics.Count == 0) return;
+        if (Diagnostics.Count == 0)
+        {
+            return;
+        }
+
         Diagnostics = Array.Empty<DocumentText>();
         OnPropertyChanged(nameof(Diagnostics));
         OnPropertyChanged(nameof(PresentationMetadata));
@@ -418,6 +464,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         if (name == nameof(Metadata))
+        {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PresentationMetadata)));
+        }
     }
 }

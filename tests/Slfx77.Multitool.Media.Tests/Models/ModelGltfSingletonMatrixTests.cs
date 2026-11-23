@@ -18,14 +18,19 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-singleton-").FullName;
 
     /// <summary>Deletes only this test instance's resolved temporary output directory.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Disposal must refuse deletion outside the test-owned temporary directory.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Disposal must refuse deletion outside the test-owned temporary directory.")]
     public void Dispose()
     {
         var path = Path.GetFullPath(_directory);
-        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) +
+                   Path.DirectorySeparatorChar;
         if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(path).StartsWith("mt-glb-singleton-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The singleton matrix test does not own this directory.");
+        }
+
         Directory.Delete(path, true);
     }
 
@@ -50,9 +55,12 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
         Assert.Null(retained.Factors.Input.GrannySource);
         Assert.Equal(0, retained.Factors.Input.MaximumAbsoluteComponentError);
         Assert.Equal(new float[] { 0, 1 }, retained.Factors.Times);
-        Assert.All(retained.Factors.Segments, static segment => Assert.Equal(SceneInterpolation.Step, segment.Interpolation));
-        Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.ReasonCode.StartsWith("animation.granny-srt", StringComparison.Ordinal));
-        Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.singleton-matrix-local" && row.Bounds!.ObservedError == 0);
+        Assert.All(retained.Factors.Segments,
+            static segment => Assert.Equal(SceneInterpolation.Step, segment.Interpolation));
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            static row => row.ReasonCode.StartsWith("animation.granny-srt", StringComparison.Ordinal));
+        Assert.Contains(plan.Fidelity.Rows,
+            static row => row.ReasonCode == "animation.singleton-matrix-local" && row.Bounds!.ObservedError == 0);
         var path = Path.Combine(_directory, "singleton.glb");
         var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
@@ -71,11 +79,12 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
         evaluator.EvaluateRest(pose, token);
         CheckPositions(pose, graph, null, 0, result.Fidelity);
         var restWorld = graph.LogicalNodes[0].WorldMatrix;
-        foreach (var seconds in new float[] { 0, 1, .25f, .75f, 0 })
+        foreach (var seconds in new[] { 0, 1, .25f, .75f, 0 })
         {
             evaluator.EvaluateClip(pose, 0, seconds, token);
             CheckPositions(pose, graph, clip, seconds, result.Fidelity);
         }
+
         Assert.NotEqual(restWorld, graph.LogicalNodes[0].GetWorldMatrix(clip, 0));
         evaluator.EvaluateRest(pose, token);
         CheckPositions(pose, graph, null, 0, result.Fidelity);
@@ -95,7 +104,8 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
         Assert.Equal(track.Times, graph.LogicalAccessors[encoded["input"]!.GetValue<int>()].AsScalarArray());
         var raw = Assert.Single(graph.LogicalAccessors[encoded["output"]!.GetValue<int>()].AsMatrix4x4Array());
         Assert.Equal(Bits(track.Matrices[0]), Bits(raw));
-        var readback = SceneGlbImporter.Read(await File.ReadAllBytesAsync(path, token), "singleton", cancellationToken: token);
+        var readback = SceneGlbImporter.Read(await File.ReadAllBytesAsync(path, token), "singleton",
+            cancellationToken: token);
         Assert.All(readback.Animations, static animation => Assert.Empty(animation.MatrixTracks));
         Assert.Same(original, source.Nodes[0]);
         Assert.Same(track, source.Animations[0].MatrixTracks[0]);
@@ -119,7 +129,8 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
         Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.extension-unsupported");
         var path = Path.Combine(_directory, "refused.glb");
         Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
-        await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new ModelWriteRequest(plan, path), token));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, path), token));
         Assert.False(File.Exists(path));
     }
 
@@ -147,40 +158,62 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
     private static ModelDocument Fixture(bool componentParent, string? unsupported = null)
     {
         var rest = Matrix4x4.Identity;
-        rest.M11 = .99999994f; rest.M33 = -.99999994f; rest.M12 = .125f; rest.M41 = .125f;
+        rest.M11 = .99999994f;
+        rest.M33 = -.99999994f;
+        rest.M12 = .125f;
+        rest.M41 = .125f;
         var held = rest;
-        held.M11 = 1; held.M33 = -1; held.M12 = .25f; held.M41 = 0;
+        held.M11 = 1;
+        held.M33 = -1;
+        held.M12 = .25f;
+        held.M41 = 0;
         var second = held;
         second.M41 = .05f;
         var matrix = unsupported == "moving"
             ? new SceneMatrixTrack(0, [0, 1], [held, second], SceneMatrixInterpolation.NextKey)
             : new SceneMatrixTrack(0, [0], [held], SceneMatrixInterpolation.NextKey);
         SceneTransformTrack[] transforms = componentParent
-            ? [new(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, .02f, 0, 0]),
-               new(1, SceneTransformProperty.Rotation, [0, 1], [0, 0, 0, 1, 0, 0, .005f, .9999875f])]
+            ?
+            [
+                new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, .02f, 0, 0]),
+                new SceneTransformTrack(1, SceneTransformProperty.Rotation, [0, 1],
+                    [0, 0, 0, 1, 0, 0, .005f, .9999875f])
+            ]
             : [];
         var primitive = new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(new Vector3(.01f, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(new Vector3(0, .01f, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2],
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(new Vector3(.01f, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(new Vector3(0, .01f, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)
+            ], [0, 1, 2],
             skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]));
         return new ModelDocument("fixture", "ordinary singleton", [new SceneDefinition("scene", [1])],
-            [new SceneNode("Box07_scaleShear", rest, meshIndex: 0, skinIndex: 0),
-             new SceneNode("Box07", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [0])],
+            [
+                new SceneNode("Box07_scaleShear", rest, meshIndex: 0, skinIndex: 0),
+                new SceneNode("Box07", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [0])
+            ],
             [new SceneMesh("mesh", [primitive])], [new SceneMaterial("plain", Vector4.One, unlit: true)],
-            animations: [new SceneAnimation("idle", [], transformTracks: transforms, matrixTracks: [matrix], durationSeconds: 1,
-                transformBases: unsupported == "basis" ? [new SceneTransformBasis(1, Matrix4x4.CreateTranslation(.01f, 0, 0))] : null)],
+            animations:
+            [
+                new SceneAnimation("idle", [], transformTracks: transforms, matrixTracks: [matrix], durationSeconds: 1,
+                    transformBases: unsupported == "basis"
+                        ? [new SceneTransformBasis(1, Matrix4x4.CreateTranslation(.01f, 0, 0))]
+                        : null)
+            ],
             skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity], 1)]);
     }
 
     /// <summary>Compares every actual saved single-influence palette result with the unchanged source evaluator.</summary>
-    /// <param name="pose">The published source rest or clip pose.</param><param name="graph">The reloaded GLB.</param>
-    /// <param name="clip">The saved clip, or null for independent rest.</param><param name="seconds">Requested clip second.</param>
+    /// <param name="pose">The published source rest or clip pose.</param>
+    /// <param name="graph">The reloaded GLB.</param>
+    /// <param name="clip">The saved clip, or null for independent rest.</param>
+    /// <param name="seconds">Requested clip second.</param>
     /// <param name="fidelity">The complete writer report containing the unchanged skin-position allowance.</param>
     private static void CheckPositions(ScenePoseWorkspace pose, ModelRoot graph, Animation? clip, float seconds,
         ModelFidelityReport fidelity)
     {
-        var row = Assert.Single(fidelity.Rows, static item => item.ReasonCode == "node.skinned-world-positions-bounded" && item.Target.Index == 0);
+        var row = Assert.Single(fidelity.Rows,
+            static item => item.ReasonCode == "node.skinned-world-positions-bounded" && item.Target.Index == 0);
         Assert.Equal(.0005, row.Bounds!.MaximumError);
         var bound = Assert.IsType<double>(row.Bounds.ObservedError);
         var (joint, inverse) = graph.LogicalSkins[0].GetJoint(0);
@@ -188,11 +221,17 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
         var positions = graph.LogicalMeshes[0].Primitives[0].GetVertexAccessor("POSITION").AsVector3Array();
         var expected = pose.GetWorldPositions(0).ToArray();
         for (var vertex = 0; vertex < positions.Count; vertex++)
+        {
             Assert.InRange(Vector3.Distance(expected[vertex], Vector3.Transform(positions[vertex], palette)), 0, bound);
+        }
     }
 
     /// <summary>Returns exact row-major scalar bit patterns, including signed zero and tiny shear lanes.</summary>
-    /// <param name="matrix">An authored or binary-accessor matrix.</param><returns>All sixteen unmodified scalar bit patterns.</returns>
-    private static int[] Bits(Matrix4x4 matrix) => Enumerable.Range(0, 16)
-        .Select(index => BitConverter.SingleToInt32Bits(matrix[index / 4, index % 4])).ToArray();
+    /// <param name="matrix">An authored or binary-accessor matrix.</param>
+    /// <returns>All sixteen unmodified scalar bit patterns.</returns>
+    private static int[] Bits(Matrix4x4 matrix)
+    {
+        return Enumerable.Range(0, 16)
+            .Select(index => BitConverter.SingleToInt32Bits(matrix[index / 4, index % 4])).ToArray();
+    }
 }

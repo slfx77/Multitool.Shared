@@ -104,6 +104,7 @@ public sealed class Fat12Image : IDisposable
         {
             throw new ArgumentException("The entry does not belong to this image's catalog.", nameof(entry));
         }
+
         return new Fat12EntryStream(this, clusters, entry.Length, cancellationToken);
     }
 
@@ -146,6 +147,7 @@ public sealed class Fat12Image : IDisposable
         {
             throw new InvalidDataException("The FAT12 extent lies outside the image volume.");
         }
+
         var read = 0;
         while (read < buffer.Length)
         {
@@ -156,6 +158,7 @@ public sealed class Fat12Image : IDisposable
             {
                 throw new EndOfStreamException("The FAT12 image ended before the declared extent.");
             }
+
             read += count;
         }
 

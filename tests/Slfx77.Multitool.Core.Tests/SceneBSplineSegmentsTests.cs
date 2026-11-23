@@ -55,7 +55,11 @@ public sealed class SceneBSplineSegmentsTests
         var output = new double[13];
         output[12] = 99;
         SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output, TestContext.Current.CancellationToken);
-        for (var index = 0; index < source.Length; index++) Assert.Equal(source[index], output[index]);
+        for (var index = 0; index < source.Length; index++)
+        {
+            Assert.Equal(source[index], output[index]);
+        }
+
         Assert.Equal(99, output[12]);
     }
 
@@ -83,7 +87,10 @@ public sealed class SceneBSplineSegmentsTests
         var curve = new SceneBSplineCurve(3, 1, 0, 5, [0, 0, 6, 0, 12, 0, 0, 0]);
         var output = new double[4];
         SceneBSplineSegments.GetCubicBezierSpan(curve, 2, output, TestContext.Current.CancellationToken);
-        for (var index = 0; index < output.Length; index++) Assert.Equal(InteriorControls[index], output[index], 12);
+        for (var index = 0; index < output.Length; index++)
+        {
+            Assert.Equal(InteriorControls[index], output[index], 12);
+        }
     }
 
     /// <summary>
@@ -123,8 +130,10 @@ public sealed class SceneBSplineSegmentsTests
             SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output, errors, TestContext.Current.CancellationToken);
             var exact = BinaryFraction(magnitude);
             for (var control = 0; control < 4; control++)
+            {
                 AssertEnclosesFraction(output[control], errors[control], exact.Numerator * control,
                     exact.Denominator * 3);
+            }
         }
 
         float[] controls = [float.MaxValue, -float.MaxValue, float.MaxValue, -float.MaxValue];
@@ -214,7 +223,11 @@ public sealed class SceneBSplineSegmentsTests
         }
 
         var numerator = new BigInteger(mantissa);
-        if (bits >> 63 != 0) numerator = -numerator;
+        if (bits >> 63 != 0)
+        {
+            numerator = -numerator;
+        }
+
         return power >= 0 ? (numerator << power, BigInteger.One) : (numerator, BigInteger.One << -power);
     }
 }

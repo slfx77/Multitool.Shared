@@ -24,7 +24,11 @@ public sealed class OwnedSequentialJobTests
         var progress = new ConcurrentQueue<OperationJobProgress<bool>>();
         var handler = new SequentialTestOperation<int, bool>(async (input, token) =>
         {
-            if (input == 1) return false;
+            if (input == 1)
+            {
+                return false;
+            }
+
             await File.WriteAllBytesAsync(Path.Combine(directory.Root, $"{input}.bin"), WrittenBytes, token);
             return true;
         });
@@ -79,7 +83,10 @@ public sealed class OwnedSequentialJobTests
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
         jobs.ProgressChanged += (_, snapshot) =>
         {
-            if (snapshot.HasResult) jobs.Cancel();
+            if (snapshot.HasResult)
+            {
+                jobs.Cancel();
+            }
         };
 
         var result = await jobs.RunAsync(new SequentialOperationRequest<int, bool>(Two, completed: completed.Add),
@@ -111,7 +118,11 @@ public sealed class OwnedSequentialJobTests
         var handler = new SequentialTestOperation<int, bool>(async (input, token) =>
         {
             calls.Add(input);
-            if (input == 1) throw failure;
+            if (input == 1)
+            {
+                throw failure;
+            }
+
             await File.WriteAllBytesAsync(Path.Combine(directory.Root, $"{input}.bin"), WrittenBytes, token);
             return true;
         });
@@ -149,11 +160,17 @@ public sealed class OwnedSequentialJobTests
         var request = new SequentialOperationRequest<int, bool>(Two,
             (_, _) =>
             {
-                if (failStarting) throw failure;
+                if (failStarting)
+                {
+                    throw failure;
+                }
             },
             _ =>
             {
-                if (!failStarting) throw failure;
+                if (!failStarting)
+                {
+                    throw failure;
+                }
             });
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
 
@@ -179,7 +196,10 @@ public sealed class OwnedSequentialJobTests
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
         jobs.ProgressChanged += (_, snapshot) =>
         {
-            if (snapshot.HasResult) throw failure;
+            if (snapshot.HasResult)
+            {
+                throw failure;
+            }
         };
         jobs.ProgressChanged += (_, snapshot) => observed.Enqueue(snapshot);
 

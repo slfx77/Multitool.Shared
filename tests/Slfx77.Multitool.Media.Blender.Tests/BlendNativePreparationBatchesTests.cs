@@ -32,6 +32,7 @@ public sealed class BlendNativePreparationBatchesTests
                 visits.Add(index);
                 retained[0] += index;
             }
+
             return retained[0];
         }, TestContext.Current.CancellationToken, 2, (grant, _) =>
         {
@@ -97,10 +98,7 @@ public sealed class BlendNativePreparationBatchesTests
                 {
                     retired = true;
                 }
-            }, cancellation.Token, 1, async (_, _) =>
-            {
-                await cancellation.CancelAsync();
-            }));
+            }, cancellation.Token, 1, async (_, _) => { await cancellation.CancelAsync(); }));
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Same(retainedOwner, failure.Data["retainedOwner"]);
         Assert.Equal(1, visited);
@@ -137,6 +135,7 @@ public sealed class BlendNativePreparationBatchesTests
                 {
                     throw expected;
                 }
+
                 return ValueTask.CompletedTask;
             }));
         Assert.Same(expected, actual);
@@ -281,7 +280,8 @@ public sealed class BlendNativePreparationBatchesTests
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 0, 0]), null, null,
             SceneGranny2Precision.Pc24, SceneGranny2Precision.Pc24, token);
-        var animation = new SceneAnimation("clip", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1);
+        var animation =
+            new SceneAnimation("clip", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1);
         var source = Document([animation]);
         var preparation = new BlendGrannySrtPreparation();
         var original = BlendAnimationCurves.Enumerate(animation).Single();
@@ -300,6 +300,7 @@ public sealed class BlendNativePreparationBatchesTests
                 {
                     return true;
                 }
+
                 inCallback = true;
                 owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems);
                 inCallback = false;
@@ -313,6 +314,7 @@ public sealed class BlendNativePreparationBatchesTests
                 preparation.RefineGranny2(original, [.5f], token);
                 replaced = true;
             }
+
             return ValueTask.CompletedTask;
         }));
         Assert.True(replaced);
@@ -320,8 +322,12 @@ public sealed class BlendNativePreparationBatchesTests
     }
 
     /// <summary>Provides one native identity root without renderer or corpus dependencies.</summary>
-    private static ModelDocument Document(IReadOnlyList<SceneAnimation>? animations = null) =>
-        new("fixture", "bounded preparation", [new SceneDefinition("scene", [0])],
-            [new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))], [], animations: animations);
+    private static ModelDocument Document(IReadOnlyList<SceneAnimation>? animations = null)
+    {
+        return new("fixture", "bounded preparation", [new SceneDefinition("scene", [0])],
+        [
+            new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24))
+        ], [], animations: animations);
+    }
 }

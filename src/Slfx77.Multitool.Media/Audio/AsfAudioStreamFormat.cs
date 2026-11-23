@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Literal stream flags and the sixteen base WAVE-format bytes of an admitted ASF audio declaration.</summary>
-/// <param name="StreamFlags">The complete original stream-number/flags word, without interpreting reserved or encrypted flags.</param>
+/// <param name="StreamFlags">
+///     The complete original stream-number/flags word, without interpreting reserved or encrypted
+///     flags.
+/// </param>
 /// <param name="FormatTag">The original codec tag; a declaration does not establish decoder availability.</param>
 /// <param name="Channels">The original unsigned channel count.</param>
 /// <param name="SampleRate">The original unsigned sample rate, including values above Int32.MaxValue.</param>

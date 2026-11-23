@@ -120,17 +120,29 @@ internal sealed class WorldSceneModelComposer
                 loaded?.TryAdd(key, document);
             }
 
-            if (document is null) continue;
+            if (document is null)
+            {
+                continue;
+            }
+
             // The native stack draws no layer set and refuses a document that declares one: lower each model once here.
             var lowering = WorldSceneLayerLowering.Lower(document, key, hiddenLayerSets, cancellationToken);
-            if (lowering.IsLowered) layers.Add(lowering);
+            if (lowering.IsLowered)
+            {
+                layers.Add(lowering);
+            }
+
             var shown = pointSampled
                 ? WorldSceneTextureFiltering.PointSample(lowering.Document, cancellationToken)
                 : lowering.Document;
             // It also refuses source geometry forms and unnormalized vertex normals; the composer's metadata budget
             // would carry each model's extras.
             var source = WorldSceneSourceLowering.Lower(shown, key, cancellationToken);
-            if (source.IsLowered) sources.Add(source);
+            if (source.IsLowered)
+            {
+                sources.Add(source);
+            }
+
             // Palette light programs read named streams through their route: restore exactly those.
             models[model] = WorldScenePaletteLightStreams.Restore(source, cancellationToken);
         }
@@ -160,7 +172,11 @@ internal sealed class WorldSceneModelComposer
             instances.Add(instanceIndex);
         }
 
-        if (placements.Count == 0) return new WorldSceneModelComposer(null, [], missing, [.. layers], [.. sources]);
+        if (placements.Count == 0)
+        {
+            return new WorldSceneModelComposer(null, [], missing, [.. layers], [.. sources]);
+        }
+
         var entry = presentation.Entry;
         var name = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
         var composition = ModelSceneComposer.Compose(name, placements, scene.Units, null, entry.Id,

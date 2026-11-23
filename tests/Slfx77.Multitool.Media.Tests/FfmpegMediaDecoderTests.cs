@@ -99,7 +99,11 @@ public sealed class FfmpegMediaDecoderTests
             while (true)
             {
                 var read = await decoder.ReadAudioAsync(buffer, deadline.Token);
-                if (read.FrameCount == 0) break;
+                if (read.FrameCount == 0)
+                {
+                    break;
+                }
+
                 Assert.Equal(total, read.StartFrame);
                 Assert.Equal(TimeSpan.FromTicks(total * TimeSpan.TicksPerSecond / 44100), read.Timestamp);
                 for (var frame = 0; frame < read.FrameCount; frame++)
@@ -127,7 +131,10 @@ public sealed class FfmpegMediaDecoderTests
         }
     }
 
-    /// <summary>A non-sample-aligned seek reports the first retained PCM boundary and can replay that reported position without advancing again.</summary>
+    /// <summary>
+    ///     A non-sample-aligned seek reports the first retained PCM boundary and can replay that reported position
+    ///     without advancing again.
+    /// </summary>
     [Fact(Explicit = true)]
     public async Task NonAlignedAudioSeekReportsItsActualBoundaryAndIsIdempotent()
     {

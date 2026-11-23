@@ -22,17 +22,27 @@ internal static class FfmpegMultitrackFixture
     internal static byte[] Create(int? unsupportedAudioIndex = null)
     {
         if (unsupportedAudioIndex is not (null or 1 or 3))
+        {
             throw new ArgumentOutOfRangeException(nameof(unsupportedAudioIndex));
+        }
+
         using var source = new MemoryStream(Convert.FromBase64String(Compressed));
         using var gzip = new GZipStream(source, CompressionMode.Decompress);
         var bytes = new byte[Length];
         gzip.ReadExactly(bytes);
-        if (gzip.ReadByte() != -1) throw new InvalidDataException("The bounded multitrack fixture has excess output.");
+        if (gzip.ReadByte() != -1)
+        {
+            throw new InvalidDataException("The bounded multitrack fixture has excess output.");
+        }
+
         if (unsupportedAudioIndex is { } index)
         {
             var offset = index == 1 ? 482 : 694;
             if (!bytes.AsSpan(offset, 13).SequenceEqual("A_PCM/INT/LIT"u8))
+            {
                 throw new InvalidDataException("The multitrack fixture's audio codec identity changed.");
+            }
+
             "A_UNSUPPORTED"u8.CopyTo(bytes.AsSpan(offset, 13));
         }
 

@@ -139,7 +139,10 @@ public sealed class BlendGamebryoSquadAdmissionTests
         {
             var dot = 0d;
             for (var component = 0; component < 4; component++)
+            {
                 dot += (double)values[(key - 1) * 4 + component] * values[key * 4 + component];
+            }
+
             Assert.True(dot > 0, $"keys {key - 1} and {key} have dot product {dot}");
         }
 
@@ -233,7 +236,10 @@ public sealed class BlendGamebryoSquadAdmissionTests
             Assert.Equal(analysis.MaximumEstimateDegrees,
                 declaration.GetProperty("gamebryoSquadEstimateDegrees").GetDouble());
         }
-        else Assert.False(declaration.TryGetProperty("gamebryoSquadEstimateDegrees", out _));
+        else
+        {
+            Assert.False(declaration.TryGetProperty("gamebryoSquadEstimateDegrees", out _));
+        }
 
         var leaves = SceneGamebryoSquadCertificate.Leaves(track, token);
         Assert.Equal(leaves.Count + 1, packagedTimes.Length);
@@ -246,7 +252,11 @@ public sealed class BlendGamebryoSquadAdmissionTests
             for (var step = 1; step < 8; step++)
             {
                 var time = (float)(start + ((double)stop - start) * step / 8);
-                if (!(time > start && time < stop)) continue;
+                if (!(time > start && time < stop))
+                {
+                    continue;
+                }
+
                 var played = Nlerp(packagedTimes, packagedValues, time);
                 var error = AngularRadians(Unit(SceneGamebryoSquad.Sample(track, time, token)), played);
                 Assert.True(error <= errorRadians,
@@ -493,8 +503,15 @@ public sealed class BlendGamebryoSquadAdmissionTests
         var result = new List<float>();
         for (var offset = 0; offset + 12 <= track.Values.Count; offset += 12)
         {
-            for (var component = 0; component < 4; component++) result.Add(track.Values[offset + component]);
-            for (var component = 8; component < 12; component++) result.Add(track.Values[offset + component]);
+            for (var component = 0; component < 4; component++)
+            {
+                result.Add(track.Values[offset + component]);
+            }
+
+            for (var component = 8; component < 12; component++)
+            {
+                result.Add(track.Values[offset + component]);
+            }
         }
 
         return [.. result];
@@ -507,17 +524,31 @@ public sealed class BlendGamebryoSquadAdmissionTests
     /// <returns>The normalized interpolated quaternion.</returns>
     internal static double[] Nlerp(IReadOnlyList<float> times, IReadOnlyList<float> values, float time)
     {
-        if (time <= times[0]) return Unit([values[0], values[1], values[2], values[3]]);
+        if (time <= times[0])
+        {
+            return Unit([values[0], values[1], values[2], values[3]]);
+        }
+
         var last = times.Count - 1;
         if (time >= times[last])
+        {
             return Unit([values[last * 4], values[last * 4 + 1], values[last * 4 + 2], values[last * 4 + 3]]);
+        }
+
         var index = 0;
-        while (times[index + 1] < time) index++;
+        while (times[index + 1] < time)
+        {
+            index++;
+        }
+
         var amount = ((double)time - times[index]) / ((double)times[index + 1] - times[index]);
         var result = new double[4];
         for (var component = 0; component < 4; component++)
+        {
             result[component] = values[index * 4 + component] +
                                 amount * ((double)values[(index + 1) * 4 + component] - values[index * 4 + component]);
+        }
+
         return Unit(result);
     }
 

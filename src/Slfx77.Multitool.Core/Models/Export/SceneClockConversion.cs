@@ -64,13 +64,20 @@ public static class SceneClockConversion
         ArgumentNullException.ThrowIfNull(clip);
         token.ThrowIfCancellationRequested();
         if (clip.Clock is { } clipClock)
+        {
             return (SceneClockMap.Extent(clipClock), SceneClockMap.Repeats(clipClock), true);
+        }
+
         double extent = 0;
         var periods = new List<double>();
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.State != SceneAnimationChannelState.Keyed) continue;
+            if (track.State != SceneAnimationChannelState.Keyed)
+            {
+                continue;
+            }
+
             AccumulateWindow(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1],
                 track.GrannyCurve?.Times[^1] ?? track.Spline?.StopSeconds,
                 ref extent, periods);
@@ -81,7 +88,11 @@ public static class SceneClockConversion
             token.ThrowIfCancellationRequested();
             if (track.X.State != SceneAnimationChannelState.Keyed &&
                 track.Y.State != SceneAnimationChannelState.Keyed &&
-                track.Z.State != SceneAnimationChannelState.Keyed) continue;
+                track.Z.State != SceneAnimationChannelState.Keyed)
+            {
+                continue;
+            }
+
             var last = Math.Max(AxisStop(track.X), Math.Max(AxisStop(track.Y), AxisStop(track.Z)));
             AccumulateWindow(track.Clock, last, null, ref extent, periods);
         }
@@ -96,7 +107,11 @@ public static class SceneClockConversion
         {
             token.ThrowIfCancellationRequested();
             var weight = track.Weight;
-            if (weight.State != SceneAnimationChannelState.Keyed) continue;
+            if (weight.State != SceneAnimationChannelState.Keyed)
+            {
+                continue;
+            }
+
             AccumulateWindow(track.Clock, weight.Times.Count == 0 ? 0 : weight.Times[^1], weight.Spline?.StopSeconds,
                 ref extent, periods);
         }
@@ -105,7 +120,11 @@ public static class SceneClockConversion
         {
             token.ThrowIfCancellationRequested();
             var curve = track.Curve;
-            if (curve.State != SceneAnimationChannelState.Keyed) continue;
+            if (curve.State != SceneAnimationChannelState.Keyed)
+            {
+                continue;
+            }
+
             AccumulateWindow(track.Clock, curve.Times.Count == 0 ? 0 : curve.Times[^1], curve.Spline?.StopSeconds,
                 ref extent, periods);
         }
@@ -116,15 +135,26 @@ public static class SceneClockConversion
             AccumulateWindow(track.Clock, MatrixSourceExtent(track, token), null, ref extent, periods);
         }
 
-        if (periods.Count == 0) return (extent, false, true);
+        if (periods.Count == 0)
+        {
+            return (extent, false, true);
+        }
+
         var longest = periods.Max();
         var need = Math.Max(extent, longest);
         for (var count = 1; count <= MaximumWindowRepetitions; count++)
         {
             token.ThrowIfCancellationRequested();
             var candidate = count * longest;
-            if (candidate < need * (1 - 1e-12)) continue;
-            if (periods.TrueForAll(period => DividesWindow(candidate, period))) return (candidate, true, true);
+            if (candidate < need * (1 - 1e-12))
+            {
+                continue;
+            }
+
+            if (periods.TrueForAll(period => DividesWindow(candidate, period)))
+            {
+                return (candidate, true, true);
+            }
         }
 
         return (need, true, false);
@@ -137,13 +167,13 @@ public static class SceneClockConversion
     /// <exception cref="ArgumentNullException">The track is null.</exception>
     /// <exception cref="OperationCanceledException">The request is canceled.</exception>
     /// <remarks>
-    /// Raw Granny 2 uses the last original knot of each non-singleton channel; its generic CurveDurationSeconds
-    /// is not the native sampler's duration policy. Singleton and absent channels impose no finite source-time limit
-    /// and contribute zero. Ordinary matrix keys, legacy quadratic duration and Granny 1 stop retain their existing
-    /// extent rules. This is a candidate, not proof that every channel admits the interval from zero to the result:
-    /// differing domains and positive source starts must still be checked after clock mapping. Playback resolvers
-    /// retain explicit authored duration and clock-period policy separately. Costs O(1) time and space; the three
-    /// scale rows share exact knot bits, so only their first row is needed.
+    ///     Raw Granny 2 uses the last original knot of each non-singleton channel; its generic CurveDurationSeconds
+    ///     is not the native sampler's duration policy. Singleton and absent channels impose no finite source-time limit
+    ///     and contribute zero. Ordinary matrix keys, legacy quadratic duration and Granny 1 stop retain their existing
+    ///     extent rules. This is a candidate, not proof that every channel admits the interval from zero to the result:
+    ///     differing domains and positive source starts must still be checked after clock mapping. Playback resolvers
+    ///     retain explicit authored duration and clock-period policy separately. Costs O(1) time and space; the three
+    ///     scale rows share exact knot bits, so only their first row is needed.
     /// </remarks>
     public static double MatrixSourceExtent(SceneMatrixTrack track, CancellationToken token = default)
     {
@@ -162,8 +192,10 @@ public static class SceneClockConversion
     /// <summary>Reads the native terminal knot only when the channel has a finite multi-control sampling domain.</summary>
     /// <param name="curve">An optional original numeric or quaternion channel.</param>
     /// <returns>A nonnegative candidate extent; singleton and absent channels contribute zero.</returns>
-    private static float Granny2SourceStop(SceneGrannyCurve? curve) =>
-        curve is { ControlPointCount: > 1 } ? Math.Max(0, curve.Times[^1]) : 0;
+    private static float Granny2SourceStop(SceneGrannyCurve? curve)
+    {
+        return curve is { ControlPointCount: > 1 } ? Math.Max(0, curve.Times[^1]) : 0;
+    }
 
     /// <summary>States why a window from <see cref="PlaybackWindow" /> cannot be written as output time.</summary>
     /// <param name="window">The derived window.</param>
@@ -367,20 +399,35 @@ public static class SceneClockConversion
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(precision);
         if (maximumKeys is < 1 or > MaximumKeys)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumKeys));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumNumericBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         if (!double.IsFinite(window.Seconds) || window.Seconds < 0 || window.Seconds > float.MaxValue)
+        {
             throw new NotSupportedException("The clock output window is not a finite nonnegative Float32 time.");
+        }
+
         if (interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear
             or SceneInterpolation.CubicSpline))
+        {
             throw new NotSupportedException(
                 "Clock lowering requires a channel already lowered to LINEAR, STEP or CUBICSPLINE.");
+        }
+
         if ((sphericalRotation || angularRotation || requireUnitRotationKeys) && width != 4)
+        {
             throw new ArgumentException("Rotation policies require four components.", nameof(width));
+        }
+
         if (sphericalRotation && !angularRotation)
+        {
             throw new ArgumentException("Spherical interpolation requires the angular clock-error metric.",
                 nameof(angularRotation));
+        }
+
         var parts = interpolation == SceneInterpolation.CubicSpline ? 3 : 1;
         // The collector owns double values/tangents until the Float32 result has been copied. Include
         // both representations, spare numeric List capacity, and a temporary value/tangent set.
@@ -392,11 +439,17 @@ public static class SceneClockConversion
         var arrayKeyLimit = int.MaxValue / (long)width / parts;
         maximumKeys = (int)Math.Min(maximumKeys, Math.Min(byteKeyLimit, arrayKeyLimit));
         if (maximumKeys < 1)
+        {
             throw new NotSupportedException("The clock curve exceeds its bounded numeric working-payload allowance.");
+        }
+
         ValidateSource(times, values, width, parts, token);
         if (!precision.Admits(0))
+        {
             throw new NotSupportedException(
                 "The preceding source-curve conversion exceeds the channel-value allowance before clock lowering.");
+        }
+
         var curve = new SceneLoweredCurve(times, values, width, interpolation, sphericalRotation,
             segmentInterpolations);
         var bounds = new SceneClockCurveBounds(times, values, width, interpolation, sphericalRotation, angularRotation,
@@ -426,9 +479,17 @@ public static class SceneClockConversion
         bool Tier(double minimum, double maximum, double perturbation, double error)
         {
             if (precision.VisualTimeSeconds is not { } visual || precision.RequireExact || !(perturbation <= visual) ||
-                !double.IsFinite(error)) return false;
+                !double.IsFinite(error))
+            {
+                return false;
+            }
+
             var bound = Error(minimum, maximum, visual);
-            if (!double.IsFinite(bound)) return false;
+            if (!double.IsFinite(bound))
+            {
+                return false;
+            }
+
             tierTime = Math.Max(tierTime, perturbation);
             tierValue = Math.Max(tierValue, error);
             tierBound = Math.Max(tierBound, Math.Max(bound, error));
@@ -447,7 +508,10 @@ public static class SceneClockConversion
                     // A null or zero tier keeps ordinary value-based admission.
                     if (precision.VisualTimeSeconds is { } visual && visual > 0 && perturbation > visual && error > 0 &&
                         !(constantCurve ??= IsConstant(curve, token)))
+                    {
                         return false;
+                    }
+
                     if (precision.Admits(error))
                     {
                         valueError = Math.Max(valueError, error);
@@ -486,15 +550,21 @@ public static class SceneClockConversion
         }
 
         if (needed > maximumKeys)
+        {
             throw new NotSupportedException(SceneClockMap.BudgetMessage);
+        }
+
         var outputEnd = (float)window.Seconds;
         var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
         var sourceEnd = trackClock?.Map(clipEnd) ?? clipEnd;
         var result = Emit(curve, pieces, window.Repeats, requireUnitRotationKeys, sourceEnd, trackSegmentPolicies,
             clipClock, trackClock, token);
         if (!double.IsFinite(result.ErrorUlp) || result.ErrorUlp > MaximumKeyTimeErrorUlp)
+        {
             throw new NotSupportedException(
                 "The output clock keys exceed the independent two-ULP time-placement bound.");
+        }
+
         var tier = new SceneClockTimeTier(precision.VisualTimeSeconds ?? 0, tierTime, tierValue, tierBound, tierSpans);
         return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError,
             result.SegmentInterpolations, tier);
@@ -517,10 +587,21 @@ public static class SceneClockConversion
             var cubic = curve.SegmentInterpolation(key) == SceneInterpolation.CubicSpline;
             for (var component = 0; component < curve.Width; component++)
             {
-                if ((component & 255) == 0) token.ThrowIfCancellationRequested();
-                if (!curve.Component(key, component).Equals(curve.Component(key + 1, component))) return false;
+                if ((component & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
+                if (!curve.Component(key, component).Equals(curve.Component(key + 1, component)))
+                {
+                    return false;
+                }
+
                 if (cubic && (!curve.TangentComponent(key, component, true).Equals(0d) ||
-                              !curve.TangentComponent(key + 1, component, false).Equals(0d))) return false;
+                              !curve.TangentComponent(key + 1, component, false).Equals(0d)))
+                {
+                    return false;
+                }
             }
         }
 
@@ -545,8 +626,13 @@ public static class SceneClockConversion
         for (var key = curve.UpperBound(Math.BitDecrement(minimum - perturbation));
              key < curve.Count && curve.Time(key) < high;
              key++)
+        {
             if (key > 0 && key < curve.Count - 1)
+            {
                 return false;
+            }
+        }
+
         return minimum >= 0 == maximum >= 0 && Spacing(Math.Abs(minimum)).Equals(Spacing(Math.Abs(maximum)));
     }
 
@@ -584,7 +670,10 @@ public static class SceneClockConversion
                 var held = Value(curve, piece.SourceStart, false);
                 keys.Push(piece.OutputStart, held, null, null, true, SceneInterpolation.Linear);
                 if (!step && piece.OutputStop > piece.OutputStart)
+                {
                     keys.Push(piece.OutputStop, (double[])held.Clone(), null, null, true, SceneInterpolation.Linear);
+                }
+
                 continue;
             }
 
@@ -597,10 +686,18 @@ public static class SceneClockConversion
             var high = Math.Max(piece.SourceStart, piece.SourceStop);
             var first = curve.UpperBound(low);
             var last = first;
-            while (last < curve.Count && curve.Time(last) < high) last++;
+            while (last < curve.Count && curve.Time(last) < high)
+            {
+                last++;
+            }
+
             for (var ordinal = 0; ordinal < last - first; ordinal++)
             {
-                if ((ordinal & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((ordinal & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var key = rising ? first + ordinal : last - 1 - ordinal;
                 var exact = piece.OutputStart + (curve.Time(key) - piece.SourceStart) / slope;
                 var rounded = (float)exact;
@@ -612,12 +709,19 @@ public static class SceneClockConversion
                     // wrap. Its ideal output rounds onto an already occupied sample, although the next actual
                     // source value skips that predecessor entirely. Sample the next output float instead.
                     var following = MathF.BitIncrement(keys.LastTime);
-                    if (!(following < piece.OutputStop)) continue;
+                    if (!(following < piece.OutputStop))
+                    {
+                        continue;
+                    }
+
                     if (ordinal + 1 < last - first)
                     {
                         var nextKey = rising ? key + 1 : key - 1;
                         var nextOutput = (float)(piece.OutputStart + (curve.Time(nextKey) - piece.SourceStart) / slope);
-                        if (following > nextOutput) continue;
+                        if (following > nextOutput)
+                        {
+                            continue;
+                        }
                     }
 
                     var sampled = SceneClockSampling.Map(clipClock, trackClock, following);
@@ -629,8 +733,15 @@ public static class SceneClockConversion
                 }
 
                 var value = new double[width];
-                if (step && !rising) curve.Value(curve.Time(key), true, value);
-                else curve.KeyValue(key, value);
+                if (step && !rising)
+                {
+                    curve.Value(curve.Time(key), true, value);
+                }
+                else
+                {
+                    curve.KeyValue(key, value);
+                }
+
                 double[]? incoming = null, outgoing = null;
                 if (cubic)
                 {
@@ -650,9 +761,11 @@ public static class SceneClockConversion
             }
 
             if (!step)
+            {
                 keys.Push(piece.OutputStop, Value(curve, piece.SourceStop, rising),
                     cubic ? Scaled(curve, piece.SourceStop, rising, slope) : null, null, true,
                     SceneInterpolation.Linear);
+            }
         }
 
         if (pieces.Count != 0)
@@ -664,11 +777,18 @@ public static class SceneClockConversion
             keys.Push(final.OutputStop, Value(curve, sourceEnd, false), null, null, true, SceneInterpolation.Linear);
         }
 
-        if (!repeats) keys.TrimHolds(token);
+        if (!repeats)
+        {
+            keys.TrimHolds(token);
+        }
+
         var arrays = keys.ToArrays(rotation, UnitTolerance, token);
         if (!cubic || arrays.Times.Length != 1)
+        {
             return (arrays.Times, arrays.Values, arrays.ErrorUlp, curve.Interpolation,
                 keys.SegmentInterpolations(token));
+        }
+
         // One key is a hold. A portable cubic track requires two keys to describe a segment, and a hold has no
         // tangents to keep, so the value is written as a STEP key.
         var single = new float[width];
@@ -689,7 +809,11 @@ public static class SceneClockConversion
     {
         var derivative = new double[curve.Width];
         curve.Derivative(seconds, fromBelow, derivative);
-        for (var component = 0; component < derivative.Length; component++) derivative[component] *= slope;
+        for (var component = 0; component < derivative.Length; component++)
+        {
+            derivative[component] *= slope;
+        }
+
         return derivative;
     }
 
@@ -710,7 +834,10 @@ public static class SceneClockConversion
 
         var clockExtent = SceneClockMap.Extent(clock);
         extent = Math.Max(extent, clockExtent);
-        if (SceneClockMap.Repeats(clock)) periods.Add(clockExtent);
+        if (SceneClockMap.Repeats(clock))
+        {
+            periods.Add(clockExtent);
+        }
     }
 
     /// <summary>Whether a positive period divides a window to within one part in a million.</summary>
@@ -739,19 +866,34 @@ public static class SceneClockConversion
     {
         if (times.Count == 0 || times.Count > int.MaxValue / (long)width / parts ||
             (long)times.Count * width * parts != values.Count)
+        {
             throw new NotSupportedException("A lowered channel's key payload does not match its key count.");
+        }
+
         for (var index = 0; index < times.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             if (!float.IsFinite(times[index]) || (index > 0 && times[index] <= times[index - 1]))
+            {
                 throw new ArgumentException("Source key times must be finite and strictly increasing.", nameof(times));
+            }
         }
 
         for (var index = 0; index < values.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             if (!float.IsFinite(values[index]))
+            {
                 throw new ArgumentException("Source key values and tangents must be finite.", nameof(values));
+            }
         }
     }
 }

@@ -28,7 +28,7 @@ public sealed class SourceReadObservationStreamTests
     public void SeekFailureAndLaterOperationContextRemainObservable()
     {
         using var source = new MemoryStream([1, 2, 3]);
-        using var observer = new SourceReadObservationStream(source, allowSeek: true);
+        using var observer = new SourceReadObservationStream(source, true);
 
         var original = Assert.Throws<IOException>(() => observer.Seek(-1, SeekOrigin.Begin));
         var later = new AggregateException("metadata and cleanup failed", original,
@@ -48,7 +48,7 @@ public sealed class SourceReadObservationStreamTests
     {
         var readFailure = new IOException("member read failed");
         using var source = new BorrowedRangeTestStream { ReadFailure = readFailure };
-        using var observer = new SourceReadObservationStream(source, allowSeek: true);
+        using var observer = new SourceReadObservationStream(source, true);
         Assert.Same(readFailure, Assert.Throws<IOException>(() => observer.ReadByte()));
         source.FailingPosition = 7;
 
@@ -119,10 +119,11 @@ public sealed class SourceReadObservationStreamTests
             Assert.Throws<NotSupportedException>(() => forward.Length);
             Assert.Null(Record.Exception(() => forward.ThrowIfSourceFailed()));
         }
+
         Assert.True(source.CanRead);
         Assert.Equal(2, source.Position);
 
-        using (var seekable = new SourceReadObservationStream(source, allowSeek: true))
+        using (var seekable = new SourceReadObservationStream(source, true))
         {
             Assert.True(seekable.CanSeek);
             Assert.Equal(4, seekable.Length);
@@ -131,6 +132,7 @@ public sealed class SourceReadObservationStreamTests
             Assert.Equal(13, seekable.ReadByte());
             Assert.Equal(4, source.Position);
         }
+
         Assert.True(source.CanRead);
         source.Position = 0;
         Assert.Equal(10, source.ReadByte());

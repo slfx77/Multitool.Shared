@@ -398,9 +398,16 @@ public sealed class ModelSourceProbeTests
             MaximumRequest = Math.Max(MaximumRequest, buffer.Length);
             var count = (int)Math.Min(Math.Min(buffer.Length, _maximumChunk), _actualLength - BytesRead);
             for (var index = 0; index < count; index++)
+            {
                 buffer[index] = BytesRead + index < 4 ? "MDL1"u8[(int)BytesRead + index] : (byte)0xA5;
+            }
+
             BytesRead += count;
-            if (count > 0) _afterRead?.Invoke();
+            if (count > 0)
+            {
+                _afterRead?.Invoke();
+            }
+
             return count;
         }
 
@@ -419,7 +426,11 @@ public sealed class ModelSourceProbeTests
         /// <summary>Records disposal separately from the source owner.</summary>
         protected override void Dispose(bool disposing)
         {
-            if (disposing) Disposals++;
+            if (disposing)
+            {
+                Disposals++;
+            }
+
             base.Dispose(disposing);
         }
 

@@ -76,7 +76,11 @@ public sealed class ThumbnailCacheLimitEditor
     {
         var editing = IsDragging || HasPendingChange;
         Applied = recorded;
-        if (editing || Value == recorded.Steps) return false;
+        if (editing || Value == recorded.Steps)
+        {
+            return false;
+        }
+
         Value = recorded.Steps;
         return true;
     }
@@ -84,7 +88,11 @@ public sealed class ThumbnailCacheLimitEditor
     /// <summary>Hands out the pending value once.</summary>
     private ThumbnailCacheLimit? Commit()
     {
-        if (!HasPendingChange) return null;
+        if (!HasPendingChange)
+        {
+            return null;
+        }
+
         Applied = ThumbnailCacheLimit.FromSteps(Value);
         return Applied;
     }

@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelGltfWeightedInterpolationImageTests
 {
     /// <summary>Broad windows retain the small authored motion instead of independently varying both weighted keys.</summary>
-    /// <param name="first">First retained lane.</param><param name="last">Last retained lane.</param>
+    /// <param name="first">First retained lane.</param>
+    /// <param name="last">Last retained lane.</param>
     [Theory]
     [InlineData(1024f, 1024f)]
     [InlineData(1024f, 1024.125f)]
@@ -30,7 +31,11 @@ public sealed class ModelGltfWeightedInterpolationImageTests
             var sourceAmount = ((double)seconds - .125f) / (.875f - .125f);
             var targetAmount = (seconds - .125f) / (.875f - .125f);
             Contains(source, (float)((1 - sourceAmount) * first + sourceAmount * last));
-            foreach (var value in FloatSchedules(first, last, targetAmount)) Contains(destination, value);
+            foreach (var value in FloatSchedules(first, last, targetAmount))
+            {
+                Contains(destination, value);
+            }
+
             Contains(destination, first + (last - first) * targetAmount);
             Contains(destination, MathF.FusedMultiplyAdd(last - first, targetAmount, first));
         }
@@ -53,7 +58,9 @@ public sealed class ModelGltfWeightedInterpolationImageTests
                 observedDifference |= BitConverter.SingleToInt32Bits(actual) != BitConverter.SingleToInt32Bits(value);
             }
         }
-        Assert.True(observedDifference, "This fixture must include a rounded result distinct from its exact constant chord.");
+
+        Assert.True(observedDifference,
+            "This fixture must include a rounded result distinct from its exact constant chord.");
         Assert.InRange(image.High - image.Low, 0, .02);
     }
 
@@ -70,7 +77,11 @@ public sealed class ModelGltfWeightedInterpolationImageTests
         for (var sample = 0; sample <= 128; sample++)
         {
             var fraction = sample / 128f;
-            foreach (var actual in FloatSchedules(first, last, fraction)) Contains(target, actual);
+            foreach (var actual in FloatSchedules(first, last, fraction))
+            {
+                Contains(target, actual);
+            }
+
             Contains(source, (float)((1 - (double)fraction) * first + (double)fraction * last));
         }
     }
@@ -82,23 +93,34 @@ public sealed class ModelGltfWeightedInterpolationImageTests
         Assert.False(ModelGltfHierarchyVectorImages.TryImages((0, 1), (.25f, .75f),
             (-float.MaxValue, float.MaxValue), out _, out _));
         var original = B.FromBounds(-2, 2);
-        Assert.Equal(original, ModelGltfWeightedInterpolationImages.Refine(original, B.FromBounds(-.1, 1), 1, 1, false));
-        Assert.Equal(original, ModelGltfWeightedInterpolationImages.Refine(original, B.FromBounds(0, 1), float.NaN, 1, true));
+        Assert.Equal(original,
+            ModelGltfWeightedInterpolationImages.Refine(original, B.FromBounds(-.1, 1), 1, 1, false));
+        Assert.Equal(original,
+            ModelGltfWeightedInterpolationImages.Refine(original, B.FromBounds(0, 1), float.NaN, 1, true));
     }
 
     /// <summary>Executes independent weighted Float32 reductions with mandatory or fused intermediate stores.</summary>
-    /// <param name="first">First key.</param><param name="last">Last key.</param><param name="amount">Actual stored fraction.</param>
+    /// <param name="first">First key.</param>
+    /// <param name="last">Last key.</param>
+    /// <param name="amount">Actual stored fraction.</param>
     /// <returns>Separate, left-fused, right-fused and complement-fused alternatives.</returns>
     private static float[] FloatSchedules(float first, float last, float amount)
     {
         var complement = 1 - amount;
         var left = complement * first;
         var right = amount * last;
-        return [left + right, MathF.FusedMultiplyAdd(complement, first, right),
-            MathF.FusedMultiplyAdd(amount, last, left), MathF.FusedMultiplyAdd(-amount, first, first) + right];
+        return
+        [
+            left + right, MathF.FusedMultiplyAdd(complement, first, right),
+            MathF.FusedMultiplyAdd(amount, last, left), MathF.FusedMultiplyAdd(-amount, first, first) + right
+        ];
     }
 
     /// <summary>Checks an independently stored sample against the production interval.</summary>
-    /// <param name="image">Complete admitted interval.</param><param name="actual">One real execution result.</param>
-    private static void Contains(B image, float actual) => Assert.InRange((double)actual, image.Low, image.High);
+    /// <param name="image">Complete admitted interval.</param>
+    /// <param name="actual">One real execution result.</param>
+    private static void Contains(B image, float actual)
+    {
+        Assert.InRange(actual, image.Low, image.High);
+    }
 }

@@ -57,12 +57,20 @@ public sealed class BrowserTypeFilterSelection
             foreach (var option in options)
             {
                 if (option is null)
+                {
                     throw new ArgumentException("Browser type options cannot be null.", nameof(options));
+                }
+
                 if (!ids.Add(option.Id))
+                {
                     throw new ArgumentException("Browser type identities must be unique.", nameof(options));
+                }
+
                 replacement.Add(option);
                 if (resetSelection || !_ids.Contains(option.Id) || SelectedIds.Contains(option.Id))
+                {
                     selected.Add(option.Id);
+                }
             }
 
             Publish(replacement.AsReadOnly(), ids.ToFrozenSet(StringComparer.Ordinal),
@@ -87,11 +95,26 @@ public sealed class BrowserTypeFilterSelection
         try
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(id);
-            if (!_ids.Contains(id)) throw new ArgumentException("Unknown browser type identity.", nameof(id));
-            if (SelectedIds.Contains(id) == selected) return;
+            if (!_ids.Contains(id))
+            {
+                throw new ArgumentException("Unknown browser type identity.", nameof(id));
+            }
+
+            if (SelectedIds.Contains(id) == selected)
+            {
+                return;
+            }
+
             var replacement = new HashSet<string>(SelectedIds, StringComparer.Ordinal);
-            if (selected) replacement.Add(id);
-            else replacement.Remove(id);
+            if (selected)
+            {
+                replacement.Add(id);
+            }
+            else
+            {
+                replacement.Remove(id);
+            }
+
             Publish(Options, _ids, replacement.ToFrozenSet(StringComparer.Ordinal));
         }
         finally
@@ -135,7 +158,11 @@ public sealed class BrowserTypeFilterSelection
     private void Publish(IReadOnlyList<BrowserTypeFilterOption> options, FrozenSet<string> ids,
         FrozenSet<string> selected)
     {
-        if (SameOptions(options) && SelectedIds.SetEquals(selected)) return;
+        if (SameOptions(options) && SelectedIds.SetEquals(selected))
+        {
+            return;
+        }
+
         Options = options;
         _ids = ids;
         SelectedIds = selected;
@@ -147,15 +174,25 @@ public sealed class BrowserTypeFilterSelection
     /// <returns>Whether identity, label key and count match the committed snapshot in the same order.</returns>
     private bool SameOptions(IReadOnlyList<BrowserTypeFilterOption> options)
     {
-        if (ReferenceEquals(Options, options)) return true;
-        if (Options.Count != options.Count) return false;
+        if (ReferenceEquals(Options, options))
+        {
+            return true;
+        }
+
+        if (Options.Count != options.Count)
+        {
+            return false;
+        }
+
         for (var index = 0; index < options.Count; index++)
         {
             var before = Options[index];
             var after = options[index];
             if (!StringComparer.Ordinal.Equals(before.Id, after.Id) ||
                 !StringComparer.Ordinal.Equals(before.LabelKey, after.LabelKey) || before.Count != after.Count)
+            {
                 return false;
+            }
         }
 
         return true;
@@ -166,7 +203,10 @@ public sealed class BrowserTypeFilterSelection
     private void BeginUpdate()
     {
         if (IsUpdating)
+        {
             throw new InvalidOperationException("Browser type selection cannot be changed during an update.");
+        }
+
         IsUpdating = true;
     }
 }

@@ -34,8 +34,11 @@ public sealed class GlbCompressedDdsTests
         var top = ReadPixels(image.CopyContent(), 5, 3);
         for (var y = 0; y < 3; y++)
         for (var x = 0; x < 5; x++)
+        {
             Assert.Equal(x < 4 ? [10, 20, 30, 40] : [50, 60, 70, 80],
                 top.AsSpan((y * 5 + x) * 4, 4).ToArray());
+        }
+
         Assert.Equal(2, image.MipLevels.Count);
         Assert.Equal<byte>([90, 100, 110, 120, 90, 100, 110, 120], ReadPixels(image.MipLevels[0].CopyContent(), 2, 1));
         Assert.Equal<byte>([32, 64, 128, 0], ReadPixels(image.MipLevels[1].CopyContent(), 1, 1));
@@ -58,7 +61,10 @@ public sealed class GlbCompressedDdsTests
         var image = scene.Images[1];
         var top = ReadPixels(image.CopyContent(), 3, 2);
         for (var pixel = 0; pixel < 6; pixel++)
+        {
             Assert.Equal<byte>([255, 0, 0, 255], top.AsSpan(pixel * 4, 4).ToArray());
+        }
+
         Assert.Single(image.MipLevels);
         Assert.Equal<byte>([0, 0, 0, 0], ReadPixels(image.MipLevels[0].CopyContent(), 1, 1));
     }

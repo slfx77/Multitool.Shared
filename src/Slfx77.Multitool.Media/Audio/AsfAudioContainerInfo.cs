@@ -20,7 +20,10 @@ public sealed class AsfAudioContainerInfo
     /// <summary>Gets the verified actual bytes from the inspected header through EOF, including opaque suffix bytes.</summary>
     public long TotalLength { get; }
 
-    /// <summary>Gets the first declared audio stream in header order, without selecting playback or merging duplicate identities.</summary>
+    /// <summary>
+    ///     Gets the first declared audio stream in header order, without selecting playback or merging duplicate
+    ///     identities.
+    /// </summary>
     /// <remarks>Later audio declarations are still validated. Codec-private extension bytes remain opaque.</remarks>
     public AsfAudioStreamFormat FirstAudioStream { get; }
 }

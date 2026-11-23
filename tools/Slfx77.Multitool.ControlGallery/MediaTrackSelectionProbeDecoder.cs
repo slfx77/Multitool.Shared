@@ -71,7 +71,10 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
     }
 
     /// <inheritdoc />
-    /// <summary>Holds only the armed selection seek, counts cancellation while held and otherwise returns the decoder aligned position.</summary>
+    /// <summary>
+    ///     Holds only the armed selection seek, counts cancellation while held and otherwise returns the decoder aligned
+    ///     position.
+    /// </summary>
     public async ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -106,7 +109,10 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
             }
             finally
             {
-                lock (_gate) _activeSeekRelease = null;
+                lock (_gate)
+                {
+                    _activeSeekRelease = null;
+                }
             }
         }
 
@@ -138,7 +144,10 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
         lock (_gate)
         {
             if (_nextSeekEntered is not null || _activeSeekRelease is not null)
+            {
                 throw new InvalidOperationException("A probe seek is already deferred.");
+            }
+
             _nextSeekEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _nextSeekRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _expectedSeekSelection = expectedSelection;
@@ -159,7 +168,11 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
     /// <summary>Detects a late bridge request without permitting it to touch the retired real decoder.</summary>
     private void VerifyLive()
     {
-        if (DisposeCalls == 0) return;
+        if (DisposeCalls == 0)
+        {
+            return;
+        }
+
         Interlocked.Increment(ref _lateCalls);
         throw new ObjectDisposedException(nameof(MediaTrackSelectionProbeDecoder));
     }

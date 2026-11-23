@@ -130,7 +130,10 @@ public sealed class BlendNativeAnimationIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python",
                      scriptPath, "--", blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender animation readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -293,8 +296,10 @@ public sealed class BlendNativeAnimationIntegrationTests
 
                     AssertNear(angles, sample.GetProperty("euler"), 2e-5f);
                     if (clip == 0 && time > .5f)
+                    {
                         Assert.True(sample.GetProperty("euler")[0].GetSingle() > 2 * MathF.PI,
                             "Euler winding must survive instead of being wrapped to an equivalent orientation.");
+                    }
                 }
             }
         }
@@ -306,18 +311,34 @@ public sealed class BlendNativeAnimationIntegrationTests
         if (morph)
         {
             for (var index = 0; index < clip.MorphTargetTracks.Count; index++)
+            {
                 if (clip.MorphTargetTracks[index] is { } track && track.NodeIndex == node)
+                {
                     yield return $"morph-target-tracks/{index}/{node}/MorphWeights/{track.TargetIndex}/1";
+                }
+            }
+
             yield break;
         }
 
         for (var index = 0; index < clip.TransformTracks.Count; index++)
+        {
             if (clip.TransformTracks[index] is { } track && track.NodeIndex == node)
+            {
                 yield return $"transform-tracks/{index}/{node}/{track.Property}/0/3";
+            }
+        }
+
         for (var index = 0; index < clip.EulerRotationTracks.Count; index++)
+        {
             if (clip.EulerRotationTracks[index].NodeIndex == node)
+            {
                 for (var axis = 0; axis < 3; axis++)
+                {
                     yield return $"euler-rotation-tracks/{index}/{node}/EulerRotation/{axis}/1";
+                }
+            }
+        }
     }
 
     /// <summary>Allows Float32 native handle/evaluation rounding while rejecting interpolation or target errors.</summary>
@@ -325,7 +346,9 @@ public sealed class BlendNativeAnimationIntegrationTests
     {
         Assert.Equal(expected.Length, actual.GetArrayLength());
         for (var component = 0; component < expected.Length; component++)
+        {
             Assert.InRange(actual[component].GetSingle(), expected[component] - tolerance,
                 expected[component] + tolerance);
+        }
     }
 }

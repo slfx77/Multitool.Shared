@@ -17,14 +17,19 @@ internal static class BlendAnimationGrannySrtCurves
     {
         token.ThrowIfCancellationRequested();
         var source = curve.MatrixTrack?.GrannySrt ??
-                     throw new InvalidOperationException("Granny SRT conversion requires its retained source expression.");
+                     throw new InvalidOperationException(
+                         "Granny SRT conversion requires its retained source expression.");
         var range = BlendAnimationClockCurves.HasClock(curve)
             ? SceneClockSampling.ReachedRange(curve.ClipClock, curve.TrackClock,
                 curve.PlaybackDurationSeconds, SceneGranny1SrtComponentConversion.MaximumKeys, token)
             : (Minimum: 0f, Maximum: curve.PlaybackDurationSeconds);
         var result = SceneGranny1SrtComponentConversion.LowerWindow(source, range.Minimum, range.Maximum, token);
         if (result.MaximumBoundaryShiftSeconds > SceneClockPrecision.ImperceptibleTimeSeconds)
-            throw new NotSupportedException("A Granny SRT selector bridge exceeds the supported source-time allowance.");
+        {
+            throw new NotSupportedException(
+                "A Granny SRT selector bridge exceeds the supported source-time allowance.");
+        }
+
         return result;
     }
 
@@ -32,7 +37,8 @@ internal static class BlendAnimationGrannySrtCurves
     /// <param name="source">The complete bounded conversion.</param>
     /// <param name="token">Cancels the bounded policy copy.</param>
     /// <returns>One interpolation policy for every adjacent pair, including an empty array for a held point.</returns>
-    internal static SceneInterpolation[] Segments(SceneGranny1SrtComponentConversionResult source, CancellationToken token)
+    internal static SceneInterpolation[] Segments(SceneGranny1SrtComponentConversionResult source,
+        CancellationToken token)
     {
         var result = new SceneInterpolation[source.Segments.Count];
         for (var index = 0; index < result.Length; index++)
@@ -40,6 +46,7 @@ internal static class BlendAnimationGrannySrtCurves
             token.ThrowIfCancellationRequested();
             result[index] = source.Segments[index].Interpolation;
         }
+
         return result;
     }
 
@@ -57,17 +64,19 @@ internal static class BlendAnimationGrannySrtCurves
     }
 
     /// <summary>Retimes a previously certified source without repeating its analytic conversion.</summary>
-    /// <param name="curve">The immutable channel and playback context.</param><param name="source">Its source certificate.</param>
+    /// <param name="curve">The immutable channel and playback context.</param>
+    /// <param name="source">Its source certificate.</param>
     /// <param name="token">Cancels bounded retiming.</param>
-    /// <returns>Retimed buffers; <see cref="ClockBridgeError"/> must additionally be charged for source STEP spans.</returns>
+    /// <returns>Retimed buffers; <see cref="ClockBridgeError" /> must additionally be charged for source STEP spans.</returns>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
         double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations,
         SceneClockTimeTier TimeTier) LowerClock(BlendAnimationCurve curve,
-        SceneGranny1SrtComponentConversionResult source, CancellationToken token)
+            SceneGranny1SrtComponentConversionResult source, CancellationToken token)
     {
         var factor = Math.BitIncrement(1 / source.Magnitude);
         var prior = source.MaximumAbsoluteComponentError > 0
-            ? Math.BitIncrement(source.MaximumAbsoluteComponentError * factor) : 0;
+            ? Math.BitIncrement(source.MaximumAbsoluteComponentError * factor)
+            : 0;
         var precision = new SceneClockPrecision(SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError,
             "local Granny SRT matrix components / max(1, certified source envelope and lowered keys)",
             "ratio", factor, false, false, prior);
@@ -76,14 +85,18 @@ internal static class BlendAnimationGrannySrtCurves
         var output = BlendAnimationClockCurves.Retime(curve, source.Times, source.Values,
             SceneInterpolation.Linear, null, precision, token);
         var error = BlendAnimationMatrixNativePrecision.Apply(output.Times, output.Values,
-            output.Interpolation, output.SegmentInterpolations, precision, output.ValueError, token, out var nativeError);
+            output.Interpolation, output.SegmentInterpolations, precision, output.ValueError, token,
+            out var nativeError);
         var tier = output.TimeTier;
         if (tier.Used && nativeError > 0)
+        {
             tier = tier with
             {
                 ValueError = Math.BitIncrement(tier.ValueError + nativeError),
                 ValueBound = Math.BitIncrement(tier.ValueBound + nativeError)
             };
+        }
+
         return (output.Times, output.Values, output.Interpolation, output.KeyErrorUlp,
             error, precision, output.SegmentInterpolations, tier);
     }
@@ -98,11 +111,18 @@ internal static class BlendAnimationGrannySrtCurves
         for (var key = 0; key < source.Segments.Count; key++)
         {
             token.ThrowIfCancellationRequested();
-            if (source.Segments[key].Interpolation != SceneInterpolation.Step) continue;
+            if (source.Segments[key].Interpolation != SceneInterpolation.Step)
+            {
+                continue;
+            }
+
             for (var lane = 0; lane < 16; lane++)
+            {
                 error = Math.Max(error, (SceneClockInterval.Exact(source.Values[(key + 1) * 16 + lane]) -
-                    SceneClockInterval.Exact(source.Values[key * 16 + lane])).Magnitude());
+                                         SceneClockInterval.Exact(source.Values[key * 16 + lane])).Magnitude());
+            }
         }
+
         return error;
     }
 }

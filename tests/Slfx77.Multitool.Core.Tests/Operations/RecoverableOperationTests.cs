@@ -121,7 +121,11 @@ public sealed class RecoverableOperationTests
         foreach (var canceled in new[] { false, true })
         {
             using var foreign = new CancellationTokenSource();
-            if (canceled) await foreign.CancelAsync();
+            if (canceled)
+            {
+                await foreign.CancelAsync();
+            }
+
             var failure = new OperationCanceledException("foreign operation canceled", foreign.Token);
             var policies = 0;
             var operation = new RecoverableOperation<int, bool>(new SequentialTestOperation<int, bool>((_, _) =>

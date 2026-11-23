@@ -107,7 +107,10 @@ public sealed class AssetOccurrenceSelectionTests
         await using var lease = session.AcquireCurrent()!;
         var rows = new List<AssetEntry>();
         await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken))
+        {
             rows.Add(entry);
+        }
+
         var root = new object();
         var checks = new AssetCheckSelection<object>(lease.Snapshot, [root],
             node => ReferenceEquals(node, root) ? rows.Cast<object>() : [],

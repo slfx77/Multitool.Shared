@@ -19,8 +19,16 @@ public sealed class SceneBillboardSourceScale
     public SceneBillboardSourceScale(double restWorldScale,
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
-        if (!double.IsFinite(restWorldScale)) throw new ArgumentOutOfRangeException(nameof(restWorldScale));
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!double.IsFinite(restWorldScale))
+        {
+            throw new ArgumentOutOfRangeException(nameof(restWorldScale));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         RestWorldScale = restWorldScale;
         Provenance = provenance;
         Evidence = evidence;

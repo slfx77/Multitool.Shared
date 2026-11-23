@@ -52,17 +52,23 @@ public sealed class ShaderPassPlan
             if (resource.ResourceIndex < 0 || resource.ResourceIndex >= _resources.Length ||
                 resource.Subresource == uint.MaxValue ||
                 !identities.Add((resource.ResourceIndex, resource.Subresource)))
+            {
                 throw new ArgumentException(
                     "Resource declarations need distinct exact subresources and bounded binding indices.",
                     nameof(resources));
+            }
+
             ValidateState(resource.RestingState);
             physical.Add(resource.ResourceIndex);
         }
 
         ResourceCount = physical.Count;
         if (physical.Max() != ResourceCount - 1)
+        {
             throw new ArgumentException("Physical resource binding indices must be contiguous from zero.",
                 nameof(resources));
+        }
+
         _names = new string[passes.Count];
         _barriers = new ShaderPassBarrier[passes.Count][];
         var states = _resources.Select(static resource => resource.RestingState).ToArray();
@@ -76,17 +82,32 @@ public sealed class ShaderPassPlan
             ArgumentNullException.ThrowIfNull(pass.Uses);
             ArgumentNullException.ThrowIfNull(pass.Dependencies);
             if (pass.Uses.Count > MaximumUses - totalUses)
+            {
                 throw new ArgumentException("The pass use budget is exceeded.", nameof(passes));
+            }
+
             totalUses += pass.Uses.Count;
             if (pass.Dependencies.Count > MaximumUses - totalUses)
+            {
                 throw new ArgumentException("The dependency budget is exceeded.", nameof(passes));
+            }
+
             totalUses += pass.Dependencies.Count;
             var dependencies = new HashSet<string>(StringComparer.Ordinal);
             foreach (var dependency in pass.Dependencies)
+            {
                 if (dependency is null || !names.Contains(dependency) || !dependencies.Add(dependency))
+                {
                     throw new ArgumentException(
                         $"Pass '{pass.Name}' requires a distinct earlier dependency '{dependency}'.", nameof(passes));
-            if (!names.Add(pass.Name)) throw new ArgumentException($"Pass '{pass.Name}' is repeated.", nameof(passes));
+                }
+            }
+
+            if (!names.Add(pass.Name))
+            {
+                throw new ArgumentException($"Pass '{pass.Name}' is repeated.", nameof(passes));
+            }
+
             _names[index] = pass.Name;
             _barriers[index] = CompilePass(pass.Uses, states);
         }
@@ -96,14 +117,19 @@ public sealed class ShaderPassPlan
         {
             var resource = _resources[index];
             if (states[index] != resource.RestingState)
+            {
                 restore.Add(new ShaderPassBarrier(resource.ResourceIndex, resource.Subresource, states[index],
                     resource.RestingState));
+            }
         }
 
         // Final UAV ordering makes results visible to the caller even when the baseline itself is UAV.
         foreach (var resource in _resources.Where(static item => item.RestingState == ResourceStates.UnorderedAccess)
                      .DistinctBy(static item => item.ResourceIndex))
+        {
             restore.Add(new ShaderPassBarrier(resource.ResourceIndex, resource.Subresource, default, default, true));
+        }
+
         _restore = restore.ToArray();
     }
 
@@ -135,11 +161,19 @@ public sealed class ShaderPassPlan
     /// <param name="resources">Identity- and bounds-validated physical resources.</param>
     internal void ValidateBindings(ShaderPassResourceBinding[] resources)
     {
-        foreach (var resource in _resources) resources[resource.ResourceIndex].ValidateState(resource.RestingState);
+        foreach (var resource in _resources)
+        {
+            resources[resource.ResourceIndex].ValidateState(resource.RestingState);
+        }
+
         foreach (var pass in _barriers)
         foreach (var barrier in pass)
+        {
             if (!barrier.UnorderedAccess)
+            {
                 resources[barrier.ResourceIndex].ValidateState(barrier.After);
+            }
+        }
     }
 
     /// <summary>Emits entry barriers for a previously compiled pass.</summary>
@@ -148,7 +182,10 @@ public sealed class ShaderPassPlan
     /// <param name="resources">Validated physical bindings.</param>
     internal void RecordEntry(ID3D12GraphicsCommandList commands, int index, ShaderPassResourceBinding[] resources)
     {
-        foreach (var barrier in _barriers[index]) barrier.Record(commands, resources);
+        foreach (var barrier in _barriers[index])
+        {
+            barrier.Record(commands, resources);
+        }
     }
 
     /// <summary>Restores exact baseline resource states after every pass completed successfully.</summary>
@@ -156,7 +193,10 @@ public sealed class ShaderPassPlan
     /// <param name="resources">Validated physical bindings.</param>
     internal void RecordExit(ID3D12GraphicsCommandList commands, ShaderPassResourceBinding[] resources)
     {
-        foreach (var barrier in _restore) barrier.Record(commands, resources);
+        foreach (var barrier in _restore)
+        {
+            barrier.Record(commands, resources);
+        }
     }
 
     /// <summary>Compiles one pass's transitions, rejecting simultaneous incompatible uses before any native recording.</summary>
@@ -171,15 +211,23 @@ public sealed class ShaderPassPlan
         foreach (var use in uses)
         {
             if ((uint)use.SubresourceIndex >= states.Length || !seen.Add(use.SubresourceIndex))
+            {
                 throw new ArgumentException("Pass uses must name distinct declared subresources.", nameof(uses));
+            }
+
             ValidateState(use.State);
             var resource = _resources[use.SubresourceIndex];
             var before = states[use.SubresourceIndex];
             if (before != use.State)
+            {
                 barriers.Add(new ShaderPassBarrier(resource.ResourceIndex, resource.Subresource, before, use.State));
+            }
             else if (use.State == ResourceStates.UnorderedAccess && uavs.Add(resource.ResourceIndex))
+            {
                 barriers.Add(
                     new ShaderPassBarrier(resource.ResourceIndex, resource.Subresource, default, default, true));
+            }
+
             states[use.SubresourceIndex] = use.State;
         }
 
@@ -193,8 +241,10 @@ public sealed class ShaderPassPlan
         var write = state & WriteStates;
         if ((state & ~(ReadStates | WriteStates)) != 0 ||
             (write != 0 && (state != write || ((uint)write & ((uint)write - 1)) != 0)))
+        {
             throw new ArgumentException(
                 "Pass states require one conventional write state or compatible direct-queue read states.",
                 nameof(state));
+        }
     }
 }

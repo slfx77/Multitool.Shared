@@ -38,7 +38,10 @@ internal sealed class PngImageSequence
     /// <summary>Gets indices of metadata originally following IDAT, preserving unknown safe-chunk ordering.</summary>
     internal HashSet<int> MetadataAfterImageData { get; } = [];
 
-    /// <summary>Gets or sets an explicitly converted eight-bit RGB background suggestion, separate from original metadata layout.</summary>
+    /// <summary>
+    ///     Gets or sets an explicitly converted eight-bit RGB background suggestion, separate from original metadata
+    ///     layout.
+    /// </summary>
     internal byte[]? ConvertedBackground { get; set; }
 
     /// <summary>Gets or sets whether root alpha was replaced, invalidating its original alpha significant-bit declaration.</summary>

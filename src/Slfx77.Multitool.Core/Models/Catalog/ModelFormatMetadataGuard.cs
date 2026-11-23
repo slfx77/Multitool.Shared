@@ -17,7 +17,9 @@ internal static class ModelFormatMetadataGuard
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
         if (value.Length > maximumLength)
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Format metadata text exceeds its declared limit.");
+        }
     }
 
     /// <summary>Copies at most the declared number of nonblank variant descriptions.</summary>
@@ -31,7 +33,10 @@ internal static class ModelFormatMetadataGuard
         foreach (var variant in variants)
         {
             if (result.Count == ModelSourceFormatMetadata.MaximumVariants)
+            {
                 throw new ArgumentOutOfRangeException(nameof(variants), "Format metadata contains too many variants.");
+            }
+
             Text(variant, nameof(variants));
             result.Add(variant);
         }
@@ -51,11 +56,17 @@ internal static class ModelFormatMetadataGuard
         foreach (var rule in rules)
         {
             if (result.Count == ModelSourceFormatMetadata.MaximumRules)
+            {
                 throw new ArgumentOutOfRangeException(nameof(rules),
                     "Format metadata contains too many admission rules.");
+            }
+
             if (rule is null || !ids.Add(rule.Id))
+            {
                 throw new ArgumentException("Static admission rules must be non-null and unique by ordinal identity.",
                     nameof(rules));
+            }
+
             result.Add(rule);
         }
 

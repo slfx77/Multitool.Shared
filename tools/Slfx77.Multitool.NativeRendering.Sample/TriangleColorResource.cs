@@ -30,7 +30,11 @@ internal sealed class TriangleColorResource(uint color) : IDisposable
     /// <param name="device">The existing borrowed device, used only inside the admitted frame callback.</param>
     internal void Initialize(ID3D12Device device)
     {
-        if (_initializationAttempted) throw new InvalidOperationException("Color initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Color initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         _buffer = device.CreateCommittedResource<ID3D12Resource>(HeapProperties.UploadHeapProperties, HeapFlags.None,
             ResourceDescription.Buffer(256), ResourceStates.GenericRead);

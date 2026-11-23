@@ -13,8 +13,10 @@ internal static class BlendNativeWriterPreparation
     /// <returns>The existing ordinary recipe, or a complete native recipe associated with its exact measured evidence.</returns>
     /// <exception cref="NotSupportedException">A source domain, fixed fidelity limit or resource allowance is unsupported.</exception>
     /// <exception cref="InvalidDataException">Native static preparation does not return valid complete bindings.</exception>
-    internal static Task<BlendRecipe> PrepareAsync(BlendWritePlan plan, CancellationToken token) =>
-        PrepareAsync(plan, BlendInverseProfile.Admitted, token);
+    internal static Task<BlendRecipe> PrepareAsync(BlendWritePlan plan, CancellationToken token)
+    {
+        return PrepareAsync(plan, BlendInverseProfile.Admitted, token);
+    }
 
     /// <summary>Prepares a write-local recipe whose armature inverses use the pinned executable's schedule.</summary>
     /// <param name="plan">The unchanged planned source, options, layout and ordinary presentation decisions.</param>
@@ -27,7 +29,11 @@ internal static class BlendNativeWriterPreparation
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(inverseProfile);
         token.ThrowIfCancellationRequested();
-        if (plan.NativeLayout is not { } layout) return ExistingRecipe(plan, token);
+        if (plan.NativeLayout is not { } layout)
+        {
+            return ExistingRecipe(plan, token);
+        }
+
         return await BlendNativePreparationBatches.RunAsync(batches =>
         {
             var owner = CreateOwner(plan, layout, inverseProfile, batches.Token, batches);
@@ -45,10 +51,17 @@ internal static class BlendNativeWriterPreparation
     {
         ArgumentNullException.ThrowIfNull(plan);
         token.ThrowIfCancellationRequested();
-        if (plan.NativeLayout is not { } layout) return ExistingRecipe(plan, token);
+        if (plan.NativeLayout is not { } layout)
+        {
+            return ExistingRecipe(plan, token);
+        }
+
         if (plan.Document.Skins.Count != 0)
+        {
             throw new NotSupportedException(
                 "This native skin requires measured Blender armature preparation. Package-only inspection cannot launch Blender or substitute unmeasured bindings.");
+        }
+
         return Complete(plan, CreateOwner(plan, layout, BlendInverseProfile.Admitted, token), null, token);
     }
 
@@ -66,7 +79,10 @@ internal static class BlendNativeWriterPreparation
     {
         layout.RequireSource(plan.Document);
         if (plan.Recipe.BindProjections.Any(static binding => binding is not null))
+        {
             throw new NotSupportedException("Native geometry preparation cannot reuse a rest-only bind projection.");
+        }
+
         var source = ScenePoseEvaluator.CreateSourceSpace(plan.Document, token);
         return BlendNativeHierarchyPreparation.Create(source, layout, plan.Recipe.GrannySrtPreparation,
             plan.Options.Scale, token, inverseProfile: inverseProfile, batches: batches);
@@ -80,6 +96,7 @@ internal static class BlendNativeWriterPreparation
         {
             return null;
         }
+
         // This dedicated worker has no synchronization context. Await native retirement before its
         // exact continuation and ledger proceed; no extra worker is started for a geometry vertex.
         var bindings = BlendArmatureNativePreparation.PrepareAsync(layout, plan.Options.Scale,
@@ -142,8 +159,12 @@ internal static class BlendNativeWriterPreparation
         ArgumentNullException.ThrowIfNull(inverseProfile);
         token.ThrowIfCancellationRequested();
         if (plan.NativeLayout is not { } layout)
-            throw new ArgumentException("The unverified diagnostic applies only to a plan with an explicit native layout.",
+        {
+            throw new ArgumentException(
+                "The unverified diagnostic applies only to a plan with an explicit native layout.",
                 nameof(plan));
+        }
+
         return await BlendNativePreparationBatches.RunAsync(batches =>
         {
             var owner = CreateOwner(plan, layout, inverseProfile, batches.Token, batches);
@@ -158,6 +179,7 @@ internal static class BlendNativeWriterPreparation
                 batches.Token.ThrowIfCancellationRequested();
                 return new DiagnosticPreparation(null, layout, bindings, refusal);
             }
+
             return new DiagnosticPreparation(Publish(plan, owner, bindings, geometry, batches.Token), layout,
                 bindings, null);
         }, token).ConfigureAwait(false);
@@ -182,12 +204,19 @@ internal static class BlendNativeWriterPreparation
             IReadOnlyList<BlendArmatureStaticBounds>? bindings, NotSupportedException? refusal)
         {
             ArgumentNullException.ThrowIfNull(layout);
-            if ((recipe is null) == (refusal is null))
+            if (recipe is null == refusal is null)
+            {
                 throw new ArgumentException(
-                    "A diagnostic preparation carries exactly one of a completed recipe and a refusal.", nameof(refusal));
+                    "A diagnostic preparation carries exactly one of a completed recipe and a refusal.",
+                    nameof(refusal));
+            }
+
             if (recipe is not null && !ReferenceEquals(recipe.NativeHierarchyLayout, layout))
+            {
                 throw new ArgumentException("A completed diagnostic recipe must retain the plan's exact layout.",
                     nameof(recipe));
+            }
+
             Recipe = recipe;
             Layout = layout;
             Bindings = bindings;

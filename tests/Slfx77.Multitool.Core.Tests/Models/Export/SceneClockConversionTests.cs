@@ -42,7 +42,9 @@ public sealed class SceneClockConversionTests
             source.Sample(clock.Map(time), expected, token);
             output.Sample(time, actual, token);
             for (var component = 0; component < 4; component++)
+            {
                 Assert.InRange(actual[component], expected[component] - .000001f, expected[component] + .000001f);
+            }
         }
 
         var first = new float[4];
@@ -50,8 +52,10 @@ public sealed class SceneClockConversionTests
         Assert.True(Math.Abs(new Quaternion(first[0], first[1], first[2], first[3]).Length() - 1) > .1);
         Assert.True(first[0] > 0, "A negative authored dot must not flip the next raw component key.");
         if (interpolation == SceneInterpolation.CubicSpline)
+        {
             Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeys(times, values, 4, interpolation,
                 true, true, true, clock, null, (.5, false, true), AngularPrecision(), token));
+        }
         else
         {
             var spherical = SceneClockConversion.RetimeKeys(times, values, 4, interpolation, true, true, true,
@@ -167,7 +171,10 @@ public sealed class SceneClockConversionTests
         var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false);
         var source = new SceneLoweredCurve(times, values, 1, SceneInterpolation.Linear, false);
         foreach (var time in new[] { 0f, .25f, .5f, .75f, 1.25f, 1.5f })
+        {
             Assert.InRange(Math.Abs(Sample(output, time) - Sample(source, clock.Map(time))), 0, .001);
+        }
+
         var refused = Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeys(times, values, 1,
             SceneInterpolation.Linear, false, false, false, null, clock, (1.5, true, true), NumericPrecision(), token,
             301));
@@ -221,8 +228,14 @@ public sealed class SceneClockConversionTests
             Assert.Equal(Sample(source, clamp.Map(time)), Sample(fromClamp, time));
             // The Loop's final key moves one Float32 step back to keep its wrap to curve(0) at 3 s, which reshapes only
             // the last authored segment by that step.
-            if (time < times[^2]) Assert.Equal(Sample(source, loop.Map(time)), Sample(fromLoop, time));
-            else Assert.InRange(Math.Abs(Sample(fromLoop, time) - Sample(source, loop.Map(time))), 0, bridge);
+            if (time < times[^2])
+            {
+                Assert.Equal(Sample(source, loop.Map(time)), Sample(fromLoop, time));
+            }
+            else
+            {
+                Assert.InRange(Math.Abs(Sample(fromLoop, time) - Sample(source, loop.Map(time))), 0, bridge);
+            }
         }
 
         Assert.Equal(Sample(source, loop.Map(3)), Sample(fromLoop, 3));
@@ -243,7 +256,10 @@ public sealed class SceneClockConversionTests
             var time = step / 256f;
             yield return time;
             yield return MathF.BitIncrement(time);
-            if (time > 0) yield return MathF.BitDecrement(time);
+            if (time > 0)
+            {
+                yield return MathF.BitDecrement(time);
+            }
         }
     }
 

@@ -46,19 +46,57 @@ public sealed class SceneTextureDescriptor
         string? colorSpaceEvidence = null, SceneAlphaMeaning alphaMeaning = SceneAlphaMeaning.Unknown,
         string? layout = null)
     {
-        if (width is <= 0) throw new ArgumentOutOfRangeException(nameof(width));
-        if (height is <= 0) throw new ArgumentOutOfRangeException(nameof(height));
-        if (depth is <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
-        if (arrayLayers is <= 0) throw new ArgumentOutOfRangeException(nameof(arrayLayers));
+        if (width is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width));
+        }
+
+        if (height is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height));
+        }
+
+        if (depth is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(depth));
+        }
+
+        if (arrayLayers is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(arrayLayers));
+        }
+
         if (bitsPerPixel is { } bits && (!double.IsFinite(bits) || bits <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(bitsPerPixel));
-        if (!Enum.IsDefined(channels)) throw new ArgumentOutOfRangeException(nameof(channels));
-        if (!Enum.IsDefined(colorSpace)) throw new ArgumentOutOfRangeException(nameof(colorSpace));
-        if (!Enum.IsDefined(colorSpaceProvenance)) throw new ArgumentOutOfRangeException(nameof(colorSpaceProvenance));
-        if (!Enum.IsDefined(alphaMeaning)) throw new ArgumentOutOfRangeException(nameof(alphaMeaning));
+        }
+
+        if (!Enum.IsDefined(channels))
+        {
+            throw new ArgumentOutOfRangeException(nameof(channels));
+        }
+
+        if (!Enum.IsDefined(colorSpace))
+        {
+            throw new ArgumentOutOfRangeException(nameof(colorSpace));
+        }
+
+        if (!Enum.IsDefined(colorSpaceProvenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(colorSpaceProvenance));
+        }
+
+        if (!Enum.IsDefined(alphaMeaning))
+        {
+            throw new ArgumentOutOfRangeException(nameof(alphaMeaning));
+        }
+
         if (pixelFormatNamespace is null != pixelFormatCode is null)
+        {
             throw new ArgumentException("A source pixel-format namespace and code must be supplied together.",
                 nameof(pixelFormatCode));
+        }
+
         ValidateDescription(pixelFormatNamespace, nameof(pixelFormatNamespace));
         ValidateDescription(pixelFormatCode, nameof(pixelFormatCode));
         ValidateDescription(compression, nameof(compression));
@@ -137,7 +175,9 @@ public sealed class SceneTextureDescriptor
     private static void ValidateDescription(string? value, string parameterName)
     {
         if (value is not null && string.IsNullOrWhiteSpace(value))
+        {
             throw new ArgumentException("A supplied texture description must not be blank.", parameterName);
+        }
     }
 
     /// <summary>Copies at most the fixed mip budget without trusting collection counts or materializing an unbounded producer.</summary>
@@ -159,21 +199,36 @@ public sealed class SceneTextureDescriptor
         foreach (var mip in mipLevels ?? [])
         {
             if (result.Count == MaximumMipLevels)
+            {
                 throw new ArgumentOutOfRangeException(nameof(mipLevels),
                     "The texture mip declaration budget was exceeded.");
+            }
+
             if (mip is null)
+            {
                 throw new ArgumentException("Texture mip declarations must not contain null entries.",
                     nameof(mipLevels));
+            }
+
             if (mip.Level <= previousLevel)
+            {
                 throw new ArgumentException("Texture mip indices must be strictly increasing.", nameof(mipLevels));
+            }
+
             if (mip.Level == 0 &&
                 ((width.HasValue && mip.Width.HasValue && width != mip.Width) ||
                  (height.HasValue && mip.Height.HasValue && height != mip.Height) ||
                  (depth.HasValue && mip.Depth.HasValue && depth != mip.Depth)))
+            {
                 throw new ArgumentException("Level zero must agree with each known base dimension.", nameof(mipLevels));
+            }
+
             if (mip.Width > width || mip.Height > height || mip.Depth > depth)
+            {
                 throw new ArgumentException("A mip dimension must not exceed the preceding known dimension.",
                     nameof(mipLevels));
+            }
+
             width = mip.Width ?? width;
             height = mip.Height ?? height;
             depth = mip.Depth ?? depth;

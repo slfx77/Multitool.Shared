@@ -44,7 +44,10 @@ public sealed class ModelCompositionAnimationTimingTests
             Assert.NotSame(original.Events, clip.Events);
             Assert.Equal(original.Events.Count, clip.Events.Count);
             for (var index = 0; index < original.Events.Count; index++)
+            {
                 Assert.Same(original.Events[index], clip.Events[index]);
+            }
+
             var morph = Assert.Single(clip.MorphTracks);
             var transform = Assert.Single(clip.TransformTracks);
             var matrix = Assert.Single(clip.MatrixTracks);

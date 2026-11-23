@@ -19,7 +19,10 @@ public sealed class BlendNativeSingletonGeometryTests
     private static readonly byte[] FullBytes = [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0];
     private static readonly byte[] PartialBytes = [255, 0, 0, 0, 255, 0, 0, 0, 100, 100, 0, 0];
     private static readonly Matrix4x4[] Binds = [Matrix4x4.Identity];
-    private static readonly SceneAffineMatrixEnvelope[] Identity = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+
+    private static readonly SceneAffineMatrixEnvelope[] Identity =
+        [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+
     private static readonly float[] Times = [0, 1];
     private static readonly float[] Positions = [0, 0, 0, 1f / 8192f, 0, 0];
     private static readonly float[] ExactPoint = [0];
@@ -30,7 +33,7 @@ public sealed class BlendNativeSingletonGeometryTests
     public void RejectedRefinableSingletonStopsBeforeCompleteGeometry()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var (owner, geometry) = Prepare(Source(true));
         var window = owner.PreparePhase(0, token).Enclose(.25f, .25f, token);
         Assert.True(window.HasAbsentNativeSample);
         var end = new InvalidOperationException("End of rejected singleton comparison.");
@@ -56,12 +59,15 @@ public sealed class BlendNativeSingletonGeometryTests
         Assert.Equal(0, owner.NativeRevision);
     }
 
-    /// <summary>The first finite point refusal survives a later budget failure without replacing its identity or doing more geometry work.</summary>
+    /// <summary>
+    ///     The first finite point refusal survives a later budget failure without replacing its identity or doing more
+    ///     geometry work.
+    /// </summary>
     [Fact]
     public void PersistentWorkFailureRetainsFirstFinitePointRejection()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var (owner, geometry) = Prepare(Source(true));
         var window = owner.PreparePhase(0, token).Enclose(.25f, .25f, token);
         Assert.True(window.HasAbsentNativeSample);
         NotSupportedException? primary = null;
@@ -74,20 +80,25 @@ public sealed class BlendNativeSingletonGeometryTests
             // A new phase attempt resets provisional acceptance, not the first already observed refusal.
             begin(0);
             owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems)));
-            try { owner.ChargeWork(1); }
+            try
+            {
+                owner.ChargeWork(1);
+            }
             catch (NotSupportedException error)
             {
                 primary = error;
                 error.Data["retained-fixture-value"] = 17;
                 throw;
             }
+
             throw new InvalidOperationException("The unchanged persistent work allowance must refuse another item.");
         }, token));
 
         Assert.Null(published);
         Assert.Same(primary, failure);
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
-        Assert.Equal("Complete Blender hierarchy preparation exhausted its persistent work allowance.", failure.Message);
+        Assert.Equal("Complete Blender hierarchy preparation exhausted its persistent work allowance.",
+            failure.Message);
         Assert.Equal(17, failure.Data["retained-fixture-value"]);
         Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, owner.WorkItems);
         Assert.Equal(0, owner.NativeRevision);
@@ -112,7 +123,7 @@ public sealed class BlendNativeSingletonGeometryTests
     public void RejectedPointPreservesLaterCancellationAndWork()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var (owner, geometry) = Prepare(Source(true));
         var window = owner.PreparePhase(0, token).Enclose(.25f, .25f, token);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var primary = new OperationCanceledException(cancellation.Token);
@@ -142,7 +153,7 @@ public sealed class BlendNativeSingletonGeometryTests
     public void PersistentWorkFailureRetainsLatestRejectedCoveringWindow(bool normal)
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, geometry) = Prepare(Source(rejectGeometry: !normal), reverseNormals: normal);
+        var (owner, geometry) = Prepare(Source(!normal), reverseNormals: normal);
         var phase = owner.PreparePhase(0, token);
         var first = phase.Enclose(.25f, .5f, token);
         var last = phase.Enclose(.5f, .75f, token);
@@ -158,8 +169,16 @@ public sealed class BlendNativeSingletonGeometryTests
             rejectedWork = owner.WorkItems;
             Assert.False(accept(0, .75f, .75f, point));
             owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems)));
-            try { owner.ChargeWork(1); }
-            catch (NotSupportedException error) { primary = error; throw; }
+            try
+            {
+                owner.ChargeWork(1);
+            }
+            catch (NotSupportedException error)
+            {
+                primary = error;
+                throw;
+            }
+
             throw new InvalidOperationException("The unchanged persistent allowance must refuse another item.");
         }, token));
 
@@ -192,7 +211,7 @@ public sealed class BlendNativeSingletonGeometryTests
     public void NewAttemptClearsRejectedCoveringWindow()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var (owner, geometry) = Prepare(Source(true));
         var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
         var primary = SceneBoundResourceFailure.Create("Fixture next-attempt refusal.");
         long work = 0;
@@ -214,7 +233,7 @@ public sealed class BlendNativeSingletonGeometryTests
     public void RejectedCoveringWindowPreservesCancellationAndWork()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var (owner, geometry) = Prepare(Source(true));
         var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var primary = new OperationCanceledException(cancellation.Token);
@@ -239,7 +258,13 @@ public sealed class BlendNativeSingletonGeometryTests
         var token = TestContext.Current.CancellationToken;
         var armed = false;
         var expected = new NotSupportedException("Fixture interval geometry premise unavailable.");
-        var (owner, geometry) = Prepare(Source(), onBindingWork: _ => { if (armed) throw expected; });
+        var (owner, geometry) = Prepare(Source(), onBindingWork: _ =>
+        {
+            if (armed)
+            {
+                throw expected;
+            }
+        });
         var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
         var primary = SceneBoundResourceFailure.Create("Fixture later resource refusal.");
         long rejectedWork = 0;
@@ -266,7 +291,10 @@ public sealed class BlendNativeSingletonGeometryTests
         Assert.False(failure.Data.Contains(prefix + "Vertex"));
     }
 
-    /// <summary>An accepted refinable point traverses all placements; complete phase publication retains every vertex and normal.</summary>
+    /// <summary>
+    ///     An accepted refinable point traverses all placements; complete phase publication retains every vertex and
+    ///     normal.
+    /// </summary>
     [Fact]
     public void AcceptedRefinableSingletonRetainsCompleteGeometry()
     {
@@ -304,7 +332,7 @@ public sealed class BlendNativeSingletonGeometryTests
     public void IrreducibleNativeSingletonReportsTheCompletePlacementMaximum()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, geometry) = Prepare(Source(rejectGeometry: true, largeRigidPoint: true), 2);
+        var (owner, geometry) = Prepare(Source(true, true), 2);
         var phase = owner.PreparePhase(0, token);
         var window = phase.Enclose(0, 0, token);
         Assert.False(window.HasAbsentNativeSample);
@@ -319,6 +347,7 @@ public sealed class BlendNativeSingletonGeometryTests
                 expected = measured;
             }
         }
+
         var maximum = Assert.IsType<BlendNativeSkinGeometryWindow>(expected);
         Assert.True(maximum.MaximumPositionError > .5);
         Assert.Equal(2, maximum.PositionDiagnostic?.Vertex);
@@ -338,6 +367,7 @@ public sealed class BlendNativeSingletonGeometryTests
                 primary = error;
                 throw;
             }
+
             throw new InvalidOperationException("An existing native sample cannot be refined again.");
         }, token));
 
@@ -347,7 +377,8 @@ public sealed class BlendNativeSingletonGeometryTests
         Assert.Contains("original phase 0, singleton 0 seconds", failure.Message, StringComparison.Ordinal);
         Assert.Contains($"position {maximum.MaximumPositionError.ToString("R", CultureInfo.InvariantCulture)} m",
             failure.Message, StringComparison.Ordinal);
-        Assert.Contains($"node {expectedNode}, mesh 1, primitive 0, vertex 2, skin none", failure.Message, StringComparison.Ordinal);
+        Assert.Contains($"node {expectedNode}, mesh 1, primitive 0, vertex 2, skin none", failure.Message,
+            StringComparison.Ordinal);
         Assert.DoesNotContain("Armature stage context:", failure.Message, StringComparison.Ordinal);
         Assert.Equal(0, owner.NativeRevision);
     }
@@ -361,10 +392,15 @@ public sealed class BlendNativeSingletonGeometryTests
         var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token),
             layout, new BlendGrannySrtPreparation(), scale, token);
         var helpers = reverseNormals
-            ? new[] { SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(-1, 1, 1)) } : Identity;
+            ? new[] { SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(-1, 1, 1)) }
+            : Identity;
         var factors = BlendArmatureStaticBounds.Create(source, 0, scale, Identity, helpers, token);
         var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token,
-            count => { owner.ChargeWork(count); onBindingWork?.Invoke(count); });
+            count =>
+            {
+                owner.ChargeWork(count);
+                onBindingWork?.Invoke(count);
+            });
         var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
         return (owner, BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token));
     }
@@ -373,27 +409,43 @@ public sealed class BlendNativeSingletonGeometryTests
     private static ModelDocument Source(bool rejectGeometry = false, bool largeRigidPoint = false)
     {
         SceneVertex[] skinned =
-        [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
+        [
+            new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.Zero, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
         SceneVertex[] plain =
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(largeRigidPoint ? new Vector3(100_000_000, 1, 0) : Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+            new(largeRigidPoint ? new Vector3(100_000_000, 1, 0) : Vector3.UnitY, Vector3.UnitZ, Vector4.One,
+                Vector2.Zero)
+        ];
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, rejectGeometry ? PartialBytes : FullBytes);
-        var native = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Positions), null, null,
+        var native = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Positions),
+            null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
         return new ModelDocument("fixture", "singleton native geometry", [new SceneDefinition("scene", Roots)],
-            [new SceneNode("joint", new SceneGranny2Frame(SceneGrannySrt.Identity,
-                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)),
-                new SceneNode("skin", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0),
-                new SceneNode("rigid", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 1),
-                new SceneNode("rigid", new SceneTrs(new Vector3(-3, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 1)],
-            [new SceneMesh("skin", [new ScenePrimitive("skin", skinned, Triangle, skinInfluences: influences)]),
-                new SceneMesh("rigid", [new ScenePrimitive("rigid", plain, Triangle)])],
+            [
+                new SceneNode("joint", new SceneGranny2Frame(SceneGrannySrt.Identity,
+                    SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24)),
+                new SceneNode("skin", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                    skinIndex: 0),
+                new SceneNode("rigid", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One),
+                    meshIndex: 1),
+                new SceneNode("rigid", new SceneTrs(new Vector3(-3, 0, 0), Quaternion.Identity, Vector3.One),
+                    meshIndex: 1)
+            ],
+            [
+                new SceneMesh("skin", [new ScenePrimitive("skin", skinned, Triangle, skinInfluences: influences)]),
+                new SceneMesh("rigid", [new ScenePrimitive("rigid", plain, Triangle)])
+            ],
             skins: [new SceneSkin("skin", Root, Binds)],
-            animations: [new SceneAnimation("active", [], matrixTracks: [new SceneMatrixTrack(0, native)], durationSeconds: 1),
-                new SceneAnimation("absent", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])],
+            animations:
+            [
+                new SceneAnimation("active", [], matrixTracks: [new SceneMatrixTrack(0, native)], durationSeconds: 1),
+                new SceneAnimation("absent", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 }

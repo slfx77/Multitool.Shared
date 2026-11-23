@@ -29,7 +29,8 @@ public sealed class SceneGranny1SrtAdjacentTimeConversionTests
         Assert.Equal(SceneInterpolation.Linear, segment.Interpolation);
         Assert.False(segment.IsSelectorBridge);
         Assert.Equal(0, segment.MaximumBoundaryShiftSeconds);
-        Assert.True(segment.MaximumAbsoluteRuntimeError < broad.Components.Max(static lane => lane.MaximumRuntimeError));
+        Assert.True(segment.MaximumAbsoluteRuntimeError <
+                    broad.Components.Max(static lane => lane.MaximumRuntimeError));
         var midpoint = ((double)first + last) * .5;
         var runtime = source.Sample(midpoint, token).M41;
         Assert.Equal((float)midpoint, runtime);
@@ -59,7 +60,10 @@ public sealed class SceneGranny1SrtAdjacentTimeConversionTests
         AssertContinuousSamples(source, result, token);
     }
 
-    /// <summary>A descending repeated-knot transition remains a disclosed STEP loss even at signed or subnormal time boundaries.</summary>
+    /// <summary>
+    ///     A descending repeated-knot transition remains a disclosed STEP loss even at signed or subnormal time
+    ///     boundaries.
+    /// </summary>
     /// <param name="first">The inclusive selector knot before its first representable successor.</param>
     [Theory]
     [InlineData(0f)]
@@ -127,7 +131,10 @@ public sealed class SceneGranny1SrtAdjacentTimeConversionTests
         Assert.Equal(2, source.Translation!.ControlPointCount);
     }
 
-    /// <summary>Compares independent real-time endpoint interpolation with actual runtime samples throughout both rounding cells.</summary>
+    /// <summary>
+    ///     Compares independent real-time endpoint interpolation with actual runtime samples throughout both rounding
+    ///     cells.
+    /// </summary>
     /// <param name="source">The immutable native source, accepting binary64 caller time.</param>
     /// <param name="result">One ordinary adjacent segment and its complete continuous certificate.</param>
     /// <param name="token">Cancels actual source sampling.</param>
@@ -138,8 +145,11 @@ public sealed class SceneGranny1SrtAdjacentTimeConversionTests
         var first = (double)result.Times[0];
         var last = (double)result.Times[1];
         var midpoint = (first + last) * .5;
-        double[] instants = [first, first + (last - first) * .25, Math.BitDecrement(midpoint), midpoint,
-            Math.BitIncrement(midpoint), first + (last - first) * .75, last];
+        double[] instants =
+        [
+            first, first + (last - first) * .25, Math.BitDecrement(midpoint), midpoint,
+            Math.BitIncrement(midpoint), first + (last - first) * .75, last
+        ];
         foreach (var time in instants)
         {
             var amount = (time - first) / (last - first);
@@ -147,6 +157,7 @@ public sealed class SceneGranny1SrtAdjacentTimeConversionTests
             var actual = source.Sample(time, token).M41;
             Assert.InRange(Math.Abs(emitted - actual), 0, segment.MaximumAbsoluteComponentError);
         }
+
         Assert.InRange(result.MaximumNormalizedComponentError, 0,
             SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError);
     }

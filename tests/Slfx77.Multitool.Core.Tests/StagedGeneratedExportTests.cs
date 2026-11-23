@@ -128,7 +128,10 @@ public sealed class StagedGeneratedExportTests
                 borrowedOutput = output;
                 Assert.Equal(cancellation.Token, cancellationToken);
                 await output.WriteAsync(new byte[] { 1, 2, 3 }.AsMemory(), cancellationToken);
-                if (!duringValidation) cancellation.Cancel();
+                if (!duringValidation)
+                {
+                    cancellation.Cancel();
+                }
             }, true, () =>
             {
                 validated = true;

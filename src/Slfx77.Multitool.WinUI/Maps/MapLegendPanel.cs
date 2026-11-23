@@ -91,7 +91,11 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
         get => _expanded;
         set
         {
-            if (_expanded == value) return;
+            if (_expanded == value)
+            {
+                return;
+            }
+
             _expanded = value;
             _scroller.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
             _chevron.Glyph = value ? "\uE70D" : "\uE70E";
@@ -102,12 +106,20 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
     /// <summary>Detaches from the bound map and the window's localization.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         Unbind();
         _disposed = true;
         _toggle.Click -= ToggleClicked;
         Loaded -= OnLoaded;
-        if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= LanguageChanged;
+        }
+
         _localization = null;
     }
 
@@ -119,7 +131,11 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(map);
-        if (ReferenceEquals(map, _map)) return;
+        if (ReferenceEquals(map, _map))
+        {
+            return;
+        }
+
         Unbind();
         _map = map;
         map.DocumentChanged += MapDocumentChanged;
@@ -130,7 +146,11 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
     /// <summary>Detaches from the bound map and removes the rows.</summary>
     public void Unbind()
     {
-        if (_map is not { } map) return;
+        if (_map is not { } map)
+        {
+            return;
+        }
+
         map.DocumentChanged -= MapDocumentChanged;
         map.VisibilityChanged -= MapVisibilityChanged;
         _map = null;
@@ -141,8 +161,16 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (_disposed || Localization.Localization.GetContext(this) is not { } owner ||
-            ReferenceEquals(owner, _localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
+            ReferenceEquals(owner, _localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= LanguageChanged;
+        }
+
         _localization = owner;
         owner.Language.Changed += LanguageChanged;
         RefreshText();
@@ -216,7 +244,11 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
     /// <summary>Sets every row's state and swatch from the map without raising user gestures.</summary>
     private void Sync()
     {
-        if (_map is not { } map) return;
+        if (_map is not { } map)
+        {
+            return;
+        }
+
         _updating = true;
         try
         {
@@ -240,7 +272,11 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
     private void RowToggled(object sender, RoutedEventArgs args)
     {
         if (_updating || _map is not { } map || sender is not ToggleButton { Tag: MapCategory category } row ||
-            map.Document is null) return;
+            map.Document is null)
+        {
+            return;
+        }
+
         map.SetCategoryVisibility(category.Id, row.IsChecked == true);
     }
 
@@ -285,7 +321,9 @@ public sealed partial class MapLegendPanel : UserControl, IDisposable
         control.Resources[prefix + "Background" + state + "PointerOver"] = new SolidColorBrush(backgrounds.Over);
         control.Resources[prefix + "Background" + state + "Pressed"] = new SolidColorBrush(backgrounds.Over);
         foreach (var suffix in StateSuffixes)
+        {
             control.Resources[prefix + "Foreground" + state + suffix] = new SolidColorBrush(foreground);
+        }
     }
 
     /// <summary>Sets a toggle's border to grey while unchecked and to the category color while checked.</summary>

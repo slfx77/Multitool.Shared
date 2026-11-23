@@ -23,25 +23,41 @@ internal static class ModelGltfPropertyAnimationBuilder
     {
         token.ThrowIfCancellationRequested();
         if (model.LogicalAnimations.Count != 0)
+        {
             throw new InvalidDataException("Property animation emission requires an unpopulated animation domain.");
+        }
+
         prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);
         using var inputs = new SceneGltfAnimationInputs(model, token);
         var channels = prepared.PropertyChannels.ToLookup(channel => channel.SourceAnimation);
         var visibility = prepared.VisibilityChannels.ToLookup(channel => channel.SourceAnimation);
-        model.UseAnimationPointer(true);
+        model.UseAnimationPointer();
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
-            if (prepared.AnimationMap.OutputIndex(index) is not { } outputIndex) continue;
+            if (prepared.AnimationMap.OutputIndex(index) is not { } outputIndex)
+            {
+                continue;
+            }
+
             if (outputIndex != model.LogicalAnimations.Count)
+            {
                 throw new InvalidDataException("The animation identity map differs from the final emission order.");
+            }
+
             var animation = model.CreateAnimation(clip.Name);
             if (clip.DurationSeconds is { } duration)
+            {
                 animation.Extras = new JsonObject { ["multitoolDurationSeconds"] = duration };
+            }
+
             if (prepared.AnimationMap.PreparedIndex(index) is { } standardIndex)
+            {
                 SceneGltfAnimationBuilder.AddStandardChannels(animation, model,
                     prepared.Document.Animations[standardIndex], token, instances);
+            }
+
             foreach (var channel in channels[index])
             {
                 EnsureBacking(model, channel);
@@ -62,8 +78,11 @@ internal static class ModelGltfPropertyAnimationBuilder
                     AddVisibility(model, animation, channel with { OutputNode = target }, token);
                 }
             }
+
             if (animation.Channels.Count == 0)
+            {
                 throw new InvalidDataException("A playing source clip produced no output channels.");
+            }
         }
 
         prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count,
@@ -84,7 +103,10 @@ internal static class ModelGltfPropertyAnimationBuilder
         }
 
         if (binding.RequiredExtension == "KHR_materials_emissive_strength")
+        {
             material.EnsureEmissiveStrengthExtension();
+        }
+
         if (binding.TextureChannel is { } textureChannel)
         {
             var channelInfo = material.FindChannel(textureChannel) ??
@@ -93,7 +115,10 @@ internal static class ModelGltfPropertyAnimationBuilder
             _ = channelInfo.EnsureTextureTransform();
         }
 
-        if (binding.RequiredExtension is { } extension) model.UseExtension(extension);
+        if (binding.RequiredExtension is { } extension)
+        {
+            model.UseExtension(extension);
+        }
     }
 
     /// <summary>Writes the node's KHR_node_visibility rest value and its STEP unsigned-byte pointer channel.</summary>
@@ -110,7 +135,10 @@ internal static class ModelGltfPropertyAnimationBuilder
         CancellationToken token)
     {
         if ((uint)channel.OutputNode >= (uint)model.LogicalNodes.Count)
+        {
             throw new InvalidDataException("An animated visibility node is outside the output node domain.");
+        }
+
         var node = model.LogicalNodes[channel.OutputNode];
         node.SetVisibility(!node.TryGetVisibility(out var visible) || visible);
         model.UseExtension(ModelGltfVisibilityChannels.ExtensionName, false);

@@ -48,10 +48,16 @@ public sealed class SceneMaterialSummary
         ArgumentNullException.ThrowIfNull(source);
         var issues = new List<SceneMaterialSummaryIssue>();
         if (source.RequiredPreparation is { } requirement)
+        {
             issues.Add(new SceneMaterialSummaryIssue("source-preparation",
                 $"{requirement.Code}: {requirement.Reason}"));
+        }
+
         var alpha = SceneMaterialAlphaSummary.Derive(renderState);
-        if (!alpha.IsExact) issues.Add(new SceneMaterialSummaryIssue("render-state/alpha", alpha.Reason));
+        if (!alpha.IsExact)
+        {
+            issues.Add(new SceneMaterialSummaryIssue("render-state/alpha", alpha.Reason));
+        }
 
         var stack = source.LayerStack is { } layered
             ? SceneMaterialSummaryLayerStack.Project(source, layered, alpha.Mode ?? SceneAlphaMode.Opaque, issues)
@@ -72,25 +78,39 @@ public sealed class SceneMaterialSummary
             }
             else if (role is SceneTextureLayerRole.Parallax or SceneTextureLayerRole.Environment or
                      SceneTextureLayerRole.EnvironmentMask or SceneTextureLayerRole.LightMap)
+            {
                 issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
                     "This role has no equivalent ordinary material field; the original layer remains available to the writer."));
+            }
+
             if (source.Layers[index].CoordinateGenerator is not null)
+            {
                 issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
                     "This layer's coordinates are generated per view; no ordinary binding samples them, and the generator remains available to the writer."));
+            }
+
             if (source.Layers[index].VertexFactor is not null)
+            {
                 issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
                     "This layer's sample is multiplied by a per-vertex factor that no ordinary binding expresses."));
+            }
+
             if (source.Layers[index].ClampSample)
+            {
                 issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
                     "This layer clamps its sample to [0, 1], which no ordinary binding expresses."));
+            }
         }
 
         var (normalMap, _) = stack is not null
             ? (stack.NormalTexture, Vector4.One)
             : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Normal, Vector4.One, 7, false, issues);
         if (normalMap is not null && source.NormalGreen?.Green == SceneNormalGreen.Down)
+        {
             issues.Add(new SceneMaterialSummaryIssue("normal-green",
                 "The source's downward green convention requires explicit normal-map interpretation or conversion."));
+        }
+
         var (specularMap, specular) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Specular,
             new Vector4(source.SpecularFactor ?? 1), 8, true, issues);
         var (specularColorMap, specularColor) = SceneMaterialSummaryLayers.Project(source,
@@ -120,8 +140,11 @@ public sealed class SceneMaterialSummary
             : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Glow,
                 new Vector4(source.EmissiveColor ?? Vector3.Zero, 1), 7, true, issues);
         if (emissiveMap is not null && source.EmissiveColor is null)
+        {
             issues.Add(new SceneMaterialSummaryIssue("emissive-color",
                 "The source has a glow layer without a declared emission color; the zero summary is not an inferred engine default."));
+        }
+
         // A stack's emission is its own channel; a declared source emission factor is reported, not applied.
         var multiplier = stack is not null ? 1 : source.EmissiveMultiplier ?? 1;
         var emission = Emission(new Vector3(emissive.X, emissive.Y, emissive.Z), multiplier, issues);
@@ -135,11 +158,17 @@ public sealed class SceneMaterialSummary
         }
 
         if (source.Glossiness is not null)
+        {
             issues.Add(new SceneMaterialSummaryIssue("glossiness",
                 "Authored glossiness remains independent of roughness; no source-model conversion has been selected."));
+        }
+
         if (source.AmbientColor is not null)
+        {
             issues.Add(new SceneMaterialSummaryIssue("ambient-color",
                 "Ambient color has no independent ordinary PBR material factor."));
+        }
+
         var ior = source.IndexOfRefraction ?? 1.5f;
         if (ior != 0 && ior < 1)
         {
@@ -225,8 +254,11 @@ public sealed class SceneMaterialSummary
     {
         var result = Vector4.Clamp(value, Vector4.Zero, Vector4.One);
         if (result != value)
+        {
             issues.Add(new SceneMaterialSummaryIssue(feature,
                 "The ordinary color factor clips source channels outside [0,1]; writer lowering must account for the original values."));
+        }
+
         return result;
     }
 
@@ -235,8 +267,11 @@ public sealed class SceneMaterialSummary
     {
         var result = Math.Clamp(value, 0, 1);
         if (result != value)
+        {
             issues.Add(new SceneMaterialSummaryIssue(feature,
                 "The ordinary factor clips a source scalar outside [0,1]."));
+        }
+
         return result;
     }
 
@@ -245,8 +280,11 @@ public sealed class SceneMaterialSummary
     {
         var result = Vector3.Max(value, Vector3.Zero);
         if (result != value)
+        {
             issues.Add(new SceneMaterialSummaryIssue(feature,
                 "Negative source channels have no equivalent nonnegative ordinary factor."));
+        }
+
         return result;
     }
 
@@ -269,8 +307,11 @@ public sealed class SceneMaterialSummary
         var scale = MathF.Max(1, MathF.Max(color.X, MathF.Max(color.Y, color.Z)));
         var strength = (double)scale * multiplier;
         if (scale != 1)
+        {
             issues.Add(new SceneMaterialSummaryIssue("emissive-color",
                 "HDR emission is split between normalized RGB and strength with Float32 rounding; the original factors are retained."));
+        }
+
         if (strength > float.MaxValue)
         {
             issues.Add(new SceneMaterialSummaryIssue("emissive-multiplier",

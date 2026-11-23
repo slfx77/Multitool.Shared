@@ -10,7 +10,8 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks the destination modifier graph against independent Float32 execution and discriminating branches.</summary>
 public sealed class BlendArmatureDestinationBoundsTests
 {
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
 
     /// <summary>The strict native contribution threshold controls deformation before any weight normalization.</summary>
     /// <param name="weight">The actual stored destination group weight.</param>
@@ -36,8 +37,14 @@ public sealed class BlendArmatureDestinationBoundsTests
         var expected = Native(position, groups, [channel], Matrix4x4.Identity, Matrix4x4.Identity);
         Contains(result, expected);
         Assert.InRange(result[0].High - result[0].Low, 0, .0001);
-        if (moves) Assert.True(result[0].Low > 10.9);
-        else Assert.Equal(position.X, expected.X);
+        if (moves)
+        {
+            Assert.True(result[0].Low > 10.9);
+        }
+        else
+        {
+            Assert.Equal(position.X, expected.X);
+        }
     }
 
     /// <summary>Weighted displacements divide by the destination sum and retain both object-space transformations.</summary>
@@ -65,6 +72,7 @@ public sealed class BlendArmatureDestinationBoundsTests
             second.M41 = -8 + sample / 16f;
             Contains(result, Native(point, groups, [first, second], toArmature, toTarget));
         }
+
         Assert.True(result[0].High - result[0].Low < 3);
     }
 
@@ -129,11 +137,20 @@ public sealed class BlendArmatureDestinationBoundsTests
         BlendNativeSkinGroup[] active = [new(0, 1)];
         var huge = Runtime(Matrix4x4.CreateScale(float.MaxValue));
 
-        Assert.Throws<ArgumentException>(() => BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, duplicate, palette, output, token));
-        Assert.Throws<ArgumentException>(() => BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, invalidZero, palette, output, token));
-        Assert.Throws<NotSupportedException>(() => BlendArmatureDestinationBounds.EnclosePosition(new Vector3(2), active, huge, output, token));
-        Assert.Throws<OperationCanceledException>(() => BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, active, palette, output, new CancellationToken(true)));
-        for (var axis = 0; axis < 3; axis++) Assert.Equal(23, output[axis].Low);
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, duplicate, palette, output, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, invalidZero, palette, output, token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(new Vector3(2), active, huge, output, token));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, active, palette, output,
+                new CancellationToken(true)));
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.Equal(23, output[axis].Low);
+        }
+
         Assert.Equal(29, output[3].Low);
         BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, active, palette, output, token);
         Assert.Equal(29, output[3].Low);
@@ -148,16 +165,24 @@ public sealed class BlendArmatureDestinationBoundsTests
         lanes[0] = B.Exact((double)float.MaxValue * 2);
         var huge = new SceneAffineMatrixEnvelope(lanes);
 
-        Assert.Throws<NotSupportedException>(() => BlendArmatureDestinationPalette.FromRuntimeMatrices([], Identity, Identity, token));
-        Assert.Throws<NotSupportedException>(() => BlendArmatureDestinationPalette.FromRuntimeMatrices([huge], Identity, Identity, token));
-        Assert.Throws<NotSupportedException>(() => BlendArmatureDestinationPalette.FromConstraintTargets([Identity], [], Identity, Identity, Identity, token));
-        Assert.Throws<OperationCanceledException>(() => BlendArmatureDestinationPalette.FromRuntimeMatrices([Identity], Identity, Identity, new CancellationToken(true)));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendArmatureDestinationPalette.FromRuntimeMatrices([], Identity, Identity, token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendArmatureDestinationPalette.FromRuntimeMatrices([huge], Identity, Identity, token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendArmatureDestinationPalette.FromConstraintTargets([Identity], [], Identity, Identity, Identity, token));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendArmatureDestinationPalette.FromRuntimeMatrices([Identity], Identity, Identity,
+                new CancellationToken(true)));
     }
 
     /// <summary>Creates an already established singleton runtime palette with identity modifier spaces.</summary>
-    private static BlendArmatureDestinationPalette Runtime(Matrix4x4 matrix) =>
-        BlendArmatureDestinationPalette.FromRuntimeMatrices([SceneAffineMatrixEnvelope.FromMatrix(matrix)], Identity, Identity,
+    private static BlendArmatureDestinationPalette Runtime(Matrix4x4 matrix)
+    {
+        return BlendArmatureDestinationPalette.FromRuntimeMatrices([SceneAffineMatrixEnvelope.FromMatrix(matrix)],
+            Identity, Identity,
             TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Retains every exact matrix lane except a genuinely varying first translation component.</summary>
     private static SceneAffineMatrixEnvelope WithTranslationRange(Matrix4x4 matrix, double first, double last)
@@ -176,13 +201,22 @@ public sealed class BlendArmatureDestinationBoundsTests
         var total = 0f;
         foreach (var group in groups)
         {
-            if (group.Weight <= 0) continue;
+            if (group.Weight <= 0)
+            {
+                continue;
+            }
+
             var transformed = Transform(channels[group.Joint], co);
             var difference = transformed - co;
             delta += difference * group.Weight;
             total += group.Weight;
         }
-        if (total > .0001f) co += delta * (1f / total);
+
+        if (total > .0001f)
+        {
+            co += delta * (1f / total);
+        }
+
         return Transform(toTarget, co);
     }
 
@@ -201,9 +235,12 @@ public sealed class BlendArmatureDestinationBoundsTests
     {
         var result = new Matrix4x4();
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-                result[row, column] = (left[row, 0] * right[0, column] + left[row, 1] * right[1, column]) +
-                    (left[row, 2] * right[2, column] + left[row, 3] * right[3, column]);
+        for (var column = 0; column < 4; column++)
+        {
+            result[row, column] = left[row, 0] * right[0, column] + left[row, 1] * right[1, column] +
+                                  left[row, 2] * right[2, column] + left[row, 3] * right[3, column];
+        }
+
         return result;
     }
 

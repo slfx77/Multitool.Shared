@@ -25,16 +25,26 @@ internal static class GlbAnimatedMaterialReader
                 !extensions.TryGetProperty(GlbPropertyAnimationReader.ExtensionName, out var extension) ||
                 !extension.TryGetProperty("pointer", out var pointerValue) ||
                 pointerValue.ValueKind != JsonValueKind.String)
+            {
                 continue;
+            }
+
             var pointer = pointerValue.GetString()!;
             const string prefix = "/materials/";
             if (!pointer.StartsWith(prefix, StringComparison.Ordinal) ||
-                !pointer.Contains("/extensions/KHR_texture_transform/", StringComparison.Ordinal)) continue;
+                !pointer.Contains("/extensions/KHR_texture_transform/", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             var end = pointer.IndexOf('/', prefix.Length);
             if (end < 0 || !int.TryParse(pointer.AsSpan(prefix.Length, end - prefix.Length),
                     NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 ||
                 result.Contains(index))
+            {
                 continue;
+            }
+
             context.Budget.Add(64);
             result.Add(index);
         }
@@ -56,7 +66,11 @@ internal static class GlbAnimatedMaterialReader
         {
             context.Check();
             var binding = Binding(material, role);
-            if (binding is null) continue;
+            if (binding is null)
+            {
+                continue;
+            }
+
             context.Budget.Add(512);
             layers.Add(new SceneTextureLayer(role, binding.Value, SceneTextureSwizzle.Identity,
                 multiply, multiply, Vector4.One, Vector4.One));

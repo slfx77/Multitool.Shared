@@ -12,7 +12,10 @@ public sealed class ThumbnailDiskCacheLimitTests
 {
     private const long SmallBytes = 1024 + 16 * 1000;
 
-    /// <summary>A folder at the default keeps opening in the strict constructor every earlier build uses; another limit does not.</summary>
+    /// <summary>
+    ///     A folder at the default keeps opening in the strict constructor every earlier build uses; another limit does
+    ///     not.
+    /// </summary>
     [Fact]
     public void DefaultRecordStaysCompatibleAndOtherLimitsAreAdoptedOnlyByOpen()
     {
@@ -33,7 +36,10 @@ public sealed class ThumbnailDiskCacheLimitTests
         Assert.Equal(32768, adopted.MaximumEntries);
     }
 
-    /// <summary>Off is recorded as zero bytes and entries; nothing opens, and strict builds refuse the folder without corrupting it.</summary>
+    /// <summary>
+    ///     Off is recorded as zero bytes and entries; nothing opens, and strict builds refuse the folder without
+    ///     corrupting it.
+    /// </summary>
     [Fact]
     public void OffIsRecordedAsZeroAndNoInstanceOpens()
     {
@@ -64,7 +70,10 @@ public sealed class ThumbnailDiskCacheLimitTests
         var cache = new ThumbnailDiskCache(folder.Root, SmallBytes, 64, Token);
         var keys = KeysInShard(0, 3, "lower");
         foreach (var key in keys)
+        {
             Assert.Equal(ThumbnailStoreOutcome.Stored, cache.Store(key, ThumbnailCacheTestDirectory.Image(4), Token));
+        }
+
         var now = DateTime.UtcNow;
         File.SetLastWriteTimeUtc(folder.Entry(keys[0]), now.AddDays(-3));
         File.SetLastWriteTimeUtc(folder.Entry(keys[1]), now.AddDays(-1));
@@ -74,7 +83,8 @@ public sealed class ThumbnailDiskCacheLimitTests
         ThumbnailDiskCache.ApplyLimit(folder.Root, SmallBytes, 16, progress, Token);
 
         Assert.Equal(new[] { new ThumbnailCacheProgress(1, 2), new ThumbnailCacheProgress(2, 2) }, progress.Reports);
-        Assert.Equal(Path.GetFileName(folder.Entry(keys[1])), Path.GetFileName(Assert.Single(EntryFiles(folder.Root, 0))));
+        Assert.Equal(Path.GetFileName(folder.Entry(keys[1])),
+            Path.GetFileName(Assert.Single(EntryFiles(folder.Root, 0))));
         Assert.Null(cache.TryRead(keys[0], Token));
         Assert.Equal(16, cache.MaximumEntries);
         Assert.NotNull(cache.TryRead(keys[1], Token));
@@ -114,8 +124,15 @@ public sealed class ThumbnailDiskCacheLimitTests
         var shard0 = KeysInShard(0, 2, "cancel0");
         var shard1 = KeysInShard(1, 2, "cancel1");
         foreach (var key in shard0.Concat(shard1))
+        {
             Assert.Equal(ThumbnailStoreOutcome.Stored, writer.Store(key, ThumbnailCacheTestDirectory.Image(6), Token));
-        foreach (var key in shard0.Concat(shard1)) Assert.NotNull(reader.TryRead(key, Token));
+        }
+
+        foreach (var key in shard0.Concat(shard1))
+        {
+            Assert.NotNull(reader.TryRead(key, Token));
+        }
+
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Token);
         var progress = new ThumbnailCacheTestProgress(1, cancellation);
 
@@ -162,7 +179,10 @@ public sealed class ThumbnailDiskCacheLimitTests
         var keys0 = KeysInShard(0, 2, "off0");
         var keys5 = KeysInShard(5, 1, "off5");
         foreach (var key in keys0.Concat(keys5))
+        {
             Assert.Equal(ThumbnailStoreOutcome.Stored, cache.Store(key, ThumbnailCacheTestDirectory.Image(8), Token));
+        }
+
         Assert.NotNull(cache.TryRead(keys5[0], Token));
         var entry = folder.Entry(keys5[0]);
         var state = Path.Combine(Path.GetDirectoryName(entry)!, ".state");
@@ -204,8 +224,15 @@ public sealed class ThumbnailDiskCacheLimitTests
         var keys0 = KeysInShard(0, 2, "clear0");
         var keys1 = KeysInShard(1, 1, "clear1");
         foreach (var key in keys0.Concat(keys1))
+        {
             Assert.Equal(ThumbnailStoreOutcome.Stored, writer.Store(key, ThumbnailCacheTestDirectory.Image(3), Token));
-        foreach (var key in keys0.Concat(keys1)) Assert.NotNull(reader.TryRead(key, Token));
+        }
+
+        foreach (var key in keys0.Concat(keys1))
+        {
+            Assert.NotNull(reader.TryRead(key, Token));
+        }
+
         Assert.Equal(3, reader.MeasureUsage(Token).PictureCount);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Token);
 
@@ -254,7 +281,8 @@ public sealed class ThumbnailDiskCacheLimitTests
         var first = KeysInShard(3, 2, "usage");
         Assert.Equal(ThumbnailStoreOutcome.Stored, cache.Store(first[0], ThumbnailCacheTestDirectory.Image(1), Token));
         var usage = cache.MeasureUsage(Token);
-        Assert.Equal((1L, 84L, 0, ThumbnailCacheState.Ready), (usage.PictureCount, usage.PictureBytes, usage.FullParts, usage.State));
+        Assert.Equal((1L, 84L, 0, ThumbnailCacheState.Ready),
+            (usage.PictureCount, usage.PictureBytes, usage.FullParts, usage.State));
         Assert.Equal(cache.StoragePath, usage.StoragePath);
         Assert.Equal((SmallBytes, 32), (usage.LimitBytes, usage.EntryBound));
         Assert.Equal(ThumbnailStoreOutcome.Stored, cache.Store(first[1], ThumbnailCacheTestDirectory.Image(1), Token));
@@ -262,14 +290,23 @@ public sealed class ThumbnailDiskCacheLimitTests
         Assert.Equal((1, ThumbnailCacheState.NearlyFull), (usage.FullParts, usage.State));
         for (var shard = 0; shard < 16; shard++)
         {
-            if (shard == 3) continue;
+            if (shard == 3)
+            {
+                continue;
+            }
+
             foreach (var key in KeysInShard(shard, 2, "fill"))
-                Assert.Equal(ThumbnailStoreOutcome.Stored, cache.Store(key, ThumbnailCacheTestDirectory.Image(1), Token));
+            {
+                Assert.Equal(ThumbnailStoreOutcome.Stored,
+                    cache.Store(key, ThumbnailCacheTestDirectory.Image(1), Token));
+            }
         }
 
         usage = cache.MeasureUsage(Token);
         Assert.Equal((32L, 16, ThumbnailCacheState.Full), (usage.PictureCount, usage.FullParts, usage.State));
-        Assert.Equal(Directory.GetFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Sum(path => new FileInfo(path).Length),
+        Assert.Equal(
+            Directory.GetFiles(folder.Root, "*.thumb", SearchOption.AllDirectories)
+                .Sum(path => new FileInfo(path).Length),
             usage.PictureBytes);
     }
 }

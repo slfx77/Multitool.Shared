@@ -91,7 +91,10 @@ public sealed class BorrowedReadOnlyRangeStreamTests
         source.Position = 7;
         using var range = new BorrowedReadOnlyRangeStream(source, 2, 4);
         source.ReadFailure = new IOException("read failed");
-        if (restoreFails) source.FailingPosition = 7;
+        if (restoreFails)
+        {
+            source.FailingPosition = 7;
+        }
 
         var failure = Record.Exception(() => range.ReadByte());
         if (restoreFails)
@@ -106,6 +109,7 @@ public sealed class BorrowedReadOnlyRangeStreamTests
             Assert.Same(source.ReadFailure, failure);
             Assert.Equal(7, source.Position);
         }
+
         Assert.Equal(0, range.Position);
         Assert.True(source.CanRead);
     }
@@ -130,10 +134,16 @@ public sealed class BorrowedReadOnlyRangeStreamTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
         Assert.Equal(7, source.Position);
         Assert.True(source.CanRead);
-        if (!cancelLifetime) Assert.Equal(0, range.Position);
+        if (!cancelLifetime)
+        {
+            Assert.Equal(0, range.Position);
+        }
     }
 
-    /// <summary>Nested cursor cleanup preserves lifetime cancellation instead of masking it with a second cancellation failure.</summary>
+    /// <summary>
+    ///     Nested cursor cleanup preserves lifetime cancellation instead of masking it with a second cancellation
+    ///     failure.
+    /// </summary>
     /// <param name="asynchronous">Whether the read uses the asynchronous bounded path.</param>
     [Theory]
     [InlineData(false)]
@@ -150,8 +160,8 @@ public sealed class BorrowedReadOnlyRangeStreamTests
         OperationCanceledException failure;
         if (asynchronous)
         {
-            failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => nested.ReadAsync(new byte[1], lifetime.Token).AsTask());
+            failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                nested.ReadAsync(new byte[1], lifetime.Token).AsTask());
         }
         else
         {

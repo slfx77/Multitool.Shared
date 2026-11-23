@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.IO;
 
 /// <summary>Retains decoded text and provenance from the same complete encoded read, without retaining encoded bytes.</summary>

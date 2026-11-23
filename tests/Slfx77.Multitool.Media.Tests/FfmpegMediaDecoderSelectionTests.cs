@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks real alternate-track admission and coordinated replay using a small independently authored source.</summary>
 public sealed class FfmpegMediaDecoderSelectionTests
 {
-    /// <summary>The actual independently decoded FFmpeg components align through Shared composition on audio's retained sample boundary.</summary>
+    /// <summary>
+    ///     The actual independently decoded FFmpeg components align through Shared composition on audio's retained sample
+    ///     boundary.
+    /// </summary>
     [Fact(Explicit = true)]
     public async Task ActualFfmpegComponentsUseTheAudioAnchorForCombinedSeek()
     {
@@ -48,13 +51,19 @@ public sealed class FfmpegMediaDecoderSelectionTests
         {
             try
             {
-                if (audio is not null) await audio.DisposeAsync();
+                if (audio is not null)
+                {
+                    await audio.DisposeAsync();
+                }
             }
             finally
             {
                 try
                 {
-                    if (video is not null) await video.DisposeAsync();
+                    if (video is not null)
+                    {
+                        await video.DisposeAsync();
+                    }
                 }
                 finally
                 {
@@ -82,7 +91,8 @@ public sealed class FfmpegMediaDecoderSelectionTests
             await using var decoder = await OpenRequiredAsync(path, deadline.Token);
             var selected = new DecodedMediaTrackSelection("stream:0", "stream:1");
 
-            var actual = await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromTicks(requestedTicks), selected),
+            var actual = await decoder.SeekAsync(
+                new DecodedMediaSeekRequest(TimeSpan.FromTicks(requestedTicks), selected),
                 deadline.Token);
 
             Assert.Equal(TimeSpan.FromTicks(actualTicks), actual.Position);
@@ -131,6 +141,7 @@ public sealed class FfmpegMediaDecoderSelectionTests
             {
                 AssertFrame(frame, 6, 2500, 255, 255, 0);
             }
+
             var samples = new float[16];
             var audio = await decoder.ReadAudioAsync(samples, deadline.Token);
             if (leadingGap)
@@ -200,7 +211,11 @@ public sealed class FfmpegMediaDecoderSelectionTests
                 while (true)
                 {
                     var read = await decoder.ReadAudioAsync(mono, deadline.Token);
-                    if (read.FrameCount == 0) break;
+                    if (read.FrameCount == 0)
+                    {
+                        break;
+                    }
+
                     Assert.Equal(total, read.StartFrame);
                     Assert.Equal(
                         TimeSpan.FromMilliseconds(2125) + TimeSpan.FromTicks(total * TimeSpan.TicksPerSecond / 8000),
@@ -347,7 +362,11 @@ public sealed class FfmpegMediaDecoderSelectionTests
         {
             var decoder = await Provider()
                 .TryOpenAsync(new MediaDecoderInput(path, Path.GetFileName(path)), deadline.Token);
-            if (decoder is not null) await decoder.DisposeAsync();
+            if (decoder is not null)
+            {
+                await decoder.DisposeAsync();
+            }
+
             Assert.Null(decoder);
             using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
@@ -408,6 +427,8 @@ public sealed class FfmpegMediaDecoderSelectionTests
         Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), frame.Timestamp);
         Assert.Equal(TimeSpan.FromMilliseconds(250), frame.Duration);
         for (var pixel = 0; pixel < width * 4; pixel++)
+        {
             Assert.Equal(new byte[] { red, green, blue, 255 }, frame.Image.Pixels.Span.Slice(pixel * 4, 4).ToArray());
+        }
     }
 }

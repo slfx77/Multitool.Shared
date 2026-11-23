@@ -134,7 +134,8 @@ public sealed class MapRasterSamplingTests
     [Fact]
     public void AnUndefinedKindIsRefused()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterSampling.Choose(1, 1, 1, false, (MapRasterDrawKind)3));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            MapRasterSampling.Choose(1, 1, 1, false, (MapRasterDrawKind)3));
     }
 
     /// <summary>
@@ -190,7 +191,11 @@ public sealed class MapRasterSamplingTests
     /// <returns>The mode.</returns>
     private static MapRasterInterpolation DesignV2(double shrink, bool filtering)
     {
-        if (shrink <= 1) return CheckboxAlone(filtering);
+        if (shrink <= 1)
+        {
+            return CheckboxAlone(filtering);
+        }
+
         return shrink <= 2.2 ? MapRasterInterpolation.Linear : MapRasterInterpolation.HighQualityCubic;
     }
 }

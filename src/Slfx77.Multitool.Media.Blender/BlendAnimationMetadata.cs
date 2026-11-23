@@ -11,6 +11,7 @@ internal static class BlendAnimationMetadata
 {
     /// <summary>Maximum encoded UTF-8 bytes for one original clip's metadata object.</summary>
     internal const int MaximumBytes = 4 * 1024 * 1024;
+
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     /// <summary>
@@ -21,15 +22,24 @@ internal static class BlendAnimationMetadata
     /// <param name="token">Cancels every declaration and parameter traversal.</param>
     /// <returns>One object-shaped JSON payload.</returns>
     /// <exception cref="NotSupportedException">Metadata exceeds its budget or contains text JSON cannot preserve exactly.</exception>
-    internal static string Create(SceneAnimation clip, CancellationToken token) => Create(clip, true, token);
+    internal static string Create(SceneAnimation clip, CancellationToken token)
+    {
+        return Create(clip, true, token);
+    }
 
     /// <summary>Retains original declarations even when no executable window can be admitted, without sampling or analysis.</summary>
     /// <param name="clip">Every original clip, independent of executable output selection.</param>
     /// <param name="token">Cancels declaration traversal and final publication.</param>
     /// <returns>Bounded source-only JSON without inferred playback or destination approximation measurements.</returns>
-    internal static string CreateSource(SceneAnimation clip, CancellationToken token) => Create(clip, false, token);
+    internal static string CreateSource(SceneAnimation clip, CancellationToken token)
+    {
+        return Create(clip, false, token);
+    }
 
-    /// <summary>Shares exact source encoding while executable metadata may include its existing qualified approximation result.</summary>
+    /// <summary>
+    ///     Shares exact source encoding while executable metadata may include its existing qualified approximation
+    ///     result.
+    /// </summary>
     private static string Create(SceneAnimation clip, bool executable, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(clip);
@@ -44,12 +54,21 @@ internal static class BlendAnimationMetadata
             writer.WriteNumber("authoredDurationSeconds", duration);
             writer.WriteNumber("authoredDurationBits", BitConverter.SingleToInt32Bits(duration));
         }
+
         Clock(writer, clip.Clock);
         if (clip.Timing is { } timing)
         {
             writer.WriteStartObject("timing");
-            if (timing.FramesPerSecond is { } fps) writer.WriteNumber("framesPerSecond", fps);
-            if (timing.RawRate is { } rate) writer.WriteNumber("rawRate", rate);
+            if (timing.FramesPerSecond is { } fps)
+            {
+                writer.WriteNumber("framesPerSecond", fps);
+            }
+
+            if (timing.RawRate is { } rate)
+            {
+                writer.WriteNumber("rawRate", rate);
+            }
+
             Text(writer, "rawRateUnit", timing.RawRateUnit);
             Evidence(writer, timing.Provenance, timing.Evidence);
             writer.WriteEndObject();
@@ -63,11 +82,16 @@ internal static class BlendAnimationMetadata
                 writer.WriteNumber("weight", weight);
                 writer.WriteNumber("weightBits", BitConverter.SingleToInt32Bits(weight));
             }
+
             Evidence(writer, policy.Provenance, policy.Evidence);
             if (policy.AccumulationRoot is { } root)
             {
                 writer.WriteStartObject("accumulationRoot");
-                if (root.NodeIndex is { } node) writer.WriteNumber("nodeIndex", node);
+                if (root.NodeIndex is { } node)
+                {
+                    writer.WriteNumber("nodeIndex", node);
+                }
+
                 Text(writer, "sourceName", root.SourceName);
                 Evidence(writer, root.Provenance, root.Evidence);
                 writer.WriteEndObject();
@@ -90,7 +114,9 @@ internal static class BlendAnimationMetadata
 
         writer.WriteEndArray();
         writer.WriteStartArray("channels");
-        foreach (var curve in executable ? BlendAnimationCurves.Enumerate(clip) : BlendAnimationCurves.EnumerateMetadata(clip))
+        foreach (var curve in executable
+                     ? BlendAnimationCurves.Enumerate(clip)
+                     : BlendAnimationCurves.EnumerateMetadata(clip))
         {
             token.ThrowIfCancellationRequested();
             writer.WriteStartObject();
@@ -121,11 +147,23 @@ internal static class BlendAnimationMetadata
                     writer.WriteNumber("curveDurationSeconds", curveDuration);
                     writer.WriteNumber("curveDurationBits", BitConverter.SingleToInt32Bits(curveDuration));
                 }
-                if (matrix.GrannySrt is { } srt) GrannySrt(writer, srt, token);
-                if (matrix.Granny2Srt is { } native) Granny2Srt(writer, native, token);
+
+                if (matrix.GrannySrt is { } srt)
+                {
+                    GrannySrt(writer, srt, token);
+                }
+
+                if (matrix.Granny2Srt is { } native)
+                {
+                    Granny2Srt(writer, native, token);
+                }
             }
 
-            if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
+            if (curve.StaticValue is { } fallback)
+            {
+                Vector(writer, "staticValue", fallback, token);
+            }
+
             if (curve.TransformTrack?.GrannyCurve is { } granny)
             {
                 writer.WriteStartObject("grannyCurve");
@@ -137,6 +175,7 @@ internal static class BlendAnimationMetadata
                 Vector(writer, "controlPoints", granny.ControlPoints, token);
                 writer.WriteEndObject();
             }
+
             if (curve.Spline is { } spline)
             {
                 writer.WriteStartObject("spline");
@@ -146,8 +185,16 @@ internal static class BlendAnimationMetadata
                 writer.WriteNumber("startSeconds", spline.StartSeconds);
                 writer.WriteNumber("stopSeconds", spline.StopSeconds);
                 writer.WriteBoolean("isQuantized", spline.IsQuantized);
-                if (spline.Bias is { } bias) writer.WriteNumber("bias", bias);
-                if (spline.Multiplier is { } multiplier) writer.WriteNumber("multiplier", multiplier);
+                if (spline.Bias is { } bias)
+                {
+                    writer.WriteNumber("bias", bias);
+                }
+
+                if (spline.Multiplier is { } multiplier)
+                {
+                    writer.WriteNumber("multiplier", multiplier);
+                }
+
                 writer.WriteEndObject();
             }
 
@@ -183,15 +230,22 @@ internal static class BlendAnimationMetadata
                 // estimate from it is the one number the native curve cannot show.
                 if (executable && squadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate &&
                     BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+                {
                     writer.WriteNumber("gamebryoSquadEstimateDegrees",
                         BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumEstimateDegrees);
+                }
+
                 SquadInnerPoints(writer, squad.Values, token);
             }
 
             if (curve.SourcePolicy is { } source)
             {
                 writer.WriteStartObject("sourcePolicy");
-                if (source.Priority is { } priority) writer.WriteNumber("priority", priority);
+                if (source.Priority is { } priority)
+                {
+                    writer.WriteNumber("priority", priority);
+                }
+
                 Evidence(writer, source.Provenance, source.Evidence);
                 writer.WriteEndObject();
             }
@@ -230,14 +284,20 @@ internal static class BlendAnimationMetadata
         var p = bind.Translation;
         var q = bind.Rotation;
         var s = bind.ScaleShear;
-        Bits(writer, "bindFrameBits", [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
-            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33], token);
+        Bits(writer, "bindFrameBits", [
+            p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
+            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33
+        ], token);
         writer.WritePropertyName("translation");
         GrannyNumeric(writer, source.Translation, token);
         writer.WritePropertyName("rotation");
         GrannyNumeric(writer, source.Rotation, token);
         writer.WriteStartArray("scaleRows");
-        foreach (var row in source.ScaleRows) GrannyNumeric(writer, row, token);
+        foreach (var row in source.ScaleRows)
+        {
+            GrannyNumeric(writer, row, token);
+        }
+
         writer.WriteEndArray();
         writer.WriteEndObject();
         RequireBudget(writer);
@@ -258,14 +318,20 @@ internal static class BlendAnimationMetadata
         var p = bind.Translation;
         var q = bind.Rotation;
         var s = bind.ScaleShear;
-        Bits(writer, "bindFrameBits", [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
-            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33], token);
+        Bits(writer, "bindFrameBits", [
+            p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
+            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33
+        ], token);
         writer.WritePropertyName("translation");
         GrannyNumeric(writer, source.Translation, token);
         writer.WritePropertyName("rotation");
         GrannyNumeric(writer, source.Rotation, token);
         writer.WriteStartArray("scaleRows");
-        foreach (var row in source.ScaleRows) GrannyNumeric(writer, row, token);
+        foreach (var row in source.ScaleRows)
+        {
+            GrannyNumeric(writer, row, token);
+        }
+
         writer.WriteEndArray();
         writer.WriteEndObject();
         RequireBudget(writer);
@@ -283,6 +349,7 @@ internal static class BlendAnimationMetadata
             writer.WriteNullValue();
             return;
         }
+
         writer.WriteStartObject();
         writer.WriteNumber("degree", source.Degree);
         writer.WriteNumber("componentCount", source.ComponentCount);
@@ -294,8 +361,10 @@ internal static class BlendAnimationMetadata
     }
 
     /// <summary>Preserves original finite Float32 encodings, including signed zero, without JSON number normalization.</summary>
-    /// <param name="writer">The bounded metadata writer.</param><param name="name">The invariant array field.</param>
-    /// <param name="values">The original finite scalar encodings.</param><param name="token">Cancels each write.</param>
+    /// <param name="writer">The bounded metadata writer.</param>
+    /// <param name="name">The invariant array field.</param>
+    /// <param name="values">The original finite scalar encodings.</param>
+    /// <param name="token">Cancels each write.</param>
     private static void Bits(Utf8JsonWriter writer, string name, IReadOnlyList<float> values, CancellationToken token)
     {
         writer.WriteStartArray(name);
@@ -305,13 +374,18 @@ internal static class BlendAnimationMetadata
             writer.WriteNumberValue(BitConverter.SingleToInt32Bits(value));
             RequireBudget(writer);
         }
+
         writer.WriteEndArray();
     }
 
     /// <summary>Retains a source clock independently of baked destination keys and playback duration.</summary>
     private static void Clock(Utf8JsonWriter writer, SceneAnimationClock? clock)
     {
-        if (clock is null) return;
+        if (clock is null)
+        {
+            return;
+        }
+
         writer.WriteStartObject("clock");
         writer.WriteNumber("frequency", clock.Frequency);
         writer.WriteNumber("frequencyBits", BitConverter.SingleToInt32Bits(clock.Frequency));
@@ -328,10 +402,17 @@ internal static class BlendAnimationMetadata
     /// <summary>Writes bounded exact Unicode text, refusing replacement of unmatched UTF-16 surrogates.</summary>
     private static void Text(Utf8JsonWriter writer, string name, string? value)
     {
-        if (value is null) return;
+        if (value is null)
+        {
+            return;
+        }
+
         if (value.Length > MaximumBytes / 6 ||
             writer.BytesCommitted + writer.BytesPending + (long)value.Length * 6 + 128 > MaximumBytes)
+        {
             throw new NotSupportedException("Blender animation source metadata exceeds the bounded JSON budget.");
+        }
+
         try
         {
             _ = StrictUtf8.GetByteCount(value);
@@ -383,8 +464,16 @@ internal static class BlendAnimationMetadata
         for (var offset = 0; offset + 12 <= values.Count; offset += 12)
         {
             token.ThrowIfCancellationRequested();
-            for (var component = 0; component < 4; component++) writer.WriteNumberValue(values[offset + component]);
-            for (var component = 8; component < 12; component++) writer.WriteNumberValue(values[offset + component]);
+            for (var component = 0; component < 4; component++)
+            {
+                writer.WriteNumberValue(values[offset + component]);
+            }
+
+            for (var component = 8; component < 12; component++)
+            {
+                writer.WriteNumberValue(values[offset + component]);
+            }
+
             RequireBudget(writer);
         }
 
@@ -395,6 +484,8 @@ internal static class BlendAnimationMetadata
     private static void RequireBudget(Utf8JsonWriter writer)
     {
         if (writer.BytesCommitted + writer.BytesPending > MaximumBytes)
+        {
             throw new NotSupportedException("Blender animation source metadata exceeds the bounded JSON budget.");
+        }
     }
 }

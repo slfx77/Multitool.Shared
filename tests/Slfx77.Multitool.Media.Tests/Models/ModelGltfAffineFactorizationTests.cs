@@ -129,7 +129,11 @@ public sealed class ModelGltfAffineFactorizationTests
             for (var column = 0; column < 4; column++)
             {
                 double product = 0;
-                for (var inner = 0; inner < 4; inner++) product += left[row * 4 + inner] * right[inner * 4 + column];
+                for (var inner = 0; inner < 4; inner++)
+                {
+                    product += left[row * 4 + inner] * right[inner * 4 + column];
+                }
+
                 var index = row * 4 + column;
                 measured = Math.Max(measured, Math.Abs(product - expected[index]));
                 Assert.InRange(Math.Abs(storedProduct[index] - expected[index]), 0, tolerance);

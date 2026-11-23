@@ -30,7 +30,10 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-glb-reflection-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("Refusing to remove an unowned reflection test directory.");
+        }
+
         Directory.Delete(resolved, true);
     }
 
@@ -125,8 +128,14 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         Assert.Equal(OriginalIndices, Indices(graph, 0));
         var row = Visibility(fidelity, 0);
         Assert.Equal(skinned ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Converted, row.Outcome);
-        if (!skinned) Assert.Equal("reflected-face-authored-front", row.ReasonCode);
-        else Assert.Equal(1, row.Bounds!.ObservedError);
+        if (!skinned)
+        {
+            Assert.Equal("reflected-face-authored-front", row.ReasonCode);
+        }
+        else
+        {
+            Assert.Equal(1, row.Bounds!.ObservedError);
+        }
     }
 
     /// <summary>Reflection handling keeps all five skin lanes, inverse binds, morph values and the original animation target.</summary>

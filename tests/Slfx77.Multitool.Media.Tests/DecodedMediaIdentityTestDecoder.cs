@@ -40,6 +40,14 @@ internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IA
     /// <summary>The underlying video reads; identity work must never require decoding.</summary>
     internal int VideoReads => _inner.VideoReads;
 
+    /// <inheritdoc />
+    /// <summary>Gets the inner fixture's current audio/video metadata and nonzero source timeline without probing or decoding.</summary>
+    public DecodedMediaDescription Description => _inner.Description;
+
+    /// <inheritdoc />
+    /// <summary>Gets the inner fixture's current track selection, including any selection accepted by a delegated seek.</summary>
+    public DecodedMediaTrackSelection Selection => _inner.Selection;
+
     /// <summary>Tracks the complete identity call, including time spent ignoring a canceled token.</summary>
     public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
         CancellationToken cancellationToken = default)
@@ -58,15 +66,10 @@ internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IA
     }
 
     /// <inheritdoc />
-    /// <summary>Gets the inner fixture's current audio/video metadata and nonzero source timeline without probing or decoding.</summary>
-    public DecodedMediaDescription Description => _inner.Description;
-
-    /// <inheritdoc />
-    /// <summary>Gets the inner fixture's current track selection, including any selection accepted by a delegated seek.</summary>
-    public DecodedMediaTrackSelection Selection => _inner.Selection;
-
-    /// <inheritdoc />
-    /// <summary>Forwards video reading to the existing fixture without copying its reusable pixel storage or adding serialization.</summary>
+    /// <summary>
+    ///     Forwards video reading to the existing fixture without copying its reusable pixel storage or adding
+    ///     serialization.
+    /// </summary>
     /// <param name="cancellationToken">The token passed unchanged to the inner video operation.</param>
     /// <returns>The underlying frame operation; later reads may reuse its pixel storage.</returns>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
@@ -86,7 +89,10 @@ internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IA
     }
 
     /// <inheritdoc />
-    /// <summary>Forwards the requested position and selection to the existing fixture without adding its own cancellation check.</summary>
+    /// <summary>
+    ///     Forwards the requested position and selection to the existing fixture without adding its own cancellation
+    ///     check.
+    /// </summary>
     /// <param name="request">The requested position and coordinated track selection.</param>
     /// <param name="cancellationToken">The token forwarded unchanged for the inner fixture to interpret.</param>
     /// <returns>The delegated actual position and selection result.</returns>

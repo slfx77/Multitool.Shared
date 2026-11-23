@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 /// <summary>The loaded map of one world catalog entry, with how the map view inspects, describes and shows it.</summary>
 /// <remarks>
 ///     The document's inspection domain must carry the entry's source generation, so element identities and their
-///     occurrences are scoped to one loaded source. Everything beyond the entry and the document is optional. Without <see cref="Elements" />, a document whose
+///     occurrences are scoped to one loaded source. Everything beyond the entry and the document is optional. Without
+///     <see cref="Elements" />, a document whose
 ///     domain was sized with <see cref="MaterializedMarkerTargets.Count" /> numbers its materialized markers through a
 ///     <see cref="MaterializedMarkerTargets" />; without <see cref="Inspection" />, a
 ///     <see cref="MapMarkerInspectionProvider" /> over those elements answers clicks and hovers. The host resolves
@@ -33,10 +34,16 @@ public sealed class WorldMapPresentation
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(document);
         if (!entry.HasMap2D)
+        {
             throw new ArgumentException("The world catalog entry does not offer a map.", nameof(entry));
+        }
+
         if (document.Domain.SourceGeneration != entry.SourceGeneration)
+        {
             throw new ArgumentException("The map document belongs to another source generation than its entry.",
                 nameof(document));
+        }
+
         Entry = entry;
         Document = document;
         _resolvedElements = new Lazy<IWorldElementTargets?>(CreateElements);
@@ -57,8 +64,11 @@ public sealed class WorldMapPresentation
         init
         {
             if (value is not null && !ReferenceEquals(value.Domain, Document.Domain))
+            {
                 throw new ArgumentException("The map provider must use the document's exact inspection domain.",
                     nameof(Inspection));
+            }
+
             _inspection = value;
         }
     }
@@ -80,8 +90,11 @@ public sealed class WorldMapPresentation
         init
         {
             if (value is not null && !ReferenceEquals(value.Domain, Document.Domain))
+            {
                 throw new ArgumentException("The element bridge must use the document's exact inspection domain.",
                     nameof(Elements));
+            }
+
             _elements = value;
         }
     }
@@ -110,7 +123,11 @@ public sealed class WorldMapPresentation
     /// <returns>The bridge, or null.</returns>
     private IWorldElementTargets? CreateElements()
     {
-        if (Elements is { } elements) return elements;
+        if (Elements is { } elements)
+        {
+            return elements;
+        }
+
         return Document.Domain.TargetCount >= MaterializedMarkerTargets.Count(Document.Layers)
             ? new MaterializedMarkerTargets(Document.Domain, Document.Layers)
             : null;
@@ -120,7 +137,11 @@ public sealed class WorldMapPresentation
     /// <returns>The provider, or null.</returns>
     private IInspectionProvider<MapInspectionContext>? CreateInspection()
     {
-        if (Inspection is { } inspection) return inspection;
+        if (Inspection is { } inspection)
+        {
+            return inspection;
+        }
+
         return ResolveElements() is { } elements ? new MapMarkerInspectionProvider(Document, elements) : null;
     }
 }

@@ -15,7 +15,10 @@ public sealed class BlendArmatureStaticBoundsTests
     private static readonly int[] JointIndices = [1, 0];
     private static readonly int[] DuplicateJoints = [0, 0];
     private static readonly int[] AbsentJoint = [0, 2];
-    private static readonly SceneAffineMatrixEnvelope Identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
+    private static readonly SceneAffineMatrixEnvelope Identity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private static readonly SceneAffineMatrixEnvelope[] Identities = [Identity, Identity];
     private static readonly double[] InvalidScales = [0, -1, double.NaN, double.PositiveInfinity];
 
@@ -28,7 +31,8 @@ public sealed class BlendArmatureStaticBoundsTests
         var helper = Window(12, -3.5, 7.25);
         SceneAffineMatrixEnvelope[] rests = [rest, Identity];
         SceneAffineMatrixEnvelope[] helpers = [Identity, helper];
-        var bounds = BlendArmatureStaticBounds.Create(source, 0, .125, rests, helpers, TestContext.Current.CancellationToken);
+        var bounds =
+            BlendArmatureStaticBounds.Create(source, 0, .125, rests, helpers, TestContext.Current.CancellationToken);
         rests[0] = Identity;
         helpers[1] = Identity;
 
@@ -45,10 +49,14 @@ public sealed class BlendArmatureStaticBoundsTests
         AssertReadOnly(bounds.JointNodeIndices, 99);
         AssertReadOnly(bounds.RestMatrices, Identity);
         AssertReadOnly(bounds.HelperParentInverses, Identity);
-        foreach (var palette in new[] { bounds.RestMinimum, bounds.RestMaximum, bounds.HelperMinimum, bounds.HelperMaximum })
+        foreach (var palette in new[]
+                     { bounds.RestMinimum, bounds.RestMaximum, bounds.HelperMinimum, bounds.HelperMaximum })
         {
             AssertReadOnly(palette, Array.Empty<double>());
-            foreach (var row in palette) AssertReadOnly(row, 99d);
+            foreach (var row in palette)
+            {
+                AssertReadOnly(row, 99d);
+            }
         }
     }
 
@@ -57,7 +65,8 @@ public sealed class BlendArmatureStaticBoundsTests
     public void OwnershipCannotBeTransferredToAnEquivalentSourceOrScale()
     {
         var source = Document();
-        var bounds = BlendArmatureStaticBounds.Create(source, 0, .125, Identities, Identities, TestContext.Current.CancellationToken);
+        var bounds = BlendArmatureStaticBounds.Create(source, 0, .125, Identities, Identities,
+            TestContext.Current.CancellationToken);
         bounds.RequireSource(source, 0, .125);
         Assert.Throws<ArgumentException>(() => bounds.RequireSource(Document(), 0, .125));
         Assert.Throws<ArgumentException>(() => bounds.RequireSource(source, 1, .125));
@@ -78,10 +87,11 @@ public sealed class BlendArmatureStaticBoundsTests
         components[13] = SceneClockInterval.Exact(float.Epsilon);
         var affine = new SceneAffineMatrixEnvelope(components);
         SceneAffineMatrixEnvelope[] factors = [affine, Identity];
-        var bounds = BlendArmatureStaticBounds.Create(Document(), 0, 1, factors, factors, TestContext.Current.CancellationToken);
+        var bounds =
+            BlendArmatureStaticBounds.Create(Document(), 0, 1, factors, factors, TestContext.Current.CancellationToken);
         Assert.Equal(components, bounds.RestMatrices[0].Components);
-        Assert.Equal((double)float.MaxValue, bounds.HelperMaximum[0][12]);
-        Assert.Equal((double)float.Epsilon, bounds.RestMinimum[0][13]);
+        Assert.Equal(float.MaxValue, bounds.HelperMaximum[0][12]);
+        Assert.Equal(float.Epsilon, bounds.RestMinimum[0][13]);
     }
 
     /// <summary>Both factor families reject finite doubles outside Float32 or intervals containing no stored Float32 value.</summary>
@@ -107,23 +117,38 @@ public sealed class BlendArmatureStaticBoundsTests
     {
         var source = Document();
         var token = TestContext.Current.CancellationToken;
-        Assert.Throws<ArgumentNullException>(() => BlendArmatureStaticBounds.Create(null!, 0, 1, Identities, Identities, token));
-        Assert.Throws<ArgumentNullException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, null!, Identities, token));
-        Assert.Throws<ArgumentNullException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, Identities, null!, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => BlendArmatureStaticBounds.Create(source, -1, 1, Identities, Identities, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => BlendArmatureStaticBounds.Create(source, 2, 1, Identities, Identities, token));
+        Assert.Throws<ArgumentNullException>(() =>
+            BlendArmatureStaticBounds.Create(null!, 0, 1, Identities, Identities, token));
+        Assert.Throws<ArgumentNullException>(() =>
+            BlendArmatureStaticBounds.Create(source, 0, 1, null!, Identities, token));
+        Assert.Throws<ArgumentNullException>(() =>
+            BlendArmatureStaticBounds.Create(source, 0, 1, Identities, null!, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BlendArmatureStaticBounds.Create(source, -1, 1, Identities, Identities, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BlendArmatureStaticBounds.Create(source, 2, 1, Identities, Identities, token));
         foreach (var scale in InvalidScales)
-            Assert.Throws<ArgumentOutOfRangeException>(() => BlendArmatureStaticBounds.Create(source, 0, scale, Identities, Identities, token));
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                BlendArmatureStaticBounds.Create(source, 0, scale, Identities, Identities, token));
+        }
+
         Assert.Throws<ArgumentException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, [], Identities, token));
         Assert.Throws<ArgumentException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, Identities, [], token));
         SceneAffineMatrixEnvelope[] missing = [Identity, null!];
-        Assert.Throws<ArgumentException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, missing, Identities, token));
-        Assert.Throws<ArgumentException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, Identities, missing, token));
-        Assert.Throws<ArgumentException>(() => BlendArmatureStaticBounds.Create(Document(DuplicateJoints), 0, 1, Identities, Identities, token));
-        Assert.Throws<ArgumentException>(() => BlendArmatureStaticBounds.Create(Document(AbsentJoint), 0, 1, Identities, Identities, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureStaticBounds.Create(source, 0, 1, missing, Identities, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureStaticBounds.Create(source, 0, 1, Identities, missing, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureStaticBounds.Create(Document(DuplicateJoints), 0, 1, Identities, Identities, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureStaticBounds.Create(Document(AbsentJoint), 0, 1, Identities, Identities, token));
         Assert.Throws<NotSupportedException>(() => BlendArmatureStaticBounds.Create(Document([]), 0, 1, [], [], token));
-        Assert.Throws<NotSupportedException>(() => BlendArmatureStaticBounds.Create(Document(Enumerable.Repeat(0, 65_537)), 0, 1, [], [], token));
-        Assert.Throws<OperationCanceledException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, Identities, Identities,
+        Assert.Throws<NotSupportedException>(() =>
+            BlendArmatureStaticBounds.Create(Document(Enumerable.Repeat(0, 65_537)), 0, 1, [], [], token));
+        Assert.Throws<OperationCanceledException>(() => BlendArmatureStaticBounds.Create(source, 0, 1, Identities,
+            Identities,
             new CancellationToken(true)));
     }
 
@@ -138,12 +163,14 @@ public sealed class BlendArmatureStaticBoundsTests
         var legacy = JsonSerializer.SerializeToElement(skin, metadata);
         Assert.False(legacy.TryGetProperty("staticBounds", out _));
         SceneAffineMatrixEnvelope[] rests = [Window(1, Math.BitDecrement(.25), Math.BitIncrement(.25)), Identity];
-        var bounds = BlendArmatureStaticBounds.Create(source, 0, .125, rests, Identities, TestContext.Current.CancellationToken);
+        var bounds =
+            BlendArmatureStaticBounds.Create(source, 0, .125, rests, Identities, TestContext.Current.CancellationToken);
         var declared = JsonSerializer.SerializeToElement(skin with { StaticBounds = bounds }, metadata);
         var value = declared.GetProperty("staticBounds");
         Assert.Equal(0, value.GetProperty("skinIndex").GetInt32());
         Assert.Equal(.125, value.GetProperty("optionScale").GetDouble());
-        Assert.Equal(JointIndices, value.GetProperty("jointNodeIndices").EnumerateArray().Select(static item => item.GetInt32()));
+        Assert.Equal(JointIndices,
+            value.GetProperty("jointNodeIndices").EnumerateArray().Select(static item => item.GetInt32()));
         Assert.Equal(2, value.GetProperty("restMinimum").GetArrayLength());
         Assert.Equal(Math.BitDecrement(.25), value.GetProperty("restMinimum")[0][1].GetDouble());
         Assert.Equal(Math.BitIncrement(.25), value.GetProperty("restMaximum")[0][1].GetDouble());
@@ -160,8 +187,11 @@ public sealed class BlendArmatureStaticBoundsTests
         var indices = (joints ?? JointIndices).ToArray();
         return new ModelDocument("test", "static bounds", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", Matrix4x4.Identity), new SceneNode("same", Matrix4x4.Identity)], [],
-            skins: [new SceneSkin("same", indices, []) { BindMode = SceneSkinBindMode.JointLocalIdentity },
-                new SceneSkin("same", indices, []) { BindMode = SceneSkinBindMode.JointLocalIdentity }]);
+            skins:
+            [
+                new SceneSkin("same", indices, []) { BindMode = SceneSkinBindMode.JointLocalIdentity },
+                new SceneSkin("same", indices, []) { BindMode = SceneSkinBindMode.JointLocalIdentity }
+            ]);
     }
 
     /// <summary>Changes one affine component while retaining the exact structural border.</summary>
@@ -177,6 +207,8 @@ public sealed class BlendArmatureStaticBoundsTests
     {
         Assert.False(values is T[]);
         if (values is IList<T> mutable)
+        {
             Assert.Throws<NotSupportedException>(() => mutable[0] = replacement);
+        }
     }
 }

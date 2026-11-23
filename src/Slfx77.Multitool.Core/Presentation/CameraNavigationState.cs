@@ -26,12 +26,18 @@ public sealed class CameraNavigationState
         var pose = CameraPose.LookAt(eye, pivot, upHint);
         var distance = MeasureDistance(eye, pivot);
         if (distance < limits.MinimumDistance || distance > limits.MaximumDistance)
+        {
             throw new ArgumentOutOfRangeException(nameof(eye),
                 "The actual eye-to-pivot distance violates the supplied limits.");
+        }
+
         if (!lens.IsPerspective && (lens.VerticalExtent < limits.MinimumOrthographicHeight ||
                                     lens.VerticalExtent > limits.MaximumOrthographicHeight))
+        {
             throw new ArgumentOutOfRangeException(nameof(lens),
                 "The orthographic height violates the supplied limits.");
+        }
+
         Pose = pose;
         Pivot = pivot;
         Lens = lens;
@@ -54,8 +60,11 @@ public sealed class CameraNavigationState
         var actual = Pose.Forward;
         if (Math.Abs((double)expected.X - actual.X) > .00001 ||
             Math.Abs((double)expected.Y - actual.Y) > .00001 || Math.Abs((double)expected.Z - actual.Z) > .00001)
+        {
             throw new ArgumentOutOfRangeException(nameof(eye),
                 "Translated endpoints cannot retain the original viewing direction.");
+        }
+
         Pose = CameraPose.FromBasis(eye, expected, source.Pose.Right, source.Pose.Up);
     }
 
@@ -83,9 +92,15 @@ public sealed class CameraNavigationState
     public CameraFrame CreateFrame(float viewportWidth, float viewportHeight)
     {
         if (!float.IsFinite(viewportWidth) || viewportWidth <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(viewportWidth));
+        }
+
         if (!float.IsFinite(viewportHeight) || viewportHeight <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(viewportHeight));
+        }
+
         return new CameraFrame(Pose, Lens, CameraMath.Scalar((double)viewportWidth / viewportHeight));
     }
 

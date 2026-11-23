@@ -18,7 +18,10 @@ public sealed class FfmpegFrameHashParserTests
                          FfmpegFrameHashFixture.RedPacket + "[decoder @ 123] diagnostic retained by process owner\n" +
                          FfmpegFrameHashFixture.BluePacket;
         for (var index = 0; index < transcript.Length; index++)
+        {
             await parser.AppendAsync(transcript.AsMemory(index, 1), TestContext.Current.CancellationToken);
+        }
+
         parser.Complete();
         var header = Assert.Single(headers);
         Assert.Equal(1, header.TimeBaseNumerator);

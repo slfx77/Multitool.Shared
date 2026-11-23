@@ -215,7 +215,9 @@ public sealed record ViewportCameraInputOptions
     internal void Validate(string parameterName)
     {
         if (MinimumPolarAngle >= MaximumPolarAngle)
+        {
             throw new ArgumentException("The minimum polar angle must be below the maximum.", parameterName);
+        }
     }
 
     /// <summary>Admits a positive finite gain or distance.</summary>
@@ -256,9 +258,15 @@ public sealed record ViewportCameraInputOptions
     {
         ArgumentNullException.ThrowIfNull(value);
         if (value.Keys.Any(key => ViewportCameraInputPolicy.IsReservedKey((int)key)))
+        {
             throw new ArgumentException("A key command cannot use a movement key or a reserved input key.", name);
+        }
+
         if (value.Values.Any(string.IsNullOrWhiteSpace))
+        {
             throw new ArgumentException("A key command needs a non-blank identifier.", name);
+        }
+
         return value.ToFrozenDictionary();
     }
 }

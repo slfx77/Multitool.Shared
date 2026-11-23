@@ -16,12 +16,12 @@ public sealed class WindowLifetime : IAsyncDisposable
 {
     private readonly Func<bool>? _canCloseAfterShutdown;
     private readonly Func<Task> _releaseOwners;
-    private readonly Func<Task>? _retryCleanup;
     private readonly Action<Exception> _reportFailure;
+    private readonly Func<Task>? _retryCleanup;
     private readonly Control _root;
     private readonly Window _window;
-    private bool _closed;
     private Task? _closeTask;
+    private bool _closed;
     private Task? _reportedShutdownFailure;
     private Task? _shutdownTask;
 
@@ -90,7 +90,11 @@ public sealed class WindowLifetime : IAsyncDisposable
     public Task CloseAsync()
     {
         VerifyThread();
-        if (_closeTask is not null && (!IsCloseDeferred || !_closeTask.IsCompleted)) return _closeTask;
+        if (_closeTask is not null && (!IsCloseDeferred || !_closeTask.IsCompleted))
+        {
+            return _closeTask;
+        }
+
         var retryDeferred = IsCloseDeferred;
         IsCloseDeferred = false;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -126,7 +130,11 @@ public sealed class WindowLifetime : IAsyncDisposable
     {
         var retry = _shutdownTask is not null;
         if (_shutdownTask is not null && (!_shutdownTask.IsCompleted || _retryCleanup is null ||
-            (!_shutdownTask.IsFaulted && !_shutdownTask.IsCanceled && !retryDeferred))) return _shutdownTask;
+                                          (!_shutdownTask.IsFaulted && !_shutdownTask.IsCanceled && !retryDeferred)))
+        {
+            return _shutdownTask;
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _shutdownTask = completion.Task;
         IsClosing = true;
@@ -154,16 +162,28 @@ public sealed class WindowLifetime : IAsyncDisposable
 
         try
         {
-            if (retry) await _retryCleanup!();
-            else await _releaseOwners();
+            if (retry)
+            {
+                await _retryCleanup!();
+            }
+            else
+            {
+                await _releaseOwners();
+            }
         }
         catch (Exception exception)
         {
             failures.Add(exception);
         }
 
-        if (failures.Count == 0) completion.SetResult();
-        else completion.SetException(failures.Count == 1 ? failures[0] : new AggregateException(failures));
+        if (failures.Count == 0)
+        {
+            completion.SetResult();
+        }
+        else
+        {
+            completion.SetException(failures.Count == 1 ? failures[0] : new AggregateException(failures));
+        }
     }
 
     /// <summary>Returns from the canceled close event before releasing the native window after owner cleanup.</summary>
@@ -201,10 +221,18 @@ public sealed class WindowLifetime : IAsyncDisposable
     /// <returns>True for legacy callers or a successful ownership check; false on retained resources or check failure.</returns>
     private bool CanCloseAfterShutdown()
     {
-        if (_canCloseAfterShutdown is null) return true;
+        if (_canCloseAfterShutdown is null)
+        {
+            return true;
+        }
+
         try
         {
-            if (_canCloseAfterShutdown()) return true;
+            if (_canCloseAfterShutdown())
+            {
+                return true;
+            }
+
             ReportFailure(new InvalidOperationException(
                 "Window closure remains deferred while native resources require the mounted window."));
         }
@@ -226,7 +254,11 @@ public sealed class WindowLifetime : IAsyncDisposable
         }
         catch (Exception exception)
         {
-            if (ReferenceEquals(_reportedShutdownFailure, shutdown)) return;
+            if (ReferenceEquals(_reportedShutdownFailure, shutdown))
+            {
+                return;
+            }
+
             _reportedShutdownFailure = shutdown;
             ReportFailure(exception);
         }
@@ -251,6 +283,8 @@ public sealed class WindowLifetime : IAsyncDisposable
     private void VerifyThread()
     {
         if (!_window.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Window lifetime must be accessed on its owning UI thread.");
+        }
     }
 }

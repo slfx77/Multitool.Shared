@@ -32,9 +32,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         { TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Visibility = Visibility.Collapsed };
 
     private readonly ToggleButton _toggle = new() { MinWidth = 0 };
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "Each capture job owns this linked source and disposes it in SaveCaptureAsync's finally before completing _captureTask. Clear and Dispose cancel the job; DisposeAsync drains that task before borrowed window services retire.")]
     private CancellationTokenSource? _captureCancellation;
+
     private Task _captureTask = Task.CompletedTask;
     private bool _commandCopied;
     private bool _disposed;
@@ -91,7 +93,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     public void Dispose()
     {
         VerifyAccess();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         try
         {
@@ -104,7 +110,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             _capture.Click -= OnCapture;
             _copyCommand.Click -= OnCopyCommand;
             _captureMenu.Hide();
-            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            if (_localization is not null)
+            {
+                _localization.Language.Changed -= OnLanguageChanged;
+            }
+
             _localization = null;
         }
     }
@@ -145,7 +155,10 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         if (!snapshot.IsSourceCurrent || snapshot.Document is not { } document ||
             snapshot.SceneIndex is not { } scene ||
             snapshot.State is not (NativeSceneViewState.Prepared or NativeSceneViewState.Presented))
+        {
             throw new InvalidOperationException("Adopt a usable scene before binding rendering controls.");
+        }
+
         var generation = ClearBindingCore();
         VerifyAlive();
         sourceCancellation.ThrowIfCancellationRequested();
@@ -154,7 +167,10 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             current.RequestIdentity != snapshot.RequestIdentity ||
             !ReferenceEquals(current.Document, document) || current.SceneIndex != scene ||
             current.State is not (NativeSceneViewState.Prepared or NativeSceneViewState.Presented))
+        {
             throw new OperationCanceledException("The scene changed while its rendering controls were binding.");
+        }
+
         _view = view;
         _document = document;
         _request = current.RequestIdentity;
@@ -203,10 +219,22 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     public void SetLocalization(LocalizationController? localization)
     {
         VerifyAlive();
-        if (ReferenceEquals(_localization, localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (ReferenceEquals(_localization, localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = localization;
-        if (_localization is not null) _localization.Language.Changed += OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed += OnLanguageChanged;
+        }
+
         OnLanguageChanged(this, EventArgs.Empty);
     }
 
@@ -241,11 +269,23 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         _updating = true;
         try
         {
-            if (current) Wireframe = snapshot!.Wireframe;
+            if (current)
+            {
+                Wireframe = snapshot!.Wireframe;
+            }
+
             _toggle.IsChecked = Wireframe;
-            if (generation != _generation) return;
+            if (generation != _generation)
+            {
+                return;
+            }
+
             _toggle.IsEnabled = current;
-            if (generation != _generation) return;
+            if (generation != _generation)
+            {
+                return;
+            }
+
             var canSave = _window?.SupportsSaveFilePicker == true;
             var captureCaption =
                 _strings.GetString(canSave ? "SceneRender.SaveImage" : "SceneRender.CopyCaptureCommand");
@@ -258,8 +298,16 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             _copyCommand.IsEnabled = current && snapshot!.CanCapture && _formatCaptureCommand is not null &&
                                      _captureTask.IsCompleted;
             var menu = _formatCaptureCommand is null ? null : _captureMenu;
-            if (!ReferenceEquals(_capture.Flyout, menu)) _capture.Flyout = menu;
-            if (generation != _generation) return;
+            if (!ReferenceEquals(_capture.Flyout, menu))
+            {
+                _capture.Flyout = menu;
+            }
+
+            if (generation != _generation)
+            {
+                return;
+            }
+
             _status.Text = _error is not null ? _strings.Format("SceneRender.Error", _error) : "";
             // Save confirmation must not add a row and resize the viewport that was just captured.
             var copyHelp =
@@ -271,7 +319,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             AutomationProperties.SetHelpText(_capture, captureHelp);
             ToolTipService.SetToolTip(_copyCommand, copyHelp);
             AutomationProperties.SetHelpText(_copyCommand, copyHelp);
-            if (generation != _generation) return;
+            if (generation != _generation)
+            {
+                return;
+            }
+
             _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
         finally
@@ -292,7 +344,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         }
 
         if (_disposed || !_captureTask.IsCompleted || !IsCurrent(_view?.Snapshot) ||
-            !_view!.Snapshot.CanCapture || _window?.SupportsSaveFilePicker != true) return;
+            !_view!.Snapshot.CanCapture || _window?.SupportsSaveFilePicker != true)
+        {
+            return;
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _captureTask = completion.Task;
         _captureCancellation = CancellationTokenSource.CreateLinkedTokenSource(_sourceCancellation);
@@ -307,7 +363,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     private void CopyCaptureCommand()
     {
         if (_disposed || !_captureTask.IsCompleted || !IsCurrent(_view?.Snapshot) ||
-            !_view!.Snapshot.CanCapture || _formatCaptureCommand is not { } format) return;
+            !_view!.Snapshot.CanCapture || _formatCaptureCommand is not { } format)
+        {
+            return;
+        }
+
         var view = _view;
         var generation = _generation;
         try
@@ -317,21 +377,35 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             var state = view.CaptureState();
             var command = format(state);
             ArgumentException.ThrowIfNullOrWhiteSpace(command);
-            if (_disposed || generation != _generation || !IsCurrent(view.Snapshot)) return;
+            if (_disposed || generation != _generation || !IsCurrent(view.Snapshot))
+            {
+                return;
+            }
+
             var package = new DataPackage();
             package.SetText(command);
             Clipboard.SetContent(package);
             // Materialize the text so the command remains pasteable after this source or app closes.
             Clipboard.Flush();
-            if (!_disposed && generation == _generation && IsCurrent(view.Snapshot)) _commandCopied = true;
+            if (!_disposed && generation == _generation && IsCurrent(view.Snapshot))
+            {
+                _commandCopied = true;
+            }
         }
         catch (Exception failure)
         {
-            if (_disposed || generation != _generation) return;
+            if (_disposed || generation != _generation)
+            {
+                return;
+            }
+
             _error = failure.Message;
         }
 
-        if (!_disposed && generation == _generation) RefreshState();
+        if (!_disposed && generation == _generation)
+        {
+            RefreshState();
+        }
     }
 
     /// <summary>Copies only after an explicit invocation of the retained capture menu item.</summary>
@@ -351,10 +425,22 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             !ReferenceEquals(sender, _view) || _view?.Content is not NativeViewport viewport ||
             viewport.XamlRoot is not { } root || !NativeSceneCameraFocus.IsForeground(root) ||
             NativeSceneCameraFocus.IsKeyDown(VirtualKey.Control) ||
-            NativeSceneCameraFocus.IsKeyDown(VirtualKey.Menu)) return;
+            NativeSceneCameraFocus.IsKeyDown(VirtualKey.Menu))
+        {
+            return;
+        }
+
         var focused = FocusManager.GetFocusedElement(root);
-        if (!ReferenceEquals(focused, viewport) && !ReferenceEquals(focused, viewport.Panel)) return;
-        if (!_copyCommand.IsEnabled) return;
+        if (!ReferenceEquals(focused, viewport) && !ReferenceEquals(focused, viewport.Panel))
+        {
+            return;
+        }
+
+        if (!_copyCommand.IsEnabled)
+        {
+            return;
+        }
+
         args.Handled = true;
         CopyCaptureCommand();
     }
@@ -379,23 +465,40 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
             var path = await window.PickSaveFileAsync("capture", _strings.GetString("SceneRender.PngImage"), [".png"],
                 token);
             token.ThrowIfCancellationRequested();
-            if (path is null || _disposed || generation != _generation || !IsCurrent(view.Snapshot)) return;
+            if (path is null || _disposed || generation != _generation || !IsCurrent(view.Snapshot))
+            {
+                return;
+            }
+
             await PngExporter.SavePngAsync(image, path, cancellationToken: token);
-            if (!_disposed && generation == _generation && !token.IsCancellationRequested) _savedPath = path;
+            if (!_disposed && generation == _generation && !token.IsCancellationRequested)
+            {
+                _savedPath = path;
+            }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
         }
         catch (Exception failure)
         {
-            if (!_disposed && generation == _generation) _error = failure.Message;
+            if (!_disposed && generation == _generation)
+            {
+                _error = failure.Message;
+            }
         }
         finally
         {
-            if (ReferenceEquals(_captureCancellation, cancellation)) _captureCancellation = null;
+            if (ReferenceEquals(_captureCancellation, cancellation))
+            {
+                _captureCancellation = null;
+            }
+
             cancellation.Dispose();
             completion.TrySetResult();
-            if (!_disposed) RefreshState();
+            if (!_disposed)
+            {
+                RefreshState();
+            }
         }
     }
 
@@ -404,7 +507,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     /// <param name="args">The native click after the toggle's checked value changes.</param>
     private void OnWireframe(object sender, RoutedEventArgs args)
     {
-        if (_disposed || _updating) return;
+        if (_disposed || _updating)
+        {
+            return;
+        }
+
         if (!IsCurrent(_view?.Snapshot))
         {
             ClearBinding();
@@ -421,11 +528,19 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         }
         catch (Exception failure)
         {
-            if (_disposed || generation != _generation || !ReferenceEquals(view, _view)) return;
+            if (_disposed || generation != _generation || !ReferenceEquals(view, _view))
+            {
+                return;
+            }
+
             _error = failure.Message;
         }
 
-        if (_disposed || generation != _generation || !ReferenceEquals(view, _view)) return;
+        if (_disposed || generation != _generation || !ReferenceEquals(view, _view))
+        {
+            return;
+        }
+
         if (!IsCurrent(view.Snapshot))
         {
             ClearBinding();
@@ -440,7 +555,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     /// <param name="args">The queued state notification.</param>
     private void OnViewChanged(object? sender, EventArgs args)
     {
-        if (!ReferenceEquals(sender, _view)) return;
+        if (!ReferenceEquals(sender, _view))
+        {
+            return;
+        }
+
         if (!IsCurrent(_view?.Snapshot))
         {
             ClearBinding();
@@ -468,7 +587,11 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     /// <param name="args">The display-only notification.</param>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _strings = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
         RefreshCaptions();
@@ -494,6 +617,8 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     private void VerifyAccess()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Scene rendering controls require their owning UI thread.");
+        }
     }
 }

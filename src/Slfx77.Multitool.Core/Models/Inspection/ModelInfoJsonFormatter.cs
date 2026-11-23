@@ -44,8 +44,15 @@ public static class ModelInfoJsonFormatter
             destination.WriteString("name", document.Name);
             destination.WriteString("documentIdentity", document.SourceIdentity);
             destination.WritePropertyName("units");
-            if (document.Units is { } units) Serialize(destination, units, ModelInfoJsonContext.Default.SceneUnits);
-            else destination.WriteNullValue();
+            if (document.Units is { } units)
+            {
+                Serialize(destination, units, ModelInfoJsonContext.Default.SceneUnits);
+            }
+            else
+            {
+                destination.WriteNullValue();
+            }
+
             destination.WriteBoolean("unitsEstablished",
                 document.Units is { Provenance: not SceneValueProvenance.Unknown });
             destination.WriteNumber("vertices", document.Vertices);
@@ -74,14 +81,24 @@ public static class ModelInfoJsonFormatter
                 destination.WriteEndArray();
             }
 
-            if (verbose) WriteDocumentDetails(destination, document, cancellationToken);
+            if (verbose)
+            {
+                WriteDocumentDetails(destination, document, cancellationToken);
+            }
         }
 
         WriteCoverage(destination, result, verbose, cancellationToken);
         WriteWriters(destination, result, verbose, cancellationToken);
         destination.WritePropertyName("memory");
-        if (result.Memory is { } memory) Serialize(destination, memory, ModelInfoJsonContext.Default.ModelMemoryUsage);
-        else destination.WriteNullValue();
+        if (result.Memory is { } memory)
+        {
+            Serialize(destination, memory, ModelInfoJsonContext.Default.ModelMemoryUsage);
+        }
+        else
+        {
+            destination.WriteNullValue();
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         destination.WriteEndObject();
         destination.Flush();
@@ -93,8 +110,15 @@ public static class ModelInfoJsonFormatter
     {
         destination.WriteNumber("nativeStateCount", document.NativeStateCount);
         destination.WritePropertyName("basis");
-        if (document.Basis is { } basis) Serialize(destination, basis, ModelInfoJsonContext.Default.SceneSourceBasis);
-        else destination.WriteNullValue();
+        if (document.Basis is { } basis)
+        {
+            Serialize(destination, basis, ModelInfoJsonContext.Default.SceneSourceBasis);
+        }
+        else
+        {
+            destination.WriteNullValue();
+        }
+
         destination.WriteStartArray("layers");
         foreach (var layer in document.Layers)
         {
@@ -175,18 +199,38 @@ public static class ModelInfoJsonFormatter
             destination.WriteString("executablePath", writer.ExecutablePath);
             destination.WriteString("executableVersion", writer.ExecutableVersion?.ToString());
             destination.WritePropertyName("requiresExecutable");
-            if (writer.RequiresExecutable is { } required) destination.WriteBooleanValue(required);
-            else destination.WriteNullValue();
+            if (writer.RequiresExecutable is { } required)
+            {
+                destination.WriteBooleanValue(required);
+            }
+            else
+            {
+                destination.WriteNullValue();
+            }
+
             destination.WritePropertyName("executableLocated");
-            if (writer.ExecutableLocated is { } located) destination.WriteBooleanValue(located);
-            else destination.WriteNullValue();
+            if (writer.ExecutableLocated is { } located)
+            {
+                destination.WriteBooleanValue(located);
+            }
+            else
+            {
+                destination.WriteNullValue();
+            }
+
             destination.WritePropertyName("fidelity");
-            if (writer.Fidelity is not { } fidelity) destination.WriteNullValue();
+            if (writer.Fidelity is not { } fidelity)
+            {
+                destination.WriteNullValue();
+            }
             else
             {
                 destination.WriteStartObject();
                 foreach (var outcome in Enum.GetValues<ModelFidelityOutcome>())
+                {
                     destination.WriteNumber(outcome.ToString().ToLowerInvariant(), fidelity.Count(outcome));
+                }
+
                 destination.WriteNumber("pending", fidelity.PendingCount);
                 if (verbose)
                 {
@@ -220,6 +264,9 @@ public static class ModelInfoJsonFormatter
     /// <summary>Bounds collection buffering without closing or replacing the caller's JSON writer.</summary>
     private static void FlushIfNeeded(Utf8JsonWriter destination)
     {
-        if (destination.BytesPending >= 64 * 1024) destination.Flush();
+        if (destination.BytesPending >= 64 * 1024)
+        {
+            destination.Flush();
+        }
     }
 }

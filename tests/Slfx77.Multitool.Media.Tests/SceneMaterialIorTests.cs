@@ -26,7 +26,11 @@ public sealed class SceneMaterialIorTests
     {
         var bytes = GlbImportFixture.Encode(Document(1.5f));
         Assert.DoesNotContain(Extension, ModelRoot.ParseGLB(bytes).ExtensionsUsed);
-        if (extensionJson is not null) bytes = EditExtension(bytes, JsonNode.Parse(extensionJson));
+        if (extensionJson is not null)
+        {
+            bytes = EditExtension(bytes, JsonNode.Parse(extensionJson));
+        }
+
         var restored = Import(bytes);
         Assert.Equal(1.5f, restored.Materials[0].IndexOfRefraction);
         Assert.DoesNotContain(Extension, ModelRoot.ParseGLB(GlbImportFixture.Encode(restored)).ExtensionsUsed);

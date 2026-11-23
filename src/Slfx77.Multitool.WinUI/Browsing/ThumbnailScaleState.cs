@@ -3,8 +3,8 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 /// <summary>Retains valid display scale and pending change notification, including transitions read before mounting.</summary>
 internal sealed class ThumbnailScaleState
 {
-    private double _value = 1;
     private bool _changed;
+    private double _value = 1;
 
     /// <summary>Reads an available native scale, retaining the last valid value when no usable root exists.</summary>
     /// <param name="availableScale">The current native root's scale, or null while unattached.</param>
@@ -16,6 +16,7 @@ internal sealed class ThumbnailScaleState
             _changed |= _value != scale;
             _value = scale;
         }
+
         return _value;
     }
 
@@ -28,11 +29,13 @@ internal sealed class ThumbnailScaleState
         {
             return false;
         }
+
         Read(scale);
         if (!_changed)
         {
             return false;
         }
+
         _changed = false;
         return true;
     }

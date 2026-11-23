@@ -34,8 +34,13 @@ public sealed class SceneBSplineCurve
         var owned = CopyControls(controlPoints, componentCount, nameof(controlPoints));
         ValidateCount(owned.Length, degree, componentCount, nameof(controlPoints));
         foreach (var value in owned)
+        {
             if (!float.IsFinite(value))
+            {
                 throw new ArgumentOutOfRangeException(nameof(controlPoints), "Spline controls must be finite.");
+            }
+        }
+
         Degree = degree;
         ComponentCount = componentCount;
         ControlPointCount = owned.Length / componentCount;
@@ -75,14 +80,27 @@ public sealed class SceneBSplineCurve
         IEnumerable<short> quantizedControlPoints, float bias, float multiplier)
     {
         ValidateDomain(degree, componentCount, startSeconds, stopSeconds);
-        if (!float.IsFinite(bias)) throw new ArgumentOutOfRangeException(nameof(bias));
-        if (!float.IsFinite(multiplier)) throw new ArgumentOutOfRangeException(nameof(multiplier));
+        if (!float.IsFinite(bias))
+        {
+            throw new ArgumentOutOfRangeException(nameof(bias));
+        }
+
+        if (!float.IsFinite(multiplier))
+        {
+            throw new ArgumentOutOfRangeException(nameof(multiplier));
+        }
+
         var owned = CopyControls(quantizedControlPoints, componentCount, nameof(quantizedControlPoints));
         ValidateCount(owned.Length, degree, componentCount, nameof(quantizedControlPoints));
         foreach (var value in owned)
+        {
             if (!float.IsFinite(Decode(value, bias, multiplier)))
+            {
                 throw new ArgumentOutOfRangeException(nameof(quantizedControlPoints),
                     "Decoded spline controls must be finite.");
+            }
+        }
+
         Degree = degree;
         ComponentCount = componentCount;
         ControlPointCount = owned.Length / componentCount;
@@ -143,16 +161,25 @@ public sealed class SceneBSplineCurve
     public void Sample(float seconds, Span<float> destination, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!float.IsFinite(seconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         if (destination.Length < ComponentCount)
+        {
             throw new ArgumentException("The destination is shorter than the spline component domain.",
                 nameof(destination));
+        }
+
         Span<float> result = stackalloc float[4];
         if (seconds <= StartSeconds || seconds >= StopSeconds)
         {
             var first = seconds <= StartSeconds ? 0 : (ControlPointCount - 1) * ComponentCount;
             for (var component = 0; component < ComponentCount; component++)
+            {
                 result[component] = ReadControl(first + component);
+            }
         }
         else
         {
@@ -163,10 +190,15 @@ public sealed class SceneBSplineCurve
                 cancellationToken.ThrowIfCancellationRequested();
                 var value = 0d;
                 for (var slot = 0; slot <= Degree; slot++)
+                {
                     value += ReadControl((first + slot) * ComponentCount + component) * basis[slot];
+                }
+
                 result[component] = (float)value;
                 if (!float.IsFinite(result[component]))
+                {
                     throw new ArithmeticException("Spline sampling produced a nonfinite component.");
+                }
             }
         }
 
@@ -209,7 +241,11 @@ public sealed class SceneBSplineCurve
     /// <returns>Zero through ControlPointCount - Degree in the parameter domain.</returns>
     private double Knot(int index)
     {
-        if (index <= Degree) return 0;
+        if (index <= Degree)
+        {
+            return 0;
+        }
+
         return index >= ControlPointCount ? ControlPointCount - Degree : index - Degree;
     }
 
@@ -240,11 +276,25 @@ public sealed class SceneBSplineCurve
     /// <param name="stopSeconds">The supplied signed source stop.</param>
     private static void ValidateDomain(int degree, int componentCount, float startSeconds, float stopSeconds)
     {
-        if (degree is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(degree));
-        if (componentCount is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(componentCount));
-        if (!float.IsFinite(startSeconds)) throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        if (degree is < 0 or > 3)
+        {
+            throw new ArgumentOutOfRangeException(nameof(degree));
+        }
+
+        if (componentCount is < 1 or > 4)
+        {
+            throw new ArgumentOutOfRangeException(nameof(componentCount));
+        }
+
+        if (!float.IsFinite(startSeconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        }
+
         if (!float.IsFinite(stopSeconds) || stopSeconds <= startSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(stopSeconds));
+        }
     }
 
     /// <summary>Checks complete control tuples and the minimum basis support after bounded materialization.</summary>
@@ -255,9 +305,14 @@ public sealed class SceneBSplineCurve
     private static void ValidateCount(int count, int degree, int components, string name)
     {
         if (count % components != 0)
+        {
             throw new ArgumentException("Spline controls must contain complete component tuples.", name);
+        }
+
         if (count / components < degree + 1)
+        {
             throw new ArgumentOutOfRangeException(name, "The spline has insufficient controls for its degree.");
+        }
     }
 
     /// <summary>
@@ -276,7 +331,10 @@ public sealed class SceneBSplineCurve
         if (source is ICollection<T> collection)
         {
             if (collection.Count > maximum)
+            {
                 throw new ArgumentOutOfRangeException(name, "The spline exceeds its control-point budget.");
+            }
+
             var result = new T[collection.Count];
             collection.CopyTo(result, 0);
             return result;
@@ -286,7 +344,10 @@ public sealed class SceneBSplineCurve
         foreach (var value in source)
         {
             if (values.Count == maximum)
+            {
                 throw new ArgumentOutOfRangeException(name, "The spline exceeds its control-point budget.");
+            }
+
             values.Add(value);
         }
 

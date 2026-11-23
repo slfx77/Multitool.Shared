@@ -23,11 +23,17 @@ public sealed record ModelFidelityRow
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
         if (featureId.Length > 1024 || reasonCode.Length > 1024 || description.Length > 8192 ||
             (outcome is { } value && !Enum.IsDefined(value)))
+        {
             throw new ArgumentException("The fidelity row contains an invalid outcome or oversized text.",
                 nameof(outcome));
+        }
+
         if (outcome == ModelFidelityOutcome.Approximated && bounds?.IsWithinLimit != true)
+        {
             throw new ArgumentException("An approximation requires an established error within its declared bound.",
                 nameof(bounds));
+        }
+
         Target = target;
         FeatureId = featureId;
         Outcome = outcome;

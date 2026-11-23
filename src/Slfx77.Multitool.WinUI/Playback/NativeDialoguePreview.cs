@@ -61,7 +61,11 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
     public ValueTask DisposeAsync()
     {
         VerifyAccess();
-        if (_shutdown is not null) return new ValueTask(_shutdown);
+        if (_shutdown is not null)
+        {
+            return new ValueTask(_shutdown);
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _shutdown = completion.Task;
         _disposed = true;
@@ -94,8 +98,11 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
         ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
         if (_localization is not null && (!ReferenceEquals(_localization, localization) ||
                                           !string.Equals(_automationId, automationId, StringComparison.Ordinal)))
+        {
             throw new InvalidOperationException(
                 "The dialogue preview already belongs to another display owner or identity.");
+        }
+
         _localization = localization;
         _automationId = automationId;
         AutomationProperties.SetAutomationId(this, automationId);
@@ -153,7 +160,10 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(prepare);
         if (_localization is null)
+        {
             throw new InvalidOperationException("Initialize the dialogue preview before preparing audio.");
+        }
+
         var binding = ++_binding;
         Visibility = Visibility.Visible;
         Playback.Visibility = Visibility.Visible;
@@ -164,7 +174,10 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
         catch (Exception error)
         {
             if (!_disposed && binding == _binding && !cancellationToken.IsCancellationRequested)
+            {
                 SetStatus(DocumentText.Raw(error.Message));
+            }
+
             throw;
         }
     }
@@ -175,12 +188,23 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
     public ValueTask ClearAsync()
     {
         VerifyAccess();
-        if (_disposed) return _shutdown is null ? ValueTask.CompletedTask : new ValueTask(_shutdown);
+        if (_disposed)
+        {
+            return _shutdown is null ? ValueTask.CompletedTask : new ValueTask(_shutdown);
+        }
+
         ++_binding;
         Playback.Visibility = Visibility.Collapsed;
         Visibility = Visibility.Collapsed;
-        if (_localization is not null) _localization.SetRaw(_status, TextBlock.TextProperty, "");
-        else _status.Text = "";
+        if (_localization is not null)
+        {
+            _localization.SetRaw(_status, TextBlock.TextProperty, "");
+        }
+        else
+        {
+            _status.Text = "";
+        }
+
         _path.Text = "";
         return _media.ClearAsync();
     }
@@ -225,8 +249,13 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
         }
 
         if (failures.Count > 0)
+        {
             completion.TrySetException(new AggregateException("Dialogue preview teardown failed.", failures));
-        else completion.TrySetResult();
+        }
+        else
+        {
+            completion.TrySetResult();
+        }
     }
 
     /// <summary>Shows a current native player's failure without changing its resolved path.</summary>
@@ -234,7 +263,10 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
     /// <param name="message">The native failure or shared localized fallback.</param>
     private void OnMediaFailed(object? sender, string message)
     {
-        if (!_disposed) SetStatus(DocumentText.Raw(message));
+        if (!_disposed)
+        {
+            SetStatus(DocumentText.Raw(message));
+        }
     }
 
     /// <summary>Rejects off-thread access before mutating native controls or playback owners.</summary>
@@ -242,6 +274,8 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
     private void VerifyAccess()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("The dialogue preview must be used on its owning dispatcher.");
+        }
     }
 }

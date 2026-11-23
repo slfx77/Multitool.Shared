@@ -65,11 +65,14 @@ public sealed class ModelConvertTextFormatterTests
         await using var source = new ModelOutputTestSource();
         var rows = new List<ModelFidelityRow>();
         foreach (var outcome in Enum.GetValues<ModelFidelityOutcome>())
+        {
             rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, (int)outcome), "node", outcome,
                 "fixture", "Fixture disposition",
                 outcome == ModelFidelityOutcome.Approximated
                     ? new ModelFidelityBounds("position", "meters", 0.1, 0.01)
                     : null));
+        }
+
         rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "texture", null, "decode-pending",
             "Awaiting pixel decoding"));
         var fidelity = new ModelFidelitySummary(new ModelFidelityReport(rows, TestContext.Current.CancellationToken));

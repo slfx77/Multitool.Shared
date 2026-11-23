@@ -77,7 +77,11 @@ public sealed class CameraViewCommandsTests
     public void FramingContainsCurrentBounds(bool orthographic)
     {
         var source = State();
-        if (orthographic) source = CameraViewCommands.SetProjection(source, CameraProjection.Orthographic, 1);
+        if (orthographic)
+        {
+            source = CameraViewCommands.SetProjection(source, CameraProjection.Orthographic, 1);
+        }
+
         var bounds = new Bounds3(new Vector3(5, 6, 7), new Vector3(7, 9, 8));
         var framed = CameraViewCommands.Frame(source, bounds, .4f, .01);
         Assert.Equal(!orthographic, framed.Lens.IsPerspective);

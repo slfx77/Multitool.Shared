@@ -72,8 +72,12 @@ public sealed class SceneSkinSingleUnitInfluenceTests
                 new SceneSkinInfluences(4, indices, sourceWeights), 0, matrices, token);
             Check(proof, source, Execute(Vector3.Zero, matrices, indices, writtenWeights, false, 0));
             Check(proof, source, Execute(Vector3.Zero, matrices, indices, writtenWeights, true, 0));
-            if (!sourceWeights.SequenceEqual(writtenWeights)) Assert.True(proof.WeightConversionAxisErrors[0] > 0);
+            if (!sourceWeights.SequenceEqual(writtenWeights))
+            {
+                Assert.True(proof.WeightConversionAxisErrors[0] > 0);
+            }
         }
+
         var zero = SceneSkinPositionCertificate.Enclose(palette, indices, [0, 0, 0, 0], [0, 0, 0, 0],
             Vector3.Zero, token);
         Check(zero, Vector3.Zero, Execute(Vector3.Zero, matrices, indices, [0, 0, 0, 0], false, 0));
@@ -96,7 +100,10 @@ public sealed class SceneSkinSingleUnitInfluenceTests
 
         Assert.Equal(new Vector3(65536, -32768, 16384), source);
         for (var axis = 0; axis < 3; axis++)
+        {
             Assert.True(proof.WeightConversionAxisErrors[axis] >= Math.Abs((double)source[axis]));
+        }
+
         for (var profile = 0; profile < 4; profile++)
         {
             var weightedPoints = Execute(Vector3.Zero, matrices, indices, writtenWeights, false, profile);
@@ -115,7 +122,7 @@ public sealed class SceneSkinSingleUnitInfluenceTests
         var token = TestContext.Current.CancellationToken;
         Matrix4x4[] sourceMatrices = [Matrix4x4.Identity];
         Matrix4x4[] writtenMatrices =
-        [new Matrix4x4(1.001f, .125f, -.25f, 0, -.3f, .75f, .1f, 0, .2f, -.15f, 1.25f, 0, 3, -2, .5f, 1)];
+            [new(1.001f, .125f, -.25f, 0, -.3f, .75f, .1f, 0, .2f, -.15f, 1.25f, 0, 3, -2, .5f, 1)];
         var palette = Palette(sourceMatrices, writtenMatrices);
         int[] indices = [0, 0, 0, 0];
         float[] weights = [0, 1, 0, NegativeZero];
@@ -137,7 +144,10 @@ public sealed class SceneSkinSingleUnitInfluenceTests
         }
     }
 
-    /// <summary>Both matrix and point groupings retain subnormal palette/point flushing, even when later scaling makes its effect normal.</summary>
+    /// <summary>
+    ///     Both matrix and point groupings retain subnormal palette/point flushing, even when later scaling makes its
+    ///     effect normal.
+    /// </summary>
     [Fact]
     public void SubnormalFlushingAndFullSlotAllowanceRemainCovered()
     {
@@ -157,6 +167,7 @@ public sealed class SceneSkinSingleUnitInfluenceTests
             Check(proof, source, Execute(point, matrices, indices, weights, false, profile));
             Check(proof, source, Execute(point, matrices, indices, weights, true, profile));
         }
+
         var minimumNormal = Math.ScaleB(1d, -126);
         var error = SceneSkinPositionArithmetic.SingleUnitInfluenceError(Scalar.Constant(0), 4);
         Assert.True(error >= 14 * minimumNormal);
@@ -214,7 +225,8 @@ public sealed class SceneSkinSingleUnitInfluenceTests
     }
 
     /// <summary>Prepares public hierarchy and identity-bind evidence for independently specified stored joint matrices.</summary>
-    /// <param name="source">Exact original root matrices.</param><param name="written">Exact destination root matrices.</param>
+    /// <param name="source">Exact original root matrices.</param>
+    /// <param name="written">Exact destination root matrices.</param>
     /// <returns>A palette whose conversion errors cover every actual changed matrix component.</returns>
     private static SceneSkinPositionPalette Palette(Matrix4x4[] source, Matrix4x4[] written)
     {
@@ -223,18 +235,24 @@ public sealed class SceneSkinSingleUnitInfluenceTests
         {
             var errors = new double[16];
             for (var lane = 0; lane < 16; lane++)
+            {
                 errors[lane] = Math.Abs((double)written[index][lane / 4, lane % 4] - source[index][lane / 4, lane % 4]);
+            }
+
             nodes[index] = new SceneHierarchyConversionNode(null, SceneAffineMatrixEnvelope.FromMatrix(source[index]),
                 errors, [SceneAffineMatrixEnvelope.FromMatrix(written[index])]);
         }
+
         var token = TestContext.Current.CancellationToken;
         return SceneSkinPositionCertificate.Prepare(SceneHierarchyArithmeticCertificate.Enclose(nodes, token),
             Enumerable.Repeat(Matrix4x4.Identity, nodes.Length).ToArray(), cancellationToken: token);
     }
 
     /// <summary>Executes the two stored Float32 grouping orders with independent input/output flushing flags.</summary>
-    /// <param name="point">Stored input position.</param><param name="palette">Actual destination palette matrices.</param>
-    /// <param name="indices">Every retained identity.</param><param name="weights">Every written weight.</param>
+    /// <param name="point">Stored input position.</param>
+    /// <param name="palette">Actual destination palette matrices.</param>
+    /// <param name="indices">Every retained identity.</param>
+    /// <param name="weights">Every written weight.</param>
     /// <param name="grouped">Whether to blend matrices before applying the point.</param>
     /// <param name="profile">Bit zero enables input flushing and bit one enables output flushing.</param>
     /// <returns>The independently executed stored result.</returns>
@@ -246,61 +264,96 @@ public sealed class SceneSkinSingleUnitInfluenceTests
         {
             var matrix = new Matrix4x4();
             for (var slot = 0; slot < indices.Length; slot++)
-                for (var row = 0; row < 4; row++)
-                    for (var axis = 0; axis < 3; axis++)
-                        matrix[row, axis] = Add(matrix[row, axis], Multiply(palette[indices[slot]][row, axis],
-                            weights[slot], profile), profile);
-            for (var axis = 0; axis < 3; axis++) result[axis] = Dot(point, matrix, axis, profile);
+            for (var row = 0; row < 4; row++)
+            for (var axis = 0; axis < 3; axis++)
+            {
+                matrix[row, axis] = Add(matrix[row, axis], Multiply(palette[indices[slot]][row, axis],
+                    weights[slot], profile), profile);
+            }
+
+            for (var axis = 0; axis < 3; axis++)
+            {
+                result[axis] = Dot(point, matrix, axis, profile);
+            }
         }
         else
         {
             for (var slot = 0; slot < indices.Length; slot++)
-                for (var axis = 0; axis < 3; axis++)
-                    result[axis] = Add(result[axis], Multiply(Dot(point, palette[indices[slot]], axis, profile),
-                        weights[slot], profile), profile);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                result[axis] = Add(result[axis], Multiply(Dot(point, palette[indices[slot]], axis, profile),
+                    weights[slot], profile), profile);
+            }
         }
+
         return result;
     }
 
     /// <summary>Executes one ordinary point dot without certificate arithmetic.</summary>
-    /// <param name="point">Stored position.</param><param name="matrix">Stored palette.</param>
-    /// <param name="axis">Output column.</param><param name="profile">Independent flushing flags.</param>
+    /// <param name="point">Stored position.</param>
+    /// <param name="matrix">Stored palette.</param>
+    /// <param name="axis">Output column.</param>
+    /// <param name="profile">Independent flushing flags.</param>
     /// <returns>The sequential stored dot.</returns>
-    private static float Dot(Vector3 point, Matrix4x4 matrix, int axis, int profile) =>
-        Add(Add(Add(Multiply(point.X, matrix[0, axis], profile), Multiply(point.Y, matrix[1, axis], profile), profile),
+    private static float Dot(Vector3 point, Matrix4x4 matrix, int axis, int profile)
+    {
+        return Add(Add(
+            Add(Multiply(point.X, matrix[0, axis], profile), Multiply(point.Y, matrix[1, axis], profile), profile),
             Multiply(point.Z, matrix[2, axis], profile), profile), matrix[3, axis], profile);
+    }
 
     /// <summary>Executes a chained fused point dot independently of the separately stored reference schedule.</summary>
-    /// <param name="point">Stored position.</param><param name="matrix">Stored palette.</param>
-    /// <param name="axis">Output column.</param><returns>The fused Float32 result.</returns>
-    private static float FusedDot(Vector3 point, Matrix4x4 matrix, int axis) => MathF.FusedMultiplyAdd(point.X,
-        matrix[0, axis], MathF.FusedMultiplyAdd(point.Y, matrix[1, axis],
-            MathF.FusedMultiplyAdd(point.Z, matrix[2, axis], matrix[3, axis])));
+    /// <param name="point">Stored position.</param>
+    /// <param name="matrix">Stored palette.</param>
+    /// <param name="axis">Output column.</param>
+    /// <returns>The fused Float32 result.</returns>
+    private static float FusedDot(Vector3 point, Matrix4x4 matrix, int axis)
+    {
+        return MathF.FusedMultiplyAdd(point.X,
+            matrix[0, axis], MathF.FusedMultiplyAdd(point.Y, matrix[1, axis],
+                MathF.FusedMultiplyAdd(point.Z, matrix[2, axis], matrix[3, axis])));
+    }
 
     /// <summary>Executes a stored multiply with explicit DAZ and FTZ behavior.</summary>
-    /// <param name="left">First operand.</param><param name="right">Second operand.</param>
-    /// <param name="profile">Independent flushing flags.</param><returns>The actual stored product.</returns>
-    private static float Multiply(float left, float right, int profile) =>
-        Flush(Flush(left, (profile & 1) != 0) * Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    /// <param name="left">First operand.</param>
+    /// <param name="right">Second operand.</param>
+    /// <param name="profile">Independent flushing flags.</param>
+    /// <returns>The actual stored product.</returns>
+    private static float Multiply(float left, float right, int profile)
+    {
+        return Flush(Flush(left, (profile & 1) != 0) * Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    }
 
     /// <summary>Executes a stored addition with explicit DAZ and FTZ behavior.</summary>
-    /// <param name="left">First operand.</param><param name="right">Second operand.</param>
-    /// <param name="profile">Independent flushing flags.</param><returns>The actual stored sum.</returns>
-    private static float Add(float left, float right, int profile) =>
-        Flush(Flush(left, (profile & 1) != 0) + Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    /// <param name="left">First operand.</param>
+    /// <param name="right">Second operand.</param>
+    /// <param name="profile">Independent flushing flags.</param>
+    /// <returns>The actual stored sum.</returns>
+    private static float Add(float left, float right, int profile)
+    {
+        return Flush(Flush(left, (profile & 1) != 0) + Flush(right, (profile & 1) != 0), (profile & 2) != 0);
+    }
 
     /// <summary>Flushes only subnormal values under the selected explicit execution policy.</summary>
-    /// <param name="value">Finite stored input.</param><param name="enabled">Whether flushing is enabled.</param>
+    /// <param name="value">Finite stored input.</param>
+    /// <param name="enabled">Whether flushing is enabled.</param>
     /// <returns>Zero for a flushed subnormal, otherwise the unchanged value.</returns>
-    private static float Flush(float value, bool enabled) => enabled && float.IsSubnormal(value) ? 0 : value;
+    private static float Flush(float value, bool enabled)
+    {
+        return enabled && float.IsSubnormal(value) ? 0 : value;
+    }
 
     /// <summary>Checks complete per-axis displacement against independently executed source and destination samples.</summary>
-    /// <param name="proof">Public complete skin certificate.</param><param name="source">Stored source result.</param>
+    /// <param name="proof">Public complete skin certificate.</param>
+    /// <param name="source">Stored source result.</param>
     /// <param name="destination">Independent stored destination result.</param>
     private static void Check(SceneSkinPositionError proof, Vector3 source, Vector3 destination)
     {
         for (var axis = 0; axis < 3; axis++)
-            Assert.True(Math.Abs((double)source[axis] - destination[axis]) <= proof.Position.MaximumAbsoluteAxisErrors[axis],
+        {
+            Assert.True(
+                Math.Abs((double)source[axis] - destination[axis]) <= proof.Position.MaximumAbsoluteAxisErrors[axis],
                 $"Axis {axis}: {source[axis]:R} -> {destination[axis]:R}; bound {proof.Position.MaximumAbsoluteAxisErrors[axis]:R}.");
+        }
     }
 }

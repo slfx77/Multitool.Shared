@@ -120,7 +120,10 @@ internal sealed class ForwardOnlyStream : Stream
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
             buffer.Dispose();
+        }
+
         base.Dispose(disposing);
     }
 }

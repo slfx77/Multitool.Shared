@@ -24,9 +24,12 @@ public sealed class SceneMatrixCurveTests
         matrices[0] = Matrix4x4.Identity;
         times[1] = 99;
 
-        Assert.Equal(new Vector3(13, 5, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1, TestContext.Current.CancellationToken)));
-        Assert.Equal(new Vector3(11.5f, 3.5f, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(.25f, TestContext.Current.CancellationToken)));
-        Assert.Equal(new Vector3(13, 5, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1, TestContext.Current.CancellationToken)));
+        Assert.Equal(new Vector3(13, 5, 0),
+            Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1, TestContext.Current.CancellationToken)));
+        Assert.Equal(new Vector3(11.5f, 3.5f, 0),
+            Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(.25f, TestContext.Current.CancellationToken)));
+        Assert.Equal(new Vector3(13, 5, 0),
+            Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1, TestContext.Current.CancellationToken)));
         Assert.Equal(first, curve.Sample(-20, TestContext.Current.CancellationToken));
         Assert.Equal(last, curve.Sample(20, TestContext.Current.CancellationToken));
     }
@@ -42,7 +45,8 @@ public sealed class SceneMatrixCurveTests
     public void NextKeyKeepsStrictBoundaryConvention(float time, float expectedX)
     {
         var curve = ThreeTranslations(SceneMatrixInterpolation.NextKey);
-        Assert.Equal(new Vector3(expectedX, 0, 0), Vector3.Transform(Vector3.Zero, curve.Sample(time, TestContext.Current.CancellationToken)));
+        Assert.Equal(new Vector3(expectedX, 0, 0),
+            Vector3.Transform(Vector3.Zero, curve.Sample(time, TestContext.Current.CancellationToken)));
     }
 
     /// <summary>The previous-key policy instead owns its exact key and holds until the next.</summary>
@@ -69,8 +73,10 @@ public sealed class SceneMatrixCurveTests
         Assert.Equal(80, curve.Sample(7, TestContext.Current.CancellationToken).M41);
         Assert.Equal(20, curve.Sample(3, TestContext.Current.CancellationToken).M41);
         Assert.Equal(80, curve.Sample(7, TestContext.Current.CancellationToken).M41);
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.NaN, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.PositiveInfinity, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            curve.Sample(float.NaN, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            curve.Sample(float.PositiveInfinity, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Invalid matrix domains fail before a sampler can publish a pose.</summary>
@@ -85,8 +91,16 @@ public sealed class SceneMatrixCurveTests
     {
         float[] times = fault switch { "duplicate-time" => [1, 1], "negative-time" => [-1, 1], _ => [0, 1] };
         var matrix = Matrix4x4.Identity;
-        if (fault == "projective") matrix.M14 = .5f;
-        if (fault == "infinite") matrix.M41 = float.PositiveInfinity;
+        if (fault == "projective")
+        {
+            matrix.M14 = .5f;
+        }
+
+        if (fault == "infinite")
+        {
+            matrix.M41 = float.PositiveInfinity;
+        }
+
         Matrix4x4[] matrices = fault == "missing-matrix" ? [matrix] : [matrix, matrix];
         var policy = fault == "unknown-mode" ? (SceneMatrixInterpolation)99 : SceneMatrixInterpolation.LinearClamped;
         Assert.Throws<InvalidDataException>(() =>

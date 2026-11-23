@@ -18,7 +18,10 @@ public sealed class ModelGltfGranny2ReferencePositionTests
     private static readonly Matrix4x4 Bind = Matrix4x4.CreateTranslation(-262144, 0, 0);
     private static readonly Vector3 Point = new(262144.5f, .25f, -.5f);
 
-    /// <summary>A moving native rotation preserves bind cancellation without replacing the actual moving source by its fixed destination.</summary>
+    /// <summary>
+    ///     A moving native rotation preserves bind cancellation without replacing the actual moving source by its fixed
+    ///     destination.
+    /// </summary>
     /// <param name="precision">The original source evaluation precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -28,7 +31,9 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var token = TestContext.Current.CancellationToken;
         var charged = 0;
         var (owner, range) = Create(precision, count => charged += count, token);
-        var original = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, Point, token);
+        var original =
+            SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, Bytes, Weights, Point,
+                token);
         Assert.Equal(original.MaximumEuclideanDisplacement,
             owner.Enclose(Slots, Bytes, Weights, Point, original.MaximumEuclideanDisplacement, token));
         Assert.Equal(0, charged);
@@ -49,18 +54,23 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         foreach (var time in new[] { 0f, .5f, 1f })
         {
             evaluator.EvaluateClip(pose, 0, time, token);
-            var source = SceneGranny2SkinMath.TransformPosition(Point, Slots, Bytes, pose.GetSkinMatrices(0).ToArray(), token);
+            var source =
+                SceneGranny2SkinMath.TransformPosition(Point, Slots, Bytes, pose.GetSkinMatrices(0).ToArray(), token);
             var distance = Vector3.Distance(source, destination);
             largestObserved = Math.Max(largestObserved, distance);
-            Assert.InRange((double)distance, 0, bound);
+            Assert.InRange(distance, 0, bound);
         }
+
         Assert.True(largestObserved > .000001);
         Assert.Equal(bound, owner.Enclose(Slots, Bytes, Weights, Point, 0, token));
         // Both requests pay native reference and source-image visits; only four palette preparations are cached.
         Assert.Equal(48, charged);
     }
 
-    /// <summary>Changed written weights recompute their reference difference on cache hits and matching requests clear that attribution.</summary>
+    /// <summary>
+    ///     Changed written weights recompute their reference difference on cache hits and matching requests clear that
+    ///     attribution.
+    /// </summary>
     [Fact]
     public void ChangedWeightsRecalculateTheSharedReferenceProof()
     {
@@ -86,8 +96,9 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(range.Document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, .5f, token);
-        var source = SceneGranny2SkinMath.TransformPosition(Point, Slots, Bytes, pose.GetSkinMatrices(0).ToArray(), token);
-        Assert.InRange((double)Vector3.Distance(source, Vector3.Transform(Point, Bind) * .5f), 0, adjusted);
+        var source =
+            SceneGranny2SkinMath.TransformPosition(Point, Slots, Bytes, pose.GetSkinMatrices(0).ToArray(), token);
+        Assert.InRange(Vector3.Distance(source, Vector3.Transform(Point, Bind) * .5f), 0, adjusted);
 
         Assert.Equal(shared, owner.Enclose(Slots, Bytes, Weights, Point, 0, progress, token));
         var repeated = PositionData(progress);
@@ -96,7 +107,10 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         Assert.Equal(75, charged);
     }
 
-    /// <summary>Actual normalized writer weights preserve the moving-source gain while charging their extra native reference comparison.</summary>
+    /// <summary>
+    ///     Actual normalized writer weights preserve the moving-source gain while charging their extra native reference
+    ///     comparison.
+    /// </summary>
     /// <param name="precision">The unchanged source evaluation precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -110,12 +124,18 @@ public sealed class ModelGltfGranny2ReferencePositionTests
             var native = bytes.Select(static value =>
                 (float)(value * (double)BitConverter.Int32BitsToSingle(0x3b808081))).ToArray();
             var sum = native.Sum(static weight => (double)weight);
-            var written = native.Select(weight => ModelGltfSignedLanes.WrittenWeight(weight, false, sum, sum)).ToArray();
+            var written = native.Select(weight => ModelGltfSignedLanes.WrittenWeight(weight, false, sum, sum))
+                .ToArray();
             for (var slot = 0; slot < 4; slot++)
+            {
                 Assert.Equal(bytes[slot] == 0 ? 0 : MathF.BitDecrement(native[slot]), written[slot]);
+            }
+
             var charged = 0;
             var (owner, range) = Create(precision, count => charged += count, token);
-            var original = SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, bytes, written, Point, token);
+            var original =
+                SceneSkinPositionCertificate.EncloseGranny2DefinedRanges(owner.Palette, Slots, bytes, written, Point,
+                    token);
             var progress = Progress();
             var bound = owner.Enclose(Slots, bytes, written, Point, 0, progress, token);
             Assert.True(bound < original.MaximumEuclideanDisplacement * .25);
@@ -125,19 +145,28 @@ public sealed class ModelGltfGranny2ReferencePositionTests
             Assert.Equal(3, Assert.IsType<double[]>(data["nativeReferenceErrors"]).Length);
 
             var destination = Vector3.Zero;
-            foreach (var weight in written) destination += Vector3.Transform(Point, Bind) * weight;
+            foreach (var weight in written)
+            {
+                destination += Vector3.Transform(Point, Bind) * weight;
+            }
+
             var evaluator = ScenePoseEvaluator.CreateSourceSpace(range.Document, token);
             var pose = evaluator.CreateWorkspace(0, token);
             foreach (var time in new[] { 0f, .5f, 1f })
             {
                 evaluator.EvaluateClip(pose, 0, time, token);
-                var source = SceneGranny2SkinMath.TransformPosition(Point, Slots, bytes, pose.GetSkinMatrices(0).ToArray(), token);
-                Assert.InRange((double)Vector3.Distance(source, destination), 0, bound);
+                var source =
+                    SceneGranny2SkinMath.TransformPosition(Point, Slots, bytes, pose.GetSkinMatrices(0).ToArray(),
+                        token);
+                Assert.InRange(Vector3.Distance(source, destination), 0, bound);
             }
         }
     }
 
-    /// <summary>The additional source-reference charge is persistent on misses and cancellation remains outside numerical fallback.</summary>
+    /// <summary>
+    ///     The additional source-reference charge is persistent on misses and cancellation remains outside numerical
+    ///     fallback.
+    /// </summary>
     [Fact]
     public void AddedNativeWorkCannotBypassBudgetFailureOrCancellation()
     {
@@ -147,9 +176,13 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var (budget, _) = Create(SceneGranny2Precision.Pc24, count =>
         {
             charged += count;
-            if (charged > 23) throw failure;
+            if (charged > 23)
+            {
+                throw failure;
+            }
         }, token);
-        Assert.Same(failure, Assert.Throws<NotSupportedException>(() => budget.Enclose(Slots, Bytes, Weights, Point, 0, token)));
+        Assert.Same(failure,
+            Assert.Throws<NotSupportedException>(() => budget.Enclose(Slots, Bytes, Weights, Point, 0, token)));
         Assert.Equal(26, charged);
 
         using var canceled = new CancellationTokenSource();
@@ -157,7 +190,10 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         var (owner, _) = Create(SceneGranny2Precision.Pc24, count =>
         {
             charged += count;
-            if (charged > 23) canceled.Cancel();
+            if (charged > 23)
+            {
+                canceled.Cancel();
+            }
         }, token);
         var cancellation = Assert.Throws<OperationCanceledException>(() =>
             owner.Enclose(Slots, Bytes, Weights, Point, 0, canceled.Token));
@@ -165,8 +201,12 @@ public sealed class ModelGltfGranny2ReferencePositionTests
         Assert.Equal(26, charged);
     }
 
-    /// <summary>Prepares a retained native rotation range whose large bind translation cancels in the shared exact-real expression.</summary>
-    /// <param name="precision">Original source sampling arithmetic.</param><param name="charge">Persistent optional work callback.</param>
+    /// <summary>
+    ///     Prepares a retained native rotation range whose large bind translation cancels in the shared exact-real
+    ///     expression.
+    /// </summary>
+    /// <param name="precision">Original source sampling arithmetic.</param>
+    /// <param name="charge">Persistent optional work callback.</param>
     /// <param name="token">Cancels complete source and destination preparation.</param>
     /// <returns>The immutable source window and its destination comparison owner.</returns>
     private static (ModelGltfGranny2RestPosition Owner, SceneSourcePoseEnclosure Range) Create(
@@ -177,7 +217,10 @@ public sealed class ModelGltfGranny2ReferencePositionTests
             new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, 1, 0, 0, .00001f, 1]), null, precision, precision, token);
         var document = new ModelDocument("granny2", "moving shared reference", [new SceneDefinition("scene", [0])],
             [new SceneNode("native", frame)], [],
-            animations: [new SceneAnimation("rotation", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1)],
+            animations:
+            [
+                new SceneAnimation("rotation", [], matrixTracks: [new SceneMatrixTrack(0, curve)], durationSeconds: 1)
+            ],
             skins: [new SceneSkin("skin", [0], [Bind], 0)]);
         var range = SceneSourcePoseBounds.Enclose(ScenePoseEvaluator.CreateSourceSpace(document, token), 0, 0, 1,
             cancellationToken: token);
@@ -202,7 +245,8 @@ public sealed class ModelGltfGranny2ReferencePositionTests
     }
 
     /// <summary>Reads a completed owned snapshot without changing production comparison or work accounting.</summary>
-    /// <param name="progress">The current vertex diagnostics.</param><returns>Its native position snapshot.</returns>
+    /// <param name="progress">The current vertex diagnostics.</param>
+    /// <returns>Its native position snapshot.</returns>
     private static Dictionary<string, object?> PositionData(ModelGltfHierarchyProgress progress)
     {
         var failure = new NotSupportedException("fixture reference comparison");

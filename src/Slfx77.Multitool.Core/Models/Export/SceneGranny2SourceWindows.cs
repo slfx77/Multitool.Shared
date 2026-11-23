@@ -6,10 +6,10 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Partitions actual clip-then-track clock samples at native Granny 2 selector and cycle changes.</summary>
 /// <remarks>
-/// Reuses the pose evaluator's stored Float32 clock mapping and the native sampler's inclusive knot ownership.
-/// No smooth clock approximation, synthetic terminal knot, curve resampling or implicit playback loop is added.
-/// Returned source hulls can feed <see cref="SceneGranny2SrtBounds.Enclose"/>; complete arithmetic definedness,
-/// source/destination time correspondence and conversion error still need independent admission.
+///     Reuses the pose evaluator's stored Float32 clock mapping and the native sampler's inclusive knot ownership.
+///     No smooth clock approximation, synthetic terminal knot, curve resampling or implicit playback loop is added.
+///     Returned source hulls can feed <see cref="SceneGranny2SrtBounds.Enclose" />; complete arithmetic definedness,
+///     source/destination time correspondence and conversion error still need independent admission.
 /// </remarks>
 public static class SceneGranny2SourceWindows
 {
@@ -27,20 +27,26 @@ public static class SceneGranny2SourceWindows
     /// <exception cref="NotSupportedException">Clock or selector partitioning exceeds the supplied budget.</exception>
     /// <exception cref="OperationCanceledException">No partial result is returned.</exception>
     /// <remarks>
-    /// Each clock cell is monotone, as is every original selector over that cell. Binary searches therefore
-    /// preserve narrow transitions even with reversed playback or many rounded intermediate clock values.
-    /// With W returned windows and N the largest source control count, work is O(W log(N)) with a fixed
-    /// at-most-31-step Float32 search per boundary, plus the existing bounded clock-cell arithmetic. Auxiliary
-    /// storage is O(W). Absent channels and singleton curves impose no finite source-time restriction.
+    ///     Each clock cell is monotone, as is every original selector over that cell. Binary searches therefore
+    ///     preserve narrow transitions even with reversed playback or many rounded intermediate clock values.
+    ///     With W returned windows and N the largest source control count, work is O(W log(N)) with a fixed
+    ///     at-most-31-step Float32 search per boundary, plus the existing bounded clock-cell arithmetic. Auxiliary
+    ///     storage is O(W). Absent channels and singleton curves impose no finite source-time restriction.
     /// </remarks>
     public static IReadOnlyList<SceneGranny2SourceWindow> Partition(SceneGranny2SrtCurve source,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float startSeconds, float stopSeconds,
         int maximumWindows, CancellationToken cancellationToken = default)
-        => Partition(source, clipClock, trackClock, startSeconds, stopSeconds, maximumWindows, null, cancellationToken);
+    {
+        return Partition(source, clipClock, trackClock, startSeconds, stopSeconds, maximumWindows, null,
+            cancellationToken);
+    }
 
     /// <summary>Partitions source cells while retaining caller charges for cells reached before any later failure.</summary>
-    /// <param name="source">Original native source.</param><param name="clipClock">Outer clock.</param><param name="trackClock">Inner clock.</param>
-    /// <param name="startSeconds">Inclusive output start.</param><param name="stopSeconds">Inclusive output end.</param>
+    /// <param name="source">Original native source.</param>
+    /// <param name="clipClock">Outer clock.</param>
+    /// <param name="trackClock">Inner clock.</param>
+    /// <param name="startSeconds">Inclusive output start.</param>
+    /// <param name="stopSeconds">Inclusive output end.</param>
     /// <param name="maximumWindows">Per-attempt allocation and traversal limit.</param>
     /// <param name="chargeWork">Optional persistent callback charged once immediately before each cell is appended.</param>
     /// <param name="cancellationToken">Cancels partitioning and publication.</param>
@@ -49,9 +55,12 @@ public static class SceneGranny2SourceWindows
     /// <exception cref="ArgumentOutOfRangeException">Output bounds, budget or actual reached native source times are invalid.</exception>
     /// <exception cref="NotSupportedException">Clock or selector partitioning exceeds the supplied budget.</exception>
     /// <exception cref="OperationCanceledException">No partial result is returned after cancellation.</exception>
-    /// <remarks>Charges already delivered to the callback survive later failure or cancellation. The callback may
-    /// refuse further work by throwing; no partial windows are returned and its exception propagates unchanged.</remarks>
-    [SuppressMessage("Sonar", "S107", Justification = "Preserves original clock/window inputs while adding independent persistent cell accounting.")]
+    /// <remarks>
+    ///     Charges already delivered to the callback survive later failure or cancellation. The callback may
+    ///     refuse further work by throwing; no partial windows are returned and its exception propagates unchanged.
+    /// </remarks>
+    [SuppressMessage("Sonar", "S107",
+        Justification = "Preserves original clock/window inputs while adding independent persistent cell accounting.")]
     public static IReadOnlyList<SceneGranny2SourceWindow> Partition(SceneGranny2SrtCurve source,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float startSeconds, float stopSeconds,
         int maximumWindows, Action<int>? chargeWork, CancellationToken cancellationToken = default)
@@ -62,7 +71,9 @@ public static class SceneGranny2SourceWindows
         ValidateOutput(stopSeconds, nameof(stopSeconds));
         ArgumentOutOfRangeException.ThrowIfLessThan(stopSeconds, startSeconds);
         if (maximumWindows is < 1 or > SceneMatrixComponentConversion.MaximumKeys)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumWindows));
+        }
 
         var result = new List<SceneGranny2SourceWindow>();
         // Reuse one callback across the bounded searches; clock storage remains ahead of source selection.
@@ -76,14 +87,22 @@ public static class SceneGranny2SourceWindows
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (result.Count >= maximumWindows)
-                    throw SceneBoundResourceFailure.Create("The Granny 2 source clock partition exceeds the window budget.");
+                {
+                    throw SceneBoundResourceFailure.Create(
+                        "The Granny 2 source clock partition exceeds the window budget.");
+                }
+
                 var next = SceneClockSampling.NextChange(first, range.Last, selectors, cancellationToken);
                 var last = next is { } changed ? MathF.BitDecrement(changed) : range.Last;
                 chargeWork?.Invoke(1);
                 result.Add(new SceneGranny2SourceWindow(first, last,
                     SceneClockSampling.Map(clipClock, trackClock, first),
                     SceneClockSampling.Map(clipClock, trackClock, last)));
-                if (next is not { } following) break;
+                if (next is not { } following)
+                {
+                    break;
+                }
+
                 first = following;
             }
         }
@@ -115,7 +134,9 @@ public static class SceneGranny2SourceWindows
     private static void ValidateOutput(float seconds, string parameterName)
     {
         if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0)
+        {
             throw new ArgumentOutOfRangeException(parameterName);
+        }
     }
 
     /// <summary>Returns the original inclusive selector or an absent-channel marker without sampling controls.</summary>
@@ -124,6 +145,8 @@ public static class SceneGranny2SourceWindows
     /// <param name="precision">The source's qualified sampling policy.</param>
     /// <returns>The native selector or minus one for absence.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A present source cannot be sampled at this time.</exception>
-    private static int Select(SceneGrannyCurve? curve, float seconds, SceneGranny2Precision precision) =>
-        curve is null ? -1 : SceneGranny2CurveWindow.Select(curve, seconds, precision);
+    private static int Select(SceneGrannyCurve? curve, float seconds, SceneGranny2Precision precision)
+    {
+        return curve is null ? -1 : SceneGranny2CurveWindow.Select(curve, seconds, precision);
+    }
 }

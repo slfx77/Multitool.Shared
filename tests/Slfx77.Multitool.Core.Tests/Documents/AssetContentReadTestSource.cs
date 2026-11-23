@@ -54,7 +54,11 @@ internal sealed class AssetContentReadTestSource(
     {
         ObjectDisposedException.ThrowIf(Disposals != 0, this);
         cancellationToken.ThrowIfCancellationRequested();
-        if (reference != expected) throw new FileNotFoundException("Unknown fixture occurrence.");
+        if (reference != expected)
+        {
+            throw new FileNotFoundException("Unknown fixture occurrence.");
+        }
+
         var stream = open(cancellationToken);
         OpenedReferences.Add(reference);
         Streams.Add(stream);

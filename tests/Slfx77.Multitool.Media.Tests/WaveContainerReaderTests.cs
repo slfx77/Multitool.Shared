@@ -78,9 +78,11 @@ public sealed class WaveContainerReaderTests
             WavePassthroughFixture.Format());
         var suffix = WavePassthroughFixture.Join(WavePassthroughFixture.Chunk("smpl"u8, new byte[60]), [255, 1, 9]);
         var bytes = WavePassthroughFixture.Wave(before, WavePassthroughFixture.Pattern(131073), suffix);
-        using var source = new WaveContainerReaderTestStream(bytes) { SupportsSeek = false, MaximumReadBytes = fragment };
+        using var source = new WaveContainerReaderTestStream(bytes)
+            { SupportsSeek = false, MaximumReadBytes = fragment };
 
-        var info = await WaveContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await WaveContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(70056, info.DataOffset);
         Assert.Equal(131073, info.DataLength);
@@ -107,11 +109,14 @@ public sealed class WaveContainerReaderTests
         var bytes = WavePassthroughFixture.Wave(formats, [1, 2]);
         using var source = new WaveContainerReaderTestStream(bytes) { MaximumReadBytes = 1 };
         if (invalidLast)
+        {
             await Assert.ThrowsAsync<InvalidWaveContainerException>(() => WaveContainerReader.ReadAsync(
                 source, cancellationToken: TestContext.Current.CancellationToken));
+        }
         else
         {
-            var info = await WaveContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+            var info = await WaveContainerReader.ReadAsync(source,
+                cancellationToken: TestContext.Current.CancellationToken);
             Assert.Equal(105, info.FormatTag);
             Assert.Equal(68, info.DataOffset);
         }
@@ -142,10 +147,15 @@ public sealed class WaveContainerReaderTests
         var bytes = WavePassthroughFixture.Invalid(kind);
         foreach (var seekable in new[] { false, true })
         {
-            using var source = new WaveContainerReaderTestStream(bytes) { SupportsSeek = seekable, MaximumReadBytes = 3 };
+            using var source = new WaveContainerReaderTestStream(bytes)
+                { SupportsSeek = seekable, MaximumReadBytes = 3 };
             await Assert.ThrowsAsync<InvalidWaveContainerException>(() => WaveContainerReader.ReadAsync(
                 source, cancellationToken: TestContext.Current.CancellationToken));
-            if (seekable) Assert.Equal(0, source.Cursor);
+            if (seekable)
+            {
+                Assert.Equal(0, source.Cursor);
+            }
+
             Assert.Equal(0, source.Disposals);
         }
     }
@@ -160,7 +170,8 @@ public sealed class WaveContainerReaderTests
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), 39);
         using var source = new WaveContainerReaderTestStream(bytes);
 
-        var info = await WaveContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await WaveContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, info.FormatTag);
         Assert.Equal(3, info.DataLength);
@@ -174,7 +185,8 @@ public sealed class WaveContainerReaderTests
     public async Task EmbeddedOriginIsRestoredAfterSuccess()
     {
         var wave = WavePassthroughFixture.Wave(WavePassthroughFixture.Format(), [1, 2]);
-        using var source = new WaveContainerReaderTestStream(WavePassthroughFixture.Join([9, 8, 7], wave)) { Position = 3 };
+        using var source = new WaveContainerReaderTestStream(WavePassthroughFixture.Join([9, 8, 7], wave))
+            { Position = 3 };
 
         var info = await WaveContainerReader.ReadAsync(source, wave.Length, TestContext.Current.CancellationToken);
 
@@ -190,7 +202,8 @@ public sealed class WaveContainerReaderTests
     public async Task EmbeddedOriginIsRestoredAfterMalformedHeader()
     {
         var wave = WavePassthroughFixture.Invalid("header");
-        using var source = new WaveContainerReaderTestStream(WavePassthroughFixture.Join([9, 8], wave)) { Position = 2 };
+        using var source = new WaveContainerReaderTestStream(WavePassthroughFixture.Join([9, 8], wave))
+            { Position = 2 };
 
         await Assert.ThrowsAsync<InvalidWaveContainerException>(() => WaveContainerReader.ReadAsync(
             source, cancellationToken: TestContext.Current.CancellationToken));
@@ -218,7 +231,13 @@ public sealed class WaveContainerReaderTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var bytes = WavePassthroughFixture.Wave(WavePassthroughFixture.Format(), [1, 2]);
         using var source = new WaveContainerReaderTestStream(bytes);
-        source.AfterPosition = () => { if (source.Cursor >= 44) cancellation.Cancel(); };
+        source.AfterPosition = () =>
+        {
+            if (source.Cursor >= 44)
+            {
+                cancellation.Cancel();
+            }
+        };
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => WaveContainerReader.ReadAsync(
             source, cancellationToken: cancellation.Token));
@@ -241,7 +260,10 @@ public sealed class WaveContainerReaderTests
         using var source = new WaveContainerReaderTestStream(bytes) { SupportsSeek = false, MaximumReadBytes = 5 };
         source.AfterRead = () =>
         {
-            if (atEof ? source.EofReads > 0 : source.BytesRead > 44) cancellation.Cancel();
+            if (atEof ? source.EofReads > 0 : source.BytesRead > 44)
+            {
+                cancellation.Cancel();
+            }
         };
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => WaveContainerReader.ReadAsync(
@@ -268,9 +290,9 @@ public sealed class WaveContainerReaderTests
         var changed = false;
         source.AfterRead = () =>
         {
-            if (!changed && (phase == "header" && source.BytesRead >= 12
-                             || phase == "endpoint" && source.BytesRead >= 45
-                             || phase == "eof" && source.EofReads > 0))
+            if (!changed && ((phase == "header" && source.BytesRead >= 12)
+                             || (phase == "endpoint" && source.BytesRead >= 45)
+                             || (phase == "eof" && source.EofReads > 0)))
             {
                 changed = true;
                 source.ReportedLength++;
@@ -304,11 +326,16 @@ public sealed class WaveContainerReaderTests
         var bytes = WavePassthroughFixture.Wave(WavePassthroughFixture.Format(), [1, 2]);
         using var source = new WaveContainerReaderTestStream(bytes) { ActualEof = bytes.Length - 1 };
         if (captureLength)
+        {
             await Assert.ThrowsAsync<EndOfStreamException>(() => WaveContainerReader.ReadAsync(
                 source, bytes.Length, TestContext.Current.CancellationToken));
+        }
         else
+        {
             await Assert.ThrowsAsync<InvalidWaveContainerException>(() => WaveContainerReader.ReadAsync(
                 source, cancellationToken: TestContext.Current.CancellationToken));
+        }
+
         Assert.Equal(0, source.Cursor);
         Assert.Equal(0, source.Disposals);
     }
@@ -324,11 +351,16 @@ public sealed class WaveContainerReaderTests
         var bytes = WavePassthroughFixture.Wave(WavePassthroughFixture.Format(), [1, 2]);
         using var source = new WaveContainerReaderTestStream(bytes);
         if (delta > 0)
+        {
             await Assert.ThrowsAsync<EndOfStreamException>(() => WaveContainerReader.ReadAsync(
                 source, bytes.Length + delta, TestContext.Current.CancellationToken));
+        }
         else
+        {
             await Assert.ThrowsAsync<InvalidDataException>(() => WaveContainerReader.ReadAsync(
                 source, bytes.Length + delta, TestContext.Current.CancellationToken));
+        }
+
         Assert.Equal(0, source.Cursor);
     }
 
@@ -340,7 +372,8 @@ public sealed class WaveContainerReaderTests
         var bytes = WavePassthroughFixture.Wave(WavePassthroughFixture.Format(), new byte[70001], [1, 2, 3]);
         using var source = new WaveContainerReaderTestStream(bytes) { SupportsLength = false, MaximumReadBytes = 127 };
 
-        var info = await WaveContainerReader.ReadAsync(source, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await WaveContainerReader.ReadAsync(source,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(bytes.Length, info.TotalLength);
         Assert.Equal(bytes.Length, source.BytesRead);

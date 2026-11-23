@@ -20,12 +20,13 @@ public sealed class SceneGranny1SrtCertificateQuadraticTests
     [InlineData(1024, 1024.125, 1024.25)]
     [InlineData(-1024, -1024.125, -1024.25)]
     [InlineData(1024, 1024, 1024)]
-    public void CorrelatedCoefficientErrorsPreserveReferenceAndOriginalSchedule(double first, double middle, double last)
+    public void CorrelatedCoefficientErrorsPreserveReferenceAndOriginalSchedule(double first, double middle,
+        double last)
     {
         var mix = new Node(Node.Enclose(.2, .8), Bound.Exact(2), Bound.Exact(-2), 1e-4);
         var current = new Node(Node.Enclose(.05, .5), Bound.Exact(1), Bound.Exact(1), 2e-4);
         var original = Store(Add(Add(Multiply(Subtract(Node.Constant(1), mix), Node.Constant(first)),
-                Multiply(Subtract(mix, current), Node.Constant(middle))), Multiply(current, Node.Constant(last))));
+            Multiply(Subtract(mix, current), Node.Constant(middle))), Multiply(current, Node.Constant(last))));
         var proof = SceneGranny1SrtCertificateQuadratic.Refine(mix, current, first, middle, last, original);
         Assert.Equal(original.Value, proof.Value);
         Assert.Equal(original.First, proof.First);
@@ -41,7 +42,8 @@ public sealed class SceneGranny1SrtCertificateQuadraticTests
             {
                 var actualMix = idealMix + sign * mix.Error;
                 var actualCurrent = idealCurrent - sign * current.Error;
-                var actual = (float)(((1 - actualMix) * first + (actualMix - actualCurrent) * middle) + actualCurrent * last);
+                var actual = (float)((1 - actualMix) * first + (actualMix - actualCurrent) * middle +
+                                     actualCurrent * last);
                 Assert.InRange(Math.Abs(actual - expected), 0, proof.Error);
             }
         }
@@ -73,6 +75,7 @@ public sealed class SceneGranny1SrtCertificateQuadraticTests
                 Assert.InRange(actual[lane], proof[lane].LowInclusive, proof[lane].HighInclusive);
             }
         }
+
         Assert.Equal(times, source.Times);
         Assert.Equal(controls, source.ControlPoints);
     }

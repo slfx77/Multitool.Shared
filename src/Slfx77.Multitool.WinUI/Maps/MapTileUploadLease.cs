@@ -11,9 +11,9 @@ namespace Slfx77.Multitool.WinUI.Maps;
 internal sealed class MapTileUploadLease : IDisposable
 {
     private readonly MapTileBufferPool _pool;
+    private int _disposed;
     private IDisposable? _owner;
     private byte[]? _pixels;
-    private int _disposed;
 
     /// <summary>Retains prepared upload bytes and takes responsibility for releasing their optional owner.</summary>
     /// <param name="pool">The borrowed pool used for owner release and release-failure accounting.</param>
@@ -39,21 +39,45 @@ internal sealed class MapTileUploadLease : IDisposable
     /// <summary>Gets exact logical bytes; never pass a larger backing array to the native byte[] overload.</summary>
     internal byte[]? Pixels
     {
-        get { ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this); return _pixels; }
+        get
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+            return _pixels;
+        }
     }
+
     /// <summary>Gets width in pixels.</summary>
     internal int Width { get; }
+
     /// <summary>Gets height in pixels.</summary>
     internal int Height { get; }
+
     /// <summary>Gets whether bytes are RGBA, otherwise BGRA; both are premultiplied.</summary>
     internal bool RedFirst { get; }
+
     /// <summary>Gets whether the worker converted straight alpha.</summary>
     internal bool Converted { get; }
+
     /// <summary>Gets logical upload bytes, also available after release for accounting.</summary>
     internal long Bytes { get; }
 
+    /// <summary>Returns managed bytes only after upload or terminal drop, exactly once.</summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
+        _pixels = null;
+        _pool.Release(Interlocked.Exchange(ref _owner, null));
+    }
+
     /// <summary>Creates an ownerless empty arrival.</summary>
-    internal static MapTileUploadLease Empty(MapTileBufferPool pool) => new(pool, null, 0, 0, false, false, null);
+    internal static MapTileUploadLease Empty(MapTileBufferPool pool)
+    {
+        return new MapTileUploadLease(pool, null, 0, 0, false, false, null);
+    }
 
     /// <summary>Consumes the optional source lease on every path, including failure and cancellation.</summary>
     /// <remarks>Classifies directly; MapRasterUploadPlan's non-whole-memory ToArray route must not run here.</remarks>
@@ -78,9 +102,12 @@ internal sealed class MapTileUploadLease : IDisposable
                 source = null;
                 return result;
             }
+
             scratch = allocator.Rent(pixels.Length);
             if (convert)
+            {
                 PixelBuffers.PremultiplyRgba(pixels.Span, scratch.Memory.Span, cancellationToken);
+            }
             else
             {
                 // Keep copy cancellation bounded even for externally owned non-array memory.
@@ -91,10 +118,14 @@ internal sealed class MapTileUploadLease : IDisposable
                     pixels.Span.Slice(offset, count).CopyTo(scratch.Memory.Span.Slice(offset, count));
                 }
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             if (!MemoryMarshal.TryGetArray((ReadOnlyMemory<byte>)scratch.Memory, out var prepared) ||
                 prepared.Array is not { } exact || prepared.Offset != 0 || exact.Length != pixels.Length)
+            {
                 throw new InvalidOperationException("The tile pool must return an exact-length array.");
+            }
+
             var uploaded = new MapTileUploadLease(pool, exact, image.Width, image.Height, !convert, convert, scratch);
             scratch = null;
             return uploaded;
@@ -104,13 +135,5 @@ internal sealed class MapTileUploadLease : IDisposable
             pool.Release(source);
             pool.Release(scratch);
         }
-    }
-
-    /// <summary>Returns managed bytes only after upload or terminal drop, exactly once.</summary>
-    public void Dispose()
-    {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
-        _pixels = null;
-        _pool.Release(Interlocked.Exchange(ref _owner, null));
     }
 }

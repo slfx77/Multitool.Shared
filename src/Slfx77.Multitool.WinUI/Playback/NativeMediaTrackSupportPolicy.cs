@@ -17,12 +17,28 @@ internal static class NativeMediaTrackSupportPolicy
         bool initialAdmission, string kind)
     {
         if (tracks.Length > MaximumTracks || selectedIndex < -1 || selectedIndex >= tracks.Length)
+        {
             throw new InvalidDataException("Native media track count or selection is outside the admitted collection.");
-        if (selectedIndex >= 0) return Failure(tracks[selectedIndex], kind, selectedIndex);
-        if (!initialAdmission || tracks.IsEmpty) return null;
+        }
+
+        if (selectedIndex >= 0)
+        {
+            return Failure(tracks[selectedIndex], kind, selectedIndex);
+        }
+
+        if (!initialAdmission || tracks.IsEmpty)
+        {
+            return null;
+        }
+
         foreach (var track in tracks)
+        {
             if (track.DecoderStatus is not 1 and not 2 && string.IsNullOrWhiteSpace(track.UnsupportedProfileReason))
+            {
                 return null;
+            }
+        }
+
         // Windows may leave selection at -1 when no decoder can open the sole/default track.
         // No default is invented among mixed supported and unsupported alternatives.
         return Failure(tracks[0], kind, 0);
@@ -38,11 +54,17 @@ internal static class NativeMediaTrackSupportPolicy
         var message =
             FormattableString.Invariant($"Windows {kind} track {index} reported decoder status {track.DecoderStatus}.");
         if (track.DecoderStatus is 1 or 2)
+        {
             return (Exception?)NativeMediaUnsupportedException.FromTrackStatus(track.DecoderStatus, track.OpenError,
                        message)
                    ?? track.OpenError;
+        }
+
         if (track.OpenError is { } error)
+        {
             return (Exception?)NativeMediaUnsupportedException.TryCreate(0, error, message) ?? error;
+        }
+
         return string.IsNullOrWhiteSpace(track.UnsupportedProfileReason)
             ? null
             : NativeMediaUnsupportedException.FromProfileConstraint(track.UnsupportedProfileReason,

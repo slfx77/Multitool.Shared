@@ -61,10 +61,12 @@ public readonly record struct SceneViewportFraming
         {
             throw new ArgumentOutOfRangeException(nameof(surfaceWidth));
         }
+
         if (surfaceHeight is 0 or > SceneCaptureState.MaximumDimension)
         {
             throw new ArgumentOutOfRangeException(nameof(surfaceHeight));
         }
+
         ValidateAspectRatio(preferredAspectRatio);
         var width = (int)surfaceWidth;
         var height = (int)surfaceHeight;
@@ -112,10 +114,11 @@ public readonly record struct SceneViewportFraming
         {
             return false;
         }
+
         var right = X + Width;
         var bottom = Y + Height;
-        return (pixelX < right || right == SurfaceWidth && pixelX == right) &&
-               (pixelY < bottom || bottom == SurfaceHeight && pixelY == bottom);
+        return (pixelX < right || (right == SurfaceWidth && pixelX == right)) &&
+               (pixelY < bottom || (bottom == SurfaceHeight && pixelY == bottom));
     }
 
     /// <summary>Maps panel-relative DIPs to a physical pixel in the complete surface, refusing input over a bar.</summary>
@@ -126,7 +129,10 @@ public readonly record struct SceneViewportFraming
     /// <param name="column">Full-surface pixel column on success, otherwise minus one.</param>
     /// <param name="row">Full-surface pixel row on success, otherwise minus one.</param>
     /// <returns>Whether the point belongs to a content pixel in valid framing and layout.</returns>
-    /// <remarks>Only an accepted outer boundary maps to the last pixel; content offsets and derivative-quad parity remain intact.</remarks>
+    /// <remarks>
+    ///     Only an accepted outer boundary maps to the last pixel; content offsets and derivative-quad parity remain
+    ///     intact.
+    /// </remarks>
     public bool TryGetPixel(double x, double y, double layoutWidth, double layoutHeight, out int column, out int row)
     {
         column = row = -1;
@@ -135,12 +141,14 @@ public readonly record struct SceneViewportFraming
         {
             return false;
         }
+
         var pixelX = x / layoutWidth * SurfaceWidth;
         var pixelY = y / layoutHeight * SurfaceHeight;
         if (!Contains(pixelX, pixelY))
         {
             return false;
         }
+
         column = Math.Min((int)pixelX, (int)SurfaceWidth - 1);
         row = Math.Min((int)pixelY, (int)SurfaceHeight - 1);
         return true;
@@ -160,8 +168,10 @@ public readonly record struct SceneViewportFraming
         {
             return false;
         }
-        contentNormalized = IsFullSurface ? surfaceNormalized :
-            new Vector2((float)((pixelX - X) / Width), (float)((pixelY - Y) / Height));
+
+        contentNormalized = IsFullSurface
+            ? surfaceNormalized
+            : new Vector2((float)((pixelX - X) / Width), (float)((pixelY - Y) / Height));
         return true;
     }
 }

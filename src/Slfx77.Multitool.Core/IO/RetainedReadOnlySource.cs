@@ -129,7 +129,11 @@ public sealed class RetainedReadOnlySource : IDisposable, IAsyncDisposable
     /// <summary>Releases the owned handle once under the lifetime lock and records any release failure.</summary>
     private void CompleteRetirementIfIdle()
     {
-        if (!_retired || _readers != 0 || _drained.Task.IsCompleted) return;
+        if (!_retired || _readers != 0 || _drained.Task.IsCompleted)
+        {
+            return;
+        }
+
         try
         {
             _handle?.Dispose();

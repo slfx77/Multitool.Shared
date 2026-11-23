@@ -40,7 +40,11 @@ internal sealed class OriginalExportTestSource(Func<CancellationToken, Stream> o
     /// <returns>The newly owned stream, without a new source owner.</returns>
     public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
     {
-        if (reference != Reference) throw new ArgumentException("Unexpected fixture reference.", nameof(reference));
+        if (reference != Reference)
+        {
+            throw new ArgumentException("Unexpected fixture reference.", nameof(reference));
+        }
+
         Opens++;
         return ValueTask.FromResult(open(cancellationToken));
     }

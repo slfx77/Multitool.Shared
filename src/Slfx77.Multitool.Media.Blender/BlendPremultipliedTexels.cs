@@ -35,17 +35,34 @@ internal static class BlendPremultipliedTexels
     internal static BlendImageAlphaRoute Route(SceneMaterial material)
     {
         ArgumentNullException.ThrowIfNull(material);
-        if (material.RenderState?.AlphaTest is { Enabled: true }) return BlendImageAlphaRoute.AlphaTest;
+        if (material.RenderState?.AlphaTest is { Enabled: true })
+        {
+            return BlendImageAlphaRoute.AlphaTest;
+        }
+
         if (material.RenderState?.Blend is { } blend)
         {
-            if (!blend.Enabled) return BlendImageAlphaRoute.NoBlend;
+            if (!blend.Enabled)
+            {
+                return BlendImageAlphaRoute.NoBlend;
+            }
+
             if (BlendGraphCompiler.Compile(blend).Class == BlendGraphClass.Affine)
+            {
                 return BlendImageAlphaRoute.RenderStateBlend;
+            }
         }
 
         if (material.AlphaMode == SceneAlphaMode.Mask && material.RenderState?.AlphaTest is null)
+        {
             return BlendImageAlphaRoute.AlphaTest;
-        if (material.Source is not null) return BlendImageAlphaRoute.NoBlend;
+        }
+
+        if (material.Source is not null)
+        {
+            return BlendImageAlphaRoute.NoBlend;
+        }
+
         return material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive
             ? BlendImageAlphaRoute.PortableBlend
             : BlendImageAlphaRoute.NoBlend;
@@ -63,7 +80,11 @@ internal static class BlendPremultipliedTexels
     {
         ArgumentNullException.ThrowIfNull(image);
         if (packing is BlenderPackageImagePacking.Missing or BlenderPackageImagePacking.LegacyPng ||
-            image.Source is not { } source) return false;
+            image.Source is not { } source)
+        {
+            return false;
+        }
+
         var descriptor = packing switch
         {
             BlenderPackageImagePacking.StandardPayload => source.StandardPayload?.Descriptor ?? source.Descriptor,
@@ -102,16 +123,29 @@ internal static class BlendPremultipliedTexels
     internal static string Describe(SceneImage image, BlenderPackageImagePacking packing, BlendImageAlphaRoute route,
         bool portableBase, bool sourceLayer = false)
     {
-        if (packing == BlenderPackageImagePacking.Missing) return " The image is missing, so no datablock loads.";
+        if (packing == BlenderPackageImagePacking.Missing)
+        {
+            return " The image is missing, so no datablock loads.";
+        }
+
         if (!DeclaresPremultiplied(image, packing))
+        {
             return
                 " Loaded CHANNEL_PACKED: the stored payload does not declare premultiplied alpha, so its channels remain independent.";
+        }
+
         if (sourceLayer)
+        {
             return
                 " Loaded CHANNEL_PACKED: explicit layer swizzles and color/alpha equations consume stored channels before blending. A layer role does not establish how its own alpha reaches the final blend; later layers may replace or reroute that alpha.";
+        }
+
         if (Mode(image, packing, route, portableBase) == Premultiplied)
+        {
             return
                 " Loaded PREMUL for this portable base-color blend only; uses requiring stored channels receive a separate CHANNEL_PACKED datablock. The payload is unchanged. Blender's associated-alpha sampling and filtering have no established rendered error bound for this route; the color budget is 1/255 per normalized channel and the observed error remains unknown.";
+        }
+
         return route switch
         {
             BlendImageAlphaRoute.AlphaTest =>

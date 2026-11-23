@@ -23,11 +23,18 @@ internal static class GltfValidatorJson
     /// </exception>
     internal static JsonDocument Parse(ReadOnlySpan<byte> utf8, string context)
     {
-        if (utf8.StartsWith("\uFEFF"u8)) utf8 = utf8[3..];
+        if (utf8.StartsWith("\uFEFF"u8))
+        {
+            utf8 = utf8[3..];
+        }
+
         // The reader does not check the UTF-8 inside string tokens and a later read would throw
         // InvalidOperationException, so the whole document is checked here, including values nothing reads.
         if (!Utf8.IsValid(utf8))
+        {
             throw new InvalidDataException($"{context} is not valid UTF-8.");
+        }
+
         try
         {
             var reader = new Utf8JsonReader(utf8, new JsonReaderOptions { MaxDepth = 64 });
@@ -35,7 +42,9 @@ internal static class GltfValidatorJson
             try
             {
                 if (reader.Read())
+                {
                     throw new InvalidDataException($"{context} has content after its JSON value.");
+                }
             }
             catch
             {
@@ -62,13 +71,18 @@ internal static class GltfValidatorJson
     internal static Dictionary<string, JsonElement> Object(JsonElement element, string context)
     {
         if (element.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException($"{context} must be a JSON object.");
+        }
+
         var properties = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var property in element.EnumerateObject())
         {
             var name = PropertyName(property, context);
             if (!properties.TryAdd(name, property.Value))
+            {
                 throw new InvalidDataException($"{context} repeats the property '{name}'.");
+            }
         }
 
         return properties;
@@ -103,12 +117,18 @@ internal static class GltfValidatorJson
         string context)
     {
         if (!properties.TryGetValue(name, out var value))
+        {
             throw new InvalidDataException($"{context} is missing '{name}'.");
+        }
+
         var matches = kind == JsonValueKind.True
             ? value.ValueKind is JsonValueKind.True or JsonValueKind.False
             : value.ValueKind == kind;
         if (!matches)
+        {
             throw new InvalidDataException($"{context} field '{name}' must be a JSON {Describe(kind)}.");
+        }
+
         return value;
     }
 
@@ -135,7 +155,10 @@ internal static class GltfValidatorJson
     internal static string StringValue(JsonElement value, string name, string context)
     {
         if (value.ValueKind != JsonValueKind.String)
+        {
             throw new InvalidDataException($"{context} field '{name}' must be a JSON string.");
+        }
+
         try
         {
             return value.GetString()!;
@@ -177,7 +200,10 @@ internal static class GltfValidatorJson
     internal static long Integer(JsonElement value, string name, string context)
     {
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out var number))
+        {
             throw new InvalidDataException($"{context} field '{name}' must be an integer.");
+        }
+
         return number;
     }
 

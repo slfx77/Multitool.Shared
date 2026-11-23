@@ -56,7 +56,11 @@ internal sealed class DisplayValueComparer : IComparer<object?>
         var leftKind = ClassifyString(left, out var leftBytes, out var leftTime);
         var rightKind = ClassifyString(right, out var rightBytes, out var rightTime);
         var kindComparison = leftKind.CompareTo(rightKind);
-        if (kindComparison != 0) return kindComparison;
+        if (kindComparison != 0)
+        {
+            return kindComparison;
+        }
+
         return leftKind switch
         {
             DisplayStringKind.ByteSize => leftBytes.CompareTo(rightBytes),
@@ -73,7 +77,11 @@ internal sealed class DisplayValueComparer : IComparer<object?>
     private static DisplayStringKind ClassifyString(string value, out double bytes, out TimeSpan duration)
     {
         duration = TimeSpan.Zero;
-        if (TryParseByteSize(value, out bytes)) return DisplayStringKind.ByteSize;
+        if (TryParseByteSize(value, out bytes))
+        {
+            return DisplayStringKind.ByteSize;
+        }
+
         return TryParseDisplayDuration(value, out duration) ? DisplayStringKind.Duration : DisplayStringKind.Text;
     }
 

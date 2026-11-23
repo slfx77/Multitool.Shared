@@ -25,8 +25,8 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     private MediaInputOwner? _fallbackOwner;
     private DecodedMediaProviderChain? _fallbackProviders;
     private bool _fallbackRequested;
-    private NativeMediaFinalDeclineRecovery? _finalDeclineRecovery;
     private MediaWaveformCacheOptions? _fallbackWaveformCache;
+    private NativeMediaFinalDeclineRecovery? _finalDeclineRecovery;
     private Func<IAudioSource, AudioWaveformCacheRequest?>? _nativeSourceCache;
     private Func<DecodedMediaTrack, AudioWaveformCacheRequest?>? _nativeWaveformCache;
     private int _nextOwner;
@@ -58,7 +58,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(retainedOwners);
-        foreach (var owner in retainedOwners) ArgumentNullException.ThrowIfNull(owner);
+        foreach (var owner in retainedOwners)
+        {
+            ArgumentNullException.ThrowIfNull(owner);
+        }
+
         Source = source;
         _disposeNativeSource = disposeNativeSource;
         _retainedOwners = [.. retainedOwners];
@@ -92,7 +96,10 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     {
         get
         {
-            lock (_retirementGate) return _retirement;
+            lock (_retirementGate)
+            {
+                return _retirement;
+            }
         }
     }
 
@@ -123,7 +130,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         TaskCompletionSource completion;
         lock (_retirementGate)
         {
-            if (_retirement is { IsFaulted: false, IsCanceled: false }) return new ValueTask(_retirement);
+            if (_retirement is { IsFaulted: false, IsCanceled: false })
+            {
+                return new ValueTask(_retirement);
+            }
+
             _disposed = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _retirement = completion.Task;
@@ -169,7 +180,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         lock (_retirementGate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (DecodedStream is null) throw new InvalidOperationException("Timeline scans require a decoded input.");
+            if (DecodedStream is null)
+            {
+                throw new InvalidOperationException("Timeline scans require a decoded input.");
+            }
+
             OpenTimelineSource = openSource;
         }
 
@@ -184,8 +199,10 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         bridge.ApplyTimeline(timeline);
         Timeline = timeline;
         if (MediaMetadata is { } metadata && bridge.PresentationDuration is { } duration)
+        {
             MediaMetadata = new MediaFileMetadata(duration, metadata.AudioTrackCount, metadata.VideoTrackCount,
                 metadata.VideoWidth, metadata.VideoHeight);
+        }
     }
 
     /// <summary>Transfers this input's retained decoder parent after successful native-player activation.</summary>
@@ -200,7 +217,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         lock (_retirementGate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_decodedPresentation is not { } presentation) return null;
+            if (_decodedPresentation is not { } presentation)
+            {
+                return null;
+            }
+
             presentation.BindSourceLifetime(sourceLifetime);
             presentation.TrackRetirement(() => Retirement);
             _decodedPresentation = null;
@@ -236,7 +257,10 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_fallbackOwner is not null || DecodedStream is not null)
+            {
                 throw new InvalidOperationException("Only an original native input can register one decoded fallback.");
+            }
+
             _fallbackInput = input;
             _fallbackOwner = owner;
             _fallbackProviders = providers;
@@ -256,7 +280,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     {
         lock (_retirementGate)
         {
-            if (_disposed || _fallbackRequested || _fallbackOwner is null) return null;
+            if (_disposed || _fallbackRequested || _fallbackOwner is null)
+            {
+                return null;
+            }
+
             var request = new PreparedMediaFallbackRequest(_fallbackOwner, _fallbackInput!, _fallbackProviders!,
                 _openNativeWaveform is null ? OpenWaveformSource : null,
                 _openNativeWaveform is null ? WaveformCache : null, _fallbackWaveformCache, selection,
@@ -340,11 +368,21 @@ public sealed class PreparedMediaInput : IAsyncDisposable
             replacement.OpenWaveformSource = unchangedAudio ? OpenWaveformSource : null;
             replacement.WaveformCache = unchangedAudio ? WaveformCache : null;
             replacement.WaveformSourceCache = unchangedAudio ? WaveformSourceCache : null;
-            if (!sameSource) return;
+            if (!sameSource)
+            {
+                return;
+            }
+
             replacement.OpenTimelineSource = OpenTimelineSource;
-            if (Timeline is not null) replacement.ApplyTimeline(Timeline);
+            if (Timeline is not null)
+            {
+                replacement.ApplyTimeline(Timeline);
+            }
+
             if (_openDecodedWaveform is not null)
+            {
                 replacement.WithDecodedWaveformSource(_openDecodedWaveform, _decodedWaveformCache, _decodedSourceCache);
+            }
         }
     }
 
@@ -425,7 +463,10 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (DecodedStream is not null)
+            {
                 throw new InvalidOperationException("Native waveform selection requires a native input.");
+            }
+
             _openNativeWaveform = openSource;
             _nativeWaveformCache = createCache;
             _nativeSourceCache = createSourceCache;
@@ -446,8 +487,16 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         lock (_retirementGate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_openNativeWaveform is not { } openSource) return;
-            if (selected is not { Kind: DecodedMediaKind.Audio, IsSupported: true }) selected = null;
+            if (_openNativeWaveform is not { } openSource)
+            {
+                return;
+            }
+
+            if (selected is not { Kind: DecodedMediaKind.Audio, IsSupported: true })
+            {
+                selected = null;
+            }
+
             var cache = selected is null ? null : _nativeWaveformCache?.Invoke(selected);
             var tracks = catalog.ToArray();
             OpenWaveformSource = selected is null ? null : token => openSource(selected, tracks, token);
@@ -499,7 +548,10 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (!Path.IsPathFullyQualified(path))
+        {
             throw new ArgumentException("A prepared file requires an absolute path.", nameof(path));
+        }
+
         var source = MediaSource.CreateFromUri(new Uri(path));
         try
         {
@@ -533,7 +585,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         CancellationToken cancellationToken = default, params IAsyncDisposable[] retainedOwners)
     {
         ArgumentNullException.ThrowIfNull(retainedOwners);
-        foreach (var owner in retainedOwners) ArgumentNullException.ThrowIfNull(owner);
+        foreach (var owner in retainedOwners)
+        {
+            ArgumentNullException.ThrowIfNull(owner);
+        }
+
         var owners = retainedOwners.ToArray();
         var file = await PreparedMediaFile.CreateAsync(bytes, extension, cancellationToken);
         try
@@ -556,7 +612,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         {
             if (!_sourceRetired)
             {
-                if (_disposeNativeSource) Source.Dispose();
+                if (_disposeNativeSource)
+                {
+                    Source.Dispose();
+                }
+
                 _sourceRetired = true;
             }
 
@@ -566,7 +626,11 @@ public sealed class PreparedMediaInput : IAsyncDisposable
                 _nextOwner++;
             }
 
-            if (_decodedPresentation is { } presentation) await presentation.DisposeAsync();
+            if (_decodedPresentation is { } presentation)
+            {
+                await presentation.DisposeAsync();
+            }
+
             completion.TrySetResult();
         }
         catch (Exception error)

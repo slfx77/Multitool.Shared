@@ -21,7 +21,10 @@ internal static class ScenePngBuilder
         foreach (var value in bytes)
         {
             crc ^= value;
-            for (var bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            for (var bit = 0; bit < 8; bit++)
+            {
+                crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            }
         }
 
         return crc ^ 0xFFFFFFFFu;
@@ -37,7 +40,11 @@ internal static class ScenePngBuilder
         BinaryPrimitives.WriteUInt32BigEndian(length, (uint)payload.Length);
         output.AddRange(length);
         var typed = new byte[4 + payload.Length];
-        for (var index = 0; index < 4; index++) typed[index] = (byte)name[index];
+        for (var index = 0; index < 4; index++)
+        {
+            typed[index] = (byte)name[index];
+        }
+
         payload.CopyTo(typed.AsSpan(4));
         output.AddRange(typed);
         Span<byte> checksum = stackalloc byte[4];
@@ -52,7 +59,10 @@ internal static class ScenePngBuilder
     {
         using var buffer = new MemoryStream();
         using (var compressor = new ZLibStream(buffer, CompressionLevel.Optimal, true))
+        {
             compressor.Write(filtered);
+        }
+
         return buffer.ToArray();
     }
 
@@ -78,7 +88,11 @@ internal static class ScenePngBuilder
         header[8] = (byte)depth;
         header[9] = (byte)color;
         Chunk(output, "IHDR", header);
-        if (palette is not null) Chunk(output, "PLTE", palette);
+        if (palette is not null)
+        {
+            Chunk(output, "PLTE", palette);
+        }
+
         Chunk(output, "IDAT", Deflate(filtered));
         Chunk(output, "IEND", []);
         return [.. output];

@@ -22,7 +22,9 @@ public sealed class LinearRgbaImage
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         if (checked((long)width * height * 16) != rgba.Length)
+        {
             throw new ArgumentException("The linear RGBA buffer does not match the image dimensions.", nameof(rgba));
+        }
 
         Width = width;
         Height = height;

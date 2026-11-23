@@ -54,25 +54,35 @@ public sealed class ModelInputItem
     internal int ReaderOptionCharacters { get; }
 
     /// <summary>An optional output-relative filename whose extension is replaced by the selected writer format.</summary>
-    /// <remarks>Adapters may distinguish multiple models in one physical container without changing source identity
-    /// or input collision protection. Null retains the original origin-specific output layout.</remarks>
+    /// <remarks>
+    ///     Adapters may distinguish multiple models in one physical container without changing source identity
+    ///     or input collision protection. Null retains the original origin-specific output layout.
+    /// </remarks>
     public string? OutputRelativePath { get; }
 
     /// <summary>Captures input-specific reader choices while preserving the complete borrowed source and path mapping.</summary>
     /// <param name="readerOptions">A complete replacement option bag for this input; null clears its overrides.</param>
     /// <returns>A new immutable input mapping with independently copied options and the same borrowed source owner.</returns>
     /// <exception cref="ArgumentException">An option exceeds the existing bounded model-option contract.</exception>
-    public ModelInputItem WithReaderOptions(IReadOnlyDictionary<string, string>? readerOptions) =>
-        new(Source, Origin, PhysicalInputPath, RelativePath, InputDirectory, ExplicitlyNamed,
+    public ModelInputItem WithReaderOptions(IReadOnlyDictionary<string, string>? readerOptions)
+    {
+        return new ModelInputItem(Source, Origin, PhysicalInputPath, RelativePath, InputDirectory, ExplicitlyNamed,
             readerOptions is null ? EmptyReaderOptions : ModelOptionBag.Copy(readerOptions), OutputRelativePath);
+    }
 
     /// <summary>Captures an adapter's output layout independently of the original physical input mapping.</summary>
-    /// <param name="relativeFile">A safe output-relative filename including its source extension, or null for the default layout.</param>
+    /// <param name="relativeFile">
+    ///     A safe output-relative filename including its source extension, or null for the default
+    ///     layout.
+    /// </param>
     /// <returns>A new mapping retaining the same borrowed source, original paths and immutable reader options.</returns>
     /// <exception cref="ArgumentException">The supplied output-relative filename is empty, unsafe or oversized.</exception>
-    public ModelInputItem WithOutputRelativePath(string? relativeFile) =>
-        new(Source, Origin, PhysicalInputPath, RelativePath, InputDirectory, ExplicitlyNamed, ReaderOptions,
+    public ModelInputItem WithOutputRelativePath(string? relativeFile)
+    {
+        return new ModelInputItem(Source, Origin, PhysicalInputPath, RelativePath, InputDirectory, ExplicitlyNamed,
+            ReaderOptions,
             relativeFile is null ? null : ModelPathPolicy.RequireSafeRelative(relativeFile));
+    }
 
     /// <summary>Maps a directly named loose file to its original basename.</summary>
     /// <param name="source">The exact already-retained input occurrence.</param>
@@ -84,7 +94,10 @@ public sealed class ModelInputItem
         var full = ModelPathPolicy.NormalizeAbsolute(physicalFile);
         var name = Path.GetFileName(full);
         if (name.Length == 0)
+        {
             throw new ArgumentException("A named model input requires a filename.", nameof(physicalFile));
+        }
+
         return new ModelInputItem(source, ModelInputOrigin.NamedFile, full, name, null, true);
     }
 
@@ -93,14 +106,19 @@ public sealed class ModelInputItem
     /// <param name="physicalDirectory">The physical directory input root.</param>
     /// <param name="relativeFile">The actual file path relative to that root, not its display label.</param>
     /// <returns>A borrowed directory-file mapping.</returns>
-    public static ModelInputItem DirectoryFile(ModelSourceItem source, string physicalDirectory, string relativeFile) =>
-        DirectoryFile(source, physicalDirectory, relativeFile, false);
+    public static ModelInputItem DirectoryFile(ModelSourceItem source, string physicalDirectory, string relativeFile)
+    {
+        return DirectoryFile(source, physicalDirectory, relativeFile, false);
+    }
 
     /// <summary>Maps a directory-relative file while preserving whether the user explicitly selected it.</summary>
     /// <param name="source">The exact already-retained input occurrence.</param>
     /// <param name="physicalDirectory">The physical directory input root.</param>
     /// <param name="relativeFile">The actual file path relative to that root.</param>
-    /// <param name="explicitlyNamed">True for an explicitly checked file, so unsupported content reports a failure instead of a discovery skip.</param>
+    /// <param name="explicitlyNamed">
+    ///     True for an explicitly checked file, so unsupported content reports a failure instead of
+    ///     a discovery skip.
+    /// </param>
     /// <returns>A borrowed directory-file mapping with the requested unsupported-input policy.</returns>
     public static ModelInputItem DirectoryFile(ModelSourceItem source, string physicalDirectory, string relativeFile,
         bool explicitlyNamed)
@@ -111,7 +129,10 @@ public sealed class ModelInputItem
         var full = ModelPathPolicy.NormalizeAbsolute(Path.Combine(root,
             relative.Replace('/', Path.DirectorySeparatorChar)));
         if (!ModelPathPolicy.IsWithin(full, root))
+        {
             throw new ArgumentException("The input file escapes its directory.", nameof(relativeFile));
+        }
+
         return new ModelInputItem(source, ModelInputOrigin.DirectoryFile, full, relative, root, explicitlyNamed);
     }
 
@@ -127,10 +148,16 @@ public sealed class ModelInputItem
         ArgumentNullException.ThrowIfNull(source);
         var full = ModelPathPolicy.NormalizeAbsolute(physicalContainer);
         if (Path.GetFileNameWithoutExtension(full).Length == 0)
+        {
             throw new ArgumentException("A container input requires a basename.", nameof(physicalContainer));
+        }
+
         var relative = AssetPath.Normalize(entryPath ?? source.Reference.Path);
         if (relative.Length == 0 || relative.Length > 32768)
+        {
             throw new ArgumentException("A container entry requires a bounded relative filename.", nameof(entryPath));
+        }
+
         return new ModelInputItem(source, ModelInputOrigin.ContainerEntry, full, relative, null, explicitlyNamed);
     }
 }

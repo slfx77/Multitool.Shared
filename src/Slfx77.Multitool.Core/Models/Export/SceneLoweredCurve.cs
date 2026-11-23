@@ -40,24 +40,40 @@ public sealed class SceneLoweredCurve
         ArgumentNullException.ThrowIfNull(times);
         ArgumentNullException.ThrowIfNull(values);
         if (sphericalRotation && width != 4)
+        {
             throw new ArgumentException("Spherical rotation requires four components.", nameof(width));
+        }
+
         if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step
             or SceneInterpolation.CubicSpline))
+        {
             throw new NotSupportedException(
                 "Clock lowering requires a channel already lowered to LINEAR, STEP or CUBICSPLINE.");
+        }
+
         _cubic = interpolation == SceneInterpolation.CubicSpline;
         if (width <= 0 || times.Count == 0 || times.Count > int.MaxValue / (long)width / (_cubic ? 3 : 1) ||
             (long)times.Count * width * (_cubic ? 3 : 1) != values.Count)
+        {
             throw new NotSupportedException("A lowered channel's key payload does not match its key count.");
+        }
+
         if (segmentInterpolations is not null)
         {
             if (!_cubic || segmentInterpolations.Count != times.Count - 1)
+            {
                 throw new ArgumentException("Segment policies require a cubic payload and one policy per interval.",
                     nameof(segmentInterpolations));
+            }
+
             foreach (var policy in segmentInterpolations)
+            {
                 if (policy is not (SceneInterpolation.Linear or SceneInterpolation.CubicSpline))
+                {
                     throw new NotSupportedException(
                         "Mixed clock curves support only LINEAR and CUBICSPLINE intervals.");
+                }
+            }
         }
 
         _segments = segmentInterpolations;
@@ -91,9 +107,17 @@ public sealed class SceneLoweredCurve
     /// <returns>The selected interval policy, or LINEAR for an ordinary endpoint hold.</returns>
     public SceneInterpolation InterpolationAt(double seconds, bool fromBelow)
     {
-        if (Interpolation == SceneInterpolation.Step) return SceneInterpolation.Step;
+        if (Interpolation == SceneInterpolation.Step)
+        {
+            return SceneInterpolation.Step;
+        }
+
         var key = UpperBound(seconds) - 1;
-        if (fromBelow && key >= 0 && _times[key] == seconds) key--;
+        if (fromBelow && key >= 0 && _times[key] == seconds)
+        {
+            key--;
+        }
+
         return key < 0 || key >= Count - 1 ? SceneInterpolation.Linear : SegmentInterpolation(key);
     }
 
@@ -135,8 +159,14 @@ public sealed class SceneLoweredCurve
         while (low < high)
         {
             var middle = low + ((high - low) >> 1);
-            if (_times[middle] > seconds) high = middle;
-            else low = middle + 1;
+            if (_times[middle] > seconds)
+            {
+                high = middle;
+            }
+            else
+            {
+                low = middle + 1;
+            }
         }
 
         return low;
@@ -182,7 +212,11 @@ public sealed class SceneLoweredCurve
         if (Interpolation == SceneInterpolation.Step)
         {
             var key = upper - 1;
-            if (fromBelow && key >= 0 && _times[key] == seconds) key--;
+            if (fromBelow && key >= 0 && _times[key] == seconds)
+            {
+                key--;
+            }
+
             KeyValue(Math.Max(0, key), destination);
             return;
         }
@@ -221,7 +255,9 @@ public sealed class SceneLoweredCurve
         }
 
         for (var component = 0; component < Width; component++)
+        {
             destination[component] = (1 - amount) * Component(lower, component) + amount * Component(upper, component);
+        }
     }
 
     /// <summary>Evaluates the CUBICSPLINE derivative approached from one side, per source second.</summary>
@@ -231,16 +267,28 @@ public sealed class SceneLoweredCurve
     public void Derivative(double seconds, bool fromBelow, Span<double> destination)
     {
         destination.Clear();
-        if (!_cubic) return;
+        if (!_cubic)
+        {
+            return;
+        }
+
         var upper = UpperBound(seconds);
         if (upper > 0 && _times[upper - 1] == seconds)
         {
             var key = upper - 1;
-            if (fromBelow ? key > 0 : key < _times.Count - 1) KeyTangent(key, !fromBelow, destination);
+            if (fromBelow ? key > 0 : key < _times.Count - 1)
+            {
+                KeyTangent(key, !fromBelow, destination);
+            }
+
             return;
         }
 
-        if (upper == 0 || upper == _times.Count) return;
+        if (upper == 0 || upper == _times.Count)
+        {
+            return;
+        }
+
         var lower = upper - 1;
         if (SegmentInterpolation(lower) == SceneInterpolation.Linear)
         {
@@ -258,10 +306,12 @@ public sealed class SceneLoweredCurve
         var first = lower * 3 * Width;
         var second = upper * 3 * Width;
         for (var component = 0; component < Width; component++)
+        {
             destination[component] =
                 (h00 * _values[first + Width + component] + h10 * duration * _values[first + 2 * Width + component]
                                                           + h01 * _values[second + Width + component] +
                                                           h11 * duration * _values[second + component]) / duration;
+        }
     }
 
     /// <summary>Derives a component LINEAR interval's one-sided slope from values rather than ignored cubic fields.</summary>
@@ -271,7 +321,9 @@ public sealed class SceneLoweredCurve
     {
         var duration = (double)_times[key + 1] - _times[key];
         for (var component = 0; component < Width; component++)
+        {
             destination[component] = (Component(key + 1, component) - Component(key, component)) / duration;
+        }
     }
 
     /// <summary>Evaluates one CUBICSPLINE segment with per-second tangents.</summary>
@@ -286,10 +338,12 @@ public sealed class SceneLoweredCurve
         var first = lower * 3 * Width;
         var second = (lower + 1) * 3 * Width;
         for (var component = 0; component < Width; component++)
+        {
             destination[component] =
                 h00 * _values[first + Width + component] + h10 * duration * _values[first + 2 * Width + component]
                                                          + h01 * _values[second + Width + component] +
                                                          h11 * duration * _values[second + component];
+        }
     }
 
     /// <summary>Evaluates shortest-path spherical interpolation between two rotation keys and normalizes the result.</summary>
@@ -297,7 +351,10 @@ public sealed class SceneLoweredCurve
     {
         double dot = 0;
         for (var component = 0; component < 4; component++)
+        {
             dot += Component(lower, component) * Component(lower + 1, component);
+        }
+
         var sign = dot < 0 ? -1d : 1d;
         dot = Math.Abs(dot);
         double from, to;
@@ -323,15 +380,24 @@ public sealed class SceneLoweredCurve
 
         var length = Math.Sqrt(squared);
         if (!double.IsFinite(length) || length == 0)
+        {
             throw new ArithmeticException("Rotation interpolation produced an undefined quaternion.");
-        for (var component = 0; component < 4; component++) destination[component] /= length;
+        }
+
+        for (var component = 0; component < 4; component++)
+        {
+            destination[component] /= length;
+        }
     }
 
     /// <summary>Copies one part of one key: the value for LINEAR/STEP, or in (0), value (1) or out (2) for CUBICSPLINE.</summary>
     private void Read(int key, int part, Span<double> destination)
     {
         var offset = (key * (_cubic ? 3 : 1) + part) * Width;
-        for (var component = 0; component < Width; component++) destination[component] = _values[offset + component];
+        for (var component = 0; component < Width; component++)
+        {
+            destination[component] = _values[offset + component];
+        }
     }
 }
 #pragma warning restore S1244

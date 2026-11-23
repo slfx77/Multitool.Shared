@@ -18,7 +18,10 @@ internal sealed class GlbImportBudget
     internal void Add(long bytes)
     {
         if (bytes < 0 || bytes > _maximum - _used)
+        {
             throw new InvalidDataException($"GLB import exceeds its {_maximum} byte decoded-payload limit.");
+        }
+
         _used += bytes;
     }
 }

@@ -18,7 +18,7 @@ public sealed class RenderWareGeometryMorphReaderTests
     [Fact]
     public void HeaderReaderPreservesOwnedRawValuesWithoutArrayAdmission()
     {
-        var body = CreateMorph(int.MinValue, int.MaxValue, vertexCount: 0);
+        var body = CreateMorph(int.MinValue, int.MaxValue, 0);
         Assert.Equal(24, RenderWareGeometryMorphReader.HeaderSize);
         Assert.True(RenderWareGeometryMorphReader.TryReadHeader(body, out var header));
         Assert.False(RenderWareGeometryMorphReader.TryRead(body, 2, out _, TestContext.Current.CancellationToken));
@@ -51,10 +51,12 @@ public sealed class RenderWareGeometryMorphReaderTests
     [InlineData(int.MinValue, 0, 48)]
     [InlineData(0, int.MaxValue, 48)]
     [InlineData(0, 0, 24)]
-    public void PreservesPresenceWordsArrayOrderAndSuffix(int positionsPresence, int normalsPresence, int expectedLength)
+    public void PreservesPresenceWordsArrayOrderAndSuffix(int positionsPresence, int normalsPresence,
+        int expectedLength)
     {
         var body = CreateMorph(positionsPresence, normalsPresence);
-        Assert.True(RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
+        Assert.True(
+            RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
 
         Assert.Equal(new Vector4(11, 13, 17, -19), view.Header.BoundingSphere);
         Assert.Equal(positionsPresence, view.Header.PositionsPresence);
@@ -68,11 +70,13 @@ public sealed class RenderWareGeometryMorphReaderTests
             Assert.Equal(new Vector3(1, 2, 3), view.GetPosition(0));
             Assert.Equal(new Vector3(4, 5, 6), view.GetPosition(1));
         }
+
         if (normalsPresence != 0)
         {
             Assert.Equal(new Vector3(0, 3, 4), view.GetNormal(0));
             Assert.Equal(new Vector3(-2, 0, 0), view.GetNormal(1));
         }
+
         Assert.Equal(ExpectedSuffix, view.TrailingBytes.ToArray());
         Assert.True(((ReadOnlySpan<byte>)body).Overlaps(view.TrailingBytes, out var offset));
         Assert.Equal(expectedLength, offset);
@@ -85,8 +89,9 @@ public sealed class RenderWareGeometryMorphReaderTests
     [InlineData(true)]
     public void ZeroVerticesPreservePresenceAndEmptyArrayStorage(bool present)
     {
-        var body = CreateMorph(present ? -7 : 0, present ? 2 : 0, vertexCount: 0, includeSuffix: false);
-        Assert.True(RenderWareGeometryMorphReader.TryRead(body, 0, out var view, TestContext.Current.CancellationToken));
+        var body = CreateMorph(present ? -7 : 0, present ? 2 : 0, 0, false);
+        Assert.True(
+            RenderWareGeometryMorphReader.TryRead(body, 0, out var view, TestContext.Current.CancellationToken));
 
         Assert.Equal(0, view.VertexCount);
         Assert.Equal(present, view.HasPositions);
@@ -155,7 +160,8 @@ public sealed class RenderWareGeometryMorphReaderTests
         BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(32), 0x7FC04321u);
         BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(56), 0xFF800000u);
         Assert.True(RenderWareGeometryMorphReader.TryReadHeader(body, out var header));
-        Assert.True(RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
+        Assert.True(
+            RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
 
         Assert.Equal(unchecked((int)0x80000000u), BitConverter.SingleToInt32Bits(header.BoundingSphere.X));
         Assert.Equal(0x7F800000, BitConverter.SingleToInt32Bits(header.BoundingSphere.Y));
@@ -173,7 +179,8 @@ public sealed class RenderWareGeometryMorphReaderTests
     public void ViewBorrowsArrayAndSuffixStorage()
     {
         var body = CreateMorph();
-        Assert.True(RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
+        Assert.True(
+            RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
         Assert.True(((ReadOnlySpan<byte>)body).Overlaps(view.TrailingBytes, out var offset));
         Assert.Equal(72, offset);
 
@@ -191,12 +198,12 @@ public sealed class RenderWareGeometryMorphReaderTests
     public void AccessorsRemainWithinDeclaredVertexCount()
     {
         var body = CreateMorph();
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, normal: false, -1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, normal: false, 2));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, normal: false, int.MaxValue));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, normal: true, -1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, normal: true, 2));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, normal: true, int.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, false, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, false, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, false, int.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, true, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, true, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(body, 2, true, int.MaxValue));
     }
 
     /// <summary>Absent arrays refuse before index validation, while present zero-length arrays have no valid index.</summary>
@@ -204,11 +211,11 @@ public sealed class RenderWareGeometryMorphReaderTests
     public void AbsentAndEmptyArraysPreserveDistinctAccessFailures()
     {
         var absent = CreateMorph(0, 0);
-        Assert.Throws<InvalidOperationException>(() => ReadVector(absent, 2, normal: false, 0));
-        Assert.Throws<InvalidOperationException>(() => ReadVector(absent, 2, normal: true, -1));
+        Assert.Throws<InvalidOperationException>(() => ReadVector(absent, 2, false, 0));
+        Assert.Throws<InvalidOperationException>(() => ReadVector(absent, 2, true, -1));
         var empty = CreateMorph(vertexCount: 0);
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(empty, 0, normal: false, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(empty, 0, normal: true, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(empty, 0, false, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReadVector(empty, 0, true, 0));
     }
 
     /// <summary>Pre-cancellation clears an earlier borrowed view and throws with the caller's token.</summary>
@@ -216,8 +223,9 @@ public sealed class RenderWareGeometryMorphReaderTests
     public void CancellationClearsOutputBeforeThrowing()
     {
         var body = CreateMorph();
-        Assert.True(RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
-        var token = new CancellationToken(canceled: true);
+        Assert.True(
+            RenderWareGeometryMorphReader.TryRead(body, 2, out var view, TestContext.Current.CancellationToken));
+        var token = new CancellationToken(true);
         OperationCanceledException? canceled = null;
         try
         {
@@ -227,6 +235,7 @@ public sealed class RenderWareGeometryMorphReaderTests
         {
             canceled = exception;
         }
+
         Assert.NotNull(canceled);
         Assert.Equal(token, canceled.CancellationToken);
         AssertDefaultView(view);
@@ -245,6 +254,7 @@ public sealed class RenderWareGeometryMorphReaderTests
         {
             checksum += ReadChecksum(body, 2, token) + ReadChecksum(body, int.MaxValue, token);
         }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(expected * 32, checksum);
         Assert.Equal(0L, allocated);
@@ -274,6 +284,7 @@ public sealed class RenderWareGeometryMorphReaderTests
                 writer.Write(value);
             }
         }
+
         if (normalsPresence != 0)
         {
             foreach (var value in Normals.AsSpan(0, vertexCount * 3))
@@ -281,10 +292,12 @@ public sealed class RenderWareGeometryMorphReaderTests
                 writer.Write(value);
             }
         }
+
         if (includeSuffix)
         {
             writer.Write(ExpectedSuffix);
         }
+
         writer.Flush();
         return stream.ToArray();
     }
@@ -309,10 +322,12 @@ public sealed class RenderWareGeometryMorphReaderTests
     /// <returns>The selected vector when the array and index are valid.</returns>
     private static Vector3 ReadVector(byte[] body, int vertexCount, bool normal, int index)
     {
-        if (!RenderWareGeometryMorphReader.TryRead(body, vertexCount, out var view, TestContext.Current.CancellationToken))
+        if (!RenderWareGeometryMorphReader.TryRead(body, vertexCount, out var view,
+                TestContext.Current.CancellationToken))
         {
             throw new InvalidDataException("The authored test body is incomplete.");
         }
+
         return normal ? view.GetNormal(index) : view.GetPosition(index);
     }
 
@@ -328,7 +343,8 @@ public sealed class RenderWareGeometryMorphReaderTests
         {
             return -1;
         }
+
         return (long)header.BoundingSphere.X + header.PositionsPresence + header.NormalsPresence +
-            (long)view.GetPosition(1).Z + (long)view.GetNormal(0).Y + view.ByteLength + view.TrailingBytes.Length;
+               (long)view.GetPosition(1).Z + (long)view.GetNormal(0).Y + view.ByteLength + view.TrailingBytes.Length;
     }
 }

@@ -47,14 +47,21 @@ public sealed class SceneSamplePresentationTimeTests
         var positions = pose.GetWorldPositions(0).ToArray();
         var directions = normals.GetWorldNormals(0).ToArray();
         if (failure == "cancel")
+        {
             Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(sample, 0, .5f, 2.5,
                 new CancellationToken(true)));
+        }
         else if (failure == "invalid")
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.EvaluateClip(sample, 0, .5f, double.NaN,
                 TestContext.Current.CancellationToken));
+        }
         else
+        {
             Assert.Throws<ArithmeticException>(() => evaluator.EvaluateClip(sample, 1, 1, 2.5,
                 TestContext.Current.CancellationToken));
+        }
+
         Assert.Same(pose, sample.Pose);
         Assert.Same(normals, sample.Normals);
         Assert.Equal(revision, sample.Revision);

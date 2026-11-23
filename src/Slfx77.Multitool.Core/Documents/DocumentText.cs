@@ -33,12 +33,14 @@ public sealed class DocumentText
         TextNodeCount = nodes;
         RetainedCharacterCount = value.Length;
         foreach (var argument in arguments)
+        {
             RetainedCharacterCount += argument switch
             {
                 string text => text.Length,
                 DocumentText text => text.RetainedCharacterCount,
                 _ => 0
             };
+        }
     }
 
     /// <summary>Gets retained UTF-16 code units in raw text, resource keys, string arguments, and nested expressions.</summary>
@@ -82,7 +84,10 @@ public sealed class DocumentText
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentNullException.ThrowIfNull(arguments);
         if (arguments.Length > MaximumFormatArguments)
+        {
             throw new ArgumentException("The message exceeds the format-argument limit.", nameof(arguments));
+        }
+
         var copy = (object?[])arguments.Clone();
         var depth = 1;
         var nodes = 1;
@@ -93,7 +98,9 @@ public sealed class DocumentText
                 depth = Math.Max(depth, text._depth + 1);
                 nodes += text.TextNodeCount;
                 if (depth > MaximumNestingDepth || nodes > MaximumTextNodes)
+                {
                     throw new ArgumentException("The message exceeds the nested-text limit.", nameof(arguments));
+                }
             }
             else if (!IsImmutableScalar(argument))
             {
@@ -113,11 +120,22 @@ public sealed class DocumentText
     public string Resolve(IStringCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        if (!IsResource) return SourceValue;
-        if (_arguments.Length == 0) return catalog.GetString(SourceValue);
+        if (!IsResource)
+        {
+            return SourceValue;
+        }
+
+        if (_arguments.Length == 0)
+        {
+            return catalog.GetString(SourceValue);
+        }
+
         var resolved = new object?[_arguments.Length];
         for (var index = 0; index < resolved.Length; index++)
+        {
             resolved[index] = _arguments[index] is DocumentText text ? text.Resolve(catalog) : _arguments[index];
+        }
+
         return catalog.Format(SourceValue, resolved);
     }
 

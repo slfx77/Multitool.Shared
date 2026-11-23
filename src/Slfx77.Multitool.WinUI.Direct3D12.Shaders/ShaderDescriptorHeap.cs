@@ -40,10 +40,16 @@ public sealed class ShaderDescriptorHeap : IDisposable
         ArgumentNullException.ThrowIfNull(device);
         if (type is not (DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView or
             DescriptorHeapType.Sampler or DescriptorHeapType.RenderTargetView or DescriptorHeapType.DepthStencilView))
+        {
             throw new ArgumentOutOfRangeException(nameof(type));
+        }
+
         if (shaderVisible && type is DescriptorHeapType.RenderTargetView or DescriptorHeapType.DepthStencilView)
+        {
             throw new ArgumentException("Render-target and depth/stencil descriptor heaps cannot be shader-visible.",
                 nameof(shaderVisible));
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(capacity,
             shaderVisible && type == DescriptorHeapType.Sampler ? 2048 : 1_000_000);
@@ -104,7 +110,10 @@ public sealed class ShaderDescriptorHeap : IDisposable
         ObjectDisposedException.ThrowIf(_stopping, this);
         cancellationToken.ThrowIfCancellationRequested();
         if (_initializationAttempted)
+        {
             throw new InvalidOperationException("Descriptor heap initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         _heap = _device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
         {
@@ -112,7 +121,11 @@ public sealed class ShaderDescriptorHeap : IDisposable
             Flags = _shaderVisible ? DescriptorHeapFlags.ShaderVisible : DescriptorHeapFlags.None
         });
         _increment = _device.GetDescriptorHandleIncrementSize(_type);
-        if (_increment == 0) throw new InvalidOperationException("The native descriptor increment is invalid.");
+        if (_increment == 0)
+        {
+            throw new InvalidOperationException("The native descriptor increment is invalid.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _initialized = true;
     }
@@ -165,7 +178,11 @@ public sealed class ShaderDescriptorHeap : IDisposable
     internal GpuDescriptorHandle Gpu(ResourceRangeLease range, int offset)
     {
         VerifyRange(range);
-        if (!_shaderVisible) throw new InvalidOperationException("A CPU-only descriptor heap has no GPU descriptors.");
+        if (!_shaderVisible)
+        {
+            throw new InvalidOperationException("A CPU-only descriptor heap has no GPU descriptors.");
+        }
+
         ValidateOffset(range, offset);
         return new GpuDescriptorHandle(_heap!.GetGPUDescriptorHandleForHeapStart(), checked(range.Start + offset),
             _increment);
@@ -185,14 +202,19 @@ public sealed class ShaderDescriptorHeap : IDisposable
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_initialized) throw new InvalidOperationException("The descriptor heap is not initialized.");
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("The descriptor heap is not initialized.");
+        }
     }
 
     /// <summary>Enforces the serialized allocation and descriptor-writing thread.</summary>
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Descriptor heaps belong to their creating thread.");
+        }
     }
 
     /// <summary>Clears the native handle only after its retired release succeeds.</summary>

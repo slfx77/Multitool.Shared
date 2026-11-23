@@ -46,12 +46,30 @@ public sealed class ExportPresentationResult<TInput, TResult>
     public void ThrowIfUnreportedFailure(Func<Exception, bool>? isExpectedExecutionFailure = null)
     {
         List<Exception> failures = [.. PresentationFailures, .. Operation.PresentationFailures];
-        if (Operation.CancellationFailure is { } cancellationFailure) failures.Add(cancellationFailure);
-        if (Operation.CleanupFailure is { } cleanupFailure) failures.Add(cleanupFailure);
+        if (Operation.CancellationFailure is { } cancellationFailure)
+        {
+            failures.Add(cancellationFailure);
+        }
+
+        if (Operation.CleanupFailure is { } cleanupFailure)
+        {
+            failures.Add(cleanupFailure);
+        }
+
         if (Operation.ExecutionFailure is { } executionFailure && Operation.Outcome == OperationJobOutcome.Faulted &&
             (failures.Count != 0 || isExpectedExecutionFailure?.Invoke(executionFailure) != true))
+        {
             failures.Add(executionFailure);
-        if (failures.Count == 1) ExceptionDispatchInfo.Capture(failures[0]).Throw();
-        if (failures.Count > 1) throw new AggregateException("Export failed.", failures);
+        }
+
+        if (failures.Count == 1)
+        {
+            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+
+        if (failures.Count > 1)
+        {
+            throw new AggregateException("Export failed.", failures);
+        }
     }
 }

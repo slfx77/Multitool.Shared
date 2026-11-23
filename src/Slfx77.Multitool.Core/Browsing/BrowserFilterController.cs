@@ -64,7 +64,10 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     /// <summary>The number of source roots before filtering, including repeated references but excluding children.</summary>
     public int SourceCount => _source.Length;
 
-    /// <summary>Whether evaluation or publication is underway, allowing native selection callbacks to ignore collection changes.</summary>
+    /// <summary>
+    ///     Whether evaluation or publication is underway, allowing native selection callbacks to ignore collection
+    ///     changes.
+    /// </summary>
     public bool IsUpdating { get; private set; }
 
     /// <summary>Releases item and callback references without disposing borrowed assets or source owners.</summary>
@@ -72,8 +75,16 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     /// <exception cref="InvalidOperationException">Disposal was requested during evaluation or notification.</exception>
     public void Dispose()
     {
-        if (IsUpdating) throw new InvalidOperationException("Browser filtering cannot be disposed during an update.");
-        if (_disposed) return;
+        if (IsUpdating)
+        {
+            throw new InvalidOperationException("Browser filtering cannot be disposed during an update.");
+        }
+
+        if (_disposed)
+        {
+            return;
+        }
+
         IsUpdating = true;
         try
         {
@@ -109,7 +120,10 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
             ArgumentNullException.ThrowIfNull(items);
             var replacement = items.ToArray();
             if (replacement.Any(item => item is null))
+            {
                 throw new ArgumentException("Browser source items cannot be null.", nameof(items));
+            }
+
             var visible = Evaluate(replacement, Query, _predicate);
             _source = replacement;
             Publish(visible);
@@ -165,12 +179,21 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     /// <exception cref="InvalidOperationException">The adapter returns a null field sequence.</exception>
     private List<TItem> Evaluate(TItem[] source, string query, Predicate<TItem>? predicate)
     {
-        if (_children is not null) return EvaluateHierarchy(source, query, predicate);
+        if (_children is not null)
+        {
+            return EvaluateHierarchy(source, query, predicate);
+        }
+
         var results = new List<TItem>();
         var searchAll = string.IsNullOrWhiteSpace(query);
         foreach (var item in source)
+        {
             if ((searchAll || MatchesSearch(item, query)) && (predicate is null || predicate(item)))
+            {
                 results.Add(item);
+            }
+        }
+
         return results;
     }
 
@@ -190,7 +213,9 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
         var path = new HashSet<TItem>(ReferenceEqualityComparer.Instance);
         var pending = new Stack<(TItem Item, int Parent, bool Visible, bool AncestorMatched, bool Exit)>();
         for (var index = source.Length - 1; index >= 0; index--)
+        {
             pending.Push((source[index], -1, true, false, false));
+        }
 
         while (pending.TryPop(out var frame))
         {
@@ -201,9 +226,14 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
             }
 
             if (frame.Item is null)
+            {
                 throw new InvalidOperationException("The browser child provider returned a null item.");
+            }
+
             if (!path.Add(frame.Item))
+            {
                 throw new InvalidOperationException("The browser hierarchy contains an ancestor cycle.");
+            }
 
             var matches = searchAll || frame.AncestorMatched || MatchesSearch(frame.Item, query);
             var retained = matches && (predicate is null || predicate(frame.Item));
@@ -212,27 +242,42 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
             pending.Push((frame.Item, frame.Parent, frame.Visible, frame.AncestorMatched, true));
 
             var expanded = _isExpanded!(frame.Item);
-            if (searchAll && !expanded) continue;
+            if (searchAll && !expanded)
+            {
+                continue;
+            }
+
             var children = _children!(frame.Item)
                            ?? throw new InvalidOperationException(
                                "The browser child provider returned a null collection.");
             for (var index = children.Count - 1; index >= 0; index--)
+            {
                 pending.Push((children[index], nodeIndex, frame.Visible && expanded, matches, false));
+            }
         }
 
         // Each occurrence has one parent index even when its underlying object also occurs elsewhere.
         for (var index = nodes.Count - 1; index >= 0; index--)
         {
             var node = nodes[index];
-            if (!node.Retained || node.Parent < 0) continue;
+            if (!node.Retained || node.Parent < 0)
+            {
+                continue;
+            }
+
             var parent = nodes[node.Parent];
             nodes[node.Parent] = (parent.Item, parent.Parent, parent.Visible, true);
         }
 
         var results = new List<TItem>();
         foreach (var node in nodes)
+        {
             if (node.Visible && node.Retained)
+            {
                 results.Add(node.Item);
+            }
+        }
+
         return results;
     }
 
@@ -246,12 +291,20 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
         var fields = _searchFields!(item)
                      ?? throw new InvalidOperationException("The browser search field provider returned null.");
         foreach (var field in fields)
+        {
             if (field?.Contains(query, StringComparison.OrdinalIgnoreCase) == true)
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 
-    /// <summary>Publishes changed references, preserving unchanged slots when the evaluated result has no retained-reference moves.</summary>
+    /// <summary>
+    ///     Publishes changed references, preserving unchanged slots when the evaluated result has no retained-reference
+    ///     moves.
+    /// </summary>
     /// <param name="items">A fully evaluated replacement.</param>
     private void Publish(IReadOnlyList<TItem> items)
     {
@@ -259,13 +312,18 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
         {
             var identical = true;
             for (var index = 0; index < items.Count; index++)
+            {
                 if (!ReferenceEquals(_visible[index], items[index]))
                 {
                     identical = false;
                     break;
                 }
+            }
 
-            if (identical) return;
+            if (identical)
+            {
+                return;
+            }
         }
 
         _visible.ReplaceContents(items);
@@ -277,7 +335,11 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     private void BeginUpdate()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (IsUpdating) throw new InvalidOperationException("Browser filtering cannot be changed during an update.");
+        if (IsUpdating)
+        {
+            throw new InvalidOperationException("Browser filtering cannot be changed during an update.");
+        }
+
         IsUpdating = true;
     }
 }

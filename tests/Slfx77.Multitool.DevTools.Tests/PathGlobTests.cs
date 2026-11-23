@@ -11,7 +11,10 @@ namespace Slfx77.Multitool.DevTools.Tests;
 /// </remarks>
 public sealed class PathGlobTests
 {
-    /// <summary>Literal, directory, single-star, recursive-star and question-mark patterns preserve the tested path boundaries and case.</summary>
+    /// <summary>
+    ///     Literal, directory, single-star, recursive-star and question-mark patterns preserve the tested path boundaries
+    ///     and case.
+    /// </summary>
     /// <param name="pattern">Pattern whose literal and wildcard boundaries are exercised.</param>
     /// <param name="path">Candidate source path.</param>
     /// <param name="expected">Whether the candidate should match.</param>

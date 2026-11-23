@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Media;
@@ -32,13 +33,19 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 /// <param name="device">Borrowed shared device whose lifetime encloses all resources.</param>
 /// <param name="pixels">Privately prepared typed texture pixels and exact selected pose/image identity.</param>
-/// <param name="prepareBaseColorComponentViews">Whether application draw routes can borrow raw level-zero color components.</param>
+/// <param name="prepareBaseColorComponentViews">
+///     Whether application draw routes can borrow raw level-zero color
+///     components.
+/// </param>
 /// <param name="reserveScreenBackgroundDescriptor">
 ///     Whether the heap ends with one more renderer-reserved view for a consumer screen background; without it the heap
 ///     layout is exactly the one before screen backgrounds existed.
 /// </param>
-internal sealed class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels,
-    bool prepareBaseColorComponentViews = false, bool reserveScreenBackgroundDescriptor = false)
+internal sealed class SceneTextureResources(
+    Direct3D12Device device,
+    SceneTexturePixels pixels,
+    bool prepareBaseColorComponentViews = false,
+    bool reserveScreenBackgroundDescriptor = false)
     : IDisposable, ISubmissionParticipant
 {
     /// <summary>Conservative D3D12 shader-visible CBV/SRV/UAV descriptor cap, including the private fallback.</summary>
@@ -57,51 +64,62 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     internal const int OpaqueDescriptorCount = 17;
 
     private const int MaterialRoleCount = NativeSceneMaterialLayout.TextureCount;
+    private readonly Dictionary<int, ShaderDescriptorRange> _componentSamplerDescriptors = [];
+    private readonly Dictionary<int, int> _effectiveAnisotropy = [];
     private readonly Dictionary<int, ShaderDescriptorRange> _imageDescriptors = [];
-
-    private readonly Dictionary<int, (GpuDescriptorHandle Color, GpuDescriptorHandle Data)> _levelZeroImageDescriptors = [];
 
     private readonly Dictionary<int, (ID3D12Resource Color, ID3D12Resource Data, int ColorMips, int DataMips)>
         _imageViews = [];
 
+    private readonly Dictionary<int, (GpuDescriptorHandle Color, GpuDescriptorHandle Data)> _levelZeroImageDescriptors =
+        [];
+
     private readonly Dictionary<int, (ShaderDescriptorRange Texture, ShaderDescriptorRange Sampler)>
         _materialDescriptors = [];
 
-    private readonly Dictionary<int, NativeSceneDisplayFiltering> _samplerPolicies = [];
     private readonly Dictionary<int, uint> _materialPointMagnificationMasks = [];
     private readonly Dictionary<int, int?> _requestedAnisotropy = [];
-    private readonly Dictionary<int, int> _effectiveAnisotropy = [];
-    private int _pointGatherFallbackSamplerCount;
-    private int _customPointFallbackSamplerCount;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly Dictionary<int, ShaderDescriptorRange> _samplerDescriptors = [];
-    private readonly Dictionary<int, ShaderDescriptorRange> _componentSamplerDescriptors = [];
+
+    private readonly Dictionary<int, NativeSceneDisplayFiltering> _samplerPolicies = [];
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "Initialize registers ReleaseUntransferredUploads in _resources before staging allocation. Unsubmitted uploads drain there; RecordUploads transfers this exact collection to device retirement before copies, and failed releases remain retained by the active owner.")]
     private readonly RetiredResourceDisposal _uploads = new();
+
+    private int _customPointFallbackSamplerCount;
     private ID3D12DescriptorHeap[] _heaps = [];
     private bool _initializationAttempted;
     private bool _initialized;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "This range is never recycled independently: it remains live until the retired _textureHeap is disposed through _resources. Successful heap disposal invalidates every range; a failed heap release retains its pool and this field for retry.")]
     private ShaderDescriptorRange? _opaqueDescriptors;
+
+    private int _pointGatherFallbackSamplerCount;
     private bool _recorded;
     private bool _recordingAttempted;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeHeaps registers the sampler heap in _resources before Initialize allocates native storage. Dispose drains that collection after caller-proven GPU retirement and retains the heap and failed releases for retry.")]
     private ShaderDescriptorHeap? _samplerHeap;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "This reserved range is never recycled independently: it remains live until the retired _textureHeap is disposed through _resources. Successful heap disposal invalidates every range; a failed heap release retains its pool and this field for retry.")]
     private ShaderDescriptorRange? _screenBackgroundDescriptor;
+
     private bool _stopping;
     private ulong _textureAllocationBytes;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeHeaps registers the texture heap in _resources before Initialize allocates native storage. Dispose drains that collection after caller-proven GPU retirement and retains the heap and failed releases for retry.")]
     private ShaderDescriptorHeap? _textureHeap;
+
     private SceneTextureResource[] _textures = [];
     private ulong _uploadAllocationBytes;
-    private int _uploadPageCount;
     private SubmissionOutcome? _uploadOutcome;
+    private int _uploadPageCount;
     private bool _uploadsTransferred;
 
     /// <summary>
@@ -127,6 +145,9 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     ///     remain excluded.
     /// </remarks>
     internal ulong ResidentAllocationBytes => _textureAllocationBytes + UploadAllocationBytes;
+
+    /// <summary>Gets one when the heap ends with the screen background view, else zero.</summary>
+    private int ScreenBackgroundDescriptorCount => reserveScreenBackgroundDescriptor ? 1 : 0;
 
     /// <summary>
     ///     Releases textures, locally retained uploads and descriptors after the containing session proves GPU
@@ -158,21 +179,6 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         _textureAllocationBytes = 0;
     }
 
-    /// <summary>Copies initialized graph allocation facts without exposing resources or implying retirement.</summary>
-    /// <returns>Draw-time counts and admitted texture/staging bytes on the owning thread.</returns>
-    internal AllocationSnapshot GetAllocationSnapshot()
-    {
-        VerifyReady();
-        return new AllocationSnapshot(_textures.Length, _uploadPageCount,
-            _textureHeap!.Capacity, _textureHeap.AllocatedCount, _samplerHeap!.Capacity, _samplerHeap.AllocatedCount,
-            _textureAllocationBytes, _uploadAllocationBytes, AllocationBytes);
-    }
-
-    /// <summary>Copied initialized allocation facts, distinct from post-retirement residency or disposal.</summary>
-    internal readonly record struct AllocationSnapshot(int TextureCount, int UploadPageCount,
-        int TextureCapacity, int TextureDescriptors, int SamplerCapacity, int SamplerDescriptors,
-        ulong TextureBytes, ulong StagingBytes, ulong TotalBytes);
-
     /// <summary>Publishes upload readiness only after the exact initial recording was submitted.</summary>
     /// <param name="outcome">Actual execute or definite-abandonment fact reported once by the existing device owner.</param>
     /// <exception cref="InvalidOperationException">A submitted recording did not finish recording its complete upload.</exception>
@@ -181,8 +187,21 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         VerifyReady();
         if (outcome == SubmissionOutcome.Submitted && !_recorded)
+        {
             throw new InvalidOperationException("Texture uploads have no complete recording to acknowledge.");
+        }
+
         _uploadOutcome = outcome;
+    }
+
+    /// <summary>Copies initialized graph allocation facts without exposing resources or implying retirement.</summary>
+    /// <returns>Draw-time counts and admitted texture/staging bytes on the owning thread.</returns>
+    internal AllocationSnapshot GetAllocationSnapshot()
+    {
+        VerifyReady();
+        return new AllocationSnapshot(_textures.Length, _uploadPageCount,
+            _textureHeap!.Capacity, _textureHeap.AllocatedCount, _samplerHeap!.Capacity, _samplerHeap.AllocatedCount,
+            _textureAllocationBytes, _uploadAllocationBytes, AllocationBytes);
     }
 
     /// <summary>Preflights every native allocation and descriptor count before creating the texture graph.</summary>
@@ -201,11 +220,18 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_initializationAttempted)
+        {
             throw new InvalidOperationException("Scene texture graph initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         _resources.Add(ReleaseUntransferredUploads, "unsubmitted texture staging");
         cancellationToken.ThrowIfCancellationRequested();
-        if (pixels.Images.Values.Any(static image => image.IsLinearFloat)) ValidateFloatTextureSupport();
+        if (pixels.Images.Values.Any(static image => image.IsLinearFloat))
+        {
+            ValidateFloatTextureSupport();
+        }
+
         device.PrepareResourceUpdates();
         var samplers = ReferencedSamplers(cancellationToken);
         var textureCount = checked(pixels.Images.Count + 1);
@@ -232,8 +258,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var samplerPlan = CreateSamplerPlan(samplers, materials, componentSamplerIdentities, cancellationToken);
         var samplerCount = samplerPlan.DescriptorCount;
         if (textureDescriptorCount > MaximumTextureDescriptors || samplerCount > MaximumSamplerDescriptors)
+        {
             throw new InvalidOperationException(
                 "The scene exceeds the shader-visible texture or sampler descriptor cap.");
+        }
+
         var white = new SceneTexturePlan(
             Preflight(-1, [new SceneTextureLevel(new DecodedImage(1, 1, new byte[] { 255, 255, 255, 255 }))]), null);
         // Each image's declared plan, in image order, and its plan with a display chain when preparation generated one.
@@ -249,7 +278,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             {
                 var filtered = PlanImage(imageIndex, colorChain, dataChain);
                 if (componentImages.Contains(imageIndex))
-                    filtered = filtered.WithComponentLevelZero(plan.Primary.Levels[0], level => Preflight(imageIndex, [level]));
+                {
+                    filtered = filtered.WithComponentLevelZero(plan.Primary.Levels[0],
+                        level => Preflight(imageIndex, [level]));
+                }
+
                 display.Add(declared.Count, filtered);
                 candidates.Add(new SceneDisplayMipAdmission.Candidate(declared.Count, Charge(filtered), Charge(plan)));
             }
@@ -264,8 +297,12 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         {
             cancellationToken.ThrowIfCancellationRequested();
             var source = pixels.Pose.Document.Samplers[index];
-            if (!FilteringForSampler(index).FiltersDistance && !source.UsesMipmaps) needsLevelZeroViews = true;
+            if (!FilteringForSampler(index).FiltersDistance && !source.UsesMipmaps)
+            {
+                needsLevelZeroViews = true;
+            }
         }
+
         var admission = AdmitDisplayChains(white, declared, display, candidates, maximumAllocationBytes,
             textureDescriptorCount, needsLevelZeroViews, cancellationToken);
         var plans = new List<SceneTexturePlan>(textureCount) { white };
@@ -284,9 +321,12 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 textureDescriptorCount = checked(textureDescriptorCount + plan.LevelZeroViewCount);
             }
         }
+
         if (textureDescriptorCount > MaximumTextureDescriptors)
+        {
             throw new InvalidOperationException(
                 "The scene exceeds the shader-visible texture or sampler descriptor cap.");
+        }
 
         // Footprints in creation order (white, then each image's primary, data and original-component resources), also the
         // order of _textures: resource ordinal i reads packed staging range i.
@@ -308,14 +348,18 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             length => SceneUploadBuffer.GetAllocationSize(device, length));
         var total = checked(textureTotal + uploadTotal);
         if (total > maximumAllocationBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumAllocationBytes),
                 "The complete texture/upload graph exceeds its aligned resource budget.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
-        pixels.PublishTextureAdmission(admission.Admitted.Select(ordinal => declared[ordinal].Primary.ImageIndex).ToHashSet(),
+        pixels.PublishTextureAdmission(
+            admission.Admitted.Select(ordinal => declared[ordinal].Primary.ImageIndex).ToHashSet(),
             admission.Declared is { } declaredTotals ? Difference(textureTotal, declaredTotals.Texture) : 0,
             admission.Declared is { } stagingTotals ? Difference(uploadTotal, stagingTotals.Upload) : 0,
-            new System.Collections.ObjectModel.ReadOnlyDictionary<int, int?>(new Dictionary<int, int?>(_requestedAnisotropy)),
-            new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(new Dictionary<int, int>(_effectiveAnisotropy)),
+            new ReadOnlyDictionary<int, int?>(new Dictionary<int, int?>(_requestedAnisotropy)),
+            new ReadOnlyDictionary<int, int>(new Dictionary<int, int>(_effectiveAnisotropy)),
             _pointGatherFallbackSamplerCount, _customPointFallbackSamplerCount);
         AllocationBytes = total;
         _uploadAllocationBytes = uploadTotal;
@@ -342,14 +386,19 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             var componentTexture = plan.ComponentsUseData ? dataTexture : primaryTexture;
             if (plan.Components is { } components)
             {
-                componentTexture = CreateTexture(components, pages, uploadLayout.Ranges[resourceIndex], cancellationToken);
+                componentTexture =
+                    CreateTexture(components, pages, uploadLayout.Ranges[resourceIndex], cancellationToken);
                 _textures[resourceIndex++] = componentTexture;
             }
+
             var descriptors = _textureHeap!.Allocate(imageDescriptorCount);
             CreateTextureViews(primaryTexture.Resource, dataTexture.Resource, descriptors,
                 plan.Primary.Mips.Count, (plan.Data ?? plan.Primary).Mips.Count);
             if (prepareBaseColorComponentViews)
+            {
                 CreateTextureView(componentTexture.Resource, descriptors.Cpu(2), 1, true);
+            }
+
             _imageDescriptors.Add(plan.Primary.ImageIndex, descriptors);
             _imageViews.Add(plan.Primary.ImageIndex, (primaryTexture.Resource, dataTexture.Resource,
                 plan.Primary.Mips.Count, (plan.Data ?? plan.Primary).Mips.Count));
@@ -365,11 +414,13 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             physicalSamplers[index] = descriptor;
             device.Device.CreateSampler(ref description, descriptor.Cpu());
         }
+
         foreach (var alias in samplerPlan.Display)
         {
             cancellationToken.ThrowIfCancellationRequested();
             _samplerDescriptors.Add(alias.Key, physicalSamplers[alias.Value]);
         }
+
         if (prepareBaseColorComponentViews)
         {
             foreach (var alias in samplerPlan.Components)
@@ -397,8 +448,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var distinctBase = !ReferenceEquals(colorLevels[0], dataLevels[0]);
         var primary = Preflight(imageIndex, distinctBase || colorLevels.Count > 1 ? colorLevels : dataLevels);
         SceneTextureAllocation? data = distinctBase ||
-            (colorLevels.Count > 1 && dataLevels.Count > 1 && !ReferenceEquals(colorLevels, dataLevels))
-            ? Preflight(imageIndex, dataLevels) : null;
+                                       (colorLevels.Count > 1 && dataLevels.Count > 1 &&
+                                        !ReferenceEquals(colorLevels, dataLevels))
+            ? Preflight(imageIndex, dataLevels)
+            : null;
         return new SceneTexturePlan(primary, data);
     }
 
@@ -409,7 +462,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         ulong total = 0;
         foreach (var allocation in plan.Allocations)
+        {
             total = checked(total + allocation.AllocationBytes + (ulong)allocation.UploadBytes);
+        }
+
         return total;
     }
 
@@ -429,7 +485,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         ulong budget, int textureDescriptorCount, bool needsLevelZeroViews, CancellationToken cancellationToken)
     {
         // Keep Declared's preflight/native call sequence unchanged: its graph is charged once by Initialize below.
-        if (!pixels.DisplayFiltering.FiltersDistance) return ([], null);
+        if (!pixels.DisplayFiltering.FiltersDistance)
+        {
+            return ([], null);
+        }
+
         var order = SceneDisplayMipAdmission.Order(candidates);
         int[]? descriptorCounts = null;
         if (needsLevelZeroViews)
@@ -441,8 +501,13 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 cancellationToken.ThrowIfCancellationRequested();
                 count = checked(count + plan.LevelZeroViewCount);
             }
+
             if (count > MaximumTextureDescriptors)
-                throw new InvalidOperationException("The declared scene exceeds the shader-visible texture descriptor cap.");
+            {
+                throw new InvalidOperationException(
+                    "The declared scene exceeds the shader-visible texture descriptor cap.");
+            }
+
             descriptorCounts[0] = count;
             for (var index = 0; index < order.Length; index++)
             {
@@ -452,8 +517,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 descriptorCounts[index + 1] = count;
             }
         }
+
         var selected = new HashSet<int>();
         var pageCharges = new Dictionary<int, ulong>();
+
         // <summary>Charges the complete texture graph and packed upload pages for one optional-chain prefix.</summary>
         // <param name="count">Number of candidates admitted from the deterministic ordering.</param>
         // <returns>Exact default-texture and packed-upload allocation charges, including the private white texture.</returns>
@@ -467,7 +534,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         (ulong Texture, ulong Upload) Totals(int count)
         {
             selected.Clear();
-            for (var index = 0; index < count; index++) selected.Add(candidates[order[index]].Ordinal);
+            for (var index = 0; index < count; index++)
+            {
+                selected.Add(candidates[order[index]].Ordinal);
+            }
+
             var footprints = new List<int> { white.Primary.UploadBytes };
             var textures = white.Primary.AllocationBytes;
             for (var ordinal = 0; ordinal < declared.Count; ordinal++)
@@ -485,7 +556,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             var uploads = SceneUploadPacking.SumPageCharges(layout.PageLengths, length =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (pageCharges.TryGetValue(length, out var known)) return known;
+                if (pageCharges.TryGetValue(length, out var known))
+                {
+                    return known;
+                }
+
                 var charge = SceneUploadBuffer.GetAllocationSize(device, length);
                 pageCharges.Add(length, charge);
                 return charge;
@@ -496,15 +571,22 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var baseline = Totals(0);
         var baselineTotal = checked(baseline.Texture + baseline.Upload);
         if (baselineTotal > budget)
+        {
             throw new ArgumentOutOfRangeException(nameof(budget),
                 "The complete texture/upload graph exceeds its aligned resource budget.");
+        }
+
         var admitted = SceneDisplayMipAdmission.CountAdmitted(candidates, order, baselineTotal, budget, count =>
         {
             var totals = Totals(count);
             return checked(totals.Texture + totals.Upload);
         }, count => descriptorCounts is null || descriptorCounts[count] <= MaximumTextureDescriptors);
         selected.Clear();
-        for (var index = 0; index < admitted; index++) selected.Add(candidates[order[index]].Ordinal);
+        for (var index = 0; index < admitted; index++)
+        {
+            selected.Add(candidates[order[index]].Ordinal);
+        }
+
         return (selected, baseline);
     }
 
@@ -533,9 +615,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             var source = SourceSampler(index);
             var display = SceneDisplaySampler.Create(source, FilteringForSampler(index));
             var component = prepareBaseColorComponentViews && componentSamplers.Contains(index)
-                ? SceneDisplaySampler.CreateComponentView(source) : display;
+                ? SceneDisplaySampler.CreateComponentView(source)
+                : display;
             descriptions.Add((index, display, component));
         }
+
         var tables = new List<(int, IReadOnlyList<int>)>();
         foreach (var index in materials)
         {
@@ -546,21 +630,25 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             {
                 slots[role] = MaterialTexture(material, role)?.SamplerIndex ?? -1;
             }
+
             tables.Add((index, slots));
         }
+
         return SceneDisplaySampler.DescriptorPlan.Create(descriptions, tables, cancellationToken);
     }
 
     /// <summary>Uses the graph-admitted policy; precision fallback is never widened by format admission.</summary>
-    private NativeSceneDisplayFiltering FilteringForSampler(int index) =>
-        _samplerPolicies.TryGetValue(index, out var admitted) ? admitted : pixels.FilteringForSampler(index);
+    private NativeSceneDisplayFiltering FilteringForSampler(int index)
+    {
+        return _samplerPolicies.TryGetValue(index, out var admitted) ? admitted : pixels.FilteringForSampler(index);
+    }
 
     /// <summary>Resolves nullable authored intent and validates the actual reachable typed formats before creating samplers.</summary>
     /// <remarks>
-    /// SceneRenderer passes prepareBaseColorComponentViews for every application draw route, not only component users.
-    /// Existing application shaders have no point-gather contract: their display-only point requests stay N=1 and
-    /// authored point anisotropy is refused. GetBinding can pair any prepared image/sampler, so all reachable typed
-    /// formats participate in admission. Format queries allocate no texture, descriptor, queue or copied payload.
+    ///     SceneRenderer passes prepareBaseColorComponentViews for every application draw route, not only component users.
+    ///     Existing application shaders have no point-gather contract: their display-only point requests stay N=1 and
+    ///     authored point anisotropy is refused. GetBinding can pair any prepared image/sampler, so all reachable typed
+    ///     formats participate in admission. Format queries allocate no texture, descriptor, queue or copied payload.
     /// </remarks>
     private void InitializeSamplerPolicies(IEnumerable<int> samplers, CancellationToken cancellationToken)
     {
@@ -580,6 +668,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 gather = gather && floatGather;
             }
         }
+
         foreach (var index in indices)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -587,25 +676,42 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             var requested = pixels.FilteringForSampler(index);
             var effective = SceneDisplaySampler.AdmitPointMagnification(source, requested, gather);
             _samplerPolicies.Add(index, effective);
-            if (source.Anisotropy is { } authored) _requestedAnisotropy.Add(index, authored.Maximum);
+            if (source.Anisotropy is { } authored)
+            {
+                _requestedAnisotropy.Add(index, authored.Maximum);
+            }
+
             var maximum = SceneDisplaySampler.ResolveMaximumAnisotropy(source, effective);
-            if (maximum > 0) _effectiveAnisotropy.Add(index, maximum);
+            if (maximum > 0)
+            {
+                _effectiveAnisotropy.Add(index, maximum);
+            }
+
             if (!ReferenceEquals(requested, effective))
             {
                 _pointGatherFallbackSamplerCount++;
-                if (prepareBaseColorComponentViews) _customPointFallbackSamplerCount++;
+                if (prepareBaseColorComponentViews)
+                {
+                    _customPointFallbackSamplerCount++;
+                }
             }
         }
     }
 
     /// <summary>Checks gather independently of filtering for the exact SRV format, including all RGBA component selectors.</summary>
-    private bool SupportsGather(Format format) =>
-        device.Device.CheckFormatSupport(format, out var support, out _) &&
-        (support & FormatSupport1.ShaderGather) != 0;
+    private bool SupportsGather(Format format)
+    {
+        return device.Device.CheckFormatSupport(format, out var support, out _) &&
+               (support & FormatSupport1.ShaderGather) != 0;
+    }
 
     /// <summary>Returns the exact original sampler or the existing white fallback declaration.</summary>
-    private SceneSampler SourceSampler(int index) => index < 0
-        ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat) : pixels.Pose.Document.Samplers[index];
+    private SceneSampler SourceSampler(int index)
+    {
+        return index < 0
+            ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            : pixels.Pose.Document.Samplers[index];
+    }
 
     /// <summary>Requires filtered float32 texture and mip support before allocating a high-precision resource graph.</summary>
     /// <exception cref="NotSupportedException">The format query fails or a required sampling capability is absent.</exception>
@@ -614,8 +720,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var supported = device.Device.CheckFormatSupport(Format.R32G32B32A32_Float, out var support, out _);
         const FormatSupport1 required = FormatSupport1.Texture2D | FormatSupport1.ShaderSample | FormatSupport1.Mip;
         if (!supported || (support & required) != required)
+        {
             throw new NotSupportedException(
                 "The graphics adapter cannot sample RGBA float32 scene textures and mip levels.");
+        }
     }
 
     /// <summary>Records the complete initial upload exactly once; completed later frames require no upload commands.</summary>
@@ -630,15 +738,26 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         VerifyReady();
         device.VerifyRecording(commands);
-        if (_uploadOutcome == SubmissionOutcome.Submitted) return;
+        if (_uploadOutcome == SubmissionOutcome.Submitted)
+        {
+            return;
+        }
+
         if (_recordingAttempted)
+        {
             throw new InvalidOperationException(
                 "A texture upload recording cannot be retried without proven submission.");
+        }
+
         _recordingAttempted = true;
         device.EnlistCurrentFrame(this);
         device.RetireAfterCurrentFrame(_uploads, "scene texture upload staging");
         _uploadsTransferred = true;
-        foreach (var texture in _textures) texture.RecordUpload(commands);
+        foreach (var texture in _textures)
+        {
+            texture.RecordUpload(commands);
+        }
+
         _recorded = true;
     }
 
@@ -651,8 +770,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         device.VerifyRecording(commands);
         if (!_recorded ||
             _uploadOutcome is SubmissionOutcome.DefinitelyAbandoned or SubmissionOutcome.SubmissionUncertain)
+        {
             throw new InvalidOperationException(
                 "Scene texture uploads must be recorded on a viable frame before binding for draws.");
+        }
+
         commands.SetDescriptorHeaps(_heaps);
     }
 
@@ -670,11 +792,15 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         if (binding is { } source && (source.ImageIndex < 0 || source.SamplerIndex < 0 ||
                                       !_imageDescriptors.TryGetValue(source.ImageIndex, out texture) ||
                                       !_samplerDescriptors.TryGetValue(source.SamplerIndex, out sampler)))
+        {
             throw new ArgumentException("The texture binding is outside the prepared selected source domain.",
                 nameof(binding));
+        }
+
         var imageIndex = binding?.ImageIndex ?? -1;
         var samplerIndex = binding?.SamplerIndex ?? -1;
-        var sourceSampler = binding is { } selected ? pixels.Pose.Document.Samplers[selected.SamplerIndex]
+        var sourceSampler = binding is { } selected
+            ? pixels.Pose.Document.Samplers[selected.SamplerIndex]
             : new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
         var views = _imageViews[imageIndex];
         var availableMips = linear ? views.DataMips : views.ColorMips;
@@ -686,6 +812,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             var levelZero = _levelZeroImageDescriptors[imageIndex];
             textureHandle = linear ? levelZero.Data : levelZero.Color;
         }
+
         return (textureHandle, sampler.Gpu());
     }
 
@@ -700,8 +827,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         VerifyReady();
         if (materialIndex < 0 || !_materialDescriptors.TryGetValue(materialIndex ?? -1, out var slots))
+        {
             throw new ArgumentException("The material is outside the prepared selected source domain.",
                 nameof(materialIndex));
+        }
+
         return (slots.Texture.Gpu(), slots.Sampler.Gpu());
     }
 
@@ -710,7 +840,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         VerifyReady();
         if (materialIndex < 0 || !_materialPointMagnificationMasks.TryGetValue(materialIndex ?? -1, out var mask))
-            throw new ArgumentException("The material is outside the prepared selected source domain.", nameof(materialIndex));
+        {
+            throw new ArgumentException("The material is outside the prepared selected source domain.",
+                nameof(materialIndex));
+        }
+
         return mask;
     }
 
@@ -731,9 +865,16 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         VerifyReady();
         if (!prepareBaseColorComponentViews)
+        {
             throw new InvalidOperationException("Base-color component views require an application draw route.");
+        }
+
         if (materialIndex < 0 || !_materialDescriptors.ContainsKey(materialIndex ?? -1))
-            throw new ArgumentException("The material is outside the prepared selected source domain.", nameof(materialIndex));
+        {
+            throw new ArgumentException("The material is outside the prepared selected source domain.",
+                nameof(materialIndex));
+        }
+
         var material = materialIndex is { } index ? pixels.Pose.Document.Materials[index] : null;
         var binding = material?.Texture;
         return (_imageDescriptors[binding?.ImageIndex ?? -1].Gpu(2),
@@ -764,7 +905,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     private void VerifyOpaqueSlot(int slot)
     {
         VerifyReady();
-        if ((uint)slot >= OpaqueDescriptorCount) throw new ArgumentOutOfRangeException(nameof(slot));
+        if ((uint)slot >= OpaqueDescriptorCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(slot));
+        }
     }
 
     /// <summary>Gets the reserved CPU view slot for the owning renderer's screen background image.</summary>
@@ -804,7 +948,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = pixels.Pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            if (primitive.MaterialIndex is { } index) result.Add(index);
+            if (primitive.MaterialIndex is { } index)
+            {
+                result.Add(index);
+            }
         }
 
         return result;
@@ -816,7 +963,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// <remarks>Aliases retain their role's actual resource and sRGB/data format; raw component slot two is never used.</remarks>
     private void InitializeLevelZeroImageViews(bool required, CancellationToken cancellationToken)
     {
-        if (!required) return;
+        if (!required)
+        {
+            return;
+        }
+
         foreach (var (imageIndex, views) in _imageViews)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -829,6 +980,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 CreateTextureView(views.Color, alias.Cpu(), 1, false);
                 color = alias.Gpu();
             }
+
             if (views.DataMips > 1)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -836,6 +988,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 CreateTextureView(views.Data, alias.Cpu(), 1, true);
                 data = alias.Gpu();
             }
+
             _levelZeroImageDescriptors.Add(imageIndex, (color, data));
         }
     }
@@ -863,6 +1016,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 device.Device.CreateSampler(ref description, slots.Cpu(role));
             }
         }
+
         foreach (var materialIndex in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -877,16 +1031,21 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 var binding = MaterialTexture(material, role);
                 var views = _imageViews[binding?.ImageIndex ?? -1];
                 var linear = role is 1 or 2 or 3 or 4 or 7 or 8 or 9 or 10;
-                var sourceSampler = binding is { } source ? pixels.Pose.Document.Samplers[source.SamplerIndex]
+                var sourceSampler = binding is { } source
+                    ? pixels.Pose.Document.Samplers[source.SamplerIndex]
                     : new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
                 var effectivePolicy = FilteringForSampler(binding?.SamplerIndex ?? -1);
                 if (SceneDisplaySampler.RequiresPointMagnification(sourceSampler, effectivePolicy))
+                {
                     pointMask |= 1u << role;
+                }
+
                 var visibleMips = SceneDisplaySampler.VisibleMipCount(sourceSampler, effectivePolicy,
                     linear ? views.DataMips : views.ColorMips);
                 CreateTextureView(linear ? views.Data : views.Color, textureSlots.Cpu(role),
                     visibleMips, linear);
             }
+
             _materialPointMagnificationMasks.Add(materialIndex, pointMask);
         }
     }
@@ -896,6 +1055,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         _opaqueDescriptors = _textureHeap!.Allocate(OpaqueDescriptorCount);
         for (var slot = 0; slot < OpaqueDescriptorCount; slot++)
+        {
             device.Device.CreateShaderResourceView(null, new ShaderResourceViewDescription
             {
                 Format = Format.B8G8R8A8_UNorm_SRgb,
@@ -905,10 +1065,8 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 Shader4ComponentMapping = DefaultShaderComponentMapping,
                 Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
             }, _opaqueDescriptors.Cpu(slot));
+        }
     }
-
-    /// <summary>Gets one when the heap ends with the screen background view, else zero.</summary>
-    private int ScreenBackgroundDescriptorCount => reserveScreenBackgroundDescriptor ? 1 : 0;
 
     /// <summary>
     ///     Allocates the optional screen background view after the opaque range, as a valid null sRGB view until its owner
@@ -942,7 +1100,8 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             0 => material?.Texture, 1 => material?.NormalTexture, 2 => material?.OcclusionTexture,
             3 => material?.MetallicRoughnessTexture, 4 => material?.SpecularTexture,
             5 => material?.EmissiveTexture, 6 => material?.SpecularColorTexture, 7 => material?.TransmissionTexture,
-            8 => material?.ClearcoatTexture, 9 => material?.ClearcoatRoughnessTexture, 10 => material?.ClearcoatNormalTexture,
+            8 => material?.ClearcoatTexture, 9 => material?.ClearcoatRoughnessTexture,
+            10 => material?.ClearcoatNormalTexture,
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
     }
@@ -960,7 +1119,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = pixels.Pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            if (primitive.MaterialIndex is not { } materialIndex) continue;
+            if (primitive.MaterialIndex is not { } materialIndex)
+            {
+                continue;
+            }
+
             var material = pixels.Pose.Document.Materials[materialIndex];
             AddSampler(material.Texture, result);
             AddSampler(material.NormalTexture, result);
@@ -983,6 +1146,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 AddSampler(entry.Binding, result);
             }
         }
+
         return result;
     }
 
@@ -991,10 +1155,17 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// <param name="samplers">The selected source-index set, preserving equal-valued sampler identities.</param>
     private void AddSampler(SceneTextureBinding? binding, SortedSet<int> samplers)
     {
-        if (binding is not { } source) return;
+        if (binding is not { } source)
+        {
+            return;
+        }
+
         if (!pixels.Images.ContainsKey(source.ImageIndex))
+        {
             throw new InvalidOperationException(
                 "Selected material pixels are missing from the exact prepared image set.");
+        }
+
         samplers.Add(source.SamplerIndex);
     }
 
@@ -1028,7 +1199,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         SceneUploadPacking.PackedRange range, CancellationToken cancellationToken)
     {
         if (range.Length != allocation.UploadBytes || range.Offset % SceneUploadPacking.TextureFootprintAlignment != 0)
+        {
             throw new InvalidOperationException("A texture's staging range differs from its admitted footprint.");
+        }
+
         var placed = PlaceInPage(allocation, range.Offset);
         var page = pages[range.Page];
         var texture = new SceneTextureResource(device, placed, page);
@@ -1117,7 +1291,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var rowBytes = new ulong[count];
         device.Device.GetCopyableFootprints(description, 0, count, 0, footprints, rows, rowBytes, out var totalBytes);
         if (totalBytes == 0 || totalBytes == ulong.MaxValue)
+        {
             throw new InvalidOperationException("The adapter rejected the scene mip footprint.");
+        }
+
         var mips = new SceneTextureMipAllocation[count];
         ulong previousEnd = 0;
         for (var mip = 0; mip < count; mip++)
@@ -1136,8 +1313,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 footprint.Footprint.RowPitch % 256 != 0 || footprint.Offset % 512 != 0 ||
                 footprint.Footprint.Format != description.Format || footprint.Offset < previousEnd ||
                 lastByte > totalBytes)
+            {
                 throw new InvalidOperationException(
                     "A native mip footprint differs from its admitted typed pixel source.");
+            }
+
             mips[mip] = new SceneTextureMipAllocation(footprint, rows[mip], expectedRowBytes);
             previousEnd = lastByte;
         }
@@ -1145,7 +1325,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var uploadBytes = checked((int)totalBytes);
         var allocation = device.Device.GetResourceAllocationInfo(0, description).SizeInBytes;
         if (allocation == 0 || allocation == ulong.MaxValue)
+        {
             throw new InvalidOperationException("The adapter rejected the scene texture allocation.");
+        }
+
         // Staging lives in shared pages that Initialize charges once per page, so a texture owns no staging allocation of
         // its own: its upload charge is zero and its allocation is the default resource alone.
         return new SceneTextureAllocation(imageIndex, levels, description, mips, uploadBytes, 0, allocation);
@@ -1159,7 +1342,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// <exception cref="AggregateException">A local staging release failed and remains owned.</exception>
     private void ReleaseUntransferredUploads()
     {
-        if (!_uploadsTransferred) _uploads.Dispose();
+        if (!_uploadsTransferred)
+        {
+            _uploads.Dispose();
+        }
     }
 
     /// <summary>Creates both descriptor owners before populating any individual view or sampler.</summary>
@@ -1211,6 +1397,21 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_initialized) throw new InvalidOperationException("The scene texture graph is not initialized.");
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("The scene texture graph is not initialized.");
+        }
     }
+
+    /// <summary>Copied initialized allocation facts, distinct from post-retirement residency or disposal.</summary>
+    internal readonly record struct AllocationSnapshot(
+        int TextureCount,
+        int UploadPageCount,
+        int TextureCapacity,
+        int TextureDescriptors,
+        int SamplerCapacity,
+        int SamplerDescriptors,
+        ulong TextureBytes,
+        ulong StagingBytes,
+        ulong TotalBytes);
 }

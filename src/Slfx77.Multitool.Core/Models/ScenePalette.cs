@@ -59,10 +59,17 @@ public sealed class ScenePalette
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(expansionRule);
-        if (!Enum.IsDefined(encoding)) throw new ArgumentOutOfRangeException(nameof(encoding));
+        if (!Enum.IsDefined(encoding))
+        {
+            throw new ArgumentOutOfRangeException(nameof(encoding));
+        }
+
         long rawBytes = original?.Length ?? 0;
         if (rawBytes > MaximumRawBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(original), "The palette original exceeds its byte budget.");
+        }
+
         var characters = ScenePaletteValidation.Text(name, nameof(name), MaximumNameCharacters, true) +
                          ScenePaletteValidation.Text(container, nameof(container), MaximumNameCharacters) +
                          ScenePaletteValidation.Location(location, original?.Length) +
@@ -75,14 +82,23 @@ public sealed class ScenePalette
         foreach (var table in auxiliaryTables ?? [])
         {
             if (tables.Count == MaximumAuxiliaryTables)
+            {
                 throw new ArgumentOutOfRangeException(nameof(auxiliaryTables),
                     "The palette auxiliary-table count exceeds its budget.");
+            }
+
             if (table is null)
+            {
                 throw new ArgumentException("A palette auxiliary table cannot be null.", nameof(auxiliaryTables));
+            }
+
             rawBytes += table.ByteLength;
             if (rawBytes > MaximumRawBytes)
+            {
                 throw new ArgumentOutOfRangeException(nameof(auxiliaryTables),
                     "The palette original and tables exceed their combined byte budget.");
+            }
+
             characters += table.RetainedTextCharacters;
             CheckTextBudget(characters);
             tables.Add(table);
@@ -163,8 +179,11 @@ public sealed class ScenePalette
         foreach (var entry in entries)
         {
             if (result.Count == MaximumEntries)
+            {
                 throw new ArgumentOutOfRangeException(nameof(entries),
                     "Expanded palette entries exceed their count budget.");
+            }
+
             result.Add(entry);
         }
 
@@ -180,12 +199,21 @@ public sealed class ScenePalette
         foreach (var index in indices ?? [])
         {
             if (rule is null)
+            {
                 throw new ArgumentException("Declared transparent indices require a transparency rule.", nameof(rule));
+            }
+
             if ((uint)index >= (uint)entryCount)
+            {
                 throw new ArgumentOutOfRangeException(nameof(indices),
                     "A transparent index is outside the expanded palette domain.");
+            }
+
             if (!seen.Add(index))
+            {
                 throw new ArgumentException("A palette transparent index cannot repeat.", nameof(indices));
+            }
+
             result.Add(index);
         }
 
@@ -196,7 +224,9 @@ public sealed class ScenePalette
     private static void CheckTextBudget(long characters)
     {
         if (characters > MaximumTextCharacters)
+        {
             throw new ArgumentOutOfRangeException(nameof(characters),
                 "Palette metadata exceeds its aggregate text budget.");
+        }
     }
 }

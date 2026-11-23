@@ -12,30 +12,35 @@ using Range = Vortice.Direct3D12.Range;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
-/// <summary>Executes the production alpha partition in a fenced native color/depth fixture with deliberately adverse triangle order.</summary>
+/// <summary>
+///     Executes the production alpha partition in a fenced native color/depth fixture with deliberately adverse
+///     triangle order.
+/// </summary>
 public sealed class SceneBlendFragmentGpuTests
 {
-    private const string WindowsReason = "The production scene alpha regression requires Windows D3D12 and D3DCompiler.";
+    private const string WindowsReason =
+        "The production scene alpha regression requires Windows D3D12 and D3DCompiler.";
+
     private const string Wrapper = """
 
-        PixelInput AlphaRegressionVS(uint vertex : SV_VertexID)
-        {
-            float2 uv = float2((vertex << 1) & 2, vertex & 2);
-            VertexInput input = (VertexInput)0;
-            input.Position = float3(uv * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), Maps.x);
-            input.Color = BaseColor;
-            PixelInput output = VSMain(input);
-            // Same screen triangle, unequal clip W: exercise actual perspective color interpolation.
-            output.Position *= vertex == 0 ? 1.371f : (vertex == 1 ? 2.123f : 0.819f);
-            return output;
-        }
-        float4 AlphaRegressionPS(PixelInput input) : SV_Target
-        {
-            float4 surface = Maps.y == 1.0f ? InterpolatedVertexColor(input) : BaseColor;
-            ApplySurfaceAlpha(surface);
-            return surface;
-        }
-        """;
+                                   PixelInput AlphaRegressionVS(uint vertex : SV_VertexID)
+                                   {
+                                       float2 uv = float2((vertex << 1) & 2, vertex & 2);
+                                       VertexInput input = (VertexInput)0;
+                                       input.Position = float3(uv * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), Maps.x);
+                                       input.Color = BaseColor;
+                                       PixelInput output = VSMain(input);
+                                       // Same screen triangle, unequal clip W: exercise actual perspective color interpolation.
+                                       output.Position *= vertex == 0 ? 1.371f : (vertex == 1 ? 2.123f : 0.819f);
+                                       return output;
+                                   }
+                                   float4 AlphaRegressionPS(PixelInput input) : SV_Target
+                                   {
+                                       float4 surface = Maps.y == 1.0f ? InterpolatedVertexColor(input) : BaseColor;
+                                       ApplySurfaceAlpha(surface);
+                                       return surface;
+                                   }
+                                   """;
 
     /// <summary>Reports whether native calls are available; Windows device and shader failures remain test failures.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
@@ -56,11 +61,12 @@ public sealed class SceneBlendFragmentGpuTests
     public void ComplementaryPassesRetainFrontCoverage(float frontAlpha, bool interpolate)
     {
         var token = TestContext.Current.CancellationToken;
-        using var fixture = new ShaderPipelineGpuFixture(warpOnly: true);
+        using var fixture = new ShaderPipelineGpuFixture(true);
         var pipelines = fixture.Own(new ShaderPipelineResources(fixture.Device, 2));
         pipelines.Initialize(new VersionedRootSignatureDescription(new RootSignatureDescription1(
-            RootSignatureFlags.None,
-            [new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All)], [])),
+                RootSignatureFlags.None,
+                [new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All)],
+                [])),
             cancellationToken: token);
         var source = ProductionSource();
         var vertex = ShaderCompiler.CompileSource(source, "AlphaRegressionVS", "vs_5_1", cancellationToken: token);
@@ -70,15 +76,20 @@ public sealed class SceneBlendFragmentGpuTests
 
         var colorDescription = ResourceDescription.Texture2D(Format.R32G32B32A32_Float, 4, 4,
             1, 1, 1, 0, ResourceFlags.AllowRenderTarget);
-        var color = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
+        var color = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.DefaultHeapProperties,
             HeapFlags.None, colorDescription, ResourceStates.RenderTarget));
-        var depth = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
-            HeapFlags.None, ResourceDescription.Texture2D(Format.D32_Float, 4, 4, 1, 1, 1, 0, ResourceFlags.AllowDepthStencil),
+        var depth = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.DefaultHeapProperties,
+            HeapFlags.None,
+            ResourceDescription.Texture2D(Format.D32_Float, 4, 4, 1, 1, 1, 0, ResourceFlags.AllowDepthStencil),
             ResourceStates.DepthWrite, new ClearValue(Format.D32_Float, 1f)));
-        var colorHeap = fixture.Own(fixture.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-            { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = 1 }));
-        var depthHeap = fixture.Own(fixture.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-            { Type = DescriptorHeapType.DepthStencilView, DescriptorCount = 1 }));
+        var colorHeap = fixture.Own(fixture.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(
+            new DescriptorHeapDescription
+                { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = 1 }));
+        var depthHeap = fixture.Own(fixture.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(
+            new DescriptorHeapDescription
+                { Type = DescriptorHeapType.DepthStencilView, DescriptorCount = 1 }));
         var colorHandle = colorHeap.GetCPUDescriptorHandleForHeapStart();
         var depthHandle = depthHeap.GetCPUDescriptorHandleForHeapStart();
         fixture.Device.CreateRenderTargetView(color, null, colorHandle);
@@ -86,14 +97,22 @@ public sealed class SceneBlendFragmentGpuTests
             { Format = Format.D32_Float, ViewDimension = DepthStencilViewDimension.Texture2D }, depthHandle);
         var commands = fixture.Commands;
         commands.SetGraphicsRootSignature(pipelines.RootSignature);
-        for (uint lane = 0; lane < SceneShaderConstants.DwordCount; lane++) commands.SetGraphicsRoot32BitConstant(0, 0, lane);
-        for (uint lane = 0; lane < 16; lane += 5) commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(1), lane);
+        for (uint lane = 0; lane < SceneShaderConstants.DwordCount; lane++)
+        {
+            commands.SetGraphicsRoot32BitConstant(0, 0, lane);
+        }
+
+        for (uint lane = 0; lane < 16; lane += 5)
+        {
+            commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(1), lane);
+        }
+
         commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(interpolate ? 1 : 0), 33);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         commands.RSSetViewport(new Viewport(0, 0, 4, 4, 0, 1));
         commands.RSSetScissorRect(4, 4);
         commands.OMSetRenderTargets(colorHandle, depthHandle);
-        commands.ClearRenderTargetView(colorHandle, new Color4(0, 0, 0, 1));
+        commands.ClearRenderTargetView(colorHandle, new Color4(0, 0, 0));
         commands.ClearDepthStencilView(depthHandle, ClearFlags.Depth, 1, 0);
 
         // Keep the original near-then-far order in both passes. Sorting these draws would hide the regression.
@@ -105,12 +124,15 @@ public sealed class SceneBlendFragmentGpuTests
         Draw(commands, new Vector4(0, 0, 1, 1), .8f, 5);
 
         var footprints = new PlacedSubresourceFootPrint[1];
-        fixture.Device.GetCopyableFootprints(colorDescription, 0, 1, 0, footprints, new uint[1], new ulong[1], out var bytes);
+        fixture.Device.GetCopyableFootprints(colorDescription, 0, 1, 0, footprints, new uint[1], new ulong[1],
+            out var bytes);
         Assert.InRange(bytes, 1UL, 4096UL);
-        var readback = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.ReadbackHeapProperties,
+        var readback = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.ReadbackHeapProperties,
             HeapFlags.None, ResourceDescription.Buffer(bytes), ResourceStates.CopyDest));
         commands.ResourceBarrierTransition(color, ResourceStates.RenderTarget, ResourceStates.CopySource);
-        commands.CopyTextureRegion(new TextureCopyLocation(readback, footprints[0]), 0, 0, 0, new TextureCopyLocation(color));
+        commands.CopyTextureRegion(new TextureCopyLocation(readback, footprints[0]), 0, 0, 0,
+            new TextureCopyLocation(color));
         fixture.ExecuteAndWait();
         var mapped = readback.Map<float>(0, checked((int)bytes / sizeof(float)));
         // Perspective interpolation and fixed-function blending can each round an otherwise constant color.
@@ -119,16 +141,24 @@ public sealed class SceneBlendFragmentGpuTests
         try
         {
             for (var row = 0; row < 4; row++)
-                for (var column = 0; column < 4; column++)
+            for (var column = 0; column < 4; column++)
+            {
+                var start = checked((int)((footprints[0].Offset + (ulong)row * footprints[0].Footprint.RowPitch) /
+                                          sizeof(float))) + column * 4;
+                Assert.InRange(MathF.Abs(mapped[start] - frontAlpha), 0, colorTolerance);
+                Assert.Equal(0, mapped[start + 1]);
+                Assert.InRange(MathF.Abs(mapped[start + 2] - (1 - frontAlpha)), 0, colorTolerance);
+                Assert.Equal(1, mapped[start + 3]);
+                if (frontAlpha is > 0 and < .5f)
                 {
-                    var start = checked((int)((footprints[0].Offset + (ulong)row * footprints[0].Footprint.RowPitch) / sizeof(float))) + column * 4;
-                    Assert.InRange(MathF.Abs(mapped[start] - frontAlpha), 0, colorTolerance);
-                    Assert.Equal(0, mapped[start + 1]);
-                    Assert.InRange(MathF.Abs(mapped[start + 2] - (1 - frontAlpha)), 0, colorTolerance);
-                    Assert.Equal(1, mapped[start + 3]);
-                    if (frontAlpha is > 0 and < .5f) Assert.True(mapped[start] > 0, "Tiny positive vertex alpha must retain a foreground contribution.");
-                    if (frontAlpha < .999f || (!interpolate && frontAlpha < 1)) Assert.True(mapped[start + 2] > 0, "Soft coverage must retain a nonzero rear contribution.");
+                    Assert.True(mapped[start] > 0, "Tiny positive vertex alpha must retain a foreground contribution.");
                 }
+
+                if (frontAlpha < .999f || (!interpolate && frontAlpha < 1))
+                {
+                    Assert.True(mapped[start + 2] > 0, "Soft coverage must retain a nonzero rear contribution.");
+                }
+            }
         }
         finally
         {
@@ -141,19 +171,32 @@ public sealed class SceneBlendFragmentGpuTests
     /// <exception cref="FileNotFoundException">The source checkout needed for shader correspondence is unavailable.</exception>
     private static ShaderSource ProductionSource()
     {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
         {
-            var path = Path.Combine(directory.FullName, "src", "Slfx77.Multitool.WinUI.Direct3D12", "Scenes", "Shaders", "Scene.hlsl");
-            if (File.Exists(path)) return new ShaderSource(path, File.ReadAllText(path) + Wrapper);
+            var path = Path.Combine(directory.FullName, "src", "Slfx77.Multitool.WinUI.Direct3D12", "Scenes", "Shaders",
+                "Scene.hlsl");
+            if (File.Exists(path))
+            {
+                return new ShaderSource(path, File.ReadAllText(path) + Wrapper);
+            }
         }
+
         throw new FileNotFoundException("The native alpha test requires the checkout's production Scene.hlsl.");
     }
 
-    /// <summary>Creates complementary fixed-function passes while leaving the production shader responsible for alpha acceptance.</summary>
-    /// <param name="root">The fixture's retained production constant layout.</param><param name="vertex">Compiled fixture positioning entry.</param>
-    /// <param name="pixel">Compiled wrapper calling the production alpha function.</param><param name="soft">Selects blending without depth writes.</param>
+    /// <summary>
+    ///     Creates complementary fixed-function passes while leaving the production shader responsible for alpha
+    ///     acceptance.
+    /// </summary>
+    /// <param name="root">The fixture's retained production constant layout.</param>
+    /// <param name="vertex">Compiled fixture positioning entry.</param>
+    /// <param name="pixel">Compiled wrapper calling the production alpha function.</param>
+    /// <param name="soft">Selects blending without depth writes.</param>
     /// <returns>The finite single-sample graphics declaration.</returns>
-    private static GraphicsPipelineStateDescription Description(ID3D12RootSignature root, byte[] vertex, byte[] pixel, bool soft)
+    private static GraphicsPipelineStateDescription Description(ID3D12RootSignature root, byte[] vertex, byte[] pixel,
+        bool soft)
     {
         var blend = new BlendDescription { AlphaToCoverageEnable = false, IndependentBlendEnable = false };
         blend.RenderTarget[0] = new RenderTargetBlendDescription
@@ -169,8 +212,10 @@ public sealed class SceneBlendFragmentGpuTests
             RasterizerState = new RasterizerDescription
                 { FillMode = FillMode.Solid, CullMode = CullMode.None, DepthClipEnable = true },
             DepthStencilState = new DepthStencilDescription
-                { DepthEnable = true, DepthWriteMask = soft ? DepthWriteMask.Zero : DepthWriteMask.All,
-                    DepthFunc = ComparisonFunction.LessEqual, StencilEnable = false },
+            {
+                DepthEnable = true, DepthWriteMask = soft ? DepthWriteMask.Zero : DepthWriteMask.All,
+                DepthFunc = ComparisonFunction.LessEqual, StencilEnable = false
+            },
             InputLayout = new InputLayoutDescription(Array.Empty<InputElementDescription>()),
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
             RenderTargetFormats = [Format.R32G32B32A32_Float], DepthStencilFormat = Format.D32_Float,
@@ -178,12 +223,21 @@ public sealed class SceneBlendFragmentGpuTests
         };
     }
 
-    /// <summary>Supplies one effective surface color and depth through the production constant layout and emits one full-target triangle.</summary>
-    /// <param name="commands">The fixture's open native recorder.</param><param name="color">Effective linear RGBA after material sampling.</param>
-    /// <param name="depth">Strict interior depth in the fixture's clip space.</param><param name="mode">Production opaque-only or soft-only shader mode.</param>
+    /// <summary>
+    ///     Supplies one effective surface color and depth through the production constant layout and emits one
+    ///     full-target triangle.
+    /// </summary>
+    /// <param name="commands">The fixture's open native recorder.</param>
+    /// <param name="color">Effective linear RGBA after material sampling.</param>
+    /// <param name="depth">Strict interior depth in the fixture's clip space.</param>
+    /// <param name="mode">Production opaque-only or soft-only shader mode.</param>
     private static void Draw(ID3D12GraphicsCommandList commands, Vector4 color, float depth, float mode)
     {
-        for (uint lane = 0; lane < 4; lane++) commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(color[(int)lane]), 16 + lane);
+        for (uint lane = 0; lane < 4; lane++)
+        {
+            commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(color[(int)lane]), 16 + lane);
+        }
+
         commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(mode), 28);
         commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(depth), 32);
         commands.DrawInstanced(3, 1, 0, 0);

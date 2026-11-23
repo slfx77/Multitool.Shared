@@ -21,8 +21,11 @@ public sealed class SceneSourceLocation
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceIdentity);
         if (byteOffset < 0 || byteLength < 0 || (byteLength.HasValue && !byteOffset.HasValue) ||
             (byteLength.HasValue && (Int128)byteOffset!.Value + byteLength.Value > long.MaxValue))
+        {
             throw new ArgumentException("The source byte range is negative, unanchored or unrepresentable.",
                 nameof(byteOffset));
+        }
+
         SourceIdentity = sourceIdentity;
         ElementIdentity = elementIdentity;
         ByteOffset = byteOffset;

@@ -57,7 +57,9 @@ internal sealed class ModelExpansionTestSource : IAssetSource
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (IgnorePrefix || AssetPath.IsWithin(entry.Reference.Path, prefix ?? string.Empty, PathComparer))
+                {
                     yield return entry;
+                }
             }
 
             await Task.CompletedTask;

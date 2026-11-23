@@ -199,8 +199,16 @@ public sealed class ResourceRangePoolTests
     {
         using var pool = new ResourceRangePool(4);
         using var lease = pool.Allocate(2);
-        if (state == 1) lease.Dispose();
-        if (state == 2) pool.Dispose();
+        if (state == 1)
+        {
+            lease.Dispose();
+        }
+
+        if (state == 2)
+        {
+            pool.Dispose();
+        }
+
         Action[] actions =
         [
             () => { _ = pool.Capacity; },
@@ -218,7 +226,10 @@ public sealed class ResourceRangePoolTests
         var errors = new List<Exception?>();
         var worker = new Thread(() =>
         {
-            foreach (var action in actions) errors.Add(Record.Exception(action));
+            foreach (var action in actions)
+            {
+                errors.Add(Record.Exception(action));
+            }
         }) { IsBackground = true };
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "Foreign-thread range ownership checks did not finish.");
@@ -227,7 +238,10 @@ public sealed class ResourceRangePoolTests
         Assert.Equal(state == 0 ? 2 : 0, pool.AllocatedCount);
         Assert.Equal(state == 0 ? 1 : 0, pool.AllocationCount);
         Assert.Equal(2, pool.PeakAllocatedCount);
-        if (state == 0) pool.Validate(lease);
+        if (state == 0)
+        {
+            pool.Validate(lease);
+        }
     }
 
     /// <summary>Possibly submitted ranges remain occupied until an actual associated fence reaches completion.</summary>

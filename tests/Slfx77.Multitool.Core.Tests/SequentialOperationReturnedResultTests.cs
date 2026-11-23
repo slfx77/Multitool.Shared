@@ -3,12 +3,18 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks additive returned-item receipts using the actual runner and actual staged output while retaining legacy callbacks.</summary>
+/// <summary>
+///     Checks additive returned-item receipts using the actual runner and actual staged output while retaining legacy
+///     callbacks.
+/// </summary>
 public sealed class SequentialOperationReturnedResultTests
 {
     private static readonly int[] FirstTwoInputs = [0, 1];
 
-    /// <summary>A real second publication remains a typed receipt when post-return cancellation suppresses only its ordinary completion.</summary>
+    /// <summary>
+    ///     A real second publication remains a typed receipt when post-return cancellation suppresses only its ordinary
+    ///     completion.
+    /// </summary>
     [Fact]
     public async Task PostReturnCancellationCarriesExactReturnedOccurrenceWithoutCompletingIt()
     {
@@ -29,6 +35,7 @@ public sealed class SequentialOperationReturnedResultTests
                 second = result;
                 await cancellation.CancelAsync();
             }
+
             return result;
         });
         var request = new SequentialOperationRequest<int, StagedStreamExportResult>([0, 1, 2], completed: observed.Add);
@@ -59,7 +66,8 @@ public sealed class SequentialOperationReturnedResultTests
         await foreign.CancelAsync();
         var expected = new OperationCanceledException("Original adapter cancellation.", foreign.Token);
         var handler = new SequentialTestOperation<int, bool>((_, _) => Task.FromException<bool>(expected));
-        var request = new SequentialOperationRequest<int, bool>([0], completed: _ => Assert.Fail("No result returned."));
+        var request =
+            new SequentialOperationRequest<int, bool>([0], completed: _ => Assert.Fail("No result returned."));
 
         var actual = await Assert.ThrowsAsync<OperationCanceledException>(() =>
             new SequentialOperation<int, bool>(handler).ExecuteAsync(request, TestContext.Current.CancellationToken));
@@ -69,7 +77,10 @@ public sealed class SequentialOperationReturnedResultTests
         Assert.False(actual.Data.Contains(SequentialOperation<int, bool>.ReturnedResultDataKey));
     }
 
-    /// <summary>Cancellation in an already delivered completion observer keeps its legacy observed result without classifying it as suppressed.</summary>
+    /// <summary>
+    ///     Cancellation in an already delivered completion observer keeps its legacy observed result without classifying
+    ///     it as suppressed.
+    /// </summary>
     [Fact]
     public async Task CompletionObserverCancellationDoesNotDuplicateDeliveredResult()
     {

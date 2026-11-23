@@ -150,9 +150,17 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         {
             var entries = _entries.ToArray();
             _closed = true;
-            foreach (var slot in _slots.Values) slot.IsCurrent = false;
+            foreach (var slot in _slots.Values)
+            {
+                slot.IsCurrent = false;
+            }
+
             _slots.Clear();
-            foreach (var entry in entries) Retire(entry);
+            foreach (var entry in entries)
+            {
+                Retire(entry);
+            }
+
             List<Exception>? failures = null;
             foreach (var entry in entries)
             {
@@ -167,7 +175,9 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             }
 
             if (failures is not null)
+            {
                 throw new AggregateException("Resource residency entries remain owned for retirement retry.", failures);
+            }
         }
         finally
         {
@@ -191,9 +201,15 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             ArgumentNullException.ThrowIfNull(key);
             ArgumentOutOfRangeException.ThrowIfNegative(bytes);
             if (bytes > _maximumBytes - _totalBytes || _entries.Count >= _maximumEntries)
+            {
                 throw new InvalidOperationException("The resource residency budget cannot admit this reservation.");
+            }
+
             if (_generation == long.MaxValue)
+            {
                 throw new InvalidOperationException("Resource residency generations are exhausted.");
+            }
+
             var exists = _slots.TryGetValue(key, out var slot);
             slot ??= new ResourceResidencySlot<TKey, TResource>(key);
             var entry = new ResourceResidencyEntry<TKey, TResource>(this, slot, key, _generation + 1, bytes);
@@ -205,7 +221,11 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             }
 
             _entries.Add(entry);
-            if (slot.Pending is { } previous) Retire(previous);
+            if (slot.Pending is { } previous)
+            {
+                Retire(previous);
+            }
+
             slot.Pending = entry;
             _generation++;
             _reservedBytes += bytes;
@@ -234,7 +254,11 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         {
             ArgumentNullException.ThrowIfNull(key);
             pin = null;
-            if (!_slots.TryGetValue(key, out var slot) || slot.Resident is not { } entry) return false;
+            if (!_slots.TryGetValue(key, out var slot) || slot.Resident is not { } entry)
+            {
+                return false;
+            }
+
             pin = CreatePin(entry);
             return true;
         }
@@ -269,11 +293,19 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     /// <returns>A creating-thread borrow whose return does not establish resource retirement.</returns>
     private ResourceResidencyPin<TResource> CreatePin(ResourceResidencyEntry<TKey, TResource> entry)
     {
-        if (entry.PinCount == int.MaxValue) throw new InvalidOperationException("Resource pin counts are exhausted.");
+        if (entry.PinCount == int.MaxValue)
+        {
+            throw new InvalidOperationException("Resource pin counts are exhausted.");
+        }
+
         var callbacks = entry.CachedPinCallbacks ??= CreatePinCallbacks(entry);
         var pin = new ResourceResidencyPin<TResource>(entry.AttachedResource!, callbacks.VerifyAccess,
             callbacks.Release, callbacks.Retain);
-        if (entry.PinCount++ == 0) _pinnedBytes += entry.AllocationBytes;
+        if (entry.PinCount++ == 0)
+        {
+            _pinnedBytes += entry.AllocationBytes;
+        }
+
         return pin;
     }
 
@@ -296,7 +328,10 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         try
         {
             if (entry.PinCount <= 0 || entry.AttachedResource is null)
+            {
                 throw new InvalidOperationException("The resource has no live pin to retain.");
+            }
+
             return CreatePin(entry);
         }
         finally
@@ -316,10 +351,22 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         try
         {
             ArgumentNullException.ThrowIfNull(key);
-            if (!_slots.Remove(key, out var slot)) return false;
+            if (!_slots.Remove(key, out var slot))
+            {
+                return false;
+            }
+
             slot.IsCurrent = false;
-            if (slot.Pending is { } pending) Retire(pending);
-            if (slot.Resident is { } resident) Retire(resident);
+            if (slot.Pending is { } pending)
+            {
+                Retire(pending);
+            }
+
+            if (slot.Resident is { } resident)
+            {
+                Retire(resident);
+            }
+
             return true;
         }
         finally
@@ -339,9 +386,15 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             ArgumentNullException.ThrowIfNull(resource);
             RequireCandidate(entry);
             if (entry.AttachedResource is not null)
+            {
                 throw new InvalidOperationException("The reservation already owns a resource.");
+            }
+
             if (!_resources.Add(resource))
+            {
                 throw new InvalidOperationException("The resource is already owned by this cache.");
+            }
+
             entry.AttachedResource = resource;
         }
         finally
@@ -359,7 +412,10 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         {
             RequireCandidate(entry);
             if (entry.AttachedResource is null)
+            {
                 throw new InvalidOperationException("The reservation has no attached resource.");
+            }
+
             entry.CurrentState = ResourceResidencyState.Prepared;
         }
         finally
@@ -375,7 +431,9 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         ObjectDisposedException.ThrowIf(entry.CurrentState == ResourceResidencyState.Released, entry);
         if (entry.CurrentState != ResourceResidencyState.Reserved || !entry.Slot.IsCurrent ||
             !ReferenceEquals(entry.Slot.Pending, entry))
+        {
             throw new InvalidOperationException("The reservation is no longer the current unprepared candidate.");
+        }
     }
 
     /// <summary>Requires an exact current prepared candidate without invoking key comparison or resource callbacks.</summary>
@@ -385,7 +443,9 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         ObjectDisposedException.ThrowIf(entry.CurrentState == ResourceResidencyState.Released, entry);
         if (entry.CurrentState != ResourceResidencyState.Prepared || entry.PublicationResolved ||
             entry.AttachedResource is null || !entry.Slot.IsCurrent || !ReferenceEquals(entry.Slot.Pending, entry))
+        {
             throw new InvalidOperationException("The reservation is no longer the current prepared candidate.");
+        }
     }
 
     /// <summary>Publishes a synchronously initialized candidate without reporting a command submission.</summary>
@@ -410,7 +470,11 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     private void PublishPreparedCore(ResourceResidencyEntry<TKey, TResource> entry)
     {
         var slot = entry.Slot;
-        if (slot.Resident is { } previous) Retire(previous);
+        if (slot.Resident is { } previous)
+        {
+            Retire(previous);
+        }
+
         slot.Pending = null;
         slot.Resident = entry;
         entry.CurrentState = ResourceResidencyState.Resident;
@@ -428,10 +492,16 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         {
             if (outcome is not (SubmissionOutcome.Submitted or SubmissionOutcome.DefinitelyAbandoned
                 or SubmissionOutcome.SubmissionUncertain))
+            {
                 throw new ArgumentOutOfRangeException(nameof(outcome));
+            }
+
             ObjectDisposedException.ThrowIf(entry.CurrentState == ResourceResidencyState.Released, entry);
             if (entry.PublicationResolved)
+            {
                 throw new InvalidOperationException("A publication decision was already recorded for this entry.");
+            }
+
             entry.PublicationResolved = true;
             var slot = entry.Slot;
             if (!_closed && outcome == SubmissionOutcome.Submitted &&
@@ -440,7 +510,10 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             {
                 PublishPreparedCore(entry);
             }
-            else Retire(entry);
+            else
+            {
+                Retire(entry);
+            }
         }
         finally
         {
@@ -467,8 +540,15 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
         BeginMutation(false);
         try
         {
-            if (entry.PinCount <= 0) throw new InvalidOperationException("The resource has no active pin to return.");
-            if (--entry.PinCount == 0) _pinnedBytes -= entry.AllocationBytes;
+            if (entry.PinCount <= 0)
+            {
+                throw new InvalidOperationException("The resource has no active pin to return.");
+            }
+
+            if (--entry.PinCount == 0)
+            {
+                _pinnedBytes -= entry.AllocationBytes;
+            }
         }
         finally
         {
@@ -480,13 +560,31 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     /// <param name="entry">Exact candidate or resident to make unavailable to new borrowers.</param>
     private void Retire(ResourceResidencyEntry<TKey, TResource> entry)
     {
-        if (entry.CurrentState is ResourceResidencyState.Retiring or ResourceResidencyState.Released) return;
-        if (entry.CurrentState == ResourceResidencyState.Resident) _residentBytes -= entry.AllocationBytes;
-        else _reservedBytes -= entry.AllocationBytes;
+        if (entry.CurrentState is ResourceResidencyState.Retiring or ResourceResidencyState.Released)
+        {
+            return;
+        }
+
+        if (entry.CurrentState == ResourceResidencyState.Resident)
+        {
+            _residentBytes -= entry.AllocationBytes;
+        }
+        else
+        {
+            _reservedBytes -= entry.AllocationBytes;
+        }
+
         _retiringBytes += entry.AllocationBytes;
         entry.CurrentState = ResourceResidencyState.Retiring;
-        if (ReferenceEquals(entry.Slot.Pending, entry)) entry.Slot.Pending = null;
-        if (ReferenceEquals(entry.Slot.Resident, entry)) entry.Slot.Resident = null;
+        if (ReferenceEquals(entry.Slot.Pending, entry))
+        {
+            entry.Slot.Pending = null;
+        }
+
+        if (ReferenceEquals(entry.Slot.Resident, entry))
+        {
+            entry.Slot.Resident = null;
+        }
     }
 
     /// <summary>Runs a caller-proven retirement release while excluding disposer reentry.</summary>
@@ -508,8 +606,16 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     /// <param name="entry">Exact owner whose submitted uses the caller has already retired.</param>
     private void ReleaseCore(ResourceResidencyEntry<TKey, TResource> entry)
     {
-        if (entry.CurrentState == ResourceResidencyState.Released) return;
-        if (entry.PinCount != 0) throw new InvalidOperationException("The resource still has active pins.");
+        if (entry.CurrentState == ResourceResidencyState.Released)
+        {
+            return;
+        }
+
+        if (entry.PinCount != 0)
+        {
+            throw new InvalidOperationException("The resource still has active pins.");
+        }
+
         Retire(entry);
         if (entry.AttachedResource is { } resource)
         {
@@ -537,8 +643,15 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     {
         VerifyAccess();
         if (_mutating)
+        {
             throw new InvalidOperationException("Resource residency ownership cannot change during a callback.");
-        if (requireOpen) ObjectDisposedException.ThrowIf(_closed, this);
+        }
+
+        if (requireOpen)
+        {
+            ObjectDisposedException.ThrowIf(_closed, this);
+        }
+
         _mutating = true;
     }
 
@@ -547,7 +660,9 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     internal void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Resource residency belongs to its creating thread.");
+        }
     }
 
     /// <summary>Retains invariant ownership callbacks without retaining an individual pin or resource value.</summary>

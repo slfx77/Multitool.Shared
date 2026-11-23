@@ -38,9 +38,16 @@ internal sealed class ModelGltfBillboardEvidence
         foreach (var node in source.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.Billboard is not { } billboard) continue;
+            if (node.Billboard is not { } billboard)
+            {
+                continue;
+            }
+
             if (++nodes > ModelGltfCarriers.MaximumMetadataBytes / 2048)
+            {
                 throw new NotSupportedException("The typed billboard domain exceeds the four MiB carrier budget.");
+            }
+
             Count(billboard.FacingEvidence, counts, order, ref reservation);
             Count(billboard.ScheduleEvidence, counts, order, ref reservation);
             Count(billboard.SourceScale?.Evidence, counts, order, ref reservation);
@@ -54,7 +61,11 @@ internal sealed class ModelGltfBillboardEvidence
             var count = counts[value];
             // At most 6144 evidence entries: a reference needs at most four digits and three extra name bytes.
             // Charge the entire table/schema overhead to each candidate, conservatively, using unescaped text size.
-            if (count <= 1 || (count - 1) * (value.Length + 2L) <= (long)count * 7 + 49) continue;
+            if (count <= 1 || (count - 1) * (value.Length + 2L) <= (long)count * 7 + 49)
+            {
+                continue;
+            }
+
             indices.Add(value, values.Count);
             values.Add(value);
         }
@@ -76,9 +87,19 @@ internal sealed class ModelGltfBillboardEvidence
     /// <param name="value">The exact source text; null preserves the absent-field convention.</param>
     internal void Write(JsonObject target, string name, string? value)
     {
-        if (value is null) return;
-        if (_indices.TryGetValue(value, out var index)) target[name + "Ref"] = index;
-        else target[name] = value;
+        if (value is null)
+        {
+            return;
+        }
+
+        if (_indices.TryGetValue(value, out var index))
+        {
+            target[name + "Ref"] = index;
+        }
+        else
+        {
+            target[name] = value;
+        }
     }
 
     /// <summary>Creates the ordered version-two table while leaving the source-owned strings unchanged.</summary>
@@ -104,7 +125,11 @@ internal sealed class ModelGltfBillboardEvidence
     /// <exception cref="NotSupportedException">Unique text cannot fit even with complete deduplication.</exception>
     private static void Count(string? value, Dictionary<string, int> counts, List<string> order, ref long reservation)
     {
-        if (value is null) return;
+        if (value is null)
+        {
+            return;
+        }
+
         if (counts.TryGetValue(value, out var count))
         {
             counts[value] = checked(count + 1);
@@ -113,8 +138,11 @@ internal sealed class ModelGltfBillboardEvidence
 
         reservation = checked(reservation + 4 + 6L * value.Length);
         if (reservation > ModelGltfCarriers.MaximumMetadataBytes)
+        {
             throw new NotSupportedException(
                 "The unique billboard evidence exceeds the conservative four MiB carrier budget.");
+        }
+
         counts.Add(value, 1);
         order.Add(value);
     }

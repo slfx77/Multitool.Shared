@@ -68,7 +68,8 @@ public sealed class ModelGltfSkinInfluenceCacheTests
         var retained = cache.GetOrPrepare([0], [1], [1], token);
         var changed = other.GetOrPrepare([0], [1], [1], token);
         Assert.NotSame(retained, changed);
-        Assert.NotEqual(SceneSkinPositionCertificate.Enclose(retained, Vector3.Zero, token).Position.ReferencePosition[0],
+        Assert.NotEqual(
+            SceneSkinPositionCertificate.Enclose(retained, Vector3.Zero, token).Position.ReferencePosition[0],
             SceneSkinPositionCertificate.Enclose(changed, Vector3.Zero, token).Position.ReferencePosition[0]);
         Assert.Throws<ArgumentException>(() => cache.GetOrPrepare([0], [], [1], token));
         Assert.Throws<ArgumentException>(() => cache.GetOrPrepare([0, 2], [1, 0], [1, 0], token));
@@ -94,14 +95,20 @@ public sealed class ModelGltfSkinInfluenceCacheTests
             var weight = 1 + index / 1024f;
             owners[index] = cache.GetOrPrepare([0], [weight], [weight], token);
         }
+
         var retained = 0;
         for (var index = 0; index < owners.Length; index++)
         {
             var weight = 1 + index / 1024f;
             var again = cache.GetOrPrepare([0], [weight], [weight], token);
-            if (ReferenceEquals(owners[index], again)) retained++;
+            if (ReferenceEquals(owners[index], again))
+            {
+                retained++;
+            }
+
             Assert.Equal(1, again.InfluenceCount);
         }
+
         // One slot charges the accepted 8,192-byte base plus both three-array input copies (24 bytes).
         var byteBound = ModelGltfSkinInfluenceCache.MaximumRetainedBytes / (8192 + 24);
         Assert.InRange(retained, 1, (int)Math.Min(byteBound, ModelGltfSkinInfluenceCache.MaximumEntries));
@@ -112,22 +119,26 @@ public sealed class ModelGltfSkinInfluenceCacheTests
     }
 
     /// <summary>Creates two distinct affine joints with exact unchanged inverse binds for a single cache phase.</summary>
-    /// <param name="offset">Translation distinguishing otherwise identical phases.</param><param name="token">Test cancellation.</param>
+    /// <param name="offset">Translation distinguishing otherwise identical phases.</param>
+    /// <param name="token">Test cancellation.</param>
     /// <returns>One immutable palette containing both validated joint identities.</returns>
     private static SceneSkinPositionPalette Palette(float offset, CancellationToken token)
     {
         var first = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateTranslation(offset, -3, 2));
         var second = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(.5f, 2, -1) *
-            Matrix4x4.CreateTranslation(offset + 16, 8, -4));
+                                                          Matrix4x4.CreateTranslation(offset + 16, 8, -4));
         var hierarchy = SceneHierarchyArithmeticCertificate.Enclose(
-            [new SceneHierarchyConversionNode(null, first, 0, [first]),
-             new SceneHierarchyConversionNode(null, second, 0, [second])], token);
+        [
+            new SceneHierarchyConversionNode(null, first, 0, [first]),
+            new SceneHierarchyConversionNode(null, second, 0, [second])
+        ], token);
         return SceneSkinPositionCertificate.Prepare(hierarchy, [Matrix4x4.Identity, Matrix4x4.Identity],
             cancellationToken: token);
     }
 
     /// <summary>Compares every public position, weight and linear-map field without asserting an independent numeric oracle.</summary>
-    /// <param name="expected">Freshly prepared evidence.</param><param name="actual">Evidence reused through the cache.</param>
+    /// <param name="expected">Freshly prepared evidence.</param>
+    /// <param name="actual">Evidence reused through the cache.</param>
     private static void AssertEquivalent(SceneSkinPositionError expected, SceneSkinPositionError actual)
     {
         Assert.Equal(expected.Position.ReferencePosition, actual.Position.ReferencePosition);
@@ -137,7 +148,8 @@ public sealed class ModelGltfSkinInfluenceCacheTests
         Assert.Equal(expected.MaximumEuclideanDisplacement, actual.MaximumEuclideanDisplacement);
         Assert.Equal(expected.WeightConversionAxisErrors, actual.WeightConversionAxisErrors);
         Assert.Equal(expected.LinearMap.Reference.Components, actual.LinearMap.Reference.Components);
-        Assert.Equal(expected.LinearMap.SourceDocumentReference.Components, actual.LinearMap.SourceDocumentReference.Components);
+        Assert.Equal(expected.LinearMap.SourceDocumentReference.Components,
+            actual.LinearMap.SourceDocumentReference.Components);
         Assert.Equal(expected.LinearMap.SourceDocumentErrors, actual.LinearMap.SourceDocumentErrors);
         Assert.Equal(expected.LinearMap.SourceArithmeticErrors, actual.LinearMap.SourceArithmeticErrors);
         Assert.Equal(expected.LinearMap.DestinationErrors, actual.LinearMap.DestinationErrors);

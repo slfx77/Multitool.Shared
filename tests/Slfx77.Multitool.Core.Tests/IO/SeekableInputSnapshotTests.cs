@@ -127,7 +127,10 @@ public sealed class SeekableInputSnapshotTests
         input.BeforeRead = tracker.Observe;
         input.AfterRead = () =>
         {
-            if (input.ReadCalls == 2) cancellation.Cancel();
+            if (input.ReadCalls == 2)
+            {
+                cancellation.Cancel();
+            }
         };
         Assert.ThrowsAny<OperationCanceledException>(() =>
             SeekableInputSnapshot.Create(input, 100_000, cancellation.Token));
@@ -147,7 +150,10 @@ public sealed class SeekableInputSnapshotTests
         input.BeforeRead = () =>
         {
             tracker.Observe();
-            if (input.ReadCalls == 2) throw failure;
+            if (input.ReadCalls == 2)
+            {
+                throw failure;
+            }
         };
         Assert.Same(failure, Assert.Throws<IOException>(() => SeekableInputSnapshot.Create(input, 100_000,
             TestContext.Current.CancellationToken)));
@@ -186,7 +192,11 @@ public sealed class SeekableInputSnapshotTests
     private static byte[] Payload(int length)
     {
         var bytes = new byte[length];
-        for (var index = 0; index < bytes.Length; index++) bytes[index] = (byte)(index * 31 + 17);
+        for (var index = 0; index < bytes.Length; index++)
+        {
+            bytes[index] = (byte)(index * 31 + 17);
+        }
+
         return bytes;
     }
 }

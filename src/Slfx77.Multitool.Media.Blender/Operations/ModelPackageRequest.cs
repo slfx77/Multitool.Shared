@@ -61,7 +61,8 @@ public sealed class ModelPackageRequest
         Func<ModelInputItem, IModelReadCacheScope> createCache,
         Func<ModelInputItem, ModelMemoryEstimate> estimateMemory, ModelConvertOptions? options,
         ModelNativeDetail nativeDetail, IReadOnlyDictionary<string, string>? appOptions,
-        ModelCompanionResolver? companionResolver, IProgress<ModelWriteProgress>? progress, Stream? sourceSnapshotOutput)
+        ModelCompanionResolver? companionResolver, IProgress<ModelWriteProgress>? progress,
+        Stream? sourceSnapshotOutput)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(createCache);
@@ -69,15 +70,28 @@ public sealed class ModelPackageRequest
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) ||
             !StringComparer.OrdinalIgnoreCase.Equals(Path.GetExtension(outputPath), ".zip"))
+        {
             throw new ArgumentException("A model package requires an absolute .zip destination.", nameof(outputPath));
+        }
+
         var destination = ModelPathPolicy.NormalizeAbsolute(outputPath);
         if (ModelPathPolicy.Comparer.Equals(destination, input.PhysicalInputPath))
+        {
             throw new ArgumentException("The model package destination aliases its physical input.",
                 nameof(outputPath));
+        }
+
         var selected = options ?? new ModelConvertOptions("blend");
         if (!StringComparer.Ordinal.Equals(selected.Format, "blend"))
+        {
             throw new ArgumentException("A model package requires the blend writer format.", nameof(options));
-        if (!Enum.IsDefined(nativeDetail)) throw new ArgumentOutOfRangeException(nameof(nativeDetail));
+        }
+
+        if (!Enum.IsDefined(nativeDetail))
+        {
+            throw new ArgumentOutOfRangeException(nameof(nativeDetail));
+        }
+
         Input = input;
         OutputPath = destination;
         CreateCache = createCache;
@@ -128,17 +142,31 @@ public sealed class ModelPackageRequest
     }
 
     /// <summary>Preserves the original argument name while sharing construction and execution capability checks.</summary>
-    private static void ValidateSourceSnapshotOutput(Stream? sourceSnapshotOutput, ModelInputItem input, string outputPath)
+    private static void ValidateSourceSnapshotOutput(Stream? sourceSnapshotOutput, ModelInputItem input,
+        string outputPath)
     {
-        if (sourceSnapshotOutput is not { } output) return;
+        if (sourceSnapshotOutput is not { } output)
+        {
+            return;
+        }
+
         if (!output.CanWrite)
+        {
             throw new ArgumentException("The original source snapshot destination must be writable.",
                 nameof(sourceSnapshotOutput));
-        if (output is not FileStream file || !Path.IsPathFullyQualified(file.Name)) return;
+        }
+
+        if (output is not FileStream file || !Path.IsPathFullyQualified(file.Name))
+        {
+            return;
+        }
+
         var path = ModelPathPolicy.NormalizeAbsolute(file.Name);
         if (ModelPathPolicy.Comparer.Equals(path, input.PhysicalInputPath) ||
             ModelPathPolicy.Comparer.Equals(path, outputPath))
+        {
             throw new ArgumentException("The original source snapshot destination aliases the input or package output.",
                 nameof(sourceSnapshotOutput));
+        }
     }
 }

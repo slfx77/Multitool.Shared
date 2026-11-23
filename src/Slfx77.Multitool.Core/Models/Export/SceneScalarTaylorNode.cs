@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Core.Models.Export;
@@ -33,7 +34,10 @@ internal readonly struct SceneScalarTaylorNode
     internal SceneScalarTaylorNode(Bound value, Bound first, Bound second, double error)
     {
         if (error < 0)
+        {
             throw new NotSupportedException("A scalar Taylor rounding bound is negative.");
+        }
+
         Value = value;
         First = first;
         Second = second;
@@ -56,13 +60,16 @@ internal readonly struct SceneScalarTaylorNode
 
     /// <summary>Whether all reference and widened runtime bounds are finite, ordered and usable for certification.</summary>
     internal bool IsFinite => OrderedFinite(Value) && OrderedFinite(First) && OrderedFinite(Second) &&
-        double.IsFinite(Error) && double.IsFinite(LowInclusive) && double.IsFinite(HighInclusive);
+                              double.IsFinite(Error) && double.IsFinite(LowInclusive) && double.IsFinite(HighInclusive);
 
     /// <summary>Rejects an unbounded operation result before its enclosures can authorize an export.</summary>
     /// <exception cref="NotSupportedException">Reference, derivative or runtime error cannot be enclosed finitely.</exception>
     internal void RequireFinite()
     {
-        if (!IsFinite) throw new NotSupportedException("A scalar Taylor operation has no finite certified enclosure.");
+        if (!IsFinite)
+        {
+            throw new NotSupportedException("A scalar Taylor operation has no finite certified enclosure.");
+        }
     }
 
     /// <summary>The lower end of the enclosure that also contains the sampler's Float32 value.</summary>
@@ -155,32 +162,42 @@ internal readonly struct SceneScalarTaylorNode
     internal SceneScalarTaylorNode Round(double roundingUnit, double absoluteRoundoff)
     {
         if (!double.IsFinite(roundingUnit) || roundingUnit < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(roundingUnit));
+        }
+
         if (!double.IsFinite(absoluteRoundoff) || absoluteRoundoff < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(absoluteRoundoff));
+        }
+
         return new SceneScalarTaylorNode(Value, First, Second,
             Sum(Error, Rounding(Value, Error, roundingUnit, absoluteRoundoff)));
     }
 
     /// <summary>Charges an explicit round-to-nearest Float32 store, including gradual underflow and overflow admission.</summary>
     /// <returns>An enclosing stored value, or an inadmissible node if any widened source value can store as nonfinite.</returns>
-    /// <remarks>This is a store boundary only; preceding x87 or other arithmetic must have its own qualified schedule.
-    /// The complete widened input also supplies its maximum binary32 conversion error; that store-only radius is
-    /// added to, never substituted for, the carried error. Gradual underflow and original finite admission remain.
-    /// Monotone rounding of the complete runtime interval provides an independent stored image. Its distance from
-    /// the unchanged ideal value can reduce the generic error, including inside one rounding cell. The ideal value
-    /// and both derivatives remain unchanged, so full-window and endpoint evaluations retain one reference graph.</remarks>
+    /// <remarks>
+    ///     This is a store boundary only; preceding x87 or other arithmetic must have its own qualified schedule.
+    ///     The complete widened input also supplies its maximum binary32 conversion error; that store-only radius is
+    ///     added to, never substituted for, the carried error. Gradual underflow and original finite admission remain.
+    ///     Monotone rounding of the complete runtime interval provides an independent stored image. Its distance from
+    ///     the unchanged ideal value can reduce the generic error, including inside one rounding cell. The ideal value
+    ///     and both derivatives remain unchanged, so full-window and endpoint evaluations retain one reference graph.
+    /// </remarks>
     internal SceneScalarTaylorNode StoreFloat32()
     {
         if (!IsFinite || !float.IsFinite((float)LowInclusive) || !float.IsFinite((float)HighInclusive))
+        {
             return Unbounded;
+        }
+
         var original = Round(Float32RoundingUnit, Float32SubnormalUnit);
         var stored = Bound.FromBounds((float)LowInclusive, (float)HighInclusive);
         var error = (stored - Value).Magnitude();
         var spacingError = Sum(Error, Float32RoundingBound.MaximumError(LowInclusive, HighInclusive));
         return new SceneScalarTaylorNode(Value, First, Second, Math.Min(original.Error, Math.Min(error, spacingError)));
     }
-
 
 
     /// <summary>
@@ -205,9 +222,16 @@ internal readonly struct SceneScalarTaylorNode
     internal SceneScalarTaylorNode ReciprocalSquareRoot(double roundingUnit)
     {
         if (!(Value.Low > 0) || !(LowInclusive > 0) || !double.IsFinite(Value.High) || !double.IsFinite(Error))
+        {
             return Unbounded;
+        }
+
         var root = Value.Sqrt();
-        if (!(root.Low > 0)) return Unbounded;
+        if (!(root.Low > 0))
+        {
+            return Unbounded;
+        }
+
         var factor = Bound.Exact(1) / root;
         var cube = factor * factor * factor;
         var fifth = cube * factor * factor;
@@ -216,7 +240,11 @@ internal readonly struct SceneScalarTaylorNode
         var rootCarried = (Bound.Exact(Error) / root).High;
         var rootError = Sum(rootCarried, Rounding(root, rootCarried, roundingUnit));
         var floor = Bound.Exact(root.Low) - Bound.Exact(rootError);
-        if (!(floor.Low > 0)) return Unbounded;
+        if (!(floor.Low > 0))
+        {
+            return Unbounded;
+        }
+
         var carried = (Bound.Exact(rootError) / (Bound.Exact(root.Low) * floor)).High;
         return new SceneScalarTaylorNode(factor, first, second, Sum(carried, Rounding(factor, carried, roundingUnit)));
     }
@@ -266,8 +294,10 @@ internal readonly struct SceneScalarTaylorNode
     /// <summary>Checks one reference or derivative interval before it is used to certify a finite output.</summary>
     /// <param name="value">The enclosed quantity.</param>
     /// <returns>True only for ordered finite endpoints.</returns>
-    private static bool OrderedFinite(Bound value) =>
-        double.IsFinite(value.Low) && double.IsFinite(value.High) && value.Low <= value.High;
+    private static bool OrderedFinite(Bound value)
+    {
+        return double.IsFinite(value.Low) && double.IsFinite(value.High) && value.Low <= value.High;
+    }
 
     /// <summary>
     ///     Constructs an outward enclosure of a closed real interval from its endpoints using only the shared interval
@@ -282,7 +312,7 @@ internal readonly struct SceneScalarTaylorNode
     ///     symmetric neighborhood of zero, which the shared square rule clamps to <c>[0, width]</c>, and adds the lower
     ///     endpoint.
     /// </remarks>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    [SuppressMessage("Sonar", "S1244", Justification =
         "Equal binary endpoints represent an exact singleton; a tolerance would erase a nonzero interval.")]
     internal static Bound Enclose(double low, double high)
     {
@@ -290,8 +320,15 @@ internal readonly struct SceneScalarTaylorNode
         // line. Nothing built on it can be accepted (every downstream comparison fails and the sub-interval splits),
         // so this never certifies more than a finite enclosure would; it only stops a wide sub-interval from throwing.
         if (!double.IsFinite(low) || !double.IsFinite(high) || !(low <= high))
+        {
             return Bound.Around(0, double.PositiveInfinity);
-        if (low == high) return Bound.Exact(low);
+        }
+
+        if (low == high)
+        {
+            return Bound.Exact(low);
+        }
+
         var width = Math.BitIncrement(high - low);
         var root = Math.BitIncrement(Math.Sqrt(width));
         return Bound.Exact(low) + Bound.Around(0, root).Square();

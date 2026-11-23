@@ -16,22 +16,34 @@ internal static class SceneDocumentMetadataValidation
     ///     True when pre-facing pose sampling leaves culling to an explicit presentation
     ///     consumer.
     /// </param>
-    /// <param name="retainSourceCoordinates">True only when source-space numeric evaluation leaves units and basis uninterpreted.</param>
+    /// <param name="retainSourceCoordinates">
+    ///     True only when source-space numeric evaluation leaves units and basis
+    ///     uninterpreted.
+    /// </param>
     /// <exception cref="InvalidDataException">An index is invalid or source units/basis require explicit writer lowering.</exception>
     internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
-        bool requireLegacyInterpretation = true, bool retainSourcePresentation = false, bool retainSourceCoordinates = false)
+        bool requireLegacyInterpretation = true, bool retainSourcePresentation = false,
+        bool retainSourceCoordinates = false)
     {
         if (requireLegacyInterpretation)
         {
             if (!retainSourcePresentation && document.ReflectedFaces is not null)
+            {
                 throw new InvalidDataException(
                     "Declared reflection-culling semantics require explicit renderer or writer lowering before legacy scene interpretation.");
+            }
+
             if (!retainSourceCoordinates && document.Units is { MetersPerUnit: not 1.0 })
+            {
                 throw new InvalidDataException(
                     "Declared source units require explicit model-writer conversion before legacy scene interpretation.");
+            }
+
             if (!retainSourceCoordinates && document.SourceBasis is { } basis && !IsLegacyBasis(basis))
+            {
                 throw new InvalidDataException(
                     "Declared source coordinates require explicit model-writer conversion before legacy scene interpretation.");
+            }
         }
 
         foreach (var state in document.NativeStates)
@@ -58,7 +70,11 @@ internal static class SceneDocumentMetadataValidation
     /// <exception cref="InvalidDataException">A target index is outside its original domain.</exception>
     internal static void ValidateTarget(ModelDocument document, SceneElementRef target)
     {
-        if (target.Kind == SceneElementKind.Document) return;
+        if (target.Kind == SceneElementKind.Document)
+        {
+            return;
+        }
+
         var count = target.Kind switch
         {
             SceneElementKind.Scene => document.Scenes.Count,
@@ -76,17 +92,25 @@ internal static class SceneDocumentMetadataValidation
         };
         var index = target.Index!.Value;
         RequireIndex(index, count);
-        if (target.PrimitiveIndex is not { } primitiveIndex) return;
+        if (target.PrimitiveIndex is not { } primitiveIndex)
+        {
+            return;
+        }
+
         var mesh = document.Meshes[index];
         RequireIndex(primitiveIndex, mesh.Primitives.Count);
         if (target.MorphTargetIndex is { } morphIndex)
+        {
             RequireIndex(morphIndex, mesh.Primitives[primitiveIndex].MorphTargets.Count);
+        }
     }
 
     /// <summary>Rejects a reference outside the original indexed domain without silently rebinding it.</summary>
     private static void RequireIndex(int index, int count)
     {
         if ((uint)index >= (uint)count)
+        {
             throw new InvalidDataException("A native-state reference is outside its model element domain.");
+        }
     }
 }

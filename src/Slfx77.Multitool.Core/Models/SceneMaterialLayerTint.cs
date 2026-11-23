@@ -23,7 +23,11 @@ public sealed record SceneMaterialLayerTint
         SceneVertexAttributeSelection? vertexColor = null)
     {
         SceneBlendTerm.ValidateColor(color, nameof(color));
-        if (!Enum.IsDefined(operation)) throw new ArgumentOutOfRangeException(nameof(operation));
+        if (!Enum.IsDefined(operation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(operation));
+        }
+
         Color = color;
         Operation = operation;
         VertexColor = vertexColor;

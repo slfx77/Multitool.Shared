@@ -67,6 +67,7 @@ public sealed class WindowsJobObjectRetirementTests
             {
                 return job.TerminateAndDrainAsync(TimeSpan.FromSeconds(5), cancellation.Token).AsTask();
             }
+
             throw new PlatformNotSupportedException("Windows job object retirement.");
         });
         Assert.Equal(cancellation.Token, failure.CancellationToken);
@@ -103,8 +104,10 @@ public sealed class WindowsJobObjectRetirementTests
         {
             if (OperatingSystem.IsWindows())
             {
-                return job.TerminateAndDrainAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken).AsTask();
+                return job.TerminateAndDrainAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)
+                    .AsTask();
             }
+
             throw new PlatformNotSupportedException("Windows job object retirement.");
         });
         fixture.AssertExited();

@@ -46,7 +46,10 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
         }
     }
 
-    /// <summary>Independent reduction noise covers all corners of the actual coefficient box without charging coefficient error twice.</summary>
+    /// <summary>
+    ///     Independent reduction noise covers all corners of the actual coefficient box without charging coefficient
+    ///     error twice.
+    /// </summary>
     /// <param name="quadratic">Whether both mixed and selected-control coefficients are independently perturbed.</param>
     [Theory]
     [InlineData(false)]
@@ -71,7 +74,7 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
                 var actualMix = mixValue + error * (i / 8d - 1);
                 var actualCurrent = currentValue + error * (j / 8d - 1);
                 var exact = quadratic
-                    ? ((1 - actualMix) * first + (actualMix - actualCurrent) * middle) + actualCurrent * last
+                    ? (1 - actualMix) * first + (actualMix - actualCurrent) * middle + actualCurrent * last
                     : (1 - actualMix) * first + actualMix * last;
                 // Every input and operation above is a small dyadic here, so the binary64 value is exact.
                 // The stored result still crosses Float32 cells, exercising a real rounding-only residual.
@@ -82,11 +85,15 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
                 Assert.InRange(residual, 0, decomposition.IndependentError);
             }
         }
+
         Assert.True(outcomes.Count > 16);
         Assert.True(hasRounding);
     }
 
-    /// <summary>The production seam preserves every reference/derivative and encloses nonunit signed quaternions after full native composition.</summary>
+    /// <summary>
+    ///     The production seam preserves every reference/derivative and encloses nonunit signed quaternions after full
+    ///     native composition.
+    /// </summary>
     /// <param name="degree">The raw linear or quadratic numeric interpolation retained by the source.</param>
     [Theory]
     [InlineData(1)]
@@ -113,19 +120,24 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
                 Assert.InRange(refined[lane].Error, 0, original[lane].Error);
                 tighter |= refined[lane].Error < original[lane].Error;
             }
+
             for (var sample = 0; sample <= 16; sample++)
             {
                 var seconds = window.First + ((double)window.Last - window.First) * sample / 16;
                 var actual = Components(source.Sample(seconds, token));
                 for (var lane = 0; lane < 16; lane++)
+                {
                     Assert.InRange(actual[lane], refined[lane].LowInclusive, refined[lane].HighInclusive);
+                }
             }
         }
+
         Assert.True(tighter);
         Assert.Equal(controls, curve.ControlPoints);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneGranny1SrtCertificate.Enclose(source, .49f, .51f, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGranny1SrtCertificate.Enclose(source, .49f, .51f, cancellation.Token));
     }
 
     /// <summary>Fixed-capacity exhaustion keeps the original scalar proof, including degree-zero source behavior.</summary>
@@ -159,7 +171,8 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
     {
         var invalid = new Node(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), double.PositiveInfinity);
         Assert.False(SceneGranny1SrtCertificateCoefficientLane.Linear(invalid, 0, 1).IsAvailable);
-        Assert.False(SceneGranny1SrtCertificateCoefficientLane.Quadratic(Node.Constant(.5), invalid, 0, 1, 2).IsAvailable);
+        Assert.False(SceneGranny1SrtCertificateCoefficientLane.Quadratic(Node.Constant(.5), invalid, 0, 1, 2)
+            .IsAvailable);
         Span<SceneGranny1SrtCertificateTraceStep> steps = stackalloc SceneGranny1SrtCertificateTraceStep[4];
         Span<Bound> adjoints = stackalloc Bound[4];
         var trace = new SceneGranny1SrtCertificateTrace(steps);
@@ -196,7 +209,7 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
         {
             SceneGranny1CurveSampler.Sample(curve, .25 + sample / 64d, actual, TestContext.Current.CancellationToken);
             Assert.Equal(.5f, actual[0]);
-            Assert.InRange(Math.Abs((double)actual[0] - .5), 0, interval.Error);
+            Assert.InRange(Math.Abs(actual[0] - .5), 0, interval.Error);
         }
     }
 
@@ -221,14 +234,23 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
     /// <summary>Retains three signed, nonunit quaternion controls with opposite vector lanes and varying amplitude.</summary>
     /// <param name="degree">The original degree, without normalizing or replacing any control.</param>
     /// <returns>The same immutable control/domain fixture for all supported numeric degrees.</returns>
-    private static SceneGrannyCurve Curve(int degree) => new(degree, 4, [-1, 0, 1],
-        [.125f, .125f, -.125f, .75f, .25f, .25f, -.25f, .875f, .375f, .375f, -.375f, 1],
-        degree == 2 ? 2 : 0);
+    private static SceneGrannyCurve Curve(int degree)
+    {
+        return new SceneGrannyCurve(degree, 4, [-1, 0, 1],
+            [.125f, .125f, -.125f, .75f, .25f, .25f, -.25f, .875f, .375f, .375f, -.375f, 1],
+            degree == 2 ? 2 : 0);
+    }
 
     /// <summary>Reads full affine geometry directly without unit quaternion projection or decomposition.</summary>
     /// <param name="matrix">An actual qualified source sample.</param>
     /// <returns>Sixteen row-major lane values.</returns>
-    private static double[] Components(Matrix4x4 matrix) => [matrix.M11, matrix.M12, matrix.M13, matrix.M14,
-        matrix.M21, matrix.M22, matrix.M23, matrix.M24, matrix.M31, matrix.M32, matrix.M33, matrix.M34,
-        matrix.M41, matrix.M42, matrix.M43, matrix.M44];
+    private static double[] Components(Matrix4x4 matrix)
+    {
+        return
+        [
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14,
+            matrix.M21, matrix.M22, matrix.M23, matrix.M24, matrix.M31, matrix.M32, matrix.M33, matrix.M34,
+            matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        ];
+    }
 }

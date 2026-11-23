@@ -48,7 +48,7 @@ public sealed class MediaInputRetirementTests
         var failure = new IOException("No owned resource is marked.");
 
         var actual = Assert.Throws<ArgumentNullException>(() => MediaInputRetirement.GetRetirement(
-            failure, CacheKey, MarkerStages, [], adaptSynchronous: null!));
+            failure, CacheKey, MarkerStages, [], null!));
 
         Assert.Equal("adaptSynchronous", actual.ParamName);
         Assert.Empty(failure.Data);
@@ -124,7 +124,10 @@ public sealed class MediaInputRetirementTests
         Assert.Equal(["original:sync"], history);
     }
 
-    /// <summary>An adapter exception leaves no partial cache and no resource closed; a later projection retries original references.</summary>
+    /// <summary>
+    ///     An adapter exception leaves no partial cache and no resource closed; a later projection retries original
+    ///     references.
+    /// </summary>
     [Fact]
     public async Task GetRetirementAdapterFailureIsUncachedAndDoesNotDisposeInputs()
     {
@@ -143,6 +146,7 @@ public sealed class MediaInputRetirementTests
             {
                 throw expected;
             }
+
             return MediaInputRetirementTestResource.Adapt(resource);
         };
 

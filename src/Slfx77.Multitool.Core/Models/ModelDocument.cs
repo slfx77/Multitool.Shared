@@ -185,19 +185,33 @@ public sealed class ModelDocument
     /// </remarks>
     private static IReadOnlyList<ScenePalette> CopyPalettes(IEnumerable<ScenePalette>? palettes)
     {
-        if (palettes is null) return Array.Empty<ScenePalette>();
+        if (palettes is null)
+        {
+            return Array.Empty<ScenePalette>();
+        }
+
         var copy = new List<ScenePalette>();
         long bytes = 0, characters = 0;
         foreach (var palette in palettes)
         {
             if (copy.Count == MaximumPalettes)
+            {
                 throw new ArgumentOutOfRangeException(nameof(palettes), "The model exceeds its palette row budget.");
-            if (palette is null) throw new ArgumentException("Palettes cannot contain null entries.", nameof(palettes));
+            }
+
+            if (palette is null)
+            {
+                throw new ArgumentException("Palettes cannot contain null entries.", nameof(palettes));
+            }
+
             bytes += palette.RetainedByteLength;
             characters += palette.RetainedTextCharacters;
             if (bytes > MaximumPaletteDataBytes || characters > MaximumPaletteTextCharacters)
+            {
                 throw new ArgumentOutOfRangeException(nameof(palettes),
                     "The model exceeds its palette data or text budget.");
+            }
+
             copy.Add(palette);
         }
 
@@ -215,19 +229,32 @@ public sealed class ModelDocument
     /// </remarks>
     private static IReadOnlyList<SceneLayerSet> CopyLayerSets(IEnumerable<SceneLayerSet>? layerSets)
     {
-        if (layerSets is null) return Array.Empty<SceneLayerSet>();
+        if (layerSets is null)
+        {
+            return Array.Empty<SceneLayerSet>();
+        }
+
         var copy = new List<SceneLayerSet>();
         long members = 0;
         foreach (var layer in layerSets)
         {
             if (copy.Count == MaximumLayerSets)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layerSets), "The model exceeds its layer-set row budget.");
+            }
+
             if (layer is null)
+            {
                 throw new ArgumentException("Layer sets cannot contain null entries.", nameof(layerSets));
+            }
+
             members += layer.Members.Count;
             if (members > MaximumLayerSetMembers)
+            {
                 throw new ArgumentOutOfRangeException(nameof(layerSets),
                     "The model exceeds its layer-set member budget.");
+            }
+
             copy.Add(layer);
         }
 
@@ -244,18 +271,32 @@ public sealed class ModelDocument
     /// </remarks>
     private static IReadOnlyList<SceneNativeState> CopyNativeStates(IEnumerable<SceneNativeState>? states)
     {
-        if (states is null) return Array.Empty<SceneNativeState>();
+        if (states is null)
+        {
+            return Array.Empty<SceneNativeState>();
+        }
+
         var copy = new List<SceneNativeState>();
         long bytes = 0;
         foreach (var state in states)
         {
             if (copy.Count == MaximumNativeStates)
+            {
                 throw new ArgumentOutOfRangeException(nameof(states), "The model exceeds its native-state row budget.");
-            if (state is null) throw new ArgumentException("Native-state rows cannot be null.", nameof(states));
+            }
+
+            if (state is null)
+            {
+                throw new ArgumentException("Native-state rows cannot be null.", nameof(states));
+            }
+
             bytes += state.RawByteLength + 2L * state.PayloadJson.Length;
             if (bytes > MaximumNativePayloadBytes)
+            {
                 throw new ArgumentOutOfRangeException(nameof(states),
                     "The model exceeds its native-state payload budget.");
+            }
+
             copy.Add(state);
         }
 
@@ -270,15 +311,25 @@ public sealed class ModelDocument
     /// <remarks>Enumeration stops at the first excessive entry, disposes its enumerator and propagates iterator failures.</remarks>
     private static IReadOnlyList<SceneDiagnostic> CopyDiagnostics(IEnumerable<SceneDiagnostic>? diagnostics)
     {
-        if (diagnostics is null) return Array.Empty<SceneDiagnostic>();
+        if (diagnostics is null)
+        {
+            return Array.Empty<SceneDiagnostic>();
+        }
+
         var copy = new List<SceneDiagnostic>();
         foreach (var diagnostic in diagnostics)
         {
             if (copy.Count == MaximumDiagnostics)
+            {
                 throw new ArgumentOutOfRangeException(nameof(diagnostics),
                     "The scene exceeds the diagnostic row limit.");
+            }
+
             if (diagnostic is null)
+            {
                 throw new ArgumentException("Scene diagnostics cannot contain null entries.", nameof(diagnostics));
+            }
+
             copy.Add(diagnostic);
         }
 

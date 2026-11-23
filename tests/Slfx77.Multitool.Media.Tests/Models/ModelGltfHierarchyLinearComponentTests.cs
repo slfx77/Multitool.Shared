@@ -11,10 +11,16 @@ using A = Slfx77.Multitool.Media.Models.ModelGltfTrsDestinationArithmetic;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Checks general interpolation component evidence without assuming equal sampler fractions or normalization policies.</summary>
+/// <summary>
+///     Checks general interpolation component evidence without assuming equal sampler fractions or normalization
+///     policies.
+/// </summary>
 public sealed class ModelGltfHierarchyLinearComponentTests
 {
-    /// <summary>General branches retain small component errors and independently executed schedules outside the shared-fraction guard.</summary>
+    /// <summary>
+    ///     General branches retain small component errors and independently executed schedules outside the
+    ///     shared-fraction guard.
+    /// </summary>
     /// <param name="weighted">Selects the near-key weighted branch instead of the sine branch.</param>
     /// <param name="smallLanes">Uses small nonzero Y/Z components instead of exact zeros.</param>
     /// <param name="antipodal">Retains the opposite authored sign for the final quaternion.</param>
@@ -33,7 +39,11 @@ public sealed class ModelGltfHierarchyLinearComponentTests
         var axis = smallLanes ? Vector3.Normalize(new Vector3(1, 1e-5f, -1e-7f)) : Vector3.UnitX;
         var first = Quaternion.CreateFromAxisAngle(axis, .2f);
         var last = Quaternion.CreateFromAxisAngle(axis, weighted ? .2001f : .8f);
-        if (antipodal) last = -last;
+        if (antipodal)
+        {
+            last = -last;
+        }
+
         (float First, float Last) keys = (.1f, 1);
         (float First, float Last) window = (.2f, .8f);
         Assert.Equal(weighted, Math.Abs(Quaternion.Dot(first, last)) > 1f - 1e-6f);
@@ -76,14 +86,16 @@ public sealed class ModelGltfHierarchyLinearComponentTests
             var schedules = sample is 0 or 16 ? 1 : 2;
             for (var sourceSchedule = 0; sourceSchedule < schedules; sourceSchedule++)
             {
-                var sourceRaw = sourceSchedule == 0 ? Quaternion.Slerp(first, last, sourceAmount)
+                var sourceRaw = sourceSchedule == 0
+                    ? Quaternion.Slerp(first, last, sourceAmount)
                     : Sample(first, last, sourceAmount, true);
                 var source = NormalizeSource(sourceRaw);
                 CheckComponents(source, reference, sourceComponents);
                 var sourceMatrix = new SceneTrs(rest.Translation, source, rest.Scale).ToMatrix();
                 for (var destinationSchedule = 0; destinationSchedule < schedules; destinationSchedule++)
                 {
-                    var raw = destinationSchedule == 0 ? Quaternion.Slerp(first, last, destinationAmount)
+                    var raw = destinationSchedule == 0
+                        ? Quaternion.Slerp(first, last, destinationAmount)
                         : Sample(first, last, destinationAmount, true);
                     var destination = new AffineTransform(rest.Scale, raw, rest.Translation);
                     CheckComponents(destination.Rotation, reference, destinationComponents);
@@ -92,11 +104,15 @@ public sealed class ModelGltfHierarchyLinearComponentTests
                 }
             }
         }
+
         Assert.Equal(values, track.Values);
         Assert.Equal(new[] { keys.First, keys.Last }, track.Times);
     }
 
-    /// <summary>The general component path retains skipped, applied and unresolved target sanitation without changing scalar evidence.</summary>
+    /// <summary>
+    ///     The general component path retains skipped, applied and unresolved target sanitation without changing scalar
+    ///     evidence.
+    /// </summary>
     /// <param name="firstAmplitude">First numeric helper amplitude, outside source-document unit validation.</param>
     /// <param name="lastAmplitude">Final helper amplitude.</param>
     /// <param name="expectRaw">Whether actual samples must include skipped normalization.</param>
@@ -133,6 +149,7 @@ public sealed class ModelGltfHierarchyLinearComponentTests
                 Assert.InRange(destinationComponents[lane], 0, result.DestinationError);
             }
         }
+
         Assert.Equal(expectRaw, rawSeen);
         Assert.Equal(expectNormalized, normalizedSeen);
     }
@@ -153,11 +170,14 @@ public sealed class ModelGltfHierarchyLinearComponentTests
             null, window.First, window.Last, token);
         var interior = (MathF.BitIncrement(window.First), MathF.BitDecrement(window.Last));
         Assert.False(ModelGltfHierarchyWeightedRotation.TryEnclose(keys, interior, first, last, out _, out _, out _));
-        var original = ModelGltfHierarchyTrsRotation.Linear(first, last, Fraction(keys, interior), A.FractionError(keys.First, keys.Last));
+        var original = ModelGltfHierarchyTrsRotation.Linear(first, last, Fraction(keys, interior),
+            A.FractionError(keys.First, keys.Last));
         var sourceError = ModelGltfTrsMatrixArithmetic.RotationErrors(original.Reference, original.SourceError, 1)[1];
-        var destinationError = ModelGltfTrsMatrixArithmetic.RotationErrors(original.Reference, original.DestinationError, 1)[1];
+        var destinationError =
+            ModelGltfTrsMatrixArithmetic.RotationErrors(original.Reference, original.DestinationError, 1)[1];
         var reference = ModelGltfTrsMatrixArithmetic.Matrix(original.Reference)[1] * B.Exact(1);
-        Assert.True(ModelGltfHierarchyRotationImages.TryEnclose(keys, interior, first, last, out var sourceQ, out var destinationQ));
+        Assert.True(ModelGltfHierarchyRotationImages.TryEnclose(keys, interior, first, last, out var sourceQ,
+            out var destinationQ));
         B[] zero = [B.Exact(0), B.Exact(0), B.Exact(0)];
         B[] one = [B.Exact(1), B.Exact(1), B.Exact(1)];
         Assert.True(ModelGltfHierarchyTrsImages.TryEnclose(sourceQ, zero, one, out var sourceImages));
@@ -169,7 +189,10 @@ public sealed class ModelGltfHierarchyLinearComponentTests
         // participate in the new whole-window proof; this assertion cannot be satisfied by refining a dead helper.
         Assert.True(local.MaximumLocalComponentErrors[1] < originalInteriorBound,
             $"Component local bound {local.MaximumLocalComponentErrors[1]:R}; original interior {originalInteriorBound:R}.");
-        for (var lane = 12; lane < 16; lane++) Assert.Equal(0, local.MaximumLocalComponentErrors[lane]);
+        for (var lane = 12; lane < 16; lane++)
+        {
+            Assert.Equal(0, local.MaximumLocalComponentErrors[lane]);
+        }
     }
 
     /// <summary>A later low-error branch cannot reduce the already retained held-key maximum or either runtime image union.</summary>
@@ -193,13 +216,18 @@ public sealed class ModelGltfHierarchyLinearComponentTests
             Assert.InRange(boundary.SourceLocal.Components[lane].High,
                 complete.SourceLocal.Components[lane].Low, complete.SourceLocal.Components[lane].High);
             Assert.InRange(boundary.DestinationFactors[0].Components[lane].Low,
-                complete.DestinationFactors[0].Components[lane].Low, complete.DestinationFactors[0].Components[lane].High);
+                complete.DestinationFactors[0].Components[lane].Low,
+                complete.DestinationFactors[0].Components[lane].High);
             Assert.InRange(boundary.DestinationFactors[0].Components[lane].High,
-                complete.DestinationFactors[0].Components[lane].Low, complete.DestinationFactors[0].Components[lane].High);
+                complete.DestinationFactors[0].Components[lane].Low,
+                complete.DestinationFactors[0].Components[lane].High);
         }
     }
 
-    /// <summary>Existing invalid-domain refusals occur before optional evidence, and a held STEP branch retains identical evidence.</summary>
+    /// <summary>
+    ///     Existing invalid-domain refusals occur before optional evidence, and a held STEP branch retains identical
+    ///     evidence.
+    /// </summary>
     [Fact]
     public void OriginalAdmissionAndHeldFallbackRemainUnchanged()
     {
@@ -221,10 +249,12 @@ public sealed class ModelGltfHierarchyLinearComponentTests
             Assert.Empty(source);
             Assert.Empty(destination);
         }
+
         var token = TestContext.Current.CancellationToken;
         var rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, .3f) * 1.000025f;
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
-            [rotation.X, rotation.Y, rotation.Z, rotation.W, rotation.X, rotation.Y, rotation.Z, rotation.W], SceneInterpolation.Step);
+            [rotation.X, rotation.Y, rotation.Z, rotation.W, rotation.X, rotation.Y, rotation.Z, rotation.W],
+            SceneInterpolation.Step);
         var node = new SceneNode("held", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
         var held = ModelGltfHierarchyTrsLocals.Enclose(node, [track], [track], null, .2f, .2f, token);
         var span = ModelGltfHierarchyTrsLocals.Enclose(node, [track], [track], null, .2f, .8f, token);
@@ -238,25 +268,40 @@ public sealed class ModelGltfHierarchyLinearComponentTests
     }
 
     /// <summary>Creates unchanged authored quaternion keys without normalizing or changing their signs.</summary>
-    /// <param name="keys">Original stored seconds.</param><param name="first">First raw key.</param><param name="last">Final raw key.</param>
+    /// <param name="keys">Original stored seconds.</param>
+    /// <param name="first">First raw key.</param>
+    /// <param name="last">Final raw key.</param>
     /// <returns>The ordinary linear source/destination channel.</returns>
-    private static SceneTransformTrack Track((float First, float Last) keys, Quaternion first, Quaternion last) =>
-        new(0, SceneTransformProperty.Rotation, [keys.First, keys.Last],
+    private static SceneTransformTrack Track((float First, float Last) keys, Quaternion first, Quaternion last)
+    {
+        return new SceneTransformTrack(0, SceneTransformProperty.Rotation, [keys.First, keys.Last],
             [first.X, first.Y, first.Z, first.W, last.X, last.Y, last.Z, last.W]);
+    }
 
     /// <summary>Encloses the same exact-time fraction used by the original general interpolation reference.</summary>
-    /// <param name="keys">Original stored key seconds.</param><param name="window">Closed stored playback domain.</param>
+    /// <param name="keys">Original stored key seconds.</param>
+    /// <param name="window">Closed stored playback domain.</param>
     /// <returns>An outward exact-real fraction interval before either runtime sampler's rounding.</returns>
-    private static B Fraction((float First, float Last) keys, (float First, float Last) window) =>
-        (B.FromBounds(window.First, window.Last) - B.Exact(keys.First)) / (B.Exact(keys.Last) - B.Exact(keys.First));
+    private static B Fraction((float First, float Last) keys, (float First, float Last) window)
+    {
+        return (B.FromBounds(window.First, window.Last) - B.Exact(keys.First)) /
+               (B.Exact(keys.Last) - B.Exact(keys.First));
+    }
 
     /// <summary>Evaluates the mathematical same-time reference using the retained runtime trigonometric constants.</summary>
-    /// <param name="first">First stored key.</param><param name="last">Final stored key before sign alignment.</param>
-    /// <param name="amount">Exact-time fraction at the sampled stored second.</param><returns>Four normalized binary64 reference components.</returns>
+    /// <param name="first">First stored key.</param>
+    /// <param name="last">Final stored key before sign alignment.</param>
+    /// <param name="amount">Exact-time fraction at the sampled stored second.</param>
+    /// <returns>Four normalized binary64 reference components.</returns>
     private static double[] ReferenceAt(Quaternion first, Quaternion last, double amount)
     {
         var cosine = Quaternion.Dot(first, last);
-        if (cosine < 0) { last = -last; cosine = -cosine; }
+        if (cosine < 0)
+        {
+            last = -last;
+            cosine = -cosine;
+        }
+
         double left = 1 - amount, right = amount;
         if (cosine <= 1f - 1e-6f)
         {
@@ -265,21 +310,36 @@ public sealed class ModelGltfHierarchyLinearComponentTests
             left = Math.Sin((1 - amount) * omega) * inverseSine;
             right = Math.Sin(amount * omega) * inverseSine;
         }
-        double[] raw = [left * first.X + right * last.X, left * first.Y + right * last.Y,
-            left * first.Z + right * last.Z, left * first.W + right * last.W];
+
+        double[] raw =
+        [
+            left * first.X + right * last.X, left * first.Y + right * last.Y,
+            left * first.Z + right * last.Z, left * first.W + right * last.W
+        ];
         var length = Math.Sqrt(raw[0] * raw[0] + raw[1] * raw[1] + raw[2] * raw[2] + raw[3] * raw[3]);
-        for (var lane = 0; lane < 4; lane++) raw[lane] /= length;
+        for (var lane = 0; lane < 4; lane++)
+        {
+            raw[lane] /= length;
+        }
+
         return raw;
     }
 
     /// <summary>Executes independent stored weighted products after the actual branch and trigonometric operations.</summary>
-    /// <param name="first">First stored key.</param><param name="last">Last stored key.</param>
-    /// <param name="amount">This consumer's actual stored fraction.</param><param name="fused">Whether one product joins the final addition.</param>
+    /// <param name="first">First stored key.</param>
+    /// <param name="last">Last stored key.</param>
+    /// <param name="amount">This consumer's actual stored fraction.</param>
+    /// <param name="fused">Whether one product joins the final addition.</param>
     /// <returns>The mandatory stored raw quaternion before either consumer's normalization.</returns>
     private static Quaternion Sample(Quaternion first, Quaternion last, float amount, bool fused)
     {
         var cosine = Quaternion.Dot(first, last);
-        if (cosine < 0) { last = -last; cosine = -cosine; }
+        if (cosine < 0)
+        {
+            last = -last;
+            cosine = -cosine;
+        }
+
         var left = 1f - amount;
         var right = amount;
         if (cosine <= 1f - 1e-6f)
@@ -289,28 +349,39 @@ public sealed class ModelGltfHierarchyLinearComponentTests
             left = MathF.Sin(left * omega) * inverseSine;
             right = MathF.Sin(right * omega) * inverseSine;
         }
+
         return new Quaternion(Blend(first.X, last.X, left, right, fused), Blend(first.Y, last.Y, left, right, fused),
             Blend(first.Z, last.Z, left, right, fused), Blend(first.W, last.W, left, right, fused));
     }
 
     /// <summary>Executes two stored weighted products with separately rounded or fused accumulation.</summary>
-    /// <param name="first">First component.</param><param name="last">Final component.</param>
-    /// <param name="left">First stored weight.</param><param name="right">Final stored weight.</param><param name="fused">Fusion choice.</param>
+    /// <param name="first">First component.</param>
+    /// <param name="last">Final component.</param>
+    /// <param name="left">First stored weight.</param>
+    /// <param name="right">Final stored weight.</param>
+    /// <param name="fused">Fusion choice.</param>
     /// <returns>The actual stored component.</returns>
-    private static float Blend(float first, float last, float left, float right, bool fused) =>
-        fused ? MathF.FusedMultiplyAdd(first, left, last * right) : first * left + last * right;
+    private static float Blend(float first, float last, float left, float right, bool fused)
+    {
+        return fused ? MathF.FusedMultiplyAdd(first, left, last * right) : first * left + last * right;
+    }
 
     /// <summary>Executes the source's independent binary64 normalization followed by four Float32 stores.</summary>
-    /// <param name="raw">Actual stored interpolation result.</param><returns>The stored source quaternion.</returns>
+    /// <param name="raw">Actual stored interpolation result.</param>
+    /// <returns>The stored source quaternion.</returns>
     private static Quaternion NormalizeSource(Quaternion raw)
     {
-        var length = Math.Sqrt((double)raw.X * raw.X + (double)raw.Y * raw.Y + (double)raw.Z * raw.Z + (double)raw.W * raw.W);
-        return new Quaternion((float)(raw.X / length), (float)(raw.Y / length), (float)(raw.Z / length), (float)(raw.W / length));
+        var length = Math.Sqrt((double)raw.X * raw.X + (double)raw.Y * raw.Y + (double)raw.Z * raw.Z +
+                               (double)raw.W * raw.W);
+        return new Quaternion((float)(raw.X / length), (float)(raw.Y / length), (float)(raw.Z / length),
+            (float)(raw.W / length));
     }
 
     /// <summary>Constructs an independent product-first or fused quaternion matrix and the same signed diagonal scale.</summary>
-    /// <param name="q">Already sanitized actual quaternion.</param><param name="rest">Unchanged scale and translation.</param>
-    /// <param name="fused">Whether bilinear reductions use FMA.</param><returns>The actually rounded affine matrix.</returns>
+    /// <param name="q">Already sanitized actual quaternion.</param>
+    /// <param name="rest">Unchanged scale and translation.</param>
+    /// <param name="fused">Whether bilinear reductions use FMA.</param>
+    /// <returns>The actually rounded affine matrix.</returns>
     private static Matrix4x4 Matrix(Quaternion q, SceneTrs rest, bool fused)
     {
         var matrix = Matrix4x4.Identity;
@@ -329,16 +400,21 @@ public sealed class ModelGltfHierarchyLinearComponentTests
     }
 
     /// <summary>Checks component deviations from the same-time reference without subtracting broad moving images.</summary>
-    /// <param name="actual">One independently executed stored quaternion.</param><param name="reference">Same-time normalized reference.</param>
+    /// <param name="actual">One independently executed stored quaternion.</param>
+    /// <param name="reference">Same-time normalized reference.</param>
     /// <param name="errors">Four independently certified component bounds.</param>
     private static void CheckComponents(Quaternion actual, double[] reference, double[] errors)
     {
         float[] values = [actual.X, actual.Y, actual.Z, actual.W];
-        for (var lane = 0; lane < 4; lane++) Assert.InRange(Math.Abs(values[lane] - reference[lane]), 0, errors[lane]);
+        for (var lane = 0; lane < 4; lane++)
+        {
+            Assert.InRange(Math.Abs(values[lane] - reference[lane]), 0, errors[lane]);
+        }
     }
 
     /// <summary>Checks separate runtime images and the combined local error for all original affine lanes.</summary>
-    /// <param name="local">Complete production local evidence.</param><param name="source">Independently executed source matrix.</param>
+    /// <param name="local">Complete production local evidence.</param>
+    /// <param name="source">Independently executed source matrix.</param>
     /// <param name="destination">Independently executed destination matrix.</param>
     private static void CheckLocal(SceneHierarchyConversionNode local, Matrix4x4 source, Matrix4x4 destination)
     {
@@ -346,14 +422,16 @@ public sealed class ModelGltfHierarchyLinearComponentTests
         {
             var a = source[lane / 4, lane % 4];
             var b = destination[lane / 4, lane % 4];
-            Assert.InRange((double)a, local.SourceLocal.Components[lane].Low, local.SourceLocal.Components[lane].High);
-            Assert.InRange((double)b, local.DestinationFactors[0].Components[lane].Low, local.DestinationFactors[0].Components[lane].High);
+            Assert.InRange(a, local.SourceLocal.Components[lane].Low, local.SourceLocal.Components[lane].High);
+            Assert.InRange(b, local.DestinationFactors[0].Components[lane].Low,
+                local.DestinationFactors[0].Components[lane].High);
             Assert.InRange(Math.Abs((double)a - b), 0, local.MaximumLocalComponentErrors[lane]);
         }
     }
 
     /// <summary>Reconstructs the original independent-image intersection for the one interior comparison control.</summary>
-    /// <param name="original">Already admitted scalar-error image.</param><param name="candidate">Independent actual matrix image.</param>
+    /// <param name="original">Already admitted scalar-error image.</param>
+    /// <param name="candidate">Independent actual matrix image.</param>
     /// <returns>The original valid overlap, retaining its fallback if optional images disagree.</returns>
     private static B Intersect(B original, B candidate)
     {

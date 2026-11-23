@@ -73,7 +73,10 @@ public sealed class SceneAuthoredMipTests
     /// <summary>Supplies a deliberately nonterminating input without allocating an infinite collection.</summary>
     private static IEnumerable<SceneImageMipLevel> Repeat(SceneImageMipLevel level)
     {
-        while (true) yield return level;
+        while (true)
+        {
+            yield return level;
+        }
     }
 
     /// <summary>Builds a complete transparent PNG for structural image validation.</summary>

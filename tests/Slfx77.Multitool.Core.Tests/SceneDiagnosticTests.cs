@@ -129,7 +129,9 @@ public sealed class SceneDiagnosticTests
             code => Assert.Equal("Code", code.Name),
             text => Assert.Equal("Message", text.Name));
         foreach (var severity in Enum.GetValues<SceneDiagnosticSeverity>())
+        {
             Assert.Equal(legacy, JsonSerializer.Serialize(new SceneDiagnostic("source.exact", message, severity)));
+        }
     }
 
     /// <summary>Shared factual labels and pseudo-localization preserve code, source path and digest arguments.</summary>

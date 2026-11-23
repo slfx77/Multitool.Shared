@@ -36,7 +36,6 @@ public sealed class FrameDeltaFilter
 
     private float _previous1;
     private float _previous2;
-    private int _sampleCount;
 
     /// <summary>Creates a filter with the World tab's 0.1 second ceiling.</summary>
     public FrameDeltaFilter() : this(DefaultMaximumSeconds)
@@ -49,7 +48,10 @@ public sealed class FrameDeltaFilter
     public FrameDeltaFilter(float maximumSeconds)
     {
         if (!float.IsFinite(maximumSeconds) || maximumSeconds <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumSeconds));
+        }
+
         MaximumSeconds = maximumSeconds;
     }
 
@@ -57,14 +59,14 @@ public sealed class FrameDeltaFilter
     public float MaximumSeconds { get; }
 
     /// <summary>Gets how many samples of history the next median can use, from zero to two.</summary>
-    public int HistoryCount => _sampleCount;
+    public int HistoryCount { get; private set; }
 
     /// <summary>Discards the history, so that the gap of a scene load or a hidden view cannot become motion.</summary>
     public void Reset()
     {
         _previous1 = 0;
         _previous2 = 0;
-        _sampleCount = 0;
+        HistoryCount = 0;
     }
 
     /// <summary>Feeds one measured timestep and returns the value the camera integrates.</summary>
@@ -75,12 +77,20 @@ public sealed class FrameDeltaFilter
     /// </exception>
     public float Push(float rawSeconds)
     {
-        if (!float.IsFinite(rawSeconds) || rawSeconds < 0) throw new ArgumentOutOfRangeException(nameof(rawSeconds));
-        var previous1 = _sampleCount >= 1 ? _previous1 : rawSeconds;
-        var previous2 = _sampleCount >= 2 ? _previous2 : rawSeconds;
+        if (!float.IsFinite(rawSeconds) || rawSeconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rawSeconds));
+        }
+
+        var previous1 = HistoryCount >= 1 ? _previous1 : rawSeconds;
+        var previous2 = HistoryCount >= 2 ? _previous2 : rawSeconds;
         _previous2 = _previous1;
         _previous1 = rawSeconds;
-        if (_sampleCount < 2) _sampleCount++;
+        if (HistoryCount < 2)
+        {
+            HistoryCount++;
+        }
+
         var median = MathF.Max(MathF.Min(rawSeconds, previous1),
             MathF.Min(MathF.Max(rawSeconds, previous1), previous2));
         return median > MaximumSeconds ? MaximumSeconds : median;

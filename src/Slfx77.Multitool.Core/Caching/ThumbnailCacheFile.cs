@@ -29,17 +29,26 @@ internal static class ThumbnailCacheFile
             BlockBytes, FileOptions.SequentialScan);
         if (stream.Length < HeaderLength || stream.Length > maximumLength ||
             stream.Length > HeaderLength + MaximumPixelBytes)
+        {
             throw new InvalidDataException("Thumbnail entry length exceeds its bounds.");
+        }
+
         Span<byte> header = stackalloc byte[HeaderLength];
         stream.ReadExactly(header);
         if (!header[..8].SequenceEqual("MTCACHE1"u8) || !header.Slice(8, 32).SequenceEqual(key.DigestBytes))
+        {
             throw new InvalidDataException("Thumbnail entry identity or revision is invalid.");
+        }
+
         var width = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(40, 4));
         var height = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(44, 4));
         var pixelCount = (long)width * height;
         if (width <= 0 || height <= 0 || pixelCount > MaximumPixelBytes / 4 ||
             pixelCount * 4 != stream.Length - HeaderLength)
+        {
             throw new InvalidDataException("Thumbnail entry dimensions do not match its length.");
+        }
+
         var pixels = new byte[(int)pixelCount * 4];
         for (var offset = 0; offset < pixels.Length; offset += BlockBytes)
         {
@@ -49,7 +58,10 @@ internal static class ThumbnailCacheFile
 
         cancellationToken.ThrowIfCancellationRequested();
         if (!Checksum(header[..48], pixels).AsSpan().SequenceEqual(header.Slice(48, 32)))
+        {
             throw new InvalidDataException("Thumbnail pixels failed their checksum.");
+        }
+
         return new DecodedImage(width, height, pixels);
     }
 

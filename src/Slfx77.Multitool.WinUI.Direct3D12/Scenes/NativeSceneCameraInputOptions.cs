@@ -31,16 +31,31 @@ public sealed class NativeSceneCameraInputOptions
         var front = namedViewFront ?? (Math.Abs(WorldUp.Z) < 0.9f ? Vector3.UnitZ : Vector3.UnitY);
         NamedViewFront = new CameraPose(Vector3.Zero, WorldUp, front).Up;
         if (!double.IsFinite(minimumPolarAngle) || minimumPolarAngle <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumPolarAngle));
+        }
+
         if (!double.IsFinite(maximumPolarAngle) || maximumPolarAngle >= Math.PI ||
             maximumPolarAngle <= minimumPolarAngle)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumPolarAngle));
+        }
+
         if (!double.IsFinite(orbitRadiansPerHeight) || orbitRadiansPerHeight <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(orbitRadiansPerHeight));
+        }
+
         if (!double.IsFinite(wheelFactorPerDetent) || wheelFactorPerDetent <= 0 || wheelFactorPerDetent >= 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(wheelFactorPerDetent));
+        }
+
         if (!double.IsFinite(dragThresholdDip) || dragThresholdDip <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(dragThresholdDip));
+        }
+
         MinimumPolarAngle = minimumPolarAngle;
         MaximumPolarAngle = maximumPolarAngle;
         OrbitRadiansPerHeight = orbitRadiansPerHeight;
@@ -79,9 +94,16 @@ public sealed class NativeSceneCameraInputOptions
     private static Vector3 Normalize(Vector3 value)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+        {
             throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
         var scale = Math.Max(Math.Abs((double)value.X), Math.Max(Math.Abs((double)value.Y), Math.Abs((double)value.Z)));
-        if (scale == 0) throw new ArgumentOutOfRangeException(nameof(value));
+        if (scale == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
         var x = value.X / scale;
         var y = value.Y / scale;
         var z = value.Z / scale;

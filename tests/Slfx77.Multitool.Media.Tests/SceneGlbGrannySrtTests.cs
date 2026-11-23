@@ -30,8 +30,10 @@ public sealed class SceneGlbGrannySrtTests
             Assert.Equal("GRANNY1_SRT", typed.GetProperty("kind").GetString());
             Assert.False(typed.TryGetProperty("input", out _));
             Assert.False(typed.TryGetProperty("output", out _));
-            Assert.Equal(JsonValueKind.Number, typed.GetProperty("source").GetProperty("rotation").GetProperty("output").ValueKind);
+            Assert.Equal(JsonValueKind.Number,
+                typed.GetProperty("source").GetProperty("rotation").GetProperty("output").ValueKind);
         }
+
         var imported = SceneGlbImporter.Read(bytes, "first", cancellationToken: TestContext.Current.CancellationToken);
         Array.Fill(bytes, (byte)0);
         AssertSource(source, imported);
@@ -46,14 +48,20 @@ public sealed class SceneGlbGrannySrtTests
     [Fact]
     public void OrdinaryMatrixSourcesKeepVersionOne()
     {
-        var source = Scene([new SceneAnimation("same", [], matrixTracks:
-            [new SceneMatrixTrack(0, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateScale(2)], SceneMatrixInterpolation.PreviousKey)])]);
+        var source = Scene([
+            new SceneAnimation("same", [], matrixTracks:
+            [
+                new SceneMatrixTrack(0, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateScale(2)],
+                    SceneMatrixInterpolation.PreviousKey)
+            ])
+        ]);
         var bytes = Encode(source);
         using var json = JsonDocument.Parse(GlbSourceAdmission.JsonChunk(bytes, new SceneGlbImportLimits()));
         var protocol = json.RootElement.GetProperty("extras").GetProperty("multitoolMatrixAnimations");
         Assert.Equal(1, protocol.GetProperty("version").GetInt32());
         Assert.False(protocol.GetProperty("clips")[0].GetProperty("tracks")[0].TryGetProperty("kind", out _));
-        var imported = SceneGlbImporter.Read(bytes, "ordinary", cancellationToken: TestContext.Current.CancellationToken);
+        var imported =
+            SceneGlbImporter.Read(bytes, "ordinary", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(source.Animations[0].MatrixTracks[0].Matrices, imported.Animations[0].MatrixTracks[0].Matrices);
     }
 
@@ -104,8 +112,10 @@ public sealed class SceneGlbGrannySrtTests
                 case "missing-controls": source["rotation"]!.AsObject().Remove("output"); break;
                 case "wrong-width": source["rotation"]!["width"] = 3; break;
                 case "wrong-row-count": source["scaleRows"]!.AsArray().RemoveAt(2); break;
-                case "different-row-domain": source["scaleRows"]![1]!["input"] = source["translation"]!["input"]!.DeepClone(); break;
-                case "wrong-control-count": source["rotation"]!["output"] = source["rotation"]!["input"]!.DeepClone(); break;
+                case "different-row-domain":
+                    source["scaleRows"]![1]!["input"] = source["translation"]!["input"]!.DeepClone(); break;
+                case "wrong-control-count":
+                    source["rotation"]!["output"] = source["rotation"]!["input"]!.DeepClone(); break;
                 case "null-channel": source["rotation"] = null; break;
                 case "clock-count": track["clock"]!["values"] = source["bind"]!.DeepClone(); break;
                 case "bad-root": clip["sourcePolicy"]!["root"]!["node"] = 999; break;
@@ -159,10 +169,14 @@ public sealed class SceneGlbGrannySrtTests
     {
         const int count = 4096;
         var translation = new SceneGrannyCurve(1, 3, Enumerable.Range(0, count).Select(static value => (float)value),
-            Enumerable.Range(0, count).SelectMany(static value => new[] { (float)value, 0f, 0f }));
-        var source = Scene([new SceneAnimation("bounded", [], matrixTracks:
-            [new SceneMatrixTrack(0, new SceneGranny1SrtCurve(SceneGrannySrt.Identity, translation, null,
-                cancellationToken: TestContext.Current.CancellationToken))])]);
+            Enumerable.Range(0, count).SelectMany(static value => new[] { value, 0f, 0f }));
+        var source = Scene([
+            new SceneAnimation("bounded", [], matrixTracks:
+            [
+                new SceneMatrixTrack(0, new SceneGranny1SrtCurve(SceneGrannySrt.Identity, translation, null,
+                    cancellationToken: TestContext.Current.CancellationToken))
+            ])
+        ]);
         var bytes = Encode(source);
         Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "bounded",
             limits: new SceneGlbImportLimits { MaximumDecodedBytes = count * 16L + 20_000 },
@@ -174,11 +188,13 @@ public sealed class SceneGlbGrannySrtTests
         Assert.Equal(count, restored.Translation!.ControlPointCount);
         Assert.Null(restored.Rotation);
         Assert.Empty(restored.ScaleRows);
-        Assert.Equal(source.Animations[0].MatrixTracks[0].GrannySrt!.Sample(1.25, TestContext.Current.CancellationToken),
+        Assert.Equal(
+            source.Animations[0].MatrixTracks[0].GrannySrt!.Sample(1.25, TestContext.Current.CancellationToken),
             restored.Sample(1.25, TestContext.Current.CancellationToken));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
     }
 
     /// <summary>Builds repeated labels with matrix-only, mixed standard/native and ordinary matrix clip identities.</summary>
@@ -188,9 +204,11 @@ public sealed class SceneGlbGrannySrtTests
         var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
         var bindScale = Matrix4x4.Identity;
         bindScale.M12 = .125f;
-        var bind = new SceneGrannySrt(new Vector3(.25f, negativeZero, 2), new Quaternion(negativeZero, 0, .3f, .8f), bindScale);
+        var bind = new SceneGrannySrt(new Vector3(.25f, negativeZero, 2), new Quaternion(negativeZero, 0, .3f, .8f),
+            bindScale);
         var translation = new SceneGrannyCurve(1, 3, [-.25f, .25f, 1.5f], [negativeZero, 2, 3, 1, 4, 2, -2, 1, 5]);
-        var rotation = new SceneGrannyCurve(2, 4, [0, .4f, 1], [0, negativeZero, 0, 1, 0, 0, .5f, .5f, .25f, 0, 0, .75f], 1);
+        var rotation = new SceneGrannyCurve(2, 4, [0, .4f, 1],
+            [0, negativeZero, 0, 1, 0, 0, .5f, .5f, .25f, 0, 0, .75f], 1);
         float[] scaleTimes = [-.5f, .3f, 2];
         var rows = new[]
         {
@@ -205,15 +223,16 @@ public sealed class SceneGlbGrannySrtTests
             SceneMatrixInterpolation.LinearClamped);
         var portable = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 2, 1, 0]);
         return Scene([
-            new SceneAnimation("same", [], "{\"ordinal\":0}", transformTracks: [portable]),
+            new SceneAnimation("same", [], "{\"ordinal\":0}", [portable]),
             new SceneAnimation("same", [], "{\"ordinal\":1}", matrixTracks:
                 [new SceneMatrixTrack(0, curve, trackClock, policy), ordinary], durationSeconds: 3,
                 clock: new SceneAnimationClock(.5f, negativeZero, 0, 1, SceneAnimationCycle.Loop),
                 sourcePolicy: new SceneAnimationSourcePolicy(-.25f,
-                    new SceneAnimationAccumulationRoot(0, "root source", SceneValueProvenance.Authored, "root evidence"),
+                    new SceneAnimationAccumulationRoot(0, "root source", SceneValueProvenance.Authored,
+                        "root evidence"),
                     SceneValueProvenance.Authored, "clip evidence")),
-            new SceneAnimation("same", [], "{\"ordinal\":2}", transformTracks: [portable],
-                matrixTracks: [new SceneMatrixTrack(0, curve)]),
+            new SceneAnimation("same", [], "{\"ordinal\":2}", [portable],
+                [new SceneMatrixTrack(0, curve)]),
             new SceneAnimation("same", [], "{\"ordinal\":3}", matrixTracks: [ordinary])
         ]);
     }
@@ -221,19 +240,26 @@ public sealed class SceneGlbGrannySrtTests
     /// <summary>Supplies two exact-index mesh nodes with a standard-compatible rest pose.</summary>
     /// <param name="animations">The original ordered clip collection.</param>
     /// <returns>The source scene used by actual graph building and import.</returns>
-    private static ModelDocument Scene(IEnumerable<SceneAnimation> animations) => new("fixture", "Granny SRT",
-        [new SceneDefinition("scene", [0, 1])],
-        [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),
-            new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-        [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations: animations);
+    private static ModelDocument Scene(IEnumerable<SceneAnimation> animations)
+    {
+        return new ModelDocument("fixture", "Granny SRT",
+            [new SceneDefinition("scene", [0, 1])],
+            [
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)
+            ],
+            [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations: animations);
+    }
 
     /// <summary>Uses the production graph and binary exporter with explicit native-sidecar intent.</summary>
     /// <param name="source">The exact immutable scene.</param>
     /// <param name="intent">The supported output representation.</param>
     /// <returns>The complete self-contained GLB.</returns>
-    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) =>
-        GltfExporter.Encode(SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken),
+    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer)
+    {
+        return GltfExporter.Encode(SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken),
             TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Compares identities, optional metadata and every raw scalar bit without tolerances.</summary>
     /// <param name="expected">The original source document.</param>
@@ -261,17 +287,28 @@ public sealed class SceneGlbGrannySrtTests
                 AssertTrackPolicy(left.SourcePolicy, right.SourcePolicy);
                 Assert.Equal(left.Times, right.Times);
                 Assert.Equal(left.Matrices, right.Matrices);
-                if (left.GrannySrt is not { } source) { Assert.Null(right.GrannySrt); continue; }
+                if (left.GrannySrt is not { } source)
+                {
+                    Assert.Null(right.GrannySrt);
+                    continue;
+                }
+
                 var restored = Assert.IsType<SceneGranny1SrtCurve>(right.GrannySrt);
                 Assert.Equal(FrameBits(source.BindFrame), FrameBits(restored.BindFrame));
                 Assert.Equal(source.Mapping, restored.Mapping);
                 AssertCurve(source.Translation, restored.Translation);
                 AssertCurve(source.Rotation, restored.Rotation);
                 Assert.Equal(source.ScaleRows.Count, restored.ScaleRows.Count);
-                for (var row = 0; row < source.ScaleRows.Count; row++) AssertCurve(source.ScaleRows[row], restored.ScaleRows[row]);
+                for (var row = 0; row < source.ScaleRows.Count; row++)
+                {
+                    AssertCurve(source.ScaleRows[row], restored.ScaleRows[row]);
+                }
+
                 foreach (var time in new[] { 0, .15, .35, .7, 1 })
+                {
                     Assert.Equal(source.Sample(time, TestContext.Current.CancellationToken),
                         restored.Sample(time, TestContext.Current.CancellationToken));
+                }
             }
         }
     }
@@ -281,16 +318,31 @@ public sealed class SceneGlbGrannySrtTests
     /// <param name="actual">The imported optional source policy.</param>
     private static void AssertClipPolicy(SceneAnimationSourcePolicy? expected, SceneAnimationSourcePolicy? actual)
     {
-        if (expected is null) { Assert.Null(actual); return; }
+        if (expected is null)
+        {
+            Assert.Null(actual);
+            return;
+        }
+
         Assert.NotNull(actual);
         Assert.Equal(expected.Provenance, actual.Provenance);
         Assert.Equal(expected.Evidence, actual.Evidence);
         if (expected.Weight is { } weight)
+        {
             Assert.Equal(BitConverter.SingleToInt32Bits(weight),
                 BitConverter.SingleToInt32Bits(Assert.IsType<float>(actual.Weight)));
+        }
         else
+        {
             Assert.Null(actual.Weight);
-        if (expected.AccumulationRoot is not { } root) { Assert.Null(actual.AccumulationRoot); return; }
+        }
+
+        if (expected.AccumulationRoot is not { } root)
+        {
+            Assert.Null(actual.AccumulationRoot);
+            return;
+        }
+
         var restoredRoot = Assert.IsType<SceneAnimationAccumulationRoot>(actual.AccumulationRoot);
         Assert.Equal(root.NodeIndex, restoredRoot.NodeIndex);
         Assert.Equal(root.SourceName, restoredRoot.SourceName);
@@ -301,9 +353,15 @@ public sealed class SceneGlbGrannySrtTests
     /// <summary>Compares exact track priority and supplied evidence without serialization.</summary>
     /// <param name="expected">The original optional source policy.</param>
     /// <param name="actual">The imported optional source policy.</param>
-    private static void AssertTrackPolicy(SceneAnimationTrackSourcePolicy? expected, SceneAnimationTrackSourcePolicy? actual)
+    private static void AssertTrackPolicy(SceneAnimationTrackSourcePolicy? expected,
+        SceneAnimationTrackSourcePolicy? actual)
     {
-        if (expected is null) { Assert.Null(actual); return; }
+        if (expected is null)
+        {
+            Assert.Null(actual);
+            return;
+        }
+
         Assert.NotNull(actual);
         Assert.Equal(expected.Priority, actual.Priority);
         Assert.Equal(expected.Provenance, actual.Provenance);
@@ -315,11 +373,19 @@ public sealed class SceneGlbGrannySrtTests
     /// <param name="actual">The imported optional clock.</param>
     private static void AssertClock(SceneAnimationClock? expected, SceneAnimationClock? actual)
     {
-        if (expected is null) { Assert.Null(actual); return; }
+        if (expected is null)
+        {
+            Assert.Null(actual);
+            return;
+        }
+
         Assert.NotNull(actual);
         Assert.Equal(expected.Cycle, actual.Cycle);
-        Assert.Equal(new[] { expected.Frequency, expected.PhaseSeconds, expected.StartSeconds, expected.StopSeconds }.Select(BitConverter.SingleToInt32Bits),
-            new[] { actual.Frequency, actual.PhaseSeconds, actual.StartSeconds, actual.StopSeconds }.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(
+            new[] { expected.Frequency, expected.PhaseSeconds, expected.StartSeconds, expected.StopSeconds }.Select(
+                BitConverter.SingleToInt32Bits),
+            new[] { actual.Frequency, actual.PhaseSeconds, actual.StartSeconds, actual.StopSeconds }.Select(BitConverter
+                .SingleToInt32Bits));
     }
 
     /// <summary>Checks the complete independent source domain, including signed zero and generic duration metadata.</summary>
@@ -327,27 +393,38 @@ public sealed class SceneGlbGrannySrtTests
     /// <param name="actual">The imported optional curve.</param>
     private static void AssertCurve(SceneGrannyCurve? expected, SceneGrannyCurve? actual)
     {
-        if (expected is null) { Assert.Null(actual); return; }
+        if (expected is null)
+        {
+            Assert.Null(actual);
+            return;
+        }
+
         Assert.NotNull(actual);
         Assert.Equal(expected.Degree, actual.Degree);
         Assert.Equal(expected.ComponentCount, actual.ComponentCount);
         Assert.Equal(expected.KnotSelection, actual.KnotSelection);
-        Assert.Equal(BitConverter.SingleToInt32Bits(expected.CurveDurationSeconds), BitConverter.SingleToInt32Bits(actual.CurveDurationSeconds));
-        Assert.Equal(expected.Times.Select(BitConverter.SingleToInt32Bits), actual.Times.Select(BitConverter.SingleToInt32Bits));
-        Assert.Equal(expected.ControlPoints.Select(BitConverter.SingleToInt32Bits), actual.ControlPoints.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(BitConverter.SingleToInt32Bits(expected.CurveDurationSeconds),
+            BitConverter.SingleToInt32Bits(actual.CurveDurationSeconds));
+        Assert.Equal(expected.Times.Select(BitConverter.SingleToInt32Bits),
+            actual.Times.Select(BitConverter.SingleToInt32Bits));
+        Assert.Equal(expected.ControlPoints.Select(BitConverter.SingleToInt32Bits),
+            actual.ControlPoints.Select(BitConverter.SingleToInt32Bits));
     }
 
     /// <summary>Extracts the original bind's sixteen scalar bit patterns without matrix decomposition.</summary>
     /// <param name="frame">The complete raw bind frame.</param>
     /// <returns>Position, quaternion and row-packed scale/shear bits.</returns>
-    private static IEnumerable<int> FrameBits(SceneGrannySrt frame) => new[]
+    private static IEnumerable<int> FrameBits(SceneGrannySrt frame)
     {
-        frame.Translation.X, frame.Translation.Y, frame.Translation.Z,
-        frame.Rotation.X, frame.Rotation.Y, frame.Rotation.Z, frame.Rotation.W,
-        frame.ScaleShear.M11, frame.ScaleShear.M12, frame.ScaleShear.M13,
-        frame.ScaleShear.M21, frame.ScaleShear.M22, frame.ScaleShear.M23,
-        frame.ScaleShear.M31, frame.ScaleShear.M32, frame.ScaleShear.M33
-    }.Select(BitConverter.SingleToInt32Bits);
+        return new[]
+        {
+            frame.Translation.X, frame.Translation.Y, frame.Translation.Z,
+            frame.Rotation.X, frame.Rotation.Y, frame.Rotation.Z, frame.Rotation.W,
+            frame.ScaleShear.M11, frame.ScaleShear.M12, frame.ScaleShear.M13,
+            frame.ScaleShear.M21, frame.ScaleShear.M22, frame.ScaleShear.M23,
+            frame.ScaleShear.M31, frame.ScaleShear.M32, frame.ScaleShear.M33
+        }.Select(BitConverter.SingleToInt32Bits);
+    }
 
     /// <summary>Exercises actual clip/track clock composition and matrix sampling through the shared pose evaluator.</summary>
     /// <param name="expected">The original source scene.</param>
@@ -359,11 +436,13 @@ public sealed class SceneGlbGrannySrtTests
         var leftPose = left.CreateWorkspace(0, TestContext.Current.CancellationToken);
         var rightPose = right.CreateWorkspace(0, TestContext.Current.CancellationToken);
         for (var clip = 0; clip < expected.Animations.Count; clip++)
+        {
             foreach (var time in new[] { 0f, .2f, .9f })
             {
                 left.EvaluateClip(leftPose, clip, time, TestContext.Current.CancellationToken);
                 right.EvaluateClip(rightPose, clip, time, TestContext.Current.CancellationToken);
                 Assert.Equal(leftPose.WorldMatrices.ToArray(), rightPose.WorldMatrices.ToArray());
             }
+        }
     }
 }

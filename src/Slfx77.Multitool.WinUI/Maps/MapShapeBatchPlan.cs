@@ -66,35 +66,6 @@ internal sealed class MapShapeBatchPlan
         _roles = roles;
     }
 
-    /// <summary>How the map draws a run.</summary>
-    internal enum RunKind
-    {
-        /// <summary>One stroke of cached geometry for every shape of the run.</summary>
-        Merged,
-
-        /// <summary>One stroke of cached geometry for each shape of the run, in order.</summary>
-        Separate,
-
-        /// <summary>Each shape of the run through a path built that frame, as before.</summary>
-        PerFrame
-    }
-
-    /// <summary>What one shape contributes to the run that holds it.</summary>
-    internal enum ShapeRole
-    {
-        /// <summary>The shape paints nothing and is never drawn.</summary>
-        Hidden,
-
-        /// <summary>An opaque stroke-only polyline or polygon, merged with the run's other shapes.</summary>
-        Merged,
-
-        /// <summary>A translucent stroke-only polyline or polygon, drawn on its own from cached geometry.</summary>
-        Separate,
-
-        /// <summary>A shape drawn through a path built each frame, or directly for a rectangle or an ellipse.</summary>
-        PerFrame
-    }
-
     /// <summary>Gets the runs, contiguous, in paint order and covering every shape.</summary>
     internal IReadOnlyList<Run> Runs => _runs;
 
@@ -121,8 +92,16 @@ internal sealed class MapShapeBatchPlan
         var strokeAlpha = Alpha(style.StrokeArgb);
         var stroked = style.StrokeWidth > 0 && strokeAlpha > 0;
         var filled = style.FillArgb is { } fill && Alpha(fill) > 0;
-        if (!stroked && !filled) return ShapeRole.Hidden;
-        if (!style.IsPath || filled || style.Segments > MaximumMergedSegments) return ShapeRole.PerFrame;
+        if (!stroked && !filled)
+        {
+            return ShapeRole.Hidden;
+        }
+
+        if (!style.IsPath || filled || style.Segments > MaximumMergedSegments)
+        {
+            return ShapeRole.PerFrame;
+        }
+
         return strokeAlpha == byte.MaxValue ? ShapeRole.Merged : ShapeRole.Separate;
     }
 
@@ -144,7 +123,11 @@ internal sealed class MapShapeBatchPlan
             var style = styles[index];
             var role = Classify(style);
             roles[index] = role;
-            if (role == ShapeRole.Hidden) continue;
+            if (role == ShapeRole.Hidden)
+            {
+                continue;
+            }
+
             var kind = KindOf(role);
             if (open != kind || (kind == RunKind.Merged && !Continues(key, style, segments)))
             {
@@ -162,7 +145,11 @@ internal sealed class MapShapeBatchPlan
             segments += style.Segments;
         }
 
-        if (roles.Length > start) runs.Add(new Run(open ?? RunKind.PerFrame, start, roles.Length - start));
+        if (roles.Length > start)
+        {
+            runs.Add(new Run(open ?? RunKind.PerFrame, start, roles.Length - start));
+        }
+
         return new MapShapeBatchPlan(runs.ToArray(), roles);
     }
 
@@ -219,8 +206,38 @@ internal sealed class MapShapeBatchPlan
     /// <returns>True for the same stroke color bytes and width while the run stays within its segment limit.</returns>
     private static bool Continues(ShapeStyle key, ShapeStyle style, long segments)
     {
-        return key.StrokeArgb == style.StrokeArgb && BitConverter.SingleToInt32Bits(key.StrokeWidth) == BitConverter.SingleToInt32Bits(style.StrokeWidth) &&
+        return key.StrokeArgb == style.StrokeArgb && BitConverter.SingleToInt32Bits(key.StrokeWidth) ==
+               BitConverter.SingleToInt32Bits(style.StrokeWidth) &&
                segments + style.Segments <= MaximumMergedSegments;
+    }
+
+    /// <summary>How the map draws a run.</summary>
+    internal enum RunKind
+    {
+        /// <summary>One stroke of cached geometry for every shape of the run.</summary>
+        Merged,
+
+        /// <summary>One stroke of cached geometry for each shape of the run, in order.</summary>
+        Separate,
+
+        /// <summary>Each shape of the run through a path built that frame, as before.</summary>
+        PerFrame
+    }
+
+    /// <summary>What one shape contributes to the run that holds it.</summary>
+    internal enum ShapeRole
+    {
+        /// <summary>The shape paints nothing and is never drawn.</summary>
+        Hidden,
+
+        /// <summary>An opaque stroke-only polyline or polygon, merged with the run's other shapes.</summary>
+        Merged,
+
+        /// <summary>A translucent stroke-only polyline or polygon, drawn on its own from cached geometry.</summary>
+        Separate,
+
+        /// <summary>A shape drawn through a path built each frame, or directly for a rectangle or an ellipse.</summary>
+        PerFrame
     }
 
     /// <summary>One shape's style as the plan reads it.</summary>

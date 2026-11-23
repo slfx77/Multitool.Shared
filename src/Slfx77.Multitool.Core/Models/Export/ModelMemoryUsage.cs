@@ -34,10 +34,26 @@ public sealed class ModelMemoryUsage
         long? minimumAvailableCommitBytes)
     {
         ArgumentNullException.ThrowIfNull(estimate);
-        if (peakPrivateBytes < 0) throw new ArgumentOutOfRangeException(nameof(peakPrivateBytes));
-        if (peakWorkingSetBytes < 0) throw new ArgumentOutOfRangeException(nameof(peakWorkingSetBytes));
-        if (minimumAvailableBytes < 0) throw new ArgumentOutOfRangeException(nameof(minimumAvailableBytes));
-        if (minimumAvailableCommitBytes < 0) throw new ArgumentOutOfRangeException(nameof(minimumAvailableCommitBytes));
+        if (peakPrivateBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(peakPrivateBytes));
+        }
+
+        if (peakWorkingSetBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(peakWorkingSetBytes));
+        }
+
+        if (minimumAvailableBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minimumAvailableBytes));
+        }
+
+        if (minimumAvailableCommitBytes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minimumAvailableCommitBytes));
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThan(admissionWait, TimeSpan.Zero);
         Estimate = estimate;
         PeakPrivateBytes = peakPrivateBytes;
@@ -79,5 +95,6 @@ public sealed class ModelMemoryUsage
     public long? RequiredPhysicalBytes => LastCapacity?.GetRequiredPhysicalBytes(Estimate.RequiredAvailableBytes);
 
     /// <summary>The admission commit requirement for the Windows policy, or null for physical-only or unknown evidence.</summary>
-    public long? RequiredCommitBytes => LastCapacity?.UsesCommitHeadroom == true ? Estimate.RequiredAvailableBytes : null;
+    public long? RequiredCommitBytes =>
+        LastCapacity?.UsesCommitHeadroom == true ? Estimate.RequiredAvailableBytes : null;
 }

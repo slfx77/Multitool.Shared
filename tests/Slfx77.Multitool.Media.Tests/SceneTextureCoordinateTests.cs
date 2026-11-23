@@ -25,7 +25,9 @@ public sealed class SceneTextureCoordinateTests
         var graph = ModelRoot.ParseGLB(bytes);
         var channels = new[] { "BaseColor", "Normal", "MetallicRoughness", "SpecularFactor", "Occlusion", "Emissive" };
         for (var index = 0; index < channels.Length; index++)
+        {
             Assert.Equal(index, graph.LogicalMaterials[0].FindChannel(channels[index])!.Value.TextureCoordinate);
+        }
 
         var restored =
             SceneGlbImporter.Read(bytes, "coordinates", cancellationToken: TestContext.Current.CancellationToken);
@@ -33,13 +35,18 @@ public sealed class SceneTextureCoordinateTests
         Assert.Equal(5, primitive.AdditionalTextureCoordinates.Count);
         Assert.Equal(source.Meshes[0].Primitives[0].Vertices, primitive.Vertices);
         for (var set = 1; set <= 5; set++)
+        {
             Assert.Equal(Values(set), primitive.AdditionalTextureCoordinates[set - 1].Values);
+        }
+
         Assert.Equal(source.Meshes[0].Primitives[0].Tangents!.Values, primitive.Tangents!.Values);
         Assert.Equal(ExpectedCoordinateSets,
             Bindings(restored.Materials[0]).Select(binding => binding.TextureCoordinateSet));
         var reencoded = ModelRoot.ParseGLB(GlbImportFixture.Encode(restored));
         for (var index = 0; index < channels.Length; index++)
+        {
             Assert.Equal(index, reencoded.LogicalMaterials[0].FindChannel(channels[index])!.Value.TextureCoordinate);
+        }
     }
 
     /// <summary>Additional UV buffers preserve the old vertex bytes and remain valid beyond glTF's interleaved stride limit.</summary>
@@ -98,17 +105,29 @@ public sealed class SceneTextureCoordinateTests
         var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(Document(5, true)), root =>
         {
             var attributes = root["meshes"]![0]!["primitives"]![0]!["attributes"]!.AsObject();
-            for (var index = 0; index <= 5; index++) attributes.Remove("TEXCOORD_" + index);
+            for (var index = 0; index <= 5; index++)
+            {
+                attributes.Remove("TEXCOORD_" + index);
+            }
+
             var binding = new JsonObject { ["index"] = 0, ["texCoord"] = 0 };
             var material = new JsonObject();
             if (slot is "baseColorTexture" or "metallicRoughnessTexture")
+            {
                 material["pbrMetallicRoughness"] = new JsonObject { [slot] = binding };
+            }
             else if (slot == "specularTexture")
+            {
                 material["extensions"] = new JsonObject
                 {
                     ["KHR_materials_specular"] = new JsonObject { [slot] = binding }
                 };
-            else material[slot] = binding;
+            }
+            else
+            {
+                material[slot] = binding;
+            }
+
             root["materials"]![0] = material;
         });
         var error = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "missing-primary",
@@ -189,7 +208,10 @@ public sealed class SceneTextureCoordinateTests
         var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(Document(0)), root =>
         {
             var attributes = root["meshes"]![0]!["primitives"]![0]!["attributes"]!;
-            for (var set = 1; set < 64; set++) attributes["TEXCOORD_" + set] = attributes["TEXCOORD_0"]!.DeepClone();
+            for (var set = 1; set < 64; set++)
+            {
+                attributes["TEXCOORD_" + set] = attributes["TEXCOORD_0"]!.DeepClone();
+            }
         });
         var restored =
             SceneGlbImporter.Read(bytes, "bounded", cancellationToken: TestContext.Current.CancellationToken);

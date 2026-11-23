@@ -62,14 +62,21 @@ internal sealed class WaveLoopOutputTestStream : Stream
     private void ObserveWrite()
     {
         WriteCalls++;
-        if (WriteCalls == FailOnWrite) throw new IOException("Synthetic PCM write failure.");
+        if (WriteCalls == FailOnWrite)
+        {
+            throw new IOException("Synthetic PCM write failure.");
+        }
     }
 
     /// <summary>Releases the captured buffer only when the test owner explicitly disposes this stream.</summary>
     /// <param name="disposing">Whether managed resources are being released.</param>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _buffer.Dispose();
+        if (disposing)
+        {
+            _buffer.Dispose();
+        }
+
         base.Dispose(disposing);
     }
 

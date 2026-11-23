@@ -55,7 +55,10 @@ public sealed class DocumentTextTests
             DocumentText.Resource("single", new object?[DocumentText.MaximumFormatArguments + 1]));
         var nested = DocumentText.Raw("value");
         for (var index = 1; index < DocumentText.MaximumNestingDepth; index++)
+        {
             nested = DocumentText.Resource("single", nested);
+        }
+
         Assert.Equal("value", nested.Resolve(Catalog("en-US")));
         Assert.Throws<ArgumentException>(() => DocumentText.Resource("single", nested));
 

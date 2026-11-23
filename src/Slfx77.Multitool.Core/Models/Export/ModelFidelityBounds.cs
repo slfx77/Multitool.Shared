@@ -14,10 +14,16 @@ public sealed record ModelFidelityBounds
         ArgumentException.ThrowIfNullOrWhiteSpace(domain);
         ArgumentException.ThrowIfNullOrWhiteSpace(unit);
         if (domain.Length > 1024 || unit.Length > 128)
+        {
             throw new ArgumentException("The fidelity domain or unit exceeds its text limit.", nameof(domain));
+        }
+
         if (!double.IsFinite(maximumError) || maximumError < 0 ||
             (observedError is { } observed && (!double.IsFinite(observed) || observed < 0)))
+        {
             throw new ArgumentException("Fidelity bounds must be finite and nonnegative.", nameof(maximumError));
+        }
+
         Domain = domain;
         Unit = unit;
         MaximumError = maximumError;

@@ -121,6 +121,8 @@ public sealed class ModelGltfHierarchyRefinementTests
     /// <summary>Requires exact stored endpoint preservation, including the sign of zero.</summary>
     /// <param name="expected">Original endpoint or existing split result.</param>
     /// <param name="actual">Endpoint returned by refinement.</param>
-    private static void AssertBits(float expected, float actual) =>
+    private static void AssertBits(float expected, float actual)
+    {
         Assert.Equal(BitConverter.SingleToUInt32Bits(expected), BitConverter.SingleToUInt32Bits(actual));
+    }
 }

@@ -17,11 +17,22 @@ public sealed class SceneVertexColorUse
     public SceneVertexColorUse(SceneVertexColorSource source, SceneVertexLightingMode lighting,
         Vector4 neutralScale, bool useAlphaForOpacity = true)
     {
-        if (!Enum.IsDefined(source)) throw new ArgumentOutOfRangeException(nameof(source));
-        if (!Enum.IsDefined(lighting)) throw new ArgumentOutOfRangeException(nameof(lighting));
+        if (!Enum.IsDefined(source))
+        {
+            throw new ArgumentOutOfRangeException(nameof(source));
+        }
+
+        if (!Enum.IsDefined(lighting))
+        {
+            throw new ArgumentOutOfRangeException(nameof(lighting));
+        }
+
         if (!float.IsFinite(neutralScale.X) || !float.IsFinite(neutralScale.Y) ||
             !float.IsFinite(neutralScale.Z) || !float.IsFinite(neutralScale.W))
+        {
             throw new ArgumentOutOfRangeException(nameof(neutralScale));
+        }
+
         Source = source;
         Lighting = lighting;
         NeutralScale = neutralScale;

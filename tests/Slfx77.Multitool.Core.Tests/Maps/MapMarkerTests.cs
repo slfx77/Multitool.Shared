@@ -27,7 +27,8 @@ public sealed class MapMarkerTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new MapMarker(1, position, "a", footprint: default(MapMarkerFootprint)));
         var marker = new MapMarker(ulong.MaxValue, position, string.Empty, 3, -1.5,
-            new MapMarkerFootprint(-1, -2, 3, 4), "icon", MapMarkerStates.Disabled | MapMarkerStates.ApproximateFootprint);
+            new MapMarkerFootprint(-1, -2, 3, 4), "icon",
+            MapMarkerStates.Disabled | MapMarkerStates.ApproximateFootprint);
         Assert.Equal(ulong.MaxValue, marker.Id);
         Assert.Equal(-1.5, marker.Heading);
         Assert.Equal(24, marker.Footprint!.Value.Area);
@@ -87,8 +88,10 @@ public sealed class MapMarkerTests
         var distinct = new MapLayer("b", "B", [], []) { Markers = [new MapMarker(8, default, "b")] };
         var outside = new MapLayer("b", "B", [], []) { Markers = [new MapMarker(8, default, "b", 1)] };
 
-        Assert.Throws<ArgumentException>(() => new MapDocument(Domain(), Coordinates(), bounds, [first, repeated], legend));
-        Assert.Throws<ArgumentException>(() => new MapDocument(Domain(), Coordinates(), bounds, [first, outside], legend));
+        Assert.Throws<ArgumentException>(() =>
+            new MapDocument(Domain(), Coordinates(), bounds, [first, repeated], legend));
+        Assert.Throws<ArgumentException>(() =>
+            new MapDocument(Domain(), Coordinates(), bounds, [first, outside], legend));
         // The legacy constructor has the empty legend, so a categorized marker cannot be admitted through it.
         Assert.Throws<ArgumentException>(() => new MapDocument(Domain(), Coordinates(), bounds, [first]));
         var document = new MapDocument(Domain(), Coordinates(), bounds, [first, distinct], legend,

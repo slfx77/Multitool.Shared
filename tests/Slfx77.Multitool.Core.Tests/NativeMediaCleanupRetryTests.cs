@@ -11,7 +11,10 @@ public sealed class NativeMediaCleanupRetryTests
 {
     private static readonly TimeSpan Watchdog = TimeSpan.FromSeconds(10);
 
-    /// <summary>Only an input-stage failure admits retry, preserving completed dependents and releasing source prerequisites last.</summary>
+    /// <summary>
+    ///     Only an input-stage failure admits retry, preserving completed dependents and releasing source prerequisites
+    ///     last.
+    /// </summary>
     [Fact]
     public async Task EligibleInputRetryPreservesSuccessfulStagesAndSourceLastOrder()
     {
@@ -41,6 +44,7 @@ public sealed class NativeMediaCleanupRetryTests
             {
                 return ValueTask.FromException(firstFailure);
             }
+
             return ValueTask.CompletedTask;
         });
         var source = new NativeMediaRetirementTestResource(() =>
@@ -52,7 +56,8 @@ public sealed class NativeMediaCleanupRetryTests
         var eligible = false;
         var initial = NativeMediaInputRetirement.ReleaseAsync(input, waveform, null, timeline,
             Task.CompletedTask, () => eligible = true);
-        Assert.Same(firstFailure, await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
+        Assert.Same(firstFailure,
+            await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
         Assert.True(eligible);
         Assert.Equal(0, source.DisposeCalls);
         var pending = new NativeMediaRetirements();
@@ -91,6 +96,7 @@ public sealed class NativeMediaCleanupRetryTests
             {
                 return ValueTask.FromException(failure);
             }
+
             return ValueTask.CompletedTask;
         });
         var timeline = new NativeMediaRetirementTestResource();
@@ -99,36 +105,45 @@ public sealed class NativeMediaCleanupRetryTests
         var native = cancelNative ? Task.FromCanceled(cancellation.Token) : Task.CompletedTask;
         var initial = NativeMediaInputRetirement.ReleaseAsync(input, waveform, null, timeline, native,
             () => eligibleNotifications++);
-        var reported = await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken));
+        var reported =
+            await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken));
         if (cancelNative)
         {
-            Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(reported).CancellationToken);
+            Assert.Equal(cancellation.Token,
+                Assert.IsAssignableFrom<OperationCanceledException>(reported).CancellationToken);
         }
         else
         {
             Assert.Same(failure, reported);
         }
+
         Assert.Equal(0, eligibleNotifications);
         Assert.Equal(0, input.DisposeCalls);
         Assert.Equal(1, waveform.DisposeCalls);
         Assert.Equal(1, timeline.DisposeCalls);
         var pending = new NativeMediaRetirements();
         pending.Add(initial, (input, waveform, timeline));
-        var retried = await Record.ExceptionAsync(() => pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken));
+        var retried = await Record.ExceptionAsync(() =>
+            pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken));
         if (cancelNative)
         {
-            Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(retried).CancellationToken);
+            Assert.Equal(cancellation.Token,
+                Assert.IsAssignableFrom<OperationCanceledException>(retried).CancellationToken);
         }
         else
         {
             Assert.Same(failure, retried);
         }
+
         Assert.Equal(0, input.DisposeCalls);
         Assert.Equal(1, waveform.DisposeCalls);
         Assert.Equal(1, timeline.DisposeCalls);
     }
 
-    /// <summary>Concurrent and callback-reentrant callers join the same published retry while its real input release is pending.</summary>
+    /// <summary>
+    ///     Concurrent and callback-reentrant callers join the same published retry while its real input release is
+    ///     pending.
+    /// </summary>
     [Fact]
     public async Task ConcurrentAndReentrantRetryShareTheActivePass()
     {
@@ -143,12 +158,14 @@ public sealed class NativeMediaCleanupRetryTests
             {
                 return ValueTask.FromException(failure);
             }
+
             return new ValueTask(release.Task);
         });
         var source = new NativeMediaRetirementTestResource();
         var input = new MediaInputOwner(stage, source);
         var initial = NativeMediaInputRetirement.ReleaseAsync(input, null, null);
-        Assert.Same(failure, await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
+        Assert.Same(failure,
+            await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
         var pending = new NativeMediaRetirements();
         Task? reentered = null;
         pending.Add(initial, input, async () =>
@@ -170,12 +187,16 @@ public sealed class NativeMediaCleanupRetryTests
         {
             release.TrySetResult();
         }
+
         await retry.WaitAsync(Watchdog, TestContext.Current.CancellationToken);
         Assert.Equal(2, stage.DisposeCalls);
         Assert.Equal(1, source.DisposeCalls);
     }
 
-    /// <summary>A failed explicit retry reports that attempt's original error and retains the same source until a later pass succeeds.</summary>
+    /// <summary>
+    ///     A failed explicit retry reports that attempt's original error and retains the same source until a later pass
+    ///     succeeds.
+    /// </summary>
     [Fact]
     public async Task FailedRetryRetainsTheSourceForTheNextExplicitAttempt()
     {
@@ -189,19 +210,24 @@ public sealed class NativeMediaCleanupRetryTests
             {
                 return ValueTask.FromException(firstFailure);
             }
+
             if (attempts == 2)
             {
                 return ValueTask.FromException(retryFailure);
             }
+
             return ValueTask.CompletedTask;
         });
         var source = new NativeMediaRetirementTestResource();
         var input = new MediaInputOwner(stage, source);
         var initial = NativeMediaInputRetirement.ReleaseAsync(input, null, null);
-        Assert.Same(firstFailure, await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
+        Assert.Same(firstFailure,
+            await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
         var pending = new NativeMediaRetirements();
         pending.Add(initial, input, async () => await input.DisposeAsync());
-        Assert.Same(retryFailure, await Record.ExceptionAsync(() => pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
+        Assert.Same(retryFailure,
+            await Record.ExceptionAsync(() =>
+                pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
         Assert.Equal(0, source.DisposeCalls);
         await pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken);
         Assert.Equal(3, stage.DisposeCalls);
@@ -210,7 +236,10 @@ public sealed class NativeMediaCleanupRetryTests
         Assert.Equal(3, stage.DisposeCalls);
     }
 
-    /// <summary>Repairing one input cannot erase another unretryable failure, and later passes do not replay the successful sibling.</summary>
+    /// <summary>
+    ///     Repairing one input cannot erase another unretryable failure, and later passes do not replay the successful
+    ///     sibling.
+    /// </summary>
     [Fact]
     public async Task UnretryableSiblingRemainsReportedAfterEligibleInputCompletes()
     {
@@ -224,19 +253,25 @@ public sealed class NativeMediaCleanupRetryTests
             {
                 return ValueTask.FromException(firstFailure);
             }
+
             return ValueTask.CompletedTask;
         });
         var source = new NativeMediaRetirementTestResource();
         var input = new MediaInputOwner(stage, source);
         var initial = NativeMediaInputRetirement.ReleaseAsync(input, null, null);
-        Assert.Same(firstFailure, await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
+        Assert.Same(firstFailure,
+            await Record.ExceptionAsync(() => initial.WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
         var pending = new NativeMediaRetirements();
         pending.Add(Task.FromException(blocked), new object());
         pending.Add(initial, input, async () => await input.DisposeAsync());
-        Assert.Same(blocked, await Record.ExceptionAsync(() => pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
+        Assert.Same(blocked,
+            await Record.ExceptionAsync(() =>
+                pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
         Assert.Equal(2, stage.DisposeCalls);
         Assert.Equal(1, source.DisposeCalls);
-        Assert.Same(blocked, await Record.ExceptionAsync(() => pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
+        Assert.Same(blocked,
+            await Record.ExceptionAsync(() =>
+                pending.RetryInputCleanupAsync().WaitAsync(Watchdog, TestContext.Current.CancellationToken)));
         Assert.Equal(2, stage.DisposeCalls);
         Assert.Equal(1, source.DisposeCalls);
     }

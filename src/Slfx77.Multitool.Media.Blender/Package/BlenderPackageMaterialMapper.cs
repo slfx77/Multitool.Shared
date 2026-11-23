@@ -85,9 +85,17 @@ internal static class BlenderPackageMaterialMapper
     /// <returns>The source row, or null for a portable-only material.</returns>
     private static BlenderPackageMaterialSourceManifest? MapSource(SceneMaterialSource? source)
     {
-        if (source is null) return null;
+        if (source is null)
+        {
+            return null;
+        }
+
         var layers = new List<BlenderPackageTextureLayerManifest>(source.Layers.Count);
-        foreach (var layer in source.Layers) layers.Add(MapLayer(layer));
+        foreach (var layer in source.Layers)
+        {
+            layers.Add(MapLayer(layer));
+        }
+
         var normalGreen = source.NormalGreen is { } green
             ? new BlenderPackageNormalGreenManifest(Name(green.Green), Name(green.Provenance), green.Evidence)
             : null;
@@ -140,7 +148,11 @@ internal static class BlenderPackageMaterialMapper
     private static BlenderPackageRenderStateManifest? MapRenderState(SceneRenderState? state,
         BlendDisplayRecipe? display)
     {
-        if (state is null) return null;
+        if (state is null)
+        {
+            return null;
+        }
+
         var blend = state.Blend is { } blendState
             ? new BlenderPackageBlendStateManifest(MapEquation(blendState.ColorEquation),
                 MapEquation(blendState.AlphaEquation),

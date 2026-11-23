@@ -37,13 +37,15 @@ public sealed class ModelGltfNormalCorrectionBasisTests
         var document = new ModelDocument("correction", "test", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [replacement], morphWeights: weights)]);
-        var graph = ModelRoot.ParseGLB(GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token));
+        var graph = ModelRoot.ParseGLB(
+            GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token));
         var output = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives);
         var positions = output.GetVertexAccessor("POSITION").AsVector3Array();
         var baseNormals = output.GetVertexAccessor("NORMAL").AsVector3Array();
         Assert.Equal(source.Vertices.Select(vertex => vertex.Position), positions);
         Assert.Equal(Normals, baseNormals);
-        Assert.Equal(source.Vertices.Select(vertex => vertex.TexCoord), output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
+        Assert.Equal(source.Vertices.Select(vertex => vertex.TexCoord),
+            output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
         for (var vertex = 0; vertex < 3; vertex++)
         {
             var actual = baseNormals[vertex];
@@ -57,8 +59,10 @@ public sealed class ModelGltfNormalCorrectionBasisTests
                 Assert.Equal(expected, delta);
                 actual += delta * weights[target];
             }
+
             Assert.Equal(ExpectedCorrected[vertex], actual);
         }
+
         Assert.Same(originalVertices, source.Vertices);
         Assert.Same(originalIndices, source.Indices);
         Assert.Empty(source.MorphTargets);
@@ -84,9 +88,11 @@ public sealed class ModelGltfNormalCorrectionBasisTests
         Assert.Equal(1, calls);
         Assert.Equal(4816, charge);
         using var canceled = new CancellationTokenSource();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfNormalCorrectionBasis.BuildTargets(source, _ => canceled.Cancel(), canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfNormalCorrectionBasis.BuildTargets(source, _ => canceled.Cancel(), canceled.Token));
         calls = 0;
-        Assert.Throws<OperationCanceledException>(() => ModelGltfNormalCorrectionBasis.BuildTargets(source, _ => calls++, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfNormalCorrectionBasis.BuildTargets(source, _ => calls++, canceled.Token));
         Assert.Equal(0, calls);
         Assert.Empty(source.MorphTargets);
     }
@@ -104,8 +110,10 @@ public sealed class ModelGltfNormalCorrectionBasisTests
         Assert.Throws<NotSupportedException>(() => ModelGltfNormalCorrectionBasis.BuildTargets(flat, _ => { }, token));
         var nonfinite = Matrix4x4.Identity;
         nonfinite.M41 = float.NaN;
-        Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfNormalCorrectionBasis.Weights(nonfinite, Matrix4x4.Identity, Matrix4x4.Identity, token));
-        Assert.Throws<NotSupportedException>(() => ModelGltfNormalCorrectionBasis.Weights(Matrix4x4.CreateScale(float.MaxValue),
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ModelGltfNormalCorrectionBasis.Weights(nonfinite, Matrix4x4.Identity, Matrix4x4.Identity, token));
+        Assert.Throws<NotSupportedException>(() => ModelGltfNormalCorrectionBasis.Weights(
+            Matrix4x4.CreateScale(float.MaxValue),
             Matrix4x4.CreateScale(2), Matrix4x4.Identity, token));
         Assert.All(ModelGltfNormalCorrectionBasis.Weights(Matrix4x4.CreateTranslation(1, 2, 3),
             Matrix4x4.Identity, Matrix4x4.CreateTranslation(-7, 9, 10), token), weight => Assert.Equal(0, weight));
@@ -168,10 +176,13 @@ public sealed class ModelGltfNormalCorrectionBasisTests
 
     /// <summary>Creates a three-vertex prepared primitive with distinct unit normals, positions and UV values.</summary>
     /// <returns>The immutable primitive whose original data must remain unchanged.</returns>
-    private static ScenePrimitive Primitive() => new("triangle",
-    [
-        new SceneVertex(Vector3.Zero, Normals[0], Vector4.One, Vector2.Zero),
-        new SceneVertex(Vector3.UnitX, Normals[1], Vector4.One, Vector2.UnitX),
-        new SceneVertex(Vector3.UnitY, Normals[2], Vector4.One, Vector2.UnitY)
-    ], [0, 1, 2], extrasJson: "{\"owned\":true}");
+    private static ScenePrimitive Primitive()
+    {
+        return new ScenePrimitive("triangle",
+        [
+            new SceneVertex(Vector3.Zero, Normals[0], Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Normals[1], Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Normals[2], Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2], extrasJson: "{\"owned\":true}");
+    }
 }

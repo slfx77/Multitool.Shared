@@ -18,7 +18,7 @@ public sealed class MapLegendTests
         var categories = new List<MapCategory>
         {
             new("static", "Static", Vector4.One),
-            new("sound", "Sound", Vector4.One, visibleByDefault: false),
+            new("sound", "Sound", Vector4.One, false),
             new("marker", "Map marker", new Vector4(1, 1, 1, .5f), iconKey: "marker.city")
         };
         var legend = new MapLegend(categories);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
@@ -7,9 +8,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Carries source value ranges together with a proved dyadic grid for their attainable values.</summary>
 /// <remarks>
-/// Every attainable value is an integer multiple of 2^QuantumExponent. This metadata comes from stored
-/// inputs and the source arithmetic graph, never from merely sampling a range's endpoints. The default
-/// value is exact positive zero. All fields are unmanaged for the existing fixed-size stack scratch.
+///     Every attainable value is an integer multiple of 2^QuantumExponent. This metadata comes from stored
+///     inputs and the source arithmetic graph, never from merely sampling a range's endpoints. The default
+///     value is exact positive zero. All fields are unmanaged for the existing fixed-size stack scratch.
 /// </remarks>
 internal readonly struct SceneGranny2DomainInterval
 {
@@ -44,12 +45,24 @@ internal readonly struct SceneGranny2DomainInterval
     /// <exception cref="ArgumentOutOfRangeException">The constant is nonfinite.</exception>
     internal static SceneGranny2DomainInterval Exact(double value)
     {
-        if (!double.IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(value));
+        if (!double.IsFinite(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
         var bits = BitConverter.DoubleToUInt64Bits(value) & 0x7fffffffffffffffUL;
-        if (bits == 0) return new SceneGranny2DomainInterval(Bound.Exact(value), 0);
+        if (bits == 0)
+        {
+            return new SceneGranny2DomainInterval(Bound.Exact(value), 0);
+        }
+
         var exponent = (int)(bits >> 52);
         var significand = bits & 0x000fffffffffffffUL;
-        if (exponent != 0) significand |= 1UL << 52;
+        if (exponent != 0)
+        {
+            significand |= 1UL << 52;
+        }
+
         var quantum = (exponent == 0 ? -1074 : exponent - 1075) + BitOperations.TrailingZeroCount(significand);
         return new SceneGranny2DomainInterval(Bound.Exact(value), quantum);
     }
@@ -59,7 +72,7 @@ internal readonly struct SceneGranny2DomainInterval
     /// <param name="last">Finite inclusive upper stored endpoint.</param>
     /// <returns>A Float32 grid of 2^-149, or the exact grid for a singleton.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The endpoints are nonfinite or reversed.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    [SuppressMessage("Sonar", "S1244", Justification =
         "Only identical stored values form a singleton; a tolerance could erase attainable interior values.")]
     internal static SceneGranny2DomainInterval StoredRange(float first, float last)
     {
@@ -73,7 +86,7 @@ internal readonly struct SceneGranny2DomainInterval
     /// <returns>The same finite range with stored-value grid metadata.</returns>
     /// <exception cref="ArgumentException">An endpoint is not an exact finite stored Float32 value.</exception>
     /// <remarks>Checking the endpoints guards misuse; endpoint representability alone does not prove interior provenance.</remarks>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+    [SuppressMessage("Sonar", "S1244", Justification =
         "Exact Float32 representability is required before assigning stored-value provenance; an epsilon is unsound.")]
     internal static SceneGranny2DomainInterval FromStoredRange(Bound range)
     {
@@ -81,7 +94,10 @@ internal readonly struct SceneGranny2DomainInterval
         var last = (float)range.High;
         if (!float.IsFinite(first) || !float.IsFinite(last) ||
             !((double)first).Equals(range.Low) || !((double)last).Equals(range.High))
+        {
             throw new ArgumentException("Source component bounds must retain exact Float32 stores.", nameof(range));
+        }
+
         return StoredRange(first, last);
     }
 }

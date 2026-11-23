@@ -53,7 +53,10 @@ public sealed class ModelInfoOperation : IExecutableOperation<ModelInfoRequest, 
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
         if (Interlocked.CompareExchange(ref _running, 1, 0) != 0)
+        {
             throw new InvalidOperationException("This model inspection operation already has an active input.");
+        }
+
         return Task.Run(async () =>
         {
             try
@@ -77,27 +80,39 @@ public sealed class ModelInfoOperation : IExecutableOperation<ModelInfoRequest, 
                 .ConfigureAwait(false);
             var selection = _readers.Probe(candidate, cancellationToken);
             if (selection.Kind == ModelSourceSelectionKind.NotAModel)
+            {
                 return new ModelInfoResult(request.Input, ModelInfoStatus.NotAModel,
                     "No registered reader recognized this content.",
                     elapsed: _timeProvider.GetElapsedTime(started));
+            }
+
             if (selection.Kind == ModelSourceSelectionKind.Ambiguous)
+            {
                 return new ModelInfoResult(request.Input, ModelInfoStatus.Ambiguous,
                     "Multiple readers recognized this content: " +
                     string.Join(", ", selection.Matches.Select(match => match.FormatId)),
                     elapsed: _timeProvider.GetElapsedTime(started));
+            }
+
             var match = selection.Matches[0];
             if (selection.Kind == ModelSourceSelectionKind.Unsupported || selection.Reader is not { } reader ||
                 (!request.ResolveFidelity && !reader.SupportsInspectionWithoutPixelDecoding))
+            {
                 return new ModelInfoResult(request.Input, ModelInfoStatus.Unsupported,
                     selection.Kind == ModelSourceSelectionKind.Unsupported
                         ? match.Result.Reason
                         : "This reader has not declared support for inspection without pixel decoding.",
                     formatEvidence: match.Result.Evidence?.Description, elapsed: _timeProvider.GetElapsedTime(started));
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             var estimate = request.EstimateMemory(request.Input) ??
                            throw new InvalidDataException("The adapter returned no memory estimate.");
             if (request.Input.Source.Length is { } length && estimate.SourceBytes < length)
+            {
                 throw new InvalidDataException("The model memory estimate is smaller than the declared source length.");
+            }
+
             var run = await _memory.RunAsync(estimate,
                     token => ReadAsync(request, reader, match.Result.Evidence?.Description, token), cancellationToken)
                 .ConfigureAwait(false);
@@ -186,8 +201,11 @@ public sealed class ModelInfoOperation : IExecutableOperation<ModelInfoRequest, 
                     }
 
                     if (rowCount > 65536 || textCharacters > 32L * 1024 * 1024)
+                    {
                         throw new InvalidDataException(
                             "Combined inspection writer reports exceed their row or text budget.");
+                    }
+
                     writers.Add(new ModelInfoWriterResult(option.Format, fidelity, environment, null));
                 }
                 catch (Exception error) when (IsOrdinaryFailure(error) &&
@@ -211,12 +229,9 @@ public sealed class ModelInfoOperation : IExecutableOperation<ModelInfoRequest, 
 
         var status = failure is null
             ? ModelInfoStatus.Completed
-            :
-            failure is OperationCanceledException && cancellationToken.IsCancellationRequested
-                ?
-                ModelInfoStatus.Canceled
-                :
-                failure is NotSupportedException
+            : failure is OperationCanceledException && cancellationToken.IsCancellationRequested
+                ? ModelInfoStatus.Canceled
+                : failure is NotSupportedException
                     ? ModelInfoStatus.Unsupported
                     : ModelInfoStatus.Failed;
         return new ModelInfoResult(request.Input, status, failure?.Message, document, evidence, lifetime.Coverage,

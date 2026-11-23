@@ -9,7 +9,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Reads actual Granny packages and checks source retention, mixed numeric sampling and separately scoped fidelity.</summary>
+/// <summary>
+///     Reads actual Granny packages and checks source retention, mixed numeric sampling and separately scoped
+///     fidelity.
+/// </summary>
 public sealed class BlendGrannyAnimationTests
 {
     /// <summary>Quadratic interiors between adjacent source floats carry a separate time bound even without duplicate knots.</summary>
@@ -50,10 +53,19 @@ public sealed class BlendGrannyAnimationTests
         var channels = clip.GetProperty("channels").EnumerateArray().ToArray();
         Assert.Equal(2, channels.Length);
         foreach (var channel in channels)
+        {
             Compare(curve, package, channel, null,
-                [0, .25f, .5f, MathF.BitIncrement(.5f), .75f, MathF.BitDecrement(1), 1, MathF.BitIncrement(1), 1.25f, 1.5f, 1.75f, 2]);
+            [
+                0, .25f, .5f, MathF.BitIncrement(.5f), .75f, MathF.BitDecrement(1), 1, MathF.BitIncrement(1), 1.25f,
+                1.5f, 1.75f, 2
+            ]);
+        }
+
         foreach (var metadata in clip.GetProperty("metadata").GetProperty("channels").EnumerateArray())
+        {
             AssertSource(curve, metadata.GetProperty("grannyCurve"));
+        }
+
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Outcome == ModelFidelityOutcome.Dropped);
         var rows = plan.Fidelity.Rows.Where(row => row.ReasonCode == "animation-granny-components").ToArray();
         Assert.Equal(2, rows.Length);
@@ -66,11 +78,15 @@ public sealed class BlendGrannyAnimationTests
             Assert.Equal("seconds", row.Bounds!.Unit);
             Assert.InRange(row.Bounds.ObservedError!.Value, double.Epsilon, .000001);
         }
+
         Assert.Empty(source.Animations[0].TransformTracks[0].Times);
         Assert.Empty(source.Animations[0].TransformTracks[0].Values);
     }
 
-    /// <summary>A positive or negative reached hull preserves source extrapolation and charges source storage before clock error.</summary>
+    /// <summary>
+    ///     A positive or negative reached hull preserves source extrapolation and charges source storage before clock
+    ///     error.
+    /// </summary>
     /// <param name="phase">The nonzero signed source offset reached from the playback window.</param>
     [Theory]
     [InlineData(-3f)]
@@ -86,7 +102,10 @@ public sealed class BlendGrannyAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var clip = package.Root.GetProperty("animations")[0];
         foreach (var channel in clip.GetProperty("channels").EnumerateArray())
+        {
             Compare(curve, package, channel, clock, [0, .1875f, .4375f, .8125f, 1.0625f, 1.4375f, 1.75f, 2]);
+        }
+
         var view = BlendAnimationCurves.Enumerate(source.Animations[0]).First();
         var lowered = BlendAnimationGrannyCurves.Source(view, TestContext.Current.CancellationToken);
         var retimed = BlendAnimationClockCurves.Lower(view, TestContext.Current.CancellationToken);
@@ -94,7 +113,8 @@ public sealed class BlendGrannyAnimationTests
         Assert.Equal(phase + 2, lowered.Times[^1]);
         Assert.True(lowered.MaximumAbsoluteComponentError > 0);
         Assert.True(retimed.Precision.Combined(0) >= lowered.MaximumAbsoluteComponentError / lowered.Magnitude);
-        Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "animation-clock-curves" && row.Bounds!.IsWithinLimit);
+        Assert.Contains(plan.Fidelity.Rows,
+            row => row.ReasonCode == "animation-clock-curves" && row.Bounds!.IsWithinLimit);
         foreach (var metadata in clip.GetProperty("metadata").GetProperty("channels").EnumerateArray())
         {
             AssertSource(curve, metadata.GetProperty("grannyCurve"));
@@ -122,9 +142,11 @@ public sealed class BlendGrannyAnimationTests
         using var tree = new BlendTestTree();
         var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(),
             new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
-        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request,
-            Path.Combine(tree.OutputDirectory, "refused.zip"), cancellationToken: TestContext.Current.CancellationToken));
+            Path.Combine(tree.OutputDirectory, "refused.zip"),
+            cancellationToken: TestContext.Current.CancellationToken));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
     }
 
@@ -134,7 +156,8 @@ public sealed class BlendGrannyAnimationTests
     {
         var curve = new SceneGrannyCurve(1, 3, [0, 1], [1, 2, 3, 4, 5, 6]);
         var channel = BlendAnimationCurves.Enumerate(Document(curve, null).Animations[0]).First();
-        Assert.Throws<OperationCanceledException>(() => BlendAnimationCurves.Lower(channel, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendAnimationCurves.Lower(channel, new CancellationToken(true)));
         Assert.Equal(new float[] { 1, 2, 3, 4, 5, 6 }, curve.ControlPoints);
     }
 
@@ -147,10 +170,16 @@ public sealed class BlendGrannyAnimationTests
     {
         var tracks = new[] { SceneTransformProperty.Translation, SceneTransformProperty.Scale }.Select(property =>
             new SceneTransformTrack(0, property, [], [], SceneInterpolation.Granny,
-                sourcePolicy: new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored, "raw Granny controls"),
+                sourcePolicy: new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored,
+                    "raw Granny controls"),
                 clock: clock, grannyCurve: curve)).ToArray();
-        return BlendTestDocuments.Single(animations: [new SceneAnimation("Granny", [], transformTracks: tracks, durationSeconds: duration)],
-            nodes: [new SceneNode("actor", new SceneTrs(new Vector3(1, 2, 3), Quaternion.Identity, Vector3.One), meshIndex: 0)],
+        return BlendTestDocuments.Single(
+            animations: [new SceneAnimation("Granny", [], transformTracks: tracks, durationSeconds: duration)],
+            nodes:
+            [
+                new SceneNode("actor", new SceneTrs(new Vector3(1, 2, 3), Quaternion.Identity, Vector3.One),
+                    meshIndex: 0)
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
     }
 
@@ -163,8 +192,10 @@ public sealed class BlendGrannyAnimationTests
         Assert.Equal(source.ComponentCount, metadata.GetProperty("componentCount").GetInt32());
         Assert.Equal(source.CurveDurationSeconds, metadata.GetProperty("curveDurationSeconds").GetSingle());
         Assert.Equal(source.KnotSelection.ToString(), metadata.GetProperty("knotSelection").GetString());
-        Assert.Equal(source.Times, metadata.GetProperty("times").EnumerateArray().Select(static value => value.GetSingle()));
-        Assert.Equal(source.ControlPoints, metadata.GetProperty("controlPoints").EnumerateArray().Select(static value => value.GetSingle()));
+        Assert.Equal(source.Times,
+            metadata.GetProperty("times").EnumerateArray().Select(static value => value.GetSingle()));
+        Assert.Equal(source.ControlPoints,
+            metadata.GetProperty("controlPoints").EnumerateArray().Select(static value => value.GetSingle()));
     }
 
     /// <summary>Compares actual package bytes with direct immutable source sampling.</summary>
@@ -179,7 +210,10 @@ public sealed class BlendGrannyAnimationTests
             source.Sample(clock?.Map(instant) ?? instant, expected, TestContext.Current.CancellationToken);
             var actual = Sample(channel, times, values, instant);
             for (var component = 0; component < 3; component++)
-                Assert.InRange(Math.Abs(actual[component] - expected[component]), 0, .00005 * Math.Max(1, Math.Abs(expected[component])));
+            {
+                Assert.InRange(Math.Abs(actual[component] - expected[component]), 0,
+                    .00005 * Math.Max(1, Math.Abs(expected[component])));
+            }
         }
     }
 
@@ -191,21 +225,38 @@ public sealed class BlendGrannyAnimationTests
         var stride = cubic ? 9 : 3;
         var offset = cubic ? 3 : 0;
         var left = 0;
-        while (left + 1 < times.Length && times[left + 1] <= seconds) left++;
-        if (left + 1 < times.Length && channel.TryGetProperty("segmentInterpolations", out var segments) && segments.ValueKind == JsonValueKind.Array)
+        while (left + 1 < times.Length && times[left + 1] <= seconds)
+        {
+            left++;
+        }
+
+        if (left + 1 < times.Length && channel.TryGetProperty("segmentInterpolations", out var segments) &&
+            segments.ValueKind == JsonValueKind.Array)
+        {
             policy = segments[left].GetString();
+        }
+
         var result = new double[3];
         for (var component = 0; component < 3; component++)
         {
             var a = values[left * stride + offset + component];
-            if (left + 1 == times.Length || seconds <= times[left] || policy == "Step") { result[component] = a; continue; }
+            if (left + 1 == times.Length || seconds <= times[left] || policy == "Step")
+            {
+                result[component] = a;
+                continue;
+            }
+
             var b = values[(left + 1) * stride + offset + component];
             var delta = (double)times[left + 1] - times[left];
             var u = ((double)seconds - times[left]) / delta;
-            result[component] = policy == "Linear" ? a * (1 - u) + b * u :
-                (2 * u * u * u - 3 * u * u + 1) * a + (u * u * u - 2 * u * u + u) * delta * values[left * stride + 6 + component] +
-                (-2 * u * u * u + 3 * u * u) * b + (u * u * u - u * u) * delta * values[(left + 1) * stride + component];
+            result[component] = policy == "Linear"
+                ? a * (1 - u) + b * u
+                : (2 * u * u * u - 3 * u * u + 1) * a +
+                  (u * u * u - 2 * u * u + u) * delta * values[left * stride + 6 + component] +
+                  (-2 * u * u * u + 3 * u * u) * b +
+                  (u * u * u - u * u) * delta * values[(left + 1) * stride + component];
         }
+
         return result;
     }
 }

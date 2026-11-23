@@ -97,7 +97,10 @@ public sealed class ModelEulerExportTests
         Assert.Equal([2f, 3, 4], node["scale"]!.AsArray().Select(value => value!.GetValue<float>()));
         var sampler = RotationSampler(graph, 0, 0);
         for (var index = 0; index <= 64; index++)
+        {
             AssertRotation(graph, sampler, index / 32f, Euler(.75 * index / 64, .25, -.5));
+        }
+
         Assert.Equal(rest, source.Nodes[0].LocalTrs);
     }
 
@@ -178,8 +181,10 @@ public sealed class ModelEulerExportTests
         Assert.Equal("STEP", sampler["interpolation"]!.GetValue<string>());
         Assert.Equal([0f, 1, 2, 3], Times(graph, sampler));
         foreach (var time in new[] { 0, .5f, MathF.BitDecrement(1), 1, 1.5f, MathF.BitDecrement(2), 2, 2.5f, 3 })
+        {
             AssertRotation(graph, sampler, time, Euler(time < 1 ? 0 : time < 3 ? .75 : -.25,
                 time < 2 ? .25 : time < 3 ? -.5 : .5, .125));
+        }
     }
 
     /// <summary>Constant Euler axes hold through an explicit duration while the original curves retain no invented keys.</summary>
@@ -197,7 +202,11 @@ public sealed class ModelEulerExportTests
         var sampler = RotationSampler(graph, 0, 0);
         Assert.Equal(4, graph.LogicalAnimations[0].Duration);
         Assert.Equal([0f, 4], Times(graph, sampler));
-        foreach (var time in new[] { 0, .5f, 2, 4 }) AssertRotation(graph, sampler, time, Euler(.25, -.5, .75));
+        foreach (var time in new[] { 0, .5f, 2, 4 })
+        {
+            AssertRotation(graph, sampler, time, Euler(.25, -.5, .75));
+        }
+
         Assert.Empty(x.Times);
         Assert.Empty(y.Values);
         Assert.Equal([.75f], z.StaticValue);
@@ -498,9 +507,17 @@ public sealed class ModelEulerExportTests
         Assert.True(mode is "STEP" or "LINEAR",
             "Euler conversion must use its certified STEP or LINEAR quaternion path.");
         var left = 0;
-        while (left + 1 < times.Length && time >= times[left + 1]) left++;
+        while (left + 1 < times.Length && time >= times[left + 1])
+        {
+            left++;
+        }
+
         var a = Normalize([values[left].X, values[left].Y, values[left].Z, values[left].W]);
-        if (time <= times[0] || left == times.Length - 1 || mode == "STEP") return a;
+        if (time <= times[0] || left == times.Length - 1 || mode == "STEP")
+        {
+            return a;
+        }
+
         var b = Normalize([values[left + 1].X, values[left + 1].Y, values[left + 1].Z, values[left + 1].W]);
         var dot = Enumerable.Range(0, 4).Sum(index => a[index] * b[index]);
         if (dot < 0)
@@ -511,7 +528,10 @@ public sealed class ModelEulerExportTests
 
         var u = ((double)time - times[left]) / (times[left + 1] - times[left]);
         if (dot > .999999)
+        {
             return Normalize(Enumerable.Range(0, 4).Select(index => a[index] * (1 - u) + b[index] * u).ToArray());
+        }
+
         var angle = Math.Acos(Math.Clamp(dot, 0, 1));
         var leftWeight = Math.Sin((1 - u) * angle) / Math.Sin(angle);
         var rightWeight = Math.Sin(u * angle) / Math.Sin(angle);

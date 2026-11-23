@@ -41,7 +41,10 @@ public static class SceneGlbImporter
         limits.Validate();
         cancellationToken.ThrowIfCancellationRequested();
         if (bytes.Length > limits.MaximumInputBytes)
+        {
             throw new InvalidDataException("GLB input exceeds its byte limit.");
+        }
+
         try
         {
             return ReadCore(bytes, name, sourceIdentity, limits, cancellationToken);

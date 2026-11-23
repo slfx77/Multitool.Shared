@@ -29,10 +29,14 @@ public sealed class ShaderCompilerTests
         var failure = Assert.Throws<OperationCanceledException>(() =>
         {
             if (suppliedRoot)
+            {
                 ShaderCompiler.CompileSource(new ShaderSource("root.hlsl", RootSource), "main", "ps_5_1",
                     provider, cancellationToken: cancellation.Token);
+            }
             else
+            {
                 ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", cancellationToken: cancellation.Token);
+            }
         });
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Empty(provider.Calls);
@@ -219,7 +223,10 @@ public sealed class ShaderCompilerTests
             Assert.Same(missing, failure.InnerException);
             Assert.Contains("fault.hlsli", failure.Message, StringComparison.Ordinal);
         }
-        else Assert.Contains("COMPILE_FAILURE_MARKER", failure.Message, StringComparison.Ordinal);
+        else
+        {
+            Assert.Contains("COMPILE_FAILURE_MARKER", failure.Message, StringComparison.Ordinal);
+        }
 
         Assert.Equal(0, provider.DisposeCount);
         AssertDxbc(ShaderCompiler.Compile(provider, "good", "main", "ps_5_1", cancellationToken: token));
@@ -235,7 +242,11 @@ public sealed class ShaderCompilerTests
     {
         return new ShaderCompilerSourceProvider((name, parent) =>
         {
-            if (name == "root-alias" && parent is null) return new ShaderSource("virtual/root.hlsl", RootSource);
+            if (name == "root-alias" && parent is null)
+            {
+                return new ShaderSource("virtual/root.hlsl", RootSource);
+            }
+
             if (name == "outer.hlsli" && parent == "virtual/root.hlsl")
             {
                 onOuterInclude?.Invoke();
@@ -244,8 +255,11 @@ public sealed class ShaderCompilerTests
             }
 
             if (name == "leaf.hlsli" && parent == "virtual/renamed/outer.hlsli")
+            {
                 return new ShaderSource("unrelated/color.hlsli",
                     "float4 Color() { return float4(" + value + ", 0, 0, 1); }");
+            }
+
             throw new FileNotFoundException("The canonical include parent was not preserved: " + parent, name);
         });
     }
@@ -259,7 +273,9 @@ public sealed class ShaderCompilerTests
     private static void WaitForPeer(Barrier barrier, CancellationToken token)
     {
         if (!barrier.SignalAndWait(TimeSpan.FromSeconds(15), token))
+        {
             throw new TimeoutException("Independent native compiler callbacks did not overlap.");
+        }
     }
 
     /// <summary>Checks the native result's container signature and nonempty payload without prescribing optimizer bytes.</summary>

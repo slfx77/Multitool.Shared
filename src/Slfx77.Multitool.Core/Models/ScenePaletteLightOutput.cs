@@ -14,11 +14,20 @@ public sealed class ScenePaletteLightOutput
     public ScenePaletteLightOutput(ScenePaletteLightOutputKind kind, string? palette = null,
         SceneMaterialRule? rule = null)
     {
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(kind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         if (kind == ScenePaletteLightOutputKind.PaletteEntries)
+        {
             ArgumentException.ThrowIfNullOrWhiteSpace(palette);
+        }
         else if (palette is not null)
+        {
             throw new ArgumentException("Only PaletteEntries reads a palette.", nameof(palette));
+        }
+
         Kind = kind;
         Palette = palette;
         Rule = rule;

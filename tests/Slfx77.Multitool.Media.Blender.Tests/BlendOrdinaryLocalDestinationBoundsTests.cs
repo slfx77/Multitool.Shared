@@ -11,6 +11,15 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks Blender ordinary component matrices against independent stored arithmetic and known rotations.</summary>
 public sealed class BlendOrdinaryLocalDestinationBoundsTests
 {
+    private static readonly float[] UnitTimes = [0, 1];
+    private static readonly float[] TranslationValues = [-10, 20, 30, 70, -40, 90];
+    private static readonly float[] ScaleValues = [-1.25f, .75f, 2, -.5f, 1.5f, .5f];
+    private static readonly float[] RawRotationValues = [0, 0, 0, 1, 0, 0, 3, 0];
+    private static readonly float[] UnitRotationValues = [0, 0, 0, 1, 0, 0, 1, 0];
+    private static readonly float[] CrossingRotationValues = [0, 0, 0, 1, 0, 0, 0, -1];
+    private static readonly float[] StepTranslations = [0, 0, 0, 10, -5, 3];
+    private static readonly float[] CubicTranslations = [0, 0, 0, 0, 0, 0, 100, 0, 0, 100, 0, 0, 1, 0, 0, 0, 0, 0];
+
     /// <summary>A real component just below the smallest normal admits the flushed zero although it rounds to that normal.</summary>
     /// <remarks>2^-126 - 2^-150 is the exact tie that nearest-even stores as 2^-126; x86 flush-to-zero stores 0.</remarks>
     [Fact]
@@ -25,17 +34,8 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
             TestContext.Current.CancellationToken);
 
         Assert.True(matrix.Components[12].Low <= 0);
-        Assert.Equal((double)BitConverter.UInt32BitsToSingle(0x00800000u), matrix.Components[12].High);
+        Assert.Equal(BitConverter.UInt32BitsToSingle(0x00800000u), matrix.Components[12].High);
     }
-
-    private static readonly float[] UnitTimes = [0, 1];
-    private static readonly float[] TranslationValues = [-10, 20, 30, 70, -40, 90];
-    private static readonly float[] ScaleValues = [-1.25f, .75f, 2, -.5f, 1.5f, .5f];
-    private static readonly float[] RawRotationValues = [0, 0, 0, 1, 0, 0, 3, 0];
-    private static readonly float[] UnitRotationValues = [0, 0, 0, 1, 0, 0, 1, 0];
-    private static readonly float[] CrossingRotationValues = [0, 0, 0, 1, 0, 0, 0, -1];
-    private static readonly float[] StepTranslations = [0, 0, 0, 10, -5, 3];
-    private static readonly float[] CubicTranslations = [0, 0, 0, 0, 0, 0, 100, 0, 0, 100, 0, 0, 1, 0, 0, 0, 0, 0];
 
     /// <summary>Nonunit cardinal rest quaternions become the known half-turns while signed scale and translation survive.</summary>
     /// <param name="axis">The half-turn axis, or minus one for the identity orientation.</param>
@@ -74,7 +74,9 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
         AssertIdentity(owner.ParentInverse);
         Assert.Equal(raw, node.LocalTrs!.Value.Rotation);
         for (var row = 0; row < 3; row++)
+        {
             Assert.InRange(actual.Components[row * 5].High - actual.Components[row * 5].Low, 0, .0001);
+        }
     }
 
     /// <summary>Blender normalizes held rest amplitudes even when the source authored matrix retains their raw magnitude.</summary>
@@ -91,12 +93,16 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
 
         Contains(bounds, expected);
         Assert.NotEqual(node.LocalTransform, expected);
-        Assert.True(node.LocalTransform.M11 < bounds.Components[0].Low || node.LocalTransform.M11 > bounds.Components[0].High);
+        Assert.True(node.LocalTransform.M11 < bounds.Components[0].Low ||
+                    node.LocalTransform.M11 > bounds.Components[0].High);
         Assert.Equal(rest, node.LocalTrs);
         AssertTranslation(bounds, rest.Translation);
     }
 
-    /// <summary>Changing native component curves retain raw quaternion amplitudes and enclose both scalar evaluation schedules.</summary>
+    /// <summary>
+    ///     Changing native component curves retain raw quaternion amplitudes and enclose both scalar evaluation
+    ///     schedules.
+    /// </summary>
     [Fact]
     public void MovingComponentWindowsContainIndependentNativeMatrices()
     {
@@ -113,19 +119,24 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
         Assert.Equal(6, owner.KeyCount);
         Assert.True(owner.RetainedBytes > 0);
         Assert.Equal(RawRotationValues, rotation.Values);
-        Assert.True(narrow.Components[12].High - narrow.Components[12].Low < wider.Components[12].High - wider.Components[12].Low);
+        Assert.True(narrow.Components[12].High - narrow.Components[12].Low <
+                    wider.Components[12].High - wider.Components[12].Low);
         for (var sample = 0; sample <= 32; sample++)
         {
             var seconds = .375f + sample / 128f;
             ContainsNativeSample(wider, seconds, false);
             ContainsNativeSample(wider, seconds, true);
         }
+
         ContainsNativeSample(narrow, .5f, false);
         ContainsNativeSample(narrow, MathF.BitIncrement(.5f), true);
         AssertIdentity(owner.ParentInverse);
     }
 
-    /// <summary>Unequal key amplitudes affect component interpolation before native normalization and cannot be normalized per key.</summary>
+    /// <summary>
+    ///     Unequal key amplitudes affect component interpolation before native normalization and cannot be normalized per
+    ///     key.
+    /// </summary>
     [Fact]
     public void RawQuaternionKeyAmplitudesRemainObservableInTheInterior()
     {
@@ -176,7 +187,8 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
 
         // Blender 5.1.1 certainly matches the right key from 2^-24 s earlier; the held left value is unreachable there.
         Contains(boundary, Matrix4x4.CreateTranslation(10, -5, 3));
-        Assert.True(boundary.Components[12].Low > 0, $"The held left value must be excluded: [{boundary.Components[12].Low:R}, {boundary.Components[12].High:R}].");
+        Assert.True(boundary.Components[12].Low > 0,
+            $"The held left value must be excluded: [{boundary.Components[12].Low:R}, {boundary.Components[12].High:R}].");
         Contains(band, Matrix4x4.Identity);
         Contains(band, Matrix4x4.CreateTranslation(10, -5, 3));
         AssertTranslation(owner.Enclose(.25f, .75f, token), Vector3.Zero);
@@ -235,7 +247,8 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
 
         Assert.Throws<NotSupportedException>(() => zeroOwner.Enclose(0, 1, token));
         Assert.Throws<NotSupportedException>(() => overflowOwner.Enclose(.5f, .5f, token));
-        Assert.Throws<NotSupportedException>(() => crossing.Enclose(MathF.BitDecrement(.5f), MathF.BitIncrement(.5f), token));
+        Assert.Throws<NotSupportedException>(() =>
+            crossing.Enclose(MathF.BitDecrement(.5f), MathF.BitIncrement(.5f), token));
         Assert.Equal(original, prior.Components);
         Contains(prior, Matrix4x4.Identity);
     }
@@ -246,7 +259,8 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
     {
         var token = TestContext.Current.CancellationToken;
         var node = IdentityNode();
-        var owner = BlendOrdinaryLocalDestinationBounds.Prepare(node, Numeric(TranslationValues, 3), null, null, 1, token);
+        var owner = BlendOrdinaryLocalDestinationBounds.Prepare(node, Numeric(TranslationValues, 3), null, null, 1,
+            token);
         var prior = owner.Enclose(.25f, .75f, token);
         var original = prior.Components.ToArray();
         var canceled = new CancellationToken(true);
@@ -258,7 +272,8 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => owner.Enclose(.75f, .25f, token));
         Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
             BlendOrdinaryLocalDestinationBounds.Prepare(node, null, null, null, 1, canceled)).CancellationToken);
-        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => owner.Enclose(.25f, .75f, canceled)).CancellationToken);
+        Assert.Equal(canceled,
+            Assert.Throws<OperationCanceledException>(() => owner.Enclose(.25f, .75f, canceled)).CancellationToken);
         Assert.Equal(original, prior.Components);
         AssertIdentity(owner.ParentInverse);
     }
@@ -270,14 +285,18 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
     /// <param name="duration">The complete held playback extent.</param>
     /// <returns>The original prepared numeric destination owner.</returns>
     private static BlendNumericDestinationResult Numeric(IReadOnlyList<float> values, int components,
-        SceneInterpolation interpolation = SceneInterpolation.Linear, float duration = 1) =>
-        BlendNumericDestinationCertificate.Prepare(UnitTimes, values, components, interpolation, null,
+        SceneInterpolation interpolation = SceneInterpolation.Linear, float duration = 1)
+    {
+        return BlendNumericDestinationCertificate.Prepare(UnitTimes, values, components, interpolation, null,
             TestContext.Current.CancellationToken, duration);
+    }
 
     /// <summary>Creates an original node whose authored rest components provide identity defaults.</summary>
     /// <returns>A fresh node with authored TRS and no destination state.</returns>
-    private static SceneNode IdentityNode() =>
-        new("native components", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
+    private static SceneNode IdentityNode()
+    {
+        return new SceneNode("native components", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
+    }
 
     /// <summary>Executes one native numeric schedule followed by independently expressed quaternion and matrix arithmetic.</summary>
     /// <param name="bounds">The declared native local matrix enclosure.</param>
@@ -286,9 +305,11 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
     private static void ContainsNativeSample(SceneAffineMatrixEnvelope bounds, float seconds, bool quotientFirst)
     {
         var translation = new Vector3(Linear(TranslationValues, 3, 0, seconds, quotientFirst),
-            Linear(TranslationValues, 3, 1, seconds, quotientFirst), Linear(TranslationValues, 3, 2, seconds, quotientFirst));
+            Linear(TranslationValues, 3, 1, seconds, quotientFirst),
+            Linear(TranslationValues, 3, 2, seconds, quotientFirst));
         var rotation = new Quaternion(Linear(RawRotationValues, 4, 0, seconds, quotientFirst),
-            Linear(RawRotationValues, 4, 1, seconds, quotientFirst), Linear(RawRotationValues, 4, 2, seconds, quotientFirst),
+            Linear(RawRotationValues, 4, 1, seconds, quotientFirst),
+            Linear(RawRotationValues, 4, 2, seconds, quotientFirst),
             Linear(RawRotationValues, 4, 3, seconds, quotientFirst));
         var scale = new Vector3(Linear(ScaleValues, 3, 0, seconds, quotientFirst),
             Linear(ScaleValues, 3, 1, seconds, quotientFirst), Linear(ScaleValues, 3, 2, seconds, quotientFirst));
@@ -321,7 +342,8 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
         sum += rotation.Y * rotation.Y;
         sum += rotation.Z * rotation.Z;
         var inverse = 1f / MathF.Sqrt(sum);
-        var normalized = new Quaternion(rotation.X * inverse, rotation.Y * inverse, rotation.Z * inverse, rotation.W * inverse);
+        var normalized = new Quaternion(rotation.X * inverse, rotation.Y * inverse, rotation.Z * inverse,
+            rotation.W * inverse);
         var factor = Math.Sqrt(2d);
         var w = normalized.W * factor;
         var x = normalized.X * factor;
@@ -333,8 +355,11 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
             (float)(x * z + w * y), (float)(y * z - w * x), (float)(1 - x * x - y * y), 0,
             translation.X, translation.Y, translation.Z, 1);
         for (var row = 0; row < 3; row++)
-            for (var column = 0; column < 3; column++)
-                matrix[row, column] *= scale[row];
+        for (var column = 0; column < 3; column++)
+        {
+            matrix[row, column] *= scale[row];
+        }
+
         return matrix;
     }
 
@@ -344,11 +369,11 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
     private static void Contains(SceneAffineMatrixEnvelope bounds, Matrix4x4 actual)
     {
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-            {
-                var component = bounds.Components[row * 4 + column];
-                Assert.InRange((double)actual[row, column], component.Low, component.High);
-            }
+        for (var column = 0; column < 4; column++)
+        {
+            var component = bounds.Components[row * 4 + column];
+            Assert.InRange(actual[row, column], component.Low, component.High);
+        }
     }
 
     /// <summary>Checks the exact held translation without imposing singleton bounds on native rotation arithmetic.</summary>
@@ -358,8 +383,8 @@ public sealed class BlendOrdinaryLocalDestinationBoundsTests
     {
         for (var lane = 0; lane < 3; lane++)
         {
-            Assert.Equal((double)translation[lane], bounds.Components[12 + lane].Low);
-            Assert.Equal((double)translation[lane], bounds.Components[12 + lane].High);
+            Assert.Equal(translation[lane], bounds.Components[12 + lane].Low);
+            Assert.Equal(translation[lane], bounds.Components[12 + lane].High);
         }
     }
 

@@ -23,8 +23,8 @@ namespace Slfx77.Multitool.WinUI.Workflows;
 /// </remarks>
 public sealed class WindowWorkflowServices : IWindowWorkflowServices
 {
-    private readonly WindowProgressController? _progress;
     private readonly DispatcherQueue _dispatcher;
+    private readonly WindowProgressController? _progress;
     private readonly Action<string, Exception> _reportFailure;
     private readonly Action<string> _setStatus;
     private readonly Action<string, object?[]> _setStatusResource;
@@ -56,7 +56,9 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         VerifyPickerThread();
         _windowHandle = WindowNative.GetWindowHandle(window);
         if (_windowHandle == 0)
+        {
             throw new InvalidOperationException("Window workflow services require an existing native window handle.");
+        }
 
         Localization = localization;
         _setStatus = setStatus;
@@ -71,18 +73,27 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <param name="setStatusResource">Receives the original resource key and values without translation.</param>
     /// <param name="reportFailure">Receives the workflow identifier and original failure.</param>
     /// <param name="suggestedStartLocation">The native starting-location suggestion applied to file and folder pickers.</param>
-    /// <remarks>This overload changes neither save picking nor borrowed owner lifetimes. Existing constructors retain the native picker's default location policy.</remarks>
+    /// <remarks>
+    ///     This overload changes neither save picking nor borrowed owner lifetimes. Existing constructors retain the
+    ///     native picker's default location policy.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">A borrowed owner or callback is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The starting location is not a defined native picker location.</exception>
-    /// <exception cref="InvalidOperationException">Construction is off the window's UI thread or its native handle is unavailable.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Construction is off the window's UI thread or its native handle is
+    ///     unavailable.
+    /// </exception>
     public WindowWorkflowServices(Window window, LocalizationController localization,
         Action<string> setStatus, Action<string, object?[]> setStatusResource,
         Action<string, Exception> reportFailure, PickerLocationId suggestedStartLocation)
         : this(window, localization, setStatus, setStatusResource, reportFailure)
     {
         if (!Enum.IsDefined(suggestedStartLocation))
+        {
             throw new ArgumentOutOfRangeException(nameof(suggestedStartLocation), suggestedStartLocation,
                 "The picker starting location is not defined.");
+        }
+
         _suggestedStartLocation = suggestedStartLocation;
     }
 
@@ -94,7 +105,10 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <param name="reportFailure">The original diagnostic callback.</param>
     /// <param name="progress">The window-owned progress registry; the window retains disposal responsibility.</param>
     /// <exception cref="ArgumentNullException">A required borrowed dependency is null.</exception>
-    /// <exception cref="InvalidOperationException">The native window is unavailable, on another thread, or the progress owner uses another language service.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The native window is unavailable, on another thread, or the progress owner
+    ///     uses another language service.
+    /// </exception>
     public WindowWorkflowServices(Window window, LocalizationController localization,
         Action<string> setStatus, Action<string, object?[]> setStatusResource,
         Action<string, Exception> reportFailure, WindowProgressController progress)
@@ -111,9 +125,11 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <returns>The operation's independently disposable display scope.</returns>
     /// <exception cref="NotSupportedException">The existing constructor supplied no progress presenter.</exception>
     /// <remarks>A retired progress owner returns an inert scope without retaining the window.</remarks>
-    public WindowProgressScope BeginProgress(string label, bool indeterminate = false) =>
-        (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
-        .Begin(label, indeterminate);
+    public WindowProgressScope BeginProgress(string label, bool indeterminate = false)
+    {
+        return (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
+            .Begin(label, indeterminate);
+    }
 
     /// <summary>Delegates an already captured display expression to the existing window's progress owner.</summary>
     /// <param name="label">An immutable raw or resource label captured before reentrant workflow callbacks.</param>
@@ -121,9 +137,11 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <returns>The operation's independently disposable display scope.</returns>
     /// <exception cref="NotSupportedException">The existing constructor supplied no progress presenter.</exception>
     /// <exception cref="ArgumentNullException">The display expression is null.</exception>
-    public WindowProgressScope BeginProgress(DocumentText label, bool indeterminate = false) =>
-        (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
-        .Begin(label, indeterminate);
+    public WindowProgressScope BeginProgress(DocumentText label, bool indeterminate = false)
+    {
+        return (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
+            .Begin(label, indeterminate);
+    }
 
     /// <summary>Retains a resource label in the existing progress owner for immediate language updates.</summary>
     /// <param name="key">The nonblank invariant progress resource key.</param>
@@ -134,9 +152,11 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <exception cref="ArgumentException">The key or retained arguments are invalid.</exception>
     /// <remarks>The borrowed progress controller, not this service, owns language-listener retirement.</remarks>
     public WindowProgressScope BeginProgressResource(string key, bool indeterminate = false,
-        params object?[] arguments) =>
-        (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
-        .BeginResource(key, indeterminate, arguments);
+        params object?[] arguments)
+    {
+        return (_progress ?? throw new NotSupportedException("This window does not supply operation progress."))
+            .BeginResource(key, indeterminate, arguments);
+    }
 
     /// <summary>Gets the borrowed localization controller without transferring its ownership.</summary>
     public LocalizationController Localization { get; }
@@ -206,8 +226,10 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <exception cref="ArgumentNullException">The filter list or a filter is null.</exception>
     /// <exception cref="ArgumentException">The list is empty or a filter is blank.</exception>
     /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
-    public Task<IReadOnlyList<string>> PickMultipleFilesAsync(IReadOnlyList<string> extensions) =>
-        PickMultipleFilesCoreAsync(extensions, _suggestedStartLocation);
+    public Task<IReadOnlyList<string>> PickMultipleFilesAsync(IReadOnlyList<string> extensions)
+    {
+        return PickMultipleFilesCoreAsync(extensions, _suggestedStartLocation);
+    }
 
     /// <summary>Shows the stock multiple-file picker with filters and a request-specific starting location.</summary>
     /// <param name="extensions">A nonempty list of nonblank native file filters.</param>
@@ -219,8 +241,10 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <exception cref="ArgumentOutOfRangeException">The starting location is not a defined native picker location.</exception>
     /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
     public Task<IReadOnlyList<string>> PickMultipleFilesAsync(IReadOnlyList<string> extensions,
-        PickerLocationId suggestedStartLocation) =>
-        PickMultipleFilesCoreAsync(extensions, suggestedStartLocation);
+        PickerLocationId suggestedStartLocation)
+    {
+        return PickMultipleFilesCoreAsync(extensions, suggestedStartLocation);
+    }
 
     /// <summary>Gets the save capability supplied by this native window owner.</summary>
     public bool SupportsSaveFilePicker => true;
@@ -241,7 +265,10 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         ArgumentException.ThrowIfNullOrWhiteSpace(fileTypeDescription);
         ArgumentNullException.ThrowIfNull(extensions);
         if (extensions.Count == 0)
+        {
             throw new ArgumentException("At least one file extension filter is required.", nameof(extensions));
+        }
+
         var filters = new List<string>(extensions.Count);
         foreach (var extension in extensions)
         {
@@ -308,7 +335,10 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         VerifyPickerStartLocation(suggestedStartLocation);
         var picker = new FolderPicker();
         if (suggestedStartLocation is { } startLocation)
+        {
             picker.SuggestedStartLocation = startLocation;
+        }
+
         picker.FileTypeFilter.Add("*");
         InitializeWithWindow.Initialize(picker, _windowHandle);
         return picker;
@@ -327,13 +357,18 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     {
         ArgumentNullException.ThrowIfNull(extensions);
         if (extensions.Count == 0)
+        {
             throw new ArgumentException("At least one file extension filter is required.", nameof(extensions));
+        }
 
         VerifyPickerThread();
         VerifyPickerStartLocation(suggestedStartLocation);
         var picker = new FileOpenPicker();
         if (suggestedStartLocation is { } startLocation)
+        {
             picker.SuggestedStartLocation = startLocation;
+        }
+
         foreach (var extension in extensions)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));
@@ -358,11 +393,16 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
         var picker = CreateFilePicker(extensions, suggestedStartLocation);
         var files = await picker.PickMultipleFilesAsync();
         if (files.Count == 0)
+        {
             return Array.Empty<string>();
+        }
 
         var paths = new string[files.Count];
         for (var index = 0; index < files.Count; index++)
+        {
             paths[index] = files[index].Path;
+        }
+
         return paths;
     }
 
@@ -372,8 +412,10 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     private static void VerifyPickerStartLocation(PickerLocationId? suggestedStartLocation)
     {
         if (suggestedStartLocation is { } startLocation && !Enum.IsDefined(startLocation))
+        {
             throw new ArgumentOutOfRangeException(nameof(suggestedStartLocation), startLocation,
                 "The picker starting location is not defined.");
+        }
     }
 
     /// <summary>Rejects cross-thread native picker construction and invocation.</summary>
@@ -381,7 +423,9 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     private void VerifyPickerThread()
     {
         if (!_dispatcher.HasThreadAccess)
+        {
             throw new InvalidOperationException(
                 "Window workflow pickers must be created and invoked on their owning UI thread.");
+        }
     }
 }

@@ -4,7 +4,10 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Core.Worlds;
 
-/// <summary>One source layer set as <see cref="WorldSceneLayerLowering" /> recorded it: its declaration and whether the world view draws it.</summary>
+/// <summary>
+///     One source layer set as <see cref="WorldSceneLayerLowering" /> recorded it: its declaration and whether the
+///     world view draws it.
+/// </summary>
 /// <remarks>
 ///     The declaration fields are copied from the <see cref="SceneLayerSet" /> unchanged, so a host can show what the
 ///     source declared (identity, label, member count, default state, exclusive group) beside the world policy's

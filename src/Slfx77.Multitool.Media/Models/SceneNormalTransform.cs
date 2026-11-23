@@ -102,11 +102,19 @@ internal static class SceneNormalTransform
         double scale = 0;
         foreach (var value in map)
         {
-            if (!double.IsFinite(value)) return SceneNormalStatus.UndefinedNormalVector;
+            if (!double.IsFinite(value))
+            {
+                return SceneNormalStatus.UndefinedNormalVector;
+            }
+
             scale = Math.Max(scale, Math.Abs(value));
         }
 
-        if (scale == 0) return SceneNormalStatus.SingularMap;
+        if (scale == 0)
+        {
+            return SceneNormalStatus.SingularMap;
+        }
+
         var a = map[0] / scale;
         var b = map[1] / scale;
         var c = map[2] / scale;
@@ -126,22 +134,38 @@ internal static class SceneNormalTransform
         var c32 = c * d - a * f;
         var c33 = a * e - b * d;
         var determinant = a * c11 + b * c12 + c * c13;
-        if (determinant == 0) return SceneNormalStatus.SingularMap;
+        if (determinant == 0)
+        {
+            return SceneNormalStatus.SingularMap;
+        }
+
         var norm = Math.Max(Math.Abs(a) + Math.Abs(b) + Math.Abs(c),
             Math.Max(Math.Abs(d) + Math.Abs(e) + Math.Abs(f), Math.Abs(g) + Math.Abs(h) + Math.Abs(i)));
         // Adjugate rows are cofactor columns. Its sign is irrelevant only to this condition estimate.
         var adjugateNorm = Math.Max(Math.Abs(c11) + Math.Abs(c21) + Math.Abs(c31),
             Math.Max(Math.Abs(c12) + Math.Abs(c22) + Math.Abs(c32), Math.Abs(c13) + Math.Abs(c23) + Math.Abs(c33)));
         var reciprocalCondition = Math.Abs(determinant) / (norm * adjugateNorm);
-        if (!double.IsFinite(reciprocalCondition)) return SceneNormalStatus.UndefinedNormalVector;
-        if (reciprocalCondition <= minimumReciprocalCondition) return SceneNormalStatus.IllConditionedMap;
+        if (!double.IsFinite(reciprocalCondition))
+        {
+            return SceneNormalStatus.UndefinedNormalVector;
+        }
+
+        if (reciprocalCondition <= minimumReciprocalCondition)
+        {
+            return SceneNormalStatus.IllConditionedMap;
+        }
+
         // For row vectors, inverse-transpose direction is n * cofactor / determinant; do not transpose again.
         var sign = determinant < 0 ? -1 : 1;
         var x = sign * (normal.X * c11 + normal.Y * c21 + normal.Z * c31);
         var y = sign * (normal.X * c12 + normal.Y * c22 + normal.Z * c32);
         var z = sign * (normal.X * c13 + normal.Y * c23 + normal.Z * c33);
         var vectorScale = Math.Max(Math.Abs(x), Math.Max(Math.Abs(y), Math.Abs(z)));
-        if (!double.IsFinite(vectorScale) || vectorScale == 0) return SceneNormalStatus.UndefinedNormalVector;
+        if (!double.IsFinite(vectorScale) || vectorScale == 0)
+        {
+            return SceneNormalStatus.UndefinedNormalVector;
+        }
+
         x /= vectorScale;
         y /= vectorScale;
         z /= vectorScale;

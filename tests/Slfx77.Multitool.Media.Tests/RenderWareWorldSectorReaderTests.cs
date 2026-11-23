@@ -26,7 +26,8 @@ public sealed class RenderWareWorldSectorReaderTests
         BinaryPrimitives.WriteUInt16LittleEndian(payload.AsSpan(48), 33);
         BinaryPrimitives.WriteUInt16LittleEndian(payload.AsSpan(50), ushort.MaxValue);
         var modern = new RenderWareWorldSectorLayout(false, false, 0, RenderWareWorldTriangleOrder.MaterialLast);
-        Assert.True(RenderWareWorldSectorReader.TryRead(payload, modern, out var view, TestContext.Current.CancellationToken));
+        Assert.True(RenderWareWorldSectorReader.TryRead(payload, modern, out var view,
+            TestContext.Current.CancellationToken));
         Assert.Equal(int.MaxValue, view.MaterialBase);
         Assert.Equal(new RenderWareTriangle(11, 22, 33, ushort.MaxValue), view.GetTriangle(0));
         Assert.True(view.TrailingBytes.IsEmpty);
@@ -40,7 +41,8 @@ public sealed class RenderWareWorldSectorReaderTests
     public void UndefinedTriangleOrderIsRejected()
     {
         var layout = new RenderWareWorldSectorLayout(false, false, 0, (RenderWareWorldTriangleOrder)42);
-        Assert.False(RenderWareWorldSectorReader.TryRead(new byte[44], layout, out var view, TestContext.Current.CancellationToken));
+        Assert.False(RenderWareWorldSectorReader.TryRead(new byte[44], layout, out var view,
+            TestContext.Current.CancellationToken));
         Assert.Equal(0, view.VertexCount);
         Assert.True(view.TrailingBytes.IsEmpty);
     }
@@ -96,7 +98,7 @@ public sealed class RenderWareWorldSectorReaderTests
     public void OptionalArrayOffsetsRemainIndependent(bool normals, bool colors, int uvSets)
     {
         var layout = new RenderWareWorldSectorLayout(normals, colors, uvSets);
-        var payload = CreateSector(layout, includeSuffix: false);
+        var payload = CreateSector(layout, false);
         Assert.True(RenderWareWorldSectorReader.TryRead(payload, layout, out var view,
             TestContext.Current.CancellationToken));
         Assert.Equal(new Vector3(11, 21, 31), view.GetPosition(1));
@@ -104,14 +106,17 @@ public sealed class RenderWareWorldSectorReaderTests
         {
             Assert.Equal(new RenderWarePackedNormal(0, 0, 0, 0xFF), view.GetPackedNormal(1));
         }
+
         if (colors)
         {
             Assert.Equal(0x44332212u, view.GetColor(1));
         }
+
         for (var set = 0; set < uvSets; set++)
         {
             Assert.Equal(new Vector2(set * 10 + 1.25f, set * 10 + 1.5f), view.GetUv(set, 1));
         }
+
         Assert.Equal(new RenderWareTriangle(ushort.MaxValue, 0x8000, 42, 0xFFFE), view.GetTriangle(0));
         Assert.True(view.TrailingBytes.IsEmpty);
     }
@@ -152,7 +157,7 @@ public sealed class RenderWareWorldSectorReaderTests
     public void PreservesAdditionalCallerDeclaredUvSets()
     {
         var layout = new RenderWareWorldSectorLayout(false, false, 3);
-        var payload = CreateSector(layout, includeSuffix: false);
+        var payload = CreateSector(layout, false);
         Assert.True(RenderWareWorldSectorReader.TryRead(payload, layout, out var view,
             TestContext.Current.CancellationToken));
         Assert.Equal(new Vector2(21.25f, 21.5f), view.GetUv(2, 1));
@@ -219,7 +224,7 @@ public sealed class RenderWareWorldSectorReaderTests
         var payload = CreateSector(FullLayout);
         Assert.True(RenderWareWorldSectorReader.TryRead(payload, FullLayout, out var view,
             TestContext.Current.CancellationToken));
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
         OperationCanceledException? canceled = null;
         try
         {
@@ -229,6 +234,7 @@ public sealed class RenderWareWorldSectorReaderTests
         {
             canceled = exception;
         }
+
         Assert.NotNull(canceled);
         Assert.Equal(token, canceled.CancellationToken);
         Assert.Equal(0, view.VertexCount);
@@ -283,6 +289,7 @@ public sealed class RenderWareWorldSectorReaderTests
         {
             checksum += ReadChecksum(payload);
         }
+
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(expected * 32, checksum);
         Assert.Equal(0L, allocated);
@@ -303,6 +310,7 @@ public sealed class RenderWareWorldSectorReaderTests
         {
             writer.Write((float)bound);
         }
+
         writer.Write(0xDEADBEEFu);
         writer.Write(0xCAFEBABEu);
         for (var vertex = 0; vertex < 2; vertex++)
@@ -311,16 +319,19 @@ public sealed class RenderWareWorldSectorReaderTests
             writer.Write(20f + vertex);
             writer.Write(30f + vertex);
         }
+
         if (layout.HasPackedNormals)
         {
             writer.Write(0xA57FFF80u);
             writer.Write(0xFF000000u);
         }
+
         if (layout.HasColors)
         {
             writer.Write(0x44332211u);
             writer.Write(0x44332212u);
         }
+
         for (var set = 0; set < layout.UvSetCount; set++)
         {
             for (var vertex = 0; vertex < 2; vertex++)
@@ -329,6 +340,7 @@ public sealed class RenderWareWorldSectorReaderTests
                 writer.Write(set * 10 + vertex + 0.5f);
             }
         }
+
         writer.Write((ushort)0xFFFE);
         writer.Write(ushort.MaxValue);
         writer.Write((ushort)0x8000);
@@ -337,6 +349,7 @@ public sealed class RenderWareWorldSectorReaderTests
         {
             writer.Write(ExpectedSuffix);
         }
+
         writer.Flush();
         return stream.ToArray();
     }
@@ -347,12 +360,14 @@ public sealed class RenderWareWorldSectorReaderTests
     /// <param name="field">The accessor name.</param>
     /// <param name="index">The vertex or triangle position.</param>
     /// <param name="set">The UV set when applicable.</param>
-    private static void AccessField(byte[] payload, RenderWareWorldSectorLayout layout, string field, int index, int set)
+    private static void AccessField(byte[] payload, RenderWareWorldSectorLayout layout, string field, int index,
+        int set)
     {
         if (!RenderWareWorldSectorReader.TryRead(payload, layout, out var view, TestContext.Current.CancellationToken))
         {
             throw new InvalidDataException("The test body is incomplete.");
         }
+
         switch (field)
         {
             case "position":
@@ -381,28 +396,33 @@ public sealed class RenderWareWorldSectorReaderTests
     private static long ReadChecksum(ReadOnlySpan<byte> payload)
     {
         if (!RenderWareWorldSectorReader.TryRead(payload, FullLayout, out var view,
-            TestContext.Current.CancellationToken))
+                TestContext.Current.CancellationToken))
         {
             return -1;
         }
-        var checksum = (long)view.MaterialBase + view.Reserved0 + view.Reserved1;
+
+        var checksum = view.MaterialBase + view.Reserved0 + view.Reserved1;
         checksum += (long)view.BoundsFirst.X + (long)view.BoundsSecond.Z;
         for (var vertex = 0; vertex < view.VertexCount; vertex++)
         {
-            checksum += (long)view.GetPosition(vertex).X + view.GetColor(vertex) + view.GetPackedNormal(vertex).FourthLane;
+            checksum += (long)view.GetPosition(vertex).X + view.GetColor(vertex) +
+                        view.GetPackedNormal(vertex).FourthLane;
             for (var set = 0; set < view.Layout.UvSetCount; set++)
             {
                 checksum += (long)view.GetUv(set, vertex).Y;
             }
         }
+
         for (var triangle = 0; triangle < view.TriangleCount; triangle++)
         {
             checksum += view.GetTriangle(triangle).MaterialIndex;
         }
+
         foreach (var value in view.TrailingBytes)
         {
             checksum += value;
         }
+
         return checksum;
     }
 }

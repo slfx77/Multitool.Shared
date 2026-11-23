@@ -55,13 +55,21 @@ public static class S3tcDecoder
         var encodedLength = GetEncodedLength(width, height, format);
         var pixelCount = (long)width * height;
         if (pixelCount > Array.MaxLength / ComponentCount)
+        {
             throw new InvalidDataException("The decoded S3TC image exceeds managed array limits.");
+        }
+
         var decodedLength = checked((int)(pixelCount * ComponentCount));
         if (decodedLength > maximumDecodedBytes)
+        {
             throw new InvalidDataException("The decoded S3TC image exceeds the decoded-pixel budget.");
+        }
+
         if (pixels.Length != encodedLength)
+        {
             throw new InvalidDataException(
                 $"The S3TC image has {pixels.Length} encoded bytes, expected {encodedLength}.");
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = new byte[decodedLength];
@@ -76,7 +84,11 @@ public static class S3tcDecoder
             cancellationToken.ThrowIfCancellationRequested();
             for (var blockX = 0; blockX < blocksWide; blockX++, source += blockBytes)
             {
-                if ((blockX & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((blockX & 255) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 var block = pixels.Slice(source, blockBytes);
                 var colorOffset = format is S3tcFormat.Bc2 or S3tcFormat.Bc3 ? 8 : 0;
                 DecodeColors(block[colorOffset..], format != S3tcFormat.Bc1PunchThroughAlpha, colors);
@@ -101,7 +113,10 @@ public static class S3tcDecoder
                     var localY = pixel >> 2;
                     var x = blockX * 4 + localX;
                     var y = blockY * 4 + localY;
-                    if (x >= width || y >= height) continue;
+                    if (x >= width || y >= height)
+                    {
+                        continue;
+                    }
 
                     var color = colors[(int)((colorIndices >> (pixel * 2)) & 3)];
                     var target = (y * width + x) * ComponentCount;

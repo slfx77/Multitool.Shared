@@ -87,7 +87,9 @@ public sealed class SceneNodeVisibilityTests
         var presentation = new ScenePresentationWorkspace(result.Document, 0, token);
         presentation.Update(pose, null, token);
         foreach (var placement in result.Placements)
+        {
             Assert.False(presentation.IsVisible(placement.NodeOffset + 1));
+        }
     }
 
     /// <summary>Creates a hidden matrix parent and default-visible authored TRS child.</summary>

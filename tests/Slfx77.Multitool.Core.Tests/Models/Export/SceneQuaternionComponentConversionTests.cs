@@ -218,7 +218,11 @@ public sealed class SceneQuaternionComponentConversionTests
         var offset = lower * 4;
         var first = new Quaternion(result.Values[offset], result.Values[offset + 1], result.Values[offset + 2],
             result.Values[offset + 3]);
-        if (upper <= 0 || result.Interpolation == SceneInterpolation.Step) return first;
+        if (upper <= 0 || result.Interpolation == SceneInterpolation.Step)
+        {
+            return first;
+        }
+
         offset = upper * 4;
         var last = new Quaternion(result.Values[offset], result.Values[offset + 1], result.Values[offset + 2],
             result.Values[offset + 3]);
@@ -262,19 +266,29 @@ public sealed class SceneQuaternionComponentConversionTests
         public int Count => values.Length;
 
         /// <inheritdoc />
-        /// <summary>Counts an indexed read and requests cancellation on exactly the fifth read beyond the array length before returning its original value.</summary>
+        /// <summary>
+        ///     Counts an indexed read and requests cancellation on exactly the fifth read beyond the array length before
+        ///     returning its original value.
+        /// </summary>
         /// <param name="index">The source component index.</param>
         public float this[int index]
         {
             get
             {
-                if (++Reads == values.Length + 5) cancellation.Cancel();
+                if (++Reads == values.Length + 5)
+                {
+                    cancellation.Cancel();
+                }
+
                 return values[index];
             }
         }
 
         /// <inheritdoc />
-        /// <summary>Enumerates the wrapped component array directly without incrementing indexed-read counts or requesting cancellation.</summary>
+        /// <summary>
+        ///     Enumerates the wrapped component array directly without incrementing indexed-read counts or requesting
+        ///     cancellation.
+        /// </summary>
         /// <returns>The original array enumeration.</returns>
         public IEnumerator<float> GetEnumerator()
         {

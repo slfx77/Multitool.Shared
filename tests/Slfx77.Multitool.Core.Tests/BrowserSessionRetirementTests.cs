@@ -88,7 +88,10 @@ public sealed class BrowserSessionRetirementTests
         Assert.Equal(1, source.SuccessfulDisposeCount);
     }
 
-    /// <summary>Verifies that an already released nonfinal lease cannot release ownership again or retry another lease's cleanup.</summary>
+    /// <summary>
+    ///     Verifies that an already released nonfinal lease cannot release ownership again or retry another lease's
+    ///     cleanup.
+    /// </summary>
     [Fact]
     public async Task NonfinalLeaseCannotStealFinalLeaseCleanupRetry()
     {
@@ -242,7 +245,8 @@ public sealed class BrowserSessionRetirementTests
             WaitAsync(session.ReplaceAsync(second, TestContext.Current.CancellationToken))), firstFailure);
 
         AssertContainsFailures(await Record.ExceptionAsync(() =>
-            WaitAsync(session.ReplaceAsync(third, TestContext.Current.CancellationToken))), firstFailure, secondFailure);
+                WaitAsync(session.ReplaceAsync(third, TestContext.Current.CancellationToken))), firstFailure,
+            secondFailure);
         Assert.Same(third, session.Current!.Source);
         Assert.Equal(2, first.DisposeCount);
         Assert.Equal(1, second.DisposeCount);
@@ -264,7 +268,10 @@ public sealed class BrowserSessionRetirementTests
         Assert.Equal(1, third.SuccessfulDisposeCount);
     }
 
-    /// <summary>Verifies that releasing the final lease cannot dispose resources while a cancellation callback still uses them.</summary>
+    /// <summary>
+    ///     Verifies that releasing the final lease cannot dispose resources while a cancellation callback still uses
+    ///     them.
+    /// </summary>
     [Fact]
     public async Task SourceCleanupWaitsForCancellationCallbacksAndAllLeaseReleases()
     {
@@ -279,7 +286,9 @@ public sealed class BrowserSessionRetirementTests
         {
             callbackEntered.TrySetResult();
             if (!releaseCallback.Wait(Timeout, TestContext.Current.CancellationToken))
+            {
                 throw new TimeoutException("The test did not release the cancellation callback.");
+            }
         });
 
         var replacement = session.ReplaceAsync(next, TestContext.Current.CancellationToken).AsTask();
@@ -306,7 +315,10 @@ public sealed class BrowserSessionRetirementTests
         Assert.Equal(1, next.DisposeCount);
     }
 
-    /// <summary>Verifies preservation of both callback and cleanup errors, followed by a retry that does not replay callback failure.</summary>
+    /// <summary>
+    ///     Verifies preservation of both callback and cleanup errors, followed by a retry that does not replay callback
+    ///     failure.
+    /// </summary>
     [Fact]
     public async Task CallbackAndCleanupFailuresArePreservedWithoutReplayingCallbackOnRetry()
     {
@@ -324,7 +336,8 @@ public sealed class BrowserSessionRetirementTests
         });
 
         AssertContainsFailures(await Record.ExceptionAsync(() =>
-            WaitAsync(session.ReplaceAsync(next, TestContext.Current.CancellationToken))), callbackFailure, cleanupFailure);
+                WaitAsync(session.ReplaceAsync(next, TestContext.Current.CancellationToken))), callbackFailure,
+            cleanupFailure);
         Assert.Same(next, session.Current.Source);
         Assert.Equal(1, source.DisposeCount);
         Assert.Equal(0, source.SuccessfulDisposeCount);
@@ -361,7 +374,10 @@ public sealed class BrowserSessionRetirementTests
         Assert.Equal(1, next.DisposeCount);
     }
 
-    /// <summary>Verifies that observed leases join cleanup attempts and emit one release observation only after a successful retry.</summary>
+    /// <summary>
+    ///     Verifies that observed leases join cleanup attempts and emit one release observation only after a successful
+    ///     retry.
+    /// </summary>
     /// <param name="cancelCleanup">Whether the initial wrapped cleanup is canceled instead of faulted.</param>
     [Theory]
     [InlineData(false)]
@@ -378,8 +394,16 @@ public sealed class BrowserSessionRetirementTests
         var successfulCleanupsAtTrace = -1;
         var observedLease = new ObservedBrowserLease(session.AcquireCurrent()!, (name, _) =>
         {
-            if (name == "native-source-acquired") Interlocked.Increment(ref acquisitionCalls);
-            if (name != "native-source-released") return;
+            if (name == "native-source-acquired")
+            {
+                Interlocked.Increment(ref acquisitionCalls);
+            }
+
+            if (name != "native-source-released")
+            {
+                return;
+            }
+
             successfulCleanupsAtTrace = source.SuccessfulDisposeCount;
             Interlocked.Increment(ref releaseCalls);
         });
@@ -463,14 +487,19 @@ public sealed class BrowserSessionRetirementTests
         var successfulCleanupsAtTrace = -1;
         var observedLease = new ObservedBrowserLease(session.AcquireCurrent()!, (name, _) =>
         {
-            if (name != "native-source-released") return;
+            if (name != "native-source-released")
+            {
+                return;
+            }
+
             successfulCleanupsAtTrace = source.SuccessfulDisposeCount;
             Interlocked.Increment(ref releaseCalls);
             throw traceFailure;
         });
         await WaitAsync(session.DisposeAsync());
 
-        AssertContainsFailures(await Record.ExceptionAsync(() => WaitAsync(observedLease.DisposeAsync())), traceFailure);
+        AssertContainsFailures(await Record.ExceptionAsync(() => WaitAsync(observedLease.DisposeAsync())),
+            traceFailure);
         Assert.Equal(1, source.DisposeCount);
         Assert.Equal(1, successfulCleanupsAtTrace);
         await WaitAsync(observedLease.DisposeAsync());
@@ -498,7 +527,10 @@ public sealed class BrowserSessionRetirementTests
     {
         Assert.NotNull(observed);
         var failures = Flatten(observed);
-        foreach (var failure in expected) Assert.Contains(failures, error => ReferenceEquals(error, failure));
+        foreach (var failure in expected)
+        {
+            Assert.Contains(failures, error => ReferenceEquals(error, failure));
+        }
     }
 
     /// <summary>Exposes independent failures without requiring a particular aggregate nesting shape.</summary>

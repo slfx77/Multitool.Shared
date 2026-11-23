@@ -10,7 +10,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact generated PCM blocks, borrowed ownership and staged failure preservation without a game decoder.</summary>
 public sealed class Pcm16BlockWaveExporterTests
 {
-    /// <summary>Consumes a reused sliced block before advancing its producer and patches a literal stereo header at the original cursor.</summary>
+    /// <summary>
+    ///     Consumes a reused sliced block before advancing its producer and patches a literal stereo header at the
+    ///     original cursor.
+    /// </summary>
     [Fact]
     public void ReusedBlocksPreserveLiteralStereoSamplesAndEmbeddedHeader()
     {
@@ -33,7 +36,10 @@ public sealed class Pcm16BlockWaveExporterTests
                 yield return ReadOnlyMemory<short>.Empty;
                 yield return reused.AsMemory(1, 2);
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         var frames = WaveExporter.WritePcm16Blocks(output, 48_000, 2, Blocks(),
@@ -65,7 +71,7 @@ public sealed class Pcm16BlockWaveExporterTests
 
         Assert.Equal(0, frames);
         Assert.Equal(Convert.FromHexString(
-            "524946462400000057415645666D74201000000001000100401F0000803E0000020010006461746100000000"),
+                "524946462400000057415645666D74201000000001000100401F0000803E0000020010006461746100000000"),
             output.ToArray());
         Assert.Equal(44, output.Position);
         Assert.True(output.CanWrite);
@@ -133,7 +139,7 @@ public sealed class Pcm16BlockWaveExporterTests
     public void InvalidDestinationOrNullBlocksFailBeforeOutput()
     {
         using var output = new MemoryStream();
-        using var readOnly = new MemoryStream(new byte[44], writable: false);
+        using var readOnly = new MemoryStream(new byte[44], false);
         using var forwardOnly = new WaveLoopOutputTestStream();
         var started = false;
 
@@ -150,9 +156,11 @@ public sealed class Pcm16BlockWaveExporterTests
         Assert.Equal("blocks", Assert.Throws<ArgumentNullException>(() =>
             WaveExporter.WritePcm16Blocks(output, 8_000, 1, null!, TestContext.Current.CancellationToken)).ParamName);
         Assert.Equal("destination", Assert.Throws<ArgumentException>(() =>
-            WaveExporter.WritePcm16Blocks(readOnly, 8_000, 1, Blocks(), TestContext.Current.CancellationToken)).ParamName);
+                WaveExporter.WritePcm16Blocks(readOnly, 8_000, 1, Blocks(), TestContext.Current.CancellationToken))
+            .ParamName);
         Assert.Equal("destination", Assert.Throws<ArgumentException>(() =>
-            WaveExporter.WritePcm16Blocks(forwardOnly, 8_000, 1, Blocks(), TestContext.Current.CancellationToken)).ParamName);
+                WaveExporter.WritePcm16Blocks(forwardOnly, 8_000, 1, Blocks(), TestContext.Current.CancellationToken))
+            .ParamName);
 
         Assert.False(started);
         Assert.Empty(output.ToArray());
@@ -173,10 +181,13 @@ public sealed class Pcm16BlockWaveExporterTests
         {
             try
             {
-                yield return new short[] { short.MinValue, short.MaxValue };
+                yield return new[] { short.MinValue, short.MaxValue };
                 yield return new short[] { 1 };
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         Assert.Throws<InvalidDataException>(() => WaveExporter.WritePcm16Blocks(output, 8_000, 2, Blocks(),
@@ -233,11 +244,17 @@ public sealed class Pcm16BlockWaveExporterTests
         {
             try
             {
-                yield return new short[] { short.MinValue, short.MaxValue };
+                yield return new[] { short.MinValue, short.MaxValue };
                 canceled = cancellation.CancelAsync();
-                if (!ending) { yield return new short[] { 1, -1 }; }
+                if (!ending)
+                {
+                    yield return new short[] { 1, -1 };
+                }
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         var failure = Assert.ThrowsAny<OperationCanceledException>(() =>
@@ -269,7 +286,10 @@ public sealed class Pcm16BlockWaveExporterTests
                 yield return new short[] { 1, -1 };
                 throw expected;
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         var actual = Assert.Throws<IOException>(() => WaveExporter.WritePcm16Blocks(output, 8_000, 1, Blocks(),
@@ -298,7 +318,10 @@ public sealed class Pcm16BlockWaveExporterTests
                 output.FailWrites = true;
                 yield return new short[] { 2, -2 };
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         var failure = Assert.Throws<IOException>(() => WaveExporter.WritePcm16Blocks(output, 8_000, 1, Blocks(),
@@ -314,7 +337,10 @@ public sealed class Pcm16BlockWaveExporterTests
         Assert.Equal((byte)0xA5, output.ToArray()[^1]);
     }
 
-    /// <summary>Actual staged publication preserves an existing destination after source failure or mid-generation cancellation.</summary>
+    /// <summary>
+    ///     Actual staged publication preserves an existing destination after source failure or mid-generation
+    ///     cancellation.
+    /// </summary>
     /// <param name="cancel">Whether the producer cancels instead of throwing its original I/O exception.</param>
     /// <returns>Completion after original failure identity, iterator disposal and temporary cleanup are checked.</returns>
     [Theory]
@@ -340,17 +366,24 @@ public sealed class Pcm16BlockWaveExporterTests
             try
             {
                 yield return new short[] { 1, -1 };
-                if (!cancel) { throw expected; }
+                if (!cancel)
+                {
+                    throw expected;
+                }
+
                 canceled = cancellation.CancelAsync();
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         var operation = StagedStreamExport.WriteGeneratedAsync(destination, (output, currentToken) =>
         {
             WaveExporter.WritePcm16Blocks(output, 8_000, 1, Blocks(), currentToken);
             return Task.CompletedTask;
-        }, overwrite: true, cancellationToken: cancellation.Token);
+        }, true, cancellationToken: cancellation.Token);
         if (cancel)
         {
             var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation);
@@ -358,7 +391,10 @@ public sealed class Pcm16BlockWaveExporterTests
             Assert.NotNull(canceled);
             await canceled;
         }
-        else { Assert.Same(expected, await Assert.ThrowsAsync<IOException>(() => operation)); }
+        else
+        {
+            Assert.Same(expected, await Assert.ThrowsAsync<IOException>(() => operation));
+        }
 
         Assert.True(disposed);
         Assert.Equal(original, await File.ReadAllBytesAsync(destination, token));

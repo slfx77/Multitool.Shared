@@ -23,9 +23,16 @@ internal static class NativeSceneControlsHelp
     /// <exception cref="ArgumentOutOfRangeException">The camera mode is undefined.</exception>
     internal static string ResourceKey(CameraMotionMode mode, bool authoredCamera, bool canInspect)
     {
-        if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
+        if (!Enum.IsDefined(mode))
+        {
+            throw new ArgumentOutOfRangeException(nameof(mode));
+        }
+
         if (authoredCamera)
+        {
             return canInspect ? DefaultResourceKey(true) : "WorldScene.ControlsHelp.AuthoredCamera";
+        }
+
         return (mode, canInspect) switch
         {
             (CameraMotionMode.Orbit, false) => "WorldScene.ControlsHelp.Orbit",

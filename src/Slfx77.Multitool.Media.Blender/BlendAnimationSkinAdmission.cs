@@ -71,7 +71,10 @@ internal sealed class BlendAnimationSkinAdmission
     internal static BlendAnimationSkinAdmission Create(ModelDocument document, CancellationToken token)
     {
         if (document.Skins.Count == 0 || document.Animations.Count == 0)
+        {
             return new BlendAnimationSkinAdmission(null, []);
+        }
+
         return Create(document, BlendSkinLaneLowering.Create(document, token), token);
     }
 
@@ -86,13 +89,19 @@ internal sealed class BlendAnimationSkinAdmission
         ArgumentNullException.ThrowIfNull(lanes);
         var ancestors = new HashSet<int>();
         if (document.Skins.Count == 0 || document.Animations.Count == 0)
+        {
             return new BlendAnimationSkinAdmission(null, []);
+        }
+
         var parents = new int[document.Nodes.Count];
         Array.Fill(parents, -1);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            foreach (var child in document.Nodes[index].Children) parents[child] = index;
+            foreach (var child in document.Nodes[index].Children)
+            {
+                parents[child] = index;
+            }
         }
 
         for (var index = 0; index < document.Skins.Count; index++)
@@ -100,15 +109,22 @@ internal sealed class BlendAnimationSkinAdmission
             token.ThrowIfCancellationRequested();
             var skin = document.Skins[index];
             if (skin.JointNodeIndices.Count > 65_536)
+            {
                 return Refused("Animated Blender skins exceed the bounded joint palette domain.");
+            }
+
             foreach (var joint in skin.JointNodeIndices)
+            {
                 for (var node = joint; node >= 0 && ancestors.Add(node); node = parents[node])
                 {
                     token.ThrowIfCancellationRequested();
                     var source = document.Nodes[node];
                     if (source.Billboard is not null || source.Presentation is not null)
+                    {
                         return Refused("Animated Blender joint ancestry cannot require camera-dependent presentation.");
+                    }
                 }
+            }
         }
 
         var normalizations = new List<BlendAnimationWeightNormalization>();
@@ -116,15 +132,25 @@ internal sealed class BlendAnimationSkinAdmission
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
-            if (node.SkinIndex is null || node.MeshIndex is not { } mesh || !checkedMeshes.Add(mesh)) continue;
+            if (node.SkinIndex is null || node.MeshIndex is not { } mesh || !checkedMeshes.Add(mesh))
+            {
+                continue;
+            }
+
             var primitives = document.Meshes[mesh].Primitives;
             for (var primitiveIndex = 0; primitiveIndex < primitives.Count; primitiveIndex++)
             {
                 var primitive = primitives[primitiveIndex];
                 if (primitive.SkinInfluences is not { } influences)
+                {
                     return Refused("Animated Blender skinned primitives require explicit normalized influence lanes.");
+                }
+
                 if (influences.InfluencesPerVertex > 65_536 || influences.Weights.Count > 32L * 1024 * 1024)
+                {
                     return Refused("Animated Blender influence streams exceed the bounded numeric domain.");
+                }
+
                 var lowered = lanes.Primitive(mesh, primitiveIndex) ??
                               BlendSkinLaneLowering.Lower(primitive, influences, token);
                 if (lowered.Refusal is { } refusal)
@@ -136,10 +162,16 @@ internal sealed class BlendAnimationSkinAdmission
 
                 BlendAnimationPointWelding.Validate(primitive, lowered.Emitted, token);
                 var scan = ScanWeights(primitive, lowered.Emitted, token);
-                if (scan.Refused) return Refused(BlendSkinLaneLowering.SumRefusal);
+                if (scan.Refused)
+                {
+                    return Refused(BlendSkinLaneLowering.SumRefusal);
+                }
+
                 if (scan.Count != 0)
+                {
                     normalizations.Add(new BlendAnimationWeightNormalization(mesh, primitiveIndex, scan.Count,
                         scan.Deviation, scan.Relative));
+                }
             }
         }
 
@@ -167,15 +199,26 @@ internal sealed class BlendAnimationSkinAdmission
             var positive = 0;
             for (var lane = 0; lane < influences.InfluencesPerVertex; lane++)
             {
-                if ((lane & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((lane & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var weight = influences.Weights[vertex * influences.InfluencesPerVertex + lane];
                 sum += weight;
-                if (weight > 0) positive++;
+                if (weight > 0)
+                {
+                    positive++;
+                }
             }
 
             var deviation = Math.Abs(sum - 1);
             // The negated comparison also refuses a nonfinite sum.
-            if (!(deviation <= WeightSumTolerance(positive))) return (true, 0, 0, 0);
+            if (!(deviation <= WeightSumTolerance(positive)))
+            {
+                return (true, 0, 0, 0);
+            }
+
             if (deviation > 0)
             {
                 count++;

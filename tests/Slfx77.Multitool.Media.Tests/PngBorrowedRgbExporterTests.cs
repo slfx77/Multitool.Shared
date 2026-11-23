@@ -29,6 +29,29 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         Directory.CreateDirectory(_directory);
     }
 
+    /// <summary>Removes only this fixture's unique direct child of the test-output directory.</summary>
+    public void Dispose()
+    {
+        var resolved = Path.GetFullPath(_directory);
+        var parent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
+            "TestOutput")));
+        if (!string.Equals(Path.GetDirectoryName(resolved), parent, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(resolved).StartsWith("png-borrowed-rgb-", StringComparison.Ordinal))
+        {
+            // A broken fixture path must fail cleanup rather than authorize recursive deletion elsewhere.
+#pragma warning disable S3877 // Test-only disposal ownership guard deliberately reports an invalid cleanup target.
+            throw new InvalidOperationException("The RGB fixture escaped its owned test-output directory.");
+#pragma warning restore S3877
+        }
+
+        if (Directory.Exists(resolved))
+        {
+            Directory.Delete(resolved, true);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
     /// <summary>Opaque colors retain row order and RGB24 encoding while trailing bytes and input ownership remain unchanged.</summary>
     [Fact]
     public async Task SavingPreservesOpaqueRowsAndBorrowedTrailingBytes()
@@ -180,7 +203,10 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         Assert.True(currentOutput.CanWrite);
     }
 
-    /// <summary>Compact gradient, incompressible and wide-row cases compare old/new pixels and metadata, recording only small metrics.</summary>
+    /// <summary>
+    ///     Compact gradient, incompressible and wide-row cases compare old/new pixels and metadata, recording only small
+    ///     metrics.
+    /// </summary>
     /// <param name="pattern">Independent bounded RGB source pattern.</param>
     /// <param name="width">Positive width, including a row crossing the sixteen-KiB cancellation boundary.</param>
     /// <param name="height">Positive height.</param>
@@ -200,6 +226,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         {
             await legacy.SaveAsPngAsync(legacyOutput, token);
         }
+
         var oldMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         var legacyBytes = legacyOutput.ToArray();
         using var currentOutput = new MemoryStream();
@@ -214,6 +241,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         {
             Assert.True(actual.IdatLengths.Length >= 2);
         }
+
         Assert.Equal(original, pixels);
         _output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"RGB_PNG_COMPARISON pattern={pattern} width={width} height={height} oldBytes={legacyBytes.Length} newBytes={currentBytes.Length} oldMilliseconds={oldMilliseconds:F3} newMilliseconds={newMilliseconds:F3}"));
@@ -245,7 +273,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
                     Assert.Equal("wide", pattern);
                     pixels[offset] = unchecked((byte)(x + y * 3));
                     pixels[offset + 1] = unchecked((byte)((x >> 8) + y * 7));
-                    pixels[offset + 2] = unchecked((byte)((x * 3 >> 9) + y * 11));
+                    pixels[offset + 2] = unchecked((byte)(((x * 3) >> 9) + y * 11));
                 }
             }
         }
@@ -266,6 +294,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         {
             Assert.Equal(expected.Ancillary[index].Data, actual.Ancillary[index].Data);
         }
+
         using var oldImage = Image.Load<Rgb24>(legacy);
         using var newImage = Image.Load<Rgb24>(current);
         Assert.Equal(oldImage.Metadata.HorizontalResolution, newImage.Metadata.HorizontalResolution);
@@ -328,6 +357,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
                     {
                         Assert.Equal(new byte[] { 0, 0, 14, 196, 0, 0, 14, 196, 1 }, data.ToArray());
                     }
+
                     break;
             }
 
@@ -337,7 +367,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         Assert.True(ended && width > 0 && height > 0 && lengths.Count > 0);
         var filtered = new byte[checked((width * 3 + 1) * height)];
         compressed.Position = 0;
-        using (var inflater = new ZLibStream(compressed, CompressionMode.Decompress, leaveOpen: true))
+        using (var inflater = new ZLibStream(compressed, CompressionMode.Decompress, true))
         {
             inflater.ReadExactly(filtered);
             Assert.Equal(-1, inflater.ReadByte());
@@ -373,6 +403,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
                 {
                     predictor = above;
                 }
+
                 pixels[row * rowBytes + offset] = unchecked((byte)(filtered[start + 1 + offset] + predictor));
             }
         }
@@ -400,29 +431,11 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
     private sealed record AncillaryChunk(string Type, byte[] Data);
 
     /// <summary>Independent RGB8 wire and pixel observations.</summary>
-    private sealed record RgbReadback(int Width, int Height, byte[] Pixels, byte[] Filtered, int[] IdatLengths,
+    private sealed record RgbReadback(
+        int Width,
+        int Height,
+        byte[] Pixels,
+        byte[] Filtered,
+        int[] IdatLengths,
         AncillaryChunk[] Ancillary);
-
-    /// <summary>Removes only this fixture's unique direct child of the test-output directory.</summary>
-    public void Dispose()
-    {
-        var resolved = Path.GetFullPath(_directory);
-        var parent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
-            "TestOutput")));
-        if (!string.Equals(Path.GetDirectoryName(resolved), parent, StringComparison.OrdinalIgnoreCase) ||
-            !Path.GetFileName(resolved).StartsWith("png-borrowed-rgb-", StringComparison.Ordinal))
-        {
-            // A broken fixture path must fail cleanup rather than authorize recursive deletion elsewhere.
-#pragma warning disable S3877 // Test-only disposal ownership guard deliberately reports an invalid cleanup target.
-            throw new InvalidOperationException("The RGB fixture escaped its owned test-output directory.");
-#pragma warning restore S3877
-        }
-
-        if (Directory.Exists(resolved))
-        {
-            Directory.Delete(resolved, true);
-        }
-
-        GC.SuppressFinalize(this);
-    }
 }

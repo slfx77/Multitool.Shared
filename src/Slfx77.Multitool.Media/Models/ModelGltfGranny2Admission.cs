@@ -25,28 +25,41 @@ internal static class ModelGltfGranny2Admission
             {
                 token.ThrowIfCancellationRequested();
                 if (source.Meshes[mesh].Primitives[primitive].SkinInfluences?.Granny2FourWeightBytes is not null)
+                {
                     yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Primitive, mesh, primitive),
                         "skin/granny2-source", ModelFidelityOutcome.Degraded, "skin.granny2-unsupported", Limitation);
+                }
             }
         }
+
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (source.Nodes[index].RigidSkinBinding is not null)
+            {
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                     "transform/rigid-skin-binding", ModelFidelityOutcome.Degraded, "node.rigid-skin-unsupported",
                     "An exact rigid palette world requires certified static lowering; direct graph conversion and animated conversion are refused.");
+            }
+
             if (source.Nodes[index].Granny2Transform is not null)
+            {
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                     "transform/granny2-source", ModelFidelityOutcome.Degraded, "node.granny2-unsupported", Limitation);
+            }
         }
+
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             foreach (var track in source.Animations[index].MatrixTracks)
             {
                 token.ThrowIfCancellationRequested();
-                if (track.Granny2Srt is null && track.Interpolation != SceneMatrixInterpolation.Granny2Srt) continue;
+                if (track.Granny2Srt is null && track.Interpolation != SceneMatrixInterpolation.Granny2Srt)
+                {
+                    continue;
+                }
+
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, index),
                     "clip/granny2-source", ModelFidelityOutcome.Degraded, "animation.granny2-unsupported", Limitation);
                 break;
@@ -61,6 +74,9 @@ internal static class ModelGltfGranny2Admission
     internal static void RequireSupported(ModelDocument source, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (Rows(source, token).Any()) throw new NotSupportedException(Limitation);
+        if (Rows(source, token).Any())
+        {
+            throw new NotSupportedException(Limitation);
+        }
     }
 }

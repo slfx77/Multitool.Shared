@@ -67,7 +67,10 @@ public sealed class SceneAnimationTimelineTests
         timeline.Sample(1.5, layers, token);
         evaluator.EvaluateLayers(pose, layers, 1.5, token);
         for (var index = 0; index < positions.Length; index++)
+        {
             Assert.Equal(positions[index], pose.GetWorldPositions(index).ToArray());
+        }
+
         Assert.Equal(1.5, pose.PresentationTimeSeconds);
     }
 

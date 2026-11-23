@@ -137,8 +137,8 @@ public sealed class SceneMaterial
     /// <remarks>Map declarations remain present even when their factor is zero; source extension presence is separate.</remarks>
 #pragma warning disable S1244 // Authored defaults are exact sentinels; a tolerance would erase a declared material value.
     public bool HasClearcoat => ClearcoatFactor != 0f || ClearcoatRoughnessFactor != 0f ||
-                               !ClearcoatNormalScale.Equals(1f) || ClearcoatTexture is not null ||
-                               ClearcoatRoughnessTexture is not null || ClearcoatNormalTexture is not null;
+                                !ClearcoatNormalScale.Equals(1f) || ClearcoatTexture is not null ||
+                                ClearcoatRoughnessTexture is not null || ClearcoatNormalTexture is not null;
 #pragma warning restore S1244
 
     /// <summary>The specular strength binding, if any, read from the alpha channel as `KHR_materials_specular` defines.</summary>
@@ -184,7 +184,8 @@ public sealed class SceneMaterial
     /// <remarks>
     ///     An unlit surface has no lighting channels in the supported export path.
     ///     <see cref="SceneValidation.Validate" /> rejects these maps, active specular color, emission, nondefault emission
-    ///     strength, nonzero transmission, clearcoat and nondefault index of refraction on an unlit material to prevent silently
+    ///     strength, nonzero transmission, clearcoat and nondefault index of refraction on an unlit material to prevent
+    ///     silently
     ///     discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null

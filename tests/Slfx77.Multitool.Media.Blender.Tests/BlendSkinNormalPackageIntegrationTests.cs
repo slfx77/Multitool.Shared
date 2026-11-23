@@ -12,59 +12,68 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Exercises actual package mapping, measured bone storage, production import and saved animated normal transport.</summary>
+/// <summary>
+///     Exercises actual package mapping, measured bone storage, production import and saved animated normal
+///     transport.
+/// </summary>
 public sealed class BlendSkinNormalPackageIntegrationTests
 {
+    private const double Tolerance = 2e-6;
+
+    private const string ReadbackScript = """
+                                          import bpy, json, math, sys
+                                          path, receipt = sys.argv[sys.argv.index("--") + 1:]
+                                          bpy.ops.wm.open_mainfile(filepath=path)
+                                          assert tuple(bpy.app.version) == (5, 1, 1)
+                                          assert "skin_normals" not in sys.modules
+                                          obj = next(item for item in bpy.context.scene.objects
+                                                     if item.type == "MESH" and item.get("mt_node_index") == 2 and item.get("mt_primitive_index") == 0)
+                                          modifier = obj.modifiers["mt_skin_normal_transport"]
+                                          rows = []
+                                          for seconds in (0, .25, .5, 1, 0):
+                                              frame = seconds * 32
+                                              bpy.context.scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
+                                              graph = bpy.context.evaluated_depsgraph_get()
+                                              graph.update()
+                                              evaluated = obj.evaluated_get(graph)
+                                              mesh = evaluated.to_mesh(preserve_all_data_layers=True, depsgraph=graph)
+                                              try:
+                                                  row = {"time": seconds, "corners": [list(normal.vector) for normal in mesh.corner_normals]}
+                                                  for key, name in (("raw", "mt_skin_normal_raw"), ("custom", "custom_normal"), ("source", "mt_source_normal")):
+                                                      attribute = mesh.attributes[name]
+                                                      assert attribute.data_type == "FLOAT_VECTOR" and attribute.domain == "CORNER"
+                                                      row[key] = [list(value.vector) for value in attribute.data]
+                                                  row["joints"] = [[mesh.attributes["mt_skin_normal_joint_%d" % slot].data[corner].value
+                                                                    for slot in range(4)] for corner in range(len(mesh.loops))]
+                                                  row["weights"] = [[mesh.attributes["mt_skin_normal_weight_%d" % slot].data[corner].value
+                                                                     for slot in range(4)] for corner in range(len(mesh.loops))]
+                                                  drivers = modifier.node_group.animation_data.drivers
+                                                  assert len(drivers) > 0
+                                                  row["driversValid"] = all(curve.driver.is_valid and curve.driver.is_simple_expression for curve in drivers)
+                                                  rows.append(row)
+                                              finally:
+                                                  evaluated.to_mesh_clear()
+                                          payload = json.dumps({"version": bpy.context.scene["mt_package_version"], "rows": rows,
+                                                                "modifiers": [value.type for value in obj.modifiers],
+                                                                "withoutHelperModule": "skin_normals" not in sys.modules}, allow_nan=False)
+                                          assert len(payload.encode("utf-8")) <= 65536
+                                          with open(receipt, "x", encoding="utf-8") as stream:
+                                              stream.write(payload)
+                                          """;
+
     private static readonly double[] Times = [0, .25, .5, 1, 0];
     private static readonly string[] ModifierTypes = ["ARMATURE", "NODES"];
-    private const double Tolerance = 2e-6;
-    private const string ReadbackScript = """
-        import bpy, json, math, sys
-        path, receipt = sys.argv[sys.argv.index("--") + 1:]
-        bpy.ops.wm.open_mainfile(filepath=path)
-        assert tuple(bpy.app.version) == (5, 1, 1)
-        assert "skin_normals" not in sys.modules
-        obj = next(item for item in bpy.context.scene.objects
-                   if item.type == "MESH" and item.get("mt_node_index") == 2 and item.get("mt_primitive_index") == 0)
-        modifier = obj.modifiers["mt_skin_normal_transport"]
-        rows = []
-        for seconds in (0, .25, .5, 1, 0):
-            frame = seconds * 32
-            bpy.context.scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
-            graph = bpy.context.evaluated_depsgraph_get()
-            graph.update()
-            evaluated = obj.evaluated_get(graph)
-            mesh = evaluated.to_mesh(preserve_all_data_layers=True, depsgraph=graph)
-            try:
-                row = {"time": seconds, "corners": [list(normal.vector) for normal in mesh.corner_normals]}
-                for key, name in (("raw", "mt_skin_normal_raw"), ("custom", "custom_normal"), ("source", "mt_source_normal")):
-                    attribute = mesh.attributes[name]
-                    assert attribute.data_type == "FLOAT_VECTOR" and attribute.domain == "CORNER"
-                    row[key] = [list(value.vector) for value in attribute.data]
-                row["joints"] = [[mesh.attributes["mt_skin_normal_joint_%d" % slot].data[corner].value
-                                  for slot in range(4)] for corner in range(len(mesh.loops))]
-                row["weights"] = [[mesh.attributes["mt_skin_normal_weight_%d" % slot].data[corner].value
-                                   for slot in range(4)] for corner in range(len(mesh.loops))]
-                drivers = modifier.node_group.animation_data.drivers
-                assert len(drivers) > 0
-                row["driversValid"] = all(curve.driver.is_valid and curve.driver.is_simple_expression for curve in drivers)
-                rows.append(row)
-            finally:
-                evaluated.to_mesh_clear()
-        payload = json.dumps({"version": bpy.context.scene["mt_package_version"], "rows": rows,
-                              "modifiers": [value.type for value in obj.modifiers],
-                              "withoutHelperModule": "skin_normals" not in sys.modules}, allow_nan=False)
-        assert len(payload.encode("utf-8")) <= 65536
-        with open(receipt, "x", encoding="utf-8") as stream:
-            stream.write(payload)
-        """;
 
-    /// <summary>Measures static factors, imports a version-fifteen package and reopens authored rotation keys without Python handlers.</summary>
+    /// <summary>
+    ///     Measures static factors, imports a version-fifteen package and reopens authored rotation keys without Python
+    ///     handlers.
+    /// </summary>
     [Fact(Explicit = true)]
     public async Task SavedPackageNormalsFollowOriginalOrdinarySkinSlots()
     {
         var executable = Environment.GetEnvironmentVariable("MULTITOOL_BLENDER_PATH");
-        Assert.SkipWhen(string.IsNullOrWhiteSpace(executable), "Set MULTITOOL_BLENDER_PATH for actual packaged skin-normal readback.");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(executable),
+            "Set MULTITOOL_BLENDER_PATH for actual packaged skin-normal readback.");
         Assert.NotNull(executable);
         Assert.True(Path.IsPathFullyQualified(executable) && File.Exists(executable));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
@@ -74,23 +83,27 @@ public sealed class BlendSkinNormalPackageIntegrationTests
         var source = BlendSkinNormalPackageTests.Source(animated: true);
         var layout = BlendSkinNormalPackageTests.Layout(source);
         var curves = new BlendGrannySrtPreparation();
-        var preparation = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout, curves, 1, token);
+        var preparation = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, curves, 1, token);
         var options = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["blender"] = executable, ["blender-memory"] = "2", ["blender-timeout"] = "1"
         };
-        var environment = Assert.IsType<BlendWriterEnvironment>(await BlendTestWriter.Create(tree).PreflightAsync(options, token));
-        var measured = await BlendArmatureNativePreparation.PrepareAsync(layout, 1, environment, token, preparation.ChargeWork);
+        var environment =
+            Assert.IsType<BlendWriterEnvironment>(await BlendTestWriter.Create(tree).PreflightAsync(options, token));
+        var measured =
+            await BlendArmatureNativePreparation.PrepareAsync(layout, 1, environment, token, preparation.ChargeWork);
         var binding = Assert.Single(preparation.PrepareArmatures(measured, token));
         Assert.Same(measured[0], binding.StaticBounds);
         var hierarchy = preparation.Analyze(static (_, _, _, _) => true, token);
         Assert.Equal(2, hierarchy.PhaseCount);
         var report = new ModelFidelityReport(hierarchy.MaximumAbsoluteComponentErrors.Select((error, index) =>
             new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/world-composition",
-                ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded, "Complete hierarchy window comparison.",
+                ModelFidelityOutcome.Approximated, BlendReasonCodes.NodeWorldCompositionBounded,
+                "Complete hierarchy window comparison.",
                 new ModelFidelityBounds("output world", "matrix-component", error, error))), token);
         var request = new BlenderPackageRequest(source, BlendTestWriter.Options(), report, [], null, null,
-            grannySrtPreparation: curves, nativeHierarchyLayout: layout, staticArmatureBounds: measured);
+            curves, layout, measured);
         var packagePath = Path.Combine(tree.OutputDirectory, "normal-package.zip");
         var blendPath = Path.Combine(tree.OutputDirectory, "normal-package.blend");
         var written = await BlenderPackageWriter.WriteAsync(request, packagePath, cancellationToken: token);
@@ -110,7 +123,8 @@ public sealed class BlendSkinNormalPackageIntegrationTests
     {
         Assert.Equal(15, receipt.GetProperty("version").GetInt32());
         Assert.True(receipt.GetProperty("withoutHelperModule").GetBoolean());
-        Assert.Equal(ModifierTypes, receipt.GetProperty("modifiers").EnumerateArray().Select(static value => value.GetString()));
+        Assert.Equal(ModifierTypes,
+            receipt.GetProperty("modifiers").EnumerateArray().Select(static value => value.GetString()));
         var rows = receipt.GetProperty("rows");
         var influences = source.SkinInfluences!;
         var token = TestContext.Current.CancellationToken;
@@ -134,13 +148,18 @@ public sealed class BlendSkinNormalPackageIntegrationTests
                 {
                     joints[slot] = influences.JointIndices[vertex * 4 + slot];
                     weights[slot] = influences.Weights[vertex * 4 + slot];
-                    Assert.Equal(influences.JointIndices[vertex * 4 + slot], row.GetProperty("joints")[corner][slot].GetInt32());
+                    Assert.Equal(influences.JointIndices[vertex * 4 + slot],
+                        row.GetProperty("joints")[corner][slot].GetInt32());
                     Assert.Equal(BitConverter.SingleToInt32Bits(influences.Weights[vertex * 4 + slot]),
                         BitConverter.SingleToInt32Bits(row.GetProperty("weights")[corner][slot].GetSingle()));
                 }
+
                 for (var lane = 0; lane < 3; lane++)
+                {
                     Assert.Equal(BitConverter.SingleToInt32Bits(source.Vertices[vertex].Normal[lane]),
                         BitConverter.SingleToInt32Bits(row.GetProperty("source")[corner][lane].GetSingle()));
+                }
+
                 BlendSkinNormalDestinationBounds.Enclose(source.Vertices[vertex].Normal, joints, weights,
                     palette, rawBounds, storedBounds, token);
                 Encloses(rawBounds, row.GetProperty("raw")[corner]);
@@ -162,7 +181,9 @@ public sealed class BlendSkinNormalPackageIntegrationTests
     {
         Assert.Equal(3, actual.GetArrayLength());
         for (var lane = 0; lane < 3; lane++)
+        {
             Assert.InRange(actual[lane].GetDouble(), expected[lane].Low, expected[lane].High);
+        }
     }
 
     /// <summary>Applies analytic Z-positive and Y-negative rotations to the unchanged original weighted normal slots.</summary>
@@ -190,6 +211,7 @@ public sealed class BlendSkinNormalPackageIntegrationTests
                 z += weight * (sine * normal.X + cosine * normal.Z);
             }
         }
+
         return (x, y, z);
     }
 
@@ -203,7 +225,8 @@ public sealed class BlendSkinNormalPackageIntegrationTests
     }
 
     /// <summary>Reopens only the saved file in a fresh bounded process and parses its bounded owned receipt.</summary>
-    private static async Task<JsonDocument> ReadAsync(BlendTestTree tree, string executable, string blendPath, CancellationToken token)
+    private static async Task<JsonDocument> ReadAsync(BlendTestTree tree, string executable, string blendPath,
+        CancellationToken token)
     {
         var script = Path.Combine(tree.Root, "read-package-normals.py");
         var receipt = Path.Combine(tree.Root, "read-package-normals.json");
@@ -212,8 +235,15 @@ public sealed class BlendSkinNormalPackageIntegrationTests
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--background", "--factory-startup", "--python-exit-code", "1", "--python", script, "--", blendPath, receipt })
+        foreach (var argument in new[]
+                 {
+                     "--background", "--factory-startup", "--python-exit-code", "1", "--python", script, "--",
+                     blendPath, receipt
+                 })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender package skin-normal readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)

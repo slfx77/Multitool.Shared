@@ -21,8 +21,11 @@ public sealed class MediaWaveformCacheOptions
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         if (!Path.IsPathFullyQualified(directory))
+        {
             throw new ArgumentException("Waveform storage requires an absolute dedicated directory.",
                 nameof(directory));
+        }
+
         _directory = Path.GetFullPath(directory);
         _options = options ?? new AudioWaveformOptions();
     }
@@ -47,7 +50,11 @@ public sealed class MediaWaveformCacheOptions
     /// <summary>Uses the independently opened Windows reader's actual descriptor, never a playback catalog's unrelated ID.</summary>
     internal AudioWaveformCacheRequest? CreateNative(MediaDecoderInput input, IAudioSource source)
     {
-        if (source is not NativeFilePcmSource native) return null;
+        if (source is not NativeFilePcmSource native)
+        {
+            return null;
+        }
+
         var audio = native.Description.Tracks.SingleOrDefault(track => track.Kind == DecodedMediaKind.Audio);
         return audio is null ? null : Create(input, native.Description, audio, source);
     }
@@ -63,7 +70,11 @@ public sealed class MediaWaveformCacheOptions
     private AudioWaveformCacheRequest? Create(MediaDecoderInput input, DecodedMediaDescription description,
         DecodedMediaTrack selectedAudio, IAudioSource source)
     {
-        if (source is not IAudioAnalysisIdentityProvider identity) return null;
+        if (source is not IAudioAnalysisIdentityProvider identity)
+        {
+            return null;
+        }
+
         return AudioWaveformCacheRequest.FromPreparedMediaFile(_directory, input.PreparedPath, selectedAudio,
             description, "shared.decoded-pcm-waveform.v1", async token =>
                 await identity.GetAnalysisIdentityAsync(token).ConfigureAwait(false) ??

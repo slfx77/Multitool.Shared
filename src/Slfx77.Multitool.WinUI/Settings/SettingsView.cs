@@ -26,8 +26,8 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     private readonly CancellationTokenSource _lifetime = new();
     private readonly LocalizationController _localization;
     private readonly PreferencesController _preferences;
-    private readonly List<SettingsSection> _sections = [];
     private readonly StackPanel _sectionPanel = new() { Spacing = 16 };
+    private readonly List<SettingsSection> _sections = [];
     private readonly InfoBar _status = new() { IsClosable = true, Severity = InfoBarSeverity.Error };
     private bool _appearance;
     private Task? _disposal;
@@ -72,7 +72,11 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     public SettingsView AddAppearance()
     {
         ThrowIfSealed();
-        if (_appearance) throw new InvalidOperationException("The settings view already shows Appearance.");
+        if (_appearance)
+        {
+            throw new InvalidOperationException("The settings view already shows Appearance.");
+        }
+
         _appearance = true;
         AddSection(new SettingsSection("Settings.Appearance", Heading("Settings.Appearance"),
             _preferences.CreateThemeSelector()));
@@ -85,7 +89,11 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     public SettingsView AddLanguage()
     {
         ThrowIfSealed();
-        if (_language) throw new InvalidOperationException("The settings view already shows Language.");
+        if (_language)
+        {
+            throw new InvalidOperationException("The settings view already shows Language.");
+        }
+
         _language = true;
         var content = new StackPanel { Spacing = 8 };
         content.Children.Add(_preferences.CreateLanguageSelector());
@@ -109,7 +117,11 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(cache);
         ThrowIfSealed();
-        if (_thumbnailCache) throw new InvalidOperationException("The settings view already shows the thumbnail cache.");
+        if (_thumbnailCache)
+        {
+            throw new InvalidOperationException("The settings view already shows the thumbnail cache.");
+        }
+
         _thumbnailCache = true;
         var section = new ThumbnailCacheSection(cache, _localization, FindStyle("MultitoolIoTextBoxStyle"));
         AddSection(section.CreateSection(Heading("Settings.ThumbnailCache.Title")));
@@ -125,13 +137,20 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(section);
         ThrowIfSealed();
-        if (_sections.Contains(section)) throw new InvalidOperationException("The section was already added.");
+        if (_sections.Contains(section))
+        {
+            throw new InvalidOperationException("The section was already added.");
+        }
+
         _sections.Add(section);
         _sectionPanel.Children.Add(section.Header is null ? section.Content : Card(section));
         return this;
     }
 
-    /// <summary>Loads the saved preferences once (when Appearance or Language is shown), then initializes each section in order.</summary>
+    /// <summary>
+    ///     Loads the saved preferences once (when Appearance or Language is shown), then initializes each section in
+    ///     order.
+    /// </summary>
     /// <returns>The retained initialization task.</returns>
     public Task InitializeAsync()
     {
@@ -142,11 +161,19 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     /// <returns>Completion of every section's refresh.</returns>
     public async Task RefreshAsync()
     {
-        if (_disposal is not null) return;
+        if (_disposal is not null)
+        {
+            return;
+        }
+
         await InitializeAsync();
         foreach (var section in _sections)
+        {
             if (section.Refresh is { } refresh)
+            {
                 await RunAsync(refresh);
+            }
+        }
     }
 
     /// <summary>Drains initialization, every section's accepted work and ordered preference saves.</summary>
@@ -167,10 +194,18 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     /// <remarks>A page that shows neither Appearance nor Language leaves the window's theme and language alone.</remarks>
     private async Task InitializeCoreAsync()
     {
-        if (_appearance || _language) await _preferences.LoadAsync();
+        if (_appearance || _language)
+        {
+            await _preferences.LoadAsync();
+        }
+
         foreach (var section in _sections)
+        {
             if (section.Initialize is { } initialize)
+            {
                 await RunAsync(initialize);
+            }
+        }
     }
 
     /// <summary>Retires sections in order, then preferences.</summary>
@@ -178,6 +213,7 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     {
         await _lifetime.CancelAsync();
         if (_initialization is not null)
+        {
             try
             {
                 await _initialization;
@@ -186,9 +222,12 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
             {
                 Debug.WriteLine(error);
             }
+        }
 
         foreach (var section in _sections)
+        {
             if (section.Retire is { } retire)
+            {
                 try
                 {
                     await retire();
@@ -197,6 +236,8 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
                 {
                     Debug.WriteLine(error);
                 }
+            }
+        }
 
         await _preferences.DisposeAsync();
         _lifetime.Dispose();
@@ -231,6 +272,7 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
             header.FontSize = 20;
             header.FontWeight = FontWeights.SemiBold;
         }
+
         var body = new StackPanel { Spacing = 8 };
         body.Children.Add(header);
         if (section.Description is { } description)
@@ -283,6 +325,8 @@ public sealed partial class SettingsView : UserControl, IAsyncDisposable
     private void ThrowIfSealed()
     {
         if (_initialization is not null || _disposal is not null)
+        {
             throw new InvalidOperationException("Add settings sections before the view is initialized.");
+        }
     }
 }

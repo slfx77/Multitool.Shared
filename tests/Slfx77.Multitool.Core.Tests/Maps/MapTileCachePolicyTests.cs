@@ -10,7 +10,8 @@ namespace Slfx77.Multitool.Core.Tests.Maps;
 ///     at every pan position.
 /// </summary>
 /// <remarks>
-///     Expected values are worked by hand with 512-pixel tiles of 1 MiB. At 2x shrink a tile covers 256 device pixels and a
+///     Expected values are worked by hand with 512-pixel tiles of 1 MiB. At 2x shrink a tile covers 256 device pixels and
+///     a
 ///     viewport of L tiles overlaps at most ceil(L) + 1: 1920 x 1080 needs 9 x 6 = 54 visible and 11 x 8 = 88 with the
 ///     margin, so 1.5 x 88 = 132 MiB; 3840 x 2160 needs 16 x 10 and 18 x 12 = 216, 324 MiB clamped to 256; 640 x 480
 ///     needs 6 x 5 = 30 with the margin, 45 MiB; 200 x 200 needs 4 x 4 = 16, 24 MiB raised to 32. Four near misses are

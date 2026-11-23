@@ -89,8 +89,16 @@ public readonly record struct MapMarkerDrawItem
     /// <exception cref="ArgumentException">The span holds fewer than four points.</exception>
     public bool TryGetFootprintCorners(Span<MapPoint> corners)
     {
-        if (corners.Length < 4) throw new ArgumentException("Four corners are required.", nameof(corners));
-        if (Marker.Footprint is not { } footprint) return false;
+        if (corners.Length < 4)
+        {
+            throw new ArgumentException("Four corners are required.", nameof(corners));
+        }
+
+        if (Marker.Footprint is not { } footprint)
+        {
+            return false;
+        }
+
         var heading = Marker.Heading ?? 0;
         var cos = Math.Cos(heading) * Scale;
         var sin = Math.Sin(heading) * Scale;

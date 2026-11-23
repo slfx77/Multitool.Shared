@@ -24,7 +24,11 @@ internal sealed class DecodedMediaOperation : IDisposable
     public void Dispose()
     {
         var complete = Interlocked.Exchange(ref _complete, null);
-        if (complete is null) return;
+        if (complete is null)
+        {
+            return;
+        }
+
         try
         {
             _cancellation.Dispose();

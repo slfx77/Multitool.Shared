@@ -45,7 +45,10 @@ public sealed class LinearRgbaMipChainTests
     {
         var input = new byte[65536 * 8];
         for (var value = 0; value < 65536; value++)
+        {
             BinaryPrimitives.WriteUInt16LittleEndian(input.AsSpan(value * 8, 2), (ushort)value);
+        }
+
         var image = LinearRgbaMipChain.FromRgba16(65536, 1, input, srgb, 65536 * 16,
             TestContext.Current.CancellationToken);
         var pixels = image.Pixels.Span;
@@ -128,8 +131,13 @@ public sealed class LinearRgbaMipChainTests
         var pixels = new float[3 * 3 * 4];
         for (var y = 0; y < 3; y++)
         for (var x = 0; x < 3; x++)
+        {
             if (x == 2 || y == 2)
+            {
                 pixels.AsSpan((y * 3 + x) * 4, 4).Fill(1f);
+            }
+        }
+
         var levels = LinearRgbaMipChain.Create(LinearImage(3, 3, pixels), 16, TestContext.Current.CancellationToken);
         Assert.Equal(Enumerable.Repeat((float)(5.0 / 9), 4), Channels(levels[1]));
     }
@@ -260,7 +268,10 @@ public sealed class LinearRgbaMipChainTests
     {
         var result = new float[image.Pixels.Length / 4];
         for (var index = 0; index < result.Length; index++)
+        {
             result[index] = BinaryPrimitives.ReadSingleLittleEndian(image.Pixels.Span.Slice(index * 4, 4));
+        }
+
         return result;
     }
 
@@ -273,7 +284,10 @@ public sealed class LinearRgbaMipChainTests
     {
         var pixels = new byte[values.Length * 4];
         for (var index = 0; index < values.Length; index++)
+        {
             BinaryPrimitives.WriteSingleLittleEndian(pixels.AsSpan(index * 4, 4), values[index]);
+        }
+
         return new LinearRgbaImage(width, height, pixels);
     }
 }

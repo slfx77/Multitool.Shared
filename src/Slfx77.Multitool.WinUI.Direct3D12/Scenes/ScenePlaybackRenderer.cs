@@ -44,8 +44,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         AuthoredCameras = SceneAuthoredCamera.EnumeratePlacements(prepared.Samples.Pose, sourceCancellation);
         _camera = appearance.CreateFrame(1);
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
-            appearance.CreateParameters(_camera), 4, drawRouteFactory: prepared.DrawRouteFactory,
-            colorDomain: prepared.ColorDomain, drawSchedule: prepared.DrawSchedule, depthFormat: prepared.DepthFormat, displayBlends: prepared.DisplayBlends);
+            appearance.CreateParameters(_camera), 4, prepared.DrawRouteFactory,
+            prepared.ColorDomain, prepared.DrawSchedule, prepared.DepthFormat, prepared.DisplayBlends);
         _renderer.StateChanged += OnRendererStateChanged;
     }
 
@@ -96,6 +96,17 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
 
     /// <summary>Gets the number of completed actual native Present calls.</summary>
     internal long PresentedFrames => _renderer.PresentedFrames;
+
+    /// <summary>Whether the acknowledged native scene requires tested-depth ordering while retaining posed hit coordinates.</summary>
+    internal bool UsesRasterInspectionDepth
+    {
+        get
+        {
+            VerifyIdle();
+            _sourceCancellation.ThrowIfCancellationRequested();
+            return _renderer.UsesRasterInspectionDepth;
+        }
+    }
 
     /// <summary>Gets the existing native renderer's actual readiness.</summary>
     public NativeViewportRenderState State => _renderer.State;
@@ -151,7 +162,9 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 {
                     var proposed = _clock.ProposeTimeline(frame.Timestamp);
                     if (TrySample(null, 0, proposed, timeline, _timelineLayers))
+                    {
                         _clock.CommitTimeline(proposed);
+                    }
                 }
                 catch (Exception failure)
                 {
@@ -165,7 +178,9 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 {
                     var proposed = _clock.Propose(frame.Timestamp);
                     if (TrySample(clip, proposed.Seconds, proposed.PresentationSeconds))
+                    {
                         _clock.Commit(proposed.Seconds, proposed.Ended, proposed.PresentationSeconds);
+                    }
                 }
                 catch (Exception failure)
                 {
@@ -174,7 +189,11 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 }
             }
 
-            if (_sourceCancellation.IsCancellationRequested) return false;
+            if (_sourceCancellation.IsCancellationRequested)
+            {
+                return false;
+            }
+
             var aspect = SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
                 Appearance.PreferredAspectRatio).AspectRatio;
             if (_cameraDirty || aspect != _cameraAspect ||
@@ -213,9 +232,17 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
             }
 
             // A failed pose must never be presented with the preceding pose's authored camera.
-            if (CameraFailure is not null) return false;
+            if (CameraFailure is not null)
+            {
+                return false;
+            }
+
             var presented = _renderer.Render(surface, frame);
-            if (presented) PresentedCamera = _camera;
+            if (presented)
+            {
+                PresentedCamera = _camera;
+            }
+
             return presented;
         }
         finally
@@ -229,7 +256,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     public void Dispose()
     {
         if (Environment.CurrentManagedThreadId != _thread || _operating)
+        {
             throw new InvalidOperationException("Scene playback retirement requires its idle owning UI thread.");
+        }
+
         _disposed = true;
         _clock.Pause();
         _renderer.StateChanged -= OnRendererStateChanged;
@@ -244,7 +274,11 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(appearance);
         Appearance = appearance;
-        if (!preserveAuthoredCamera) AuthoredCameraNodeIndex = null;
+        if (!preserveAuthoredCamera)
+        {
+            AuthoredCameraNodeIndex = null;
+        }
+
         CameraFailure = null;
         _cameraDirty = true;
         NotifyState();
@@ -259,7 +293,11 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         _sourceCancellation.ThrowIfCancellationRequested();
         if (nodeIndex.HasValue && !AuthoredCameras.Contains(nodeIndex.Value))
-            throw new ArgumentException("The selected node is not an authored camera in this scene.", nameof(nodeIndex));
+        {
+            throw new ArgumentException("The selected node is not an authored camera in this scene.",
+                nameof(nodeIndex));
+        }
+
         AuthoredCameraNodeIndex = nodeIndex;
         CameraFailure = null;
         _cameraDirty = true;
@@ -271,7 +309,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     internal void SetSelection(int? nodeIndex)
     {
         VerifyIdle();
-        if (!_sourceCancellation.IsCancellationRequested) _renderer.SetSelection(nodeIndex);
+        if (!_sourceCancellation.IsCancellationRequested)
+        {
+            _renderer.SetSelection(nodeIndex);
+        }
     }
 
     /// <summary>Forwards the screen background frame counter without changing pose, camera or playback position.</summary>
@@ -323,17 +364,6 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         _sourceCancellation.ThrowIfCancellationRequested();
         return _renderer.GetInspectionDrawOrder();
-    }
-
-    /// <summary>Whether the acknowledged native scene requires tested-depth ordering while retaining posed hit coordinates.</summary>
-    internal bool UsesRasterInspectionDepth
-    {
-        get
-        {
-            VerifyIdle();
-            _sourceCancellation.ThrowIfCancellationRequested();
-            return _renderer.UsesRasterInspectionDepth;
-        }
     }
 
     /// <summary>Samples rest and stops playback while preserving the old complete pair on failure.</summary>
@@ -390,7 +420,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         ValidateClip(clipIndex, seconds);
         if (!float.IsFinite(durationSeconds) || durationSeconds <= 0 || seconds > durationSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(durationSeconds));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _sourceCancellation.ThrowIfCancellationRequested();
         var playing = ClipIndex == clipIndex && _clock.IsPlaying;
@@ -423,7 +456,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         ValidateClip(clipIndex, 0);
         if (!float.IsFinite(durationSeconds) || durationSeconds <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(durationSeconds));
+        }
+
         if (_sourceCancellation.IsCancellationRequested)
         {
             _clock.Pause();
@@ -518,9 +554,15 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         ArgumentNullException.ThrowIfNull(timeline);
         if (!ReferenceEquals(timeline.Document, _prepared.Document))
+        {
             throw new ArgumentException("The animation timeline belongs to another prepared document.",
                 nameof(timeline));
-        if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
+        if (!double.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
     }
 
     /// <summary>Releases only the prior layer scratch array after a successful switch to single-clip or rest sampling.</summary>
@@ -576,8 +618,13 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 _prepared.Evaluator.EvaluateLayers(_prepared.Samples, layers!, presentationSeconds, token);
             }
             else if (clipIndex is { } clip)
+            {
                 _prepared.Evaluator.EvaluateClip(_prepared.Samples, clip, seconds, presentationSeconds, token);
-            else _prepared.Evaluator.EvaluateRest(_prepared.Samples, token);
+            }
+            else
+            {
+                _prepared.Evaluator.EvaluateRest(_prepared.Samples, token);
+            }
 
             SamplingFailure = null;
             return true;
@@ -600,8 +647,14 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     private void ValidateClip(int clipIndex, float seconds)
     {
         if ((uint)clipIndex >= (uint)_prepared.Document.Animations.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(clipIndex));
-        if (!float.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
+        if (!float.IsFinite(seconds) || seconds < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
     }
 
     /// <summary>Forwards the owned native renderer's state under this adapter's exact identity.</summary>
@@ -615,7 +668,11 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     /// <summary>Contains observer exceptions so they cannot poison native resource or CPU sample state.</summary>
     private void NotifyState()
     {
-        if (StateChanged is not { } handlers) return;
+        if (StateChanged is not { } handlers)
+        {
+            return;
+        }
+
         foreach (EventHandler handler in handlers.GetInvocationList())
         {
             try
@@ -633,7 +690,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     private void VerifyIdle()
     {
         if (Environment.CurrentManagedThreadId != _thread || _operating)
+        {
             throw new InvalidOperationException("Scene playback requires its idle owning UI thread.");
+        }
+
         ObjectDisposedException.ThrowIf(_disposed, this);
     }
 }

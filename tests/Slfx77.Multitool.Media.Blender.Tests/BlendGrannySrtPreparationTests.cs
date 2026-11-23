@@ -36,7 +36,8 @@ public sealed class BlendGrannySrtPreparationTests
         var curve = Constant(1);
         var result = owner.Get(curve, token);
         var window = owner.Get(curve with { PlaybackDurationSeconds = .5f }, token);
-        var newTrack = owner.Get(curve with { MatrixTrack = new SceneMatrixTrack(0, curve.MatrixTrack!.GrannySrt!) }, token);
+        var newTrack = owner.Get(curve with { MatrixTrack = new SceneMatrixTrack(0, curve.MatrixTrack!.GrannySrt!) },
+            token);
         Assert.NotSame(result, window);
         Assert.NotSame(result, newTrack);
         Assert.Equal(.5f, window.Times[^1]);
@@ -53,7 +54,8 @@ public sealed class BlendGrannySrtPreparationTests
         Assert.NotSame(track, owner.Get(curve with { TrackClock = equalClock }, token));
 
         var zero = owner.Get(curve with { PlaybackDurationSeconds = 0f }, token);
-        var negativeZero = owner.Get(curve with { PlaybackDurationSeconds = BitConverter.Int32BitsToSingle(int.MinValue) }, token);
+        var negativeZero =
+            owner.Get(curve with { PlaybackDurationSeconds = BitConverter.Int32BitsToSingle(int.MinValue) }, token);
         Assert.NotSame(zero, negativeZero);
         Assert.Equal(zero.Values, negativeZero.Values);
         Assert.Equal(9, owner.Count);
@@ -116,7 +118,7 @@ public sealed class BlendGrannySrtPreparationTests
         var firstSize = BlendGrannySrtPreparation.RetainedSize(measuring.Get(firstCurve, token));
         var secondSize = BlendGrannySrtPreparation.RetainedSize(measuring.Get(secondCurve, token));
         var maximum = Math.Max(firstSize, secondSize);
-        var owner = new BlendGrannySrtPreparation(maximum, 64);
+        var owner = new BlendGrannySrtPreparation(maximum);
         var first = owner.Get(firstCurve, token);
         var second = owner.Get(secondCurve, token);
         Assert.Equal(1, owner.Count);
@@ -157,7 +159,8 @@ public sealed class BlendGrannySrtPreparationTests
     {
         var token = TestContext.Current.CancellationToken;
         var curve = Constant(1);
-        foreach (var owner in new[] { new BlendGrannySrtPreparation(0), new BlendGrannySrtPreparation(maximumEntries: 0) })
+        foreach (var owner in new[]
+                     { new BlendGrannySrtPreparation(0), new BlendGrannySrtPreparation(maximumEntries: 0) })
         {
             var first = owner.Get(curve, token);
             var second = owner.Get(curve, token);
@@ -166,6 +169,7 @@ public sealed class BlendGrannySrtPreparationTests
             Assert.Equal(0, owner.Count);
             Assert.Equal(0, owner.RetainedBytes);
         }
+
         Assert.Throws<ArgumentOutOfRangeException>(() => new BlendGrannySrtPreparation(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new BlendGrannySrtPreparation(maximumEntries: -1));
     }
@@ -196,17 +200,22 @@ public sealed class BlendGrannySrtPreparationTests
     }
 
     /// <summary>Creates a cheap native constant whose source identity remains distinct between calls.</summary>
-    /// <param name="translation">Authored X translation.</param><returns>The actual enumerated typed source channel.</returns>
-    private static BlendAnimationCurve Constant(float translation) =>
-        Curve(new SceneGrannyCurve(0, 3, [0], [translation, 0, 0]));
+    /// <param name="translation">Authored X translation.</param>
+    /// <returns>The actual enumerated typed source channel.</returns>
+    private static BlendAnimationCurve Constant(float translation)
+    {
+        return Curve(new SceneGrannyCurve(0, 3, [0], [translation, 0, 0]));
+    }
 
     /// <summary>Builds real source ownership and a complete one-second playback context.</summary>
-    /// <param name="position">Unchanged source translation controls.</param><returns>The production enumerator's channel.</returns>
+    /// <param name="position">Unchanged source translation controls.</param>
+    /// <returns>The production enumerator's channel.</returns>
     private static BlendAnimationCurve Curve(SceneGrannyCurve position)
     {
         var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity, position, null,
             cancellationToken: TestContext.Current.CancellationToken);
-        var clip = new SceneAnimation("source", [], matrixTracks: [new SceneMatrixTrack(0, source)], durationSeconds: 1);
+        var clip = new SceneAnimation("source", [], matrixTracks: [new SceneMatrixTrack(0, source)],
+            durationSeconds: 1);
         return Assert.Single(BlendAnimationCurves.Enumerate(clip));
     }
 }

@@ -24,10 +24,16 @@ public sealed class SceneNormalStoredPaletteTests
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.ScaleShear, precision);
         var source = new ModelDocument("fixture", "stored-normal-palette", [new SceneDefinition("scene", [0, 2])],
-            [new SceneNode("parent", parent, [1]), new SceneNode("joint", frame),
-                new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", SceneNormalTestScenes.Vertices(Vector3.UnitY),
-                [0, 1, 2], 0, skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1f, 1f, 1f]))])],
+            [
+                new SceneNode("parent", parent, [1]), new SceneNode("joint", frame),
+                new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle", SceneNormalTestScenes.Vertices(Vector3.UnitY),
+                        [0, 1, 2], 0, skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1f, 1f, 1f]))
+                ])
+            ],
             [new SceneMaterial("lit", Vector4.One, unlit: false)], skins: [new SceneSkin("skin", [1], [bind])]);
         var poseEvaluator = new ScenePoseEvaluator(source, token);
         var pose = poseEvaluator.CreateWorkspace(0, token);

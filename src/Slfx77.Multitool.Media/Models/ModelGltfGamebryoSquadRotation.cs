@@ -35,7 +35,11 @@ internal static class ModelGltfGamebryoSquadRotation
         try
         {
             var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
-            if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+            if (!analysis.IsSupported)
+            {
+                throw new NotSupportedException(analysis.Reason);
+            }
+
             budget.Reserve(analysis.KeyCount);
             return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Approximated,
                 "animation.gamebryo-squad-converted",
@@ -64,12 +68,15 @@ internal static class ModelGltfGamebryoSquadRotation
             " Authored inner points, keys and signs remain unchanged in the source document and exact dump; the original " +
             "interpolation and normalization policy remain in GLB metadata.";
         if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.Xbox360Estimate)
+        {
             return
                 "Gamebryo Squad rotation becomes adaptive LINEAR spherical keys, or a single STEP hold, every key the normalized " +
                 "PC Float32 sampler output at an exact Float32 source time. The continuous 0.1-degree bound covers the nested " +
                 "FastNormalize curve and its Float32 rounding through interval Taylor arithmetic, the preceding-segment internal key, " +
                 "unequal key magnitudes, output quaternion precision and shortest-path spherical interpolation." +
                 retained;
+        }
+
         return string.Create(CultureInfo.InvariantCulture,
             $"Gamebryo Squad rotation under the Xbox 360 estimate policy becomes adaptive LINEAR spherical keys, or a single STEP hold, every key the normalized output of the sampled unit-normalization center (the RE-24 Float32 operations with each VMX128 reciprocal-square-root estimate replaced by an exactly rounded 1/sqrt) at an exact Float32 source time. The continuous 0.1-degree bound covers the nested normalization curve and its Float32 rounding through interval Taylor arithmetic, the preceding-segment internal key, unequal key magnitudes, output quaternion precision and shortest-path spherical interpolation, and adds to every accepted leaf the hardware-estimate term, the reach of the estimate's error from the center through the outer blend (largest {analysis.MaximumEstimateDegrees:G3} degrees). {SceneGamebryoSquadCertificate.Xbox360EstimatePremise}{retained}");
     }

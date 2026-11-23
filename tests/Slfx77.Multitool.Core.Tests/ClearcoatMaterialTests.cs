@@ -64,10 +64,10 @@ public sealed class ClearcoatMaterialTests
             };
             var document = Document(material);
             Assert.Contains("Clearcoat factors", Assert.Throws<InvalidDataException>(() =>
-                SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken)).Message,
+                    SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken)).Message,
                 StringComparison.Ordinal);
             Assert.Contains("Clearcoat factors", Assert.Throws<InvalidDataException>(() =>
-                SceneValidation.Validate(document, TestContext.Current.CancellationToken)).Message,
+                    SceneValidation.Validate(document, TestContext.Current.CancellationToken)).Message,
                 StringComparison.Ordinal);
         }
     }
@@ -96,6 +96,7 @@ public sealed class ClearcoatMaterialTests
             Assert.Equal(value, material.ClearcoatNormalScale);
             return;
         }
+
         Assert.Throws<InvalidDataException>(() =>
             SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() =>
@@ -141,11 +142,12 @@ public sealed class ClearcoatMaterialTests
     [InlineData("normal-map")]
     public void UnlitCannotDiscardClearcoat(string feature)
     {
-        var material = Declaration(feature, unlit: true);
+        var material = Declaration(feature, true);
         var document = Document(material);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         Assert.Contains("unlit", Assert.Throws<InvalidDataException>(() =>
-            SceneValidation.Validate(document, TestContext.Current.CancellationToken)).Message, StringComparison.Ordinal);
+                SceneValidation.Validate(document, TestContext.Current.CancellationToken)).Message,
+            StringComparison.Ordinal);
         Assert.True(material.HasClearcoat);
     }
 
@@ -209,10 +211,13 @@ public sealed class ClearcoatMaterialTests
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
         return new ModelDocument("fixture", "clearcoat", [new SceneDefinition("scene", [0])],
             [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
-            [material], [new SceneImage("intensity", png), new SceneImage("roughness", png), new SceneImage("normal", png)],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+            [material],
+            [new SceneImage("intensity", png), new SceneImage("roughness", png), new SceneImage("normal", png)],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
                 new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge),
-                new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.MirroredRepeat)],
+                new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.MirroredRepeat)
+            ],
             animation is null ? [] : [animation]);
     }
 }

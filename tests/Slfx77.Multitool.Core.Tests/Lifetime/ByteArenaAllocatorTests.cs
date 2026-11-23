@@ -5,7 +5,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Lifetime;
 
-/// <summary>Checks best-fit byte placement, stable blocks, exact ownership and arithmetic rejection without a native device.</summary>
+/// <summary>
+///     Checks best-fit byte placement, stable blocks, exact ownership and arithmetic rejection without a native
+///     device.
+/// </summary>
 public sealed class ByteArenaAllocatorTests
 {
     /// <summary>Invalid standard extents and non-power-of-two alignments never create usable allocators.</summary>
@@ -135,7 +138,10 @@ public sealed class ByteArenaAllocatorTests
     {
         var arena = new ByteArenaAllocator(256);
         var quarters = Enumerable.Range(0, 4).Select(_ => arena.Allocate(64)).ToArray();
-        foreach (var index in new[] { firstIndex, secondIndex, thirdIndex, fourthIndex }) arena.Free(quarters[index]);
+        foreach (var index in new[] { firstIndex, secondIndex, thirdIndex, fourthIndex })
+        {
+            arena.Free(quarters[index]);
+        }
 
         Assert.True(arena.IsBlockEmpty(0));
         var whole = arena.Allocate(256);
@@ -260,7 +266,10 @@ public sealed class ByteArenaAllocatorTests
         Assert.True(arena.IsBlockEmpty(0));
     }
 
-    /// <summary>Alignment and aggregate-byte overflow leave block metadata, counters and the next allocation identity unchanged.</summary>
+    /// <summary>
+    ///     Alignment and aggregate-byte overflow leave block metadata, counters and the next allocation identity
+    ///     unchanged.
+    /// </summary>
     [Fact]
     public void RejectedRequestsCannotPartiallyMutateTheAllocator()
     {
@@ -378,23 +387,40 @@ public sealed class ByteArenaAllocatorTests
         for (var operation = 0; operation < 1200; operation++)
         {
             if (live.Count == 0 || random.Next(100) < 55)
+            {
                 live.Add(arena.Allocate(random.Next(1, 769)));
+            }
             else
             {
                 var index = random.Next(live.Count);
                 arena.Free(live[index]);
                 live.RemoveAt(index);
             }
-            if (operation % 16 == 0) AssertPartition(arena, live);
+
+            if (operation % 16 == 0)
+            {
+                AssertPartition(arena, live);
+            }
         }
+
         AssertPartition(arena, live);
-        foreach (var allocation in live) arena.Free(allocation);
+        foreach (var allocation in live)
+        {
+            arena.Free(allocation);
+        }
+
         live.Clear();
         AssertPartition(arena, live);
-        for (var block = 0; block < arena.BlockCount; block++) Assert.True(arena.IsBlockEmpty(block));
+        for (var block = 0; block < arena.BlockCount; block++)
+        {
+            Assert.True(arena.IsBlockEmpty(block));
+        }
     }
 
-    /// <summary>Checks range identity, bounds, overlap and per-block conservation independently of the allocator's free-list layout.</summary>
+    /// <summary>
+    ///     Checks range identity, bounds, overlap and per-block conservation independently of the allocator's free-list
+    ///     layout.
+    /// </summary>
     /// <param name="arena">Allocator under test.</param>
     /// <param name="live">Only ranges not yet returned by the test workload.</param>
     private static void AssertPartition(ByteArenaAllocator arena, List<ByteArenaAllocation> live)
@@ -416,6 +442,7 @@ public sealed class ByteArenaAllocatorTests
                 previousEnd = checked(allocation.Offset + allocation.AlignedSize);
                 Assert.True(previousEnd <= arena.BlockSizeOf(block));
             }
+
             Assert.Equal(arena.BlockSizeOf(block),
                 ordered.Sum(static allocation => allocation.AlignedSize) + arena.FreeBytesInBlock(block));
             Assert.Equal(ordered.Length == 0, arena.IsBlockEmpty(block));

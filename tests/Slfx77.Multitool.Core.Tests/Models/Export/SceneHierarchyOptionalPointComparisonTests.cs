@@ -45,6 +45,7 @@ public sealed class SceneHierarchyOptionalPointComparisonTests
             Assert.Equal(BitConverter.DoubleToInt64Bits(expected.MaximumAbsoluteComponentError),
                 BitConverter.DoubleToInt64Bits(actual.MaximumAbsoluteComponentError));
         }
+
         Bound[] point = [Bound.Exact(1), Bound.Exact(2), Bound.Exact(3), Bound.Exact(1)];
         var untouched = Enumerable.Repeat(42d, 3).ToArray();
         Assert.False(omitted[0].TryContractDestinationPoint(point, output, untouched, token));
@@ -52,7 +53,8 @@ public sealed class SceneHierarchyOptionalPointComparisonTests
 
         // Exercise the same broad native skin path that discards the optional witness in production.
         Matrix4x4[] binds = [Matrix4x4.Identity, Matrix4x4.Identity];
-        var originalPalette = SceneSkinPositionCertificate.PrepareSourcePalettes(original, binds, worlds, output, token);
+        var originalPalette =
+            SceneSkinPositionCertificate.PrepareSourcePalettes(original, binds, worlds, output, token);
         var omittedPalette = SceneSkinPositionCertificate.PrepareSourcePalettes(omitted, binds, worlds, output, token);
         int[] slots = [0, 1, 0, 1];
         byte[] raw = [255, 0, 0, 0];
@@ -100,14 +102,17 @@ public sealed class SceneHierarchyOptionalPointComparisonTests
             [new SceneAffineMatrixEnvelope(overflow)], [node], false, null, token));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var failure = Assert.Throws<OperationCanceledException>(() => SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(
-            [identity], [node], false, null, cancellation.Token));
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(
+                [identity], [node], false, null, cancellation.Token));
         Assert.Equal(cancellation.Token, failure.CancellationToken);
     }
 
     /// <summary>Builds one finite stored source range without inferring temporal correlation.</summary>
-    /// <param name="matrix">Fixed affine components.</param><param name="first">Minimum X translation.</param>
-    /// <param name="last">Maximum X translation.</param><returns>The immutable moving box.</returns>
+    /// <param name="matrix">Fixed affine components.</param>
+    /// <param name="first">Minimum X translation.</param>
+    /// <param name="last">Maximum X translation.</param>
+    /// <returns>The immutable moving box.</returns>
     private static SceneAffineMatrixEnvelope Moving(Matrix4x4 matrix, float first, float last)
     {
         var values = SceneAffineMatrixEnvelope.FromMatrix(matrix).Components.ToArray();
@@ -116,7 +121,8 @@ public sealed class SceneHierarchyOptionalPointComparisonTests
     }
 
     /// <summary>Compares every component endpoint as binary64 storage, including signed zero.</summary>
-    /// <param name="expected">Original complete evidence.</param><param name="actual">Evidence without optional recurrence.</param>
+    /// <param name="expected">Original complete evidence.</param>
+    /// <param name="actual">Evidence without optional recurrence.</param>
     private static void AssertEnvelope(SceneAffineMatrixEnvelope expected, SceneAffineMatrixEnvelope actual)
     {
         Assert.Equal(expected.Components.Count, actual.Components.Count);
@@ -130,7 +136,8 @@ public sealed class SceneHierarchyOptionalPointComparisonTests
     }
 
     /// <summary>Compares complete error vectors without introducing a numeric tolerance.</summary>
-    /// <param name="expected">Original errors.</param><param name="actual">Errors with the witness omitted.</param>
+    /// <param name="expected">Original errors.</param>
+    /// <param name="actual">Errors with the witness omitted.</param>
     private static void AssertBits(IReadOnlyList<double> expected, IReadOnlyList<double> actual)
     {
         Assert.Equal(expected.Count, actual.Count);

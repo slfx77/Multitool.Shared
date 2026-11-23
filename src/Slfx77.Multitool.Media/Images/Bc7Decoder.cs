@@ -37,11 +37,16 @@ public static class Bc7Decoder
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
         var pixelCount = (long)width * height;
         if (pixelCount > Array.MaxLength / 4 || pixelCount > maximumDecodedBytes / 4)
+        {
             throw new InvalidDataException("The decoded BC7 image exceeds its pixel budget or managed array limits.");
+        }
+
         var blocksWide = (width + 3L) / 4;
         var blocksHigh = (height + 3L) / 4;
         if (pixels.Length != blocksWide * blocksHigh * 16)
+        {
             throw new InvalidDataException("BC7 bytes must exactly match the image's complete blocks.");
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = new byte[(int)(pixelCount * 4)];
@@ -55,13 +60,24 @@ public static class Bc7Decoder
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 // Direct3D defines the reserved no-mode block as zero; the codec substitutes diagnostic magenta.
-                if (pixels[source] == 0) block.Clear();
-                else decoder.DecodeBlock(pixels.Slice(source, 16), CompressionFormat.Bc7, blockView);
+                if (pixels[source] == 0)
+                {
+                    block.Clear();
+                }
+                else
+                {
+                    decoder.DecodeBlock(pixels.Slice(source, 16), CompressionFormat.Bc7, blockView);
+                }
+
                 for (var pixel = 0; pixel < 16; pixel++)
                 {
                     var x = blockX * 4 + (pixel & 3);
                     var y = blockY * 4 + (pixel >> 2);
-                    if (x >= width || y >= height) continue;
+                    if (x >= width || y >= height)
+                    {
+                        continue;
+                    }
+
                     var target = (y * width + x) * 4;
                     var color = block[pixel];
                     rgba[target] = color.r;

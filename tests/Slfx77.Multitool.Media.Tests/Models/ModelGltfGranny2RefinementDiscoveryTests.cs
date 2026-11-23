@@ -43,7 +43,6 @@ public sealed class ModelGltfGranny2RefinementDiscoveryTests
         Assert.Equal(22, enumerated);
         Assert.Equal(86, charged);
         Assert.Equal(21.5f, probes[^1]);
-
     }
 
     /// <summary>Stored-time adjacency never creates endpoint duplicates or invented real-valued probes.</summary>
@@ -72,7 +71,8 @@ public sealed class ModelGltfGranny2RefinementDiscoveryTests
         var failure = new NotSupportedException("existing shared allowance");
         var token = TestContext.Current.CancellationToken;
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() => ModelGltfGranny2RefinementDiscovery.Collect(
-            windows, static _ => throw new InvalidOperationException("Budget must run first."), _ => throw failure, token)));
+            windows, static _ => throw new InvalidOperationException("Budget must run first."), _ => throw failure,
+            token)));
         Assert.Same(failure, Assert.Throws<NotSupportedException>(() => ModelGltfGranny2RefinementDiscovery.Collect(
             windows, _ => throw failure, static _ => { }, token)));
         using var cancellation = new CancellationTokenSource();
@@ -125,7 +125,11 @@ public sealed class ModelGltfGranny2RefinementDiscoveryTests
             ModelGltfGranny2RefinementDiscovery.Collect(Windows(() => enumerated++), _ =>
             {
                 Assert.Equal(enumerated + probed + 1, charged);
-                if (++probed == 64) cancellation.Cancel();
+                if (++probed == 64)
+                {
+                    cancellation.Cancel();
+                }
+
                 return false;
             }, work => charged += work, cancellation.Token));
 
@@ -145,6 +149,7 @@ public sealed class ModelGltfGranny2RefinementDiscoveryTests
             visited();
             yield return (interval, interval + 1);
         }
+
         throw new InvalidOperationException("The request cap must stop before the next interval.");
     }
 }

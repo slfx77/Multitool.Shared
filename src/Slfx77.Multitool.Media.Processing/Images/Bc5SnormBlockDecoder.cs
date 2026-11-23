@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Media.Processing.Images;
 /// <remarks>
 ///     This fixed-size kernel owns no buffers. DDS surface admission, output allocation and destination precision
 ///     remain caller responsibilities. It is shared by image decoding and source-derived export verification.
-///     Format equations: https://learn.microsoft.com/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-block-compression .
+///     Format equations:
+///     https://learn.microsoft.com/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-block-compression .
 ///     Original-byte branch ordering with -128 value clamping is corroborated by Microsoft's BC4_SNORM reference:
 ///     https://github.com/microsoft/DirectXTex/blob/main/DirectXTex/BC4BC5.cpp . No decoder source is incorporated.
 /// </remarks>
@@ -37,11 +38,20 @@ public static class Bc5SnormBlockDecoder
         CancellationToken cancellationToken = default)
     {
         if (block.Length != 16)
+        {
             throw new ArgumentException("A BC5_SNORM block must contain exactly sixteen bytes.", nameof(block));
+        }
+
         if (rgba.Length != 64)
+        {
             throw new ArgumentException("A BC5_SNORM block requires exactly sixty-four RGBA components.", nameof(rgba));
+        }
+
         if (block.Overlaps(MemoryMarshal.AsBytes(rgba)))
+        {
             throw new ArgumentException("BC5_SNORM input and output storage must not overlap.", nameof(rgba));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         Span<double> red = stackalloc double[8];
         Span<double> green = stackalloc double[8];

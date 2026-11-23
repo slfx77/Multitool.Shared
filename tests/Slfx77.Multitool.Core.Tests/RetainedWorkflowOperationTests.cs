@@ -384,7 +384,10 @@ public sealed class RetainedWorkflowOperationTests
         Assert.Equal(1, cancelCalls);
     }
 
-    /// <summary>Paired action and source-cleanup failures preserve both exception identities during live reporting or retirement.</summary>
+    /// <summary>
+    ///     Paired action and source-cleanup failures preserve both exception identities during live reporting or
+    ///     retirement.
+    /// </summary>
     /// <param name="retireBeforeFailure">Whether retirement begins before the action reports its failure.</param>
     /// <returns>Completion after both failures are observed and the original source lease successfully retries.</returns>
     [Theory]
@@ -442,15 +445,24 @@ public sealed class RetainedWorkflowOperationTests
     {
         /// <summary>Forwards actual retirement to the independent observed prerequisite.</summary>
         /// <returns>The prerequisite's pending or completed cleanup attempt.</returns>
-        public ValueTask DisposeAsync() => resource.DisposeAsync();
+        public ValueTask DisposeAsync()
+        {
+            return resource.DisposeAsync();
+        }
 
         /// <summary>Makes different wrapper references equal so the test detects value-based deduplication.</summary>
         /// <param name="obj">The object to compare with this wrapper.</param>
         /// <returns>Whether the other object is another deliberately equal retirement wrapper.</returns>
-        public override bool Equals(object? obj) => obj is EqualRetirement;
+        public override bool Equals(object? obj)
+        {
+            return obj is EqualRetirement;
+        }
 
         /// <summary>Returns the same hash for every wrapper, consistently with their deliberate value equality.</summary>
         /// <returns>The constant hash shared by all instances.</returns>
-        public override int GetHashCode() => 0;
+        public override int GetHashCode()
+        {
+            return 0;
+        }
     }
 }

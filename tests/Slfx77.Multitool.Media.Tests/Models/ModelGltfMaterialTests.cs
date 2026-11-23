@@ -36,11 +36,17 @@ public sealed class ModelGltfMaterialTests
         var plan = ModelGltfMaterials.Plan(document, 0, TestContext.Current.CancellationToken);
         Assert.Equal(supported, plan.IsSupported);
         if (space == SceneColorSpace.Unknown)
+        {
             Assert.Contains(plan.Fidelity,
                 row => row.ReasonCode == "material.texture-transfer-unknown" &&
                        row.Outcome == ModelFidelityOutcome.Degraded);
+        }
+
         if (!supported)
+        {
             Assert.Contains(plan.Limitations, row => row.ReasonCode == "material.texture-transfer-unimplemented");
+        }
+
         Assert.Same(image, document.Images[0]);
     }
 
@@ -305,10 +311,12 @@ public sealed class ModelGltfMaterialTests
         {
             layers.Add(layer);
         }
+
         if (failure == "color layer")
         {
             layers.Add(Layer(SceneTextureLayerRole.SpecularColor, new SceneTextureBinding(1, 0)));
         }
+
         var source = SceneMaterial.FromSource("layered", new SceneMaterialSource(Vector4.One, false,
             SceneLightingModel.Phong, layers, specularFactor: 3), DisabledState());
         var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
@@ -401,8 +409,11 @@ public sealed class ModelGltfMaterialTests
                      "render-state/depth", "render-state/stencil-test", "render-state/draw-order",
                      "render-state/view-angle-opacity", "render-state/view-depth-offset"
                  })
+        {
             Assert.Equal(ModelFidelityOutcome.Degraded,
                 Assert.Single(plan.Fidelity, row => row.FeatureId == feature).Outcome);
+        }
+
         Assert.True(plan.PortableMaterial.DoubleSided);
         Assert.Same(state, plan.Source.RenderState);
         Assert.Null(ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken)
@@ -441,7 +452,9 @@ public sealed class ModelGltfMaterialTests
         Assert.Throws<NotSupportedException>(() =>
             ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
         if (caseId == "stack")
+        {
             Assert.DoesNotContain(plan.Fidelity, row => row.ReasonCode == "material.layer-projected");
+        }
     }
 
     /// <summary>Cancellation is honored both before planning and when caller remapping invalidates an in-progress copy.</summary>

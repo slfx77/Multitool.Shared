@@ -14,10 +14,6 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks retained written operand evidence against actual encoded GLB local transforms.</summary>
 public sealed class ModelGltfWrittenPointEvidenceTests
 {
-    /// <summary>Calls the internal optional proof without expanding the public numeric API for test access.</summary>
-    private delegate bool Contract(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> projection,
-        Span<Bound> original, CancellationToken token);
-
     /// <summary>Every admitted key branch contributes to the same retained point domain, including a STEP boundary.</summary>
     /// <param name="interpolation">The actual emitted vector and quaternion interpolation policy.</param>
     [Theory]
@@ -33,9 +29,12 @@ public sealed class ModelGltfWrittenPointEvidenceTests
         var prepared = ModelGltfWrittenHierarchyBounds.Prepare(document, [0], 0, null, token);
         var factor = Assert.Single(Assert.Single(prepared.Enclose(.25f, .75f, token)).DestinationFactors);
         Bound[] point = [Bound.Exact(.75), Bound.Exact(-.5), Bound.Exact(1.25)];
-        Bound[] projection = [Bound.Exact(0), Bound.Exact(1), Bound.Exact(-.5),
+        Bound[] projection =
+        [
+            Bound.Exact(0), Bound.Exact(1), Bound.Exact(-.5),
             Bound.Exact(1), Bound.Exact(-1), Bound.Exact(.25),
-            Bound.Exact(1), Bound.Exact(.5), Bound.Exact(1)];
+            Bound.Exact(1), Bound.Exact(.5), Bound.Exact(1)
+        ];
         var original = ProjectEnvelope(factor, point, projection);
         var refined = original.ToArray();
         Assert.True(GetContract(factor)(point, projection, refined, token));
@@ -44,6 +43,7 @@ public sealed class ModelGltfWrittenPointEvidenceTests
             Assert.True(refined[axis].Low >= original[axis].Low);
             Assert.True(refined[axis].High <= original[axis].High);
         }
+
         for (var sample = 0; sample <= 64; sample++)
         {
             var time = .25f + .5f * sample / 64;
@@ -54,12 +54,18 @@ public sealed class ModelGltfWrittenPointEvidenceTests
                 for (var column = 0; column < 3; column++)
                 {
                     double local = actual[3, column];
-                    for (var row = 0; row < 3; row++) local += point[row].Low * actual[row, column];
+                    for (var row = 0; row < 3; row++)
+                    {
+                        local += point[row].Low * actual[row, column];
+                    }
+
                     value += local * projection[column * 3 + axis].Low;
                 }
+
                 Assert.InRange(value, refined[axis].Low, refined[axis].High);
             }
         }
+
         Assert.True(prepared.Matches(document, 0, null));
         Assert.False(prepared.Matches(CreateDocument(interpolation), 0, null));
     }
@@ -94,8 +100,10 @@ public sealed class ModelGltfWrittenPointEvidenceTests
             new SceneTransformTrack(0, SceneTransformProperty.Scale, times,
                 [-2, .75f, 1.25f, -1, 1.5f, .5f, -3, .5f, 2], interpolation),
             new SceneTransformTrack(0, SceneTransformProperty.Rotation, times,
-                [.5f, .5f, .5f, .5f, .5f, .5f, .5f, MathF.BitIncrement(.5f),
-                    .5f, .5f, .5f, MathF.BitDecrement(.5f)], interpolation)
+            [
+                .5f, .5f, .5f, .5f, .5f, .5f, .5f, MathF.BitIncrement(.5f),
+                .5f, .5f, .5f, MathF.BitDecrement(.5f)
+            ], interpolation)
         ]);
         return new ModelDocument("fixture", "written point", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", rest)], [], animations: [animation]);
@@ -112,9 +120,17 @@ public sealed class ModelGltfWrittenPointEvidenceTests
         for (var column = 0; column < 3; column++)
         {
             var local = matrix.Components[12 + column];
-            for (var row = 0; row < 3; row++) local += point[row] * matrix.Components[row * 4 + column];
-            for (var axis = 0; axis < 3; axis++) result[axis] += local * projection[column * 3 + axis];
+            for (var row = 0; row < 3; row++)
+            {
+                local += point[row] * matrix.Components[row * 4 + column];
+            }
+
+            for (var axis = 0; axis < 3; axis++)
+            {
+                result[axis] += local * projection[column * 3 + axis];
+            }
         }
+
         return result;
     }
 
@@ -124,9 +140,15 @@ public sealed class ModelGltfWrittenPointEvidenceTests
     private static Contract GetContract(SceneAffineMatrixEnvelope matrix)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var property = Assert.IsAssignableFrom<PropertyInfo>(typeof(SceneAffineMatrixEnvelope).GetProperty("TrsPointEvidence", flags));
+        var property =
+            Assert.IsAssignableFrom<PropertyInfo>(
+                typeof(SceneAffineMatrixEnvelope).GetProperty("TrsPointEvidence", flags));
         var evidence = Assert.IsAssignableFrom<object>(property.GetValue(matrix));
         var method = Assert.IsAssignableFrom<MethodInfo>(evidence.GetType().GetMethod("TryContractProjected", flags));
         return method.CreateDelegate<Contract>(evidence);
     }
+
+    /// <summary>Calls the internal optional proof without expanding the public numeric API for test access.</summary>
+    private delegate bool Contract(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> projection,
+        Span<Bound> original, CancellationToken token);
 }

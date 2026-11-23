@@ -27,7 +27,10 @@ public sealed class SceneClockIntervalDivisionTests
         Assert.InRange(result.High, maximum, Math.BitIncrement(maximum));
     }
 
-    /// <summary>Very large divisors retain tiny finite quotients without first rounding a reciprocal into a broad subnormal interval.</summary>
+    /// <summary>
+    ///     Very large divisors retain tiny finite quotients without first rounding a reciprocal into a broad subnormal
+    ///     interval.
+    /// </summary>
     [Fact]
     public void LargeDivisorRetainsFiniteSmallQuotient()
     {
@@ -42,7 +45,8 @@ public sealed class SceneClockIntervalDivisionTests
     public void InvalidDivisorsRemainRejected()
     {
         Assert.Throws<NotSupportedException>(() => SceneClockInterval.Exact(1) / SceneClockInterval.FromBounds(0, 1));
-        Assert.Throws<NotSupportedException>(() => SceneClockInterval.Exact(1) / SceneClockInterval.Exact(double.PositiveInfinity));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneClockInterval.Exact(1) / SceneClockInterval.Exact(double.PositiveInfinity));
     }
 
     /// <summary>A truly overflowing quotient remains nonfinite instead of being silently clamped into an admissible bound.</summary>

@@ -47,11 +47,20 @@ internal static class BlendTestPaths
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
              directory is not null;
              directory = directory.Parent)
+        {
             if (File.Exists(Path.Combine(directory.FullName, "src", "Slfx77.Multitool.Media.Blender",
                     "Slfx77.Multitool.Media.Blender.csproj")))
+            {
                 return directory.FullName;
+            }
+        }
+
         var configured = Environment.GetEnvironmentVariable("MULTITOOL_SHARED_ROOT");
-        if (!string.IsNullOrWhiteSpace(configured) && Directory.Exists(configured)) return Path.GetFullPath(configured);
+        if (!string.IsNullOrWhiteSpace(configured) && Directory.Exists(configured))
+        {
+            return Path.GetFullPath(configured);
+        }
+
         return null;
     }
 

@@ -38,8 +38,11 @@ public sealed class BlendAnimationDeclarationTests
             ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockWindow);
         var clockFeature = kind == "clip" ? "animation/clock" : $"animation/{kind}-tracks/0/clock";
         foreach (var feature in new[] { "animation/timing", "animation/events", clockFeature })
+        {
             BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == feature),
                 ModelFidelityOutcome.Metadata, BlendReasonCodes.AnimationSourceMetadata);
+        }
+
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var exported = package.Root.GetProperty("animations").EnumerateArray().ToArray();
         Assert.Equal([0, 1], exported.Select(value => value.GetProperty("sourceIndex").GetInt32()));

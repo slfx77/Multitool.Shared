@@ -9,7 +9,11 @@ public sealed class SceneDrawOrder
     /// <exception cref="ArgumentOutOfRangeException">The sorting rule is undefined.</exception>
     public SceneDrawOrder(int priority, SceneDrawSort sort = SceneDrawSort.Authored)
     {
-        if (!Enum.IsDefined(sort)) throw new ArgumentOutOfRangeException(nameof(sort));
+        if (!Enum.IsDefined(sort))
+        {
+            throw new ArgumentOutOfRangeException(nameof(sort));
+        }
+
         Priority = priority;
         Sort = sort;
     }

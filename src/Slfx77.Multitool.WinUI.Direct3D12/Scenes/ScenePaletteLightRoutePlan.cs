@@ -14,7 +14,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     </para>
 ///     <para>
 ///         Refusals name the material: an environment id that does not resolve, programs naming more than one
-///         environment, the per-primitive rules of <see cref="ScenePaletteLightValidation.CheckBindings" />, a program on a
+///         environment, the per-primitive rules of <see cref="ScenePaletteLightValidation.CheckBindings" />, a program on
+///         a
 ///         sky node, a Vertex or Pixel row or a Pixel post on a billboard node (Shared corrects their projection), and a
 ///         PlacementFace input whose drawn instance has no placement record with the stream. A drawn instance maps to its
 ///         placement through the nearest ancestor named by <see cref="WorldScenePlacementName" />, by its full
@@ -74,16 +75,28 @@ internal sealed class ScenePaletteLightRoutePlan
         string? environmentId = null;
         for (var index = 0; index < document.Materials.Count; index++)
         {
-            if (document.Materials[index].Source?.PaletteLight is not { } program) continue;
+            if (document.Materials[index].Source?.PaletteLight is not { } program)
+            {
+                continue;
+            }
+
             materials.Add(index);
             if (environmentId is null)
+            {
                 environmentId = program.Environment;
+            }
             else if (environmentId != program.Environment)
+            {
                 throw new NotSupportedException(
                     $"Palette light material {index} ({document.Materials[index].Name}) names the environment {program.Environment}; one document draws one environment ({environmentId}).");
+            }
         }
 
-        if (materials.Count == 0) return plan;
+        if (materials.Count == 0)
+        {
+            return plan;
+        }
+
         var environment = resolve(environmentId!);
         if (environment is null)
         {
@@ -93,11 +106,18 @@ internal sealed class ScenePaletteLightRoutePlan
         }
 
         var problems = ScenePaletteLightValidation.CheckBindings(document, resolve);
-        if (problems.Count != 0) throw new NotSupportedException(string.Join(" ", problems));
+        if (problems.Count != 0)
+        {
+            throw new NotSupportedException(string.Join(" ", problems));
+        }
+
         var parents = Enumerable.Repeat(-1, document.Nodes.Count).ToArray();
         for (var node = 0; node < document.Nodes.Count; node++)
         {
-            foreach (var child in document.Nodes[node].Children) parents[child] = node;
+            foreach (var child in document.Nodes[node].Children)
+            {
+                parents[child] = node;
+            }
         }
 
         var placementsByNode = new (ulong, int)?[document.Nodes.Count];
@@ -109,11 +129,13 @@ internal sealed class ScenePaletteLightRoutePlan
                 var source = document.Nodes[current];
                 presentation[node].Sky |= source.Presentation?.IsSky == true;
                 presentation[node].Billboard |= source.Billboard is not null ||
-                                                source.Presentation?.Billboard is { } mode &&
-                                                mode != SceneBillboardMode.None;
+                                                (source.Presentation?.Billboard is { } mode &&
+                                                 mode != SceneBillboardMode.None);
                 if (placementsByNode[node] is null &&
                     WorldScenePlacementName.TryParse(source.Name, out var id, out var ordinal))
+                {
                     placementsByNode[node] = (id, ordinal);
+                }
             }
         }
 
@@ -121,41 +143,69 @@ internal sealed class ScenePaletteLightRoutePlan
         var drawn = new Dictionary<(ulong, int), SortedSet<(int, int)>>();
         for (var node = 0; node < document.Nodes.Count; node++)
         {
-            if (document.Nodes[node].MeshIndex is not { } meshIndex) continue;
+            if (document.Nodes[node].MeshIndex is not { } meshIndex)
+            {
+                continue;
+            }
+
             var mesh = document.Meshes[meshIndex];
             for (var primitiveIndex = 0; primitiveIndex < mesh.Primitives.Count; primitiveIndex++)
             {
                 var primitive = mesh.Primitives[primitiveIndex];
                 if (primitive.MaterialIndex is not { } materialIndex ||
                     document.Materials[materialIndex].Source?.PaletteLight is not { } program)
+                {
                     continue;
+                }
+
                 var label = $"Palette light material {materialIndex} ({document.Materials[materialIndex].Name})";
                 if (presentation[node].Sky)
-                    throw new NotSupportedException($"{label} is drawn on a sky node; programs on sky nodes are refused.");
+                {
+                    throw new NotSupportedException(
+                        $"{label} is drawn on a sky node; programs on sky nodes are refused.");
+                }
+
                 if (presentation[node].Billboard &&
-                    (program.Row.Evaluation is ScenePaletteLightEvaluation.Vertex or ScenePaletteLightEvaluation.Pixel ||
+                    (program.Row.Evaluation is ScenePaletteLightEvaluation.Vertex
+                         or ScenePaletteLightEvaluation.Pixel ||
                      program.Post?.Evaluation == ScenePaletteLightEvaluation.Pixel))
+                {
                     throw new NotSupportedException(
                         $"{label} is drawn on a billboard node; billboards take Constant or Instance rows and Instance posts.");
+                }
+
                 declared.Add((meshIndex, primitiveIndex));
                 var placementInputs = program.Inputs()
                     .Where(static input => input.Domain == ScenePaletteLightInputDomain.PlacementFace).ToArray();
                 var frame = program.Row.Terms.Any(static term => term.Frame == ScenePaletteLightFrame.Placement);
-                if (placementInputs.Length == 0 && !frame) continue;
+                if (placementInputs.Length == 0 && !frame)
+                {
+                    continue;
+                }
+
                 if (placementsByNode[node] is not { } identity ||
                     environment.FindPlacement(identity.Item1, identity.Item2) is not { } placement)
+                {
                     throw new NotSupportedException(
                         $"{label} reads placement inputs, but node {document.Nodes[node].Name} has no placement record.");
+                }
+
                 foreach (var input in placementInputs)
                 {
                     if (placement.FindStream(mesh.Name, primitiveIndex, input.Name) is not { } stream ||
                         stream.TriangleCount != primitive.Indices.Count / 3 ||
                         stream.Components < input.FirstComponent + input.ComponentCount)
+                    {
                         throw new NotSupportedException(
                             $"{label}: placement {identity.Item1:X16}#{identity.Item2} has no stream {input.Name} with one tuple per triangle of mesh {mesh.Name} primitive {primitiveIndex}.");
+                    }
                 }
 
-                if (!drawn.TryGetValue(identity, out var list)) drawn[identity] = list = [];
+                if (!drawn.TryGetValue(identity, out var list))
+                {
+                    drawn[identity] = list = [];
+                }
+
                 list.Add((meshIndex, primitiveIndex));
             }
         }
@@ -179,8 +229,11 @@ internal sealed class ScenePaletteLightRoutePlan
         plan.Placements = drawn.Select(pair => (environment.FindPlacement(pair.Key.Item1, pair.Key.Item2)!,
             (IReadOnlyList<(int Mesh, int Primitive)>)pair.Value.ToArray())).ToArray();
         if (PipelineCount(signatures.Count) > MaximumPipelines)
+        {
             throw new NotSupportedException(
                 $"The palette light route would need more than {MaximumPipelines} pipeline states.");
+        }
+
         return plan;
     }
 
@@ -193,11 +246,17 @@ internal sealed class ScenePaletteLightRoutePlan
     {
         var bindings = new List<NativeSceneVertexAttributeBinding>();
         for (var index = 0; index < layout.IntegerStreams.Count; index++)
+        {
             bindings.Add(new NativeSceneVertexAttributeBinding(Ordinal(primitive, layout.IntegerStreams[index]),
                 ScenePaletteLightInputLayout.IntegerSlot + index));
+        }
+
         if (layout.PositionStream is { } position)
+        {
             bindings.Add(new NativeSceneVertexAttributeBinding(Ordinal(primitive, position),
                 ScenePaletteLightInputLayout.PositionSlot));
+        }
+
         return [.. bindings];
     }
 
@@ -222,7 +281,10 @@ internal sealed class ScenePaletteLightRoutePlan
         for (var index = 0; index < primitive.Attributes.Count; index++)
         {
             var stream = primitive.Attributes[index];
-            if (stream.Domain == SceneAttributeDomain.Vertex && stream.Name == name) return index;
+            if (stream.Domain == SceneAttributeDomain.Vertex && stream.Name == name)
+            {
+                return index;
+            }
         }
 
         throw new NotSupportedException($"The palette light Vertex stream {name} is missing.");

@@ -38,7 +38,11 @@ public sealed class BlendPackageTransportTests
             using var bytes = new MemoryStream();
             await entry.Write(bytes, token);
             Assert.Equal(transport.EntryLengths[index], bytes.Length);
-            if (!entry.Path.StartsWith("metadata/fidelity-", StringComparison.Ordinal)) continue;
+            if (!entry.Path.StartsWith("metadata/fidelity-", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             using var page = JsonDocument.Parse(bytes.ToArray());
             foreach (var row in page.RootElement.GetProperty("fidelity").EnumerateArray())
             {
@@ -47,6 +51,7 @@ public sealed class BlendPackageTransportTests
                 observed++;
             }
         }
+
         Assert.Equal(rows.Length, observed);
         Assert.Equal(transport.EntryLengths.Sum(), transport.Measurement.TotalOriginalBytes);
     }
@@ -64,8 +69,9 @@ public sealed class BlendPackageTransportTests
         {
             var value = index;
             entries.Add(new BlenderPackageEntry($"streams/source_{index:D5}.bin", (stream, ct) =>
-                stream.WriteAsync(new byte[] { (byte)value, (byte)(value >> 8) }, ct), false));
+                stream.WriteAsync(new[] { (byte)value, (byte)(value >> 8) }, ct), false));
         }
+
         layout = layout with { Streams = entries };
         Assert.Throws<NotSupportedException>(() =>
             new BlenderPackageSourceSnapshot.Budget(entries.Select(static entry => entry.Path), token));
@@ -88,11 +94,13 @@ public sealed class BlendPackageTransportTests
             Assert.Equal((byte)(observed >> 8), payload[observed * 2 + 1]);
             observed++;
         }
+
         Assert.Equal(17000, observed);
         using var original = new MemoryStream();
         await layout.Streams[0].Write(original, token);
         using var retained = new MemoryStream();
-        await transport.Entries.Single(entry => entry.Path == BlenderPackageSourceSnapshot.EntryName).Write(retained, token);
+        await transport.Entries.Single(entry => entry.Path == BlenderPackageSourceSnapshot.EntryName)
+            .Write(retained, token);
         Assert.Equal(original.ToArray(), retained.ToArray());
     }
 
@@ -104,9 +112,19 @@ public sealed class BlendPackageTransportTests
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal());
         var layout = BlenderPackageManifestBuilder.Build(BlenderPackageRequest.FromPlan(plan, []), token);
-        layout = layout with { Manifest = layout.Manifest with { Fidelity = [new BlenderPackageFidelityManifest(
-            new BlenderPackageTargetManifest("Document", null, null, null), "source", false, "Exact", "retained",
-            new string('x', BlenderPackageSourceSnapshot.MaximumJsonBytes), null, null, null, null)] } };
+        layout = layout with
+        {
+            Manifest = layout.Manifest with
+            {
+                Fidelity =
+                [
+                    new BlenderPackageFidelityManifest(
+                        new BlenderPackageTargetManifest("Document", null, null, null), "source", false, "Exact",
+                        "retained",
+                        new string('x', BlenderPackageSourceSnapshot.MaximumJsonBytes), null, null, null, null)
+                ]
+            }
+        };
         await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageTransport.CreateAsync(layout, token));
     }
 
@@ -123,7 +141,8 @@ public sealed class BlendPackageTransportTests
         Assert.Equal(before, Directory.GetFiles(tree.Root, "*", SearchOption.AllDirectories));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ModelBlendWriter.MeasurePackageAsync(plan, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            ModelBlendWriter.MeasurePackageAsync(plan, cancellation.Token));
     }
 
     /// <summary>A callback cannot shift its measured logical range into its neighbour during the actual packed write.</summary>
@@ -168,6 +187,7 @@ public sealed class BlendPackageTransportTests
             measured.VerifyComplete();
             Assert.Throws<InvalidDataException>(() => measured.WriteByte(9));
         }
+
         Assert.Equal(new byte[] { 7, 8 }, destination.ToArray());
         Assert.True(destination.CanWrite);
     }
@@ -201,18 +221,23 @@ public sealed class BlendPackageTransportTests
         var materials = Enumerable.Range(0, largeMaterials ? 3428 : 1).Select(index => layout.Manifest.Materials[0] with
         {
             Name = "material-" + index,
-            Extras = "{\"source\":\"" + provenance + "\",\"ordinal\":" + index.ToString(CultureInfo.InvariantCulture) + "}"
+            Extras = "{\"source\":\"" + provenance + "\",\"ordinal\":" + index.ToString(CultureInfo.InvariantCulture) +
+                     "}"
         }).ToArray();
         var images = Enumerable.Range(0, largeImages ? 4600 : 1).Select(index => layout.Manifest.Images[0] with
         {
             Name = "image-" + index,
-            Extras = "{\"source\":\"" + provenance + "\",\"ordinal\":" + index.ToString(CultureInfo.InvariantCulture) + "}"
+            Extras = "{\"source\":\"" + provenance + "\",\"ordinal\":" + index.ToString(CultureInfo.InvariantCulture) +
+                     "}"
         }).ToArray();
         layout = layout with { Manifest = layout.Manifest with { Materials = materials, Images = images } };
         var oldHeader = layout.Manifest with { Meshes = [], Fidelity = [] };
         using (var bounded = new BlenderPackageCountingStream(BlenderPackageSourceSnapshot.MaximumJsonBytes, token))
+        {
             await Assert.ThrowsAsync<NotSupportedException>(() => JsonSerializer.SerializeAsync(bounded, oldHeader,
                 BlenderPackageJsonContext.Default.BlenderPackageManifest, token));
+        }
+
         var transport = await BlenderPackageTransport.CreateAsync(layout, token);
         Assert.InRange(transport.Measurement.ManifestBytes, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
         var materialIndex = 0;
@@ -221,7 +246,11 @@ public sealed class BlendPackageTransportTests
         {
             var materialPage = entry.Path.StartsWith("metadata/materials-", StringComparison.Ordinal);
             var imagePage = entry.Path.StartsWith("metadata/images-", StringComparison.Ordinal);
-            if (!materialPage && !imagePage) continue;
+            if (!materialPage && !imagePage)
+            {
+                continue;
+            }
+
             using var bytes = new MemoryStream();
             await entry.Write(bytes, token);
             Assert.InRange(bytes.Length, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
@@ -229,11 +258,14 @@ public sealed class BlendPackageTransportTests
             foreach (var row in page.RootElement.GetProperty(materialPage ? "materials" : "images").EnumerateArray())
             {
                 var expected = materialPage
-                    ? JsonSerializer.Serialize(materials[materialIndex++], BlenderPackageJsonContext.Default.BlenderPackageMaterialManifest)
-                    : JsonSerializer.Serialize(images[imageIndex++], BlenderPackageJsonContext.Default.BlenderPackageImageManifest);
+                    ? JsonSerializer.Serialize(materials[materialIndex++],
+                        BlenderPackageJsonContext.Default.BlenderPackageMaterialManifest)
+                    : JsonSerializer.Serialize(images[imageIndex++],
+                        BlenderPackageJsonContext.Default.BlenderPackageImageManifest);
                 Assert.Equal(expected, row.GetRawText());
             }
         }
+
         Assert.Equal(materials.Length, materialIndex);
         Assert.Equal(images.Length, imageIndex);
     }
@@ -262,50 +294,76 @@ public sealed class BlendPackageTransportTests
                 new BlenderPackageTargetManifest("Document", null, null, null), "original-" + index,
                 1, payload, null, false, 0)).ToArray();
             layout = layout with { Manifest = layout.Manifest with { NativeStates = rows } };
-            expected.Add("nativeStates", (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageNativeStateManifest)));
+            expected.Add("nativeStates",
+                (rows.Length,
+                    index => JsonSerializer.Serialize(rows[index], context.BlenderPackageNativeStateManifest)));
         }
+
         if (section.Contains("scenes", StringComparison.Ordinal))
         {
-            var rows = Enumerable.Range(0, 3600).Select(index => new BlenderPackageSceneManifest("scene-" + index, [0], payload)).ToArray();
+            var rows = Enumerable.Range(0, 3600)
+                .Select(index => new BlenderPackageSceneManifest("scene-" + index, [0], payload)).ToArray();
             layout = layout with { Manifest = layout.Manifest with { Scenes = rows } };
-            expected.Add("scenes", (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageSceneManifest)));
+            expected.Add("scenes",
+                (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageSceneManifest)));
         }
+
         if (section == "layerSets")
         {
-            var rows = Enumerable.Range(0, 3600).Select(index => new BlenderPackageLayerSetManifest("layer-" + index, text, [0, 0], true, null, "original")).ToArray();
+            var rows = Enumerable.Range(0, 3600).Select(index =>
+                new BlenderPackageLayerSetManifest("layer-" + index, text, [0, 0], true, null, "original")).ToArray();
             layout = layout with { Manifest = layout.Manifest with { LayerSets = rows } };
-            expected.Add(section, (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageLayerSetManifest)));
+            expected.Add(section,
+                (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageLayerSetManifest)));
         }
+
         if (section == "samplers")
         {
             var rows = Enumerable.Range(0, 50000).Select(index => new BlenderPackageSamplerManifest(
                 index % 2 == 0 ? "Repeat" : "Clamp", "Repeat", "Linear", "Linear", false)).ToArray();
             layout = layout with { Manifest = layout.Manifest with { Samplers = rows } };
-            expected.Add(section, (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageSamplerManifest)));
+            expected.Add(section,
+                (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageSamplerManifest)));
         }
+
         if (section == "cameras")
         {
             var rows = Enumerable.Range(0, 3600).Select(index => new BlenderPackageCameraManifest("camera-" + index,
-                new BlenderPackagePerspectiveCameraManifest(0.9, 0.01, null, null, null), null, null, payload)).ToArray();
+                    new BlenderPackagePerspectiveCameraManifest(0.9, 0.01, null, null, null), null, null, payload))
+                .ToArray();
             layout = layout with { Manifest = layout.Manifest with { Cameras = rows } };
-            expected.Add(section, (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageCameraManifest)));
+            expected.Add(section,
+                (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageCameraManifest)));
         }
+
         var transport = await BlenderPackageTransport.CreateAsync(layout, token);
         Assert.True(transport.Measurement.SemanticManifestBytes > BlenderPackageSourceSnapshot.MaximumJsonBytes);
         Assert.InRange(transport.Measurement.ManifestBytes, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
         var ordinals = expected.Keys.ToDictionary(static key => key, static _ => 0);
-        foreach (var entry in transport.Entries.Where(static entry => entry.Path.StartsWith("metadata/", StringComparison.Ordinal)))
+        foreach (var entry in transport.Entries.Where(static entry =>
+                     entry.Path.StartsWith("metadata/", StringComparison.Ordinal)))
         {
             using var bytes = new MemoryStream();
             await entry.Write(bytes, token);
             Assert.InRange(bytes.Length, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
             using var page = JsonDocument.Parse(bytes.ToArray());
             var member = page.RootElement.EnumerateObject().Single();
-            if (!expected.TryGetValue(member.Name, out var source)) continue;
+            if (!expected.TryGetValue(member.Name, out var source))
+            {
+                continue;
+            }
+
             foreach (var row in member.Value.EnumerateArray())
+            {
                 Assert.Equal(source.Row(ordinals[member.Name]++), row.GetRawText());
+            }
         }
-        foreach (var (name, source) in expected) Assert.Equal(source.Count, ordinals[name]);
+
+        foreach (var (name, source) in expected)
+        {
+            Assert.Equal(source.Count, ordinals[name]);
+        }
+
         using var headerBytes = new MemoryStream();
         await transport.Entries[0].Write(headerBytes, token);
         using var wrapper = JsonDocument.Parse(headerBytes.ToArray());
@@ -327,14 +385,21 @@ public sealed class BlendPackageTransportTests
         var payloadReads = 0;
         layout = layout with
         {
-            Manifest = layout.Manifest with { Extras = "{\"retained\":\"" + new string('x', BlenderPackageSourceSnapshot.MaximumJsonBytes) + "\"}" },
-            Streams = layout.Streams.Select(entry => entry with { Write = (stream, ct) =>
+            Manifest = layout.Manifest with
             {
-                payloadReads++;
-                return entry.Write(stream, ct);
-            } }).ToArray()
+                Extras = "{\"retained\":\"" + new string('x', BlenderPackageSourceSnapshot.MaximumJsonBytes) + "\"}"
+            },
+            Streams = layout.Streams.Select(entry => entry with
+            {
+                Write = (stream, ct) =>
+                {
+                    payloadReads++;
+                    return entry.Write(stream, ct);
+                }
+            }).ToArray()
         };
-        var failure = await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageTransport.CreateAsync(layout, token));
+        var failure =
+            await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageTransport.CreateAsync(layout, token));
         Assert.Contains("remaining header requires", failure.Message, StringComparison.Ordinal);
         Assert.Contains("unchanged limit is 4194304", failure.Message, StringComparison.Ordinal);
         Assert.Contains("Exact original collection bytes:", failure.Message, StringComparison.Ordinal);

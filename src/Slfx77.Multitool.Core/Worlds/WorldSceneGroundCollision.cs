@@ -7,13 +7,15 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.Core.Worlds;
 
 /// <summary>
-///     A world scene's ground-only collision source, such as a terrain walked as a floor and never as a wall, and the layer
+///     A world scene's ground-only collision source, such as a terrain walked as a floor and never as a wall, and the
+///     layer
 ///     set that names the nodes it covers (<see cref="WorldSceneDocument.GroundCollision" />).
 /// </summary>
 /// <remarks>
 ///     <para>
 ///         A view composes it with collision over the rest of its shown geometry: the nodes it covers (see
-///         <see cref="FindCoveredNodes" />) are left out of the geometry collision, the floor is the higher of its ground and
+///         <see cref="FindCoveredNodes" />) are left out of the geometry collision, the floor is the higher of its ground
+///         and
 ///         the geometry's support within the walk body's step, and walls and ceilings are the geometry's alone
 ///         (<see cref="CompositeCameraCollisionProvider" />).
 ///     </para>
@@ -40,7 +42,10 @@ public sealed class WorldSceneGroundCollision
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentException.ThrowIfNullOrWhiteSpace(layerSetId);
         if (!provider.CanSampleGround)
+        {
             throw new ArgumentException("A ground collision source must sample ground.", nameof(provider));
+        }
+
         Provider = provider;
         LayerSetId = layerSetId;
     }
@@ -81,19 +86,38 @@ public sealed class WorldSceneGroundCollision
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(placedModels);
         if (placedModels.Count != map.PlacementCount)
-            throw new ArgumentException("Every composed placement needs exactly one model entry.", nameof(placedModels));
+        {
+            throw new ArgumentException("Every composed placement needs exactly one model entry.",
+                nameof(placedModels));
+        }
+
         var nodes = map.Document.Nodes;
         var covered = new bool[nodes.Count];
-        if (!placedModels.Any(Declares)) return covered;
+        if (!placedModels.Any(Declares))
+        {
+            return covered;
+        }
 
         var first = new int[placedModels.Count];
         var held = new int[placedModels.Count];
         Array.Fill(first, -1);
         for (var node = 0; node < nodes.Count; node++)
         {
-            if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-            if (!map.TryGetPlacementOfNode(node, out var placement)) continue;
-            if (first[placement] < 0) first[placement] = node;
+            if ((node & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            if (!map.TryGetPlacementOfNode(node, out var placement))
+            {
+                continue;
+            }
+
+            if (first[placement] < 0)
+            {
+                first[placement] = node;
+            }
+
             held[placement]++;
         }
 
@@ -101,14 +125,24 @@ public sealed class WorldSceneGroundCollision
         for (var placement = 0; placement < placedModels.Count; placement++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (placedModels[placement] is not { } model || !Declares(model)) continue;
+            if (placedModels[placement] is not { } model || !Declares(model))
+            {
+                continue;
+            }
+
             if (held[placement] < model.Nodes.Count)
+            {
                 throw new ArgumentException("A placed model has more nodes than its composed placement holds.",
                     nameof(placedModels));
+            }
+
             foreach (var member in model.LayerSets.Where(IsCoveredSet).SelectMany(static set => set.Members))
             {
                 if ((uint)member >= (uint)model.Nodes.Count)
+                {
                     throw new InvalidDataException("A layer-set member is outside the model's node domain.");
+                }
+
                 pending.Push(first[placement] + member);
             }
         }
@@ -116,10 +150,21 @@ public sealed class WorldSceneGroundCollision
         var visited = 0;
         while (pending.TryPop(out var node))
         {
-            if (covered[node]) continue;
-            if ((++visited & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (covered[node])
+            {
+                continue;
+            }
+
+            if ((++visited & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             covered[node] = true;
-            foreach (var child in nodes[node].Children) pending.Push(child);
+            foreach (var child in nodes[node].Children)
+            {
+                pending.Push(child);
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();

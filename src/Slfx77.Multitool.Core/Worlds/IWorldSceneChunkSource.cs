@@ -28,7 +28,8 @@ public interface IWorldSceneChunkSource
     /// <param name="results">The caller's reusable collection; existing items are kept.</param>
     /// <param name="cancellationToken">Cancels a long query.</param>
     /// <exception cref="OperationCanceledException">The query was canceled.</exception>
-    void QueryChunks(MapRectangle area, ICollection<MapGridCell> results, CancellationToken cancellationToken = default);
+    void QueryChunks(MapRectangle area, ICollection<MapGridCell> results,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Builds or returns the content of one cell.</summary>
     /// <param name="cell">A cell reported by <see cref="QueryChunks" />.</param>

@@ -5,7 +5,8 @@ namespace Slfx77.Multitool.Core.Documents;
 
 /// <summary>Reads and searches bounded original byte windows through one serialized lazy source stream.</summary>
 /// <remarks>
-///     The existing application or browser lifetime remains the source owner. This preview owns only its transferred dependency lease
+///     The existing application or browser lifetime remains the source owner. This preview owns only its transferred
+///     dependency lease
 ///     and one stream. Source replacement, reader retirement and individual calls cancel work; retirement drains every
 ///     admitted operation before releasing the stream and lease. Failed stream retirement retains both for an explicit
 ///     retry.
@@ -19,8 +20,8 @@ public sealed class AssetContentReader : IAsyncDisposable
     public const int MaximumPatternBytes = 4096;
 
     private readonly IAsyncDisposable _lease;
-    private readonly Func<CancellationToken, ValueTask<Stream>> _openRead;
     private readonly CancellationTokenSource _lifetime;
+    private readonly Func<CancellationToken, ValueTask<Stream>> _openRead;
     private readonly SemaphoreSlim _operationGate;
     private readonly object _stateGate = new();
     private int _activeOperations;
@@ -48,8 +49,14 @@ public sealed class AssetContentReader : IAsyncDisposable
     }
 
     /// <summary>Retains an exact original input through an existing lease without introducing a browser source.</summary>
-    /// <param name="openRead">Opens a fresh independently owned readable cursor at original offset zero; invoked lazily and again when replay is needed.</param>
-    /// <param name="lease">An acquired dependency lease transferred only after successful construction; the caller retains it on rejection.</param>
+    /// <param name="openRead">
+    ///     Opens a fresh independently owned readable cursor at original offset zero; invoked lazily and
+    ///     again when replay is needed.
+    /// </param>
+    /// <param name="lease">
+    ///     An acquired dependency lease transferred only after successful construction; the caller retains it
+    ///     on rejection.
+    /// </param>
     /// <param name="reference">The unchanged source/path/occurrence identity captured by the caller for this exact opener.</param>
     /// <param name="length">The nonnegative declared original byte length; construction does not open or read the input.</param>
     /// <param name="sourceCancellation">The captured source-generation token, independent of individual read cancellation.</param>
@@ -113,7 +120,11 @@ public sealed class AssetContentReader : IAsyncDisposable
         Task drain;
         lock (_stateGate)
         {
-            if (_disposeTask is { IsCompleted: false } || _fullyRetired) return new ValueTask(_disposeTask!);
+            if (_disposeTask is { IsCompleted: false } || _fullyRetired)
+            {
+                return new ValueTask(_disposeTask!);
+            }
+
             _retiring = true;
             drain = _activeOperations == 0
                 ? Task.CompletedTask
@@ -138,7 +149,11 @@ public sealed class AssetContentReader : IAsyncDisposable
     public async Task<AssetContentPage> ReadAsync(long offset, int count, CancellationToken cancellationToken = default)
     {
         RequireOffset(offset);
-        if (count is < 0 or > MaximumReadBytes) throw new ArgumentOutOfRangeException(nameof(count));
+        if (count is < 0 or > MaximumReadBytes)
+        {
+            throw new ArgumentOutOfRangeException(nameof(count));
+        }
+
         var operation = BeginOperation(cancellationToken);
         var entered = false;
         try
@@ -147,7 +162,11 @@ public sealed class AssetContentReader : IAsyncDisposable
             entered = true;
             operation.Token.ThrowIfCancellationRequested();
             var size = (int)Math.Min(count, Length - offset);
-            if (size == 0) return new AssetContentPage(offset, Length, ReadOnlySpan<byte>.Empty);
+            if (size == 0)
+            {
+                return new AssetContentPage(offset, Length, ReadOnlySpan<byte>.Empty);
+            }
+
             await PositionAsync(offset, operation.Token).ConfigureAwait(false);
             var bytes = new byte[size];
             await ReadExactlyAsync(bytes, operation.Token).ConfigureAwait(false);
@@ -156,12 +175,20 @@ public sealed class AssetContentReader : IAsyncDisposable
         }
         catch
         {
-            if (entered) _streamUnusable = true;
+            if (entered)
+            {
+                _streamUnusable = true;
+            }
+
             throw;
         }
         finally
         {
-            if (entered) _operationGate.Release();
+            if (entered)
+            {
+                _operationGate.Release();
+            }
+
             operation.Dispose();
             EndOperation();
         }
@@ -184,7 +211,11 @@ public sealed class AssetContentReader : IAsyncDisposable
         CancellationToken cancellationToken = default)
     {
         RequireOffset(startOffset);
-        if (pattern.Length is < 1 or > MaximumPatternBytes) throw new ArgumentOutOfRangeException(nameof(pattern));
+        if (pattern.Length is < 1 or > MaximumPatternBytes)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pattern));
+        }
+
         var operation = BeginOperation(cancellationToken);
         var entered = false;
         try
@@ -193,7 +224,11 @@ public sealed class AssetContentReader : IAsyncDisposable
             await _operationGate.WaitAsync(operation.Token).ConfigureAwait(false);
             entered = true;
             operation.Token.ThrowIfCancellationRequested();
-            if (needle.Length > Length - startOffset) return null;
+            if (needle.Length > Length - startOffset)
+            {
+                return null;
+            }
+
             var prefix = BuildPrefix(needle, operation.Token);
             await PositionAsync(startOffset, operation.Token).ConfigureAwait(false);
             var buffer = new byte[MaximumReadBytes];
@@ -206,10 +241,26 @@ public sealed class AssetContentReader : IAsyncDisposable
                 await ReadExactlyAsync(buffer.AsMemory(0, count), operation.Token).ConfigureAwait(false);
                 for (var index = 0; index < count; index++)
                 {
-                    if ((index & 255) == 0) operation.Token.ThrowIfCancellationRequested();
-                    while (matched > 0 && buffer[index] != needle[matched]) matched = prefix[matched - 1];
-                    if (buffer[index] == needle[matched]) matched++;
-                    if (matched != needle.Length) continue;
+                    if ((index & 255) == 0)
+                    {
+                        operation.Token.ThrowIfCancellationRequested();
+                    }
+
+                    while (matched > 0 && buffer[index] != needle[matched])
+                    {
+                        matched = prefix[matched - 1];
+                    }
+
+                    if (buffer[index] == needle[matched])
+                    {
+                        matched++;
+                    }
+
+                    if (matched != needle.Length)
+                    {
+                        continue;
+                    }
+
                     operation.Token.ThrowIfCancellationRequested();
                     return blockOffset + index + 1 - needle.Length;
                 }
@@ -220,12 +271,20 @@ public sealed class AssetContentReader : IAsyncDisposable
         }
         catch
         {
-            if (entered) _streamUnusable = true;
+            if (entered)
+            {
+                _streamUnusable = true;
+            }
+
             throw;
         }
         finally
         {
-            if (entered) _operationGate.Release();
+            if (entered)
+            {
+                _operationGate.Release();
+            }
+
             operation.Dispose();
             EndOperation();
         }
@@ -274,7 +333,10 @@ public sealed class AssetContentReader : IAsyncDisposable
         lock (_stateGate)
         {
             _activeOperations--;
-            if (_activeOperations == 0) _drained?.TrySetResult();
+            if (_activeOperations == 0)
+            {
+                _drained?.TrySetResult();
+            }
         }
     }
 
@@ -282,19 +344,33 @@ public sealed class AssetContentReader : IAsyncDisposable
     private async Task PositionAsync(long offset, CancellationToken cancellationToken)
     {
         if (_streamUnusable || (_stream is { CanSeek: false } && offset < _position))
+        {
             await RetireStreamAsync().ConfigureAwait(false);
-        if (_stream is null) await OpenStreamAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        if (_stream is null)
+        {
+            await OpenStreamAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (_stream!.CanSeek)
         {
             if (_stream.Seek(offset, SeekOrigin.Begin) != offset)
+            {
                 throw new IOException("The asset stream did not seek to the requested original offset.");
+            }
+
             _position = offset;
             cancellationToken.ThrowIfCancellationRequested();
             return;
         }
 
-        if (_position == offset) return;
+        if (_position == offset)
+        {
+            return;
+        }
+
         var discard = new byte[MaximumReadBytes];
         while (_position < offset)
         {
@@ -325,7 +401,10 @@ public sealed class AssetContentReader : IAsyncDisposable
             transferred = true;
             _position = 0;
             _streamUnusable = false;
-            if (!stream.CanRead) throw new IOException("The asset source returned an unreadable stream.");
+            if (!stream.CanRead)
+            {
+                throw new IOException("The asset source returned an unreadable stream.");
+            }
         }
         finally
         {
@@ -336,7 +415,10 @@ public sealed class AssetContentReader : IAsyncDisposable
             }
             finally
             {
-                if (!transferred) streamCancellation.Dispose();
+                if (!transferred)
+                {
+                    streamCancellation.Dispose();
+                }
             }
         }
 
@@ -352,7 +434,10 @@ public sealed class AssetContentReader : IAsyncDisposable
             cancellationToken.ThrowIfCancellationRequested();
             var read = await _stream!.ReadAsync(buffer[filled..], cancellationToken).ConfigureAwait(false);
             if (read <= 0 || read > buffer.Length - filled)
+            {
                 throw new IOException("The asset stream ended early or returned an invalid byte count.");
+            }
+
             _position = checked(_position + read);
             filled += read;
             cancellationToken.ThrowIfCancellationRequested();
@@ -366,9 +451,21 @@ public sealed class AssetContentReader : IAsyncDisposable
         var matched = 0;
         for (var index = 1; index < pattern.Length; index++)
         {
-            if ((index & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
-            while (matched > 0 && pattern[index] != pattern[matched]) matched = prefix[matched - 1];
-            if (pattern[index] == pattern[matched]) matched++;
+            if ((index & 255) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            while (matched > 0 && pattern[index] != pattern[matched])
+            {
+                matched = prefix[matched - 1];
+            }
+
+            if (pattern[index] == pattern[matched])
+            {
+                matched++;
+            }
+
             prefix[index] = matched;
         }
 
@@ -378,7 +475,11 @@ public sealed class AssetContentReader : IAsyncDisposable
     /// <summary>Disposes the current stream before dropping its token links; failure retains both for a later retry.</summary>
     private async Task RetireStreamAsync()
     {
-        if (_stream is not null) await _stream.DisposeAsync().ConfigureAwait(false);
+        if (_stream is not null)
+        {
+            await _stream.DisposeAsync().ConfigureAwait(false);
+        }
+
         _stream = null;
         _streamCancellation?.Dispose();
         _streamCancellation = null;
@@ -408,7 +509,11 @@ public sealed class AssetContentReader : IAsyncDisposable
             }
             catch (Exception exception)
             {
-                if (cancellationFailure is not null) throw new AggregateException(cancellationFailure, exception);
+                if (cancellationFailure is not null)
+                {
+                    throw new AggregateException(cancellationFailure, exception);
+                }
+
                 throw;
             }
 
@@ -420,8 +525,14 @@ public sealed class AssetContentReader : IAsyncDisposable
                 _fullyRetired = true;
             }
 
-            if (cancellationFailure is not null) completion.TrySetException(cancellationFailure);
-            else completion.TrySetResult();
+            if (cancellationFailure is not null)
+            {
+                completion.TrySetException(cancellationFailure);
+            }
+            else
+            {
+                completion.TrySetResult();
+            }
         }
         catch (Exception exception)
         {
@@ -432,6 +543,9 @@ public sealed class AssetContentReader : IAsyncDisposable
     /// <summary>Rejects positions outside the declared asset without opening or seeking a source stream.</summary>
     private void RequireOffset(long offset)
     {
-        if (offset < 0 || offset > Length) throw new ArgumentOutOfRangeException(nameof(offset));
+        if (offset < 0 || offset > Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(offset));
+        }
     }
 }

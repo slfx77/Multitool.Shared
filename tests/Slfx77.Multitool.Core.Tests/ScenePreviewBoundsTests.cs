@@ -166,7 +166,10 @@ public sealed class ScenePreviewBoundsTests
             var camera = Camera(eye, bounds.Center, step % 2 == 0 ? Vector3.UnitY : Vector3.UnitZ, orthographic);
             presentation.Update(pose, camera, TestContext.Current.CancellationToken);
             foreach (var position in positions)
+            {
                 Contains(bounds, Vector3.Transform(position, presentation.GetWorldCorrection(3)));
+            }
+
             EqualBounds(bounds, presentation.MeasurePreviewBounds(pose, TestContext.Current.CancellationToken)!);
         }
 
@@ -255,8 +258,10 @@ public sealed class ScenePreviewBoundsTests
         var (_, pose) = Rest(document);
         var presentation = new ScenePresentationWorkspace(document, 0, TestContext.Current.CancellationToken);
         if (overflow)
+        {
             Assert.Throws<ArithmeticException>(() =>
                 presentation.MeasurePreviewBounds(pose, TestContext.Current.CancellationToken));
+        }
         else
         {
             var bounds = presentation.MeasurePreviewBounds(pose, TestContext.Current.CancellationToken)!;

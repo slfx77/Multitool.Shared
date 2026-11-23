@@ -33,7 +33,11 @@ internal sealed class ModelOutputTestStream : MemoryStream
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _onDispose();
     }

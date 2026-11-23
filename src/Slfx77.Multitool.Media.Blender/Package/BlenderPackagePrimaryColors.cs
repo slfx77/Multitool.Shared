@@ -24,7 +24,9 @@ internal sealed class BlenderPackagePrimaryColors(ScenePrimitive primitive, Scen
     public IEnumerator<Vector4> GetEnumerator()
     {
         for (var vertex = 0; vertex < Count; vertex++)
+        {
             yield return this[vertex];
+        }
     }
 
     /// <inheritdoc />

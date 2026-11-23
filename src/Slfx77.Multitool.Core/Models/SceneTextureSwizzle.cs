@@ -18,10 +18,26 @@ public sealed record SceneTextureSwizzle
     public SceneTextureSwizzle(SceneTextureChannel red, SceneTextureChannel green,
         SceneTextureChannel blue, SceneTextureChannel alpha)
     {
-        if (!Enum.IsDefined(red)) throw new ArgumentOutOfRangeException(nameof(red));
-        if (!Enum.IsDefined(green)) throw new ArgumentOutOfRangeException(nameof(green));
-        if (!Enum.IsDefined(blue)) throw new ArgumentOutOfRangeException(nameof(blue));
-        if (!Enum.IsDefined(alpha)) throw new ArgumentOutOfRangeException(nameof(alpha));
+        if (!Enum.IsDefined(red))
+        {
+            throw new ArgumentOutOfRangeException(nameof(red));
+        }
+
+        if (!Enum.IsDefined(green))
+        {
+            throw new ArgumentOutOfRangeException(nameof(green));
+        }
+
+        if (!Enum.IsDefined(blue))
+        {
+            throw new ArgumentOutOfRangeException(nameof(blue));
+        }
+
+        if (!Enum.IsDefined(alpha))
+        {
+            throw new ArgumentOutOfRangeException(nameof(alpha));
+        }
+
         Red = red;
         Green = green;
         Blue = blue;

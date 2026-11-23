@@ -15,8 +15,8 @@ public sealed class SceneOverlayVisibilityTests
         Assert.Equal(new SceneOverlayVisibility(true, true), SceneOverlayVisibility.Default);
         Assert.True(SceneOverlayVisibility.Default.ShowStatistics);
         Assert.True(SceneOverlayVisibility.Default.ShowControlsHelp);
-        Assert.Equal(new SceneOverlayVisibility(false, false), default(SceneOverlayVisibility));
-        Assert.NotEqual(SceneOverlayVisibility.Default, default(SceneOverlayVisibility));
+        Assert.Equal(new SceneOverlayVisibility(false, false), default);
+        Assert.NotEqual(SceneOverlayVisibility.Default, default);
     }
 
     /// <summary>Both shown hide together; any other state shows both, so one press always brings everything back.</summary>

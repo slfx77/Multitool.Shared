@@ -63,7 +63,11 @@ public sealed class ThumbnailGroup : INotifyPropertyChanged
         get => _isExpanded;
         set
         {
-            if (_isExpanded == value) return;
+            if (_isExpanded == value)
+            {
+                return;
+            }
+
             _isExpanded = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(ExpansionGlyph));
@@ -76,7 +80,11 @@ public sealed class ThumbnailGroup : INotifyPropertyChanged
         get => _canExpand;
         set
         {
-            if (_canExpand == value) return;
+            if (_canExpand == value)
+            {
+                return;
+            }
+
             _canExpand = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(ExpansionVisibility));
@@ -90,7 +98,11 @@ public sealed class ThumbnailGroup : INotifyPropertyChanged
         get => _canCheck;
         set
         {
-            if (_canCheck == value) return;
+            if (_canCheck == value)
+            {
+                return;
+            }
+
             _canCheck = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(CheckVisibility));
@@ -108,13 +120,24 @@ public sealed class ThumbnailGroup : INotifyPropertyChanged
         get => _readExportCheck is { } read ? read() : _isChecked;
         set
         {
-            if (IsChecked == value) return;
+            if (IsChecked == value)
+            {
+                return;
+            }
+
             if (_writeExportCheck is { } write)
             {
-                if (value is not { } requested) return;
+                if (value is not { } requested)
+                {
+                    return;
+                }
+
                 write(requested);
             }
-            else _isChecked = value;
+            else
+            {
+                _isChecked = value;
+            }
 
             RefreshExportCheck();
         }
@@ -176,7 +199,11 @@ public sealed class ThumbnailGroup : INotifyPropertyChanged
     private void SetText(ref string field, string value, [CallerMemberName] string? property = null)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (string.Equals(field, value, StringComparison.Ordinal)) return;
+        if (string.Equals(field, value, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         field = value;
         OnPropertyChanged(property);
     }

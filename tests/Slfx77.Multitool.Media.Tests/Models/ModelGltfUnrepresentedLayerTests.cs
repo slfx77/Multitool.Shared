@@ -32,8 +32,10 @@ public sealed class ModelGltfUnrepresentedLayerTests
     [Fact]
     public void EnvironmentMaskAndParallaxLayersAreReportedWithoutBlocking()
     {
-        var source = Document([Layer(SceneTextureLayerRole.BaseColor, 0), Layer(SceneTextureLayerRole.Environment, 1),
-            Layer(SceneTextureLayerRole.EnvironmentMask, 2), Layer(SceneTextureLayerRole.Parallax, 3)]);
+        var source = Document([
+            Layer(SceneTextureLayerRole.BaseColor, 0), Layer(SceneTextureLayerRole.Environment, 1),
+            Layer(SceneTextureLayerRole.EnvironmentMask, 2), Layer(SceneTextureLayerRole.Parallax, 3)
+        ]);
 
         var plan = ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken);
 
@@ -70,8 +72,10 @@ public sealed class ModelGltfUnrepresentedLayerTests
     [InlineData(SceneTextureLayerRole.Detail, "material.source-lowering-unavailable")]
     public void NeighboringRolesStillRefuse(SceneTextureLayerRole role, string reason)
     {
-        var plan = ModelGltfMaterials.Plan(Document([Layer(SceneTextureLayerRole.BaseColor, 0),
-            Layer(SceneTextureLayerRole.Environment, 1), Layer(role, 2)]), 0, TestContext.Current.CancellationToken);
+        var plan = ModelGltfMaterials.Plan(Document([
+            Layer(SceneTextureLayerRole.BaseColor, 0),
+            Layer(SceneTextureLayerRole.Environment, 1), Layer(role, 2)
+        ]), 0, TestContext.Current.CancellationToken);
 
         Assert.False(plan.IsSupported);
         var refusal = Assert.Single(plan.Limitations, row => row.FeatureId == "material/source/layers/2");
@@ -89,8 +93,10 @@ public sealed class ModelGltfUnrepresentedLayerTests
     public void WriterNeverPlansTheUndrawnEnvironmentCube()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Document([Layer(SceneTextureLayerRole.BaseColor, 0), Layer(SceneTextureLayerRole.Environment, 1),
-            Layer(SceneTextureLayerRole.EnvironmentMask, 2)]);
+        var source = Document([
+            Layer(SceneTextureLayerRole.BaseColor, 0), Layer(SceneTextureLayerRole.Environment, 1),
+            Layer(SceneTextureLayerRole.EnvironmentMask, 2)
+        ]);
         var plan = WriterPlan(source, token);
 
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));

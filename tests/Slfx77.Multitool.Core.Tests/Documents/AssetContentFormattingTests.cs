@@ -16,9 +16,15 @@ public sealed class AssetContentFormattingTests
     {
         var bytes = Encoding.UTF8.GetBytes("A😀B");
         foreach (var offset in new long[] { 2, 3, 4 })
+        {
             Assert.Equal(1, AssetContentFormatting.AlignTextOffset(bytes, 0, offset, AssetContentEncoding.Utf8));
+        }
+
         foreach (var offset in new long[] { 0, 1, 5, 6 })
+        {
             Assert.Equal(offset, AssetContentFormatting.AlignTextOffset(bytes, 0, offset, AssetContentEncoding.Utf8));
+        }
+
         Assert.Equal(101, AssetContentFormatting.AlignTextOffset(bytes, 100, 104, AssetContentEncoding.Utf8));
         Assert.Equal(2,
             AssetContentFormatting.AlignTextOffset(new byte[] { 0xE0, 0x80, 0x80 }, 0, 2, AssetContentEncoding.Utf8));
@@ -34,7 +40,10 @@ public sealed class AssetContentFormattingTests
     {
         var bytes = AssetContentFormatting.EncodeSearchPattern("A😀Z", encoding);
         foreach (var offset in new long[] { 2, 3, 4, 5 })
+        {
             Assert.Equal(2, AssetContentFormatting.AlignTextOffset(bytes, 0, offset, encoding));
+        }
+
         Assert.Equal(0, AssetContentFormatting.AlignTextOffset(bytes, 0, 1, encoding));
         Assert.Equal(6, AssetContentFormatting.AlignTextOffset(bytes, 0, 7, encoding));
         Assert.Equal(8, AssetContentFormatting.AlignTextOffset(bytes, 0, 8, encoding));
@@ -222,7 +231,10 @@ public sealed class AssetContentFormattingTests
     {
         Assert.Equal(new byte[] { 0xAB, 0xCD, 0x01, 0x02 }, AssetContentFormatting.ParseHexPattern(" abCD\t01 02\r\n"));
         foreach (var text in new[] { "", " ", "A", "A B", "0xFF", "FF-AA", "GG" })
+        {
             Assert.Throws<FormatException>(() => AssetContentFormatting.ParseHexPattern(text));
+        }
+
         Assert.Equal(4096, AssetContentFormatting.ParseHexPattern(new string('A', 8192)).Length);
         Assert.Throws<ArgumentException>(() => AssetContentFormatting.ParseHexPattern(new string('A', 8194)));
     }

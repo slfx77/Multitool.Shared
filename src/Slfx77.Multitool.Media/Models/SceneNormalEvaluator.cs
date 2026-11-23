@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// </summary>
 /// <remarks>
 ///     This CPU policy blends every authored skin slot before inversion, borrowing the pose's completed palette
-///     so source-specific composition and rounding remain intact. Authored normal/tangent deltas sample absolutely before transformation;
+///     so source-specific composition and rounding remain intact. Authored normal/tangent deltas sample absolutely before
+///     transformation;
 ///     position-only morphs do not reconstruct surface derivatives for authored vertex normals. Flat primitives
 ///     publish SurfaceDerived and zero direction buffers for the renderer to derive from posed triangles. Authored
 ///     tangents and bitangents use
@@ -25,8 +26,6 @@ namespace Slfx77.Multitool.Media.Models;
 /// </remarks>
 public sealed class SceneNormalEvaluator
 {
-    private readonly FrozenSet<(int MeshIndex, int PrimitiveIndex)>? _sourcePrimitives;
-
     /// <summary>
     ///     The explicit default reciprocal infinity-condition threshold, 2^-40; this is a viewer policy, not Core
     ///     validity.
@@ -35,6 +34,8 @@ public sealed class SceneNormalEvaluator
 
     /// <summary>The default normal-workspace array payload limit, 512 MiB; it is not a total renderer memory budget.</summary>
     public const long DefaultMaxBufferBytes = 512L * 1024 * 1024;
+
+    private readonly FrozenSet<(int MeshIndex, int PrimitiveIndex)>? _sourcePrimitives;
 
     /// <summary>
     ///     Retains an immutable document and an explicit normal-admission policy; a validated pose supplies the source
@@ -53,36 +54,13 @@ public sealed class SceneNormalEvaluator
         ArgumentNullException.ThrowIfNull(document);
         if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 ||
             minimumReciprocalCondition >= 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         Document = document;
         MinimumReciprocalCondition = minimumReciprocalCondition;
-    }
-
-    /// <summary>Snapshots exact source primitives whose authored normals are needed independently of material lighting.</summary>
-    /// <param name="document">The exact immutable document retained by pose and normal workspaces.</param>
-    /// <param name="sourcePrimitives">Distinct original mesh/primitive ordinals; no source material or geometry is changed.</param>
-    /// <param name="minimumReciprocalCondition">The unchanged finite ordinary-map threshold in [0, 1).</param>
-    /// <param name="cancellationToken">Cancellation checked before, during and after selector preparation.</param>
-    /// <returns>An evaluator owning an immutable identity snapshot, independent of subsequent caller-list changes.</returns>
-    /// <exception cref="ArgumentNullException">The document or selector list is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A selector ordinal or condition threshold is invalid.</exception>
-    /// <exception cref="ArgumentException">Selectors repeat or exceed the document's total primitive count.</exception>
-    /// <exception cref="OperationCanceledException">Selector preparation was canceled.</exception>
-    /// <remarks>
-    /// Only selected primitives bypass material Unlit suppression. Other primitives sharing the same material keep
-    /// their ordinary policy. This does not select a lighting equation, normalize source directions differently,
-    /// relax flat/singular/source-skin/tangent diagnostics, or acquire mutable source or pose ownership. Selector
-    /// preparation costs O(document meshes + selectors) expected time and O(selectors) auxiliary storage.
-    /// </remarks>
-    public static SceneNormalEvaluator CreateForSourcePrimitives(ModelDocument document,
-        IReadOnlyList<(int MeshIndex, int PrimitiveIndex)> sourcePrimitives,
-        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(sourcePrimitives);
-        return new SceneNormalEvaluator(document, sourcePrimitives, minimumReciprocalCondition, cancellationToken);
     }
 
     /// <summary>Validates a bounded exact selector domain before retaining its private immutable identity set.</summary>
@@ -98,17 +76,21 @@ public sealed class SceneNormalEvaluator
         var count = sourcePrimitives.Count;
         if (count < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(sourcePrimitives), "The source selector count cannot be negative.");
+            throw new ArgumentOutOfRangeException(nameof(sourcePrimitives),
+                "The source selector count cannot be negative.");
         }
+
         long primitiveCount = 0;
         foreach (var mesh in document.Meshes)
         {
             cancellationToken.ThrowIfCancellationRequested();
             primitiveCount += mesh.Primitives.Count;
         }
+
         if (count > primitiveCount)
         {
-            throw new ArgumentException("Source selectors exceed the document's primitive count.", nameof(sourcePrimitives));
+            throw new ArgumentException("Source selectors exceed the document's primitive count.",
+                nameof(sourcePrimitives));
         }
 
         var selected = new HashSet<(int MeshIndex, int PrimitiveIndex)>();
@@ -122,9 +104,11 @@ public sealed class SceneNormalEvaluator
                 throw new ArgumentOutOfRangeException(nameof(sourcePrimitives),
                     "Source selectors require existing nonnegative mesh and primitive ordinals.");
             }
+
             if (!selected.Add(identity))
             {
-                throw new ArgumentException("Source selectors must not repeat a mesh/primitive identity.", nameof(sourcePrimitives));
+                throw new ArgumentException("Source selectors must not repeat a mesh/primitive identity.",
+                    nameof(sourcePrimitives));
             }
         }
 
@@ -138,6 +122,32 @@ public sealed class SceneNormalEvaluator
 
     /// <summary>The explicit threshold below or at which an otherwise invertible referenced map is diagnostic.</summary>
     public double MinimumReciprocalCondition { get; }
+
+    /// <summary>Snapshots exact source primitives whose authored normals are needed independently of material lighting.</summary>
+    /// <param name="document">The exact immutable document retained by pose and normal workspaces.</param>
+    /// <param name="sourcePrimitives">Distinct original mesh/primitive ordinals; no source material or geometry is changed.</param>
+    /// <param name="minimumReciprocalCondition">The unchanged finite ordinary-map threshold in [0, 1).</param>
+    /// <param name="cancellationToken">Cancellation checked before, during and after selector preparation.</param>
+    /// <returns>An evaluator owning an immutable identity snapshot, independent of subsequent caller-list changes.</returns>
+    /// <exception cref="ArgumentNullException">The document or selector list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A selector ordinal or condition threshold is invalid.</exception>
+    /// <exception cref="ArgumentException">Selectors repeat or exceed the document's total primitive count.</exception>
+    /// <exception cref="OperationCanceledException">Selector preparation was canceled.</exception>
+    /// <remarks>
+    ///     Only selected primitives bypass material Unlit suppression. Other primitives sharing the same material keep
+    ///     their ordinary policy. This does not select a lighting equation, normalize source directions differently,
+    ///     relax flat/singular/source-skin/tangent diagnostics, or acquire mutable source or pose ownership. Selector
+    ///     preparation costs O(document meshes + selectors) expected time and O(selectors) auxiliary storage.
+    /// </remarks>
+    public static SceneNormalEvaluator CreateForSourcePrimitives(ModelDocument document,
+        IReadOnlyList<(int MeshIndex, int PrimitiveIndex)> sourcePrimitives,
+        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(sourcePrimitives);
+        return new SceneNormalEvaluator(document, sourcePrimitives, minimumReciprocalCondition, cancellationToken);
+    }
 
     /// <summary>Creates unpopulated normal buffers using the default payload budget and exact pose identity.</summary>
     /// <param name="poseWorkspace">The retained pose workspace; it need not yet have a sampled pose.</param>
@@ -183,7 +193,11 @@ public sealed class SceneNormalEvaluator
             }
         }
 
-        if (hasTangents) bytes = checked(bytes + 4L * poseWorkspace.Instances.Count * IntPtr.Size);
+        if (hasTangents)
+        {
+            bytes = checked(bytes + 4L * poseWorkspace.Instances.Count * IntPtr.Size);
+        }
+
         foreach (var skin in Document.Skins)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -191,8 +205,11 @@ public sealed class SceneNormalEvaluator
         }
 
         if (bytes > maxBufferBytes)
+        {
             throw new InvalidOperationException(
                 $"Normal buffers require {bytes} bytes; the budget is {maxBufferBytes} bytes.");
+        }
+
         return new SceneNormalWorkspace(this, poseWorkspace, bytes, cancellationToken);
     }
 
@@ -256,12 +273,22 @@ public sealed class SceneNormalEvaluator
         RequireDocument(poseWorkspace);
         ArgumentNullException.ThrowIfNull(normalWorkspace);
         if (!ReferenceEquals(normalWorkspace.Owner, this) || !ReferenceEquals(normalWorkspace.Pose, poseWorkspace))
+        {
             throw new ArgumentException("Normal evaluation requires its exact evaluator and pose workspace.",
                 nameof(normalWorkspace));
+        }
+
         if (!poseWorkspace.HasPose)
+        {
             throw new InvalidOperationException("A complete pose is required before normal evaluation.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (presentation is not null) RequirePresentation(poseWorkspace, presentation);
+        if (presentation is not null)
+        {
+            RequirePresentation(poseWorkspace, presentation);
+        }
+
         var state = normalWorkspace.BeginEvaluation();
         try
         {
@@ -273,7 +300,11 @@ public sealed class SceneNormalEvaluator
             state.SampleTimeSeconds = poseWorkspace.SampleTimeSeconds;
             state.AuthoredDurationSeconds = poseWorkspace.AuthoredDurationSeconds;
             var worlds = poseWorkspace.WorldMatrices.Span;
-            if (presentation is null) FillPalettes(normalWorkspace, poseWorkspace, cancellationToken);
+            if (presentation is null)
+            {
+                FillPalettes(normalWorkspace, poseWorkspace, cancellationToken);
+            }
+
             var previousSkin = -1;
             var previousPresented = false;
             Span<double> map = stackalloc double[9];
@@ -287,10 +318,11 @@ public sealed class SceneNormalEvaluator
                 {
                     var presented = presentation.IsCameraAffectedSkin(instance.NodeIndex);
                     unsupportedSourcePresentation = presented &&
-                        primitive.SkinInfluences?.Granny2FourWeightBytes is not null;
+                                                    primitive.SkinInfluences?.Granny2FourWeightBytes is not null;
                     if (!unsupportedSourcePresentation && (skin != previousSkin || presented != previousPresented))
                     {
-                        FillPalette(normalWorkspace, skin, poseWorkspace, presented ? presentation : null, cancellationToken);
+                        FillPalette(normalWorkspace, skin, poseWorkspace, presented ? presentation : null,
+                            cancellationToken);
                         previousSkin = skin;
                         previousPresented = presented;
                     }
@@ -306,14 +338,19 @@ public sealed class SceneNormalEvaluator
 
             cancellationToken.ThrowIfCancellationRequested();
             if (poseWorkspace.Version != state.PoseVersion)
+            {
                 throw new InvalidOperationException(
                     "The pose changed during normal evaluation; serialize both workspaces.");
+            }
+
             if (presentation is not null)
             {
                 RequirePresentation(poseWorkspace, presentation);
                 if (presentation.Version != state.PresentationVersion)
+                {
                     throw new InvalidOperationException(
                         "The presentation changed during normal evaluation; serialize all workspaces.");
+                }
             }
 
             normalWorkspace.Publish();
@@ -331,12 +368,17 @@ public sealed class SceneNormalEvaluator
     {
         if (!ReferenceEquals(presentation.Document, poseWorkspace.Document) ||
             presentation.SceneIndex != poseWorkspace.SceneIndex)
+        {
             throw new ArgumentException("Normal presentation requires the exact document and selected scene.",
                 nameof(presentation));
+        }
+
         if (!ReferenceEquals(presentation.Pose, poseWorkspace) || presentation.Version == 0 ||
             presentation.PoseVersion != poseWorkspace.Version)
+        {
             throw new InvalidOperationException(
                 "Normal presentation requires a current publication of the exact pose workspace.");
+        }
     }
 
     /// <summary>Rejects a foreign document before accessing any prepared instance domains.</summary>
@@ -345,7 +387,9 @@ public sealed class SceneNormalEvaluator
     {
         ArgumentNullException.ThrowIfNull(poseWorkspace);
         if (!ReferenceEquals(poseWorkspace.Document, Document))
+        {
             throw new ArgumentException("Normal preparation requires the exact pose document.", nameof(poseWorkspace));
+        }
     }
 
     /// <summary>Copies completed source palettes into the existing scratch without repeating their composition.</summary>
@@ -356,7 +400,9 @@ public sealed class SceneNormalEvaluator
         CancellationToken cancellationToken)
     {
         for (var skinIndex = 0; skinIndex < Document.Skins.Count; skinIndex++)
+        {
             FillPalette(workspace, skinIndex, pose, null, cancellationToken);
+        }
     }
 
     /// <summary>Copies an ordinary published palette, or forms the existing camera-presentation palette in fixed scratch.</summary>
@@ -403,7 +449,8 @@ public sealed class SceneNormalEvaluator
         Array.Clear(tangents);
         Array.Clear(bitangents);
         var unlit = primitive.MaterialIndex is { } material && Document.Materials[material].Unlit &&
-                    (_sourcePrimitives is null || !_sourcePrimitives.Contains((instance.MeshIndex, instance.PrimitiveIndex)));
+                    (_sourcePrimitives is null ||
+                     !_sourcePrimitives.Contains((instance.MeshIndex, instance.PrimitiveIndex)));
         var flat = primitive.NormalMode == SceneNormalMode.Flat;
         var status = flat ? SceneNormalStatus.SurfaceDerived :
             unlit ? SceneNormalStatus.Unlit : SceneNormalStatus.Defined;
@@ -416,9 +463,17 @@ public sealed class SceneNormalEvaluator
         for (var vertex = 0; vertex < references.Length; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (references[vertex] == 0) continue;
+            if (references[vertex] == 0)
+            {
+                continue;
+            }
+
             referenced++;
-            if (flat || (unlit && primitive.Tangents is null)) continue;
+            if (flat || (unlit && primitive.Tangents is null))
+            {
+                continue;
+            }
+
             if (rawSkin && (unsupportedSourcePresentation || primitive.Tangents is not null))
             {
                 if (firstAffected < 0)
@@ -428,6 +483,7 @@ public sealed class SceneNormalEvaluator
                         ? SceneNormalStatus.UnsupportedSourcePresentation
                         : SceneNormalStatus.UnsupportedSourceTangents;
                 }
+
                 continue;
             }
 
@@ -436,21 +492,31 @@ public sealed class SceneNormalEvaluator
                 var direction = MorphDirection(primitive, vertex, primitive.Vertices[vertex].Normal, weights,
                     false, cancellationToken);
                 if (TransformGranny2Direction(primitive.SkinInfluences!, vertex,
-                        workspace.Palettes[instance.SkinIndex!.Value], direction, out output[vertex], cancellationToken))
+                        workspace.Palettes[instance.SkinIndex!.Value], direction, out output[vertex],
+                        cancellationToken))
+                {
                     continue;
+                }
+
                 undefined++;
                 if (firstAffected < 0)
                 {
                     firstAffected = vertex;
                     status = SceneNormalStatus.UndefinedNormalVector;
                 }
+
                 continue;
             }
 
             if (instance.SkinIndex is { } skin)
+            {
                 FillSkinMap(primitive.SkinInfluences!, vertex, workspace.Palettes[skin], map, cancellationToken);
+            }
             else
+            {
                 SceneNormalTransform.SetRigid(world, map);
+            }
+
             var normal = MorphDirection(primitive, vertex, primitive.Vertices[vertex].Normal, weights,
                 false, cancellationToken);
             if (primitive.Tangents is { } authoredTangents)
@@ -462,7 +528,11 @@ public sealed class SceneNormalEvaluator
                     out tangents[vertex], out bitangents[vertex]);
             }
 
-            if (unlit) continue;
+            if (unlit)
+            {
+                continue;
+            }
+
             var vertexStatus = SceneNormalTransform.Transform(map, normal,
                 MinimumReciprocalCondition, out output[vertex]);
             switch (vertexStatus)
@@ -472,7 +542,11 @@ public sealed class SceneNormalEvaluator
                 case SceneNormalStatus.UndefinedNormalVector: undefined++; break;
             }
 
-            if (vertexStatus == SceneNormalStatus.Defined || firstAffected >= 0) continue;
+            if (vertexStatus == SceneNormalStatus.Defined || firstAffected >= 0)
+            {
+                continue;
+            }
+
             firstAffected = vertex;
             status = vertexStatus;
         }
@@ -499,7 +573,11 @@ public sealed class SceneNormalEvaluator
         Vector3 direction, out Vector3 result, CancellationToken cancellationToken)
     {
         result = Vector3.Zero;
-        if (!float.IsFinite(direction.X) || !float.IsFinite(direction.Y) || !float.IsFinite(direction.Z)) return false;
+        if (!float.IsFinite(direction.X) || !float.IsFinite(direction.Y) || !float.IsFinite(direction.Z))
+        {
+            return false;
+        }
+
         Span<int> joints = stackalloc int[4];
         Span<byte> bytes = stackalloc byte[4];
         var start = checked(vertex * 4);
@@ -535,12 +613,24 @@ public sealed class SceneNormalEvaluator
         double x = original.X, y = original.Y, z = original.Z;
         for (var target = 0; target < weights.Length; target++)
         {
-            if ((target & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((target & 255) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var weight = weights[target];
-            if (weight == 0) continue;
+            if (weight == 0)
+            {
+                continue;
+            }
+
             var source = primitive.MorphTargets[target];
             var deltas = tangent ? source.TangentDeltas : source.NormalDeltas;
-            if (deltas is null) continue;
+            if (deltas is null)
+            {
+                continue;
+            }
+
             var delta = deltas[vertex];
             x += (double)weight * delta.X;
             y += (double)weight * delta.Y;
@@ -563,9 +653,17 @@ public sealed class SceneNormalEvaluator
         var start = checked(vertex * influences.InfluencesPerVertex);
         for (var slot = 0; slot < influences.InfluencesPerVertex; slot++)
         {
-            if ((slot & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((slot & 255) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var weight = influences.Weights[start + slot];
-            if (weight == 0) continue;
+            if (weight == 0)
+            {
+                continue;
+            }
+
             SceneNormalTransform.Accumulate(palette[influences.JointIndices[start + slot]], weight, map);
         }
     }

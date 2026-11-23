@@ -17,40 +17,48 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 /// <param name="device">The exact device whose lifetime encloses this target and every readback operation.</param>
 /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
-internal sealed class SceneInspectionTargets(Direct3D12Device device,
+internal sealed class SceneInspectionTargets(
+    Direct3D12Device device,
     NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float) : IDirect3D12RenderTarget, IDisposable
 {
-    private readonly Format _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
     private const uint Edge = 2;
     private const ulong PixelBytes = 16;
+    private readonly Format _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
     private readonly RetiredResourceDisposal _readbackCleanup = new();
     private readonly RetiredResourceDisposal _targetsCleanup = new();
     private int _capacitySlots;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeTargets registers the integer color resource in _targetsCleanup immediately after creation. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12Resource? _color;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeTargets registers the color descriptor heap in _targetsCleanup before creating its view. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12DescriptorHeap? _colorTargets;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeTargets registers the depth resource in _targetsCleanup immediately after creation. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12Resource? _depth;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "InitializeTargets registers the depth descriptor heap in _targetsCleanup before creating its view. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12DescriptorHeap? _depthTargets;
+
     private bool _faulted;
     private PlacedSubresourceFootPrint _footprint;
     private int _mappedLength;
     private bool _readAttempted;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "Prepare registers the readback resource in _readbackCleanup immediately after creation and drains previous GPU work before replacement. Dispose retains that collection and the field until its release succeeds.")]
     private ID3D12Resource? _readback;
+
     private ulong _readbackAllocationBytes;
     private bool _ready;
     private int _recordedSlots;
     private ulong _recordingFence;
-    private int _slots;
     private ulong _slotStride;
+    private int _slots;
     private bool _stopping;
     private bool _targetsReady;
 
@@ -120,7 +128,11 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device,
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_faulted) throw new InvalidOperationException("Failed inspection storage must retire before replacement.");
+        if (_faulted)
+        {
+            throw new InvalidOperationException("Failed inspection storage must retire before replacement.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(slots);
         ArgumentOutOfRangeException.ThrowIfZero(maximumBytes);
         try
@@ -142,7 +154,10 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device,
         var rtvBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
         var dsvBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.DepthStencilView);
         if (rtvBytes == 0 || dsvBytes == 0)
+        {
             throw new InvalidOperationException("The adapter rejected inspection target descriptors.");
+        }
+
         var fixedBytes =
             checked(AllocationSize(colorDescription) + AllocationSize(depthDescription) + rtvBytes + dsvBytes);
         PlacedSubresourceFootPrint footprint = default;
@@ -155,26 +170,41 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device,
             footprint.Footprint.Format != Format.R32G32B32A32_UInt || footprint.Footprint.RowPitch < rowBytes ||
             footprint.Footprint.RowPitch % 256 != 0 || footprintBytes == 0 || footprintBytes > int.MaxValue ||
             checked((rows - 1UL) * footprint.Footprint.RowPitch + rowBytes) > footprintBytes)
+        {
             throw new InvalidOperationException("The adapter returned an invalid inspection copy footprint.");
+        }
+
         var slotStride = checked((footprintBytes + 511UL) & ~511UL);
         var logicalBytes = checked(slotStride * (ulong)slots);
         var resultBytes = checked((ulong)slots * SceneInspectionPixel.ByteLength);
         if (logicalBytes > int.MaxValue || resultBytes > int.MaxValue)
+        {
             throw new ArgumentOutOfRangeException(nameof(slots), "Inspection storage exceeds its managed span domain.");
+        }
+
         var readbackDescription = ResourceDescription.Buffer(logicalBytes);
         var requestedAllocation = AllocationSize(readbackDescription);
         if (requestedAllocation < logicalBytes)
+        {
             throw new InvalidOperationException("The adapter returned a short inspection readback allocation.");
+        }
+
         var reuse = _readback is not null && _capacitySlots >= slots && _slotStride == slotStride &&
                     checked(fixedBytes + _readbackAllocationBytes + resultBytes) <= maximumBytes;
         var total = checked(fixedBytes + (reuse ? _readbackAllocationBytes : requestedAllocation) + resultBytes);
         if (total > maximumBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumBytes),
                 "Inspection targets, readback and results exceed their allocation budget.");
+        }
 
         try
         {
-            if (!_targetsReady) InitializeTargets(colorDescription, depthDescription);
+            if (!_targetsReady)
+            {
+                InitializeTargets(colorDescription, depthDescription);
+            }
+
             if (!reuse)
             {
                 _readbackCleanup.Dispose();
@@ -216,13 +246,26 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device,
     {
         VerifyReady();
         device.VerifyRecording(commands);
-        if ((uint)slot >= (uint)_slots) throw new ArgumentOutOfRangeException(nameof(slot));
+        if ((uint)slot >= (uint)_slots)
+        {
+            throw new ArgumentOutOfRangeException(nameof(slot));
+        }
+
         if (slot != _recordedSlots || _readAttempted)
+        {
             throw new InvalidOperationException(
                 "Inspection copies must record each prepared slot once in consecutive order.");
-        if (slot == 0) _recordingFence = device.LastSignaledFence;
+        }
+
+        if (slot == 0)
+        {
+            _recordingFence = device.LastSignaledFence;
+        }
         else if (device.LastSignaledFence != _recordingFence)
+        {
             throw new InvalidOperationException("Inspection slots must share one native frame recording.");
+        }
+
         try
         {
             var destination = _footprint;
@@ -252,17 +295,30 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device,
     internal SceneInspectionPixel[] Read(int pixelX, int pixelY, CancellationToken cancellationToken)
     {
         VerifyReady();
-        if ((uint)pixelX >= Edge) throw new ArgumentOutOfRangeException(nameof(pixelX));
-        if ((uint)pixelY >= Edge) throw new ArgumentOutOfRangeException(nameof(pixelY));
+        if ((uint)pixelX >= Edge)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pixelX));
+        }
+
+        if ((uint)pixelY >= Edge)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pixelY));
+        }
+
         if (_recordedSlots != _slots || _readAttempted)
+        {
             throw new InvalidOperationException(
                 "Inspection readback requires every prepared copy and one read attempt.");
+        }
+
         try
         {
             device.PrepareResourceUpdates();
             if (device.LastSignaledFence <= _recordingFence || device.LastCompletedFence < device.LastSignaledFence ||
                 device.LastCompletedFence == ulong.MaxValue || device.Device.DeviceRemovedReason.Failure)
+            {
                 throw new InvalidOperationException("Inspection copies lack a fresh healthy completed GPU fence.");
+            }
         }
         catch
         {
@@ -341,7 +397,10 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device,
         var allocation = device.Device.GetResourceAllocationInfo(0, description);
         if (allocation.SizeInBytes is 0 or ulong.MaxValue || allocation.Alignment == 0 ||
             allocation.SizeInBytes % allocation.Alignment != 0)
+        {
             throw new InvalidOperationException("The adapter rejected inspection storage allocation.");
+        }
+
         return allocation.SizeInBytes;
     }
 
@@ -353,6 +412,8 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device,
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (!_ready || _faulted || !device.IsInitialized)
+        {
             throw new InvalidOperationException("Inspection storage is not prepared for use.");
+        }
     }
 }

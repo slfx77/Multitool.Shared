@@ -17,10 +17,20 @@ public sealed class SceneAnimationTimelineClip
     {
         ArgumentOutOfRangeException.ThrowIfNegative(clipIndex);
         if (intervalEndSeconds is { } end && (!float.IsFinite(end) || end < 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(intervalEndSeconds));
+        }
+
         if (loop && intervalEndSeconds is not > 0)
+        {
             throw new ArgumentException("A looping clip requires a positive interval end.", nameof(intervalEndSeconds));
-        if (!float.IsFinite(weight) || weight < 0) throw new ArgumentOutOfRangeException(nameof(weight));
+        }
+
+        if (!float.IsFinite(weight) || weight < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(weight));
+        }
+
         ClipIndex = clipIndex;
         IntervalEndSeconds = intervalEndSeconds;
         Loop = loop;

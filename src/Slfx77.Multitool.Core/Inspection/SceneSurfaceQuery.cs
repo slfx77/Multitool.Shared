@@ -56,7 +56,9 @@ public sealed class SceneSurfaceQuery
             cancellationToken.ThrowIfCancellationRequested();
             triangles += _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices.Count / 3;
             if (triangles > maximumTriangles)
+            {
                 throw new InvalidOperationException("The selected collision geometry exceeds its triangle budget.");
+            }
         }
 
         _instances = layout.Instances.ToArray();
@@ -92,10 +94,17 @@ public sealed class SceneSurfaceQuery
         RequireFinite(origin);
         RequireFinite(direction);
         if (!float.IsFinite(maximumDistance) || maximumDistance <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumDistance));
+        }
+
         var length = Math.Sqrt((double)direction.X * direction.X +
                                (double)direction.Y * direction.Y + (double)direction.Z * direction.Z);
-        if (length == 0) throw new ArgumentException("The surface ray requires a direction.", nameof(direction));
+        if (length == 0)
+        {
+            throw new ArgumentException("The surface ray requires a direction.", nameof(direction));
+        }
+
         direction = new Vector3((float)(direction.X / length), (float)(direction.Y / length),
             (float)(direction.Z / length));
         return NearestCore(pose, origin, direction, maximumDistance, null, cancellationToken);
@@ -120,7 +129,10 @@ public sealed class SceneSurfaceQuery
         RequireFinite(origin);
         RequireFinite(worldUp);
         if (!float.IsFinite(maximumDistance) || maximumDistance <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumDistance));
+        }
+
         var up = SceneWalkVector.From(worldUp).Normalized();
         var direction = new Vector3((float)-up.X, (float)-up.Y, (float)-up.Z);
         return NearestCore(pose, origin, direction, maximumDistance, up, cancellationToken);
@@ -139,22 +151,41 @@ public sealed class SceneSurfaceQuery
         for (var instanceIndex = 0; instanceIndex < _instances.Length; instanceIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!_included[instanceIndex]) continue;
-            if (!IntersectsBounds(origin, direction, nearest, _minimum[instanceIndex], _maximum[instanceIndex]))
+            if (!_included[instanceIndex])
+            {
                 continue;
+            }
+
+            if (!IntersectsBounds(origin, direction, nearest, _minimum[instanceIndex], _maximum[instanceIndex]))
+            {
+                continue;
+            }
+
             var instance = _instances[instanceIndex];
             var indices = _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
             var positions = pose.GetWorldPositions(instanceIndex).Span;
             for (var offset = 0; offset < indices.Count; offset += 3)
             {
-                if (((offset / 3) & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if (((offset / 3) & 255) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 if (groundUp is { } up && !SceneWalkGeometry.IsGround(SceneWalkVector.From(positions[indices[offset]]),
                         SceneWalkVector.From(positions[indices[offset + 1]]),
-                        SceneWalkVector.From(positions[indices[offset + 2]]), up)) continue;
+                        SceneWalkVector.From(positions[indices[offset + 2]]), up))
+                {
+                    continue;
+                }
+
                 if (!SceneTriangleIntersection.TryIntersect(ray, positions[indices[offset]],
                         positions[indices[offset + 1]], positions[indices[offset + 2]],
                         InspectionTriangleFaces.Both, out var distance, out var point) ||
-                    distance > nearest || (result.HasValue && distance == nearest)) continue;
+                    distance > nearest || (result.HasValue && distance == nearest))
+                {
+                    continue;
+                }
+
                 nearest = distance;
                 result = point;
             }
@@ -162,7 +193,10 @@ public sealed class SceneSurfaceQuery
 
         cancellationToken.ThrowIfCancellationRequested();
         if (pose.Version != version)
+        {
             throw new InvalidOperationException("The collision pose changed during its query.");
+        }
+
         return result;
     }
 
@@ -218,12 +252,18 @@ public sealed class SceneSurfaceQuery
             position += remaining * Math.Max(0, time - body.ContactOffset / length);
             remaining *= Math.Max(0, 1 - time);
             var entering = SceneWalkVector.Dot(remaining, normal);
-            if (entering < 0) remaining -= normal * entering;
+            if (entering < 0)
+            {
+                remaining -= normal * entering;
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         if (pose.Version != version)
+        {
             throw new InvalidOperationException("The collision pose changed during its query.");
+        }
+
         return WalkResult(frame, position, SceneWalkVector.From(displacement).LengthSquared);
     }
 
@@ -249,18 +289,30 @@ public sealed class SceneSurfaceQuery
         for (var index = 0; index < _instances.Length; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (!_included[index] || !OverlapsWalkBounds(minimum, maximum, _minimum[index], _maximum[index])) continue;
+            if (!_included[index] || !OverlapsWalkBounds(minimum, maximum, _minimum[index], _maximum[index]))
+            {
+                continue;
+            }
+
             var instance = _instances[index];
             var indices = _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
             var positions = pose.GetWorldPositions(index).Span;
             for (var offset = 0; offset < indices.Count; offset += 3)
             {
-                if (((offset / 3) & 255) == 0) token.ThrowIfCancellationRequested();
+                if (((offset / 3) & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 if (!SceneWalkGeometry.TryTriangle(frame.Project(positions[indices[offset]]),
                         frame.Project(positions[indices[offset + 1]]),
                         frame.Project(positions[indices[offset + 2]]), minimumHeight, maximumHeight, start, move,
                         body.Radius,
-                        out var candidate, out var candidateNormal) || candidate >= time) continue;
+                        out var candidate, out var candidateNormal) || candidate >= time)
+                {
+                    continue;
+                }
+
                 time = candidate;
                 normal = candidateNormal;
             }
@@ -286,7 +338,11 @@ public sealed class SceneSurfaceQuery
     {
         var world = frame.ToWorld(position);
         var largest = Math.Max(Math.Abs(world.X), Math.Max(Math.Abs(world.Y), Math.Abs(world.Z)));
-        if (largest > float.MaxValue) world *= float.MaxValue / largest;
+        if (largest > float.MaxValue)
+        {
+            world *= float.MaxValue / largest;
+        }
+
         var result = new Vector3((float)world.X, (float)world.Y, (float)world.Z);
         var squared = SceneWalkVector.From(result).LengthSquared;
         if (squared > requestedSquared)
@@ -304,33 +360,54 @@ public sealed class SceneSurfaceQuery
         token.ThrowIfCancellationRequested();
         if (!ReferenceEquals(pose.Document, _document) || pose.SceneIndex != _scene ||
             pose.Instances.Count != _instances.Length)
+        {
             throw new ArgumentException("The collision pose belongs to another scene.", nameof(pose));
-        if (!pose.HasPose) throw new InvalidOperationException("Collision requires a complete scene pose.");
+        }
+
+        if (!pose.HasPose)
+        {
+            throw new InvalidOperationException("Collision requires a complete scene pose.");
+        }
+
         for (var index = 0; index < _instances.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             if (pose.Instances[index] != _instances[index])
+            {
                 throw new ArgumentException("The collision pose has different placements.", nameof(pose));
+            }
         }
     }
 
     /// <summary>Rebuilds broad-phase bounds only after the exact published pose changes.</summary>
     private void UpdateBounds(ScenePoseWorkspace pose, long version, CancellationToken token)
     {
-        if (ReferenceEquals(pose, _cachedPose) && version == _cachedVersion) return;
+        if (ReferenceEquals(pose, _cachedPose) && version == _cachedVersion)
+        {
+            return;
+        }
+
         _cachedPose = null;
         for (var index = 0; index < _instances.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             var instance = _instances[index];
-            if (!_included[index]) continue;
+            if (!_included[index])
+            {
+                continue;
+            }
+
             var positions = pose.GetWorldPositions(index).Span;
             var indices = _document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
             var min = new Vector3(float.PositiveInfinity);
             var max = new Vector3(float.NegativeInfinity);
             for (var offset = 0; offset < indices.Count; offset++)
             {
-                if ((offset & 255) == 0) token.ThrowIfCancellationRequested();
+                if ((offset & 255) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var point = positions[indices[offset]];
                 RequireFinite(point);
                 min = Vector3.Min(min, point);
@@ -343,7 +420,10 @@ public sealed class SceneSurfaceQuery
 
         token.ThrowIfCancellationRequested();
         if (pose.Version != version)
+        {
             throw new InvalidOperationException("The collision pose changed during bounds preparation.");
+        }
+
         _cachedVersion = version;
         _cachedPose = pose;
     }
@@ -351,7 +431,11 @@ public sealed class SceneSurfaceQuery
     /// <summary>Tests the finite ray segment against a closed world-space box using binary64 slabs.</summary>
     private static bool IntersectsBounds(Vector3 origin, Vector3 direction, double far, Vector3 min, Vector3 max)
     {
-        if (min.X > max.X || min.Y > max.Y || min.Z > max.Z) return false;
+        if (min.X > max.X || min.Y > max.Y || min.Z > max.Z)
+        {
+            return false;
+        }
+
         double near = 0;
         for (var axis = 0; axis < 3; axis++)
         {
@@ -359,7 +443,11 @@ public sealed class SceneSurfaceQuery
             var d = (double)direction[axis];
             if (d == 0)
             {
-                if (o < min[axis] || o > max[axis]) return false;
+                if (o < min[axis] || o > max[axis])
+                {
+                    return false;
+                }
+
                 continue;
             }
 
@@ -367,7 +455,10 @@ public sealed class SceneSurfaceQuery
             var b = (max[axis] - o) / d;
             near = Math.Max(near, Math.Min(a, b));
             far = Math.Min(far, Math.Max(a, b));
-            if (near > far) return false;
+            if (near > far)
+            {
+                return false;
+            }
         }
 
         return true;
@@ -377,6 +468,8 @@ public sealed class SceneSurfaceQuery
     private static void RequireFinite(Vector3 value)
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z))
+        {
             throw new ArgumentException("Surface coordinates must be finite.", nameof(value));
+        }
     }
 }

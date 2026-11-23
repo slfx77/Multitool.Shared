@@ -21,12 +21,22 @@ public sealed class ModelSourceRegistry
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (registrations.Count == MaximumReaders)
+            {
                 throw new ArgumentOutOfRangeException(nameof(readers), "The reader registration budget was exceeded.");
-            if (reader is null) throw new ArgumentException("A reader registration cannot be null.", nameof(readers));
+            }
+
+            if (reader is null)
+            {
+                throw new ArgumentException("A reader registration cannot be null.", nameof(readers));
+            }
+
             var formatId = reader.FormatId;
             ModelSourceGuard.FormatId(formatId);
             if (!_byFormat.TryAdd(formatId, reader))
+            {
                 throw new ArgumentException($"The format ID '{formatId}' is already registered.", nameof(readers));
+            }
+
             registrations.Add(new ModelSourceRegistration(formatId, reader));
         }
 
@@ -68,12 +78,21 @@ public sealed class ModelSourceRegistry
             var result = registration.Reader.Probe(candidate);
             cancellationToken.ThrowIfCancellationRequested();
             if (result is null)
+            {
                 throw new InvalidDataException($"Reader '{registration.FormatId}' returned no probe result.");
+            }
+
             if (result.Evidence is { } evidence &&
                 (long)evidence.ByteOffset + evidence.ByteLength > candidate.ContentLength)
+            {
                 throw new InvalidDataException(
                     $"Reader '{registration.FormatId}' claimed unavailable content evidence.");
-            if (result.Kind != ModelProbeKind.NotAModel) matches.Add(new ModelSourceMatch(registration, result));
+            }
+
+            if (result.Kind != ModelProbeKind.NotAModel)
+            {
+                matches.Add(new ModelSourceMatch(registration, result));
+            }
         }
 
         return new ModelSourceSelection(matches);

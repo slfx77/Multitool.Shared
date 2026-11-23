@@ -19,12 +19,19 @@ public sealed class SceneDisplayMipAdmissionTests
         var checkedBytes = new HashSet<int>();
 
         var admitted = SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 1, 2], 64, ulong.MaxValue,
-            count => { checkedBytes.Add(count); return 64; }, count => declaredDescriptors + count * 2 <= 1000000);
+            count =>
+            {
+                checkedBytes.Add(count);
+                return 64;
+            }, count => declaredDescriptors + count * 2 <= 1000000);
 
         Assert.Equal(expected, admitted);
         Assert.True(declaredDescriptors + admitted * 2 <= 1000000);
         Assert.DoesNotContain(3, checkedBytes);
-        if (admitted != 0) Assert.Contains(admitted, checkedBytes);
+        if (admitted != 0)
+        {
+            Assert.Contains(admitted, checkedBytes);
+        }
     }
 
     /// <summary>A prefix must satisfy both exact packed bytes and descriptor capacity.</summary>
@@ -54,7 +61,11 @@ public sealed class SceneDisplayMipAdmissionTests
         bool[] fits = [true, false, true, false, false];
         var observed = new HashSet<int>();
         var admitted = SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 1, 2, 3], 16, 16, _ => 16,
-            count => { observed.Add(count); return fits[count]; });
+            count =>
+            {
+                observed.Add(count);
+                return fits[count];
+            });
         Assert.True(fits[admitted]);
         Assert.Contains(admitted, observed);
     }
@@ -88,7 +99,11 @@ public sealed class SceneDisplayMipAdmissionTests
         SceneDisplayMipAdmission.Candidate[] candidates = [new(0, 200, 100), new(1, 200, 100)];
         var observed = new List<int>();
         var count = SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 1], 65536, 65536,
-            n => { observed.Add(n); return 65536; });
+            n =>
+            {
+                observed.Add(n);
+                return 65536;
+            });
         Assert.Equal(2, count);
         Assert.Equal([2], observed);
     }
@@ -98,6 +113,7 @@ public sealed class SceneDisplayMipAdmissionTests
     public void PackedStagingBoundaryFallsBackToTheVerifiedDeclaredGraph()
     {
         SceneDisplayMipAdmission.Candidate[] candidates = [new(0, 65536, 65536)];
+
         // <summary>Computes the fixture's exact packed texture and staging-page charge across the 64-KiB allocation boundary.</summary>
         // <param name="count">Zero selects the declared footprints; any other value adds the 512-byte footprint increase.</param>
         // <returns>Two fixed 64-KiB texture charges plus the packed staging lengths rounded to 64-KiB pages.</returns>
@@ -122,7 +138,11 @@ public sealed class SceneDisplayMipAdmissionTests
         ulong[] totals = [10, 30, 15, 12, 40];
         var checkedCounts = new HashSet<int>();
         var admitted = SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 1, 2, 3], 10, 16,
-            count => { checkedCounts.Add(count); return totals[count]; });
+            count =>
+            {
+                checkedCounts.Add(count);
+                return totals[count];
+            });
         Assert.True(totals[admitted] <= 16);
         Assert.True(admitted == 0 || checkedCounts.Contains(admitted));
     }
@@ -140,7 +160,9 @@ public sealed class SceneDisplayMipAdmissionTests
     public void InvalidOrderIsRefused()
     {
         SceneDisplayMipAdmission.Candidate[] candidates = [new(0, 1, 0), new(1, 1, 0)];
-        Assert.Throws<ArgumentException>(() => SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 0], 0, 10, _ => 0));
-        Assert.Throws<ArgumentException>(() => SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 2], 0, 10, _ => 0));
+        Assert.Throws<ArgumentException>(() =>
+            SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 0], 0, 10, _ => 0));
+        Assert.Throws<ArgumentException>(() =>
+            SceneDisplayMipAdmission.CountAdmitted(candidates, [0, 2], 0, 10, _ => 0));
     }
 }

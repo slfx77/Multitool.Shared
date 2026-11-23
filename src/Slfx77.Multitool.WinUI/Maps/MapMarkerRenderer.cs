@@ -37,7 +37,11 @@ internal sealed class MapMarkerRenderer : IDisposable
     /// <summary>Releases the cached text layouts and format.</summary>
     public void Dispose()
     {
-        foreach (var layout in _labels.Values) layout.Dispose();
+        foreach (var layout in _labels.Values)
+        {
+            layout.Dispose();
+        }
+
         _labels.Clear();
         _labelFormat?.Dispose();
         _labelFormat = null;
@@ -61,7 +65,10 @@ internal sealed class MapMarkerRenderer : IDisposable
                 ? Fade(ApproximateFootprintColor, opacity)
                 : ToColor(item.Color, opacity);
             for (var index = 0; index < 4; index++)
+            {
                 drawing.DrawLine(ToVector(corners[index]), ToVector(corners[(index + 1) & 3]), outline, 1);
+            }
+
             drawing.FillCircle(center, FootprintCenterRadius, ToColor(item.Color, opacity));
             drawing.DrawCircle(center, FootprintCenterRadius, Fade(White, opacity), 1);
             halfWidth = Math.Max((float)item.Radius, FootprintCenterRadius);
@@ -74,7 +81,10 @@ internal sealed class MapMarkerRenderer : IDisposable
             halfWidth = radius;
         }
 
-        if (item.DrawsLabel) DrawLabel(device, drawing, item.Marker.Label, center, halfWidth, labelColor, opacity);
+        if (item.DrawsLabel)
+        {
+            DrawLabel(device, drawing, item.Marker.Label, center, halfWidth, labelColor, opacity);
+        }
     }
 
     /// <summary>Outlines one marker for hover or selection.</summary>
@@ -92,7 +102,10 @@ internal sealed class MapMarkerRenderer : IDisposable
             using var geometry = CanvasGeometry.CreatePolygon(device,
                 [ToVector(corners[0]), ToVector(corners[1]), ToVector(corners[2]), ToVector(corners[3])]);
             if (highlight.UnderlayStroke > 0)
+            {
                 drawing.DrawGeometry(geometry, highlight.Underlay, highlight.UnderlayStroke);
+            }
+
             drawing.DrawGeometry(geometry, highlight.Color, highlight.Stroke);
             return;
         }
@@ -100,14 +113,21 @@ internal sealed class MapMarkerRenderer : IDisposable
         if (item.UsesFootprints)
         {
             if (highlight.UnderlayStroke > 0)
+            {
                 drawing.DrawCircle(center, highlight.FallbackRadius, highlight.Underlay, highlight.UnderlayStroke);
+            }
+
             drawing.DrawCircle(center, highlight.FallbackRadius, highlight.Color, highlight.Stroke);
             return;
         }
 
         var half = item.HitRadius;
         var square = new Rect(item.Center.X - half, item.Center.Y - half, half * 2, half * 2);
-        if (highlight.UnderlayStroke > 0) drawing.DrawRectangle(square, highlight.Underlay, highlight.UnderlayStroke);
+        if (highlight.UnderlayStroke > 0)
+        {
+            drawing.DrawRectangle(square, highlight.Underlay, highlight.UnderlayStroke);
+        }
+
         drawing.DrawRectangle(square, highlight.Color, highlight.Stroke);
     }
 
@@ -153,10 +173,18 @@ internal sealed class MapMarkerRenderer : IDisposable
     /// <returns>The layout, owned by this renderer.</returns>
     private CanvasTextLayout GetLayout(CanvasDevice device, string text)
     {
-        if (_labels.TryGetValue(text, out var layout)) return layout;
+        if (_labels.TryGetValue(text, out var layout))
+        {
+            return layout;
+        }
+
         if (_labels.Count >= MaximumCachedLabels)
         {
-            foreach (var cached in _labels.Values) cached.Dispose();
+            foreach (var cached in _labels.Values)
+            {
+                cached.Dispose();
+            }
+
             _labels.Clear();
         }
 

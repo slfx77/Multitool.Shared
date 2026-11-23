@@ -30,17 +30,30 @@ public sealed class ScenePointIndices
         ArgumentOutOfRangeException.ThrowIfNegative(pointCount);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumVertices);
         ArgumentNullException.ThrowIfNull(values);
-        if (sourceDomainId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(sourceDomainId);
+        if (sourceDomainId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sourceDomainId);
+        }
+
         var copy = new List<int>(Math.Min(4, maximumVertices));
         foreach (var value in values)
         {
             if (copy.Count == maximumVertices)
+            {
                 throw new ArgumentOutOfRangeException(nameof(values), "The point-index copy exceeds its vertex limit.");
+            }
+
             if (value < 0 || value >= pointCount)
+            {
                 throw new ArgumentOutOfRangeException(nameof(values),
                     "A point index is outside the declared source domain.");
+            }
+
             if (copy.Count == copy.Capacity)
+            {
                 copy.Capacity = (int)Math.Min(maximumVertices, (long)copy.Capacity * 2);
+            }
+
             copy.Add(value);
         }
 

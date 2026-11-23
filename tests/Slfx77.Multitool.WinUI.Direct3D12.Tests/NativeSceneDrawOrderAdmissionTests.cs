@@ -13,6 +13,7 @@ public sealed class NativeSceneDrawOrderAdmissionTests
     private static readonly int[] SecondRoot = [1];
     private static readonly int[] BothRoots = [0, 1];
     private static readonly int[] TriangleIndices = [0, 1, 2];
+
     private static readonly SceneVertex[] TriangleVertices =
     [
         new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
@@ -21,7 +22,8 @@ public sealed class NativeSceneDrawOrderAdmissionTests
     ];
 
     /// <summary>Typed view-depth rules are admitted independently of raw depth state only in opaque/masked world draws.</summary>
-    /// <param name="alphaMode">The source's declared pass.</param><param name="accepted">Whether this pass has a depth-writing implementation.</param>
+    /// <param name="alphaMode">The source's declared pass.</param>
+    /// <param name="accepted">Whether this pass has a depth-writing implementation.</param>
     [Theory]
     [InlineData(SceneAlphaMode.Opaque, true)]
     [InlineData(SceneAlphaMode.Mask, true)]
@@ -34,9 +36,15 @@ public sealed class NativeSceneDrawOrderAdmissionTests
             RenderState = new SceneRenderState(viewDepthOffset: new SceneViewDepthOffset(.9998, -.0002, -.00001))
         };
         var document = Document([material]);
-        if (accepted) NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
-        else Assert.Throws<NotSupportedException>(() =>
-            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+        if (accepted)
+        {
+            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            Assert.Throws<NotSupportedException>(() =>
+                NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Portable opaque and masked materials retain their original ordering without requiring source layers.</summary>
@@ -208,7 +216,7 @@ public sealed class NativeSceneDrawOrderAdmissionTests
             "cull" => new SceneRenderState(cull: SceneCullMode.None, drawOrder: order),
             "alpha test" => new SceneRenderState(alphaTest: new SceneAlphaTest(SceneCompareFunction.Always, 0,
                 enabled: false), drawOrder: order),
-            "blend" => new SceneRenderState(blend: new SceneBlendState(replace, replace, false), drawOrder: order),
+            "blend" => new SceneRenderState(new SceneBlendState(replace, replace, false), drawOrder: order),
             _ => new SceneRenderState()
         };
         var material = new SceneMaterial("unlowered raster", Vector4.One) { RenderState = state };
@@ -266,8 +274,10 @@ public sealed class NativeSceneDrawOrderAdmissionTests
         var meshes = new List<SceneMesh>();
         for (var index = 0; index < materials.Length; index++)
         {
-            meshes.Add(new SceneMesh($"mesh {index}", [new ScenePrimitive("triangle", TriangleVertices,
-                TriangleIndices, unboundLast && index == materials.Length - 1 ? null : index)]));
+            meshes.Add(new SceneMesh($"mesh {index}", [
+                new ScenePrimitive("triangle", TriangleVertices,
+                    TriangleIndices, unboundLast && index == materials.Length - 1 ? null : index)
+            ]));
             nodes.Add(new SceneNode($"node {index}", Matrix4x4.Identity, meshIndex: index));
         }
 
@@ -278,7 +288,7 @@ public sealed class NativeSceneDrawOrderAdmissionTests
             nodes.Add(new SceneNode("sky child", Matrix4x4.Identity, meshIndex: 0));
             var skyIndex = nodes.Count;
             nodes.Add(new SceneNode("sky parent", Matrix4x4.Identity, [skyChildIndex],
-                presentation: new SceneNodePresentation(isSky: true)));
+                presentation: new SceneNodePresentation(true)));
             scenes = [new SceneDefinition("world", FirstRoot), new SceneDefinition("sky", [skyIndex])];
         }
 

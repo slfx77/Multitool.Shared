@@ -128,7 +128,11 @@ public static class NearestNeighborUpscaler
 
             for (var copy = 0; copy < scale; copy++)
             {
-                if ((target & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                if ((target & 4095) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
                 row[target] = first;
                 row[target + 1] = second;
                 row[target + 2] = third;

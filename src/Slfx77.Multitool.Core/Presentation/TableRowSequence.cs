@@ -22,6 +22,18 @@ internal sealed class TableRowSequence : IEnumerable<object?>
     /// <param name="index">The zero-based displayed index.</param>
     internal object? this[int index] => GetNode(index).Item;
 
+    /// <summary>Enumerates current displayed rows and rejects mutation during enumeration.</summary>
+    public IEnumerator<object?> GetEnumerator()
+    {
+        return EnumerateItems(_version).GetEnumerator();
+    }
+
+    /// <summary>Provides the non-generic enumeration used by native collection consumers.</summary>
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+
     /// <summary>Finds a row using the same default object equality as the ordinary backing list.</summary>
     /// <param name="value">The value to locate, including null.</param>
     internal int IndexOf(object? value)
@@ -29,7 +41,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         var index = 0;
         foreach (var node in GetNodes())
         {
-            if (EqualityComparer<object?>.Default.Equals(node.Item, value)) return index;
+            if (EqualityComparer<object?>.Default.Equals(node.Item, value))
+            {
+                return index;
+            }
+
             index++;
         }
 
@@ -46,8 +62,14 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         while (true)
         {
             var leftCount = node.Left?.Count ?? 0;
-            if (index < leftCount) node = node.Left!;
-            else if (index == leftCount) return node;
+            if (index < leftCount)
+            {
+                node = node.Left!;
+            }
+            else if (index == leftCount)
+            {
+                return node;
+            }
             else
             {
                 index -= leftCount + 1;
@@ -63,7 +85,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         var index = node.Left?.Count ?? 0;
         while (node.Parent is { } parent)
         {
-            if (ReferenceEquals(parent.Right, node)) index += (parent.Left?.Count ?? 0) + 1;
+            if (ReferenceEquals(parent.Right, node))
+            {
+                index += (parent.Left?.Count ?? 0) + 1;
+            }
+
             node = parent;
         }
 
@@ -76,13 +102,21 @@ internal sealed class TableRowSequence : IEnumerable<object?>
     {
         if (node.Left is { } left)
         {
-            while (left.Right is { } right) left = right;
+            while (left.Right is { } right)
+            {
+                left = right;
+            }
+
             return left;
         }
 
         while (node.Parent is { } parent)
         {
-            if (ReferenceEquals(parent.Right, node)) return parent;
+            if (ReferenceEquals(parent.Right, node))
+            {
+                return parent;
+            }
+
             node = parent;
         }
 
@@ -106,7 +140,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
     internal void Remove(TableRowSequenceNode node)
     {
         _root = RemoveNode(_root!, GetIndex(node));
-        if (_root != null) _root.Parent = null;
+        if (_root != null)
+        {
+            _root.Parent = null;
+        }
+
         _version++;
     }
 
@@ -120,27 +158,22 @@ internal sealed class TableRowSequence : IEnumerable<object?>
     internal List<object?> ToList()
     {
         var items = new List<object?>(Count);
-        foreach (var node in GetNodes()) items.Add(node.Item);
+        foreach (var node in GetNodes())
+        {
+            items.Add(node.Item);
+        }
+
         return items;
-    }
-
-    /// <summary>Enumerates current displayed rows and rejects mutation during enumeration.</summary>
-    public IEnumerator<object?> GetEnumerator()
-    {
-        return EnumerateItems(_version).GetEnumerator();
-    }
-
-    /// <summary>Provides the non-generic enumeration used by native collection consumers.</summary>
-    IEnumerator IEnumerable.GetEnumerator()
-    {
-        return GetEnumerator();
     }
 
     /// <summary>Visits row references with the version captured when the consumer requested an enumerator.</summary>
     /// <param name="version">The expected sequence mutation version.</param>
     private IEnumerable<object?> EnumerateItems(int version)
     {
-        foreach (var node in EnumerateNodes(version)) yield return node.Item;
+        foreach (var node in EnumerateNodes(version))
+        {
+            yield return node.Item;
+        }
     }
 
     /// <summary>Traverses in order with logarithmic auxiliary storage and detects interrupted enumeration.</summary>
@@ -171,7 +204,10 @@ internal sealed class TableRowSequence : IEnumerable<object?>
     /// <param name="version">The version retained by the enumerator.</param>
     private void ThrowIfChanged(int version)
     {
-        if (version != _version) throw new InvalidOperationException("Collection was modified during enumeration.");
+        if (version != _version)
+        {
+            throw new InvalidOperationException("Collection was modified during enumeration.");
+        }
     }
 
     /// <summary>Recursively partitions an existing ordered list into an initially balanced tree.</summary>
@@ -182,7 +218,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
     private static TableRowSequenceNode? BuildTree(IReadOnlyList<object?> items, int start, int count,
         TableRowSequenceNode? parent)
     {
-        if (count == 0) return null;
+        if (count == 0)
+        {
+            return null;
+        }
+
         var leftCount = count / 2;
         var node = new TableRowSequenceNode(items[start + leftCount]) { Parent = parent };
         node.Left = BuildTree(items, start, leftCount, node);
@@ -197,7 +237,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
     /// <param name="node">The detached occurrence to attach.</param>
     private static TableRowSequenceNode InsertNode(TableRowSequenceNode? root, int index, TableRowSequenceNode node)
     {
-        if (root == null) return node;
+        if (root == null)
+        {
+            return node;
+        }
+
         var leftCount = root.Left?.Count ?? 0;
         if (index <= leftCount)
         {
@@ -222,14 +266,22 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         if (index < leftCount)
         {
             root.Left = RemoveNode(root.Left!, index);
-            if (root.Left != null) root.Left.Parent = root;
+            if (root.Left != null)
+            {
+                root.Left.Parent = root;
+            }
+
             return Balance(root);
         }
 
         if (index > leftCount)
         {
             root.Right = RemoveNode(root.Right!, index - leftCount - 1);
-            if (root.Right != null) root.Right.Parent = root;
+            if (root.Right != null)
+            {
+                root.Right.Parent = root;
+            }
+
             return Balance(root);
         }
 
@@ -239,7 +291,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         Detach(root);
         if (left == null)
         {
-            if (right != null) right.Parent = parent;
+            if (right != null)
+            {
+                right.Parent = parent;
+            }
+
             return right;
         }
 
@@ -254,7 +310,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         successor.Left = left;
         left.Parent = successor;
         successor.Right = right;
-        if (right != null) right.Parent = successor;
+        if (right != null)
+        {
+            right.Parent = successor;
+        }
+
         return Balance(successor);
     }
 
@@ -267,13 +327,21 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         {
             first = root;
             var right = root.Right;
-            if (right != null) right.Parent = root.Parent;
+            if (right != null)
+            {
+                right.Parent = root.Parent;
+            }
+
             Detach(root);
             return right;
         }
 
         root.Left = RemoveFirst(root.Left, out first);
-        if (root.Left != null) root.Left.Parent = root;
+        if (root.Left != null)
+        {
+            root.Left.Parent = root;
+        }
+
         return Balance(root);
     }
 
@@ -305,14 +373,22 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         if (difference > 1)
         {
             var left = node.Left!;
-            if ((left.Left?.Height ?? 0) < (left.Right?.Height ?? 0)) node.Left = RotateLeft(left);
+            if ((left.Left?.Height ?? 0) < (left.Right?.Height ?? 0))
+            {
+                node.Left = RotateLeft(left);
+            }
+
             return RotateRight(node);
         }
 
         if (difference < -1)
         {
             var right = node.Right!;
-            if ((right.Right?.Height ?? 0) < (right.Left?.Height ?? 0)) node.Right = RotateRight(right);
+            if ((right.Right?.Height ?? 0) < (right.Left?.Height ?? 0))
+            {
+                node.Right = RotateRight(right);
+            }
+
             return RotateLeft(node);
         }
 
@@ -326,7 +402,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         var pivot = node.Right!;
         pivot.Parent = node.Parent;
         node.Right = pivot.Left;
-        if (node.Right != null) node.Right.Parent = node;
+        if (node.Right != null)
+        {
+            node.Right.Parent = node;
+        }
+
         pivot.Left = node;
         node.Parent = pivot;
         Update(node);
@@ -341,7 +421,11 @@ internal sealed class TableRowSequence : IEnumerable<object?>
         var pivot = node.Left!;
         pivot.Parent = node.Parent;
         node.Left = pivot.Right;
-        if (node.Left != null) node.Left.Parent = node;
+        if (node.Left != null)
+        {
+            node.Left.Parent = node;
+        }
+
         pivot.Right = node;
         node.Parent = pivot;
         Update(node);

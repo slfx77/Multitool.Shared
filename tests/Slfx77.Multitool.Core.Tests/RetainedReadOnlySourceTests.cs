@@ -57,9 +57,15 @@ public sealed class RetainedReadOnlySourceTests
         using var fixture = new RetainedReadOnlySourceFixture(fileBacked);
         using var source = fixture.OpenSource();
         using (var first = source.OpenRead(1, 1, TestContext.Current.CancellationToken))
+        {
             Assert.Equal(fixture.Bytes[1], first.ReadByte());
+        }
+
         using (var second = source.OpenRead(8, 2, TestContext.Current.CancellationToken))
+        {
             Assert.Equal(fixture.Bytes[8], second.ReadByte());
+        }
+
         using (var empty = source.OpenRead(source.Length, 0, TestContext.Current.CancellationToken))
         {
             Assert.Equal(0, empty.Length);

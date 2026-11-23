@@ -58,7 +58,10 @@ public sealed class Direct3D12Graphics : IDisposable
         Device?.VerifyNoExternalCallback();
         _retired = true;
         if (_leases.Count != 0)
+        {
             throw new InvalidOperationException("Native viewport leases still own this graphics device.");
+        }
+
         if (Device is { } device)
         {
             var identity = device.Identity;
@@ -81,7 +84,10 @@ public sealed class Direct3D12Graphics : IDisposable
         ArgumentNullException.ThrowIfNull(panel);
         ArgumentNullException.ThrowIfNull(identity);
         if (!panel.DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("The panel must belong to the graphics owner's UI thread.");
+        }
+
         return new Direct3D12GraphicsProvider(this, panel, identity);
     }
 
@@ -97,14 +103,20 @@ public sealed class Direct3D12Graphics : IDisposable
         if (Device is null)
         {
             if (_initializationAttempted)
+            {
                 throw new InvalidOperationException("Native device initialization has already been attempted.");
+            }
+
             _initializationAttempted = true;
             Device = new Direct3D12Device(_trace);
             Device.Initialize();
         }
 
         if (!Device.IsInitialized)
+        {
             throw new InvalidOperationException("The graphics owner retains an unusable native device.");
+        }
+
         var lease = new Direct3D12GraphicsLease(this, Device, panel, identity, _trace);
         _leases.Add(lease);
         _trace.Write("lease-acquired", new JsonObject
@@ -119,14 +131,18 @@ public sealed class Direct3D12Graphics : IDisposable
     {
         VerifyAccess();
         if (_leases.Remove(lease))
+        {
             _trace.Write("lease-released", new JsonObject
                 { ["host"] = identity, ["device"] = Device?.Identity ?? 0, ["leases"] = LeaseCount });
+        }
     }
 
     /// <summary>Rejects graphics ownership changes outside the thread which created this provider.</summary>
     private void VerifyAccess()
     {
         if (Environment.CurrentManagedThreadId != _threadId)
+        {
             throw new InvalidOperationException("Native graphics ownership must remain on its creating UI thread.");
+        }
     }
 }

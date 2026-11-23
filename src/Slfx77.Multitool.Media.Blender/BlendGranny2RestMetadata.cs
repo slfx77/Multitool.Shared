@@ -18,12 +18,19 @@ internal static class BlendGranny2RestMetadata
     {
         token.ThrowIfCancellationRequested();
         if ((int)frame.Components is < 0 or > 7 || !Enum.IsDefined(frame.Precision))
-            throw new InvalidDataException("Raw Granny 2 rest metadata requires original component flags and precision.");
+        {
+            throw new InvalidDataException(
+                "Raw Granny 2 rest metadata requires original component flags and precision.");
+        }
+
         var p = frame.Transform.Translation;
         var q = frame.Transform.Rotation;
         var s = frame.Transform.ScaleShear;
-        ReadOnlySpan<float> values = [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
-            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33];
+        ReadOnlySpan<float> values =
+        [
+            p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
+            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33
+        ];
         using var stream = new MemoryStream(512);
         using var writer = new Utf8JsonWriter(stream);
         writer.WriteStartObject();
@@ -38,13 +45,22 @@ internal static class BlendGranny2RestMetadata
         foreach (var value in values)
         {
             token.ThrowIfCancellationRequested();
-            if (!float.IsFinite(value)) throw new InvalidDataException("Raw Granny 2 rest components must be finite.");
+            if (!float.IsFinite(value))
+            {
+                throw new InvalidDataException("Raw Granny 2 rest components must be finite.");
+            }
+
             writer.WriteNumberValue(BitConverter.SingleToInt32Bits(value));
         }
+
         writer.WriteEndArray();
         writer.WriteEndObject();
         writer.Flush();
-        if (stream.Length > 1024) throw new InvalidDataException("Raw Granny 2 rest metadata exceeds its fixed one KiB extent.");
+        if (stream.Length > 1024)
+        {
+            throw new InvalidDataException("Raw Granny 2 rest metadata exceeds its fixed one KiB extent.");
+        }
+
         token.ThrowIfCancellationRequested();
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length);
     }

@@ -25,7 +25,11 @@ internal sealed record ModelGltfPropertyMaterialProof(
     /// <exception cref="ArgumentOutOfRangeException">The local component is outside this property's width.</exception>
     internal SceneTextureLayerComponentProjection GetComponent(int component)
     {
-        if ((uint)component >= (uint)Width) throw new ArgumentOutOfRangeException(nameof(component));
+        if ((uint)component >= (uint)Width)
+        {
+            throw new ArgumentOutOfRangeException(nameof(component));
+        }
+
         return Projection.GetComponent(FirstChannel + component);
     }
 }

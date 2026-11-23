@@ -5,13 +5,13 @@ namespace Slfx77.Multitool.Core.Tests.IO;
 /// <summary>Records cursor and owner retirement order while exposing one retryable cleanup failure.</summary>
 internal sealed class OwnedReadTestStream : MemoryStream
 {
-    private readonly string _name;
     private readonly List<string> _events;
+    private readonly string _name;
 
     /// <summary>Creates a writable source so the owning read wrapper must enforce its own read-only contract.</summary>
     /// <param name="name">The retirement label used by this cursor or owner.</param>
     /// <param name="events">The shared ordered retirement observations.</param>
-    public OwnedReadTestStream(string name, List<string> events) : base([10, 11, 12, 13], writable: true)
+    public OwnedReadTestStream(string name, List<string> events) : base([10, 11, 12, 13], true)
     {
         _name = name;
         _events = events;
@@ -53,6 +53,7 @@ internal sealed class OwnedReadTestStream : MemoryStream
                 throw Failure;
             }
         }
+
         base.Dispose(disposing);
     }
 }

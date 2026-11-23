@@ -13,10 +13,12 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks static Granny 2 conversion through the registered writer and actual GLB readback.</summary>
 public sealed class ModelGlbGranny2StaticTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "mt-granny2-static-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory =
+        Path.Combine(Path.GetTempPath(), "mt-granny2-static-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>Removes only the temporary output tree owned by this test instance, if publication created it.</summary>
-    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
+    [SuppressMessage("Sonar", "S3877",
+        Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
     public void Dispose()
     {
         var resolved = Path.GetFullPath(_directory);
@@ -24,8 +26,15 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-granny2-static-", StringComparison.Ordinal))
-            throw new InvalidOperationException("Refusing to remove a directory outside this static Granny 2 test's ownership.");
-        if (Directory.Exists(resolved)) Directory.Delete(resolved, true);
+        {
+            throw new InvalidOperationException(
+                "Refusing to remove a directory outside this static Granny 2 test's ownership.");
+        }
+
+        if (Directory.Exists(resolved))
+        {
+            Directory.Delete(resolved, true);
+        }
     }
 
     /// <summary>Raw rest frames and four-slot skin arithmetic retain topology, identity, source data and bounded output.</summary>
@@ -43,7 +52,8 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         bool compactSkin, bool convertUnits)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Document(Vector3.UnitZ * normalLength, absentComponents: absentComponents, compactSkin: compactSkin,
+        var source = Document(Vector3.UnitZ * normalLength, absentComponents: absentComponents,
+            compactSkin: compactSkin,
             metersPerUnit: convertUnits ? .125 : 1);
         var outputFactor = convertUnits ? .25f : 1;
         var sourceSkinIndex = compactSkin ? 1 : 0;
@@ -76,7 +86,8 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         var graph = ModelRoot.Load(path);
         Assert.Empty(graph.LogicalAnimations);
         var skin = Assert.Single(graph.LogicalSkins);
-        Assert.Equal(source.Skins[sourceSkinIndex].JointNodeIndices, skin.Joints.Select(static joint => joint.LogicalIndex));
+        Assert.Equal(source.Skins[sourceSkinIndex].JointNodeIndices,
+            skin.Joints.Select(static joint => joint.LogicalIndex));
         Assert.Equal(compactSkin ? Enumerable.Repeat(Matrix4x4.Identity, 4) : originalBinds, skin.InverseBindMatrices);
         Assert.Equal(0, skin.LogicalIndex);
         Assert.Same(graph.LogicalNodes[5], skin.Skeleton);
@@ -105,14 +116,19 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
             Assert.InRange(normals[vertex].Length(), .999999f, 1.000001f);
         }
 
-        AssertBounded(result.Fidelity, "transform/granny2-static-position", .0005 * options.Scale, maximumPositionError);
+        AssertBounded(result.Fidelity, "transform/granny2-static-position", .0005 * options.Scale,
+            maximumPositionError);
         AssertBounded(result.Fidelity, "transform/granny2-static-normal", .1, maximumNormalError);
         var amplitude = Assert.Single(result.Fidelity.Rows,
             static row => row.FeatureId == "transform/granny2-static-normal-length");
         Assert.NotNull(amplitude.Outcome);
         Assert.NotNull(amplitude.Bounds);
         Assert.NotNull(amplitude.Bounds.ObservedError);
-        if (normalLength == 2) Assert.True(amplitude.Bounds.ObservedError >= .999999);
+        if (normalLength == 2)
+        {
+            Assert.True(amplitude.Bounds.ObservedError >= .999999);
+        }
+
         var metadata = graph.Extras["multitoolGranny2StaticSources"]!;
         Assert.Equal(1, metadata["version"]!.GetValue<int>());
         Assert.Equal("sourceMetadataOnly", metadata["execution"]!.GetValue<string>());
@@ -124,6 +140,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
             Assert.Equal((int)source.Nodes[nodeIndex].Granny2Transform!.Value.Components,
                 retainedNode["components"]!.GetValue<int>());
         }
+
         var retainedPrimitive = Assert.Single(metadata["primitives"]!.AsArray())!;
         Assert.Equal(0, retainedPrimitive["sourceMesh"]!.GetValue<int>());
         Assert.Equal(0, retainedPrimitive["sourcePrimitive"]!.GetValue<int>());
@@ -143,18 +160,22 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
             Assert.Equal(SceneSkinBindMode.JointLocalIdentity, source.Skins[1].BindMode);
             Assert.Empty(source.Skins[1].InverseBindMatrices);
         }
+
         Assert.Empty(source.Animations);
     }
 
-    /// <summary>A representable scale cannot hide a large difference between source forward normals and target inverse transpose.</summary>
+    /// <summary>
+    ///     A representable scale cannot hide a large difference between source forward normals and target inverse
+    ///     transpose.
+    /// </summary>
     /// <param name="xScale">A positive or reflected nonuniform scale with the same unacceptable angular error.</param>
     [Theory]
     [InlineData(4f)]
     [InlineData(-4f)]
     public async Task UnboundedNormalChangeRefusesPublication(float xScale)
     {
-        var source = Document(new Vector3(1, 0, 1), jointScale: new Vector3(xScale, 1, 1));
-        await AssertRefusedAsync(source, metadataUnsupported: false);
+        var source = Document(new Vector3(1, 0, 1), new Vector3(xScale, 1, 1));
+        await AssertRefusedAsync(source, false);
     }
 
     /// <summary>An ordinary authored animation beside raw rest frames survives full writer lowering and source retention.</summary>
@@ -235,14 +256,21 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
         Assert.Equal(!metadataUnsupported, plan.IsSupported);
         Assert.Same(source, plan.Document);
-        if (metadataUnsupported) Assert.NotEmpty(plan.Limitations);
+        if (metadataUnsupported)
+        {
+            Assert.NotEmpty(plan.Limitations);
+        }
+
         Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
         await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(
             new ModelWriteRequest(plan, Path.Combine(_directory, "refused.glb")), token));
         Assert.False(Directory.Exists(_directory));
     }
 
-    /// <summary>Builds a triangle with four distinct original joints and inverse binds that make every positive slot observable.</summary>
+    /// <summary>
+    ///     Builds a triangle with four distinct original joints and inverse binds that make every positive slot
+    ///     observable.
+    /// </summary>
     /// <param name="normal">The original unnormalized vertex normal.</param>
     /// <param name="jointScale">Optional common raw scale used to expose forward/inverse-transpose differences.</param>
     /// <param name="animated">Whether an ordinary clip accompanies the raw source frames.</param>
@@ -258,13 +286,15 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         int[] jointIndices = [.. row, .. row, .. row];
         byte[] weights = [128, 64, 32, 31, 128, 64, 32, 31, 128, 64, 32, 31];
         var primitive = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
+            [
+                new SceneVertex(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
                 new SceneVertex(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)], [0, 1, 2],
+                new SceneVertex(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2],
             skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(jointIndices, weights));
         var frame = absentComponents
             ? new SceneGranny2Frame(new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(0, 0, .5f, .75f),
-                    Matrix4x4.Identity), SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53)
+                Matrix4x4.Identity), SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53)
             : new SceneGranny2Frame(new SceneGrannySrt(Vector3.Zero, Quaternion.Identity,
                     Matrix4x4.CreateScale(jointScale ?? Vector3.One)),
                 SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation |
@@ -276,16 +306,26 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
             new("joint 0", frame), new("joint 1", frame), new("joint 2", frame), new("joint 3", frame),
             new("skeleton", Matrix4x4.Identity, [1, 2, 3, 4])
         ];
-        Matrix4x4[] binds = [Matrix4x4.Identity, Matrix4x4.CreateTranslation(.25f, 0, 0),
-            Matrix4x4.CreateTranslation(0, .5f, 0), Matrix4x4.CreateTranslation(0, 0, -.75f)];
+        Matrix4x4[] binds =
+        [
+            Matrix4x4.Identity, Matrix4x4.CreateTranslation(.25f, 0, 0),
+            Matrix4x4.CreateTranslation(0, .5f, 0), Matrix4x4.CreateTranslation(0, 0, -.75f)
+        ];
         SceneSkin[] skins = compactSkin
-            ? [new SceneSkin("unused skin", [1], [Matrix4x4.CreateTranslation(100, 0, 0)], 5),
-                new SceneSkin("skin", [1, 2, 3, 4], [], 5) { BindMode = SceneSkinBindMode.JointLocalIdentity }]
+            ?
+            [
+                new SceneSkin("unused skin", [1], [Matrix4x4.CreateTranslation(100, 0, 0)], 5),
+                new SceneSkin("skin", [1, 2, 3, 4], [], 5) { BindMode = SceneSkinBindMode.JointLocalIdentity }
+            ]
             : [new SceneSkin("skin", [1, 2, 3, 4], binds, 5)];
         SceneAnimation[] animations = animated
-            ? [new SceneAnimation("retained ordinary clip", [], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])],
-                durationSeconds: 1)] : [];
+            ?
+            [
+                new SceneAnimation("retained ordinary clip", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])],
+                    durationSeconds: 1)
+            ]
+            : [];
         return new ModelDocument("granny2", "static source", [new SceneDefinition("scene", [0, 5])],
             nodes, [new SceneMesh("mesh", [primitive])], animations: animations,
             skins: skins,
@@ -295,8 +335,10 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
     }
 
     /// <summary>Evaluates the written joint matrices and weights independently of source arithmetic or writer certificates.</summary>
-    /// <param name="position">The decoded GLB vertex.</param><param name="joints">Decoded palette indices.</param>
-    /// <param name="weights">Decoded destination weights.</param><param name="skin">Decoded destination skin.</param>
+    /// <param name="position">The decoded GLB vertex.</param>
+    /// <param name="joints">Decoded palette indices.</param>
+    /// <param name="weights">Decoded destination weights.</param>
+    /// <param name="skin">Decoded destination skin.</param>
     /// <returns>The world position accumulated in binary64 before returning a comparison tuple.</returns>
     private static Vector3 ReadPosition(Vector3 position, Vector4 joints, Vector4 weights, Skin skin)
     {
@@ -305,16 +347,22 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         {
             var joint = (int)joints[lane];
             var map = skin.InverseBindMatrices[joint] * skin.Joints[joint].WorldMatrix;
-            x += ((double)position.X * map.M11 + (double)position.Y * map.M21 + (double)position.Z * map.M31 + map.M41) * weights[lane];
-            y += ((double)position.X * map.M12 + (double)position.Y * map.M22 + (double)position.Z * map.M32 + map.M42) * weights[lane];
-            z += ((double)position.X * map.M13 + (double)position.Y * map.M23 + (double)position.Z * map.M33 + map.M43) * weights[lane];
+            x += ((double)position.X * map.M11 + (double)position.Y * map.M21 + (double)position.Z * map.M31 +
+                  map.M41) * weights[lane];
+            y += ((double)position.X * map.M12 + (double)position.Y * map.M22 + (double)position.Z * map.M32 +
+                  map.M42) * weights[lane];
+            z += ((double)position.X * map.M13 + (double)position.Y * map.M23 + (double)position.Z * map.M33 +
+                  map.M43) * weights[lane];
         }
+
         return new Vector3((float)x, (float)y, (float)z);
     }
 
     /// <summary>Transforms a written normal by the inverse transpose of the complete decoded weighted skin map.</summary>
-    /// <param name="normal">The decoded local unit normal.</param><param name="joints">Decoded palette indices.</param>
-    /// <param name="weights">Decoded destination weights.</param><param name="skin">Decoded destination skin.</param>
+    /// <param name="normal">The decoded local unit normal.</param>
+    /// <param name="joints">Decoded palette indices.</param>
+    /// <param name="weights">Decoded destination weights.</param>
+    /// <param name="skin">Decoded destination skin.</param>
     /// <returns>The normalized destination world direction.</returns>
     private static Vector3 ReadNormal(Vector3 normal, Vector4 joints, Vector4 weights, Skin skin)
     {
@@ -322,14 +370,16 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         for (var lane = 0; lane < 4; lane++)
         {
             var joint = (int)joints[lane];
-            map += (skin.InverseBindMatrices[joint] * skin.Joints[joint].WorldMatrix) * weights[lane];
+            map += skin.InverseBindMatrices[joint] * skin.Joints[joint].WorldMatrix * weights[lane];
         }
+
         Assert.True(Matrix4x4.Invert(map, out var inverse));
         return Vector3.Normalize(Vector3.TransformNormal(normal, Matrix4x4.Transpose(inverse)));
     }
 
     /// <summary>Measures direction difference without treating the source normal's amplitude as a unit length.</summary>
-    /// <param name="left">The original source forward direction.</param><param name="right">The decoded target direction.</param>
+    /// <param name="left">The original source forward direction.</param>
+    /// <param name="right">The decoded target direction.</param>
     /// <returns>The angle in degrees using binary64 dot, cross and length arithmetic.</returns>
     private static double AngleDegrees(Vector3 left, Vector3 right)
     {
@@ -341,7 +391,8 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
     }
 
     /// <summary>Requires completed numerical evidence for the requested source conversion quantity.</summary>
-    /// <param name="report">The actual published fidelity report.</param><param name="feature">The source conversion feature.</param>
+    /// <param name="report">The actual published fidelity report.</param>
+    /// <param name="feature">The source conversion feature.</param>
     /// <param name="limit">The accepted conversion error budget.</param>
     /// <param name="observed">The largest independently read-back error for this fixture.</param>
     private static void AssertBounded(ModelFidelityReport report, string feature, double limit, double observed)

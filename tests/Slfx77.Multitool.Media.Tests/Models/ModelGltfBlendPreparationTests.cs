@@ -220,8 +220,14 @@ public sealed class ModelGltfBlendPreparationTests
                 ? Rgb(sampled) * Rgb(sampled)
                 : Rgb(sampled) * sampled.W;
         Assert.Equal(expectedEmission, output.EmissiveFactor * output.EmissiveStrength);
-        if (inverseAlpha) Assert.Null(output.EmissiveTexture);
-        else Assert.Null(output.Texture);
+        if (inverseAlpha)
+        {
+            Assert.Null(output.EmissiveTexture);
+        }
+        else
+        {
+            Assert.Null(output.Texture);
+        }
 
         var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(result.Document, GltfExportIntent.Interchange,
             TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
@@ -328,7 +334,9 @@ public sealed class ModelGltfBlendPreparationTests
         var emission = material.EmissiveFactor * material.EmissiveStrength;
         var transmission = Rgb(material.BaseColor) * Rgb(primitive.Vertices[0].Color) * material.TransmissionFactor;
         foreach (var background in backgrounds)
+        {
             Assert.Equal(Rgb(blend.Evaluate(sampled, background)), emission + transmission * Rgb(background));
+        }
     }
 
     /// <summary>Requires stable planned identities and explicitly avoids claiming exact framebuffer-alpha equivalence.</summary>

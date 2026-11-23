@@ -103,9 +103,11 @@ public sealed class SceneGranny1CurveSamplerTests
         var terminal = new SceneGrannyCurve(degree, 1, [0, 1, 1], [1, 2, 3], degree == 2 ? 1 : 0);
         var collapsedPrefix = new SceneGrannyCurve(degree, 1, [33554432], [7]);
         float[] result = [73, 91];
-        Assert.Throws<ArithmeticException>(() => SceneGranny1CurveSampler.Sample(terminal, 2, result, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            SceneGranny1CurveSampler.Sample(terminal, 2, result, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 73f, 91 }, result);
-        Assert.Throws<ArithmeticException>(() => SceneGranny1CurveSampler.Sample(collapsedPrefix, 33554432, result, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            SceneGranny1CurveSampler.Sample(collapsedPrefix, 33554432, result, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 73f, 91 }, result);
     }
 
@@ -115,9 +117,11 @@ public sealed class SceneGranny1CurveSamplerTests
     {
         var curve = new SceneGrannyCurve(1, 2, [0, 1], [1, float.MaxValue, 2, -float.MaxValue]);
         float[] result = [73, 91, 107];
-        Assert.Throws<ArithmeticException>(() => SceneGranny1CurveSampler.Sample(curve, 2, result, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            SceneGranny1CurveSampler.Sample(curve, 2, result, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 73f, 91, 107 }, result);
-        Assert.Throws<ArithmeticException>(() => SceneGranny1CurveSampler.Sample(curve, double.MaxValue, result, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            SceneGranny1CurveSampler.Sample(curve, double.MaxValue, result, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 73f, 91, 107 }, result);
     }
 
@@ -129,9 +133,12 @@ public sealed class SceneGranny1CurveSamplerTests
         float[] result = [73, 91, 107];
         Assert.Throws<OperationCanceledException>(() => SceneGranny1CurveSampler.Sample(curve, 0, result,
             new CancellationToken(true)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny1CurveSampler.Sample(curve, double.NaN, result, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny1CurveSampler.Sample(null!, 0, result, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => SceneGranny1CurveSampler.Sample(curve, 0, result.AsSpan(0, 1), TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny1CurveSampler.Sample(curve, double.NaN, result, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny1CurveSampler.Sample(null!, 0, result, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            SceneGranny1CurveSampler.Sample(curve, 0, result.AsSpan(0, 1), TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 73f, 91, 107 }, result);
         Assert.Equal(new[] { -2f, 3 }, curve.ControlPoints);
     }

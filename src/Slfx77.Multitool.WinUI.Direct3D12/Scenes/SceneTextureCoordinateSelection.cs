@@ -34,7 +34,10 @@ internal readonly struct SceneTextureCoordinateSelection
         if (sampledPose is not null && material is not null &&
             ((uint)materialIndex >= (uint)sampledPose.Document.Materials.Count ||
              !ReferenceEquals(material, sampledPose.Document.Materials[materialIndex])))
+        {
             throw new InvalidOperationException("Native texture sampling requires the exact pose material identity.");
+        }
+
         _baseColor = Channel(primitive, material, material?.Texture, SceneTextureLayerRole.BaseColor, sampledPose,
             materialIndex);
         _normal = Channel(primitive, material, material?.NormalTexture, SceneTextureLayerRole.Normal, sampledPose,

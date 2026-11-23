@@ -28,7 +28,11 @@ public readonly record struct ProcessMemorySnapshot
     public ProcessMemorySnapshot(SystemMemoryCapacity capacity, long? privateMemoryBytes, long workingSetBytes)
     {
         ArgumentNullException.ThrowIfNull(capacity);
-        if (privateMemoryBytes is <= 0) throw new ArgumentOutOfRangeException(nameof(privateMemoryBytes));
+        if (privateMemoryBytes is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(privateMemoryBytes));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(workingSetBytes);
         Capacity = capacity;
         AvailablePhysicalMemoryBytes = capacity.AvailablePhysicalBytes;
@@ -60,7 +64,10 @@ public readonly record struct ProcessMemorySnapshot
         long? privateBytes = OperatingSystem.IsMacOS() ? null : process.PrivateMemorySize64;
         var residentBytes = process.WorkingSet64;
         if (privateBytes is <= 0 || residentBytes <= 0)
+        {
             throw new IOException("The owned process did not provide a positive required memory counter.");
+        }
+
         return new ProcessMemorySnapshot(capacity, privateBytes, residentBytes);
     }
 }

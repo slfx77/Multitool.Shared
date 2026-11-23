@@ -6,10 +6,12 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Preserves native pose-finalization correlation over a complete small stored quaternion domain.</summary>
-/// <remarks>Original curve, sign and finite-domain admission must finish first. This optional source-only
-/// refinement runs the existing native finalizer for every stored input combination, not selected times.
-/// It takes O(K) work for K at most 256, constant stack space and no retained allocation. Wider domains,
-/// unsupported tuples and inconsistent images retain the original result without changing export admission.</remarks>
+/// <remarks>
+///     Original curve, sign and finite-domain admission must finish first. This optional source-only
+///     refinement runs the existing native finalizer for every stored input combination, not selected times.
+///     It takes O(K) work for K at most 256, constant stack space and no retained allocation. Wider domains,
+///     unsupported tuples and inconsistent images retain the original result without changing export admission.
+/// </remarks>
 internal static class SceneGranny2RotationImages
 {
     /// <summary>Atomically contracts four admitted rotation lanes with their complete native finalization image.</summary>
@@ -25,17 +27,34 @@ internal static class SceneGranny2RotationImages
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
-        if (original.Length != 4) throw new ArgumentException("A rotation requires four lanes.", nameof(original));
+        if (original.Length != 4)
+        {
+            throw new ArgumentException("A rotation requires four lanes.", nameof(original));
+        }
+
         var varying = false;
         foreach (var prior in original)
         {
-            if (!double.IsFinite(prior.Low) || !double.IsFinite(prior.High) || prior.Low > prior.High) return;
+            if (!double.IsFinite(prior.Low) || !double.IsFinite(prior.High) || prior.Low > prior.High)
+            {
+                return;
+            }
+
             varying |= prior.Low < prior.High;
         }
-        if (!varying) return;
+
+        if (!varying)
+        {
+            return;
+        }
+
         Span<uint> starts = stackalloc uint[4];
         Span<int> counts = stackalloc int[4];
-        if (!SceneStoredQuaternionDomain.TryCreate(raw, starts, counts, out var tuples)) return;
+        if (!SceneStoredQuaternionDomain.TryCreate(raw, starts, counts, out var tuples))
+        {
+            return;
+        }
+
         Span<float> point = stackalloc float[4];
         Span<Bound> image = stackalloc Bound[4];
         try
@@ -50,6 +69,7 @@ internal static class SceneGranny2RotationImages
                     remaining /= counts[lane];
                     point[lane] = SceneStoredQuaternionDomain.FromOrdered(starts[lane] + digit);
                 }
+
                 var sample = new Quaternion(point[0], point[1], point[2], point[3]);
                 var accumulated = SceneGranny2PoseMath.AccumulateSingleRotation(sample, source.BindFrame.Rotation,
                     source.QuaternionMode, source.SamplingPrecision, token);
@@ -61,9 +81,15 @@ internal static class SceneGranny2RotationImages
                 point[3] = finalized.W;
                 for (var lane = 0; lane < image.Length; lane++)
                 {
-                    if (!float.IsFinite(point[lane])) return;
-                    image[lane] = tuple == 0 ? Bound.Exact(point[lane]) : Bound.FromBounds(
-                        Math.Min(image[lane].Low, point[lane]), Math.Max(image[lane].High, point[lane]));
+                    if (!float.IsFinite(point[lane]))
+                    {
+                        return;
+                    }
+
+                    image[lane] = tuple == 0
+                        ? Bound.Exact(point[lane])
+                        : Bound.FromBounds(
+                            Math.Min(image[lane].Low, point[lane]), Math.Max(image[lane].High, point[lane]));
                 }
             }
         }
@@ -77,14 +103,20 @@ internal static class SceneGranny2RotationImages
             token.ThrowIfCancellationRequested();
             return;
         }
+
         for (var lane = 0; lane < image.Length; lane++)
         {
             var prior = original[lane];
             var low = image[lane].Low > prior.Low ? image[lane].Low : prior.Low;
             var high = image[lane].High < prior.High ? image[lane].High : prior.High;
-            if (low > high) return;
+            if (low > high)
+            {
+                return;
+            }
+
             image[lane] = Bound.FromBounds(low, high);
         }
+
         token.ThrowIfCancellationRequested();
         image.CopyTo(original);
     }

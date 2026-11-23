@@ -26,7 +26,11 @@ internal static class FfmpegVideoAnalysisIdentity
         (long Length, long WriteTicks)? admittedStamp, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!IsSelfContained(formatName)) return null;
+        if (!IsSelfContained(formatName))
+        {
+            return null;
+        }
+
         var bytes = await FfmpegAnalysisIdentity.ReadAsync(executable, Recipe, RequiredLibraries,
             admittedStamp, cancellationToken).ConfigureAwait(false);
         return bytes is null ? null : new ThumbnailCacheKey(bytes);

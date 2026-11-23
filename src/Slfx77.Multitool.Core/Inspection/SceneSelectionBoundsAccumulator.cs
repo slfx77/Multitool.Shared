@@ -26,9 +26,15 @@ internal struct SceneSelectionBoundsAccumulator
     internal SceneSelectionBoundsAccumulator(Matrix4x4 nodeWorld, Matrix4x4 correction)
     {
         if (!SceneAffineTransform.IsFiniteAffine(nodeWorld))
+        {
             throw new ArgumentException("The source-node matrix must be finite affine.", nameof(nodeWorld));
+        }
+
         if (!SceneAffineTransform.IsFiniteAffine(correction))
+        {
             throw new ArgumentException("The presentation correction must be finite affine.", nameof(correction));
+        }
+
         _correction = correction;
         _transform = nodeWorld * correction;
         _oriented = SceneAffineTransform.TryInvert(nodeWorld, out _inverseNode) &&
@@ -46,20 +52,32 @@ internal struct SceneSelectionBoundsAccumulator
     internal void Add(Vector3 posedWorldPosition)
     {
         if (!_initialized)
+        {
             throw new InvalidOperationException("Selection bounds accumulation requires an initialized source basis.");
+        }
+
         if (!SceneSelectionBounds.IsFinite(posedWorldPosition))
+        {
             throw new ArithmeticException("Selection geometry contains a nonfinite source point.");
+        }
+
         var world = _correction == Matrix4x4.Identity
             ? posedWorldPosition
             : Vector3.Transform(posedWorldPosition, _correction);
         if (!SceneSelectionBounds.IsFinite(world))
+        {
             throw new ArithmeticException("Selection geometry contains a nonfinite presented point.");
+        }
+
         _worldMinimum = Vector3.Min(_worldMinimum, world);
         _worldMaximum = Vector3.Max(_worldMaximum, world);
         if (_oriented)
         {
             var local = Vector3.Transform(posedWorldPosition, _inverseNode);
-            if (!SceneSelectionBounds.IsFinite(local)) _oriented = false;
+            if (!SceneSelectionBounds.IsFinite(local))
+            {
+                _oriented = false;
+            }
             else
             {
                 _localMinimum = Vector3.Min(_localMinimum, local);
@@ -79,7 +97,11 @@ internal struct SceneSelectionBoundsAccumulator
     internal readonly bool TryBuild([NotNullWhen(true)] out SceneSelectionBounds? bounds)
     {
         bounds = null;
-        if (!_hasPoints) return false;
+        if (!_hasPoints)
+        {
+            return false;
+        }
+
         var oriented = _oriented &&
                        SceneSelectionGeometry.CanTransformCorners(_localMinimum, _localMaximum, _transform);
         bounds = oriented

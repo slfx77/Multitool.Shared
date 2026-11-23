@@ -115,8 +115,12 @@ public sealed class SceneClockSegmentTests
 
         Assert.NotNull(result.SegmentInterpolations);
         for (var index = 0; index + 1 < result.Times.Length; index++)
+        {
             if (MathF.BitIncrement(result.Times[index]).Equals(result.Times[index + 1]))
+            {
                 Assert.Equal(SceneInterpolation.Linear, result.SegmentInterpolations[index]);
+            }
+        }
     }
 
     /// <summary>A merged key replaces its outgoing policy, and distinct colliding values receive a LINEAR bridge.</summary>

@@ -21,16 +21,24 @@ internal static class BlendAnimationClockPrecision
     {
         token.ThrowIfCancellationRequested();
         if (curve.Property == "Rotation")
+        {
             return new SceneClockPrecision(.1, "normalized quaternion orientation", "degrees", 1, false, false,
                 RotationPrior(curve, token));
+        }
 
         var error = 0d;
-        if (curve.Spline is { } spline) error = SceneBSplineComponentConversion.Analyze(spline, token).Error;
+        if (curve.Spline is { } spline)
+        {
+            error = SceneBSplineComponentConversion.Analyze(spline, token).Error;
+        }
         else if (curve.Interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc &&
                  !SceneSourceTangentBounds.TryError(curve.Times, curve.Values, curve.Width, curve.Interpolation,
                      curve.TbcParameters, curve.TbcEndpoints, false, out error, out _, token))
+        {
             throw new NotSupportedException(
                 "The original source tangents cannot be certified before Blender clock retiming.");
+        }
+
         // Use one fixed denominator for both certificates. Key values are contained in their analytic control hull;
         // tangents are not values and must not enlarge this denominator simply because their units are per second.
         var magnitude = 1d;
@@ -40,8 +48,10 @@ internal static class BlendAnimationClockPrecision
         {
             token.ThrowIfCancellationRequested();
             for (var component = 0; component < curve.Width; component++)
+            {
                 magnitude = Math.Max(magnitude,
                     Math.Abs((double)values[key * parts * curve.Width + valueOffset + component]));
+            }
         }
 
         var factor = Math.BitIncrement(1 / magnitude);
@@ -60,13 +70,22 @@ internal static class BlendAnimationClockPrecision
         }
 
         if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+        {
             return BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumErrorDegrees;
+        }
+
         if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
+        {
             return SceneGamebryoComponentConversion.Analyze(BlendAnimationGamebryoCurves.SourceTrack(curve), token)
                 .MaximumAngularErrorDegrees;
+        }
+
         if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
+        {
             return SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation, token)
                 .MaximumAngularErrorDegrees;
+        }
+
         return SceneQuaternionComponentConversion.Analyze(curve.Times, curve.Values, curve.Interpolation, token);
     }
 }

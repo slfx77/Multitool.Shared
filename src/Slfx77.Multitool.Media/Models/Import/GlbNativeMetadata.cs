@@ -17,25 +17,47 @@ internal static class GlbNativeMetadata
     {
         protocol = default;
         context.Check();
-        if (!owner.TryGetProperty("extras", out var extras) || extras.ValueKind != JsonValueKind.Object) return false;
+        if (!owner.TryGetProperty("extras", out var extras) || extras.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
         var found = false;
         var index = 0;
         foreach (var extra in extras.EnumerateObject())
         {
             context.Check(index++);
-            if (!extra.NameEquals(name)) continue;
-            if (found) throw new InvalidDataException($"Duplicate native GLB protocol '{name}'.");
+            if (!extra.NameEquals(name))
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                throw new InvalidDataException($"Duplicate native GLB protocol '{name}'.");
+            }
+
             found = true;
             protocol = extra.Value;
         }
 
-        if (!found) return false;
+        if (!found)
+        {
+            return false;
+        }
+
         ValidateStructure(protocol, context);
         if (protocol.ValueKind != JsonValueKind.Object || !protocol.TryGetProperty("version", out var value) ||
             value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var version) || version < 1)
+        {
             throw new InvalidDataException($"Native GLB protocol '{name}' requires a positive integer version.");
-        if (version != 1 && !((name is "multitoolMatrixAnimations" or "multitoolNodeMatrices") && version == 2))
+        }
+
+        if (version != 1 && !(name is "multitoolMatrixAnimations" or "multitoolNodeMatrices" && version == 2))
+        {
             throw new NotSupportedException($"Native GLB protocol '{name}' version {version} is not supported.");
+        }
+
         return true;
     }
 
@@ -45,7 +67,11 @@ internal static class GlbNativeMetadata
     /// <param name="token">Cancellation while scanning metadata keys.</param>
     internal static void ValidatePlacement(JsonElement extras, string ownerPath, CancellationToken token)
     {
-        if (extras.ValueKind != JsonValueKind.Object) return;
+        if (extras.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
         foreach (var extra in extras.EnumerateObject())
         {
             token.ThrowIfCancellationRequested();
@@ -59,13 +85,19 @@ internal static class GlbNativeMetadata
                     $"The native GLB metadata protocol '{extra.Name}' is not supported."),
                 _ => null
             };
-            if (expected is null) continue;
+            if (expected is null)
+            {
+                continue;
+            }
+
             var valid = expected == "$"
                 ? ownerPath == "$"
                 : ownerPath.StartsWith("$." + expected + "[", StringComparison.Ordinal) &&
                   ownerPath.EndsWith(']') && ownerPath.LastIndexOf('.') == 1;
             if (!valid)
+            {
                 throw new InvalidDataException($"Native GLB protocol '{extra.Name}' is misplaced at {ownerPath}.");
+            }
         }
     }
 
@@ -76,8 +108,14 @@ internal static class GlbNativeMetadata
         if (value.ValueKind == JsonValueKind.Array)
         {
             if (value.GetArrayLength() > context.Limits.MaximumCollectionCount)
+            {
                 throw new InvalidDataException("Native GLB metadata exceeds its collection limit.");
-            foreach (var child in value.EnumerateArray()) ValidateStructure(child, context);
+            }
+
+            foreach (var child in value.EnumerateArray())
+            {
+                ValidateStructure(child, context);
+            }
         }
         else if (value.ValueKind == JsonValueKind.Object)
         {
@@ -86,7 +124,10 @@ internal static class GlbNativeMetadata
             {
                 context.Budget.Add(64);
                 if (!names.Add(member.Name))
+                {
                     throw new InvalidDataException($"Duplicate native GLB metadata member '{member.Name}'.");
+                }
+
                 ValidateStructure(member.Value, context);
             }
         }

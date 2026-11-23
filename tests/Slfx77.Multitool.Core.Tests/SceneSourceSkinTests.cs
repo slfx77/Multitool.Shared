@@ -68,10 +68,26 @@ public sealed class SceneSourceSkinTests
     public void JointLocalRejectsContradictoryMatrices(string fault)
     {
         var matrix = Matrix4x4.Identity;
-        if (fault == "nonidentity") matrix.M41 = 3;
-        if (fault == "near-identity") matrix.M41 = float.Epsilon;
-        if (fault == "nonfinite") matrix.M22 = float.PositiveInfinity;
-        if (fault == "projective") matrix.M14 = 1;
+        if (fault == "nonidentity")
+        {
+            matrix.M41 = 3;
+        }
+
+        if (fault == "near-identity")
+        {
+            matrix.M41 = float.Epsilon;
+        }
+
+        if (fault == "nonfinite")
+        {
+            matrix.M22 = float.PositiveInfinity;
+        }
+
+        if (fault == "projective")
+        {
+            matrix.M14 = 1;
+        }
+
         Matrix4x4[] binds = fault == "short" ? [matrix] : [matrix, Matrix4x4.Identity];
         var document = Document(Skin(SceneSkinBindMode.JointLocalIdentity, binds));
         Assert.Throws<InvalidDataException>(() =>
@@ -156,10 +172,26 @@ public sealed class SceneSourceSkinTests
     {
         int[] joints = [0, 1, 0, 1, 0, 1];
         float[] weights = [0, 1, .25f, .75f, .25f, .75f];
-        if (fault == "negative-joint") joints[0] = -1;
-        if (fault == "zero-weight-out-of-domain") joints[0] = 2;
-        if (fault == "nan") weights[0] = float.NaN;
-        if (fault == "infinity") weights[0] = float.NegativeInfinity;
+        if (fault == "negative-joint")
+        {
+            joints[0] = -1;
+        }
+
+        if (fault == "zero-weight-out-of-domain")
+        {
+            joints[0] = 2;
+        }
+
+        if (fault == "nan")
+        {
+            weights[0] = float.NaN;
+        }
+
+        if (fault == "infinity")
+        {
+            weights[0] = float.NegativeInfinity;
+        }
+
         var influences = new SceneSkinInfluences(fault == "zero-stride" ? 0 : 2,
             fault == "short-joints" ? joints[..5] : joints, fault == "short-weights" ? weights[..5] : weights);
         Assert.Throws<InvalidDataException>(() =>

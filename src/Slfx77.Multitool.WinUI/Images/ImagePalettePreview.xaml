@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <UserControl
     x:Class="Slfx77.Multitool.WinUI.Images.ImagePalettePreview"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -29,11 +30,11 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="32" Height="24" Background="{x:Bind Swatch, Mode=OneTime}"
+                        <Border Width="32" Height="24" Background="{x:Bind Swatch}"
                                 BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                 CornerRadius="{ThemeResource ControlCornerRadius}" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind IndexLabel, Mode=OneTime}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Text="{x:Bind RgbaHex, Mode=OneTime}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind IndexLabel}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind RgbaHex}" VerticalAlignment="Center" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

@@ -21,25 +21,39 @@ internal static class SceneViewDepthOffsetParameters
     /// </remarks>
     internal static Vector4 Create(SceneViewDepthOffset? offset, CameraFrame? camera)
     {
-        if (offset is null) return default;
+        if (offset is null)
+        {
+            return default;
+        }
+
         if (camera is null)
+        {
             throw new NotSupportedException("Explicit view-depth offsets require an acknowledged camera frame.");
+        }
+
         var scale = (float)offset.PerspectiveScale;
         var addition = (float)offset.PerspectiveOffset;
         var orthographic = (float)offset.OrthographicOffset;
         if (!ShaderRepresentable(offset.PerspectiveScale, scale) || scale <= 0 ||
             !ShaderRepresentable(offset.PerspectiveOffset, addition) ||
             !ShaderRepresentable(offset.OrthographicOffset, orthographic))
-            throw new NotSupportedException("View-depth coefficients cannot be represented by the native Float32 shader.");
+        {
+            throw new NotSupportedException(
+                "View-depth coefficients cannot be represented by the native Float32 shader.");
+        }
+
         return camera.Lens.IsPerspective
             ? new Vector4(scale, addition, -camera.Projection.M33, camera.Projection.M43)
             : new Vector4(1, orthographic, 0, 0);
     }
 
     /// <summary>Rejects nonfinite, denormal and erased nonzero terms before Direct3D Float32 arithmetic can flush them.</summary>
-    /// <param name="source">The exact declared double coefficient.</param><param name="shader">Its one-round Float32 value.</param>
+    /// <param name="source">The exact declared double coefficient.</param>
+    /// <param name="shader">Its one-round Float32 value.</param>
     /// <returns>True for finite normal values or an exactly declared zero.</returns>
-    private static bool ShaderRepresentable(double source, float shader) =>
-        float.IsFinite(shader) && !float.IsSubnormal(shader) &&
-        (source.CompareTo(0d) == 0 || shader.CompareTo(0f) != 0);
+    private static bool ShaderRepresentable(double source, float shader)
+    {
+        return float.IsFinite(shader) && !float.IsSubnormal(shader) &&
+               (source.CompareTo(0d) == 0 || shader.CompareTo(0f) != 0);
+    }
 }

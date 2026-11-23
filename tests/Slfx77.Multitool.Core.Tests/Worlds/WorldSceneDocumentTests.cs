@@ -67,7 +67,8 @@ public sealed class WorldSceneDocumentTests
         Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown,
             Bounds()) { Instances = [default] });
         Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown,
-            Bounds(), legend) { Billboards = [new WorldSceneBillboard(1, "s", default, Vector2.One, categoryIndex: 5)] });
+                Bounds(), legend)
+            { Billboards = [new WorldSceneBillboard(1, "s", default, Vector2.One, categoryIndex: 5)] });
         Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown,
             Bounds()) { Lights = [null!] });
     }
@@ -161,10 +162,11 @@ public sealed class WorldSceneDocumentTests
         Assert.Same(options, WorldSceneCameraPlan.CreateMotionOptions(scene, scene.WorldUp));
         Assert.Equal(60f, WorldSceneCameraPlan.CreateMotionOptions(scene, scene.WorldUp).EyeHeight);
         Assert.Null(new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()).MotionOptions);
-        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
-        {
-            MotionOptions = new CameraMotionOptions(Vector3.UnitY)
-        });
+        Assert.Throws<ArgumentException>(() =>
+            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            {
+                MotionOptions = new CameraMotionOptions(Vector3.UnitY)
+            });
     }
 
     /// <summary>
@@ -188,7 +190,8 @@ public sealed class WorldSceneDocumentTests
         Assert.Same(body, scene.WalkBody);
         Assert.Same(body, scene.ResolveWalkBody(motion));
 
-        var derived = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()).ResolveWalkBody(motion);
+        var derived =
+            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()).ResolveWalkBody(motion);
         Assert.Equal(144f, derived.EyeHeight);
         Assert.Equal(144f * .35f, derived.MaximumStepHeight);
         Assert.Equal(48f, derived.Radius);
@@ -196,15 +199,18 @@ public sealed class WorldSceneDocumentTests
         Assert.Equal(.1f, derived.ContactOffset);
 
         var elsewhere = new SceneWalkBody(100, 30, 16, 90, 0);
-        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
-        {
-            MotionOptions = motion, WalkBody = elsewhere
-        });
-        Assert.Throws<ArgumentException>(() => new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
-        {
-            WalkBody = elsewhere, MotionOptions = motion
-        });
-        var bodyOnly = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()) { WalkBody = elsewhere };
+        Assert.Throws<ArgumentException>(() =>
+            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            {
+                MotionOptions = motion, WalkBody = elsewhere
+            });
+        Assert.Throws<ArgumentException>(() =>
+            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            {
+                WalkBody = elsewhere, MotionOptions = motion
+            });
+        var bodyOnly = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            { WalkBody = elsewhere };
         Assert.Same(elsewhere, bodyOnly.WalkBody);
         Assert.Throws<ArgumentException>(() => bodyOnly.ResolveWalkBody(motion));
         Assert.Throws<ArgumentNullException>(() => scene.ResolveWalkBody(null!));
@@ -331,7 +337,8 @@ public sealed class WorldSceneDocumentTests
     public void PreferredAspectRatioRejectsInvalidValues(double value)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()) { PreferredAspectRatio = value });
+            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+                { PreferredAspectRatio = value });
     }
 
     /// <summary>Creates the north-up frame of a Z-up world.</summary>

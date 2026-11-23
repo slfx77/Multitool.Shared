@@ -45,7 +45,8 @@ public sealed class ClearcoatSourceTests
         Assert.Equal(intensity.Evaluate(sample, new Vector4(.5f)).X, sample.X * material.ClearcoatFactor);
         Assert.Equal(roughness.Evaluate(sample, new Vector4(.8f)).Y, sample.Y * material.ClearcoatRoughnessFactor);
         Assert.DoesNotContain(summary.Issues, issue => issue.Feature.StartsWith("layers/", StringComparison.Ordinal));
-        SceneValidation.ValidateStructure(ClearcoatMaterialTests.Document(material), TestContext.Current.CancellationToken);
+        SceneValidation.ValidateStructure(ClearcoatMaterialTests.Document(material),
+            TestContext.Current.CancellationToken);
     }
 
     /// <summary>Undeclared source scalars retain their absence and map declarations do not infer nonzero intensity.</summary>
@@ -68,7 +69,8 @@ public sealed class ClearcoatSourceTests
         Assert.NotNull(material.ClearcoatTexture);
         Assert.NotNull(material.ClearcoatRoughnessTexture);
         Assert.NotNull(material.ClearcoatNormalTexture);
-        SceneValidation.ValidateStructure(ClearcoatMaterialTests.Document(material), TestContext.Current.CancellationToken);
+        SceneValidation.ValidateStructure(ClearcoatMaterialTests.Document(material),
+            TestContext.Current.CancellationToken);
     }
 
     /// <summary>Exact out-of-range source factors remain inspectable, with explicit portable clipping issues.</summary>
@@ -141,7 +143,8 @@ public sealed class ClearcoatSourceTests
     [InlineData(null, null, null)]
     [InlineData(.625f, .375f, -2f)]
     [InlineData(-3f, 2f, 0f)]
-    public void ExistingOtherMapAnimationPreservesStaticClearcoat(float? intensity, float? roughness, float? normalScale)
+    public void ExistingOtherMapAnimationPreservesStaticClearcoat(float? intensity, float? roughness,
+        float? normalScale)
     {
         var token = TestContext.Current.CancellationToken;
         var binding = new SceneTextureBinding(0, 0)
@@ -183,7 +186,8 @@ public sealed class ClearcoatSourceTests
         Assert.Equal(binding with { ImageIndex = 3, SamplerIndex = 4 }, composed.ClearcoatRoughnessTexture);
         Assert.Equal(binding with { ImageIndex = 5, SamplerIndex = 5 }, composed.ClearcoatNormalTexture);
         var track = Assert.Single(result.Document.Animations[placement.AnimationOffset].PropertyTracks);
-        Assert.Equal(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, placement.MaterialOffset, 0), track.Target);
+        Assert.Equal(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, placement.MaterialOffset, 0),
+            track.Target);
         Assert.Same(curve, track.Curve);
         SceneValidation.ValidateStructure(result.Document, token);
         var evaluator = new ScenePoseEvaluator(result.Document, token);
@@ -191,7 +195,10 @@ public sealed class ClearcoatSourceTests
         evaluator.EvaluateClip(pose, placement.AnimationOffset, .5f, token);
         Assert.Equal(.5f, pose.GetTextureLayerTransform(placement.MaterialOffset, 0).Offset.X);
         for (var index = 1; index < 4; index++)
+        {
             Assert.Equal(binding.Transform!.Value, pose.GetTextureLayerTransform(placement.MaterialOffset, index));
+        }
+
         Assert.Equal(intensity, pose.Document.Materials[placement.MaterialOffset].Source!.ClearcoatFactor);
         Assert.Equal(binding, source.Layers[0].Binding);
         Assert.Equal(normalScale, source.ClearcoatNormalScale);

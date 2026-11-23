@@ -3,8 +3,10 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains the Granny 2.4.0.10 transform flags used to select native matrix operations.</summary>
-/// <remarks>All combinations of these three bits are valid. Flags select operations; they do not repair
-/// inconsistent component values or authorize nonfinite components.</remarks>
+/// <remarks>
+///     All combinations of these three bits are valid. Flags select operations; they do not repair
+///     inconsistent component values or authorize nonfinite components.
+/// </remarks>
 [Flags]
 public enum SceneGranny2TransformComponents
 {

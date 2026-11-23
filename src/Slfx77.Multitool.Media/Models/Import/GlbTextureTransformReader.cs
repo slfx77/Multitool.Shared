@@ -29,14 +29,25 @@ internal static class GlbTextureTransformReader
     internal static SceneTextureTransform Read(JsonElement transform)
     {
         if (transform.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("KHR_texture_transform must be an object.");
+        }
+
         foreach (var member in transform.EnumerateObject())
+        {
             if (member.Name is not ("offset" or "scale" or "rotation" or "texCoord" or "extras" or "extensions"))
+            {
                 throw new NotSupportedException($"KHR_texture_transform member '{member.Name}' is not represented.");
+            }
+        }
+
         int? coordinateOverride =
             transform.TryGetProperty("texCoord", out var coordinate) ? coordinate.GetInt32() : null;
         if (coordinateOverride < 0)
+        {
             throw new InvalidDataException("Texture-transform coordinate overrides cannot be negative.");
+        }
+
         return new SceneTextureTransform(Vector(transform, "offset", Vector2.Zero),
             Vector(transform, "scale", Vector2.One),
             GlbJson.Float(transform, "rotation", 0)) { TextureCoordinateOverride = coordinateOverride };
@@ -50,9 +61,16 @@ internal static class GlbTextureTransformReader
     /// <exception cref="InvalidDataException">The vector has a nonarray shape, wrong length or nonfinite component.</exception>
     private static Vector2 Vector(JsonElement owner, string name, Vector2 fallback)
     {
-        if (!owner.TryGetProperty(name, out var value)) return fallback;
+        if (!owner.TryGetProperty(name, out var value))
+        {
+            return fallback;
+        }
+
         if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() != 2)
+        {
             throw new InvalidDataException($"KHR_texture_transform {name} requires exactly two components.");
+        }
+
         return new Vector2(GlbJson.Finite(value[0]), GlbJson.Finite(value[1]));
     }
 }

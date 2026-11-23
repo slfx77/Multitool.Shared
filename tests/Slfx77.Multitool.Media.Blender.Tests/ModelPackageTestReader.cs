@@ -24,11 +24,17 @@ internal sealed class ModelPackageTestReader : IModelSourceReader
     {
         ProbeCalls++;
         if (candidate.Content.StartsWith("MDL1"u8))
+        {
             return new ModelProbeResult(ModelProbeKind.Supported, ModelProbeConfidence.Confirmed,
                 new ModelProbeEvidence(0, 4, "MDL1 content signature"));
+        }
+
         if (candidate.Content.StartsWith("UNS1"u8))
+        {
             return new ModelProbeResult(ModelProbeKind.Unsupported, ModelProbeConfidence.Confirmed,
                 new ModelProbeEvidence(0, 4, "UNS1 content signature"), "Fixture revision is unsupported.");
+        }
+
         return ModelProbeResult.NotAModel;
     }
 
@@ -40,7 +46,11 @@ internal sealed class ModelPackageTestReader : IModelSourceReader
         cancellationToken.ThrowIfCancellationRequested();
         Span<byte> signature = stackalloc byte[4];
         context.Input.ReadExactly(signature);
-        if (!signature.SequenceEqual("MDL1"u8)) throw new InvalidDataException("Fixture signature changed.");
+        if (!signature.SequenceEqual("MDL1"u8))
+        {
+            throw new InvalidDataException("Fixture signature changed.");
+        }
+
         var coverage = new ModelSourceCoverage(item.Reference, "Independent fixture record table.",
             [new ModelSourceElement("record:0", "Triangle")],
             [new ModelSourceClassification("record:0", ModelSourceCoverageKind.Typed)], cancellationToken);

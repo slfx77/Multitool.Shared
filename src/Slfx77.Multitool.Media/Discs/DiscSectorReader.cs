@@ -26,11 +26,19 @@ internal sealed class DiscSectorReader
     {
         ArgumentNullException.ThrowIfNull(stream);
         if (!stream.CanRead || !stream.CanSeek)
+        {
             throw new ArgumentException("A disc image requires a readable, seekable file.", nameof(stream));
+        }
+
         if (sectorSize is not (UserDataSize or RawSectorSize))
+        {
             throw new ArgumentOutOfRangeException(nameof(sectorSize), sectorSize, "Unsupported CD sector size.");
+        }
+
         if (stream.Length % sectorSize != 0)
+        {
             throw new InvalidDataException("The disc image ends with an incomplete sector.");
+        }
 
         _handle = stream.SafeFileHandle;
         _sectorSize = sectorSize;
@@ -50,9 +58,14 @@ internal sealed class DiscSectorReader
     {
         token.ThrowIfCancellationRequested();
         if (destination.Length < UserDataSize)
+        {
             throw new ArgumentException("A sector destination must hold at least 2048 bytes.", nameof(destination));
+        }
+
         if (lba < 0 || lba >= SectorCount)
+        {
             throw new InvalidDataException($"Sector {lba} lies outside the {SectorCount}-sector disc image.");
+        }
 
         var offset = lba * _sectorSize;
         if (_sectorSize == UserDataSize)
@@ -76,7 +89,10 @@ internal sealed class DiscSectorReader
             token.ThrowIfCancellationRequested();
             var read = RandomAccess.Read(_handle, destination, offset);
             if (read == 0)
+            {
                 throw new EndOfStreamException("The disc image ended before a complete sector could be read.");
+            }
+
             destination = destination[read..];
             offset += read;
         }

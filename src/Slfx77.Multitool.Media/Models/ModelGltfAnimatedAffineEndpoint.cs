@@ -11,5 +11,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="Parent">Signed scale, proper rotation and translation.</param>
 /// <param name="Reference">Sixteen owned row-major enclosures of the original certified matrix chord.</param>
 /// <param name="MaximumError">Maximum element error of the mathematically normalized stored factors.</param>
-internal sealed record ModelGltfAnimatedAffineEndpoint(float Seconds, SceneTrs Child, SceneTrs Parent,
-    SceneClockInterval[] Reference, double MaximumError);
+internal sealed record ModelGltfAnimatedAffineEndpoint(
+    float Seconds,
+    SceneTrs Child,
+    SceneTrs Parent,
+    SceneClockInterval[] Reference,
+    double MaximumError);

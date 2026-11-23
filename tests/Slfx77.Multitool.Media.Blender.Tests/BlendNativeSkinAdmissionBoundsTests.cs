@@ -15,7 +15,10 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
 {
     private const float Center = 262144;
     private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
-    private static readonly SceneAffineMatrixEnvelope AffineIdentity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
+    private static readonly SceneAffineMatrixEnvelope AffineIdentity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private static readonly int[] Slots = [0, 0, 0, 0];
 
     /// <summary>An inclusive coarse allowance preserves every result lane and skips either optional work owner.</summary>
@@ -90,9 +93,13 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
         Assert.Equal(fullSource.Reads, admissionSource.Reads);
         var armature = Assert.IsType<BlendArmaturePointDiagnostic>(diagnostic.Armature);
         if (modifier)
+        {
             Assert.True(Assert.IsType<BlendArmatureInputPointDiagnostic>(armature.InputContraction).Completed);
+        }
         else
+        {
             Assert.True(armature.Completed);
+        }
     }
 
     /// <summary>A permissive local comparison cannot hide displacement introduced by the destination mesh world.</summary>
@@ -231,7 +238,10 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
         Assert.Equal(previous, diagnostic);
     }
 
-    /// <summary>Uses the established channel cancellation or widened modifier-input fixture with an independent native palette.</summary>
+    /// <summary>
+    ///     Uses the established channel cancellation or widened modifier-input fixture with an independent native
+    ///     palette.
+    /// </summary>
     private static Fixture Prepare(bool modifier, CancellationToken token)
     {
         if (modifier)
@@ -239,24 +249,33 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
             var channel = Matrix4x4.CreateRotationZ(.375f) * Matrix4x4.CreateTranslation(17, -11, 9);
             var palette = BlendArmatureDestinationPalette.FromRuntimeMatrices([BlendMatrixEnvelope.FromMatrix(channel)],
                 WidenInput(), Identity, token);
-            return new Fixture(new Vector3(261.25f, -26.75f, 40.5f), SceneAffineMatrixEnvelope.FromMatrix(channel), palette, null);
+            return new Fixture(new Vector3(261.25f, -26.75f, 40.5f), SceneAffineMatrixEnvelope.FromMatrix(channel),
+                palette, null);
         }
+
         var inverseMatrix = Matrix4x4.CreateTranslation(-Center, 0, 0);
         var inverse = BlendMatrixEnvelope.FromMatrix(inverseMatrix);
         var lanes = Identity.Components.ToArray();
         lanes[0] = B.FromBounds(1, 1 + 1d / 1024);
         var joint = new BlendMatrixEnvelope(lanes);
         var world = A.Product(Identity, A.Product(Identity, joint, token), token);
-        var destination = BlendArmatureDestinationPalette.FromConstraintTargets([world], [inverse], Identity, Identity, Identity, token);
-        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, Identity, joint, Identity, destination.Channels[0], token);
+        var destination =
+            BlendArmatureDestinationPalette.FromConstraintTargets([world], [inverse], Identity, Identity, Identity,
+                token);
+        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, Identity, joint, Identity,
+            destination.Channels[0], token);
         Assert.NotNull(proof);
-        return new Fixture(new Vector3(Center + .5f, 2, 3), SceneAffineMatrixEnvelope.FromMatrix(inverseMatrix), destination, proof);
+        return new Fixture(new Vector3(Center + .5f, 2, 3), SceneAffineMatrixEnvelope.FromMatrix(inverseMatrix),
+            destination, proof);
     }
 
     /// <summary>Attaches exactly one optional contraction and its observable persistent work owner.</summary>
-    private static BlendArmatureDestinationPalette Attach(Fixture fixture, Action<int> charge, CancellationToken token) =>
-        fixture.Proof is { } proof ? fixture.Palette.WithPointBounds([proof], charge, token)
+    private static BlendArmatureDestinationPalette Attach(Fixture fixture, Action<int> charge, CancellationToken token)
+    {
+        return fixture.Proof is { } proof
+            ? fixture.Palette.WithPointBounds([proof], charge, token)
             : fixture.Palette.WithModifierContraction(charge, token);
+    }
 
     /// <summary>Retains the modifier test's independent linear and translation uncertainty.</summary>
     private static BlendMatrixEnvelope WidenInput()
@@ -265,9 +284,13 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
+            {
                 lanes[row * 4 + column] = row == column ? B.FromBounds(1 - 1e-6, 1 + 1e-6) : B.FromBounds(-1e-6, 1e-6);
+            }
+
             lanes[12 + row] = B.FromBounds(-1e-4, 1e-4);
         }
+
         return new BlendMatrixEnvelope(lanes);
     }
 
@@ -279,21 +302,31 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
     }
 
     /// <summary>Includes a trailing lane to check the successful and failing publication boundaries.</summary>
-    private static B[] Sentinels() => [B.Exact(17), B.Exact(19), B.Exact(23), B.Exact(101)];
+    private static B[] Sentinels()
+    {
+        return [B.Exact(17), B.Exact(19), B.Exact(23), B.Exact(101)];
+    }
 
     /// <summary>Distinguishes an unpublished diagnostic from a valid comparison or a default struct.</summary>
-    private static BlendNativePositionDiagnostic DiagnosticSentinel() => new(71, 2, B.Exact(29), B.Exact(31), 37, true);
+    private static BlendNativePositionDiagnostic DiagnosticSentinel()
+    {
+        return new BlendNativePositionDiagnostic(71, 2, B.Exact(29), B.Exact(31), 37, true);
+    }
 
     /// <summary>Retains the runtime operands and optional channel evidence without preparing any query work.</summary>
-    private sealed record Fixture(Vector3 Point, SceneAffineMatrixEnvelope Source,
-        BlendArmatureDestinationPalette Palette, BlendArmatureChannelPointBounds? Proof);
+    private sealed record Fixture(
+        Vector3 Point,
+        SceneAffineMatrixEnvelope Source,
+        BlendArmatureDestinationPalette Palette,
+        BlendArmatureChannelPointBounds? Proof);
 
     /// <summary>Observes native palette reads without changing any matrix or declared source domain.</summary>
     private sealed class CountingPalette(SceneAffineMatrixEnvelope matrix) : IReadOnlyList<SceneAffineMatrixEnvelope>
     {
+        internal int Reads { get; private set; }
+
         /// <summary>Reports the single matrix exposed by the palette.</summary>
         public int Count => 1;
-        internal int Reads { get; private set; }
 
         /// <summary>Returns the sole matrix and increments the read counter; every index other than zero is rejected.</summary>
         public SceneAffineMatrixEnvelope this[int index]
@@ -313,6 +346,9 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
         }
 
         /// <summary>Returns the generic enumerator, which does not charge indexer reads.</summary>
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

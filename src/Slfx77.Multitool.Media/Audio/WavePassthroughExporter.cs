@@ -42,13 +42,17 @@ public static class WavePassthroughExporter
         ArgumentNullException.ThrowIfNull(borrowedSource);
         ArgumentNullException.ThrowIfNull(destination);
         if (!borrowedSource.CanRead)
+        {
             throw new ArgumentException("WAVE input must be readable.", nameof(borrowedSource));
+        }
+
         if (expectedLength is < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(expectedLength));
+        }
 
         return StagedStreamExport.WriteGeneratedAsync(destination,
             (output, token) => WaveContainerReader.ReadAndCopyAsync(borrowedSource, output, expectedLength, token),
             overwrite, validateBeforePublish, cancellationToken);
     }
-
 }

@@ -25,7 +25,11 @@ public sealed class WorldSceneNote
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentNullException.ThrowIfNull(arguments);
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(kind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
         Key = key;
         _arguments = [.. arguments];
         Arguments = Array.AsReadOnly(_arguments);

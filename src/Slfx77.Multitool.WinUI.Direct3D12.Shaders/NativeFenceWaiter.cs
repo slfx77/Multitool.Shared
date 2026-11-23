@@ -16,7 +16,10 @@ public static class NativeFenceWaiter
     /// <param name="fence">Borrowed fence; device-removal sentinel values never prove completion.</param>
     /// <param name="value">Exact signal to wait for, or zero for a no-op.</param>
     /// <param name="waitEvent">Exclusively used event, retained until any registered fence wait has retired.</param>
-    /// <param name="milliseconds">Positive timeout, or uint.MaxValue for an unlimited wait; timeout grants no retirement permission.</param>
+    /// <param name="milliseconds">
+    ///     Positive timeout, or uint.MaxValue for an unlimited wait; timeout grants no retirement
+    ///     permission.
+    /// </param>
     /// <returns>Observed healthy completion value, or zero for the no-op request.</returns>
     /// <exception cref="ArgumentNullException">The fence or event is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The target is the terminal sentinel or timeout is zero.</exception>
@@ -29,9 +32,17 @@ public static class NativeFenceWaiter
         ArgumentNullException.ThrowIfNull(waitEvent);
         ArgumentOutOfRangeException.ThrowIfEqual(value, ulong.MaxValue);
         ArgumentOutOfRangeException.ThrowIfZero(milliseconds);
-        if (value == 0) return 0;
+        if (value == 0)
+        {
+            return 0;
+        }
+
         var completed = ReadHealthyCompletion(fence);
-        if (completed >= value) return completed;
+        if (completed >= value)
+        {
+            return completed;
+        }
+
         var handle = waitEvent.SafeWaitHandle;
         var retained = false;
         try
@@ -42,18 +53,32 @@ public static class NativeFenceWaiter
 #pragma warning restore S3869
             fence.SetEventOnCompletion(value, raw).CheckError();
             var result = WaitForSingleObject(raw, milliseconds);
-            if (result == 258) throw new TimeoutException("The native frame fence did not complete before the wait deadline.");
+            if (result == 258)
+            {
+                throw new TimeoutException("The native frame fence did not complete before the wait deadline.");
+            }
+
             if (result != 0)
+            {
                 throw new InvalidOperationException(
                     $"Native frame fence wait failed: 0x{result:X8} (last error {Marshal.GetLastWin32Error()}).");
+            }
         }
         finally
         {
-            if (retained) handle.DangerousRelease();
+            if (retained)
+            {
+                handle.DangerousRelease();
+            }
         }
+
         completed = ReadHealthyCompletion(fence);
         if (completed < value)
-            throw new InvalidOperationException("The native event signaled without proving the requested fence completion.");
+        {
+            throw new InvalidOperationException(
+                "The native event signaled without proving the requested fence completion.");
+        }
+
         return completed;
     }
 
@@ -64,7 +89,10 @@ public static class NativeFenceWaiter
     {
         var completed = fence.CompletedValue;
         if (completed == ulong.MaxValue)
+        {
             throw new InvalidOperationException("Device removal is not ordinary native fence completion.");
+        }
+
         return completed;
     }
 

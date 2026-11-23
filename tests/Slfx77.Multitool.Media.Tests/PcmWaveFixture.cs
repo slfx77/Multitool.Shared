@@ -45,7 +45,11 @@ internal static class PcmWaveFixture
         var bytes = new byte[8 + payload.Length + (payload.Length & 1)];
         ChunkHeader(kind, (uint)payload.Length).CopyTo(bytes, 0);
         payload.CopyTo(bytes, 8);
-        if ((payload.Length & 1) != 0) bytes[^1] = 0xA5;
+        if ((payload.Length & 1) != 0)
+        {
+            bytes[^1] = 0xA5;
+        }
+
         return bytes;
     }
 

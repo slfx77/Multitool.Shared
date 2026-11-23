@@ -58,8 +58,16 @@ public static class ScenePaletteLightBake
         var users = new Dictionary<int, List<int>>();
         for (var node = 0; node < document.Nodes.Count; node++)
         {
-            if (document.Nodes[node].MeshIndex is not { } mesh) continue;
-            if (!users.TryGetValue(mesh, out var list)) users[mesh] = list = [];
+            if (document.Nodes[node].MeshIndex is not { } mesh)
+            {
+                continue;
+            }
+
+            if (!users.TryGetValue(mesh, out var list))
+            {
+                users[mesh] = list = [];
+            }
+
             list.Add(node);
         }
 
@@ -86,8 +94,11 @@ public static class ScenePaletteLightBake
                 var environment = resolve(program.Environment)!;
                 var state = environment.StateIndex(stateId);
                 if (state < 0)
+                {
                     throw new ArgumentException($"The state {stateId} is not in the environment {environment.Id}.",
                         nameof(stateId));
+                }
+
                 if (!users.TryGetValue(meshIndex, out var nodes) || nodes.Count != 1)
                 {
                     context.SharedTriangles += triangles;
@@ -101,7 +112,10 @@ public static class ScenePaletteLightBake
                     worlds[nodes[0]], placement, mesh.Name, primitiveIndex, splitBudget));
             }
 
-            if (changed) meshes[meshIndex] = new SceneMesh(mesh.Name, primitives, mesh.ExtrasJson, mesh.MorphWeights);
+            if (changed)
+            {
+                meshes[meshIndex] = new SceneMesh(mesh.Name, primitives, mesh.ExtrasJson, mesh.MorphWeights);
+            }
         }
 
         var diagnostics = document.Diagnostics.ToList();
@@ -140,6 +154,7 @@ public static class ScenePaletteLightBake
         var row = program.Row;
         var budget = (int)Math.Min(int.MaxValue, Math.Max(1, primitive.Indices.Count / 3) * splitBudget);
         var emitted = 0;
+
         // <summary>Projects a world-space position onto the captured view direction in engine distance units.</summary>
         // <param name="position">The transformed vertex or interpolated point in world space.</param>
         // <returns>Zero for a static bake; otherwise the eye-relative forward projection multiplied by engine scale.</returns>
@@ -156,14 +171,23 @@ public static class ScenePaletteLightBake
             var point = ScenePaletteLightPoint.ForInstance(environment, world, row.InstanceOffset, eyeWorld,
                 context.Moment.Forward, placement);
             if (row.Evaluation == ScenePaletteLightEvaluation.Instance)
+            {
                 instanceRow = evaluator.RowOf(row, evaluator.Light(row, point, state), point, state);
+            }
+
             if (program.Post?.Evaluation == ScenePaletteLightEvaluation.Instance)
+            {
                 instanceLevel = evaluator.PostLevel(program, point.ViewDepth, state);
+            }
         }
 
         for (var triangle = 0; triangle < primitive.Indices.Count / 3; triangle++)
         {
-            int[] corners = [primitive.Indices[triangle * 3], primitive.Indices[triangle * 3 + 1], primitive.Indices[triangle * 3 + 2]];
+            int[] corners =
+            [
+                primitive.Indices[triangle * 3], primitive.Indices[triangle * 3 + 1],
+                primitive.Indices[triangle * 3 + 2]
+            ];
             cursor.Triangle = triangle;
             var depths = corners.Select(corner => Depth(worldPositions[corner])).ToArray();
             var levels = LevelRange(evaluator, program, state, depths, instanceLevel, context.Moment.IsStatic);
@@ -182,14 +206,15 @@ public static class ScenePaletteLightBake
                 case ScenePaletteLightEvaluation.Instance:
                 {
                     var value = instanceRow ?? ConstantRow(evaluator, row, cursor, corners[0], eye, state);
-                    context.Count(Classify(context, program, evaluator, state, used, value, value, value, level, levels));
+                    context.Count(
+                        Classify(context, program, evaluator, state, used, value, value, value, level, levels));
                     Add(groups, (value, level), corners);
                     break;
                 }
                 case ScenePaletteLightEvaluation.Vertex:
                 {
                     var lights = corners.Select(corner => (double)VertexLight(evaluator, row, cursor, corner,
-                        environment.ToEngine(worldPositions[corner]), Depth(worldPositions[corner]), eye, state))
+                            environment.ToEngine(worldPositions[corner]), Depth(worldPositions[corner]), eye, state))
                         .ToArray();
                     var rows = lights.Select(light => evaluator.RowOfInterpolated(row, light,
                         Point(cursor, corners[0], Vector3.Zero, 0, eye), state)).ToArray();
@@ -207,9 +232,14 @@ public static class ScenePaletteLightBake
                             var middle = (piece.Light[0] + piece.Light[1] + piece.Light[2]) / 3;
                             var value = evaluator.RowOfInterpolated(row, middle,
                                 Point(cursor, corners[0], Vector3.Zero, 0, eye), state);
-                            var fidelity = Classify(context, program, evaluator, state, used, value, value, value, level,
+                            var fidelity = Classify(context, program, evaluator, state, used, value, value, value,
+                                level,
                                 levels);
-                            if (fidelity > worst) worst = fidelity;
+                            if (fidelity > worst)
+                            {
+                                worst = fidelity;
+                            }
+
                             Add(groups, (value, level), piece.Corners);
                         }
 
@@ -240,7 +270,8 @@ public static class ScenePaletteLightBake
                     }
 
                     cursor.Weights = new Vector3(1f / 3);
-                    var middle = (worldPositions[corners[0]] + worldPositions[corners[1]] + worldPositions[corners[2]]) / 3;
+                    var middle =
+                        (worldPositions[corners[0]] + worldPositions[corners[1]] + worldPositions[corners[2]]) / 3;
                     var center = Point(cursor, -1, environment.ToEngine(middle), Depth(middle), eye);
                     var centroidRow = evaluator.RowOf(row, evaluator.Light(row, center, state), center, state);
                     cursor.Weights = null;
@@ -275,8 +306,16 @@ public static class ScenePaletteLightBake
         ScenePaletteLightEvaluator evaluator, int state, bool[] used, long chosen, long low, long high, long? level,
         IReadOnlyList<long?>? levels)
     {
-        if (levels is null) return Fidelity.LevelUnproved;
-        if (low == high && levels.Count <= 1) return Fidelity.Exact;
+        if (levels is null)
+        {
+            return Fidelity.LevelUnproved;
+        }
+
+        if (low == high && levels.Count <= 1)
+        {
+            return Fidelity.Exact;
+        }
+
         context.ProvedDifference = Math.Max(context.ProvedDifference,
             Difference(context, program, evaluator, state, used, chosen, level, low, high, levels));
         return Fidelity.Approximated;
@@ -289,11 +328,19 @@ public static class ScenePaletteLightBake
     {
         var reachable = levels ?? [level];
         var key = (program.Digest, state, chosen, level, low, high, string.Join(",", reachable));
-        if (context.Bounds.TryGetValue(key, out var cached)) return cached;
+        if (context.Bounds.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
         var largest = 0;
         for (var texel = 0; texel < used.Length; texel++)
         {
-            if (!used[texel] || texel == program.TransparentIndex) continue;
+            if (!used[texel] || texel == program.TransparentIndex)
+            {
+                continue;
+            }
+
             var reference = Color(evaluator, program, texel, chosen, level, state);
             for (var row = low; row <= high; row++)
             {
@@ -322,18 +369,33 @@ public static class ScenePaletteLightBake
     private static IReadOnlyList<long?>? LevelRange(ScenePaletteLightEvaluator evaluator,
         ScenePaletteLightProgram program, int state, float[] depths, long? instanceLevel, bool isStatic)
     {
-        if (program.Post is not { } post || isStatic) return [null];
-        if (post.Evaluation == ScenePaletteLightEvaluation.Instance) return [instanceLevel];
+        if (program.Post is not { } post || isStatic)
+        {
+            return [null];
+        }
+
+        if (post.Evaluation == ScenePaletteLightEvaluation.Instance)
+        {
+            return [instanceLevel];
+        }
+
         var low = depths.Min();
         var high = depths.Max();
         var levels = new SortedSet<long>();
         var none = false;
+
         // <summary>Collects a reachable post level without losing the possibility of no post-processing level.</summary>
         // <param name="value">A level to insert into the captured sorted set, or null to record the no-level case.</param>
         void Note(long? value)
         {
-            if (value is { } found) levels.Add(found);
-            else none = true;
+            if (value is { } found)
+            {
+                levels.Add(found);
+            }
+            else
+            {
+                none = true;
+            }
         }
 
         if (post.Kind == ScenePaletteLightPostKind.ChannelTables)
@@ -350,23 +412,41 @@ public static class ScenePaletteLightBake
                 var distant = Math.Min(high, far);
                 var first = (long)(k * (start - distant));
                 var last = (long)(k * (start - near));
-                if (last - first > 65536) return null;
+                if (last - first > 65536)
+                {
+                    return null;
+                }
+
                 var bias = evaluator.Resolve(level.Bias!, default, state);
                 var mask = evaluator.Resolve(level.Mask!, default, state);
                 var shift = (int)evaluator.Resolve(level.LevelShift!, default, state);
-                for (var fog = first; fog <= last; fog++) levels.Add(((fog + bias) & mask) >> shift);
+                for (var fog = first; fog <= last; fog++)
+                {
+                    levels.Add(((fog + bias) & mask) >> shift);
+                }
             }
         }
         else
         {
             var from = ScenePaletteLightPoint.FloorBounded(low);
             var to = ScenePaletteLightPoint.FloorBounded(high);
-            if (to - from > 65536) return null;
-            for (var z = from; z <= to; z++) Note(evaluator.PostLevel(program, z, state));
+            if (to - from > 65536)
+            {
+                return null;
+            }
+
+            for (var z = from; z <= to; z++)
+            {
+                Note(evaluator.PostLevel(program, z, state));
+            }
         }
 
         var result = levels.Select(static value => (long?)value).ToList();
-        if (none) result.Insert(0, null);
+        if (none)
+        {
+            result.Insert(0, null);
+        }
+
         return result;
     }
 
@@ -380,20 +460,36 @@ public static class ScenePaletteLightBake
         foreach (var term in row.Terms)
         {
             if (term.Kind is ScenePaletteLightTermKind.ViewDepthLinear or ScenePaletteLightTermKind.ChebyshevGridBonus)
+            {
                 dropped.Add(term.Kind.ToString());
-            else terms.Add(term);
+            }
+            else
+            {
+                terms.Add(term);
+            }
         }
 
-        if (program.Post is not null) dropped.Add("post " + program.Post.Kind);
+        if (program.Post is not null)
+        {
+            dropped.Add("post " + program.Post.Kind);
+        }
+
         var staticRow = new ScenePaletteLightRow(row.Evaluation, row.Base, terms, row.Shift, row.Offset,
             row.Interpolation, row.BaseMaximum, row.Minimum, row.Maximum, row.RawFrom, row.InstanceOffset);
         var staticProgram = new ScenePaletteLightProgram(program.Rule, program.Environment, program.BaseImageDigest,
             staticRow, program.Output, program.RowTable, null, program.TransparentIndex);
         var sets = environment.LightSets.Select(set =>
         {
-            if (set.EyeRange is not null) dropped.Add("eye range");
+            if (set.EyeRange is not null)
+            {
+                dropped.Add("eye range");
+            }
+
             if (set.Lights.Any(static light => light.Attachment == ScenePaletteLightAttachment.Eye))
+            {
                 dropped.Add("eye-attached lights");
+            }
+
             return new ScenePaletteLightSet(set.Id,
                 set.Lights.Where(static light => light.Attachment == ScenePaletteLightAttachment.Fixed));
         }).ToArray();
@@ -437,7 +533,11 @@ public static class ScenePaletteLightBake
     private static void Add(Dictionary<(long Row, long? Level), List<int>> groups, (long Row, long? Level) key,
         IReadOnlyList<int> corners)
     {
-        if (!groups.TryGetValue(key, out var list)) groups[key] = list = [];
+        if (!groups.TryGetValue(key, out var list))
+        {
+            groups[key] = list = [];
+        }
+
         list.AddRange(corners);
     }
 
@@ -454,7 +554,8 @@ public static class ScenePaletteLightBake
         var high = lights.Max();
         var pieces = new List<List<(int Vertex, double Light)>>();
         var remaining = polygon;
-        for (var threshold = (Math.Floor(low / step) + 1) * step; threshold <= high && remaining.Count >= 3;
+        for (var threshold = (Math.Floor(low / step) + 1) * step;
+             threshold <= high && remaining.Count >= 3;
              threshold += step)
         {
             var below = new List<(int Vertex, double Light)>();
@@ -464,18 +565,30 @@ public static class ScenePaletteLightBake
                 var a = remaining[index];
                 var b = remaining[(index + 1) % remaining.Count];
                 (a.Light < threshold ? below : above).Add(a);
-                if ((a.Light < threshold) == (b.Light < threshold)) continue;
+                if (a.Light < threshold == b.Light < threshold)
+                {
+                    continue;
+                }
+
                 var t = (threshold - a.Light) / (b.Light - a.Light);
                 var cut = (Interpolate(vertices, a.Vertex, b.Vertex, (float)t), threshold);
                 below.Add(cut);
                 above.Add(cut);
             }
 
-            if (below.Count >= 3) pieces.Add(below);
+            if (below.Count >= 3)
+            {
+                pieces.Add(below);
+            }
+
             remaining = above;
         }
 
-        if (remaining.Count >= 3) pieces.Add(remaining);
+        if (remaining.Count >= 3)
+        {
+            pieces.Add(remaining);
+        }
+
         var result = new List<(int[] Corners, double[] Light)>();
         foreach (var piece in pieces)
         {
@@ -506,7 +619,11 @@ public static class ScenePaletteLightBake
     private static bool[] UsedIndices(ScenePaletteIndexImage image)
     {
         var used = new bool[256];
-        foreach (var index in image.Indices) used[index] = true;
+        foreach (var index in image.Indices)
+        {
+            used[index] = true;
+        }
+
         return used;
     }
 
@@ -515,15 +632,26 @@ public static class ScenePaletteLightBake
     {
         var worlds = new Matrix4x4[document.Nodes.Count];
         parents = Enumerable.Repeat(-1, document.Nodes.Count).ToArray();
-        for (var node = 0; node < worlds.Length; node++) worlds[node] = document.Nodes[node].LocalTransform;
+        for (var node = 0; node < worlds.Length; node++)
+        {
+            worlds[node] = document.Nodes[node].LocalTransform;
+        }
+
         var visited = new bool[worlds.Length];
         var stack = new Stack<(int Node, Matrix4x4 Parent)>();
         foreach (var root in document.Scenes.SelectMany(static scene => scene.RootNodeIndices))
+        {
             stack.Push((root, Matrix4x4.Identity));
+        }
+
         while (stack.Count > 0)
         {
             var (node, parent) = stack.Pop();
-            if (visited[node]) continue;
+            if (visited[node])
+            {
+                continue;
+            }
+
             visited[node] = true;
             worlds[node] = document.Nodes[node].LocalTransform * parent;
             foreach (var child in document.Nodes[node].Children)
@@ -543,7 +671,9 @@ public static class ScenePaletteLightBake
         for (var current = node; current >= 0; current = parents[current])
         {
             if (WorldScenePlacementName.TryParse(document.Nodes[current].Name, out var id, out var ordinal))
+            {
                 return environment.FindPlacement(id, ordinal);
+            }
         }
 
         return null;
@@ -570,8 +700,8 @@ public static class ScenePaletteLightBake
     /// <summary>Reads a primitive's inputs at a vertex, a triangle or interpolated barycentric weights.</summary>
     private sealed class Cursor
     {
-        private readonly ScenePrimitive _primitive;
         private readonly string _meshName;
+        private readonly ScenePrimitive _primitive;
         private readonly int _primitiveIndex;
 
         /// <summary>Binds the cursor.</summary>
@@ -619,8 +749,16 @@ public static class ScenePaletteLightBake
                 ? SceneAttributeDomain.Face
                 : SceneAttributeDomain.Vertex;
             var source = _primitive.Attributes.First(stream => stream.Name == input.Name && stream.Domain == domain);
-            if (domain == SceneAttributeDomain.Face) return Component(source, Triangle, component);
-            if (Vertex >= 0 || Weights is not { } weights) return Component(source, Math.Max(0, Vertex), component);
+            if (domain == SceneAttributeDomain.Face)
+            {
+                return Component(source, Triangle, component);
+            }
+
+            if (Vertex >= 0 || Weights is not { } weights)
+            {
+                return Component(source, Math.Max(0, Vertex), component);
+            }
+
             var corner = Triangle * 3;
             return Component(source, _primitive.Indices[corner], component) * weights.X +
                    Component(source, _primitive.Indices[corner + 1], component) * weights.Y +
@@ -677,8 +815,13 @@ public static class ScenePaletteLightBake
         internal int PixelTriangles { get; set; }
         internal int SharedTriangles { get; set; }
         internal int SharedMeshes { get; set; }
-        /// <summary>Counts source triangles with unproved level ranges, pixel-evaluated rows or meshes without one unique placement.</summary>
+
+        /// <summary>
+        ///     Counts source triangles with unproved level ranges, pixel-evaluated rows or meshes without one unique
+        ///     placement.
+        /// </summary>
         internal int Unsupported => LevelUnproved + PixelTriangles + SharedTriangles;
+
         internal int ProvedDifference { get; set; }
         internal int ObservedDifference { get; set; }
 
@@ -686,7 +829,11 @@ public static class ScenePaletteLightBake
         internal int Variant(int materialIndex, ScenePaletteLightProgram program, ScenePaletteLightEvaluator evaluator,
             int state, long row, long? level, ScenePaletteIndexImage image)
         {
-            if (_variants.TryGetValue((materialIndex, row, level), out var existing)) return existing;
+            if (_variants.TryGetValue((materialIndex, row, level), out var existing))
+            {
+                return existing;
+            }
+
             var source = Document.Materials[materialIndex];
             var palette = new ScenePaletteEntry[image.Palette.Count];
             for (var index = 0; index < palette.Length; index++)
@@ -733,20 +880,31 @@ public static class ScenePaletteLightBake
                     $"{Exact} source triangles are exact to the per-point model in state {stateId} (a split triangle counts once, by its least exact piece)."),
                 SceneDiagnosticSeverity.Information);
             if (Approximated != 0)
+            {
                 yield return new SceneDiagnostic("scene.palette-light.bake.approximated",
                     DocumentText.Raw(
                         $"{Approximated} source triangles take one row and level within a proved range; the largest proved color difference is {ProvedDifference} of 255."));
+            }
+
             if (LevelUnproved != 0)
+            {
                 yield return new SceneDiagnostic("scene.palette-light.bake.level-unproved",
                     DocumentText.Raw(
                         $"{LevelUnproved} source triangles have no proved bound: their post level range spans more than 65,536 steps and is not walked, so no difference is computed for them."));
+            }
+
             if (PixelTriangles + SharedTriangles != 0)
+            {
                 yield return new SceneDiagnostic("scene.palette-light.bake.unsupported",
                     DocumentText.Raw(
                         $"{PixelTriangles + SharedTriangles} source triangles have no proved bound: {SharedTriangles} in {SharedMeshes} meshes drawn by several nodes kept their fallback, {PixelTriangles} are Pixel rows. The largest observed difference of the Pixel rows at the vertices and 16 interior samples is {ObservedDifference} of 255: observed, not a bound."));
+            }
+
             if (Dropped.Count != 0)
+            {
                 yield return new SceneDiagnostic("scene.palette-light.bake.static-dropped",
                     DocumentText.Raw("Static drops " + string.Join(", ", Dropped.Order(StringComparer.Ordinal)) + "."));
+            }
         }
     }
 }

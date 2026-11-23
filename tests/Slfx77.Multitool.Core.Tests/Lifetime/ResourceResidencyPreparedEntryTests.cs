@@ -125,7 +125,11 @@ public sealed class ResourceResidencyPreparedEntryTests
         var oldResource = new ResourceResidencyTestResource();
         var old = Prepare(cache, "mesh", 20, oldResource);
         var oldPin = old.AcquirePreparedPin();
-        if (removeFirst) Assert.True(cache.Remove("mesh"));
+        if (removeFirst)
+        {
+            Assert.True(cache.Remove("mesh"));
+        }
+
         var newResource = new ResourceResidencyTestResource();
         var current = Prepare(cache, "mesh", 30, newResource);
         Assert.Throws<InvalidOperationException>(old.PublishPrepared);

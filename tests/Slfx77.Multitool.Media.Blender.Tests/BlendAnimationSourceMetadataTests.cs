@@ -21,14 +21,18 @@ public sealed class BlendAnimationSourceMetadataTests
     {
         var source = Document([
             new SceneAnimation("same", [], events: [new SceneAnimationEvent(0, "before")]),
-            new SceneAnimation("same", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation,
-                [0, 1], [0, 0, 0, 1, 0, 0])], extrasJson: "{\"original\":1}"),
+            new SceneAnimation("same", [], transformTracks:
+            [
+                new SceneTransformTrack(0, SceneTransformProperty.Translation,
+                    [0, 1], [0, 0, 0, 1, 0, 0])
+            ], extrasJson: "{\"original\":1}"),
             new SceneAnimation("same", [], events: [new SceneAnimationEvent(0, "after")])
         ]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var root = package.Root;
-        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion, root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.AnimationSourceMetadataPackageVersion,
+            root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(4, root.GetProperty("evaluationVersion").GetInt32());
         var action = Assert.Single(root.GetProperty("animations").EnumerateArray());
         Assert.Equal(1, action.GetProperty("sourceIndex").GetInt32());
@@ -39,12 +43,15 @@ public sealed class BlendAnimationSourceMetadataTests
             Assert.Equal(index, originals[index].GetProperty("sourceIndex").GetInt32());
             Assert.Equal("same", originals[index].GetProperty("name").GetString());
             var output = originals[index].GetProperty("outputAnimationIndex");
-            Assert.Equal(ExpectedOutputs[index], output.ValueKind == JsonValueKind.Null ? (int?)null : output.GetInt32());
+            Assert.Equal(ExpectedOutputs[index], output.ValueKind == JsonValueKind.Null ? null : output.GetInt32());
         }
+
         Assert.Equal(action.GetProperty("metadata").GetRawText(), originals[1].GetProperty("metadata").GetRawText());
         Assert.Equal(action.GetProperty("extras").GetRawText(), originals[1].GetProperty("extras").GetRawText());
-        Assert.Equal("before", originals[0].GetProperty("metadata").GetProperty("events")[0].GetProperty("text").GetString());
-        Assert.Equal("after", originals[2].GetProperty("metadata").GetProperty("events")[0].GetProperty("text").GetString());
+        Assert.Equal("before",
+            originals[0].GetProperty("metadata").GetProperty("events")[0].GetProperty("text").GetString());
+        Assert.Equal("after",
+            originals[2].GetProperty("metadata").GetProperty("events")[0].GetProperty("text").GetString());
     }
 
     /// <summary>Source-only metadata does not need a playable clock window or sampleable quaternion controls.</summary>
@@ -66,10 +73,14 @@ public sealed class BlendAnimationSourceMetadataTests
         Assert.All(native.GetProperty("rotation").GetProperty("controlBits").EnumerateArray(),
             static value => Assert.Equal(0, value.GetInt32()));
         Assert.Same(raw, track.Granny2Srt);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<BlenderPackageAnimationSourceManifest>>(rows)[0] = retained);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<BlenderPackageAnimationSourceManifest>>(rows)[0] = retained);
     }
 
-    /// <summary>Exact output indices and shared strings survive; duplicate/missing identities and budget overflow fail atomically.</summary>
+    /// <summary>
+    ///     Exact output indices and shared strings survive; duplicate/missing identities and budget overflow fail
+    ///     atomically.
+    /// </summary>
     [Fact]
     public void MappingAndAggregateLimitsCannotDropOriginals()
     {
@@ -81,40 +92,55 @@ public sealed class BlendAnimationSourceMetadataTests
         var row = Assert.Single(BlenderPackageAnimationSourceMapper.Map([source], [written], token, bytes));
         Assert.Equal(0, row.OutputAnimationIndex);
         Assert.Same(metadata, row.Metadata);
-        Assert.Throws<NotSupportedException>(() => BlenderPackageAnimationSourceMapper.Map([source], [written], token, bytes - 1));
-        Assert.Throws<NotSupportedException>(() => BlenderPackageAnimationSourceMapper.Map([source], [], token, maximumVisits: 1));
-        Assert.Throws<InvalidDataException>(() => BlenderPackageAnimationSourceMapper.Map([source], [written, written], token));
-        Assert.Throws<InvalidDataException>(() => BlenderPackageAnimationSourceMapper.Map([source], [written with { SourceIndex = 1 }], token));
-        Assert.Throws<InvalidDataException>(() => BlenderPackageAnimationSourceMapper.Map([source], [written with { Name = "different" }], token));
+        Assert.Throws<NotSupportedException>(() =>
+            BlenderPackageAnimationSourceMapper.Map([source], [written], token, bytes - 1));
+        Assert.Throws<NotSupportedException>(() =>
+            BlenderPackageAnimationSourceMapper.Map([source], [], token, maximumVisits: 1));
+        Assert.Throws<InvalidDataException>(() =>
+            BlenderPackageAnimationSourceMapper.Map([source], [written, written], token));
+        Assert.Throws<InvalidDataException>(() =>
+            BlenderPackageAnimationSourceMapper.Map([source], [written with { SourceIndex = 1 }], token));
+        Assert.Throws<InvalidDataException>(() =>
+            BlenderPackageAnimationSourceMapper.Map([source], [written with { Name = "different" }], token));
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => BlenderPackageAnimationSourceMapper.Map([source], [written], canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlenderPackageAnimationSourceMapper.Map([source], [written], canceled.Token));
     }
 
-    /// <summary>Metadata-only packages use static evaluation while genuinely empty animation sources keep the earlier static schema.</summary>
+    /// <summary>
+    ///     Metadata-only packages use static evaluation while genuinely empty animation sources keep the earlier static
+    ///     schema.
+    /// </summary>
     [Fact]
     public void StaticEvaluationDoesNotLoseSourceClips()
     {
         var token = TestContext.Current.CancellationToken;
         var source = Document([new SceneAnimation("metadata", [], events: [new SceneAnimationEvent(0, "event")])]);
-        var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);
+        var request =
+            new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);
         var manifest = BlenderPackageWriter.BuildManifest(request, token);
         Assert.Equal(12, manifest.PackageVersion);
         Assert.Equal(2, manifest.EvaluationVersion);
         Assert.Null(manifest.Animations);
         Assert.Null(Assert.Single(manifest.AnimationSources!).OutputAnimationIndex);
         var empty = BlenderPackageWriter.BuildManifest(
-            new BlenderPackageRequest(Document([]), BlendTestDocuments.Options(), new ModelFidelityReport([], token), []), token);
+            new BlenderPackageRequest(Document([]), BlendTestDocuments.Options(), new ModelFidelityReport([], token),
+                []), token);
         Assert.Equal(2, empty.PackageVersion);
         Assert.Null(empty.EvaluationVersion);
         Assert.Null(empty.AnimationSources);
     }
 
     /// <summary>Creates ordinary drawable geometry with no native hierarchy requirement or optional material feature.</summary>
-    /// <param name="clips">Original ordered clips.</param><returns>A structurally valid minimal package source.</returns>
-    private static ModelDocument Document(SceneAnimation[] clips) => new("fixture", "metadata carrier",
-        [new SceneDefinition("scene", [0])],
-        [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-        [new SceneMesh("mesh", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2])])],
-        animations: clips, units: BlendTestScenes.NifUnits, sourceBasis: BlendTestScenes.ZUp);
+    /// <param name="clips">Original ordered clips.</param>
+    /// <returns>A structurally valid minimal package source.</returns>
+    private static ModelDocument Document(SceneAnimation[] clips)
+    {
+        return new ModelDocument("fixture", "metadata carrier",
+            [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2])])],
+            animations: clips, units: BlendTestScenes.NifUnits, sourceBasis: BlendTestScenes.ZUp);
+    }
 }

@@ -19,12 +19,31 @@ public sealed class SceneAnimationClock
     public SceneAnimationClock(float frequency, float phaseSeconds, float startSeconds, float stopSeconds,
         SceneAnimationCycle cycle)
     {
-        if (!float.IsFinite(frequency)) throw new ArgumentOutOfRangeException(nameof(frequency));
-        if (!float.IsFinite(phaseSeconds)) throw new ArgumentOutOfRangeException(nameof(phaseSeconds));
-        if (!float.IsFinite(startSeconds)) throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        if (!float.IsFinite(frequency))
+        {
+            throw new ArgumentOutOfRangeException(nameof(frequency));
+        }
+
+        if (!float.IsFinite(phaseSeconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(phaseSeconds));
+        }
+
+        if (!float.IsFinite(startSeconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        }
+
         if (!float.IsFinite(stopSeconds) || stopSeconds < startSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(stopSeconds));
-        if (!Enum.IsDefined(cycle)) throw new ArgumentOutOfRangeException(nameof(cycle));
+        }
+
+        if (!Enum.IsDefined(cycle))
+        {
+            throw new ArgumentOutOfRangeException(nameof(cycle));
+        }
+
         Frequency = frequency;
         PhaseSeconds = phaseSeconds;
         StartSeconds = startSeconds;
@@ -59,16 +78,31 @@ public sealed class SceneAnimationClock
     /// </remarks>
     public float Map(float seconds)
     {
-        if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
-        if (StartSeconds.Equals(StopSeconds)) return StartSeconds;
+        if (!float.IsFinite(seconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
+        if (StartSeconds.Equals(StopSeconds))
+        {
+            return StartSeconds;
+        }
+
         var local = (double)Frequency * seconds + PhaseSeconds;
         if (Cycle == SceneAnimationCycle.Clamp)
+        {
             return (float)Math.Clamp(local, StartSeconds, StopSeconds);
+        }
+
         var length = (double)StopSeconds - StartSeconds;
         if (Cycle == SceneAnimationCycle.Loop)
         {
             var mapped = (float)(StartSeconds + PositiveModulo(local - StartSeconds, length));
-            if (mapped >= StopSeconds) return MathF.BitDecrement(StopSeconds);
+            if (mapped >= StopSeconds)
+            {
+                return MathF.BitDecrement(StopSeconds);
+            }
+
             return Math.Max(StartSeconds, mapped);
         }
 

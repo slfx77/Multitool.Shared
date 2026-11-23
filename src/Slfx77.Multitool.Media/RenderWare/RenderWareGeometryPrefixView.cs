@@ -7,9 +7,9 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>A borrowed DFF geometry channel prefix with an uninterpreted morph-data suffix.</summary>
 /// <remarks>
-/// Every getter takes constant time and allocates nothing. The caller owns the underlying bytes
-/// and must keep them unchanged throughout use. A default view has zero counts and header words,
-/// a default layout, and an empty suffix; optional-channel and indexed getters reject invalid access.
+///     Every getter takes constant time and allocates nothing. The caller owns the underlying bytes
+///     and must keep them unchanged throughout use. A default view has zero counts and header words,
+///     a default layout, and an empty suffix; optional-channel and indexed getters reject invalid access.
 /// </remarks>
 public readonly ref struct RenderWareGeometryPrefixView
 {
@@ -70,6 +70,7 @@ public readonly ref struct RenderWareGeometryPrefixView
             {
                 throw new InvalidOperationException("The geometry prefix layout has no surface properties.");
             }
+
             var offset = RenderWareGeometryPrefixReader.HeaderLength;
             return new Vector3(BinaryPrimitives.ReadSingleLittleEndian(_source[offset..]),
                 BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 4)..]),
@@ -88,6 +89,7 @@ public readonly ref struct RenderWareGeometryPrefixView
         {
             throw new InvalidOperationException("The geometry prefix layout has no color array.");
         }
+
         ValidateVertexIndex(vertexIndex);
         return BinaryPrimitives.ReadUInt32LittleEndian(_source[(_colorsOffset + vertexIndex * 4)..]);
     }

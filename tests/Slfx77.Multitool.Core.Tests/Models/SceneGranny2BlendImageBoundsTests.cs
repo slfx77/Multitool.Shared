@@ -20,8 +20,11 @@ public sealed class SceneGranny2BlendImageBoundsTests
     [InlineData(2, SceneGranny2Precision.Pc53)]
     public void NearbyControlsAvoidIndependentWeightInflation(int degree, SceneGranny2Precision precision)
     {
-        float[] controls = [44, -12, 1e-20f, MathF.BitIncrement(44), MathF.BitIncrement(-12), MathF.BitIncrement(1e-20f),
-            45, -13, 2e-20f];
+        float[] controls =
+        [
+            44, -12, 1e-20f, MathF.BitIncrement(44), MathF.BitIncrement(-12), MathF.BitIncrement(1e-20f),
+            45, -13, 2e-20f
+        ];
         var curve = new SceneGrannyCurve(degree, 3, [0, 1 / 600f, 1 / 16f], controls, degree == 2 ? 1 / 16f : 0);
         var bounds = Enclose(curve, 0, 1e-6f, precision, false);
         // The independent old weight boxes are about 0.1 wide at this magnitude; source rounding still remains.
@@ -45,8 +48,10 @@ public sealed class SceneGranny2BlendImageBoundsTests
     {
         var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
         var curve = new SceneGrannyCurve(degree, 4, [0, 1, 2],
-            [1e30f, -1e30f, float.Epsilon, negativeZero, -1e30f, 1e30f, -float.Epsilon, 0,
-                2e29f, -3e29f, 2 * float.Epsilon, negativeZero], degree == 2 ? 2 : 0);
+        [
+            1e30f, -1e30f, float.Epsilon, negativeZero, -1e30f, 1e30f, -float.Epsilon, 0,
+            2e29f, -3e29f, 2 * float.Epsilon, negativeZero
+        ], degree == 2 ? 2 : 0);
         var bounds = Enclose(curve, .125f, .875f, precision, false);
         Assert.True(bounds[0].High - bounds[0].Low > 1e28);
         Assert.True(bounds[1].High - bounds[1].Low > 1e28);
@@ -84,9 +89,10 @@ public sealed class SceneGranny2BlendImageBoundsTests
             precision, bounds, TestContext.Current.CancellationToken));
         Assert.Equal(Sentinels(), bounds);
         var point = Enclose(curve, 0, 0, precision, false);
-        Assert.Equal((double)float.MaxValue, point[0].Low);
-        Assert.Equal((double)float.MaxValue, point[0].High);
+        Assert.Equal(float.MaxValue, point[0].Low);
+        Assert.Equal(float.MaxValue, point[0].High);
     }
+
 
     /// <summary>Even complement cells include both exact ties; odd cells exclude them and cover adjacent stored inputs.</summary>
     /// <param name="offset">Selects an even or odd retained complement significand.</param>
@@ -101,12 +107,16 @@ public sealed class SceneGranny2BlendImageBoundsTests
         var mix = Bound.FromBounds(MathF.BitDecrement(lower), MathF.BitIncrement(upper));
         Assert.True(SceneGranny2BlendImages.TryComplementCell(mix, complement, out var cell));
         var native = new SceneGrannyCurveArithmetic(true);
-        foreach (var value in new[] { MathF.BitDecrement(lower), lower, MathF.BitIncrement(lower),
-                     MathF.BitDecrement(upper), upper, MathF.BitIncrement(upper) })
+        foreach (var value in new[]
+                 {
+                     MathF.BitDecrement(lower), lower, MathF.BitIncrement(lower),
+                     MathF.BitDecrement(upper), upper, MathF.BitIncrement(upper)
+                 })
         {
             var belongs = native.Subtract(1, value).Equals((double)complement);
             Assert.Equal(belongs, value >= cell.Low && value <= cell.High);
         }
+
         Assert.Equal((offset & 1) == 0, cell.Low.Equals((double)lower));
         Assert.Equal((offset & 1) == 0, cell.High.Equals((double)upper));
     }
@@ -148,10 +158,17 @@ public sealed class SceneGranny2BlendImageBoundsTests
         {
             var owners = 0;
             foreach (var c in new[] { MathF.BitDecrement(complement), complement, MathF.BitIncrement(complement) })
+            {
                 if (SceneGranny2BlendImages.TryComplementCell(mix, c, out var cell) &&
-                    current >= cell.Low && current <= cell.High) owners++;
+                    current >= cell.Low && current <= cell.High)
+                {
+                    owners++;
+                }
+            }
+
             Assert.Equal(1, owners);
         }
+
         Assert.True(SceneGranny2BlendImages.TryComplementCell(Bound.Exact(tie), complement, out var endpoint));
         Assert.Equal(Bound.Exact(tie), endpoint);
     }
@@ -160,19 +177,27 @@ public sealed class SceneGranny2BlendImageBoundsTests
     [Fact]
     public void ComplementImageContainsEverySmallDomainNativePose()
     {
-        float[] controls = [ .9346493f, .09607296f, .030734599f, .34096354f,
+        float[] controls =
+        [
             .9346493f, .09607296f, .030734599f, .34096354f,
-            .9346353f, .09616099f, .030870387f, .34096608f ];
+            .9346493f, .09607296f, .030734599f, .34096354f,
+            .9346353f, .09616099f, .030870387f, .34096608f
+        ];
         var curve = new SceneGrannyCurve(2, 4, [0, 1 / 600f, 1 / 16f], controls, 1 / 16f);
         var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, curve, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24);
         var first = 3e-6f;
         var last = first;
-        for (var i = 0; i < 16; i++) last = MathF.BitIncrement(last);
+        for (var i = 0; i < 16; i++)
+        {
+            last = MathF.BitIncrement(last);
+        }
+
         var mix = SceneGranny2DomainInterval.FromStoredRange(Bound.FromBounds(first, last));
         var final = SceneGranny2DomainInterval.Exact(1e-12f);
         var image = Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray();
-        Assert.True(SceneGranny2BlendImages.TryContractQuaternionPose(mix, final, controls, source, Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image,
+        Assert.True(SceneGranny2BlendImages.TryContractQuaternionPose(mix, final, controls, source,
+            Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image,
             out var attemptedTuples, TestContext.Current.CancellationToken));
         Assert.True(attemptedTuples);
         var native = new SceneGrannyCurveArithmetic(true);
@@ -180,16 +205,22 @@ public sealed class SceneGranny2BlendImageBoundsTests
         for (var m = first; m <= last; m = MathF.BitIncrement(m))
         {
             for (var lane = 0; lane < 4; lane++)
+            {
                 raw[lane] = native.Add(native.Add(native.Multiply(native.Subtract(1, m), controls[lane]),
-                    native.Multiply(native.Subtract(m, final.Low), controls[4 + lane])),
+                        native.Multiply(native.Subtract(m, final.Low), controls[4 + lane])),
                     native.Multiply(final.Low, controls[8 + lane]));
+            }
+
             var sample = SceneGranny2QuaternionSampler.Normalize(raw, native);
             var accumulated = SceneGranny2PoseMath.AccumulateSingleRotation(sample, source.BindFrame.Rotation,
                 source.QuaternionMode, source.SamplingPrecision);
             var pose = SceneGranny2PoseMath.NormalizeAccumulatedRotation(accumulated, source.SamplingPrecision);
             foreach (var pair in new[] { (pose.X, 0), (pose.Y, 1), (pose.Z, 2), (pose.W, 3) })
+            {
                 Assert.InRange((double)pair.Item1, image[pair.Item2].Low, image[pair.Item2].High);
+            }
         }
+
         Assert.True(image.All(lane => lane.High - lane.Low < 1e-6));
         Assert.Equal(controls, curve.ControlPoints);
     }
@@ -214,7 +245,8 @@ public sealed class SceneGranny2BlendImageBoundsTests
         var image = Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray();
         var before = image.ToArray();
         Assert.False(SceneGranny2BlendImages.TryContractQuaternionPose(mix, SceneGranny2DomainInterval.Exact(0),
-            controls, source, Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out var attemptedTuples, TestContext.Current.CancellationToken));
+            controls, source, Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out var attemptedTuples,
+            TestContext.Current.CancellationToken));
         Assert.False(attemptedTuples);
         Assert.Equal(before, image);
     }
@@ -257,9 +289,12 @@ public sealed class SceneGranny2BlendImageBoundsTests
     [Fact]
     public void ComplementImageRefusalAndCancellationAreAtomic()
     {
-        float[] controls = [ .9346493f, .09607296f, .030734599f, .34096354f,
+        float[] controls =
+        [
             .9346493f, .09607296f, .030734599f, .34096354f,
-            .9346353f, .09616099f, .030870387f, .34096608f ];
+            .9346493f, .09607296f, .030734599f, .34096354f,
+            .9346353f, .09616099f, .030870387f, .34096608f
+        ];
         var curve = new SceneGrannyCurve(2, 4, [0, 1 / 600f, 1 / 16f], controls, 1 / 16f);
         var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, curve, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24);
@@ -267,28 +302,40 @@ public sealed class SceneGranny2BlendImageBoundsTests
         var before = image.ToArray();
         var mix = SceneGranny2DomainInterval.FromStoredRange(Bound.FromBounds(1e-6f, .5f));
         Assert.False(SceneGranny2BlendImages.TryContractQuaternionPose(mix, SceneGranny2DomainInterval.Exact(0),
-            controls, source, Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out _, TestContext.Current.CancellationToken));
+            controls, source, Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out _,
+            TestContext.Current.CancellationToken));
         Assert.Equal(before, image);
         using var cancelled = new CancellationTokenSource();
         cancelled.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneGranny2BlendImages.TryContractQuaternionPose(mix,
-            SceneGranny2DomainInterval.Exact(0), controls, source, Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out _, cancelled.Token));
+            SceneGranny2DomainInterval.Exact(0), controls, source,
+            Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out _, cancelled.Token));
         Assert.Equal(before, image);
         Assert.False(SceneGranny2BlendImages.TryComplementCell(Bound.FromBounds(0, 1e-6f), .999999f, out _));
         var pc53 = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null, curve, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53);
         Assert.False(SceneGranny2BlendImages.TryContractQuaternionPose(SceneGranny2DomainInterval.Exact(3e-6f),
-            SceneGranny2DomainInterval.Exact(0), controls, pc53, Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out _, TestContext.Current.CancellationToken));
+            SceneGranny2DomainInterval.Exact(0), controls, pc53,
+            Enumerable.Repeat(Bound.FromBounds(-2, 2), 4).ToArray(), image, out _,
+            TestContext.Current.CancellationToken));
         Assert.Equal(before, image);
     }
 
     /// <summary>Calls the existing complete-domain API with trailing publication sentinels.</summary>
-    private static Bound[] Enclose(SceneGrannyCurve curve, float first, float last, SceneGranny2Precision precision, bool quaternion)
+    private static Bound[] Enclose(SceneGrannyCurve curve, float first, float last, SceneGranny2Precision precision,
+        bool quaternion)
     {
         var bounds = Sentinels();
         var token = TestContext.Current.CancellationToken;
-        if (quaternion) SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, first, last, precision, bounds, token);
-        else SceneGranny2CurveBounds.EncloseNumericDefined(curve, first, last, precision, bounds, token);
+        if (quaternion)
+        {
+            SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, first, last, precision, bounds, token);
+        }
+        else
+        {
+            SceneGranny2CurveBounds.EncloseNumericDefined(curve, first, last, precision, bounds, token);
+        }
+
         return bounds;
     }
 
@@ -298,27 +345,36 @@ public sealed class SceneGranny2BlendImageBoundsTests
     {
         for (var step = 0; step <= 16; step++)
         {
-            var seconds = (float)((double)first + ((double)last - first) * step / 16);
+            var seconds = (float)(first + ((double)last - first) * step / 16);
             var values = Sample(curve, seconds, precision, quaternion);
             var point = step is 0 or 8 or 16 ? Enclose(curve, seconds, seconds, precision, quaternion) : null;
             for (var lane = 0; lane < values.Length; lane++)
             {
                 Assert.True(double.IsFinite(bounds[lane].Low));
                 Assert.True(double.IsFinite(bounds[lane].High));
-                Assert.InRange((double)values[lane], bounds[lane].Low, bounds[lane].High);
-                if (point is null) continue;
+                Assert.InRange(values[lane], bounds[lane].Low, bounds[lane].High);
+                if (point is null)
+                {
+                    continue;
+                }
+
                 var bits = BitConverter.SingleToInt32Bits(values[lane]);
                 Assert.Equal(bits, BitConverter.SingleToInt32Bits((float)point[lane].Low));
                 Assert.Equal(bits, BitConverter.SingleToInt32Bits((float)point[lane].High));
-                Assert.Equal((double)values[lane], point[lane].Low);
-                Assert.Equal((double)values[lane], point[lane].High);
+                Assert.Equal(values[lane], point[lane].Low);
+                Assert.Equal(values[lane], point[lane].High);
             }
-            if (point is not null) AssertTail(point, curve.ComponentCount);
+
+            if (point is not null)
+            {
+                AssertTail(point, curve.ComponentCount);
+            }
         }
     }
 
     /// <summary>Uses the unchanged actual sampler instead of an algebraically equivalent replacement expression.</summary>
-    private static float[] Sample(SceneGrannyCurve curve, float seconds, SceneGranny2Precision precision, bool quaternion)
+    private static float[] Sample(SceneGrannyCurve curve, float seconds, SceneGranny2Precision precision,
+        bool quaternion)
     {
         var token = TestContext.Current.CancellationToken;
         if (quaternion)
@@ -326,6 +382,7 @@ public sealed class SceneGranny2BlendImageBoundsTests
             var value = SceneGranny2QuaternionSampler.Sample(curve, seconds, precision, token);
             return [value.X, value.Y, value.Z, value.W];
         }
+
         var result = new float[curve.ComponentCount];
         SceneGranny2NumericSampler.Sample(curve, seconds, precision, result, token);
         return result;
@@ -334,9 +391,15 @@ public sealed class SceneGranny2BlendImageBoundsTests
     /// <summary>Detects publication beyond the requested native component width.</summary>
     private static void AssertTail(Bound[] bounds, int width)
     {
-        for (var lane = width; lane < bounds.Length; lane++) Assert.Equal(Bound.Exact(101 + lane), bounds[lane]);
+        for (var lane = width; lane < bounds.Length; lane++)
+        {
+            Assert.Equal(Bound.Exact(101 + lane), bounds[lane]);
+        }
     }
 
     /// <summary>Creates distinct output sentinels for atomic-failure and untouched-tail checks.</summary>
-    private static Bound[] Sentinels() => [Bound.Exact(101), Bound.Exact(102), Bound.Exact(103), Bound.Exact(104), Bound.Exact(105)];
+    private static Bound[] Sentinels()
+    {
+        return [Bound.Exact(101), Bound.Exact(102), Bound.Exact(103), Bound.Exact(104), Bound.Exact(105)];
+    }
 }

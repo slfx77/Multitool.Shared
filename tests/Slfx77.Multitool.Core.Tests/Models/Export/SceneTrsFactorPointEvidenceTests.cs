@@ -33,7 +33,8 @@ public sealed class SceneTrsFactorPointEvidenceTests
         var point = varyFirst ? Vector3.UnitX : Vector3.UnitX - firstT;
         var first = Local(firstQ, firstT, Vector3.One);
         var second = Local(secondQ, secondT, Vector3.One);
-        var evidence = Assert.IsType<SceneTrsFactorPointEvidence>(SceneTrsFactorPointEvidence.TryCreate([first, second]));
+        var evidence =
+            Assert.IsType<SceneTrsFactorPointEvidence>(SceneTrsFactorPointEvidence.TryCreate([first, second]));
         var input = Exact(point);
         var columns = Columns(Projection);
         var before = Baseline(first, second, input, Projection);
@@ -48,11 +49,15 @@ public sealed class SceneTrsFactorPointEvidenceTests
             var q = new Quaternion(.5f, .5f, .5f, w);
             var firstMatrix = Stored(varyFirst ? q : Quaternion.Identity, firstT, Vector3.One);
             var secondMatrix = Stored(varyFirst ? Quaternion.Identity : q, secondT, Vector3.One);
-            AssertContains(after, Apply(Apply(Apply([point.X, point.Y, point.Z], firstMatrix), secondMatrix), Projection));
+            AssertContains(after,
+                Apply(Apply(Apply([point.X, point.Y, point.Z], firstMatrix), secondMatrix), Projection));
         }
     }
 
-    /// <summary>Independent factor, point and parent choices remain enclosed with nonuniform negative scales and ordered translation.</summary>
+    /// <summary>
+    ///     Independent factor, point and parent choices remain enclosed with nonuniform negative scales and ordered
+    ///     translation.
+    /// </summary>
     [Fact]
     public void ContainsIndependentFactorPointAndProjectionChoices()
     {
@@ -75,15 +80,19 @@ public sealed class SceneTrsFactorPointEvidenceTests
         var positions = Endpoints(point[0]);
         var shears = Endpoints(projection[3]);
         foreach (var firstW in Endpoints(firstQ[3]))
-            foreach (var secondW in Endpoints(secondQ[3]))
-                for (var sample = 0; sample < 4; sample++)
-                {
-                    var x = positions[sample >> 1];
-                    var shear = shears[sample & 1];
-                    var actual = Apply(Apply(Apply([x, 1, 2], Stored(new(.5f, .5f, .5f, firstW), FirstTranslation, FirstScale)),
-                        Stored(new(.5f, .5f, .5f, secondW), SecondTranslation, SecondScale)), Projection with { M21 = shear });
-                    AssertContains(result, actual);
-                }
+        foreach (var secondW in Endpoints(secondQ[3]))
+        {
+            for (var sample = 0; sample < 4; sample++)
+            {
+                var x = positions[sample >> 1];
+                var shear = shears[sample & 1];
+                var actual = Apply(Apply(
+                        Apply([x, 1, 2], Stored(new Quaternion(.5f, .5f, .5f, firstW), FirstTranslation, FirstScale)),
+                        Stored(new Quaternion(.5f, .5f, .5f, secondW), SecondTranslation, SecondScale)),
+                    Projection with { M21 = shear });
+                AssertContains(result, actual);
+            }
+        }
     }
 
     /// <summary>Unsupported chains and failed/canceled queries retain the original completed image.</summary>
@@ -98,7 +107,8 @@ public sealed class SceneTrsFactorPointEvidenceTests
         Assert.Null(SceneTrsFactorPointEvidence.TryCreate([enriched, enriched, enriched]));
         Assert.Null(SceneTrsFactorPointEvidence.TryCreate([plain, enriched]));
         Assert.Null(SceneTrsFactorPointEvidence.TryCreate([enriched, plain]));
-        var evidence = Assert.IsType<SceneTrsFactorPointEvidence>(SceneTrsFactorPointEvidence.TryCreate([enriched, enriched]));
+        var evidence =
+            Assert.IsType<SceneTrsFactorPointEvidence>(SceneTrsFactorPointEvidence.TryCreate([enriched, enriched]));
         var point = Exact(Vector3.UnitX);
         var projection = Columns(Projection);
         Bound[] result = [Bound.FromBounds(-100, 100), Bound.FromBounds(-100, 100), Bound.Exact(1000)];
@@ -119,7 +129,8 @@ public sealed class SceneTrsFactorPointEvidenceTests
     /// <summary>Builds one admitted immutable factor and attaches its actual stored operands.</summary>
     private static SceneAffineMatrixEnvelope Local(Bound[] q, Vector3 translation, Vector3 scale)
     {
-        var t = Exact(translation); var s = Exact(scale);
+        var t = Exact(translation);
+        var s = Exact(scale);
         Assert.True(SceneTrsLocalImages.TryEnclose(q, t, s, out var matrix));
         return SceneTrsLocalImages.WithPointEvidence(new SceneAffineMatrixEnvelope(matrix), q, t, s);
     }
@@ -131,47 +142,79 @@ public sealed class SceneTrsFactorPointEvidenceTests
         var folded = SceneHierarchyArithmetic.Envelope(SceneHierarchyArithmetic.ExactProduct(
             SceneHierarchyArithmetic.Nodes(first), SceneHierarchyArithmetic.Nodes(second)));
         Bound[] input = [point[0], point[1], point[2], Bound.Exact(1)];
-        var local = new Bound[4]; var result = new Bound[4];
+        var local = new Bound[4];
+        var result = new Bound[4];
         Assert.True(SceneHierarchyPointComparison.TransformPoint(input, folded, local));
         local[3] = Bound.Exact(0);
-        Assert.True(SceneHierarchyPointComparison.TransformPoint(local, SceneAffineMatrixEnvelope.FromMatrix(projection), result));
+        Assert.True(SceneHierarchyPointComparison.TransformPoint(local,
+            SceneAffineMatrixEnvelope.FromMatrix(projection), result));
         return result[..3];
     }
 
     /// <summary>Constructs actual stored local matrices using ordinary scale, quaternion and translation operations.</summary>
-    private static Matrix4x4 Stored(Quaternion q, Vector3 translation, Vector3 scale) =>
-        Matrix4x4.CreateScale(scale) * Matrix4x4.CreateFromQuaternion(q) * Matrix4x4.CreateTranslation(translation);
+    private static Matrix4x4 Stored(Quaternion q, Vector3 translation, Vector3 scale)
+    {
+        return Matrix4x4.CreateScale(scale) * Matrix4x4.CreateFromQuaternion(q) *
+               Matrix4x4.CreateTranslation(translation);
+    }
 
     /// <summary>Varies one actual stored W lane around an exact half.</summary>
-    private static Bound[] QuaternionBox(int steps) =>
-        [Bound.Exact(.5), Bound.Exact(.5), Bound.Exact(.5), Bound.FromBounds(
-            BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) - steps),
-            BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) + steps))];
+    private static Bound[] QuaternionBox(int steps)
+    {
+        return
+        [
+            Bound.Exact(.5), Bound.Exact(.5), Bound.Exact(.5), Bound.FromBounds(
+                BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) - steps),
+                BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(.5f) + steps))
+        ];
+    }
 
     /// <summary>Copies three exact stored vector lanes.</summary>
-    private static Bound[] Exact(Vector3 value) => [Bound.Exact(value.X), Bound.Exact(value.Y), Bound.Exact(value.Z)];
+    private static Bound[] Exact(Vector3 value)
+    {
+        return [Bound.Exact(value.X), Bound.Exact(value.Y), Bound.Exact(value.Z)];
+    }
 
     /// <summary>Copies four exact stored quaternion lanes.</summary>
-    private static Bound[] Exact(Quaternion value) => [Bound.Exact(value.X), Bound.Exact(value.Y), Bound.Exact(value.Z), Bound.Exact(value.W)];
+    private static Bound[] Exact(Quaternion value)
+    {
+        return [Bound.Exact(value.X), Bound.Exact(value.Y), Bound.Exact(value.Z), Bound.Exact(value.W)];
+    }
 
     /// <summary>Copies nine parent-linear coefficients, without parent translation.</summary>
-    private static Bound[] Columns(Matrix4x4 value) =>
-        [Bound.Exact(value.M11), Bound.Exact(value.M12), Bound.Exact(value.M13),
+    private static Bound[] Columns(Matrix4x4 value)
+    {
+        return
+        [
+            Bound.Exact(value.M11), Bound.Exact(value.M12), Bound.Exact(value.M13),
             Bound.Exact(value.M21), Bound.Exact(value.M22), Bound.Exact(value.M23),
-            Bound.Exact(value.M31), Bound.Exact(value.M32), Bound.Exact(value.M33)];
+            Bound.Exact(value.M31), Bound.Exact(value.M32), Bound.Exact(value.M33)
+        ];
+    }
 
     /// <summary>Chooses the independent stored endpoints of the small synthetic domain.</summary>
-    private static float[] Endpoints(Bound value) => [(float)value.Low, (float)value.High];
+    private static float[] Endpoints(Bound value)
+    {
+        return [(float)value.Low, (float)value.High];
+    }
 
     /// <summary>Applies stored coefficients in binary64 without inventing an intermediate Float32 point store.</summary>
-    private static double[] Apply(double[] point, Matrix4x4 matrix) =>
-        [point[0] * matrix.M11 + point[1] * matrix.M21 + point[2] * matrix.M31 + matrix.M41,
+    private static double[] Apply(double[] point, Matrix4x4 matrix)
+    {
+        return
+        [
+            point[0] * matrix.M11 + point[1] * matrix.M21 + point[2] * matrix.M31 + matrix.M41,
             point[0] * matrix.M12 + point[1] * matrix.M22 + point[2] * matrix.M32 + matrix.M42,
-            point[0] * matrix.M13 + point[1] * matrix.M23 + point[2] * matrix.M33 + matrix.M43];
+            point[0] * matrix.M13 + point[1] * matrix.M23 + point[2] * matrix.M33 + matrix.M43
+        ];
+    }
 
     /// <summary>Requires every independently evaluated scalar to stay in its complete optional image.</summary>
     private static void AssertContains(Bound[] image, double[] actual)
     {
-        for (var axis = 0; axis < 3; axis++) Assert.InRange(actual[axis], image[axis].Low, image[axis].High);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.InRange(actual[axis], image[axis].Low, image[axis].High);
+        }
     }
 }

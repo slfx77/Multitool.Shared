@@ -108,8 +108,11 @@ internal static class BlendDisplayText
                 $"This lit surface draws the lit route instead of the display fit this row describes ({Lit(curve)}, with a lit display error bound of {Bound(curve.Bound)} relative to Blender's own lit color{(curve.Bound != 0 ? ", reported in renderState/blend/lighting" : ", exact by construction")}); the fit is the one the package records for the equation, which an unlit surface draws. ")
             : string.Empty;
         if (display.BoundKind == BlendDisplayBoundKind.Exact)
+        {
             return F(
                 $"{lit}Gamebryo's display-space result for {equations} is affine in the linear destination, so the exact display fit ({Fit(display.Fit)}, with k0 the source term and k1 the destination factor on display-encoded values) reproduces it. {model} The exact equations stay in mt_render_state.");
+        }
+
         return F(
             $"{lit}Blender composites E + T*Cd in scene-linear light and cannot read the destination, while the source blends display-encoded values. The {FamilyToken(display.Family)} display fit for {equations} ({Fit(display.Fit)}) has a display error bound of {Bound(display.Bound)} ({Source(display.BoundKind, "the fit")}); {Where(display.BoundKind)} {display.Worst}. {model} The exact equations stay in mt_render_state.");
     }
@@ -145,12 +148,18 @@ internal static class BlendDisplayText
                                                    || oneOne.Tau is not { } oneOneTau ||
                                                    oneOneTau <= BlendDisplayConstants.LinearLitTransmissionMaximum ||
                                                    oneOne.Bound >= lit.Bound)
+        {
             return string.Empty;
+        }
+
         var text = F(
             $" The generic route keeps its transmission within [0, {BlendDisplayConstants.LinearLitTransmissionMaximum:R}] and does not search one above it, which can lower a lit bound where the transmission reaches one (the tabulated ONE/ONE lit curve reaches {Bound(oneOne.Bound)} with m = tau = {oneOneTau:R}).");
         foreach (var end in BlendDisplayApproximation.OneOneEnds(lit))
+        {
             text += F(
                 $" At As {end:R} this equation is ONE/ONE, where the generic route draws m = tau = 1 whatever its exponent, so it does not reach the tabulated ONE/ONE curve's {Bound(oneOne.Bound)} there.");
+        }
+
         return text;
     }
 

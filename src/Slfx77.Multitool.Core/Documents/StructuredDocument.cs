@@ -49,8 +49,16 @@ public sealed class StructuredDocument
         Incoming = CopyRows(incoming, ref rows, nameof(incoming));
         Properties = CopyRows(properties, ref rows, nameof(properties));
         Sections = CopySections(sections, ref rows);
-        foreach (var reference in Links) RequireDomain(reference.Target, domain, nameof(links));
-        foreach (var reference in Incoming) RequireDomain(reference.Target, domain, nameof(incoming));
+        foreach (var reference in Links)
+        {
+            RequireDomain(reference.Target, domain, nameof(links));
+        }
+
+        foreach (var reference in Incoming)
+        {
+            RequireDomain(reference.Target, domain, nameof(incoming));
+        }
+
         Domain = domain;
         Title = title;
         Target = target;
@@ -102,18 +110,30 @@ public sealed class StructuredDocument
     /// <exception cref="ArgumentOutOfRangeException">Enumeration exceeds the document's aggregate limit.</exception>
     private static IReadOnlyList<T> CopyRows<T>(IEnumerable<T>? source, ref int rows, string parameter) where T : class
     {
-        if (source is null) return Array.Empty<T>();
+        if (source is null)
+        {
+            return Array.Empty<T>();
+        }
+
         var copy = new List<T>();
         foreach (var row in source)
         {
             if (rows == MaximumRows)
+            {
                 throw new ArgumentOutOfRangeException(parameter, "The document exceeds the row limit.");
-            if (row is null) throw new ArgumentException("Document collections cannot contain null rows.", parameter);
+            }
+
+            if (row is null)
+            {
+                throw new ArgumentException("Document collections cannot contain null rows.", parameter);
+            }
+
             var required = row is DocumentProperty property ? property.RowCount : 1;
             if (required > MaximumRows - rows)
             {
                 throw new ArgumentOutOfRangeException(parameter, "The document exceeds the row limit.");
             }
+
             copy.Add(row);
             rows += required;
         }
@@ -129,17 +149,30 @@ public sealed class StructuredDocument
     /// <exception cref="ArgumentOutOfRangeException">A section would exceed the remaining document row limit.</exception>
     private static IReadOnlyList<DocumentSection> CopySections(IEnumerable<DocumentSection>? sections, ref int rows)
     {
-        if (sections is null) return Array.Empty<DocumentSection>();
+        if (sections is null)
+        {
+            return Array.Empty<DocumentSection>();
+        }
+
         var copy = new List<DocumentSection>();
         foreach (var section in sections)
         {
             if (rows == MaximumRows)
+            {
                 throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
+            }
+
             if (section is null)
+            {
                 throw new ArgumentException("Document collections cannot contain null sections.", nameof(sections));
+            }
+
             var required = section.RowCount;
             if (required > MaximumRows - rows)
+            {
                 throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
+            }
+
             copy.Add(section);
             rows += required;
         }
@@ -155,7 +188,9 @@ public sealed class StructuredDocument
     private static void RequireDomain(InspectionTarget? target, InspectionDomain domain, string parameter)
     {
         if (target is not null && !ReferenceEquals(target.Domain, domain))
+        {
             throw new ArgumentException("Every document target must belong to the exact containing inspection domain.",
                 parameter);
+        }
     }
 }

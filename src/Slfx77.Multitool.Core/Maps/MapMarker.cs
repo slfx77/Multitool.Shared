@@ -32,11 +32,22 @@ public readonly record struct MapMarker
         MapValidation.Point(position, nameof(position));
         MapValidation.Label(label, nameof(label));
         ArgumentOutOfRangeException.ThrowIfLessThan(categoryIndex, -1);
-        if (heading is { } angle && !double.IsFinite(angle)) throw new ArgumentOutOfRangeException(nameof(heading));
-        if (footprint is { IsValid: false }) throw new ArgumentOutOfRangeException(nameof(footprint));
+        if (heading is { } angle && !double.IsFinite(angle))
+        {
+            throw new ArgumentOutOfRangeException(nameof(heading));
+        }
+
+        if (footprint is { IsValid: false })
+        {
+            throw new ArgumentOutOfRangeException(nameof(footprint));
+        }
+
         MapValidation.OptionalIdentifier(iconKey, nameof(iconKey));
         if ((flags & ~(MapMarkerStates.Disabled | MapMarkerStates.ApproximateFootprint)) != 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(flags));
+        }
+
         Id = id;
         Position = position;
         Label = label;

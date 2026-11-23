@@ -27,6 +27,7 @@ public sealed class SceneMatrixWindowConversionTests
                 Assert.Throws<NotSupportedException>(() => Lower(typed, 0, 3));
                 continue;
             }
+
             var track = Track([0, 1, 2], [10, 20, 50], policy,
                 policy == SceneMatrixInterpolation.QuadraticGranny2 ? 4 : 0);
             var old = SceneMatrixComponentConversion.Lower(track, 3, TestContext.Current.CancellationToken);
@@ -70,7 +71,8 @@ public sealed class SceneMatrixWindowConversionTests
         var result = Lower(track, -3, 1);
         var sampler = new SceneMatrixCurve(track);
         Assert.Equal(sampler.Sample(-3, TestContext.Current.CancellationToken).M41, Sample(result, -3)[12]);
-        Assert.NotEqual(sampler.Sample(clock.Map(-3), TestContext.Current.CancellationToken).M41, Sample(result, -3)[12]);
+        Assert.NotEqual(sampler.Sample(clock.Map(-3), TestContext.Current.CancellationToken).M41,
+            Sample(result, -3)[12]);
         Assert.Same(clock, track.Clock);
         Assert.Equal(source.Times, track.Times);
         Assert.Equal(source.Matrices, track.Matrices);
@@ -195,7 +197,10 @@ public sealed class SceneMatrixWindowConversionTests
         Assert.Throws<NotSupportedException>(() => Lower(track, times[0], times[^1]));
     }
 
-    /// <summary>Builds a node-zero matrix track whose keyed matrices combine fixed scale/reflection with value-dependent shear and translation.</summary>
+    /// <summary>
+    ///     Builds a node-zero matrix track whose keyed matrices combine fixed scale/reflection with value-dependent shear
+    ///     and translation.
+    /// </summary>
     /// <param name="times">The source key times.</param>
     /// <param name="values">The scalar values expanded into each fixture matrix.</param>
     /// <param name="policy">The native matrix interpolation policy.</param>
@@ -242,8 +247,11 @@ public sealed class SceneMatrixWindowConversionTests
             ];
             var actual = Sample(result, time);
             for (var component = 0; component < 16; component++)
+            {
                 Assert.InRange(Math.Abs(actual[component] - expected[component]), 0,
                     1e-5 * Math.Max(1, Math.Abs(expected[component])));
+            }
+
             Assert.Equal(0, actual[3]);
             Assert.Equal(0, actual[7]);
             Assert.Equal(0, actual[11]);
@@ -264,17 +272,31 @@ public sealed class SceneMatrixWindowConversionTests
         var offset = cubic ? 16 : 0;
         var result = new double[16];
         for (var component = 0; component < 16; component++)
+        {
             result[component] = curve.Values[lower * stride + offset + component];
-        if (upper <= 0) return result;
+        }
+
+        if (upper <= 0)
+        {
+            return result;
+        }
+
         var policy = curve.SegmentInterpolations?[lower] ?? curve.Interpolation;
-        if (policy == SceneInterpolation.Step) return result;
+        if (policy == SceneInterpolation.Step)
+        {
+            return result;
+        }
+
         var width = (double)curve.Times[upper] - curve.Times[lower];
         var amount = ((double)time - curve.Times[lower]) / width;
         for (var component = 0; component < 16; component++)
         {
             var first = result[component];
             var last = curve.Values[upper * stride + offset + component];
-            if (policy == SceneInterpolation.Linear) result[component] = first + (last - first) * amount;
+            if (policy == SceneInterpolation.Linear)
+            {
+                result[component] = first + (last - first) * amount;
+            }
             else
             {
                 var squared = amount * amount;

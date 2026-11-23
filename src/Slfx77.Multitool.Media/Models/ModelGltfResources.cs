@@ -37,17 +37,26 @@ internal static class ModelGltfResources
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (material is null || material.Source is not null || material.RenderState is not null)
+            {
                 throw new ArgumentException(
                     "Resource compaction requires non-null, already lowered ordinary materials.", nameof(materials));
+            }
+
             foreach (var binding in Bindings(material))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (binding.ImageIndex < 0 || binding.ImageIndex >= images.Count ||
                     binding.SamplerIndex < 0 || binding.SamplerIndex >= samplers.Count)
+                {
                     throw new ArgumentException("A final material binding is outside the image or sampler domain.",
                         nameof(materials));
+                }
+
                 if (images[binding.ImageIndex] is null)
+                {
                     throw new ArgumentException("A referenced output image is null.", nameof(images));
+                }
+
                 usedImages.Add(binding.ImageIndex);
                 usedSamplers.Add(binding.SamplerIndex);
             }
@@ -93,16 +102,59 @@ internal static class ModelGltfResources
     /// <returns>The optional bindings in a fixed role order, skipping absent roles.</returns>
     private static IEnumerable<SceneTextureBinding> Bindings(SceneMaterial material)
     {
-        if (material.Texture is { } color) yield return color;
-        if (material.NormalTexture is { } normal) yield return normal;
-        if (material.MetallicRoughnessTexture is { } metallicRoughness) yield return metallicRoughness;
-        if (material.SpecularTexture is { } specular) yield return specular;
-        if (material.SpecularColorTexture is { } specularColor) yield return specularColor;
-        if (material.OcclusionTexture is { } occlusion) yield return occlusion;
-        if (material.EmissiveTexture is { } emissive) yield return emissive;
-        if (material.TransmissionTexture is { } transmission) yield return transmission;
-        if (material.ClearcoatTexture is { } clearcoat) yield return clearcoat;
-        if (material.ClearcoatRoughnessTexture is { } roughness) yield return roughness;
-        if (material.ClearcoatNormalTexture is { } coatNormal) yield return coatNormal;
+        if (material.Texture is { } color)
+        {
+            yield return color;
+        }
+
+        if (material.NormalTexture is { } normal)
+        {
+            yield return normal;
+        }
+
+        if (material.MetallicRoughnessTexture is { } metallicRoughness)
+        {
+            yield return metallicRoughness;
+        }
+
+        if (material.SpecularTexture is { } specular)
+        {
+            yield return specular;
+        }
+
+        if (material.SpecularColorTexture is { } specularColor)
+        {
+            yield return specularColor;
+        }
+
+        if (material.OcclusionTexture is { } occlusion)
+        {
+            yield return occlusion;
+        }
+
+        if (material.EmissiveTexture is { } emissive)
+        {
+            yield return emissive;
+        }
+
+        if (material.TransmissionTexture is { } transmission)
+        {
+            yield return transmission;
+        }
+
+        if (material.ClearcoatTexture is { } clearcoat)
+        {
+            yield return clearcoat;
+        }
+
+        if (material.ClearcoatRoughnessTexture is { } roughness)
+        {
+            yield return roughness;
+        }
+
+        if (material.ClearcoatNormalTexture is { } coatNormal)
+        {
+            yield return coatNormal;
+        }
     }
 }

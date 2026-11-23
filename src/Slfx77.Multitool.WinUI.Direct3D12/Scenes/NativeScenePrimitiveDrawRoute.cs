@@ -27,8 +27,10 @@ public sealed class NativeScenePrimitiveDrawRoute
     /// <exception cref="ArgumentNullException">The binding list is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An identity, binding count or normal policy is invalid.</exception>
     /// <exception cref="ArgumentException">A binding is null or an input slot occurs more than once.</exception>
-    /// <remarks>Source evaluation preserves the ordinary normal arithmetic and diagnostics; it does not imply
-    /// that authored directions exist or establish a game's lighting equation.</remarks>
+    /// <remarks>
+    ///     Source evaluation preserves the ordinary normal arithmetic and diagnostics; it does not imply
+    ///     that authored directions exist or establish a game's lighting equation.
+    /// </remarks>
     public NativeScenePrimitiveDrawRoute(int meshIndex, int primitiveIndex,
         IReadOnlyList<NativeSceneVertexAttributeBinding> attributes, NativeSceneNormalPolicy normalPolicy)
         : this(meshIndex, primitiveIndex, attributes, normalPolicy, NativeSceneBlendSubmission.StockSplit)
@@ -52,22 +54,36 @@ public sealed class NativeScenePrimitiveDrawRoute
         ArgumentOutOfRangeException.ThrowIfNegative(primitiveIndex);
         ArgumentNullException.ThrowIfNull(attributes);
         if (normalPolicy is not (NativeSceneNormalPolicy.Material or NativeSceneNormalPolicy.Source))
+        {
             throw new ArgumentOutOfRangeException(nameof(normalPolicy));
+        }
+
         if (!Enum.IsDefined(blendSubmission))
+        {
             throw new ArgumentOutOfRangeException(nameof(blendSubmission));
+        }
+
         if (attributes.Count > NativeSceneVertexAttributeBinding.MaximumInputSlot)
-            throw new ArgumentOutOfRangeException(nameof(attributes), "A primitive cannot exceed the additional input-slot count.");
+        {
+            throw new ArgumentOutOfRangeException(nameof(attributes),
+                "A primitive cannot exceed the additional input-slot count.");
+        }
+
         var snapshot = new NativeSceneVertexAttributeBinding[attributes.Count];
         var slots = new HashSet<int>();
         for (var index = 0; index < snapshot.Length; index++)
         {
-            var binding = attributes[index] ?? throw new ArgumentException("A draw binding cannot be null.", nameof(attributes));
+            var binding = attributes[index] ??
+                          throw new ArgumentException("A draw binding cannot be null.", nameof(attributes));
             if (!slots.Add(binding.InputSlot))
             {
-                throw new ArgumentException("A draw route cannot bind an input slot more than once.", nameof(attributes));
+                throw new ArgumentException("A draw route cannot bind an input slot more than once.",
+                    nameof(attributes));
             }
+
             snapshot[index] = binding;
         }
+
         MeshIndex = meshIndex;
         PrimitiveIndex = primitiveIndex;
         Attributes = Array.AsReadOnly(snapshot);

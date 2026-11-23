@@ -14,6 +14,12 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="TimeTier">Any separately admitted affine approximation of Float32 source-clock arithmetic.</param>
 /// <param name="BoundaryShiftSeconds">Inclusive STEP transition displacement in source seconds.</param>
 /// <param name="BridgeSeconds">Largest adjacent-Float32 source jump or uncertified quadratic chord interval in seconds.</param>
-internal sealed record ModelGltfGrannyNumericResult(SceneTransformTrack Track, SceneClockPrecision Precision,
-    double ValueError, double ValueLimit, double ClockErrorUlp, SceneClockTimeTier TimeTier,
-    double BoundaryShiftSeconds, double BridgeSeconds);
+internal sealed record ModelGltfGrannyNumericResult(
+    SceneTransformTrack Track,
+    SceneClockPrecision Precision,
+    double ValueError,
+    double ValueLimit,
+    double ClockErrorUlp,
+    SceneClockTimeTier TimeTier,
+    double BoundaryShiftSeconds,
+    double BridgeSeconds);

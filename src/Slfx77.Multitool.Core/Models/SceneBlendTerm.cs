@@ -19,7 +19,11 @@ public sealed record SceneBlendTerm
     {
         ValidateColor(constant, nameof(constant));
         ValidateColor(scale, nameof(scale));
-        if (!Enum.IsDefined(input)) throw new ArgumentOutOfRangeException(nameof(input));
+        if (!Enum.IsDefined(input))
+        {
+            throw new ArgumentOutOfRangeException(nameof(input));
+        }
+
         Constant = constant;
         Scale = scale;
         Input = input;
@@ -79,10 +83,21 @@ public sealed record SceneBlendTerm
     /// <exception cref="InvalidDataException">The input selector is undefined.</exception>
     internal double EvaluateComponent(ReadOnlySpan<double> source, ReadOnlySpan<double> destination, int component)
     {
-        if ((uint)component >= 4) throw new ArgumentOutOfRangeException(nameof(component));
-        if (source.Length < 4) throw new ArgumentException("Source RGBA requires four components.", nameof(source));
+        if ((uint)component >= 4)
+        {
+            throw new ArgumentOutOfRangeException(nameof(component));
+        }
+
+        if (source.Length < 4)
+        {
+            throw new ArgumentException("Source RGBA requires four components.", nameof(source));
+        }
+
         if (destination.Length < 4)
+        {
             throw new ArgumentException("Destination RGBA requires four components.", nameof(destination));
+        }
+
         var input = Input switch
         {
             SceneBlendInput.Zero => 0,
@@ -104,7 +119,9 @@ public sealed record SceneBlendTerm
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) ||
             !float.IsFinite(value.Z) || !float.IsFinite(value.W))
+        {
             throw new ArgumentOutOfRangeException(parameterName, "Blend components must be finite.");
+        }
     }
 
     /// <summary>Reads one component as a double without losing the retained single-precision value.</summary>
@@ -132,8 +149,11 @@ public sealed record SceneBlendTerm
     {
         var rounded = (float)value;
         if (!double.IsFinite(value) || !float.IsFinite(rounded))
+        {
             throw new InvalidDataException(
                 "The blend result cannot be represented as a finite single-precision component.");
+        }
+
         return rounded;
     }
 }

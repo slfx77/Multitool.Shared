@@ -139,7 +139,10 @@ public sealed class BorrowedMemoryReadStream : Stream
         }
 
         if (position < 0 || position > _memory.Length)
+        {
             throw new IOException("The seek extends beyond the borrowed byte range.");
+        }
+
         _position = (int)position;
         return position;
     }

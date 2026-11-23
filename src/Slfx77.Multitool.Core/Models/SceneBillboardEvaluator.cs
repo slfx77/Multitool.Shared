@@ -43,12 +43,18 @@ public static class SceneBillboardEvaluator
         ArgumentNullException.ThrowIfNull(camera);
         RequireSourceScale(billboard);
         if (!SceneAffineTransform.IsFiniteAffine(preFacingTransform))
+        {
             throw new NotSupportedException("Billboard evaluation requires a finite affine pre-facing transform.");
+        }
+
         var anchor = SceneBillboardVector.From(preFacingTransform.Translation)
             .Add(SceneBillboardVector.From(billboard.Anchor));
         var delta = SceneBillboardVector.From(camera.Position).Subtract(anchor);
         if (billboard.UnfacedDistanceSquared is { } radiusSquared && delta.LengthSquared < radiusSquared)
+        {
             return preFacingTransform;
+        }
+
         RequireSupported(billboard);
         var original = Orientation(preFacingTransform, out var scale);
         var front = billboard.Front is { } declaredFront
@@ -70,7 +76,10 @@ public static class SceneBillboardEvaluator
 
         var faced = Facing(billboard, original, front, aim, cameraFront, camera, plane);
         if (billboard.Reflection is { } reflection)
+        {
             faced = faced.Reflect(SceneBillboardVector.From(reflection).Unit("reflection normal"));
+        }
+
         return Assemble(faced, scale, SceneBillboardVector.From(billboard.Pivot), anchor);
     }
 
@@ -81,21 +90,40 @@ public static class SceneBillboardEvaluator
     {
         RequireSourceScale(billboard);
         if (billboard.Aim is null || billboard.Rigid is null || billboard.Front is null)
+        {
             throw new NotSupportedException(
                 "Billboard aim, rotation policy or front is unresolved; establish each before presentation.");
+        }
+
         if (billboard.LockedAxis is not null && billboard.LockedAxisFrame is null)
+        {
             throw new NotSupportedException(
                 "Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
-        if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Node || billboard.Rigid == false) return;
+        }
+
+        if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Node || billboard.Rigid == false)
+        {
+            return;
+        }
+
         var front = SceneBillboardVector.From(billboard.Front.Value).Unit("front");
         var up = Up(billboard);
         if (Math.Abs(front.Dot(up)) > OrthogonalityTolerance)
+        {
             throw new NotSupportedException(
                 "Billboard source front/up axes must be perpendicular to define a rigid facing frame.");
-        if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document) return;
+        }
+
+        if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document)
+        {
+            return;
+        }
+
         if (billboard.Roll is null ||
             (billboard.Roll == SceneBillboardRoll.Camera && billboard.Aim != SceneBillboardAim.CameraPlane))
+        {
             throw new NotSupportedException("Billboard roll is unresolved or requires a camera-plane aim.");
+        }
     }
 
     /// <summary>Rejects declared nonpositive source scalars even when a matrix or near-camera branch would hide the gap.</summary>
@@ -104,8 +132,10 @@ public static class SceneBillboardEvaluator
     private static void RequireSourceScale(SceneBillboard billboard)
     {
         if (billboard.SourceScale is { RestWorldScale: <= 0 })
+        {
             throw new NotSupportedException(
                 "Billboard facing does not yet implement the separately declared nonpositive source world scale.");
+        }
     }
 
     /// <summary>Rejects a singular or sheared sampled basis before calculating a world correction.</summary>
@@ -114,7 +144,10 @@ public static class SceneBillboardEvaluator
     internal static void RequireTransform(Matrix4x4 matrix)
     {
         if (!SceneAffineTransform.IsFiniteAffine(matrix))
+        {
             throw new NotSupportedException("Billboard evaluation requires a finite affine pre-facing transform.");
+        }
+
         _ = Orientation(matrix, out _);
     }
 
@@ -152,7 +185,10 @@ public static class SceneBillboardEvaluator
         z = z.Unit("sampled Z axis");
         if (Math.Abs(x.Dot(y)) > OrthogonalityTolerance || Math.Abs(x.Dot(z)) > OrthogonalityTolerance ||
             Math.Abs(y.Dot(z)) > OrthogonalityTolerance)
+        {
             throw new NotSupportedException("Billboard pre-facing transform contains shear.");
+        }
+
         return new SceneBillboardBasis(x, y, z);
     }
 
@@ -174,14 +210,25 @@ public static class SceneBillboardEvaluator
             }
 
             if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document)
+            {
                 return MapAxes(front, Up(billboard), aim.ProjectPerpendicular(axis).Unit("locked aim projection"),
                     axis);
+            }
+
             throw new NotSupportedException(
                 "Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
         }
 
-        if (billboard.Rigid == false) return MinimumArc(original, original.Transform(front).Unit("sampled front"), aim);
-        if (billboard.Rigid != true) throw new NotSupportedException("Billboard rotation policy is unresolved.");
+        if (billboard.Rigid == false)
+        {
+            return MinimumArc(original, original.Transform(front).Unit("sampled front"), aim);
+        }
+
+        if (billboard.Rigid != true)
+        {
+            throw new NotSupportedException("Billboard rotation policy is unresolved.");
+        }
+
         var up = Up(billboard);
         return billboard.Roll switch
         {
@@ -210,8 +257,11 @@ public static class SceneBillboardEvaluator
         SceneBillboardVector targetFront, SceneBillboardVector targetUp)
     {
         if (Math.Abs(front.Dot(up)) > OrthogonalityTolerance)
+        {
             throw new NotSupportedException(
                 "Billboard source front/up axes must be perpendicular to define a rigid facing frame.");
+        }
+
         up = up.ProjectPerpendicular(front).Unit("source up projection");
         var right = up.Cross(front).Unit("source right");
         targetFront = targetFront.Unit("target front");
@@ -232,7 +282,11 @@ public static class SceneBillboardEvaluator
         var cosine = Math.Clamp(from.Dot(to), -1, 1);
         if (sine == 0)
         {
-            if (cosine > 0) return basis;
+            if (cosine > 0)
+            {
+                return basis;
+            }
+
             throw new NotSupportedException(
                 "Billboard minimum-arc aim is antiparallel; no unique rotation axis is declared.");
         }
@@ -256,7 +310,10 @@ public static class SceneBillboardEvaluator
         if ((result.M11 == 0 && result.M12 == 0 && result.M13 == 0) ||
             (result.M21 == 0 && result.M22 == 0 && result.M23 == 0) ||
             (result.M31 == 0 && result.M32 == 0 && result.M33 == 0))
+        {
             throw new NotSupportedException("Billboard output loses a scale axis in Float32 storage.");
+        }
+
         return result;
     }
 

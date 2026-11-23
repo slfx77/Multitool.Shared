@@ -3,9 +3,9 @@ namespace Slfx77.Multitool.Media.Tests.Files;
 /// <summary>Records exact output bytes and controlled flush or retryable asynchronous close failures.</summary>
 internal sealed class MediaOutputFileWriterTestStream : Stream
 {
-    private readonly MemoryStream _output = new();
-    private readonly string _name;
     private readonly List<string>? _history;
+    private readonly string _name;
+    private readonly MemoryStream _output = new();
 
     /// <summary>Creates one small output fixture, optionally recording retirement order.</summary>
     /// <param name="name">The stable resource name recorded for each admitted close attempt.</param>
@@ -92,17 +92,26 @@ internal sealed class MediaOutputFileWriterTestStream : Stream
     /// <param name="offset">Its unsupported starting position.</param>
     /// <param name="count">The unsupported requested length.</param>
     /// <returns>No value; output reads are unsupported.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects repositioning the output-only fixture.</summary>
     /// <param name="offset">The unsupported displacement.</param>
     /// <param name="origin">The unsupported coordinate origin.</param>
     /// <returns>No value; output seeks are unsupported.</returns>
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects resizing the output-only fixture.</summary>
     /// <param name="value">The unsupported requested length.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Fails the configured number of close attempts without releasing the exact output resource early.</summary>
     /// <returns>Successful closure, or the original configured failure on this one attempt.</returns>
@@ -117,9 +126,11 @@ internal sealed class MediaOutputFileWriterTestStream : Stream
                 CloseFailuresRemaining--;
                 throw failure;
             }
+
             Closed = true;
             await _output.DisposeAsync().ConfigureAwait(false);
         }
+
         await base.DisposeAsync().ConfigureAwait(false);
     }
 
@@ -131,6 +142,7 @@ internal sealed class MediaOutputFileWriterTestStream : Stream
         {
             DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
+
         base.Dispose(disposing);
     }
 }

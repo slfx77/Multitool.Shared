@@ -160,7 +160,10 @@ public sealed class MediaProcessInputFileTests
             }
 
             cancellation.Cancel();
-            if (throwForeignToken) throw new OperationCanceledException(CancellationToken.None);
+            if (throwForeignToken)
+            {
+                throw new OperationCanceledException(CancellationToken.None);
+            }
         };
         try
         {
@@ -256,8 +259,15 @@ public sealed class MediaProcessInputFileTests
         }
         finally
         {
-            if (File.Exists(sibling)) File.Delete(sibling);
-            if (Directory.Exists(directory)) Directory.Delete(directory, false);
+            if (File.Exists(sibling))
+            {
+                File.Delete(sibling);
+            }
+
+            if (Directory.Exists(directory))
+            {
+                Directory.Delete(directory, false);
+            }
         }
     }
 
@@ -404,7 +414,10 @@ public sealed class MediaProcessInputFileTests
         Assert.Equal(cancellation.Token, actual.CancellationToken);
     }
 
-    /// <summary>Real partial-copy cleanup failure preserves source identity or cancellation data and retains only its exact child.</summary>
+    /// <summary>
+    ///     Real partial-copy cleanup failure preserves source identity or cancellation data and retains only its exact
+    ///     child.
+    /// </summary>
     /// <param name="cancel">Whether interruption uses a foreign-token cancellation after canceling the caller.</param>
     [Theory]
     [InlineData(false)]
@@ -420,7 +433,11 @@ public sealed class MediaProcessInputFileTests
         string? sibling = null;
         input.AfterRead = () =>
         {
-            if (input.BytesRead < 6) return;
+            if (input.BytesRead < 6)
+            {
+                return;
+            }
+
             child = Assert.Single(Directory.GetDirectories(parent));
             path = Assert.Single(Directory.GetFiles(child));
             sibling = Path.Combine(child, "keep.txt");
@@ -439,9 +456,11 @@ public sealed class MediaProcessInputFileTests
             {
                 Assert.Same(failure, actual);
             }
+
             Assert.IsAssignableFrom<IOException>(actual.Data["MediaProcessInputFile.CleanupFailure"]);
             Assert.Equal(path, actual.Data[MediaProcessInputFile.PreparedInputPathDataKey]);
-            var retirement = Assert.IsAssignableFrom<IAsyncDisposable>(actual.Data[StreamingMediaProcess.RetirementDataKey]);
+            var retirement =
+                Assert.IsAssignableFrom<IAsyncDisposable>(actual.Data[StreamingMediaProcess.RetirementDataKey]);
             Assert.NotNull(child);
             Assert.NotNull(sibling);
             Assert.False(File.Exists(path));
@@ -456,8 +475,16 @@ public sealed class MediaProcessInputFileTests
         }
         finally
         {
-            if (sibling is not null && File.Exists(sibling)) File.Delete(sibling);
-            if (child is not null && Directory.Exists(child)) Directory.Delete(child, false);
+            if (sibling is not null && File.Exists(sibling))
+            {
+                File.Delete(sibling);
+            }
+
+            if (child is not null && Directory.Exists(child))
+            {
+                Directory.Delete(child, false);
+            }
+
             Directory.Delete(parent, false);
         }
     }
@@ -479,7 +506,11 @@ public sealed class MediaProcessInputFileTests
         failure.Data[StreamingMediaProcess.RetirementDataKey] = upstream;
         input.AfterRead = () =>
         {
-            if (input.BytesRead < 6) return;
+            if (input.BytesRead < 6)
+            {
+                return;
+            }
+
             child = Assert.Single(Directory.GetDirectories(parent));
             path = Assert.Single(Directory.GetFiles(child));
             throw failure;
@@ -506,12 +537,19 @@ public sealed class MediaProcessInputFileTests
         }
         finally
         {
-            if (retained is not null) await retained.DisposeAsync();
+            if (retained is not null)
+            {
+                await retained.DisposeAsync();
+            }
+
             Directory.Delete(parent, false);
         }
     }
 
-    /// <summary>A real child reader can delay exact file deletion; retry closes only remaining storage and preserves its caller parent.</summary>
+    /// <summary>
+    ///     A real child reader can delay exact file deletion; retry closes only remaining storage and preserves its
+    ///     caller parent.
+    /// </summary>
     [Fact]
     public async Task ChildSharingFailureRetainsFileUntilExplicitRetry()
     {
@@ -541,7 +579,11 @@ public sealed class MediaProcessInputFileTests
         }
         finally
         {
-            if (held is not null) await held.DisposeAsync();
+            if (held is not null)
+            {
+                await held.DisposeAsync();
+            }
+
             await owner.DisposeAsync();
             Directory.Delete(parent, false);
         }
@@ -708,7 +750,10 @@ public sealed class MediaProcessInputFileTests
         }
     }
 
-    /// <summary>Named partial inputs remain behind failed upstream cleanup until an explicit retry, without owning their source.</summary>
+    /// <summary>
+    ///     Named partial inputs remain behind failed upstream cleanup until an explicit retry, without owning their
+    ///     source.
+    /// </summary>
     /// <param name="cancel">Whether the exact upstream failure cancels the caller with a foreign-token exception.</param>
     [Theory]
     [InlineData(false)]
@@ -731,7 +776,8 @@ public sealed class MediaProcessInputFileTests
                 throw cleanup;
             }
         });
-        Exception failure = cancel ? new OperationCanceledException(CancellationToken.None)
+        Exception failure = cancel
+            ? new OperationCanceledException(CancellationToken.None)
             : new IOException("Original named-input read failed.");
         failure.Data[StreamingMediaProcess.RetirementDataKey] = upstream;
         input.AfterRead = () =>
@@ -740,12 +786,14 @@ public sealed class MediaProcessInputFileTests
             {
                 return;
             }
+
             child = Assert.Single(Directory.GetDirectories(parent));
             path = Assert.Single(Directory.GetFiles(child));
             if (cancel)
             {
                 cancellation.Cancel();
             }
+
             throw failure;
         };
         IAsyncDisposable? retained = null;
@@ -762,6 +810,7 @@ public sealed class MediaProcessInputFileTests
             {
                 Assert.Same(failure, actual);
             }
+
             Assert.Equal("atvi.VID", Path.GetFileName(path));
             Assert.Equal(path, actual.Data[MediaProcessInputFile.PreparedInputPathDataKey]);
             retained = Assert.IsAssignableFrom<IAsyncDisposable>(actual.Data[StreamingMediaProcess.RetirementDataKey]);
@@ -786,6 +835,7 @@ public sealed class MediaProcessInputFileTests
             {
                 await retained.DisposeAsync();
             }
+
             Directory.Delete(parent, false);
         }
     }
@@ -798,21 +848,29 @@ public sealed class MediaProcessInputFileTests
     /// <param name="token">The original request token.</param>
     /// <returns>The actual existing input owner or its unchanged failure.</returns>
     private static async Task<MediaProcessInputFile> CreateNamedAsync(Stream input, long limit, string fileName,
-        string? parent, CancellationToken token) =>
-        await MediaProcessInputFile.CreateWithFileNameAsync(input, limit, fileName, parent, token);
+        string? parent, CancellationToken token)
+    {
+        return await MediaProcessInputFile.CreateWithFileNameAsync(input, limit, fileName, parent, token);
+    }
 
     /// <summary>Consumes one fresh disposal ValueTask and preserves its underlying Task for identity assertions.</summary>
     /// <param name="owner">The input owner whose current retirement attempt is requested.</param>
     /// <returns>The actual retirement task without an asynchronous wrapper.</returns>
-    private static Task GetDisposalTask(MediaProcessInputFile owner) => owner.DisposeAsync().AsTask();
+    private static Task GetDisposalTask(MediaProcessInputFile owner)
+    {
+        return owner.DisposeAsync().AsTask();
+    }
 
     /// <summary>Awaits one fresh legacy preparation to preserve cancellation and argument-failure precedence.</summary>
     /// <param name="input">The borrowed test source.</param>
     /// <param name="limit">The inclusive cap.</param>
     /// <param name="token">The original test request token.</param>
     /// <returns>The actual factory owner, or its unchanged failure.</returns>
-    private static async Task<MediaProcessInputFile> CreateLegacyAsync(Stream input, long limit, CancellationToken token) =>
-        await MediaProcessInputFile.CreateAsync(input, limit, token);
+    private static async Task<MediaProcessInputFile> CreateLegacyAsync(Stream input, long limit,
+        CancellationToken token)
+    {
+        return await MediaProcessInputFile.CreateAsync(input, limit, token);
+    }
 
     /// <summary>Awaits a fresh typed preparation to keep test failure assertions from reusing a consumed ValueTask.</summary>
     /// <param name="input">The borrowed test source.</param>
@@ -822,8 +880,10 @@ public sealed class MediaProcessInputFileTests
     /// <param name="token">The original test request token.</param>
     /// <returns>The actual factory owner, or its unchanged failure.</returns>
     private static async Task<MediaProcessInputFile> CreateTypedAsync(Stream input, long limit, string extension,
-        string? parent, CancellationToken token) =>
-        await MediaProcessInputFile.CreateWithExtensionAsync(input, limit, extension, parent, token);
+        string? parent, CancellationToken token)
+    {
+        return await MediaProcessInputFile.CreateWithExtensionAsync(input, limit, extension, parent, token);
+    }
 
     /// <summary>Interrupts the synchronous source callback with controlled original or foreign-token cancellation behavior.</summary>
     /// <param name="cancel">Whether to cancel the caller and throw a foreign-token exception.</param>
@@ -836,6 +896,7 @@ public sealed class MediaProcessInputFileTests
             cancellation.Cancel();
             throw new OperationCanceledException(CancellationToken.None);
         }
+
         throw failure;
     }
 }

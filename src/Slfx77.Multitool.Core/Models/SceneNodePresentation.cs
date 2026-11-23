@@ -21,7 +21,10 @@ public sealed class SceneNodePresentation
         SceneFlipbookFrame? flipbook = null)
     {
         if (billboard is < SceneBillboardMode.None or > SceneBillboardMode.CameraPlane)
+        {
             throw new ArgumentOutOfRangeException(nameof(billboard));
+        }
+
         IsSky = isSky;
         Billboard = billboard;
         Flipbook = flipbook;
@@ -57,8 +60,11 @@ public sealed class SceneNodePresentation
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(sourceBasis);
         if (!TryDeriveBillboard(source, sourceBasis, out var mode))
+        {
             throw new NotSupportedException(
                 "The source billboard has no exact legacy presentation in its declared basis.");
+        }
+
         return new SceneNodePresentation(isSky, mode, flipbook);
     }
 
@@ -79,12 +85,20 @@ public sealed class SceneNodePresentation
             source.LockedAxisFrame is not (null or SceneBillboardAxisFrame.Document) || source.Reflection is not null ||
             source.PlaneFallbackCosine is not null || source.UnfacedDistanceSquared is not null ||
             source.PlaneFallbackEdge is not null)
+        {
             return false;
+        }
+
         if (source is { Aim: SceneBillboardAim.CameraPlane, LockedAxis: null, Roll: SceneBillboardRoll.Camera })
+        {
             mode = SceneBillboardMode.CameraPlane;
+        }
         else if (source is { Aim: SceneBillboardAim.CameraPosition, Roll: SceneBillboardRoll.FixedUp } &&
                  source.LockedAxis == Vector3.UnitY)
+        {
             mode = SceneBillboardMode.AxialY;
+        }
+
         return mode != SceneBillboardMode.None;
     }
 }

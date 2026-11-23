@@ -40,8 +40,11 @@ public static class CachedVideoPoster
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(immutablePath);
         if (!Path.IsPathFullyQualified(immutablePath))
+        {
             throw new ArgumentException("A prepared media file requires a fully qualified path.",
                 nameof(immutablePath));
+        }
+
         ValidateArguments(reference, originalFileName, cellPixels, policy, cache, validate, decode);
         cancellationToken.ThrowIfCancellationRequested();
         await using var input = new FileStream(immutablePath, FileMode.Open, FileAccess.Read, FileShare.Read,
@@ -149,7 +152,10 @@ public static class CachedVideoPoster
         ValidateArguments(reference, originalFileName, cellPixels, policy, cache, validate, decode);
         cancellationToken.ThrowIfCancellationRequested();
         if (!StringComparer.Ordinal.Equals(reference.SourceId, source.Id))
+        {
             throw new ArgumentException("The poster reference belongs to another source.", nameof(reference));
+        }
+
         DecodedImage? result = null;
         Stream? input = null;
         FileStream? snapshot = null;
@@ -159,7 +165,11 @@ public static class CachedVideoPoster
         {
             input = await source.OpenReadAsync(reference, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            if (snapshotInput) (snapshot, directory) = CreateSnapshot();
+            if (snapshotInput)
+            {
+                (snapshot, directory) = CreateSnapshot();
+            }
+
             result = await ReadProtectedAsync(input, snapshot, reference, originalFileName, cellPixels, policy,
                 cache, validate, decode, cancellationToken).ConfigureAwait(false);
         }
@@ -174,11 +184,19 @@ public static class CachedVideoPoster
         }
         catch (Exception cleanupFailure)
         {
-            if (failure is not null) failure.SourceException.Data["CachedVideoPoster.CleanupFailure"] = cleanupFailure;
+            if (failure is not null)
+            {
+                failure.SourceException.Data["CachedVideoPoster.CleanupFailure"] = cleanupFailure;
+            }
             else if (cancellationToken.IsCancellationRequested)
+            {
                 throw new OperationCanceledException("Poster input cleanup was canceled.", cleanupFailure,
                     cancellationToken);
-            else throw;
+            }
+            else
+            {
+                throw;
+            }
         }
 
         failure?.Throw();
@@ -207,8 +225,11 @@ public static class CachedVideoPoster
         ArgumentNullException.ThrowIfNull(decode);
         ArgumentException.ThrowIfNullOrWhiteSpace(originalFileName);
         if (originalFileName.Contains('/') || originalFileName.Contains('\\'))
+        {
             throw new ArgumentException("A poster source name must be its original basename.",
                 nameof(originalFileName));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(cellPixels, VideoPoster.MaximumDimension);
     }
@@ -241,13 +262,20 @@ public static class CachedVideoPoster
         var storage = cache.TryOpen(cancellationToken);
         var hit = storage?.TryRead(key, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        if (hit is not null && hit.Width <= cellPixels && hit.Height <= cellPixels) return hit;
+        if (hit is not null && hit.Width <= cellPixels && hit.Height <= cellPixels)
+        {
+            return hit;
+        }
+
         var image = await decode(protectedInput, cellPixels, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (image is not null)
         {
             if (image.Width > cellPixels || image.Height > cellPixels)
+            {
                 throw new InvalidDataException("The poster decoder exceeded its requested pixel bounds.");
+            }
+
             storage?.TryStore(key, image, cancellationToken);
         }
 
@@ -271,9 +299,17 @@ public static class CachedVideoPoster
                 BufferSize = VideoPosterContentHash.BufferBytes,
                 Options = FileOptions.Asynchronous | FileOptions.SequentialScan | FileOptions.DeleteOnClose
             };
-            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            if (!OperatingSystem.IsWindows())
+            {
+                options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            }
+
             stream = new FileStream(path, options);
-            if (!OperatingSystem.IsWindows()) File.Delete(path);
+            if (!OperatingSystem.IsWindows())
+            {
+                File.Delete(path);
+            }
+
             return (stream, directory);
         }
         catch (Exception failure)
@@ -289,7 +325,10 @@ public static class CachedVideoPoster
 
             try
             {
-                if (stream is not null) File.Delete(path);
+                if (stream is not null)
+                {
+                    File.Delete(path);
+                }
             }
             catch (Exception cleanupFailure)
             {
@@ -319,7 +358,10 @@ public static class CachedVideoPoster
         Exception? failure = null;
         try
         {
-            if (snapshot is not null) await snapshot.DisposeAsync().ConfigureAwait(false);
+            if (snapshot is not null)
+            {
+                await snapshot.DisposeAsync().ConfigureAwait(false);
+            }
         }
         catch (Exception exception)
         {
@@ -328,7 +370,10 @@ public static class CachedVideoPoster
 
         try
         {
-            if (input is not null) await input.DisposeAsync().ConfigureAwait(false);
+            if (input is not null)
+            {
+                await input.DisposeAsync().ConfigureAwait(false);
+            }
         }
         catch (Exception exception)
         {
@@ -337,7 +382,10 @@ public static class CachedVideoPoster
 
         try
         {
-            if (snapshot is not null) File.Delete(snapshot.Name);
+            if (snapshot is not null)
+            {
+                File.Delete(snapshot.Name);
+            }
         }
         catch (Exception exception)
         {
@@ -346,13 +394,19 @@ public static class CachedVideoPoster
 
         try
         {
-            if (directory is not null) Directory.Delete(directory, false);
+            if (directory is not null)
+            {
+                Directory.Delete(directory, false);
+            }
         }
         catch (Exception exception)
         {
             failure ??= exception;
         }
 
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 }

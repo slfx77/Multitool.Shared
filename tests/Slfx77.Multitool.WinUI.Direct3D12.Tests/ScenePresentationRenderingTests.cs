@@ -23,13 +23,18 @@ public sealed class ScenePresentationRenderingTests
     [InlineData(false)]
     public void AuthoredBackgroundRetainsCropAndOrientation(bool perspective)
     {
-        var lens = perspective ? CameraLens.AuthoredPerspective(1, .1, null, 2)
+        var lens = perspective
+            ? CameraLens.AuthoredPerspective(1, .1, null, 2)
             : CameraLens.AuthoredOrthographic(-4, 2, 0, 100);
         var camera = new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY), lens, 1);
         var sky = SceneSkyProjection.Create(camera);
-        Assert.Equal(camera.ProjectionReversesOrientation, (sky.M11 < 0) != (sky.M22 < 0));
+        Assert.Equal(camera.ProjectionReversesOrientation, sky.M11 < 0 != sky.M22 < 0);
         Assert.InRange(Math.Abs(Math.Abs(sky.M11) - Math.Abs(sky.M22)), 0, .00001f);
-        if (perspective) Assert.Equal(camera.ViewProjection, sky);
+        if (perspective)
+        {
+            Assert.Equal(camera.ViewProjection, sky);
+        }
+
         var near = Clip(new Vector3(1, 1, -10), sky);
         var far = Clip(new Vector3(2, 2, -20), sky);
         Assert.InRange(Vector2.Distance(near, far), 0, .00001f);

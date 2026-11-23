@@ -27,8 +27,11 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-model-glb-writer-", StringComparison.Ordinal))
+        {
             throw new InvalidOperationException(
                 "Refusing to delete a directory outside this writer test's temporary ownership.");
+        }
+
         Directory.Delete(resolved, true);
     }
 
@@ -37,7 +40,10 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
     void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
     {
         _phases.Add(value.Phase);
-        if (value.Phase == "stage") _cancelAtStage?.Cancel();
+        if (value.Phase == "stage")
+        {
+            _cancelAtStage?.Cancel();
+        }
     }
 
     /// <summary>The registered writer publishes real geometry, PNG, TRS keys, optional skin bindings, and typed provenance.</summary>
@@ -88,7 +94,10 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
             Assert.Equal(1, json["skins"]![0]!["joints"]![0]!.GetValue<int>());
             Assert.Equal(new Vector4(1, 0, 0, 0), primitive.GetVertexAccessor("WEIGHTS_0").AsVector4Array()[0]);
         }
-        else Assert.Empty(graph.LogicalSkins);
+        else
+        {
+            Assert.Empty(graph.LogicalSkins);
+        }
 
         var extras = json["extras"]!;
         Assert.Equal("models/example.nif", extras["multitoolSource"]!["relativePath"]!.GetValue<string>());
@@ -109,7 +118,10 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
         var bytes = new byte[3 * 16];
         for (var vertex = 0; vertex < 3; vertex++)
         for (var channel = 0; channel < 4; channel++)
+        {
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(vertex * 16 + channel * 4), raw[channel]);
+        }
+
         var attribute = new SceneAttributeStream("source raw color", "primary", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.Float32, 4, 3, bytes,
             colorSpace: SceneColorSpace.Srgb, colorSpaceProvenance: SceneValueProvenance.Assumed);
@@ -306,8 +318,11 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
                 skinIndex: skinned ? 0 : null)
         };
         if (skinned)
+        {
             nodes.Add(new SceneNode("joint", new SceneTrs(new Vector3(0, 1, 0), Quaternion.Identity, Vector3.One))
                 { Role = SceneNodeRole.Joint });
+        }
+
         var track = new SceneTransformTrack(skinned ? 1 : 0, SceneTransformProperty.Translation, [0, 1],
             skinned ? [0, 1, 0, 0, 2, 0] : [2, 3, 4, 3, 4, 5]);
         return new ModelDocument("fixture", "writer triangle", [new SceneDefinition("scene", skinned ? [0, 1] : [0])],
@@ -347,7 +362,10 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
                 foreach (var value in png.AsSpan(offset + 4, length + 4))
                 {
                     crc ^= value;
-                    for (var bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0u : 0xEDB88320u);
+                    for (var bit = 0; bit < 8; bit++)
+                    {
+                        crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0u : 0xEDB88320u);
+                    }
                 }
 
                 BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(offset + 8 + length, 4), ~crc);

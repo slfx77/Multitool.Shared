@@ -66,11 +66,21 @@ public sealed partial class ModelConversionOptionsControl : UserControl
         ArgumentNullException.ThrowIfNull(writers);
         ArgumentNullException.ThrowIfNull(localization);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
-        if (_initialized) throw new InvalidOperationException("Model conversion options are already initialized.");
+        if (_initialized)
+        {
+            throw new InvalidOperationException("Model conversion options are already initialized.");
+        }
+
         if (writers.Writers.Count == 0)
+        {
             throw new InvalidOperationException("Model conversion requires a registered writer.");
+        }
+
         foreach (var writer in writers.Writers)
+        {
             _format.Items.Add(new ComboBoxItem { Content = writer.Format.ToUpperInvariant(), Tag = writer.Format });
+        }
+
         _format.SelectedIndex = 0;
         Bind(_format, ComboBox.HeaderProperty, "ModelConversion.Format", localization);
         Bind(_scale, NumberBox.HeaderProperty, "ModelConversion.Scale", localization);
@@ -91,7 +101,10 @@ public sealed partial class ModelConversionOptionsControl : UserControl
     public ModelConvertOptions CaptureOptions()
     {
         if (!_initialized || _format.SelectedItem is not ComboBoxItem { Tag: string format })
+        {
             throw new InvalidOperationException("Select a registered model writer before conversion.");
+        }
+
         return new ModelConvertOptions(format, _scale.Value, _overwrite.IsChecked == true);
     }
 

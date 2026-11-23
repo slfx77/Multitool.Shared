@@ -159,7 +159,7 @@ public sealed class MediaDecoderRequirementsTests
     public void MissingInspectionArgumentsAreRejected()
     {
         Assert.Throws<ArgumentNullException>(() =>
-            MediaDecoderRequirements.None.IsSatisfiedBy((MediaFileMetadata)null!));
+            MediaDecoderRequirements.None.IsSatisfiedBy(null!));
         Assert.Throws<ArgumentNullException>(() => MediaDecoderRequirements.None.IsSatisfiedBy(null!,
             new DecodedMediaTrackSelection(null, null)));
         Assert.Throws<ArgumentNullException>(() =>
@@ -190,7 +190,8 @@ public sealed class MediaDecoderRequirementsTests
         switch (failure)
         {
             case "missing-audio": tracks.RemoveAt(1); break;
-            case "unsupported-audio": tracks[1] = audio with { IsSupported = false, UnsupportedReason = "unsupported" }; break;
+            case "unsupported-audio":
+                tracks[1] = audio with { IsSupported = false, UnsupportedReason = "unsupported" }; break;
             case "unselected-audio": selection = selection with { AudioTrackId = null }; break;
             case "wrong-audio-id": tracks[1] = audio with { NativeId = "bd:81" }; break;
             case "wrong-audio-codec": tracks[1] = audio with { Codec = "pcm" }; break;

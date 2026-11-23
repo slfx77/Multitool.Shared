@@ -13,19 +13,28 @@ public sealed class MediaDecoderInput
     /// <param name="preparedPath">The absolute path of an immutable prepared file retained by the caller.</param>
     /// <param name="originalFileName">The original basename, including any extension, without directory separators.</param>
     /// <param name="assetReference">The existing source/occurrence identity, when available.</param>
-    /// <param name="requirements">Optional adapter-established selected-track requirements; omitted inputs keep existing admission.</param>
+    /// <param name="requirements">
+    ///     Optional adapter-established selected-track requirements; omitted inputs keep existing
+    ///     admission.
+    /// </param>
     /// <exception cref="ArgumentException">A path is not absolute or the original name is blank or contains path syntax.</exception>
     public MediaDecoderInput(string preparedPath, string originalFileName, AssetReference? assetReference = null,
         MediaDecoderRequirements? requirements = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(preparedPath);
         if (!Path.IsPathFullyQualified(preparedPath))
+        {
             throw new ArgumentException("Prepared media requires an absolute immutable file path.",
                 nameof(preparedPath));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(originalFileName);
         if (originalFileName is "." or ".." || originalFileName.IndexOfAny(['/', '\\', '\0']) >= 0)
+        {
             throw new ArgumentException("The original media filename must be a basename without directory separators.",
                 nameof(originalFileName));
+        }
+
         PreparedPath = Path.GetFullPath(preparedPath);
         OriginalFileName = originalFileName;
         AssetReference = assetReference;

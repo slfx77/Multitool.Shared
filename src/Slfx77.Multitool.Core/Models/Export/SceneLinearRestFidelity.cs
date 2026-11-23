@@ -97,23 +97,35 @@ public static class SceneLinearRestFidelity
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (IsLinear(nodes, track.NodeIndex) && track.State != SceneAnimationChannelState.NotDriven)
+                {
                     (found ??= []).Add(track.NodeIndex);
+                }
             }
 
             foreach (var node in clip.EulerRotationTracks.Select(static track => track.NodeIndex))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (IsLinear(nodes, node)) (found ??= []).Add(node);
+                if (IsLinear(nodes, node))
+                {
+                    (found ??= []).Add(node);
+                }
             }
 
             foreach (var node in clip.TransformBases.Select(static basis => basis.NodeIndex))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (IsLinear(nodes, node)) (found ??= []).Add(node);
+                if (IsLinear(nodes, node))
+                {
+                    (found ??= []).Add(node);
+                }
             }
         }
 
-        if (found is null) return [];
+        if (found is null)
+        {
+            return [];
+        }
+
         var result = new int[found.Count];
         found.CopyTo(result);
         Array.Sort(result);
@@ -166,7 +178,11 @@ public static class SceneLinearRestFidelity
     {
         ArgumentNullException.ThrowIfNull(document);
         var targets = Targets(document, cancellationToken);
-        if (targets.Count == 0) return new SceneLinearRestMeasurement([], 0, null, 0, null);
+        if (targets.Count == 0)
+        {
+            return new SceneLinearRestMeasurement([], 0, null, 0, null);
+        }
+
         var clips = ReplacingClips(document, targets, cancellationToken);
         var nodes = new List<SceneLinearRestNode>(targets.Count);
         var written = new Dictionary<int, Matrix4x4>(targets.Count);
@@ -174,7 +190,11 @@ public static class SceneLinearRestFidelity
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[target];
-            if (node.LocalLinearTrs is not { } linear) continue;
+            if (node.LocalLinearTrs is not { } linear)
+            {
+                continue;
+            }
+
             var components = WrittenComponents(linear);
             nodes.Add(Node(target, node.LocalTransform, linear, components, clips[target]));
             written[target] = components.ToMatrix();
@@ -216,16 +236,26 @@ public static class SceneLinearRestFidelity
     {
         ArgumentNullException.ThrowIfNull(measurement);
         if (outputMetersPerSourceUnit is { } factor && (!double.IsFinite(factor) || factor <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(outputMetersPerSourceUnit));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var entries = measurement.Nodes ?? throw new ArgumentException(IncompleteMessage, nameof(measurement));
-        if (entries.Count == 0) return [];
+        if (entries.Count == 0)
+        {
+            return [];
+        }
+
         var nodes = new SceneLinearRestNode[entries.Count];
         for (var index = 0; index < nodes.Length; index++)
         {
             var node = entries[index];
             if (node?.SingularValues is null || node.SlotReplacingClips is null)
+            {
                 throw new ArgumentException(IncompleteMessage, nameof(measurement));
+            }
+
             nodes[index] = node;
         }
 
@@ -248,7 +278,11 @@ public static class SceneLinearRestFidelity
     /// <exception cref="InvalidDataException">The index lies outside the document.</exception>
     private static bool IsLinear(IReadOnlyList<SceneNode> nodes, int index)
     {
-        if ((uint)index >= (uint)nodes.Count) throw new InvalidDataException(TargetsMessage);
+        if ((uint)index >= (uint)nodes.Count)
+        {
+            throw new InvalidDataException(TargetsMessage);
+        }
+
         return nodes[index].LocalLinearTrs is not null;
     }
 
@@ -261,7 +295,11 @@ public static class SceneLinearRestFidelity
         CancellationToken cancellationToken)
     {
         var result = new Dictionary<int, List<int>>(targets.Count);
-        foreach (var target in targets) result[target] = [];
+        foreach (var target in targets)
+        {
+            result[target] = [];
+        }
+
         for (var clip = 0; clip < document.Animations.Count; clip++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -271,7 +309,9 @@ public static class SceneLinearRestFidelity
                 cancellationToken.ThrowIfCancellationRequested();
                 if (track.Property == SceneTransformProperty.Rotation &&
                     track.State != SceneAnimationChannelState.NotDriven)
+                {
                     AddClip(result, track.NodeIndex, clip);
+                }
             }
 
             foreach (var track in animation.EulerRotationTracks)
@@ -290,7 +330,10 @@ public static class SceneLinearRestFidelity
     /// <param name="clip">The clip index.</param>
     private static void AddClip(Dictionary<int, List<int>> clips, int node, int clip)
     {
-        if (clips.TryGetValue(node, out var list) && (list.Count == 0 || list[^1] != clip)) list.Add(clip);
+        if (clips.TryGetValue(node, out var list) && (list.Count == 0 || list[^1] != clip))
+        {
+            list.Add(clip);
+        }
     }
 
     /// <summary>Measures one target's slot, written linear part and local direction bounds.</summary>
@@ -315,7 +358,10 @@ public static class SceneLinearRestFidelity
         WrittenLinear(written, approximation);
         var maximumElementError = 0d;
         for (var index = 0; index < 9; index++)
+        {
             maximumElementError = Math.Max(maximumElementError, Math.Abs(exact[index] - approximation[index]));
+        }
+
         var direction = singularValues[0] > 0
             ? Math.Asin((singularValues[0] - singularValues[2]) / (singularValues[0] + singularValues[2])) *
               DegreesPerRadian
@@ -339,15 +385,25 @@ public static class SceneLinearRestFidelity
         Vector3 writtenScale)
     {
         foreach (var value in exact)
+        {
             if (!double.IsFinite(value))
+            {
                 return double.PositiveInfinity;
+            }
+        }
 #pragma warning disable S1244 // Only an exactly zero scale component makes the written linear part singular.
         if (writtenScale.X == 0 || writtenScale.Y == 0 || writtenScale.Z == 0 || !(Smallest(exact) > 0))
+        {
             return double.PositiveInfinity;
+        }
 #pragma warning restore S1244
         Span<double> exactInverse = stackalloc double[9];
         Span<double> approximationInverse = stackalloc double[9];
-        if (!Invert(exact, exactInverse) || !Invert(approximation, approximationInverse)) return 180;
+        if (!Invert(exact, exactInverse) || !Invert(approximation, approximationInverse))
+        {
+            return 180;
+        }
+
         Span<double> product = stackalloc double[9];
         Multiply(approximationInverse, exact, product);
         var vectors = DistanceFromIdentity(product);
@@ -382,8 +438,13 @@ public static class SceneLinearRestFidelity
         matrix[4] -= 1;
         matrix[8] -= 1;
         foreach (var value in matrix)
+        {
             if (!double.IsFinite(value))
+            {
                 return double.PositiveInfinity;
+            }
+        }
+
         return SceneLinearSlotPolar.SpectralNorm(matrix);
     }
 
@@ -400,7 +461,11 @@ public static class SceneLinearRestFidelity
         var cofactor1 = f * g - d * i;
         var cofactor2 = d * h - e * g;
         var determinant = a * cofactor0 + b * cofactor1 + c * cofactor2;
-        if (!double.IsFinite(determinant) || !(Math.Abs(determinant) > 0)) return false;
+        if (!double.IsFinite(determinant) || !(Math.Abs(determinant) > 0))
+        {
+            return false;
+        }
+
         inverse[0] = cofactor0 / determinant;
         inverse[1] = (c * h - b * i) / determinant;
         inverse[2] = (b * f - c * e) / determinant;
@@ -411,8 +476,13 @@ public static class SceneLinearRestFidelity
         inverse[7] = (b * g - a * h) / determinant;
         inverse[8] = (a * e - b * d) / determinant;
         foreach (var value in inverse)
+        {
             if (!double.IsFinite(value))
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -425,8 +495,10 @@ public static class SceneLinearRestFidelity
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
+            {
                 product[3 * row + column] = left[3 * row] * right[column] + left[3 * row + 1] * right[3 + column] +
                                             left[3 * row + 2] * right[6 + column];
+            }
         }
     }
 
@@ -438,7 +510,9 @@ public static class SceneLinearRestFidelity
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
+            {
                 transposed[3 * column + row] = matrix[3 * row + column];
+            }
         }
     }
 
@@ -540,9 +614,12 @@ public static class SceneLinearRestFidelity
         var target = new SceneElementRef(SceneElementKind.Node, node.NodeIndex);
         var angle = node.AngleBoundDegrees;
         if (double.IsPositiveInfinity(angle))
+        {
             return new ModelFidelityRow(target, NodeFeature, ModelFidelityOutcome.Degraded,
                 "transform.linear-rest-unbounded", UnboundedText(node),
                 new ModelFidelityBounds(AngleDomain, "degrees", MaximumAngleDegrees));
+        }
+
         return new ModelFidelityRow(target, NodeFeature,
             angle <= MaximumAngleDegrees ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
             "transform.linear-rest-polar", PolarText(node),
@@ -558,10 +635,13 @@ public static class SceneLinearRestFidelity
     {
         var target = new SceneElementRef(SceneElementKind.Document);
         if (measurement.Limitation is { } limitation)
+        {
             return new ModelFidelityRow(target, DocumentFeature, ModelFidelityOutcome.Degraded,
                 "transform.linear-rest-positions-unmeasured",
                 string.Create(CultureInfo.InvariantCulture,
                     $"Rest positions under the written linear-slot components were not measured: {limitation} Each node row still bounds that node's local directions, and the exact slots remain in the source document."));
+        }
+
         double? ratio = measurement.ExtentRatio is { } value && double.IsFinite(value) ? value : null;
         var bounds = new ModelFidelityBounds(RatioDomain, "ratio", MaximumExtentRatio, ratio);
         var text = PositionText(measurement, outputMetersPerSourceUnit);
@@ -626,7 +706,10 @@ public static class SceneLinearRestFidelity
     {
         var count = node.SlotReplacingClips.Count;
         if (count == 0)
+        {
             return "No clip replaces the slot with a quaternion or Euler rotation channel.";
+        }
+
         var clips = string.Join(", ", node.SlotReplacingClips.Take(ListedClips)
             .Select(static clip => clip.ToString(CultureInfo.InvariantCulture)));
         var subject = count switch
@@ -649,8 +732,11 @@ public static class SceneLinearRestFidelity
         var displacement = measurement.MaximumDisplacement;
         var extent = measurement.RestExtent;
         if (measurement.WorstNode is not { } worst || !(displacement > 0))
+        {
             return string.Create(CultureInfo.InvariantCulture,
                 $"Writing every linear-slot target with its written components moves no measured rest position (rest extent {extent:R} source units). The exact slots remain in the source document.");
+        }
+
         var meters = outputMetersPerSourceUnit is { } factor
             ? string.Create(CultureInfo.InvariantCulture, $" ({displacement * factor:R} m)")
             : string.Empty;

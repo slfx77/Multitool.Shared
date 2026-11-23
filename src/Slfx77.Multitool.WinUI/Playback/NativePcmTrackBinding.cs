@@ -26,8 +26,11 @@ internal static class NativePcmTrackBinding
         ArgumentNullException.ThrowIfNull(sourceAudioTracks);
         ArgumentException.ThrowIfNullOrWhiteSpace(selectedTrackId);
         if (nativeAudioTracks.Count is < 1 or > 256 || nativeAudioTracks.Count != sourceAudioTracks.Count)
+        {
             throw new NotSupportedException(
                 "Native audio binding requires complete equal-sized catalogs within the stream limit.");
+        }
+
         var sources = new Dictionary<(Guid Codec, int Rate, int Channels, string Language), NativeFilePcmTrack>();
         var sourceIds = new HashSet<string>(StringComparer.Ordinal);
         var sourceIndexes = new HashSet<int>();
@@ -35,12 +38,17 @@ internal static class NativePcmTrackBinding
         {
             if (source is null || string.IsNullOrWhiteSpace(source.NativeId) || !sourceIds.Add(source.NativeId) ||
                 source.SourceStreamIndex < 0 || !sourceIndexes.Add(source.SourceStreamIndex))
+            {
                 throw new NotSupportedException(
                     "The Media Foundation audio catalog has invalid or duplicate occurrences.");
+            }
+
             var key = Key(source.CodecSubtype, source.SampleRate, source.Channels, source.Language);
             if (!sources.TryAdd(key, source))
+            {
                 throw new NotSupportedException(
                     "Media Foundation audio occurrences are indistinguishable by their available metadata.");
+            }
         }
 
         var catalogIds = new HashSet<string>(StringComparer.Ordinal);
@@ -51,18 +59,30 @@ internal static class NativePcmTrackBinding
             if (native is null || native.Kind != DecodedMediaKind.Audio || !native.IsSupported ||
                 string.IsNullOrWhiteSpace(native.Id) || !catalogIds.Add(native.Id) ||
                 string.IsNullOrWhiteSpace(native.NativeId) || !nativeIds.Add(native.NativeId))
+            {
                 throw new NotSupportedException(
                     "The WinRT audio catalog has invalid, unsupported or duplicate occurrences.");
+            }
+
             var key = Key(CodecGuid(native.Codec), native.Audio?.SampleRate, native.Audio?.Channels, native.Language);
             if (!sources.Remove(key, out var source))
+            {
                 throw new NotSupportedException(
                     "The complete native audio catalogs have contradictory or ambiguous metadata.");
-            if (string.Equals(native.Id, selectedTrackId, StringComparison.Ordinal)) selected = source;
+            }
+
+            if (string.Equals(native.Id, selectedTrackId, StringComparison.Ordinal))
+            {
+                selected = source;
+            }
         }
 
         if (selected is null || sources.Count != 0)
+        {
             throw new NotSupportedException(
                 "The selected native audio occurrence is absent from the complete catalog binding.");
+        }
+
         return selected;
     }
 
@@ -71,8 +91,11 @@ internal static class NativePcmTrackBinding
         string? language)
     {
         if (codec == Guid.Empty || rate is not > 0 || channels is not > 0 or > AudioWaveformEnvelope.MaximumChannels)
+        {
             throw new NotSupportedException(
                 "Native audio binding requires an original codec and complete PCM geometry.");
+        }
+
         return (codec, rate.Value, channels.Value, NativeMediaTrackLanguage.Normalize(language));
     }
 
@@ -83,7 +106,11 @@ internal static class NativePcmTrackBinding
     /// <remarks>GUIDs follow the installed Windows SDK mfapi.h and mmreg.h definitions. AAC and ADTS remain distinct subtypes.</remarks>
     private static Guid CodecGuid(string codec)
     {
-        if (Guid.TryParse(codec, out var guid) && guid != Guid.Empty) return guid;
+        if (Guid.TryParse(codec, out var guid) && guid != Guid.Empty)
+        {
+            return guid;
+        }
+
         var tag = codec?.ToUpperInvariant() switch
         {
             "PCM" => 0x0001,

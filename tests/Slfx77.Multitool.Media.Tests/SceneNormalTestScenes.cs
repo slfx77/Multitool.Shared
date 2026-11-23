@@ -18,9 +18,9 @@ internal static class SceneNormalTestScenes
     {
         return
         [
-            new(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
+            new SceneVertex(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
         ];
     }
 

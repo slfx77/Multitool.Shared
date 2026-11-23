@@ -152,7 +152,11 @@ public sealed class ModelGltfLayerTests
         Assert.Equal(new[] { null, null, "A", "A", "B", "B" }, plan.Scenes.Select(scene => scene.LayerId));
         Assert.Equal([0, 1, 0, 1, 0, 1], plan.Scenes.Select(scene => scene.SourceSceneIndex));
         Assert.Equal(source.Nodes.Count, result.Nodes.Count);
-        for (var index = 0; index < source.Nodes.Count; index++) Assert.Same(source.Nodes[index], result.Nodes[index]);
+        for (var index = 0; index < source.Nodes.Count; index++)
+        {
+            Assert.Same(source.Nodes[index], result.Nodes[index]);
+        }
+
         Assert.Same(source.Meshes[0], result.Meshes[0]);
         Assert.Equal(1, result.DefaultSceneIndex);
         SceneValidation.ValidateStructure(result, TestContext.Current.CancellationToken);

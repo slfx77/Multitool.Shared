@@ -34,8 +34,15 @@ public sealed class SceneGranny2RoundImageTests
         Assert.True(actual.Error < original.Error / 16);
         Assert.InRange(actual.Error, radius, 2 * radius);
         AssertNativeSamples(source, actual);
-        if (exponent < -149) Assert.Equal(0f, (float)center);
-        if (exponent > 127) Assert.Equal(float.PositiveInfinity, (float)center);
+        if (exponent < -149)
+        {
+            Assert.Equal(0f, (float)center);
+        }
+
+        if (exponent > 127)
+        {
+            Assert.Equal(float.PositiveInfinity, (float)center);
+        }
     }
 
     /// <summary>Carried error reaching adjacent PC24 cells cannot disappear around an exactly representable reference.</summary>
@@ -62,7 +69,11 @@ public sealed class SceneGranny2RoundImageTests
     {
         var midpoint = (1d + MathF.BitIncrement(1f)) * .5;
         var reference = Math.BitDecrement(midpoint);
-        if (negative) reference = -reference;
+        if (negative)
+        {
+            reference = -reference;
+        }
+
         var source = new Node(Bound.Exact(reference), Bound.Exact(2), Bound.Exact(-1), 0);
         var binary64 = source.Round(Binary64Unit, double.Epsilon);
         var arithmetic = new SceneGrannyCurveArithmetic(true);
@@ -98,10 +109,12 @@ public sealed class SceneGranny2RoundImageTests
             Assert.Equal(BitConverter.DoubleToInt64Bits(original.Error), BitConverter.DoubleToInt64Bits(actual.Error));
             Assert.InRange(Math.Abs(arithmetic.Round(value) - value), 0, actual.Error);
         }
+
         Assert.Throws<NotSupportedException>(() =>
             SceneGranny2ImageRefinement.Round(Node.Constant(double.MaxValue), SceneGranny2Precision.Pc24));
         var unbounded = new Node(Bound.Exact(1), Bound.Exact(0), Bound.Exact(0), double.PositiveInfinity);
-        Assert.Throws<NotSupportedException>(() => SceneGranny2ImageRefinement.Round(unbounded, SceneGranny2Precision.Pc24));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneGranny2ImageRefinement.Round(unbounded, SceneGranny2Precision.Pc24));
     }
 
     /// <summary>PC53 retains exactly its existing binary64 rounding schedule, including its valid subnormal domain.</summary>
@@ -133,16 +146,19 @@ public sealed class SceneGranny2RoundImageTests
         {
             var reference = source.Value.Low + (source.Value.High - source.Value.Low) * (sample / 8d);
             foreach (var offset in new[] { -source.Error, 0, source.Error })
+            {
                 Assert.InRange(Math.Abs(arithmetic.Add(reference, offset) - reference), 0, actual.Error);
+            }
         }
     }
 
     /// <summary>Requires bit-identical values and derivatives so independently evaluated phases retain one ideal graph.</summary>
-    /// <param name="source">The original smooth reference.</param><param name="actual">The refined error owner.</param>
+    /// <param name="source">The original smooth reference.</param>
+    /// <param name="actual">The refined error owner.</param>
     private static void AssertReferenceUnchanged(Node source, Node actual)
     {
         foreach (var (expected, observed) in new[]
-                 { (source.Value, actual.Value), (source.First, actual.First), (source.Second, actual.Second) })
+                     { (source.Value, actual.Value), (source.First, actual.First), (source.Second, actual.Second) })
         {
             Assert.Equal(BitConverter.DoubleToInt64Bits(expected.Low), BitConverter.DoubleToInt64Bits(observed.Low));
             Assert.Equal(BitConverter.DoubleToInt64Bits(expected.High), BitConverter.DoubleToInt64Bits(observed.High));

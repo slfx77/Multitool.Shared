@@ -13,7 +13,10 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks the public certified-animation bridge without replacing the viewer and native-sidecar graph profile.</summary>
 public sealed class SceneGltfGrannyBridgeTests
 {
-    /// <summary>Duplicate clip identities, native matrix controls, presentation extras and ordinary channels survive numeric lowering.</summary>
+    /// <summary>
+    ///     Duplicate clip identities, native matrix controls, presentation extras and ordinary channels survive numeric
+    ///     lowering.
+    /// </summary>
     /// <param name="intent">An existing matrix-capable viewer or interchange intent.</param>
     [Theory]
     [InlineData(GltfExportIntent.Viewer)]
@@ -50,7 +53,8 @@ public sealed class SceneGltfGrannyBridgeTests
         var carrier = serialized.Extras["multitoolAnimationFidelity"]!;
         Assert.Equal("GrannyNumericAnimation", carrier["scope"]!.GetValue<string>());
         Assert.Equal(report.Rows.Count, carrier["rows"]!.AsArray().Count);
-        var carriedRow = Assert.Single(carrier["rows"]!.AsArray(), item => item!["reasonCode"]!.GetValue<string>() == row.ReasonCode)!;
+        var carriedRow = Assert.Single(carrier["rows"]!.AsArray(),
+            item => item!["reasonCode"]!.GetValue<string>() == row.ReasonCode)!;
         Assert.Equal(row.Bounds.ObservedError!.Value, carriedRow["bounds"]!["observedError"]!.GetValue<double>());
         var readback = SceneGlbImporter.Read(encoded, "readback", cancellationToken: token);
         Assert.Equal(2, readback.Animations.Count);
@@ -62,16 +66,20 @@ public sealed class SceneGltfGrannyBridgeTests
             Assert.Equal(original.Matrices, imported.Matrices);
             Assert.Equal(original.CurveDurationSeconds, imported.CurveDurationSeconds);
         }
-        var numeric = serialized.LogicalAnimations[0].FindTranslationChannel(serialized.LogicalNodes[0]).GetTranslationSampler();
+
+        var numeric = serialized.LogicalAnimations[0].FindTranslationChannel(serialized.LogicalNodes[0])
+            .GetTranslationSampler();
         var keys = numeric.GetCubicKeys().ToArray();
         var expected = new float[3];
         curve.Sample(0.5f, expected, token);
-        Assert.InRange(Vector3.Distance(new Vector3(expected), SerializedGlbVectorSampler.SampleCubic(keys, 0.5f)), 0, 0.0005f);
+        Assert.InRange(Vector3.Distance(new Vector3(expected), SerializedGlbVectorSampler.SampleCubic(keys, 0.5f)), 0,
+            0.0005f);
         Assert.Same(curve, source.Animations[1].TransformTracks[0].GrannyCurve);
         Assert.Empty(source.Animations[1].TransformTracks[0].Times);
         Assert.Equal("{\"owner\":\"fixture\"}", source.ExtrasJson);
         Assert.Equal(source.Animations[1].TransformTracks[1].Values,
-            readback.Animations[1].TransformTracks.Single(track => track.Property == SceneTransformProperty.Rotation).Values);
+            readback.Animations[1].TransformTracks.Single(track => track.Property == SceneTransformProperty.Rotation)
+                .Values);
     }
 
     /// <summary>Certified numeric lowering does not relax strict interchange's existing matrix-sidecar refusal.</summary>
@@ -126,19 +134,32 @@ public sealed class SceneGltfGrannyBridgeTests
             SceneMatrixInterpolation.QuadraticGranny2, 4);
         var curve = new SceneGrannyCurve(2, 3, [0, 1, 2], [0, 0, 0, 1, 2, 3, 4, 5, 6], 3);
         return new ModelDocument("fixture", "mixed source", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("numeric", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
-                 presentation: new SceneNodePresentation(true)),
-             new SceneNode("matrix", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])],
+            [
+                new SceneNode("numeric", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                    presentation: new SceneNodePresentation(true)),
+                new SceneNode("matrix", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)
+            ],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2])
+                ])
+            ],
             animations:
-            [new SceneAnimation("same", [], matrixTracks: [matrix], durationSeconds: 2),
-             new SceneAnimation("same", [], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.Granny, grannyCurve: curve),
-                 new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 2], [0, 0, 0, 1, 0, 0, 0, 1])],
-                 matrixTracks: [matrix], durationSeconds: clock is null ? 2 : null, clock: clock)],
+            [
+                new SceneAnimation("same", [], matrixTracks: [matrix], durationSeconds: 2),
+                new SceneAnimation("same", [], transformTracks:
+                    [
+                        new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [],
+                            SceneInterpolation.Granny, grannyCurve: curve),
+                        new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 2], [0, 0, 0, 1, 0, 0, 0, 1])
+                    ],
+                    matrixTracks: [matrix], durationSeconds: clock is null ? 2 : null, clock: clock)
+            ],
             extrasJson: extras, units: new SceneUnits(1, SceneValueProvenance.Authored));
     }
 }

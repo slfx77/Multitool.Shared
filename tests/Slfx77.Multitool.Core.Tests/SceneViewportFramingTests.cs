@@ -55,7 +55,8 @@ public sealed class SceneViewportFramingTests
     [InlineData(16384u, 16384u, double.Epsilon, 1, 16384)]
     [InlineData(1u, 1u, 16d / 9, 1, 1)]
     [InlineData(1u, 1u, .1d, 1, 1)]
-    public void SubpixelLimitedAxisRetainsOnePixel(uint width, uint height, double ratio, int expectedWidth, int expectedHeight)
+    public void SubpixelLimitedAxisRetainsOnePixel(uint width, uint height, double ratio, int expectedWidth,
+        int expectedHeight)
     {
         var frame = SceneViewportFraming.Resolve(width, height, ratio);
         Assert.Equal((expectedWidth, expectedHeight), (frame.Width, frame.Height));
@@ -83,8 +84,10 @@ public sealed class SceneViewportFramingTests
     [InlineData(16385u, 1u)]
     [InlineData(1u, 16385u)]
     [InlineData(uint.MaxValue, uint.MaxValue)]
-    public void RejectsInvalidSurfaceDimensions(uint width, uint height) =>
+    public void RejectsInvalidSurfaceDimensions(uint width, uint height)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneViewportFraming.Resolve(width, height));
+    }
 
     /// <summary>Internal bar boundaries are half open while outer surface boundaries retain legacy inclusivity.</summary>
     [Fact]
@@ -192,12 +195,16 @@ public sealed class SceneViewportFramingTests
         Assert.True(frame.TryGetPixel(double.MaxValue, double.MaxValue, double.MaxValue, double.MaxValue,
             out column, out row));
         Assert.Equal((9, 3), (column, row));
-        foreach (var point in new[] { (-double.Epsilon, 0d), (0d, -double.Epsilon), (20.001d, 4d), (10d, 8.001d),
-                     (double.NaN, 0d), (0d, double.PositiveInfinity) })
+        foreach (var point in new[]
+                 {
+                     (-double.Epsilon, 0d), (0d, -double.Epsilon), (20.001d, 4d), (10d, 8.001d),
+                     (double.NaN, 0d), (0d, double.PositiveInfinity)
+                 })
         {
             Assert.False(frame.TryGetPixel(point.Item1, point.Item2, 20, 8, out column, out row));
             Assert.Equal((-1, -1), (column, row));
         }
+
         Assert.False(default(SceneViewportFraming).TryGetPixel(0, 0, 20, 8, out column, out row));
         Assert.Equal((-1, -1), (column, row));
     }
@@ -211,13 +218,17 @@ public sealed class SceneViewportFramingTests
         Assert.False(empty.Contains(0, 0));
         Assert.False(empty.TryNormalize(Vector2.Zero, out _));
         var full = SceneViewportFraming.Resolve(10, 10);
-        foreach (var input in new[] { new Vector2(-.1f, .5f), new Vector2(1.1f, .5f),
+        foreach (var input in new[]
+                 {
+                     new Vector2(-.1f, .5f), new Vector2(1.1f, .5f),
                      new Vector2(.5f, -.1f), new Vector2(.5f, 1.1f), new Vector2(float.NaN, 0),
-                     new Vector2(0, float.PositiveInfinity) })
+                     new Vector2(0, float.PositiveInfinity)
+                 })
         {
             Assert.False(full.TryNormalize(input, out var normalized));
             Assert.Equal(Vector2.Zero, normalized);
         }
+
         Assert.False(full.Contains(double.NaN, 0));
         Assert.False(full.Contains(0, double.NegativeInfinity));
     }

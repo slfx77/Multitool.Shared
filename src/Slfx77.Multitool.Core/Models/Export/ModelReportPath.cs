@@ -65,7 +65,10 @@ public sealed class ModelReportPath
         if (Path.EndsInDirectorySeparator(requestedPath) ||
             !StringComparer.OrdinalIgnoreCase.Equals(Path.GetExtension(normalizedPath), ".json") ||
             string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(normalizedPath)))
+        {
             throw new ArgumentException("A model report requires a named .json file.", nameof(requestedPath));
+        }
+
         _ = ModelPathPolicy.RequireSafeRelative(normalizedPath[Path.GetPathRoot(normalizedPath)!.Length..]);
 
         var reserved = new HashSet<string>(ModelPathPolicy.Comparer);
@@ -76,32 +79,50 @@ public sealed class ModelReportPath
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var normalizedReserved = NormalizeBoundedPath(path);
-                if (!reserved.Add(normalizedReserved)) continue;
+                if (!reserved.Add(normalizedReserved))
+                {
+                    continue;
+                }
+
                 if (reserved.Count > MaximumReservedPathCount)
+                {
                     throw new ArgumentException("Too many distinct reserved model-report paths.",
                         nameof(reservedPaths));
+                }
+
                 characters += normalizedReserved.Length;
                 if (characters > MaximumReservedPathCharacters)
+                {
                     throw new ArgumentException("Reserved model-report paths exceed the character budget.",
                         nameof(reservedPaths));
+                }
             }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         if (reserved.Contains(normalizedPath))
+        {
             throw new ArgumentException("The report path aliases an input or a planned model output.",
                 nameof(requestedPath));
+        }
+
         RejectReservedParent(normalizedPath, reserved, cancellationToken);
         var orderedReserved = reserved.ToArray();
         cancellationToken.ThrowIfCancellationRequested();
         Array.Sort(orderedReserved, ModelPathPolicy.Comparer);
         cancellationToken.ThrowIfCancellationRequested();
         if (ModelPathPolicy.HasSortedDescendant(normalizedPath, orderedReserved))
+        {
             throw new ArgumentException(
                 "The report path is a required parent directory of an input or planned model output.",
                 nameof(requestedPath));
+        }
+
         if (Directory.Exists(normalizedPath))
+        {
             throw new IOException("The requested model-report path is an existing directory: " + normalizedPath);
+        }
+
         var timestamp = (timeProvider ?? TimeProvider.System).GetUtcNow().ToUniversalTime()
             .ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
         cancellationToken.ThrowIfCancellationRequested();
@@ -153,7 +174,9 @@ public sealed class ModelReportPath
         finally
         {
             if (ownedStage is not null)
+            {
                 DeleteOwnedStage(ownedStage);
+            }
         }
     }
 
@@ -166,7 +189,9 @@ public sealed class ModelReportPath
             var path = CandidatePath(index);
             if (!_reservedPaths.Contains(path) && !ModelPathPolicy.HasSortedDescendant(path, _orderedReservedPaths) &&
                 !File.Exists(path) && !Directory.Exists(path))
+            {
                 return (index, path);
+            }
         }
 
         throw new IOException("The bounded model-report collision search has no available destination.");
@@ -181,8 +206,11 @@ public sealed class ModelReportPath
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (reservedPaths.Contains(parent))
+            {
                 throw new ArgumentException("A parent of the report path is an input or a planned model output file.",
                     nameof(requestedPath));
+            }
+
             parent = Path.GetDirectoryName(parent);
         }
     }
@@ -190,7 +218,11 @@ public sealed class ModelReportPath
     /// <summary>Produces the original name, its timestamp fallback, or a deterministic same-second numbered suffix.</summary>
     private string CandidatePath(int index)
     {
-        if (index == 0) return RequestedPath;
+        if (index == 0)
+        {
+            return RequestedPath;
+        }
+
         var suffix = index == 1 ? string.Empty : "." + (index - 1).ToString(CultureInfo.InvariantCulture);
         return NormalizeBoundedPath(Path.Combine(_directory, _stem + "." + _timestamp + suffix + ".json"));
     }
@@ -230,8 +262,11 @@ public sealed class ModelReportPath
             !filename.StartsWith(prefix, StringComparison.Ordinal) ||
             !filename.EndsWith(".tmp", StringComparison.Ordinal) ||
             !Guid.TryParseExact(filename.AsSpan(prefix.Length, filename.Length - prefix.Length - 4), "N", out _))
+        {
             throw new InvalidOperationException(
                 "The owned model-report stage is outside its original destination directory.");
+        }
+
         File.Delete(normalized);
     }
 
@@ -240,10 +275,16 @@ public sealed class ModelReportPath
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (path.Length > MaximumPathCharacters)
+        {
             throw new ArgumentException("The model-report path exceeds the character limit.", nameof(path));
+        }
+
         var normalized = ModelPathPolicy.NormalizeAbsolute(path);
         if (normalized.Length > MaximumPathCharacters)
+        {
             throw new ArgumentException("The normalized model-report path exceeds the character limit.", nameof(path));
+        }
+
         return normalized;
     }
 }

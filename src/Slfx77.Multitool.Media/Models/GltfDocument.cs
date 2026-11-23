@@ -21,7 +21,10 @@ public sealed class GltfDocument
         ArgumentNullException.ThrowIfNull(model);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceFormat);
         ArgumentNullException.ThrowIfNull(sourceName);
-        if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
+        if (!Enum.IsDefined(intent))
+        {
+            throw new ArgumentOutOfRangeException(nameof(intent));
+        }
 
         Model = model;
         SourceFormat = sourceFormat;

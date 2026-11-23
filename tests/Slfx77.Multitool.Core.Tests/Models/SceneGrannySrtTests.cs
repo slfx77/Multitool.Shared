@@ -27,7 +27,10 @@ public sealed class SceneGrannySrtTests
         Assert.Equal(new Vector3(1, 2, 3), frame.Translation);
     }
 
-    /// <summary>The native polynomial step preserves zero and changes amplitude/sign instead of projecting to a unit quaternion.</summary>
+    /// <summary>
+    ///     The native polynomial step preserves zero and changes amplitude/sign instead of projecting to a unit
+    ///     quaternion.
+    /// </summary>
     /// <param name="input">The raw scalar quaternion component.</param>
     /// <param name="expected">Its independently evaluated native polynomial result.</param>
     [Theory]
@@ -120,12 +123,16 @@ public sealed class SceneGrannySrtTests
         Assert.Equal(float.MaxValue, source.Rotation.X);
     }
 
-    /// <summary>Checks actual full matrices from the qualified runtime, without treating its derived decomposition as geometry.</summary>
+    /// <summary>
+    ///     Checks actual full matrices from the qualified runtime, without treating its derived decomposition as
+    ///     geometry.
+    /// </summary>
     [Fact(Explicit = true)]
     public void QualifiedNativeLocalFramesReproduceCapturedWorldGeometry()
     {
         var directory = Environment.GetEnvironmentVariable("MULTITOOL_GRANNY1_ORACLE_EVIDENCE")
-            ?? throw new InvalidOperationException("Set MULTITOOL_GRANNY1_ORACLE_EVIDENCE to the retained Granny1Abi20260929 evidence directory.");
+                        ?? throw new InvalidOperationException(
+                            "Set MULTITOOL_GRANNY1_ORACLE_EVIDENCE to the retained Granny1Abi20260929 evidence directory.");
         var bytes = File.ReadAllBytes(Path.Combine(directory, "rt-world-corrected.json"));
         Assert.Equal("610af1a4c609559b8f0390213b545c876f84fd0577ca1df40c42d758f4559ee0",
             Convert.ToHexStringLower(SHA256.HashData(bytes)));
@@ -141,22 +148,30 @@ public sealed class SceneGrannySrtTests
                 TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
                 Assert.Equal(0x9001f, local.GetProperty("FloatingControl").GetInt32());
                 var world = Assert.Single(samples, sample => !sample.GetProperty("Local").GetBoolean() &&
-                    sample.GetProperty("Bone").GetInt32() == local.GetProperty("Bone").GetInt32() &&
-                    sample.GetProperty("Time").GetRawText() == local.GetProperty("Time").GetRawText());
+                                                             sample.GetProperty("Bone").GetInt32() ==
+                                                             local.GetProperty("Bone").GetInt32() &&
+                                                             sample.GetProperty("Time").GetRawText() ==
+                                                             local.GetProperty("Time").GetRawText());
                 var position = Values(local, "Position");
                 var rotation = Values(local, "Orientation");
                 var scale = Values(local, "ScaleShear");
-                var frame = new SceneGrannySrt(new Vector3(position), new Quaternion(rotation[0], rotation[1], rotation[2], rotation[3]),
+                var frame = new SceneGrannySrt(new Vector3(position),
+                    new Quaternion(rotation[0], rotation[1], rotation[2], rotation[3]),
                     new Matrix4x4(scale[0], scale[1], scale[2], 0, scale[3], scale[4], scale[5], 0,
                         scale[6], scale[7], scale[8], 0, 0, 0, 0, 1));
                 var matrix = SceneGrannySrtMath.ToLocalMatrix(frame);
                 Assert.Equal(Values(world, "FullMatrix").Select(BitConverter.SingleToInt32Bits),
-                    new[] { matrix.M11, matrix.M12, matrix.M13, matrix.M21, matrix.M22, matrix.M23, matrix.M31, matrix.M32, matrix.M33 }
+                    new[]
+                        {
+                            matrix.M11, matrix.M12, matrix.M13, matrix.M21, matrix.M22, matrix.M23, matrix.M31,
+                            matrix.M32, matrix.M33
+                        }
                         .Select(BitConverter.SingleToInt32Bits));
                 Assert.Equal(new Vector3(Values(world, "Position")), matrix.Translation);
                 count++;
             }
         }
+
         Assert.Equal(24, count);
     }
 
@@ -164,6 +179,9 @@ public sealed class SceneGrannySrtTests
     /// <param name="sample">One recorded source or geometry sample.</param>
     /// <param name="property">The exact numeric field, whose values are already qualified by the capture hash.</param>
     /// <returns>An independent array of the original Float32 lane values.</returns>
-    private static float[] Values(JsonElement sample, string property) => sample.GetProperty(property)
-        .EnumerateArray().Select(static value => value.GetSingle()).ToArray();
+    private static float[] Values(JsonElement sample, string property)
+    {
+        return sample.GetProperty(property)
+            .EnumerateArray().Select(static value => value.GetSingle()).ToArray();
+    }
 }

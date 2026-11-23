@@ -34,10 +34,15 @@ public sealed class AssetSelection
     {
         var normalized = AssetPath.Normalize(path);
         foreach (var descendant in _rules.Keys.Where(key => AssetPath.IsWithin(key, normalized, _comparer)).ToArray())
+        {
             _rules.Remove(descendant);
+        }
+
         foreach (var reference in _occurrenceRules.Keys
                      .Where(key => AssetPath.IsWithin(key.Path, normalized, _comparer)).ToArray())
+        {
             _occurrenceRules.Remove(reference);
+        }
 
         _rules[normalized] = selected;
     }
@@ -75,8 +80,15 @@ public sealed class AssetSelection
             var remaining = current.AsSpan();
             while (true)
             {
-                if (lookup.TryGetValue(remaining, out var selected)) return selected;
-                if (remaining.IsEmpty) return false;
+                if (lookup.TryGetValue(remaining, out var selected))
+                {
+                    return selected;
+                }
+
+                if (remaining.IsEmpty)
+                {
+                    return false;
+                }
 
                 var separator = remaining.LastIndexOf('/');
                 remaining = separator >= 0 ? remaining[..separator] : [];
@@ -86,9 +98,15 @@ public sealed class AssetSelection
         // Custom comparers may only support string keys. Preserve their exact equality semantics.
         while (true)
         {
-            if (_rules.TryGetValue(current, out var selected)) return selected;
+            if (_rules.TryGetValue(current, out var selected))
+            {
+                return selected;
+            }
 
-            if (current.Length == 0) return false;
+            if (current.Length == 0)
+            {
+                return false;
+            }
 
             var separator = current.LastIndexOf('/');
             current = separator >= 0 ? current[..separator] : string.Empty;
@@ -105,9 +123,14 @@ public sealed class AssetSelection
         foreach (var entry in catalog)
         {
             if (!StringComparer.Ordinal.Equals(entry.Reference.SourceId, SourceId))
+            {
                 throw new ArgumentException("The catalog contains assets from another source.", nameof(catalog));
+            }
 
-            if (IsSelected(entry.Reference)) entries.TryAdd(entry.Reference, entry);
+            if (IsSelected(entry.Reference))
+            {
+                entries.TryAdd(entry.Reference, entry);
+            }
         }
 
         return entries.Values.ToArray();
@@ -121,6 +144,8 @@ public sealed class AssetSelection
     {
         ArgumentNullException.ThrowIfNull(reference);
         if (!StringComparer.Ordinal.Equals(reference.SourceId, SourceId))
+        {
             throw new ArgumentException("The asset belongs to another selection source.", nameof(reference));
+        }
     }
 }

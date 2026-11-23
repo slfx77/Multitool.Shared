@@ -34,10 +34,11 @@ public sealed class ScenePaletteLightEnvironment
     /// <summary>The most table bytes in one environment.</summary>
     public const long MaximumTableBytes = 32L * 1024 * 1024;
 
-    private readonly Dictionary<string, ScenePaletteLightTable> _tables;
     private readonly Dictionary<string, ScenePaletteLightPalette> _palettes;
-    private readonly Dictionary<string, ScenePaletteLightSet> _sets;
     private readonly Dictionary<(ulong, int), ScenePaletteLightPlacement> _placements;
+    private readonly Dictionary<string, ScenePaletteLightSet> _sets;
+
+    private readonly Dictionary<string, ScenePaletteLightTable> _tables;
 
     /// <summary>Retains an environment, checks its structure and computes its digest.</summary>
     /// <param name="id">The nonblank environment id programs name.</param>
@@ -71,14 +72,23 @@ public sealed class ScenePaletteLightEnvironment
         EngineScale = SimilarityScale(engineFromWorld);
         var stateList = states.Take(MaximumStates + 1).ToArray();
         if (stateList.Length is < 1 or > MaximumStates || stateList.Any(static state => state is null))
+        {
             throw new ArgumentException("An environment has one to eight non-null states.", nameof(states));
+        }
+
         if (stateList.Select(static state => state.Id).Distinct(StringComparer.Ordinal).Count() != stateList.Length)
+        {
             throw new ArgumentException("State ids repeat.", nameof(states));
+        }
+
         _tables = Index(tables, static table => table.Id, nameof(tables));
         _palettes = Index(palettes, static palette => palette.Id, nameof(palettes));
         _sets = Index(lightSets, static set => set.Id, nameof(lightSets));
         if (_tables.Values.Sum(static table => (long)table.Content.ByteLength) > MaximumTableBytes)
+        {
             throw new ArgumentException("The environment's tables exceed 32 MiB.", nameof(tables));
+        }
+
         var scalarCopy = new SortedDictionary<string, long>(StringComparer.Ordinal);
         foreach (var (key, value) in scalars ?? new Dictionary<string, long>())
         {
@@ -87,14 +97,19 @@ public sealed class ScenePaletteLightEnvironment
         }
 
         if (stateSelector is not null && stateList.All(state => state.Id != stateSelector.State))
+        {
             throw new ArgumentException("The state selector names an unknown state.", nameof(stateSelector));
+        }
+
         foreach (var state in stateList)
         {
             foreach (var replacement in state.Tables.Values)
             {
                 if (!_tables.ContainsKey(replacement))
+                {
                     throw new ArgumentException($"State {state.Id} substitutes the unknown table {replacement}.",
                         nameof(states));
+                }
             }
         }
 
@@ -103,11 +118,16 @@ public sealed class ScenePaletteLightEnvironment
         {
             ArgumentNullException.ThrowIfNull(placement, nameof(placements));
             if (!_placements.TryAdd((placement.InstanceId, placement.Ordinal), placement))
+            {
                 throw new ArgumentException("A placement identity (instance id, ordinal) repeats.",
                     nameof(placements));
+            }
+
             if (_placements.Count > MaximumPlacements)
+            {
                 throw new ArgumentException("An environment holds at most 4,096 placement records.",
                     nameof(placements));
+            }
         }
 
         var imageCopy = new SortedDictionary<string, ScenePaletteIndexImage>(StringComparer.Ordinal);
@@ -200,7 +220,10 @@ public sealed class ScenePaletteLightEnvironment
     {
         for (var index = 0; index < States.Count; index++)
         {
-            if (string.Equals(States[index].Id, stateId, StringComparison.Ordinal)) return index;
+            if (string.Equals(States[index].Id, stateId, StringComparison.Ordinal))
+            {
+                return index;
+            }
         }
 
         return -1;
@@ -213,7 +236,11 @@ public sealed class ScenePaletteLightEnvironment
     /// <returns>Whether the scalar resolves.</returns>
     public bool TryGetScalar(string scalarId, int stateIndex, out long value)
     {
-        if (States[stateIndex].Scalars.TryGetValue(scalarId, out value)) return true;
+        if (States[stateIndex].Scalars.TryGetValue(scalarId, out value))
+        {
+            return true;
+        }
+
         return Scalars.TryGetValue(scalarId, out value);
     }
 
@@ -279,7 +306,11 @@ public sealed class ScenePaletteLightEnvironment
     /// <returns>The state index.</returns>
     public int SelectState(Vector3 eyeWorld)
     {
-        if (StateSelector is null) return 0;
+        if (StateSelector is null)
+        {
+            return 0;
+        }
+
         var eye = ToEngine(eyeWorld);
         var coordinate = StateSelector.Axis switch
         {
@@ -303,10 +334,16 @@ public sealed class ScenePaletteLightEnvironment
         };
         if (!float.IsFinite(matrix.M41) || !float.IsFinite(matrix.M42) || !float.IsFinite(matrix.M43) ||
             matrix.M14 != 0 || matrix.M24 != 0 || matrix.M34 != 0 || matrix.M44 != 1)
+        {
             throw new ArgumentException("EngineFromWorld must be a finite affine matrix.", nameof(matrix));
+        }
+
         var squared = m[0, 0] * m[0, 0] + m[0, 1] * m[0, 1] + m[0, 2] * m[0, 2];
         if (!double.IsFinite(squared) || squared <= 0)
+        {
             throw new ArgumentException("EngineFromWorld must have a positive scale.", nameof(matrix));
+        }
+
         for (var row = 0; row < 3; row++)
         {
             for (var other = 0; other < 3; other++)
@@ -314,8 +351,10 @@ public sealed class ScenePaletteLightEnvironment
                 var dot = m[row, 0] * m[other, 0] + m[row, 1] * m[other, 1] + m[row, 2] * m[other, 2];
                 var expected = row == other ? squared : 0;
                 if (!double.IsFinite(dot) || Math.Abs(dot - expected) > squared * 1e-5)
+                {
                     throw new ArgumentException("EngineFromWorld must be a similarity: one uniform scale.",
                         nameof(matrix));
+                }
             }
         }
 
@@ -334,11 +373,20 @@ public sealed class ScenePaletteLightEnvironment
         var result = new Dictionary<string, T>(StringComparer.Ordinal);
         foreach (var entry in entries ?? [])
         {
-            if (entry is null) throw new ArgumentException("An entry cannot be null.", parameterName);
+            if (entry is null)
+            {
+                throw new ArgumentException("An entry cannot be null.", parameterName);
+            }
+
             if (!result.TryAdd(key(entry), entry))
+            {
                 throw new ArgumentException($"The id {key(entry)} repeats.", parameterName);
+            }
+
             if (result.Count > MaximumEntries)
+            {
                 throw new ArgumentException("An environment holds at most 4,096 entries of a kind.", parameterName);
+            }
         }
 
         return result;
@@ -354,13 +402,29 @@ public sealed class ScenePaletteLightEnvironment
         writer.WriteString(Revision);
         writer.WriteMatrix(EngineFromWorld);
         writer.WriteInt32(States.Count);
-        foreach (var state in States) state.Write(writer);
+        foreach (var state in States)
+        {
+            state.Write(writer);
+        }
+
         writer.WriteInt32(Tables.Count);
-        foreach (var table in Tables) table.Write(writer);
+        foreach (var table in Tables)
+        {
+            table.Write(writer);
+        }
+
         writer.WriteInt32(Palettes.Count);
-        foreach (var palette in Palettes) palette.Write(writer);
+        foreach (var palette in Palettes)
+        {
+            palette.Write(writer);
+        }
+
         writer.WriteInt32(LightSets.Count);
-        foreach (var set in LightSets) set.Write(writer);
+        foreach (var set in LightSets)
+        {
+            set.Write(writer);
+        }
+
         writer.WriteInt32(Scalars.Count);
         foreach (var (key, value) in Scalars)
         {
@@ -368,12 +432,27 @@ public sealed class ScenePaletteLightEnvironment
             writer.WriteInt64(value);
         }
 
-        if (StateSelector is null) writer.WriteString(null);
-        else StateSelector.Write(writer);
+        if (StateSelector is null)
+        {
+            writer.WriteString(null);
+        }
+        else
+        {
+            StateSelector.Write(writer);
+        }
+
         writer.WriteInt32(Placements.Count);
-        foreach (var placement in Placements) placement.Write(writer);
+        foreach (var placement in Placements)
+        {
+            placement.Write(writer);
+        }
+
         writer.WriteInt32(Images.Count);
-        foreach (var digest in Images.Keys) writer.WriteString(digest);
+        foreach (var digest in Images.Keys)
+        {
+            writer.WriteString(digest);
+        }
+
         // Written only when present, so an environment without one keeps the digest it had before the member existed.
         if (DepthScale is not null)
         {

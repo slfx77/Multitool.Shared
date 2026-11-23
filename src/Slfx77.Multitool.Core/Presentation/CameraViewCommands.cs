@@ -25,10 +25,17 @@ public static class CameraViewCommands
     {
         ArgumentNullException.ThrowIfNull(state);
         if (projection is not (CameraProjection.Perspective or CameraProjection.Orthographic))
+        {
             throw new ArgumentOutOfRangeException(nameof(projection));
+        }
+
         _ = CameraLens.Perspective(perspectiveFieldOfViewRadians, state.Lens.Near, state.Lens.Far);
         var perspective = projection == CameraProjection.Perspective;
-        if (state.Lens.IsPerspective == perspective) return state;
+        if (state.Lens.IsPerspective == perspective)
+        {
+            return state;
+        }
+
         if (!perspective)
         {
             var height = CameraMath.Scalar(2 * state.Distance * Math.Tan(state.Lens.VerticalExtent / 2d));
@@ -90,7 +97,10 @@ public static class CameraViewCommands
         direction = CameraMath.Unit(direction.X, direction.Y, direction.Z, nameof(view));
         var source = state;
         if (state.Lens.IsPerspective && view is CameraNamedView.Isometric or CameraNamedView.Trimetric)
+        {
             source = SetProjection(state, CameraProjection.Orthographic, state.Lens.VerticalExtent);
+        }
+
         return new CameraNavigationState(Eye(source.Pivot, direction, source.Distance), source.Pivot,
             upHint, source.Lens, source.Limits);
     }

@@ -77,7 +77,11 @@ public sealed class SceneMaterialLayerOpacity
         get => _vertexShift;
         init
         {
-            if (value is { } window) SceneMaterialLayerStackValidation.RequireRemap(window, nameof(value));
+            if (value is { } window)
+            {
+                SceneMaterialLayerStackValidation.RequireRemap(window, nameof(value));
+            }
+
             _vertexShift = value;
         }
     }

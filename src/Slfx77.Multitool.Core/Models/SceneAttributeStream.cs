@@ -58,17 +58,39 @@ public sealed class SceneAttributeStream
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(semantic);
-        if (!Enum.IsDefined(domain)) throw new ArgumentOutOfRangeException(nameof(domain));
-        if (!Enum.IsDefined(componentType)) throw new ArgumentOutOfRangeException(nameof(componentType));
-        if (!Enum.IsDefined(colorSpace)) throw new ArgumentOutOfRangeException(nameof(colorSpace));
-        if (!Enum.IsDefined(colorSpaceProvenance)) throw new ArgumentOutOfRangeException(nameof(colorSpaceProvenance));
-        if (components is < 1 or > MaximumComponents) throw new ArgumentOutOfRangeException(nameof(components));
+        if (!Enum.IsDefined(domain))
+        {
+            throw new ArgumentOutOfRangeException(nameof(domain));
+        }
+
+        if (!Enum.IsDefined(componentType))
+        {
+            throw new ArgumentOutOfRangeException(nameof(componentType));
+        }
+
+        if (!Enum.IsDefined(colorSpace))
+        {
+            throw new ArgumentOutOfRangeException(nameof(colorSpace));
+        }
+
+        if (!Enum.IsDefined(colorSpaceProvenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(colorSpaceProvenance));
+        }
+
+        if (components is < 1 or > MaximumComponents)
+        {
+            throw new ArgumentOutOfRangeException(nameof(components));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCount);
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(count, maximumCount);
         if (normalized && componentType is SceneAttributeComponentType.Float32 or SceneAttributeComponentType.Float64)
+        {
             throw new ArgumentException("Normalized attributes require integer components.", nameof(normalized));
+        }
 
         var componentByteSize = GetComponentByteSize(componentType);
         var packedByteSize = checked(components * componentByteSize);
@@ -76,10 +98,15 @@ public sealed class SceneAttributeStream
         ArgumentOutOfRangeException.ThrowIfLessThan(retainedStride, packedByteSize, nameof(byteStride));
         var retainedLength = checked((long)count * retainedStride);
         if (retainedLength > maximumBytes || data.Length > maximumBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(data), "The attribute stream exceeds its byte budget.");
+        }
+
         if (retainedLength != data.Length)
+        {
             throw new ArgumentException("Attribute bytes must exactly match the declared count and stride.",
                 nameof(data));
+        }
 
         Name = name;
         Semantic = semantic;
@@ -149,9 +176,11 @@ public sealed class SceneAttributeStream
     /// <param name="sourceOffset">Nonnegative byte offset; the final offset is valid for an empty destination.</param>
     /// <param name="destination">Borrowed storage selecting the exact number of bytes to copy.</param>
     /// <exception cref="ArgumentOutOfRangeException">The offset or complete destination range is outside retained storage.</exception>
-    /// <remarks>No tuple alignment, numeric conversion or color interpretation is imposed. Uploaders can copy
-    /// complete padded strides in bounded chunks, including ranges crossing tuple boundaries. The caller owns the
-    /// destination and any scheduling or cancellation between copies. Invalid ranges leave it untouched.</remarks>
+    /// <remarks>
+    ///     No tuple alignment, numeric conversion or color interpretation is imposed. Uploaders can copy
+    ///     complete padded strides in bounded chunks, including ranges crossing tuple boundaries. The caller owns the
+    ///     destination and any scheduling or cancellation between copies. Invalid ranges leave it untouched.
+    /// </remarks>
     public void CopyContentTo(int sourceOffset, Span<byte> destination)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(sourceOffset);
@@ -160,6 +189,7 @@ public sealed class SceneAttributeStream
         {
             throw new ArgumentOutOfRangeException(nameof(destination), "The byte range exceeds retained storage.");
         }
+
         _data.AsSpan(sourceOffset, destination.Length).CopyTo(destination);
     }
 
@@ -207,7 +237,9 @@ public sealed class SceneAttributeStream
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (ComponentType is not (SceneAttributeComponentType.Float32 or SceneAttributeComponentType.Float64))
+        {
             return;
+        }
 
         for (var tuple = 0; tuple < Count; tuple++)
         {
@@ -222,8 +254,10 @@ public sealed class SceneAttributeStream
                     ? float.IsFinite(BinaryPrimitives.ReadSingleLittleEndian(bytes))
                     : double.IsFinite(BinaryPrimitives.ReadDoubleLittleEndian(bytes));
                 if (!finite)
+                {
                     throw new InvalidDataException(
                         $"Attribute stream '{Name}' contains a non-finite value at tuple {tuple}, component {component}.");
+                }
             }
         }
     }

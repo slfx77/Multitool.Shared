@@ -34,7 +34,10 @@ public sealed class DisplayMessageState
     /// <param name="value">The externally observed property text.</param>
     public void Observe(string? value)
     {
-        if (!string.Equals(value, _last, StringComparison.Ordinal)) IsActive = false;
+        if (!string.Equals(value, _last, StringComparison.Ordinal))
+        {
+            IsActive = false;
+        }
     }
 
     /// <summary>Releases ownership explicitly, including when raw data equals the former translation.</summary>
@@ -51,7 +54,10 @@ public sealed class DisplayMessageState
     {
         ArgumentNullException.ThrowIfNull(catalog);
         if (!IsActive || _render is null)
+        {
             throw new InvalidOperationException("The display message no longer owns this property.");
+        }
+
         _last = _render(catalog);
         return _last;
     }

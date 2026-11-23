@@ -29,7 +29,11 @@ public sealed class AudioWaveformBuilder
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
         ArgumentOutOfRangeException.ThrowIfLessThan(channels, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(channels, AudioWaveformEnvelope.MaximumChannels);
-        if (declaredFrameCount is < 0) throw new ArgumentOutOfRangeException(nameof(declaredFrameCount));
+        if (declaredFrameCount is < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(declaredFrameCount));
+        }
+
         options ??= new AudioWaveformOptions();
         SampleRate = sampleRate;
         Channels = channels;
@@ -67,17 +71,32 @@ public sealed class AudioWaveformBuilder
     /// <exception cref="OverflowException">The total frame or sanitation counter exceeds Int64 capacity.</exception>
     public void Append(ReadOnlySpan<float> samples, CancellationToken cancellationToken = default)
     {
-        if (_completed) throw new InvalidOperationException("A completed waveform cannot receive more PCM.");
+        if (_completed)
+        {
+            throw new InvalidOperationException("A completed waveform cannot receive more PCM.");
+        }
+
         if (samples.Length % Channels != 0)
+        {
             throw new ArgumentException("Waveform input requires complete interleaved frames.", nameof(samples));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         _ = checked(ProcessedFrames + samples.Length / Channels);
         for (var offset = 0; offset < samples.Length; offset += Channels)
         {
-            if (((offset / Channels) & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (((offset / Channels) & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             if (_binCount == 0 || _framesInLastBin == FramesPerBin)
             {
-                if (_binCount == _maximumBins) Compact();
+                if (_binCount == _maximumBins)
+                {
+                    Compact();
+                }
+
                 _binCount++;
                 _framesInLastBin = 0;
             }
@@ -122,7 +141,11 @@ public sealed class AudioWaveformBuilder
             return 0;
         }
 
-        if (sample is < -1 or > 1) _clippedSamples = checked(_clippedSamples + 1);
+        if (sample is < -1 or > 1)
+        {
+            _clippedSamples = checked(_clippedSamples + 1);
+        }
+
         return Math.Clamp(sample, -1f, 1f);
     }
 

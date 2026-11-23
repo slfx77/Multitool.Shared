@@ -150,7 +150,11 @@ public sealed class CapabilityReportWriterTests
         {
             Written = () =>
             {
-                if (added) return;
+                if (added)
+                {
+                    return;
+                }
+
                 added = true;
                 registry.Register<object, object>(Capability("b"),
                     new ExecutableRegistryTestOperation((request, _) => Task.FromResult(request)));
@@ -212,8 +216,11 @@ public sealed class CapabilityReportWriterTests
     {
         var registry = new CapabilityRegistry();
         foreach (var id in ids)
+        {
             registry.Register<object, object>(Capability(id),
                 new ExecutableRegistryTestOperation((request, _) => Task.FromResult(request)));
+        }
+
         return registry;
     }
 

@@ -68,18 +68,27 @@ internal static unsafe partial class MfNative
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (!Path.IsPathFullyQualified(path))
+        {
             throw new ArgumentException("Native media requires an absolute prepared file path.", nameof(path));
+        }
+
         var resolver = RequireOwned(MFCreateSourceResolver(out var created), created);
         nint resolved = 0;
         try
         {
             var objectType = -1;
             fixed (char* url = path)
+            {
                 Marshal.ThrowExceptionForHR(
                     ((delegate* unmanaged[Stdcall]<nint, char*, uint, nint, int*, nint*, int>)Table(resolver)[3])(
                         resolver, url, 1, 0, &objectType, &resolved));
+            }
+
             if (objectType != 0 || resolved == 0)
+            {
                 throw new InvalidDataException("The source resolver did not return a media source.");
+            }
+
             var iid = MediaSourceInterface;
             nint source = 0;
             var result =
@@ -229,15 +238,25 @@ internal static unsafe partial class MfNative
         uint length = 0;
         Marshal.ThrowExceptionForHR(
             ((delegate* unmanaged[Stdcall]<nint, Guid*, uint*, int>)Table(attributes)[11])(attributes, &key, &length));
-        if (length > 4096) throw new InvalidDataException("The native media attribute exceeds the bounded text limit.");
+        if (length > 4096)
+        {
+            throw new InvalidDataException("The native media attribute exceeds the bounded text limit.");
+        }
+
         var buffer = new char[checked((int)length + 1)];
         uint written = 0;
         fixed (char* text = buffer)
+        {
             Marshal.ThrowExceptionForHR(
                 ((delegate* unmanaged[Stdcall]<nint, Guid*, char*, uint, uint*, int>)Table(attributes)[12])(
                     attributes, &key, text, (uint)buffer.Length, &written));
+        }
+
         if (written > length)
+        {
             throw new InvalidDataException("The native media attribute changed beyond its reserved buffer.");
+        }
+
         return new string(buffer, 0, (int)written);
     }
 
@@ -278,8 +297,16 @@ internal static unsafe partial class MfNative
     /// <returns>An owned IMFSourceReader. Releasing it disconnects rather than implicitly shutting down the source.</returns>
     internal static nint CreateReader(nint source, nint callback)
     {
-        if (source == 0) throw new ArgumentNullException(nameof(source));
-        if (callback == 0) throw new ArgumentNullException(nameof(callback));
+        if (source == 0)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
+        if (callback == 0)
+        {
+            throw new ArgumentNullException(nameof(callback));
+        }
+
         var attributes = RequireOwned(MFCreateAttributes(out var created, 2), created);
         try
         {
@@ -399,7 +426,11 @@ internal static unsafe partial class MfNative
         int slot)
     {
         var address = (nint)Table(instance)[slot];
-        if (address == 0 || GetModuleHandleExW(4, address, out var module) == 0) return null;
+        if (address == 0 || GetModuleHandleExW(4, address, out var module) == 0)
+        {
+            return null;
+        }
+
         try
         {
             return ModuleEvidence(module, address);
@@ -415,7 +446,11 @@ internal static unsafe partial class MfNative
     {
         fixed (char* text = name)
         {
-            if (GetModuleHandleExW(0, (nint)text, out var module) == 0) return null;
+            if (GetModuleHandleExW(0, (nint)text, out var module) == 0)
+            {
+                return null;
+            }
+
             try
             {
                 return ModuleEvidence(module, 0);
@@ -433,17 +468,37 @@ internal static unsafe partial class MfNative
     {
         var name = new char[32768];
         uint length;
-        fixed (char* text = name) length = GetModuleFileNameW(module, text, (uint)name.Length);
-        if (length == 0 || length >= name.Length || Marshal.ReadInt16(module) != 0x5a4d) return null;
+        fixed (char* text = name)
+        {
+            length = GetModuleFileNameW(module, text, (uint)name.Length);
+        }
+
+        if (length == 0 || length >= name.Length || Marshal.ReadInt16(module) != 0x5a4d)
+        {
+            return null;
+        }
+
         var peOffset = Marshal.ReadInt32(module, 0x3c);
-        if (peOffset is < 64 or > 1024 || Marshal.ReadInt32(module, peOffset) != 0x4550) return null;
+        if (peOffset is < 64 or > 1024 || Marshal.ReadInt32(module, peOffset) != 0x4550)
+        {
+            return null;
+        }
+
         var optional = peOffset + 24;
         var magic = (ushort)Marshal.ReadInt16(module, optional);
-        if (magic is not (0x10b or 0x20b)) return null;
+        if (magic is not (0x10b or 0x20b))
+        {
+            return null;
+        }
+
         var headerSize = Marshal.ReadInt32(module, optional + 60);
         var imageSize = (uint)Marshal.ReadInt32(module, optional + 56);
         var offset = method == 0 ? 0UL : (nuint)method - (ulong)(nuint)module;
-        if (headerSize < optional + 68 || headerSize > 4096 || offset >= imageSize) return null;
+        if (headerSize < optional + 68 || headerSize > 4096 || offset >= imageSize)
+        {
+            return null;
+        }
+
         var headers = new byte[headerSize];
         Marshal.Copy(module, headers, 0, headers.Length);
         return (new string(name, 0, (int)length), headers, (uint)offset, (nuint)module);
@@ -522,7 +577,10 @@ internal static unsafe partial class MfNative
     /// <param name="instance">An owned IUnknown-derived interface or zero.</param>
     internal static void Release(nint instance)
     {
-        if (instance != 0) _ = ((delegate* unmanaged[Stdcall]<nint, uint>)Table(instance)[2])(instance);
+        if (instance != 0)
+        {
+            _ = ((delegate* unmanaged[Stdcall]<nint, uint>)Table(instance)[2])(instance);
+        }
     }
 
     /// <summary>Writes one GUID attribute on an owned configuration object.</summary>
@@ -544,7 +602,11 @@ internal static unsafe partial class MfNative
     /// <returns>The borrowed native vtable.</returns>
     private static void** Table(nint instance)
     {
-        if (instance == 0) throw new ArgumentNullException(nameof(instance));
+        if (instance == 0)
+        {
+            throw new ArgumentNullException(nameof(instance));
+        }
+
         return *(void***)instance;
     }
 
@@ -560,7 +622,11 @@ internal static unsafe partial class MfNative
             Marshal.ThrowExceptionForHR(result);
         }
 
-        if (instance == 0) throw new InvalidDataException("Media Foundation returned a null successful interface.");
+        if (instance == 0)
+        {
+            throw new InvalidDataException("Media Foundation returned a null successful interface.");
+        }
+
         return instance;
     }
 

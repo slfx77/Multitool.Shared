@@ -51,12 +51,31 @@ public sealed class ScenePaletteLightEvaluator
         ArgumentNullException.ThrowIfNull(row);
         long sum = 0;
         foreach (var term in row.Base)
+        {
             sum = Wrap32(sum + unchecked((int)Resolve(term.Value, point, state) << term.Shift));
-        if (row.BaseMaximum is { } cap && sum > cap) sum = cap;
+        }
+
+        if (row.BaseMaximum is { } cap && sum > cap)
+        {
+            sum = cap;
+        }
+
         var light = sum;
-        foreach (var term in row.Terms) light = Wrap32(Apply(term, row, light, sum, point, state));
-        if (row.Minimum is { } low && light < low) light = low;
-        if (row.Maximum is { } high && light > high) light = high;
+        foreach (var term in row.Terms)
+        {
+            light = Wrap32(Apply(term, row, light, sum, point, state));
+        }
+
+        if (row.Minimum is { } low && light < low)
+        {
+            light = low;
+        }
+
+        if (row.Maximum is { } high && light > high)
+        {
+            light = high;
+        }
+
         return light;
     }
 
@@ -94,7 +113,11 @@ public sealed class ScenePaletteLightEvaluator
     public int Code(ScenePaletteLightProgram program, int texel, long row, int state)
     {
         ArgumentNullException.ThrowIfNull(program);
-        if (program.RowTable is null || (program.Row.RawFrom is { } raw && row >= raw)) return texel;
+        if (program.RowTable is null || (program.Row.RawFrom is { } raw && row >= raw))
+        {
+            return texel;
+        }
+
         var table = Environment.FindTable(program.RowTable, state) ??
                     throw new InvalidOperationException($"The table {program.RowTable} does not resolve.");
         var clamped = (int)Math.Clamp(row, 0, table.Rows - 1);
@@ -111,7 +134,11 @@ public sealed class ScenePaletteLightEvaluator
     public long? PostLevel(ScenePaletteLightProgram program, float viewDepth, int state)
     {
         ArgumentNullException.ThrowIfNull(program);
-        if (program.Post is not { } post) return null;
+        if (program.Post is not { } post)
+        {
+            return null;
+        }
+
         var level = post.Level;
         var none = default(ScenePaletteLightPoint);
         switch (post.Kind)
@@ -120,7 +147,11 @@ public sealed class ScenePaletteLightEvaluator
             {
                 var z = ScenePaletteLightPoint.FloorBounded(viewDepth);
                 var start = Resolve(level.Start!, none, state);
-                if (z <= start) return null;
+                if (z <= start)
+                {
+                    return null;
+                }
+
                 var table = PostTable(program, state);
                 // 32-bit two's-complement products and differences, as the shader computes them.
                 var address = (long)unchecked((int)Resolve(level.BaseOffset!, none, state) -
@@ -134,9 +165,21 @@ public sealed class ScenePaletteLightEvaluator
             {
                 var start = Resolve(level.Start!, none, state);
                 var far = Resolve(level.Far!, none, state);
-                if (start == -1 || start >= far) return null;
-                if (viewDepth <= start) return null;
-                if (viewDepth >= far) return 0;
+                if (start == -1 || start >= far)
+                {
+                    return null;
+                }
+
+                if (viewDepth <= start)
+                {
+                    return null;
+                }
+
+                if (viewDepth >= far)
+                {
+                    return 0;
+                }
+
                 var k = 3840f / (far - start);
                 var fog = Wrap32((int)(k * (start - viewDepth)) + Resolve(level.Bias!, none, state));
                 return (fog & Resolve(level.Mask!, none, state)) >> (int)Resolve(level.LevelShift!, none, state);
@@ -160,13 +203,20 @@ public sealed class ScenePaletteLightEvaluator
     public int ApplyPost(ScenePaletteLightProgram program, int code, long? level, int state)
     {
         ArgumentNullException.ThrowIfNull(program);
-        if (program.Post is null || level is not { } at) return code;
+        if (program.Post is null || level is not { } at)
+        {
+            return code;
+        }
+
         var table = PostTable(program, state);
         switch (program.Post.Kind)
         {
             case ScenePaletteLightPostKind.IndexRemapByPointer:
                 if (program.Post.Level.Alignment == ScenePaletteLightPointerAlignment.RowAligned)
+                {
                     return table.IndexAt((int)(at >> 8), code & 0xFF);
+                }
+
                 return table.Content.Content[(int)at + (code & 0xFF)];
             case ScenePaletteLightPostKind.ChannelTables:
             {
@@ -194,7 +244,8 @@ public sealed class ScenePaletteLightEvaluator
             case ScenePaletteLightOutputKind.PaletteEntries:
             {
                 var palette = Environment.FindPalette(program.Output.Palette!) ??
-                              throw new InvalidOperationException($"The palette {program.Output.Palette} does not resolve.");
+                              throw new InvalidOperationException(
+                                  $"The palette {program.Output.Palette} does not resolve.");
                 return palette.Entry(code & 0xFF, Environment.PaletteOverrides(palette, state));
             }
             case ScenePaletteLightOutputKind.X555Replicated:
@@ -216,7 +267,11 @@ public sealed class ScenePaletteLightEvaluator
         int state)
     {
         ArgumentNullException.ThrowIfNull(program);
-        if (program.TransparentIndex == texel) return null;
+        if (program.TransparentIndex == texel)
+        {
+            return null;
+        }
+
         var row = RowOf(program.Row, Light(program.Row, point, state), point, state);
         var code = Code(program, texel, row, state);
         return Decode(program, ApplyPost(program, code, PostLevel(program, point.ViewDepth, state), state), state);
@@ -231,7 +286,11 @@ public sealed class ScenePaletteLightEvaluator
     public long Resolve(ScenePaletteLightValue value, in ScenePaletteLightPoint point, int state)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (value.Literal is { } literal) return literal;
+        if (value.Literal is { } literal)
+        {
+            return literal;
+        }
+
         if (value.Scalar is { } scalar)
         {
             return Environment.TryGetScalar(scalar, state, out var resolved)
@@ -249,7 +308,11 @@ public sealed class ScenePaletteLightEvaluator
     public static long FloorDivide(long numerator, long denominator)
     {
         var quotient = numerator / denominator;
-        if (numerator % denominator != 0 && (numerator < 0) != (denominator < 0)) quotient--;
+        if (numerator % denominator != 0 && numerator < 0 != denominator < 0)
+        {
+            quotient--;
+        }
+
         return quotient;
     }
 
@@ -308,7 +371,8 @@ public sealed class ScenePaletteLightEvaluator
             default:
             {
                 var size = Resolve(term.CellSize!, point, state);
-                var cameraFirst = FloorDivide(ScenePaletteLightPoint.FloorBounded(Axis(point.Eye, term.FirstAxis)), size);
+                var cameraFirst = FloorDivide(ScenePaletteLightPoint.FloorBounded(Axis(point.Eye, term.FirstAxis)),
+                    size);
                 var cameraSecond =
                     FloorDivide(ScenePaletteLightPoint.FloorBounded(Axis(point.Eye, term.SecondAxis)), size);
                 var cellFirst = (long)Math.Floor(ReadInput(term.Cell!, 0, point));
@@ -346,9 +410,17 @@ public sealed class ScenePaletteLightEvaluator
             var d = Octagonal(lightFirst - first, lightSecond - second);
             var r = ScenePaletteLightPoint.FloorBounded(light.Radius);
             var h = r / 2;
-            if (d > r) continue;
+            if (d > r)
+            {
+                continue;
+            }
+
             var v = d < h ? 0 : 1 + (d - h) / Math.Max(1, h / 13);
-            if (v >= threshold) continue;
+            if (v >= threshold)
+            {
+                continue;
+            }
+
             var isInner = side switch
             {
                 0 => lightSecond >= plane,
@@ -360,7 +432,10 @@ public sealed class ScenePaletteLightEvaluator
             if (isInner)
             {
                 v = Wrap32(v + penalty);
-                if (v >= threshold) v = unlit;
+                if (v >= threshold)
+                {
+                    v = unlit;
+                }
             }
 
             minimum = minimum is { } current ? Math.Min(current, v) : v;
@@ -387,14 +462,21 @@ public sealed class ScenePaletteLightEvaluator
                 ScenePaletteLightPoint.FloorBounded(Axis(light.Position, term.SecondAxis)) - second);
             var r = ScenePaletteLightPoint.FloorBounded(light.Radius);
             var h = r / 2;
-            if (h == 0) continue;
+            if (h == 0)
+            {
+                continue;
+            }
+
             if (d < h)
             {
                 m = 0;
                 break;
             }
 
-            if (d < r) m = Math.Min(m, FloorDivide(Wrap32(scale * (d - h)), h));
+            if (d < r)
+            {
+                m = Math.Min(m, FloorDivide(Wrap32(scale * (d - h)), h));
+            }
         }
 
         return Math.Min(m, cap);
@@ -411,7 +493,11 @@ public sealed class ScenePaletteLightEvaluator
     private long Quadratic(ScenePaletteLightTerm term, ScenePaletteLightRow row, long light, long baseValue,
         in ScenePaletteLightPoint point, int state)
     {
-        if (term.SkipWhenBaseAtLeast is { } skip && baseValue >= Resolve(skip, point, state)) return light;
+        if (term.SkipWhenBaseAtLeast is { } skip && baseValue >= Resolve(skip, point, state))
+        {
+            return light;
+        }
+
         IReadOnlyList<ScenePaletteLight> source;
         long? range = null;
         Vector3 at;
@@ -435,16 +521,25 @@ public sealed class ScenePaletteLightEvaluator
             for (var component = 0; component < registration.ComponentCount; component++)
             {
                 var ordinal = (long)Math.Floor(ReadInput(registration, component, point));
-                if (ordinal < 0) break;
+                if (ordinal < 0)
+                {
+                    break;
+                }
+
                 if (ordinal < source.Count && InEyeRange(source[(int)ordinal], range, point))
+                {
                     visited.Add(source[(int)ordinal]);
+                }
             }
         }
         else
         {
             foreach (var lamp in source)
             {
-                if (InEyeRange(lamp, range, point)) visited.Add(lamp);
+                if (InEyeRange(lamp, range, point))
+                {
+                    visited.Add(lamp);
+                }
             }
         }
 
@@ -469,7 +564,11 @@ public sealed class ScenePaletteLightEvaluator
             var d2 = squared[permute ? term.DistancePermutation[index] : index];
             var r2 = (float)lamp.RadiusSquared;
             var inside = term.RangeTest == SceneCompareFunction.Less ? d2 < r2 : d2 <= r2;
-            if (!inside) continue;
+            if (!inside)
+            {
+                continue;
+            }
+
             var falloff = (float)lamp.Slope * d2;
             var contribution = (float)lamp.Intensity - falloff;
             if (term.Accumulation == ScenePaletteLightAccumulation.SumThenTruncate)
@@ -479,7 +578,10 @@ public sealed class ScenePaletteLightEvaluator
             }
 
             running = Wrap32(running + (int)contribution);
-            if (row.Maximum is { } maximum && running > maximum) running = maximum;
+            if (row.Maximum is { } maximum && running > maximum)
+            {
+                running = maximum;
+            }
         }
 
         return term.Accumulation == ScenePaletteLightAccumulation.SumThenTruncate ? light + (int)sum : running;
@@ -496,7 +598,10 @@ public sealed class ScenePaletteLightEvaluator
         var (lights, range) = StoredLights(term, point, state);
         foreach (var light in lights)
         {
-            if (InEyeRange(light, range, point)) yield return light;
+            if (InEyeRange(light, range, point))
+            {
+                yield return light;
+            }
         }
     }
 
@@ -510,8 +615,15 @@ public sealed class ScenePaletteLightEvaluator
         in ScenePaletteLightPoint point, int state)
     {
         if (!Environment.TryGetLightSet(term.LightSet!, state, out var set))
+        {
             throw new InvalidOperationException($"The light set {term.LightSet} does not resolve.");
-        if (set is null) return (Array.Empty<ScenePaletteLight>(), null);
+        }
+
+        if (set is null)
+        {
+            return (Array.Empty<ScenePaletteLight>(), null);
+        }
+
         var resolved = new ScenePaletteLight[set.Lights.Count];
         for (var index = 0; index < resolved.Length; index++)
         {

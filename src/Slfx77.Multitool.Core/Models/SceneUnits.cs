@@ -16,9 +16,16 @@ public sealed class SceneUnits
         string? evidence = null)
     {
         if (!double.IsFinite(metersPerUnit) || metersPerUnit <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(metersPerUnit),
                 "The unit factor must be positive and finite.");
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         MetersPerUnit = metersPerUnit;
         Provenance = provenance;
         Evidence = evidence;

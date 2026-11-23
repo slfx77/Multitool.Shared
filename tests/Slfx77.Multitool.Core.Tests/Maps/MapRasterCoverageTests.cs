@@ -26,9 +26,11 @@ public sealed class MapRasterCoverageTests
             cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(64, coverage.StorageBytes);
         for (var alpha = 0; alpha < 256; alpha++)
+        {
             Assert.Equal(alpha == 0 ? RasterPixelCoverage.Transparent :
                 alpha == 255 ? RasterPixelCoverage.Opaque : RasterPixelCoverage.Translucent,
                 coverage.GetPixel(alpha % 16, alpha / 16));
+        }
     }
 
     /// <summary>Packing crosses both byte and row boundaries without adding per-row padding or changing coordinate order.</summary>
@@ -45,7 +47,10 @@ public sealed class MapRasterCoverageTests
     {
         var pixels = new byte[width * height * 4];
         for (var index = 0; index < width * height; index++)
+        {
             pixels[index * 4 + 3] = (byte)(index % 3 == 0 ? 0 : index % 3 == 1 ? 127 : 255);
+        }
+
         var coverage = MapRasterCoverage.Create(new DecodedImage(width, height, pixels),
             cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(width, coverage.Width);
@@ -53,7 +58,9 @@ public sealed class MapRasterCoverageTests
         Assert.Equal((width * height + 3L) / 4, coverage.StorageBytes);
         for (var y = 0; y < height; y++)
         for (var x = 0; x < width; x++)
+        {
             Assert.Equal((RasterPixelCoverage)((y * width + x) % 3), coverage.GetPixel(x, y));
+        }
     }
 
     /// <summary>The mask owns its classes and never observes later changes to the borrowed source pixels.</summary>

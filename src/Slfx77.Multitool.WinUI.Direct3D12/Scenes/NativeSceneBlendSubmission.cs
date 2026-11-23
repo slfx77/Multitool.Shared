@@ -7,6 +7,7 @@ public enum NativeSceneBlendSubmission
 {
     /// <summary>Retains the existing opaque-fragment and soft-fragment policy.</summary>
     StockSplit,
+
     /// <summary>Records a scheduled Blend or Additive primitive once through the Color callback.</summary>
     Complete
 }

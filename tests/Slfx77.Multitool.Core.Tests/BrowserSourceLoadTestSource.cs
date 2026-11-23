@@ -15,7 +15,10 @@ internal sealed class BrowserSourceLoadTestSource : IAssetSource
     /// <param name="delayDisposal">Whether last-owner disposal remains incomplete until explicitly released.</param>
     internal BrowserSourceLoadTestSource(bool delayDisposal = false)
     {
-        if (!delayDisposal) _release.SetResult();
+        if (!delayDisposal)
+        {
+            _release.SetResult();
+        }
     }
 
     /// <summary>Counts actual last-owner cleanup calls.</summary>

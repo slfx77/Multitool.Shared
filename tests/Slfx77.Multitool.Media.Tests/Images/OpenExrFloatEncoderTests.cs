@@ -14,12 +14,19 @@ public sealed class OpenExrFloatEncoderTests
     [Fact]
     public void FloatWordsSurviveIndependentScanlineReadback()
     {
-        uint[] words = [0xbf800000, 0x3f800000, 0, 0x3f800000,
+        uint[] words =
+        [
+            0xbf800000, 0x3f800000, 0, 0x3f800000,
             0x80000000, 1, 0x3eaaaaab, 0x3f800000,
             0x7f7fffff, 0xff7fffff, 0x00800000, 0x3f800000,
-            0x3f012345, 0xbf012345, 0x80000001, 0x3f800000];
+            0x3f012345, 0xbf012345, 0x80000001, 0x3f800000
+        ];
         var pixels = new byte[words.Length * 4];
-        for (var i = 0; i < words.Length; i++) BinaryPrimitives.WriteUInt32LittleEndian(pixels.AsSpan(i * 4), words[i]);
+        for (var i = 0; i < words.Length; i++)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(pixels.AsSpan(i * 4), words[i]);
+        }
+
         var before = pixels.ToArray();
         var encoded = OpenExrFloatEncoder.EncodeRgbaFloat(2, 2, pixels, 427, TestContext.Current.CancellationToken);
         Assert.Equal(427, encoded.Length);
@@ -32,12 +39,20 @@ public sealed class OpenExrFloatEncoderTests
         while (true)
         {
             var name = CString(reader);
-            if (name.Length == 0) break;
+            if (name.Length == 0)
+            {
+                break;
+            }
+
             var type = CString(reader);
             var size = reader.ReadInt32();
             var bytes = reader.ReadBytes(size);
             Assert.Equal(size, bytes.Length);
-            if (name != "channels") continue;
+            if (name != "channels")
+            {
+                continue;
+            }
+
             Assert.Equal("chlist", type);
             Assert.Equal(73, size);
             for (var channel = 0; channel < 4; channel++)
@@ -47,8 +62,10 @@ public sealed class OpenExrFloatEncoderTests
                 Assert.Equal(1, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(channel * 18 + 10)));
                 Assert.Equal(1, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(channel * 18 + 14)));
             }
+
             foundChannels = true;
         }
+
         Assert.True(foundChannels);
         long[] offsets = [reader.ReadInt64(), reader.ReadInt64()];
         for (var y = 0; y < 2; y++)
@@ -57,8 +74,14 @@ public sealed class OpenExrFloatEncoderTests
             Assert.Equal(y, reader.ReadInt32());
             Assert.Equal(32, reader.ReadInt32());
             foreach (var channel in new[] { 3, 2, 1, 0 })
-                for (var x = 0; x < 2; x++) Assert.Equal(words[(y * 2 + x) * 4 + channel], reader.ReadUInt32());
+            {
+                for (var x = 0; x < 2; x++)
+                {
+                    Assert.Equal(words[(y * 2 + x) * 4 + channel], reader.ReadUInt32());
+                }
+            }
         }
+
         Assert.Equal(encoded.Length, stream.Position);
         Assert.Equal(before, pixels);
     }
@@ -103,6 +126,7 @@ public sealed class OpenExrFloatEncoderTests
             Assert.True(bytes.Count < 64);
             bytes.Add(value);
         }
+
         return Encoding.ASCII.GetString(bytes.ToArray());
     }
 }

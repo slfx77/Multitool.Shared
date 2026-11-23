@@ -34,7 +34,9 @@ public sealed class SceneMatrixCurve
     /// <exception cref="ArgumentOutOfRangeException">The sample time is not finite.</exception>
     /// <exception cref="ArithmeticException">Explicit end extrapolation overflows finite matrix components.</exception>
     public Matrix4x4 Sample(float seconds)
-        => Sample(seconds, CancellationToken.None);
+    {
+        return Sample(seconds, CancellationToken.None);
+    }
 
     /// <summary>Samples authored matrix keys or the retained native SRT source without accumulating deformation.</summary>
     /// <param name="seconds">Finite source time after any containing clip and track clocks.</param>
@@ -46,32 +48,71 @@ public sealed class SceneMatrixCurve
     public Matrix4x4 Sample(float seconds, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
-        if (_track.GrannySrt is { } source) return source.Sample(seconds, cancellationToken);
-        if (_track.Granny2Srt is { } granny2) return granny2.Sample(seconds, cancellationToken);
+        if (!float.IsFinite(seconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
+        if (_track.GrannySrt is { } source)
+        {
+            return source.Sample(seconds, cancellationToken);
+        }
+
+        if (_track.Granny2Srt is { } granny2)
+        {
+            return granny2.Sample(seconds, cancellationToken);
+        }
+
         var times = _track.Times;
         var matrices = _track.Matrices;
-        if (times.Count == 1) return matrices[0];
+        if (times.Count == 1)
+        {
+            return matrices[0];
+        }
+
         var next = UpperBound(seconds);
         if (_track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2)
+        {
             return SceneGrannyQuadraticMatrixSampler.Sample(_track, seconds, Math.Min(next, times.Count - 1));
+        }
+
         if (_track.Interpolation == SceneMatrixInterpolation.NextKey)
+        {
             return matrices[Math.Min(next, times.Count - 1)];
+        }
+
         if (_track.Interpolation == SceneMatrixInterpolation.PreviousKey)
+        {
             return matrices[Math.Max(0, next - 1)];
-        if (next == 0) return matrices[0];
+        }
+
+        if (next == 0)
+        {
+            return matrices[0];
+        }
+
         if (next == times.Count && _track.Interpolation == SceneMatrixInterpolation.LinearClamped)
+        {
             return matrices[^1];
+        }
+
         var upper = Math.Min(next, times.Count - 1);
         var lower = upper - 1;
         var interval = (double)times[upper] - times[lower];
         // The native next-knot search clamps to the final slot. An equal final pair therefore
         // selects the earlier matrix with zero interpolation amount, even after that final knot.
-        if (interval == 0) return matrices[lower];
+        if (interval == 0)
+        {
+            return matrices[lower];
+        }
+
         var amount = (float)(((double)seconds - times[lower]) / interval);
         var result = Matrix4x4.Lerp(matrices[lower], matrices[upper], amount);
         if (!SceneValidation.IsFiniteAffine(result))
+        {
             throw new ArithmeticException("Matrix curve extrapolation is not finite.");
+        }
+
         return result;
     }
 
@@ -85,8 +126,14 @@ public sealed class SceneMatrixCurve
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (_track.Times[middle] <= seconds) lower = middle + 1;
-            else upper = middle;
+            if (_track.Times[middle] <= seconds)
+            {
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
+            }
         }
 
         return lower;

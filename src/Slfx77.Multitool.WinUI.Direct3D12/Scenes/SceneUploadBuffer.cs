@@ -13,11 +13,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="device">Borrowed shared device whose lifetime encloses this buffer.</param>
 internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDisposable
 {
-    private bool _initializationAttempted;
-    private NativeBufferBlocks? _blocks;
     [SuppressMessage("Usage", "CA2213", Justification =
         "EnsureBlock returns a borrowed block owned by _blocks and its residency ledger before native initialization. Dispose releases that owner after caller-proven GPU retirement; failed unmapping or release retains the block and its charge for retry.")]
     private NativeBufferBlock? _block;
+
+    private NativeBufferBlocks? _blocks;
+    private bool _initializationAttempted;
     private bool _stopping;
 
     /// <summary>Gets the initialized logical byte count, bounded by the managed span and native view domains.</summary>
@@ -73,30 +74,47 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(byteLength);
         device.VerifyAccess();
-        if (!device.IsInitialized) throw new InvalidOperationException("The graphics device is not initialized.");
+        if (!device.IsInitialized)
+        {
+            throw new InvalidOperationException("The graphics device is not initialized.");
+        }
+
         var description = ResourceDescription.Buffer(checked((ulong)byteLength));
         var allocation = device.Device.GetResourceAllocationInfo(0, description);
         if (allocation.SizeInBytes == 0 || allocation.SizeInBytes == ulong.MaxValue)
+        {
             throw new InvalidOperationException("The adapter rejected the scene upload allocation.");
+        }
+
         return allocation.SizeInBytes;
     }
 
-    /// <summary>Retains a one-slot native owner before creation and mapping, keeping partial construction reachable on failure.</summary>
+    /// <summary>
+    ///     Retains a one-slot native owner before creation and mapping, keeping partial construction reachable on
+    ///     failure.
+    /// </summary>
     /// <param name="byteLength">Positive logical byte count already admitted by the complete scene budget.</param>
     /// <exception cref="ArgumentOutOfRangeException">The size is not positive.</exception>
     /// <exception cref="InvalidOperationException">Initialization was already attempted or Map returned no writable address.</exception>
-    /// <exception cref="OverflowException">The adapter-reported physical allocation exceeds the shared owner's signed byte domain.</exception>
+    /// <exception cref="OverflowException">
+    ///     The adapter-reported physical allocation exceeds the shared owner's signed byte
+    ///     domain.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal void Initialize(int byteLength)
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_initializationAttempted) throw new InvalidOperationException("Upload initialization is one-shot.");
+        if (_initializationAttempted)
+        {
+            throw new InvalidOperationException("Upload initialization is one-shot.");
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(byteLength);
         device.VerifyResourceUpdateAccess();
         _initializationAttempted = true;
         var allocationBytes = checked((long)GetAllocationSize(device, byteLength));
-        _blocks = new NativeBufferBlocks(device.Device, HeapType.Upload, allocationBytes, maximumBlocks: 1);
+        _blocks = new NativeBufferBlocks(device.Device, HeapType.Upload, allocationBytes, 1);
         _block = _blocks.EnsureBlock(0, byteLength);
         ByteLength = byteLength;
     }
@@ -116,10 +134,24 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         ArgumentOutOfRangeException.ThrowIfNegative(byteOffset);
         var byteCount = checked(data.Length * sizeof(T));
         if (byteOffset > ByteLength || byteCount > ByteLength - byteOffset)
+        {
             throw new ArgumentOutOfRangeException(nameof(byteOffset), "The write exceeds the upload buffer.");
-        if (byteCount == 0) return;
-        if (use is null) device.PrepareResourceUpdates();
-        else use.PrepareWrite(device);
+        }
+
+        if (byteCount == 0)
+        {
+            return;
+        }
+
+        if (use is null)
+        {
+            device.PrepareResourceUpdates();
+        }
+        else
+        {
+            use.PrepareWrite(device);
+        }
+
         MemoryMarshal.AsBytes(data).CopyTo(new Span<byte>((byte*)_block!.MappedPointer + byteOffset, byteCount));
     }
 
@@ -131,6 +163,8 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_block is null || ByteLength == 0 || _block.MappedPointer == IntPtr.Zero)
+        {
             throw new InvalidOperationException("The upload buffer is not initialized.");
+        }
     }
 }

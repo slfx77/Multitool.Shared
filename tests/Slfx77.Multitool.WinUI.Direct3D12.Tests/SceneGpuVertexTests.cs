@@ -60,14 +60,18 @@ public sealed class SceneGpuVertexTests
         Assert.Equal(NativeSceneVertexLayout.BitangentOffset, OffsetOf(vertex, vertex.Bitangent));
         Assert.Equal(NativeSceneVertexLayout.NormalTexCoordOffset, OffsetOf(vertex, vertex.NormalTexCoord));
         Assert.Equal(NativeSceneVertexLayout.OcclusionTexCoordOffset, OffsetOf(vertex, vertex.OcclusionTexCoord));
-        Assert.Equal(NativeSceneVertexLayout.MetallicRoughnessTexCoordOffset, OffsetOf(vertex, vertex.MetallicRoughnessTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.MetallicRoughnessTexCoordOffset,
+            OffsetOf(vertex, vertex.MetallicRoughnessTexCoord));
         Assert.Equal(NativeSceneVertexLayout.SpecularTexCoordOffset, OffsetOf(vertex, vertex.SpecularTexCoord));
         Assert.Equal(NativeSceneVertexLayout.EmissiveTexCoordOffset, OffsetOf(vertex, vertex.EmissiveTexCoord));
-        Assert.Equal(NativeSceneVertexLayout.SpecularColorTexCoordOffset, OffsetOf(vertex, vertex.SpecularColorTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.SpecularColorTexCoordOffset,
+            OffsetOf(vertex, vertex.SpecularColorTexCoord));
         Assert.Equal(NativeSceneVertexLayout.TransmissionTexCoordOffset, OffsetOf(vertex, vertex.TransmissionTexCoord));
         Assert.Equal(NativeSceneVertexLayout.ClearcoatTexCoordOffset, OffsetOf(vertex, vertex.ClearcoatTexCoord));
-        Assert.Equal(NativeSceneVertexLayout.ClearcoatRoughnessTexCoordOffset, OffsetOf(vertex, vertex.ClearcoatRoughnessTexCoord));
-        Assert.Equal(NativeSceneVertexLayout.ClearcoatNormalTexCoordOffset, OffsetOf(vertex, vertex.ClearcoatNormalTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.ClearcoatRoughnessTexCoordOffset,
+            OffsetOf(vertex, vertex.ClearcoatRoughnessTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.ClearcoatNormalTexCoordOffset,
+            OffsetOf(vertex, vertex.ClearcoatNormalTexCoord));
     }
 
     /// <summary>The complete attribute sizes account for every uploaded byte without padding.</summary>

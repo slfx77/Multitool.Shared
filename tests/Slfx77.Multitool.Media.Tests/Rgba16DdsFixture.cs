@@ -27,8 +27,14 @@ internal static class Rgba16DdsFixture
         for (var index = 0; index < samples.Length; index++)
         {
             var offset = index / (width * channels) * rowBytes + 1 + index % (width * channels) * channelBytes;
-            if (depth == 16) BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(offset, 2), samples[index]);
-            else filtered[offset] = checked((byte)samples[index]);
+            if (depth == 16)
+            {
+                BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(offset, 2), samples[index]);
+            }
+            else
+            {
+                filtered[offset] = checked((byte)samples[index]);
+            }
         }
 
         using var output = new MemoryStream();
@@ -44,13 +50,19 @@ internal static class Rgba16DdsFixture
         {
             var marker = new byte[transparent.Length * 2];
             for (var index = 0; index < transparent.Length; index++)
+            {
                 BinaryPrimitives.WriteUInt16BigEndian(marker.AsSpan(index * 2, 2), transparent[index]);
+            }
+
             Chunk(output, "tRNS"u8, marker);
         }
 
         using var compressed = new MemoryStream();
         using (var compressor = new ZLibStream(compressed, CompressionLevel.Optimal, true))
+        {
             compressor.Write(filtered);
+        }
+
         Chunk(output, "IDAT"u8, compressed.ToArray());
         Chunk(output, "IEND"u8, []);
         return output.ToArray();
@@ -96,7 +108,10 @@ internal static class Rgba16DdsFixture
     {
         var bytes = new byte[samples.Length * 2];
         for (var index = 0; index < samples.Length; index++)
+        {
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(index * 2, 2), samples[index]);
+        }
+
         return bytes;
     }
 
@@ -121,8 +136,16 @@ internal static class Rgba16DdsFixture
         output.Write(type);
         output.Write(payload);
         var crc = uint.MaxValue;
-        foreach (var value in type) crc = AddCrc(crc, value);
-        foreach (var value in payload) crc = AddCrc(crc, value);
+        foreach (var value in type)
+        {
+            crc = AddCrc(crc, value);
+        }
+
+        foreach (var value in payload)
+        {
+            crc = AddCrc(crc, value);
+        }
+
         BinaryPrimitives.WriteUInt32BigEndian(field, crc ^ uint.MaxValue);
         output.Write(field);
     }
@@ -134,7 +157,11 @@ internal static class Rgba16DdsFixture
     private static uint AddCrc(uint crc, byte value)
     {
         crc ^= value;
-        for (var bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? 0xedb88320u ^ (crc >> 1) : crc >> 1;
+        for (var bit = 0; bit < 8; bit++)
+        {
+            crc = (crc & 1) != 0 ? 0xedb88320u ^ (crc >> 1) : crc >> 1;
+        }
+
         return crc;
     }
 }

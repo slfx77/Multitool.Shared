@@ -64,7 +64,10 @@ internal static class MsBuildReader
             {
                 var name = String(item, "Identity");
                 var version = String(item, "VersionOverride");
-                if (version.Length == 0) version = String(item, "Version");
+                if (version.Length == 0)
+                {
+                    version = String(item, "Version");
+                }
 
                 return new EvaluatedPackage(name,
                     version.Length > 0 ? version : central.GetValueOrDefault(name, "unresolved"));
@@ -108,7 +111,10 @@ internal static class MsBuildReader
         start.ArgumentList.Add(
             "-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,TargetPlatformVersion,DisableTransitiveProjectReferences,ProjectAssetsFile,AssemblyVersion,Version,GenerateAssemblyInfo,GenerateAssemblyVersionAttribute,SignAssembly,PublicSign,DelaySign,AssemblyOriginatorKeyFile,KeyOriginatorFile,KeyContainerName");
         start.ArgumentList.Add("-getItem:Compile,ProjectReference,PackageReference,PackageVersion");
-        if (framework is not null) start.ArgumentList.Add("-p:TargetFramework=" + framework);
+        if (framework is not null)
+        {
+            start.ArgumentList.Add("-p:TargetFramework=" + framework);
+        }
 
         start.Environment["DOTNET_gcServer"] = "0";
         using var process = Process.Start(start) ??
@@ -123,16 +129,24 @@ internal static class MsBuildReader
             var output = await stdout;
             var error = await stderr;
             if (process.ExitCode != 0)
+            {
                 throw new InvalidDataException($"MSBuild evaluation failed ({process.ExitCode}): {error}{output}");
+            }
 
             var startIndex = output.IndexOf('{');
-            if (startIndex < 0) throw new InvalidDataException("MSBuild returned no JSON evaluation output.");
+            if (startIndex < 0)
+            {
+                throw new InvalidDataException("MSBuild returned no JSON evaluation output.");
+            }
 
             return JsonDocument.Parse(output[startIndex..]);
         }
         catch (OperationCanceledException)
         {
-            if (!process.HasExited) process.Kill(true);
+            if (!process.HasExited)
+            {
+                process.Kill(true);
+            }
 
             throw;
         }
@@ -169,17 +183,31 @@ internal static class MsBuildReader
                  })
         {
             var value = String(properties, name);
-            if (value.Length > 0 && !bool.TryParse(value, out _)) unsupported.Add(name + " is not a boolean");
+            if (value.Length > 0 && !bool.TryParse(value, out _))
+            {
+                unsupported.Add(name + " is not a boolean");
+            }
         }
 
         var sign = String(properties, "SignAssembly").Equals("true", StringComparison.OrdinalIgnoreCase);
         var originator = String(properties, "AssemblyOriginatorKeyFile");
         var compilerKey = String(properties, "KeyOriginatorFile");
-        if (originator.Length > 0) originator = Path.GetFullPath(Path.Combine(directory, originator));
-        if (compilerKey.Length > 0) compilerKey = Path.GetFullPath(Path.Combine(directory, compilerKey));
+        if (originator.Length > 0)
+        {
+            originator = Path.GetFullPath(Path.Combine(directory, originator));
+        }
+
+        if (compilerKey.Length > 0)
+        {
+            compilerKey = Path.GetFullPath(Path.Combine(directory, compilerKey));
+        }
+
         if (sign && originator.Length > 0 && compilerKey.Length > 0 && !originator.Equals(compilerKey,
                 OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        {
             unsupported.Add("AssemblyOriginatorKeyFile and KeyOriginatorFile differ");
+        }
+
         return new EvaluatedAssemblyIdentity(String(properties, "AssemblyVersion"), String(properties, "Version"),
             String(properties, "GenerateAssemblyInfo").Equals("true", StringComparison.OrdinalIgnoreCase)
             && String(properties, "GenerateAssemblyVersionAttribute")
@@ -208,7 +236,10 @@ internal static class MsBuildReader
     /// </remarks>
     private static bool PinsOneFrameworkOnly(string name, string value)
     {
-        if (!FrameworkPinningProperties.Contains(name)) return false;
+        if (!FrameworkPinningProperties.Contains(name))
+        {
+            return false;
+        }
 
         return name.Equals("SelfContained", StringComparison.OrdinalIgnoreCase)
                || name.Equals("PublishSingleFile", StringComparison.OrdinalIgnoreCase)
@@ -232,7 +263,11 @@ internal static class MsBuildReader
                 if (parts.Length == 2 && parts[0].Trim().Equals("TargetFramework", StringComparison.OrdinalIgnoreCase))
                 {
                     var value = parts[1].Trim();
-                    if (framework is not null && framework != value) unsupported.Add("conflicting framework overrides");
+                    if (framework is not null && framework != value)
+                    {
+                        unsupported.Add("conflicting framework overrides");
+                    }
+
                     framework = value;
                 }
                 else if (parts.Length != 2 || !PinsOneFrameworkOnly(parts[0].Trim(), parts[1].Trim()))
@@ -246,14 +281,25 @@ internal static class MsBuildReader
                  {
                      "SetConfiguration", "SetPlatform", "Targets", "IncludeAssets", "ExcludeAssets", "PrivateAssets"
                  })
+        {
             if (String(item, name).Length > 0)
+            {
                 unsupported.Add(name + "=" + String(item, name));
+            }
+        }
+
         var removals = String(item, "GlobalPropertiesToRemove")
             .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (removals.Any(name => !FrameworkPinningProperties.Contains(name)))
+        {
             unsupported.Add("GlobalPropertiesToRemove=" + String(item, "GlobalPropertiesToRemove"));
+        }
+
         if (string.Equals(String(item, "EmbedInteropTypes"), "true", StringComparison.OrdinalIgnoreCase))
+        {
             unsupported.Add("EmbedInteropTypes=true");
+        }
+
         var aliases = String(item, "Aliases")
             .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return new EvaluatedProjectReference(ItemPath(item, directory), framework,

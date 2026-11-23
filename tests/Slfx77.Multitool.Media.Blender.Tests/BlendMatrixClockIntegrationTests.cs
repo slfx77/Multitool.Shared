@@ -118,7 +118,10 @@ public sealed class BlendMatrixClockIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender matrix clock readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -144,14 +147,21 @@ public sealed class BlendMatrixClockIntegrationTests
         var persisted = receipt.GetProperty("sources").EnumerateArray().ToArray();
         Assert.Equal([0, 1], persisted.Select(value => value.GetProperty("sourceIndex").GetInt32()));
         for (var clip = 0; clip < source.Animations.Count; clip++)
+        {
             BlendMatrixClockTests.AssertMetadata(source.Animations[clip], persisted[clip].GetProperty("metadata"));
+        }
+
         foreach (var curve in receipt.GetProperty("curves").EnumerateArray())
         {
             var clip = source.Animations[curve.GetProperty("clip").GetInt32()];
             var node = curve.GetProperty("node").GetInt32();
             var declaration = BlendAnimationCurves.Enumerate(clip)
                 .SingleOrDefault(value => value.Node == node && value.Property == "LocalMatrix");
-            if (declaration is null) continue; // The existing pose checks verify the rest-only action.
+            if (declaration is null)
+            {
+                continue; // The existing pose checks verify the rest-only action.
+            }
+
             var lowered = BlendAnimationCurves.Lower(declaration, token);
             var keys = curve.GetProperty("keys").EnumerateArray().ToArray();
             Assert.Equal(lowered.Times.Count, keys.Length);
@@ -184,8 +194,11 @@ public sealed class BlendMatrixClockIntegrationTests
                 var actualMatrix = owner.GetProperty("parentInverse");
                 var matrixError = MaximumError(expectedMatrix, actualMatrix);
                 if (matrixError > .0005)
+                {
                     TestContext.Current.TestOutputHelper?.WriteLine(
                         $"Matrix mismatch: clip={clip}, time={time:R}, node={node}, expected=[{string.Join(',', expectedMatrix)}], actual={actualMatrix.GetRawText()}.");
+                }
+
                 maximumMatrix = Math.Max(maximumMatrix, matrixError);
                 maximumBasis = Math.Max(maximumBasis,
                     MaximumError(BlendMatrixAnimationTests.Components(Matrix4x4.Identity), owner.GetProperty("basis")));
@@ -205,8 +218,11 @@ public sealed class BlendMatrixClockIntegrationTests
         TestContext.Current.TestOutputHelper?.WriteLine(
             $"Measured matrix-clock native maxima: matrix={maximumMatrix:G9}, identity basis={maximumBasis:G9}, world vertex={maximumVertex:G9}.");
         if (maximumMatrix > .0005)
+        {
             TestContext.Current.TestOutputHelper?.WriteLine(
                 $"Native matrix curve diagnostics: {receipt.GetProperty("curves").GetRawText()}");
+        }
+
         Assert.InRange(maximumMatrix, 0, .0005);
         Assert.InRange(maximumBasis, 0, .000001);
         Assert.InRange(maximumVertex, 0, .002);
@@ -218,7 +234,10 @@ public sealed class BlendMatrixClockIntegrationTests
         Assert.Equal(expected.Length, actual.GetArrayLength());
         var maximum = 0d;
         for (var component = 0; component < expected.Length; component++)
+        {
             maximum = Math.Max(maximum, Math.Abs((double)actual[component].GetSingle() - expected[component]));
+        }
+
         return maximum;
     }
 }

@@ -43,7 +43,11 @@ public sealed class SceneLayerSet
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(members);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceKind);
-        if (exclusiveGroup is not null) ArgumentException.ThrowIfNullOrWhiteSpace(exclusiveGroup);
+        if (exclusiveGroup is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(exclusiveGroup);
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumMembers);
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -88,10 +92,16 @@ public sealed class SceneLayerSet
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (copy.Count == maximumMembers)
+            {
                 throw new ArgumentOutOfRangeException(nameof(members), "The layer-set member budget was exceeded.");
+            }
+
             ArgumentOutOfRangeException.ThrowIfNegative(member, nameof(members));
             if (copy.Count == copy.Capacity)
+            {
                 copy.Capacity = (int)Math.Min(maximumMembers, (long)copy.Capacity * 2);
+            }
+
             copy.Add(member);
         }
 

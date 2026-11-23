@@ -159,7 +159,11 @@ public sealed class SourceFileReadBoundedTests
     public void ShortReadsReconstructPayloadWithBoundedRequests(int maximumRead)
     {
         var payload = new byte[2 * 64 * 1024 + 7];
-        for (var i = 0; i < payload.Length; i++) payload[i] = (byte)(i % 251);
+        for (var i = 0; i < payload.Length; i++)
+        {
+            payload[i] = (byte)(i % 251);
+        }
+
         using var input = new SourceReadBoundedTestStream(payload, maximumRead);
 
         var actual =
@@ -200,9 +204,13 @@ public sealed class SourceFileReadBoundedTests
         Assert.Equal(1, fingerprint.Count);
         Assert.False(input.IsDisposed);
         if (cancelFingerprint)
+        {
             Assert.Throws<OperationCanceledException>(() => fingerprint.Complete());
+        }
         else
+        {
             Assert.Equal(expected.Complete(), fingerprint.Complete());
+        }
     }
 
     /// <summary>Cancellation after the final payload read still prevents EOF probing and successful result publication.</summary>

@@ -90,7 +90,11 @@ internal sealed class NativeWaveformDrawing : IDisposable
         var seconds = _durationSeconds > 0
             ? _durationSeconds
             : Math.Max(envelope.ProcessedFrames, envelope.TotalFrames ?? 0) / (double)envelope.SampleRate;
-        if (seconds <= 0) return;
+        if (seconds <= 0)
+        {
+            return;
+        }
+
         var scaleX = width / seconds / envelope.SampleRate;
         var channelHeight = height / envelope.Channels;
         for (var channel = 0; channel < envelope.Channels; channel++)
@@ -132,7 +136,11 @@ internal sealed class NativeWaveformDrawing : IDisposable
     {
         // WinUI geometry objects cannot be attached to both paths. Only coordinate values are shared.
         var nativePoints = new PointCollection();
-        foreach (var point in points) nativePoints.Add(point);
+        foreach (var point in points)
+        {
+            nativePoints.Add(point);
+        }
+
         var figure = new PathFigure { StartPoint = points[0], IsClosed = true, IsFilled = true };
         figure.Segments.Add(new PolyLineSegment { Points = nativePoints });
         var geometry = new PathGeometry();

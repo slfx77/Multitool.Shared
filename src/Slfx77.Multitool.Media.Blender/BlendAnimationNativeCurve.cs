@@ -27,22 +27,38 @@ internal static class BlendAnimationNativeCurve
             token.ThrowIfCancellationRequested();
             var frame = times[key] * BlendAnimationAdmission.FramesPerSecond;
             if (frame < 0 || !float.IsFinite(frame))
+            {
                 throw new NotSupportedException("An unclocked Blender key must have finite nonnegative seconds.");
+            }
+
             for (var component = 0; component < width; component++)
             {
-                if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((component & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var offset = (key * (cubic ? 3 : 1) + (cubic ? 1 : 0)) * width + component;
                 var value = values[offset];
                 RequireValue(value, morph);
-                if (!cubic) continue;
+                if (!cubic)
+                {
+                    continue;
+                }
+
                 if (key > 0 && (segments is null || segments[key - 1] == SceneInterpolation.CubicSpline))
+                {
                     RequireHandle(frame, value, values[offset - width],
                         -((double)times[key] - times[key - 1]) / 3,
                         times[key - 1] * BlendAnimationAdmission.FramesPerSecond, morph);
+                }
+
                 if (key + 1 < times.Count && (segments is null || segments[key] == SceneInterpolation.CubicSpline))
+                {
                     RequireHandle(frame, value, values[offset + width],
                         ((double)times[key + 1] - times[key]) / 3,
                         times[key + 1] * BlendAnimationAdmission.FramesPerSecond, morph);
+                }
             }
         }
     }
@@ -68,8 +84,10 @@ internal static class BlendAnimationNativeCurve
 #pragma warning disable S1244 // Exact equality detects an erased nonzero source handle displacement.
         if (!float.IsFinite(x) || x == frame || (seconds > 0 ? x >= neighbor : x <= neighbor) ||
             (derivative != 0 && y == value))
+        {
             throw new NotSupportedException(FormattableString.Invariant(
                 $"A source cubic handle cannot retain its nonzero displacement in native Float32 coordinates (frame {frame:R}, neighbor {neighbor:R}, value {value:R}, derivative {derivative:R}, seconds {seconds:R}, handle {x:R}/{y:R})."));
+        }
 #pragma warning restore S1244
         RequireValue(y, morph);
     }
@@ -78,7 +96,9 @@ internal static class BlendAnimationNativeCurve
     private static void RequireValue(float value, bool morph)
     {
         if (!float.IsFinite(value) || (morph && value is < -10 or > 10))
+        {
             throw new NotSupportedException(
                 "A Blender numeric key or handle is nonfinite or outside the shape-key hard domain [-10, 10].");
+        }
     }
 }

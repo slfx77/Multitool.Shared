@@ -267,7 +267,11 @@ public sealed class ScenePresentationTests
     {
         var matrix = kind == 0 ? Matrix4x4.CreateScale(0, 1, 1) :
             kind == 1 ? Matrix4x4.CreateScale(-1, 1, 1) : Matrix4x4.Identity;
-        if (kind == 2) matrix.M12 = .25f;
+        if (kind == 2)
+        {
+            matrix.M12 = .25f;
+        }
+
         var source = Document([
             new SceneNode("card", matrix, meshIndex: 0,
                 presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))

@@ -52,7 +52,10 @@ public sealed record BlenderPackageNodeManifest(
     /// <summary>The exact authored camera-table index, independent of mesh and skin attachments.</summary>
     public int? Camera { get; init; }
 
-    /// <summary>Original nonstandard source parent arithmetic, retained as provenance independently of bounded destination evaluation.</summary>
+    /// <summary>
+    ///     Original nonstandard source parent arithmetic, retained as provenance independently of bounded destination
+    ///     evaluation.
+    /// </summary>
     public string? WorldComposition { get; init; }
 
     /// <summary>Original raw rest-frame bits, component dispatch and precision, separate from the executed local matrix.</summary>
@@ -60,8 +63,10 @@ public sealed record BlenderPackageNodeManifest(
     public string? Granny2Transform { get; init; }
 
     /// <summary>Original rigid palette association, retained separately from its bounded direct-matrix lowering.</summary>
-    /// <remarks>This additive metadata does not select another execution path. Its node remains unskinned and
-    /// uses the existing direct-matrix layout, with the selected inverse bind or joint-local identity as its local.</remarks>
+    /// <remarks>
+    ///     This additive metadata does not select another execution path. Its node remains unskinned and
+    ///     uses the existing direct-matrix layout, with the selected inverse bind or joint-local identity as its local.
+    /// </remarks>
     public SceneRigidSkinBinding? RigidSkinBinding { get; init; }
 
     /// <summary>Version thirteen's explicit identity-component and complete parent-inverse layout; null keeps authored TRS.</summary>

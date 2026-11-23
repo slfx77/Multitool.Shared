@@ -27,9 +27,6 @@ internal sealed class NativeMediaTimeline : IDisposable
     private MediaPlaybackSession? _session;
     private Slider? _slider;
 
-    /// <summary>Reports explicit SDK seek gestures, including same-value pointer and keyboard intent.</summary>
-    internal event EventHandler? SeekRequested;
-
     /// <summary>Creates retained presentation objects whose displayed position comes from the native slider.</summary>
     internal NativeMediaTimeline()
     {
@@ -37,10 +34,17 @@ internal sealed class NativeMediaTimeline : IDisposable
         AutomationProperties.SetAutomationId(_caption, "Playback.ElapsedAndDuration");
     }
 
+    /// <summary>Reports explicit SDK seek gestures, including same-value pointer and keyboard intent.</summary>
+    internal event EventHandler? SeekRequested;
+
     /// <summary>Retires the session and all native-part observers without disposing or stopping the borrowed player.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         SetSession(null);
         DetachTemplate();
         _disposed = true;
@@ -52,11 +56,23 @@ internal sealed class NativeMediaTimeline : IDisposable
     internal void SetSession(MediaPlaybackSession? session)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (ReferenceEquals(_session, session)) return;
+        if (ReferenceEquals(_session, session))
+        {
+            return;
+        }
+
         _presentation?.CancelDrag();
-        if (_session is not null) _session.NaturalDurationChanged -= OnDurationChanged;
+        if (_session is not null)
+        {
+            _session.NaturalDurationChanged -= OnDurationChanged;
+        }
+
         _session = session;
-        if (_session is not null) _session.NaturalDurationChanged += OnDurationChanged;
+        if (_session is not null)
+        {
+            _session.NaturalDurationChanged += OnDurationChanged;
+        }
+
         DismissTransientUi();
         Refresh();
         _presentation?.RefreshFormat();
@@ -67,7 +83,11 @@ internal sealed class NativeMediaTimeline : IDisposable
     /// <param name="commands">The SDK command bar, whose supported Content slot hosts the time caption.</param>
     internal void Attach(Slider slider, CommandBar commands)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         DetachTemplate();
         _slider = slider;
         _commands = commands;
@@ -90,7 +110,11 @@ internal sealed class NativeMediaTimeline : IDisposable
             _slider.ValueChanged -= OnSliderValueChanged;
         }
 
-        if (_commands is not null && ReferenceEquals(_commands.Content, _captionHost)) _commands.Content = null;
+        if (_commands is not null && ReferenceEquals(_commands.Content, _captionHost))
+        {
+            _commands.Content = null;
+        }
+
         _slider = null;
         _commands = null;
     }
@@ -102,7 +126,10 @@ internal sealed class NativeMediaTimeline : IDisposable
     }
 
     /// <summary>Retires pending pointer/key seek intent before a stock Stop resets the current source.</summary>
-    internal void CancelSeekGesture() => _presentation?.CancelDrag();
+    internal void CancelSeekGesture()
+    {
+        _presentation?.CancelDrag();
+    }
 
     /// <summary>Converts a native range position to a duration-bound timestamp without writing to the slider or player.</summary>
     /// <param name="value">A current native slider value.</param>
@@ -112,7 +139,11 @@ internal sealed class NativeMediaTimeline : IDisposable
         var duration = _session?.NaturalDuration ?? TimeSpan.Zero;
         if (_slider is null || duration <= TimeSpan.Zero || !double.IsFinite(value)
             || !double.IsFinite(_slider.Minimum) || !double.IsFinite(_slider.Maximum)
-            || _slider.Maximum <= _slider.Minimum) return "--:--";
+            || _slider.Maximum <= _slider.Minimum)
+        {
+            return "--:--";
+        }
+
         var fraction = Math.Clamp((value - _slider.Minimum) / (_slider.Maximum - _slider.Minimum), 0, 1);
         var ticks = decimal.Round((decimal)fraction * duration.Ticks, 0, MidpointRounding.ToEven);
         return FormatTime(TimeSpan.FromTicks((long)Math.Clamp(ticks, 0, duration.Ticks)));
@@ -132,7 +163,10 @@ internal sealed class NativeMediaTimeline : IDisposable
         var duration = _session?.NaturalDuration ?? TimeSpan.Zero;
         var position = _session is null || _slider is null ? "0:00" : FormatPosition(_slider.Value);
         _caption.Text = position + " / " + (duration > TimeSpan.Zero ? FormatTime(duration) : "--:--");
-        if (_session is null || duration <= TimeSpan.Zero) DismissTransientUi();
+        if (_session is null || duration <= TimeSpan.Zero)
+        {
+            DismissTransientUi();
+        }
     }
 
     /// <summary>Refreshes both ordinary playback and in-progress native scrubbing without starting a second clock.</summary>
@@ -147,7 +181,10 @@ internal sealed class NativeMediaTimeline : IDisposable
     private void OnSeekGestureCompleted(object? sender, EventArgs args)
     {
         if (!_disposed && _session is { CanSeek: true, NaturalDuration.Ticks: > 0 } &&
-            ReferenceEquals(sender, _presentation)) SeekRequested?.Invoke(this, EventArgs.Empty);
+            ReferenceEquals(sender, _presentation))
+        {
+            SeekRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Rechecks duration on the UI thread and rejects notifications from a replaced source.</summary>

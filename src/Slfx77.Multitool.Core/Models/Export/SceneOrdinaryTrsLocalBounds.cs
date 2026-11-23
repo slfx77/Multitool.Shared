@@ -21,6 +21,7 @@ internal static class SceneOrdinaryTrsLocalBounds
                 boundaries.Add(times[key]);
             }
         }
+
         var result = new B[16];
         var initial = true;
         float? previous = null;
@@ -28,10 +29,15 @@ internal static class SceneOrdinaryTrsLocalBounds
         {
             token.ThrowIfCancellationRequested();
             if (previous is { } start && MathF.BitIncrement(start) <= MathF.BitDecrement(boundary))
-                Accumulate(rest, tracks, MathF.BitIncrement(start), MathF.BitDecrement(boundary), result, ref initial, token);
+            {
+                Accumulate(rest, tracks, MathF.BitIncrement(start), MathF.BitDecrement(boundary), result, ref initial,
+                    token);
+            }
+
             Accumulate(rest, tracks, boundary, boundary, result, ref initial, token);
             previous = boundary;
         }
+
         token.ThrowIfCancellationRequested();
         return new SceneAffineMatrixEnvelope(result);
     }
@@ -40,27 +46,38 @@ internal static class SceneOrdinaryTrsLocalBounds
     private static void Accumulate(SceneTrs rest, IReadOnlyList<SceneTransformTrack> tracks, float first, float last,
         B[] result, ref bool initial, CancellationToken token)
     {
-        var translation = SceneTrsSourceChannels.Vector(Find(tracks, SceneTransformProperty.Translation), rest.Translation, first, last, true);
-        var scale = SceneTrsSourceChannels.Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last, true);
-        var rotation = SceneTrsSourceChannels.Rotation(Find(tracks, SceneTransformProperty.Rotation), rest.Rotation, first, last);
+        var translation = SceneTrsSourceChannels.Vector(Find(tracks, SceneTransformProperty.Translation),
+            rest.Translation, first, last, true);
+        var scale = SceneTrsSourceChannels.Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last,
+            true);
+        var rotation =
+            SceneTrsSourceChannels.Rotation(Find(tracks, SceneTransformProperty.Rotation), rest.Rotation, first, last);
         var matrix = SceneTrsMatrixArithmetic.Matrix(rotation.Reference);
-        var errors = SceneTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.Error, rotation.ReferenceNorm);
+        var errors =
+            SceneTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.Error, rotation.ReferenceNorm);
         var quaternion = rotation.Images ?? SceneTrsLocalImages.RotationBox(rotation.Reference, rotation.Error);
         var hasImage = SceneTrsLocalImages.TryEnclose(quaternion, translation.Images, scale.Images, out var images);
         if (hasImage && rotation.Raw.Length == 4)
-            images = SceneTrsLocalImages.RefineNormalizedSource(images, rotation.Raw, translation.Images, scale.Images, token);
+        {
+            images = SceneTrsLocalImages.RefineNormalizedSource(images, rotation.Raw, translation.Images, scale.Images,
+                token);
+        }
+
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
             {
                 var lane = row * 4 + column;
                 var value = matrix[lane] * scale.Reference[row];
-                var error = SceneTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], errors[lane], scale.Errors[row]);
+                var error = SceneTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], errors[lane],
+                    scale.Errors[row]);
                 Merge(lane, value, error, result, initial, hasImage ? images[lane] : null);
             }
+
             Merge(12 + row, translation.Reference[row], translation.Errors[row], result, initial,
                 hasImage ? images[12 + row] : null);
         }
+
         result[15] = B.Exact(1);
         initial = false;
     }
@@ -70,12 +87,23 @@ internal static class SceneOrdinaryTrsLocalBounds
     {
         var value = error == 0 ? reference : reference + B.Around(0, error);
         if (value.Magnitude() > float.MaxValue)
+        {
             throw new NotSupportedException("An ordinary animated source local matrix may leave finite binary32.");
-        if (image is { } candidate) value = SceneTrsSourceChannels.Intersect(value, candidate);
-        result[lane] = initial ? value : B.FromBounds(Math.Min(result[lane].Low, value.Low), Math.Max(result[lane].High, value.High));
+        }
+
+        if (image is { } candidate)
+        {
+            value = SceneTrsSourceChannels.Intersect(value, candidate);
+        }
+
+        result[lane] = initial
+            ? value
+            : B.FromBounds(Math.Min(result[lane].Low, value.Low), Math.Max(result[lane].High, value.High));
     }
 
     /// <summary>Finds the unique selected component admitted by the immutable source owner.</summary>
-    private static SceneTransformTrack? Find(IReadOnlyList<SceneTransformTrack> tracks, SceneTransformProperty property) =>
-        tracks.FirstOrDefault(track => track.Property == property);
+    private static SceneTransformTrack? Find(IReadOnlyList<SceneTransformTrack> tracks, SceneTransformProperty property)
+    {
+        return tracks.FirstOrDefault(track => track.Property == property);
+    }
 }

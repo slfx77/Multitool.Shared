@@ -80,9 +80,15 @@ public sealed class SceneMaterialLayerBlend
         var copy = SceneMaterialLayerStackValidation.Copy(channels,
             Enum.GetValues<SceneMaterialLayerChannel>().Length, nameof(channels));
         if (copy.Count == 0)
+        {
             throw new ArgumentException("A blend changes at least one channel.", nameof(channels));
+        }
+
         if (copy.Select(static channel => channel.Channel).Distinct().Count() != copy.Count)
+        {
             throw new ArgumentException("A blend lists each channel at most once.", nameof(channels));
+        }
+
         return copy;
     }
 }

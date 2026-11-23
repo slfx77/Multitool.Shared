@@ -98,9 +98,16 @@ public static class CameraMotion
         ArgumentNullException.ThrowIfNull(motion);
         cancellationToken.ThrowIfCancellationRequested();
         if (!float.IsFinite(elapsedSeconds) || elapsedSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
+        }
+
         RequireMode(motion.Mode, collision);
-        if (motion.Mode == CameraMotionMode.Orbit) return new CameraMotionResult(camera, motion);
+        if (motion.Mode == CameraMotionMode.Orbit)
+        {
+            return new CameraMotionResult(camera, motion);
+        }
+
         var options = motion.Options;
         var elapsed = Math.Min(elapsedSeconds, options.MaximumDeltaSeconds);
         motion = ApplyScroll(motion, input.ScrollSteps);
@@ -112,8 +119,10 @@ public static class CameraMotion
             ? default
             : WalkerStep(walker, motion.Walker, GroundForward(camera, options.WorldUp), elapsed);
         if (motion.Mode == CameraMotionMode.Walk && displacement != Vector3.Zero && collision!.CanResolveHorizontal)
+        {
             (displacement, step) = Constrain(collision, walker, origin, displacement, options.WorldUp, step,
                 cancellationToken);
+        }
 
         var eye = Translate(origin, displacement);
         if (motion.Mode == CameraMotionMode.Walk)
@@ -121,7 +130,10 @@ public static class CameraMotion
             var support = Support(collision!, walker, eye, options.WorldUp, step, cancellationToken);
             (eye, motion) = Walk(eye, motion, (Held: input.Jump, Admitted: support.JumpAdmitted), elapsed,
                 collision!, support.Height, cancellationToken);
-            if (!ReferenceEquals(motion.Walker, support.Walker)) motion = motion with { Walker = support.Walker };
+            if (!ReferenceEquals(motion.Walker, support.Walker))
+            {
+                motion = motion with { Walker = support.Walker };
+            }
         }
 
         if (eye != origin)
@@ -141,7 +153,9 @@ public static class CameraMotion
     private static void RequireMode(CameraMotionMode mode, ICameraCollisionProvider? collision)
     {
         if (!CanUseMode(mode, collision))
+        {
             throw new NotSupportedException("The camera mode requires an available ground collision provider.");
+        }
     }
 
     /// <summary>Adjusts only the active mode's speed in a bounded logarithmic domain.</summary>
@@ -150,7 +164,11 @@ public static class CameraMotion
     /// <returns>State with the active speed clamped to its explicit world-unit bounds.</returns>
     private static CameraMotionState ApplyScroll(CameraMotionState motion, float steps)
     {
-        if (steps == 0) return motion;
+        if (steps == 0)
+        {
+            return motion;
+        }
+
         var options = motion.Options;
         var walking = motion.Mode == CameraMotionMode.Walk;
         var speed = walking ? motion.WalkSpeed : motion.FlySpeed;
@@ -169,7 +187,11 @@ public static class CameraMotion
     private static CameraNavigationState ApplyLook(CameraNavigationState camera, Vector2 look,
         CameraMotionOptions options)
     {
-        if (look == Vector2.Zero) return camera;
+        if (look == Vector2.Zero)
+        {
+            return camera;
+        }
+
         var up = options.WorldUp;
         var heading = GroundForward(camera, up);
         var right = CameraMath.UnitCross(heading, up, nameof(camera));
@@ -194,7 +216,11 @@ public static class CameraMotion
     private static Vector3 Movement(CameraNavigationState camera, CameraMotionState motion, CameraMotionInput input,
         float elapsed)
     {
-        if (elapsed == 0 || input.Movement == Vector3.Zero) return Vector3.Zero;
+        if (elapsed == 0 || input.Movement == Vector3.Zero)
+        {
+            return Vector3.Zero;
+        }
+
         var options = motion.Options;
         var walking = motion.Mode == CameraMotionMode.Walk;
         var forward = walking ? GroundForward(camera, options.WorldUp) : camera.Pose.Forward;
@@ -206,11 +232,23 @@ public static class CameraMotion
                 (double)options.WorldUp.Y * vertical;
         var z = (double)right.Z * input.Movement.X + (double)forward.Z * input.Movement.Z +
                 (double)options.WorldUp.Z * vertical;
-        if (x == 0 && y == 0 && z == 0) return Vector3.Zero;
+        if (x == 0 && y == 0 && z == 0)
+        {
+            return Vector3.Zero;
+        }
+
         var direction = CameraMath.Unit(x, y, z, nameof(input));
         var distance = (double)(walking ? motion.WalkSpeed : motion.FlySpeed) * elapsed;
-        if (input.Boost) distance *= options.BoostMultiplier;
-        if (input.Slow) distance *= options.SlowMultiplier;
+        if (input.Boost)
+        {
+            distance *= options.BoostMultiplier;
+        }
+
+        if (input.Slow)
+        {
+            distance *= options.SlowMultiplier;
+        }
+
         return new Vector3(CameraMath.Scalar(direction.X * distance), CameraMath.Scalar(direction.Y * distance),
             CameraMath.Scalar(direction.Z * distance));
     }
@@ -223,7 +261,11 @@ public static class CameraMotion
     {
         var height = CameraMath.Dot(camera.Pose.Forward, up);
         var flat = camera.Pose.Forward - up * (float)height;
-        if (flat.LengthSquared() > 0.00000001f) return CameraMath.Unit(flat.X, flat.Y, flat.Z, nameof(camera));
+        if (flat.LengthSquared() > 0.00000001f)
+        {
+            return CameraMath.Unit(flat.X, flat.Y, flat.Z, nameof(camera));
+        }
+
         return CameraMath.UnitCross(up, camera.Pose.Right, nameof(camera));
     }
 
@@ -235,11 +277,17 @@ public static class CameraMotion
     private static Vector3 ValidateHorizontal(Vector3 allowed, Vector3 requested, Vector3 up)
     {
         if (!float.IsFinite(allowed.X) || !float.IsFinite(allowed.Y) || !float.IsFinite(allowed.Z))
+        {
             throw new InvalidDataException("The camera collision provider returned a non-finite displacement.");
+        }
+
         var length = Math.Sqrt(CameraMath.Dot(requested, requested));
         var vertical = CameraMath.Dot(allowed, up);
         if (Math.Abs(vertical) > length * 0.00001 || CameraMath.Dot(allowed, allowed) > length * length * 1.00002)
+        {
             throw new InvalidDataException("The camera collision provider enlarged or lifted a horizontal move.");
+        }
+
         return allowed - up * (float)vertical;
     }
 
@@ -302,7 +350,11 @@ public static class CameraMotion
         ICameraCollisionProvider collision, ICameraWalkerCollisionProvider? walker, Vector3 eye, Vector3 up,
         CameraWalkerStep step, CancellationToken cancellationToken)
     {
-        if (walker is null) return (Height(collision, eye, up, false, cancellationToken), true, null);
+        if (walker is null)
+        {
+            return (Height(collision, eye, up, false, cancellationToken), true, null);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var answer = walker.SampleWalkerGround(eye, up, step, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
@@ -335,7 +387,11 @@ public static class CameraMotion
         CancellationToken cancellationToken)
     {
         var options = motion.Options;
-        if (!jump.Held) motion = motion with { JumpBlockedUntilRelease = false };
+        if (!jump.Held)
+        {
+            motion = motion with { JumpBlockedUntilRelease = false };
+        }
+
         if (!motion.HeightSettled && ground is { } initialGround)
         {
             eye = AtHeight(eye, options.WorldUp, (double)initialGround + options.EyeHeight);
@@ -348,14 +404,24 @@ public static class CameraMotion
                 ? AtHeight(eye, options.WorldUp, (double)currentGround + options.EyeHeight)
                 : motion.LastGroundedPosition;
             if (anchor is not null)
+            {
                 motion = motion with
                 {
                     IsAirborne = true, VerticalVelocity = options.JumpSpeed, JumpAnchor = anchor
                 };
+            }
         }
 
-        if (!motion.IsAirborne) return Grounded(eye, motion, ground, elapsed, collision, cancellationToken);
-        if (elapsed == 0) return (eye, motion);
+        if (!motion.IsAirborne)
+        {
+            return Grounded(eye, motion, ground, elapsed, collision, cancellationToken);
+        }
+
+        if (elapsed == 0)
+        {
+            return (eye, motion);
+        }
+
         var velocity = CameraMath.Scalar(motion.VerticalVelocity - (double)options.Gravity * elapsed);
         var nextHeight = CameraMath.Dot(eye, options.WorldUp) + velocity * (double)elapsed;
         if (velocity > 0 && collision.CanSampleCeiling)
@@ -374,13 +440,20 @@ public static class CameraMotion
             if (ground is null)
             {
                 if (motion.JumpAnchor is { } jumpAnchor)
+                {
                     return (jumpAnchor, Land(motion, jumpAnchor) with { JumpBlockedUntilRelease = true });
+                }
+
                 var steps = checked(motion.GroundlessFallSteps + 1);
                 var excessiveDrop = motion.LastGroundedPosition is { } floor &&
                                     nextHeight < CameraMath.Dot(floor, options.WorldUp) - options.MaximumFallDrop;
                 if (steps >= options.MaximumGroundlessFallSteps || excessiveDrop)
                 {
-                    if (motion.LastGroundedPosition is { } safe) return (safe, Land(motion, safe));
+                    if (motion.LastGroundedPosition is { } safe)
+                    {
+                        return (safe, Land(motion, safe));
+                    }
+
                     return (AtHeight(eye, options.WorldUp, nextHeight), motion with
                     {
                         IsAirborne = false, VerticalVelocity = 0, JumpAnchor = null,
@@ -401,7 +474,10 @@ public static class CameraMotion
                 }
             }
         }
-        else motion = motion with { GroundlessFallSteps = 0 };
+        else
+        {
+            motion = motion with { GroundlessFallSteps = 0 };
+        }
 
         return (AtHeight(eye, options.WorldUp, nextHeight), motion);
     }
@@ -417,20 +493,34 @@ public static class CameraMotion
     private static (Vector3 Eye, CameraMotionState Motion) Grounded(Vector3 eye, CameraMotionState motion,
         float? ground, float elapsed, ICameraCollisionProvider collision, CancellationToken cancellationToken)
     {
-        if (ground is null || elapsed == 0) return (eye, motion);
+        if (ground is null || elapsed == 0)
+        {
+            return (eye, motion);
+        }
+
         var options = motion.Options;
         var height = CameraMath.Dot(eye, options.WorldUp);
         var target = ground.Value + (double)options.EyeHeight;
         if (target < height - options.FallThreshold)
+        {
             return (eye, motion with { IsAirborne = true, VerticalVelocity = 0, JumpAnchor = null });
+        }
+
         if (target > height + options.StepRiseThreshold && collision.CanSampleCeiling)
         {
             var ceiling = Height(collision, eye, options.WorldUp, true, cancellationToken);
-            if (ceiling is { } upper) target = Math.Min(target, upper - (double)options.CeilingHeadroom);
+            if (ceiling is { } upper)
+            {
+                target = Math.Min(target, upper - (double)options.CeilingHeadroom);
+            }
         }
 
         var next = height + (target - height) * (1 - Math.Exp(-options.StepSmoothingRate * elapsed));
-        if (Math.Abs(target - next) < options.StepSettleTolerance) next = target;
+        if (Math.Abs(target - next) < options.StepSettleTolerance)
+        {
+            next = target;
+        }
+
         return (AtHeight(eye, options.WorldUp, next), motion with
         {
             LastGroundedPosition = AtHeight(eye, options.WorldUp, target), GroundlessFallSteps = 0
@@ -475,7 +565,10 @@ public static class CameraMotion
     private static float? Finite(float? value)
     {
         if (value is { } height && !float.IsFinite(height))
+        {
             throw new InvalidDataException("The camera collision provider returned a non-finite height.");
+        }
+
         return value;
     }
 

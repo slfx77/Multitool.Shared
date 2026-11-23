@@ -27,7 +27,7 @@ public sealed class NativeBufferBlocksTests
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void MappedUploadRoundTripsThroughDefaultBufferAfterRetirement()
     {
-        using var fixture = new ShaderPipelineGpuFixture(warpOnly: true);
+        using var fixture = new ShaderPipelineGpuFixture(true);
         const int length = 257;
         var charge = checked((long)fixture.Device.GetResourceAllocationInfo(
             0, ResourceDescription.Buffer(length)).SizeInBytes);
@@ -41,7 +41,11 @@ public sealed class NativeBufferBlocksTests
         Assert.NotEqual(IntPtr.Zero, source.MappedPointer);
         Assert.Equal(IntPtr.Zero, target.MappedPointer);
         var expected = new byte[length];
-        for (var index = 0; index < expected.Length; index++) expected[index] = unchecked((byte)(index * 37 + 19));
+        for (var index = 0; index < expected.Length; index++)
+        {
+            expected[index] = unchecked((byte)(index * 37 + 19));
+        }
+
         Marshal.Copy(expected, 0, source.MappedPointer, expected.Length);
 
         fixture.Commands.ResourceBarrierTransition(target.Resource, ResourceStates.Common, ResourceStates.CopyDest);
@@ -50,8 +54,14 @@ public sealed class NativeBufferBlocksTests
         fixture.Commands.CopyBufferRegion(readback, 0, target.Resource, 0, length);
         fixture.ExecuteAndWait();
         var actual = readback.Map<byte>(0, length);
-        try { Assert.Equal(expected, actual.ToArray()); }
-        finally { readback.Unmap(0, new MapRange(0, 0)); }
+        try
+        {
+            Assert.Equal(expected, actual.ToArray());
+        }
+        finally
+        {
+            readback.Unmap(0, new MapRange(0, 0));
+        }
 
         Assert.Equal(charge, upload.ReleaseBlockAfterRetirement(0));
         Assert.Equal(charge, storage.ReleaseBlockAfterRetirement(0));
@@ -59,7 +69,10 @@ public sealed class NativeBufferBlocksTests
         Assert.Equal(0L, storage.AllocatedBytes);
     }
 
-    /// <summary>Charges the device's full allocation, preserves admitted backing on rejection, and safely reuses retired slots.</summary>
+    /// <summary>
+    ///     Charges the device's full allocation, preserves admitted backing on rejection, and safely reuses retired
+    ///     slots.
+    /// </summary>
     /// <param name="heapType">Supported buffer backing whose admission and release are exercised.</param>
     [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     [InlineData(HeapType.Upload)]
@@ -69,10 +82,10 @@ public sealed class NativeBufferBlocksTests
         using var device = ShaderPipelineGpuFixture.CreateWarpDevice();
         const long usableBytes = 17;
         var charge = checked((long)device.GetResourceAllocationInfo(
-            0, ResourceDescription.Buffer((ulong)usableBytes)).SizeInBytes);
+            0, ResourceDescription.Buffer(usableBytes)).SizeInBytes);
         Assert.True(charge > usableBytes);
         var limit = checked(charge * 2 - 1);
-        using var blocks = new NativeBufferBlocks(device, heapType, limit, maximumBlocks: 3);
+        using var blocks = new NativeBufferBlocks(device, heapType, limit, 3);
         Assert.Equal(charge, blocks.GetAllocationSize(usableBytes));
         Assert.Equal(0, blocks.BlockCount);
         var first = blocks.EnsureBlock(0, usableBytes);
@@ -129,12 +142,13 @@ public sealed class NativeBufferBlocksTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new NativeBufferBlocks(device, HeapType.Upload, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new NativeBufferBlocks(device, HeapType.Upload, -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new NativeBufferBlocks(device, HeapType.Upload, 1, 0));
-        using var blocks = new NativeBufferBlocks(device, HeapType.Upload, 131_072, maximumBlocks: 2);
+        using var blocks = new NativeBufferBlocks(device, HeapType.Upload, 131_072, 2);
         foreach (var size in new long[] { -1, 0 })
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => blocks.GetAllocationSize(size));
             Assert.Throws<ArgumentOutOfRangeException>(() => blocks.EnsureBlock(0, size));
         }
+
         Assert.Equal(0, blocks.BlockCount);
         Assert.Equal(0L, blocks.AllocatedBytes);
         var live = blocks.EnsureBlock(0, 16);
@@ -145,6 +159,7 @@ public sealed class NativeBufferBlocksTests
             Assert.Throws<ArgumentOutOfRangeException>(() => blocks.TryGetBlock(index, out _));
             Assert.Throws<ArgumentOutOfRangeException>(() => blocks.ReleaseBlockAfterRetirement(index));
         }
+
         Assert.Equal(1, blocks.BlockCount);
         Assert.Equal(1, blocks.AllocatedBlockCount);
         Assert.Equal(charged, blocks.AllocatedBytes);
@@ -154,7 +169,10 @@ public sealed class NativeBufferBlocksTests
         Assert.NotEqual(IntPtr.Zero, fence.NativePointer);
     }
 
-    /// <summary>Protects native access and teardown from other threads while keeping diagnostic counters readable after shutdown.</summary>
+    /// <summary>
+    ///     Protects native access and teardown from other threads while keeping diagnostic counters readable after
+    ///     shutdown.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void ForeignThreadCannotBorrowOrReleaseAndStoppedOwnerKeepsDiagnosticSnapshots()
     {
@@ -197,11 +215,16 @@ public sealed class NativeBufferBlocksTests
         var worker = new Thread(() =>
         {
             for (var index = 0; index < operations.Length; index++)
+            {
                 failures[index] = Record.Exception(operations[index]);
+            }
         }) { IsBackground = true };
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "The buffer ownership checks did not finish.");
-        foreach (var failure in failures) Assert.IsType<InvalidOperationException>(failure);
+        foreach (var failure in failures)
+        {
+            Assert.IsType<InvalidOperationException>(failure);
+        }
     }
 
     /// <summary>Reads only documented diagnostic snapshots away from the native owning thread.</summary>
@@ -215,7 +238,8 @@ public sealed class NativeBufferBlocksTests
         {
             failure = Record.Exception(() =>
             {
-                result = (blocks.BlockCount, blocks.AllocatedBytes, blocks.AllocatedBlockCount, blocks.MaximumBytes);
+                result = (blocks.BlockCount, blocks.AllocatedBytes, blocks.AllocatedBlockCount,
+                    blocks.MaximumBytes);
             });
         }) { IsBackground = true };
         worker.Start();

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Audio;
@@ -62,11 +63,15 @@ public sealed class XboxImaAdpcmMediaDecoderTests
         Assert.Equal(76L, info.DataLength);
         Assert.Equal(144L, info.DeclaredDataLength);
         Assert.Equal(192L, info.DeclaredRiffLength);
-        Assert.Equal((long)bytes.Length, info.TotalLength);
+        Assert.Equal(bytes.Length, info.TotalLength);
         Assert.True(info.IsDataTruncated);
         Assert.Equal((ushort)2, info.FormatExtraSize);
         Assert.Equal((ushort)64, info.SamplesPerBlock);
-        if (stream is XboxImaAdpcmForwardStream forward) Assert.InRange(forward.MaximumRequest, 1, 65536);
+        if (stream is XboxImaAdpcmForwardStream forward)
+        {
+            Assert.InRange(forward.MaximumRequest, 1, 65536);
+        }
+
         using var sourceStream = new MemoryStream(bytes, false);
         await using var source = new XboxImaAdpcmAudioSource(sourceStream, info, leaveOpen: true);
         Assert.Equal(72L, source.CompleteDataBytes);
@@ -129,7 +134,8 @@ public sealed class XboxImaAdpcmMediaDecoderTests
     {
         var bytes = XboxImaAdpcmFixtures.Wave(XboxImaAdpcmFixtures.Block());
         using var stream = new MemoryStream(bytes, false);
-        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream,
+            cancellationToken: TestContext.Current.CancellationToken);
         await using var source = new XboxImaAdpcmAudioSource(stream, info, leaveOpen: true);
         var samples = new float[6];
         Assert.Equal(6, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
@@ -153,7 +159,8 @@ public sealed class XboxImaAdpcmMediaDecoderTests
         XboxImaAdpcmFixtures.Block().CopyTo(payload, 72);
         payload[78] = 89;
         using var stream = new MemoryStream(XboxImaAdpcmFixtures.Wave(payload), false);
-        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream,
+            cancellationToken: TestContext.Current.CancellationToken);
         await using var source = new XboxImaAdpcmAudioSource(stream, info, leaveOpen: true);
         var samples = new float[128];
         Assert.Equal(128, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
@@ -171,7 +178,8 @@ public sealed class XboxImaAdpcmMediaDecoderTests
     public async Task CanceledBlockReadNeedsSeekAndRetainsToken()
     {
         using var stream = new XboxImaAdpcmObservedStream(XboxImaAdpcmFixtures.Wave(XboxImaAdpcmFixtures.Block()));
-        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream,
+            cancellationToken: TestContext.Current.CancellationToken);
         await using var source = new XboxImaAdpcmAudioSource(stream, info, leaveOpen: true);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         stream.AfterRead = canceled.Cancel;
@@ -195,7 +203,8 @@ public sealed class XboxImaAdpcmMediaDecoderTests
     public async Task SourceRetirementCanRetryFailedClose()
     {
         var stream = new XboxImaAdpcmCloseRetryStream(XboxImaAdpcmFixtures.Wave(XboxImaAdpcmFixtures.Block()));
-        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream, cancellationToken: TestContext.Current.CancellationToken);
+        var info = await WaveContainerReader.ReadXboxAdpcmAsync(stream,
+            cancellationToken: TestContext.Current.CancellationToken);
         var source = new XboxImaAdpcmAudioSource(stream, info);
         await Assert.ThrowsAsync<IOException>(async () => await source.DisposeAsync());
         await Assert.ThrowsAsync<ObjectDisposedException>(async () =>
@@ -228,10 +237,14 @@ public sealed class XboxImaAdpcmMediaDecoderTests
                 Assert.Equal(-1000 / 32768f, samples[1]);
                 Assert.Null(await decoder.ReadVideoAsync(TestContext.Current.CancellationToken));
             }
+
             using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
             Assert.True(exclusive.CanRead);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>Provider decline for another WAVE codec is distinct from recognized Xbox geometry corruption.</summary>
@@ -253,7 +266,10 @@ public sealed class XboxImaAdpcmMediaDecoderTests
             await Assert.ThrowsAsync<InvalidDataException>(async () =>
                 await provider.TryOpenAsync(input, TestContext.Current.CancellationToken));
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>The provider requires its explicit short-data option before creating a decoder for the paired overdeclaration.</summary>
@@ -271,13 +287,16 @@ public sealed class XboxImaAdpcmMediaDecoderTests
             await Assert.ThrowsAsync<InvalidWaveContainerException>(async () =>
                 await strict.TryOpenAsync(input, TestContext.Current.CancellationToken));
 
-            var compatible = new XboxImaAdpcmMediaDecoderProvider(allowShortDataChunk: true);
+            var compatible = new XboxImaAdpcmMediaDecoderProvider(true);
             await using var decoder = await compatible.TryOpenAsync(input, TestContext.Current.CancellationToken);
             Assert.NotNull(decoder);
             var samples = new float[128];
             Assert.Equal(64, (await decoder.ReadAudioAsync(samples, TestContext.Current.CancellationToken)).FrameCount);
             Assert.Equal(0, (await decoder.ReadAudioAsync(samples, TestContext.Current.CancellationToken)).FrameCount);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 }

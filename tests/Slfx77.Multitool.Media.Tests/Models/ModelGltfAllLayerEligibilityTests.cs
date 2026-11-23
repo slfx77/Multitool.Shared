@@ -90,7 +90,7 @@ public sealed class ModelGltfAllLayerEligibilityTests
         var nodes = source.Nodes.ToArray();
         nodes[0] = new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [2], 0)
             { Role = SceneNodeRole.NoDraw };
-        source = Copy(source, nodes: nodes, scenes: [new SceneDefinition("same", [0, 1]), new SceneDefinition("same", [])]);
+        source = Copy(source, nodes, scenes: [new SceneDefinition("same", [0, 1]), new SceneDefinition("same", [])]);
         var plan = Layers(source);
         Assert.True(plan.IsSupported);
         Assert.Equal(3, plan.InstanceChoices.Count);
@@ -111,16 +111,27 @@ public sealed class ModelGltfAllLayerEligibilityTests
         var meshes = source.Meshes.ToList();
         var nodes = source.Nodes.ToArray();
         if (fault == "purpose-after-render")
+        {
             meshes[0] = new SceneMesh("same", [Triangle(1), Triangle(1, (ScenePrimitivePurpose)999)]);
+        }
         else if (fault == "unreferenced-purpose")
+        {
             meshes.Add(new SceneMesh("same", [Triangle(1, (ScenePrimitivePurpose)999)]));
+        }
         else if (fault == "material-after-render")
+        {
             meshes[0] = new SceneMesh("same", [Triangle(1), Triangle(99, ScenePrimitivePurpose.Collision)]);
+        }
         else if (fault == "suppressed-mesh-index")
+        {
             nodes[0] = new SceneNode("same", Matrix4x4.Identity, meshIndex: 99) { Role = SceneNodeRole.NoDraw };
+        }
         else
+        {
             nodes[2] = new SceneNode("same", Matrix4x4.Identity) { Role = (SceneNodeRole)999 };
-        source = Copy(source, nodes: nodes, meshes: meshes);
+        }
+
+        source = Copy(source, nodes, meshes);
         Assert.Throws<InvalidDataException>(() => Layers(source));
     }
 
@@ -133,7 +144,7 @@ public sealed class ModelGltfAllLayerEligibilityTests
     {
         var source = Fixture(role, ScenePrimitivePurpose.Collision);
         var primitive = new ScenePrimitive("same", Triangle().Vertices, [0, 1, 2], 1,
-            morphTargets: [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])
+                morphTargets: [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])
             { Purpose = ScenePrimitivePurpose.Collision };
         source = Copy(source, meshes: [new SceneMesh("same", [primitive]), source.Meshes[1]], animations:
             [new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])])]);
@@ -148,7 +159,7 @@ public sealed class ModelGltfAllLayerEligibilityTests
     {
         var source = Fixture(SceneNodeRole.Joint, ScenePrimitivePurpose.Collision);
         var primitive = new ScenePrimitive("same", Triangle().Vertices, [0, 1, 2], 1,
-            morphTargets: [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])
+                morphTargets: [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])
             { Purpose = ScenePrimitivePurpose.Collision };
         source = Copy(source, meshes: [new SceneMesh("same", [primitive]), source.Meshes[1]], layers: [], animations:
             [new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])])]);
@@ -164,11 +175,13 @@ public sealed class ModelGltfAllLayerEligibilityTests
     public void RetainedRigidBindingIsNotConvertedToAnOrdinaryTransform()
     {
         var source = new ModelDocument("fixture", "rigid", [new SceneDefinition("same", [0, 3])],
-            [new SceneNode("same", Matrix4x4.Identity, [1]) { Role = SceneNodeRole.Joint },
-             new SceneNode("same", Matrix4x4.Identity, [2], 0)
-                 { Role = SceneNodeRole.NoDraw, RigidSkinBinding = new SceneRigidSkinBinding(0, 0) },
-             new SceneNode("same", Matrix4x4.Identity) { Role = SceneNodeRole.Joint },
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)],
+            [
+                new SceneNode("same", Matrix4x4.Identity, [1]) { Role = SceneNodeRole.Joint },
+                new SceneNode("same", Matrix4x4.Identity, [2], 0)
+                    { Role = SceneNodeRole.NoDraw, RigidSkinBinding = new SceneRigidSkinBinding(0, 0) },
+                new SceneNode("same", Matrix4x4.Identity) { Role = SceneNodeRole.Joint },
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)
+            ],
             [new SceneMesh("same", [Triangle()]), new SceneMesh("same", [Triangle(skinned: true)])],
             skins: [new SceneSkin("same", [0, 2], [Matrix4x4.Identity, Matrix4x4.Identity], 0)],
             layerSets: [new SceneLayerSet("display", "same", [1], false, "opaque")]);
@@ -229,39 +242,62 @@ public sealed class ModelGltfAllLayerEligibilityTests
     {
         return new ModelDocument("fixture", "same",
             [new SceneDefinition("same", [0, 1, 2]), new SceneDefinition("same", [])],
-            [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0) { Role = role },
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)],
+            [
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)
+                    { Role = role },
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)
+            ],
             [new SceneMesh("same", [Triangle(1, purpose)]), new SceneMesh("same", [Triangle(0, skinned: true)])],
-            [new SceneMaterial("same", Vector4.One), new SceneMaterial("same", Vector4.One, new SceneTextureBinding(0, 0))],
+            [
+                new SceneMaterial("same", Vector4.One),
+                new SceneMaterial("same", Vector4.One, new SceneTextureBinding(0, 0))
+            ],
             [new SceneImage("same", new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
-            animations: [new SceneAnimation("same", [], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])])],
-            defaultSceneIndex: 1, skins: [new SceneSkin("same", [0], [Matrix4x4.Identity], 0)],
-            layerSets: [new SceneLayerSet("display", "same", [0], true, "opaque", "choice"),
-                       new SceneLayerSet("alternate", "same", [2], false, "opaque", "choice")]);
+            [
+                new SceneAnimation("same", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])])
+            ],
+            1, skins: [new SceneSkin("same", [0], [Matrix4x4.Identity], 0)],
+            layerSets:
+            [
+                new SceneLayerSet("display", "same", [0], true, "opaque", "choice"),
+                new SceneLayerSet("alternate", "same", [2], false, "opaque", "choice")
+            ]);
     }
 
     /// <summary>Rebuilds only fixture collection domains while retaining all other fixture fields and identities.</summary>
     private static ModelDocument Copy(ModelDocument source, IEnumerable<SceneNode>? nodes = null,
         IEnumerable<SceneMesh>? meshes = null, IEnumerable<SceneDefinition>? scenes = null,
-        IEnumerable<SceneLayerSet>? layers = null, IEnumerable<SceneAnimation>? animations = null) =>
-        new(source.SourceFormat, source.Name, scenes ?? source.Scenes, nodes ?? source.Nodes, meshes ?? source.Meshes,
+        IEnumerable<SceneLayerSet>? layers = null, IEnumerable<SceneAnimation>? animations = null)
+    {
+        return new ModelDocument(source.SourceFormat, source.Name, scenes ?? source.Scenes, nodes ?? source.Nodes,
+            meshes ?? source.Meshes,
             source.Materials, source.Images, source.Samplers, animations ?? source.Animations, source.DefaultSceneIndex,
             skins: source.Skins, layerSets: layers ?? source.LayerSets);
+    }
 
     /// <summary>Creates one declared-purpose triangle, with optional exact single-joint influence lanes.</summary>
-    private static ScenePrimitive Triangle(int? material = null, ScenePrimitivePurpose purpose = ScenePrimitivePurpose.Render,
-        bool skinned = false) => new("same",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], material,
+    private static ScenePrimitive Triangle(int? material = null,
+        ScenePrimitivePurpose purpose = ScenePrimitivePurpose.Render,
+        bool skinned = false)
+    {
+        return new ScenePrimitive("same",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], material,
             skinInfluences: skinned ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null) { Purpose = purpose };
+    }
 
     /// <summary>Plans the exact All policy without an output-owned declaration.</summary>
-    private static ModelGltfLayerPlan Layers(ModelDocument source) => ModelGltfLayers.Plan(source,
-        new ModelLayerSelection(ModelLayerSelectionMode.All), TestContext.Current.CancellationToken);
+    private static ModelGltfLayerPlan Layers(ModelDocument source)
+    {
+        return ModelGltfLayers.Plan(source,
+            new ModelLayerSelection(ModelLayerSelectionMode.All), TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Captures exact original source bytes to detect accidental source mutation during export.</summary>
     private static byte[] Snapshot(ModelDocument source)
@@ -272,8 +308,11 @@ public sealed class ModelGltfAllLayerEligibilityTests
     }
 
     /// <summary>Reads original root identities under the writer's coordinate wrappers.</summary>
-    private static int[] Roots(ModelRoot graph, int scene) => graph.LogicalScenes[scene].VisualChildren
-        .Select(wrapper => Assert.Single(wrapper.VisualChildren).LogicalIndex).ToArray();
+    private static int[] Roots(ModelRoot graph, int scene)
+    {
+        return graph.LogicalScenes[scene].VisualChildren
+            .Select(wrapper => Assert.Single(wrapper.VisualChildren).LogicalIndex).ToArray();
+    }
 
     /// <summary>Writes and independently reopens a real GLB through the public writer route.</summary>
     private static async Task<(ModelRoot Graph, ModelGlbPlan Plan)> Export(ModelDocument source)

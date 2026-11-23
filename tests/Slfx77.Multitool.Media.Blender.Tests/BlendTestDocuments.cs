@@ -15,9 +15,9 @@ internal static class BlendTestDocuments
     {
         return
         [
-            new(new Vector3(0, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(new Vector3(1, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(new Vector3(0, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            new SceneVertex(new Vector3(0, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(new Vector3(1, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(new Vector3(0, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
     }
 

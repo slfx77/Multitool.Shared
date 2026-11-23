@@ -172,7 +172,11 @@ public sealed class ModelMorphTargetExportTests
         var graph = await Export(source);
         var sampler = Assert.Single(graph.LogicalAnimations).FindMorphChannel(graph.LogicalNodes[0]).GetMorphSampler();
         Assert.Equal(new float[] { 0, 4 }, sampler.GetLinearKeys().Select(key => key.Key));
-        foreach (var time in new[] { 0, 0.5f, 2, 4 }) AssertWeights(sampler, time, [-0.75, -1.5, 1.25]);
+        foreach (var time in new[] { 0, 0.5f, 2, 4 })
+        {
+            AssertWeights(sampler, time, [-0.75, -1.5, 1.25]);
+        }
+
         Assert.Empty(weight.Times);
         Assert.Empty(weight.Values);
         Assert.Equal(new[] { -1.5f }, weight.StaticValue);
@@ -198,8 +202,10 @@ public sealed class ModelMorphTargetExportTests
                 : AnimationInterpolationMode.LINEAR,
             sampler.InterpolationMode);
         foreach (var time in new[] { 0, 0.25f, 0.999f, 1, 1.5f, 1.999f, 2 })
+        {
             AssertWeights(sampler, time,
                 [-1.5, 0.25, Keyed(varying.Times, varying.Values, time, interpolation == SceneInterpolation.Step)]);
+        }
     }
 
     /// <summary>
@@ -426,8 +432,10 @@ public sealed class ModelMorphTargetExportTests
         var actual = Sample(sampler, time);
         Assert.Equal(expected.Length, actual.Length);
         for (var target = 0; target < actual.Length; target++)
+        {
             Assert.True(Math.Abs(expected[target] - actual[target]) <= tolerance,
                 $"At {time}, target {target}: expected {expected[target]}, serialized playback {actual[target]}.");
+        }
     }
 
     /// <summary>Samples only accessor data read from the emitted file; no writer or source-curve evaluator is reused.</summary>
@@ -443,10 +451,18 @@ public sealed class ModelMorphTargetExportTests
         }
 
         var cubic = sampler.GetCubicKeys().ToArray();
-        if (time <= cubic[0].Key) return cubic[0].Value.Value.Select(value => (double)value).ToArray();
+        if (time <= cubic[0].Key)
+        {
+            return cubic[0].Value.Value.Select(value => (double)value).ToArray();
+        }
+
         for (var index = 1; index < cubic.Length; index++)
         {
-            if (time > cubic[index].Key) continue;
+            if (time > cubic[index].Key)
+            {
+                continue;
+            }
+
             var left = cubic[index - 1];
             var right = cubic[index];
             var duration = (double)right.Key - left.Key;
@@ -462,11 +478,23 @@ public sealed class ModelMorphTargetExportTests
     /// <summary>Samples independent source STEP or LINEAR data with explicit endpoint holding.</summary>
     private static double Keyed(IReadOnlyList<float> times, IReadOnlyList<float> values, float time, bool step)
     {
-        if (time <= times[0]) return values[0];
+        if (time <= times[0])
+        {
+            return values[0];
+        }
+
         for (var index = 1; index < times.Count; index++)
         {
-            if (time >= times[index]) continue;
-            if (step) return values[index - 1];
+            if (time >= times[index])
+            {
+                continue;
+            }
+
+            if (step)
+            {
+                return values[index - 1];
+            }
+
             var u = ((double)time - times[index - 1]) / (times[index] - times[index - 1]);
             return values[index - 1] * (1 - u) + values[index] * u;
         }

@@ -31,6 +31,7 @@ public sealed class SceneGranny2Pc24CurveStoreTests
         {
             Assert.InRange(nodes[0].Error, 2.9e-8, 3e-8);
         }
+
         Assert.InRange(1d, nodes[0].First.Low, nodes[0].First.High);
         Assert.InRange(0d, nodes[0].Second.Low, nodes[0].Second.High);
         var sampled = new float[1];
@@ -39,8 +40,8 @@ public sealed class SceneGranny2Pc24CurveStoreTests
             var seconds = .25f + .25f * step / 32;
             SceneGranny2NumericSampler.Sample(curve, seconds, precision, sampled, token);
             Assert.Equal(seconds, sampled[0]);
-            Assert.InRange((double)seconds, nodes[0].Value.Low, nodes[0].Value.High);
-            Assert.InRange((double)sampled[0], nodes[0].LowInclusive, nodes[0].HighInclusive);
+            Assert.InRange(seconds, nodes[0].Value.Low, nodes[0].Value.High);
+            Assert.InRange(sampled[0], nodes[0].LowInclusive, nodes[0].HighInclusive);
         }
     }
 
@@ -60,7 +61,7 @@ public sealed class SceneGranny2Pc24CurveStoreTests
         Assert.Equal(1, BitConverter.SingleToInt32Bits(sampled[0]));
         Assert.InRange(.75 * float.Epsilon, nodes[0].Value.Low, nodes[0].Value.High);
         Assert.True(nodes[0].Error >= .24 * float.Epsilon);
-        Assert.InRange((double)sampled[0], nodes[0].LowInclusive, nodes[0].HighInclusive);
+        Assert.InRange(sampled[0], nodes[0].LowInclusive, nodes[0].HighInclusive);
     }
 
     /// <summary>Quadratic curve stores and pose finalization feed actual SRT image contraction without changing source frames.</summary>
@@ -71,8 +72,10 @@ public sealed class SceneGranny2Pc24CurveStoreTests
     public void QuadraticSrtImageEnclosesNativeFramesAndRetainsMetadata(SceneGranny2Precision precision)
     {
         var translation = new SceneGrannyCurve(2, 3, [0, 1, 2, 3],
-            [1024, -1024, 0, 1024.25f, -1024.25f, .25f,
-                1024.5f, -1024.5f, .5f, 1024.75f, -1024.75f, .75f], 3);
+        [
+            1024, -1024, 0, 1024.25f, -1024.25f, .25f,
+            1024.5f, -1024.5f, .5f, 1024.75f, -1024.75f, .75f
+        ], 3);
         var rotation = new SceneGrannyCurve(2, 4, [0, 1, 2, 3],
             [0, 0, 0, .95f, 0, 0, 0, .951f, 0, 0, 0, .952f, 0, 0, 0, .953f], 3);
         var controls = rotation.ControlPoints.ToArray();
@@ -90,6 +93,7 @@ public sealed class SceneGranny2Pc24CurveStoreTests
             Assert.InRange(image[lane].Low, original.Lanes[lane].Low, original.Lanes[lane].High);
             Assert.InRange(image[lane].High, original.Lanes[lane].Low, original.Lanes[lane].High);
         }
+
         var nodes = new Node[16];
         SceneGranny2SrtTaylor.EncloseAdmitted(source, start, stop, admitted.RotationSigns, nodes, token);
         for (var step = 0; step <= 32; step++)
@@ -107,6 +111,7 @@ public sealed class SceneGranny2Pc24CurveStoreTests
                 Assert.InRange(frame.Lanes[lane].Low, nodes[lane].LowInclusive, nodes[lane].HighInclusive);
             }
         }
+
         Assert.Equal(controls, rotation.ControlPoints);
         Assert.Same(translation, source.Translation);
         Assert.Same(rotation, source.Rotation);

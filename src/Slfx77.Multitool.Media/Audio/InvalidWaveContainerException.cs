@@ -25,6 +25,5 @@ public sealed class InvalidWaveContainerException : IOException
         : base(message, innerException)
     {
     }
-
 }
 #pragma warning restore RCS1194

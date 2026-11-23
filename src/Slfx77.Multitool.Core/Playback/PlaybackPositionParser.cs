@@ -21,35 +21,65 @@ public static class PlaybackPositionParser
     public static bool TryParse(ReadOnlySpan<char> text, out TimeSpan position)
     {
         position = TimeSpan.Zero;
-        if (text.Length > MaximumTextLength) return false;
+        if (text.Length > MaximumTextLength)
+        {
+            return false;
+        }
+
         text = text.Trim();
         var firstColon = text.IndexOf(':');
         long ticks = 0;
         if (firstColon >= 0)
         {
-            if (!TryWhole(text[..firstColon], out var leading)) return false;
+            if (!TryWhole(text[..firstColon], out var leading))
+            {
+                return false;
+            }
+
             text = text[(firstColon + 1)..];
             var secondColon = text.IndexOf(':');
             if (secondColon >= 0)
             {
                 if (!AddTicks(ref ticks, leading, TimeSpan.TicksPerHour) ||
                     !TryWhole(text[..secondColon], out var minutes) || minutes >= 60 ||
-                    !AddTicks(ref ticks, minutes, TimeSpan.TicksPerMinute)) return false;
+                    !AddTicks(ref ticks, minutes, TimeSpan.TicksPerMinute))
+                {
+                    return false;
+                }
+
                 text = text[(secondColon + 1)..];
             }
-            else if (!AddTicks(ref ticks, leading, TimeSpan.TicksPerMinute)) return false;
+            else if (!AddTicks(ref ticks, leading, TimeSpan.TicksPerMinute))
+            {
+                return false;
+            }
         }
 
         var period = text.IndexOf('.');
         var whole = period >= 0 ? text[..period] : text;
         if (!TryWhole(whole, out var seconds) || (firstColon >= 0 && seconds >= 60) ||
-            !AddTicks(ref ticks, seconds, TimeSpan.TicksPerSecond)) return false;
+            !AddTicks(ref ticks, seconds, TimeSpan.TicksPerSecond))
+        {
+            return false;
+        }
+
         if (period >= 0)
         {
             var fraction = text[(period + 1)..];
-            if (fraction.Length > 7 || !TryWhole(fraction, out var fractionTicks)) return false;
-            for (var digits = fraction.Length; digits < 7; digits++) fractionTicks *= 10;
-            if (!AddTicks(ref ticks, fractionTicks, 1)) return false;
+            if (fraction.Length > 7 || !TryWhole(fraction, out var fractionTicks))
+            {
+                return false;
+            }
+
+            for (var digits = fraction.Length; digits < 7; digits++)
+            {
+                fractionTicks *= 10;
+            }
+
+            if (!AddTicks(ref ticks, fractionTicks, 1))
+            {
+                return false;
+            }
         }
 
         position = TimeSpan.FromTicks(ticks);
@@ -81,7 +111,11 @@ public static class PlaybackPositionParser
     /// <returns>Whether the complete accumulated time remains representable.</returns>
     private static bool AddTicks(ref long ticks, long value, long multiplier)
     {
-        if (value > (long.MaxValue - ticks) / multiplier) return false;
+        if (value > (long.MaxValue - ticks) / multiplier)
+        {
+            return false;
+        }
+
         ticks += value * multiplier;
         return true;
     }

@@ -14,9 +14,12 @@ namespace Slfx77.Multitool.WinUI.Documents;
 public sealed partial class StructuredDetailsRowView : UserControl
 {
     private const int MaximumTraceRecords = 256;
+
     private static readonly bool TraceEnabled =
         Environment.GetEnvironmentVariable("MULTITOOL_STRUCTURED_ROW_TRACE") == "1";
+
     private static int _traceRecords;
+
     private readonly HyperlinkButton _link = new()
         { Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Left };
 
@@ -44,9 +47,17 @@ public sealed partial class StructuredDetailsRowView : UserControl
     /// <summary>Publishes the current row's display values without replacing native focus targets.</summary>
     internal void RefreshText()
     {
-        if (_row is not { } row) return;
+        if (_row is not { } row)
+        {
+            return;
+        }
+
         var text = row.Owner.Resolve(row.Text, row.SharedText);
-        if (row.Value is { } value) text += ": " + row.Owner.Resolve(value);
+        if (row.Value is { } value)
+        {
+            text += ": " + row.Owner.Resolve(value);
+        }
+
         var navigable = row.Target is not null;
         var workflow = row.Kind == StructuredDetailRowKind.Workflow;
         _text.Visibility = workflow || navigable ? Visibility.Collapsed : Visibility.Visible;
@@ -78,17 +89,22 @@ public sealed partial class StructuredDetailsRowView : UserControl
                 StructuredDetailRowKind.Section or StructuredDetailRowKind.Line;
             id = "StructuredDetails." + role + (indexed ? "." + row.Index : "");
         }
+
         AutomationProperties.SetAutomationId(this, id + ".Row");
         AutomationProperties.SetName(this, text);
         if (row.Owner.UsesPropertyTree)
         {
             RefreshTreeAutomation(id, text);
         }
+
         AutomationProperties.SetAutomationId(_text, navigable || workflow ? "" : id);
         AutomationProperties.SetAutomationId(_link, navigable ? id : "");
         AutomationProperties.SetName(_link, text);
         AutomationProperties.SetAutomationId(_workflow, workflow ? id : "");
-        if (workflow) row.Owner.MountWorkflow(this, row.Document);
+        if (workflow)
+        {
+            row.Owner.MountWorkflow(this, row.Document);
+        }
     }
 
     /// <summary>Names the stock hierarchy item that owns native ExpandCollapse automation, retaining its platform peer.</summary>
@@ -105,6 +121,7 @@ public sealed partial class StructuredDetailsRowView : UserControl
                 AutomationProperties.SetName(item, text);
                 return;
             }
+
             ancestor = VisualTreeHelper.GetParent(ancestor);
         }
     }
@@ -124,7 +141,11 @@ public sealed partial class StructuredDetailsRowView : UserControl
     internal void PresentWorkflowContent(UIElement? content)
     {
         TraceLifecycle("present-before", previousContent: content);
-        if (!ReferenceEquals(_workflow.Content, content)) _workflow.Content = content;
+        if (!ReferenceEquals(_workflow.Content, content))
+        {
+            _workflow.Content = content;
+        }
+
         TraceLifecycle("present-after", previousContent: content);
     }
 
@@ -148,11 +169,17 @@ public sealed partial class StructuredDetailsRowView : UserControl
             Detach();
             _row = args.NewValue as StructuredDetailRow;
         }
+
         if (_row is not null)
         {
-            if (IsLoaded) AttachOwner();
+            if (IsLoaded)
+            {
+                AttachOwner();
+            }
+
             RefreshText();
         }
+
         TraceLifecycle("context-after", args.NewValue, previousWorkflow: wasWorkflow);
     }
 
@@ -178,6 +205,7 @@ public sealed partial class StructuredDetailsRowView : UserControl
             TraceLifecycle("unloaded-retained-current-mount");
             return;
         }
+
         DetachOwner();
         ReleaseWorkflowContent();
         TraceLifecycle("unloaded-after");
@@ -197,11 +225,24 @@ public sealed partial class StructuredDetailsRowView : UserControl
     private void TraceLifecycle(string stage, object? nextContext = null, DependencyObject? previousContent = null,
         bool previousWorkflow = false)
     {
-        if (!TraceEnabled || Volatile.Read(ref _traceRecords) >= MaximumTraceRecords) return;
+        if (!TraceEnabled || Volatile.Read(ref _traceRecords) >= MaximumTraceRecords)
+        {
+            return;
+        }
+
         if (!previousWorkflow && _row?.Kind != StructuredDetailRowKind.Workflow &&
-            (nextContext as StructuredDetailRow)?.Kind != StructuredDetailRowKind.Workflow && previousContent is null) return;
+            (nextContext as StructuredDetailRow)?.Kind != StructuredDetailRowKind.Workflow &&
+            previousContent is null)
+        {
+            return;
+        }
+
         var sequence = Interlocked.Increment(ref _traceRecords);
-        if (sequence > MaximumTraceRecords) return;
+        if (sequence > MaximumTraceRecords)
+        {
+            return;
+        }
+
         try
         {
             ListViewItem? container = null;
@@ -210,9 +251,15 @@ public sealed partial class StructuredDetailsRowView : UserControl
             for (var depth = 0; ancestor is not null && depth < 32; depth++)
             {
                 container ??= ancestor as ListViewItem;
-                if (ancestor is ListView owner) { list = owner; break; }
+                if (ancestor is ListView owner)
+                {
+                    list = owner;
+                    break;
+                }
+
                 ancestor = VisualTreeHelper.GetParent(ancestor);
             }
+
             var item = container is null || list is null ? null : list.ItemFromContainer(container);
             var next = nextContext as StructuredDetailRow;
             var content = _workflow.Content as DependencyObject;
@@ -236,12 +283,19 @@ public sealed partial class StructuredDetailsRowView : UserControl
     /// <summary>Returns a diagnostic runtime hash without acquiring a reference owner.</summary>
     /// <param name="value">An observed borrowed object, or null.</param>
     /// <returns>Zero for null; otherwise the runtime identity hash, which is not itself an equality proof.</returns>
-    private static int RuntimeHash(object? value) => value is null ? 0 : RuntimeHelpers.GetHashCode(value);
+    private static int RuntimeHash(object? value)
+    {
+        return value is null ? 0 : RuntimeHelpers.GetHashCode(value);
+    }
 
     /// <summary>Registers this element once with its current shared document control.</summary>
     private void AttachOwner()
     {
-        if (ReferenceEquals(_owner, _row?.Owner)) return;
+        if (ReferenceEquals(_owner, _row?.Owner))
+        {
+            return;
+        }
+
         DetachOwner();
         _owner = _row?.Owner;
         _owner?.AttachRow(this);
@@ -259,6 +313,9 @@ public sealed partial class StructuredDetailsRowView : UserControl
     /// <param name="args">Mouse, keyboard or automation invocation.</param>
     private void LinkClicked(object sender, RoutedEventArgs args)
     {
-        if (_row is { } row) row.Owner.Navigate(row);
+        if (_row is { } row)
+        {
+            row.Owner.Navigate(row);
+        }
     }
 }

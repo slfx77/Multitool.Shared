@@ -8,7 +8,10 @@ public static class RenderWareLibraryVersion
     /// <summary>Returns the encoded RenderWare version, accepting both legacy and packed header representations.</summary>
     /// <param name="libraryId">The original unsigned library identifier from the chunk header.</param>
     /// <returns>The numeric version; callers decide which layouts they support.</returns>
-    public static uint Decode(uint libraryId) => (libraryId & 0xFFFF0000) == 0
-        ? libraryId << 8
-        : (((libraryId >> 14) & 0x3FF00) + 0x30000) | ((libraryId >> 16) & 0x3F);
+    public static uint Decode(uint libraryId)
+    {
+        return (libraryId & 0xFFFF0000) == 0
+            ? libraryId << 8
+            : (((libraryId >> 14) & 0x3FF00) + 0x30000) | ((libraryId >> 16) & 0x3F);
+    }
 }

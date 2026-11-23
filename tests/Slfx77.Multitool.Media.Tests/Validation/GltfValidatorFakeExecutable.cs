@@ -108,7 +108,10 @@ internal static class GltfValidatorFakeExecutable
         var root = Path.Combine(AppContext.BaseDirectory, "TestOutput");
         var final = Path.Combine(root, "gltf-validator-fake-" + revision);
         var executable = Path.Combine(final, "FakeGltfValidator.exe");
-        if (File.Exists(executable)) return executable;
+        if (File.Exists(executable))
+        {
+            return executable;
+        }
 
         var shell = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell",
             "v1.0",
@@ -136,7 +139,10 @@ internal static class GltfValidatorFakeExecutable
                          "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand",
                          Convert.ToBase64String(Encoding.Unicode.GetBytes(script))
                      })
+            {
                 info.ArgumentList.Add(argument);
+            }
+
             using var process = Process.Start(info) ??
                                 throw new InvalidOperationException("Windows PowerShell did not start.");
             var standardOutput = process.StandardOutput.ReadToEndAsync(watchdog.Token);
@@ -167,7 +173,10 @@ internal static class GltfValidatorFakeExecutable
         }
         finally
         {
-            if (Directory.Exists(staging)) Directory.Delete(staging, true);
+            if (Directory.Exists(staging))
+            {
+                Directory.Delete(staging, true);
+            }
         }
     }
 

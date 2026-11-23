@@ -117,7 +117,10 @@ public sealed class ExclusiveWorkflowOperationTests
         ExclusiveWorkflowOperation? operation = null;
         operation = new ExclusiveWorkflowOperation(() =>
         {
-            if (failurePoint == "starting") throw failure;
+            if (failurePoint == "starting")
+            {
+                throw failure;
+            }
         }, () =>
         {
             Assert.False(operation!.IsBusy);

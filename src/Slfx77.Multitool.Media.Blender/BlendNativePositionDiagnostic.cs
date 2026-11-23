@@ -12,11 +12,18 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="Destination">Destination position range, or its reference-relative error range.</param>
 /// <param name="AxisBound">The unchanged certificate's absolute displacement bound on this axis.</param>
 /// <param name="ReferenceRelative">Whether the ranges describe errors about a common reference rather than positions.</param>
-/// <remarks>Diagnostic only: these operands do not establish measured displacement or replace admission evidence.
-/// The optional fixed-size armature stages and this value fit within the existing 16 KiB query reservation;
-/// only the current primitive and scene maximum survive a vertex query.</remarks>
-internal readonly record struct BlendNativePositionDiagnostic(int Vertex, int Axis, B Source, B Destination,
-    double AxisBound, bool ReferenceRelative)
+/// <remarks>
+///     Diagnostic only: these operands do not establish measured displacement or replace admission evidence.
+///     The optional fixed-size armature stages and this value fit within the existing 16 KiB query reservation;
+///     only the current primitive and scene maximum survive a vertex query.
+/// </remarks>
+internal readonly record struct BlendNativePositionDiagnostic(
+    int Vertex,
+    int Axis,
+    B Source,
+    B Destination,
+    double AxisBound,
+    bool ReferenceRelative)
 {
     /// <summary>One influencing channel's local stage context, distinct from this diagnostic's output-space axis.</summary>
     internal BlendArmaturePointDiagnostic? Armature { get; init; }
@@ -26,7 +33,13 @@ internal readonly record struct BlendNativePositionDiagnostic(int Vertex, int Ax
     {
         var axis = 0;
         for (var candidate = 1; candidate < 3; candidate++)
-            if (error.MaximumAbsoluteAxisErrors[candidate] > error.MaximumAbsoluteAxisErrors[axis]) axis = candidate;
+        {
+            if (error.MaximumAbsoluteAxisErrors[candidate] > error.MaximumAbsoluteAxisErrors[axis])
+            {
+                axis = candidate;
+            }
+        }
+
         var source = error.SourceArithmeticErrors[axis];
         var destination = error.DestinationErrors[axis];
         return new BlendNativePositionDiagnostic(vertex, axis, B.FromBounds(-source, source),

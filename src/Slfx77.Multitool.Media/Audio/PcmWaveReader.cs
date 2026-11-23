@@ -39,7 +39,10 @@ public static class PcmWaveReader
     {
         ArgumentNullException.ThrowIfNull(stream);
         if (!stream.CanRead || !stream.CanSeek)
+        {
             throw new ArgumentException("WAVE inspection requires a readable, seekable stream.", nameof(stream));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var start = stream.Position;
         try
@@ -95,17 +98,29 @@ public static class PcmWaveReader
     {
         var length = stream.Length;
         if (start < 0 || start > length || length - start < 12)
+        {
             throw new InvalidDataException("The WAVE container header is truncated.");
+        }
+
         var header = new byte[18];
         await ReadHeaderAsync(stream, header.AsMemory(0, 12), token).ConfigureAwait(false);
         var container = BinaryPrimitives.ReadUInt32LittleEndian(header);
         if (container is 0x34364652 or 0x34365742 or 0x58464952) // RF64, BW64, RIFX
+        {
             throw new NotSupportedException("Extended-size and big-endian WAVE containers are not supported.");
+        }
+
         if (container != 0x46464952 || BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(8)) != 0x45564157)
+        {
             throw new InvalidDataException("The stream does not contain a RIFF/WAVE header at its current position.");
+        }
+
         var riffBytes = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(4));
         if (riffBytes < 4 || riffBytes > length - start - 8)
+        {
             throw new InvalidDataException("The declared RIFF extent exceeds the available container.");
+        }
+
         var end = start + 8 + riffBytes;
         var hasFormat = false;
         var hasData = false;
@@ -121,58 +136,96 @@ public static class PcmWaveReader
         {
             token.ThrowIfCancellationRequested();
             if (++chunks > MaximumChunks)
+            {
                 throw new InvalidDataException("The WAVE container exceeds the metadata chunk limit.");
+            }
+
             if (end - stream.Position < 8)
+            {
                 throw new InvalidDataException("The RIFF extent ends inside a chunk header.");
+            }
+
             await ReadHeaderAsync(stream, header.AsMemory(0, 8), token).ConfigureAwait(false);
             var kind = BinaryPrimitives.ReadUInt32LittleEndian(header);
             var count = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(4));
             var body = stream.Position;
             var paddedCount = (long)count + (count & 1);
             if (paddedCount > end - body)
+            {
                 throw new InvalidDataException("A WAVE chunk or its padding exceeds the RIFF extent.");
+            }
+
             var next = body + paddedCount;
             switch (kind)
             {
                 case 0x20746D66: // fmt
-                    if (hasFormat) throw new InvalidDataException("The WAVE container repeats its fmt chunk.");
+                    if (hasFormat)
+                    {
+                        throw new InvalidDataException("The WAVE container repeats its fmt chunk.");
+                    }
+
                     if (count < 16 || count == 17)
+                    {
                         throw new InvalidDataException("The WAVE fmt chunk is truncated.");
+                    }
+
                     await ReadHeaderAsync(stream, header.AsMemory(0, 16), token).ConfigureAwait(false);
                     encoding = ReadEncoding(BinaryPrimitives.ReadUInt16LittleEndian(header),
                         BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(14)));
                     if (count > 18)
+                    {
                         throw new NotSupportedException("Extended PCM format chunks require a separate WAVE adapter.");
+                    }
+
                     if (count == 18)
                     {
                         await ReadHeaderAsync(stream, header.AsMemory(16, 2), token).ConfigureAwait(false);
                         if (BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(16)) != 0)
+                        {
                             throw new InvalidDataException("The WAVE fmt extension length exceeds its chunk.");
+                        }
                     }
 
                     channels = BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(2));
                     var rate = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(4));
                     if (channels is < 1 or > 32 || rate is 0 or > int.MaxValue)
+                    {
                         throw new InvalidDataException(
                             "The WAVE sample rate or channel count is outside the supported range.");
+                    }
+
                     sampleRate = (int)rate;
                     frameBytes = channels * (BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(14)) / 8);
                     if (BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(12)) != frameBytes ||
                         BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(8)) != (long)sampleRate * frameBytes)
+                    {
                         throw new InvalidDataException(
                             "The WAVE block alignment or byte rate disagrees with its sample format.");
+                    }
+
                     hasFormat = true;
                     break;
                 case 0x61746164: // data
-                    if (hasData) throw new InvalidDataException("The WAVE container repeats its data chunk.");
+                    if (hasData)
+                    {
+                        throw new InvalidDataException("The WAVE container repeats its data chunk.");
+                    }
+
                     dataOffset = body;
                     dataLength = count;
                     hasData = true;
                     break;
                 case 0x74636166: // fact
                     if (factFrames.HasValue)
+                    {
                         throw new InvalidDataException("The WAVE container repeats its fact chunk.");
-                    if (count < 4) throw new InvalidDataException("The WAVE fact frame count is truncated.");
+                    }
+
+                    if (count < 4)
+                    {
+                        throw new InvalidDataException("The WAVE fact frame count is truncated.");
+                    }
+
                     await ReadHeaderAsync(stream, header.AsMemory(0, 4), token).ConfigureAwait(false);
                     factFrames = BinaryPrimitives.ReadUInt32LittleEndian(header);
                     break;
@@ -183,14 +236,27 @@ public static class PcmWaveReader
         }
 
         token.ThrowIfCancellationRequested();
-        if (stream.Length < end) throw new InvalidDataException("The WAVE stream shrank during metadata inspection.");
+        if (stream.Length < end)
+        {
+            throw new InvalidDataException("The WAVE stream shrank during metadata inspection.");
+        }
+
         if (!hasFormat || !hasData)
+        {
             throw new InvalidDataException("The WAVE container requires one fmt and one data chunk.");
+        }
+
         if (dataLength % frameBytes != 0)
+        {
             throw new InvalidDataException("The WAVE data ends inside an interleaved frame.");
+        }
+
         var frames = dataLength / frameBytes;
         if (factFrames is { } declaredFrames && declaredFrames != frames)
+        {
             throw new InvalidDataException("The WAVE fact frame count disagrees with its PCM data.");
+        }
+
         return new PcmWaveInfo(sampleRate, channels, encoding, dataOffset, dataLength, frames);
     }
 

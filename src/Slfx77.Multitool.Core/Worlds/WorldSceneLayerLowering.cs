@@ -90,13 +90,22 @@ public sealed class WorldSceneLayerLowering
     /// <summary>Gets the number of sets hidden because the viewer turned them off; part of <see cref="HiddenSetCount" />.</summary>
     public int ViewerHiddenSetCount { get; }
 
-    /// <summary>Gets the number of nodes the lowering suppressed: members of hidden sets that no drawn set names, and every node under them.</summary>
+    /// <summary>
+    ///     Gets the number of nodes the lowering suppressed: members of hidden sets that no drawn set names, and every
+    ///     node under them.
+    /// </summary>
     public int HiddenNodeCount { get; }
 
-    /// <summary>Gets the exclusive groups with several default-on alternatives, all of which are drawn, in first-declaration order.</summary>
+    /// <summary>
+    ///     Gets the exclusive groups with several default-on alternatives, all of which are drawn, in first-declaration
+    ///     order.
+    /// </summary>
     public IReadOnlyList<string> MultipleDefaultGroups { get; }
 
-    /// <summary>Gets the exclusive groups without a default-on alternative, none of which is drawn, in first-declaration order.</summary>
+    /// <summary>
+    ///     Gets the exclusive groups without a default-on alternative, none of which is drawn, in first-declaration
+    ///     order.
+    /// </summary>
     public IReadOnlyList<string> UndecidedGroups { get; }
 
     /// <summary>Gets whether the source declared at least one layer set, so <see cref="Document" /> is a lowered copy.</summary>
@@ -134,14 +143,21 @@ public sealed class WorldSceneLayerLowering
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
         var sets = document.LayerSets;
-        if (sets.Count == 0) return new WorldSceneLayerLowering(document, document, modelKey, [], 0, 0, [], [], 0);
+        if (sets.Count == 0)
+        {
+            return new WorldSceneLayerLowering(document, document, modelKey, [], 0, 0, [], [], 0);
+        }
 
         var groups = new List<string>();
         var defaultsByGroup = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var set in sets)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (set.ExclusiveGroup is not { } group) continue;
+            if (set.ExclusiveGroup is not { } group)
+            {
+                continue;
+            }
+
             if (!defaultsByGroup.TryGetValue(group, out var defaults))
             {
                 groups.Add(group);
@@ -165,15 +181,29 @@ public sealed class WorldSceneLayerLowering
             var isDrawn = !turnedOff && (set.ExclusiveGroup is null || set.DefaultOn);
             rows[index] = new WorldSceneLoweredLayerSet(set.Id, set.Label, set.SourceKind, set.Members.Count,
                 set.DefaultOn, set.ExclusiveGroup, isDrawn, turnedOff);
-            if (isDrawn) drawnSets++;
-            if (turnedOff) viewerHidden++;
+            if (isDrawn)
+            {
+                drawnSets++;
+            }
+
+            if (turnedOff)
+            {
+                viewerHidden++;
+            }
+
             foreach (var member in set.Members)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if ((uint)member >= (uint)nodeCount)
+                {
                     throw new InvalidDataException("A layer-set member is outside the model's node domain.");
+                }
+
                 declared[member] = true;
-                if (isDrawn) drawn[member] = true;
+                if (isDrawn)
+                {
+                    drawn[member] = true;
+                }
             }
         }
 
@@ -181,18 +211,34 @@ public sealed class WorldSceneLayerLowering
         var suppressed = new bool[nodeCount];
         var pending = new Stack<int>();
         for (var node = 0; node < nodeCount; node++)
+        {
             if (declared[node] && !drawn[node])
+            {
                 pending.Push(node);
+            }
+        }
+
         while (pending.Count > 0)
         {
             var node = pending.Pop();
-            if (suppressed[node]) continue;
-            if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (suppressed[node])
+            {
+                continue;
+            }
+
+            if ((node & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             suppressed[node] = true;
             foreach (var child in document.Nodes[node].Children)
             {
                 if ((uint)child >= (uint)nodeCount)
+                {
                     throw new InvalidDataException("A node's child is outside the model's node domain.");
+                }
+
                 pending.Push(child);
             }
         }
@@ -201,7 +247,11 @@ public sealed class WorldSceneLayerLowering
         var hidden = 0;
         for (var node = 0; node < nodeCount; node++)
         {
-            if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((node & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var source = document.Nodes[node];
             if (suppressed[node])
             {
@@ -240,19 +290,40 @@ public sealed class WorldSceneLayerLowering
     private static SceneNode Suppress(SceneNode source)
     {
         if (source.Granny2Transform is { } granny2)
+        {
             return new SceneNode(source.Name, granny2, source.Children, null, source.ExtrasJson,
-                    null, source.Presentation, null, source.CameraIndex)
-                { Visible = false, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition };
-        if (source.LocalLinearTrs is { } linear)
-            return new SceneNode(source.Name, linear, source.Children, null, source.ExtrasJson,
-                    null, source.Presentation, null, source.CameraIndex)
-                { Visible = false, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition };
-        if (source.LocalTrs is { } trs)
-            return new SceneNode(source.Name, trs, source.Children, null, source.ExtrasJson,
-                    null, source.Presentation, null, source.CameraIndex)
-                { Visible = false, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition };
-        return new SceneNode(source.Name, source.LocalTransform, source.Children, null, source.ExtrasJson,
                 null, source.Presentation, null, source.CameraIndex)
-            { Visible = false, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition };
+            {
+                Visible = false, Role = source.Role, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition
+            };
+        }
+
+        if (source.LocalLinearTrs is { } linear)
+        {
+            return new SceneNode(source.Name, linear, source.Children, null, source.ExtrasJson,
+                null, source.Presentation, null, source.CameraIndex)
+            {
+                Visible = false, Role = source.Role, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition
+            };
+        }
+
+        if (source.LocalTrs is { } trs)
+        {
+            return new SceneNode(source.Name, trs, source.Children, null, source.ExtrasJson,
+                null, source.Presentation, null, source.CameraIndex)
+            {
+                Visible = false, Role = source.Role, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition
+            };
+        }
+
+        return new SceneNode(source.Name, source.LocalTransform, source.Children, null, source.ExtrasJson,
+            null, source.Presentation, null, source.CameraIndex)
+        {
+            Visible = false, Role = source.Role, Billboard = source.Billboard,
+            RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition
+        };
     }
 }

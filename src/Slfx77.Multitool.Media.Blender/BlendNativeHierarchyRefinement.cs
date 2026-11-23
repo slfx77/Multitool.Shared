@@ -5,13 +5,17 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Restarts one original phase after native resampling while retaining the complete-scene budget.</summary>
-/// <remarks>Only complete covering windows enter the result. Point probes decide whether to add source
-/// samples; they never replace between-key evidence. Sibling failures share a bounded batch, and charged
-/// work limits how long useful keys wait behind further traversal. The callback owns independent geometry obligations.</remarks>
+/// <remarks>
+///     Only complete covering windows enter the result. Point probes decide whether to add source
+///     samples; they never replace between-key evidence. Sibling failures share a bounded batch, and charged
+///     work limits how long useful keys wait behind further traversal. The callback owns independent geometry obligations.
+/// </remarks>
 internal static class BlendNativeHierarchyRefinement
 {
     private const int MaximumPendingWindows = 192;
+
     private const int MaximumRefinementBatchKeys = 64;
+
     // A scheduling slice within the existing persistent allowance, not an additional work budget.
     private const int MaximumDeferredWork = SceneSourcePoseBounds.MaximumWorkItems / 64;
 
@@ -47,12 +51,20 @@ internal static class BlendNativeHierarchyRefinement
                 var maxima = new double[errors.Length];
                 var attempt = VisitAttempt(owner, phase, revision, acceptWindow, maxima, work, token);
                 wholePhaseSource = phase.WholePhaseSource;
-                if (attempt is null) continue;
+                if (attempt is null)
+                {
+                    continue;
+                }
+
                 work.Enter(BlendNativeRefinementWorkContext.Stage.AggregationOther);
                 owner.ChargeWork(errors.Length);
                 token.ThrowIfCancellationRequested();
                 owner.RequireNativeRevision(revision);
-                for (var node = 0; node < errors.Length; node++) errors[node] = Math.Max(errors[node], maxima[node]);
+                for (var node = 0; node < errors.Length; node++)
+                {
+                    errors[node] = Math.Max(errors[node], maxima[node]);
+                }
+
                 accepted = checked(accepted + attempt.Value);
                 return revision;
             }
@@ -80,7 +92,7 @@ internal static class BlendNativeHierarchyRefinement
             work.SetInterval(interval.First, interval.Last, pending.Count, requested.Count);
             token.ThrowIfCancellationRequested();
             if (requested.Count != 0 && (requested.Count >= MaximumRefinementBatchKeys ||
-                    owner.WorkItems - firstRequestedAtWork >= MaximumDeferredWork))
+                                         owner.WorkItems - firstRequestedAtWork >= MaximumDeferredWork))
             {
                 owner.RequireNativeRevision(revision);
                 work.Enter(BlendNativeRefinementWorkContext.Stage.NativeRefinement);
@@ -88,12 +100,16 @@ internal static class BlendNativeHierarchyRefinement
                 owner.RefineNative(phase.AnimationIndex, requested, phase.RetainedBytes, token);
                 return null;
             }
+
             owner.ChargeWork(1);
             work.Enter(BlendNativeRefinementWorkContext.Stage.IntervalEnclosure);
             var window = BlendNativeHierarchyPreparation.TryEnclose(phase, interval.First, interval.Last,
                 out var enclosureFailure, token);
             if (enclosureFailure is not null && interval.First < interval.Last)
+            {
                 work.SetEnclosureFailure(enclosureFailure);
+            }
+
             work.Enter(BlendNativeRefinementWorkContext.Stage.GeometryCallback);
             if (window is not null && Accept(owner, phase, revision, acceptWindow, window, token))
             {
@@ -108,8 +124,10 @@ internal static class BlendNativeHierarchyRefinement
             // repeatedly straddle the same stored chord boundary and keep the paired motion proof unavailable.
             // The original singleton check still detects an irreducible failure at an existing source key.
             work.Enter(BlendNativeRefinementWorkContext.Stage.AggregationOther);
-            var point = adjacent ? interval.First : phase.FindNativeKeySplit(interval.First, interval.Last, token) ??
-                (float)(((double)interval.First + interval.Last) * .5);
+            var point = adjacent
+                ? interval.First
+                : phase.FindNativeKeySplit(interval.First, interval.Last, token) ??
+                  (float)(((double)interval.First + interval.Last) * .5);
             // Singleton execution failures propagate; subdividing time cannot repair undefined source execution.
             work.SetPoint(point);
             var probe = phase.Enclose(point, point, token);
@@ -128,7 +146,10 @@ internal static class BlendNativeHierarchyRefinement
                 Include(owner, probe, maxima, token);
                 accepted++;
 #pragma warning disable S1244 // Only identical stored endpoints form one singleton; adjacent Float32 values remain distinct.
-                if (interval.First.Equals(interval.Last)) continue;
+                if (interval.First.Equals(interval.Last))
+                {
+                    continue;
+                }
 #pragma warning restore S1244
                 work.SetPoint(interval.Last);
                 var last = phase.Enclose(interval.Last, interval.Last, token);
@@ -140,6 +161,7 @@ internal static class BlendNativeHierarchyRefinement
                     work.SetQueueCounts(pending.Count, requested.Count);
                     continue;
                 }
+
                 // These two singleton windows cover every representable source output time in the interval.
                 work.Enter(BlendNativeRefinementWorkContext.Stage.AggregationOther);
                 Include(owner, last, maxima, token);
@@ -148,11 +170,16 @@ internal static class BlendNativeHierarchyRefinement
             }
 
             if (point <= interval.First || point >= interval.Last || pending.Count > MaximumPendingWindows - 2)
-                throw SceneBoundResourceFailure.Create("Native Blender key refinement exceeds its pending-window allowance.");
+            {
+                throw SceneBoundResourceFailure.Create(
+                    "Native Blender key refinement exceeds its pending-window allowance.");
+            }
+
             pending.Push((point, interval.Last));
             pending.Push((interval.First, point));
             work.SetQueueCounts(pending.Count, requested.Count);
         }
+
         owner.RequireNativeRevision(revision);
         if (requested.Count != 0)
         {
@@ -161,6 +188,7 @@ internal static class BlendNativeHierarchyRefinement
             owner.RefineNative(phase.AnimationIndex, requested, phase.RetainedBytes, token);
             return null;
         }
+
         return accepted;
     }
 
@@ -171,8 +199,16 @@ internal static class BlendNativeHierarchyRefinement
         token.ThrowIfCancellationRequested();
         owner.ChargeWork(1);
         if (requested.Count >= SceneGranny2AnimationSampling.MaximumKeys)
-            throw SceneBoundResourceFailure.Create("Native Blender refinement exceeds its failed-point batch allowance.");
-        if (requested.Count == 0) firstRequestedAtWork = owner.WorkItems;
+        {
+            throw SceneBoundResourceFailure.Create(
+                "Native Blender refinement exceeds its failed-point batch allowance.");
+        }
+
+        if (requested.Count == 0)
+        {
+            firstRequestedAtWork = owner.WorkItems;
+        }
+
         requested.Add(seconds);
     }
 

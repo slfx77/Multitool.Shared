@@ -34,10 +34,12 @@ public sealed class FfmpegDecoderFingerprintTests
     public void RejectsUnboundedOrMalformedRecipeRequirements()
     {
         Assert.Throws<ArgumentException>(() => new FfmpegDecoderFingerprint("ffmpeg", " ", ["libavcodec"]));
-        Assert.Throws<ArgumentException>(() => new FfmpegDecoderFingerprint("ffmpeg", new string('x', 4097), ["libavcodec"]));
+        Assert.Throws<ArgumentException>(() =>
+            new FfmpegDecoderFingerprint("ffmpeg", new string('x', 4097), ["libavcodec"]));
         Assert.Throws<ArgumentException>(() => new FfmpegDecoderFingerprint("ffmpeg", "pcm-v1", []));
         Assert.Throws<ArgumentException>(() => new FfmpegDecoderFingerprint("ffmpeg", "pcm-v1", new string[33]));
-        Assert.Throws<ArgumentException>(() => new FfmpegDecoderFingerprint("ffmpeg", "pcm-v1", ["libavcodec\nconfiguration:"]));
+        Assert.Throws<ArgumentException>(() =>
+            new FfmpegDecoderFingerprint("ffmpeg", "pcm-v1", ["libavcodec\nconfiguration:"]));
         Assert.Throws<ArgumentException>(() => new FfmpegDecoderFingerprint("ffmpeg", "pcm-v1", [new string('x', 65)]));
     }
 }

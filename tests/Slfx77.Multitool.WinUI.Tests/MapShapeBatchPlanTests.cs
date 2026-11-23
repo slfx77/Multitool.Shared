@@ -144,8 +144,10 @@ public sealed class MapShapeBatchPlanTests
     public void MergedRunsStopAtTheSegmentLimit()
     {
         Assert.Equal(16_384, MapShapeBatchPlan.MaximumMergedSegments);
-        var plan = MapShapeBatchPlan.Create([Path(Blue, segments: 10_000), Path(Blue, segments: 6_384),
-            Path(Blue, segments: 1)]);
+        var plan = MapShapeBatchPlan.Create([
+            Path(Blue, segments: 10_000), Path(Blue, segments: 6_384),
+            Path(Blue, segments: 1)
+        ]);
         Assert.Equal(new[] { (Kind.Merged, 0, 2), (Kind.Merged, 2, 1) }, Runs(plan));
         Assert.Equal(Role.Merged, MapShapeBatchPlan.Classify(Path(Blue, segments: 16_384)));
         Assert.Equal(Role.PerFrame, MapShapeBatchPlan.Classify(Path(Blue, segments: 16_385)));
@@ -164,7 +166,7 @@ public sealed class MapShapeBatchPlanTests
         Style[] palette =
         [
             Path(Blue), Path(Blue), Path(Amber), Path(TranslucentWhite), Path(Blue, 0), Path(Blue, 3),
-            Path(Blue, fill: 0xFF102030), new Style(false, Amber, 2, null, 4), Path(Amber, segments: 7_000)
+            Path(Blue, fill: 0xFF102030), new(false, Amber, 2, null, 4), Path(Amber, segments: 7_000)
         ];
         var styles = Enumerable.Range(0, 600).Select(index => palette[index / 3 * 7 % 11 % palette.Length]).ToArray();
         var plan = MapShapeBatchPlan.Create(styles);

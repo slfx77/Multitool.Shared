@@ -32,7 +32,10 @@ public sealed class SceneGranny2PairedNormalizationTests
         var values = StoredNorms(norm);
         Assert.InRange(values.Count, 2, 256);
         foreach (var stored in values)
+        {
             AssertPairedResidual(stored, norm.Value, refined.Error, precision);
+        }
+
         // Omitting transport of the prior norm error cannot cover the factor at this domain's far endpoint.
         Assert.True(refined.Error > norm.Error / 4);
     }
@@ -61,11 +64,14 @@ public sealed class SceneGranny2PairedNormalizationTests
                 AssertNodeBits(original, refined);
                 continue;
             }
+
             Assert.True(refined.Error < original.Error);
             var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
             foreach (var stored in values)
+            {
                 Assert.InRange(SceneGranny2PoseMath.PolynomialNormalizationFactor(stored, arithmetic),
                     refined.LowInclusive, refined.HighInclusive);
+            }
         }
     }
 
@@ -94,7 +100,9 @@ public sealed class SceneGranny2PairedNormalizationTests
             {
                 Assert.True(actual > 1);
                 if (precision == SceneGranny2Precision.Pc53)
-                    Assert.NotEqual(actual, (double)(float)actual);
+                {
+                    Assert.NotEqual(actual, (float)actual);
+                }
             }
         }
     }
@@ -118,13 +126,15 @@ public sealed class SceneGranny2PairedNormalizationTests
             new(Bound.Exact(double.NaN), zero, zero, 0),
             new(Bound.Exact(1), zero, zero, double.PositiveInfinity)
         ];
-        var original = WithLooseError(SceneGranny2NormalizationImages.NativePolynomialFactor(Node.Constant(1), precision));
+        var original =
+            WithLooseError(SceneGranny2NormalizationImages.NativePolynomialFactor(Node.Constant(1), precision));
         foreach (var norm in unavailable)
         {
             var refined = SceneGranny2NormalizationImages.RefinePolynomialFactor(norm, original, precision,
                 TestContext.Current.CancellationToken);
             AssertNodeBits(original, refined);
         }
+
         var invalidPrecision = SceneGranny2NormalizationImages.RefinePolynomialFactor(Node.Constant(1), original,
             (SceneGranny2Precision)(-1), TestContext.Current.CancellationToken);
         AssertNodeBits(original, invalidPrecision);
@@ -174,32 +184,40 @@ public sealed class SceneGranny2PairedNormalizationTests
         AssertReferenceBits(original, refined);
         foreach (var negate in new[] { false, true })
         {
-            var actual = SceneGranny2PoseMath.NormalizeAccumulatedRotation(negate ? -quaternion : quaternion, precision, token);
+            var actual =
+                SceneGranny2PoseMath.NormalizeAccumulatedRotation(negate ? -quaternion : quaternion, precision, token);
             float[] result = [actual.X, actual.Y, actual.Z, actual.W];
             for (var lane = 0; lane < components.Length; lane++)
             {
                 var component = Node.Constant(negate ? -components[lane] : components[lane]);
                 var output = Round(refined.Multiply(component), precision).StoreFloat32();
                 Assert.True(output.IsFinite);
-                Assert.InRange((double)result[lane], output.LowInclusive, output.HighInclusive);
+                Assert.InRange(result[lane], output.LowInclusive, output.HighInclusive);
             }
         }
     }
 
-    /// <summary>Independently encloses the exact-real centered polynomial in expanded powers rather than the production Horner form.</summary>
-    /// <param name="norm">The original ideal squared-norm reference.</param><returns>An outward polynomial image.</returns>
+    /// <summary>
+    ///     Independently encloses the exact-real centered polynomial in expanded powers rather than the production Horner
+    ///     form.
+    /// </summary>
+    /// <param name="norm">The original ideal squared-norm reference.</param>
+    /// <returns>An outward polynomial image.</returns>
     private static Bound ReferencePolynomial(Bound norm)
     {
         var delta = norm - Bound.Exact(1);
         var squared = delta.Square();
         return Bound.Exact(1) + Bound.Exact(-.5) * delta + Bound.Exact(.375) * squared +
-            Bound.Exact(-.3125) * squared * delta + Bound.Exact(.0625) * squared.Square();
+               Bound.Exact(-.3125) * squared * delta + Bound.Exact(.0625) * squared.Square();
     }
 
     /// <summary>Checks an actual source factor against an independently enclosed polynomial residual.</summary>
-    /// <param name="stored">One actual Float32 norm.</param><param name="reference">Its possible original ideal reference.</param>
-    /// <param name="error">The complete paired error, including prior norm transport.</param><param name="precision">The native policy.</param>
-    private static void AssertPairedResidual(float stored, Bound reference, double error, SceneGranny2Precision precision)
+    /// <param name="stored">One actual Float32 norm.</param>
+    /// <param name="reference">Its possible original ideal reference.</param>
+    /// <param name="error">The complete paired error, including prior norm transport.</param>
+    /// <param name="precision">The native policy.</param>
+    private static void AssertPairedResidual(float stored, Bound reference, double error,
+        SceneGranny2Precision precision)
     {
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
         var actual = SceneGranny2PoseMath.PolynomialNormalizationFactor(stored, arithmetic);
@@ -209,7 +227,8 @@ public sealed class SceneGranny2PairedNormalizationTests
     }
 
     /// <summary>Enumerates every stored value in a small runtime hull independently of the production domain mapper.</summary>
-    /// <param name="norm">The complete admitted norm graph.</param><returns>The ordered complete stored norm list.</returns>
+    /// <param name="norm">The complete admitted norm graph.</param>
+    /// <returns>The ordered complete stored norm list.</returns>
     private static List<float> StoredNorms(Node norm)
     {
         var low = (float)norm.LowInclusive;
@@ -221,25 +240,35 @@ public sealed class SceneGranny2PairedNormalizationTests
             values.Add(value);
             Assert.True(values.Count <= 257, "The test fixture must remain a complete bounded stored domain.");
         }
+
         return values;
     }
 
     /// <summary>Constructs an exact positive Float32 cardinality boundary without a decimal tolerance.</summary>
-    /// <param name="value">The first stored value.</param><param name="count">The number of adjacent increments.</param>
+    /// <param name="value">The first stored value.</param>
+    /// <param name="count">The number of adjacent increments.</param>
     /// <returns>The exact stored endpoint.</returns>
     private static float Advance(float value, int count)
     {
-        for (var index = 0; index < count; index++) value = MathF.BitIncrement(value);
+        for (var index = 0; index < count; index++)
+        {
+            value = MathF.BitIncrement(value);
+        }
+
         return value;
     }
 
     /// <summary>Widens only an already valid error to distinguish optional admission from no-op fallback.</summary>
-    /// <param name="factor">The original admitted native factor.</param><returns>The same reference with a loose valid error.</returns>
-    private static Node WithLooseError(Node factor) =>
-        new(factor.Value, factor.First, factor.Second, Math.Max(factor.Error, .001));
+    /// <param name="factor">The original admitted native factor.</param>
+    /// <returns>The same reference with a loose valid error.</returns>
+    private static Node WithLooseError(Node factor)
+    {
+        return new Node(factor.Value, factor.First, factor.Second, Math.Max(factor.Error, .001));
+    }
 
     /// <summary>Checks that optional refinement changes neither the value reference nor either derivative.</summary>
-    /// <param name="expected">The original factor.</param><param name="actual">The returned factor.</param>
+    /// <param name="expected">The original factor.</param>
+    /// <param name="actual">The returned factor.</param>
     private static void AssertReferenceBits(Node expected, Node actual)
     {
         AssertIntervalBits(expected.Value, actual.Value);
@@ -248,7 +277,8 @@ public sealed class SceneGranny2PairedNormalizationTests
     }
 
     /// <summary>Checks complete unchanged fallback or cancellation evidence.</summary>
-    /// <param name="expected">The original factor.</param><param name="actual">The returned factor.</param>
+    /// <param name="expected">The original factor.</param>
+    /// <param name="actual">The returned factor.</param>
     private static void AssertNodeBits(Node expected, Node actual)
     {
         AssertReferenceBits(expected, actual);
@@ -256,7 +286,8 @@ public sealed class SceneGranny2PairedNormalizationTests
     }
 
     /// <summary>Retains exact endpoint encodings, including the sign of zero.</summary>
-    /// <param name="expected">The original interval.</param><param name="actual">The returned interval.</param>
+    /// <param name="expected">The original interval.</param>
+    /// <param name="actual">The returned interval.</param>
     private static void AssertIntervalBits(Bound expected, Bound actual)
     {
         Assert.Equal(BitConverter.DoubleToInt64Bits(expected.Low), BitConverter.DoubleToInt64Bits(actual.Low));

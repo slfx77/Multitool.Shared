@@ -40,22 +40,33 @@ public static class SceneQuaternionComponentConversion
     /// <exception cref="ArgumentException">An endpoint is nonfinite or zero.</exception>
     /// <exception cref="NotSupportedException">An endpoint magnitude or trigonometric coefficient leaves the qualified domain.</exception>
     /// <remarks>
-    /// The chord uses the original first value and negates the last value exactly when their Float32 dot product is
-    /// negative, matching Quaternion.Slerp. The same SourceSpan certificate used by Lower charges the sine-reference
-    /// curvature divided by eight and its complete runtime/endpoint rounding radius. The retained 320u radius already
-    /// includes the nonzero sine-reference endpoint residual caused by rounded Acos and reciprocal Sin; it is not
-    /// treated as a curve that exactly reaches the raw endpoints. No endpoint is normalized.
-    /// The class's .NET 10, four-ulp MathF.Sin and at-most-four-unit-roundoff parameter premises apply. This is not
-    /// an arbitrary glTF implementation guarantee, a quaternion normalization bound, or an angular bound.
-    /// Work and auxiliary storage are constant; no output keys are allocated.
+    ///     The chord uses the original first value and negates the last value exactly when their Float32 dot product is
+    ///     negative, matching Quaternion.Slerp. The same SourceSpan certificate used by Lower charges the sine-reference
+    ///     curvature divided by eight and its complete runtime/endpoint rounding radius. The retained 320u radius already
+    ///     includes the nonzero sine-reference endpoint residual caused by rounded Acos and reciprocal Sin; it is not
+    ///     treated as a curve that exactly reaches the raw endpoints. No endpoint is normalized.
+    ///     The class's .NET 10, four-ulp MathF.Sin and at-most-four-unit-roundoff parameter premises apply. This is not
+    ///     an arbitrary glTF implementation guarantee, a quaternion normalization bound, or an angular bound.
+    ///     Work and auxiliary storage are constant; no output keys are allocated.
     /// </remarks>
     public static double RawRuntimeChordError(Quaternion first, Quaternion last)
     {
         if (!Finite(first) || !Finite(last) || !(Length(first) > 0) || !(Length(last) > 0))
+        {
             throw new ArgumentException("Quaternion endpoints must be finite and nonzero.");
+        }
+
         if (Length(first) is < .5 or > 2 || Length(last) is < .5 or > 2)
-            throw new NotSupportedException("The qualified raw SLERP certificate requires endpoint lengths in [0.5,2].");
-        if (Quaternion.Dot(first, last) < 0) last = -last;
+        {
+            throw new NotSupportedException(
+                "The qualified raw SLERP certificate requires endpoint lengths in [0.5,2].");
+        }
+
+        if (Quaternion.Dot(first, last) < 0)
+        {
+            last = -last;
+        }
+
         var span = new SourceSpan(0, 1, first, last);
         return Up(Up(span.SecondDerivative / 8) + span.RoundingRadius);
     }
@@ -86,7 +97,11 @@ public static class SceneQuaternionComponentConversion
         var output = new Output(null, null);
         Traverse(times, values, times.Count == 1 ? SceneInterpolation.Step : interpolation, output, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        if (output.MaximumErrorRadians == 0) return 0;
+        if (output.MaximumErrorRadians == 0)
+        {
+            return 0;
+        }
+
         var degrees = Up(Up(output.MaximumErrorRadians * 180) / Math.BitDecrement(Math.PI));
         // Each accepted leaf independently proves the inclusive fixed limit. Intersect that existing
         // certificate with the outward degree conversion, whose last rounding can exceed it by one ulp.
@@ -132,7 +147,10 @@ public static class SceneQuaternionComponentConversion
         var output = new Output(resultTimes, resultValues);
         Traverse(times, values, effective, output, cancellationToken);
         if (count.Count != output.Count)
+        {
             throw new InvalidOperationException("Quaternion conversion inputs changed during traversal.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return (resultTimes, resultValues, effective);
     }
@@ -144,23 +162,41 @@ public static class SceneQuaternionComponentConversion
         ArgumentNullException.ThrowIfNull(times);
         ArgumentNullException.ThrowIfNull(values);
         if (interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear))
+        {
             throw new ArgumentOutOfRangeException(nameof(interpolation));
+        }
+
         if (times.Count == 0 || (long)times.Count * 4 != values.Count)
+        {
             throw new ArgumentException("Quaternion times and XYZW values require complete nonempty keys.",
                 nameof(values));
-        if (times.Count > MaximumKeys) throw KeyLimit();
+        }
+
+        if (times.Count > MaximumKeys)
+        {
+            throw KeyLimit();
+        }
+
         for (var key = 0; key < times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
             if (!float.IsFinite(times[key]) || (key > 0 && times[key] <= times[key - 1]))
+            {
                 throw new ArgumentException("Quaternion times must be finite and strictly increasing.", nameof(times));
+            }
+
             var value = Read(values, key);
             var norm = Length(value);
             if (!Finite(value) || !(norm > 0))
+            {
                 throw new ArgumentException("Quaternion values must be finite and nonzero.", nameof(values));
+            }
+
             if (times.Count > 1 && interpolation == SceneInterpolation.Linear && (norm < .5 || norm > 2))
+            {
                 throw new NotSupportedException(
                     "Certified component LINEAR conversion requires quaternion lengths in [0.5,2]; authored amplitudes are not discarded.");
+            }
         }
     }
 
@@ -180,13 +216,23 @@ public static class SceneQuaternionComponentConversion
             var last = Read(values, key);
             var originalLast = last;
             if (interpolation == SceneInterpolation.Step)
+            {
                 output.Add(times[key], Normalize(last));
+            }
             else
             {
                 // Resolve zero-dot ties from the authored pair before applying the running equivalent sign.
                 // A previously negated first key must not select the opposite orthogonal source arc.
-                if (Quaternion.Dot(originalFirst, originalLast) < 0) sign = -sign;
-                if (sign < 0) last = -last;
+                if (Quaternion.Dot(originalFirst, originalLast) < 0)
+                {
+                    sign = -sign;
+                }
+
+                if (sign < 0)
+                {
+                    last = -last;
+                }
+
                 var span = new SourceSpan(times[key - 1], times[key], first, last);
                 Emit(span, span.Start, span.Stop, last, 0, output, ref work, token);
             }
@@ -202,7 +248,10 @@ public static class SceneQuaternionComponentConversion
     {
         token.ThrowIfCancellationRequested();
         if (++work > MaximumWork)
+        {
             throw new NotSupportedException("Quaternion conversion exceeds its bounded subdivision work.");
+        }
+
         var numerator = Up((double)stop - start);
         var denominator = Math.BitDecrement((double)source.Stop - source.Start);
         var width = Up(numerator / denominator);
@@ -221,13 +270,19 @@ public static class SceneQuaternionComponentConversion
 
         var middle = (float)(((double)start + stop) / 2);
         if (depth >= MaximumDepth || !(middle > start && middle < stop))
+        {
             throw new NotSupportedException(
                 "Float32 quaternion key times cannot certify the continuous 0.1-degree component interpolation bound.");
+        }
+
         var amount = (float)(((double)middle - source.Start) / ((double)source.Stop - source.Start));
         var value = Quaternion.Slerp(source.First, source.Last, amount);
         if (!Finite(value) || !(Length(value) >= source.NormFloor))
+        {
             throw new NotSupportedException(
                 "Quaternion Slerp evaluation left the certified finite nonzero runtime domain.");
+        }
+
         Emit(source, start, middle, value, depth + 1, output, ref work, token);
         Emit(source, middle, stop, endpoint, depth + 1, output, ref work, token);
     }
@@ -295,8 +350,11 @@ public static class SceneQuaternionComponentConversion
                 var endpointScale = Math.Sin(omega) * inverseSine;
                 if (!float.IsFinite(omega) || omega <= 0 || omega > Math.PI / 2 + .001 ||
                     !float.IsFinite(inverseSine) || endpointScale < .99999 || endpointScale > 1.00001)
+                {
                     throw new NotSupportedException(
                         "Quaternion Slerp coefficients leave the certified trigonometric domain.");
+                }
+
                 // Positive sine weights sum to less than 2, so |r| <= 2*maximum and |r''| <= omega^2*2*maximum.
                 SecondDerivative = Up(Up((double)omega * omega) * Up(2 * maximum));
             }
@@ -346,13 +404,23 @@ public static class SceneQuaternionComponentConversion
         /// <summary>Adds one complete key only after its continuous predecessor has been admitted.</summary>
         internal void Add(float time, Quaternion value, double errorRadians = 0)
         {
-            if (Count >= MaximumKeys) throw KeyLimit();
+            if (Count >= MaximumKeys)
+            {
+                throw KeyLimit();
+            }
+
             if (Count != 0 && time <= _lastTime)
+            {
                 throw new NotSupportedException("Quaternion component keys are not strictly increasing Float32 times.");
+            }
+
             if (times is not null && values is not null)
             {
                 if (Count >= times.Length)
+                {
                     throw new InvalidOperationException("Quaternion conversion inputs changed during traversal.");
+                }
+
                 times[Count] = time;
                 values[4 * Count] = value.X;
                 values[4 * Count + 1] = value.Y;

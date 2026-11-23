@@ -93,7 +93,7 @@ public sealed class SceneDrawStatisticsTests
         var frame1 = new SceneNodePresentation(flipbook: new SceneFlipbookFrame("frames", 1, 2, 2));
         SceneNode[] nodes =
         [
-            new("a", Matrix4x4.Identity, [8], meshIndex: 0),
+            new("a", Matrix4x4.Identity, [8], 0),
             new("b", Matrix4x4.Identity, meshIndex: 0),
             new("hidden", Matrix4x4.Identity, [3]) { Visible = false },
             new("under hidden", Matrix4x4.Identity, meshIndex: 1),
@@ -146,7 +146,7 @@ public sealed class SceneDrawStatisticsTests
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
         return new ScenePrimitive(name, vertices, Enumerable.Range(0, triangles * 3).Select(static index => index % 3),
-            materialIndex: material);
+            material);
     }
 
     /// <summary>Creates a light map source layer, a role with no standard texture slot, sampling one image.</summary>

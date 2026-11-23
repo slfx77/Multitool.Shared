@@ -226,21 +226,37 @@ internal static class ModelGltfGeometry
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
         if (target.Kind != SceneElementKind.Primitive)
+        {
             throw new ArgumentException("Geometry fidelity requires an exact primitive target.", nameof(target));
-        if (!double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
+        if (!double.IsFinite(scale) || scale <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
         token.ThrowIfCancellationRequested();
         if (primaryColorStorage is not null && (source.PrimaryColorAttributeIndex is null ||
                                                 !primaryColorStorage.Target.Equals(target) ||
                                                 primaryColorStorage.FeatureId !=
                                                 ModelGltfVertexColors.StorageFeatureId))
+        {
             throw new ArgumentException(
                 "Precomputed primary color evidence must identify this primitive's selected storage feature.",
                 nameof(primaryColorStorage));
+        }
+
         if (16L + source.Attributes.Count + (source.PrimaryColorAttributeIndex.HasValue ? 1L : 0L) +
             4L * source.MorphTargets.Count > MaximumRows)
+        {
             throw new InvalidDataException("Primitive geometry evidence exceeds the bounded fidelity row budget.");
+        }
+
         if (source.Vertices.Count == 0 || source.Indices.Count == 0 || source.Indices.Count % 3 != 0)
+        {
             throw new InvalidDataException("Geometry requires a nonempty vertex domain and complete triangle triples.");
+        }
+
         SceneGltfVertexAttributes.ValidateIdentity(source, token);
         var rows = new List<ModelFidelityRow>();
         unsupported = null;
@@ -254,9 +270,15 @@ internal static class ModelGltfGeometry
             token, ref unsupported);
         for (var index = 0; index < source.Indices.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             if ((uint)source.Indices[index] >= (uint)source.Vertices.Count)
+            {
                 throw new InvalidDataException("A triangle index is outside its original vertex domain.");
+            }
         }
 
         rows.Add(new ModelFidelityRow(target, "geometry/vertex-domain", ModelFidelityOutcome.Exact,
@@ -269,7 +291,11 @@ internal static class ModelGltfGeometry
         token.ThrowIfCancellationRequested();
         if (apply)
         {
-            if (unsupported is not null) throw new InvalidDataException(unsupported);
+            if (unsupported is not null)
+            {
+                throw new InvalidDataException(unsupported);
+            }
+
             var attributes = SceneGltfVertexAttributes.Prepare(source, out var extrasJson, token);
             // Source topology and primary-color layout remain explicit omissions; supported auxiliary
             // streams keep their exact immutable bytes and validated source identities.
@@ -306,11 +332,22 @@ internal static class ModelGltfGeometry
         double maximumDegrees = 0;
         for (var index = 0; index < source.Vertices.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var vertex = source.Vertices[index];
             if (!Finite(vertex.Position) || !Finite(vertex.Normal))
+            {
                 throw new InvalidDataException("Position and normal components must be finite.");
-            if (source.NormalMode == SceneNormalMode.Flat) continue;
+            }
+
+            if (source.NormalMode == SceneNormalMode.Flat)
+            {
+                continue;
+            }
+
             var squared = LengthSquared(vertex.Normal);
             if (squared == 0)
             {
@@ -318,7 +355,11 @@ internal static class ModelGltfGeometry
                 continue;
             }
 
-            if (squared == 1) continue;
+            if (squared == 1)
+            {
+                continue;
+            }
+
             changed = true;
             var normal = ModelGltfDirectionStorage.Normal(vertex.Normal);
             maximumDegrees = Math.Max(maximumDegrees, DirectionDegrees(vertex.Normal, normal));
@@ -349,10 +390,22 @@ internal static class ModelGltfGeometry
                 var repairedCount = 0;
                 for (var index = 0; index < source.Vertices.Count; index++)
                 {
-                    if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
-                    if (source.Vertices[index].Normal != Vector3.Zero) continue;
+                    if ((index & 1023) == 0)
+                    {
+                        token.ThrowIfCancellationRequested();
+                    }
+
+                    if (source.Vertices[index].Normal != Vector3.Zero)
+                    {
+                        continue;
+                    }
+
                     repairedCount++;
-                    if (!apply) continue;
+                    if (!apply)
+                    {
+                        continue;
+                    }
+
                     vertices ??= source.Vertices.ToArray();
                     vertices[index] = source.Vertices[index] with { Normal = repaired[index] };
                 }
@@ -365,26 +418,32 @@ internal static class ModelGltfGeometry
                     FormattableString.Invariant(
                         $"Reconstructed {reconstructedCount} zero normal(s) from area-weighted incident triangles in output winding, without welding seams. Filled {unreferencedCount} unused zero-normal slots with UnitY solely for strict GLB validation. Authored unit normals are unchanged; nonunit directions are normalized. No source direction exists for changed zero lanes, so no angular error bound is claimed.")));
                 if (unreferencedCount > 0)
+                {
                     rows.Add(new ModelFidelityRow(target, "geometry/unreferenced-normal-slots",
                         ModelFidelityOutcome.Degraded,
                         "geometry.unreferenced-normal-placeholders",
                         FormattableString.Invariant(
                             $"Exactly {unreferencedCount} zero-normal vertex slot(s) have no index references and receive (0, 1, 0) only for strict unit-normal storage. They do not participate in drawn triangles. Vertex count, order, positions, indices and side channels are retained; no coincident vertex supplies an inferred normal.")));
+                }
             }
         }
         else if (changed)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/normals", maximumDegrees <= MaximumNormalDegrees
                     ? ModelFidelityOutcome.Approximated
                     : ModelFidelityOutcome.Degraded,
                 "geometry.normals-normalized",
                 "Nonunit normal lengths are removed; the maximum source-to-output direction change is measured after float32 rounding. Source shading may have depended on length.",
                 new ModelFidelityBounds("normal direction", "degrees", MaximumNormalDegrees, maximumDegrees)));
+        }
         else
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/normals", ModelFidelityOutcome.Exact,
                 "geometry.normals-preserved",
                 source.NormalMode == SceneNormalMode.Flat
                     ? "Flat normal mode is preserved; stored vertex normals are not interpreted as authored shading normals."
                     : "Unit vertex normal components are retained exactly."));
+        }
 
         return vertices;
     }
@@ -413,9 +472,16 @@ internal static class ModelGltfGeometry
     {
         changed = false;
         omitted = false;
-        if (source.Tangents is not { } tangents) return null;
+        if (source.Tangents is not { } tangents)
+        {
+            return null;
+        }
+
         if (tangents.Values.Count != source.Vertices.Count)
+        {
             throw new InvalidDataException("Tangent count must match the original vertex domain.");
+        }
+
         Vector4[]? values = null;
         bool[]? referenced = null;
         var invalid = false;
@@ -425,7 +491,11 @@ internal static class ModelGltfGeometry
         double maximumDegrees = 0;
         for (var index = 0; index < tangents.Values.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var value = tangents.Values[index];
             var direction = new Vector3(value.X, value.Y, value.Z);
             if (!Finite(direction) || value.W is not (1f or -1f))
@@ -458,7 +528,11 @@ internal static class ModelGltfGeometry
             }
 
             // Retain the exact float32 tolerance used by strict scene validation and earlier exports.
-            if (MathF.Abs(direction.LengthSquared() - 1) <= 0.0001f) continue;
+            if (MathF.Abs(direction.LengthSquared() - 1) <= 0.0001f)
+            {
+                continue;
+            }
+
             changed = true;
             normalizedCount++;
             var stored = ModelGltfDirectionStorage.Tangent(value);
@@ -493,21 +567,29 @@ internal static class ModelGltfGeometry
                 "A referenced tangent has a zero direction, or a tangent has a nonfinite direction or lacks an exact handedness sign. No direction is invented for drawn geometry and no sign is invented; application is unsupported."));
         }
         else if (unreferencedCount > 0)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/tangents", ModelFidelityOutcome.Degraded,
                 "geometry.unreferenced-tangents-filled",
                 FormattableString.Invariant(
                     $"Filled {unreferencedCount} unused zero-tangent slots with UnitX solely for strict GLB validation, retaining authored handedness. Finite nonzero directions outside unit-length tolerance are normalized separately. Zero lanes have no source direction, so no overall angular error bound is claimed.")));
+        }
         else if (normalizedCount == 0)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/tangents", ModelFidelityOutcome.Exact,
                 "geometry.tangents-preserved",
                 "All authored tangent components and handedness signs are retained in vertex order."));
+        }
 
         if (unreferencedCount > 0)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/unreferenced-tangent-slots", ModelFidelityOutcome.Degraded,
                 "geometry.unreferenced-tangent-placeholders",
                 FormattableString.Invariant(
                     $"Exactly {unreferencedCount} zero-tangent vertex slot(s) have no index references and receive (1, 0, 0) with their authored +/-1 handedness only for strict unit-tangent storage. They do not participate in drawn triangles. Vertex count, order, positions, indices and side channels are retained; no coincident vertex supplies an inferred tangent.")));
+        }
+
         if (normalizedCount > 0 && !invalid)
+        {
             rows.Add(new ModelFidelityRow(target,
                 unreferencedCount > 0 ? "geometry/tangent-normalization" : "geometry/tangents",
                 maximumDegrees <= MaximumTangentDegrees
@@ -516,6 +598,8 @@ internal static class ModelGltfGeometry
                 "geometry.tangents-normalized",
                 "Tangent directions outside the strict unit-length tolerance are normalized; accepted components and every handedness sign are retained exactly. The maximum source-to-output direction change is measured after float32 rounding. Source shading may have depended on length.",
                 new ModelFidelityBounds("tangent direction", "degrees", MaximumTangentDegrees, maximumDegrees)));
+        }
+
         token.ThrowIfCancellationRequested();
         return values is null ? tangents : new SceneTangents(values);
     }
@@ -531,10 +615,17 @@ internal static class ModelGltfGeometry
         var referenced = new bool[source.Vertices.Count];
         for (var index = 0; index < source.Indices.Count; index++)
         {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((index & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var vertex = source.Indices[index];
             if ((uint)vertex >= (uint)referenced.Length)
+            {
                 throw new InvalidDataException("A triangle index is outside its original vertex domain.");
+            }
+
             referenced[vertex] = true;
         }
 
@@ -568,11 +659,18 @@ internal static class ModelGltfGeometry
         SceneSkinLaneEvidence? signedLanes, List<ModelFidelityRow> rows, bool apply, CancellationToken token,
         ref string? unsupported)
     {
-        if (source.SkinInfluences is not { } skin) return null;
+        if (source.SkinInfluences is not { } skin)
+        {
+            return null;
+        }
+
         var stride = skin.InfluencesPerVertex;
         if (stride <= 0 || (long)stride * source.Vertices.Count != skin.Weights.Count ||
             skin.JointIndices.Count != skin.Weights.Count)
+        {
             throw new InvalidDataException("Skin influence shape must match the exact vertex domain.");
+        }
+
         float[]? weights = null;
         double[]? merged = null;
         var changed = false;
@@ -603,10 +701,16 @@ internal static class ModelGltfGeometry
             }
 
             maximumSumError = Math.Max(maximumSumError, Math.Abs(sum - 1));
-            if (!signed && !merging && sum == 1) continue;
+            if (!signed && !merging && sum == 1)
+            {
+                continue;
+            }
             // A merge alone moves weight between slots of one joint; only normalization changes the per-vertex sum.
 #pragma warning disable S1244 // Only an exact unit sum preserves the original normalization branch and fidelity outcome.
-            if (signed || sum != 1) changed = true;
+            if (signed || sum != 1)
+            {
+                changed = true;
+            }
 #pragma warning restore S1244
             if (signed)
             {
@@ -614,27 +718,52 @@ internal static class ModelGltfGeometry
                 maximumDropped = Math.Max(maximumDropped, dropped);
             }
 
-            if (apply) weights ??= skin.Weights.ToArray();
+            if (apply)
+            {
+                weights ??= skin.Weights.ToArray();
+            }
+
             double gained = 0, lost = 0;
             for (var slot = 0; slot < stride; slot++)
             {
-                if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((slot & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var weight = skin.Weights[offset + slot];
                 var contribution = merging ? merged![slot] : weight;
                 var normalized = merging
                     ? ModelGltfSignedLanes.MergedWeight(contribution, sum)
                     : ModelGltfSignedLanes.WrittenWeight(weight, signed, sum, positiveSum);
                 // Losing a positive influence to float32 underflow violates slot fidelity even if the sum remains valid.
-                if (contribution > 0 && normalized == 0) invalid = true;
-                if (weights is not null) weights[offset + slot] = normalized;
+                if (contribution > 0 && normalized == 0)
+                {
+                    invalid = true;
+                }
+
+                if (weights is not null)
+                {
+                    weights[offset + slot] = normalized;
+                }
+
                 // The weight a signed vertex's lowering moves between joints. Per slot equals per joint here: a signed lane
                 // never shares a joint with a positive lane (Classify), so no joint both gains and loses.
                 var difference = (double)normalized - weight;
-                if (difference > 0) gained += difference;
-                else lost -= difference;
+                if (difference > 0)
+                {
+                    gained += difference;
+                }
+                else
+                {
+                    lost -= difference;
+                }
             }
 
-            if (signed) maximumMoved = Math.Max(maximumMoved, Math.Max(gained, lost));
+            if (signed)
+            {
+                maximumMoved = Math.Max(maximumMoved, Math.Max(gained, lost));
+            }
         }
 
         if (invalid)
@@ -660,8 +789,14 @@ internal static class ModelGltfGeometry
                     : " Positive lanes repeating one joint are merged into that joint's first positive slot; geometry/skin-weights-duplicate-joints reports the merge."),
                 new ModelFidelityBounds("original skin weight sum", "weight", MaximumWeightSumError, maximumSumError)));
             if (signedCount != 0)
+            {
                 rows.Add(SignedLaneRow(target, source, signedCount, maximumDropped, maximumMoved, scale, signedLanes));
-            if (mergedCount != 0) rows.Add(DuplicateJointRow(target, source, mergedCount, maximumMergeRounding));
+            }
+
+            if (mergedCount != 0)
+            {
+                rows.Add(DuplicateJointRow(target, source, mergedCount, maximumMergeRounding));
+            }
         }
 
         return weights is null ? skin : new SceneSkinInfluences(stride, skin.JointIndices, weights);
@@ -671,8 +806,14 @@ internal static class ModelGltfGeometry
     /// <param name="target">The primitive's exact identity.</param>
     /// <param name="source">The source primitive.</param>
     /// <param name="mergedCount">The vertices whose duplicate lanes were merged.</param>
-    /// <param name="maximumRounding">The largest distance between a normalized binary64 joint contribution and its written Float32 value.</param>
-    /// <returns>Converted when every computed normalized contribution is representable, Approximated within one eight-bit weight step, else Degraded.</returns>
+    /// <param name="maximumRounding">
+    ///     The largest distance between a normalized binary64 joint contribution and its written
+    ///     Float32 value.
+    /// </param>
+    /// <returns>
+    ///     Converted when every computed normalized contribution is representable, Approximated within one eight-bit
+    ///     weight step, else Degraded.
+    /// </returns>
     /// <remarks>
     ///     This is a per-joint storage-error bound, not total moved weight or a world-space displacement certificate.
     ///     Multiple joint errors may accumulate, and independently rounded contributions need not sum exactly to one.
@@ -695,7 +836,8 @@ internal static class ModelGltfGeometry
             "geometry.skin-weights-duplicate-joints-merged",
             string.Create(CultureInfo.InvariantCulture,
                 $"{mergedCount} of {source.Vertices.Count} vertices carry two or more positive lanes on the same joint, which glTF forbids (a joint holds at most one nonzero weight per vertex). Each such joint's positive weights are summed in binary64 into its first positive slot, and its later slots keep their joint index with weight 0, so no slot or joint is removed. Each retained contribution is divided by the original binary64 vertex sum when that sum is not exactly one, then rounded to Float32. The largest difference from the computed binary64 normalized per-joint contribution is {maximumRounding:R}. This bounds per-joint storage rounding, not total moved weight, regrouping error or posed displacement. The geometry/skin-weights row separately reports original-sum normalization."),
-            new ModelFidelityBounds("normalized merged skin weight rounding", "weight", MaximumWeightSumError, maximumRounding));
+            new ModelFidelityBounds("normalized merged skin weight rounding", "weight", MaximumWeightSumError,
+                maximumRounding));
     }
 
     /// <summary>Bounds the skinned displacement of the signed-lane lowering, measured over the document's poses.</summary>
@@ -732,11 +874,14 @@ internal static class ModelGltfGeometry
         var text = FormattableString.Invariant(
             $"{signedCount} of {source.Vertices.Count} vertices carry a negative (signed) lane on a joint none of their positive lanes uses. glTF stores no negative weight, so the lane is written as weight 0 in its own slot and the vertex's positive lanes are divided by their binary64 sum (then Float32); the largest dropped weight is {maximumDropped:R}, and the largest skin weight moved between joints on one vertex is {maximumMoved:R}. ");
         if (evidence is not { IsMeasured: true } measured)
+        {
             return new ModelFidelityRow(target, "geometry/skin-weights-signed-lane", ModelFidelityOutcome.Degraded,
                 "geometry.skin-weights-signed-lane",
                 text + FormattableString.Invariant(
                     $"The skinned displacement could not be measured ({evidence?.Failure ?? "no measurement was supplied for this primitive"}), so no bound is claimed, and without the model's rest extent the allowance (2^-11 of that extent) is stated as 0 m; the lanes are still written as described."),
                 new ModelFidelityBounds("skinned vertex displacement", "meters", 0));
+        }
+
         var meters = measured.MaximumDistance!.Value * scale;
         var extent = (measured.RestExtent ?? 0) * scale;
         if (measured.PoseCount == 1)
@@ -815,19 +960,28 @@ internal static class ModelGltfGeometry
             // glTF requires a base attribute for every morph attribute, so an omitted base basis omits its deltas.
             var dropTangentDeltas = tangentsOmitted && morph.TangentDeltas is not null;
             if (normalsChanged && morph.NormalDeltas is not null)
+            {
                 rows.Add(new ModelFidelityRow(identity, "geometry/morph-normal-deformation",
                     ModelFidelityOutcome.Degraded,
                     "geometry.normalized-base-morph-unbounded",
                     "Relative normal deltas are retained exactly, but normalizing or reconstructing the base changes weighted normal deformation. An arbitrary animation-weight range has no established direction bound."));
+            }
+
             if (tangentsChanged && morph.TangentDeltas is not null)
+            {
                 rows.Add(new ModelFidelityRow(identity, "geometry/morph-tangent-deformation",
                     ModelFidelityOutcome.Degraded,
                     "geometry.normalized-base-tangent-morph-unbounded",
                     "Relative tangent deltas are retained exactly, but base tangent directions changed through normalization or unused-slot substitution. Unused slots remain outside drawn triangles; no direction bound is established across the complete domain for an arbitrary animation-weight range."));
+            }
+
             if (dropTangentDeltas)
+            {
                 rows.Add(new ModelFidelityRow(identity, "geometry/morph-tangent-deltas", ModelFidelityOutcome.Dropped,
                     "geometry.unread-morph-tangents-omitted",
                     "The primitive's base TANGENT attribute is omitted because no normal texture reads it, and glTF requires a base attribute for every morph attribute, so this target's tangent deltas are omitted with it. Position and normal deltas are unaffected, and no drawn result changes."));
+            }
+
             if (morph.AbsolutePositions is not { } absolute)
             {
                 rows.Add(new ModelFidelityRow(identity, "geometry/morph-positions", ModelFidelityOutcome.Exact,
@@ -836,25 +990,39 @@ internal static class ModelGltfGeometry
                         ? "Relative position and normal deltas remain unchanged in their original vertex order; geometry/morph-tangent-deltas reports the omitted tangent deltas."
                         : "Relative position, normal, and tangent deltas remain unchanged in their original vertex order."));
                 if (morphs is not null)
+                {
                     morphs[ordinal] = dropTangentDeltas
                         ? new SceneMorphTarget(morph.Name, morph.PositionDeltas, morph.NormalDeltas)
                         : morph;
+                }
+
                 continue;
             }
 
             if (absolute.Count != source.Vertices.Count || morph.PositionDeltas.Count != 0)
+            {
                 throw new InvalidDataException(
                     "Absolute morph positions require the complete vertex domain and no relative position domain.");
+            }
+
             var deltas = apply ? new Vector3[absolute.Count] : null;
             double maximumMeters = 0, maximumUlp = 0;
             var exactInteger = true;
             var valid = true;
             for (var index = 0; index < absolute.Count; index++)
             {
-                if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((index & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var basis = source.Vertices[index].Position;
                 var position = absolute[index];
-                if (!Finite(position)) throw new InvalidDataException("Absolute morph positions must be finite.");
+                if (!Finite(position))
+                {
+                    throw new InvalidDataException("Absolute morph positions must be finite.");
+                }
+
                 var delta = new Vector3((float)((double)position.X - basis.X),
                     (float)((double)position.Y - basis.Y), (float)((double)position.Z - basis.Z));
                 if (!Finite(delta))
@@ -887,12 +1055,18 @@ internal static class ModelGltfGeometry
                 exactInteger &= ExactIntegerDifference(basis.X, position.X, delta.X) &&
                                 ExactIntegerDifference(basis.Y, position.Y, delta.Y) &&
                                 ExactIntegerDifference(basis.Z, position.Z, delta.Z);
-                if (deltas is not null) deltas[index] = delta;
+                if (deltas is not null)
+                {
+                    deltas[index] = delta;
+                }
             }
 
             if (!valid)
+            {
                 unsupported ??=
                     "Absolute morph positions require nonfinite float32 deltas or output errors; no replacement positions are invented.";
+            }
+
             var within = valid && maximumMeters <= MaximumPositionMeters && maximumUlp <= MaximumMorphUlp;
             var outcome = !within
                 ? ModelFidelityOutcome.Degraded
@@ -914,8 +1088,10 @@ internal static class ModelGltfGeometry
                 new ModelFidelityBounds("reconstructed morph component", "ulp", MaximumMorphUlp,
                     valid ? maximumUlp : null)));
             if (morphs is not null)
+            {
                 morphs[ordinal] = new SceneMorphTarget(morph.Name, deltas!, morph.NormalDeltas,
                     dropTangentDeltas ? null : morph.TangentDeltas);
+            }
         }
 
         return morphs;
@@ -931,13 +1107,19 @@ internal static class ModelGltfGeometry
         ModelFidelityRow? primaryColorStorage, CancellationToken token)
     {
         if (source.Faces is not null)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/source-faces", ModelFidelityOutcome.Dropped,
                 "geometry.source-polygon-topology-omitted",
                 "Source polygon corner lists are not carried by the strict triangle primitive. Reader triangles are preserved, but their geometric correspondence to polygons is not established by the source contract."));
+        }
+
         if (source.PointIndices is not null)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/source-points", ModelFidelityOutcome.Dropped,
                 "geometry.source-point-domain-omitted",
                 "The original source point domain, including unused points and vertex-to-point identity, is omitted. Vertex positions and triangle indices are retained without welding or multiplying the source domain."));
+        }
+
         for (var ordinal = 0; ordinal < source.Attributes.Count; ordinal++)
         {
             token.ThrowIfCancellationRequested();
@@ -964,7 +1146,8 @@ internal static class ModelGltfGeometry
             if (SceneGltfVertexAttributes.CanEncode(source.Attributes[ordinal], source.Vertices.Count))
             {
                 source.Attributes[ordinal].ValidateFiniteValues(token);
-                rows.Add(new ModelFidelityRow(target, $"geometry/source-attributes/{ordinal}", ModelFidelityOutcome.Exact,
+                rows.Add(new ModelFidelityRow(target, $"geometry/source-attributes/{ordinal}",
+                    ModelFidelityOutcome.Exact,
                     "geometry.source-attribute-data-preserved",
                     "This auxiliary vertex stream's component bits, source tuple padding, storage declarations, source identity and order are preserved as a typed custom accessor. " +
                     "Only new four-byte row alignment padding is added. This is data preservation, not implementation or proof of game lighting, material or shader behavior; COLOR_0 selection remains explicit."));
@@ -978,17 +1161,25 @@ internal static class ModelGltfGeometry
         }
 
         if (source.Purpose != ScenePrimitivePurpose.Render)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/source-purpose", ModelFidelityOutcome.Dropped,
                 "geometry.source-purpose-omitted",
                 "The source geometry purpose is omitted; no collision, shadow, occlusion, helper, or no-draw behavior is implemented by the strict render primitive. Writer admission must account for the original purpose."));
+        }
+
         if (source.NormalProvenance is not null)
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/source-normal-provenance", ModelFidelityOutcome.Metadata,
                 "geometry.normal-provenance-retained",
                 "The exact authored or derived normal provenance and smoothing recipe are retained in the source-indexed multitoolFidelity carrier. Conversion evidence separately describes the retained normal vectors."));
+        }
+
         if (SceneGltfVertexAttributes.HasUnmappedExtras(source.ExtrasJson, token))
+        {
             rows.Add(new ModelFidelityRow(target, "geometry/source-extras", ModelFidelityOutcome.Dropped,
                 "geometry.arbitrary-extras-omitted",
                 "Arbitrary source extras are not copied into strict GLB geometry and are not treated as implementation of their possible semantics. Validated typed vertex attribute descriptors are retained separately as data identity only."));
+        }
     }
 
     /// <summary>Computes squared length in double precision without overflowing finite float32 components.</summary>
@@ -1021,7 +1212,11 @@ internal static class ModelGltfGeometry
     /// <returns>The measured nonnegative component error in source ULPs.</returns>
     private static double ComponentUlpError(float source, float reconstructed)
     {
-        if (source == reconstructed) return 0;
+        if (source == reconstructed)
+        {
+            return 0;
+        }
+
         var adjacent = reconstructed > source ? MathF.BitIncrement(source) : MathF.BitDecrement(source);
         return Math.Abs((double)reconstructed - source) / Math.Abs((double)adjacent - source);
     }

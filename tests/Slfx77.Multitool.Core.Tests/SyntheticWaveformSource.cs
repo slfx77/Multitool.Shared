@@ -72,19 +72,30 @@ internal sealed class SyntheticWaveformSource : IAudioSource
         ReadCalls++;
         MaximumBufferSamples = Math.Max(MaximumBufferSamples, samples.Length);
         OnRead?.Invoke();
-        if (!IgnoreReadCancellation) cancellationToken.ThrowIfCancellationRequested();
+        if (!IgnoreReadCancellation)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
         if (ReadCalls == BlockOnRead)
         {
             ReadBlocked.TrySetResult();
             await Task.Delay(Timeout.Infinite, cancellationToken);
         }
 
-        if (MalformedReadResult is { } invalid) return invalid;
+        if (MalformedReadResult is { } invalid)
+        {
+            return invalid;
+        }
+
         var frames = (int)Math.Min(_actualFrames - FramesProduced,
             Math.Min(MaximumFramesPerRead, samples.Length / Channels));
         for (var frame = 0; frame < frames; frame++)
         for (var channel = 0; channel < Channels; channel++)
+        {
             samples.Span[frame * Channels + channel] = _sample(FramesProduced + frame, channel);
+        }
+
         FramesProduced += frames;
         return frames * Channels;
     }

@@ -23,13 +23,13 @@ public sealed class Float32RoundingBoundTests
         var lowerRadius = ((double)endpoint - previous) * .5;
         var upperRadius = ((double)next - endpoint) * .5;
         Assert.Equal(lowerRadius, Float32RoundingBound.MaximumRoundoff(-endpoint, endpoint));
-        Assert.Equal(lowerRadius, Float32RoundingBound.MaximumRoundoff(previous, Math.BitDecrement((double)endpoint)));
-        Assert.Equal(upperRadius, Float32RoundingBound.MaximumRoundoff(previous, Math.BitIncrement((double)endpoint)));
+        Assert.Equal(lowerRadius, Float32RoundingBound.MaximumRoundoff(previous, Math.BitDecrement(endpoint)));
+        Assert.Equal(upperRadius, Float32RoundingBound.MaximumRoundoff(previous, Math.BitIncrement(endpoint)));
         Assert.Equal(upperRadius, Float32RoundingBound.MaximumRoundoff(-next, -previous));
         var lowerMidpoint = ((double)previous + endpoint) * .5;
         var upperMidpoint = ((double)endpoint + next) * .5;
-        Assert.Equal(lowerRadius, Math.Abs((double)(float)lowerMidpoint - lowerMidpoint));
-        Assert.Equal(upperRadius, Math.Abs((double)(float)upperMidpoint - upperMidpoint));
+        Assert.Equal(lowerRadius, Math.Abs((float)lowerMidpoint - lowerMidpoint));
+        Assert.Equal(upperRadius, Math.Abs((float)upperMidpoint - upperMidpoint));
         Assert.Equal(Float32RoundingBound.MaximumRoundoff(previous, next),
             SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(previous, next));
     }
@@ -38,11 +38,13 @@ public sealed class Float32RoundingBoundTests
     [Fact]
     public void SubnormalRoundingRetainsHalfMinimumSpacing()
     {
-        var radius = (double)float.Epsilon * .5;
+        var radius = float.Epsilon * .5;
         Assert.Equal(radius, Float32RoundingBound.MaximumRoundoff(-0d, 0d));
         Assert.Equal(radius, Float32RoundingBound.MaximumRoundoff(-float.Epsilon, float.Epsilon));
         foreach (var value in new[] { -radius, Math.BitDecrement(radius), radius, Math.BitIncrement(radius) })
-            Assert.InRange(Math.Abs((double)(float)value - value), 0, radius);
+        {
+            Assert.InRange(Math.Abs((float)value - value), 0, radius);
+        }
     }
 
     /// <summary>Finite rounded endpoints below the overflow midpoint remain valid; reaching that midpoint is refused.</summary>
@@ -51,7 +53,7 @@ public sealed class Float32RoundingBoundTests
     {
         var previous = MathF.BitDecrement(float.MaxValue);
         var radius = ((double)float.MaxValue - previous) * .5;
-        var overflow = (double)float.MaxValue + radius;
+        var overflow = float.MaxValue + radius;
         var finite = Math.BitDecrement(overflow);
         Assert.Equal(float.MaxValue, (float)finite);
         Assert.Equal(radius, Float32RoundingBound.MaximumRoundoff(previous, finite));

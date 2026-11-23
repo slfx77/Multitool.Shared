@@ -151,7 +151,9 @@ public sealed class SceneFaceListTests
             }
 
             if (terminalFailure is not null)
+            {
                 throw terminalFailure;
+            }
         }
         finally
         {

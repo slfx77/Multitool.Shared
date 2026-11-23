@@ -33,7 +33,9 @@ public static class GltfExporter
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(destination);
         if (!destination.CanWrite)
+        {
             throw new ArgumentException("The GLB destination must be writable.", nameof(destination));
+        }
 
         using var guarded = new CancellationWriteStream(destination, leaveOpen, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
@@ -102,8 +104,11 @@ public static class GltfExporter
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) ||
             !StringComparer.OrdinalIgnoreCase.Equals(Path.GetExtension(outputPath), ".glb"))
+        {
             throw new ArgumentException("A planned GLB destination must be an absolute .glb filename.",
                 nameof(outputPath));
+        }
+
         ValidateStem(Path.GetFileNameWithoutExtension(outputPath));
         var output = Path.GetFullPath(outputPath);
         long bytes = 0;
@@ -171,7 +176,11 @@ public static class GltfExporter
     {
         ArgumentNullException.ThrowIfNull(encoded);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
-        if (!encoded.CanRead) throw new ArgumentException("The encoded GLB source must be readable.", nameof(encoded));
+        if (!encoded.CanRead)
+        {
+            throw new ArgumentException("The encoded GLB source must be readable.", nameof(encoded));
+        }
+
         var output = PlanOutputPath(outputDirectory, stem);
         cancellationToken.ThrowIfCancellationRequested();
         await StagedStreamExport.WriteAsync(encoded, output, expectedLength, overwrite,
@@ -252,8 +261,10 @@ public static class GltfExporter
                 {
                     // Preserve an original fatal failure instead of disguising it as a recoverable aggregate.
                     if (failure is not (OutOfMemoryException or StackOverflowException or AccessViolationException))
+                    {
                         throw new AggregateException("GLB publication and owned staging cleanup both failed.", failure,
                             cleanup);
+                    }
                 }
             }
 
@@ -267,7 +278,9 @@ public static class GltfExporter
         ArgumentException.ThrowIfNullOrWhiteSpace(stem);
         if (stem is "." or ".." || stem.EndsWith('.') || stem.EndsWith(' ') ||
             stem.Any(character => character < ' ' || "<>:\"/\\|?*".Contains(character, StringComparison.Ordinal)))
+        {
             throw new ArgumentException("The GLB stem must be one portable filename component.", nameof(stem));
+        }
 
         var first = stem.Split('.')[0];
         if (first.Equals("CON", StringComparison.OrdinalIgnoreCase) ||
@@ -277,6 +290,8 @@ public static class GltfExporter
             (first.Length == 4 && first[3] is >= '1' and <= '9' &&
              (first.StartsWith("COM", StringComparison.OrdinalIgnoreCase) ||
               first.StartsWith("LPT", StringComparison.OrdinalIgnoreCase))))
+        {
             throw new ArgumentException("The GLB stem is reserved by a supported host platform.", nameof(stem));
+        }
     }
 }

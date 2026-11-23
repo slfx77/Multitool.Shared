@@ -180,8 +180,14 @@ public sealed class SceneGlbNativePresentationTests
         var bytes = EditProtocol("nodes", NodeProtocol, metadata =>
         {
             var flipbook = metadata["flipbook"]!.AsObject();
-            if (json is null) flipbook.Remove(field);
-            else flipbook[field] = JsonNode.Parse(json);
+            if (json is null)
+            {
+                flipbook.Remove(field);
+            }
+            else
+            {
+                flipbook[field] = JsonNode.Parse(json);
+            }
         });
         Assert.Throws<InvalidDataException>(() => Import(bytes));
     }

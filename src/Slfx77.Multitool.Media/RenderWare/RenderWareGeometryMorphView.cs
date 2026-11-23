@@ -7,9 +7,9 @@ namespace Slfx77.Multitool.Media.RenderWare;
 
 /// <summary>A borrowed complete DFF morph target with raw header values and an uninterpreted suffix.</summary>
 /// <remarks>
-/// Every getter takes constant time and allocates nothing. The caller owns the underlying bytes
-/// and must keep them unchanged throughout use. A default view has a default header, zero count
-/// and byte length, absent channels, and an empty suffix. Vector access preserves stored float values.
+///     Every getter takes constant time and allocates nothing. The caller owns the underlying bytes
+///     and must keep them unchanged throughout use. A default view has a default header, zero count
+///     and byte length, absent channels, and an empty suffix. Vector access preserves stored float values.
 /// </remarks>
 public readonly ref struct RenderWareGeometryMorphView
 {
@@ -28,7 +28,8 @@ public readonly ref struct RenderWareGeometryMorphView
         Header = header;
         VertexCount = vertexCount;
         ByteLength = byteLength;
-        _normalsOffset = RenderWareGeometryMorphReader.HeaderSize + (header.PositionsPresence != 0 ? vertexCount * 12 : 0);
+        _normalsOffset = RenderWareGeometryMorphReader.HeaderSize +
+                         (header.PositionsPresence != 0 ? vertexCount * 12 : 0);
     }
 
     /// <summary>Gets the unchanged sphere floats and signed presence words.</summary>
@@ -60,6 +61,7 @@ public readonly ref struct RenderWareGeometryMorphView
         {
             throw new InvalidOperationException("The morph target has no positions channel.");
         }
+
         ValidateVertexIndex(vertexIndex);
         return ReadVector3(RenderWareGeometryMorphReader.HeaderSize + vertexIndex * 12);
     }
@@ -75,6 +77,7 @@ public readonly ref struct RenderWareGeometryMorphView
         {
             throw new InvalidOperationException("The morph target has no normals channel.");
         }
+
         ValidateVertexIndex(vertexIndex);
         return ReadVector3(_normalsOffset + vertexIndex * 12);
     }
@@ -91,8 +94,11 @@ public readonly ref struct RenderWareGeometryMorphView
     /// <summary>Reads three floats at a previously validated source offset.</summary>
     /// <param name="offset">The byte offset of the complete twelve-byte vector.</param>
     /// <returns>The three unmodified values in source order.</returns>
-    private Vector3 ReadVector3(int offset) => new(
-        BinaryPrimitives.ReadSingleLittleEndian(_source[offset..]),
-        BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 4)..]),
-        BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 8)..]));
+    private Vector3 ReadVector3(int offset)
+    {
+        return new Vector3(
+            BinaryPrimitives.ReadSingleLittleEndian(_source[offset..]),
+            BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 4)..]),
+            BinaryPrimitives.ReadSingleLittleEndian(_source[(offset + 8)..]));
+    }
 }

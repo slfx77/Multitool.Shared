@@ -25,7 +25,10 @@ public sealed class NewestFirstWorkerTests
             }
 
             processed.Enqueue(item);
-            if (item == 2) finished.SetResult();
+            if (item == 2)
+            {
+                finished.SetResult();
+            }
         }, 2, discarded.Enqueue);
         Assert.True(worker.Enqueue(0));
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
@@ -95,7 +98,11 @@ public sealed class NewestFirstWorkerTests
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var worker = new NewestFirstWorker<int>((item, _) =>
         {
-            if (item == 1) throw new InvalidDataException("decode");
+            if (item == 1)
+            {
+                throw new InvalidDataException("decode");
+            }
+
             finished.SetResult();
         }, discard: _ =>
         {

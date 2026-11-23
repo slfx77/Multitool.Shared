@@ -111,7 +111,11 @@ internal sealed class MediaProcessFixture : IDisposable
         {
             try
             {
-                if (!process.HasExited) process.Kill(true);
+                if (!process.HasExited)
+                {
+                    process.Kill(true);
+                }
+
                 process.WaitForExit(2000);
             }
             catch (Exception error) when (error is InvalidOperationException or Win32Exception or NotSupportedException)
@@ -156,8 +160,16 @@ internal sealed class MediaProcessFixture : IDisposable
             Encoding.Unicode.GetBytes("$ProgressPreference = 'SilentlyContinue'; [Threading.Thread]::Sleep(60000)"));
         var windows = NativePipeScript;
         // Windows PowerShell retains pipe aliases; each matching handle must stop inheriting.
-        if (closeStdout) windows += RemoveInheritance(-11);
-        if (overflowAfterStderr || exitParent) windows += RemoveInheritance(-12);
+        if (closeStdout)
+        {
+            windows += RemoveInheritance(-11);
+        }
+
+        if (overflowAfterStderr || exitParent)
+        {
+            windows += RemoveInheritance(-12);
+        }
+
         windows += "$childInfo = New-Object Diagnostics.ProcessStartInfo; " +
                    $"$childInfo.FileName = '{QuoteWindows(_shell)}'; $childInfo.Arguments = '{child}'; " +
                    "$childInfo.UseShellExecute = $false; $childInfo.CreateNoWindow = $true; " +
@@ -217,7 +229,10 @@ internal sealed class MediaProcessFixture : IDisposable
     {
         var timer = Stopwatch.StartNew();
         while (!File.Exists(Path.Combine(_directory, name)) && timer.Elapsed < TimeSpan.FromSeconds(25))
+        {
             await Task.Delay(25, TestContext.Current.CancellationToken);
+        }
+
         Assert.True(File.Exists(Path.Combine(_directory, name)), "The fixture did not publish " + name + ".");
     }
 
@@ -251,7 +266,10 @@ internal sealed class MediaProcessFixture : IDisposable
             "Input was released before a fixture-owned process exited."));
     }
 
-    /// <summary>Additionally requires the exact root handle to signal before input release, preserving existing descendant checks.</summary>
+    /// <summary>
+    ///     Additionally requires the exact root handle to signal before input release, preserving existing descendant
+    ///     checks.
+    /// </summary>
     internal void AssertRootSignaledWithoutWaiting()
     {
         AssertExitedWithoutWaiting();
@@ -285,7 +303,9 @@ internal sealed class MediaProcessFixture : IDisposable
                          Convert.ToBase64String(Encoding.Unicode.GetBytes(
                              "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; " + windows))
                      })
+            {
                 info.ArgumentList.Add(argument);
+            }
         }
         else
         {

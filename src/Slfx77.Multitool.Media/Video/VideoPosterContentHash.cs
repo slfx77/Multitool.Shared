@@ -45,17 +45,38 @@ public static class VideoPosterContentHash
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumSnapshotBytes);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumSnapshotBytes, MaximumSnapshotBytes);
         if (!input.CanRead || (!input.CanSeek && snapshot is null))
+        {
             throw new ArgumentException(
                 "Poster hashing requires readable input and a snapshot for nonseekable streams.", nameof(input));
+        }
+
         if (snapshot is not null && (!snapshot.CanWrite || !snapshot.CanSeek || snapshot.Length != 0))
+        {
             throw new ArgumentException("A poster snapshot must be empty, writable and seekable.", nameof(snapshot));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         long? length = input.CanSeek ? input.Length : null;
-        if (length < 0) throw new IOException("The source reported a negative length while hashing poster content.");
+        if (length < 0)
+        {
+            throw new IOException("The source reported a negative length while hashing poster content.");
+        }
+
         if (snapshot is not null && length > maximumSnapshotBytes)
+        {
             throw new NotSupportedException("The source exceeds the 512 MiB portable poster snapshot profile.");
-        if (input.CanSeek) input.Position = 0;
-        if (snapshot is not null) snapshot.Position = 0;
+        }
+
+        if (input.CanSeek)
+        {
+            input.Position = 0;
+        }
+
+        if (snapshot is not null)
+        {
+            snapshot.Position = 0;
+        }
+
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[BufferBytes];
         long total = 0;
@@ -67,31 +88,58 @@ public static class VideoPosterContentHash
             var count = await input.ReadAsync(buffer.AsMemory(0, requested), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (count < 0 || count > requested)
+            {
                 throw new InvalidDataException(
                     "The source returned an invalid byte count while hashing poster content.");
+            }
+
             if (count == 0)
             {
                 if (length is not null)
+                {
                     throw new EndOfStreamException("The source ended while hashing poster content.");
+                }
+
                 break;
             }
 
             if (snapshot is not null && count > maximumSnapshotBytes - total)
+            {
                 throw new NotSupportedException("The source exceeds the 512 MiB portable poster snapshot profile.");
+            }
+
             hash.AppendData(buffer, 0, count);
             if (snapshot is not null)
+            {
                 await snapshot.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             total += count;
         }
 
         if (length is not null && input.Length != length.Value)
+        {
             throw new IOException("The source length changed while hashing poster content.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (snapshot is not null) await snapshot.FlushAsync(cancellationToken).ConfigureAwait(false);
+        if (snapshot is not null)
+        {
+            await snapshot.FlushAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (input.CanSeek) input.Position = 0;
-        if (snapshot is not null) snapshot.Position = 0;
+        if (input.CanSeek)
+        {
+            input.Position = 0;
+        }
+
+        if (snapshot is not null)
+        {
+            snapshot.Position = 0;
+        }
+
         return hash.GetHashAndReset();
     }
 }

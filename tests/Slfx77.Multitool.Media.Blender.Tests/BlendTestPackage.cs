@@ -84,7 +84,10 @@ internal sealed class BlendTestPackage : IDisposable
         Assert.Equal(0, bytes.Length % 4);
         var values = new float[bytes.Length / 4];
         for (var index = 0; index < values.Length; index++)
+        {
             values[index] = BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(index * 4));
+        }
+
         return values;
     }
 
@@ -95,7 +98,10 @@ internal sealed class BlendTestPackage : IDisposable
         Assert.Equal(0, bytes.Length % 4);
         var values = new int[bytes.Length / 4];
         for (var index = 0; index < values.Length; index++)
+        {
             values[index] = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(index * 4));
+        }
+
         return values;
     }
 

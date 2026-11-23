@@ -28,8 +28,10 @@ public sealed class DecodedMediaProviderChain
         var identities = new HashSet<string>(StringComparer.Ordinal);
         if (_providers.Any(provider =>
                 provider is null || string.IsNullOrWhiteSpace(provider.Id) || !identities.Add(provider.Id)))
+        {
             throw new ArgumentException("Decoder providers require unique nonblank stable identifiers.",
                 nameof(providers));
+        }
     }
 
     /// <summary>Transfers input ownership on entry and returns the first decoder meeting selected-track requirements.</summary>
@@ -37,8 +39,14 @@ public sealed class DecodedMediaProviderChain
     /// <param name="inputOwner">The exclusive input lifetime, also released after cancellation, failure or universal decline.</param>
     /// <param name="cancellationToken">Caller opening/priming cancellation, checked before and after each provider.</param>
     /// <returns>An owning decoder suitable for the existing shared decoded-media session.</returns>
-    /// <exception cref="MediaDecoderProvidersDeclinedException">No registered provider admits all required selected tracks, or a provider rethrows a nested marker with revoked eligibility.</exception>
-    /// <exception cref="NotSupportedException">An invoked provider reports its own rejection; its original exception is preserved.</exception>
+    /// <exception cref="MediaDecoderProvidersDeclinedException">
+    ///     No registered provider admits all required selected tracks, or
+    ///     a provider rethrows a nested marker with revoked eligibility.
+    /// </exception>
+    /// <exception cref="NotSupportedException">
+    ///     An invoked provider reports its own rejection; its original exception is
+    ///     preserved.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Opening is canceled; the original caller token is retained.</exception>
     /// <remarks>
     ///     Malformed input and I/O failures propagate without trying another provider. If cleanup itself fails,
@@ -68,11 +76,19 @@ public sealed class DecodedMediaProviderChain
                     providerFailure.MarkProviderFailure();
                     throw;
                 }
+
                 cancellationToken.ThrowIfCancellationRequested();
-                if (decoder is null) continue;
+                if (decoder is null)
+                {
+                    continue;
+                }
+
                 if (input.Requirements.Tracks.Count == 0 ||
                     input.Requirements.IsSatisfiedBy(decoder.Description, decoder.Selection))
+                {
                     return new OwnedMediaDecoder(decoder, inputOwner);
+                }
+
                 try
                 {
                     await decoder.DisposeAsync().ConfigureAwait(false);
@@ -83,6 +99,7 @@ public sealed class DecodedMediaProviderChain
                     rejectedRetirement = OwnedMediaDecoder.RetainForRetirement(decoder, inputOwner);
                     throw;
                 }
+
                 decoder = null;
                 cancellationToken.ThrowIfCancellationRequested();
             }
@@ -96,21 +113,36 @@ public sealed class DecodedMediaProviderChain
                 ? new OperationCanceledException(cancellationToken)
                 : failure;
             if (!ReferenceEquals(primary, failure))
+            {
                 foreach (var key in failure.Data.Keys)
+                {
                     primary.Data[key] = failure.Data[key];
+                }
+            }
+
             if (rejectedRetirement is not null)
             {
                 primary.Data[RetirementDataKey] = rejectedRetirement;
-                if (!ReferenceEquals(primary, failure)) throw primary;
+                if (!ReferenceEquals(primary, failure))
+                {
+                    throw primary;
+                }
+
                 throw;
             }
+
             var partial = failure.Data[IMediaDecoderProvider.PartialDecoderDataKey] as IAsyncDisposable;
             decoder ??= partial as IDecodedMediaDecoder;
-            IAsyncDisposable retirement = inputOwner;
+            var retirement = inputOwner;
             if (decoder is not null)
+            {
                 retirement = new OwnedMediaDecoder(decoder, inputOwner);
+            }
             else if (partial is not null)
+            {
                 retirement = new MediaInputOwner(partial, inputOwner);
+            }
+
             try
             {
                 await retirement.DisposeAsync().ConfigureAwait(false);
@@ -121,7 +153,11 @@ public sealed class DecodedMediaProviderChain
                 primary.Data[RetirementDataKey] = retirement;
             }
 
-            if (!ReferenceEquals(primary, failure)) throw primary;
+            if (!ReferenceEquals(primary, failure))
+            {
+                throw primary;
+            }
+
             throw;
         }
     }

@@ -11,8 +11,11 @@ public sealed class WaveQuantizationTests
     [Fact]
     public async Task DefaultRetainsRoundedAsymmetricBytes()
     {
-        float[] samples = [-2, -1, -.75f, -.5f, -.25f, 0, .25f, .5f, .75f, 1, 2,
-            float.NaN, float.NegativeInfinity, float.PositiveInfinity];
+        float[] samples =
+        [
+            -2, -1, -.75f, -.5f, -.25f, 0, .25f, .5f, .75f, 1, 2,
+            float.NaN, float.NegativeInfinity, float.PositiveInfinity
+        ];
         short[] expected = [-32768, -32768, -24576, -16384, -8192, 0, 8192, 16384, 24575, 32767, 32767, 0, 0, 0];
         await using var defaultSource = new WaveQuantizationTestSource(samples);
         await using var explicitSource = new WaveQuantizationTestSource(samples);
@@ -37,8 +40,11 @@ public sealed class WaveQuantizationTests
     [InlineData(true)]
     public async Task ExplicitTruncationRetainsHistoricalSamples(bool knownLength)
     {
-        float[] samples = [-2, -1, -.75f, -.5f, -.25f, 0, .25f, .5f, .75f, 1, 2,
-            float.NegativeInfinity, float.PositiveInfinity];
+        float[] samples =
+        [
+            -2, -1, -.75f, -.5f, -.25f, 0, .25f, .5f, .75f, 1, 2,
+            float.NegativeInfinity, float.PositiveInfinity
+        ];
         short[] expected = [-32768, -32767, -24575, -16383, -8191, 0, 8191, 16383, 24575, 32767, 32767, -32768, 32767];
         await using var source = new WaveQuantizationTestSource(samples);
         using var forwardOnly = new WaveQuantizationTestStream();
@@ -134,7 +140,10 @@ public sealed class WaveQuantizationTests
     {
         var samples = new short[(wave.Length - 44) / 2];
         for (var index = 0; index < samples.Length; index++)
+        {
             samples[index] = BinaryPrimitives.ReadInt16LittleEndian(wave.AsSpan(44 + index * 2));
+        }
+
         return samples;
     }
 }

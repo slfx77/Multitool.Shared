@@ -40,16 +40,17 @@ internal static class BlendSnormImageAdmission
         Check(width is > 0 and <= 32768 && height is > 0 and <= 32768 && (long)width * height <= 32L * 1024 * 1024,
             "The BC5 SNORM surface exceeds its pixel allowance.");
         Check(Word(bytes, 24) <= 1 && (Word(bytes, 112) & 0x20fe00) == 0 &&
-              (!dx10 || Word(bytes, 132) == 3 && Word(bytes, 140) == 1 && (Word(bytes, 136) & 4) == 0),
+              (!dx10 || (Word(bytes, 132) == 3 && Word(bytes, 140) == 1 && (Word(bytes, 136) & 4) == 0)),
             "The BC5 SNORM projection supports one 2D surface, not arrays, cubes or volumes.");
         Check(descriptor.Width == width && descriptor.Height == height && descriptor.Depth is null or 1 &&
               descriptor.ArrayLayers is null or 1 && descriptor.IsCube == false && descriptor.BitsPerPixel == 8 &&
-              descriptor.Channels == SceneTextureChannels.Rg && descriptor.ColorSpace is SceneColorSpace.Unknown or SceneColorSpace.Linear,
+              descriptor.Channels == SceneTextureChannels.Rg &&
+              descriptor.ColorSpace is SceneColorSpace.Unknown or SceneColorSpace.Linear,
             "The BC5 SNORM source descriptor must retain the exact signed data surface.");
         var count = Math.Max(1u, Word(bytes, 28));
         Check(count <= 1 + BitOperations.Log2(Math.Max(width, height)) && descriptor.MipLevels.Count == count,
             "The BC5 SNORM mip coverage is absent or inconsistent.");
-        Check(count == 1 || (Word(bytes, 8) & 0x20000) != 0 && (Word(bytes, 108) & 0x400008) == 0x400008,
+        Check(count == 1 || ((Word(bytes, 8) & 0x20000) != 0 && (Word(bytes, 108) & 0x400008) == 0x400008),
             "The BC5 SNORM mip chain omits its DDS mip or complex-surface flags.");
         long extent = header;
         for (var level = 0; level < count; level++)
@@ -63,8 +64,13 @@ internal static class BlendSnormImageAdmission
                   mip.Presence is SceneTextureMipPresence.Unknown or SceneTextureMipPresence.Authored,
                 "The BC5 SNORM mip descriptor differs from the original complete chain.");
         }
+
         Check(bytes.Length == extent, "The BC5 SNORM DDS has missing or unaccounted source mip bytes.");
-        Check(source.DisplayTransforms.Count == 1 && source.DisplayTransforms[0] is SceneNormalZReconstruction { InputSigned: true },
+        Check(
+            source.DisplayTransforms.Count == 1 && source.DisplayTransforms[0] is SceneNormalZReconstruction
+            {
+                InputSigned: true
+            },
             "Signed BC5 normal use requires one explicit signed NormalZ source declaration.");
         var derived = source.Derivation;
         Check(derived?.Recipe == Recipe && derived.Payload is not null && derived.Descriptor is not null &&
@@ -84,7 +90,8 @@ internal static class BlendSnormImageAdmission
               Text(info, "reference") == "dds-bc5-snorm-rational-v1" && Text(info, "sampleDomain") == "signed-rg" &&
               Text(info, "normalZ") == "not-baked" &&
               info.TryGetProperty("maximumAbsoluteComponentError", out var bound) &&
-              bound.ValueKind == JsonValueKind.Number && bound.TryGetDouble(out var maximum) && maximum == ComponentBound,
+              bound.ValueKind == JsonValueKind.Number && bound.TryGetDouble(out var maximum) &&
+              maximum == ComponentBound,
             "The signed projection's hashes, decoder reference or component error declaration do not match this source.");
         BlendImageFormatAdmission.RequireExr(output.Content, selected, (int)width, (int)height, true, token);
         // The fixed, structurally checked EXR places A/B/G/R planes in each increasing-Y scanline.
@@ -96,13 +103,20 @@ internal static class BlendSnormImageAdmission
             for (var plane = 0; plane < 4; plane++)
             for (var x = 0; x < width; x++)
             {
-                if ((x & 1023) == 0) token.ThrowIfCancellationRequested();
+                if ((x & 1023) == 0)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
                 var value = BitConverter.Int32BitsToSingle((int)Word(output.Content,
                     checked(at + 8 + (plane * (int)width + x) * 4)));
-                Check(float.IsFinite(value) && (plane == 0 ? value == 1 : plane == 1 ? value == 0 : value is >= -1 and <= 1),
+                Check(
+                    float.IsFinite(value) &&
+                    (plane == 0 ? value == 1 : plane == 1 ? value == 0 : value is >= -1 and <= 1),
                     "The signed FLOAT EXR contains invalid RG samples or fabricated B/alpha channels.");
             }
         }
+
         // For denominators 127, 635 or 889, every nonzero rational has magnitude >=1/889 >2^-10.
         // Its distance from a Float32 midpoint is at least 1/(889*2^34), unless it is an exact integer.
         // This exceeds binary64 division error (2^-53), so double-to-float cannot double-round across
@@ -135,23 +149,38 @@ internal static class BlendSnormImageAdmission
     internal static void RequireNormalLayers(ModelDocument document, SceneMaterial material,
         IReadOnlyList<BlenderPackageImagePacking> packing)
     {
-        if (material.Source is not { } source) return;
+        if (material.Source is not { } source)
+        {
+            return;
+        }
+
         foreach (var role in new[] { SceneTextureLayerRole.Normal, SceneTextureLayerRole.ClearcoatNormal })
         {
             var layers = source.Layers.Where(layer => layer.Role == role).ToArray();
             if (!layers.Any(layer => packing[layer.Binding.ImageIndex] == BlenderPackageImagePacking.Derivation &&
-                    document.Images[layer.Binding.ImageIndex].Source?.Derivation?.Recipe == Recipe)) continue;
+                                     document.Images[layer.Binding.ImageIndex].Source?.Derivation?.Recipe == Recipe))
+            {
+                continue;
+            }
+
             if (layers.Length != 1 || layers[0].CoordinateGenerator is not null || layers[0].VertexFactor is not null ||
                 layers[0].ClampSample || !SceneTextureLayerProjection.TryCreate(layers[0], 7, out var projection) ||
                 Enumerable.Range(0, 3).Any(channel => projection.GetComponent(channel).Multiplier != 1))
-                throw new NotSupportedException("Signed BC5 normals require one unscaled identity-channel normal layer; mixed or transformed normal-layer programs remain unsupported.");
+            {
+                throw new NotSupportedException(
+                    "Signed BC5 normals require one unscaled identity-channel normal layer; mixed or transformed normal-layer programs remain unsupported.");
+            }
         }
     }
 
     /// <summary>Reads only explicit string fields; malformed numeric/provenance values never become defaults.</summary>
-    private static string? Text(JsonElement value, string name) =>
-        value.ValueKind == JsonValueKind.Object && value.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.String
-            ? item.GetString() : null;
+    private static string? Text(JsonElement value, string name)
+    {
+        return value.ValueKind == JsonValueKind.Object && value.TryGetProperty(name, out var item) &&
+               item.ValueKind == JsonValueKind.String
+            ? item.GetString()
+            : null;
+    }
 
     private static uint Word(ReadOnlySpan<byte> bytes, int offset)
     {
@@ -161,6 +190,9 @@ internal static class BlendSnormImageAdmission
 
     private static void Check(bool valid, string reason)
     {
-        if (!valid) throw new InvalidDataException(reason);
+        if (!valid)
+        {
+            throw new InvalidDataException(reason);
+        }
     }
 }

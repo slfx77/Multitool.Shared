@@ -27,30 +27,58 @@ internal static class GlbNativeAnimationReader
         var hasPresentation = GlbNativeMetadata.TryRead(context.Root, "multitoolPresentationAnimations", context,
             out var presentation);
         var hasBases = GlbNativeMetadata.TryRead(context.Root, "multitoolTransformBases", context, out var bases);
-        if (!hasMatrices && !hasPresentation && !hasBases) return standard;
+        if (!hasMatrices && !hasPresentation && !hasBases)
+        {
+            return standard;
+        }
+
         var matrixClips = hasMatrices ? Clips(matrices) : default;
         var presentationClips = hasPresentation ? Clips(presentation) : default;
         var basisClips = hasBases ? Clips(bases) : default;
         var count = checked(standard.Count + (hasPresentation ? presentationClips.GetArrayLength() : 0));
         if (hasMatrices)
+        {
             foreach (var clip in matrixClips.EnumerateArray())
             {
                 context.Check();
                 RequireObject(clip);
-                if (!clip.TryGetProperty("animation", out _)) count = checked(count + 1);
+                if (!clip.TryGetProperty("animation", out _))
+                {
+                    count = checked(count + 1);
+                }
             }
+        }
 
-        if (hasBases) count = checked(count + StandaloneBasisCount(basisClips, matrixClips, context));
+        if (hasBases)
+        {
+            count = checked(count + StandaloneBasisCount(basisClips, matrixClips, context));
+        }
+
         if (count > context.Limits.MaximumCollectionCount)
+        {
             throw new InvalidDataException("Native animation clips exceed the collection limit.");
+        }
+
         // Source references, kind flags, result references and the final document's immutable reference copy.
         context.Budget.Add(checked(count * (hasBases ? 80L : 64L)));
         var slots = new JsonElement[count];
         var matrixSlots = new bool[count];
         var basisSlots = hasBases ? new JsonElement[count] : [];
-        if (hasMatrices) Assign(matrixClips, slots, matrixSlots, true, context);
-        if (hasPresentation) Assign(presentationClips, slots, matrixSlots, false, context);
-        if (hasBases) AssignBases(basisClips, slots, matrixSlots, basisSlots, context);
+        if (hasMatrices)
+        {
+            Assign(matrixClips, slots, matrixSlots, true, context);
+        }
+
+        if (hasPresentation)
+        {
+            Assign(presentationClips, slots, matrixSlots, false, context);
+        }
+
+        if (hasBases)
+        {
+            AssignBases(basisClips, slots, matrixSlots, basisSlots, context);
+        }
+
         var result = new SceneAnimation[count];
         var standardIndex = 0;
         for (var index = 0; index < result.Length; index++)
@@ -60,7 +88,10 @@ internal static class GlbNativeAnimationReader
             if (clip.ValueKind == JsonValueKind.Undefined)
             {
                 if (standardIndex >= standard.Count)
+                {
                     throw new InvalidDataException("Native animation source clip indices contain a gap.");
+                }
+
                 result[index] = standard[standardIndex++];
                 continue;
             }
@@ -68,17 +99,32 @@ internal static class GlbNativeAnimationReader
             var isMatrix = matrixSlots[index];
             var isBasis = hasBases && basisSlots[index].ValueKind != JsonValueKind.Undefined;
             if (isMatrix && matrixVersion == 2)
-                RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "tracks", "clock", "sourcePolicy"]);
+            {
+                RequireFields(clip,
+                    ["clip", "name", "duration", "animation", "extras", "tracks", "clock", "sourcePolicy"]);
+            }
             else if (isMatrix)
+            {
                 RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "tracks"]);
+            }
             else if (isBasis)
+            {
                 RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "bases"]);
-            else RequireFields(clip, ["clip", "name", "duration", "extras"]);
+            }
+            else
+            {
+                RequireFields(clip, ["clip", "name", "duration", "extras"]);
+            }
+
             // Admit source text and its immutable metadata copies before decoding strings or serializing the envelope.
             AdmitMetadata(clip, context);
             var name = Required(clip, "name", JsonValueKind.String).GetString()!;
             var duration = Duration(clip, !isMatrix && !isBasis);
-            if (clip.TryGetProperty("extras", out var extras)) RequireObject(extras);
+            if (clip.TryGetProperty("extras", out var extras))
+            {
+                RequireObject(extras);
+            }
+
             var tracks = isMatrix ? ReadTracks(clip, context, matrixVersion) : [];
             var clock = isMatrix && matrixVersion == 2 ? GlbGrannySrtReader.Clock(clip, context) : null;
             var policy = isMatrix && matrixVersion == 2 ? GlbGrannySrtReader.ClipPolicy(clip, context) : null;
@@ -88,25 +134,38 @@ internal static class GlbNativeAnimationReader
             {
                 var animation = Index(association, "animation");
                 if ((!isMatrix && !isBasis) || animation != standardIndex || animation >= standard.Count)
+                {
                     throw new InvalidDataException("Native animation association conflicts with source clip order.");
+                }
+
                 portable = standard[standardIndex++];
                 if (clock is not null)
-                    throw new NotSupportedException("A native clip clock cannot be combined with unlowered standard channels.");
+                {
+                    throw new NotSupportedException(
+                        "A native clip clock cannot be combined with unlowered standard channels.");
+                }
+
                 ValidateAssociation(clip, portable, animation, tracks, duration, context);
             }
 
             var metadata = portable?.ExtrasJson ?? GlbJson.Metadata(clip, index, context);
             if (portable is not null)
+            {
                 context.Budget.Add(checked((portable.MorphTracks.Count + portable.TransformTracks.Count +
                                             portable.PropertyTracks.Count) * 8L +
                                            (metadata?.Length ?? 0) * 8L));
+            }
+
             result[index] = new SceneAnimation(name, portable?.MorphTracks ?? [], metadata,
-                portable?.TransformTracks, tracks, duration, transformBases, clock: clock, sourcePolicy: policy,
+                portable?.TransformTracks, tracks, duration, transformBases, clock, sourcePolicy: policy,
                 propertyTracks: portable?.PropertyTracks);
         }
 
         if (standardIndex != standard.Count)
+        {
             throw new InvalidDataException("Native animation metadata leaves standard clips unassociated.");
+        }
+
         context.Check();
         return result;
     }
@@ -134,7 +193,10 @@ internal static class GlbNativeAnimationReader
         {
             context.Check();
             var index = Index(Required(clip, "clip", JsonValueKind.Number), "clip");
-            if (!clip.TryGetProperty("animation", out _) && !matrixIndices.Contains(index)) count = checked(count + 1);
+            if (!clip.TryGetProperty("animation", out _) && !matrixIndices.Contains(index))
+            {
+                count = checked(count + 1);
+            }
         }
 
         return count;
@@ -156,20 +218,31 @@ internal static class GlbNativeAnimationReader
             RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "bases"]);
             var index = Index(Required(clip, "clip", JsonValueKind.Number), "clip");
             if (index >= slots.Length || basisSlots[index].ValueKind != JsonValueKind.Undefined)
+            {
                 throw new InvalidDataException("Native transform basis clip indices collide or contain gaps.");
-            if (slots[index].ValueKind == JsonValueKind.Undefined) slots[index] = clip;
+            }
+
+            if (slots[index].ValueKind == JsonValueKind.Undefined)
+            {
+                slots[index] = clip;
+            }
             else
             {
                 if (!matrixSlots[index])
+                {
                     throw new InvalidDataException("Transform bases conflict with a presentation-only clip.");
+                }
+
                 foreach (var field in new[] { "clip", "name", "duration", "animation", "extras" })
                 {
                     var hasBasisValue = clip.TryGetProperty(field, out var basisValue);
                     var hasMatrixValue = slots[index].TryGetProperty(field, out var matrixValue);
                     if (hasBasisValue != hasMatrixValue ||
                         (hasBasisValue && !JsonElement.DeepEquals(basisValue, matrixValue)))
+                    {
                         throw new InvalidDataException(
                             "Native transform basis metadata conflicts with its indexed matrix animation.");
+                    }
                 }
             }
 
@@ -183,7 +256,10 @@ internal static class GlbNativeAnimationReader
         RequireFields(protocol, ["version", "clips"]);
         var clips = Required(protocol, "clips", JsonValueKind.Array);
         if (clips.GetArrayLength() == 0)
+        {
             throw new InvalidDataException("Native animation metadata requires at least one clip.");
+        }
+
         return clips;
     }
 
@@ -197,9 +273,15 @@ internal static class GlbNativeAnimationReader
             RequireObject(clip);
             var index = Index(Required(clip, "clip", JsonValueKind.Number), "clip");
             if (index >= slots.Length || slots[index].ValueKind != JsonValueKind.Undefined)
+            {
                 throw new InvalidDataException("Native animation source clip indices collide or contain gaps.");
+            }
+
             if (!matrix && clip.TryGetProperty("animation", out _))
+            {
                 throw new InvalidDataException("A presentation-only clip cannot reference a standard animation.");
+            }
+
             slots[index] = clip;
             matrixSlots[index] = matrix;
         }
@@ -214,7 +296,10 @@ internal static class GlbNativeAnimationReader
     {
         var source = Required(clip, "tracks", JsonValueKind.Array);
         if (source.GetArrayLength() == 0)
+        {
             throw new InvalidDataException("A native matrix clip must contain matrix tracks.");
+        }
+
         context.Budget.Add(checked(source.GetArrayLength() * 16L));
         var tracks = new SceneMatrixTrack[source.GetArrayLength()];
         for (var index = 0; index < tracks.Length; index++)
@@ -223,7 +308,10 @@ internal static class GlbNativeAnimationReader
             var track = source[index];
             var node = Index(Required(track, "node", JsonValueKind.Number), "node");
             if (node >= context.Model.LogicalNodes.Count)
+            {
                 throw new InvalidDataException("Native matrix track references a missing node.");
+            }
+
             if (version == 2)
             {
                 var kind = Required(track, "kind", JsonValueKind.String).GetString();
@@ -232,11 +320,20 @@ internal static class GlbNativeAnimationReader
                     tracks[index] = GlbGrannySrtReader.Read(track, node, context);
                     continue;
                 }
+
                 if (kind != "MATRIX_KEYS")
+                {
                     throw new NotSupportedException($"Native matrix source kind '{kind}' is not represented.");
-                RequireFields(track, ["node", "kind", "input", "output", "interpolation", "curveDuration", "clock", "sourcePolicy"]);
+                }
+
+                RequireFields(track,
+                    ["node", "kind", "input", "output", "interpolation", "curveDuration", "clock", "sourcePolicy"]);
             }
-            else RequireFields(track, ["node", "input", "output", "interpolation", "curveDuration"]);
+            else
+            {
+                RequireFields(track, ["node", "input", "output", "interpolation", "curveDuration"]);
+            }
+
             var interpolation = Required(track, "interpolation", JsonValueKind.String).GetString() switch
             {
                 "STEP_PREVIOUS" => SceneMatrixInterpolation.PreviousKey,
@@ -251,7 +348,10 @@ internal static class GlbNativeAnimationReader
             var input = Accessor(track, "input", DimensionType.SCALAR, context);
             var output = Accessor(track, "output", DimensionType.MAT4, context);
             if (input.Count == 0 || input.Count != output.Count)
+            {
                 throw new InvalidDataException("Native matrix track requires one complete matrix per time key.");
+            }
+
             // Both the temporary arrays and the immutable SceneMatrixTrack copies are admitted together.
             context.Budget.Add(checked(input.Count * 136L));
             var times = new float[input.Count];
@@ -283,16 +383,22 @@ internal static class GlbNativeAnimationReader
         if (interpolation != SceneMatrixInterpolation.QuadraticGranny2)
         {
             if (track.TryGetProperty("curveDuration", out _))
+            {
                 throw new InvalidDataException(
                     "Native curveDuration is only defined for GRANNY2_QUADRATIC matrix tracks.");
+            }
+
             return 0;
         }
 
         var value = Required(track, "curveDuration", JsonValueKind.Number);
         if (!value.TryGetDouble(out var precise) || !double.IsFinite(precise) || precise < 0 ||
             !value.TryGetSingle(out var duration) || !float.IsFinite(duration))
+        {
             throw new InvalidDataException(
                 "Native matrix curveDuration must be finite and nonnegative within the single-precision domain.");
+        }
+
         return duration;
     }
 
@@ -302,11 +408,17 @@ internal static class GlbNativeAnimationReader
     {
         var index = Index(Required(track, property, JsonValueKind.Number), property);
         if (index >= context.Model.LogicalAccessors.Count)
+        {
             throw new InvalidDataException("Native matrix track references a missing accessor.");
+        }
+
         var accessor = context.Model.LogicalAccessors[index];
         if (accessor.Dimensions != dimensions || accessor.Encoding != EncodingType.FLOAT || accessor.Normalized)
+        {
             throw new InvalidDataException(
                 "Native matrix accessors require unnormalized FLOAT SCALAR inputs and FLOAT MAT4 outputs.");
+        }
+
         return accessor;
     }
 
@@ -315,22 +427,30 @@ internal static class GlbNativeAnimationReader
         IReadOnlyList<SceneMatrixTrack> matrices, float duration, GlbImportContext context)
     {
         if (!string.Equals(clip.GetProperty("name").GetString(), standard.Name, StringComparison.Ordinal))
+        {
             throw new InvalidDataException("Native matrix clip name conflicts with its indexed standard animation.");
+        }
+
         var source = context.Root.GetProperty("animations")[index];
         var hasExtras = source.TryGetProperty("extras", out var standardExtras);
         var authored = hasExtras && standardExtras.ValueKind == JsonValueKind.Object &&
                        standardExtras.TryGetProperty("multitoolDurationSeconds", out _);
         var expected = standard.DurationSeconds ?? 0;
         if (!authored)
+        {
             foreach (var track in matrices)
             {
                 context.Check();
                 expected = Math.Max(expected, track.GrannySrt?.StopSeconds ?? track.Times[^1]);
             }
+        }
 
         if (duration != expected)
+        {
             throw new InvalidDataException(
                 "Native matrix clip duration conflicts with its indexed standard animation.");
+        }
+
         var hasSidecar = clip.TryGetProperty("extras", out var sidecarExtras);
         var count = 0;
         if (hasExtras)
@@ -339,17 +459,25 @@ internal static class GlbNativeAnimationReader
             foreach (var property in standardExtras.EnumerateObject())
             {
                 context.Check();
-                if (property.NameEquals("multitoolDurationSeconds")) continue;
+                if (property.NameEquals("multitoolDurationSeconds"))
+                {
+                    continue;
+                }
+
                 count++;
                 if (!hasSidecar || !sidecarExtras.TryGetProperty(property.Name, out var value) ||
                     !JsonElement.DeepEquals(value, property.Value))
+                {
                     throw new InvalidDataException(
                         "Native matrix clip extras conflict with its indexed standard animation.");
+                }
             }
         }
 
         if (hasSidecar && sidecarExtras.GetPropertyCount() != count)
+        {
             throw new InvalidDataException("Native matrix clip extras conflict with its indexed standard animation.");
+        }
     }
 
     /// <summary>Reads an authored interval without clamping it to channel endpoints.</summary>
@@ -358,8 +486,11 @@ internal static class GlbNativeAnimationReader
         var value = Required(clip, "duration", JsonValueKind.Number);
         if (!value.TryGetSingle(out var duration) || !float.IsFinite(duration) || duration < 0 ||
             (presentation && duration == 0))
+        {
             throw new InvalidDataException(
                 "Native animation duration must be finite and nonnegative; presentation clocks require a positive interval.");
+        }
+
         return duration;
     }
 
@@ -368,7 +499,10 @@ internal static class GlbNativeAnimationReader
     {
         RequireObject(owner);
         if (!owner.TryGetProperty(property, out var value) || value.ValueKind != kind)
+        {
             throw new InvalidDataException($"Native animation metadata requires '{property}' with shape {kind}.");
+        }
+
         return value;
     }
 
@@ -376,7 +510,10 @@ internal static class GlbNativeAnimationReader
     internal static int Index(JsonElement value, string name)
     {
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var index) || index < 0)
+        {
             throw new InvalidDataException($"Native animation '{name}' must be a nonnegative integer.");
+        }
+
         return index;
     }
 
@@ -384,7 +521,9 @@ internal static class GlbNativeAnimationReader
     private static void RequireObject(JsonElement value)
     {
         if (value.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("Native animation metadata records must be objects.");
+        }
     }
 
     /// <summary>Refuses semantic fields outside the exact versioned shape selected by the calling reader.</summary>
@@ -392,9 +531,13 @@ internal static class GlbNativeAnimationReader
     {
         RequireObject(value);
         foreach (var property in value.EnumerateObject())
+        {
             if (!fields.Contains(property.Name))
+            {
                 throw new NotSupportedException(
                     $"Native animation metadata field '{property.Name}' is not represented.");
+            }
+        }
     }
 
     /// <summary>Measures serialized metadata without retaining text, then admits temporary and immutable text copies.</summary>

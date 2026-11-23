@@ -17,11 +17,25 @@ public sealed class SceneAnimationTiming
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
         if (framesPerSecond is { } fps && (!double.IsFinite(fps) || fps <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(framesPerSecond));
+        }
+
         if (rawRate is { } rate && (!double.IsFinite(rate) || rate <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(rawRate));
-        if (rawRateUnit is not null) ArgumentException.ThrowIfNullOrWhiteSpace(rawRateUnit);
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
+        if (rawRateUnit is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(rawRateUnit);
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         FramesPerSecond = framesPerSecond;
         RawRate = rawRate;
         RawRateUnit = rawRateUnit;

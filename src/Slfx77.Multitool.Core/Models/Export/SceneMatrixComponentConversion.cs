@@ -29,7 +29,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 ///     are preserved; adjacent Float32 boundary pairs have LINEAR bridges with no representable interior time.
 ///     Outside the returned window the destination must hold its endpoints; original unbounded extrapolation is
 ///     not claimed. Ordinary polynomial spans have an analytic Bernstein-control storage-error certificate, bounded
-///     by 1e-6 times max(1, the component's source cubic-control envelope). Typed Granny 1 and Granny 2 SRT sources require
+///     by 1e-6 times max(1, the component's source cubic-control envelope). Typed Granny 1 and Granny 2 SRT sources
+///     require
 ///     separate native-arithmetic conversion and are explicitly refused here. This is neither bitwise sampler parity
 ///     nor a bound on source/native evaluation arithmetic, additional destination Bezier-handle storage, frame
 ///     mapping, matrix conditioning or vertex motion. The certificate covers the returned Float32 values and derivatives.
@@ -70,9 +71,15 @@ public static class SceneMatrixComponentConversion
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(track);
         if (!float.IsFinite(durationSeconds) || durationSeconds < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(durationSeconds));
+        }
+
         if (track.Clock is not null)
+        {
             throw new NotSupportedException("Matrix component conversion requires an unclocked source track.");
+        }
+
         var result = ConvertWindow(track, 0, durationSeconds, false, cancellationToken);
         return (result.Times, result.Values, result.Interpolation, result.SegmentInterpolations);
     }
@@ -112,9 +119,16 @@ public static class SceneMatrixComponentConversion
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(track);
-        if (!float.IsFinite(startSeconds)) throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        if (!float.IsFinite(startSeconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        }
+
         if (!float.IsFinite(stopSeconds) || stopSeconds < startSeconds)
+        {
             throw new ArgumentOutOfRangeException(nameof(stopSeconds));
+        }
+
         return ConvertWindow(track, startSeconds, stopSeconds, true, cancellationToken);
     }
 
@@ -127,9 +141,17 @@ public static class SceneMatrixComponentConversion
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (track.Granny2Srt is not null || track.Interpolation == SceneMatrixInterpolation.Granny2Srt)
-            throw new NotSupportedException("Granny 2 source channels require explicit native arithmetic lowering; ordinary matrix-key conversion cannot represent them.");
+        {
+            throw new NotSupportedException(
+                "Granny 2 source channels require explicit native arithmetic lowering; ordinary matrix-key conversion cannot represent them.");
+        }
+
         if (track.GrannySrt is not null || track.Interpolation == SceneMatrixInterpolation.Granny1Srt)
-            throw new NotSupportedException("Granny 1 SRT matrix channels require certified native arithmetic lowering; ordinary matrix control conversion cannot represent them.");
+        {
+            throw new NotSupportedException(
+                "Granny 1 SRT matrix channels require certified native arithmetic lowering; ordinary matrix control conversion cannot represent them.");
+        }
+
         CheckBudget(track.Times.Count, 1);
         // SceneMatrixCurve's internal context flag admits signed source knots. Sample itself never maps clocks.
         var sampler = new SceneMatrixCurve(track, allowSignedSourceTimes, cancellationToken);
@@ -141,7 +163,11 @@ public static class SceneMatrixComponentConversion
                 ? SceneInterpolation.CubicSpline
                 : SceneInterpolation.Linear;
         var times = Times(track, startSeconds, stopSeconds, !step, cancellationToken);
-        if (track.Matrices.Count == 1 || startSeconds == stopSeconds) times = [startSeconds];
+        if (track.Matrices.Count == 1 || startSeconds == stopSeconds)
+        {
+            times = [startSeconds];
+        }
+
         CheckBudget(track.Times.Count, times.Length);
         var stride = interpolation == SceneInterpolation.CubicSpline ? 48 : 16;
         var values = new float[checked(times.Length * stride)];
@@ -182,7 +208,11 @@ public static class SceneMatrixComponentConversion
                 continue;
             }
 
-            if (segments is not null) segments[key] = SceneInterpolation.CubicSpline;
+            if (segments is not null)
+            {
+                segments[key] = SceneInterpolation.CubicSpline;
+            }
+
             var polynomial = new Polynomial(track, start, stop);
             var width = Bounds.Exact(stop) - Bounds.Exact(start);
             for (var component = 0; component < 16; component++)
@@ -226,14 +256,22 @@ public static class SceneMatrixComponentConversion
         CancellationToken token)
     {
         var times = new SortedSet<float> { start, stop };
-        if (continuous && stop > start) times.Add(MathF.BitDecrement(stop));
+        if (continuous && stop > start)
+        {
+            times.Add(MathF.BitDecrement(stop));
+        }
+
         foreach (var time in track.Times)
         {
             token.ThrowIfCancellationRequested();
             if (time > start && time < stop)
             {
                 times.Add(time);
-                if (continuous) times.Add(MathF.BitDecrement(time));
+                if (continuous)
+                {
+                    times.Add(MathF.BitDecrement(time));
+                }
+
                 CheckBudget(track.Times.Count, times.Count);
             }
         }
@@ -246,9 +284,14 @@ public static class SceneMatrixComponentConversion
     private static void CheckBudget(int sourceKeys, int outputKeys)
     {
         if (sourceKeys > MaximumKeys || outputKeys > MaximumKeys)
+        {
             throw new NotSupportedException("Matrix component conversion exceeds 65,536 source or output keys.");
+        }
+
         if (68L * sourceKeys + 512L * outputKeys > MaximumWorkingBytes)
+        {
             throw new NotSupportedException("Matrix component conversion exceeds its 128 MiB working allowance.");
+        }
     }
 
     /// <summary>Samples exact boundary ownership and turns a finite-output failure into explicit export refusal.</summary>
@@ -269,11 +312,18 @@ public static class SceneMatrixComponentConversion
     {
         // Exact zero slopes can acquire a tiny enclosure through cancellation of full controls.
         // Choosing zero avoids introducing a spurious native handle; Certify still checks the whole span.
-        if (value.ContainsZero) return 0;
+        if (value.ContainsZero)
+        {
+            return 0;
+        }
+
         var center = value.Center;
         var result = (float)center;
         if (!double.IsFinite(center) || !float.IsFinite(result) || (center != 0 && result == 0))
+        {
             throw new NotSupportedException("A matrix component derivative cannot be represented as Float32.");
+        }
+
         return result;
     }
 
@@ -291,8 +341,11 @@ public static class SceneMatrixComponentConversion
 
         if (!double.IsFinite(scale) || !double.IsFinite(error) ||
             error > Math.BitDecrement(MaximumNormalizedComponentError * scale))
+        {
             throw new NotSupportedException(
                 "Matrix polynomial storage cannot certify the normalized 1e-6 component bound.");
+        }
+
         // The accepted fixed gate is an independent upper bound if the final quotient rounds one ulp above it.
         var normalized = error == 0 ? 0 : Math.Min(MaximumNormalizedComponentError, Math.BitIncrement(error / scale));
         return (normalized, error);
@@ -319,8 +372,14 @@ public static class SceneMatrixComponentConversion
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (times[middle] <= seconds) lower = middle + 1;
-            else upper = middle;
+            if (times[middle] <= seconds)
+            {
+                lower = middle + 1;
+            }
+            else
+            {
+                upper = middle;
+            }
         }
 
         return lower;
@@ -343,7 +402,11 @@ public static class SceneMatrixComponentConversion
             _a = _b = _c = track.Matrices[0];
             if (track.Interpolation != SceneMatrixInterpolation.QuadraticGranny2)
             {
-                if (next == 0) return;
+                if (next == 0)
+                {
+                    return;
+                }
+
                 if (next == track.Times.Count && track.Interpolation == SceneMatrixInterpolation.LinearClamped)
                 {
                     _a = _b = _c = track.Matrices[^1];
@@ -368,7 +431,10 @@ public static class SceneMatrixComponentConversion
             double t2 = track.Times[earlier], t1 = track.Times[previous], t0 = track.Times[knot];
             double nextTime = track.Times[(knot + 1) % track.Times.Count];
             if (nextTime < t0)
+            {
                 nextTime += track.CurveDurationSeconds > 0 ? track.CurveDurationSeconds : track.Times[^1];
+            }
+
             var width = Bounds.Exact(stop) - Bounds.Exact(start);
             var l0 = Level(start, t1, t0 - t1);
             var d0 = Slope(width, t0 - t1);
@@ -483,7 +549,10 @@ public static class SceneMatrixComponentConversion
         public static Bounds operator /(Bounds a, Bounds b)
         {
             if (b._lower <= 0 && b._upper >= 0)
+            {
                 throw new NotSupportedException("A matrix polynomial denominator cannot be certified away from zero.");
+            }
+
             return a * new Bounds(Math.BitDecrement(1 / b._upper), Math.BitIncrement(1 / b._lower));
         }
     }

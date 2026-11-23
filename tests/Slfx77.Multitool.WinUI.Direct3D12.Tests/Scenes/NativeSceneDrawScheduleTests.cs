@@ -20,8 +20,8 @@ public sealed class NativeSceneDrawScheduleTests
         var pose = Pose(Document());
         var schedule = new NativeSceneDrawSchedule(pose.Document, 0,
         [
-            new(1, pose.Instances[1], new Vector3(0, 0, 10), 0, 0),
-            new(2, pose.Instances[2], new Vector3(12, 0, 0), 1, 1)
+            new NativeSceneDrawScheduleEntry(1, pose.Instances[1], new Vector3(0, 0, 10), 0, 0),
+            new NativeSceneDrawScheduleEntry(2, pose.Instances[2], new Vector3(12, 0, 0), 1, 1)
         ]);
         var camera = Camera();
         var scheduled = new SceneDrawOrder(pose, drawSchedule: schedule);
@@ -41,7 +41,7 @@ public sealed class NativeSceneDrawScheduleTests
     public void EffectiveReverseSubmissionBreaksTiesStably()
     {
         var pose = Pose(Document());
-        var schedule = Schedule(pose, reverse: true);
+        var schedule = Schedule(pose, true);
         var order = new SceneDrawOrder(pose, drawSchedule: schedule);
         order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0, 2, 1], order.Indices.ToArray());
@@ -61,12 +61,18 @@ public sealed class NativeSceneDrawScheduleTests
         var pose = Pose(Document());
         NativeSceneDrawScheduleEntry[] entries = kind switch
         {
-            0 => [new(1, pose.Instances[1], Vector3.Zero, 0, 0)],
-            1 => [new(0, pose.Instances[0], Vector3.Zero, 0, 0),
-                  new(1, pose.Instances[1], Vector3.Zero, 0, 1),
-                  new(2, pose.Instances[2], Vector3.Zero, 0, 2)],
-            _ => [new(1, pose.Instances[2], Vector3.Zero, 0, 0),
-                  new(2, pose.Instances[2], Vector3.Zero, 0, 1)]
+            0 => [new NativeSceneDrawScheduleEntry(1, pose.Instances[1], Vector3.Zero, 0, 0)],
+            1 =>
+            [
+                new NativeSceneDrawScheduleEntry(0, pose.Instances[0], Vector3.Zero, 0, 0),
+                new NativeSceneDrawScheduleEntry(1, pose.Instances[1], Vector3.Zero, 0, 1),
+                new NativeSceneDrawScheduleEntry(2, pose.Instances[2], Vector3.Zero, 0, 2)
+            ],
+            _ =>
+            [
+                new NativeSceneDrawScheduleEntry(1, pose.Instances[2], Vector3.Zero, 0, 0),
+                new NativeSceneDrawScheduleEntry(2, pose.Instances[2], Vector3.Zero, 0, 1)
+            ]
         };
         var schedule = new NativeSceneDrawSchedule(pose.Document, 0, entries);
         Assert.Throws<ArgumentException>(() => NativeSceneDrawOrderAdmission.ValidateSchedule(
@@ -100,17 +106,18 @@ public sealed class NativeSceneDrawScheduleTests
             TestContext.Current.CancellationToken);
         Assert.False(NativeSceneDrawOrderAdmission.UsesSplitBlend(pose.Document.Materials[1], false, false, routes[1]));
         Assert.True(NativeSceneDrawOrderAdmission.UsesSplitBlend(pose.Document.Materials[1], false, false, null));
-        Assert.Throws<NotSupportedException>(() => NativeSceneDrawOrderAdmission.ValidateRoutes(pose, schedule, routes[1..]));
+        Assert.Throws<NotSupportedException>(() =>
+            NativeSceneDrawOrderAdmission.ValidateRoutes(pose, schedule, routes[1..]));
         Assert.Throws<NotSupportedException>(() => NativeSceneDrawOrderAdmission.ValidateRoutes(pose, null, routes));
         Assert.Throws<NotSupportedException>(() => NativeSceneDrawOrderAdmission.ValidateRoutes(pose, schedule,
-            [routes[0], new(0, 1, []), routes[2]]));
+            [routes[0], new NativeScenePrimitiveDrawRoute(0, 1, []), routes[2]]));
     }
 
     /// <summary>Source transmission stays refused even when every transparent draw is scheduled.</summary>
     [Fact]
     public void TransmissionCannotBypassMaterialAdmission()
     {
-        var pose = Pose(Document(transmission: true));
+        var pose = Pose(Document(true));
         Assert.Throws<NotSupportedException>(() => NativeSceneDrawOrderAdmission.ValidateSchedule(
             pose, Schedule(pose), TestContext.Current.CancellationToken));
     }
@@ -125,9 +132,9 @@ public sealed class NativeSceneDrawScheduleTests
         Array.Reverse(entries);
         var permuted = new NativeSceneDrawSchedule(pose.Document, 0, entries);
         Assert.Equal(original.Digest, permuted.Digest);
-        entries[0] = new(2, pose.Instances[2], Vector3.UnitX, 3, 1);
+        entries[0] = new NativeSceneDrawScheduleEntry(2, pose.Instances[2], Vector3.UnitX, 3, 1);
         Assert.NotEqual(original.Digest, new NativeSceneDrawSchedule(pose.Document, 0, entries).Digest);
-        Assert.NotEqual(original.Digest, Schedule(pose, reverse: true).Digest);
+        Assert.NotEqual(original.Digest, Schedule(pose, true).Digest);
         Assert.Equal(Vector3.Zero, original.Entries[1].WorldSphereCenter);
         NativeSceneDrawSchedule.ValidateMatch(original, original.Digest);
         Assert.Throws<ArgumentException>(() => NativeSceneDrawSchedule.ValidateMatch(original, null));
@@ -135,7 +142,7 @@ public sealed class NativeSceneDrawScheduleTests
         var source = new ThumbnailCacheKey([1, 2, 3]);
         var token = TestContext.Current.CancellationToken;
         Assert.NotEqual(NativeSceneThumbnailIdentity.Create(source, Request(original.Digest), token),
-            NativeSceneThumbnailIdentity.Create(source, Request(Schedule(pose, reverse: true).Digest), token));
+            NativeSceneThumbnailIdentity.Create(source, Request(Schedule(pose, true).Digest), token));
     }
 
     /// <summary>Repeated placement and submission ordinals cannot create ambiguous execution or identity.</summary>
@@ -162,7 +169,7 @@ public sealed class NativeSceneDrawScheduleTests
         var digest = Schedule(pose).Digest;
         NativeSceneColorPolicy.ValidateCapture(Request(digest));
         Assert.Throws<NotSupportedException>(() => NativeSceneColorPolicy.ValidateCapture(
-            Request(digest, ignoreOutputAlpha: false)));
+            Request(digest, false)));
         Assert.Throws<NotSupportedException>(() => NativeSceneColorPolicy.ValidateCapture(
             Request(digest, backgroundAlpha: 0)));
         Assert.Throws<ArgumentException>(() => Request("not-a-digest"));
@@ -180,7 +187,8 @@ public sealed class NativeSceneDrawScheduleTests
             NativeSceneDrawOrderAdmission.ValidateSchedule(pose, schedule, cancellation.Token));
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         // Three instances at 67 bytes plus two conservative 48-byte declarations.
-        Assert.Throws<InvalidOperationException>(() => new SceneDrawOrder(pose, maximumBytes: 296, drawSchedule: schedule));
+        Assert.Throws<InvalidOperationException>(() =>
+            new SceneDrawOrder(pose, maximumBytes: 296, drawSchedule: schedule));
         var order = new SceneDrawOrder(pose, maximumBytes: 297, drawSchedule: schedule);
         order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(3, order.Indices.Length);
@@ -200,8 +208,10 @@ public sealed class NativeSceneDrawScheduleTests
         order.Update(new SceneRenderParameters(frame, Vector3.Zero, Vector3.UnitY, 1, Vector3.Zero),
             presentation, TestContext.Current.CancellationToken);
         Assert.Equal([4, 5, 3, 0, 2, 1], order.Indices.ToArray());
-        Assert.Equal(frame.ViewProjection, order.GetProjection(3, frame.ViewProjection, SceneSkyProjection.Create(frame)));
-        Assert.NotEqual(SceneSkyProjection.Create(frame), order.GetProjection(3, frame.ViewProjection, SceneSkyProjection.Create(frame)));
+        Assert.Equal(frame.ViewProjection,
+            order.GetProjection(3, frame.ViewProjection, SceneSkyProjection.Create(frame)));
+        Assert.NotEqual(SceneSkyProjection.Create(frame),
+            order.GetProjection(3, frame.ViewProjection, SceneSkyProjection.Create(frame)));
         Assert.Equal(Matrix4x4.CreateTranslation(frame.Pose.Position), presentation.GetWorldCorrection(1));
         Assert.Equal(Matrix4x4.Identity, pose.WorldMatrices.Span[1]);
         Assert.Equal(SceneAlphaMode.Mask, pose.Document.Materials[3].AlphaMode);
@@ -235,6 +245,7 @@ public sealed class NativeSceneDrawScheduleTests
                 boundaries.Add(instance);
             }
         }
+
         Assert.Equal([0], boundaries);
         Assert.False(pending);
         Assert.Equal(hidden ? 3 : 6, order.Indices.Length);
@@ -275,7 +286,7 @@ public sealed class NativeSceneDrawScheduleTests
     {
         var original = BackgroundDocument();
         var source = new ModelDocument("test", "cutout", [new SceneDefinition("scene", [0])],
-            [new SceneNode("sky", Matrix4x4.Identity, meshIndex: 0, presentation: new SceneNodePresentation(isSky: true))],
+            [new SceneNode("sky", Matrix4x4.Identity, meshIndex: 0, presentation: new SceneNodePresentation(true))],
             [new SceneMesh("cutout", [original.Meshes[1].Primitives[1]])], original.Materials);
         var pose = Pose(source);
         var schedule = new NativeSceneDrawSchedule(source, 0, [], [0]);
@@ -299,14 +310,16 @@ public sealed class NativeSceneDrawScheduleTests
         var reversed = BackgroundSchedule(pose, [3, 5, 4]);
         Assert.NotEqual(schedule.Digest, reversed.Digest);
         var key = new ThumbnailCacheKey([1, 2, 3]);
-        Assert.NotEqual(NativeSceneThumbnailIdentity.Create(key, Request(schedule.Digest), TestContext.Current.CancellationToken),
+        Assert.NotEqual(
+            NativeSceneThumbnailIdentity.Create(key, Request(schedule.Digest), TestContext.Current.CancellationToken),
             NativeSceneThumbnailIdentity.Create(key, Request(reversed.Digest), TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => BackgroundSchedule(pose, [3, 3, 4]));
         var world = Pose(Document());
         var previous = Schedule(world);
         Assert.Equal(previous.Digest, new NativeSceneDrawSchedule(world.Document, 0, previous.Entries, []).Digest);
         // Six ordering slots at 67 bytes, four transparent declarations at 48, and three background indices at four.
-        Assert.Throws<InvalidOperationException>(() => new SceneDrawOrder(pose, maximumBytes: 605, drawSchedule: schedule));
+        Assert.Throws<InvalidOperationException>(() =>
+            new SceneDrawOrder(pose, maximumBytes: 605, drawSchedule: schedule));
         _ = new SceneDrawOrder(pose, maximumBytes: 606, drawSchedule: schedule);
     }
 
@@ -335,16 +348,25 @@ public sealed class NativeSceneDrawScheduleTests
     private static ModelDocument BackgroundDocument(int kind = 0, bool hidden = false)
     {
         var world = Document();
-        var presentation = kind == 2 ? null : new SceneNodePresentation(isSky: true,
-            billboard: kind == 3 ? SceneBillboardMode.CameraPlane : SceneBillboardMode.None);
+        var presentation = kind == 2
+            ? null
+            : new SceneNodePresentation(true,
+                kind == 3 ? SceneBillboardMode.CameraPlane : SceneBillboardMode.None);
         return new ModelDocument("test", "background", [new SceneDefinition("scene", [0, 1])],
-            [world.Nodes[0], new SceneNode("sky", kind == 1 ? Matrix4x4.CreateTranslation(7, 8, 9) : Matrix4x4.Identity,
-                meshIndex: 1, presentation: presentation) { Visible = !hidden }],
-            [world.Meshes[0], new SceneMesh("background",
-                [world.Meshes[0].Primitives[1],
-                 new ScenePrimitive("cutout", world.Meshes[0].Primitives[0].Vertices,
-                     world.Meshes[0].Primitives[0].Indices, 3),
-                 world.Meshes[0].Primitives[2]])],
+            [
+                world.Nodes[0], new SceneNode("sky",
+                    kind == 1 ? Matrix4x4.CreateTranslation(7, 8, 9) : Matrix4x4.Identity,
+                    meshIndex: 1, presentation: presentation) { Visible = !hidden }
+            ],
+            [
+                world.Meshes[0], new SceneMesh("background",
+                [
+                    world.Meshes[0].Primitives[1],
+                    new ScenePrimitive("cutout", world.Meshes[0].Primitives[0].Vertices,
+                        world.Meshes[0].Primitives[0].Indices, 3),
+                    world.Meshes[0].Primitives[2]
+                ])
+            ],
             [.. world.Materials, new SceneMaterial("cutout", Vector4.One, alphaMode: SceneAlphaMode.Mask)]);
     }
 
@@ -352,14 +374,17 @@ public sealed class NativeSceneDrawScheduleTests
     /// <param name="pose">The complete original placement domain.</param>
     /// <param name="background">Optional source ordering or an intentionally malformed admission witness.</param>
     /// <returns>The immutable schedule, without changing any material classification.</returns>
-    private static NativeSceneDrawSchedule BackgroundSchedule(ScenePoseWorkspace pose, IReadOnlyList<int>? background = null) =>
-        new(pose.Document, 0,
+    private static NativeSceneDrawSchedule BackgroundSchedule(ScenePoseWorkspace pose,
+        IReadOnlyList<int>? background = null)
+    {
+        return new NativeSceneDrawSchedule(pose.Document, 0,
         [
-            new(1, pose.Instances[1], Vector3.Zero, 0, 0),
-            new(2, pose.Instances[2], new Vector3(20, 0, 0), 0, 1),
-            new(3, pose.Instances[3], Vector3.Zero, 0, 2),
-            new(5, pose.Instances[5], Vector3.Zero, 0, 3)
+            new NativeSceneDrawScheduleEntry(1, pose.Instances[1], Vector3.Zero, 0, 0),
+            new NativeSceneDrawScheduleEntry(2, pose.Instances[2], new Vector3(20, 0, 0), 0, 1),
+            new NativeSceneDrawScheduleEntry(3, pose.Instances[3], Vector3.Zero, 0, 2),
+            new NativeSceneDrawScheduleEntry(5, pose.Instances[5], Vector3.Zero, 0, 3)
         ], background ?? [5, 3, 4]);
+    }
 
     /// <summary>Creates three visible primitives with unchanged opaque, alpha and additive source materials.</summary>
     /// <param name="transmission">Adds an independent unsupported transmission requirement.</param>
@@ -380,10 +405,14 @@ public sealed class NativeSceneDrawScheduleTests
         ];
         return new ModelDocument("schedule", "test", [new SceneDefinition("scene", [0])],
             [new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh",
-                [new ScenePrimitive("opaque", vertices, [0, 1, 2], 0),
-                 new ScenePrimitive("alpha", vertices, [0, 1, 2], 1),
-                 new ScenePrimitive("additive", vertices, [0, 1, 2], 2)])], materials, [], []);
+            [
+                new SceneMesh("mesh",
+                [
+                    new ScenePrimitive("opaque", vertices, [0, 1, 2], 0),
+                    new ScenePrimitive("alpha", vertices, [0, 1, 2], 1),
+                    new ScenePrimitive("additive", vertices, [0, 1, 2], 2)
+                ])
+            ], materials, [], []);
     }
 
     /// <summary>Publishes the real rest pose without source presentation or coordinate rewriting.</summary>
@@ -402,26 +431,32 @@ public sealed class NativeSceneDrawScheduleTests
     /// <param name="pose">The original placement domain.</param>
     /// <param name="reverse">Uses source split two before split one on an equal-distance tie.</param>
     /// <returns>An immutable schedule for both genuine transparent draws.</returns>
-    private static NativeSceneDrawSchedule Schedule(ScenePoseWorkspace pose, bool reverse = false) =>
-        new(pose.Document, 0,
+    private static NativeSceneDrawSchedule Schedule(ScenePoseWorkspace pose, bool reverse = false)
+    {
+        return new NativeSceneDrawSchedule(pose.Document, 0,
         [
-            new(1, pose.Instances[1], Vector3.Zero, 0, reverse ? 1 : 0),
-            new(2, pose.Instances[2], Vector3.Zero, 0, reverse ? 0 : 1)
+            new NativeSceneDrawScheduleEntry(1, pose.Instances[1], Vector3.Zero, 0, reverse ? 1 : 0),
+            new NativeSceneDrawScheduleEntry(2, pose.Instances[2], Vector3.Zero, 0, reverse ? 0 : 1)
         ]);
+    }
 
     /// <summary>Creates a camera whose clip volume includes the complete tiny fixture.</summary>
     /// <returns>One coherent opaque render request.</returns>
-    private static SceneRenderParameters Camera() =>
-        new(Matrix4x4.CreateOrthographic(8, 8, -1000, 1000), Vector3.Zero, Vector3.UnitZ,
+    private static SceneRenderParameters Camera()
+    {
+        return new SceneRenderParameters(Matrix4x4.CreateOrthographic(8, 8, -1000, 1000), Vector3.Zero, Vector3.UnitZ,
             Vector3.Zero, -Vector3.UnitZ, 1, Vector3.Zero);
+    }
 
     /// <summary>Creates a cache recipe that explicitly binds the acquired schedule.</summary>
     /// <param name="digest">The immutable expected schedule identity.</param>
     /// <param name="ignoreOutputAlpha">Whether captured output is opaque.</param>
     /// <param name="backgroundAlpha">The opaque clear requirement.</param>
     /// <returns>A fixed camera capture request.</returns>
-    private static NativeSceneCaptureRequest Request(string digest, bool ignoreOutputAlpha = true, float backgroundAlpha = 1) =>
-        new(2, 1, new NativeSceneAppearance(
+    private static NativeSceneCaptureRequest Request(string digest, bool ignoreOutputAlpha = true,
+        float backgroundAlpha = 1)
+    {
+        return new NativeSceneCaptureRequest(2, 1, new NativeSceneAppearance(
             new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
             CameraLens.Perspective(1, .1f, 100), Vector3.Zero, Vector3.UnitY, 1, Vector3.One))
         {
@@ -429,4 +464,5 @@ public sealed class NativeSceneDrawScheduleTests
             IgnoreOutputAlpha = ignoreOutputAlpha,
             BackgroundAlpha = backgroundAlpha
         };
+    }
 }

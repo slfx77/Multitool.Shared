@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 /// <remarks>
 ///     This is a presentation choice of the world view (its faithful texture filtering setting), not the lowering of a
 ///     source form: sampler order, wrap modes and every material binding are kept, so only how texels are interpolated
-///     changes. A mipmapped minification filter becomes <see cref="SceneTextureFilter.Nearest" /> as well, which leaves the
+///     changes. A mipmapped minification filter becomes <see cref="SceneTextureFilter.Nearest" /> as well, which leaves
+///     the
 ///     native renderer at the image's top level (a sampler without explicit mip filtering admits level 0 only); distant
 ///     surfaces then alias as they did in those renderers. Draw distance and lighting are not touched. The model is
 ///     returned as the same instance when it has no sampler or every sampler is already point sampled. O(samplers);
@@ -31,7 +32,11 @@ public static class WorldSceneTextureFiltering
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
         var samplers = document.Samplers;
-        if (samplers.All(IsPointSampled)) return document;
+        if (samplers.All(IsPointSampled))
+        {
+            return document;
+        }
+
         var pointed = new SceneSampler[samplers.Count];
         for (var index = 0; index < pointed.Length; index++)
         {
@@ -55,6 +60,7 @@ public static class WorldSceneTextureFiltering
     /// <returns>True when both filters are <see cref="SceneTextureFilter.Nearest" />.</returns>
     public static bool IsPointSampled(SceneSampler sampler)
     {
-        return sampler is { MinFilter: SceneTextureFilter.Nearest, MagFilter: SceneTextureFilter.Nearest, Anisotropy: null };
+        return sampler is
+            { MinFilter: SceneTextureFilter.Nearest, MagFilter: SceneTextureFilter.Nearest, Anisotropy: null };
     }
 }

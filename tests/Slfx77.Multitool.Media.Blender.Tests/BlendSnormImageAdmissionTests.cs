@@ -33,10 +33,11 @@ public sealed class BlendSnormImageAdmissionTests
         Assert.Equal(source.Derivation!.Payload!.CopyContent(), package.Read(image.GetProperty("path").GetString()!));
         var fidelity = package.Root.GetProperty("fidelity").EnumerateArray().ToArray();
         Assert.Contains(fidelity, row => row.GetProperty("featureId").GetString() == "packing" &&
-            row.GetProperty("outcome").GetString() == "Approximated");
+                                         row.GetProperty("outcome").GetString() == "Approximated");
         Assert.Contains(fidelity, row => row.GetProperty("featureId").GetString() == "nativePixels" &&
-            row.GetProperty("outcome").GetString() == "Degraded");
-        Assert.Equal(mips, fidelity.Any(row => row.GetProperty("reasonCode").GetString() == "image-bc5-authored-mips-retained"));
+                                         row.GetProperty("outcome").GetString() == "Degraded");
+        Assert.Equal(mips,
+            fidelity.Any(row => row.GetProperty("reasonCode").GetString() == "image-bc5-authored-mips-retained"));
         using var snapshot = JsonDocument.Parse(package.Read("source/model-document.json"));
         var original = snapshot.RootElement.GetProperty("document").GetProperty("images")[0].GetProperty("source")
             .GetProperty("original").GetProperty("content").GetBytesFromBase64();
@@ -90,7 +91,8 @@ public sealed class BlendSnormImageAdmissionTests
     [Fact]
     public void IndexedPaletteRowsAgreeWithIndependentLiteralFractions()
     {
-        var result = BlendImageFormatAdmission.Select(Source(mutation: "indexed"), TestContext.Current.CancellationToken)!.Value;
+        var result =
+            BlendImageFormatAdmission.Select(Source(mutation: "indexed"), TestContext.Current.CancellationToken)!.Value;
         Assert.True(result.Packing == BlenderPackageImagePacking.Derivation, result.Detail);
     }
 
@@ -104,15 +106,23 @@ public sealed class BlendSnormImageAdmissionTests
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
         var layer = new SceneTextureLayer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0),
             SceneTextureSwizzle.Identity, replace, replace, Vector4.One, Vector4.One);
-        ModelDocument Make(params SceneTextureLayer[] layers) => BlendTestDocuments.Single(
-            materials: [SceneMaterial.FromSource("signed normal", new SceneMaterialSource(Vector4.One, false,
-                SceneLightingModel.MetallicRoughness, layers))],
-            images: [new SceneImage("signed", source)], samplers: [new SceneSampler()],
-            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.ZUp);
+
+        ModelDocument Make(params SceneTextureLayer[] layers)
+        {
+            return BlendTestDocuments.Single(
+                materials:
+                [
+                    SceneMaterial.FromSource("signed normal", new SceneMaterialSource(Vector4.One, false,
+                        SceneLightingModel.MetallicRoughness, layers))
+                ],
+                images: [new SceneImage("signed", source)], samplers: [new SceneSampler()],
+                units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.ZUp);
+        }
+
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, Make(layer));
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "image-bc5-snorm-float32" &&
-            row.Bounds is { IsWithinLimit: true });
+                                                   row.Bounds is { IsWithinLimit: true });
         await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, Make(layer, layer)));
     }
 
@@ -125,41 +135,70 @@ public sealed class BlendSnormImageAdmissionTests
         Put(dds, 0, 0x20534444);
         Put(dds, 4, 124);
         Put(dds, 8, mips ? 0x21007u : 0x1007u);
-        Put(dds, 12, height); Put(dds, 16, width); Put(dds, 28, (uint)count);
-        Put(dds, 76, 32); Put(dds, 80, 4); Put(dds, 84, legacy ? 0x53354342u : 0x30315844u);
+        Put(dds, 12, height);
+        Put(dds, 16, width);
+        Put(dds, 28, (uint)count);
+        Put(dds, 76, 32);
+        Put(dds, 80, 4);
+        Put(dds, 84, legacy ? 0x53354342u : 0x30315844u);
         Put(dds, 108, mips ? 0x401008u : 0x1000u);
-        if (!legacy) { Put(dds, 128, 84); Put(dds, 132, 3); Put(dds, 140, 1); }
+        if (!legacy)
+        {
+            Put(dds, 128, 84);
+            Put(dds, 132, 3);
+            Put(dds, 140, 1);
+        }
+
         for (var i = 0; i < count; i++)
         {
             var at = (legacy ? 128 : 148) + i * 16;
-            dds[at] = 0x81; dds[at + 1] = 0x7f; // index zero chooses signed -127 -> -1.
-            dds[at + 8] = 64; dds[at + 9] = 0; // index zero chooses 64/127.
+            dds[at] = 0x81;
+            dds[at + 1] = 0x7f; // index zero chooses signed -127 -> -1.
+            dds[at + 8] = 64;
+            dds[at + 9] = 0; // index zero chooses 64/127.
         }
+
         if (mutation == "indexed")
         {
             var at = legacy ? 128 : 148;
             ulong red = 0, green = 0;
             for (var pixel = 0; pixel < 16; pixel++)
-            { red |= (ulong)(pixel % 8) << (pixel * 3); green |= (ulong)((15 - pixel) % 8) << (pixel * 3); }
+            {
+                red |= (ulong)(pixel % 8) << (pixel * 3);
+                green |= (ulong)((15 - pixel) % 8) << (pixel * 3);
+            }
+
             BinaryPrimitives.WriteUInt64LittleEndian(dds.AsSpan(at), (red << 16) | 0x817f);
             BinaryPrimitives.WriteUInt64LittleEndian(dds.AsSpan(at + 8), (green << 16) | 0x7f81);
         }
-        if (mutation == "truncated-mip") Array.Resize(ref dds, dds.Length - 1);
-        if (mutation == "extra-data") Array.Resize(ref dds, dds.Length + 1);
+
+        if (mutation == "truncated-mip")
+        {
+            Array.Resize(ref dds, dds.Length - 1);
+        }
+
+        if (mutation == "extra-data")
+        {
+            Array.Resize(ref dds, dds.Length + 1);
+        }
+
         var original = new SceneImagePayload("dds", dds);
         var exr = Exr(width, height, mutation);
         var payload = new SceneImagePayload("exr", exr);
-        var descriptor = new SceneTextureDescriptor(width, height, arrayLayers: mutation == "unknown-metadata" ? null : 1, isCube: false,
+        var descriptor = new SceneTextureDescriptor(width, height,
+            arrayLayers: mutation == "unknown-metadata" ? null : 1, isCube: false,
             mipLevels: Enumerable.Range(0, count).Select(i => new SceneTextureMip(i,
                 mutation == "unknown-metadata" ? SceneTextureMipPresence.Unknown : SceneTextureMipPresence.Authored,
                 Math.Max(1, width >> i), Math.Max(1, height >> i))),
-            pixelFormatNamespace: legacy ? "FourCC" : "DXGI", pixelFormatCode: mutation == "descriptor-unsigned" ? "83" : legacy ? "BC5S" : "84",
+            pixelFormatNamespace: legacy ? "FourCC" : "DXGI",
+            pixelFormatCode: mutation == "descriptor-unsigned" ? "83" : legacy ? "BC5S" : "84",
             bitsPerPixel: 8, channels: SceneTextureChannels.Rg,
             colorSpace: mutation == "unknown-metadata" ? SceneColorSpace.Unknown : SceneColorSpace.Linear);
         var selected = new SceneTextureDescriptor(width, height, arrayLayers: 1, isCube: false,
             mipLevels: [new SceneTextureMip(0, SceneTextureMipPresence.Authored, width, height)],
             pixelFormatNamespace: "OpenEXR", pixelFormatCode: "FLOAT", bitsPerPixel: 128,
-            channels: SceneTextureChannels.Rgba, colorSpace: SceneColorSpace.Linear, alphaMeaning: SceneAlphaMeaning.Opaque);
+            channels: SceneTextureChannels.Rgba, colorSpace: SceneColorSpace.Linear,
+            alphaMeaning: SceneAlphaMeaning.Opaque);
         var details = JsonSerializer.Serialize(new
         {
             sourceSha256 = mutation == "wrong-source-hash" ? new string('0', 64) : original.Sha256,
@@ -177,42 +216,69 @@ public sealed class BlendSnormImageAdmissionTests
             Converters = { new BlenderPackageDoubleConverter() }
         });
         return new SceneImageSource("dds", descriptor, original,
-            derivation: new SceneImageDerivation("dds-bc5-snorm-float32-v1", [], details, "numeric lowering", payload, selected),
-            displayTransforms: mutation == "missing-normal-rule" ? [] :
-                [new SceneNormalZReconstruction(mutation != "unsigned-normal-rule", true, SceneValueProvenance.Authored)]);
+            derivation: new SceneImageDerivation("dds-bc5-snorm-float32-v1", [], details, "numeric lowering", payload,
+                selected),
+            displayTransforms: mutation == "missing-normal-rule"
+                ? []
+                :
+                [
+                    new SceneNormalZReconstruction(mutation != "unsigned-normal-rule", true,
+                        SceneValueProvenance.Authored)
+                ]);
     }
 
-    private static ModelDocument Document(SceneImageSource source) => BlendTestDocuments.Single(
-        images: [new SceneImage("signed numeric source", source)],
-        units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.ZUp);
+    private static ModelDocument Document(SceneImageSource source)
+    {
+        return BlendTestDocuments.Single(
+            images: [new SceneImage("signed numeric source", source)],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.ZUp);
+    }
 
     /// <summary>Writes literal planar A/B/G/R floats; output mutations receive valid new hashes in the source fixture.</summary>
     private static byte[] Exr(int width, int height, string? mutation)
     {
         using var memory = new MemoryStream();
         using var writer = new BinaryWriter(memory, Encoding.ASCII, true);
-        writer.Write(20000630u); writer.Write(2u);
+        writer.Write(20000630u);
+        writer.Write(2u);
         using var channels = new MemoryStream();
         using (var values = new BinaryWriter(channels, Encoding.ASCII, true))
         {
             foreach (var name in "ABGR")
-            { values.Write((byte)name); values.Write((byte)0); values.Write(2); values.Write(0); values.Write(1); values.Write(1); }
+            {
+                values.Write((byte)name);
+                values.Write((byte)0);
+                values.Write(2);
+                values.Write(0);
+                values.Write(1);
+                values.Write(1);
+            }
+
             values.Write((byte)0);
         }
+
         Attribute(writer, "channels", "chlist", channels.ToArray());
         Attribute(writer, "compression", "compression", [0]);
-        var box = new byte[16]; Put(box, 8, (uint)(width - 1)); Put(box, 12, (uint)(height - 1));
-        Attribute(writer, "dataWindow", "box2i", box); Attribute(writer, "displayWindow", "box2i", box);
+        var box = new byte[16];
+        Put(box, 8, (uint)(width - 1));
+        Put(box, 12, (uint)(height - 1));
+        Attribute(writer, "dataWindow", "box2i", box);
+        Attribute(writer, "displayWindow", "box2i", box);
         Attribute(writer, "lineOrder", "lineOrder", [0]);
         Attribute(writer, "pixelAspectRatio", "float", [0, 0, 128, 63]);
         Attribute(writer, "screenWindowCenter", "v2f", new byte[8]);
         Attribute(writer, "screenWindowWidth", "float", [0, 0, 128, 63]);
         writer.Write((byte)0);
         var start = memory.Position + height * 8;
-        for (var row = 0; row < height; row++) writer.Write((ulong)(start + row * (8 + width * 16)));
         for (var row = 0; row < height; row++)
         {
-            writer.Write(row); writer.Write(width * 16);
+            writer.Write((ulong)(start + row * (8 + width * 16)));
+        }
+
+        for (var row = 0; row < height; row++)
+        {
+            writer.Write(row);
+            writer.Write(width * 16);
             for (var plane = 0; plane < 4; plane++)
             for (var x = 0; x < width; x++)
             {
@@ -224,7 +290,9 @@ public sealed class BlendSnormImageAdmissionTests
                     var pixel = row * width + x;
                     value = (float)(plane == 3 ? red[pixel % 8] : green[(15 - pixel) % 8]);
                 }
+
                 if (row == 0 && x == 0)
+                {
                     value = mutation switch
                     {
                         "different-pixels" when plane == 3 => 0.5f,
@@ -233,18 +301,27 @@ public sealed class BlendSnormImageAdmissionTests
                         "nan" when plane == 3 => float.NaN,
                         _ => value
                     };
+                }
+
                 writer.Write(value);
             }
         }
+
         return memory.ToArray();
     }
 
     private static void Attribute(BinaryWriter writer, string name, string type, byte[] bytes)
     {
-        writer.Write(Encoding.ASCII.GetBytes(name)); writer.Write((byte)0);
-        writer.Write(Encoding.ASCII.GetBytes(type)); writer.Write((byte)0);
-        writer.Write(bytes.Length); writer.Write(bytes);
+        writer.Write(Encoding.ASCII.GetBytes(name));
+        writer.Write((byte)0);
+        writer.Write(Encoding.ASCII.GetBytes(type));
+        writer.Write((byte)0);
+        writer.Write(bytes.Length);
+        writer.Write(bytes);
     }
 
-    private static void Put(byte[] bytes, int at, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(at), value);
+    private static void Put(byte[] bytes, int at, uint value)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(at), value);
+    }
 }

@@ -4,7 +4,10 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Identifies one real custom GLB accessor and its exact retained source declaration without carrying payload bytes.</summary>
+/// <summary>
+///     Identifies one real custom GLB accessor and its exact retained source declaration without carrying payload
+///     bytes.
+/// </summary>
 /// <param name="Attribute">The canonical generated custom accessor semantic.</param>
 /// <param name="Ordinal">The original source identity, independent of output order and remaining stream count.</param>
 /// <param name="Name">The original source name, including duplicate labels.</param>
@@ -18,6 +21,17 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="ColorSpace">The uninterpreted source color-space declaration.</param>
 /// <param name="ColorSpaceProvenance">The source evidence category.</param>
 /// <param name="ColorSpaceEvidence">The exact optional source evidence.</param>
-internal sealed record SceneGltfVertexAttributeDescriptor(string Attribute, int Ordinal, string Name, string Semantic,
-    SceneAttributeComponentType ComponentType, int Components, int Count, bool Normalized, int SourceByteStride,
-    int ByteStride, SceneColorSpace ColorSpace, SceneValueProvenance ColorSpaceProvenance, string? ColorSpaceEvidence);
+internal sealed record SceneGltfVertexAttributeDescriptor(
+    string Attribute,
+    int Ordinal,
+    string Name,
+    string Semantic,
+    SceneAttributeComponentType ComponentType,
+    int Components,
+    int Count,
+    bool Normalized,
+    int SourceByteStride,
+    int ByteStride,
+    SceneColorSpace ColorSpace,
+    SceneValueProvenance ColorSpaceProvenance,
+    string? ColorSpaceEvidence);

@@ -6,22 +6,26 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Retains at most one exact support and fourteen completed clock cells for one phase.</summary>
-/// <remarks>The phase guards nonconcurrent access and reserves every retained byte before publication.
-/// Changing a window, binding or ordered support evicts the old entry. Only immutable pose/channel factors
-/// are reused; points, weights, normals and their arithmetic are never cached. Cache evidence carries a
-/// throwing work sentinel, so no earlier query callback or cancellation token can survive through it.</remarks>
+/// <remarks>
+///     The phase guards nonconcurrent access and reserves every retained byte before publication.
+///     Changing a window, binding or ordered support evicts the old entry. Only immutable pose/channel factors
+///     are reused; points, weights, normals and their arithmetic are never cached. Cache evidence carries a
+///     throwing work sentinel, so no earlier query callback or cancellation token can survive through it.
+/// </remarks>
 internal sealed class BlendNativeSkinClockCache
 {
     internal const long BaseRetainedBytes = 4096;
     private const int MaximumCells = 14;
+
     private static readonly Action<int> UnboundWork = static _ =>
         throw new InvalidOperationException("Retained clock-cell evidence requires the current query work owner.");
+
     private readonly Cell?[] _cells = new Cell?[MaximumCells];
     private BlendArmatureSceneBinding? _binding;
-    private BlendNativeHierarchyWindow? _window;
-    private Support _support;
-    private SceneSourcePoseSelection? _selection;
     private int _count;
+    private SceneSourcePoseSelection? _selection;
+    private Support _support;
+    private BlendNativeHierarchyWindow? _window;
 
     /// <summary>Finds an already complete cover without selecting, constructing or evicting evidence.</summary>
     internal bool ContainsCover(BlendArmatureSceneBinding binding, BlendNativeHierarchyWindow window,
@@ -33,6 +37,7 @@ internal sealed class BlendNativeSkinClockCache
         {
             return false;
         }
+
         charge(1);
         var phase = window.MotionOwner!;
         phase.RequireMotionWindow(window);
@@ -42,6 +47,7 @@ internal sealed class BlendNativeSkinClockCache
         {
             return false;
         }
+
         var first = BitConverter.SingleToInt32Bits(window.SourcePose.StartSeconds);
         var last = BitConverter.SingleToInt32Bits(window.SourcePose.StopSeconds);
         for (var part = 0; part < count; part++)
@@ -60,18 +66,22 @@ internal sealed class BlendNativeSkinClockCache
                     break;
                 }
             }
+
             if (!found)
             {
                 return false;
             }
         }
+
         return true;
     }
 
     /// <summary>Reuses only exact ordered identities, or selects them under the unchanged persistent work owner.</summary>
-    /// <remarks>Four source lanes include duplicates and inactive slots. Destination joints retain order and
-    /// count; their weights are deliberately absent because channel preparation never consumes weights.
-    /// An unsupported selection or unavailable optional reservation keeps the existing streaming behavior.</remarks>
+    /// <remarks>
+    ///     Four source lanes include duplicates and inactive slots. Destination joints retain order and
+    ///     count; their weights are deliberately absent because channel preparation never consumes weights.
+    ///     An unsupported selection or unavailable optional reservation keeps the existing streaming behavior.
+    /// </remarks>
     internal SceneSourcePoseSelection? Select(BlendArmatureSceneBinding binding, BlendNativeHierarchyPhase phase,
         BlendNativeHierarchyWindow window, ReadOnlySpan<int> slots, ReadOnlySpan<BlendNativeSkinGroup> groups,
         Action<int> charge, CancellationToken token)
@@ -87,12 +97,15 @@ internal sealed class BlendNativeSkinClockCache
         {
             return _selection.WithWorkOwner(charge, token);
         }
+
         Clear(phase);
-        var selection = phase.SelectPositionAncestry(window, binding.StaticBounds.SkinIndex, slots, groups, charge, token);
+        var selection =
+            phase.SelectPositionAncestry(window, binding.StaticBounds.SkinIndex, slots, groups, charge, token);
         if (selection is null)
         {
             return null;
         }
+
         var working = BlendNativeHierarchyPhase.SelectedQueryBytes(selection.NodeIndices.Count);
         // Reuse the conservative complete selected-query bound for each retained cell (including factors
         // referenced by point witnesses); count template dictionaries and transient wrapper storage too.
@@ -117,6 +130,7 @@ internal sealed class BlendNativeSkinClockCache
                 }
             }
         }
+
         return selection;
     }
 
@@ -143,6 +157,7 @@ internal sealed class BlendNativeSkinClockCache
         {
             return false;
         }
+
         charge(1); // The bounded lookup is actual work even on a hit.
         _window!.MotionOwner!.RequireMotionWindow(_window);
         token.ThrowIfCancellationRequested();
@@ -155,6 +170,7 @@ internal sealed class BlendNativeSkinClockCache
             {
                 continue;
             }
+
             var currentSource = cell.Source.WithWorkOwner(charge, token);
             var currentPalette = cell.Palette.WithWorkOwner(charge, token);
             token.ThrowIfCancellationRequested();
@@ -162,6 +178,7 @@ internal sealed class BlendNativeSkinClockCache
             palette = currentPalette;
             return true;
         }
+
         token.ThrowIfCancellationRequested();
         return false;
     }
@@ -175,10 +192,12 @@ internal sealed class BlendNativeSkinClockCache
         {
             return;
         }
+
         if (_count >= MaximumCells || !ReferenceEquals(source.OriginalPose, _selection.OriginalPose))
         {
             throw new InvalidOperationException("A clock cache may retain only its fourteen original-window cells.");
         }
+
         charge(1);
         var retainedSource = source.WithWorkOwner(UnboundWork, token);
         var retainedPalette = palette.WithWorkOwner(UnboundWork, token);
@@ -188,11 +207,22 @@ internal sealed class BlendNativeSkinClockCache
             retainedSource, retainedPalette);
     }
 
-    private sealed record Cell(int FirstBits, int LastBits, SceneSourcePoseSelection Source,
+    private sealed record Cell(
+        int FirstBits,
+        int LastBits,
+        SceneSourcePoseSelection Source,
         BlendArmatureDestinationPalette Palette);
 
-    private readonly record struct Support(int Source0, int Source1, int Source2, int Source3,
-        int Group0, int Group1, int Group2, int Group3, int GroupCount)
+    private readonly record struct Support(
+        int Source0,
+        int Source1,
+        int Source2,
+        int Source3,
+        int Group0,
+        int Group1,
+        int Group2,
+        int Group3,
+        int GroupCount)
     {
         /// <summary>Captures exact ordering without canonicalizing inactive or repeated source slots.</summary>
         internal static Support Create(ReadOnlySpan<int> slots, ReadOnlySpan<BlendNativeSkinGroup> groups)
@@ -201,6 +231,7 @@ internal sealed class BlendNativeSkinClockCache
             {
                 throw new ArgumentException("A clock support requires four source slots and at most four groups.");
             }
+
             return new Support(slots[0], slots[1], slots[2], slots[3],
                 groups.Length > 0 ? groups[0].Joint : -1, groups.Length > 1 ? groups[1].Joint : -1,
                 groups.Length > 2 ? groups[2].Joint : -1, groups.Length > 3 ? groups[3].Joint : -1, groups.Length);

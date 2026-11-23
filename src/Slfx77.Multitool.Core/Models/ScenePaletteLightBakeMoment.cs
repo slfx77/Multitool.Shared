@@ -36,9 +36,16 @@ public sealed class ScenePaletteLightBakeMoment
     public static ScenePaletteLightBakeMoment AtEye(Vector3 eye, Vector3 forward)
     {
         if (!float.IsFinite(eye.X) || !float.IsFinite(eye.Y) || !float.IsFinite(eye.Z))
+        {
             throw new ArgumentOutOfRangeException(nameof(eye));
+        }
+
         var length = forward.Length();
-        if (!float.IsFinite(length) || length == 0) throw new ArgumentOutOfRangeException(nameof(forward));
+        if (!float.IsFinite(length) || length == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(forward));
+        }
+
         return new ScenePaletteLightBakeMoment(eye, forward / length);
     }
 }

@@ -227,7 +227,11 @@ public sealed class ExternalToolVersionProbeTests
     {
         using var tree = new ExternalToolTestTree();
         var executable = tree.CreateExecutable("installation");
-        for (var index = 0; index < 33; index++) tree.CreateVersionDirectory(executable, "5." + index);
+        for (var index = 0; index < 33; index++)
+        {
+            tree.CreateVersionDirectory(executable, "5." + index);
+        }
+
         var result = new ExternalToolVersionProbe().Read(executable, DirectoryProfile);
         Assert.Null(result.Version);
         Assert.Contains("more than 32", result.Detail, StringComparison.Ordinal);

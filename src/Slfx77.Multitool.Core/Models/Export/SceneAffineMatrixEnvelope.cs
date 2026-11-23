@@ -5,7 +5,10 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Owns finite, outward enclosures of sixteen row-vector affine matrix components.</summary>
-/// <remarks>The last column must be exactly zero, zero, zero, one. Construction copies the caller's data in O(1) space and time.</remarks>
+/// <remarks>
+///     The last column must be exactly zero, zero, zero, one. Construction copies the caller's data in O(1) space and
+///     time.
+/// </remarks>
 public sealed class SceneAffineMatrixEnvelope
 {
     /// <summary>Copies a complete affine enclosure without changing its endpoints or normalization.</summary>
@@ -14,17 +17,29 @@ public sealed class SceneAffineMatrixEnvelope
     public SceneAffineMatrixEnvelope(IReadOnlyList<SceneClockInterval> components)
     {
         ArgumentNullException.ThrowIfNull(components);
-        if (components.Count != 16) throw new ArgumentException("An affine enclosure requires sixteen components.", nameof(components));
+        if (components.Count != 16)
+        {
+            throw new ArgumentException("An affine enclosure requires sixteen components.", nameof(components));
+        }
+
         var copy = new SceneClockInterval[16];
         for (var index = 0; index < copy.Length; index++)
         {
             var value = components[index];
             if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High)
+            {
                 throw new ArgumentException("Matrix intervals must be finite and ordered.", nameof(components));
+            }
+
             if ((index & 3) == 3 && !ExactBorder(value, index == 15 ? 1 : 0))
-                throw new ArgumentException("An affine enclosure requires an exact zero, zero, zero, one last column.", nameof(components));
+            {
+                throw new ArgumentException("An affine enclosure requires an exact zero, zero, zero, one last column.",
+                    nameof(components));
+            }
+
             copy[index] = value;
         }
+
         Components = Array.AsReadOnly(copy);
     }
 
@@ -47,11 +62,14 @@ public sealed class SceneAffineMatrixEnvelope
     /// <param name="matrix">A finite row-vector affine matrix.</param>
     /// <returns>A singleton enclosure of every component.</returns>
     /// <exception cref="ArgumentException">The matrix is nonfinite or nonaffine.</exception>
-    public static SceneAffineMatrixEnvelope FromMatrix(Matrix4x4 matrix) => new(new[]
+    public static SceneAffineMatrixEnvelope FromMatrix(Matrix4x4 matrix)
     {
-        matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-        matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
-    }.Select(value => SceneClockInterval.Exact(value)).ToArray());
+        return new SceneAffineMatrixEnvelope(new[]
+        {
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        }.Select(value => SceneClockInterval.Exact(value)).ToArray());
+    }
 
     /// <summary>Checks an exact structural constant without erasing a small but nonaffine interval.</summary>
     private static bool ExactBorder(SceneClockInterval value, double expected)

@@ -64,8 +64,9 @@ internal sealed class ScenePaletteLightGpuData
     /// <summary>Value kind: absent.</summary>
     internal const uint ValueAbsent = 0xFF;
 
-    private readonly List<uint> _words = [];
     private readonly Dictionary<string, uint> _contentOffsets = new(StringComparer.Ordinal);
+
+    private readonly List<uint> _words = [];
 
     /// <summary>Starts an empty arena.</summary>
     private ScenePaletteLightGpuData()
@@ -90,14 +91,19 @@ internal sealed class ScenePaletteLightGpuData
     /// <summary>Each placement's light list offset (a count word, then lights), by (instance id, ordinal).</summary>
     internal Dictionary<(ulong Instance, int Ordinal), uint> PlacementLights { get; } = [];
 
+    /// <summary>The next free byte offset.</summary>
+    private uint Offset => checked((uint)(_words.Count * 4));
+
     /// <summary>Refuses an arena above the limit before any allocation.</summary>
     /// <param name="bytes">The arena's size.</param>
     /// <exception cref="NotSupportedException">The arena exceeds 64 MiB.</exception>
     internal static void CheckBudget(long bytes)
     {
         if (bytes > MaximumBytes)
+        {
             throw new NotSupportedException(
                 $"The palette light arena needs {bytes} bytes, above the route's {MaximumBytes}-byte limit.");
+        }
     }
 
     /// <summary>Builds the arena.</summary>
@@ -178,7 +184,11 @@ internal sealed class ScenePaletteLightGpuData
         }
 
         words[10] = data.Offset;
-        for (var value = 0; value < 256; value++) words.Add(BitConverter.SingleToUInt32Bits(SrgbToLinear(value)));
+        for (var value = 0; value < 256; value++)
+        {
+            words.Add(BitConverter.SingleToUInt32Bits(SrgbToLinear(value)));
+        }
+
         words[11] = BitConverter.SingleToUInt32Bits((float)environment.EngineScale);
         if (environment.DepthScale is { } depthScale)
         {
@@ -234,7 +244,11 @@ internal sealed class ScenePaletteLightGpuData
                 if (!setOffsets.TryGetValue(id, out var lights))
                 {
                     lights = data.Offset;
-                    foreach (var light in set.Lights) data.AddLight(light);
+                    foreach (var light in set.Lights)
+                    {
+                        data.AddLight(light);
+                    }
+
                     setOffsets[id] = lights;
                 }
 
@@ -286,8 +300,10 @@ internal sealed class ScenePaletteLightGpuData
                 {
                     var bytes = stream.GetTupleBytes(tuple);
                     for (var component = 0; component < stream.Components; component++)
+                    {
                         values[tuple * stream.Components + component] =
                             BinaryPrimitives.ReadInt32LittleEndian(bytes[(component * 4)..]);
+                    }
                 }
 
                 return (stream.Components, values);
@@ -300,7 +316,11 @@ internal sealed class ScenePaletteLightGpuData
             cancellationToken.ThrowIfCancellationRequested();
             var lights = data.Offset;
             data._words.Add((uint)placement.Lights.Count);
-            foreach (var light in placement.Lights) data.AddLight(light);
+            foreach (var light in placement.Lights)
+            {
+                data.AddLight(light);
+            }
+
             data.PlacementLights[(placement.InstanceId, placement.Ordinal)] = lights;
             foreach (var (mesh, primitive) in drawn)
             {
@@ -321,7 +341,10 @@ internal sealed class ScenePaletteLightGpuData
         CheckBudget((long)words.Count * 4);
         var bytes = new byte[words.Count * 4];
         for (var index = 0; index < words.Count; index++)
+        {
             BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(index * 4), words[index]);
+        }
+
         data.Bytes = bytes;
         return data;
     }
@@ -335,23 +358,27 @@ internal sealed class ScenePaletteLightGpuData
         return (float)(c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4));
     }
 
-    /// <summary>The next free byte offset.</summary>
-    private uint Offset => checked((uint)(_words.Count * 4));
-
     /// <summary>Appends bytes once per content key, padded to a word.</summary>
     /// <param name="key">The content key.</param>
     /// <param name="content">The bytes.</param>
     /// <returns>Their byte offset.</returns>
     private uint Content(string key, ReadOnlySpan<byte> content)
     {
-        if (_contentOffsets.TryGetValue(key, out var existing)) return existing;
+        if (_contentOffsets.TryGetValue(key, out var existing))
+        {
+            return existing;
+        }
+
         var offset = Offset;
         CheckBudget((long)_words.Count * 4 + content.Length);
         for (var index = 0; index < content.Length; index += 4)
         {
             uint word = 0;
             for (var lane = 0; lane < 4 && index + lane < content.Length; lane++)
+            {
                 word |= (uint)content[index + lane] << (lane * 8);
+            }
+
             _words.Add(word);
         }
 
@@ -381,13 +408,20 @@ internal sealed class ScenePaletteLightGpuData
         var offset = Offset;
         _words.Add((uint)streams.Count);
         var header = _words.Count;
-        foreach (var _ in streams) _words.AddRange([0u, 0u]);
+        foreach (var _ in streams)
+        {
+            _words.AddRange([0u, 0u]);
+        }
+
         for (var index = 0; index < streams.Count; index++)
         {
             _words[header + index * 2] = Offset;
             _words[header + index * 2 + 1] = (uint)streams[index].Components;
             CheckBudget((long)(_words.Count + streams[index].Values.Length) * 4);
-            foreach (var value in streams[index].Values) _words.Add(unchecked((uint)value));
+            foreach (var value in streams[index].Values)
+            {
+                _words.Add(unchecked((uint)value));
+            }
         }
 
         return offset;
@@ -447,9 +481,16 @@ internal sealed class ScenePaletteLightGpuData
             level?.BaseOffset, level?.BytesPerUnit, level?.Start, level?.Far, level?.Bias, level?.Mask,
             level?.LevelShift, level?.LevelMaximum, level?.Scale
         ];
-        for (var index = 0; index < levels.Length; index++) Value(record, 22 + index * 2, levels[index], slots, layout);
+        for (var index = 0; index < levels.Length; index++)
+        {
+            Value(record, 22 + index * 2, levels[index], slots, layout);
+        }
+
         for (var index = 0; index < row.Terms.Count; index++)
+        {
             Term(record, 40 + index * TermWords, row.Terms[index], slots, layout);
+        }
+
         var offset = Offset;
         _words.AddRange(record);
         return offset;
@@ -470,14 +511,24 @@ internal sealed class ScenePaletteLightGpuData
             term.Threshold, term.Unlit, term.InnerPenalty, term.Initial, term.Cap, term.Scale, term.SkipWhenBaseAtLeast,
             term.Numerator, term.Denominator, term.CellSize
         ];
-        for (var index = 0; index < values.Length; index++) Value(record, at + 3 + index * 2, values[index], slots, layout);
+        for (var index = 0; index < values.Length; index++)
+        {
+            Value(record, at + 3 + index * 2, values[index], slots, layout);
+        }
+
         record[at + 23] = Reference(term.InnerSide, layout);
         record[at + 24] = Reference(term.Registration, layout);
         record[at + 25] = (uint)(term.Registration?.ComponentCount ?? 0);
         record[at + 26] = Reference(term.Cell, layout);
         for (var index = 0; index < term.DistancePermutation.Count; index++)
+        {
             record[at + 27 + index] = (uint)term.DistancePermutation[index];
-        for (var index = 0; index < term.Bonuses.Count; index++) record[at + 32 + index] = Int(term.Bonuses[index]);
+        }
+
+        for (var index = 0; index < term.Bonuses.Count; index++)
+        {
+            record[at + 32 + index] = Int(term.Bonuses[index]);
+        }
     }
 
     /// <summary>Encodes a value as (kind, payload) at a record position.</summary>
@@ -512,14 +563,22 @@ internal sealed class ScenePaletteLightGpuData
     /// <summary>Encodes an input reference: kind &lt;&lt; 24 | slot &lt;&lt; 8 | first component, or none.</summary>
     private static uint Reference(ScenePaletteLightInput? input, ScenePaletteLightInputLayout layout)
     {
-        if (input is null) return uint.MaxValue;
+        if (input is null)
+        {
+            return uint.MaxValue;
+        }
+
         var (kind, slot) = input.Domain switch
         {
             ScenePaletteLightInputDomain.Face => (ValueFace, layout.FaceStreams.IndexOf(input.Name)),
             ScenePaletteLightInputDomain.PlacementFace => (ValuePlacement, layout.PlacementStreams.IndexOf(input.Name)),
             _ => (ValueVertex, layout.IntegerStreams.IndexOf(input.Name))
         };
-        if (slot < 0) throw new NotSupportedException($"The palette light input {input.Name} has no slot.");
+        if (slot < 0)
+        {
+            throw new NotSupportedException($"The palette light input {input.Name} has no slot.");
+        }
+
         return (kind << 24) | ((uint)slot << 8) | (uint)input.FirstComponent;
     }
 
@@ -550,15 +609,33 @@ internal sealed class ScenePaletteLightGpuData
         {
             foreach (var value in program.Values())
             {
-                if (value.Scalar is { } scalar && !Scalars.Contains(scalar)) Scalars.Add(scalar);
+                if (value.Scalar is { } scalar && !Scalars.Contains(scalar))
+                {
+                    Scalars.Add(scalar);
+                }
             }
 
-            if (program.RowTable is { } table && !Tables.Contains(table)) Tables.Add(table);
-            if (program.Post is { } post && !Tables.Contains(post.Table)) Tables.Add(post.Table);
-            if (program.Output.Palette is { } palette && !Palettes.Contains(palette)) Palettes.Add(palette);
+            if (program.RowTable is { } table && !Tables.Contains(table))
+            {
+                Tables.Add(table);
+            }
+
+            if (program.Post is { } post && !Tables.Contains(post.Table))
+            {
+                Tables.Add(post.Table);
+            }
+
+            if (program.Output.Palette is { } palette && !Palettes.Contains(palette))
+            {
+                Palettes.Add(palette);
+            }
+
             foreach (var term in program.Row.Terms)
             {
-                if (term.LightSet is { } set && !Sets.Contains(set)) Sets.Add(set);
+                if (term.LightSet is { } set && !Sets.Contains(set))
+                {
+                    Sets.Add(set);
+                }
             }
         }
     }

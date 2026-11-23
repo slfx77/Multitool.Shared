@@ -15,7 +15,11 @@ public static class ModelTextOutput
     /// </remarks>
     internal static string Escape(string? value)
     {
-        if (value is null) return "?";
+        if (value is null)
+        {
+            return "?";
+        }
+
         using var destination = new StringWriter(CultureInfo.InvariantCulture);
         Write(destination, value, int.MaxValue);
         return destination.ToString();
@@ -41,7 +45,11 @@ public static class ModelTextOutput
         var length = Math.Min(value.Length, maximumCharacters);
         for (var index = 0; index < length; index++)
         {
-            if ((index & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if ((index & 255) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             var character = value[index];
             switch (character)
             {
@@ -57,12 +65,18 @@ public static class ModelTextOutput
                         destination.Write("\\u");
                         destination.Write(((int)character).ToString("x4", CultureInfo.InvariantCulture));
                     }
-                    else destination.Write(character);
+                    else
+                    {
+                        destination.Write(character);
+                    }
 
                     break;
             }
         }
 
-        if (length != value.Length) destination.Write(" [truncated]");
+        if (length != value.Length)
+        {
+            destination.Write(" [truncated]");
+        }
     }
 }

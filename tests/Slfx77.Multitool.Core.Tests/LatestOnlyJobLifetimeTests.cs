@@ -125,7 +125,11 @@ public sealed class LatestOnlyJobLifetimeTests
     {
         var token = TestContext.Current.CancellationToken;
         await using var job = new LatestOnlyJob(1);
-        if (synchronousFirst) job.Dispose();
+        if (synchronousFirst)
+        {
+            job.Dispose();
+        }
+
         await job.DisposeAsync();
         var entered = 0;
         var published = 0;

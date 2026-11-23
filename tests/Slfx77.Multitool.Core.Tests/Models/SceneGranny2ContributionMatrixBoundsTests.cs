@@ -14,7 +14,10 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
         1.25f, .125f, 0, 0, -.25f, 1.5f, .125f, 0,
         .0625f, 0, .75f, 0, 2, -3, 4, 1);
 
-    /// <summary>A sign crossing changes quaternion storage but cannot introduce a fictitious identity rotation into matrix bounds.</summary>
+    /// <summary>
+    ///     A sign crossing changes quaternion storage but cannot introduce a fictitious identity rotation into matrix
+    ///     bounds.
+    /// </summary>
     /// <param name="precision">The native x87 sampling and matrix precision.</param>
     /// <param name="scaleShear">Whether world composition uses the full x87 branch instead of the SSE rotation branch.</param>
     [Theory]
@@ -22,7 +25,8 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
     [InlineData(SceneGranny2Precision.Pc53, false)]
     [InlineData(SceneGranny2Precision.Pc24, true)]
     [InlineData(SceneGranny2Precision.Pc53, true)]
-    public void NarrowContributionCrossingKeepsLocalAndWorldMatricesTight(SceneGranny2Precision precision, bool scaleShear)
+    public void NarrowContributionCrossingKeepsLocalAndWorldMatricesTight(SceneGranny2Precision precision,
+        bool scaleShear)
     {
         var token = TestContext.Current.CancellationToken;
         var source = Source(precision, scaleShear, false);
@@ -40,7 +44,8 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
         {
             AssertBothSigns(frame);
             var local = SceneGranny2TransformBounds.BuildLocalComposite(frame, token);
-            var world = SceneGranny2TransformBounds.ComposeWorld(frame, SceneAffineMatrixEnvelope.FromMatrix(Parent), token);
+            var world = SceneGranny2TransformBounds.ComposeWorld(frame, SceneAffineMatrixEnvelope.FromMatrix(Parent),
+                token);
             AssertTight(local);
             AssertTight(world);
             // Enumerate every Float32 instant in this finite window, including the exact zero-dot tie.
@@ -54,7 +59,10 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
         }
     }
 
-    /// <summary>Nested reversed clocks and an independent selector boundary preserve contribution correlation across source-cell aggregation.</summary>
+    /// <summary>
+    ///     Nested reversed clocks and an independent selector boundary preserve contribution correlation across
+    ///     source-cell aggregation.
+    /// </summary>
     [Fact]
     public void MultiCellSourcePoseKeepsTightMatricesAndBothQuaternionSigns()
     {
@@ -65,10 +73,15 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
         var (start, stop) = WindowAround(.25f);
         var windows = SceneGranny2SourceWindows.Partition(source, clipClock, trackClock, start, stop, 16, token);
         Assert.True(windows.Count > 1, "The independent translation knot must split the queried source cells.");
-        var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, source.SamplingPrecision);
+        var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
+            source.SamplingPrecision);
         var document = new ModelDocument("fixture", "native contribution signs", [new SceneDefinition("scene", [0])],
             [new SceneNode("parent", Parent, [1]), new SceneNode("native child", rest)], [],
-            animations: [new SceneAnimation("crossing", [], matrixTracks: [new SceneMatrixTrack(1, source, trackClock)], clock: clipClock)]);
+            animations:
+            [
+                new SceneAnimation("crossing", [], matrixTracks: [new SceneMatrixTrack(1, source, trackClock)],
+                    clock: clipClock)
+            ]);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(document, token);
         var bounds = SceneSourcePoseBounds.Enclose(evaluator, 0, start, stop, cancellationToken: token);
         var frame = bounds.NativeFrames[1];
@@ -84,10 +97,14 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
             AssertContains(pose.WorldMatrices.Span[1], bounds.WorldMatrices[1]);
             AssertFrameContains(source.SampleFrame(trackClock.Map(clipClock.Map(seconds)), token), frame);
         }
+
         Assert.Same(source, document.Animations[0].MatrixTracks[0].Granny2Srt);
     }
 
-    /// <summary>Copying only public component hulls cannot invent the source's hidden correlation or discard admissible raw frames.</summary>
+    /// <summary>
+    ///     Copying only public component hulls cannot invent the source's hidden correlation or discard admissible raw
+    ///     frames.
+    /// </summary>
     [Fact]
     public void PublicFrameHullWithoutSourceCorrelationRemainsConservative()
     {
@@ -95,10 +112,12 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
         var source = Source(SceneGranny2Precision.Pc53, false, false);
         var (start, stop) = WindowAround(.5f);
         var sourceBounds = SceneGranny2SrtBounds.EncloseDefined(source, start, stop, token);
-        var uncorrelated = new SceneGranny2FrameBounds(sourceBounds.Lanes, sourceBounds.Components, sourceBounds.Precision);
+        var uncorrelated =
+            new SceneGranny2FrameBounds(sourceBounds.Lanes, sourceBounds.Components, sourceBounds.Precision);
         Assert.Equal(sourceBounds.Lanes, uncorrelated.Lanes);
         var local = SceneGranny2TransformBounds.BuildLocalComposite(uncorrelated, token);
-        var world = SceneGranny2TransformBounds.ComposeWorld(uncorrelated, SceneAffineMatrixEnvelope.FromMatrix(Parent), token);
+        var world = SceneGranny2TransformBounds.ComposeWorld(uncorrelated, SceneAffineMatrixEnvelope.FromMatrix(Parent),
+            token);
         var zeroRotation = new SceneGranny2Frame(new SceneGrannySrt(Vector3.Zero, default, Matrix4x4.Identity),
             source.Components, source.SamplingPrecision);
         AssertContains(zeroRotation.ToLocalMatrix(token), local);
@@ -110,7 +129,10 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
             "An uncorrelated x range spanning minus one through one admits both identity and half-turn matrices.");
     }
 
-    /// <summary>Builds the existing rest-relative crossing with optional native scale dispatch and a separate constant-valued selector knot.</summary>
+    /// <summary>
+    ///     Builds the existing rest-relative crossing with optional native scale dispatch and a separate constant-valued
+    ///     selector knot.
+    /// </summary>
     /// <param name="precision">The explicit source binding and sampling precision.</param>
     /// <param name="scaleShear">Whether to retain reflected, nonuniform scale and shear rows.</param>
     /// <param name="splitTranslation">Whether an independent numeric channel changes selector at the quaternion sign crossing.</param>
@@ -122,9 +144,12 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
             ? new SceneGrannyCurve(0, 3, [0, .5f, 1], [2, 3, -4, 2, 3, -4, 2, 3, -4])
             : null;
         SceneGrannyCurve[]? rows = scaleShear
-            ? [new SceneGrannyCurve(0, 3, [0], [-1.25f, .125f, 0]),
+            ?
+            [
+                new SceneGrannyCurve(0, 3, [0], [-1.25f, .125f, 0]),
                 new SceneGrannyCurve(0, 3, [0], [.25f, 1.5f, -.125f]),
-                new SceneGrannyCurve(0, 3, [0], [0, .0625f, .75f])]
+                new SceneGrannyCurve(0, 3, [0], [0, .0625f, .75f])
+            ]
             : null;
         return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, translation, rotation, rows,
             precision, precision, TestContext.Current.CancellationToken);
@@ -142,6 +167,7 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
             start = MathF.BitDecrement(start);
             stop = MathF.BitIncrement(stop);
         }
+
         return (start, stop);
     }
 
@@ -153,7 +179,10 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
         Assert.True(frame.Rotation[0].High > .99);
     }
 
-    /// <summary>Rejects order-one matrix uncertainty over a sub-microsecond sign crossing without requiring exact endpoint arithmetic.</summary>
+    /// <summary>
+    ///     Rejects order-one matrix uncertainty over a sub-microsecond sign crossing without requiring exact endpoint
+    ///     arithmetic.
+    /// </summary>
     /// <param name="bounds">The source matrix enclosure.</param>
     private static void AssertTight(SceneAffineMatrixEnvelope bounds)
     {
@@ -172,16 +201,23 @@ public sealed class SceneGranny2ContributionMatrixBoundsTests
     {
         var point = SceneAffineMatrixEnvelope.FromMatrix(actual);
         for (var lane = 0; lane < point.Components.Count; lane++)
+        {
             Assert.InRange(point.Components[lane].Low, bounds.Components[lane].Low, bounds.Components[lane].High);
+        }
     }
 
-    /// <summary>Checks all public pose lanes retain actual sampled values even when matrix construction uses tighter correlations.</summary>
+    /// <summary>
+    ///     Checks all public pose lanes retain actual sampled values even when matrix construction uses tighter
+    ///     correlations.
+    /// </summary>
     /// <param name="actual">The native sampled frame.</param>
     /// <param name="bounds">The public source component hull.</param>
     private static void AssertFrameContains(SceneGranny2Frame actual, SceneGranny2FrameBounds bounds)
     {
         var point = SceneGranny2FrameBounds.FromFrame(actual, TestContext.Current.CancellationToken);
         for (var lane = 0; lane < point.Lanes.Count; lane++)
+        {
             Assert.InRange(point.Lanes[lane].Low, bounds.Lanes[lane].Low, bounds.Lanes[lane].High);
+        }
     }
 }

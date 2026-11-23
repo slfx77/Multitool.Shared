@@ -15,8 +15,8 @@ namespace Slfx77.Multitool.Core.Maps;
 /// </remarks>
 public sealed record MapViewOptions
 {
-    private readonly Vector4 _backgroundColor = Rgb(20, 20, 25);
     private readonly MapBackgroundMode _background = MapBackgroundMode.Checkerboard;
+    private readonly Vector4 _backgroundColor = Rgb(20, 20, 25);
     private readonly double _buttonZoomFactor = 1.2;
     private readonly double _dragThreshold = 3;
     private readonly double _fitMargin = .9;
@@ -263,9 +263,16 @@ public sealed record MapViewOptions
     /// <exception cref="InvalidOperationException">The minimum scale exceeds the maximum scale.</exception>
     public double ClampScale(double scale)
     {
-        if (!double.IsFinite(scale)) throw new ArgumentOutOfRangeException(nameof(scale));
+        if (!double.IsFinite(scale))
+        {
+            throw new ArgumentOutOfRangeException(nameof(scale));
+        }
+
         if (MinimumScale > MaximumScale)
+        {
             throw new InvalidOperationException("The minimum map scale exceeds the maximum map scale.");
+        }
+
         return Math.Clamp(scale, MinimumScale, MaximumScale);
     }
 
@@ -277,7 +284,11 @@ public sealed record MapViewOptions
     /// </returns>
     public double ResolveWheelFactor(int delta)
     {
-        if (WheelMode == MapWheelZoomMode.PerDetent) return Math.Pow(WheelFactor, delta / 120.0);
+        if (WheelMode == MapWheelZoomMode.PerDetent)
+        {
+            return Math.Pow(WheelFactor, delta / 120.0);
+        }
+
         return delta > 0 ? WheelFactor : 1 / WheelFactor;
     }
 

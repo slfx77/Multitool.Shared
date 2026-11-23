@@ -23,11 +23,21 @@ internal static class SceneCurveTrackValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             RequireIndex(track.NodeIndex, document.Nodes.Count, "Euler animation node");
-            if (track.Order != SceneEulerOrder.Xyz) Fail("Unknown Euler composition order.");
+            if (track.Order != SceneEulerOrder.Xyz)
+            {
+                Fail("Unknown Euler composition order.");
+            }
+
             if (!components.Add((track.NodeIndex, SceneTransformProperty.Rotation)))
+            {
                 Fail("A clip cannot repeat a node's rotation driver, including Euler and quaternion channels.");
+            }
+
             if (!SceneComponentBase.Has(document.Nodes[track.NodeIndex]))
+            {
                 Fail("Euler channels require explicit authored base components; matrix decomposition is not implicit.");
+            }
+
             var signed = animation.Clock is not null || track.Clock is not null;
             ValidateCurve(track.X, 1, signed, cancellationToken);
             ValidateCurve(track.Y, 1, signed, cancellationToken);
@@ -41,12 +51,20 @@ internal static class SceneCurveTrackValidation
             cancellationToken.ThrowIfCancellationRequested();
             RequireIndex(track.NodeIndex, document.Nodes.Count, "individual morph animation node");
             if (document.Nodes[track.NodeIndex].MeshIndex is not { } mesh)
+            {
                 Fail("An individual morph channel requires a node with a mesh.");
+            }
             else
+            {
                 RequireIndex(track.TargetIndex, targetCounts[mesh], "individual morph target");
+            }
+
             if (morphNodes.Contains(track.NodeIndex) || !targets.Add((track.NodeIndex, track.TargetIndex)))
+            {
                 Fail(
                     "A clip cannot repeat a morph target or combine complete and individual morph drivers on one node.");
+            }
+
             ValidateCurve(track.Weight, 1, animation.Clock is not null || track.Clock is not null, cancellationToken);
         }
 
@@ -54,12 +72,18 @@ internal static class SceneCurveTrackValidation
         foreach (var track in animation.PropertyTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!properties.Add(track.Target)) Fail("A clip cannot repeat an exact property target.");
+            if (!properties.Add(track.Target))
+            {
+                Fail("A clip cannot repeat an exact property target.");
+            }
+
             var width = ValidatePropertyTarget(document, track.Target);
             ValidateCurve(track.Curve, width, animation.Clock is not null || track.Clock is not null,
                 cancellationToken);
             if (track.Target.Kind == ScenePropertyKind.NodeVisibility)
+            {
                 ValidateVisibility(track.Curve, cancellationToken);
+            }
         }
     }
 
@@ -71,7 +95,11 @@ internal static class SceneCurveTrackValidation
     private static void ValidateCurve(SceneCurve curve, int width, bool allowSignedTimes,
         CancellationToken cancellationToken)
     {
-        if (curve.ComponentCount != width) Fail("A numeric curve must match its exact target component count.");
+        if (curve.ComponentCount != width)
+        {
+            Fail("A numeric curve must match its exact target component count.");
+        }
+
         SceneCurveValidation.Validate(curve, allowSignedTimes, cancellationToken);
     }
 
@@ -81,18 +109,30 @@ internal static class SceneCurveTrackValidation
     /// <returns>The required numeric component count.</returns>
     private static int ValidatePropertyTarget(ModelDocument document, ScenePropertyTarget target)
     {
-        if (!Enum.IsDefined(target.Kind)) Fail("Unknown animation property kind.");
+        if (!Enum.IsDefined(target.Kind))
+        {
+            Fail("Unknown animation property kind.");
+        }
+
         var layer = target.Kind is ScenePropertyKind.LayerOffsetU or ScenePropertyKind.LayerOffsetV or
             ScenePropertyKind.LayerScaleU or ScenePropertyKind.LayerScaleV or ScenePropertyKind.LayerRotation;
-        if (!layer && target.LayerIndex != -1) Fail("Only texture-layer properties may identify a layer occurrence.");
+        if (!layer && target.LayerIndex != -1)
+        {
+            Fail("Only texture-layer properties may identify a layer occurrence.");
+        }
+
         if (target.Kind == ScenePropertyKind.NodeVisibility)
+        {
             RequireIndex(target.Index, document.Nodes.Count, "visibility animation node");
+        }
         else
         {
             RequireIndex(target.Index, document.Materials.Count, "animation material");
             if (layer)
+            {
                 RequireIndex(target.LayerIndex, document.Materials[target.Index].Layers.Count,
                     "animation texture-layer occurrence");
+            }
         }
 
         return target.Kind is ScenePropertyKind.MaterialBaseColor or ScenePropertyKind.MaterialSpecularColor or
@@ -106,14 +146,23 @@ internal static class SceneCurveTrackValidation
     /// <param name="cancellationToken">Cancellation observed while checking each key.</param>
     private static void ValidateVisibility(SceneCurve curve, CancellationToken cancellationToken)
     {
-        if (curve.Interpolation != SceneInterpolation.Step) Fail("Visibility requires step interpolation.");
+        if (curve.Interpolation != SceneInterpolation.Step)
+        {
+            Fail("Visibility requires step interpolation.");
+        }
+
         foreach (var value in curve.Values)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (value is not (0 or 1)) Fail("Visibility keys must be zero or one.");
+            if (value is not (0 or 1))
+            {
+                Fail("Visibility keys must be zero or one.");
+            }
         }
 
         if (curve.StaticValue is { } fallback && fallback[0] is not (0 or 1))
+        {
             Fail("Static visibility must be zero or one.");
+        }
     }
 }

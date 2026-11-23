@@ -9,8 +9,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>This value owns no source session, source lease, camera or native resource.</remarks>
 public sealed class NativeScenePresentation
 {
-    private readonly SceneAnimationTimeline? _animationTimeline;
     private readonly NativeSceneAnimationLabels? _animationLabels;
+    private readonly SceneAnimationTimeline? _animationTimeline;
 
     /// <summary>Retains the exact normalized scene and explicit initial-camera policy after adapter admission.</summary>
     /// <param name="document">Owned immutable normalized scene data.</param>
@@ -88,7 +88,7 @@ public sealed class NativeScenePresentation
     /// <summary>Gets an optional initial studio-light direction from the surface toward the light in document coordinates.</summary>
     /// <remarks>
     ///     Null retains the existing preview direction. The presenter validates and normalizes an override through
-    ///     <see cref="NativeSceneAppearance"/> without changing intensity, ambient illumination or authored materials.
+    ///     <see cref="NativeSceneAppearance" /> without changing intensity, ambient illumination or authored materials.
     ///     This is presentation illumination, not an assertion about original-engine scene lights.
     /// </remarks>
     public Vector3? InitialLightDirection { get; init; }
@@ -141,8 +141,11 @@ public sealed class NativeScenePresentation
         init
         {
             if (value is not null && !ReferenceEquals(value.Document, Document))
+            {
                 throw new ArgumentException("The animation timeline belongs to another presentation document.",
                     nameof(value));
+            }
+
             _animationTimeline = value;
         }
     }

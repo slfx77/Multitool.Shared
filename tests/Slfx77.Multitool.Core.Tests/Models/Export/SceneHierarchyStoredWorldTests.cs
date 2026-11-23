@@ -11,7 +11,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks stored source worlds independently of the destination's parent and helper operations.</summary>
 public sealed class SceneHierarchyStoredWorldTests
 {
-    /// <summary>A native no-components world cannot be replaced by the public composite without charging its actual difference.</summary>
+    /// <summary>
+    ///     A native no-components world cannot be replaced by the public composite without charging its actual
+    ///     difference.
+    /// </summary>
     /// <param name="precision">The explicit qualified Granny 2 arithmetic precision.</param>
     [Theory]
     [InlineData(SceneGranny2Precision.Pc24)]
@@ -34,10 +37,14 @@ public sealed class SceneHierarchyStoredWorldTests
         AssertStoredSource(sourceWorld, proof);
         Assert.Equal(14f, wrongDestination.M41 - sourceWorld.M41);
         Assert.True(proof.DestinationErrors[12] >= 14);
-        AssertContained(wrongDestination, Components(sourceWorld).Select(static value => (double)value).ToArray(), proof);
+        AssertContained(wrongDestination, Components(sourceWorld).Select(static value => (double)value).ToArray(),
+            proof);
     }
 
-    /// <summary>Ideal output conversion follows the completed source world, while an evaluated rounded root is charged only to the destination.</summary>
+    /// <summary>
+    ///     Ideal output conversion follows the completed source world, while an evaluated rounded root is charged only to
+    ///     the destination.
+    /// </summary>
     [Fact]
     public void NonidentityOutputChargesRoundedRootWithoutChangingStoredSource()
     {
@@ -55,7 +62,7 @@ public sealed class SceneHierarchyStoredWorldTests
         var actual = source * actualRoot;
 
         AssertStoredSource(source, proof);
-        Assert.Equal(.25, (double)actual.M41 - reference[12]);
+        Assert.Equal(.25, actual.M41 - reference[12]);
         Assert.True(proof.DestinationErrors[12] >= .25);
         AssertContained(actual, reference, proof);
     }
@@ -82,12 +89,12 @@ public sealed class SceneHierarchyStoredWorldTests
             new(0, [Envelope(leaf), Envelope(leafHelper)])
         ];
         var sourceRoot = root * rootHelper;
-        var sourceChild = child * (childHelper * sourceRoot);
-        Matrix4x4[] source = [sourceChild, unrelated, sourceRoot, leaf * (leafHelper * sourceChild)];
-        var destinationRoot = root * (rootHelper * outputMatrix);
-        var destinationChild = child * (childHelper * destinationRoot);
+        var sourceChild = child * childHelper * sourceRoot;
+        Matrix4x4[] source = [sourceChild, unrelated, sourceRoot, leaf * leafHelper * sourceChild];
+        var destinationRoot = root * rootHelper * outputMatrix;
+        var destinationChild = child * childHelper * destinationRoot;
         Matrix4x4[] destination =
-            [destinationChild, unrelated * outputMatrix, destinationRoot, leaf * (leafHelper * destinationChild)];
+            [destinationChild, unrelated * outputMatrix, destinationRoot, leaf * leafHelper * destinationChild];
         var proof = SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(source, nodes, output, token);
 
         Assert.Equal(4.625f, destinationChild.M41);
@@ -116,7 +123,10 @@ public sealed class SceneHierarchyStoredWorldTests
         }
     }
 
-    /// <summary>Published evidence and copied factors outlive caller mutations, and cancellation never changes either input domain.</summary>
+    /// <summary>
+    ///     Published evidence and copied factors outlive caller mutations, and cancellation never changes either input
+    ///     domain.
+    /// </summary>
     [Fact]
     public void OwnershipAndCancellationPreserveStoredInputs()
     {
@@ -149,7 +159,8 @@ public sealed class SceneHierarchyStoredWorldTests
             Assert.IsAssignableFrom<IList<double>>(proof.DestinationErrors)[0] = 1);
         Assert.Throws<NotSupportedException>(() =>
             Assert.IsAssignableFrom<IList<Bound>>(proof.SourceDocumentWorld.Components)[12] = Bound.Exact(42));
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<SceneHierarchyNodeError>>(result).Clear());
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<SceneHierarchyNodeError>>(result).Clear());
     }
 
     /// <summary>Invalid snapshots, graph references, factor lists and bounded counts refuse the entire result.</summary>
@@ -165,32 +176,41 @@ public sealed class SceneHierarchyStoredWorldTests
         Assert.Throws<ArgumentNullException>(() =>
             SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([], null!, cancellationToken: token));
         Assert.Throws<ArgumentException>(() =>
-            SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([Matrix4x4.Identity], [], cancellationToken: token));
+            SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([Matrix4x4.Identity], [],
+                cancellationToken: token));
         Assert.Throws<ArgumentException>(() =>
-            SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([Matrix4x4.Identity], [null!], cancellationToken: token));
+            SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([Matrix4x4.Identity], [null!],
+                cancellationToken: token));
         foreach (var invalid in new[]
-            { Matrix4x4.Identity with { M41 = float.NaN }, Matrix4x4.Identity with { M14 = float.Epsilon } })
+                     { Matrix4x4.Identity with { M41 = float.NaN }, Matrix4x4.Identity with { M14 = float.Epsilon } })
+        {
             Assert.Throws<ArgumentException>(() =>
                 SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([invalid], [root], cancellationToken: token));
+        }
+
         ReadOnlySpan<int> parents = [-1, 0, 1];
         foreach (var parent in parents)
         {
             var node = new SceneHierarchyDestinationNode(parent, [identity]);
             Assert.Throws<ArgumentException>(() =>
-                SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([Matrix4x4.Identity], [node], cancellationToken: token));
+                SceneHierarchyArithmeticCertificate.EncloseStoredWorlds([Matrix4x4.Identity], [node],
+                    cancellationToken: token));
         }
+
         SceneHierarchyDestinationNode[] cycle = [new(1, [identity]), new(0, [identity])];
         Assert.Throws<ArgumentException>(() => SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(
             [Matrix4x4.Identity, Matrix4x4.Identity], cycle, cancellationToken: token));
         Assert.Throws<ArgumentNullException>(() => new SceneHierarchyDestinationNode(null, null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneHierarchyDestinationNode(null, []));
         Assert.Throws<ArgumentException>(() => new SceneHierarchyDestinationNode(null, [null!]));
-        var tooManyFactors = Enumerable.Repeat(identity, SceneHierarchyArithmeticCertificate.MaximumFactorsPerNode + 1).ToArray();
+        var tooManyFactors = Enumerable.Repeat(identity, SceneHierarchyArithmeticCertificate.MaximumFactorsPerNode + 1)
+            .ToArray();
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneHierarchyDestinationNode(null, tooManyFactors));
         var tooManyWorlds = new Matrix4x4[SceneHierarchyArithmeticCertificate.MaximumNodes + 1];
         var tooManyNodes = new SceneHierarchyDestinationNode[tooManyWorlds.Length];
         Assert.Throws<NotSupportedException>(() =>
-            SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(tooManyWorlds, tooManyNodes, cancellationToken: token));
+            SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(tooManyWorlds, tooManyNodes,
+                cancellationToken: token));
     }
 
     /// <summary>A finite stored source does not make an overflowing destination helper chain certifiable.</summary>
@@ -208,7 +228,10 @@ public sealed class SceneHierarchyStoredWorldTests
     /// <summary>Wraps exact stored Float32 factors without deriving them from source parent relationships.</summary>
     /// <param name="matrix">The finite affine stored matrix.</param>
     /// <returns>Its exact component envelope.</returns>
-    private static SceneAffineMatrixEnvelope Envelope(Matrix4x4 matrix) => SceneAffineMatrixEnvelope.FromMatrix(matrix);
+    private static SceneAffineMatrixEnvelope Envelope(Matrix4x4 matrix)
+    {
+        return SceneAffineMatrixEnvelope.FromMatrix(matrix);
+    }
 
     /// <summary>Requires the supplied world snapshot and no invented source arithmetic error.</summary>
     /// <param name="source">The independently stored source world.</param>
@@ -218,9 +241,10 @@ public sealed class SceneHierarchyStoredWorldTests
         var values = Components(source);
         for (var lane = 0; lane < values.Length; lane++)
         {
-            Assert.Equal((double)values[lane], proof.SourceDocumentWorld.Components[lane].Low);
-            Assert.Equal((double)values[lane], proof.SourceDocumentWorld.Components[lane].High);
+            Assert.Equal(values[lane], proof.SourceDocumentWorld.Components[lane].Low);
+            Assert.Equal(values[lane], proof.SourceDocumentWorld.Components[lane].High);
         }
+
         Assert.All(proof.SourceDocumentArithmeticErrors, error => Assert.Equal(0d, error));
         Assert.All(proof.SourceArithmeticErrors, error => Assert.Equal(0d, error));
     }
@@ -234,7 +258,8 @@ public sealed class SceneHierarchyStoredWorldTests
         var actual = Components(destination);
         for (var lane = 0; lane < reference.Length; lane++)
         {
-            Assert.InRange(reference[lane], proof.ReferenceWorld.Components[lane].Low, proof.ReferenceWorld.Components[lane].High);
+            Assert.InRange(reference[lane], proof.ReferenceWorld.Components[lane].Low,
+                proof.ReferenceWorld.Components[lane].High);
             Assert.InRange(Math.Abs(actual[lane] - reference[lane]), 0, proof.DestinationErrors[lane]);
         }
     }
@@ -260,15 +285,19 @@ public sealed class SceneHierarchyStoredWorldTests
                 }
             }
         }
+
         return product;
     }
 
     /// <summary>Copies the matrix's sixteen row-major lanes in certificate order.</summary>
     /// <param name="value">The matrix whose stored components are copied.</param>
     /// <returns>Sixteen Float32 values in M11 through M44 order.</returns>
-    private static float[] Components(Matrix4x4 value) =>
-    [
-        value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
-        value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44
-    ];
+    private static float[] Components(Matrix4x4 value)
+    {
+        return
+        [
+            value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
+            value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44
+        ];
+    }
 }

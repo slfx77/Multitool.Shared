@@ -40,7 +40,11 @@ internal static class ModelGltfVisibilityChannels
         foreach (var track in clip.PropertyTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Target.Kind != ScenePropertyKind.NodeVisibility) continue;
+            if (track.Target.Kind != ScenePropertyKind.NodeVisibility)
+            {
+                continue;
+            }
+
             var node = track.Target.Index.ToString(CultureInfo.InvariantCulture);
             var feature = "animation/property-targets/" + node + "/" + nameof(ScenePropertyKind.NodeVisibility) + "/" +
                           track.Target.LayerIndex.ToString(CultureInfo.InvariantCulture);
@@ -97,7 +101,11 @@ internal static class ModelGltfVisibilityChannels
             foreach (var track in clip.PropertyTracks)
             {
                 token.ThrowIfCancellationRequested();
-                if (track.Target.Kind != ScenePropertyKind.NodeVisibility) continue;
+                if (track.Target.Kind != ScenePropertyKind.NodeVisibility)
+                {
+                    continue;
+                }
+
                 var curve = Build(clip, track, token);
                 budget.Reserve(curve.Times.Count);
                 budget.ReserveMorphBytes(WorkingBytes(curve));
@@ -119,22 +127,40 @@ internal static class ModelGltfVisibilityChannels
         var curve = ModelGltfPropertyCurves.Lower(track.Curve, clip.DurationSeconds, token);
         if (track.Curve.State == SceneAnimationChannelState.Keyed &&
             (clip.Clock is not null || track.Clock is not null))
+        {
             curve = ModelGltfClockLowering.RetimeProperty(curve, clip, track,
                 ModelGltfClockLowering.Window(clip, token), token);
+        }
+
         if (curve.Width != 1 || curve.Interpolation != SceneInterpolation.Step || curve.Times.Count == 0 ||
             curve.Values.Count != curve.Times.Count)
+        {
             throw new NotSupportedException("Node visibility requires binary STEP keys.");
+        }
+
         if (curve.Times.Count > ModelGltfPropertyCurves.MaximumKeys)
+        {
             throw new NotSupportedException("A node-visibility curve exceeds the 65,536-key preparation limit.");
+        }
+
         for (var key = 0; key < curve.Times.Count; key++)
         {
-            if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((key & 1023) == 0)
+            {
+                token.ThrowIfCancellationRequested();
+            }
+
             var time = curve.Times[key];
             if (!float.IsFinite(time) || time < 0 || (key > 0 && time <= curve.Times[key - 1]))
+            {
                 throw new NotSupportedException(
                     "Node-visibility key times must be finite, nonnegative and strictly increasing.");
+            }
+
             if (curve.Values[key] is not (0 or 1))
+            {
                 throw new NotSupportedException("Node-visibility keys must remain exactly zero or one.");
+            }
         }
 
         return curve;

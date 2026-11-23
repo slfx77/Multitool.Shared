@@ -21,8 +21,8 @@ public sealed class ProcessMemoryWatchdog
     private long? _minimumAvailableCommit;
     private long? _peakPrivate;
     private long _peakResident;
-    private int _started;
     private string? _policyId;
+    private int _started;
 
     /// <summary>Creates an observer whose first valid capacity sample establishes its platform policy.</summary>
     public ProcessMemoryWatchdog() : this(null)
@@ -41,7 +41,10 @@ public sealed class ProcessMemoryWatchdog
     {
         get
         {
-            lock (_sync) return _peakPrivate;
+            lock (_sync)
+            {
+                return _peakPrivate;
+            }
         }
     }
 
@@ -50,7 +53,10 @@ public sealed class ProcessMemoryWatchdog
     {
         get
         {
-            lock (_sync) return _peakResident;
+            lock (_sync)
+            {
+                return _peakResident;
+            }
         }
     }
 
@@ -59,7 +65,10 @@ public sealed class ProcessMemoryWatchdog
     {
         get
         {
-            lock (_sync) return _minimumAvailable;
+            lock (_sync)
+            {
+                return _minimumAvailable;
+            }
         }
     }
 
@@ -68,7 +77,10 @@ public sealed class ProcessMemoryWatchdog
     {
         get
         {
-            lock (_sync) return _minimumAvailableCommit;
+            lock (_sync)
+            {
+                return _minimumAvailableCommit;
+            }
         }
     }
 
@@ -77,7 +89,10 @@ public sealed class ProcessMemoryWatchdog
     {
         get
         {
-            lock (_sync) return _lastSnapshot;
+            lock (_sync)
+            {
+                return _lastSnapshot;
+            }
         }
     }
 
@@ -104,7 +119,10 @@ public sealed class ProcessMemoryWatchdog
     /// <param name="hasExited">Observes exact parent liveness.</param>
     /// <param name="capture">Reads one validated memory observation.</param>
     /// <param name="maximumMemoryBytes">Optional process memory ceiling.</param>
-    /// <param name="minimumAvailablePhysicalMemoryBytes">Available-capacity reserve under the sample's explicit platform policy.</param>
+    /// <param name="minimumAvailablePhysicalMemoryBytes">
+    ///     Available-capacity reserve under the sample's explicit platform
+    ///     policy.
+    /// </param>
     /// <param name="pollInterval">Bounded interval between readings.</param>
     /// <param name="cancellationToken">Stops observation.</param>
     /// <returns>The single observer execution task.</returns>
@@ -114,17 +132,31 @@ public sealed class ProcessMemoryWatchdog
     {
         ArgumentNullException.ThrowIfNull(hasExited);
         ArgumentNullException.ThrowIfNull(capture);
-        if (maximumMemoryBytes is <= 0) throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
+        if (maximumMemoryBytes is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumAvailablePhysicalMemoryBytes);
         if (pollInterval < TimeSpan.FromMilliseconds(10) || pollInterval > DefaultPollInterval)
+        {
             throw new ArgumentOutOfRangeException(nameof(pollInterval),
                 "Memory polling must be between 10 milliseconds and five seconds.");
+        }
+
         if (Interlocked.Exchange(ref _started, 1) != 0)
+        {
             throw new InvalidOperationException("A process memory watchdog can observe only one execution.");
+        }
+
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (hasExited()) return;
+            if (hasExited())
+            {
+                return;
+            }
+
             ProcessMemorySnapshot snapshot;
             try
             {
@@ -134,41 +166,63 @@ public sealed class ProcessMemoryWatchdog
             {
                 // Exit between the liveness check and OS query is normal; a failure on a still-live process is not.
                 cancellationToken.ThrowIfCancellationRequested();
-                if (hasExited()) return;
+                if (hasExited())
+                {
+                    return;
+                }
+
                 throw;
             }
 
             cancellationToken.ThrowIfCancellationRequested();
             if (snapshot.Capacity is null || snapshot.PrivateMemoryBytes is <= 0 || snapshot.WorkingSetBytes <= 0 ||
                 snapshot.AvailablePhysicalMemoryBytes < 0)
+            {
                 throw new IOException("The process memory watchdog received an unknown memory observation.");
+            }
+
             lock (_sync)
             {
                 if (_policyId is { } policy && !StringComparer.Ordinal.Equals(policy, snapshot.Capacity.PolicyId))
-                    throw new IOException("The process memory watchdog received a different system-capacity policy during one execution.");
+                {
+                    throw new IOException(
+                        "The process memory watchdog received a different system-capacity policy during one execution.");
+                }
+
                 _policyId = snapshot.Capacity.PolicyId;
                 _lastSnapshot = snapshot;
                 if (snapshot.PrivateMemoryBytes is { } privateBytes)
+                {
                     _peakPrivate = Math.Max(_peakPrivate ?? 0, privateBytes);
+                }
+
                 _peakResident = Math.Max(_peakResident, snapshot.WorkingSetBytes);
                 _minimumAvailable = Math.Min(_minimumAvailable ?? long.MaxValue, snapshot.AvailablePhysicalMemoryBytes);
                 if (snapshot.Capacity.AvailableCommitBytes is { } commitBytes)
+                {
                     _minimumAvailableCommit = Math.Min(_minimumAvailableCommit ?? long.MaxValue, commitBytes);
+                }
             }
 
             if (!snapshot.Capacity.MeetsRequirement(minimumAvailablePhysicalMemoryBytes))
-                throw new ProcessMemoryLimitException($"Process memory watchdog: available physical memory " +
+            {
+                throw new ProcessMemoryLimitException("Process memory watchdog: available physical memory " +
                                                       $"{snapshot.AvailablePhysicalMemoryBytes} bytes; required physical memory " +
                                                       $"{snapshot.Capacity.GetRequiredPhysicalBytes(minimumAvailablePhysicalMemoryBytes)} bytes; " +
                                                       $"current commit headroom {snapshot.Capacity.AvailableCommitBytes?.ToString(CultureInfo.InvariantCulture) ?? "not applicable"}; " +
                                                       $"required capacity {minimumAvailablePhysicalMemoryBytes} bytes under {snapshot.Capacity.PolicyId}.",
                     snapshot);
+            }
+
             if (maximumMemoryBytes is { } maximum &&
                 (snapshot.PrivateMemoryBytes > maximum || snapshot.WorkingSetBytes > maximum))
-                throw new ProcessMemoryLimitException($"Process memory watchdog: process private memory " +
+            {
+                throw new ProcessMemoryLimitException("Process memory watchdog: process private memory " +
                                                       $"{snapshot.PrivateMemoryBytes?.ToString(CultureInfo.InvariantCulture) ?? "unavailable"} bytes or resident memory " +
                                                       $"{snapshot.WorkingSetBytes} bytes exceeds the {maximum} byte limit.",
                     snapshot);
+            }
+
             await Task.Delay(pollInterval, cancellationToken).ConfigureAwait(false);
         }
     }

@@ -12,7 +12,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks retained actual matrix images without replacing the original hierarchy reference or finite admission.</summary>
 public sealed class SceneHierarchyRuntimeImageTests
 {
-    /// <summary>Several hierarchy edges and an exact stored bind retain asymmetric runtime information and original Taylor fields.</summary>
+    /// <summary>
+    ///     Several hierarchy edges and an exact stored bind retain asymmetric runtime information and original Taylor
+    ///     fields.
+    /// </summary>
     [Fact]
     public void StoredImagesSurviveMultipleEdgesAndAnInverseBindProduct()
     {
@@ -48,16 +51,24 @@ public sealed class SceneHierarchyRuntimeImageTests
                 Assert.InRange(image.Components[lane].Low, fallback.Low, fallback.High);
                 Assert.InRange(image.Components[lane].High, fallback.Low, fallback.High);
             }
+
             actual = factor * actual;
             AssertContains(image, actual);
             for (var lane = 0; lane < 16; lane++)
-                Assert.InRange((double)actual[lane / 4, lane % 4], parent[lane].LowInclusive, parent[lane].HighInclusive);
+            {
+                Assert.InRange(actual[lane / 4, lane % 4], parent[lane].LowInclusive, parent[lane].HighInclusive);
+            }
+
             parentImage = image;
         }
+
         Assert.True(tightened);
     }
 
-    /// <summary>Native image propagation preserves its PC53 cancellation instead of adopting arbitrary binary32 reduction images.</summary>
+    /// <summary>
+    ///     Native image propagation preserves its PC53 cancellation instead of adopting arbitrary binary32 reduction
+    ///     images.
+    /// </summary>
     [Fact]
     public void NativeImagesUseTheirOwnOrderedDoubleReduction()
     {
@@ -68,14 +79,18 @@ public sealed class SceneHierarchyRuntimeImageTests
         var local = SceneHierarchyArithmetic.Nodes(localImage);
         var parent = SceneHierarchyArithmetic.Nodes(parentImage);
         var old = SceneHierarchyArithmetic.NativeProduct(local, parent);
-        var result = SceneHierarchyArithmetic.NativeProduct(local, parent, localImage, parentImage, out var nativeImage);
+        var result =
+            SceneHierarchyArithmetic.NativeProduct(local, parent, localImage, parentImage, out var nativeImage);
         _ = SceneHierarchyArithmetic.FloatProduct(local, parent, localImage, parentImage, out var standardImage);
         var actual = SceneGrannySrtMath.ComposeWorld(localMatrix, parentMatrix);
         Assert.Equal(1f, actual.M41);
         AssertContains(nativeImage, actual);
         Assert.True(nativeImage.Components[12].High - nativeImage.Components[12].Low < 1e-4);
         Assert.InRange(0d, standardImage.Components[12].Low, standardImage.Components[12].High);
-        for (var lane = 0; lane < 16; lane++) AssertTaylor(old[lane], result[lane]);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            AssertTaylor(old[lane], result[lane]);
+        }
     }
 
     /// <summary>The native translation's first Float32 store remains visible before the parent translation is added.</summary>
@@ -92,11 +107,14 @@ public sealed class SceneHierarchyRuntimeImageTests
         var result = SceneHierarchyArithmetic.NativeProduct(local, parent, localImage, parentImage, out var runtime);
         var actual = SceneGrannySrtMath.ComposeWorld(localMatrix, parentMatrix);
         Assert.Equal(0f, actual.M41);
-        Assert.Equal(1d, ((double)localMatrix.M41 + localMatrix.M42) + parentMatrix.M41);
+        Assert.Equal(1d, (double)localMatrix.M41 + localMatrix.M42 + parentMatrix.M41);
         AssertContains(runtime, actual);
         Assert.InRange(actual.M41, result[12].LowInclusive, result[12].HighInclusive);
         Assert.True(result[12].Error >= .999999);
-        for (var lane = 0; lane < 16; lane++) AssertTaylor(original[lane], result[lane]);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            AssertTaylor(original[lane], result[lane]);
+        }
     }
 
     /// <summary>An independent one-sided image refines the runtime hull without narrowing or mutating its original reference.</summary>
@@ -114,9 +132,11 @@ public sealed class SceneHierarchyRuntimeImageTests
         Assert.Equal(.375, image.Components[12].High);
         Assert.Equal(saved, matrix);
         candidate[12] = Bound.Exact(2);
-        Assert.Equal(fallback.Components, SceneHierarchyArithmetic.RuntimeEnvelope(matrix, new SceneAffineMatrixEnvelope(candidate)).Components);
+        Assert.Equal(fallback.Components,
+            SceneHierarchyArithmetic.RuntimeEnvelope(matrix, new SceneAffineMatrixEnvelope(candidate)).Components);
         candidate[12] = Bound.Exact(double.MaxValue);
-        Assert.Equal(fallback.Components, SceneHierarchyArithmetic.RuntimeEnvelope(matrix, new SceneAffineMatrixEnvelope(candidate)).Components);
+        Assert.Equal(fallback.Components,
+            SceneHierarchyArithmetic.RuntimeEnvelope(matrix, new SceneAffineMatrixEnvelope(candidate)).Components);
     }
 
     /// <summary>A finite actual root image remains valid when its conservative reference-plus-error hull exceeds Float32.</summary>
@@ -148,7 +168,9 @@ public sealed class SceneHierarchyRuntimeImageTests
         var parent = SceneHierarchyArithmetic.Identity();
         var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         SceneAffineMatrixEnvelope runtime;
-        var original = native ? SceneHierarchyArithmetic.NativeProduct(local, parent) : SceneHierarchyArithmetic.FloatProduct(local, parent);
+        var original = native
+            ? SceneHierarchyArithmetic.NativeProduct(local, parent)
+            : SceneHierarchyArithmetic.FloatProduct(local, parent);
         var result = native
             ? SceneHierarchyArithmetic.NativeProduct(local, parent, wrong, identity, out runtime)
             : SceneHierarchyArithmetic.FloatProduct(local, parent, wrong, identity, out runtime);
@@ -156,7 +178,7 @@ public sealed class SceneHierarchyRuntimeImageTests
         for (var lane = 0; lane < 16; lane++)
         {
             AssertTaylor(original[lane], result[lane]);
-            Assert.InRange((double)actual[lane / 4, lane % 4], result[lane].LowInclusive, result[lane].HighInclusive);
+            Assert.InRange(actual[lane / 4, lane % 4], result[lane].LowInclusive, result[lane].HighInclusive);
         }
     }
 
@@ -167,17 +189,25 @@ public sealed class SceneHierarchyRuntimeImageTests
     [InlineData(true)]
     public void OriginalOverflowStillRefusesBeforeOptionalImages(bool native)
     {
-        var local = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(float.MaxValue, 1, 1)));
+        var local = SceneHierarchyArithmetic.Nodes(
+            SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(float.MaxValue, 1, 1)));
         var parent = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2)));
         var misleading = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         if (native)
-            Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmetic.NativeProduct(local, parent, misleading, misleading, out _));
+        {
+            Assert.Throws<NotSupportedException>(() =>
+                SceneHierarchyArithmetic.NativeProduct(local, parent, misleading, misleading, out _));
+        }
         else
-            Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmetic.FloatProduct(local, parent, misleading, misleading, out _));
+        {
+            Assert.Throws<NotSupportedException>(() =>
+                SceneHierarchyArithmetic.FloatProduct(local, parent, misleading, misleading, out _));
+        }
     }
 
     /// <summary>Checks the unchanged ideal value and both time derivatives independently of its tighter error.</summary>
-    /// <param name="original">The established ordinary proof.</param><param name="actual">The image-aware proof.</param>
+    /// <param name="original">The established ordinary proof.</param>
+    /// <param name="actual">The image-aware proof.</param>
     private static void AssertTaylor(Scalar original, Scalar actual)
     {
         Assert.Equal(original.Value, actual.Value);
@@ -186,10 +216,13 @@ public sealed class SceneHierarchyRuntimeImageTests
     }
 
     /// <summary>Compares all sixteen actual matrix lanes with the independently retained runtime envelope.</summary>
-    /// <param name="envelope">The analytic matrix image.</param><param name="actual">A separately executed matrix.</param>
+    /// <param name="envelope">The analytic matrix image.</param>
+    /// <param name="actual">A separately executed matrix.</param>
     private static void AssertContains(SceneAffineMatrixEnvelope envelope, Matrix4x4 actual)
     {
         for (var lane = 0; lane < 16; lane++)
-            Assert.InRange((double)actual[lane / 4, lane % 4], envelope.Components[lane].Low, envelope.Components[lane].High);
+        {
+            Assert.InRange(actual[lane / 4, lane % 4], envelope.Components[lane].Low, envelope.Components[lane].High);
+        }
     }
 }

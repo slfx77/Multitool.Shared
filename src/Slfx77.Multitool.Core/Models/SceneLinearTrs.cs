@@ -39,11 +39,20 @@ public readonly record struct SceneLinearTrs
     public SceneLinearTrs(Vector3 translation, Matrix4x4 rotationSlot, Vector3 scale)
     {
         if (!SceneValidation.IsFinite(translation))
+        {
             throw new ArgumentException(InvalidComponents, nameof(translation));
+        }
+
         if (!IsPureLinear(rotationSlot))
+        {
             throw new ArgumentException(InvalidComponents, nameof(rotationSlot));
+        }
+
         if (!SceneValidation.IsFinite(scale))
+        {
             throw new ArgumentException(InvalidComponents, nameof(scale));
+        }
+
         Translation = translation;
         RotationSlot = rotationSlot;
         Scale = scale;
@@ -65,14 +74,20 @@ public readonly record struct SceneLinearTrs
     ///     element, which scene validation rejects ("Node transforms must be finite affine matrices.").
     /// </returns>
     /// <remarks>This never validates or throws; <see cref="SceneNode" /> validates the components first.</remarks>
-    public Matrix4x4 ToMatrix() => Compose(Translation, RotationSlot, Scale);
+    public Matrix4x4 ToMatrix()
+    {
+        return Compose(Translation, RotationSlot, Scale);
+    }
 
     /// <summary>Composes sampled translation and scale with the unchanged stored slot, for clips that leave rotation undriven.</summary>
     /// <param name="translation">The sampled translation, or <see cref="Translation" /> when undriven.</param>
     /// <param name="scale">The sampled scale, or <see cref="Scale" /> when undriven.</param>
     /// <returns>The row-vector local matrix under the element rule of <see cref="ToMatrix" />.</returns>
     /// <remarks>This never validates or throws.</remarks>
-    public Matrix4x4 ComposeWith(Vector3 translation, Vector3 scale) => Compose(translation, RotationSlot, scale);
+    public Matrix4x4 ComposeWith(Vector3 translation, Vector3 scale)
+    {
+        return Compose(translation, RotationSlot, scale);
+    }
 
     /// <summary>The element rule shared by rest, slot-retaining clips and partially weighted slots.</summary>
     /// <param name="translation">The translation row, copied bit for bit.</param>
@@ -87,11 +102,14 @@ public readonly record struct SceneLinearTrs
     ///     signed zeros survive. The slot's own fourth column and translation row are never read. An overflowing product
     ///     gives an infinite element.
     /// </remarks>
-    internal static Matrix4x4 Compose(Vector3 translation, Matrix4x4 slot, Vector3 scale) => new(
-        scale.X * slot.M11, scale.X * slot.M12, scale.X * slot.M13, 0,
-        scale.Y * slot.M21, scale.Y * slot.M22, scale.Y * slot.M23, 0,
-        scale.Z * slot.M31, scale.Z * slot.M32, scale.Z * slot.M33, 0,
-        translation.X, translation.Y, translation.Z, 1);
+    internal static Matrix4x4 Compose(Vector3 translation, Matrix4x4 slot, Vector3 scale)
+    {
+        return new Matrix4x4(
+            scale.X * slot.M11, scale.X * slot.M12, scale.X * slot.M13, 0,
+            scale.Y * slot.M21, scale.Y * slot.M22, scale.Y * slot.M23, 0,
+            scale.Z * slot.M31, scale.Z * slot.M32, scale.Z * slot.M33, 0,
+            translation.X, translation.Y, translation.Z, 1);
+    }
 
     /// <summary>Validates even a default value before a consuming node retains it.</summary>
     /// <param name="value">The stored components, including a default value.</param>
@@ -104,7 +122,9 @@ public readonly record struct SceneLinearTrs
     {
         if (!SceneValidation.IsFinite(value.Translation) || !IsPureLinear(value.RotationSlot) ||
             !SceneValidation.IsFinite(value.Scale))
+        {
             throw new ArgumentException(InvalidComponents, argumentName);
+        }
     }
 
     /// <summary>Accepts any finite upper 3x3 whose translation row is zero and whose fourth column is (0, 0, 0, 1).</summary>

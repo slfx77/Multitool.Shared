@@ -24,7 +24,7 @@ public sealed class SceneGranny2SourceWindowsTests
     [InlineData(true)]
     public void OriginalKnotAndSuccessorOwnershipIsExact(bool repeated)
     {
-        var source = Create(translation: Numeric(repeated ? RepeatedKnots : OrdinaryKnots));
+        var source = Create(Numeric(repeated ? RepeatedKnots : OrdinaryKnots));
         var windows = CheckPartition(source, null, null, 0, 3);
         Assert.Equal(3, windows.Count);
         AssertWindow(windows[0], 0, 1, 0, 1);
@@ -73,7 +73,7 @@ public sealed class SceneGranny2SourceWindowsTests
     [InlineData(SceneAnimationCycle.Reverse, -1)]
     public void DescendingAndReversingClocksRetainTerminalInstant(SceneAnimationCycle cycle, float frequency)
     {
-        var source = Create(translation: Numeric(OrdinaryKnots));
+        var source = Create(Numeric(OrdinaryKnots));
         var clock = new SceneAnimationClock(frequency, 0, 0, 3, cycle);
         var windows = CheckPartition(source, clock, null, 0, 6);
         Assert.True(windows.Count > 2);
@@ -87,11 +87,14 @@ public sealed class SceneGranny2SourceWindowsTests
         Assert.Equal(cycle == SceneAnimationCycle.Reverse ? 3 : 0, mapped);
     }
 
-    /// <summary>The track consumes rounded clip-clock outputs, retaining tie-to-even plateaus that algebraic clock folding loses.</summary>
+    /// <summary>
+    ///     The track consumes rounded clip-clock outputs, retaining tie-to-even plateaus that algebraic clock folding
+    ///     loses.
+    /// </summary>
     [Fact]
     public void NestedRoundedClockPlateausRemainDistinct()
     {
-        var source = Create(translation: Numeric([0, 1, 2, 3, 4]));
+        var source = Create(Numeric([0, 1, 2, 3, 4]));
         var clip = new SceneAnimationClock(1, 16777216, 16777216, 16777220, SceneAnimationCycle.Clamp);
         var track = new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp);
         var windows = CheckPartition(source, clip, track, 0, 4);
@@ -108,7 +111,7 @@ public sealed class SceneGranny2SourceWindowsTests
     [Fact]
     public void SignedSourceTimesAreRetainedWithoutChangingOutputOrder()
     {
-        var source = Create(translation: Numeric([-2, -1, 0]));
+        var source = Create(Numeric([-2, -1, 0]));
         var clock = new SceneAnimationClock(1, -2, -4, 4, SceneAnimationCycle.Clamp);
         var windows = CheckPartition(source, clock, null, 0, 2);
         Assert.Equal(2, windows.Count);
@@ -130,7 +133,7 @@ public sealed class SceneGranny2SourceWindowsTests
     [InlineData(true)]
     public void SingletonAndAbsentChannelsAdmitAllFiniteSourceTimes(bool singleton)
     {
-        var source = Create(translation: singleton ? Numeric([-9]) : null);
+        var source = Create(singleton ? Numeric([-9]) : null);
         var windows = SceneGranny2SourceWindows.Partition(source, null, null, 0, float.MaxValue, 1,
             TestContext.Current.CancellationToken);
         AssertWindow(Assert.Single(windows), 0, float.MaxValue, 0, float.MaxValue);
@@ -142,7 +145,7 @@ public sealed class SceneGranny2SourceWindowsTests
     [Fact]
     public void AdjacentAndSubnormalOutputInstantsAreNeverLost()
     {
-        var source = Create(translation: Numeric([0, 2 * float.Epsilon, 4 * float.Epsilon, 8 * float.Epsilon]));
+        var source = Create(Numeric([0, 2 * float.Epsilon, 4 * float.Epsilon, 8 * float.Epsilon]));
         var windows = CheckPartition(source, null, null, 0, 8 * float.Epsilon);
         Assert.Equal(3, windows.Count);
         AssertWindow(windows[0], 0, 2 * float.Epsilon, 0, 2 * float.Epsilon);
@@ -155,11 +158,13 @@ public sealed class SceneGranny2SourceWindowsTests
             Assert.InRange(seconds, window.SourceMinimumSeconds, window.SourceMaximumSeconds);
             count++;
         }
+
         Assert.Equal(9, count);
-        var ordinary = CheckPartition(Create(translation: Numeric(OrdinaryKnots)), null, null, 1, MathF.BitIncrement(1));
+        var ordinary = CheckPartition(Create(Numeric(OrdinaryKnots)), null, null, 1, MathF.BitIncrement(1));
         Assert.Equal(2, ordinary.Count);
         AssertWindow(ordinary[0], 1, 1, 1, 1);
-        AssertWindow(ordinary[1], MathF.BitIncrement(1), MathF.BitIncrement(1), MathF.BitIncrement(1), MathF.BitIncrement(1));
+        AssertWindow(ordinary[1], MathF.BitIncrement(1), MathF.BitIncrement(1), MathF.BitIncrement(1),
+            MathF.BitIncrement(1));
     }
 
     /// <summary>Stable mapped windows feed real SRT, matrix and point bounds on a separately chosen finite source fixture.</summary>
@@ -177,10 +182,13 @@ public sealed class SceneGranny2SourceWindowsTests
         var point = new Vector3(.5f, -.25f, 1);
         foreach (var window in windows)
         {
-            var frameRange = SceneGranny2SrtBounds.Enclose(source, window.SourceMinimumSeconds, window.SourceMaximumSeconds, token);
-            var worldRange = SceneGranny2TransformBounds.ComposeWorld(frameRange, SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
+            var frameRange = SceneGranny2SrtBounds.Enclose(source, window.SourceMinimumSeconds,
+                window.SourceMaximumSeconds, token);
+            var worldRange = SceneGranny2TransformBounds.ComposeWorld(frameRange,
+                SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
             var pointRange = new Bound[3];
-            SceneGranny2SkinBounds.TransformPosition(point, SameJoint, FullFirstWeight, [worldRange], pointRange, token);
+            SceneGranny2SkinBounds.TransformPosition(point, SameJoint, FullFirstWeight, [worldRange], pointRange,
+                token);
             foreach (var seconds in SampleTimes(window))
             {
                 var mapped = clock.Map(seconds);
@@ -188,9 +196,9 @@ public sealed class SceneGranny2SourceWindowsTests
                 AssertFrameContained(frame, frameRange);
                 var world = frame.ComposeWorld(Matrix4x4.Identity, token);
                 var actual = SceneGranny2SkinMath.TransformPosition(point, SameJoint, FullFirstWeight, [world], token);
-                Assert.InRange((double)actual.X, pointRange[0].Low, pointRange[0].High);
-                Assert.InRange((double)actual.Y, pointRange[1].Low, pointRange[1].High);
-                Assert.InRange((double)actual.Z, pointRange[2].Low, pointRange[2].High);
+                Assert.InRange(actual.X, pointRange[0].Low, pointRange[0].High);
+                Assert.InRange(actual.Y, pointRange[1].Low, pointRange[1].High);
+                Assert.InRange(actual.Z, pointRange[2].Low, pointRange[2].High);
             }
         }
     }
@@ -214,59 +222,82 @@ public sealed class SceneGranny2SourceWindowsTests
             SceneGranny2Precision.Pc24, token));
     }
 
-    /// <summary>Output ordering, signed zero, actual source domains and bounded traversal remain explicit admission requirements.</summary>
+    /// <summary>
+    ///     Output ordering, signed zero, actual source domains and bounded traversal remain explicit admission
+    ///     requirements.
+    /// </summary>
     [Fact]
     public void InvalidBoundsDomainsAndBudgetsAreRejected()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Create(translation: Numeric(OrdinaryKnots));
-        Assert.Throws<ArgumentNullException>(() => SceneGranny2SourceWindows.Partition(null!, null, null, 0, 1, 16, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 1, 0, 16, token));
+        var source = Create(Numeric(OrdinaryKnots));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneGranny2SourceWindows.Partition(null!, null, null, 0, 1, 16, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SourceWindows.Partition(source, null, null, 1, 0, 16, token));
         foreach (var invalid in InvalidEndpoints)
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, invalid, 1, 16, token));
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 0, invalid, 16, token));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneGranny2SourceWindows.Partition(source, null, null, invalid, 1, 16, token));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneGranny2SourceWindows.Partition(source, null, null, 0, invalid, 16, token));
         }
+
         var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, negativeZero, 1, 16, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 0, negativeZero, 16, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 0, 1, 0, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SourceWindows.Partition(source, null, null, negativeZero, 1, 16, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SourceWindows.Partition(source, null, null, 0, negativeZero, 16, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SourceWindows.Partition(source, null, null, 0, 1, 0, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 0, 1,
             SceneMatrixComponentConversion.MaximumKeys + 1, token));
-        Assert.Throws<NotSupportedException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 0, 3, 2, token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneGranny2SourceWindows.Partition(source, null, null, 0, 3, 2, token));
         var loop = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Loop);
-        Assert.Throws<NotSupportedException>(() => SceneGranny2SourceWindows.Partition(Create(), loop, null, 0, 3, 2, token));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneGranny2SourceWindows.Partition(Create(), loop, null, 0, 3, 2, token));
         var outside = new SceneAnimationClock(1, -2, -2, 0, SceneAnimationCycle.Clamp);
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, outside, null, 0, 1, 16, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 0, 4, 16, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SourceWindows.Partition(source, outside, null, 0, 1, 16, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SourceWindows.Partition(source, null, null, 0, 4, 16, token));
     }
 
-    /// <summary>Emitted-cell charges persist across local exhaustion, caller refusal and cancellation without exposing a partial list.</summary>
+    /// <summary>
+    ///     Emitted-cell charges persist across local exhaustion, caller refusal and cancellation without exposing a
+    ///     partial list.
+    /// </summary>
     [Fact]
     public void PersistentCallbackKeepsChargesFromAbandonedPartitions()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Create(translation: Numeric(OrdinaryKnots));
+        var source = Create(Numeric(OrdinaryKnots));
         var charged = 0;
         IReadOnlyList<SceneGranny2SourceWindow>? published = null;
         Assert.Throws<NotSupportedException>(() => published = SceneGranny2SourceWindows.Partition(source,
             null, null, 0, 3, 2, count => charged += count, token));
         Assert.Equal(2, charged);
         var failure = new InvalidOperationException("persistent budget exhausted");
-        Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => published = SceneGranny2SourceWindows.Partition(source,
-            null, null, 0, 3, 16, count =>
-            {
-                charged += count;
-                if (charged == 4) throw failure;
-            }, token)));
+        Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => published =
+            SceneGranny2SourceWindows.Partition(source,
+                null, null, 0, 3, 16, count =>
+                {
+                    charged += count;
+                    if (charged == 4)
+                    {
+                        throw failure;
+                    }
+                }, token)));
         Assert.Equal(4, charged);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
-        Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() => published = SceneGranny2SourceWindows.Partition(source,
-            null, null, 0, 3, 16, count =>
-            {
-                charged += count;
-                canceled.Cancel();
-            }, canceled.Token)).CancellationToken);
+        Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() => published =
+            SceneGranny2SourceWindows.Partition(source,
+                null, null, 0, 3, 16, count =>
+                {
+                    charged += count;
+                    canceled.Cancel();
+                }, canceled.Token)).CancellationToken);
         Assert.Equal(5, charged);
         Assert.Null(published);
     }
@@ -275,21 +306,24 @@ public sealed class SceneGranny2SourceWindowsTests
     [Fact]
     public void CancellationAndReadonlyResultsPreserveOriginalSource()
     {
-        var source = Create(translation: Numeric(RepeatedKnots));
+        var source = Create(Numeric(RepeatedKnots));
         var knots = source.Translation!.Times.ToArray();
         var controls = source.Translation.ControlPoints.ToArray();
         var canceled = new CancellationToken(true);
         Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() => SceneGranny2SourceWindows.Partition(
             source, null, null, 0, 3, 16, canceled)).CancellationToken);
         var windows = CheckPartition(source, null, null, 0, 3);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<SceneGranny2SourceWindow>>(windows).Clear());
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<SceneGranny2SourceWindow>>(windows).Clear());
         Assert.Equal(knots, source.Translation.Times);
         Assert.Equal(controls, source.Translation.ControlPoints);
         var repeated = CheckPartition(source, null, null, 0, 3);
         Assert.Equal(windows.Count, repeated.Count);
         for (var index = 0; index < windows.Count; index++)
+        {
             AssertWindow(repeated[index], windows[index].OutputStartSeconds, windows[index].OutputStopSeconds,
                 windows[index].SourceStartSeconds, windows[index].SourceStopSeconds);
+        }
     }
 
     /// <summary>Checks partition coverage, true mapped endpoints and bounded public-sampler selector observations.</summary>
@@ -312,7 +346,11 @@ public sealed class SceneGranny2SourceWindowsTests
         {
             var window = windows[index];
             Assert.True(window.OutputStartSeconds <= window.OutputStopSeconds);
-            if (index > 0) AssertBits(MathF.BitIncrement(windows[index - 1].OutputStopSeconds), window.OutputStartSeconds);
+            if (index > 0)
+            {
+                AssertBits(MathF.BitIncrement(windows[index - 1].OutputStopSeconds), window.OutputStartSeconds);
+            }
+
             AssertBits(SceneClockSampling.Map(clip, track, window.OutputStartSeconds), window.SourceStartSeconds);
             AssertBits(SceneClockSampling.Map(clip, track, window.OutputStopSeconds), window.SourceStopSeconds);
             Assert.Equal(Math.Min(window.SourceStartSeconds, window.SourceStopSeconds), window.SourceMinimumSeconds);
@@ -321,7 +359,8 @@ public sealed class SceneGranny2SourceWindowsTests
             var actual = new float[1];
             foreach (var probe in probes)
             {
-                SceneGranny2NumericSampler.Sample(probe, window.SourceStartSeconds, source.SamplingPrecision, expected, token);
+                SceneGranny2NumericSampler.Sample(probe, window.SourceStartSeconds, source.SamplingPrecision, expected,
+                    token);
                 foreach (var output in SampleTimes(window))
                 {
                     var mapped = SceneClockSampling.Map(clip, track, output);
@@ -331,6 +370,7 @@ public sealed class SceneGranny2SourceWindowsTests
                 }
             }
         }
+
         return windows;
     }
 
@@ -339,31 +379,55 @@ public sealed class SceneGranny2SourceWindowsTests
     /// <returns>One independent raw selector probe per present channel family.</returns>
     private static List<SceneGrannyCurve> SelectorProbes(SceneGranny2SrtCurve source)
     {
-        SceneGrannyCurve?[] domains = [source.Translation, source.Rotation, source.ScaleRows.Count == 0 ? null : source.ScaleRows[0]];
+        SceneGrannyCurve?[] domains =
+            [source.Translation, source.Rotation, source.ScaleRows.Count == 0 ? null : source.ScaleRows[0]];
         var probes = new List<SceneGrannyCurve>();
         foreach (var domain in domains)
         {
-            if (domain is null) continue;
+            if (domain is null)
+            {
+                continue;
+            }
+
             var controls = new float[domain.ControlPointCount];
-            for (var index = 0; index < controls.Length; index++) controls[index] = index;
+            for (var index = 0; index < controls.Length; index++)
+            {
+                controls[index] = index;
+            }
+
             probes.Add(new SceneGrannyCurve(0, 1, domain.Times, controls));
         }
+
         return probes;
     }
 
-    /// <summary>Chooses a bounded set of exact Float32 output clocks, including both endpoints and their nearest interior neighbors.</summary>
+    /// <summary>
+    ///     Chooses a bounded set of exact Float32 output clocks, including both endpoints and their nearest interior
+    ///     neighbors.
+    /// </summary>
     /// <param name="window">One inclusive representable output range.</param>
     /// <returns>Sorted distinct Float32 clocks without a duration-dependent sweep.</returns>
     private static float[] SampleTimes(SceneGranny2SourceWindow window)
     {
         var values = new SortedSet<float> { window.OutputStartSeconds, window.OutputStopSeconds };
         for (var sample = 1; sample < 32; sample++)
-            values.Add((float)((double)window.OutputStartSeconds +
-                ((double)window.OutputStopSeconds - window.OutputStartSeconds) * sample / 32));
+        {
+            values.Add((float)(window.OutputStartSeconds +
+                               ((double)window.OutputStopSeconds - window.OutputStartSeconds) * sample / 32));
+        }
+
         var next = MathF.BitIncrement(window.OutputStartSeconds);
         var previous = MathF.BitDecrement(window.OutputStopSeconds);
-        if (next <= window.OutputStopSeconds) values.Add(next);
-        if (previous >= window.OutputStartSeconds) values.Add(previous);
+        if (next <= window.OutputStopSeconds)
+        {
+            values.Add(next);
+        }
+
+        if (previous >= window.OutputStartSeconds)
+        {
+            values.Add(previous);
+        }
+
         return values.ToArray();
     }
 
@@ -371,8 +435,11 @@ public sealed class SceneGranny2SourceWindowsTests
     /// <param name="windows">The completed ordered partition.</param>
     /// <param name="seconds">One requested stored output clock.</param>
     /// <returns>The single window containing the instant.</returns>
-    private static SceneGranny2SourceWindow Find(IReadOnlyList<SceneGranny2SourceWindow> windows, float seconds) =>
-        Assert.Single(windows, window => seconds >= window.OutputStartSeconds && seconds <= window.OutputStopSeconds);
+    private static SceneGranny2SourceWindow Find(IReadOnlyList<SceneGranny2SourceWindow> windows, float seconds)
+    {
+        return Assert.Single(windows,
+            window => seconds >= window.OutputStartSeconds && seconds <= window.OutputStopSeconds);
+    }
 
     /// <summary>Checks exact directional endpoint bits instead of assuming source and output clocks coincide.</summary>
     /// <param name="actual">The returned source window.</param>
@@ -380,7 +447,8 @@ public sealed class SceneGranny2SourceWindowsTests
     /// <param name="outputStop">The expected last output clock.</param>
     /// <param name="sourceStart">The expected mapped first clock.</param>
     /// <param name="sourceStop">The expected mapped last clock, including descending playback.</param>
-    private static void AssertWindow(SceneGranny2SourceWindow actual, float outputStart, float outputStop, float sourceStart, float sourceStop)
+    private static void AssertWindow(SceneGranny2SourceWindow actual, float outputStart, float outputStop,
+        float sourceStart, float sourceStop)
     {
         AssertBits(outputStart, actual.OutputStartSeconds);
         AssertBits(outputStop, actual.OutputStopSeconds);
@@ -395,7 +463,10 @@ public sealed class SceneGranny2SourceWindowsTests
     {
         var point = SceneGranny2FrameBounds.FromFrame(actual, TestContext.Current.CancellationToken);
         for (var lane = 0; lane < point.Lanes.Count; lane++)
+        {
             Assert.InRange(point.Lanes[lane].Low, bounds.Lanes[lane].Low, bounds.Lanes[lane].High);
+        }
+
         Assert.Equal(actual.Components, bounds.Components);
         Assert.Equal(actual.Precision, bounds.Precision);
     }
@@ -403,8 +474,10 @@ public sealed class SceneGranny2SourceWindowsTests
     /// <summary>Retains source sign bits when comparing output or mapped clocks.</summary>
     /// <param name="expected">The exact expected Float32 clock.</param>
     /// <param name="actual">The actual mapped or partitioned Float32 clock.</param>
-    private static void AssertBits(float expected, float actual) =>
+    private static void AssertBits(float expected, float actual)
+    {
         Assert.Equal(BitConverter.SingleToInt32Bits(expected), BitConverter.SingleToInt32Bits(actual));
+    }
 
     /// <summary>Creates raw numeric controls with distinguishable selected-index values on the supplied source knots.</summary>
     /// <param name="knots">Unchanged finite source knots, including repeats and signed origins.</param>
@@ -418,6 +491,7 @@ public sealed class SceneGranny2SourceWindowsTests
             controls[index * 3 + 1] = -index;
             controls[index * 3 + 2] = .25f * index;
         }
+
         return new SceneGrannyCurve(0, 3, knots, controls);
     }
 
@@ -428,6 +502,9 @@ public sealed class SceneGranny2SourceWindowsTests
     /// <param name="precision">The explicit source operation precision.</param>
     /// <returns>The unchanged source track.</returns>
     private static SceneGranny2SrtCurve Create(SceneGrannyCurve? translation = null, SceneGrannyCurve? rotation = null,
-        SceneGrannyCurve[]? rows = null, SceneGranny2Precision precision = SceneGranny2Precision.Pc53) =>
-        new(SceneGrannySrt.Identity, translation, rotation, rows, precision, precision, TestContext.Current.CancellationToken);
+        SceneGrannyCurve[]? rows = null, SceneGranny2Precision precision = SceneGranny2Precision.Pc53)
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity, translation, rotation, rows, precision, precision,
+            TestContext.Current.CancellationToken);
+    }
 }

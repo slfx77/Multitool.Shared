@@ -48,7 +48,11 @@ public sealed class RecoverableOperation<TInput, TResult> : IExecutableOperation
         catch (Exception failure) when (failure is not OperationCanceledException)
         {
             // Run policy in the catch body: exceptions thrown by a catch filter would be discarded.
-            if (!_isRecoverable(failure)) throw;
+            if (!_isRecoverable(failure))
+            {
+                throw;
+            }
+
             return OperationAttempt<TResult>.Failed(failure);
         }
     }

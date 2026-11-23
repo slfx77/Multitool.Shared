@@ -39,7 +39,8 @@ public sealed class BlendMatrixInverseBoundsTests
     public void NoncommutingBlocksAndNonaffineBorderAreRetained()
     {
         var matrix = new Matrix4x4(2, 3, 0, 0, 0, 4, 5, 0, 0, 0, 8, 0, 7, 11, 13, 2);
-        var result = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromMatrix(matrix), TestContext.Current.CancellationToken);
+        var result = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromMatrix(matrix),
+            TestContext.Current.CancellationToken);
         var expected = new Matrix4x4(.5f, -.375f, .234375f, 0, 0, .25f, -.15625f, 0,
             0, 0, .125f, 0, -1.75f, -.0625f, -.7734375f, .5f);
 
@@ -48,7 +49,8 @@ public sealed class BlendMatrixInverseBoundsTests
         Assert.True(result.Components[15].High < .51);
 
         var projective = new Matrix4x4(2, 0, 0, 1, 0, 4, 0, 0, 0, 0, 8, 0, 1, 0, 0, 2);
-        var projectiveResult = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromMatrix(projective), TestContext.Current.CancellationToken);
+        var projectiveResult = BlendMatrixInverseBounds.Enclose(BlendMatrixEnvelope.FromMatrix(projective),
+            TestContext.Current.CancellationToken);
         Contains(projectiveResult, new Matrix4x4(2f / 3, 0, 0, -1f / 3, 0, .25f, 0, 0,
             0, 0, .125f, 0, -1f / 3, 0, 0, 2f / 3));
         Assert.True(projectiveResult.Components[3].High < -.3);
@@ -62,7 +64,8 @@ public sealed class BlendMatrixInverseBoundsTests
         var lanes = BlendMatrixEnvelope.FromMatrix(matrix).Components.ToArray();
         lanes[0] = B.FromBounds(1.99f, 2.01f);
         lanes[12] = B.FromBounds(9.99f, 10.01f);
-        var result = BlendMatrixInverseBounds.Enclose(new BlendMatrixEnvelope(lanes), TestContext.Current.CancellationToken);
+        var result =
+            BlendMatrixInverseBounds.Enclose(new BlendMatrixEnvelope(lanes), TestContext.Current.CancellationToken);
 
         for (var sample = 0; sample <= 32; sample++)
         {
@@ -72,6 +75,7 @@ public sealed class BlendMatrixInverseBoundsTests
                 -translation / x, 5, -3.75f, 1);
             Contains(result, expected);
         }
+
         Assert.True(result.Components[0].High - result.Components[0].Low > .001);
     }
 
@@ -105,8 +109,10 @@ public sealed class BlendMatrixInverseBoundsTests
         Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.Enclose(crossing, token));
         Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.EncloseObjectWorld(crossing, token));
         Assert.Throws<NotSupportedException>(() => BlendMatrixInverseBounds.Enclose(tiny, token));
-        Assert.Throws<OperationCanceledException>(() => BlendMatrixInverseBounds.Enclose(crossing, new CancellationToken(true)));
-        Assert.Throws<OperationCanceledException>(() => BlendMatrixInverseBounds.EncloseObjectWorld(crossing, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendMatrixInverseBounds.Enclose(crossing, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlendMatrixInverseBounds.EncloseObjectWorld(crossing, new CancellationToken(true)));
         Assert.Equal(-.125, crossing.Components[0].Low);
         Assert.Equal(.125, crossing.Components[0].High);
     }
@@ -138,41 +144,43 @@ public sealed class BlendMatrixInverseBoundsTests
     /// <summary>Division reproduces every lane of inverses measured in the official Windows x64 Blender 5.1.1.</summary>
     /// <param name="world">An object world matrix as Float32 bits in Blender memory order.</param>
     /// <param name="measured">Blender's parent inverse of that matrix (EIG_invert_m4_m4), in the same order.</param>
-    /// <remarks>Rows come from the October 3, 2026 qualification receipt. They include rotated scales whose Euler
-    /// residue leaves tiny nonzero lanes, and each discriminates packet division from RCPPS refinement.</remarks>
+    /// <remarks>
+    ///     Rows come from the October 3, 2026 qualification receipt. They include rotated scales whose Euler
+    ///     residue leaves tiny nonzero lanes, and each discriminates packet division from RCPPS refinement.
+    /// </remarks>
     [Theory]
-    [InlineData(new uint[]
+    [InlineData(new[]
     {
         0xBEBB928Au, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0xBE62ACD3u, 0x00000000u, 0x00000000u,
         0x00000000u, 0x00000000u, 0x406B5520u, 0x00000000u, 0x42BD96E6u, 0xC3932B2Eu, 0x434A77C1u, 0x3F800000u
-    }, new uint[]
+    }, new[]
     {
         0xC02EB1F8u, 0x80000000u, 0x80000000u, 0x80000000u, 0x80000000u, 0xC0908F31u, 0x80000000u, 0x00000000u,
         0x00000000u, 0x00000000u, 0x3E8B3DC5u, 0x80000000u, 0x4381605Eu, 0xC4A63536u, 0xC25C3FC0u, 0x3F800000u
     })]
-    [InlineData(new uint[]
+    [InlineData(new[]
     {
         0xA23DCD17u, 0x3C3DCD17u, 0x00000000u, 0x00000000u, 0x00000000u, 0xA621CAF2u, 0x4021CAF2u, 0x00000000u,
         0x3CD37217u, 0x00000000u, 0xA2D37217u, 0x00000000u, 0xC2800B05u, 0x4388383Eu, 0xC322AD84u, 0x3F800000u
-    }, new uint[]
+    }, new[]
     {
         0x0EACA4D4u, 0x24CA87DCu, 0x421AF8A5u, 0x80000000u, 0x42ACA4D4u, 0x0ACA87DCu, 0x281AF8A5u, 0x00000000u,
         0x28ACA4D4u, 0x3ECA87DCu, 0x0E1AF8A5u, 0x80000000u, 0xC6B7BAFEu, 0x4280B340u, 0x451B05FCu, 0x3F800000u
     })]
-    [InlineData(new uint[]
+    [InlineData(new[]
     {
         0x24BE6D7Eu, 0x00000000u, 0x3EBE6D7Eu, 0x00000000u, 0xBDF4B113u, 0xA3F4B113u, 0x00000000u, 0x00000000u,
         0x00000000u, 0x41EE213Du, 0xA7EE213Du, 0x00000000u, 0xC301B349u, 0xC3487DF7u, 0x4340281Eu, 0x3F800000u
-    }, new uint[]
+    }, new[]
     {
         0x8C2C1369u, 0xC105EA5Cu, 0xA3099B09u, 0x00000000u, 0x262C1369u, 0x0D05EA5Cu, 0x3D099B09u, 0x80000000u,
         0x402C1369u, 0x2705EA5Cu, 0x09099B09u, 0x80000000u, 0xC4012986u, 0xC487B1C3u, 0x40D789A9u, 0x3F800000u
     })]
-    [InlineData(new uint[]
+    [InlineData(new[]
     {
         0xA6B0EF2Eu, 0xC0B0EF2Eu, 0x00000000u, 0x00000000u, 0x00000000u, 0x275A28ADu, 0x415A28ADu, 0x00000000u,
         0xBCB68325u, 0x80000000u, 0x22B68325u, 0x00000000u, 0xC2C20860u, 0x42A02FF9u, 0xC30888FBu, 0x3F800000u
-    }, new uint[]
+    }, new[]
     {
         0x0A3932DEu, 0x239633D4u, 0xC23389E2u, 0x80000000u, 0xBE3932DEu, 0x899633D4u, 0x283389E2u, 0x80000000u,
         0x243932DEu, 0x3D9633D4u, 0x8E3389E2u, 0x80000000u, 0x4167C4FEu, 0x412037D0u, 0xC588145Du, 0x3F800000u
@@ -180,7 +188,8 @@ public sealed class BlendMatrixInverseBoundsTests
     public void DivisionReproducesMeasuredBlenderInverses(uint[] world, uint[] measured)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = new BlendMatrixEnvelope(world.Select(static bits => B.Exact(BitConverter.UInt32BitsToSingle(bits))).ToArray());
+        var source = new BlendMatrixEnvelope(world.Select(static bits => B.Exact(BitConverter.UInt32BitsToSingle(bits)))
+            .ToArray());
         var division = BlendMatrixInverseBounds.Enclose(source, BlendInverseReciprocalSchedule.Division, token);
         var admitted = BlendMatrixInverseBounds.Enclose(source, token);
         var widerAdmitted = false;
@@ -192,6 +201,7 @@ public sealed class BlendMatrixInverseBoundsTests
             Assert.InRange(expected, admitted.Components[lane].Low, admitted.Components[lane].High);
             widerAdmitted |= admitted.Components[lane].High > admitted.Components[lane].Low;
         }
+
         Assert.True(widerAdmitted);
     }
 
@@ -213,17 +223,22 @@ public sealed class BlendMatrixInverseBoundsTests
             out var witness, token);
         Exact(world, Matrix4x4.Identity);
         Span<float> reciprocals = stackalloc float[4];
-        Assert.True(Assert.IsType<BlendMatrixInverseWitness>(witness).TryGetReciprocals(reciprocals, out var count, token));
+        Assert.True(Assert.IsType<BlendMatrixInverseWitness>(witness)
+            .TryGetReciprocals(reciprocals, out var count, token));
         Assert.Equal(1, count);
         Assert.Equal(1f, reciprocals[0]);
         var singular = BlendMatrixEnvelope.FromMatrix(new Matrix4x4(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
-        var retried = BlendMatrixInverseBounds.EncloseObjectWorld(singular, BlendInverseReciprocalSchedule.Division, token);
+        var retried =
+            BlendMatrixInverseBounds.EncloseObjectWorld(singular, BlendInverseReciprocalSchedule.Division, token);
         var admittedRetry = BlendMatrixInverseBounds.EncloseObjectWorld(singular, token);
         for (var lane = 0; lane < 16; lane++)
         {
-            Assert.InRange(retried.Components[lane].Low, admittedRetry.Components[lane].Low, admittedRetry.Components[lane].High);
-            Assert.InRange(retried.Components[lane].High, admittedRetry.Components[lane].Low, admittedRetry.Components[lane].High);
+            Assert.InRange(retried.Components[lane].Low, admittedRetry.Components[lane].Low,
+                admittedRetry.Components[lane].High);
+            Assert.InRange(retried.Components[lane].High, admittedRetry.Components[lane].Low,
+                admittedRetry.Components[lane].High);
         }
+
         Contains(retried, NativeDiagonal(1e-8f, 1, 1, 1, false));
     }
 
@@ -241,32 +256,33 @@ public sealed class BlendMatrixInverseBoundsTests
             var residual = MathF.FusedMultiplyAdd(-determinant, seed, 1);
             reciprocal = MathF.FusedMultiplyAdd(seed, residual, seed);
         }
-        return new Matrix4x4((y * second) * reciprocal, 0, 0, 0,
-            0, (x * second) * reciprocal, 0, 0,
-            0, 0, (w * first) * reciprocal, 0,
-            0, 0, 0, (z * first) * reciprocal);
+
+        return new Matrix4x4(y * second * reciprocal, 0, 0, 0,
+            0, x * second * reciprocal, 0, 0,
+            0, 0, w * first * reciprocal, 0,
+            0, 0, 0, z * first * reciprocal);
     }
 
     /// <summary>Checks every expected native matrix lane against its independent destination enclosure.</summary>
     private static void Contains(BlendMatrixEnvelope actual, Matrix4x4 expected)
     {
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-            {
-                var lane = actual.Components[row * 4 + column];
-                Assert.InRange((double)expected[row, column], lane.Low, lane.High);
-            }
+        for (var column = 0; column < 4; column++)
+        {
+            var lane = actual.Components[row * 4 + column];
+            Assert.InRange(expected[row, column], lane.Low, lane.High);
+        }
     }
 
     /// <summary>Checks an exact native fallback without allowing a different border or a silent perturbation.</summary>
     private static void Exact(BlendMatrixEnvelope actual, Matrix4x4 expected)
     {
         for (var row = 0; row < 4; row++)
-            for (var column = 0; column < 4; column++)
-            {
-                var lane = actual.Components[row * 4 + column];
-                Assert.Equal(expected[row, column], lane.Low);
-                Assert.Equal(expected[row, column], lane.High);
-            }
+        for (var column = 0; column < 4; column++)
+        {
+            var lane = actual.Components[row * 4 + column];
+            Assert.Equal(expected[row, column], lane.Low);
+            Assert.Equal(expected[row, column], lane.High);
+        }
     }
 }

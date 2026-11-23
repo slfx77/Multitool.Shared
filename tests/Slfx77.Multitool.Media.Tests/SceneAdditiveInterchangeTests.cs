@@ -176,12 +176,18 @@ public sealed class SceneAdditiveInterchangeTests
         using var sourceExtras = JsonDocument.Parse(material.ExtrasJson!);
         using var resultExtras = JsonDocument.Parse(actual.ExtrasJson!);
         foreach (var property in sourceExtras.RootElement.EnumerateObject())
+        {
             Assert.True(JsonElement.DeepEquals(property.Value, resultExtras.RootElement.GetProperty(property.Name)));
+        }
+
         Assert.Equal(extras, material.ExtrasJson);
         Assert.Same(source.Scenes[0], prepared.Scenes[0]);
         Assert.Same(source.Scenes[1], prepared.Scenes[1]);
         for (var index = 0; index < source.Nodes.Count; index++)
+        {
             Assert.Same(source.Nodes[index], prepared.Nodes[index]);
+        }
+
         Assert.Same(source.Meshes[0], prepared.Meshes[0]);
         Assert.Same(source.Animations[0], prepared.Animations[0]);
         Assert.Same(source.Skins[0], prepared.Skins[0]);

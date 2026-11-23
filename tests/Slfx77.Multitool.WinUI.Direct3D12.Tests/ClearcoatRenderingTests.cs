@@ -19,43 +19,47 @@ public sealed class ClearcoatRenderingTests
 {
     private const string WindowsReason = "The clearcoat regression requires Windows D3D12 and D3DCompiler.";
     private const int CaseCount = 7;
+
     private const string Wrapper = """
 
-        PixelInput ClearcoatTestVS(uint vertex : SV_VertexID)
-        {
-            float2 uv = float2((vertex << 1) & 2, vertex & 2);
-            VertexInput input = (VertexInput)0;
-            input.Position = float3(uv * float2(2, -2) + float2(-1, 1), .5f);
-            input.Normal = float3(0, 0, 1);
-            input.Tangent = float3(1, 0, 0);
-            input.Bitangent = float3(0, 1, 0);
-            input.Color = float4(1, 1, 1, .375f);
-            input.TexCoord = float2(.25f, .5f);
-            input.NormalTexCoord = float2(.75f, .5f);
-            input.ClearcoatTexCoord = float2(.75f, .5f);
-            input.ClearcoatRoughnessTexCoord = float2(.75f, .5f);
-            input.ClearcoatNormalTexCoord = float2(.75f, .5f);
-            return VSMain(input);
-        }
-        float4 ClearcoatTestPS(PixelInput input) : SV_Target
-        {
-            float coverage, maskCoverage;
-            float4 result = ShadeSurface(input, true, coverage, maskCoverage);
-            // Separate rows retain authored coverage and physical backing alpha without conflating them.
-            if (input.Position.y < 1) result.a = coverage;
-            return result;
-        }
-        """;
+                                   PixelInput ClearcoatTestVS(uint vertex : SV_VertexID)
+                                   {
+                                       float2 uv = float2((vertex << 1) & 2, vertex & 2);
+                                       VertexInput input = (VertexInput)0;
+                                       input.Position = float3(uv * float2(2, -2) + float2(-1, 1), .5f);
+                                       input.Normal = float3(0, 0, 1);
+                                       input.Tangent = float3(1, 0, 0);
+                                       input.Bitangent = float3(0, 1, 0);
+                                       input.Color = float4(1, 1, 1, .375f);
+                                       input.TexCoord = float2(.25f, .5f);
+                                       input.NormalTexCoord = float2(.75f, .5f);
+                                       input.ClearcoatTexCoord = float2(.75f, .5f);
+                                       input.ClearcoatRoughnessTexCoord = float2(.75f, .5f);
+                                       input.ClearcoatNormalTexCoord = float2(.75f, .5f);
+                                       return VSMain(input);
+                                   }
+                                   float4 ClearcoatTestPS(PixelInput input) : SV_Target
+                                   {
+                                       float coverage, maskCoverage;
+                                       float4 result = ShadeSurface(input, true, coverage, maskCoverage);
+                                       // Separate rows retain authored coverage and physical backing alpha without conflating them.
+                                       if (input.Position.y < 1) result.a = coverage;
+                                       return result;
+                                   }
+                                   """;
 
     /// <summary>Native failures on Windows remain failures rather than being converted to skips.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
 
-    /// <summary>Coat uses linear R/G, its own normal and scale, and attenuates emission and transmission without losing coverage.</summary>
+    /// <summary>
+    ///     Coat uses linear R/G, its own normal and scale, and attenuates emission and transmission without losing
+    ///     coverage.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void ProductionShaderPreservesIndependentCoatAndBaseEnergy()
     {
         var token = TestContext.Current.CancellationToken;
-        using var fixture = new ShaderPipelineGpuFixture(warpOnly: true);
+        using var fixture = new ShaderPipelineGpuFixture(true);
         var pipelines = fixture.Own(new ShaderPipelineResources(fixture.Device, 1));
         var samplers = Enumerable.Range(0, 12).Select(index => new StaticSamplerDescription((uint)index,
             Filter.MinMagMipPoint, TextureAddressMode.Clamp, TextureAddressMode.Clamp, TextureAddressMode.Clamp,
@@ -63,9 +67,11 @@ public sealed class ClearcoatRenderingTests
             ShaderVisibility.Pixel)).ToArray();
         pipelines.Initialize(new VersionedRootSignatureDescription(new RootSignatureDescription1(
             RootSignatureFlags.None,
-            [new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All),
+            [
+                new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All),
                 new RootParameter1(new RootDescriptorTable1(
-                    new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 12, 0)), ShaderVisibility.Pixel)],
+                    new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 12, 0)), ShaderVisibility.Pixel)
+            ],
             samplers)), cancellationToken: token);
         var source = ProductionSource();
         var pipeline = pipelines.CreateGraphics(0, new GraphicsPipelineStateDescription
@@ -103,9 +109,11 @@ public sealed class ClearcoatRenderingTests
 
         var colorDescription = ResourceDescription.Texture2D(Format.R32G32B32A32_Float, CaseCount, 2,
             1, 1, 1, 0, ResourceFlags.AllowRenderTarget);
-        var color = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
+        var color = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.DefaultHeapProperties,
             HeapFlags.None, colorDescription, ResourceStates.RenderTarget));
-        var targets = fixture.Own(new ShaderDescriptorHeap(fixture.Device, DescriptorHeapType.RenderTargetView, 1, false));
+        var targets =
+            fixture.Own(new ShaderDescriptorHeap(fixture.Device, DescriptorHeapType.RenderTargetView, 1, false));
         targets.Initialize(token);
         var target = fixture.Own(targets.Allocate());
         fixture.Device.CreateRenderTargetView(color, null, target.Cpu());
@@ -122,43 +130,63 @@ public sealed class ClearcoatRenderingTests
         {
             token.ThrowIfCancellationRequested();
             var constants = Constants(index);
-            var values = MemoryMarshal.Cast<SceneShaderConstants, uint>(MemoryMarshal.CreateReadOnlySpan(in constants, 1));
+            var values =
+                MemoryMarshal.Cast<SceneShaderConstants, uint>(MemoryMarshal.CreateReadOnlySpan(in constants, 1));
             for (var lane = 0; lane < values.Length; lane++)
+            {
                 commands.SetGraphicsRoot32BitConstant(0, values[lane], (uint)lane);
+            }
+
             commands.RSSetViewport(new Viewport(index, 0, 1, 2, 0, 1));
             commands.DrawInstanced(3, 1, 0, 0);
         }
 
         var footprints = new PlacedSubresourceFootPrint[1];
-        fixture.Device.GetCopyableFootprints(colorDescription, 0, 1, 0, footprints, new uint[1], new ulong[1], out var bytes);
+        fixture.Device.GetCopyableFootprints(colorDescription, 0, 1, 0, footprints, new uint[1], new ulong[1],
+            out var bytes);
         Assert.InRange(bytes, 1UL, 4096UL);
-        var readback = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.ReadbackHeapProperties,
+        var readback = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.ReadbackHeapProperties,
             HeapFlags.None, ResourceDescription.Buffer(bytes), ResourceStates.CopyDest));
         commands.ResourceBarrierTransition(color, ResourceStates.RenderTarget, ResourceStates.CopySource);
-        commands.CopyTextureRegion(new TextureCopyLocation(readback, footprints[0]), 0, 0, 0, new TextureCopyLocation(color));
+        commands.CopyTextureRegion(new TextureCopyLocation(readback, footprints[0]), 0, 0, 0,
+            new TextureCopyLocation(color));
         fixture.ExecuteAndWait();
         var mapped = readback.Map<float>(0, checked((int)bytes / sizeof(float)));
         try
         {
             var emission = new Vector3(.2f, .4f, .6f);
             var tiltedFresnel = .04f + .96f * MathF.Pow(1 - 1 / MathF.Sqrt(2), 5);
-            Vector3[] expected = [emission, emission * .96f, emission * .98f,
+            Vector3[] expected =
+            [
+                emission, emission * .96f, emission * .98f,
                 emission * (1 - tiltedFresnel), emission * .96f,
-                new(.04f / (4 * MathF.PI * MathF.Pow(.4f, 4))), new Vector3(.25f, .5f, .75f) * (.96f * .96f)];
+                new(.04f / (4 * MathF.PI * MathF.Pow(.4f, 4))), new Vector3(.25f, .5f, .75f) * (.96f * .96f)
+            ];
             for (var row = 0; row < 2; row++)
             {
                 for (var index = 0; index < CaseCount; index++)
                 {
                     var offset = checked(row * (int)footprints[0].Footprint.RowPitch / sizeof(float) + index * 4);
                     for (var channel = 0; channel < 3; channel++)
+                    {
                         Assert.InRange(MathF.Abs(mapped[offset + channel] - expected[index][channel]), 0, .0001f);
+                    }
+
                     var alpha = index == 6 ? 1 - .96f * .96f : 1;
-                    if (row == 0) alpha = .375f;
+                    if (row == 0)
+                    {
+                        alpha = .375f;
+                    }
+
                     Assert.InRange(MathF.Abs(mapped[offset + 3] - alpha), 0, .00001f);
                 }
             }
         }
-        finally { readback.Unmap(0, new Range(0, 0)); }
+        finally
+        {
+            readback.Unmap(0, new Range(0, 0));
+        }
     }
 
     /// <summary>Supplies seven independent physical configurations without changing the production shader.</summary>
@@ -185,23 +213,35 @@ public sealed class ClearcoatRenderingTests
         Vector4 first, Vector4 second)
     {
         var description = ResourceDescription.Texture2D(Format.R32G32B32A32_Float, 2, 1);
-        var texture = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
+        var texture = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.DefaultHeapProperties,
             HeapFlags.None, description, ResourceStates.CopyDest));
         var footprints = new PlacedSubresourceFootPrint[1];
-        fixture.Device.GetCopyableFootprints(description, 0, 1, 0, footprints, new uint[1], new ulong[1], out var bytes);
+        fixture.Device.GetCopyableFootprints(description, 0, 1, 0, footprints, new uint[1], new ulong[1],
+            out var bytes);
         Assert.InRange(bytes, 1UL, 4096UL);
-        var upload = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.UploadHeapProperties,
+        var upload = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.UploadHeapProperties,
             HeapFlags.None, ResourceDescription.Buffer(bytes), ResourceStates.GenericRead));
         var mapped = upload.Map<float>(0, checked((int)bytes / sizeof(float)));
         try
         {
             mapped.Clear();
-            for (var lane = 0; lane < 4; lane++) { mapped[lane] = first[lane]; mapped[4 + lane] = second[lane]; }
+            for (var lane = 0; lane < 4; lane++)
+            {
+                mapped[lane] = first[lane];
+                mapped[4 + lane] = second[lane];
+            }
         }
-        finally { upload.Unmap(0); }
+        finally
+        {
+            upload.Unmap(0);
+        }
+
         fixture.Commands.CopyTextureRegion(new TextureCopyLocation(texture), 0, 0, 0,
             new TextureCopyLocation(upload, footprints[0]));
-        fixture.Commands.ResourceBarrierTransition(texture, ResourceStates.CopyDest, ResourceStates.PixelShaderResource);
+        fixture.Commands.ResourceBarrierTransition(texture, ResourceStates.CopyDest,
+            ResourceStates.PixelShaderResource);
         fixture.Device.CreateShaderResourceView(texture, new ShaderResourceViewDescription
         {
             Format = Format.R32G32B32A32_Float, ViewDimension = ShaderResourceViewDimension.Texture2D,
@@ -213,11 +253,18 @@ public sealed class ClearcoatRenderingTests
     /// <returns>Production shading, without a second implementation of its coat formula.</returns>
     private static ShaderSource ProductionSource()
     {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
         {
-            var path = Path.Combine(directory.FullName, "src", "Slfx77.Multitool.WinUI.Direct3D12", "Scenes", "Shaders", "Scene.hlsl");
-            if (File.Exists(path)) return new ShaderSource(path, File.ReadAllText(path) + Wrapper);
+            var path = Path.Combine(directory.FullName, "src", "Slfx77.Multitool.WinUI.Direct3D12", "Scenes", "Shaders",
+                "Scene.hlsl");
+            if (File.Exists(path))
+            {
+                return new ShaderSource(path, File.ReadAllText(path) + Wrapper);
+            }
         }
+
         throw new FileNotFoundException("The clearcoat regression requires the checkout's production Scene.hlsl.");
     }
 }

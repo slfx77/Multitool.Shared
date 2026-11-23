@@ -16,30 +16,37 @@ public sealed class ModelGltfHeldTrsDestinationTests
     [Fact]
     public void ActualImagesRetainTheRawQuaternionAndSignedScaleProducts()
     {
-        Quaternion[] rotations = [Quaternion.Identity, new(-3e-14f, 2e-14f, -4e-14f, 1),
+        Quaternion[] rotations =
+        [
+            Quaternion.Identity, new(-3e-14f, 2e-14f, -4e-14f, 1),
             new(.3f, -.4f, .2f, MathF.Sqrt(.71f)),
             Quaternion.CreateFromAxisAngle(Vector3.UnitX, .3f) * 1.003f,
-            new(MathF.ScaleB(1, -75), MathF.ScaleB(1, -75), 0, 1)];
+            new(MathF.ScaleB(1, -75), MathF.ScaleB(1, -75), 0, 1)
+        ];
         Vector3[] scales = [Vector3.One, new(-1, 0, float.Epsilon), new(-2.25f, .99999994f, 1.5f)];
         foreach (var rotation in rotations)
-            foreach (var scale in scales)
+        foreach (var scale in scales)
+        {
+            var factor = new SceneTrs(new Vector3(1.25f, -4, float.Epsilon), rotation, scale);
+            Assert.True(ModelGltfHeldTrsDestinationArithmetic.TryImages(factor, out var images));
+            var actual = new AffineTransform(scale, rotation, factor.Translation);
+            Assert.Equal(rotation, actual.Rotation);
+            for (var lane = 0; lane < 16; lane++)
             {
-                var factor = new SceneTrs(new Vector3(1.25f, -4, float.Epsilon), rotation, scale);
-                Assert.True(ModelGltfHeldTrsDestinationArithmetic.TryImages(factor, out var images));
-                var actual = new AffineTransform(scale, rotation, factor.Translation);
-                Assert.Equal(rotation, actual.Rotation);
-                for (var lane = 0; lane < 16; lane++)
-                    Assert.InRange((double)actual.Matrix[lane / 4, lane % 4], images[lane].Low, images[lane].High);
-                for (var column = 0; column < 3; column++)
-                {
-                    Assert.Equal((double)factor.Translation[column], images[12 + column].Low);
-                    Assert.Equal(images[12 + column].Low, images[12 + column].High);
-                    Assert.Equal(0d, images[4 * column + 3].Low);
-                    Assert.Equal(0d, images[4 * column + 3].High);
-                }
-                Assert.Equal(1d, images[15].Low);
-                Assert.Equal(1d, images[15].High);
+                Assert.InRange(actual.Matrix[lane / 4, lane % 4], images[lane].Low, images[lane].High);
             }
+
+            for (var column = 0; column < 3; column++)
+            {
+                Assert.Equal(factor.Translation[column], images[12 + column].Low);
+                Assert.Equal(images[12 + column].Low, images[12 + column].High);
+                Assert.Equal(0d, images[4 * column + 3].Low);
+                Assert.Equal(0d, images[4 * column + 3].High);
+            }
+
+            Assert.Equal(1d, images[15].Low);
+            Assert.Equal(1d, images[15].High);
+        }
     }
 
     /// <summary>Stored images preserve a singleton scale on diagonals whose tiny rotations round to one.</summary>
@@ -51,9 +58,10 @@ public sealed class ModelGltfHeldTrsDestinationTests
         Assert.True(ModelGltfHeldTrsDestinationArithmetic.TryImages(factor, out var images));
         for (var row = 0; row < 3; row++)
         {
-            Assert.Equal((double)factor.Scale[row], images[5 * row].Low);
-            Assert.Equal((double)factor.Scale[row], images[5 * row].High);
+            Assert.Equal(factor.Scale[row], images[5 * row].Low);
+            Assert.Equal(factor.Scale[row], images[5 * row].High);
         }
+
         for (var column = 0; column < 3; column++)
         {
             Assert.Equal(0d, images[8 + column].Low);
@@ -66,10 +74,13 @@ public sealed class ModelGltfHeldTrsDestinationTests
     public void InvalidHeldImagesKeepTheExistingFallbackAvailable()
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
-        SceneTrs[] invalid = [identity with { Translation = new Vector3(float.NaN, 0, 0) },
+        SceneTrs[] invalid =
+        [
+            identity with { Translation = new Vector3(float.NaN, 0, 0) },
             identity with { Scale = new Vector3(float.PositiveInfinity, 1, 1) },
             identity with { Rotation = new Quaternion(float.NaN, 0, 0, 1) },
-            identity with { Rotation = new Quaternion(0, 0, 1.003f, 0), Scale = new Vector3(float.MaxValue, 1, 1) }];
+            identity with { Rotation = new Quaternion(0, 0, 1.003f, 0), Scale = new Vector3(float.MaxValue, 1, 1) }
+        ];
         foreach (var factor in invalid)
         {
             Assert.False(ModelGltfHeldTrsDestinationArithmetic.TryImages(factor, out var images));
@@ -92,8 +103,15 @@ public sealed class ModelGltfHeldTrsDestinationTests
         var actual = new AffineTransform(factor.Scale, factor.Rotation, factor.Translation);
         Assert.Equal(rotation, actual.Rotation);
         CheckMatrix(actual.Matrix, Ideal(factor), errors);
-        if (nominalUnit) Assert.InRange(errors.Take(12).Max(), double.Epsilon, .00001);
-        else Assert.True(errors.Take(12).Max() > .001);
+        if (nominalUnit)
+        {
+            Assert.InRange(errors.Take(12).Max(), double.Epsilon, .00001);
+        }
+        else
+        {
+            Assert.True(errors.Take(12).Max() > .001);
+        }
+
         Assert.All(errors.Skip(12), static error => Assert.Equal(0d, error));
     }
 
@@ -108,13 +126,18 @@ public sealed class ModelGltfHeldTrsDestinationTests
             -Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -.6f), new Vector3(-2, float.Epsilon, 0));
         Assert.True(ModelGltfHeldTrsDestinationArithmetic.TryErrors(first, last, out var errors));
         var rotation = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
-            [first.Rotation.X, first.Rotation.Y, first.Rotation.Z, first.Rotation.W,
-             last.Rotation.X, last.Rotation.Y, last.Rotation.Z, last.Rotation.W], SceneInterpolation.Step);
+        [
+            first.Rotation.X, first.Rotation.Y, first.Rotation.Z, first.Rotation.W,
+            last.Rotation.X, last.Rotation.Y, last.Rotation.Z, last.Rotation.W
+        ], SceneInterpolation.Step);
         var scale = new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 1],
-            [first.Scale.X, first.Scale.Y, first.Scale.Z, last.Scale.X, last.Scale.Y, last.Scale.Z], SceneInterpolation.Step);
+            [first.Scale.X, first.Scale.Y, first.Scale.Z, last.Scale.X, last.Scale.Y, last.Scale.Z],
+            SceneInterpolation.Step);
         var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1],
-            [first.Translation.X, first.Translation.Y, first.Translation.Z,
-             last.Translation.X, last.Translation.Y, last.Translation.Z], SceneInterpolation.Step);
+        [
+            first.Translation.X, first.Translation.Y, first.Translation.Z,
+            last.Translation.X, last.Translation.Y, last.Translation.Z
+        ], SceneInterpolation.Step);
         var document = new ModelDocument("fixture", "held factors", [new SceneDefinition("scene", [0])],
             [new SceneNode("factor", first)], [],
             animations: [new SceneAnimation("step", [], transformTracks: [rotation, scale, translation])]);
@@ -132,6 +155,7 @@ public sealed class ModelGltfHeldTrsDestinationTests
             Assert.Equal(selected.Translation, actual.Translation);
             CheckMatrix(actual.Matrix, Ideal(selected), errors);
         }
+
         Assert.InRange(errors.Take(12).Max(), double.Epsilon, .00001);
         Assert.Equal(first.Rotation.X, rotation.Values[0]);
         Assert.Equal(last.Rotation.W, rotation.Values[7]);
@@ -173,25 +197,37 @@ public sealed class ModelGltfHeldTrsDestinationTests
     {
         var q = factor.Rotation;
         var norm = Math.Sqrt((double)q.X * q.X + (double)q.Y * q.Y + (double)q.Z * q.Z + (double)q.W * q.W);
-        var x = q.X / norm; var y = q.Y / norm; var z = q.Z / norm; var w = q.W / norm;
+        var x = q.X / norm;
+        var y = q.Y / norm;
+        var z = q.Z / norm;
+        var w = q.W / norm;
         double[] result =
-        [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
-         2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
-         2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0,
-         factor.Translation.X, factor.Translation.Y, factor.Translation.Z, 1];
+        [
+            1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
+            2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
+            2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0,
+            factor.Translation.X, factor.Translation.Y, factor.Translation.Z, 1
+        ];
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) result[row * 4 + column] *= factor.Scale[row];
+            for (var column = 0; column < 3; column++)
+            {
+                result[row * 4 + column] *= factor.Scale[row];
+            }
         }
+
         return result;
     }
 
     /// <summary>Checks observed playback against precomputed analytic errors; observations never choose or enlarge a bound.</summary>
-    /// <param name="actual">Actual pinned-library Float32 matrix.</param><param name="ideal">Independent ideal components.</param>
+    /// <param name="actual">Actual pinned-library Float32 matrix.</param>
+    /// <param name="ideal">Independent ideal components.</param>
     /// <param name="errors">Previously returned complete lane bounds.</param>
     private static void CheckMatrix(Matrix4x4 actual, double[] ideal, double[] errors)
     {
         for (var lane = 0; lane < 16; lane++)
+        {
             Assert.InRange(Math.Abs(actual[lane / 4, lane % 4] - ideal[lane]), 0, errors[lane]);
+        }
     }
 }

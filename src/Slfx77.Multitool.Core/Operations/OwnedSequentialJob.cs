@@ -36,7 +36,10 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
     {
         get
         {
-            lock (_gate) return _pending.Count != 0;
+            lock (_gate)
+            {
+                return _pending.Count != 0;
+            }
         }
     }
 
@@ -49,7 +52,10 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
     {
         get
         {
-            lock (_gate) return _lastJobId == 0 ? null : _lastJobId;
+            lock (_gate)
+            {
+                return _lastJobId == 0 ? null : _lastJobId;
+            }
         }
     }
 
@@ -66,14 +72,22 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
         TaskCompletionSource completion;
         lock (_gate)
         {
-            if (_shutdown is not null) return new ValueTask(_shutdown);
+            if (_shutdown is not null)
+            {
+                return new ValueTask(_shutdown);
+            }
+
             _disposed = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _shutdown = completion.Task;
             jobs = [.. _pending];
         }
 
-        foreach (var job in jobs) RequestCancellation(job);
+        foreach (var job in jobs)
+        {
+            RequestCancellation(job);
+        }
+
         _ = DrainAsync(jobs, completion);
         return new ValueTask(completion.Task);
     }
@@ -123,8 +137,10 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
                 foreach (var pending in _pending)
                 {
                     if (ReferenceEquals(pending.InputOwner, inputOwner))
+                    {
                         throw new ArgumentException("The input owner already belongs to an admitted job.",
                             nameof(inputOwner));
+                    }
                 }
             }
 
@@ -147,7 +163,11 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
             setupFailure = exception;
         }
 
-        if (previous is not null) RequestCancellation(previous);
+        if (previous is not null)
+        {
+            RequestCancellation(previous);
+        }
+
         _ = CompleteAsync(job, setupFailure);
         return job.Completion.Task;
     }
@@ -157,8 +177,15 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
     public void Cancel()
     {
         OwnedSequentialJobState<TInput, TResult>? job;
-        lock (_gate) job = _current;
-        if (job is not null) RequestCancellation(job);
+        lock (_gate)
+        {
+            job = _current;
+        }
+
+        if (job is not null)
+        {
+            RequestCancellation(job);
+        }
     }
 
     /// <summary>Forwards an external token notification into the admitted job's asynchronous cancellation boundary.</summary>
@@ -176,7 +203,11 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
         TaskCompletionSource<Exception?> completion;
         lock (_gate)
         {
-            if (job.CancellationClosed || job.CancellationRequested) return;
+            if (job.CancellationClosed || job.CancellationRequested)
+            {
+                return;
+            }
+
             job.CancellationRequested = true;
             completion = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
             job.CancellationCompletion = completion.Task;
@@ -346,13 +377,20 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
     private void ReportProgress(OwnedSequentialJobState<TInput, TResult> job, OperationJobProgress<TResult> progress)
     {
         var listeners = ProgressChanged;
-        if (listeners is null) return;
+        if (listeners is null)
+        {
+            return;
+        }
+
         foreach (EventHandler<OperationJobProgress<TResult>> listener in listeners.GetInvocationList())
         {
             lock (_gate)
             {
                 if (_disposed || !ReferenceEquals(_current, job) || job.CancellationRequested ||
-                    job.CancellationClosed) return;
+                    job.CancellationClosed)
+                {
+                    return;
+                }
             }
 
             try
@@ -371,7 +409,10 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
     /// <returns>Whether this job admitted a cancellation request.</returns>
     private bool IsCancellationRequested(OwnedSequentialJobState<TInput, TResult> job)
     {
-        lock (_gate) return job.CancellationRequested;
+        lock (_gate)
+        {
+            return job.CancellationRequested;
+        }
     }
 
     /// <summary>Stops a not-yet-started item when the job's cancellation request is admitted.</summary>
@@ -379,7 +420,10 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
     /// <exception cref="OperationCanceledException">This job was canceled before the next callback or item could start.</exception>
     private void ThrowIfCancellationRequested(OwnedSequentialJobState<TInput, TResult> job)
     {
-        if (IsCancellationRequested(job)) throw new OperationCanceledException(job.Token);
+        if (IsCancellationRequested(job))
+        {
+            throw new OperationCanceledException(job.Token);
+        }
     }
 
     /// <summary>Preserves one original failure directly and combines independent failures without replacing either.</summary>
@@ -402,11 +446,24 @@ public sealed class OwnedSequentialJob<TInput, TResult> : IAsyncDisposable
         foreach (var job in jobs)
         {
             var result = await job.Completion.Task.ConfigureAwait(false);
-            if (result.CancellationFailure is { } cancellationFailure) failures.Add(cancellationFailure);
-            if (result.CleanupFailure is { } cleanupFailure) failures.Add(cleanupFailure);
+            if (result.CancellationFailure is { } cancellationFailure)
+            {
+                failures.Add(cancellationFailure);
+            }
+
+            if (result.CleanupFailure is { } cleanupFailure)
+            {
+                failures.Add(cleanupFailure);
+            }
         }
 
-        if (failures.Count == 0) completion.TrySetResult();
-        else completion.TrySetException(new AggregateException("Sequential job retirement failed.", failures));
+        if (failures.Count == 0)
+        {
+            completion.TrySetResult();
+        }
+        else
+        {
+            completion.TrySetException(new AggregateException("Sequential job retirement failed.", failures));
+        }
     }
 }

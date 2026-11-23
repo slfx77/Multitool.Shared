@@ -52,7 +52,7 @@ public sealed class WorldSceneNoteTests
     public void RenderUsesTheGivenCatalog()
     {
         var note = WorldSceneNote.Create("WorldScene.MissingModels", [1, 10]);
-        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"), pseudoLocalize: true);
+        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"), true);
         Assert.NotEqual(note.Render(English), note.Render(pseudo));
     }
 

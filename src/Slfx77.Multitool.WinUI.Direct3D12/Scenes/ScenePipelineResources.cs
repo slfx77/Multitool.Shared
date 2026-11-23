@@ -37,6 +37,9 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <summary>The bounded inspection family for material sidedness, rigid winding and wireframe rasterization.</summary>
     internal const int InspectionPipelineCount = 8;
 
+    private const int DisplayBlendFirstSlot = 2 * PipelineCount + 2 * InspectionPipelineCount +
+                                              ScenePipelineVariants.ViewDepthOffsetCount + 2;
+
     /// <summary>Private immutable input declarations reused by the bounded native creation calls.</summary>
     private static readonly InputElementDescription[] VertexElements =
     [
@@ -58,48 +61,60 @@ internal sealed class ScenePipelineResources : IDisposable
         new("TEXCOORD", 10, Format.R32G32_Float, NativeSceneVertexLayout.ClearcoatNormalTexCoordOffset, 0)
     ];
 
-    /// <summary>The exact immutable output view expected from the containing frame-target owner.</summary>
-    private readonly Format[] _targetFormats;
-    private static readonly Format[] DisplayBlendTargetFormats = [Format.B8G8R8A8_UNorm];
-    private const int DisplayBlendFirstSlot = 2 * PipelineCount + 2 * InspectionPipelineCount +
-        ScenePipelineVariants.ViewDepthOffsetCount + 2;
-
     /// <summary>Exact instance, triangle and raster-depth bits written by the inspection shader.</summary>
     private static readonly Format[] InspectionTargetFormats = [Format.R32G32B32A32_UInt];
 
-    private readonly Direct3D12Device _device;
+    private static readonly Format[] DisplayBlendTargetFormats = [Format.B8G8R8A8_UNorm];
+
     private readonly Format _depthFormat;
+
+    private readonly Direct3D12Device _device;
+    private readonly ID3D12PipelineState?[] _displayBlendPipelines = new ID3D12PipelineState?[PipelineCount];
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
-    private readonly ID3D12PipelineState?[] _displayBlendPipelines = new ID3D12PipelineState?[PipelineCount];
-    private bool _displayBlendInitializationAttempted;
-    private bool _displayBlendInitialized;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly uint _sampleCount;
+
+    /// <summary>The exact immutable output view expected from the containing frame-target owner.</summary>
+    private readonly Format[] _targetFormats;
+
     private readonly ID3D12PipelineState?[] _transmissionPipelines = new ID3D12PipelineState?[PipelineCount];
-    private readonly ID3D12PipelineState?[] _viewDepthPipelines = new ID3D12PipelineState?[ScenePipelineVariants.ViewDepthOffsetCount];
-    private readonly ID3D12PipelineState?[] _viewDepthInspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
-    private bool _viewDepthInitializationAttempted;
-    private bool _viewDepthInitialized;
-    private bool _viewDepthInspectionInitializationAttempted;
-    private bool _viewDepthInspectionInitialized;
+
+    private readonly ID3D12PipelineState?[] _viewDepthInspectionPipelines =
+        new ID3D12PipelineState?[InspectionPipelineCount];
+
+    private readonly ID3D12PipelineState?[] _viewDepthPipelines =
+        new ID3D12PipelineState?[ScenePipelineVariants.ViewDepthOffsetCount];
+
+    private bool _displayBlendInitializationAttempted;
+    private bool _displayBlendInitialized;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "This is a borrowed PSO from a retained ShaderPipelineResources slot. ReleasePipelineResources disposes that family after caller-proven GPU retirement; failed slot releases retain the root prerequisite and this alias for retry.")]
     private ID3D12PipelineState? _downsamplePipeline;
+
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _inspectionInitializationAttempted;
     private bool _inspectionInitialized;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "The constructor registers ReleasePipelineResources in _resources before initialization. That callback disposes the complete family and clears this field only on success, retaining failed pipelines and their root prerequisite for retry.")]
     private ShaderPipelineResources? _pipelineResources;
+
     private ID3D12RootSignature? _rootSignature;
+
     [SuppressMessage("Usage", "CA2213", Justification =
         "This is a borrowed PSO from a retained ShaderPipelineResources slot. ReleasePipelineResources disposes that family after caller-proven GPU retirement; failed slot releases retain the root prerequisite and this alias for retry.")]
     private ID3D12PipelineState? _selectionPipeline;
+
     private bool _stopping;
     private bool _transmissionInitializationAttempted;
     private bool _transmissionInitialized;
+    private bool _viewDepthInitializationAttempted;
+    private bool _viewDepthInitialized;
+    private bool _viewDepthInspectionInitializationAttempted;
+    private bool _viewDepthInspectionInitialized;
 
     /// <summary>Publishes managed ownership and registers every future native release before allocating native resources.</summary>
     /// <param name="device">Borrowed native device whose owner thread and lifetime enclose this component.</param>
@@ -113,7 +128,11 @@ internal sealed class ScenePipelineResources : IDisposable
         NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
         ArgumentNullException.ThrowIfNull(device);
-        if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
+        if (sampleCount is not (1 or 4))
+        {
+            throw new ArgumentOutOfRangeException(nameof(sampleCount));
+        }
+
         _device = device;
         _targetFormats = [NativeSceneColorPolicy.TargetFormat(colorDomain)];
         _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
@@ -177,12 +196,18 @@ internal sealed class ScenePipelineResources : IDisposable
         _device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_initializationAttempted)
+        {
             throw new InvalidOperationException("Native scene pipeline initialization is one-shot.");
+        }
+
         _initializationAttempted = true;
         _device.PrepareResourceUpdates();
         if (Unsafe.SizeOf<SceneShaderConstants>() != SceneShaderConstants.ByteLength ||
             Unsafe.SizeOf<SceneGpuVertex>() != SceneGpuVertex.Stride)
+        {
             throw new InvalidOperationException("The native scene input ABI does not match its HLSL layout.");
+        }
+
         var source = SceneShaderCompiler.ReadSource();
         var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
         var pixelSource = "#define SCENE_SAMPLE_COUNT " + (_sampleCount == 4 ? "4\n" : "1\n") + source;
@@ -207,15 +232,17 @@ internal sealed class ScenePipelineResources : IDisposable
         {
             return;
         }
+
         if (_displayBlendInitializationAttempted)
         {
             throw new InvalidOperationException("Display-blend pipeline preparation previously failed.");
         }
+
         _displayBlendInitializationAttempted = true;
         _device.PrepareResourceUpdates();
         var source = SceneShaderCompiler.ReadSource();
         var pixelSource = "#define SCENE_DISPLAY_BLEND 1\n#define SCENE_SAMPLE_COUNT " +
-            (_sampleCount == 4 ? "4\n" : "1\n") + source;
+                          (_sampleCount == 4 ? "4\n" : "1\n") + source;
         CreateScenePipelineFamily(_displayBlendPipelines, DisplayBlendFirstSlot,
             SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1"),
             SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1"), true);
@@ -237,6 +264,7 @@ internal sealed class ScenePipelineResources : IDisposable
             {
                 continue;
             }
+
             for (var sided = 0; sided < 2; sided++)
             {
                 for (var winding = 0; winding < 2; winding++)
@@ -273,10 +301,17 @@ internal sealed class ScenePipelineResources : IDisposable
     internal void PrepareTransmissionPipelines()
     {
         VerifyReady();
-        if (_sampleCount == 1 || _transmissionInitialized) return;
+        if (_sampleCount == 1 || _transmissionInitialized)
+        {
+            return;
+        }
+
         if (_transmissionInitializationAttempted)
+        {
             throw new InvalidOperationException(
                 "Native sample-frequency transmission initialization previously failed.");
+        }
+
         _device.PrepareResourceUpdates();
         _transmissionInitializationAttempted = true;
         var source = SceneShaderCompiler.ReadSource();
@@ -294,9 +329,16 @@ internal sealed class ScenePipelineResources : IDisposable
     internal void PrepareViewDepthOffsetPipelines()
     {
         VerifyReady();
-        if (_viewDepthInitialized) return;
+        if (_viewDepthInitialized)
+        {
+            return;
+        }
+
         if (_viewDepthInitializationAttempted)
+        {
             throw new InvalidOperationException("Native view-depth pipeline initialization previously failed.");
+        }
+
         _device.PrepareResourceUpdates();
         _viewDepthInitializationAttempted = true;
         var source = SceneShaderCompiler.ReadSource();
@@ -322,6 +364,7 @@ internal sealed class ScenePipelineResources : IDisposable
                 }
             }
         }
+
         _viewDepthInitialized = true;
     }
 
@@ -330,7 +373,10 @@ internal sealed class ScenePipelineResources : IDisposable
     private void InitializeViewDepthInspectionPipelines()
     {
         if (_viewDepthInspectionInitializationAttempted)
+        {
             throw new InvalidOperationException("Native view-depth inspection initialization previously failed.");
+        }
+
         _device.PrepareResourceUpdates();
         _viewDepthInspectionInitializationAttempted = true;
         var source = "#define SCENE_VIEW_DEPTH_OFFSET 1\n" + SceneShaderCompiler.ReadSource();
@@ -347,10 +393,12 @@ internal sealed class ScenePipelineResources : IDisposable
                         vertex, pixel, false, wireframe != 0);
                     description.RenderTargetFormats = InspectionTargetFormats;
                     var index = (sided * 2 + winding) * 2 + wireframe;
-                    _viewDepthInspectionPipelines[index] = _pipelineResources!.CreateGraphics(first + index, description);
+                    _viewDepthInspectionPipelines[index] =
+                        _pipelineResources!.CreateGraphics(first + index, description);
                 }
             }
         }
+
         _viewDepthInspectionInitialized = true;
     }
 
@@ -382,23 +430,37 @@ internal sealed class ScenePipelineResources : IDisposable
             {
                 throw new InvalidOperationException("The requested stock display-blend pipeline is unavailable.");
             }
-            return _displayBlendPipelines[ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe)]!;
+
+            return _displayBlendPipelines[
+                ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe)]!;
         }
+
         if (viewDepthOffset)
         {
             if (sky || sampleTransmission)
+            {
                 throw new NotSupportedException("View-depth offsets cannot cross sky or transmission passes.");
-            var depthIndex = ScenePipelineVariants.GetViewDepthOffsetIndex(alphaMode, doubleSided, flipWinding, wireframe);
+            }
+
+            var depthIndex =
+                ScenePipelineVariants.GetViewDepthOffsetIndex(alphaMode, doubleSided, flipWinding, wireframe);
             if (!_viewDepthInitialized)
+            {
                 throw new InvalidOperationException("View-depth pipelines must be prepared before recording.");
+            }
+
             return _viewDepthPipelines[depthIndex]!;
         }
+
         var index = ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe);
         if (_sampleCount == 4 && sampleTransmission)
         {
             if (!_transmissionInitialized)
+            {
                 throw new InvalidOperationException(
                     "The sample-frequency transmission family must be prepared before recording.");
+            }
+
             return _transmissionPipelines[index]!;
         }
 
@@ -426,9 +488,16 @@ internal sealed class ScenePipelineResources : IDisposable
         VerifyReady();
         if (viewDepthOffset)
         {
-            if (!_viewDepthInspectionInitialized) InitializeViewDepthInspectionPipelines();
+            if (!_viewDepthInspectionInitialized)
+            {
+                InitializeViewDepthInspectionPipelines();
+            }
         }
-        else if (!_inspectionInitialized) InitializeInspectionPipelines();
+        else if (!_inspectionInitialized)
+        {
+            InitializeInspectionPipelines();
+        }
+
         var index = ((doubleSided ? 1 : 0) * 2 + (flipWinding ? 1 : 0)) * 2 + (wireframe ? 1 : 0);
         return viewDepthOffset ? _viewDepthInspectionPipelines[index]! : _inspectionPipelines[index]!;
     }
@@ -445,7 +514,10 @@ internal sealed class ScenePipelineResources : IDisposable
     private void InitializeInspectionPipelines()
     {
         if (_inspectionInitializationAttempted)
+        {
             throw new InvalidOperationException("Native surface-inspection pipeline initialization previously failed.");
+        }
+
         _device.PrepareResourceUpdates();
         _inspectionInitializationAttempted = true;
         var source = SceneShaderCompiler.ReadSource();
@@ -580,7 +652,8 @@ internal sealed class ScenePipelineResources : IDisposable
         rasterizer.AntialiasedLineEnable = _sampleCount == 1;
         description.RasterizerState = rasterizer;
         description.InputLayout = new InputLayoutDescription(
-            new InputElementDescription("POSITION", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.PositionOffset, 0));
+            new InputElementDescription("POSITION", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.PositionOffset,
+                0));
         description.PrimitiveTopologyType = PrimitiveTopologyType.Line;
         return description;
     }
@@ -618,7 +691,10 @@ internal sealed class ScenePipelineResources : IDisposable
     {
         _device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (!_initialized) throw new InvalidOperationException("The native scene pipeline family is not initialized.");
+        if (!_initialized)
+        {
+            throw new InvalidOperationException("The native scene pipeline family is not initialized.");
+        }
     }
 
     /// <summary>Retires the shared pipeline owner before clearing this adapter's borrowed handle references.</summary>

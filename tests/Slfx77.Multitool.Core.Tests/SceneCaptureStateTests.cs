@@ -231,6 +231,7 @@ public sealed class SceneCaptureStateTests
         {
             Assert.Equal(layers, restored.AnimationLayers);
         }
+
         Assert.Equal(new CameraFrame(state.Camera, state.Lens, 80f / 60).ViewProjection,
             new CameraFrame(restored.Camera, restored.Lens, 80f / 60).ViewProjection);
     }
@@ -248,14 +249,15 @@ public sealed class SceneCaptureStateTests
             version == 3 ? CameraLens.AuthoredPerspective(1, 1, 10, 2) : CameraLens.Perspective(1, 1, 10),
             Vector3.Zero, Vector3.UnitZ, Vector3.Zero, 1, false, null, 0, 0,
             version == 2 ? [] : null);
-        const string legacy = """{"version":1,"sceneIndex":0,"width":8,"height":4,"camera":{"position":[0,0,0],"forward":[0,0,-1],"right":[1,0,0],"up":[0,1,0]},"lens":{"kind":"perspective","verticalExtent":1,"near":1,"far":10},"background":[0,0,0],"lightDirection":[0,0,1],"ambient":[0,0,0],"lightIntensity":1,"wireframe":false,"clipIndex":null,"clipTimeSeconds":0,"presentationTimeSeconds":0}""";
+        const string legacy =
+            """{"version":1,"sceneIndex":0,"width":8,"height":4,"camera":{"position":[0,0,0],"forward":[0,0,-1],"right":[1,0,0],"up":[0,1,0]},"lens":{"kind":"perspective","verticalExtent":1,"near":1,"far":10},"background":[0,0,0],"lightDirection":[0,0,1],"ambient":[0,0,0],"lightIntensity":1,"wireframe":false,"clipIndex":null,"clipTimeSeconds":0,"presentationTimeSeconds":0}""";
         var expected = version switch
         {
             2 => legacy.Replace("\"version\":1", "\"version\":2", StringComparison.Ordinal)[..^1] +
                  ",\"animationLayers\":[]}",
             3 => legacy.Replace("\"version\":1", "\"version\":3", StringComparison.Ordinal)
-                     .Replace("\"verticalExtent\":1", "\"fieldOfViewRadians\":1,\"aspectRatio\":2",
-                         StringComparison.Ordinal)[..^1] + ",\"animationLayers\":null}",
+                .Replace("\"verticalExtent\":1", "\"fieldOfViewRadians\":1,\"aspectRatio\":2",
+                    StringComparison.Ordinal)[..^1] + ",\"animationLayers\":null}",
             _ => legacy
         };
         Assert.Equal(expected, SceneCaptureStateJson.ToJson(state));
@@ -294,6 +296,7 @@ public sealed class SceneCaptureStateTests
         {
             node["preferredAspectRatio"] = JsonNode.Parse(replacement);
         }
+
         Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(node.ToJsonString()));
     }
 

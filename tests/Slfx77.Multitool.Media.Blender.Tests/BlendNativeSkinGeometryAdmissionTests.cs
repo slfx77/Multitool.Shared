@@ -18,7 +18,9 @@ public sealed class BlendNativeSkinGeometryAdmissionTests
     private static readonly byte[] FullBytes = [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0];
     private static readonly byte[] PartialBytes = [255, 0, 0, 0, 128, 0, 0, 0, 64, 0, 0, 0];
     private static readonly Matrix4x4[] Binds = [Matrix4x4.Identity];
-    private static readonly SceneAffineMatrixEnvelope[] Identity = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
+
+    private static readonly SceneAffineMatrixEnvelope[] Identity =
+        [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
 
     /// <summary>Complete and bounded admitted queries save the same proof work and retain all original normal evidence.</summary>
     [Theory]
@@ -45,7 +47,8 @@ public sealed class BlendNativeSkinGeometryAdmissionTests
         Assert.Equal(tightened.MaximumNormalErrorDegrees, admitted.MaximumNormalErrorDegrees);
         Assert.Equal(tightened.MaximumRawNormalLengthChange, admitted.MaximumRawNormalLengthChange);
         Assert.InRange(admitted.MaximumRawNormalLengthChange, 1.29, 1.30);
-        Assert.InRange(admitted.MaximumPositionError, tightened.MaximumPositionError, BlendFidelityBounds.PositionMaximumMeters);
+        Assert.InRange(admitted.MaximumPositionError, tightened.MaximumPositionError,
+            BlendFidelityBounds.PositionMaximumMeters);
 
         before = owner.WorkItems;
         var bounded = geometry.EncloseWithinBounds(window, palette, BlendFidelityBounds.PositionMaximumMeters,
@@ -72,7 +75,11 @@ public sealed class BlendNativeSkinGeometryAdmissionTests
 
         // An excessive native interval also attempts admission-only same-time motion, absent from Enclose.
         // Its charged preparation can outweigh saved ancestor visits; the successful case proves those savings.
-        if (!nativeInterval) Assert.True(completeWork < tightenedWork);
+        if (!nativeInterval)
+        {
+            Assert.True(completeWork < tightenedWork);
+        }
+
         Assert.Equal(3, measured.VertexCount);
         Assert.Equal(2, measured.PositionDiagnostic?.Vertex);
         Assert.True(measured.MaximumPositionError > 1);
@@ -84,7 +91,10 @@ public sealed class BlendNativeSkinGeometryAdmissionTests
         Assert.True(owner.WorkItems - before < completeWork);
     }
 
-    /// <summary>The source's actual optional ancestor visits disappear only after every original kernel and normal remains admitted.</summary>
+    /// <summary>
+    ///     The source's actual optional ancestor visits disappear only after every original kernel and normal remains
+    ///     admitted.
+    /// </summary>
     [Fact]
     public void AdmittedNativeIntervalSkipsActualAncestorWork()
     {
@@ -130,7 +140,8 @@ public sealed class BlendNativeSkinGeometryAdmissionTests
         var source = window.Layout.Source.Meshes[0].Primitives[0].SkinInfluences!;
         var weights = BlendNativeSkinWeights.Prepare(source, source, 3, 1, token);
         var identity = Identity[0];
-        SceneClockInterval[] differences = [SceneClockInterval.Exact(19), SceneClockInterval.Exact(19), SceneClockInterval.Exact(19)];
+        SceneClockInterval[] differences =
+            [SceneClockInterval.Exact(19), SceneClockInterval.Exact(19), SceneClockInterval.Exact(19)];
         var diagnostic = new BlendNativePositionDiagnostic(123, 2, default, default, 19, false);
         var previous = diagnostic;
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -149,26 +160,38 @@ public sealed class BlendNativeSkinGeometryAdmissionTests
         Assert.All(differences, value => Assert.Equal(SceneClockInterval.Exact(19), value));
     }
 
-    /// <summary>Prepares an ordinary singleton or a complete native-copy interval with the same original skin and static factors.</summary>
+    /// <summary>
+    ///     Prepares an ordinary singleton or a complete native-copy interval with the same original skin and static
+    ///     factors.
+    /// </summary>
     private static (BlendNativeHierarchyPreparation Owner, BlendNativeSkinGeometry Geometry,
-        BlendNativeHierarchyWindow Window, BlendArmatureDestinationPalette Palette) Prepare(bool partial, bool nativeInterval)
+        BlendNativeHierarchyWindow Window, BlendArmatureDestinationPalette Palette) Prepare(bool partial,
+            bool nativeInterval)
     {
         var token = TestContext.Current.CancellationToken;
         SceneVertex[] vertices =
-        [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
+        [
+            new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.Zero, Vector4.One, Vector2.Zero),
-            new(new Vector3(0, 2, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+            new(new Vector3(0, 2, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, partial ? PartialBytes : FullBytes);
         var joint = nativeInterval
             ? new SceneNode("joint", new SceneGranny2Frame(SceneGrannySrt.Identity,
                 SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53))
             : new SceneNode("joint", Matrix4x4.Identity);
         var source = new ModelDocument("fixture", "skin admission", [new SceneDefinition("scene", Roots)],
-            [joint,
-                new SceneNode("skin", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0)],
+            [
+                joint,
+                new SceneNode("skin", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                    skinIndex: 0)
+            ],
             [new SceneMesh("skin", [new ScenePrimitive("skin", vertices, Triangle, skinInfluences: influences)])],
             skins: [new SceneSkin("skin", Joint, Binds)],
-            animations: [new SceneAnimation("static", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])],
+            animations:
+            [
+                new SceneAnimation("static", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
         var layout = BlendNativeHierarchyLayout.Create(source, Joint, token);
         var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token),

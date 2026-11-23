@@ -26,7 +26,8 @@ public sealed class SceneGranny2SamplerImageTests
         var defined = legacy.ToArray();
 
         SceneGranny2CurveBounds.EncloseQuaternion(curve, start, stop, SceneGranny2Precision.Pc24, legacy, token);
-        SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, start, stop, SceneGranny2Precision.Pc24, defined, token);
+        SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, start, stop, SceneGranny2Precision.Pc24, defined,
+            token);
 
         Assert.Equal(0.3409635126590729, defined[3].Low);
         Assert.Equal(defined[3].Low, defined[3].High);
@@ -37,18 +38,24 @@ public sealed class SceneGranny2SamplerImageTests
             Assert.InRange(defined[lane].Low, legacy[lane].Low, legacy[lane].High);
             Assert.InRange(defined[lane].High, legacy[lane].Low, legacy[lane].High);
         }
+
         for (var sample = 0; sample <= 128; sample++)
         {
-            var seconds = (float)((double)start + ((double)stop - start) * sample / 128);
-            AssertContained(SceneGranny2QuaternionSampler.Sample(curve, seconds, SceneGranny2Precision.Pc24, token), defined);
+            var seconds = (float)(start + ((double)stop - start) * sample / 128);
+            AssertContained(SceneGranny2QuaternionSampler.Sample(curve, seconds, SceneGranny2Precision.Pc24, token),
+                defined);
         }
+
         Assert.Equal(Bound.Exact(73), defined[4]);
         Assert.Equal(Bound.Exact(73), legacy[4]);
         Assert.Equal(times, curve.Times);
         Assert.Equal(controls, curve.ControlPoints);
     }
 
-    /// <summary>All four independently enumerated register tuples survive contraction with their captured W bits and proved grids.</summary>
+    /// <summary>
+    ///     All four independently enumerated register tuples survive contraction with their captured W bits and proved
+    ///     grids.
+    /// </summary>
     [Fact]
     public void CompleteHandRegisterImageContainsEveryNativeTuple()
     {
@@ -73,6 +80,7 @@ public sealed class SceneGranny2SamplerImageTests
                 distinct.Add(actual);
             }
         }
+
         Assert.Equal(4, distinct.Count);
         Assert.Equal(0.3409635126590729, original[3].Low);
         Assert.Equal(original[3].Low, original[3].High);
@@ -84,6 +92,7 @@ public sealed class SceneGranny2SamplerImageTests
             Assert.InRange(original[lane].High, before[lane].Low, before[lane].High);
             Assert.Equal(before[lane].QuantumExponent, original[lane].QuantumExponent);
         }
+
         Assert.Equal(inputBefore, blended);
     }
 
@@ -97,9 +106,12 @@ public sealed class SceneGranny2SamplerImageTests
         var token = TestContext.Current.CancellationToken;
         const double first = 0.7343582548239592;
         const double last = 0.7343586049935457;
-        Domain[] blended = [Domain.Exact(0), Domain.Exact(0),
+        Domain[] blended =
+        [
+            Domain.Exact(0), Domain.Exact(0),
             Domain.StoredRange(-0.6787620782852173f, -0.6787617206573486f),
-            new Domain(negativeW ? Bound.FromBounds(-last, -first) : Bound.FromBounds(first, last), -24)];
+            new Domain(negativeW ? Bound.FromBounds(-last, -first) : Bound.FromBounds(first, last), -24)
+        ];
         var inputBefore = blended.ToArray();
         var original = IndependentSamplerImage(blended);
         var before = original.ToArray();
@@ -120,19 +132,25 @@ public sealed class SceneGranny2SamplerImageTests
         var image = new Bound[4];
         var ordinal = 0;
         foreach (var x in new[] { -0d, 0d })
-            foreach (var y in new[] { -0d, 0d })
-                foreach (var z in zValues)
-                    foreach (var w in wValues)
-                    {
-                        token.ThrowIfCancellationRequested();
-                        var actual = SceneGranny2QuaternionSampler.Normalize([x, y, z, negativeW ? -w : w],
-                            new SceneGrannyCurveArithmetic(true));
-                        float[] lanes = [actual.X, actual.Y, actual.Z, actual.W];
-                        for (var lane = 0; lane < lanes.Length; lane++)
-                            image[lane] = ordinal == 0 ? Bound.Exact(lanes[lane]) : Bound.FromBounds(
-                                Math.Min(image[lane].Low, lanes[lane]), Math.Max(image[lane].High, lanes[lane]));
-                        ordinal++;
-                    }
+        foreach (var y in new[] { -0d, 0d })
+        foreach (var z in zValues)
+        foreach (var w in wValues)
+        {
+            token.ThrowIfCancellationRequested();
+            var actual = SceneGranny2QuaternionSampler.Normalize([x, y, z, negativeW ? -w : w],
+                new SceneGrannyCurveArithmetic(true));
+            float[] lanes = [actual.X, actual.Y, actual.Z, actual.W];
+            for (var lane = 0; lane < lanes.Length; lane++)
+            {
+                image[lane] = ordinal == 0
+                    ? Bound.Exact(lanes[lane])
+                    : Bound.FromBounds(
+                        Math.Min(image[lane].Low, lanes[lane]), Math.Max(image[lane].High, lanes[lane]));
+            }
+
+            ordinal++;
+        }
+
         Assert.Equal(tuples, ordinal);
 
         SceneGranny2SamplerImages.TryContract(blended, SceneGranny2Precision.Pc24, original, token);
@@ -142,6 +160,7 @@ public sealed class SceneGranny2SamplerImageTests
             Assert.Equal(image[lane].Low, original[lane].Low);
             Assert.Equal(image[lane].High, original[lane].High);
         }
+
         Assert.True(original[2].High - original[2].Low < before[2].High - before[2].Low);
         AssertIntersectionAndStoredEndpoints(before, original);
         Assert.Equal(inputBefore, blended);
@@ -173,6 +192,7 @@ public sealed class SceneGranny2SamplerImageTests
                 blended[3] = Domain.StoredRange(-float.Epsilon, float.Epsilon);
                 break;
         }
+
         var original = BroadOriginal();
         var before = original.ToArray();
         var inputBefore = blended.ToArray();
@@ -263,8 +283,11 @@ public sealed class SceneGranny2SamplerImageTests
     {
         var zValues = StoredValues(-.6787619f, 17);
         var wValues = StoredValues(.73435843f, 17);
-        Domain[] blended = [Domain.Exact(0), Domain.Exact(0),
-            Domain.StoredRange(zValues[0], zValues[^1]), Domain.StoredRange(wValues[0], wValues[^1])];
+        Domain[] blended =
+        [
+            Domain.Exact(0), Domain.Exact(0),
+            Domain.StoredRange(zValues[0], zValues[^1]), Domain.StoredRange(wValues[0], wValues[^1])
+        ];
         var inputBefore = blended.ToArray();
         var original = IndependentSamplerImage(blended);
         var before = original.ToArray();
@@ -277,9 +300,12 @@ public sealed class SceneGranny2SamplerImageTests
 
         var bounds = original.Select(lane => lane.Range).ToArray();
         foreach (var z in zValues)
-            foreach (var w in wValues)
-                AssertContained(SceneGranny2QuaternionSampler.Normalize([0d, 0d, z, w],
-                    new SceneGrannyCurveArithmetic(true)), bounds);
+        foreach (var w in wValues)
+        {
+            AssertContained(SceneGranny2QuaternionSampler.Normalize([0d, 0d, z, w],
+                new SceneGrannyCurveArithmetic(true)), bounds);
+        }
+
         Assert.True(original[2].High - original[2].Low < before[2].High - before[2].Low);
         Assert.True(original[3].High - original[3].Low < before[3].High - before[3].Low);
         AssertIntersectionAndStoredEndpoints(before, original);
@@ -292,8 +318,11 @@ public sealed class SceneGranny2SamplerImageTests
     {
         var xValues = StoredValues(BitConverter.Int32BitsToSingle(0x3f800100), 17);
         var yValues = StoredValues(1e-8f, 17);
-        Domain[] blended = [Domain.StoredRange(xValues[0], xValues[^1]),
-            Domain.StoredRange(yValues[0], yValues[^1]), Domain.Exact(0), Domain.Exact(0)];
+        Domain[] blended =
+        [
+            Domain.StoredRange(xValues[0], xValues[^1]),
+            Domain.StoredRange(yValues[0], yValues[^1]), Domain.Exact(0), Domain.Exact(0)
+        ];
         var original = IndependentSamplerImage(blended);
         var before = original.ToArray();
         Assert.False(SceneStoredQuaternionDomain.TryCreate(blended.Select(lane => lane.Range).ToArray(),
@@ -309,12 +338,13 @@ public sealed class SceneGranny2SamplerImageTests
 
         var bounds = original.Select(lane => lane.Range).ToArray();
         foreach (var x in xValues)
-            foreach (var y in yValues)
-            {
-                var actual = SceneGranny2QuaternionSampler.Normalize([x, y, 0d, 0d], new SceneGrannyCurveArithmetic(true));
-                Assert.Equal(1f, actual.X);
-                AssertContained(actual, bounds);
-            }
+        foreach (var y in yValues)
+        {
+            var actual = SceneGranny2QuaternionSampler.Normalize([x, y, 0d, 0d], new SceneGrannyCurveArithmetic(true));
+            Assert.Equal(1f, actual.X);
+            AssertContained(actual, bounds);
+        }
+
         Assert.True(original[0].High - original[0].Low < before[0].High - before[0].Low);
         AssertIntersectionAndStoredEndpoints(before, original);
     }
@@ -331,7 +361,8 @@ public sealed class SceneGranny2SamplerImageTests
         var independent = new Bound[4];
         var defined = new Bound[4];
         SceneGranny2CurveBounds.EncloseQuaternion(curve, first, last, SceneGranny2Precision.Pc24, independent, token);
-        SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, first, last, SceneGranny2Precision.Pc24, defined, token);
+        SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, first, last, SceneGranny2Precision.Pc24, defined,
+            token);
 
         Assert.True(Enumerable.Range(0, 4).Any(lane =>
             defined[lane].High - defined[lane].Low < independent[lane].High - independent[lane].Low));
@@ -342,11 +373,14 @@ public sealed class SceneGranny2SamplerImageTests
             Assert.Equal(defined[lane].Low, (double)(float)defined[lane].Low);
             Assert.Equal(defined[lane].High, (double)(float)defined[lane].High);
         }
+
         for (var sample = 0; sample <= 128; sample++)
         {
             var seconds = (float)(first + ((double)last - first) * sample / 128);
-            AssertContained(SceneGranny2QuaternionSampler.Sample(curve, seconds, SceneGranny2Precision.Pc24, token), defined);
+            AssertContained(SceneGranny2QuaternionSampler.Sample(curve, seconds, SceneGranny2Precision.Pc24, token),
+                defined);
         }
+
         Assert.Equal(controls, curve.ControlPoints);
     }
 
@@ -356,8 +390,11 @@ public sealed class SceneGranny2SamplerImageTests
     {
         var zValues = StoredValues(-.6787619f, 17);
         var wValues = StoredValues(.73435843f, 17);
-        Domain[] blended = [Domain.Exact(0), Domain.Exact(0),
-            Domain.StoredRange(zValues[0], zValues[^1]), Domain.StoredRange(wValues[0], wValues[^1])];
+        Domain[] blended =
+        [
+            Domain.Exact(0), Domain.Exact(0),
+            Domain.StoredRange(zValues[0], zValues[^1]), Domain.StoredRange(wValues[0], wValues[^1])
+        ];
         var original = BroadOriginal();
         original[3] = Domain.Exact(17);
         var before = original.ToArray();
@@ -390,7 +427,11 @@ public sealed class SceneGranny2SamplerImageTests
     {
         var values = new float[count];
         values[0] = first;
-        for (var index = 1; index < values.Length; index++) values[index] = MathF.BitIncrement(values[index - 1]);
+        for (var index = 1; index < values.Length; index++)
+        {
+            values[index] = MathF.BitIncrement(values[index - 1]);
+        }
+
         return values;
     }
 
@@ -415,46 +456,60 @@ public sealed class SceneGranny2SamplerImageTests
     {
         // Retained source-hand-4 original curve bits, rather than its gathered [first, first, second] controls.
         int[] times = [0, 0x3ada740f, 0x3d06c5fa];
-        int[] controls = [0x3f6f452d, 0x3dc4c1e6, 0x3cfbc720, 0x3eae92c6,
+        int[] controls =
+        [
+            0x3f6f452d, 0x3dc4c1e6, 0x3cfbc720, 0x3eae92c6,
             0x3f6f4442, 0x3dc4f00e, 0x3cfce3e5, 0x3eae931b,
-            0x3f6f2f06, 0x3dc8f9bd, 0x3d0af01b, 0x3eae98da];
+            0x3f6f2f06, 0x3dc8f9bd, 0x3d0af01b, 0x3eae98da
+        ];
         return new SceneGrannyCurve(2, 4, Array.ConvertAll(times, BitConverter.Int32BitsToSingle),
             Array.ConvertAll(controls, BitConverter.Int32BitsToSingle), 4);
     }
 
     /// <summary>Returns the four admitted PC24 registers from the historical hand window before normalization.</summary>
     /// <returns>The captured ranges and proved operation grids, containing four complete register tuples.</returns>
-    private static Domain[] HandRegisters() =>
-    [
-        new(Bound.Exact(.9346492886543274), -24),
-        new(Bound.FromBounds(.09607294946908951, .0960729569196701), -27),
-        new(Bound.Exact(.030734598636627197), -29),
-        new(Bound.FromBounds(.3409635126590729, .34096354246139526), -25)
-    ];
+    private static Domain[] HandRegisters()
+    {
+        return
+        [
+            new Domain(Bound.Exact(.9346492886543274), -24),
+            new Domain(Bound.FromBounds(.09607294946908951, .0960729569196701), -27),
+            new Domain(Bound.Exact(.030734598636627197), -29),
+            new Domain(Bound.FromBounds(.3409635126590729, .34096354246139526), -25)
+        ];
+    }
 
     /// <summary>Returns the independently retained interval result before recovering normalization correlation.</summary>
     /// <returns>The original hand sampler bounds with valid dyadic grids.</returns>
-    private static Domain[] HandOriginal() =>
-    [
-        new(Bound.FromBounds(.9346492290496826, .9346492886543274), -24),
-        new(Bound.FromBounds(.09607294201850891, .0960729569196701), -27),
-        new(Bound.FromBounds(.030734596773982048, .030734598636627197), -29),
-        new(Bound.FromBounds(.3409634828567505, .34096354246139526), -25)
-    ];
+    private static Domain[] HandOriginal()
+    {
+        return
+        [
+            new Domain(Bound.FromBounds(.9346492290496826, .9346492886543274), -24),
+            new Domain(Bound.FromBounds(.09607294201850891, .0960729569196701), -27),
+            new Domain(Bound.FromBounds(.030734596773982048, .030734598636627197), -29),
+            new Domain(Bound.FromBounds(.3409634828567505, .34096354246139526), -25)
+        ];
+    }
 
     /// <summary>Provides visibly varying prior evidence for optional-image fallback and intersection checks.</summary>
     /// <returns>Four independent finite output ranges with Float32 grids.</returns>
-    private static Domain[] BroadOriginal() =>
-        [Domain.StoredRange(-2, 2), Domain.StoredRange(-2, 2), Domain.StoredRange(-2, 2), Domain.StoredRange(-2, 2)];
+    private static Domain[] BroadOriginal()
+    {
+        return
+        [
+            Domain.StoredRange(-2, 2), Domain.StoredRange(-2, 2), Domain.StoredRange(-2, 2), Domain.StoredRange(-2, 2)
+        ];
+    }
 
     /// <summary>Checks all actual sampler components against a complete four-lane enclosure.</summary>
     /// <param name="actual">A quaternion returned by the unchanged native sampler or normalization kernel.</param>
     /// <param name="bounds">The complete result containing the sampled value.</param>
     private static void AssertContained(Quaternion actual, Bound[] bounds)
     {
-        Assert.InRange((double)actual.X, bounds[0].Low, bounds[0].High);
-        Assert.InRange((double)actual.Y, bounds[1].Low, bounds[1].High);
-        Assert.InRange((double)actual.Z, bounds[2].Low, bounds[2].High);
-        Assert.InRange((double)actual.W, bounds[3].Low, bounds[3].High);
+        Assert.InRange(actual.X, bounds[0].Low, bounds[0].High);
+        Assert.InRange(actual.Y, bounds[1].Low, bounds[1].High);
+        Assert.InRange(actual.Z, bounds[2].Low, bounds[2].High);
+        Assert.InRange(actual.W, bounds[3].Low, bounds[3].High);
     }
 }

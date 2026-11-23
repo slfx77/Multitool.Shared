@@ -31,7 +31,11 @@ public static class CameraNavigation
     {
         ArgumentNullException.ThrowIfNull(state);
         CameraMath.RequireFinite(pivot, nameof(pivot));
-        if (pivot == state.Pivot) return state;
+        if (pivot == state.Pivot)
+        {
+            return state;
+        }
+
         var eye = RepresentEye(pivot.X + ((double)state.Pose.Position.X - state.Pivot.X),
             pivot.Y + ((double)state.Pose.Position.Y - state.Pivot.Y),
             pivot.Z + ((double)state.Pose.Position.Z - state.Pivot.Z), pivot, state.Limits);
@@ -83,9 +87,16 @@ public static class CameraNavigation
     {
         ArgumentNullException.ThrowIfNull(state);
         if (!float.IsFinite(viewportDelta.X) || !float.IsFinite(viewportDelta.Y))
+        {
             throw new ArgumentOutOfRangeException(nameof(viewportDelta));
+        }
+
         var frame = state.CreateFrame(viewportWidth, viewportHeight);
-        if (viewportDelta == Vector2.Zero) return state;
+        if (viewportDelta == Vector2.Zero)
+        {
+            return state;
+        }
+
         var forward = state.Pose.Forward;
         var depth = state.Lens.IsPerspective
             ? ((double)state.Pivot.X - state.Pose.Position.X) * forward.X +
@@ -120,24 +131,44 @@ public static class CameraNavigation
     public static CameraNavigationState Dolly(CameraNavigationState state, double factor)
     {
         ArgumentNullException.ThrowIfNull(state);
-        if (!double.IsFinite(factor) || factor <= 0) throw new ArgumentOutOfRangeException(nameof(factor));
-        if (factor == 1) return state;
+        if (!double.IsFinite(factor) || factor <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(factor));
+        }
+
+        if (factor == 1)
+        {
+            return state;
+        }
+
         if (!state.Lens.IsPerspective)
         {
             var height = (float)Math.Clamp(state.Lens.VerticalExtent * factor,
                 state.Limits.MinimumOrthographicHeight, state.Limits.MaximumOrthographicHeight);
-            if (height == state.Lens.VerticalExtent) return state;
+            if (height == state.Lens.VerticalExtent)
+            {
+                return state;
+            }
+
             var lens = CameraLens.Orthographic(height, state.Lens.Near, state.Lens.Far);
             return new CameraNavigationState(state.Pose.Position, state.Pivot, state.Pose.Up, lens, state.Limits);
         }
 
         var distance = Math.Clamp(state.Distance * factor, state.Limits.MinimumDistance, state.Limits.MaximumDistance);
-        if (distance == state.Distance) return state;
+        if (distance == state.Distance)
+        {
+            return state;
+        }
+
         var scale = distance / state.Distance;
         var eye = RepresentEye(state.Pivot.X + ((double)state.Pose.Position.X - state.Pivot.X) * scale,
             state.Pivot.Y + ((double)state.Pose.Position.Y - state.Pivot.Y) * scale,
             state.Pivot.Z + ((double)state.Pose.Position.Z - state.Pivot.Z) * scale, state.Pivot, state.Limits);
-        if (eye == state.Pose.Position) return state;
+        if (eye == state.Pose.Position)
+        {
+            return state;
+        }
+
         return new CameraNavigationState(eye, state.Pivot, state.Pose.Up, state.Lens, state.Limits);
     }
 
@@ -153,7 +184,11 @@ public static class CameraNavigation
         var eye = state.Pose.Position;
         if (unit.X == 0 && unit.Y == 0 && unit.Z == 0)
         {
-            if (upHint.HasValue) _ = CameraPose.LookAt(eye, state.Pivot, upHint.Value);
+            if (upHint.HasValue)
+            {
+                _ = CameraPose.LookAt(eye, state.Pivot, upHint.Value);
+            }
+
             return state;
         }
 
@@ -173,10 +208,17 @@ public static class CameraNavigation
     {
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) ||
             !float.IsFinite(value.W))
+        {
             throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
         var scale = Math.Max(Math.Max(Math.Abs((double)value.X), Math.Abs((double)value.Y)),
             Math.Max(Math.Abs((double)value.Z), Math.Abs((double)value.W)));
-        if (scale == 0) throw new ArgumentOutOfRangeException(nameof(value));
+        if (scale == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
         var x = value.X / scale;
         var y = value.Y / scale;
         var z = value.Z / scale;
@@ -219,7 +261,11 @@ public static class CameraNavigation
     private static Vector3 RepresentEye(double x, double y, double z, Vector3 pivot, CameraNavigationLimits limits)
     {
         var nearest = new Vector3(CameraMath.Scalar(x), CameraMath.Scalar(y), CameraMath.Scalar(z));
-        if (AdmittedDistance(nearest, pivot, limits)) return nearest;
+        if (AdmittedDistance(nearest, pivot, limits))
+        {
+            return nearest;
+        }
+
         Vector3? best = null;
         var bestError = double.PositiveInfinity;
         var bestComponents = (double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
@@ -229,13 +275,21 @@ public static class CameraNavigation
         {
             var candidate = new Vector3(Neighbor(nearest.X, ix), Neighbor(nearest.Y, iy), Neighbor(nearest.Z, iz));
             if (!float.IsFinite(candidate.X) || !float.IsFinite(candidate.Y) || !float.IsFinite(candidate.Z) ||
-                !AdmittedDistance(candidate, pivot, limits)) continue;
+                !AdmittedDistance(candidate, pivot, limits))
+            {
+                continue;
+            }
+
             var dx = candidate.X - x;
             var dy = candidate.Y - y;
             var dz = candidate.Z - z;
             var error = dx * dx + dy * dy + dz * dz;
             var components = OrderedErrors(dx, dy, dz);
-            if (error > bestError || (error == bestError && components.CompareTo(bestComponents) >= 0)) continue;
+            if (error > bestError || (error == bestError && components.CompareTo(bestComponents) >= 0))
+            {
+                continue;
+            }
+
             best = candidate;
             bestError = error;
             bestComponents = components;
@@ -256,9 +310,21 @@ public static class CameraNavigation
         x = Math.Abs(x);
         y = Math.Abs(y);
         z = Math.Abs(z);
-        if (x < y) (x, y) = (y, x);
-        if (y < z) (y, z) = (z, y);
-        if (x < y) (x, y) = (y, x);
+        if (x < y)
+        {
+            (x, y) = (y, x);
+        }
+
+        if (y < z)
+        {
+            (y, z) = (z, y);
+        }
+
+        if (x < y)
+        {
+            (x, y) = (y, x);
+        }
+
         return (x, y, z);
     }
 

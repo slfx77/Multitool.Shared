@@ -30,7 +30,11 @@ public sealed class SceneCurve
         SceneBSplineCurve? spline = null, IEnumerable<SceneTbcParameters>? tbcParameters = null,
         SceneTbcEndpointTangents? tbcEndpoints = null)
     {
-        if (componentCount is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(componentCount));
+        if (componentCount is < 1 or > 4)
+        {
+            throw new ArgumentOutOfRangeException(nameof(componentCount));
+        }
+
         ComponentCount = componentCount;
         Times = SceneCollections.Copy(times);
         Values = SceneCollections.Copy(values);
@@ -88,21 +92,38 @@ public sealed class SceneCurve
     public void Sample(float seconds, Span<float> destination, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (!float.IsFinite(seconds))
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+
         if (destination.Length < ComponentCount)
+        {
             throw new ArgumentException("The destination is shorter than the curve component domain.",
                 nameof(destination));
+        }
+
         Span<float> storage = stackalloc float[4];
         var sample = storage[..ComponentCount];
         if (State == SceneAnimationChannelState.Constant)
         {
             for (var component = 0; component < ComponentCount; component++)
+            {
                 sample[component] = StaticValue![component];
+            }
         }
-        else if (Spline is { } spline) spline.Sample(seconds, sample, cancellationToken);
+        else if (Spline is { } spline)
+        {
+            spline.Sample(seconds, sample, cancellationToken);
+        }
         else if (Interpolation == SceneInterpolation.Tbc)
+        {
             ScenePoseChannel.SampleTbc(Times, Values, TbcParameters!, TbcEndpoints, seconds, sample, cancellationToken);
-        else ScenePoseChannel.Sample(Times, Values, Interpolation, seconds, sample, cancellationToken);
+        }
+        else
+        {
+            ScenePoseChannel.Sample(Times, Values, Interpolation, seconds, sample, cancellationToken);
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         sample.CopyTo(destination);

@@ -7,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks rigid point bounds against independent rounded transforms, coordinate amplification and output ordering.</summary>
+/// <summary>
+///     Checks rigid point bounds against independent rounded transforms, coordinate amplification and output
+///     ordering.
+/// </summary>
 public sealed class SceneHierarchyPositionCertificateTests
 {
     /// <summary>Qualified native parent arithmetic and a changed destination local both reach the point certificate.</summary>
@@ -38,7 +41,10 @@ public sealed class SceneHierarchyPositionCertificateTests
         }
     }
 
-    /// <summary>Large local coordinates amplify a real matrix-component conversion loss rather than inheriting a matrix-only bound.</summary>
+    /// <summary>
+    ///     Large local coordinates amplify a real matrix-component conversion loss rather than inheriting a matrix-only
+    ///     bound.
+    /// </summary>
     [Fact]
     public void LargePositionsAmplifyConversionErrorAndPublishImmutableAxisBounds()
     {
@@ -47,19 +53,26 @@ public sealed class SceneHierarchyPositionCertificateTests
         var changed = Matrix4x4.Identity with { M11 = 1.000125f };
         var delta = (double)changed.M11 - 1;
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
-            [new SceneHierarchyConversionNode(null, source, delta, [SceneAffineMatrixEnvelope.FromMatrix(changed)])], token));
+            [new SceneHierarchyConversionNode(null, source, delta, [SceneAffineMatrixEnvelope.FromMatrix(changed)])],
+            token));
         var near = SceneHierarchyPositionCertificate.Enclose(hierarchy, Vector3.UnitX, cancellationToken: token);
         var position = new Vector3(100000, -50000, 25000);
         var far = SceneHierarchyPositionCertificate.Enclose(hierarchy, position, cancellationToken: token);
         AssertContained(far, [position.X, position.Y, position.Z], Vector3.Transform(position, changed));
         Assert.True(far.MaximumEuclideanDisplacement > near.MaximumEuclideanDisplacement * 1000);
         Assert.True(far.MaximumAbsoluteAxisErrors[0] >= delta * position.X);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(far.MaximumAbsoluteAxisErrors)[0] = 0);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(far.SourceArithmeticErrors)[0] = 0);
-        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<double>>(far.DestinationErrors)[0] = 0);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(far.MaximumAbsoluteAxisErrors)[0] = 0);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(far.SourceArithmeticErrors)[0] = 0);
+        Assert.Throws<NotSupportedException>(() =>
+            Assert.IsAssignableFrom<IList<double>>(far.DestinationErrors)[0] = 0);
     }
 
-    /// <summary>The source point rounds before ideal output conversion; the destination point uses its already-converted world.</summary>
+    /// <summary>
+    ///     The source point rounds before ideal output conversion; the destination point uses its already-converted
+    ///     world.
+    /// </summary>
     [Fact]
     public void SourcePointRoundingPrecedesIdealOutputConversion()
     {
@@ -69,16 +82,21 @@ public sealed class SceneHierarchyPositionCertificateTests
         var worldEnvelope = SceneAffineMatrixEnvelope.FromMatrix(world);
         var basisEnvelope = SceneAffineMatrixEnvelope.FromMatrix(basis);
         var output = new SceneHierarchyOutputTransform(basisEnvelope, basisEnvelope, new double[16]);
-        var node = new SceneHierarchyConversionNode(null, worldEnvelope, 0, [worldEnvelope], SceneWorldComposition.Granny1Pc53);
+        var node = new SceneHierarchyConversionNode(null, worldEnvelope, 0, [worldEnvelope],
+            SceneWorldComposition.Granny1Pc53);
         var documentHierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([node], token));
         var convertedHierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([node], output, token));
         var position = new Vector3(-99_999_992, 3, -5);
-        var documentProof = SceneHierarchyPositionCertificate.Enclose(documentHierarchy, position, cancellationToken: token);
+        var documentProof =
+            SceneHierarchyPositionCertificate.Enclose(documentHierarchy, position, cancellationToken: token);
         var proof = SceneHierarchyPositionCertificate.Enclose(convertedHierarchy, position, output, token);
         var sourceDocument = Vector3.Transform(position, world);
         Assert.Equal(8f, sourceDocument.X);
-        double[] sourceOutput = [(double)sourceDocument.X * basis.M11,
-            (double)sourceDocument.Y * basis.M22, (double)sourceDocument.Z * basis.M33];
+        double[] sourceOutput =
+        [
+            (double)sourceDocument.X * basis.M11,
+            (double)sourceDocument.Y * basis.M22, (double)sourceDocument.Z * basis.M33
+        ];
         var destination = Vector3.Transform(position, world * basis);
         Assert.True(Math.Abs(sourceOutput[0] - destination.X) > .1);
         AssertContained(proof, sourceOutput, destination);
@@ -89,7 +107,8 @@ public sealed class SceneHierarchyPositionCertificateTests
             cancellationToken: token));
         var wrongBasis = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2));
         var wrong = new SceneHierarchyOutputTransform(wrongBasis, wrongBasis, new double[16]);
-        Assert.Throws<ArgumentException>(() => SceneHierarchyPositionCertificate.Enclose(convertedHierarchy, position, wrong, token));
+        Assert.Throws<ArgumentException>(() =>
+            SceneHierarchyPositionCertificate.Enclose(convertedHierarchy, position, wrong, token));
     }
 
     /// <summary>The declared point profile includes optional denormal input and output flushing.</summary>
@@ -115,16 +134,21 @@ public sealed class SceneHierarchyPositionCertificateTests
         var matrix = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(2));
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose(
             [new SceneHierarchyConversionNode(null, matrix, 0, [matrix])], token));
-        Assert.Throws<ArgumentNullException>(() => SceneHierarchyPositionCertificate.Enclose(null!, Vector3.Zero, cancellationToken: token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneHierarchyPositionCertificate.Enclose(null!, Vector3.Zero, cancellationToken: token));
         foreach (var value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+        {
             Assert.Throws<ArgumentOutOfRangeException>(() => SceneHierarchyPositionCertificate.Enclose(hierarchy,
                 new Vector3(value, 0, 0), cancellationToken: token));
+        }
+
         Assert.Throws<NotSupportedException>(() => SceneHierarchyPositionCertificate.Enclose(hierarchy,
             new Vector3(float.MaxValue, 0, 0), cancellationToken: token));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
-            SceneHierarchyPositionCertificate.Enclose(hierarchy, Vector3.Zero, cancellationToken: canceled.Token)).CancellationToken);
+                SceneHierarchyPositionCertificate.Enclose(hierarchy, Vector3.Zero, cancellationToken: canceled.Token))
+            .CancellationToken);
     }
 
     /// <summary>One closed box contains independent actual transforms at every corner and a grid of interior positions.</summary>
@@ -151,17 +175,20 @@ public sealed class SceneHierarchyPositionCertificateTests
         var maximum = new Vector3(20000, 7000, 8000);
         var proof = SceneHierarchyPositionCertificate.EncloseBox(hierarchy, minimum, maximum, output, token);
         var sourceWorld = SceneGrannySrtMath.ComposeWorld(child, parent);
-        var destinationWorld = changed * (parent * basis);
+        var destinationWorld = changed * parent * basis;
         foreach (var x in new[] { minimum.X, 0, maximum.X })
-            foreach (var y in new[] { minimum.Y, 0, maximum.Y })
-                foreach (var z in new[] { minimum.Z, 0, maximum.Z })
-                {
-                    var position = new Vector3(x, y, z);
-                    var source = Vector3.Transform(position, sourceWorld);
-                    double[] sourceOutput = [(double)source.X * basis.M11, (double)source.Y * basis.M22,
-                        (double)source.Z * basis.M33];
-                    AssertContained(proof, sourceOutput, Vector3.Transform(position, destinationWorld));
-                }
+        foreach (var y in new[] { minimum.Y, 0, maximum.Y })
+        foreach (var z in new[] { minimum.Z, 0, maximum.Z })
+        {
+            var position = new Vector3(x, y, z);
+            var source = Vector3.Transform(position, sourceWorld);
+            double[] sourceOutput =
+            [
+                (double)source.X * basis.M11, (double)source.Y * basis.M22,
+                (double)source.Z * basis.M33
+            ];
+            AssertContained(proof, sourceOutput, Vector3.Transform(position, destinationWorld));
+        }
     }
 
     /// <summary>A singleton box preserves every point reference, axis error and final displacement bit.</summary>
@@ -198,9 +225,13 @@ public sealed class SceneHierarchyPositionCertificateTests
             Assert.Throws<ArgumentOutOfRangeException>(() => SceneHierarchyPositionCertificate.EncloseBox(hierarchy,
                 Vector3.Zero, new Vector3(1, invalid, 1), cancellationToken: token));
         }
+
         foreach (var maximum in new[] { new Vector3(-1, 1, 1), new Vector3(1, -1, 1), new Vector3(1, 1, -1) })
+        {
             Assert.Throws<ArgumentException>(() => SceneHierarchyPositionCertificate.EncloseBox(hierarchy,
                 Vector3.Zero, maximum, cancellationToken: token));
+        }
+
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() =>
@@ -208,7 +239,10 @@ public sealed class SceneHierarchyPositionCertificateTests
                 cancellationToken: canceled.Token)).CancellationToken);
     }
 
-    /// <summary>Compares actual source and destination points against both independent reference errors and their Euclidean combination.</summary>
+    /// <summary>
+    ///     Compares actual source and destination points against both independent reference errors and their Euclidean
+    ///     combination.
+    /// </summary>
     /// <param name="proof">The completed rigid point evidence.</param>
     /// <param name="source">The actual rounded source point after ideal output conversion.</param>
     /// <param name="destination">The actual Float32 destination point.</param>
@@ -227,6 +261,7 @@ public sealed class SceneHierarchyPositionCertificateTests
             Assert.InRange(Math.Abs(difference), 0, proof.MaximumAbsoluteAxisErrors[axis]);
             squared += difference * difference;
         }
+
         Assert.InRange(Math.Sqrt(squared), 0, proof.MaximumEuclideanDisplacement);
         Assert.True(double.IsFinite(proof.MaximumEuclideanDisplacement));
     }
@@ -245,12 +280,17 @@ public sealed class SceneHierarchyPositionCertificateTests
             var z = Flush(Flush(position.Z) * Flush(matrix[2, axis]));
             result[axis] = Flush(Flush(Flush(x + y) + z) + Flush(matrix[3, axis]));
         }
+
         return new Vector3(result[0], result[1], result[2]);
     }
 
     /// <summary>Replaces only subnormal Float32 values with a same-sign zero.</summary>
     /// <param name="value">One independently evaluated input or intermediate.</param>
     /// <returns>The unchanged normal value or flushed zero.</returns>
-    private static float Flush(float value) => MathF.Abs(value) < BitConverter.Int32BitsToSingle(0x00800000)
-        ? MathF.CopySign(0, value) : value;
+    private static float Flush(float value)
+    {
+        return MathF.Abs(value) < BitConverter.Int32BitsToSingle(0x00800000)
+            ? MathF.CopySign(0, value)
+            : value;
+    }
 }

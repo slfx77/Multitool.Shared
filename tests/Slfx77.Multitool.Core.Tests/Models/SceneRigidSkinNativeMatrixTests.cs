@@ -58,8 +58,14 @@ public sealed class SceneRigidSkinNativeMatrixTests
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         var presentation = new ScenePresentationWorkspace(document, 0, token);
-        if (sampleClip) evaluator.EvaluateClip(pose, 0, 1, token);
-        else evaluator.EvaluateRest(pose, token);
+        if (sampleClip)
+        {
+            evaluator.EvaluateClip(pose, 0, 1, token);
+        }
+        else
+        {
+            evaluator.EvaluateRest(pose, token);
+        }
 
         Assert.Equal(ParentWorldBits, Bits(pose.WorldMatrices.Span[0]));
         Assert.Equal(JointWorldBits, Bits(pose.WorldMatrices.Span[1]));
@@ -94,47 +100,62 @@ public sealed class SceneRigidSkinNativeMatrixTests
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation,
             SceneGranny2Precision.Pc24);
         var primitive = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ], [0, 1, 2]);
         return new ModelDocument("fixture", "captured Box09 composite", [new SceneDefinition("scene", [0])],
-            [new SceneNode("captured bone 5 world", Matrix(ParentWorldBits), [1]),
+            [
+                new SceneNode("captured bone 5 world", Matrix(ParentWorldBits), [1]),
                 new SceneNode("Box09", frame, [2]),
-                new SceneNode("rigid mesh", Matrix4x4.Identity, [3], meshIndex: 0)
+                new SceneNode("rigid mesh", Matrix4x4.Identity, [3], 0)
                     { RigidSkinBinding = new SceneRigidSkinBinding(0, 0) },
-                new SceneNode("ordinary descendant", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))],
+                new SceneNode("ordinary descendant", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+            ],
             [new SceneMesh("mesh", [primitive])], animations:
-            [new SceneAnimation("descendant translation", [], transformTracks:
-                [new SceneTransformTrack(3, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 2, 3, 5])])],
+            [
+                new SceneAnimation("descendant translation", [], transformTracks:
+                    [new SceneTransformTrack(3, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 2, 3, 5])])
+            ],
             skins: [new SceneSkin("original inverse", [1], [Matrix(InverseBindBits)], 1)]);
     }
 
     /// <summary>Decodes a captured scalar without decimal conversion or normalization.</summary>
     /// <param name="bits">The signed IEEE binary32 encoding.</param>
     /// <returns>The exact captured Float32 value.</returns>
-    private static float Float(int bits) => BitConverter.Int32BitsToSingle(bits);
+    private static float Float(int bits)
+    {
+        return BitConverter.Int32BitsToSingle(bits);
+    }
 
     /// <summary>Decodes the captured row-major matrix layout without transposition.</summary>
     /// <param name="bits">Sixteen captured Float32 encodings.</param>
     /// <returns>The complete stored scene matrix.</returns>
-    private static Matrix4x4 Matrix(ReadOnlySpan<int> bits) => new(
-        Float(bits[0]), Float(bits[1]), Float(bits[2]), Float(bits[3]),
-        Float(bits[4]), Float(bits[5]), Float(bits[6]), Float(bits[7]),
-        Float(bits[8]), Float(bits[9]), Float(bits[10]), Float(bits[11]),
-        Float(bits[12]), Float(bits[13]), Float(bits[14]), Float(bits[15]));
+    private static Matrix4x4 Matrix(ReadOnlySpan<int> bits)
+    {
+        return new Matrix4x4(
+            Float(bits[0]), Float(bits[1]), Float(bits[2]), Float(bits[3]),
+            Float(bits[4]), Float(bits[5]), Float(bits[6]), Float(bits[7]),
+            Float(bits[8]), Float(bits[9]), Float(bits[10]), Float(bits[11]),
+            Float(bits[12]), Float(bits[13]), Float(bits[14]), Float(bits[15]));
+    }
 
     /// <summary>Reads all stored matrix bits, including the homogeneous row and signed zeros.</summary>
     /// <param name="value">The published row-vector matrix.</param>
     /// <returns>Sixteen ordered IEEE binary32 encodings.</returns>
-    private static int[] Bits(Matrix4x4 value) =>
-    [
-        BitConverter.SingleToInt32Bits(value.M11), BitConverter.SingleToInt32Bits(value.M12),
-        BitConverter.SingleToInt32Bits(value.M13), BitConverter.SingleToInt32Bits(value.M14),
-        BitConverter.SingleToInt32Bits(value.M21), BitConverter.SingleToInt32Bits(value.M22),
-        BitConverter.SingleToInt32Bits(value.M23), BitConverter.SingleToInt32Bits(value.M24),
-        BitConverter.SingleToInt32Bits(value.M31), BitConverter.SingleToInt32Bits(value.M32),
-        BitConverter.SingleToInt32Bits(value.M33), BitConverter.SingleToInt32Bits(value.M34),
-        BitConverter.SingleToInt32Bits(value.M41), BitConverter.SingleToInt32Bits(value.M42),
-        BitConverter.SingleToInt32Bits(value.M43), BitConverter.SingleToInt32Bits(value.M44)
-    ];
+    private static int[] Bits(Matrix4x4 value)
+    {
+        return
+        [
+            BitConverter.SingleToInt32Bits(value.M11), BitConverter.SingleToInt32Bits(value.M12),
+            BitConverter.SingleToInt32Bits(value.M13), BitConverter.SingleToInt32Bits(value.M14),
+            BitConverter.SingleToInt32Bits(value.M21), BitConverter.SingleToInt32Bits(value.M22),
+            BitConverter.SingleToInt32Bits(value.M23), BitConverter.SingleToInt32Bits(value.M24),
+            BitConverter.SingleToInt32Bits(value.M31), BitConverter.SingleToInt32Bits(value.M32),
+            BitConverter.SingleToInt32Bits(value.M33), BitConverter.SingleToInt32Bits(value.M34),
+            BitConverter.SingleToInt32Bits(value.M41), BitConverter.SingleToInt32Bits(value.M42),
+            BitConverter.SingleToInt32Bits(value.M43), BitConverter.SingleToInt32Bits(value.M44)
+        ];
+    }
 }

@@ -3,7 +3,10 @@
 namespace Slfx77.Multitool.Core.Documents;
 
 /// <summary>An immutable name/value row with optional ordered child properties and explicit localization.</summary>
-/// <remarks>Children own copied membership, not source leases or domain objects. Shared subtrees count once per occurrence.</remarks>
+/// <remarks>
+///     Children own copied membership, not source leases or domain objects. Shared subtrees count once per
+///     occurrence.
+/// </remarks>
 public sealed class DocumentProperty
 {
     /// <summary>The maximum number of property levels, including a root, admitted without recursive traversal.</summary>
@@ -20,11 +23,17 @@ public sealed class DocumentProperty
     /// <summary>Copies bounded children and computes subtree size and depth from already immutable child summaries.</summary>
     /// <param name="name">The display field name.</param>
     /// <param name="value">The display value or invariant source text.</param>
-    /// <param name="children">Optional child occurrences in source order; repeated labels and repeated child objects are valid.</param>
+    /// <param name="children">
+    ///     Optional child occurrences in source order; repeated labels and repeated child objects are
+    ///     valid.
+    /// </param>
     /// <exception cref="ArgumentNullException">Either text expression is null.</exception>
     /// <exception cref="ArgumentException">A child is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The subtree exceeds the document row budget or maximum depth.</exception>
-    /// <remarks>Lazy input stops at the first excessive occurrence and its iterator is disposed. Cached summaries avoid repeated DAG traversal.</remarks>
+    /// <remarks>
+    ///     Lazy input stops at the first excessive occurrence and its iterator is disposed. Cached summaries avoid
+    ///     repeated DAG traversal.
+    /// </remarks>
     public DocumentProperty(DocumentText name, DocumentText value, IEnumerable<DocumentProperty>? children)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -38,22 +47,28 @@ public sealed class DocumentProperty
             {
                 if (rows == StructuredDocument.MaximumRows)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(children), "The property exceeds the document row limit.");
+                    throw new ArgumentOutOfRangeException(nameof(children),
+                        "The property exceeds the document row limit.");
                 }
+
                 if (child is null)
                 {
                     throw new ArgumentException("Property children cannot contain null rows.", nameof(children));
                 }
+
                 if (child.RowCount > StructuredDocument.MaximumRows - rows || child.Depth >= MaximumDepth)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(children), "The property exceeds the row or depth limit.");
+                    throw new ArgumentOutOfRangeException(nameof(children),
+                        "The property exceeds the row or depth limit.");
                 }
+
                 copy ??= [];
                 copy.Add(child);
                 rows += child.RowCount;
                 depth = Math.Max(depth, child.Depth + 1);
             }
         }
+
         Name = name;
         Value = value;
         Children = copy is null ? Array.Empty<DocumentProperty>() : copy.AsReadOnly();

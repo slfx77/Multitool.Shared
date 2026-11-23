@@ -45,8 +45,11 @@ public sealed class ModelGlbAnimationClockTests
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(),
             TestContext.Current.CancellationToken));
         foreach (var intent in Enum.GetValues<GltfExportIntent>())
+        {
             Assert.Throws<NotSupportedException>(() =>
                 SceneGltfBuilder.Build(LegacyCoordinates(source), intent, TestContext.Current.CancellationToken));
+        }
+
         var directory = Directory.CreateTempSubdirectory("multitool-clock-admission-").FullName;
         try
         {
@@ -185,8 +188,15 @@ public sealed class ModelGlbAnimationClockTests
             Assert.Equal(0, item["sourceAnimation"]!.GetValue<int>());
             Assert.Equal("same", item["name"]!.GetValue<string>());
             Assert.Equal(eventOnly ? 7f : 1f, item["durationSeconds"]!.GetValue<float>());
-            if (eventOnly) Assert.Null(item["outputAnimation"]);
-            else Assert.Equal(0, item["outputAnimation"]!.GetValue<int>());
+            if (eventOnly)
+            {
+                Assert.Null(item["outputAnimation"]);
+            }
+            else
+            {
+                Assert.Equal(0, item["outputAnimation"]!.GetValue<int>());
+            }
+
             Assert.Equal(1, rows[1]!["sourceAnimation"]!.GetValue<int>());
             Assert.Equal(eventOnly ? 0 : 1, rows[1]!["outputAnimation"]!.GetValue<int>());
             Assert.Equal(timing.FramesPerSecond!.Value, item["timing"]!["framesPerSecond"]!.GetValue<double>());

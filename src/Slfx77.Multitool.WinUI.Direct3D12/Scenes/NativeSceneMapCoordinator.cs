@@ -64,7 +64,11 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     /// <summary>Unsubscribes native observers and retires the map before the containing presenter releases its source.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _preview.ViewMode.SelectionChanged -= ModeChanged;
         _preview.View.StateChanged -= SceneChanged;
@@ -78,12 +82,23 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     internal void Bind(MapCoordinateSpace? coordinates, CancellationToken cancellationToken)
     {
         ClearBinding();
-        if (coordinates is null) return;
+        if (coordinates is null)
+        {
+            return;
+        }
+
         if (!coordinates.HasWorldMapping)
+        {
             throw new ArgumentException("A scene map requires an explicit world plane.", nameof(coordinates));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var state = _preview.View.Snapshot;
-        if (!state.IsSourceCurrent) throw new InvalidOperationException("Map mode requires an adopted scene.");
+        if (!state.IsSourceCurrent)
+        {
+            throw new InvalidOperationException("Map mode requires an adopted scene.");
+        }
+
         _coordinates = coordinates;
         _request = state.RequestIdentity;
         _sourceCancellation = cancellationToken;
@@ -111,6 +126,7 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
             _preview.CameraControls.SetPresentationActive(_active);
             _preview.SetMapMode(false, _hasAnimation);
         }
+
         _hasAnimation = false;
     }
 
@@ -129,11 +145,21 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     /// <param name="args">The committed invariant item change.</param>
     private void ModeChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_changing || !IsCurrent || !_active) return;
+        if (_changing || !IsCurrent || !_active)
+        {
+            return;
+        }
+
         try
         {
-            if (_preview.ViewMode.SelectedIndex == 1) ShowMap();
-            else ShowScene();
+            if (_preview.ViewMode.SelectedIndex == 1)
+            {
+                ShowMap();
+            }
+            else
+            {
+                ShowScene();
+            }
         }
         catch (OperationCanceledException) when (_sourceCancellation.IsCancellationRequested || !IsCurrent)
         {
@@ -165,20 +191,37 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     /// <summary>Copies the stopped scene through its actual placement mapping, then transfers focus before hiding 3D.</summary>
     private void ShowMap()
     {
-        if (_mapVisible) return;
+        if (_mapVisible)
+        {
+            return;
+        }
+
         var camera = _input.State ?? throw new InvalidOperationException("The scene camera is not ready.");
         if (!_preview.View.Stop())
+        {
             throw new InvalidOperationException("The scene could not stop before map preparation.");
+        }
+
         var presentation = _preview.View.CreatePlanMap(_coordinates!, _sourceCancellation);
         var selected = _preview.View.Inspection.SelectedTarget;
         if (!MapFocus.TryCreate(presentation.Domain, _coordinates!, camera, selected, out var focus))
+        {
             throw new InvalidOperationException("The scene focus cannot be represented in this map frame.");
+        }
+
         _sourceCancellation.ThrowIfCancellationRequested();
-        if (!IsCurrent) throw new OperationCanceledException("The map source changed.");
+        if (!IsCurrent)
+        {
+            throw new OperationCanceledException("The map source changed.");
+        }
+
         _preview.Map.SetDocument(presentation.Document, presentation, target => presentation.Describe(target, Strings),
             true, _sourceCancellation);
         if (!_preview.Map.TryRestoreFocus(focus!))
+        {
             throw new InvalidOperationException("The map rejected its current scene focus.");
+        }
+
         _pendingSceneFocus = null;
         _mapVisible = true;
         _preview.CameraControls.SetPresentationActive(false);
@@ -196,7 +239,11 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     /// <summary>Retains outgoing map focus until the existing native surface is active and ready to accept it.</summary>
     private void ShowScene()
     {
-        if (!_mapVisible) return;
+        if (!_mapVisible)
+        {
+            return;
+        }
+
         _pendingSceneFocus = _preview.Map.CaptureFocus();
         _mapVisible = false;
         _preview.Map.SetPresentationActive(false);
@@ -209,8 +256,16 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     /// <summary>Applies compatible camera and selection only after the native source/surface accepts a real command.</summary>
     private void RestoreSceneFocus()
     {
-        if (!IsCurrent || _mapVisible || !_active || _pendingSceneFocus is not { } focus) return;
-        if (_preview.View.Snapshot.State != NativeSceneViewState.Presented) return;
+        if (!IsCurrent || _mapVisible || !_active || _pendingSceneFocus is not { } focus)
+        {
+            return;
+        }
+
+        if (_preview.View.Snapshot.State != NativeSceneViewState.Presented)
+        {
+            return;
+        }
+
         if (_preview.View.Inspection.Domain is not { } domain || !focus.IsCompatibleWith(domain, _coordinates!))
         {
             _pendingSceneFocus = null;
@@ -218,9 +273,20 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
         }
 
         if (_input.State is { } camera && !focus.TryApplyToCamera(domain, _coordinates!, camera, out _))
+        {
             throw new InvalidOperationException("The map focus cannot be represented by the retained scene camera.");
-        if (!_input.TryRestoreMapFocus(focus, _coordinates!)) return;
-        if (!_preview.View.TryRestoreInspection(focus.Domain, focus.SelectedTarget)) return;
+        }
+
+        if (!_input.TryRestoreMapFocus(focus, _coordinates!))
+        {
+            return;
+        }
+
+        if (!_preview.View.TryRestoreInspection(focus.Domain, focus.SelectedTarget))
+        {
+            return;
+        }
+
         _pendingSceneFocus = null;
         _trace?.Invoke("map-focus-restored", new
         {
@@ -234,7 +300,11 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     /// <param name="args">A committed state notification.</param>
     private void SceneChanged(object? sender, EventArgs args)
     {
-        if (_disposed || _coordinates is null) return;
+        if (_disposed || _coordinates is null)
+        {
+            return;
+        }
+
         if (!IsCurrent)
         {
             ClearBinding();

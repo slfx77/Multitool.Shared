@@ -13,7 +13,11 @@ public sealed class SceneAnimationTrackSourcePolicy
     public SceneAnimationTrackSourcePolicy(int? priority = null,
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         Priority = priority;
         Provenance = provenance;
         Evidence = evidence;

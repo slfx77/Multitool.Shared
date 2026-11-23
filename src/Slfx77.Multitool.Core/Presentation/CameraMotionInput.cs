@@ -18,8 +18,15 @@ public readonly record struct CameraMotionInput
     {
         CameraMath.RequireFinite(movement, nameof(movement));
         if (!float.IsFinite(lookRadians.X) || !float.IsFinite(lookRadians.Y))
+        {
             throw new ArgumentOutOfRangeException(nameof(lookRadians));
-        if (!float.IsFinite(scrollSteps)) throw new ArgumentOutOfRangeException(nameof(scrollSteps));
+        }
+
+        if (!float.IsFinite(scrollSteps))
+        {
+            throw new ArgumentOutOfRangeException(nameof(scrollSteps));
+        }
+
         Movement = movement;
         LookRadians = lookRadians;
         ScrollSteps = scrollSteps;

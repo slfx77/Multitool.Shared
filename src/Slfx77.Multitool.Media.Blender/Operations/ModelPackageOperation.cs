@@ -47,7 +47,10 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
         if (Interlocked.CompareExchange(ref _running, 1, 0) != 0)
+        {
             throw new InvalidOperationException("This model package operation already has an active input.");
+        }
+
         return Task.Run(async () =>
         {
             try
@@ -71,30 +74,48 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
             request.ValidateSourceSnapshotOutput();
             var environment = ModelBlendWriter.PreflightPackage(request.Options.WriterOptions, cancellationToken);
             if (Directory.Exists(request.OutputPath))
+            {
                 throw new IOException("The model package destination is an existing directory.");
+            }
+
             if (!request.Options.Overwrite && File.Exists(request.OutputPath))
+            {
                 return new ModelPackageResult(request.Input, ModelItemOutcome.Skipped, request.OutputPath,
                     elapsed: _timeProvider.GetElapsedTime(started), reason: "The planned output already exists.");
+            }
+
             var candidate = await ModelSourceCandidate.CreateAsync(request.Input.Source, cancellationToken)
                 .ConfigureAwait(false);
             var selection = _readers.Probe(candidate, cancellationToken);
             if (selection.Kind == ModelSourceSelectionKind.NotAModel)
+            {
                 return new ModelPackageResult(request.Input, ModelItemOutcome.NotAModel, request.OutputPath,
                     elapsed: _timeProvider.GetElapsedTime(started),
                     reason: "No registered reader recognized this content.");
+            }
+
             if (selection.Kind == ModelSourceSelectionKind.Ambiguous)
+            {
                 return new ModelPackageResult(request.Input, ModelItemOutcome.Failed, request.OutputPath,
                     elapsed: _timeProvider.GetElapsedTime(started),
                     reason: "Multiple readers recognized this content: " +
                             string.Join(", ", selection.Matches.Select(match => match.FormatId)));
+            }
+
             if (selection.Kind == ModelSourceSelectionKind.Unsupported || selection.Reader is not { } reader)
+            {
                 return new ModelPackageResult(request.Input, ModelItemOutcome.Unsupported, request.OutputPath,
                     elapsed: _timeProvider.GetElapsedTime(started), reason: selection.Matches[0].Result.Reason);
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
             var estimate = request.EstimateMemory(request.Input) ??
                            throw new InvalidDataException("The adapter returned no memory estimate.");
             if (request.Input.Source.Length is { } length && estimate.SourceBytes < length)
+            {
                 throw new InvalidDataException("The model memory estimate is smaller than the declared source length.");
+            }
+
             var run = await _memory.RunAsync(estimate,
                     token => ReadAndPackageAsync(request, reader, environment, token), cancellationToken)
                 .ConfigureAwait(false);
@@ -123,10 +144,15 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
         var cleanup = result?.CleanupFailure;
         if (outcome is ModelItemOutcome.Converted or ModelItemOutcome.Skipped)
         {
-            if (run.Failure is not null) cleanup = Combine(cleanup, run.Failure.Message);
+            if (run.Failure is not null)
+            {
+                cleanup = Combine(cleanup, run.Failure.Message);
+            }
         }
         else if (!run.Admitted && run.MemoryPressure)
+        {
             reason = "Memory admission timed out before the full read.";
+        }
         else if (run.Admitted && run.MemoryPressure)
         {
             outcome = ModelItemOutcome.Failed;
@@ -162,19 +188,26 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!request.Options.Overwrite && File.Exists(request.OutputPath))
+            {
                 return new ModelPackageResult(request.Input, ModelItemOutcome.Skipped, request.OutputPath,
                     reason: BlendOutputCommit.AppearedDuringRun);
+            }
+
             var read = await lifetime.ReadAsync(request.Input.Source, reader, () => request.CreateCache(request.Input),
                 cache => _usedCaches.TryAdd(cache, new object()), request.NativeDetail, request.AppOptions,
                 request.CompanionResolver, ModelReadPurpose.Conversion, cancellationToken).ConfigureAwait(false);
             if (request.SourceSnapshotOutput is { } sourceOutput)
             {
                 if (ReferenceEquals(sourceOutput, lifetime.UnretiredInput))
+                {
                     throw new ArgumentException("The original source snapshot destination aliases the opened input.",
                         nameof(request));
+                }
+
                 ModelDocumentJsonWriter.Write(sourceOutput, read.Document, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             var plan = _writer.Plan(read.Document, environment, request.Options, cancellationToken);
             fidelity = plan.Fidelity;
             cancellationToken.ThrowIfCancellationRequested();

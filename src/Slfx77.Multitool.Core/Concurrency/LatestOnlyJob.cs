@@ -1,5 +1,4 @@
 using System.Runtime.ExceptionServices;
-
 using Slfx77.Multitool.Core.Lifetime;
 
 namespace Slfx77.Multitool.Core.Concurrency;
@@ -16,13 +15,16 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     private readonly Lock _gate = new();
     private readonly HashSet<Task> _pending = [];
     private readonly Dictionary<CancellationTokenSource, LatestRetainedRequest> _retained = [];
-    private readonly Dictionary<IAsyncDisposable, RetainedAsyncDisposalAttempt> _retainedInputs = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Task> _retainedCancellations = [];
+
+    private readonly Dictionary<IAsyncDisposable, RetainedAsyncDisposalAttempt> _retainedInputs =
+        new(ReferenceEqualityComparer.Instance);
+
     private readonly SemaphoreSlim? _slots;
     private CancellationTokenSource? _current;
     private bool _disposed;
-    private Task? _shutdown;
     private Task? _inputRetry;
+    private Task? _shutdown;
 
     /// <summary>Creates a latest-result coordinator, optionally bounding simultaneous preparation.</summary>
     /// <param name="maximumConcurrency">Positive preparation limit, or null to preserve unrestricted overlap.</param>
@@ -36,6 +38,19 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit, nameof(maximumConcurrency));
 #pragma warning restore S3236
             _slots = new SemaphoreSlim(limit, limit);
+        }
+    }
+
+    /// <summary>Gets whether queued preparation, active cleanup or a failed cleanup still owns any admitted input.</summary>
+    /// <remarks>This observation does not cancel, drain or retry work and does not imply scheduler shutdown.</remarks>
+    public bool HasRetainedInputs
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _retainedInputs.Count != 0;
+            }
         }
     }
 
@@ -124,7 +139,7 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     public Task RunRetainedOnContextAsync(Func<CancellationToken, Task> action, IAsyncDisposable? inputOwner = null,
         CancellationToken sourceLifetime = default)
     {
-        return AdmitRetainedOnContextAsync(action, inputOwner, ownsRejectedInput: false, sourceLifetime);
+        return AdmitRetainedOnContextAsync(action, inputOwner, false, sourceLifetime);
     }
 
     /// <summary>Owns a unique preparation input even when closed admission prevents the action from starting.</summary>
@@ -137,28 +152,15 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <exception cref="ObjectDisposedException">Admission is closed; the transferred input has received one cleanup attempt.</exception>
     /// <exception cref="AggregateException">Closed admission and its independent input cleanup both fail.</exception>
     /// <remarks>
-    /// Uses the existing retained preparation and retry machinery. Rejected input cleanup starts on the caller's
-    /// context, never acquires a worker slot or changes the current selection, and remains owned after failure.
-    /// A fresh <see cref="CancelAndDrainAsync"/> includes already-started rejected cleanup; a previously published
-    /// shutdown task retains its historical result. Retry only through <see cref="RetryRetainedInputCleanupAsync"/>.
+    ///     Uses the existing retained preparation and retry machinery. Rejected input cleanup starts on the caller's
+    ///     context, never acquires a worker slot or changes the current selection, and remains owned after failure.
+    ///     A fresh <see cref="CancelAndDrainAsync" /> includes already-started rejected cleanup; a previously published
+    ///     shutdown task retains its historical result. Retry only through <see cref="RetryRetainedInputCleanupAsync" />.
     /// </remarks>
     public Task RunOwnedRetainedOnContextAsync(Func<CancellationToken, Task> action,
         IAsyncDisposable? inputOwner = null, CancellationToken sourceLifetime = default)
     {
-        return AdmitRetainedOnContextAsync(action, inputOwner, ownsRejectedInput: true, sourceLifetime);
-    }
-
-    /// <summary>Gets whether queued preparation, active cleanup or a failed cleanup still owns any admitted input.</summary>
-    /// <remarks>This observation does not cancel, drain or retry work and does not imply scheduler shutdown.</remarks>
-    public bool HasRetainedInputs
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return _retainedInputs.Count != 0;
-            }
-        }
+        return AdmitRetainedOnContextAsync(action, inputOwner, true, sourceLifetime);
     }
 
     /// <summary>Publishes one retained request using the selected closed-admission ownership contract.</summary>
@@ -172,7 +174,7 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(action);
         LatestRetainedRequest request;
-        Task predecessorCancellation = Task.CompletedTask;
+        var predecessorCancellation = Task.CompletedTask;
         Exception? admissionFailure = null;
         bool rejected;
         lock (_gate)
@@ -180,13 +182,19 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             ObjectDisposedException.ThrowIf(_disposed && (!ownsRejectedInput || inputOwner is null), this);
             if (inputOwner is not null && _retainedInputs.ContainsKey(inputOwner))
             {
-                throw new ArgumentException("The input is still owned by an earlier retained request.", nameof(inputOwner));
+                throw new ArgumentException("The input is still owned by an earlier retained request.",
+                    nameof(inputOwner));
             }
+
             rejected = _disposed;
             request = new LatestRetainedRequest(inputOwner);
             _retained.Add(request.Source, request);
             _pending.Add(request.Preparation);
-            if (inputOwner is not null && request.Ownership is { } ownership) _retainedInputs.Add(inputOwner, ownership);
+            if (inputOwner is not null && request.Ownership is { } ownership)
+            {
+                _retainedInputs.Add(inputOwner, ownership);
+            }
+
             if (rejected)
             {
                 admissionFailure = new ObjectDisposedException(nameof(LatestOnlyJob));
@@ -213,6 +221,7 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
         {
             _ = ForgetSuccessfulRetirementAsync(request, request.RetireAsync());
         }
+
         return preparation;
     }
 
@@ -227,7 +236,11 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_inputRetry is { IsCompleted: false }) return _inputRetry;
+            if (_inputRetry is { IsCompleted: false })
+            {
+                return _inputRetry;
+            }
+
             KeyValuePair<IAsyncDisposable, RetainedAsyncDisposalAttempt>[] failed =
                 [.. _retainedInputs.Where(input => input.Value.HasFailed)];
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -306,7 +319,11 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
         {
             lock (_gate)
             {
-                if (_disposed) return;
+                if (_disposed)
+                {
+                    return;
+                }
+
                 work = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 var previous = _current;
                 _current = work;
@@ -328,7 +345,10 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             var result = await prepare(token);
             lock (_gate)
             {
-                if (!token.IsCancellationRequested && ReferenceEquals(_current, work)) apply(result);
+                if (!token.IsCancellationRequested && ReferenceEquals(_current, work))
+                {
+                    apply(result);
+                }
             }
         }
         catch (OperationCanceledException)
@@ -345,9 +365,17 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             {
                 lock (_gate)
                 {
-                    if (ReferenceEquals(_current, work)) _current = null;
+                    if (ReferenceEquals(_current, work))
+                    {
+                        _current = null;
+                    }
+
                     work.Dispose();
-                    if (ownsSlot) _slots!.Release();
+                    if (ownsSlot)
+                    {
+                        _slots!.Release();
+                    }
+
                     completion.SetResult();
                     _pending.Remove(completion.Task);
                 }
@@ -365,7 +393,7 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     private async Task RunRetainedCoreAsync(Func<CancellationToken, Task> action, LatestRetainedRequest request,
         IAsyncDisposable? inputOwner, Task predecessorCancellation, Exception? admissionFailure)
     {
-        Exception? actionFailure = admissionFailure;
+        var actionFailure = admissionFailure;
         Exception? cleanupFailure = null;
         var token = request.Source.Token;
         var ownsSlot = false;
@@ -404,8 +432,11 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
                 }
                 catch (Exception exception)
                 {
-                    if (exception is OperationCanceledException || (!token.IsCancellationRequested && IsCurrent(request.Source)))
+                    if (exception is OperationCanceledException ||
+                        (!token.IsCancellationRequested && IsCurrent(request.Source)))
+                    {
                         actionFailure = exception;
+                    }
                 }
             }
         }
@@ -416,7 +447,10 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
                 try
                 {
                     await ownership.ReleaseAsync();
-                    lock (_gate) _retainedInputs.Remove(inputOwner);
+                    lock (_gate)
+                    {
+                        _retainedInputs.Remove(inputOwner);
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -426,16 +460,30 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
 
             lock (_gate)
             {
-                if (ownsSlot) _slots!.Release();
+                if (ownsSlot)
+                {
+                    _slots!.Release();
+                }
+
                 request.CompletePreparation(cleanupFailure);
                 _pending.Remove(request.Preparation);
             }
         }
 
         if (actionFailure is not null && cleanupFailure is not null)
+        {
             throw new AggregateException(actionFailure, cleanupFailure);
-        if (actionFailure is not null) ExceptionDispatchInfo.Capture(actionFailure).Throw();
-        if (cleanupFailure is not null) ExceptionDispatchInfo.Capture(cleanupFailure).Throw();
+        }
+
+        if (actionFailure is not null)
+        {
+            ExceptionDispatchInfo.Capture(actionFailure).Throw();
+        }
+
+        if (cleanupFailure is not null)
+        {
+            ExceptionDispatchInfo.Capture(cleanupFailure).Throw();
+        }
     }
 
     /// <summary>Cancels an ordinary predecessor inline, or starts tracked retirement for a retained selection.</summary>
@@ -443,7 +491,11 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <returns>Its callback-drain task; preparation overlap remains controlled by the shared slot limit.</returns>
     private Task CancelPrevious(CancellationTokenSource? previous)
     {
-        if (previous is null) return Task.CompletedTask;
+        if (previous is null)
+        {
+            return Task.CompletedTask;
+        }
+
         if (!_retained.TryGetValue(previous, out var retained))
         {
             previous.Cancel();
@@ -452,7 +504,11 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
 
         _ = ForgetSuccessfulRetirementAsync(retained, retained.RetireAsync());
         var cancellation = retained.CancelAsync();
-        if (!cancellation.IsCompleted) _retainedCancellations.Add(cancellation);
+        if (!cancellation.IsCompleted)
+        {
+            _retainedCancellations.Add(cancellation);
+        }
+
         return cancellation;
     }
 
@@ -462,8 +518,16 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     private Task CaptureRetainedCancellationBarrier(Task predecessor)
     {
         _retainedCancellations.RemoveWhere(task => task.IsCompleted);
-        if (_retainedCancellations.Count == 0) return predecessor;
-        if (_retainedCancellations.Count == 1 && _retainedCancellations.Contains(predecessor)) return predecessor;
+        if (_retainedCancellations.Count == 0)
+        {
+            return predecessor;
+        }
+
+        if (_retainedCancellations.Count == 1 && _retainedCancellations.Contains(predecessor))
+        {
+            return predecessor;
+        }
+
         Task[] cancellations = predecessor.IsCompletedSuccessfully || _retainedCancellations.Contains(predecessor)
             ? [.. _retainedCancellations]
             : [.. _retainedCancellations, predecessor];
@@ -488,8 +552,15 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             }
         }
 
-        if (failures.Count == 1) ExceptionDispatchInfo.Capture(failures[0]).Throw();
-        if (failures.Count > 1) throw new AggregateException(failures);
+        if (failures.Count == 1)
+        {
+            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+
+        if (failures.Count > 1)
+        {
+            throw new AggregateException(failures);
+        }
     }
 
     /// <summary>Forgets successful token retirements while leaving failed retirements for an explicit drain to observe.</summary>
@@ -502,7 +573,10 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
         await retirement.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         if (retirement.IsCompletedSuccessfully)
         {
-            lock (_gate) _retained.Remove(request.Source);
+            lock (_gate)
+            {
+                _retained.Remove(request.Source);
+            }
         }
     }
 
@@ -519,7 +593,10 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             try
             {
                 await input.Value.ReleaseAsync();
-                lock (_gate) _retainedInputs.Remove(input.Key);
+                lock (_gate)
+                {
+                    _retainedInputs.Remove(input.Key);
+                }
             }
             catch (Exception exception)
             {
@@ -535,7 +612,10 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <returns>Whether replacement, cancellation or shutdown has left the invocation current.</returns>
     private bool IsCurrent(CancellationTokenSource work)
     {
-        lock (_gate) return ReferenceEquals(_current, work);
+        lock (_gate)
+        {
+            return ReferenceEquals(_current, work);
+        }
     }
 
     /// <summary>Publishes one shutdown operation before invoking callbacks that could reenter disposal.</summary>
@@ -544,7 +624,11 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_shutdown is not null) return _shutdown;
+            if (_shutdown is not null)
+            {
+                return _shutdown;
+            }
+
             _disposed = true;
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _shutdown = completion.Task;
@@ -572,13 +656,18 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <param name="completion">The published drain or shutdown completion.</param>
     /// <param name="disposeSlots">Whether shutdown has closed admission and owns final concurrency-gate cleanup.</param>
     /// <returns>Completion after optional gate cleanup and publication of any cancellation failure.</returns>
-    private async Task DrainAsync(Task[] pending, LatestRetainedRequest[] retained, Task? inputRetry, Exception? failure,
+    private async Task DrainAsync(Task[] pending, LatestRetainedRequest[] retained, Task? inputRetry,
+        Exception? failure,
         TaskCompletionSource completion, bool disposeSlots)
     {
         Task[] retirements = [.. retained.Select(request => request.RetireAsync())];
         await Task.WhenAll(pending).ConfigureAwait(false);
         List<Exception> failures = [];
-        if (failure is not null) failures.Add(failure);
+        if (failure is not null)
+        {
+            failures.Add(failure);
+        }
+
         for (var index = 0; index < retirements.Length; index++)
         {
             try
@@ -590,7 +679,10 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
                 failures.Add(exception);
             }
 
-            lock (_gate) _retained.Remove(retained[index].Source);
+            lock (_gate)
+            {
+                _retained.Remove(retained[index].Source);
+            }
         }
 
         if (inputRetry is not null)
@@ -605,8 +697,16 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             }
         }
 
-        lock (_gate) _retainedCancellations.RemoveWhere(task => task.IsCompleted);
-        if (disposeSlots) _slots?.Dispose();
+        lock (_gate)
+        {
+            _retainedCancellations.RemoveWhere(task => task.IsCompleted);
+        }
+
+        if (disposeSlots)
+        {
+            _slots?.Dispose();
+        }
+
         CompleteDrain(completion, failures);
     }
 
@@ -615,8 +715,17 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <param name="failures">Failures observed while completing all included work.</param>
     private static void CompleteDrain(TaskCompletionSource completion, List<Exception> failures)
     {
-        if (failures.Count == 0) completion.SetResult();
-        else if (failures.Count == 1) completion.SetException(failures[0]);
-        else completion.SetException(new AggregateException(failures));
+        if (failures.Count == 0)
+        {
+            completion.SetResult();
+        }
+        else if (failures.Count == 1)
+        {
+            completion.SetException(failures[0]);
+        }
+        else
+        {
+            completion.SetException(new AggregateException(failures));
+        }
     }
 }

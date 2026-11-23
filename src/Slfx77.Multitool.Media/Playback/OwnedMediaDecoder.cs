@@ -17,8 +17,8 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     private readonly IAsyncDisposable _inputOwner;
     private bool _decoderRetired;
     private bool _inputRetired;
-    private bool _retirementStarted;
     private Task? _retirement;
+    private bool _retirementStarted;
 
     /// <summary>Takes ownership of an admitted decoder and the prepared input it borrows.</summary>
     /// <param name="decoder">The successfully opened decoder.</param>
@@ -32,14 +32,13 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
         _inputOwner = inputOwner;
     }
 
-    /// <summary>Retains owners after an already failed decoder drain, permitting only explicit retirement retries.</summary>
-    /// <param name="decoder">The decoder whose earlier disposal did not complete.</param>
-    /// <param name="inputOwner">The input that must remain retained until decoder disposal succeeds.</param>
-    /// <returns>An owning retirement handle that rejects further decoding without retrying disposal here.</returns>
-    internal static OwnedMediaDecoder RetainForRetirement(IDecodedMediaDecoder decoder, IAsyncDisposable inputOwner)
-    {
-        return new OwnedMediaDecoder(decoder, inputOwner) { _retirementStarted = true };
-    }
+    /// <inheritdoc />
+    /// <summary>Returns the underlying decoder's source and track description without copying it.</summary>
+    public DecodedMediaDescription Description => _decoder.Description;
+
+    /// <inheritdoc />
+    /// <summary>Returns the underlying decoder's currently aligned track selection.</summary>
+    public DecodedMediaTrackSelection Selection => _decoder.Selection;
 
     /// <inheritdoc />
     /// <summary>Forwards optional audio identity inspection while decoder retirement has not started.</summary>
@@ -54,14 +53,6 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
             ? identity.GetAnalysisIdentityAsync(cancellationToken)
             : ValueTask.FromResult<AudioWaveformCacheKey?>(null);
     }
-
-    /// <inheritdoc />
-    /// <summary>Returns the underlying decoder's source and track description without copying it.</summary>
-    public DecodedMediaDescription Description => _decoder.Description;
-
-    /// <inheritdoc />
-    /// <summary>Returns the underlying decoder's currently aligned track selection.</summary>
-    public DecodedMediaTrackSelection Selection => _decoder.Selection;
 
     /// <inheritdoc />
     /// <summary>Forwards a video read to the decoder after rejecting work once retirement starts.</summary>
@@ -109,7 +100,10 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
         {
             _retirementStarted = true;
             if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
+            {
                 _retirement = RetireAsync();
+            }
+
             return new ValueTask(_retirement);
         }
     }
@@ -126,6 +120,15 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
         return _decoder is IVideoAnalysisIdentityProvider identity
             ? identity.GetVideoAnalysisIdentityAsync(cancellationToken)
             : ValueTask.FromResult<ThumbnailCacheKey?>(null);
+    }
+
+    /// <summary>Retains owners after an already failed decoder drain, permitting only explicit retirement retries.</summary>
+    /// <param name="decoder">The decoder whose earlier disposal did not complete.</param>
+    /// <param name="inputOwner">The input that must remain retained until decoder disposal succeeds.</param>
+    /// <returns>An owning retirement handle that rejects further decoding without retrying disposal here.</returns>
+    internal static OwnedMediaDecoder RetainForRetirement(IDecodedMediaDecoder decoder, IAsyncDisposable inputOwner)
+    {
+        return new OwnedMediaDecoder(decoder, inputOwner) { _retirementStarted = true };
     }
 
     /// <summary>Remembers each successful retirement step so retries preserve input safety and do not repeat completed work.</summary>
@@ -149,6 +152,9 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     /// <summary>Rejects new decoding once retirement starts, including between failed cleanup attempts.</summary>
     private void ThrowIfRetiring()
     {
-        lock (_gate) ObjectDisposedException.ThrowIf(_retirementStarted, this);
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_retirementStarted, this);
+        }
     }
 }

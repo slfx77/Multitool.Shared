@@ -30,9 +30,13 @@ public static class OperationAttemptText
         foreach (var item in result.Results)
         {
             if (item.Result.Failure is { } failure)
+            {
                 failures.Add(inputName(item.Input) + ": " + failure.Message);
+            }
             else if (isWritten(item.Result.Value!))
+            {
                 written++;
+            }
         }
 
         var error = result.ExecutionFailure ?? result.CancellationFailure ?? result.CleanupFailure;

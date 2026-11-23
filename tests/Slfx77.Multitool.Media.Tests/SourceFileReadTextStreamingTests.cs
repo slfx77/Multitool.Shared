@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text;
 using Slfx77.Multitool.Media.IO;
 using Xunit;
@@ -79,7 +80,10 @@ public sealed class SourceFileReadTextStreamingTests
         var reads = 0;
         using var input = new SourceReadForwardTestStream([0x41, 0xc3, 0xa9, 0x42], 2, () =>
         {
-            if (++reads == cancelOnRead) cancellation.Cancel();
+            if (++reads == cancelOnRead)
+            {
+                cancellation.Cancel();
+            }
         });
 
         Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadText(input, "text", fingerprint));
@@ -96,7 +100,10 @@ public sealed class SourceFileReadTextStreamingTests
         var reads = 0;
         using var input = new SourceReadForwardTestStream([0x41, 0x42, 0x43], 1, () =>
         {
-            if (++reads == 2) throw failure;
+            if (++reads == 2)
+            {
+                throw failure;
+            }
         });
         using var expected = new SourceReadFingerprint(TestContext.Current.CancellationToken);
         using var actual = new SourceReadFingerprint(TestContext.Current.CancellationToken);

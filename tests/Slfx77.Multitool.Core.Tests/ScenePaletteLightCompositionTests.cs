@@ -52,7 +52,10 @@ public sealed class ScenePaletteLightCompositionTests
         var (png, _, digest) = Png(2, 2, static (_, _) => 0);
         var plain = new ModelDocument("fixture", "plain", [new SceneDefinition("main", [0])],
             [new SceneNode("quad", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("quad", [Quad()])],
-            [SceneMaterial.FromSource("plain", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert))]);
+            [
+                SceneMaterial.FromSource("plain",
+                    new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert))
+            ]);
         var programmed = Document(png, ConstantProgram(digest, ScenePaletteLightValue.FromLiteral(2)));
         Assert.DoesNotContain("paletteLight", Dump(plain, token), StringComparison.Ordinal);
         var first = Dump(programmed, token);

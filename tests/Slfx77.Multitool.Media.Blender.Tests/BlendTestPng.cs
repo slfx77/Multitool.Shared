@@ -31,7 +31,10 @@ internal static class BlendTestPng
         return png.ToArray();
     }
 
-    /// <summary>Appends a fixture PNG chunk with a big-endian payload length, ASCII type, payload and CRC over the type and payload.</summary>
+    /// <summary>
+    ///     Appends a fixture PNG chunk with a big-endian payload length, ASCII type, payload and CRC over the type and
+    ///     payload.
+    /// </summary>
     /// <param name="png">The output list to extend in place.</param>
     /// <param name="type">The chunk type supplied by the fixture builder.</param>
     /// <param name="data">The chunk payload.</param>
@@ -69,13 +72,20 @@ internal static class BlendTestPng
         return (b << 16) | a;
     }
 
-    /// <summary>Computes the PNG chunk CRC using the reflected lookup table and the required initial and final all-one XOR values.</summary>
+    /// <summary>
+    ///     Computes the PNG chunk CRC using the reflected lookup table and the required initial and final all-one XOR
+    ///     values.
+    /// </summary>
     /// <param name="data">The concatenated chunk type and payload bytes.</param>
     /// <returns>The CRC to write after the chunk payload.</returns>
     private static uint Crc32(ReadOnlySpan<byte> data)
     {
         var crc = 0xFFFFFFFFu;
-        foreach (var value in data) crc = CrcTable[(crc ^ value) & 0xFF] ^ (crc >> 8);
+        foreach (var value in data)
+        {
+            crc = CrcTable[(crc ^ value) & 0xFF] ^ (crc >> 8);
+        }
+
         return crc ^ 0xFFFFFFFFu;
     }
 
@@ -87,7 +97,11 @@ internal static class BlendTestPng
         for (uint n = 0; n < 256; n++)
         {
             var c = n;
-            for (var k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+            for (var k = 0; k < 8; k++)
+            {
+                c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+            }
+
             table[n] = c;
         }
 

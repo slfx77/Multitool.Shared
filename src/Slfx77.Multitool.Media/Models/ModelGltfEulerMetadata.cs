@@ -24,7 +24,10 @@ internal static class ModelGltfEulerMetadata
                          ModelGltfCurveMetadata.Reservation(track.Z) +
                          (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
             if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
+            {
                 throw new NotSupportedException("The GLB Euler metadata exceeds the four MiB carrier budget.");
+            }
+
             bytes += amount;
             ModelGltfAnimationMetadata.RequireUnicodeText(track.SourcePolicy?.Evidence, token);
         }
@@ -52,13 +55,20 @@ internal static class ModelGltfEulerMetadata
                 ["sourceTrack"] = index, ["sourceNode"] = track.NodeIndex, ["order"] = track.Order.ToString(),
                 ["x"] = Axis(track.X, token), ["y"] = Axis(track.Y, token), ["z"] = Axis(track.Z, token)
             };
-            if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            if (track.Clock is { } clock)
+            {
+                row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            }
+
             if (track.SourcePolicy is { } policy)
+            {
                 row["sourcePolicy"] = new JsonObject
                 {
                     ["priority"] = policy.Priority, ["provenance"] = policy.Provenance.ToString(),
                     ["evidence"] = policy.Evidence
                 };
+            }
+
             result.Add(row);
         }
 

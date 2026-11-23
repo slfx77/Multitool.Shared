@@ -27,8 +27,14 @@ public sealed class MediaProcessAfterInputConversionTests
             Conversion(fixture.Tree(overflowAfterStderr: true)), async (_, token) =>
             {
                 producerEntered.TrySetResult();
-                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
-                finally { producerRetired = true; }
+                try
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
+                }
+                finally
+                {
+                    producerRetired = true;
+                }
             }, completeStandardError: token =>
             {
                 token.ThrowIfCancellationRequested();
@@ -78,8 +84,14 @@ public sealed class MediaProcessAfterInputConversionTests
         var conversion = MediaProcessRunner.RunOwnedConversionAfterInputAsync(Conversion(fixture.Tree()),
             async (_, token) =>
             {
-                try { await finishInput.Task.WaitAsync(token); }
-                finally { producerRetired = true; }
+                try
+                {
+                    await finishInput.Task.WaitAsync(token);
+                }
+                finally
+                {
+                    producerRetired = true;
+                }
             }, inputOwner: lease, completionGrace: TimeSpan.FromMilliseconds(300),
             cancellationToken: cancellation.Token);
         try
@@ -104,11 +116,15 @@ public sealed class MediaProcessAfterInputConversionTests
     }
 
     /// <summary>Parent exit starts grace while both the cooperative producer and actual-EOF callback are still pending.</summary>
-    /// <remarks>Windows jobs retain exited-parent descendants; that orphan guarantee is explicitly unsupported on other platforms.</remarks>
+    /// <remarks>
+    ///     Windows jobs retain exited-parent descendants; that orphan guarantee is explicitly unsupported on other
+    ///     platforms.
+    /// </remarks>
     [Fact]
     public async Task ParentExitStartsGraceBeforeProducerOrEofCallbackCompletes()
     {
-        Assert.SkipWhen(!OperatingSystem.IsWindows(), "Exited-parent descendant ownership requires the Windows job profile.");
+        Assert.SkipWhen(!OperatingSystem.IsWindows(),
+            "Exited-parent descendant ownership requires the Windows job profile.");
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
         var producerEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -121,17 +137,30 @@ public sealed class MediaProcessAfterInputConversionTests
             Assert.True(eofRetired);
             fixture.AssertExitedWithoutWaiting();
         });
-        var conversion = MediaProcessRunner.RunOwnedConversionAfterInputAsync(Conversion(fixture.Tree(exitParent: true)),
+        var conversion = MediaProcessRunner.RunOwnedConversionAfterInputAsync(
+            Conversion(fixture.Tree(exitParent: true)),
             async (_, token) =>
             {
                 producerEntered.TrySetResult();
-                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
-                finally { producerRetired = true; }
+                try
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
+                }
+                finally
+                {
+                    producerRetired = true;
+                }
             }, completeStandardError: async token =>
             {
                 eofEntered.TrySetResult();
-                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
-                finally { eofRetired = true; }
+                try
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
+                }
+                finally
+                {
+                    eofRetired = true;
+                }
             }, inputOwner: lease, completionGrace: TimeSpan.FromSeconds(2),
             cancellationToken: cancellation.Token);
         try
@@ -156,7 +185,10 @@ public sealed class MediaProcessAfterInputConversionTests
         }
     }
 
-    /// <summary>An original producer failure aborts the live tree and keeps failed source release behind an explicit owner retry.</summary>
+    /// <summary>
+    ///     An original producer failure aborts the live tree and keeps failed source release behind an explicit owner
+    ///     retry.
+    /// </summary>
     [Fact]
     public async Task ProducerFailurePreservesCauseAndRetainsFailedInputForRetry()
     {
@@ -171,7 +203,10 @@ public sealed class MediaProcessAfterInputConversionTests
         {
             Assert.True(producerRetired);
             fixture.AssertExitedWithoutWaiting();
-            if (rejectRelease) { throw cleanup; }
+            if (rejectRelease)
+            {
+                throw cleanup;
+            }
         });
         var conversion = MediaProcessRunner.RunOwnedConversionAfterInputAsync(Conversion(fixture.Tree()),
             async (_, token) =>
@@ -181,7 +216,10 @@ public sealed class MediaProcessAfterInputConversionTests
                     await failProducer.Task.WaitAsync(token);
                     throw expected;
                 }
-                finally { producerRetired = true; }
+                finally
+                {
+                    producerRetired = true;
+                }
             }, inputOwner: lease, cancellationToken: cancellation.Token);
         StreamingMediaProcess? retirement = null;
         try
@@ -209,12 +247,19 @@ public sealed class MediaProcessAfterInputConversionTests
             rejectRelease = false;
             failProducer.TrySetResult();
             await cancellation.CancelAsync();
-            if (retirement is not null) { await retirement.DisposeAsync(); }
+            if (retirement is not null)
+            {
+                await retirement.DisposeAsync();
+            }
+
             await ObserveCleanupAsync(conversion);
         }
     }
 
-    /// <summary>Cancellation keeps its original token and drains producer and EOF work before releasing the exited tree's input.</summary>
+    /// <summary>
+    ///     Cancellation keeps its original token and drains producer and EOF work before releasing the exited tree's
+    ///     input.
+    /// </summary>
     [Fact]
     public async Task CancellationDrainsProducerAndEofCallbackBeforeInputRelease()
     {
@@ -234,13 +279,25 @@ public sealed class MediaProcessAfterInputConversionTests
             Conversion(fixture.Tree(overflowAfterStderr: true)), async (_, token) =>
             {
                 producerEntered.TrySetResult();
-                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
-                finally { producerRetired = true; }
+                try
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
+                }
+                finally
+                {
+                    producerRetired = true;
+                }
             }, completeStandardError: async token =>
             {
                 eofEntered.TrySetResult();
-                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
-                finally { eofRetired = true; }
+                try
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
+                }
+                finally
+                {
+                    eofRetired = true;
+                }
             }, inputOwner: lease, cancellationToken: cancellation.Token);
         try
         {

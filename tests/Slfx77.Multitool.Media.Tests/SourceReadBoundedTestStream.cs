@@ -48,7 +48,11 @@ internal sealed class SourceReadBoundedTestStream : MemoryStream
     {
         _readRequests.Add(buffer.Length);
         var read = base.Read(buffer[..Math.Min(buffer.Length, _maximumRead)]);
-        if (_readRequests.Count == 1) _cancelAfterFirstRead?.Cancel();
+        if (_readRequests.Count == 1)
+        {
+            _cancelAfterFirstRead?.Cancel();
+        }
+
         return read;
     }
 

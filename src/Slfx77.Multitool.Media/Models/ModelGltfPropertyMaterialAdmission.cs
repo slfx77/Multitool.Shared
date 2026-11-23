@@ -29,20 +29,38 @@ internal static class ModelGltfPropertyMaterialAdmission
         ArgumentNullException.ThrowIfNull(material);
         ArgumentNullException.ThrowIfNull(plan);
         if (!ReferenceEquals(material, plan.Source))
+        {
             throw new InvalidDataException(
                 "Property admission requires the exact original material of its static plan.");
+        }
+
         if (!plan.IsSupported)
+        {
             throw new NotSupportedException("Animated material properties require a supported static material plan.");
+        }
+
         if (material.Source?.RequiredPreparation is not null)
+        {
             throw new NotSupportedException("Animated material properties require completed source preparation.");
+        }
+
         if (plan.BlendPlan is not null)
+        {
             throw new NotSupportedException(
                 "Animated factors or UVs cannot reuse pixels prepared from a static blend equation.");
+        }
+
         if (kind is ScenePropertyKind.LayerOffsetU or ScenePropertyKind.LayerOffsetV or
             ScenePropertyKind.LayerScaleU or ScenePropertyKind.LayerScaleV or ScenePropertyKind.LayerRotation)
+        {
             return Layer(material, plan, layerIndex, token);
+        }
+
         if (layerIndex != -1)
+        {
             throw new InvalidDataException("A material factor property cannot carry a texture-layer ordinal.");
+        }
+
         var (role, channels, width, first) = kind switch
         {
             ScenePropertyKind.MaterialBaseColor => (SceneTextureLayerRole.BaseColor, 7, 3, 0),
@@ -53,12 +71,18 @@ internal static class ModelGltfPropertyMaterialAdmission
             _ => throw new NotSupportedException("This property has no admitted ordinary material projection: " + kind)
         };
         if (role is SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor && plan.PortableMaterial.Unlit)
+        {
             throw new NotSupportedException("Unlit material output cannot consume animated lighting factors.");
+        }
+
         if (kind == ScenePropertyKind.MaterialSpecularColor &&
             (material.Source?.LightingModel ?? material.LightingModel) != SceneLightingModel.MetallicRoughness &&
             !plan.RequiresDocumentLightingApproximation)
+        {
             throw new NotSupportedException(
                 "Animated specular color requires retained PBR lighting or the declared source lighting approximation.");
+        }
+
         if (plan.ApproximatesPhongSpecularStrength && kind == ScenePropertyKind.MaterialSpecularColor)
         {
             throw new NotSupportedException(
@@ -66,7 +90,11 @@ internal static class ModelGltfPropertyMaterialAdmission
         }
 
         var proof = Project(material, plan.PortableMaterial, role, channels, width, first, token);
-        if (role == SceneTextureLayerRole.Glow) RequireIndependentEmission(material, plan.PortableMaterial, proof);
+        if (role == SceneTextureLayerRole.Glow)
+        {
+            RequireIndependentEmission(material, plan.PortableMaterial, proof);
+        }
+
         return kind == ScenePropertyKind.MaterialEmissiveStrength
             ? proof with { Projection = SceneTextureLayerProjection.Identity(1), Width = 1, FirstChannel = 0 }
             : proof;
@@ -82,20 +110,31 @@ internal static class ModelGltfPropertyMaterialAdmission
         int index, CancellationToken token)
     {
         if ((uint)index >= (uint)material.Layers.Count)
+        {
             throw new InvalidDataException(
                 "An animated texture transform requires its exact original source layer ordinal.");
+        }
+
         var role = material.Layers[index].Role;
         if (plan.NormalMapPlan?.Specular is not null &&
             role is SceneTextureLayerRole.Normal or SceneTextureLayerRole.Specular)
+        {
             throw new NotSupportedException(
                 "Independent normal/specular UV animation cannot reuse a coupled companion image.");
+        }
+
         if (role != SceneTextureLayerRole.BaseColor && plan.PortableMaterial.Unlit)
+        {
             throw new NotSupportedException("Unlit material output cannot consume animated lighting-map transforms.");
+        }
+
         var channels = role switch
         {
             SceneTextureLayerRole.BaseColor => 15,
-            SceneTextureLayerRole.Normal or SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor or SceneTextureLayerRole.ClearcoatNormal => 7,
-            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission or SceneTextureLayerRole.Clearcoat => 1,
+            SceneTextureLayerRole.Normal or SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor
+                or SceneTextureLayerRole.ClearcoatNormal => 7,
+            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission
+                or SceneTextureLayerRole.Clearcoat => 1,
             SceneTextureLayerRole.ClearcoatRoughness => 2,
             SceneTextureLayerRole.MetallicRoughness => 6,
             SceneTextureLayerRole.Specular => 8,
@@ -104,8 +143,11 @@ internal static class ModelGltfPropertyMaterialAdmission
         var proof = Project(material, plan.PortableMaterial, role, channels, 1, 0, token,
             role == SceneTextureLayerRole.Specular ? plan.ScalarAlphaPlan : null);
         if (proof.SourceLayerIndex != index || proof.Binding is null)
+        {
             throw new NotSupportedException(
                 "An animated source layer cannot be dropped or mapped to another equal binding.");
+        }
+
         return proof with { Projection = SceneTextureLayerProjection.Identity(1), FirstChannel = 0 };
     }
 
@@ -128,42 +170,66 @@ internal static class ModelGltfPropertyMaterialAdmission
     {
         var binding = Binding(portable, role);
         if (material.Source is null)
+        {
             return new ModelGltfPropertyMaterialProof(width, first, SceneTextureLayerProjection.Identity(channels), -1,
                 role, binding);
+        }
+
         var selected = -1;
         for (var index = 0; index < material.Layers.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (material.Layers[index].Role != role) continue;
+            if (material.Layers[index].Role != role)
+            {
+                continue;
+            }
+
             if (selected >= 0)
+            {
                 throw new NotSupportedException(
                     "An animated material map requires one unique source occurrence per role.");
+            }
+
             selected = index;
         }
 
         if (selected < 0)
         {
             if (binding is not null)
+            {
                 throw new NotSupportedException("A prepared material map has no matching original source occurrence.");
+            }
+
             return new ModelGltfPropertyMaterialProof(width, first, SceneTextureLayerProjection.Identity(channels), -1,
                 role, null);
         }
 
         var layer = material.Layers[selected];
         if (binding != layer.Binding)
+        {
             throw new NotSupportedException(
                 "Animated source sampling differs from its prepared portable material binding.");
+        }
+
         if (scalarAlpha is not null)
         {
             if (role != SceneTextureLayerRole.Specular || channels != 8 ||
                 selected != scalarAlpha.SourceLayerIndex || !ReferenceEquals(layer, scalarAlpha.SourceLayer) ||
                 binding != scalarAlpha.Binding)
-                throw new NotSupportedException("Animated scalar preparation requires its exact original source occurrence.");
+            {
+                throw new NotSupportedException(
+                    "Animated scalar preparation requires its exact original source occurrence.");
+            }
+
             layer = ModelGltfNormalCompanion.WithAlphaSelector(layer);
         }
+
         if (!SceneTextureLayerProjection.TryCreate(layer, channels, out var projection))
+        {
             throw new NotSupportedException(
                 "Animated material layers require unclamped independent sampled-channel projection.");
+        }
+
         return new ModelGltfPropertyMaterialProof(width, first, projection, selected, role, binding);
     }
 
@@ -174,10 +240,17 @@ internal static class ModelGltfPropertyMaterialAdmission
     private static void RequireIndependentEmission(SceneMaterial material, SceneMaterial portable,
         ModelGltfPropertyMaterialProof proof)
     {
-        if (material.Source is not { } source) return;
+        if (material.Source is not { } source)
+        {
+            return;
+        }
+
         if (portable.EmissiveStrength != (source.EmissiveMultiplier ?? 1))
+        {
             throw new NotSupportedException(
                 "Animated emission requires independent source color and strength without static normalization.");
+        }
+
         var color = source.EmissiveColor ?? Vector3.Zero;
         for (var channel = 0; channel < 3; channel++)
         {
@@ -185,8 +258,10 @@ internal static class ModelGltfPropertyMaterialAdmission
             var factor = channel switch { 0 => color.X, 1 => color.Y, _ => color.Z };
             var projected = coefficient.UsesSource ? factor * coefficient.Multiplier : coefficient.Multiplier;
             if (projected < 0 || projected > 1)
+            {
                 throw new NotSupportedException(
                     "Animated emission color cannot reuse a statically normalized color/strength split.");
+            }
         }
     }
 

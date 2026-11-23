@@ -25,7 +25,10 @@ public sealed class ScenePaletteLightPalette
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(basePalette);
         if (basePalette.Entries.Count == 0)
+        {
             throw new ArgumentException("A palette light palette needs entries.", nameof(basePalette));
+        }
+
         Id = id;
         Base = basePalette;
         Overrides = CopyOverrides(overrides, nameof(overrides));
@@ -47,7 +50,11 @@ public sealed class ScenePaletteLightPalette
     public ScenePaletteEntry Entry(int index, IReadOnlyDictionary<int, ScenePaletteEntry> overrides)
     {
         ArgumentNullException.ThrowIfNull(overrides);
-        if (overrides.TryGetValue(index, out var replaced)) return replaced with { A = 255 };
+        if (overrides.TryGetValue(index, out var replaced))
+        {
+            return replaced with { A = 255 };
+        }
+
         return index < Base.Entries.Count ? Base.Entries[index] with { A = 255 } : new ScenePaletteEntry(0, 0, 0, 255);
     }
 
@@ -62,7 +69,10 @@ public sealed class ScenePaletteLightPalette
         foreach (var (index, entry) in overrides ?? new Dictionary<int, ScenePaletteEntry>())
         {
             if (index is < 0 or > 255)
+            {
                 throw new ArgumentOutOfRangeException(parameterName, "An override index is 0 to 255.");
+            }
+
             copy.Add(index, entry);
         }
 

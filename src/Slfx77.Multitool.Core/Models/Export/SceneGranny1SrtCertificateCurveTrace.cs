@@ -17,18 +17,19 @@ internal static class SceneGranny1SrtCertificateCurveTrace
     /// <param name="time">Continuous time including the existing caller Float32-store allowance.</param>
     /// <param name="result">Three or four source terms in caller-owned private scratch.</param>
     /// <remarks>
-    /// Zero-reference coefficient sources represent actual-minus-ideal coefficient errors. Their trace identities
-    /// are reused by every lane, so reverse differentiation can retain cancellation across quaternion components.
-    /// Each affine lane step adds only the native reduction and store noise. Its ideal-reference enclosure intersects
-    /// the original value hull with the exact affine identity, retaining the entire original runtime-error allowance
-    /// along the common straight-line perturbation path. No artificial multiply/add rounding is introduced.
-    /// No source coefficients, controls or source-time derivatives are replaced by this auxiliary decomposition.
+    ///     Zero-reference coefficient sources represent actual-minus-ideal coefficient errors. Their trace identities
+    ///     are reused by every lane, so reverse differentiation can retain cancellation across quaternion components.
+    ///     Each affine lane step adds only the native reduction and store noise. Its ideal-reference enclosure intersects
+    ///     the original value hull with the exact affine identity, retaining the entire original runtime-error allowance
+    ///     along the common straight-line perturbation path. No artificial multiply/add rounding is introduced.
+    ///     No source coefficients, controls or source-time derivatives are replaced by this auxiliary decomposition.
     /// </remarks>
     internal static void Enclose(ref SceneGranny1SrtCertificateTrace trace, SceneGrannyCurve curve,
         float start, float stop, Node time, scoped Span<Term> result)
     {
         Span<Node> scalar = stackalloc Node[4];
-        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients = stackalloc SceneGranny1SrtCertificateCoefficientLane[4];
+        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients =
+            stackalloc SceneGranny1SrtCertificateCoefficientLane[4];
         var components = scalar[..result.Length];
         var lanes = coefficients[..result.Length];
         SceneGranny1SrtCertificateCurve.Enclose(curve, start, stop, time, components, lanes);
@@ -45,7 +46,8 @@ internal static class SceneGranny1SrtCertificateCurveTrace
         float start, float stop, scoped Span<Term> result)
     {
         Span<Node> scalar = stackalloc Node[4];
-        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients = stackalloc SceneGranny1SrtCertificateCoefficientLane[4];
+        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients =
+            stackalloc SceneGranny1SrtCertificateCoefficientLane[4];
         var components = scalar[..result.Length];
         var lanes = coefficients[..result.Length];
         SceneGranny1SrtCertificateCurve.EncloseCallerTime(curve, start, stop, components, lanes);
@@ -72,13 +74,16 @@ internal static class SceneGranny1SrtCertificateCurveTrace
                 result[lane] = trace.Source(original);
                 continue;
             }
+
             if (!initialized)
             {
                 first = trace.Source(Noise(errors.FirstError));
                 second = trace.Source(Noise(errors.SecondError));
                 initialized = true;
             }
-            result[lane] = trace.AffineSource(original, errors.Reference, first, second, errors.FirstWeight, errors.SecondWeight,
+
+            result[lane] = trace.AffineSource(original, errors.Reference, first, second, errors.FirstWeight,
+                errors.SecondWeight,
                 errors.IndependentError);
         }
     }
@@ -86,5 +91,8 @@ internal static class SceneGranny1SrtCertificateCurveTrace
     /// <summary>Represents one shared bounded perturbation around exact zero without adding reference derivatives.</summary>
     /// <param name="error">The complete upstream coefficient error.</param>
     /// <returns>A finite coefficient-noise source.</returns>
-    private static Node Noise(double error) => new(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), error);
+    private static Node Noise(double error)
+    {
+        return new Node(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), error);
+    }
 }

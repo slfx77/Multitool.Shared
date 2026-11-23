@@ -131,11 +131,15 @@ public sealed class SceneBillboardSourceScaleTests
         Assert.Equal(basisChanges, Assert.Single(SceneBillboardSourceScaleAnalysis.FindAnimatedScalePaths(source,
             TestContext.Current.CancellationToken)));
         if (basisChanges)
+        {
             Assert.Throws<NotSupportedException>(() =>
                 new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken));
+        }
         else
+        {
             Assert.True(new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken)
                 .RequiresCamera);
+        }
     }
 
     /// <summary>An unrelated scene's scale changes cannot invalidate a selected static occurrence.</summary>

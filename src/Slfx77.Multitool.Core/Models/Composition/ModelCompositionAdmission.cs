@@ -26,15 +26,28 @@ internal sealed class ModelCompositionAdmission
         foreach (var placement in placements)
         {
             token.ThrowIfCancellationRequested();
-            if (copy.Count == ModelSceneComposer.MaximumPlacements) Fail();
+            if (copy.Count == ModelSceneComposer.MaximumPlacements)
+            {
+                Fail();
+            }
+
             ArgumentNullException.ThrowIfNull(placement);
             if (!identities.Add(placement.Identity))
+            {
                 throw new ArgumentException("Composition placement identities must be unique.", nameof(placements));
+            }
+
             var source = placement.Model;
-            if (copy.Count == 0) ReflectedFaces = source.ReflectedFaces;
+            if (copy.Count == 0)
+            {
+                ReflectedFaces = source.ReflectedFaces;
+            }
             else if (!SameReflectedFaces(ReflectedFaces, source.ReflectedFaces))
+            {
                 throw new NotSupportedException(
                     "Composition requires the same reflection-culling declaration and evidence for every source; per-placement reflection rules are not implemented.");
+            }
+
             var first = !Roots.ContainsKey(source);
             // Reserve all cheap source counts before structural validation scans payloads or allocates indices.
             Rows((long)source.Nodes.Count + source.Skins.Count + source.Animations.Count + source.Scenes.Count +
@@ -44,20 +57,31 @@ internal sealed class ModelCompositionAdmission
                 Rows((long)source.Meshes.Count + source.Materials.Count + source.Images.Count + source.Samplers.Count +
                      source.Palettes.Count + source.Cameras.Count);
                 _palettes += source.Palettes.Count;
-                if (_palettes > ModelDocument.MaximumPalettes) Fail();
+                if (_palettes > ModelDocument.MaximumPalettes)
+                {
+                    Fail();
+                }
+
                 foreach (var palette in source.Palettes)
                 {
                     token.ThrowIfCancellationRequested();
                     _paletteBytes += palette.RetainedByteLength;
                     _paletteCharacters += palette.RetainedTextCharacters;
                     if (_paletteBytes > ModelDocument.MaximumPaletteDataBytes ||
-                        _paletteCharacters > ModelDocument.MaximumPaletteTextCharacters) Fail();
+                        _paletteCharacters > ModelDocument.MaximumPaletteTextCharacters)
+                    {
+                        Fail();
+                    }
                 }
 
                 foreach (var image in source.Images)
                 {
                     token.ThrowIfCancellationRequested();
-                    if (image.Source?.Derivation is not { } derivation) continue;
+                    if (image.Source?.Derivation is not { } derivation)
+                    {
+                        continue;
+                    }
+
                     References(derivation.InputImageIndices.Count);
                     Metadata(derivation.DetailsJson);
                 }
@@ -74,7 +98,11 @@ internal sealed class ModelCompositionAdmission
                 {
                     token.ThrowIfCancellationRequested();
                     Rows(material.Layers.Count);
-                    if (material.Source?.LayerStack is { } stack) Rows(stack.CountRows());
+                    if (material.Source?.LayerStack is { } stack)
+                    {
+                        Rows(stack.CountRows());
+                    }
+
                     Metadata(material.ExtrasJson);
                 }
             }
@@ -84,7 +112,10 @@ internal sealed class ModelCompositionAdmission
                 token.ThrowIfCancellationRequested();
                 References(node.Children.Count + (long)(node.MorphWeights?.Count ?? 0));
                 Metadata(node.ExtrasJson);
-                if (node.Presentation?.Flipbook is { } frame) ScopeCharacters(placement.Identity, frame.GroupIdentity);
+                if (node.Presentation?.Flipbook is { } frame)
+                {
+                    ScopeCharacters(placement.Identity, frame.GroupIdentity);
+                }
             }
 
             foreach (var skin in source.Skins)
@@ -117,7 +148,10 @@ internal sealed class ModelCompositionAdmission
                 token.ThrowIfCancellationRequested();
                 References(layer.Members.Count);
                 ScopeCharacters(placement.Identity, layer.Id);
-                if (layer.ExclusiveGroup is { } group) ScopeCharacters(placement.Identity, group);
+                if (layer.ExclusiveGroup is { } group)
+                {
+                    ScopeCharacters(placement.Identity, group);
+                }
             }
 
             foreach (var state in source.NativeStates)
@@ -130,7 +164,11 @@ internal sealed class ModelCompositionAdmission
             _diagnostics += source.Diagnostics.Count;
             if (_nativeBytes > ModelDocument.MaximumNativePayloadBytes ||
                 _nativeRows > ModelDocument.MaximumNativeStates ||
-                _diagnostics > ModelDocument.MaximumDiagnostics) Fail();
+                _diagnostics > ModelDocument.MaximumDiagnostics)
+            {
+                Fail();
+            }
+
             if (first)
             {
                 SceneValidation.ValidateStructure(source, token);
@@ -173,28 +211,40 @@ internal sealed class ModelCompositionAdmission
     private void Rows(long count)
     {
         _rows += count;
-        if (_rows > ModelSceneComposer.MaximumRows) Fail();
+        if (_rows > ModelSceneComposer.MaximumRows)
+        {
+            Fail();
+        }
     }
 
     /// <summary>Reserves copied graph or collection entries independently from immutable geometry payloads.</summary>
     private void References(long count)
     {
         _references += count;
-        if (_references > ModelSceneComposer.MaximumReferences) Fail();
+        if (_references > ModelSceneComposer.MaximumReferences)
+        {
+            Fail();
+        }
     }
 
     /// <summary>Bounds newly allocated qualified group identities independently from borrowed source strings.</summary>
     private void ScopeCharacters(string placement, string source)
     {
         _scopeCharacters += placement.Length + (long)source.Length + 24;
-        if (_scopeCharacters > 4 * 1024 * 1024) Fail();
+        if (_scopeCharacters > 4 * 1024 * 1024)
+        {
+            Fail();
+        }
     }
 
     /// <summary>Bounds JSON text copied by existing immutable node, material, scene, mesh, skin and clip constructors.</summary>
     private void Metadata(string? json)
     {
         _copiedMetadataCharacters += json?.Length ?? 0;
-        if (_copiedMetadataCharacters > 8 * 1024 * 1024) Fail();
+        if (_copiedMetadataCharacters > 8 * 1024 * 1024)
+        {
+            Fail();
+        }
     }
 
     /// <summary>Rejects excessive composition instead of truncating source content or returning partial output.</summary>

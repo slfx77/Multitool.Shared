@@ -6,8 +6,10 @@
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Calculates 16-bit GS word and halfword addresses using an application-selected block order.</summary>
-/// <remarks>This helper owns no VRAM, decoder, texture bytes or game state. Callers retain block-layout selection
-/// and apply their existing address bounds, depth swizzle and pixel interpretation after this calculation.</remarks>
+/// <remarks>
+///     This helper owns no VRAM, decoder, texture bytes or game state. Callers retain block-layout selection
+///     and apply their existing address bounds, depth swizzle and pixel interpretation after this calculation.
+/// </remarks>
 public static class Ps2Gs16Addressing
 {
     /// <summary>Maps one 16-bit pixel coordinate to its 32-bit VRAM word and low/high halfword selector.</summary>
@@ -15,12 +17,20 @@ public static class Ps2Gs16Addressing
     /// <param name="dbw">The original buffer width in 64-pixel units; no normalization is applied.</param>
     /// <param name="x">The original horizontal pixel coordinate; the supported domain is nonnegative.</param>
     /// <param name="y">The original vertical pixel coordinate; the supported domain is nonnegative.</param>
-    /// <param name="blockOrder">The caller's block-order table, providing at least 32 entries for the page's four by eight blocks.</param>
+    /// <param name="blockOrder">
+    ///     The caller's block-order table, providing at least 32 entries for the page's four by eight
+    ///     blocks.
+    /// </param>
     /// <returns>The original word address and a halfword selector of zero or one for supported coordinates.</returns>
-    /// <remarks>Retains unchecked arithmetic and the original block/column index failure order. No VRAM bounds,
-    /// table values or extents are validated or clamped. Signed-color table selection and the separate
-    /// depth-address XOR remain application responsibilities.</remarks>
-    /// <exception cref="IndexOutOfRangeException">The original coordinate-derived index is outside the supplied block table or column domain.</exception>
+    /// <remarks>
+    ///     Retains unchecked arithmetic and the original block/column index failure order. No VRAM bounds,
+    ///     table values or extents are validated or clamped. Signed-color table selection and the separate
+    ///     depth-address XOR remain application responsibilities.
+    /// </remarks>
+    /// <exception cref="IndexOutOfRangeException">
+    ///     The original coordinate-derived index is outside the supplied block table or
+    ///     column domain.
+    /// </exception>
     public static (int wordAddr, int half) GetWordAddress(uint dbp, uint dbw, int x, int y,
         ReadOnlySpan<int> blockOrder)
     {
@@ -49,5 +59,8 @@ public static class Ps2Gs16Addressing
     }
 
     /// <summary>Composes the CT16 within-column word bits from the manual's two-row diagram (p. 166).</summary>
-    internal static int ColumnWord(int x, int y) => (x & 1) | ((x & 6) << 1) | ((y & 1) << 1);
+    internal static int ColumnWord(int x, int y)
+    {
+        return (x & 1) | ((x & 6) << 1) | ((y & 1) << 1);
+    }
 }

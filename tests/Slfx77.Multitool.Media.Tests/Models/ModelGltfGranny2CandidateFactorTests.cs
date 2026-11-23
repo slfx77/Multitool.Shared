@@ -19,13 +19,17 @@ public sealed class ModelGltfGranny2CandidateFactorTests
     private static readonly float[] SourceTranslations = [1, 2, 3, 3, 4, 5];
     private static readonly float[] RawRotation = [.25f, -.5f, .75f, 1.25f];
     private static readonly Matrix4x4[] IdentityMatrix = [Matrix4x4.Identity];
+
     private static readonly float[][] InvalidTimes =
     [
         [0, 0], [1, 0], [-1, 0], [0, float.NaN], [0, float.PositiveInfinity],
         [BitConverter.Int32BitsToSingle(int.MinValue), 1]
     ];
 
-    /// <summary>The existing helper channel path serializes sampled native translation and nonunit rotation without source admission.</summary>
+    /// <summary>
+    ///     The existing helper channel path serializes sampled native translation and nonunit rotation without source
+    ///     admission.
+    /// </summary>
     [Fact]
     public void SavedCandidateHelpersMatchNativeMatricesAtTheRetainedSampleKeys()
     {
@@ -33,7 +37,8 @@ public sealed class ModelGltfGranny2CandidateFactorTests
         var sourceTrack = RawTrack(token);
         var source = Document(sourceTrack);
         SceneValidation.ValidateStructure(source, token);
-        var input = new ModelGltfAnimatedAffineInput(sourceTrack, CandidateTimes, SampleValues(sourceTrack, token), token);
+        var input = new ModelGltfAnimatedAffineInput(sourceTrack, CandidateTimes, SampleValues(sourceTrack, token),
+            token);
         var factors = ModelGltfAnimatedAffineConversion.Lower(input, token);
         var track = new ModelGltfGrannySrtTrack(0, 0, sourceTrack, factors);
         var plan = CandidatePlan(track);
@@ -61,7 +66,8 @@ public sealed class ModelGltfGranny2CandidateFactorTests
             foreach (var seconds in CandidateTimes)
             {
                 Assert.Contains(seconds, factors.Times);
-                var native = sourceTrack.Granny2Srt!.SampleFrame(seconds, token).ComposeWorld(Matrix4x4.Identity, token);
+                var native = sourceTrack.Granny2Srt!.SampleFrame(seconds, token)
+                    .ComposeWorld(Matrix4x4.Identity, token);
                 var actual = readback.LogicalNodes[0].GetWorldMatrix(clip, seconds);
                 AssertMatrixClose(native, actual);
                 Assert.Equal(new Vector3(1 + 2 * seconds, 2 + 2 * seconds, 3 + 2 * seconds), native.Translation);
@@ -105,6 +111,7 @@ public sealed class ModelGltfGranny2CandidateFactorTests
             Assert.Throws<InvalidOperationException>(() => _ = chord.MaximumAbsoluteBridgeError);
             Assert.Throws<InvalidOperationException>(() => _ = chord.MaximumBoundaryShiftSeconds);
         }
+
         foreach (var segment in factors.Segments.Prepend(factors.FirstPoint))
         {
             Assert.False(segment.HasSourceEvidence);
@@ -116,14 +123,17 @@ public sealed class ModelGltfGranny2CandidateFactorTests
             Assert.Throws<InvalidOperationException>(() => _ = segment.MaximumAbsoluteComponentError);
             Assert.Throws<InvalidOperationException>(() => _ = segment.MaximumAbsoluteBridgedComponentError);
         }
+
         Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationCertificate.Analyze(factors, token));
-        Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, 0, .5f, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfTrsDestinationCertificate.AnalyzeWindow(factors, 0, .5f, token));
         var track = new ModelGltfGrannySrtTrack(0, 0, source, factors);
         Assert.Throws<NotSupportedException>(() => _ = track.Destination);
         var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         var unqualified = new ModelGltfTrsDestinationResult(factors, identity, identity, identity, 0, 0, 0);
         Assert.Throws<NotSupportedException>(() => new ModelGltfGrannySrtTrack(0, 0, source, unqualified));
-        Assert.Throws<NotSupportedException>(() => ModelGltfGrannySrtFidelity.Rows(0, "candidate", unqualified, token).ToArray());
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGrannySrtFidelity.Rows(0, "candidate", unqualified, token).ToArray());
     }
 
     /// <summary>Caller edits after input publication cannot rewrite the sampled chord or its subsequent factorization.</summary>
@@ -141,7 +151,10 @@ public sealed class ModelGltfGranny2CandidateFactorTests
         Assert.Equal(CandidateTimes, input.Times);
         Assert.Equal(originalValues, input.Values);
         if (input.Values is IList<float> mutableValues)
+        {
             Assert.Throws<NotSupportedException>(() => mutableValues[0] = 50);
+        }
+
         var factors = ModelGltfAnimatedAffineConversion.Lower(input, token);
         Assert.Same(input, factors.Input);
         AssertMatrixClose(source.Granny2Srt!.SampleFrame(0, token).ComposeWorld(Matrix4x4.Identity, token),
@@ -156,18 +169,27 @@ public sealed class ModelGltfGranny2CandidateFactorTests
         var token = TestContext.Current.CancellationToken;
         var source = RawTrack(token);
         var values = SampleValues(source, token);
-        Assert.Throws<ArgumentNullException>(() => new ModelGltfAnimatedAffineInput(null!, CandidateTimes, values, token));
+        Assert.Throws<ArgumentNullException>(() =>
+            new ModelGltfAnimatedAffineInput(null!, CandidateTimes, values, token));
         Assert.Throws<ArgumentNullException>(() => new ModelGltfAnimatedAffineInput(source, null!, values, token));
-        Assert.Throws<ArgumentNullException>(() => new ModelGltfAnimatedAffineInput(source, CandidateTimes, null!, token));
+        Assert.Throws<ArgumentNullException>(() =>
+            new ModelGltfAnimatedAffineInput(source, CandidateTimes, null!, token));
         Assert.Throws<NotSupportedException>(() => new ModelGltfAnimatedAffineInput(source, [], [], token));
-        Assert.Throws<ArgumentException>(() => new ModelGltfAnimatedAffineInput(source, CandidateTimes, new float[47], token));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelGltfAnimatedAffineInput(source, CandidateTimes, new float[47], token));
         foreach (var times in InvalidTimes)
-            Assert.Throws<ArgumentException>(() => new ModelGltfAnimatedAffineInput(source, times, new float[32], token));
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new ModelGltfAnimatedAffineInput(source, times, new float[32], token));
+        }
+
         var ordinary = new SceneMatrixTrack(0, PointTime, IdentityMatrix, SceneMatrixInterpolation.LinearClamped);
-        Assert.Throws<ArgumentException>(() => new ModelGltfAnimatedAffineInput(ordinary, CandidateTimes, values, token));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelGltfAnimatedAffineInput(ordinary, CandidateTimes, values, token));
         var malformed = values.ToArray();
         malformed[7] = float.NaN;
-        Assert.Throws<ArgumentException>(() => new ModelGltfAnimatedAffineInput(source, CandidateTimes, malformed, token));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelGltfAnimatedAffineInput(source, CandidateTimes, malformed, token));
         var input = new ModelGltfAnimatedAffineInput(source, CandidateTimes, values, token);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         canceled.Cancel();
@@ -177,7 +199,10 @@ public sealed class ModelGltfGranny2CandidateFactorTests
             ModelGltfAnimatedAffineConversion.Lower(input, canceled.Token)).CancellationToken);
     }
 
-    /// <summary>Candidate factors remain unqualified locally while the registered writer supplies independent complete geometry evidence.</summary>
+    /// <summary>
+    ///     Candidate factors remain unqualified locally while the registered writer supplies independent complete
+    ///     geometry evidence.
+    /// </summary>
     [Fact]
     public async Task OriginalRawAnimationReceivesIndependentWriterAdmission()
     {
@@ -216,6 +241,7 @@ public sealed class ModelGltfGranny2CandidateFactorTests
                 AssertMatrixClose(raw.SampleFrame(seconds, token).ComposeWorld(Matrix4x4.Identity, token),
                     graph.LogicalNodes[0].GetWorldMatrix(clip, seconds));
             }
+
             Assert.Equal(RawRotation, raw.Rotation!.ControlPoints);
             Assert.Equal(SourceTranslations, raw.Translation!.ControlPoints);
             Assert.Empty(source.Animations[0].MatrixTracks[0].Matrices);
@@ -227,23 +253,34 @@ public sealed class ModelGltfGranny2CandidateFactorTests
     }
 
     /// <summary>Builds a native curve with nonunit authored quaternion controls and varying source translation.</summary>
-    /// <param name="token">Cancels raw binding preparation.</param><returns>The original raw track targeting node zero.</returns>
-    private static SceneMatrixTrack RawTrack(CancellationToken token) => new(0,
-        new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-            new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations), new SceneGrannyCurve(0, 4, PointTime, RawRotation),
-            null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token));
+    /// <param name="token">Cancels raw binding preparation.</param>
+    /// <returns>The original raw track targeting node zero.</returns>
+    private static SceneMatrixTrack RawTrack(CancellationToken token)
+    {
+        return new SceneMatrixTrack(0,
+            new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+                new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations),
+                new SceneGrannyCurve(0, 4, PointTime, RawRotation),
+                null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token));
+    }
 
     /// <summary>Copies direct native samples at the fixture keys without claiming an enclosure between those keys.</summary>
-    /// <param name="track">The exact native source owner.</param><param name="token">Cancels native sampling.</param>
+    /// <param name="track">The exact native source owner.</param>
+    /// <param name="token">Cancels native sampling.</param>
     /// <returns>Sixteen row-major components per candidate key.</returns>
     private static float[] SampleValues(SceneMatrixTrack track, CancellationToken token)
     {
         var values = new float[CandidateTimes.Length * 16];
         for (var key = 0; key < CandidateTimes.Length; key++)
         {
-            var matrix = track.Granny2Srt!.SampleFrame(CandidateTimes[key], token).ComposeWorld(Matrix4x4.Identity, token);
-            for (var lane = 0; lane < 16; lane++) values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+            var matrix = track.Granny2Srt!.SampleFrame(CandidateTimes[key], token)
+                .ComposeWorld(Matrix4x4.Identity, token);
+            for (var lane = 0; lane < 16; lane++)
+            {
+                values[key * 16 + lane] = matrix[lane / 4, lane % 4];
+            }
         }
+
         return values;
     }
 
@@ -258,19 +295,23 @@ public sealed class ModelGltfGranny2CandidateFactorTests
     }
 
     /// <summary>Provides visible geometry and explicit writer coordinates while preserving the raw source clip.</summary>
-    /// <param name="track">Original typed source animation channel.</param><returns>The unchanged source fixture.</returns>
+    /// <param name="track">Original typed source animation channel.</param>
+    /// <returns>The unchanged source fixture.</returns>
     private static ModelDocument Document(SceneMatrixTrack track)
     {
         var rest = new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation,
             SceneGranny2Precision.Pc24);
         var primitive = new ScenePrimitive("triangle",
-            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2]);
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2]);
         return new ModelDocument("granny2", "candidate factors", [new SceneDefinition("scene", [0])],
             [new SceneNode("original", rest, meshIndex: 0)],
-            [new SceneMesh("mesh", [primitive])], animations: [new SceneAnimation("raw", [], matrixTracks: [track], durationSeconds: 1)],
+            [new SceneMesh("mesh", [primitive])],
+            animations: [new SceneAnimation("raw", [], matrixTracks: [track], durationSeconds: 1)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
@@ -284,7 +325,9 @@ public sealed class ModelGltfGranny2CandidateFactorTests
         for (var row = 0; row < 4; row++)
         {
             for (var column = 0; column < 4; column++)
+            {
                 Assert.InRange(Math.Abs((double)expected[row, column] - actual[row, column]), 0, .00002);
+            }
         }
     }
 
@@ -297,7 +340,10 @@ public sealed class ModelGltfGranny2CandidateFactorTests
         var temporaryRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
         if (!string.Equals(Path.GetDirectoryName(resolved), temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith(TemporaryDirectoryPrefix, StringComparison.Ordinal))
+        {
             throw new InvalidOperationException("The Granny 2 candidate test does not own this temporary directory.");
+        }
+
         Directory.Delete(resolved, true);
     }
 }

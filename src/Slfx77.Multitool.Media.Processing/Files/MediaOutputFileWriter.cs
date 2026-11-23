@@ -6,12 +6,12 @@ namespace Slfx77.Multitool.Media.Files;
 
 /// <summary>Closes one exclusively created output writer before its caller publishes or retires the stage file.</summary>
 /// <remarks>
-/// The caller owns the exact output path, publication and file deletion. The synchronous content callback must
-/// finish all writes before returning normally and must not close the borrowed stream. If failure leaves
-/// writer-dependent work pending, its exception must carry that work's asynchronous retirement owner under
-/// <see cref="StreamingMediaProcess.RetirementDataKey"/>. The writer remains retained behind that upstream owner;
-/// failed writer retirement uses the same marker before the caller's file and input prerequisites.
-/// Run this synchronous helper on existing background workers or CLI callers, not the UI thread.
+///     The caller owns the exact output path, publication and file deletion. The synchronous content callback must
+///     finish all writes before returning normally and must not close the borrowed stream. If failure leaves
+///     writer-dependent work pending, its exception must carry that work's asynchronous retirement owner under
+///     <see cref="StreamingMediaProcess.RetirementDataKey" />. The writer remains retained behind that upstream owner;
+///     failed writer retirement uses the same marker before the caller's file and input prerequisites.
+///     Run this synchronous helper on existing background workers or CLI callers, not the UI thread.
 /// </remarks>
 public static class MediaOutputFileWriter
 {
@@ -21,7 +21,10 @@ public static class MediaOutputFileWriter
     /// <summary>Writes a new caller-owned stage using a 64 KiB sequential writer and awaits its exact close.</summary>
     /// <param name="path">The exact new file; an existing entry is never overwritten or deleted by this helper.</param>
     /// <param name="writeContent">A synchronous producer borrowing the writer until all content work completes.</param>
-    /// <param name="cleanupFailureDataKey">The diagnostic key for an independent close failure, preserving existing adapter keys.</param>
+    /// <param name="cleanupFailureDataKey">
+    ///     The diagnostic key for an independent close failure, preserving existing adapter
+    ///     keys.
+    /// </param>
     /// <param name="cancellationToken">Cancels admission and prevents successful completion after observed cancellation.</param>
     /// <exception cref="ArgumentException">The path or diagnostic key is blank.</exception>
     /// <exception cref="ArgumentNullException">The producer is null.</exception>
@@ -74,8 +77,8 @@ public static class MediaOutputFileWriter
 
         if (writer is not null)
         {
-            if (closeAttempted || failure is not null &&
-                failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable)
+            if (closeAttempted || (failure is not null &&
+                                   failure.Data[StreamingMediaProcess.RetirementDataKey] is IAsyncDisposable))
             {
                 RetainWriter(failure!, writer);
             }
@@ -95,6 +98,7 @@ public static class MediaOutputFileWriter
                     {
                         failure.Data[cleanupFailureDataKey] = cleanup;
                     }
+
                     RetainWriter(failure, writer);
                 }
             }
@@ -110,8 +114,10 @@ public static class MediaOutputFileWriter
                 {
                     translated.Data[key] = failure.Data[key];
                 }
+
                 failure = translated;
             }
+
             ExceptionDispatchInfo.Capture(failure).Throw();
         }
     }
@@ -119,7 +125,10 @@ public static class MediaOutputFileWriter
     /// <summary>Awaits one fresh disposal value exactly once without retaining a consumed ValueTask.</summary>
     /// <param name="writer">The exact owned writer whose close must finish before later prerequisites retire.</param>
     /// <returns>Completion after that one close attempt, preserving its original exception.</returns>
-    private static async Task CloseWriterAsync(Stream writer) => await writer.DisposeAsync().ConfigureAwait(false);
+    private static async Task CloseWriterAsync(Stream writer)
+    {
+        await writer.DisposeAsync().ConfigureAwait(false);
+    }
 
     /// <summary>Retains the writer after any existing upstream owner, without attempting an eager second close.</summary>
     /// <param name="failure">The original fully observed failure receiving the ordered retirement owner.</param>

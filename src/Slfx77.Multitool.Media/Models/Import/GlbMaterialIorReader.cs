@@ -17,20 +17,37 @@ internal static class GlbMaterialIorReader
     /// </exception>
     internal static float Read(JsonElement extensions)
     {
-        if (!extensions.TryGetProperty(ExtensionName, out var extension)) return 1.5f;
+        if (!extensions.TryGetProperty(ExtensionName, out var extension))
+        {
+            return 1.5f;
+        }
+
         if (extension.ValueKind != JsonValueKind.Object)
+        {
             throw new InvalidDataException("KHR_materials_ior must be an object.");
+        }
+
         if (extensions.TryGetProperty("KHR_materials_unlit", out _) ||
             extensions.TryGetProperty("KHR_materials_pbrSpecularGlossiness", out _))
+        {
             throw new InvalidDataException(
                 "KHR_materials_ior cannot coexist with unlit or specular-glossiness materials.");
-        if (!extension.TryGetProperty("ior", out var value)) return 1.5f;
+        }
+
+        if (!extension.TryGetProperty("ior", out var value))
+        {
+            return 1.5f;
+        }
+
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var precise) ||
             !double.IsFinite(precise) || (precise != 0 && precise < 1) ||
             !value.TryGetSingle(out var index) || !float.IsFinite(index) ||
             (precise == 0 && !IsZeroLiteral(value)))
+        {
             throw new InvalidDataException(
                 "GLB ior must be finite and either zero or at least one within the single-precision domain.");
+        }
+
         return index;
     }
 
@@ -41,8 +58,15 @@ internal static class GlbMaterialIorReader
     {
         foreach (var character in value.GetRawText())
         {
-            if (character is 'e' or 'E') break;
-            if (character is >= '1' and <= '9') return false;
+            if (character is 'e' or 'E')
+            {
+                break;
+            }
+
+            if (character is >= '1' and <= '9')
+            {
+                return false;
+            }
         }
 
         return true;

@@ -36,8 +36,10 @@ public sealed class SceneTransformTrack
     ///     Required explicit nested normalization policy for GamebryoSquad; null for other
     ///     interpolation.
     /// </param>
-    /// <param name="grannyCurve">The original three-component controls for keyed Granny translation or scale;
-    /// ordinary key arrays must be empty. Quaternion curves require a separately qualified source policy.</param>
+    /// <param name="grannyCurve">
+    ///     The original three-component controls for keyed Granny translation or scale;
+    ///     ordinary key arrays must be empty. Quaternion curves require a separately qualified source policy.
+    /// </param>
     public SceneTransformTrack(int nodeIndex, SceneTransformProperty property, IEnumerable<float> times,
         IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear,
         SceneAnimationClock? clock = null,
@@ -101,20 +103,6 @@ public sealed class SceneTransformTrack
         State = SceneAnimationChannelState.Keyed;
     }
 
-    /// <summary>Creates an ordinary keyed channel sharing only an existing track's immutable key times.</summary>
-    /// <param name="timeOwner">The sealed track whose defensively copied time buffer is reused.</param>
-    /// <param name="nodeIndex">The exact destination node, independent of the time owner.</param>
-    /// <param name="property">The new channel's translation, rotation or scale component.</param>
-    /// <param name="values">New key-major components, defensively copied without changing their encodings.</param>
-    /// <param name="interpolation">The new channel's explicit ordinary-key interpolation policy.</param>
-    /// <returns>A keyed track with shared times, separately owned values and no inherited source metadata.</returns>
-    /// <remarks>Source clocks, fallbacks, curves and policies are not inherited. As with the copying constructor,
-    /// scene validation checks the resulting key layout and interpolation; signed keys still require an applicable clock.</remarks>
-    /// <exception cref="ArgumentNullException">The time owner or values are null.</exception>
-    public static SceneTransformTrack CreateKeyedWithSharedTimes(SceneTransformTrack timeOwner, int nodeIndex,
-        SceneTransformProperty property, IEnumerable<float> values, SceneInterpolation interpolation) =>
-        new(timeOwner, nodeIndex, property, values, interpolation);
-
     /// <summary>The exact target node; labels are not identities.</summary>
     public int NodeIndex { get; }
 
@@ -159,6 +147,24 @@ public sealed class SceneTransformTrack
 
     /// <summary>Owned raw translation or scale controls, exact knot selection and independent terminal interval.</summary>
     public SceneGrannyCurve? GrannyCurve { get; }
+
+    /// <summary>Creates an ordinary keyed channel sharing only an existing track's immutable key times.</summary>
+    /// <param name="timeOwner">The sealed track whose defensively copied time buffer is reused.</param>
+    /// <param name="nodeIndex">The exact destination node, independent of the time owner.</param>
+    /// <param name="property">The new channel's translation, rotation or scale component.</param>
+    /// <param name="values">New key-major components, defensively copied without changing their encodings.</param>
+    /// <param name="interpolation">The new channel's explicit ordinary-key interpolation policy.</param>
+    /// <returns>A keyed track with shared times, separately owned values and no inherited source metadata.</returns>
+    /// <remarks>
+    ///     Source clocks, fallbacks, curves and policies are not inherited. As with the copying constructor,
+    ///     scene validation checks the resulting key layout and interpolation; signed keys still require an applicable clock.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The time owner or values are null.</exception>
+    public static SceneTransformTrack CreateKeyedWithSharedTimes(SceneTransformTrack timeOwner, int nodeIndex,
+        SceneTransformProperty property, IEnumerable<float> values, SceneInterpolation interpolation)
+    {
+        return new SceneTransformTrack(timeOwner, nodeIndex, property, values, interpolation);
+    }
 
     /// <summary>Retargets a component channel without copying its key times, values, or cubic tangents.</summary>
     /// <param name="nodeIndex">The nonnegative exact target node in the composed document.</param>

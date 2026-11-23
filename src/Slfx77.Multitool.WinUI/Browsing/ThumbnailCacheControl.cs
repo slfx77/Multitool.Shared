@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -20,14 +21,16 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposable
 {
     private readonly Button _clear = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S2930", Justification =
+
+    [SuppressMessage("Sonar", "S2930", Justification =
         "DisposeCoreAsync cancels this source, awaits the accepted clear task, then disposes it through AttemptCleanup; reentrant disposal shares that retirement task.")]
     private readonly CancellationTokenSource _lifetime = new();
+
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private string? _automationId;
     private ApplicationThumbnailCache? _cache;
-    private bool _disposed;
     private Task? _disposeTask;
+    private bool _disposed;
     private LocalizationController? _localization;
     private Task _pending = Task.CompletedTask;
 
@@ -50,7 +53,11 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     public ValueTask DisposeAsync()
     {
         VerifyThread();
-        if (_disposeTask is not null) return new ValueTask(_disposeTask);
+        if (_disposeTask is not null)
+        {
+            return new ValueTask(_disposeTask);
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _disposeTask = completion.Task;
         _ = CompleteDisposalAsync(completion);
@@ -81,7 +88,10 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         {
             if (ReferenceEquals(_cache, cache) && ReferenceEquals(_localization, localization)
                                                && string.Equals(_automationId, automationId, StringComparison.Ordinal))
+            {
                 return;
+            }
+
             throw new InvalidOperationException("The thumbnail cache control already has different bindings.");
         }
 
@@ -93,7 +103,10 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         Bind(_clear, ContentControl.ContentProperty, "ThumbnailCache.Clear");
         Bind(_clear, AutomationProperties.NameProperty, "ThumbnailCache.Clear");
         Bind(_clear, ToolTipService.ToolTipProperty, "ThumbnailCache.ClearToolTip");
-        if (!_disposed) IsEnabled = true;
+        if (!_disposed)
+        {
+            IsEnabled = true;
+        }
     }
 
     /// <summary>Clears stored artwork once while retaining source, selection and active thumbnail owners.</summary>
@@ -109,7 +122,11 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         VerifyThread();
         ObjectDisposedException.ThrowIf(_disposed, this);
         var cache = _cache ?? throw new InvalidOperationException("The thumbnail cache control is not initialized.");
-        if (!_pending.IsCompleted) return _pending;
+        if (!_pending.IsCompleted)
+        {
+            return _pending;
+        }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _pending = completion.Task;
         _ = CompleteClearAsync(cache, completion, _lifetime.Token);
@@ -147,7 +164,9 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         try
         {
             if (!await Task.Run(() => cache.Clear(cancellationToken), cancellationToken))
+            {
                 failure = new IOException(cache.LastError ?? "The thumbnail cache could not be cleared.");
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -158,10 +177,17 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
             failure = error;
         }
 
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _clear.IsEnabled = true;
         SetStatus(failure is null ? "ThumbnailCache.Cleared" : "ThumbnailCache.ClearFailed");
-        if (failure is not null) ReportFailure(failure);
+        if (failure is not null)
+        {
+            ReportFailure(failure);
+        }
     }
 
     /// <summary>Observes action and presentation failures so asynchronous native input never leaves an unhandled task.</summary>
@@ -169,7 +195,11 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     /// <param name="args">The native click notification.</param>
     private async void OnClearClick(object sender, RoutedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         try
         {
             await ClearAsync();
@@ -184,7 +214,11 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     /// <param name="error">The storage or presentation failure from this clear request.</param>
     private void ReportFailure(Exception error)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         Debug.WriteLine(error);
         try
         {
@@ -200,10 +234,17 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     /// <param name="key">The invariant shared progress or result key.</param>
     private void SetStatus(string key)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         Bind(_status, TextBlock.TextProperty, key);
         Bind(_status, AutomationProperties.NameProperty, key);
-        if (!_disposed) _status.Visibility = Visibility.Visible;
+        if (!_disposed)
+        {
+            _status.Visibility = Visibility.Visible;
+        }
     }
 
     /// <summary>Binds a display property directly to the shared catalog, including in a detached flyout.</summary>
@@ -212,7 +253,11 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     /// <param name="key">The invariant shared resource key.</param>
     private void Bind(DependencyObject target, DependencyProperty property, string key)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         var localization = _localization!;
         localization.Bind(target, property,
             catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
@@ -271,8 +316,10 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
 
         AttemptCleanup(_lifetime.Dispose, failures);
         if (failures.Count != 0)
+        {
             throw new AggregateException("Thumbnail cache control cleanup failed after accepted work drained.",
                 failures);
+        }
     }
 
     /// <summary>Retains a cleanup failure while allowing later cleanup and worker drainage to continue.</summary>
@@ -295,6 +342,8 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     private void VerifyThread()
     {
         if (!DispatcherQueue.HasThreadAccess)
+        {
             throw new InvalidOperationException("Thumbnail cache controls require their owning UI thread.");
+        }
     }
 }

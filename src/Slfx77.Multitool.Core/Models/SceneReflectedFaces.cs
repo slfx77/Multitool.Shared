@@ -18,8 +18,16 @@ public sealed class SceneReflectedFaces
     public SceneReflectedFaces(SceneReflectedFaceRule rule,
         SceneValueProvenance provenance = SceneValueProvenance.Unknown, string? evidence = null)
     {
-        if (!Enum.IsDefined(rule)) throw new ArgumentOutOfRangeException(nameof(rule));
-        if (!Enum.IsDefined(provenance)) throw new ArgumentOutOfRangeException(nameof(provenance));
+        if (!Enum.IsDefined(rule))
+        {
+            throw new ArgumentOutOfRangeException(nameof(rule));
+        }
+
+        if (!Enum.IsDefined(provenance))
+        {
+            throw new ArgumentOutOfRangeException(nameof(provenance));
+        }
+
         Rule = rule;
         Provenance = provenance;
         Evidence = evidence;

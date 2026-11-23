@@ -17,7 +17,10 @@ public sealed class ThumbnailCacheKey : IEquatable<ThumbnailCacheKey>
     public ThumbnailCacheKey(ReadOnlySpan<byte> identity)
     {
         if (identity.IsEmpty || identity.Length > MaximumIdentityBytes)
+        {
             throw new ArgumentException("Thumbnail identity must contain between 1 and 65536 bytes.", nameof(identity));
+        }
+
         StorageKey = new DiskCacheKey(identity);
         Digest = StorageKey.Digest;
     }

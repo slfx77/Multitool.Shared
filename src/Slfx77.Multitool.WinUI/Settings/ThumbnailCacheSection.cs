@@ -58,8 +58,8 @@ internal sealed class ThumbnailCacheSection
     private bool _clearQueued;
     private bool _clearRunning;
     private CancellationToken _lifetime;
-    private int _measurement;
     private ThumbnailCacheUsage? _measured;
+    private int _measurement;
     private ThumbnailCacheLimit? _queued;
     private ThumbnailCacheProgress? _removing;
     private bool _retired;
@@ -122,7 +122,11 @@ internal sealed class ThumbnailCacheSection
         Bind(_clear, ToolTipService.ToolTipProperty, "ThumbnailCache.ClearToolTip");
         AutomationProperties.SetAutomationId(_clear, "Settings.ThumbnailCache.Clear");
 
-        if (_ioTextBoxStyle is not null) _location.Style = _ioTextBoxStyle;
+        if (_ioTextBoxStyle is not null)
+        {
+            _location.Style = _ioTextBoxStyle;
+        }
+
         Bind(_location, TextBox.HeaderProperty, "Settings.ThumbnailCache.Location");
         Bind(_location, AutomationProperties.NameProperty, "Settings.ThumbnailCache.LocationName");
         AutomationProperties.SetAutomationId(_location, "Settings.ThumbnailCache.Location");
@@ -207,9 +211,17 @@ internal sealed class ThumbnailCacheSection
     /// <summary>Tracks a value change; keyboard and track clicks restart the quiet timer, drags wait for release.</summary>
     private void OnValueChanged(object sender, RangeBaseValueChangedEventArgs args)
     {
-        if (_settingValue || _retired) return;
+        if (_settingValue || _retired)
+        {
+            return;
+        }
+
         ShowValue();
-        if (!_editor.Change(StepsOf(args.NewValue))) return;
+        if (!_editor.Change(StepsOf(args.NewValue)))
+        {
+            return;
+        }
+
         _quiet.Stop();
         _quiet.Start();
     }
@@ -217,7 +229,11 @@ internal sealed class ThumbnailCacheSection
     /// <summary>Starts a pointer gesture on the slider.</summary>
     private void OnPointerPressed(object sender, PointerRoutedEventArgs args)
     {
-        if (_retired) return;
+        if (_retired)
+        {
+            return;
+        }
+
         _editor.BeginDrag();
         _quiet.Stop();
     }
@@ -225,9 +241,17 @@ internal sealed class ThumbnailCacheSection
     /// <summary>Applies the value when the pointer releases the slider.</summary>
     private void OnPointerReleased(object sender, PointerRoutedEventArgs args)
     {
-        if (_retired || !_editor.IsDragging) return;
+        if (_retired || !_editor.IsDragging)
+        {
+            return;
+        }
+
         _quiet.Stop();
-        if (_editor.EndDrag() is { } limit) Enqueue(limit);
+        if (_editor.EndDrag() is { } limit)
+        {
+            Enqueue(limit);
+        }
+
         ShowValue();
     }
 
@@ -235,22 +259,40 @@ internal sealed class ThumbnailCacheSection
     private void OnQuietTimeElapsed(DispatcherQueueTimer sender, object args)
     {
         _quiet.Stop();
-        if (_retired) return;
-        if (_editor.QuietTimeElapsed() is { } limit) Enqueue(limit);
+        if (_retired)
+        {
+            return;
+        }
+
+        if (_editor.QuietTimeElapsed() is { } limit)
+        {
+            Enqueue(limit);
+        }
     }
 
     /// <summary>Applies a pending change when focus leaves the slider.</summary>
     private void OnLostFocus(object sender, RoutedEventArgs args)
     {
-        if (_retired) return;
+        if (_retired)
+        {
+            return;
+        }
+
         _quiet.Stop();
-        if (_editor.FocusLost() is { } limit) Enqueue(limit);
+        if (_editor.FocusLost() is { } limit)
+        {
+            Enqueue(limit);
+        }
     }
 
     /// <summary>Clears saved thumbnails and companions now, or after the running limit change; the limit is kept.</summary>
     private void OnClearClick(object sender, RoutedEventArgs args)
     {
-        if (_retired || _measured is null || _clearRunning || _clearQueued) return;
+        if (_retired || _measured is null || _clearRunning || _clearQueued)
+        {
+            return;
+        }
+
         if (_busyKey is not null)
         {
             _clearQueued = true;
@@ -264,14 +306,22 @@ internal sealed class ThumbnailCacheSection
     /// <summary>Opens the cache folder, reporting a failure on the status line.</summary>
     private async void OnOpenClick(object sender, RoutedEventArgs args)
     {
-        if (_retired) return;
+        if (_retired)
+        {
+            return;
+        }
+
         try
         {
             await OpenFolderAsync();
         }
         catch (Exception error)
         {
-            if (_retired) return;
+            if (_retired)
+            {
+                return;
+            }
+
             _action = new ThumbnailCacheAction(ThumbnailCacheActionKind.OpenFailed, error.Message);
             ShowStatus();
         }
@@ -280,7 +330,11 @@ internal sealed class ThumbnailCacheSection
     /// <summary>Applies a committed limit now, or replaces the pending one while another action runs.</summary>
     private void Enqueue(ThumbnailCacheLimit limit)
     {
-        if (_retired) return;
+        if (_retired)
+        {
+            return;
+        }
+
         if (_busyKey is not null)
         {
             _queued = limit;
@@ -361,11 +415,19 @@ internal sealed class ThumbnailCacheSection
     /// <summary>Measures while busy, then starts a queued clear or newest limit before re-enabling idle input.</summary>
     private async Task EndActionAsync(ThumbnailCacheAction action)
     {
-        if (_retired) return;
+        if (_retired)
+        {
+            return;
+        }
+
         _removing = null;
         _action = action;
         await MeasureAsync();
-        if (_retired || _lifetime.IsCancellationRequested) return;
+        if (_retired || _lifetime.IsCancellationRequested)
+        {
+            return;
+        }
+
         _clearRunning = false;
         if (_clearQueued)
         {
@@ -389,9 +451,17 @@ internal sealed class ThumbnailCacheSection
     /// <summary>Measures on a worker and shows the newest result; an older overlapping measurement is discarded.</summary>
     private async Task MeasureAsync()
     {
-        if (_retired) return;
+        if (_retired)
+        {
+            return;
+        }
+
         var measurement = ++_measurement;
-        if (_measured is null) ShowUsage();
+        if (_measured is null)
+        {
+            ShowUsage();
+        }
+
         ThumbnailCacheUsage usage;
         try
         {
@@ -402,10 +472,17 @@ internal sealed class ThumbnailCacheSection
             return;
         }
 
-        if (_retired || measurement != _measurement) return;
+        if (_retired || measurement != _measurement)
+        {
+            return;
+        }
+
         _measured = usage;
         if (_editor.Reset(ThumbnailCacheLimit.FromSteps(ThumbnailCachePresentation.StepsFor(usage))))
+        {
             SetSliderValue(_editor.Value);
+        }
+
         UpdateEnabled();
         ShowUsage();
         ShowValue();
@@ -425,7 +502,10 @@ internal sealed class ThumbnailCacheSection
         {
             try
             {
-                if (await Launcher.LaunchFolderPathAsync(path)) return;
+                if (await Launcher.LaunchFolderPathAsync(path))
+                {
+                    return;
+                }
             }
             catch (Exception error) when (error is COMException or UnauthorizedAccessException or ArgumentException
                                               or NotSupportedException or InvalidOperationException)
@@ -436,13 +516,18 @@ internal sealed class ThumbnailCacheSection
 
         // Unpackaged fallback: File Explorer with the folder as its one argument; no shell parsing.
         var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-        using var process = Process.Start(new ProcessStartInfo(explorer) { UseShellExecute = false, ArgumentList = { path } });
+        using var process = Process.Start(new ProcessStartInfo(explorer)
+            { UseShellExecute = false, ArgumentList = { path } });
     }
 
     /// <summary>Shows the newest removal progress while an action runs.</summary>
     private void OnProgress(ThumbnailCacheProgress progress)
     {
-        if (_retired || _busyKey is null) return;
+        if (_retired || _busyKey is null)
+        {
+            return;
+        }
+
         _removing = progress;
         ShowStatus();
     }
@@ -477,7 +562,8 @@ internal sealed class ThumbnailCacheSection
     {
         var usage = _measured;
         _localization.Bind(_usage, TextBlock.TextProperty,
-            SettingsTextBinding.Renderer(_localization, catalog => ThumbnailCachePresentation.FormatUsage(usage, catalog)));
+            SettingsTextBinding.Renderer(_localization,
+                catalog => ThumbnailCachePresentation.FormatUsage(usage, catalog)));
     }
 
     /// <summary>Shows the slider's value text and announces it after a committed change.</summary>
@@ -485,8 +571,12 @@ internal sealed class ThumbnailCacheSection
     {
         var steps = StepsOf(_limit.Value);
         _localization.Bind(_limitValue, TextBlock.TextProperty,
-            SettingsTextBinding.Renderer(_localization, catalog => ThumbnailCachePresentation.FormatSteps(steps, catalog)));
-        if (!_editor.IsDragging) Announce(_limitValue);
+            SettingsTextBinding.Renderer(_localization,
+                catalog => ThumbnailCachePresentation.FormatSteps(steps, catalog)));
+        if (!_editor.IsDragging)
+        {
+            Announce(_limitValue);
+        }
     }
 
     /// <summary>Shows the folder path (data, never translated), or why there is none.</summary>
@@ -524,11 +614,15 @@ internal sealed class ThumbnailCacheSection
         {
             message = catalog => catalog.GetString(busy);
         }
+
         var visible = message(SettingsTextBinding.Current(_localization)) is not null;
         _localization.Bind(_status, TextBlock.TextProperty,
             SettingsTextBinding.Renderer(_localization, catalog => message(catalog) ?? string.Empty));
         _status.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (visible) Announce(_status);
+        if (visible)
+        {
+            Announce(_status);
+        }
     }
 
     /// <summary>Raises a live region change so screen readers announce the new text.</summary>

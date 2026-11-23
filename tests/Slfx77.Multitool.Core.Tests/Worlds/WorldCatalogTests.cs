@@ -24,18 +24,18 @@ public sealed class WorldCatalogTests
     public void CatalogBuildsGroupsChildrenAndPaths()
     {
         var catalog = new WorldCatalog(Generation,
-        [
-            new WorldCatalogGroup("interiors.a", "A", "interiors"),
-            new WorldCatalogGroup("worldspaces", "Worldspaces", labelResourceKey: "World.Worldspaces"),
-            new WorldCatalogGroup("interiors", "Interiors")
-        ],
-        [
-            Entry("cell:2", "worldspaces", "wrld:1"),
-            Entry("wrld:1", "worldspaces", kind: WorldEntryKind.Exterior,
-                capabilities: WorldCapabilities.Map2D | WorldCapabilities.Scene3D),
-            Entry("cell:1", "worldspaces", "wrld:1"),
-            Entry("interior:1", "interiors.a", kind: WorldEntryKind.Interior, capabilities: WorldCapabilities.None)
-        ]);
+            [
+                new WorldCatalogGroup("interiors.a", "A", "interiors"),
+                new WorldCatalogGroup("worldspaces", "Worldspaces", labelResourceKey: "World.Worldspaces"),
+                new WorldCatalogGroup("interiors", "Interiors")
+            ],
+            [
+                Entry("cell:2", "worldspaces", "wrld:1"),
+                Entry("wrld:1", "worldspaces", kind: WorldEntryKind.Exterior,
+                    capabilities: WorldCapabilities.Map2D | WorldCapabilities.Scene3D),
+                Entry("cell:1", "worldspaces", "wrld:1"),
+                Entry("interior:1", "interiors.a", kind: WorldEntryKind.Interior, capabilities: WorldCapabilities.None)
+            ]);
 
         Assert.Equal(Generation, catalog.SourceGeneration);
         Assert.Equal(RootGroupOrder, catalog.RootGroups.Select(static group => group.Id));
@@ -62,8 +62,10 @@ public sealed class WorldCatalogTests
     public void CatalogRejectsRepeatedIdentities()
     {
         var group = new WorldCatalogGroup("g", "G");
-        Assert.Throws<ArgumentException>(() => new WorldCatalog(Generation, [group, new WorldCatalogGroup("g", "H")], []));
-        Assert.Throws<ArgumentException>(() => new WorldCatalog(Generation, [group], [Entry("e", "g"), Entry("e", "g")]));
+        Assert.Throws<ArgumentException>(() =>
+            new WorldCatalog(Generation, [group, new WorldCatalogGroup("g", "H")], []));
+        Assert.Throws<ArgumentException>(() =>
+            new WorldCatalog(Generation, [group], [Entry("e", "g"), Entry("e", "g")]));
         Assert.Throws<ArgumentException>(() => new WorldCatalog(Generation, [group, null!], []));
     }
 
@@ -174,7 +176,7 @@ public sealed class WorldCatalogTests
     private static WorldEntry[] Chain(int length)
     {
         return Enumerable.Range(0, length)
-            .Select(index => Entry("e" + index, "g", index == length - 1 ? null : "e" + (index + 1)))
+            .Select(index => Entry("e" + index, "g", index == length - 1 ? null : "e" + index + 1))
             .ToArray();
     }
 

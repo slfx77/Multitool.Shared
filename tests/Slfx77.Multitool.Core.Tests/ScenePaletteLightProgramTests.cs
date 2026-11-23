@@ -50,6 +50,7 @@ public sealed class ScenePaletteLightProgramTests
         var (png, image, digest) = Png(2, 2, static (_, _) => 0);
         var environment = FixtureEnvironment([Table("htbl", ScenePaletteLightTableLayout.ColorCodes, new byte[512])],
             images: [image]);
+
         // <summary>Builds a constant zero-row palette-light program against the captured image digest and htbl table.</summary>
         // <param name="output">The output-domain decoding declaration under validation.</param>
         // <returns>The program used to compare palette-entry and X555 output rules.</returns>
@@ -60,7 +61,8 @@ public sealed class ScenePaletteLightProgramTests
                     [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)]), output, "htbl");
         }
 
-        var wrong = Document(png, Program(new ScenePaletteLightOutput(ScenePaletteLightOutputKind.PaletteEntries, "gray")));
+        var wrong = Document(png,
+            Program(new ScenePaletteLightOutput(ScenePaletteLightOutputKind.PaletteEntries, "gray")));
         var right = Document(png, Program(new ScenePaletteLightOutput(ScenePaletteLightOutputKind.X555Replicated)));
         Assert.Contains(ScenePaletteLightValidation.CheckDocument(wrong, _ => environment),
             problem => problem.Contains("does not decode its code domain", StringComparison.Ordinal));
@@ -88,14 +90,20 @@ public sealed class ScenePaletteLightProgramTests
     {
         var (png, image, digest) = Png(2, 2, static (_, _) => 0);
         var environment = FixtureEnvironment([ShiftTable("shift", 8)], images: [image]);
-        var face = new ScenePaletteLightInput("k", ScenePaletteLightInputDomain.Face, SceneAttributeComponentType.Int32);
+        var face = new ScenePaletteLightInput("k", ScenePaletteLightInputDomain.Face,
+            SceneAttributeComponentType.Int32);
+
         // <summary>Builds a vertex-evaluated program placing the captured face input either before the row clamp or in its post-clamp offset.</summary>
         // <param name="before">Whether to place the face input in the base term instead of the offset.</param>
         // <returns>The program for face-domain placement validation.</returns>
         ScenePaletteLightProgram Program(bool before)
         {
             var row = new ScenePaletteLightRow(ScenePaletteLightEvaluation.Vertex,
-                [new ScenePaletteLightBaseTerm(before ? ScenePaletteLightValue.FromInput(face) : ScenePaletteLightValue.Zero)],
+                [
+                    new ScenePaletteLightBaseTerm(before
+                        ? ScenePaletteLightValue.FromInput(face)
+                        : ScenePaletteLightValue.Zero)
+                ],
                 offset: before ? null : ScenePaletteLightValue.FromInput(face), minimum: 0, maximum: 3);
             return new ScenePaletteLightProgram(Rule, EnvironmentId, digest, row,
                 new ScenePaletteLightOutput(ScenePaletteLightOutputKind.PaletteEntries, "gray"), "shift");

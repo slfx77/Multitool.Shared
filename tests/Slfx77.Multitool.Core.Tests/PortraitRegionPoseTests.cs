@@ -349,6 +349,7 @@ public sealed class PortraitRegionPoseTests
             up = new Vector3(.5f * sinElevation, cosElevation, -cosAzimuth * sinElevation);
             forward = new Vector3(.5f * cosElevation, -sinElevation, -cosAzimuth * cosElevation);
         }
+
         var anchor = new Vector3(3, 7, -2);
         Vector3[] components = [new(-2, -1, 20), new(-2, 1, -20), new(2, 1, 20), new(2, -1, -20)];
         var vertices = components.Select(value => new SceneVertex(

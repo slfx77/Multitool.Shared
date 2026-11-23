@@ -25,13 +25,22 @@ internal static class SceneGltfTransformBasisBuilder
             ["name"] = source.Name,
             ["duration"] = source.DurationSeconds ?? SceneGltfMatrixAnimationBuilder.LastKey(source, cancellationToken)
         };
-        if (animationIndex is { } animation) clip["animation"] = animation;
-        if (source.ExtrasJson is not null) clip["extras"] = JsonNode.Parse(source.ExtrasJson);
+        if (animationIndex is { } animation)
+        {
+            clip["animation"] = animation;
+        }
+
+        if (source.ExtrasJson is not null)
+        {
+            clip["extras"] = JsonNode.Parse(source.ExtrasJson);
+        }
+
         var bases = new JsonArray();
         foreach (var basis in source.TransformBases)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            bases.Add((JsonNode)new JsonObject { ["node"] = basis.NodeIndex, ["postTransform"] = Matrix(basis.PostTransform) });
+            bases.Add((JsonNode)new JsonObject
+                { ["node"] = basis.NodeIndex, ["postTransform"] = Matrix(basis.PostTransform) });
         }
 
         clip["bases"] = bases;

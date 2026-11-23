@@ -46,7 +46,7 @@ public sealed class SceneClockExactnessTests
     public void InexactControlsAreRefusedAndReallyRound()
     {
         var sixtyFour = Above(Length(SpaceDome) + 64);
-        var controls = new (string Name, SceneAnimationClock Clock, float First, float Last)[]
+        var controls = new[]
         {
             ("dynamite Loop(1, 0, -1/30, 0) over [0, 2^-6)", Dynamite, 0, MathF.BitDecrement(1f / 64)),
             ("dlc05 x-cell 1 over [397.33, 400)", SpaceDome, sixtyFour, MathF.BitDecrement(400)),
@@ -101,7 +101,7 @@ public sealed class SceneClockExactnessTests
         var sixtyFour = Above(Length(SpaceDome) + 64);
         var reverse = new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Reverse);
         var offsetReverse = new SceneAnimationClock(1, 0, .1f, 8.2f, SceneAnimationCycle.Reverse);
-        var cases = new (string Name, SceneAnimationClock Clock, float First, float Last)[]
+        var cases = new[]
         {
             ("Loop [0.1, 8.2) cell 0", OffsetLoop, Above(CellStart(OffsetLoop, 0)), Below(CellStart(OffsetLoop, 1))),
             ("dlc05 cell 0 from t = 1", SpaceDome, 1, Below(286.6667f)),
@@ -172,11 +172,19 @@ public sealed class SceneClockExactnessTests
             var phase = random.Next(10) < 7 ? Dyadic(random) : (float)(random.NextDouble() * 10 - 5);
             var start = random.Next(10) < 7 ? Dyadic(random) : (float)(random.NextDouble() * 10 - 5);
             var stop = (float)(start + Math.Abs(Dyadic(random)) + Math.ScaleB(1, random.Next(-6, 3)));
-            if (!(start < stop)) continue;
+            if (!(start < stop))
+            {
+                continue;
+            }
+
             var clock = new SceneAnimationClock(frequency, phase, start, stop, cycle);
             var first = (float)(random.Next(2) == 0 ? random.NextDouble() * 80 - 40 : random.NextDouble() * 40);
             var last = (float)(first + random.NextDouble() * 2 * Math.ScaleB(1, random.Next(-12, 2)));
-            if (!(first <= last) || !SceneClockExactness.IsExact(clock, first, last)) continue;
+            if (!(first <= last) || !SceneClockExactness.IsExact(clock, first, last))
+            {
+                continue;
+            }
+
             certified++;
             var mismatches = Mismatches(clock, first, last, trial, 150, 50);
             Assert.True(mismatches == 0, string.Create(CultureInfo.InvariantCulture,
@@ -242,9 +250,11 @@ public sealed class SceneClockExactnessTests
                      new SceneAnimationClock(1, .1f, 0, 8.066668f, SceneAnimationCycle.Loop),
                      new SceneAnimationClock(.7f, 0, 0, 8.066668f, SceneAnimationCycle.Loop)
                  })
+        {
             Assert.Throws<NotSupportedException>(() => SceneClockMap.Enumerate(control, null,
                 SceneClockMap.Extent(control), 64,
                 token, (_, _, error) => error <= 0));
+        }
     }
 
     /// <summary>A proven clock whose piece lines miss it by a binary64 residual is retried with its binary64 slack only.</summary>
@@ -267,7 +277,11 @@ public sealed class SceneClockExactnessTests
         var admitted = new List<double>();
         var pieces = SceneClockMap.Enumerate(clip, track, 64, 4096, token, (_, _, error) =>
         {
-            if (!(error <= 1e-9)) return false;
+            if (!(error <= 1e-9))
+            {
+                return false;
+            }
+
             admitted.Add(error);
             return true;
         });
@@ -399,10 +413,18 @@ public sealed class SceneClockExactnessTests
         var local = Product(clock.Frequency, seconds) + Exact(clock.PhaseSeconds);
         var start = Exact(clock.StartSeconds);
         var stop = Exact(clock.StopSeconds);
-        if (clock.Cycle == SceneAnimationCycle.Clamp) return BigInteger.Min(BigInteger.Max(local, start), stop);
+        if (clock.Cycle == SceneAnimationCycle.Clamp)
+        {
+            return BigInteger.Min(BigInteger.Max(local, start), stop);
+        }
+
         var length = Exact((double)clock.StopSeconds - clock.StartSeconds);
         var relative = local - start;
-        if (clock.Cycle == SceneAnimationCycle.Loop) return start + relative - Floor(relative, length) * length;
+        if (clock.Cycle == SceneAnimationCycle.Loop)
+        {
+            return start + relative - Floor(relative, length) * length;
+        }
+
         var period = 2 * length;
         var offset = relative - Floor(relative, period) * period;
         return offset <= length ? start + offset : stop - (offset - length);
@@ -422,7 +444,11 @@ public sealed class SceneClockExactnessTests
         var bits = BitConverter.DoubleToInt64Bits(value);
         var field = (int)((bits >> 52) & 0x7FF);
         var significand = new BigInteger((bits & 0xFFFFFFFFFFFFFL) | (field == 0 ? 0 : 1L << 52));
-        if (significand.IsZero) return BigInteger.Zero;
+        if (significand.IsZero)
+        {
+            return BigInteger.Zero;
+        }
+
         var shift = (field == 0 ? 1 : field) - 1075 + OracleScale;
         Assert.True(shift >= 0, "The oracle scale is too coarse for this value.");
         var magnitude = significand << shift;
@@ -443,7 +469,11 @@ public sealed class SceneClockExactnessTests
         var ordinals = new SortedSet<long> { low, high };
         if (high - low <= random + 2L * dense)
         {
-            for (var ordinal = low; ordinal <= high; ordinal++) ordinals.Add(ordinal);
+            for (var ordinal = low; ordinal <= high; ordinal++)
+            {
+                ordinals.Add(ordinal);
+            }
+
             return ordinals.Select(Instant).ToList();
         }
 
@@ -455,14 +485,24 @@ public sealed class SceneClockExactnessTests
 
         var generator = new Random(seed);
         for (var sample = 0; sample < random; sample++)
+        {
             ordinals.Add(low + (long)(generator.NextDouble() * (high - low)));
+        }
+
         for (var exponent = -126; exponent <= 127; exponent++)
+        {
             foreach (var power in new[] { MathF.ScaleB(1, exponent), -MathF.ScaleB(1, exponent) })
+            {
                 for (var neighbor = -1L; neighbor <= 1; neighbor++)
                 {
                     var ordinal = Ordinal(power) + neighbor;
-                    if (ordinal >= low && ordinal <= high) ordinals.Add(ordinal);
+                    if (ordinal >= low && ordinal <= high)
+                    {
+                        ordinals.Add(ordinal);
+                    }
                 }
+            }
+        }
 
         return ordinals.Select(Instant).ToList();
     }

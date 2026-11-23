@@ -19,17 +19,19 @@ public sealed class NativeSceneTextureDeclarationsTests
     {
         var document = Document();
         var sourceBytes = document.Images.Select(static image => image.CopyContent()).ToArray();
-        NativeSceneTextureDeclaration[] entries = [new(0, 0, new(0, 0), true), new(0, 0, new(1, 1), true)];
+        NativeSceneTextureDeclaration[] entries =
+            [new(0, 0, new SceneTextureBinding(0, 0), true), new(0, 0, new SceneTextureBinding(1, 1), true)];
         var declarations = new NativeSceneTextureDeclarations(document, 0, entries);
-        entries[0] = new NativeSceneTextureDeclaration(0, 0, new(1, 1), false);
-        declarations.ValidateSelected(Pose(document), NativeSceneDisplayFiltering.Declared, TestContext.Current.CancellationToken);
+        entries[0] = new NativeSceneTextureDeclaration(0, 0, new SceneTextureBinding(1, 1), false);
+        declarations.ValidateSelected(Pose(document), NativeSceneDisplayFiltering.Declared,
+            TestContext.Current.CancellationToken);
         var uses = new SortedDictionary<int, SceneTextureMipUsage>
         {
             [0] = SceneTextureMipUsage.ColorImage | SceneTextureMipUsage.Color
         };
         declarations.AddImageUses(uses, TestContext.Current.CancellationToken);
         Assert.Equal(SceneTextureMipUsage.ColorImage | SceneTextureMipUsage.Color |
-            SceneTextureMipUsage.DataImage | SceneTextureMipUsage.Data, uses[0]);
+                     SceneTextureMipUsage.DataImage | SceneTextureMipUsage.Data, uses[0]);
         Assert.Equal(SceneTextureMipUsage.DataImage | SceneTextureMipUsage.Data, uses[1]);
         Assert.Equal(new SceneTextureBinding(0, 0), document.Materials[0].Texture);
         Assert.Null(document.Materials[0].NormalTexture);
@@ -47,7 +49,8 @@ public sealed class NativeSceneTextureDeclarationsTests
         var declarations = Declarations(document);
         Assert.Throws<ArgumentException>(() => declarations.ValidateSelected(Pose(Document()),
             NativeSceneDisplayFiltering.Declared, TestContext.Current.CancellationToken));
-        var unselected = new NativeSceneTextureDeclarations(document, 0, [new(1, 0, new(1, 1), true)]);
+        var unselected = new NativeSceneTextureDeclarations(document, 0,
+            [new NativeSceneTextureDeclaration(1, 0, new SceneTextureBinding(1, 1), true)]);
         Assert.Throws<ArgumentException>(() => unselected.ValidateSelected(Pose(document),
             NativeSceneDisplayFiltering.Declared, TestContext.Current.CancellationToken));
     }
@@ -75,11 +78,12 @@ public sealed class NativeSceneTextureDeclarationsTests
     public void DuplicateUsesAndStockFallthroughRefuse()
     {
         var document = Document();
-        var entry = new NativeSceneTextureDeclaration(0, 0, new(1, 1), true);
+        var entry = new NativeSceneTextureDeclaration(0, 0, new SceneTextureBinding(1, 1), true);
         Assert.Throws<ArgumentException>(() => new NativeSceneTextureDeclarations(document, 0, [entry, entry]));
         var declarations = Declarations(document);
         declarations.ValidateRoutes([new NativeScenePrimitiveDrawRoute(0, 0, [])]);
-        Assert.Throws<NotSupportedException>(() => declarations.ValidateRoutes([new NativeScenePrimitiveDrawRoute(1, 0, [])]));
+        Assert.Throws<NotSupportedException>(() =>
+            declarations.ValidateRoutes([new NativeScenePrimitiveDrawRoute(1, 0, [])]));
         Assert.Equal(2, Pose(document).Instances.Count);
     }
 
@@ -89,8 +93,10 @@ public sealed class NativeSceneTextureDeclarationsTests
     {
         var document = Document();
         var original = Declarations(document);
-        var otherRole = new NativeSceneTextureDeclarations(document, 0, [new(0, 0, new(1, 1), false)]);
-        var otherSampler = new NativeSceneTextureDeclarations(document, 0, [new(0, 0, new(1, 0), true)]);
+        var otherRole = new NativeSceneTextureDeclarations(document, 0,
+            [new NativeSceneTextureDeclaration(0, 0, new SceneTextureBinding(1, 1), false)]);
+        var otherSampler = new NativeSceneTextureDeclarations(document, 0,
+            [new NativeSceneTextureDeclaration(0, 0, new SceneTextureBinding(1, 0), true)]);
         Assert.NotEqual(original.Digest, otherRole.Digest);
         Assert.NotEqual(original.Digest, otherSampler.Digest);
         Assert.Equal(original.Digest, Declarations(document).Digest);
@@ -99,7 +105,8 @@ public sealed class NativeSceneTextureDeclarationsTests
         Assert.NotEqual(NativeSceneThumbnailIdentity.Create(source, Request(original.Digest), token),
             NativeSceneThumbnailIdentity.Create(source, Request(otherRole.Digest), token));
         NativeSceneTextureDeclarations.ValidateMatch(original, original.Digest);
-        Assert.Throws<ArgumentException>(() => NativeSceneTextureDeclarations.ValidateMatch(original, otherRole.Digest));
+        Assert.Throws<ArgumentException>(() =>
+            NativeSceneTextureDeclarations.ValidateMatch(original, otherRole.Digest));
         Assert.Throws<ArgumentException>(() => NativeSceneTextureDeclarations.ValidateMatch(null, original.Digest));
     }
 
@@ -111,7 +118,7 @@ public sealed class NativeSceneTextureDeclarationsTests
         var declarations = Declarations(document);
         Assert.Throws<NotSupportedException>(() => declarations.ValidateSelected(Pose(document),
             NativeSceneDisplayFiltering.Recommended, TestContext.Current.CancellationToken));
-        var request = Request(declarations.Digest, filtered: true);
+        var request = Request(declarations.Digest, true);
         Assert.Throws<NotSupportedException>(() => NativeSceneThumbnailIdentity.Create(new ThumbnailCacheKey([7]),
             request, TestContext.Current.CancellationToken));
         Assert.True(new NativeWorldScenePresenterOptions().FilterDistantTextures);
@@ -129,7 +136,8 @@ public sealed class NativeSceneTextureDeclarationsTests
             AuthoredFilteringRequired = true,
             DrawRouteFactory = static _ => throw new InvalidOperationException("The CPU path must not create a route."),
             ApplicationTexturesFactory = source => ReferenceEquals(source, document)
-                ? declarations : throw new InvalidOperationException("Foreign composition.")
+                ? declarations
+                : throw new InvalidOperationException("Foreign composition.")
         };
         await using var input = options.CreateInput(document);
         Assert.Same(declarations, input.ApplicationTextures);
@@ -147,7 +155,8 @@ public sealed class NativeSceneTextureDeclarationsTests
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         var uses = new SortedDictionary<int, SceneTextureMipUsage>();
-        var error = Assert.Throws<OperationCanceledException>(() => Declarations(Document()).AddImageUses(uses, canceled.Token));
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            Declarations(Document()).AddImageUses(uses, canceled.Token));
         Assert.Equal(canceled.Token, error.CancellationToken);
         Assert.Empty(uses);
     }
@@ -155,24 +164,30 @@ public sealed class NativeSceneTextureDeclarationsTests
     /// <summary>Creates an exact detail use that is absent from every PBR material slot.</summary>
     /// <param name="document">Original immutable source.</param>
     /// <returns>One extra raw/data texture use.</returns>
-    private static NativeSceneTextureDeclarations Declarations(ModelDocument document) =>
-        new(document, 0, [new NativeSceneTextureDeclaration(0, 0, new(1, 1), true)]);
+    private static NativeSceneTextureDeclarations Declarations(ModelDocument document)
+    {
+        return new NativeSceneTextureDeclarations(document, 0,
+            [new NativeSceneTextureDeclaration(0, 0, new SceneTextureBinding(1, 1), true)]);
+    }
 
     /// <summary>Creates a fixed resource-free capture recipe for the expected declaration.</summary>
     /// <param name="digest">Exact expected texture declaration identity.</param>
     /// <param name="filtered">Requests the independently invalid display-chain policy.</param>
     /// <returns>An immutable request without acquiring a source or device.</returns>
-    private static NativeSceneCaptureRequest Request(string digest, bool filtered = false) =>
-        new(2, 1, new NativeSceneAppearance(
+    private static NativeSceneCaptureRequest Request(string digest, bool filtered = false)
+    {
+        return new NativeSceneCaptureRequest(2, 1, new NativeSceneAppearance(
             new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
             CameraLens.Perspective(1, .1f, 100), Vector3.Zero, Vector3.UnitY, 1, Vector3.One))
         {
             ApplicationTextureDigest = digest,
             Preparation = new NativeScenePreparationOptions(1024 * 1024, 1024, 1024 * 1024)
             {
-                DisplayFiltering = filtered ? NativeSceneDisplayFiltering.Recommended : NativeSceneDisplayFiltering.Declared
+                DisplayFiltering =
+                    filtered ? NativeSceneDisplayFiltering.Recommended : NativeSceneDisplayFiltering.Declared
             }
         };
+    }
 
     /// <summary>Publishes a real selected pose with duplicate placement and a separate unselected mesh.</summary>
     /// <param name="document">The exact fixture source.</param>
@@ -198,12 +213,21 @@ public sealed class NativeSceneTextureDeclarationsTests
         ];
         byte[] signature = [137, 80, 78, 71, 13, 10, 26, 10];
         return new ModelDocument("texture-fixture", "fixture", [new SceneDefinition("selected", [0, 1])],
-            [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0), new SceneNode("two", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("selected", [new ScenePrimitive("draw", vertices, [0, 1, 2], 0)]),
-                new SceneMesh("unselected", [new ScenePrimitive("other", vertices, [0, 1, 2], 0)])],
+            [
+                new SceneNode("one", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("two", Matrix4x4.Identity, meshIndex: 0)
+            ],
+            [
+                new SceneMesh("selected", [new ScenePrimitive("draw", vertices, [0, 1, 2], 0)]),
+                new SceneMesh("unselected", [new ScenePrimitive("other", vertices, [0, 1, 2], 0)])
+            ],
             [new SceneMaterial("portable", Vector4.One, new SceneTextureBinding(0, 0), unlit: true)],
             [new SceneImage("base", signature), new SceneImage("detail", signature)],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.LinearMipmapLinear),
-                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge, SceneTextureFilter.NearestMipmapNearest)]);
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
+                    SceneTextureFilter.LinearMipmapLinear),
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
+                    SceneTextureFilter.NearestMipmapNearest)
+            ]);
     }
 }

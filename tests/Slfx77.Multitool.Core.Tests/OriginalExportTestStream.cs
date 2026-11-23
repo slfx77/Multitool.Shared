@@ -68,7 +68,11 @@ internal sealed class OriginalExportTestStream(
         ReadCalls++;
         MaximumRequested = Math.Max(MaximumRequested, buffer.Length);
         ReadStarted.TrySetResult();
-        if (readGate is not null) await readGate.WaitAsync(cancellationToken);
+        if (readGate is not null)
+        {
+            await readGate.WaitAsync(cancellationToken);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return ReadCore(buffer.Span);
     }
@@ -93,6 +97,7 @@ internal sealed class OriginalExportTestStream(
         {
             throw ReadFailure ?? new IOException("Synthetic source failure.");
         }
+
         var count = Math.Min(buffer.Length, Math.Min(maximumRead, bytes.Length - _position));
         bytes.AsSpan(_position, count).CopyTo(buffer);
         _position += count;
@@ -103,7 +108,11 @@ internal sealed class OriginalExportTestStream(
     /// <param name="disposing">Whether this is explicit managed retirement.</param>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) Disposals++;
+        if (disposing)
+        {
+            Disposals++;
+        }
+
         base.Dispose(disposing);
     }
 
@@ -116,11 +125,13 @@ internal sealed class OriginalExportTestStream(
         {
             await beforeDispose();
         }
+
         if (DisposalFailuresRemaining > 0)
         {
             DisposalFailuresRemaining--;
             throw DisposalFailure ?? new IOException("Synthetic input close failure.");
         }
+
         await base.DisposeAsync();
     }
 

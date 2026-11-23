@@ -73,13 +73,21 @@ internal static class ScenePaletteLightConstants
             m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43,
             m.M44
         ];
-        for (var index = 0; index < 16; index++) words[index] = BitConverter.SingleToUInt32Bits(matrix[index]);
+        for (var index = 0; index < 16; index++)
+        {
+            words[index] = BitConverter.SingleToUInt32Bits(matrix[index]);
+        }
+
         var e = engineFromWorld;
         float[] columns =
         [
             e.M11, e.M21, e.M31, e.M41, e.M12, e.M22, e.M32, e.M42, e.M13, e.M23, e.M33, e.M43
         ];
-        for (var index = 0; index < 12; index++) words[16 + index] = BitConverter.SingleToUInt32Bits(columns[index]);
+        for (var index = 0; index < 12; index++)
+        {
+            words[16 + index] = BitConverter.SingleToUInt32Bits(columns[index]);
+        }
+
         words[28] = BitConverter.SingleToUInt32Bits(eyeWorld.X);
         words[29] = BitConverter.SingleToUInt32Bits(eyeWorld.Y);
         words[30] = BitConverter.SingleToUInt32Bits(eyeWorld.Z);

@@ -36,7 +36,11 @@ public static class WorldScenePaletteLightStreams
         ArgumentNullException.ThrowIfNull(lowering);
         var source = lowering.Source;
         var lowered = lowering.Document;
-        if (!lowering.IsLowered) return lowered;
+        if (!lowering.IsLowered)
+        {
+            return lowered;
+        }
+
         var label = lowering.ModelKey ?? source.Name;
         SceneMesh[]? meshes = null;
         for (var meshIndex = 0; meshIndex < lowered.Meshes.Count; meshIndex++)
@@ -49,21 +53,36 @@ public static class WorldScenePaletteLightStreams
                 var primitive = mesh.Primitives[primitiveIndex];
                 if (primitive.MaterialIndex is not { } materialIndex ||
                     lowered.Materials[materialIndex].Source?.PaletteLight is not { } program)
+                {
                     continue;
+                }
+
                 var original = source.Meshes[meshIndex].Primitives[primitiveIndex];
                 var restored = RestorePrimitive(original, primitive, program,
                     $"{label}, mesh {meshIndex} primitive {primitiveIndex}");
-                if (ReferenceEquals(restored, primitive)) continue;
+                if (ReferenceEquals(restored, primitive))
+                {
+                    continue;
+                }
+
                 primitives ??= [.. mesh.Primitives];
                 primitives[primitiveIndex] = restored;
             }
 
-            if (primitives is null) continue;
+            if (primitives is null)
+            {
+                continue;
+            }
+
             meshes ??= [.. lowered.Meshes];
             meshes[meshIndex] = new SceneMesh(mesh.Name, primitives, mesh.ExtrasJson, mesh.MorphWeights);
         }
 
-        if (meshes is null) return lowered;
+        if (meshes is null)
+        {
+            return lowered;
+        }
+
         return new ModelDocument(lowered.SourceFormat, lowered.Name, lowered.Scenes, lowered.Nodes, meshes,
                 lowered.Materials, lowered.Images, lowered.Samplers, lowered.Animations, lowered.DefaultSceneIndex,
                 lowered.SourceIdentity, lowered.ExtrasJson, lowered.Skins, lowered.Diagnostics, lowered.Units,
@@ -84,17 +103,31 @@ public static class WorldScenePaletteLightStreams
         var wanted = new List<(string Name, SceneAttributeDomain Domain)>();
         foreach (var input in program.Inputs())
         {
-            if (input.Domain == ScenePaletteLightInputDomain.PlacementFace) continue;
+            if (input.Domain == ScenePaletteLightInputDomain.PlacementFace)
+            {
+                continue;
+            }
+
             var domain = input.Domain == ScenePaletteLightInputDomain.Vertex
                 ? SceneAttributeDomain.Vertex
                 : SceneAttributeDomain.Face;
-            if (!wanted.Contains((input.Name, domain))) wanted.Add((input.Name, domain));
+            if (!wanted.Contains((input.Name, domain)))
+            {
+                wanted.Add((input.Name, domain));
+            }
         }
 
-        if (wanted.Count == 0) return lowered;
+        if (wanted.Count == 0)
+        {
+            return lowered;
+        }
+
         if (original.Vertices.Count != lowered.Vertices.Count || !original.Indices.SequenceEqual(lowered.Indices))
+        {
             throw new InvalidDataException(
                 $"{label}: the source lowering changed the vertex or triangle order, so its palette light streams cannot be restored.");
+        }
+
         var streams = new List<SceneAttributeStream>();
         var faces = false;
         foreach (var (name, domain) in wanted)
@@ -102,14 +135,20 @@ public static class WorldScenePaletteLightStreams
             var matches = original.Attributes.Where(stream =>
                 stream.Domain == domain && string.Equals(stream.Name, name, StringComparison.Ordinal)).ToArray();
             if (matches.Length != 1)
+            {
                 throw new InvalidDataException(
                     $"{label}: the palette light {domain} stream {name} matches {matches.Length} source streams, not one.");
+            }
+
             streams.Add(matches[0]);
             faces |= domain == SceneAttributeDomain.Face;
         }
 
         if (faces && original.Faces is null)
+        {
             throw new InvalidDataException($"{label}: a palette light Face stream needs the source's face list.");
+        }
+
         return new ScenePrimitive(lowered.Name, lowered.Vertices, lowered.Indices, lowered.MaterialIndex,
             lowered.ColorEncoding, lowered.MorphTargets, lowered.ExtrasJson, lowered.SkinInfluences, lowered.Tangents,
             lowered.AdditionalTextureCoordinates, lowered.NormalMode)

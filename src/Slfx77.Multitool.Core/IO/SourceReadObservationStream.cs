@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Runtime.ExceptionServices;
 
 namespace Slfx77.Multitool.Core.IO;
@@ -6,8 +7,10 @@ namespace Slfx77.Multitool.Core.IO;
 /// <summary>Observes borrowed source failures so parser or decoder catches cannot turn source errors into format results.</summary>
 /// <param name="source">The readable cursor owned and serialized by the calling adapter.</param>
 /// <param name="allowSeek">Whether to expose the source's existing seek capability; false retains forward-only copying.</param>
-/// <remarks>No payload buffer, source lease or disposal ownership is added. Calls are sequential;
-/// disposing this wrapper never disposes the borrowed source.</remarks>
+/// <remarks>
+///     No payload buffer, source lease or disposal ownership is added. Calls are sequential;
+///     disposing this wrapper never disposes the borrowed source.
+/// </remarks>
 /// <exception cref="ArgumentNullException">The borrowed source is null.</exception>
 public class SourceReadObservationStream(Stream source, bool allowSeek = false) : Stream
 {
@@ -53,8 +56,10 @@ public class SourceReadObservationStream(Stream source, bool allowSeek = false) 
     }
 
     /// <summary>Gets or sets the original cursor position only when seek access is enabled and supported.</summary>
-    /// <remarks>Both accessors retain source failures. Setting the position moves the borrowed cursor directly,
-    /// without adding an independent position or restoring it afterward.</remarks>
+    /// <remarks>
+    ///     Both accessors retain source failures. Setting the position moves the borrowed cursor directly,
+    ///     without adding an independent position or restoring it afterward.
+    /// </remarks>
     /// <exception cref="NotSupportedException">Seeking is disabled or unsupported by the borrowed source.</exception>
     public override long Position
     {
@@ -87,7 +92,10 @@ public class SourceReadObservationStream(Stream source, bool allowSeek = false) 
     }
 
     /// <summary>Rethrows a recorded source failure after a decoder catches it, or retains the caller's combined failure.</summary>
-    /// <param name="operationFailure">Null rethrows the original; a different exception preserves existing staging/cancellation context.</param>
+    /// <param name="operationFailure">
+    ///     Null rethrows the original; a different exception preserves existing
+    ///     staging/cancellation context.
+    /// </param>
     /// <remarks>Without a recorded source failure this method returns, leaving ordinary decoder/output failures to the caller.</remarks>
     public void ThrowIfSourceFailed(Exception? operationFailure = null)
     {
@@ -109,7 +117,10 @@ public class SourceReadObservationStream(Stream source, bool allowSeek = false) 
     /// <param name="offset">The destination start offset.</param>
     /// <param name="count">The maximum requested byte count.</param>
     /// <returns>The source's unchanged read count.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Read(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Forwards a synchronous read without buffering and records the first original source exception.</summary>
     /// <param name="buffer">The borrowed destination span.</param>
@@ -133,8 +144,10 @@ public class SourceReadObservationStream(Stream source, bool allowSeek = false) 
     /// <param name="count">The maximum requested byte count.</param>
     /// <param name="cancellationToken">The unchanged caller token.</param>
     /// <returns>The observed source read task.</returns>
-    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-        ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        return ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    }
 
     /// <summary>Forwards asynchronous reads and retains source and cancellation exception identity.</summary>
     /// <param name="buffer">The caller's borrowed destination memory.</param>
@@ -156,7 +169,10 @@ public class SourceReadObservationStream(Stream source, bool allowSeek = false) 
 
     /// <summary>Rejects flushing because the observer has no writable buffer.</summary>
     /// <exception cref="NotSupportedException">Always thrown without recording a source failure.</exception>
-    public override void Flush() => throw new NotSupportedException();
+    public override void Flush()
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Moves the borrowed source directly when its seek capability was explicitly enabled.</summary>
     /// <param name="offset">The source-relative seek displacement.</param>
@@ -180,19 +196,27 @@ public class SourceReadObservationStream(Stream source, bool allowSeek = false) 
     /// <summary>Rejects changing the borrowed input's length.</summary>
     /// <param name="value">The unsupported requested length.</param>
     /// <exception cref="NotSupportedException">Always thrown without recording a source failure.</exception>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects source writes without invoking or blaming the borrowed source.</summary>
     /// <param name="buffer">The unsupported source bytes.</param>
     /// <param name="offset">The requested buffer offset.</param>
     /// <param name="count">The requested write length.</param>
     /// <exception cref="NotSupportedException">Always thrown without recording a source failure.</exception>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Retains the first source exception and attaches distinct later failures without replacing its identity.</summary>
     /// <param name="error">The original exception raised by one delegated source operation.</param>
-    /// <remarks>Secondary aggregate leaves remain observable even when a parser catches its own read/restore aggregate.
-    /// Repeated exception instances and the original failure are never added as followups.</remarks>
+    /// <remarks>
+    ///     Secondary aggregate leaves remain observable even when a parser catches its own read/restore aggregate.
+    ///     Repeated exception instances and the original failure are never added as followups.
+    /// </remarks>
     private void CaptureFailure(Exception error)
     {
         if (_sourceFailure is not { } recorded)
@@ -224,16 +248,19 @@ public class SourceReadObservationStream(Stream source, bool allowSeek = false) 
         }
 
         IReadOnlyList<Exception> candidates = error is AggregateException aggregate
-            ? aggregate.Flatten().InnerExceptions : new[] { error };
+            ? aggregate.Flatten().InnerExceptions
+            : new[] { error };
         foreach (var candidate in candidates.Where(candidate => !ReferenceEquals(candidate, original)
-                     && !followups.Any(retained => ReferenceEquals(retained, candidate))))
+                                                                && !followups.Any(retained =>
+                                                                    ReferenceEquals(retained, candidate))))
         {
             followups.Add(candidate);
         }
 
         if (followups.Count != 0)
         {
-            original.Data[followupKey] = followups.Count == 1 ? followups[0]
+            original.Data[followupKey] = followups.Count == 1
+                ? followups[0]
                 : new AggregateException(FollowupFailureMessage, followups);
         }
     }

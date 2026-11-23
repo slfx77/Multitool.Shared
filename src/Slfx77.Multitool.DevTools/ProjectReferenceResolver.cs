@@ -84,7 +84,10 @@ internal static class ProjectReferenceResolver
             StringComparer.Ordinal);
         foreach (var (owner, targets) in dependencies)
         foreach (var target in targets)
+        {
             dependents[target].Add(owner);
+        }
+
         var pending = dependencies.ToDictionary(pair => pair.Key, pair => pair.Value.Count, StringComparer.Ordinal);
         var ready = new SortedSet<string>(pending.Where(pair => pair.Value == 0).Select(pair => pair.Key),
             StringComparer.Ordinal);
@@ -98,7 +101,10 @@ internal static class ProjectReferenceResolver
             foreach (var dependent in dependents[id])
             {
                 pending[dependent]--;
-                if (pending[dependent] == 0) ready.Add(dependent);
+                if (pending[dependent] == 0)
+                {
+                    ready.Add(dependent);
+                }
             }
         }
 
@@ -111,10 +117,15 @@ internal static class ProjectReferenceResolver
             foreach (var binding in bindings[id])
             {
                 if (remainder.Contains(binding.ProjectId))
+                {
                     Unresolved(id, binding.ProjectId,
                         "Reference participates in or depends on a project-reference cycle; no cyclic source binding is guessed.",
                         inventory);
-                else independent.Add(binding);
+                }
+                else
+                {
+                    independent.Add(binding);
+                }
             }
 
             linked.Add(id, LinkOne(byId[id], independent, linked, inventory));
@@ -138,7 +149,11 @@ internal static class ProjectReferenceResolver
         var requested = reference.Framework ?? caller.Framework;
         var exact = candidates.Where(candidate =>
             candidate.Project.Framework.Equals(requested, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (exact.Length > 1) return null;
+        if (exact.Length > 1)
+        {
+            return null;
+        }
+
         if (exact.Length == 1)
         {
             var project = exact[0].Project;
@@ -146,23 +161,44 @@ internal static class ProjectReferenceResolver
             if (!project.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase))
             {
                 if (callerIsWindows && requested.Equals(caller.Framework, StringComparison.OrdinalIgnoreCase))
+                {
                     return null;
+                }
+
                 return exact[0];
             }
 
             if (!callerIsWindows || project.FrameworkIdentifier != caller.FrameworkIdentifier
-                                 || project.FrameworkVersion != caller.FrameworkVersion) return null;
+                                 || project.FrameworkVersion != caller.FrameworkVersion)
+            {
+                return null;
+            }
+
             if (!TryReadPlatformVersion(caller.PlatformVersion, out var callerPlatform)
-                || !TryReadPlatformVersion(project.PlatformVersion, out var platform)) return null;
+                || !TryReadPlatformVersion(project.PlatformVersion, out var platform))
+            {
+                return null;
+            }
+
             if (platform <= callerPlatform && HasCompatibleWindowsRevision(caller, callerPlatform, platform))
+            {
                 return exact[0];
+            }
         }
 
         if (reference.Framework is not null || caller.PlatformIdentifier.Length == 0 ||
-            caller.FrameworkIdentifier != ".NETCoreApp") return null;
+            caller.FrameworkIdentifier != ".NETCoreApp")
+        {
+            return null;
+        }
+
         if (caller.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase))
         {
-            if (!TryReadPlatformVersion(caller.PlatformVersion, out var callerPlatform)) return null;
+            if (!TryReadPlatformVersion(caller.PlatformVersion, out var callerPlatform))
+            {
+                return null;
+            }
+
             ProjectCompilation? best = null;
             Version? bestVersion = null;
             var tied = false;
@@ -171,21 +207,38 @@ internal static class ProjectReferenceResolver
                 var project = candidate.Project;
                 if (!project.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase)
                     || project.FrameworkIdentifier != caller.FrameworkIdentifier
-                    || project.FrameworkVersion != caller.FrameworkVersion) continue;
-                // Unknown metadata could hide a preferable Windows target; do not guess a portable fallback.
-                if (!TryReadPlatformVersion(project.PlatformVersion, out var platform)) return null;
-                if (platform > callerPlatform || !HasCompatibleWindowsRevision(caller, callerPlatform, platform))
+                    || project.FrameworkVersion != caller.FrameworkVersion)
+                {
                     continue;
+                }
+
+                // Unknown metadata could hide a preferable Windows target; do not guess a portable fallback.
+                if (!TryReadPlatformVersion(project.PlatformVersion, out var platform))
+                {
+                    return null;
+                }
+
+                if (platform > callerPlatform || !HasCompatibleWindowsRevision(caller, callerPlatform, platform))
+                {
+                    continue;
+                }
+
                 if (bestVersion is null || platform > bestVersion)
                 {
                     best = candidate;
                     bestVersion = platform;
                     tied = false;
                 }
-                else if (platform == bestVersion) tied = true;
+                else if (platform == bestVersion)
+                {
+                    tied = true;
+                }
             }
 
-            if (best is not null) return tied ? null : best;
+            if (best is not null)
+            {
+                return tied ? null : best;
+            }
         }
 
         var portable = candidates.Where(candidate => candidate.Project.PlatformIdentifier.Length == 0
@@ -203,7 +256,11 @@ internal static class ProjectReferenceResolver
     private static bool TryReadPlatformVersion(string value, out Version version)
     {
         version = null!;
-        if (!Version.TryParse(value, out var parsed) || parsed.Major == 0) return false;
+        if (!Version.TryParse(value, out var parsed) || parsed.Major == 0)
+        {
+            return false;
+        }
+
         version = new Version(parsed.Major, parsed.Minor, Math.Max(parsed.Build, 0), Math.Max(parsed.Revision, 0));
         return true;
     }
@@ -222,7 +279,11 @@ internal static class ProjectReferenceResolver
     private static bool HasCompatibleWindowsRevision(EvaluatedProject caller, Version callerPlatform,
         Version candidatePlatform)
     {
-        if (!Version.TryParse(caller.FrameworkVersion.TrimStart('v', 'V'), out var runtime)) return false;
+        if (!Version.TryParse(caller.FrameworkVersion.TrimStart('v', 'V'), out var runtime))
+        {
+            return false;
+        }
+
         return runtime.Major < 10 || callerPlatform.Major < 10 || candidatePlatform.Major < 10
                || callerPlatform.Revision == candidatePlatform.Revision;
     }
@@ -243,6 +304,7 @@ internal static class ProjectReferenceResolver
             var aliases = binding.Aliases.Length == 0 ? ["global"] : binding.Aliases;
             AddReference(target.Compilation, aliases, references);
             if (!project.Project.DisableTransitiveProjectReferences)
+            {
                 foreach (var transitive in target.Compilation.References.OfType<CompilationReference>())
                 {
                     // An alias belongs to its declaring project reference, not a downstream caller.
@@ -256,6 +318,7 @@ internal static class ProjectReferenceResolver
 
                     AddReference(transitive.Compilation, ["global"], references);
                 }
+            }
         }
 
         var conflicts = references.Keys
@@ -267,12 +330,16 @@ internal static class ProjectReferenceResolver
         {
             var target = linked[binding.ProjectId];
             if (conflicts.Contains(target.Compilation))
+            {
                 Unresolved(project.Id, target.Id,
                     "Different current projects/frameworks have the same assembly name; semantic binding is ambiguous.",
                     inventory);
+            }
             else
+            {
                 inventory.Edges.Add(new GraphEdge(project.Id, target.Id, "project-reference", "resolved-from-source",
                     "Bound to captured current source with an explicit/exact, same-runtime compatible Windows API, or platform-to-portable framework choice."));
+            }
         }
 
         var sourceReferences = new List<MetadataReference>();

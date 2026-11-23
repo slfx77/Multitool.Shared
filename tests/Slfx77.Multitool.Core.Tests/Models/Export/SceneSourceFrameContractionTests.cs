@@ -27,7 +27,11 @@ public sealed class SceneSourceFrameContractionTests
         var phase = values.Select((value, lane) => new Node(
             identity ? Bound.Exact(value) : Bound.FromBounds(value - .25, value + .125),
             Bound.FromBounds(-0d, lane + 1), Bound.Exact(-lane), 2)).ToArray();
-        if (identity) phase[0] = Node.Constant(-0d);
+        if (identity)
+        {
+            phase[0] = Node.Constant(-0d);
+        }
+
         var original = phase.ToArray();
         var retainedImage = runtime.ToArray();
 
@@ -43,10 +47,17 @@ public sealed class SceneSourceFrameContractionTests
             Assert.InRange(phase[lane].Error, identity ? 0 : .25, identity ? 1e-12 : .250000000001);
             AssertIntervalBits(retainedImage[lane], runtime[lane]);
         }
-        if (identity) Assert.Equal(0L, BitConverter.DoubleToInt64Bits(phase[0].Error));
+
+        if (identity)
+        {
+            Assert.Equal(0L, BitConverter.DoubleToInt64Bits(phase[0].Error));
+        }
     }
 
-    /// <summary>A late invalid runtime range or nonfinite original certificate prevents all earlier contractions from escaping.</summary>
+    /// <summary>
+    ///     A late invalid runtime range or nonfinite original certificate prevents all earlier contractions from
+    ///     escaping.
+    /// </summary>
     /// <param name="failure">The invalid optional lane or original certificate to inject at the final SRT component.</param>
     [Theory]
     [InlineData(0)]
@@ -66,9 +77,12 @@ public sealed class SceneSourceFrameContractionTests
             case 1: runtime[15] = Bound.Around(0, double.PositiveInfinity); break;
             case 2: runtime[15] = Bound.Around(0, -1); break;
             case 3: runtime[15] = Bound.Exact(100); break;
-            case 4: phase[15] = new Node(Bound.Exact(15), Bound.Exact(1), Bound.Exact(0), double.PositiveInfinity); break;
-            case 5: phase[15] = new Node(Bound.Exact(15), Bound.Exact(double.PositiveInfinity), Bound.Exact(0), 2); break;
+            case 4:
+                phase[15] = new Node(Bound.Exact(15), Bound.Exact(1), Bound.Exact(0), double.PositiveInfinity); break;
+            case 5:
+                phase[15] = new Node(Bound.Exact(15), Bound.Exact(double.PositiveInfinity), Bound.Exact(0), 2); break;
         }
+
         var original = phase.ToArray();
 
         SceneMotionRuntimeImages.ContractErrors(phase, runtime, TestContext.Current.CancellationToken);
@@ -126,26 +140,39 @@ public sealed class SceneSourceFrameContractionTests
         var curve = new SceneGranny2SrtCurve(bind,
             new SceneGrannyCurve(0, 3, [0], [1024, -512, 256]),
             new SceneGrannyCurve(0, 4, [0], [.11f, -.23f, .37f, .89f]),
-            [new SceneGrannyCurve(0, 3, [0], [2, -.25f, .5f]),
+            [
+                new SceneGrannyCurve(0, 3, [0], [2, -.25f, .5f]),
                 new SceneGrannyCurve(0, 3, [0], [.125f, 3, -.75f]),
-                new SceneGrannyCurve(0, 3, [0], [-.5f, .25f, 4])],
+                new SceneGrannyCurve(0, 3, [0], [-.5f, .25f, 4])
+            ],
             precision, precision, token);
-        var document = new ModelDocument("fixture", "finalized source frame contraction", [new SceneDefinition("scene", [0])],
-            [new SceneNode("native parent", new SceneGranny2Frame(bind, curve.Components, precision), [1]),
-                new SceneNode("ordinary child", Matrix4x4.CreateScale(128, 64, 32) * Matrix4x4.CreateTranslation(64, 32, -16))],
-            [], animations: [new SceneAnimation("constant native channels", [], matrixTracks: [new SceneMatrixTrack(0, curve)])]);
+        var document = new ModelDocument("fixture", "finalized source frame contraction",
+            [new SceneDefinition("scene", [0])],
+            [
+                new SceneNode("native parent", new SceneGranny2Frame(bind, curve.Components, precision), [1]),
+                new SceneNode("ordinary child",
+                    Matrix4x4.CreateScale(128, 64, 32) * Matrix4x4.CreateTranslation(64, 32, -16))
+            ],
+            [],
+            animations:
+            [
+                new SceneAnimation("constant native channels", [], matrixTracks: [new SceneMatrixTrack(0, curve)])
+            ]);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(document, token);
         var admitted = SceneSourcePoseBounds.Enclose(evaluator, 0, .25f, .375f, cancellationToken: token);
         var native = admitted.NativeFrames[0];
         Assert.NotNull(native);
         // Every channel has one constant control; finalization therefore has the same stored result at every time.
         var exact = SceneGranny2FrameBounds.FromFrame(curve.SampleFrame(.25f, token), token);
-        var tightFrame = new SceneGranny2FrameBounds(exact.Lanes, native.Components, native.Precision, native.RotationSigns, []);
+        var tightFrame =
+            new SceneGranny2FrameBounds(exact.Lanes, native.Components, native.Precision, native.RotationSigns, []);
         var wideFrame = new SceneGranny2FrameBounds(exact.Lanes.Select(lane =>
-            Bound.FromBounds(lane.Low - 1, lane.High + 1)).ToArray(), native.Components, native.Precision, native.RotationSigns, []);
+                Bound.FromBounds(lane.Low - 1, lane.High + 1)).ToArray(), native.Components, native.Precision,
+            native.RotationSigns, []);
         // Identical wide world evidence leaves early frame contraction responsible for any later improvement.
-        var worlds = admitted.WorldMatrices.Select(image => new SceneAffineMatrixEnvelope(image.Components.Select((lane, index) =>
-            (index & 3) == 3 ? lane : Bound.FromBounds(lane.Low - 256, lane.High + 256)).ToArray())).ToArray();
+        var worlds = admitted.WorldMatrices.Select(image => new SceneAffineMatrixEnvelope(image.Components
+            .Select((lane, index) =>
+                (index & 3) == 3 ? lane : Bound.FromBounds(lane.Low - 256, lane.High + 256)).ToArray())).ToArray();
         var loose = SceneSourcePoseTaylor.TryCreate(WithFrame(admitted, wideFrame, worlds), 100, null, token);
         var tight = SceneSourcePoseTaylor.TryCreate(WithFrame(admitted, tightFrame, worlds), 100, null, token);
         Assert.NotNull(loose);
@@ -153,59 +180,73 @@ public sealed class SceneSourceFrameContractionTests
         var pose = evaluator.CreateWorkspace(0, token);
 
         for (var phase = SceneSourcePoseTaylor.Full; phase <= SceneSourcePoseTaylor.End; phase++)
-            for (var node = 0; node < document.Nodes.Count; node++)
+        for (var node = 0; node < document.Nodes.Count; node++)
+        {
+            var before = loose.World(node, phase).ToArray();
+            var after = tight.World(node, phase).ToArray();
+            // Optional contraction cannot widen a bound; another refinement can already be equally tight.
+            // PC24 remains a discriminating integration fixture for strict improvement.
+            if (precision == SceneGranny2Precision.Pc24)
             {
-                var before = loose.World(node, phase).ToArray();
-                var after = tight.World(node, phase).ToArray();
-                // Optional contraction cannot widen a bound; another refinement can already be equally tight.
-                // PC24 remains a discriminating integration fixture for strict improvement.
-                if (precision == SceneGranny2Precision.Pc24)
-                    Assert.True(after.Sum(lane => lane.Error) < before.Sum(lane => lane.Error));
-                for (var lane = 0; lane < after.Length; lane++)
-                {
-                    AssertReferenceBits(before[lane], after[lane]);
-                    Assert.InRange(after[lane].Error, 0, before[lane].Error);
-                }
+                Assert.True(after.Sum(lane => lane.Error) < before.Sum(lane => lane.Error));
             }
+
+            for (var lane = 0; lane < after.Length; lane++)
+            {
+                AssertReferenceBits(before[lane], after[lane]);
+                Assert.InRange(after[lane].Error, 0, before[lane].Error);
+            }
+        }
+
         foreach (var seconds in new[] { .25f, .3125f, .375f })
         {
             evaluator.EvaluateClip(pose, 0, seconds, token);
             for (var phase = SceneSourcePoseTaylor.Full; phase <= SceneSourcePoseTaylor.End; phase++)
-                for (var node = 0; node < document.Nodes.Count; node++)
-                    for (var lane = 0; lane < 16; lane++)
-                    {
-                        var certificate = tight.World(node, phase)[lane];
-                        Assert.InRange((double)pose.WorldMatrices.Span[node][lane / 4, lane % 4],
-                            certificate.LowInclusive, certificate.HighInclusive);
-                    }
+            for (var node = 0; node < document.Nodes.Count; node++)
+            for (var lane = 0; lane < 16; lane++)
+            {
+                var certificate = tight.World(node, phase)[lane];
+                Assert.InRange(pose.WorldMatrices.Span[node][lane / 4, lane % 4],
+                    certificate.LowInclusive, certificate.HighInclusive);
+            }
         }
+
         Assert.Same(tightFrame, tight.Source.NativeFrames[0]);
         Assert.Same(wideFrame, loose.Source.NativeFrames[0]);
         Assert.Same(native, admitted.NativeFrames[0]);
     }
 
     /// <summary>Changes only the parent frame image while retaining the completed source identities and common world evidence.</summary>
-    /// <param name="source">The independently admitted source pose.</param><param name="frame">Its complete constant native image.</param>
-    /// <param name="worlds">The same conservative world images for both comparisons.</param><returns>A distinct immutable test owner.</returns>
+    /// <param name="source">The independently admitted source pose.</param>
+    /// <param name="frame">Its complete constant native image.</param>
+    /// <param name="worlds">The same conservative world images for both comparisons.</param>
+    /// <returns>A distinct immutable test owner.</returns>
     private static SceneSourcePoseEnclosure WithFrame(SceneSourcePoseEnclosure source, SceneGranny2FrameBounds frame,
-        SceneAffineMatrixEnvelope[] worlds) => new(source.Document, source.AnimationIndex, source.StartSeconds, source.StopSeconds,
+        SceneAffineMatrixEnvelope[] worlds)
+    {
+        return new SceneSourcePoseEnclosure(source.Document, source.AnimationIndex, source.StartSeconds,
+            source.StopSeconds,
             source.LocalMatrices.ToArray(), worlds.ToArray(), source.SkinMatrices.ToArray(), [frame, null],
             Enumerable.Range(0, source.Document.Nodes.Count).Select(source.GetParentIndex).ToArray());
+    }
 
     /// <summary>Requires atomic fallback, including every runtime error bit.</summary>
-    /// <param name="expected">The original complete frame.</param><param name="actual">The frame after an unavailable refinement.</param>
+    /// <param name="expected">The original complete frame.</param>
+    /// <param name="actual">The frame after an unavailable refinement.</param>
     private static void AssertNodesUnchanged(Node[] expected, Node[] actual)
     {
         Assert.Equal(expected.Length, actual.Length);
         for (var lane = 0; lane < expected.Length; lane++)
         {
             AssertReferenceBits(expected[lane], actual[lane]);
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Error), BitConverter.DoubleToInt64Bits(actual[lane].Error));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Error),
+                BitConverter.DoubleToInt64Bits(actual[lane].Error));
         }
     }
 
     /// <summary>Requires the original smooth value and both derivative intervals, including signed zero endpoints.</summary>
-    /// <param name="expected">The original scalar graph.</param><param name="actual">The independently contracted scalar graph.</param>
+    /// <param name="expected">The original scalar graph.</param>
+    /// <param name="actual">The independently contracted scalar graph.</param>
     private static void AssertReferenceBits(Node expected, Node actual)
     {
         AssertIntervalBits(expected.Value, actual.Value);
@@ -214,7 +255,8 @@ public sealed class SceneSourceFrameContractionTests
     }
 
     /// <summary>Compares exact interval endpoint representations without numeric tolerance.</summary>
-    /// <param name="expected">The original interval.</param><param name="actual">The retained interval.</param>
+    /// <param name="expected">The original interval.</param>
+    /// <param name="actual">The retained interval.</param>
     private static void AssertIntervalBits(Bound expected, Bound actual)
     {
         Assert.Equal(BitConverter.DoubleToInt64Bits(expected.Low), BitConverter.DoubleToInt64Bits(actual.Low));
@@ -228,7 +270,10 @@ public sealed class SceneSourceFrameContractionTests
 
         /// <summary>Retains the caller-owned cancellation source for one bounded image traversal.</summary>
         /// <param name="cancellation">The token source canceled on the final lane.</param>
-        internal CancelingImage(CancellationTokenSource cancellation) => _cancellation = cancellation;
+        internal CancelingImage(CancellationTokenSource cancellation)
+        {
+            _cancellation = cancellation;
+        }
 
         /// <summary>The number of lane reads observed before the cancellation propagated.</summary>
         internal int Reads { get; private set; }
@@ -237,23 +282,34 @@ public sealed class SceneSourceFrameContractionTests
         public int Count => 16;
 
         /// <summary>Returns one exact native scalar and cancels at the end of the complete image.</summary>
-        /// <param name="index">The zero-based scalar index.</param><returns>The independent exact stored scalar.</returns>
+        /// <param name="index">The zero-based scalar index.</param>
+        /// <returns>The independent exact stored scalar.</returns>
         public Bound this[int index]
         {
             get
             {
                 Reads++;
-                if (index == Count - 1) _cancellation.Cancel();
+                if (index == Count - 1)
+                {
+                    _cancellation.Cancel();
+                }
+
                 return Bound.Exact(index);
             }
         }
 
         /// <summary>Enumerates the same sixteen exact scalar values without injecting traversal cancellation.</summary>
         /// <returns>The finite scalar enumerator.</returns>
-        public IEnumerator<Bound> GetEnumerator() => Enumerable.Range(0, Count).Select(lane => Bound.Exact(lane)).GetEnumerator();
+        public IEnumerator<Bound> GetEnumerator()
+        {
+            return Enumerable.Range(0, Count).Select(lane => Bound.Exact(lane)).GetEnumerator();
+        }
 
         /// <summary>Enumerates the independent scalar image through the nongeneric collection contract.</summary>
         /// <returns>The finite scalar enumerator.</returns>
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

@@ -56,7 +56,11 @@ public sealed class SceneSampleCancellationTests
             ready.TrySetResult();
             var observed = SpinWait.SpinUntil(() => inactivePose.HasPose || Volatile.Read(ref finished) != 0,
                 TimeSpan.FromSeconds(20));
-            if (!observed || !inactivePose.HasPose) return (Observed: false, ConcurrentFailure: null);
+            if (!observed || !inactivePose.HasPose)
+            {
+                return (Observed: false, ConcurrentFailure: null);
+            }
+
             var concurrentFailure = Record.Exception(() => evaluator.EvaluateRest(sample, testToken));
             cancellation.Cancel();
             return (Observed: true, ConcurrentFailure: concurrentFailure);
@@ -93,8 +97,11 @@ public sealed class SceneSampleCancellationTests
         }
 
         if (!observation.Observed || canceled is null || inactiveNormals.HasNormals)
+        {
             Assert.Skip(
                 "Scheduling did not expose cancellation after inactive pose publication and before normal publication; this phase remains unexercised.");
+        }
+
         Assert.Equal(1, inactivePose.Version);
         Assert.Equal(0, inactiveNormals.Version);
         Assert.IsType<InvalidOperationException>(observation.ConcurrentFailure);

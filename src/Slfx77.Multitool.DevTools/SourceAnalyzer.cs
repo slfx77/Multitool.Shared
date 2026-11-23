@@ -31,7 +31,9 @@ public static class SourceAnalyzer
         var semanticPaths = SemanticReferenceProjects.Select(root, policy.SemanticReferenceProjects, projectPaths)
             .ToHashSet(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         if (projectPaths.Count == 0)
+        {
             inventory.Diagnostics.Add("error: No managed projects found inside the selected source roots.");
+        }
 
         var evaluatedProjects = new List<EvaluatedProject>();
         foreach (var path in projectPaths.Concat(semanticPaths).Order(StringComparer.Ordinal))
@@ -41,7 +43,9 @@ public static class SourceAnalyzer
             {
                 var evaluations = await MsBuildReader.ReadAsync(path, cancellationToken);
                 if (evaluations.Count == 0)
+                {
                     inventory.Diagnostics.Add($"error: No target framework evaluated for {Relative(root, path)}.");
+                }
 
                 foreach (var project in evaluations)
                 {
@@ -72,7 +76,10 @@ public static class SourceAnalyzer
 
         var linked = ProjectReferenceResolver.Link(captured, inventory, cancellationToken);
         var projectOwners = linked.ToDictionary(project => (Compilation)project.Compilation, project => project.Id);
-        foreach (var project in linked) AnalyzeProject(root, project, projectOwners, inventory, cancellationToken);
+        foreach (var project in linked)
+        {
+            AnalyzeProject(root, project, projectOwners, inventory, cancellationToken);
+        }
 
         foreach (var source in sourceFiles.Except(evaluatedSources, StringComparer.OrdinalIgnoreCase))
         {
@@ -108,9 +115,12 @@ public static class SourceAnalyzer
         inventory.Nodes.Add(new GraphNode(projectId, semanticOnly ? "semantic-project" : "project",
             $"{projectPath} ({project.Framework})"));
         if (semanticOnly)
+        {
             inventory.Exclusions.Add(new ExcludedSource(projectPath, "semantic-reference-project",
                     $"{projectId}: Explicit source compilation for type binding only; no authored bodies are inventoried.")
                 { SourceHash = ReportJson.HashFile(project.Path) });
+        }
+
         AddProjectDependencies(root, project, projectId, inventory);
         var trees = new List<SyntaxTree>();
         var generatedTrees = new List<SyntaxTree>();
@@ -119,7 +129,11 @@ public static class SourceAnalyzer
         foreach (var source in project.Sources.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal))
         {
             var relative = Relative(root, source);
-            if (semanticOnly) SemanticReferenceProjects.RequireContainedFile(root, relative);
+            if (semanticOnly)
+            {
+                SemanticReferenceProjects.RequireContainedFile(root, relative);
+            }
+
             var exclusion = SourceDiscovery.Exclusion(relative, policy);
             if (!semanticOnly && exclusion is not null)
             {
@@ -155,7 +169,10 @@ public static class SourceAnalyzer
                     { SourceHash = Convert.ToHexString(SHA256.HashData(bytes)) });
                 foreach (var diagnostic in tree.GetDiagnostics(cancellationToken)
                              .Where(item => item.Severity == DiagnosticSeverity.Error))
+                {
                     inventory.Diagnostics.Add($"error: Semantic input syntax: {relative}: {diagnostic}");
+                }
+
                 generatedTrees.Add(tree);
                 continue;
             }
@@ -182,6 +199,7 @@ public static class SourceAnalyzer
 
         inventory.Projects.Add(new ProjectRecord(projectId, projectPath, project.Framework, trees.Count));
         if (project.ImplicitUsings)
+        {
             generatedTrees.Add(CSharpSyntaxTree.ParseText("""
                                                           global using System;
                                                           global using System.Collections.Generic;
@@ -191,6 +209,7 @@ public static class SourceAnalyzer
                                                           global using System.Threading;
                                                           global using System.Threading.Tasks;
                                                           """, parseOptions, cancellationToken: cancellationToken));
+        }
 
         var references = ReadMetadataReferences(project, projectId, inventory);
         var outputKind = project.OutputType switch
@@ -224,14 +243,22 @@ public static class SourceAnalyzer
         var assemblyOwners = new Dictionary<IAssemblySymbol, string>(SymbolEqualityComparer.Default)
             { [compilation.Assembly] = projectId };
         foreach (var reference in compilation.References.OfType<CompilationReference>())
+        {
             if (projectOwners.TryGetValue(reference.Compilation, out var owner)
                 && compilation.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly)
+            {
                 assemblyOwners[assembly] = owner;
+            }
+        }
+
         var topLevelFiles = trees.Count(tree => tree.GetRoot(cancellationToken) is CompilationUnitSyntax unit
                                                 && unit.Members.OfType<GlobalStatementSyntax>().Any());
         if (topLevelFiles > 1)
+        {
             inventory.Diagnostics.Add(
                 $"error: Multiple top-level statement files in {projectId}; each authored body is inventoried, but a unique entry point is not assumed.");
+        }
+
         // Retain declarations and their identities, not every tree's bound-body cache, between passes.
         var methods = new List<(SyntaxNode Node, IMethodSymbol? Symbol, MethodRecord Record)>();
         foreach (var tree in trees)
@@ -240,7 +267,9 @@ public static class SourceAnalyzer
             var syntax = tree.GetRoot(cancellationToken);
             foreach (var diagnostic in tree.GetDiagnostics(cancellationToken)
                          .Where(item => item.Severity == DiagnosticSeverity.Error))
+            {
                 inventory.Diagnostics.Add($"error: Syntax coverage: {Relative(root, tree.FilePath)}: {diagnostic}");
+            }
 
             var model = compilation.GetSemanticModel(tree, true);
             var relative = Relative(root, tree.FilePath);
@@ -260,10 +289,16 @@ public static class SourceAnalyzer
                 inventory.Nodes.Add(new GraphNode(id, "method", method.Symbol));
                 inventory.Edges.Add(new GraphEdge(projectId, id, "contains-method", "resolved"));
                 if (!documented)
+                {
                     inventory.AuditIssues.Add(new AuditIssue("XML_DOCUMENTATION", relative, line, method.Symbol,
                         "Authored top-level work has no callable XML summary; a documented explicit entry point can make this contract reviewable."));
+                }
+
                 if (symbol is null)
+                {
                     inventory.Diagnostics.Add($"error: Top-level entry point could not be resolved: {relative}:{line}");
+                }
+
                 methods.Add((unit, symbol, method));
             }
 
@@ -274,7 +309,10 @@ public static class SourceAnalyzer
                     ? $"unresolved:{relative}:{node.SpanStart}"
                     : SymbolIdentity(symbol);
                 if (symbol?.IsPartialDefinition == true && symbol.PartialImplementationPart is not null)
+                {
                     identity += "::partial-declaration";
+                }
+
                 var id = projectId + "::" + identity;
                 var documented = HasDocumentation(node);
                 var invalidLocalXml = node is LocalFunctionStatementSyntax && node.GetLeadingTrivia()
@@ -289,17 +327,23 @@ public static class SourceAnalyzer
                 inventory.Nodes.Add(new GraphNode(id, "method", method.Symbol));
                 inventory.Edges.Add(new GraphEdge(projectId, id, "contains-method", "resolved"));
                 if (invalidLocalXml)
+                {
                     inventory.AuditIssues.Add(new AuditIssue("INVALID_LOCAL_XML_DOCUMENTATION", relative, line,
                         method.Symbol,
                         "C# does not support XML documentation on local functions (CS1587); use an adjacent structured ordinary-comment summary."));
+                }
                 else if (!documented && !structuredLocal)
+                {
                     inventory.AuditIssues.Add(new AuditIssue("XML_DOCUMENTATION", relative, line, method.Symbol,
                         node is LocalFunctionStatementSyntax
                             ? "Authored local function requires an adjacent structured ordinary-comment summary."
                             : "Authored callable requires an XML summary describing its current behavior."));
+                }
 
                 if (symbol is null)
+                {
                     inventory.Diagnostics.Add($"error: Callable symbol could not be resolved: {relative}:{line}");
+                }
 
                 methods.Add((node, symbol, method));
             }
@@ -309,7 +353,9 @@ public static class SourceAnalyzer
 
         var localIds = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
         foreach (var method in methods.Where(item => item.Symbol is not null))
+        {
             localIds.TryAdd(method.Symbol!.OriginalDefinition, method.Record.Id);
+        }
 
         // The complete declaration index preserves forward calls; grouping keeps the original tree/method order.
         foreach (var treeMethods in methods.GroupBy(method => method.Node.SyntaxTree))
@@ -317,8 +363,10 @@ public static class SourceAnalyzer
             cancellationToken.ThrowIfCancellationRequested();
             var model = compilation.GetSemanticModel(treeMethods.Key, true);
             foreach (var method in treeMethods)
+            {
                 AddCalls(method.Node, method.Record.Id, model, localIds, assemblyOwners, inventory,
                     cancellationToken);
+            }
         }
 
         inventory.Diagnostics.Add(
@@ -360,11 +408,16 @@ public static class SourceAnalyzer
     private static string SymbolIdentity(IMethodSymbol symbol)
     {
         if (symbol.MethodKind == MethodKind.LocalFunction && symbol.ContainingSymbol is IMethodSymbol owner)
+        {
             return SymbolIdentity(owner) + "::local:" +
                    symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
+        }
 
         var documentationId = symbol.GetDocumentationCommentId();
-        if (documentationId is not null) return documentationId;
+        if (documentationId is not null)
+        {
+            return documentationId;
+        }
 
         return (symbol.ContainingSymbol is IMethodSymbol parent
                    ? SymbolIdentity(parent)
@@ -393,26 +446,46 @@ public static class SourceAnalyzer
     /// </remarks>
     private static bool HasStructuredLocalDocumentation(SyntaxNode node)
     {
-        if (node is not LocalFunctionStatementSyntax) return false;
+        if (node is not LocalFunctionStatementSyntax)
+        {
+            return false;
+        }
+
         var trivia = node.GetLeadingTrivia();
         var lines = new List<string>();
         var lineBreaks = 0;
         for (var index = trivia.Count - 1; index >= 0; index--)
         {
             var item = trivia[index];
-            if (item.IsKind(SyntaxKind.WhitespaceTrivia)) continue;
-            if (item.IsKind(SyntaxKind.EndOfLineTrivia))
+            if (item.IsKind(SyntaxKind.WhitespaceTrivia))
             {
-                if (++lineBreaks > 1) break;
                 continue;
             }
 
-            if (!item.IsKind(SyntaxKind.SingleLineCommentTrivia)) break;
+            if (item.IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                if (++lineBreaks > 1)
+                {
+                    break;
+                }
+
+                continue;
+            }
+
+            if (!item.IsKind(SyntaxKind.SingleLineCommentTrivia))
+            {
+                break;
+            }
+
             lines.Add(item.ToString()[2..]);
             lineBreaks = 0;
         }
 
-        if (lines.Count == 0) return false;
+        if (lines.Count == 0)
+        {
+            return false;
+        }
+
         lines.Reverse();
         using var text = new StringReader("<documentation>" + string.Join("\n", lines) + "</documentation>");
         using var reader = XmlReader.Create(text, new XmlReaderSettings
@@ -468,72 +541,118 @@ public static class SourceAnalyzer
                                     or "System.Text.RegularExpressions.GeneratedRegex"
                                     or "System.Runtime.InteropServices.LibraryImport");
             if (xaml || generated)
+            {
                 inventory.Exclusions.Add(new ExcludedSource(relative + "#" + symbolName, "partial-exception",
                     xaml
                         ? "Paired XAML code-behind requires a generated partial declaration."
                         : "JSON, regex, or interop source generation requires a partial declaration."));
+            }
             else
+            {
                 inventory.AuditIssues.Add(new AuditIssue("NON_GENERATED_PARTIAL", relative, line, symbolName,
                     "Authored partial type has no recognized XAML or source-generator requirement."));
+            }
         }
     }
 
-    /// <summary>Recognizes this type's WinRT generator marker across partial declarations, including an explicit WinRT spelling or import when target metadata is unavailable.</summary>
+    /// <summary>
+    ///     Recognizes this type's WinRT generator marker across partial declarations, including an explicit WinRT
+    ///     spelling or import when target metadata is unavailable.
+    /// </summary>
     /// <param name="symbol">The merged type symbol; resolved attributes from other namespaces never qualify.</param>
     /// <param name="model">Current tree model; sibling attribute bindings are inspected without retaining their models.</param>
     private static bool HasWinRtGeneratorRequirement(INamedTypeSymbol? symbol, SemanticModel model)
     {
-        if (symbol is null) return false;
+        if (symbol is null)
+        {
+            return false;
+        }
+
         foreach (var attribute in symbol.GetAttributes())
         {
             if (attribute.AttributeClass is { TypeKind: not TypeKind.Error } resolved)
             {
-                if (resolved.ToDisplayString() == "WinRT.GeneratedWinRTExposedTypeAttribute") return true;
+                if (resolved.ToDisplayString() == "WinRT.GeneratedWinRTExposedTypeAttribute")
+                {
+                    return true;
+                }
+
                 continue;
             }
 
             if (attribute.ApplicationSyntaxReference?.GetSyntax() is not AttributeSyntax syntax
-                || syntax.Parent?.Parent is not TypeDeclarationSyntax) continue;
+                || syntax.Parent?.Parent is not TypeDeclarationSyntax)
+            {
+                continue;
+            }
+
             var marker = syntax.Name switch
             {
                 IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
                 QualifiedNameSyntax { Right: IdentifierNameSyntax identifier } => identifier.Identifier.ValueText,
                 _ => null
             };
-            if (marker is not ("GeneratedWinRTExposedType" or "GeneratedWinRTExposedTypeAttribute")) continue;
+            if (marker is not ("GeneratedWinRTExposedType" or "GeneratedWinRTExposedTypeAttribute"))
+            {
+                continue;
+            }
+
             var attributeModel = syntax.SyntaxTree == model.SyntaxTree
                 ? model
                 : model.Compilation.GetSemanticModel(syntax.SyntaxTree);
             if (syntax.Name is QualifiedNameSyntax qualified)
             {
-                if (IsWinRtNamespace(qualified.Left, attributeModel)) return true;
+                if (IsWinRtNamespace(qualified.Left, attributeModel))
+                {
+                    return true;
+                }
             }
             else if (syntax.Name is IdentifierNameSyntax identifier)
             {
-                if (attributeModel.GetAliasInfo(identifier) is not null) continue;
+                if (attributeModel.GetAliasInfo(identifier) is not null)
+                {
+                    continue;
+                }
+
                 var imports = syntax.Ancestors().OfType<BaseNamespaceDeclarationSyntax>()
                     .SelectMany(declaration => declaration.Usings)
                     .Concat(syntax.SyntaxTree.GetCompilationUnitRoot().Usings);
                 if (imports.Any(import => import.Alias is null && !import.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)
-                    && import.Name is { } name && IsWinRtNamespace(name, attributeModel))) return true;
+                                                               && import.Name is { } name &&
+                                                               IsWinRtNamespace(name, attributeModel)))
+                {
+                    return true;
+                }
             }
         }
 
         return false;
     }
 
-    /// <summary>Accepts only the global WinRT namespace or its unresolved spelling, rejecting aliases, foreign relative namespaces and ambiguous bindings.</summary>
+    /// <summary>
+    ///     Accepts only the global WinRT namespace or its unresolved spelling, rejecting aliases, foreign relative
+    ///     namespaces and ambiguous bindings.
+    /// </summary>
     /// <param name="name">Attribute qualifier or namespace-import name from the supplied model's tree.</param>
     /// <param name="model">Semantic model used to resolve global aliases and relative namespace lookup.</param>
     private static bool IsWinRtNamespace(NameSyntax name, SemanticModel model)
     {
         var globallyQualified = name is AliasQualifiedNameSyntax
-            { Alias.Identifier.ValueText: "global", Name.Identifier.ValueText: "WinRT" };
+        {
+            Alias.Identifier.ValueText: "global", Name.Identifier.ValueText: "WinRT"
+        };
         if (!globallyQualified && (name is not IdentifierNameSyntax { Identifier.ValueText: "WinRT" } identifier
-            || model.GetAliasInfo(identifier) is not null)) return false;
+                                   || model.GetAliasInfo(identifier) is not null))
+        {
+            return false;
+        }
+
         var binding = model.GetSymbolInfo(name);
         return binding.CandidateSymbols.IsEmpty && (binding.Symbol is null
-            || binding.Symbol is INamespaceSymbol { Name: "WinRT", ContainingNamespace.IsGlobalNamespace: true });
+                                                    || binding.Symbol is INamespaceSymbol
+                                                    {
+                                                        Name: "WinRT", ContainingNamespace.IsGlobalNamespace: true
+                                                    });
     }
 
     /// <summary>Records type ownership and statically declared base/signature dependencies.</summary>
@@ -551,7 +670,10 @@ public static class SourceAnalyzer
         foreach (var declaration in syntax.DescendantNodes()
                      .Where(child => child is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax))
         {
-            if (model.GetDeclaredSymbol(declaration, cancellationToken) is not INamedTypeSymbol type) continue;
+            if (model.GetDeclaredSymbol(declaration, cancellationToken) is not INamedTypeSymbol type)
+            {
+                continue;
+            }
 
             var typeId = projectId + "::type:" + type.ToDisplayString();
             inventory.Nodes.Add(new GraphNode(typeId, "type", type.ToDisplayString()));
@@ -562,6 +684,7 @@ public static class SourceAnalyzer
             var referenced = new List<ITypeSymbol?> { type.BaseType };
             referenced.AddRange(type.Interfaces);
             foreach (var member in type.GetMembers())
+            {
                 switch (member)
                 {
                     case IFieldSymbol field:
@@ -578,6 +701,7 @@ public static class SourceAnalyzer
                         referenced.AddRange(method.Parameters.Select(parameter => parameter.Type));
                         break;
                 }
+            }
 
             referenced.AddRange(declaration
                 .DescendantNodes(child => child == declaration ||
@@ -609,7 +733,9 @@ public static class SourceAnalyzer
         if (syntax.Parent is InvocationExpressionSyntax invocation && invocation.Expression == syntax
                                                                    && model.GetOperation(invocation,
                                                                        cancellationToken) is INameOfOperation)
+        {
             return true;
+        }
 
         return syntax is IdentifierNameSyntax { Identifier.Text: "notnull" }
                && syntax.Parent is TypeConstraintSyntax { Parent: TypeParameterConstraintClauseSyntax clause }
@@ -628,15 +754,23 @@ public static class SourceAnalyzer
             foreach (var argument in named.TypeArguments.Where(argument =>
                          !SymbolEqualityComparer.Default.Equals(argument, named)))
             foreach (var child in ExpandTypes(argument))
+            {
                 yield return child;
+            }
         }
         else if (type is IArrayTypeSymbol array)
         {
-            foreach (var child in ExpandTypes(array.ElementType)) yield return child;
+            foreach (var child in ExpandTypes(array.ElementType))
+            {
+                yield return child;
+            }
         }
         else if (type is IPointerTypeSymbol pointer)
         {
-            foreach (var child in ExpandTypes(pointer.PointedAtType)) yield return child;
+            foreach (var child in ExpandTypes(pointer.PointedAtType))
+            {
+                yield return child;
+            }
         }
     }
 
@@ -650,7 +784,11 @@ public static class SourceAnalyzer
                      or BaseObjectCreationExpressionSyntax
                      or ConstructorInitializerSyntax))
         {
-            if (model.GetOperation(call, cancellationToken) is INameOfOperation) continue;
+            if (model.GetOperation(call, cancellationToken) is INameOfOperation)
+            {
+                continue;
+            }
+
             var symbol = model.GetSymbolInfo(call, cancellationToken).Symbol as IMethodSymbol;
             if (symbol is null)
             {
@@ -748,9 +886,14 @@ public static class SourceAnalyzer
         var platformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? "";
         var runtimeDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location);
         foreach (var path in platformAssemblies.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
             if (string.Equals(Path.GetDirectoryName(path), runtimeDirectory,
                     OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            {
                 paths.Add(path);
+            }
+        }
+
         inventory.Diagnostics.Add(
             $"note: {projectId}: Framework metadata uses the executing .NET {Environment.Version.Major}.{Environment.Version.Minor} runtime; target-specific missing APIs remain unresolved. Application DLLs from the tool's runtime closure are excluded.");
 
@@ -780,6 +923,7 @@ public static class SourceAnalyzer
                     }
 
                     if (packageType && library.Value.TryGetProperty("dependencies", out var dependencies))
+                    {
                         foreach (var dependency in dependencies.EnumerateObject())
                         {
                             var resolved = target.Value.EnumerateObject().Select(item => item.Name)
@@ -790,8 +934,12 @@ public static class SourceAnalyzer
                             inventory.Edges.Add(new GraphEdge(nodeId, dependencyId, "package-dependency",
                                 resolved is null ? "unresolved" : "resolved-from-assets"));
                         }
+                    }
 
-                    if (!packageType || !library.Value.TryGetProperty("compile", out var compile)) continue;
+                    if (!packageType || !library.Value.TryGetProperty("compile", out var compile))
+                    {
+                        continue;
+                    }
 
                     var libraryPath = document.GetProperty("libraries").GetProperty(library.Name).GetProperty("path")
                         .GetString()!;
@@ -800,7 +948,10 @@ public static class SourceAnalyzer
                     {
                         var path = packageFolders.Select(folder => Path.Combine(folder, libraryPath, assembly.Name))
                             .FirstOrDefault(File.Exists);
-                        if (path is not null) paths.Add(path);
+                        if (path is not null)
+                        {
+                            paths.Add(path);
+                        }
                     }
                 }
             }
@@ -817,6 +968,7 @@ public static class SourceAnalyzer
 
         var result = new List<MetadataReference>();
         foreach (var path in paths.Order(StringComparer.Ordinal))
+        {
             try
             {
                 result.Add(MetadataReference.CreateFromFile(path));
@@ -825,6 +977,7 @@ public static class SourceAnalyzer
             {
                 inventory.Diagnostics.Add($"note: Non-managed metadata excluded: {path}");
             }
+        }
 
         return result;
     }
@@ -838,8 +991,11 @@ public static class SourceAnalyzer
     private static IEnumerable<SyntaxNode> ScopeDescendants(SyntaxNode node)
     {
         if (node is CompilationUnitSyntax unit)
+        {
             return unit.Members.OfType<GlobalStatementSyntax>().SelectMany(global =>
                 global.DescendantNodes(child => !IsCallable(child)));
+        }
+
         return node.DescendantNodes(child => child == node || !IsCallable(child));
     }
 

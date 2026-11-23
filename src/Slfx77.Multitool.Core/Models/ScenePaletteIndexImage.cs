@@ -70,7 +70,10 @@ public sealed class ScenePaletteIndexImage
     public static ScenePaletteIndexImage Decode(ReadOnlySpan<byte> png)
     {
         if (png.Length < Signature.Length || !png[..Signature.Length].SequenceEqual(Signature))
+        {
             throw new InvalidDataException("The image is not a PNG.");
+        }
+
         var position = Signature.Length;
         int width = 0, height = 0, depth = 0;
         var header = false;
@@ -80,29 +83,61 @@ public sealed class ScenePaletteIndexImage
         var ended = false;
         while (!ended)
         {
-            if (png.Length - position < 12) throw new InvalidDataException("A PNG chunk is truncated.");
+            if (png.Length - position < 12)
+            {
+                throw new InvalidDataException("A PNG chunk is truncated.");
+            }
+
             var length = BinaryPrimitives.ReadUInt32BigEndian(png[position..]);
             if (length > int.MaxValue || length > (uint)(png.Length - position - 12))
+            {
                 throw new InvalidDataException("A PNG chunk is truncated.");
+            }
+
             var type = png.Slice(position + 4, 4);
             var data = png.Slice(position + 8, (int)length);
             var crc = BinaryPrimitives.ReadUInt32BigEndian(png[(position + 8 + (int)length)..]);
             if (Crc(png.Slice(position + 4, 4 + (int)length)) != crc)
+            {
                 throw new InvalidDataException("A PNG chunk's CRC does not match.");
+            }
+
             position += 12 + (int)length;
             if (type.SequenceEqual("IHDR"u8))
             {
-                if (header || data.Length != 13) throw new InvalidDataException("The PNG header is malformed.");
+                if (header || data.Length != 13)
+                {
+                    throw new InvalidDataException("The PNG header is malformed.");
+                }
+
                 header = true;
                 width = checked((int)BinaryPrimitives.ReadUInt32BigEndian(data));
                 height = checked((int)BinaryPrimitives.ReadUInt32BigEndian(data[4..]));
                 depth = data[8];
                 if (width < 1 || height < 1 || (long)width * height > MaximumPixels)
+                {
                     throw new InvalidDataException("The PNG's size is outside the admitted range.");
-                if (data[9] != 3) throw new InvalidDataException("A palette index image must be palettized (color type 3).");
-                if (depth is not (1 or 2 or 4 or 8)) throw new InvalidDataException("The palette bit depth is invalid.");
-                if (data[10] != 0 || data[11] != 0) throw new InvalidDataException("The PNG compression or filter method is invalid.");
-                if (data[12] != 0) throw new InvalidDataException("Adam7-interlaced palette images are refused.");
+                }
+
+                if (data[9] != 3)
+                {
+                    throw new InvalidDataException("A palette index image must be palettized (color type 3).");
+                }
+
+                if (depth is not (1 or 2 or 4 or 8))
+                {
+                    throw new InvalidDataException("The palette bit depth is invalid.");
+                }
+
+                if (data[10] != 0 || data[11] != 0)
+                {
+                    throw new InvalidDataException("The PNG compression or filter method is invalid.");
+                }
+
+                if (data[12] != 0)
+                {
+                    throw new InvalidDataException("Adam7-interlaced palette images are refused.");
+                }
             }
             else if (!header)
             {
@@ -111,10 +146,16 @@ public sealed class ScenePaletteIndexImage
             else if (type.SequenceEqual("PLTE"u8))
             {
                 if (palette is not null || data.Length == 0 || data.Length % 3 != 0 || data.Length > 768)
+                {
                     throw new InvalidDataException("The PNG palette is malformed.");
+                }
+
                 palette = new ScenePaletteEntry[data.Length / 3];
                 for (var index = 0; index < palette.Length; index++)
-                    palette[index] = new ScenePaletteEntry(data[index * 3], data[index * 3 + 1], data[index * 3 + 2], 255);
+                {
+                    palette[index] =
+                        new ScenePaletteEntry(data[index * 3], data[index * 3 + 1], data[index * 3 + 2], 255);
+                }
             }
             else if (type.SequenceEqual("tRNS"u8))
             {
@@ -130,11 +171,22 @@ public sealed class ScenePaletteIndexImage
             }
         }
 
-        if (palette is null) throw new InvalidDataException("A palettized PNG needs a palette.");
+        if (palette is null)
+        {
+            throw new InvalidDataException("A palettized PNG needs a palette.");
+        }
+
         if (alpha is not null)
         {
-            if (alpha.Length > palette.Length) throw new InvalidDataException("The PNG tRNS is longer than its palette.");
-            for (var index = 0; index < alpha.Length; index++) palette[index] = palette[index] with { A = alpha[index] };
+            if (alpha.Length > palette.Length)
+            {
+                throw new InvalidDataException("The PNG tRNS is longer than its palette.");
+            }
+
+            for (var index = 0; index < alpha.Length; index++)
+            {
+                palette[index] = palette[index] with { A = alpha[index] };
+            }
         }
 
         var stride = (width * depth + 7) / 8;
@@ -146,11 +198,18 @@ public sealed class ScenePaletteIndexImage
             while (read < raw.Length)
             {
                 var count = inflater.Read(raw, read, raw.Length - read);
-                if (count == 0) throw new InvalidDataException("The PNG image data is truncated.");
+                if (count == 0)
+                {
+                    throw new InvalidDataException("The PNG image data is truncated.");
+                }
+
                 read += count;
             }
 
-            if (inflater.ReadByte() >= 0) throw new InvalidDataException("The PNG image data is longer than its size.");
+            if (inflater.ReadByte() >= 0)
+            {
+                throw new InvalidDataException("The PNG image data is longer than its size.");
+            }
         }
 
         var indices = new byte[(long)width * height];
@@ -164,8 +223,14 @@ public sealed class ScenePaletteIndexImage
             for (var x = 0; x < width; x++)
             {
                 var bit = x * depth;
-                var value = depth == 8 ? current[x] : (current[bit >> 3] >> (8 - depth - (bit & 7))) & ((1 << depth) - 1);
-                if (value >= palette.Length) throw new InvalidDataException("A PNG index is outside its palette.");
+                var value = depth == 8
+                    ? current[x]
+                    : (current[bit >> 3] >> (8 - depth - (bit & 7))) & ((1 << depth) - 1);
+                if (value >= palette.Length)
+                {
+                    throw new InvalidDataException("A PNG index is outside its palette.");
+                }
+
                 indices[(long)y * width + x] = (byte)value;
             }
 
@@ -189,11 +254,22 @@ public sealed class ScenePaletteIndexImage
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
         ArgumentNullException.ThrowIfNull(palette);
-        if (indices.Length != (long)width * height) throw new ArgumentException("The index count is wrong.", nameof(indices));
-        if (palette.Count is < 1 or > 256) throw new ArgumentException("A palette has 1 to 256 entries.", nameof(palette));
+        if (indices.Length != (long)width * height)
+        {
+            throw new ArgumentException("The index count is wrong.", nameof(indices));
+        }
+
+        if (palette.Count is < 1 or > 256)
+        {
+            throw new ArgumentException("A palette has 1 to 256 entries.", nameof(palette));
+        }
+
         foreach (var index in indices)
         {
-            if (index >= palette.Count) throw new ArgumentException("An index is outside the palette.", nameof(indices));
+            if (index >= palette.Count)
+            {
+                throw new ArgumentException("An index is outside the palette.", nameof(indices));
+            }
         }
 
         using var output = new MemoryStream();
@@ -211,14 +287,21 @@ public sealed class ScenePaletteIndexImage
             plte[index * 3] = palette[index].R;
             plte[index * 3 + 1] = palette[index].G;
             plte[index * 3 + 2] = palette[index].B;
-            if (palette[index].A != 255) transparent = index;
+            if (palette[index].A != 255)
+            {
+                transparent = index;
+            }
         }
 
         WriteChunk(output, "PLTE"u8, plte);
         if (transparent >= 0)
         {
             var trns = new byte[transparent + 1];
-            for (var index = 0; index < trns.Length; index++) trns[index] = palette[index].A;
+            for (var index = 0; index < trns.Length; index++)
+            {
+                trns[index] = palette[index].A;
+            }
+
             WriteChunk(output, "tRNS"u8, trns);
         }
 
@@ -275,7 +358,11 @@ public sealed class ScenePaletteIndexImage
         var pa = Math.Abs(p - a);
         var pb = Math.Abs(p - b);
         var pc = Math.Abs(p - c);
-        if (pa <= pb && pa <= pc) return a;
+        if (pa <= pb && pa <= pc)
+        {
+            return a;
+        }
+
         return pb <= pc ? b : c;
     }
 
@@ -302,7 +389,11 @@ public sealed class ScenePaletteIndexImage
     private static uint Crc(ReadOnlySpan<byte> bytes)
     {
         var crc = 0xFFFFFFFFu;
-        foreach (var value in bytes) crc = CrcTable[(crc ^ value) & 0xFF] ^ (crc >> 8);
+        foreach (var value in bytes)
+        {
+            crc = CrcTable[(crc ^ value) & 0xFF] ^ (crc >> 8);
+        }
+
         return crc ^ 0xFFFFFFFFu;
     }
 
@@ -314,7 +405,11 @@ public sealed class ScenePaletteIndexImage
         for (var n = 0u; n < 256; n++)
         {
             var c = n;
-            for (var k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+            for (var k = 0; k < 8; k++)
+            {
+                c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+            }
+
             table[n] = c;
         }
 

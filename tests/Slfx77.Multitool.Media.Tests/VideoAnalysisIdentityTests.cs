@@ -70,7 +70,11 @@ public sealed class VideoAnalysisIdentityTests
             Identity = _ => ValueTask.FromResult<AudioWaveformCacheKey?>(null),
             VideoIdentity = async _ =>
             {
-                if (++calls == 1) return expected;
+                if (++calls == 1)
+                {
+                    return expected;
+                }
+
                 entered.TrySetResult();
                 await release.Task.ConfigureAwait(false);
                 return expected;

@@ -14,7 +14,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class Direct3D12TraceTests
 {
-    /// <summary>Checks that a sink exception does not escape Write, while its exact instance, one failure and one attempted call are retained.</summary>
+    /// <summary>
+    ///     Checks that a sink exception does not escape Write, while its exact instance, one failure and one attempted
+    ///     call are retained.
+    /// </summary>
     [Fact]
     public void AThrowingSinkIsContainedAndCounted()
     {
@@ -29,7 +32,10 @@ public sealed class Direct3D12TraceTests
         Assert.Single(sink.Calls);
     }
 
-    /// <summary>Checks that three throwing writes accumulate three failures and leave an InvalidOperationException in the last-failure slot.</summary>
+    /// <summary>
+    ///     Checks that three throwing writes accumulate three failures and leave an InvalidOperationException in the
+    ///     last-failure slot.
+    /// </summary>
     [Fact]
     public void RepeatedFailuresAccumulateAndTheLastOneIsKept()
     {
@@ -58,7 +64,10 @@ public sealed class Direct3D12TraceTests
         Assert.Null(trace.LastFailure);
     }
 
-    /// <summary>Checks that ordinary and verbose requests with no sink produce neither a failure count nor a retained exception.</summary>
+    /// <summary>
+    ///     Checks that ordinary and verbose requests with no sink produce neither a failure count nor a retained
+    ///     exception.
+    /// </summary>
     [Fact]
     public void ANullSinkIsSilentRatherThanAFailure()
     {
@@ -149,7 +158,10 @@ public sealed class Direct3D12TraceTests
         public void Write(string name, JsonObject? details)
         {
             Calls.Add((name, details));
-            if (failure is not null) throw failure;
+            if (failure is not null)
+            {
+                throw failure;
+            }
         }
     }
 }

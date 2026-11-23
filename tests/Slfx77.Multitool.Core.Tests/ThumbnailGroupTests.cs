@@ -76,7 +76,10 @@ public sealed class ThumbnailGroupTests
         var values = new List<bool?>();
         group.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(group.IsChecked)) values.Add(group.IsChecked);
+            if (args.PropertyName == nameof(group.IsChecked))
+            {
+                values.Add(group.IsChecked);
+            }
         };
 
         group.BindExportGroupCheck(() => state, writes.Add);
@@ -112,7 +115,10 @@ public sealed class ThumbnailGroupTests
         group.BindExportGroupCheck(() => state, value =>
         {
             writes.Add(value);
-            if (accept) state = value;
+            if (accept)
+            {
+                state = value;
+            }
         });
 
         group.IsChecked = group.IsChecked != true;
@@ -146,7 +152,11 @@ public sealed class ThumbnailGroupTests
             () => secondRetired ? throw new InvalidOperationException("Cleared read callback.") : state,
             value =>
             {
-                if (secondRetired) throw new InvalidOperationException("Cleared write callback.");
+                if (secondRetired)
+                {
+                    throw new InvalidOperationException("Cleared write callback.");
+                }
+
                 state = value;
             });
         group.IsChecked = false;
@@ -169,7 +179,11 @@ public sealed class ThumbnailGroupTests
     /// <returns>A retained but deliberately non-enumerable leaf projection.</returns>
     private static IEnumerable<ThumbnailTile> LeavesThatMustNotBeEnumerated()
     {
-        foreach (var tile in Array.Empty<ThumbnailTile>()) yield return tile;
+        foreach (var tile in Array.Empty<ThumbnailTile>())
+        {
+            yield return tile;
+        }
+
         throw new InvalidOperationException("Group selection must remain application-owned.");
     }
 }

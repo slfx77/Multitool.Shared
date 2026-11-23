@@ -26,7 +26,11 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     /// <summary>Retires shared timeline observers when its owning preview is permanently disposed.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         DetachStopButton();
         NativeStopRequested = null;
@@ -44,7 +48,10 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     /// <summary>Forwards the retained timeline's completed gesture without replacing its native action.</summary>
     private void OnNativeSeek(object? sender, EventArgs args)
     {
-        if (!_disposed && ReferenceEquals(sender, _timeline)) NativeSeekRequested?.Invoke(this, EventArgs.Empty);
+        if (!_disposed && ReferenceEquals(sender, _timeline))
+        {
+            NativeSeekRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Removes only the casting action after the SDK has initialized its current template.</summary>
@@ -54,9 +61,17 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
         DismissTransientUi();
         _timeline.DetachTemplate();
         base.OnApplyTemplate();
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _stopButton = GetTemplateChild("StopButton") as ButtonBase;
-        if (_stopButton is not null) _stopButton.Click += OnNativeStop;
+        if (_stopButton is not null)
+        {
+            _stopButton.Click += OnNativeStop;
+        }
+
         _volumeFlyout = (GetTemplateChild("VolumeMuteButton") as AppBarButton)?.Flyout;
         if (GetTemplateChild("CastButton") is AppBarButton castButton)
         {
@@ -80,7 +95,10 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     /// <param name="session">The current native session, or null before its player is disposed.</param>
     internal void SetTimelineSession(MediaPlaybackSession? session)
     {
-        if (!_disposed) _timeline.SetSession(session);
+        if (!_disposed)
+        {
+            _timeline.SetSession(session);
+        }
     }
 
     /// <summary>Observes the exact stock button without replacing or handling its native action.</summary>
@@ -98,7 +116,11 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     /// <summary>Releases the old template before replacement or permanent disposal.</summary>
     private void DetachStopButton()
     {
-        if (_stopButton is not null) _stopButton.Click -= OnNativeStop;
+        if (_stopButton is not null)
+        {
+            _stopButton.Click -= OnNativeStop;
+        }
+
         _stopButton = null;
     }
 

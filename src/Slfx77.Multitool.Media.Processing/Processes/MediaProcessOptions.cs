@@ -19,13 +19,22 @@ public sealed class MediaProcessOptions
         string diagnosticName = "Media")
     {
         if (maximumStandardOutputBytes is <= 0 or > MaximumCapturedOutputBytes)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumStandardOutputBytes));
+        }
+
         if (completionGrace is { } grace &&
             (grace <= TimeSpan.Zero || grace.TotalMilliseconds > uint.MaxValue - 1d))
+        {
             throw new ArgumentOutOfRangeException(nameof(completionGrace));
+        }
+
         ArgumentNullException.ThrowIfNull(diagnosticName);
         if (diagnosticName.Length > MaximumDiagnosticNameCharacters)
+        {
             throw new ArgumentException("The diagnostic name exceeds its length limit.", nameof(diagnosticName));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(diagnosticName);
         MaximumStandardOutputBytes = maximumStandardOutputBytes;
         CompletionGrace = completionGrace;

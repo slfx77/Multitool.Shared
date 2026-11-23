@@ -22,8 +22,10 @@ public sealed class WorldFocusTransferTests
     {
         var map = Map(Frame());
         var framed = Entry(new MapRectangle(0, 0, 1000, 1000));
-        Assert.Equal(new MapPoint(1000, 0), WorldFocusTransfer.FromMap(framed, map, new MapPoint(5000, -20), null).Point);
-        Assert.Equal(new MapPoint(250, 750), WorldFocusTransfer.FromMap(framed, map, new MapPoint(250, 750), null).Point);
+        Assert.Equal(new MapPoint(1000, 0),
+            WorldFocusTransfer.FromMap(framed, map, new MapPoint(5000, -20), null).Point);
+        Assert.Equal(new MapPoint(250, 750),
+            WorldFocusTransfer.FromMap(framed, map, new MapPoint(250, 750), null).Point);
         Assert.Equal(new MapPoint(4096, -4096),
             WorldFocusTransfer.FromMap(Entry(), map, new MapPoint(5000, -5000), null).Point);
         Assert.Equal(new MapRectangle(-4096, -4096, 8192, 8192), WorldFocusTransfer.ResolveClampArea(Entry(), map));
@@ -137,7 +139,10 @@ public sealed class WorldFocusTransferTests
         Assert.Throws<ArgumentException>(() => WorldFocusTransfer.FrameElement(gridded, default));
     }
 
-    /// <summary>The selected entry's final frame stays home whether document installation already had a surface or awaited layout.</summary>
+    /// <summary>
+    ///     The selected entry's final frame stays home whether document installation already had a surface or awaited
+    ///     layout.
+    /// </summary>
     /// <param name="layoutReady">Whether SetDocument first exposes its full-bounds fit before the entry's FrameArea.</param>
     [Theory]
     [InlineData(true)]
@@ -157,13 +162,17 @@ public sealed class WorldFocusTransferTests
         {
             Assert.Null(WorldFocusTransfer.FromMapView(entry, map, initial, null));
         }
+
         var framed = initial?.Frame(area) ?? MapViewportState.Fit(area, 800, 600);
         Assert.Equal(area.Center, framed.Center);
         Assert.Null(WorldFocusTransfer.FromMapView(entry, map, framed, null));
         Assert.Null(WorldFocusTransfer.FromMapView(entry, map, framed.Resize(1100, 500), null));
     }
 
-    /// <summary>Without an entry frame, centered zoom remains home while a pan or cursor-anchored off-center zoom carries its actual place.</summary>
+    /// <summary>
+    ///     Without an entry frame, centered zoom remains home while a pan or cursor-anchored off-center zoom carries its
+    ///     actual place.
+    /// </summary>
     [Fact]
     public void MapFocusPreservesTheExistingCenterOnlyHomePolicy()
     {
@@ -237,28 +246,6 @@ public sealed class WorldFocusTransferTests
         Assert.Equal(0, collision.GroundQueries);
     }
 
-    /// <summary>Exposes the collision contract's unknown-ground result without constraining free camera placement.</summary>
-    /// <param name="canSampleGround">Whether ground queries are supported.</param>
-    private sealed class MissingGroundCollision(bool canSampleGround) : ICameraCollisionProvider
-    {
-        public bool CanSampleGround => canSampleGround;
-        public bool CanSampleCeiling => false;
-        public bool CanResolveHorizontal => false;
-        public int GroundQueries { get; private set; }
-
-        public float? SampleGround(Vector3 eye, Vector3 worldUp, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            GroundQueries++;
-            return null;
-        }
-
-        public float? SampleCeiling(Vector3 eye, Vector3 worldUp, CancellationToken cancellationToken) => null;
-
-        public Vector3 ResolveHorizontal(Vector3 eye, Vector3 requestedDisplacement, Vector3 worldUp,
-            CancellationToken cancellationToken) => requestedDisplacement;
-    }
-
     /// <summary>Creates the north-up frame of a Z-up world: map X = world X, map Y = -world Y.</summary>
     /// <returns>A new, equal-framed coordinate space.</returns>
     private static MapCoordinateSpace Frame()
@@ -300,5 +287,33 @@ public sealed class WorldFocusTransferTests
     {
         return new CameraNavigationState(new Vector3(100, 200, 700), new Vector3(100, 300, 650), Vector3.UnitZ,
             CameraLens.Perspective(1.1f, .25f, 100_000), new CameraNavigationLimits(1, 1000, 1, 100));
+    }
+
+    /// <summary>Exposes the collision contract's unknown-ground result without constraining free camera placement.</summary>
+    /// <param name="canSampleGround">Whether ground queries are supported.</param>
+    private sealed class MissingGroundCollision(bool canSampleGround) : ICameraCollisionProvider
+    {
+        public bool CanSampleGround => canSampleGround;
+        public bool CanSampleCeiling => false;
+        public bool CanResolveHorizontal => false;
+        public int GroundQueries { get; private set; }
+
+        public float? SampleGround(Vector3 eye, Vector3 worldUp, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            GroundQueries++;
+            return null;
+        }
+
+        public float? SampleCeiling(Vector3 eye, Vector3 worldUp, CancellationToken cancellationToken)
+        {
+            return null;
+        }
+
+        public Vector3 ResolveHorizontal(Vector3 eye, Vector3 requestedDisplacement, Vector3 worldUp,
+            CancellationToken cancellationToken)
+        {
+            return requestedDisplacement;
+        }
     }
 }

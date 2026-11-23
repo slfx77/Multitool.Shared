@@ -85,7 +85,11 @@ public sealed class ImageHeaderAdmissionTests
     public void PngHeaderDoesNotRequireRasterOrFinalChunk(bool finalChunk)
     {
         var encoded = PngHeader();
-        if (finalChunk) encoded = Append(encoded, "IEND", []);
+        if (finalChunk)
+        {
+            encoded = Append(encoded, "IEND", []);
+        }
+
         using var input = new MemoryStream(encoded, false);
         Assert.Equal(new ImageHeaderFacts(3, 2, "PNG", 0, true), ImageHeaderAdmission.TryRead(input, Token));
         var original = Image.Identify(encoded);
@@ -260,7 +264,8 @@ public sealed class ImageHeaderAdmissionTests
         Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token));
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);
-        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "malformed-apng", cancellationToken: Token));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGlbImporter.Read(Glb(png), "malformed-apng", cancellationToken: Token));
     }
 
     /// <summary>Optional text follows bounded metadata admission while the embedded static PNG bytes stay exact.</summary>
@@ -298,7 +303,8 @@ public sealed class ImageHeaderAdmissionTests
         using var input = new MemoryStream([9, .. png], false);
         input.Position = 1;
         var expected = new InvalidDataException("authored admission refusal");
-        var actual = Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token, _ => throw expected));
+        var actual =
+            Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token, _ => throw expected));
         Assert.Same(expected, actual);
         Assert.Equal(1, input.Position);
         Assert.True(input.CanRead);
@@ -348,7 +354,11 @@ public sealed class ImageHeaderAdmissionTests
     public void EmbeddedPngMetadataDoesNotBypassCriticalCrc(string chunk)
     {
         var png = Append(PngHeader(chunk == "PLTE" ? (byte)3 : (byte)6), "tEXt", "note\0literal"u8.ToArray());
-        if (chunk == "PLTE") png = Append(png, "PLTE", [17, 33, 65]);
+        if (chunk == "PLTE")
+        {
+            png = Append(png, "PLTE", [17, 33, 65]);
+        }
+
         png = Append(png, "IDAT", DeflatedPixels());
         png = Append(png, "IEND", []);
         CorruptChunkCrc(png, chunk);
@@ -379,7 +389,8 @@ public sealed class ImageHeaderAdmissionTests
         using var input = new SourceReadBoundedTestStream([9, .. AuthoredPngWithText()], maximumRead: 3,
             cancelAfterFirstRead: cancellation);
         input.Position = 1;
-        var error = Assert.ThrowsAny<OperationCanceledException>(() => ImageHeaderAdmission.Read(input, cancellation.Token));
+        var error = Assert.ThrowsAny<OperationCanceledException>(() =>
+            ImageHeaderAdmission.Read(input, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(1, input.Position);
         Assert.False(input.IsDisposed);
@@ -471,6 +482,7 @@ public sealed class ImageHeaderAdmissionTests
             Assert.IsAssignableFrom<ImageFormatException>(originalFailure);
             Assert.IsType<InvalidDataException>(actualFailure);
         }
+
         Assert.True(input.CanRead);
     }
 
@@ -488,7 +500,11 @@ public sealed class ImageHeaderAdmissionTests
         BinaryPrimitives.WriteInt32BigEndian(declaration, frameCount);
         var png = Append(PngHeader(), "acTL", declaration);
         uint sequence = 0;
-        if (animateRoot) png = Append(png, "fcTL", Control(sequence++));
+        if (animateRoot)
+        {
+            png = Append(png, "fcTL", Control(sequence++));
+        }
+
         png = Append(png, "IDAT", DeflatedPixels());
         for (var frame = animateRoot ? 1 : 0; frame < frameCount; frame++)
         {
@@ -569,7 +585,10 @@ public sealed class ImageHeaderAdmissionTests
         foreach (var value in type.Concat(payload))
         {
             crc ^= value;
-            for (var bit = 0; bit < 8; bit++) crc = (crc & 1) == 0 ? crc >> 1 : (crc >> 1) ^ 0xedb88320;
+            for (var bit = 0; bit < 8; bit++)
+            {
+                crc = (crc & 1) == 0 ? crc >> 1 : (crc >> 1) ^ 0xedb88320;
+            }
         }
 
         BinaryPrimitives.WriteUInt32BigEndian(word, ~crc);
@@ -590,13 +609,24 @@ public sealed class ImageHeaderAdmissionTests
             output.Write([255, 238, 0, 14, 65, 100, 111, 98, 101, 0, 100, 0, 0, 0, 0, (byte)adobe]);
         }
 
-        if (adobe >= 0 && !lateAdobe) Adobe();
+        if (adobe >= 0 && !lateAdobe)
+        {
+            Adobe();
+        }
+
         output.Write([255, 219, 0, 67, 0]);
         output.Write(Enumerable.Repeat((byte)1, 64).ToArray());
         output.Write([255, 192, 0, (byte)(8 + 3 * components), 8, 0, 3, 0, 7, (byte)components]);
         for (var component = 0; component < components; component++)
+        {
             output.Write([(byte)(component + 1), 17, 0]);
-        if (adobe >= 0 && lateAdobe) Adobe();
+        }
+
+        if (adobe >= 0 && lateAdobe)
+        {
+            Adobe();
+        }
+
         output.Write([255, 218, 0, 2]);
         return output.ToArray();
     }

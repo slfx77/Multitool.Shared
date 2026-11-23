@@ -29,7 +29,11 @@ internal sealed record DiskCacheQuota(long Bytes, int Entries)
     /// <exception cref="ArgumentOutOfRangeException">The quota is too small, negative or a partial Off.</exception>
     public void Validate(int minimumEntryLength, bool allowOff)
     {
-        if (allowOff && IsOff) return;
+        if (allowOff && IsOff)
+        {
+            return;
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThan(Bytes, MetadataReserve + ShardCount * (long)minimumEntryLength,
             nameof(Bytes));
         ArgumentOutOfRangeException.ThrowIfLessThan(Entries, ShardCount, nameof(Entries));

@@ -18,7 +18,11 @@ internal static class SceneClockPieceCoalescer
     internal static void Coalesce(List<SceneClockPiece> pieces, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (pieces.Count < 2) return;
+        if (pieces.Count < 2)
+        {
+            return;
+        }
+
         var retained = pieces[0];
         var write = 0;
         for (var read = 1; read < pieces.Count; read++)
@@ -26,7 +30,9 @@ internal static class SceneClockPieceCoalescer
             token.ThrowIfCancellationRequested();
             var next = pieces[read];
             if (IsContinuation(retained, next))
+            {
                 retained = retained with { OutputStop = next.OutputStop, SourceStop = next.SourceStop };
+            }
             else
             {
                 pieces[write++] = retained;

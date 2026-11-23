@@ -14,7 +14,10 @@ public sealed class BlendArmatureChannelPointBoundsTests
 {
     private const float Center = 262144;
     private static readonly BlendMatrixEnvelope Identity = BlendMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
-    private static readonly SceneAffineMatrixEnvelope AffineIdentity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
+    private static readonly SceneAffineMatrixEnvelope AffineIdentity =
+        SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+
     private static readonly int[] Slots = [0, 0, 0, 0];
     private static readonly byte[] Bytes = [255, 0, 0, 0];
     private static readonly byte[] ZeroBytes = [0, 0, 0, 0];
@@ -35,8 +38,8 @@ public sealed class BlendArmatureChannelPointBoundsTests
         var charged = 0;
         var refined = fixture.Palette.WithPointBounds([fixture.Proof], count => charged += count, token);
         var point = new Vector3(Center + .5f, 2, 3);
-        B[] original = new B[3];
-        B[] completed = new B[3];
+        var original = new B[3];
+        var completed = new B[3];
         BlendArmatureDestinationBounds.EnclosePosition(point, Active, fixture.Palette, original, token);
         BlendArmatureDestinationBounds.EnclosePosition(point, Active, refined, completed, token);
 
@@ -58,6 +61,7 @@ public sealed class BlendArmatureChannelPointBoundsTests
             Contains(completed, destination);
             Assert.InRange(Vector3.Distance(source, destination), 0, bound);
         }
+
         Assert.Same(raw, weights.Source);
         Assert.Equal(Bytes, raw.Granny2FourWeightBytes);
     }
@@ -70,24 +74,32 @@ public sealed class BlendArmatureChannelPointBoundsTests
         var fixture = Prepare(true, token);
         var refined = fixture.Palette.WithPointBounds([fixture.Proof], null, token);
         var point = new Vector3(Center + .5f, 2, 3);
-        B[] original = new B[3];
-        B[] completed = new B[3];
+        var original = new B[3];
+        var completed = new B[3];
         BlendArmatureDestinationBounds.EnclosePosition(point, Active, fixture.Palette, original, token);
         BlendArmatureDestinationBounds.EnclosePosition(point, Active, refined, completed, token);
 
         Assert.True(Width(completed) < Width(original));
         Assert.True(completed[0].Low > 120); // Resetting intermediate w to one would put x near 64.5.
-        for (var sample = 0; sample <= 32; sample++) Contains(completed, StoredDestination(fixture, point, sample));
+        for (var sample = 0; sample <= 32; sample++)
+        {
+            Contains(completed, StoredDestination(fixture, point, sample));
+        }
     }
 
-    /// <summary>Foreign channels cannot share evidence; optional queries still propagate persistent work and cancellation failures.</summary>
+    /// <summary>
+    ///     Foreign channels cannot share evidence; optional queries still propagate persistent work and cancellation
+    ///     failures.
+    /// </summary>
     [Fact]
     public void ExactChannelIdentityAndPersistentFailuresRemainMandatory()
     {
         var token = TestContext.Current.CancellationToken;
         var fixture = Prepare(false, token);
-        var foreign = BlendArmatureDestinationPalette.FromRuntimeMatrices(fixture.Palette.Channels, Identity, Identity, token);
-        var copiedChannel = BlendMatrixEnvelope.FromAffine(new SceneAffineMatrixEnvelope(fixture.Palette.Channels[0].Components));
+        var foreign =
+            BlendArmatureDestinationPalette.FromRuntimeMatrices(fixture.Palette.Channels, Identity, Identity, token);
+        var copiedChannel =
+            BlendMatrixEnvelope.FromAffine(new SceneAffineMatrixEnvelope(fixture.Palette.Channels[0].Components));
         var copied = BlendArmatureDestinationPalette.FromRuntimeMatrices([copiedChannel], Identity, Identity, token);
         Assert.Throws<ArgumentException>(() => copied.WithPointBounds([fixture.Proof], null, token));
         // Sharing the exact immutable channel is allowed; modifier spaces remain independently consumed.
@@ -116,21 +128,28 @@ public sealed class BlendArmatureChannelPointBoundsTests
         Assert.All(output, value => Assert.Equal(17, value.High));
     }
 
-    /// <summary>Zero groups skip optional work, but original group identities and native zero-slot finite checks still execute.</summary>
+    /// <summary>
+    ///     Zero groups skip optional work, but original group identities and native zero-slot finite checks still
+    ///     execute.
+    /// </summary>
     [Fact]
     public void OriginalZeroSlotAndWeightAdmissionPrecedeOptionalWork()
     {
         var token = TestContext.Current.CancellationToken;
         var fixture = Prepare(false, token);
-        var refined = fixture.Palette.WithPointBounds([fixture.Proof], _ => throw new InvalidOperationException("unexpected optional work"), token);
+        var refined = fixture.Palette.WithPointBounds([fixture.Proof],
+            _ => throw new InvalidOperationException("unexpected optional work"), token);
         var output = new B[3];
         BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, Zero, refined, output, token);
         Contains(output, Vector3.One);
-        Assert.Throws<ArgumentException>(() => BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, Negative, refined, output, token));
-        Assert.Throws<ArgumentException>(() => BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, InvalidZero, refined, output, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, Negative, refined, output, token));
+        Assert.Throws<ArgumentException>(() =>
+            BlendArmatureDestinationBounds.EnclosePosition(Vector3.One, InvalidZero, refined, output, token));
         var raw = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, ZeroBytes);
         var weights = BlendNativeSkinWeights.Prepare(raw, raw, 1, 1, token);
-        SceneAffineMatrixEnvelope[] huge = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(float.MaxValue))];
+        SceneAffineMatrixEnvelope[] huge =
+            [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(float.MaxValue))];
         Assert.Throws<ArithmeticException>(() => BlendNativeSkinPositionBounds.Enclose(weights, 0, new Vector3(2),
             Vector3.One, huge, refined, AffineIdentity, Identity, output, token));
     }
@@ -139,7 +158,11 @@ public sealed class BlendArmatureChannelPointBoundsTests
     private static Fixture Prepare(bool nonaffine, CancellationToken token)
     {
         var inverseRest = Matrix4x4.CreateTranslation(-Center, 0, 0);
-        if (nonaffine) inverseRest.M44 = 2;
+        if (nonaffine)
+        {
+            inverseRest.M44 = 2;
+        }
+
         var helper = Matrix4x4.CreateTranslation(nonaffine ? 64 : 0, 0, 0);
         var inverse = BlendMatrixEnvelope.FromMatrix(inverseRest);
         var parentInverse = BlendMatrixEnvelope.FromMatrix(helper);
@@ -147,8 +170,11 @@ public sealed class BlendArmatureChannelPointBoundsTests
         lanes[0] = B.FromBounds(1, 1 + 1d / 1024);
         var joint = new BlendMatrixEnvelope(lanes);
         var world = A.Product(Identity, A.Product(parentInverse, joint, token), token);
-        var palette = BlendArmatureDestinationPalette.FromConstraintTargets([world], [inverse], Identity, Identity, Identity, token);
-        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, parentInverse, joint, Identity, palette.Channels[0], token);
+        var palette =
+            BlendArmatureDestinationPalette.FromConstraintTargets([world], [inverse], Identity, Identity, Identity,
+                token);
+        var proof = BlendArmatureChannelPointBounds.TryCreate(inverse, parentInverse, joint, Identity,
+            palette.Channels[0], token);
         Assert.NotNull(proof);
         return new Fixture(palette, proof, inverseRest, helper);
     }
@@ -162,7 +188,10 @@ public sealed class BlendArmatureChannelPointBoundsTests
     }
 
     /// <summary>Measures the total interval width without assuming a specific improvement ratio.</summary>
-    private static double Width(IReadOnlyList<B> values) => values.Sum(static value => value.High - value.Low);
+    private static double Width(IReadOnlyList<B> values)
+    {
+        return values.Sum(static value => value.High - value.Low);
+    }
 
     /// <summary>Checks independently executed destination coordinates against every completed lane.</summary>
     private static void Contains(B[] values, Vector3 point)
@@ -173,6 +202,9 @@ public sealed class BlendArmatureChannelPointBoundsTests
     }
 
     /// <summary>Retains the conditional proof plus independent matrices used only for scalar destination checks.</summary>
-    private sealed record Fixture(BlendArmatureDestinationPalette Palette, BlendArmatureChannelPointBounds Proof,
-        Matrix4x4 InverseRest, Matrix4x4 Helper);
+    private sealed record Fixture(
+        BlendArmatureDestinationPalette Palette,
+        BlendArmatureChannelPointBounds Proof,
+        Matrix4x4 InverseRest,
+        Matrix4x4 Helper);
 }

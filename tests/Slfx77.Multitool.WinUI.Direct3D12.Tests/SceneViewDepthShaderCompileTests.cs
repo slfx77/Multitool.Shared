@@ -13,7 +13,8 @@ public sealed class SceneViewDepthShaderCompileTests
     public static bool IsWindows => OperatingSystem.IsWindows();
 
     /// <summary>Checks one real shader variant before allocating a renderer or GPU resource.</summary>
-    /// <param name="samples">Visible sample count; inspection remains single-sample.</param><param name="entry">Maintained pixel entry.</param>
+    /// <param name="samples">Visible sample count; inspection remains single-sample.</param>
+    /// <param name="entry">Maintained pixel entry.</param>
     [Theory(Skip = "Requires the Windows HLSL compiler.", SkipUnless = nameof(IsWindows))]
     [InlineData(1, "PSMain")]
     [InlineData(4, "PSMain")]
@@ -22,7 +23,11 @@ public sealed class SceneViewDepthShaderCompileTests
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         const string relative = "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl";
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, relative))) folder = folder.Parent;
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, relative)))
+        {
+            folder = folder.Parent;
+        }
+
         Assert.NotNull(folder);
         var source = $"#define SCENE_VIEW_DEPTH_OFFSET 1\n#define SCENE_SAMPLE_COUNT {samples}\n" +
                      File.ReadAllText(Path.Combine(folder.FullName, relative));

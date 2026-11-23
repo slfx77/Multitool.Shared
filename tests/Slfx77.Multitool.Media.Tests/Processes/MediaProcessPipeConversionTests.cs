@@ -45,7 +45,10 @@ public sealed class MediaProcessPipeConversionTests
         Assert.Equal(1, lease.CompletedReleases);
     }
 
-    /// <summary>A nonzero conversion returns both independent diagnostic streams without treating stdout as captured media bytes.</summary>
+    /// <summary>
+    ///     A nonzero conversion returns both independent diagnostic streams without treating stdout as captured media
+    ///     bytes.
+    /// </summary>
     [Fact]
     public async Task NonzeroExitRetainsBothDiagnosticsAndOriginalStatus()
     {
@@ -68,7 +71,10 @@ public sealed class MediaProcessPipeConversionTests
         Assert.Equal(1, lease.CompletedReleases);
     }
 
-    /// <summary>Both diagnostic drains continue beyond their one-MiB retained budgets while preserving independent heads and tails.</summary>
+    /// <summary>
+    ///     Both diagnostic drains continue beyond their one-MiB retained budgets while preserving independent heads and
+    ///     tails.
+    /// </summary>
     [Fact]
     public async Task LargeDiagnosticsRemainBoundedAndDrainBothPipes()
     {
@@ -145,7 +151,10 @@ public sealed class MediaProcessPipeConversionTests
         }
     }
 
-    /// <summary>Caller cancellation preserves its original token and completes producer and child retirement before input release.</summary>
+    /// <summary>
+    ///     Caller cancellation preserves its original token and completes producer and child retirement before input
+    ///     release.
+    /// </summary>
     [Fact]
     public async Task CallerCancellationDrainsProducerBeforeInputRelease()
     {
@@ -198,7 +207,7 @@ public sealed class MediaProcessPipeConversionTests
             "cat >/dev/null; sleep 0.6; printf done; printf complete >&2"));
 
         var result = await MediaProcessRunner.RunOwnedWithInputAsync(command, static (_, _) => Task.CompletedTask,
-            lease, completionGrace: TimeSpan.FromMilliseconds(200), cancellationToken: cancellation.Token);
+            lease, TimeSpan.FromMilliseconds(200), cancellationToken: cancellation.Token);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Equal("done", result.StandardOutputText);
@@ -206,7 +215,10 @@ public sealed class MediaProcessPipeConversionTests
         Assert.Equal(1, lease.CompletedReleases);
     }
 
-    /// <summary>A producer that ignores cancellation leaves input retained until the same process owner can finish an explicit retry.</summary>
+    /// <summary>
+    ///     A producer that ignores cancellation leaves input retained until the same process owner can finish an explicit
+    ///     retry.
+    /// </summary>
     [Fact]
     public async Task UnfinishedProducerRetainsInputAndAllowsExplicitRetry()
     {
@@ -236,7 +248,8 @@ public sealed class MediaProcessPipeConversionTests
             await cancellation.CancelAsync();
             var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 conversion.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken));
-            var retirement = Assert.IsType<StreamingMediaProcess>(failure.Data[StreamingMediaProcess.RetirementDataKey]);
+            var retirement =
+                Assert.IsType<StreamingMediaProcess>(failure.Data[StreamingMediaProcess.RetirementDataKey]);
             Assert.Equal(cancellation.Token, failure.CancellationToken);
             Assert.NotNull(failure.Data["StreamingMediaProcess.CleanupFailure"]);
             Assert.Equal(0, lease.Attempts);
@@ -279,7 +292,8 @@ public sealed class MediaProcessPipeConversionTests
     /// <param name="conversion">The admitted fixture task, including its original failure and retained owner.</param>
     /// <param name="cancellation">The existing lifetime owner canceled before cleanup observation.</param>
     /// <returns>Completion after the task and any marked retirement finish, without replaying an ordinary conversion failure.</returns>
-    private static async Task CancelAndRetireAsync(Task<MediaProcessResult> conversion, CancellationTokenSource cancellation)
+    private static async Task CancelAndRetireAsync(Task<MediaProcessResult> conversion,
+        CancellationTokenSource cancellation)
     {
         await cancellation.CancelAsync();
         try

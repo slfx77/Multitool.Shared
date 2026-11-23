@@ -2,6 +2,9 @@
 <#
 .SYNOPSIS
 Previews pending-cleanup.csv; use -Apply to delete queued paths.
+.DESCRIPTION
+An exact queued directory junction is unlinked without following its target.
+Parents containing links and paths beneath links remain protected.
 .EXAMPLE
 pwsh -NoProfile -File tools/scripts/clear-pending-cleanup.ps1 -Apply -WhatIf
 .EXAMPLE
@@ -37,6 +40,33 @@ function Test-WithinPath([string]$Path, [string]$Root) {
         $Path.StartsWith($rootPrefix + '\', [StringComparison]::OrdinalIgnoreCase)
 }
 
+function Get-CleanupItem([string]$Path) {
+    $pathErrors = @()
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue -ErrorVariable pathErrors
+    if ($pathErrors -and $pathErrors[0].CategoryInfo.Category -ne 'ObjectNotFound') {
+        throw $pathErrors[0]
+    }
+    return $item
+}
+
+function Get-DirectoryJunctionTarget($Item) {
+    # LinkType checks the actual reparse tag. LinkTarget reads its immediate
+    # substitute name, without opening or resolving the target directory.
+    # Refuse older hosts without LinkTarget rather than guessing from a display name.
+    if (-not $Item.PSIsContainer -or $Item.LinkType -cne 'Junction' -or
+        -not $Item.PSObject.Properties['LinkTarget']) {
+        throw "Only an exact ordinary directory junction may be unlinked: $($Item.FullName)"
+    }
+    $linkTarget = $Item.LinkTarget
+    if (-not $linkTarget -or $linkTarget -notmatch '^[A-Za-z]:[\\/]' -or
+        $linkTarget.Substring(2) -match '[:*?"<>|\x00\r\n]') {
+        # In particular, never accept a mounted volume (\\?\Volume{...}\),
+        # a device/UNC path, or an unknown reparse target.
+        throw "Junction target is not an ordinary local directory path: $($Item.FullName)"
+    }
+    return $linkTarget
+}
+
 function Assert-CleanupPath([string]$Path) {
     # Restrict this Windows cleanup queue to ordinary absolute local paths.
     if ($Path -notmatch '^[A-Za-z]:[\\/]' -or $Path.Substring(2) -match '[:*?"<>|\r\n]' -or
@@ -61,20 +91,31 @@ function Assert-CleanupPath([string]$Path) {
         }
     }
 
-    # Inspect every existing ancestor before resolving or enumerating the target.
+    # Check from the volume towards the leaf: do not even inspect a descendant
+    # through a junction or symlink. Only the explicitly queued leaf can be a junction.
+    $ancestors = [Collections.Generic.Stack[string]]::new()
     $ancestor = $target
     while ($ancestor) {
-        $item = Get-Item -LiteralPath $ancestor -Force -ErrorAction SilentlyContinue -ErrorVariable pathErrors
-        if ($pathErrors -and $pathErrors[0].CategoryInfo.Category -ne 'ObjectNotFound') {
-            throw $pathErrors[0]
-        }
-        if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-            throw "Reparse point is not permitted: $ancestor"
-        }
-        if ($item -and $item.Name -eq '.git') { throw "Git metadata is protected: $ancestor" }
+        $ancestors.Push($ancestor)
         $ancestor = Split-Path -Parent $ancestor
     }
-    if (-not (Test-Path -LiteralPath $target)) { return $target }
+    $junctionTarget = $null
+    $item = $null
+    while ($ancestors.Count) {
+        $ancestor = $ancestors.Pop()
+        $item = Get-CleanupItem $ancestor
+        if ($item -and $item.Name -eq '.git') { throw "Git metadata is protected: $ancestor" }
+        if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            if (-not $ancestor.Equals($target, [StringComparison]::OrdinalIgnoreCase)) {
+                throw "Path is beneath a reparse point: $ancestor"
+            }
+            $junctionTarget = Get-DirectoryJunctionTarget $item
+        }
+    }
+    if (-not $item -or $junctionTarget) {
+        # Do not resolve, enumerate or inspect .git through an admitted junction.
+        return [pscustomobject]@{ Path = $target; Exists = [bool]$item; JunctionTarget = $junctionTarget }
+    }
     $resolved = (Resolve-Path -LiteralPath $target).ProviderPath.TrimEnd('\', '/')
     if (-not $resolved.Equals($target, [StringComparison]::OrdinalIgnoreCase)) {
         throw "Resolved path differs from the queued path: $target -> $resolved"
@@ -101,24 +142,35 @@ function Assert-CleanupPath([string]$Path) {
             }
         }
     }
-    return $resolved
+    return [pscustomobject]@{ Path = $resolved; Exists = $true; JunctionTarget = $null }
 }
 
 foreach ($row in $rows) {
     $keep = $true
     try {
-        $target = Assert-CleanupPath $row.Path
-        $exists = Test-Path -LiteralPath $target
-        $action = if ($exists) { 'Delete path recursively and remove CSV entry' } else { 'Remove absent path from CSV' }
+        $checked = Assert-CleanupPath $row.Path
+        $target = $checked.Path
+        $action = if ($checked.JunctionTarget) { 'Unlink directory junction only and remove CSV entry' }
+            elseif ($checked.Exists) { 'Delete path recursively and remove CSV entry' }
+            else { 'Remove absent path from CSV' }
         if (-not $Apply) {
             [pscustomobject]@{ Path = $target; Action = $action }
         } elseif ($PSCmdlet.ShouldProcess($target, $action)) {
             # Recheck immediately before removal; failures always remain queued.
-            $target = Assert-CleanupPath $row.Path
-            if (Test-Path -LiteralPath $target) {
-                Remove-Item -LiteralPath $target -Recurse -Force -Confirm:$false
+            $current = Assert-CleanupPath $row.Path
+            if ($current.Exists) {
+                if (-not $checked.Exists -or $current.JunctionTarget -cne $checked.JunctionTarget) {
+                    throw "Path or junction target changed since preview: $target"
+                }
+                if ($current.JunctionTarget) {
+                    # Nonrecursive Directory.Delete removes the directory entry only,
+                    # even when the junction target is a nonempty protected repository.
+                    [IO.Directory]::Delete($current.Path, $false)
+                } else {
+                    Remove-Item -LiteralPath $current.Path -Recurse -Force -Confirm:$false
+                }
             }
-            if (Test-Path -LiteralPath $target) { throw "Path still exists: $target" }
+            if (Get-CleanupItem $target) { throw "Path still exists: $target" }
             $keep = $false
             $changed = $true
             Write-Host "Cleared: $target"

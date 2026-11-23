@@ -49,11 +49,10 @@ foreach ($taskChild in $taskGuard[0].ChildNodes) {
         throw "The early guard contains an unreviewed task: $($taskChild.Name)"
     }
 }
-foreach ($taskInput in $taskPlan.inputSha256.PSObject.Properties) {
-    if ((Get-FileHash -LiteralPath $taskInput.Name -Algorithm SHA256).Hash.ToLowerInvariant() -ne $taskInput.Value) {
-        throw "A planned input changed before guard checks: $($taskInput.Name)"
-    }
-}
+# Use the same configuration/membership checks as the build wrapper, including
+# compatibility with older plans that also recorded authored C# hashes.
+& python -B -X utf8 (Join-Path $taskSharedRoot 'tools/scripts/focused_test_build.py') verify
+if ($LASTEXITCODE -ne 0) { throw 'Focused source membership/project/assets changed.' }
 
 function Get-GuardNormalSnapshot {
     # Record metadata for the normal Full test output graph; hash the principal

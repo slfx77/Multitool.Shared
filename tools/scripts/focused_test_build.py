@@ -23,6 +23,7 @@ PROJECT = "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj"
 TEST_DIRECTORY = "tests/NeversoftMultitool.Tests"
 ASSEMBLY = "NeversoftMultitool.Tests"
 WORKSPACE = "TestOutput/focused-test-compilation"
+COORDINATOR = "shared/Multitool.Shared/tools/scripts/Multitool.Build.psm1"
 SDK_ROOT = Path("C:/Program Files/dotnet/sdk/10.0.401")
 PROFILE_SOURCE = "Core/Formats/Script/ScriptDocumentAdapterTests.cs"
 PROFILE_CLASS = "NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests"
@@ -169,7 +170,7 @@ def validate_membership(inventory: dict[str, str], sources: list[str], classes: 
 
 
 def sha(path: Path) -> str:
-    """Bind the small selected/project/restore inputs without copying source or payload."""
+    """Bind build configuration and external compiler support, not authored C# bodies."""
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
@@ -290,6 +291,8 @@ def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: li
     """Read the real fixed NMT project and its existing Full assets without SDK evaluation."""
     root = root.resolve()
     validate_profile(sources, classes, helpers)
+    if not (root / COORDINATOR).is_file():
+        raise ValueError("The application's own-pinned build coordinator is unavailable.")
     project_path = root / PROJECT
     project = ET.fromstring(project_path.read_bytes())
     if project.attrib.get("Sdk") != "Microsoft.NET.Sdk":
@@ -350,7 +353,6 @@ def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: li
                  root / "shared/Multitool.Shared/build/Multitool.Analyzers.props",
                  root / "shared/Multitool.Shared/build/Multitool.Analyzers.Versions.props",
                  root / "shared/Multitool.Shared/build/Multitool.Dependencies.props",
-                 root / "shared/Multitool.Shared/tools/scripts/Multitool.Build.psm1",
                  directory / "obj/NeversoftMultitool.Tests.csproj.nuget.g.props",
                  directory / "obj/NeversoftMultitool.Tests.csproj.nuget.g.targets"]
     for path in originals:
@@ -364,7 +366,7 @@ def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: li
             "initialAbsoluteSources": [str(p.resolve()) for p in initial],
             "xunitSupportSources": [str(p.resolve()) for p in reporters],
             "allowedPackageAnalyzerPaths": analyzer_paths,
-            "inputSha256": {str(p.resolve()): sha(p) for p in originals + initial + known_imports + reporters},
+            "inputSha256": {str(p.resolve()): sha(p) for p in originals + known_imports + reporters},
             "defaultTestSourceCount": len(inventory), "selectedInitialSourceCount": len(initial),
             "expectedCases": PROFILE_EXPECTED_CASES[tuple(sources)], "sdkVersion": "10.0.401",
             "dependencyCompleteness": "explicit source list only; compiler must reject unresolved references",
@@ -464,6 +466,22 @@ def render_import(plan: dict) -> str:
     return ET.tostring(project, encoding="unicode") + "\n"
 
 
+def verify_plan(previous: dict, current: dict, compiler_import: str) -> None:
+    """Accept implementation edits, including plans made before authored hashes were removed.
+
+    Only the freshly validated initial compiler paths and the known own-pinned
+    coordinator lose their legacy body hashes; coordinator presence is required.
+    Membership and all other configuration/package inputs still compare exactly;
+    no persisted plan is rewritten by verification.
+    """
+    authored = set(current["initialAbsoluteSources"])
+    authored.add(str((Path(current["root"]) / COORDINATOR).resolve()))
+    comparable = {**previous, "inputSha256": {
+        path: digest for path, digest in previous["inputSha256"].items() if path not in authored}}
+    if current != comparable or compiler_import != render_import(current):
+        raise ValueError("Focused membership/project/assets/import changed; prepare a fresh reviewed plan.")
+
+
 def main() -> None:
     """Prepare or verify a fixed small source plan; no build/test execution is implemented here."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -479,8 +497,7 @@ def main() -> None:
         previous = json.loads(plan_path.read_text(encoding="utf-8"))
         plan = prepare_plan(Path(previous["root"]), previous["testSources"], previous["classes"],
                             [p for p in previous["supportSources"] if p not in ("GlobalUsings.cs", GLOBAL_FIXTURE)])
-        if plan != previous or import_path.read_text(encoding="utf-8") != render_import(plan):
-            raise ValueError("Focused membership/project/assets/import changed; prepare a fresh reviewed plan.")
+        verify_plan(previous, plan, import_path.read_text(encoding="utf-8"))
         print("Explicit focused membership and original project/assets match; no compiler or tests ran.")
     else:
         if (args.root / WORKSPACE).exists():

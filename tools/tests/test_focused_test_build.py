@@ -3,7 +3,7 @@
 No filesystem fixture, SDK evaluation or compiler is used by these cases.
 Renderer checks concern emitted structure only; they do not qualify MSBuild
 evaluation, target ordering, compiler inputs, output isolation or test execution.
-Execution status belongs to the source-hashed result receipt. Importing the stable
+Execution status comes from the actual build and test result. Importing the stable
 planner below occurs only when this test file is run.
 """
 from __future__ import annotations

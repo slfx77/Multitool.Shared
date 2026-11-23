@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 Behavioral tests for the actual stable workspace guard. Execution status and
-outcome belong to the source-hashed result receipt, not to this source file.
+outcome are reported by the test run; no source-hash receipt is required.
 These tests create Windows directory junctions only when explicitly run.
 Every checkout, link and outside sentinel is owned by one fresh synthetic root
 under canonical TestOutput/focused-test-build/boundary-test-fixtures.

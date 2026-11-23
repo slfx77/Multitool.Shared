@@ -142,9 +142,23 @@ modernization work.
 | M6.6 | Analyzer and duplicate cleanup | Roslyn/Sonar/ReSharper/CPD with narrow documented exceptions | Fresh actionable-diagnostic triage and zero unresolved defects | Historical InspectCode checkpoint: zero errors, 36 warning decisions and 62 notes; current extraction and full application analysis remain pending |
 | M6.7 | Ownership and distribution audit | 0BSD only for eligible code; preserve imported obligations | Source provenance and distributed package notices | New original shared code only; app audit pending |
 | R1 | Pinned shared source and rollout | Git submodules, direct project references, common production dependency versions and tracked locks | **R1-a owner-reproducible:** fresh recursive clone with the owner's credentials, no sibling checkout, nuget.org only. **R1-b publicly reproducible:** the same anonymously | **R1-a demonstrated for BethesdaMultitool** 2026-09-12 - gitlink committed at pin `276b1643`, submodule resolved from the private remote, and a credential-removed negative control fails on authentication ([verification](verification.md#r1-a-is-now-demonstrated-for-one-consumer-updated-2026-09-12)). AWT and OTV subsequently committed pin checkpoints, but their current clean-checkout builds/publishes remain unverified; NMT's older `cd274212` pin remains staged while its submodule worktree is at `276b1643`. R1-b is a named gap owned by R3 |
-| R2 | Platform validation | Windows GUI, Linux CLI tests/published binaries, retained macOS support | Executed platform-specific evidence | Earlier application checkpoints passed focused Windows/Linux publish checks; final shared-source consumer matrix and macOS validation remain pending |
+| R2 | Platform validation | Windows GUI and CLI, Linux CLI tests and published binaries. macOS support and validation are excluded by the owner's scope decision (see the [completion record](../WORKING-STATE.md)) | Executed platform-specific evidence | Earlier application checkpoints passed focused Windows/Linux publish checks; the final shared-source consumer matrix remains pending |
 | R3 | Publication | Separate prepared release action | Notices, package identity and consumer checks complete | Not published |
 
+
+### Accepted additions
+
+Five additions to the original requirements carry `G-` ids in the [finite delivery checklist](../WORKING-STATE.md#finite-delivery-checklist).
+Only the first was written down as its own statement when it was accepted. The other four were introduced as
+tags on a checklist row, so that row's criteria are their definition; this table records that, and adds nothing.
+
+| Id | Checklist row | What it requires |
+| --- | --- | --- |
+| G-BMT-MATRIX | 6, BMT common journeys | Complete BMT's compatibility matrix (accepted November 16, 2026, on the owner's direction). The matrix census maps the work to original ids; its 73 otherwise unmapped functional items keep their item ids under this addition. |
+| G-CUSTOM-VIDEO | 9, media correctness | Timestamped custom-video playback on Shared's native clock: named tracks, readiness and timestamps, seek, sync and listening, waveform interaction and retirement, as row 9 states them. |
+| G-CLASSIC-MAPS | 12, Shadowkey and Oblivion PSP | Export and adoption coverage and rendering parity for the classic and mobile map readers, with documented lighting, blend and sky approximations, as row 12 states them. |
+| G-NATIVE-FIDELITY | 14, native scenes, maps and inspection | Required game rendering, programmable shaders, streaming, visibility and collision, camera, picking and source reveal, focus continuity and capture and replacement parity, with the Performance section the owner asked for on November 11, as row 14 states them. |
+| G-DIALOGUE | 18, Fallout 3 and New Vegas immersion | Selected dialogue with its speaker, original lip data and full-actor facial playback: face, body and audio together, pause, seek and reset, replacement and retirement, as row 18 states them. |
 
 ### M2.1 adapter boundaries, reconciled 2026-09-12
 

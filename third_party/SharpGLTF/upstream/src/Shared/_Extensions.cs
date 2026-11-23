@@ -53,7 +53,7 @@ internal static class _Extensions
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
         return float.IsFinite(value);
 #else
-            return !(float.IsNaN(value) || float.IsInfinity(value));
+        return !(float.IsNaN(value) || float.IsInfinity(value));
 #endif
     }
 
@@ -278,37 +278,37 @@ internal static class _Extensions
     }
 
 #if !NET6_0_OR_GREATER
-        #pragma warning disable CA1307 // Specify StringComparison for clarity
-        #pragma warning disable CA1304 // Specify CultureInfo
+#pragma warning disable CA1307 // Specify StringComparison for clarity
+#pragma warning disable CA1304 // Specify CultureInfo
 
-        internal static bool Contains(this string self, string value, StringComparison comparisonType)
+    internal static bool Contains(this string self, string value, StringComparison comparisonType)
+    {
+        switch (comparisonType)
         {
-            switch (comparisonType)
-            {
-                case StringComparison.OrdinalIgnoreCase:
-                case StringComparison.InvariantCultureIgnoreCase:
-                    return self.ToUpperInvariant().Contains(value.ToUpperInvariant());
-                case StringComparison.CurrentCultureIgnoreCase:
-                    return self.ToUpper().Contains(value.ToUpper());
-                default: return self.Contains(value);
-            }
+            case StringComparison.OrdinalIgnoreCase:
+            case StringComparison.InvariantCultureIgnoreCase:
+                return self.ToUpperInvariant().Contains(value.ToUpperInvariant());
+            case StringComparison.CurrentCultureIgnoreCase:
+                return self.ToUpper().Contains(value.ToUpper());
+            default: return self.Contains(value);
         }
+    }
 
-        internal static int GetHashCode(this string text, StringComparison comparisonType)
+    internal static int GetHashCode(this string text, StringComparison comparisonType)
+    {
+        switch (comparisonType)
         {
-            switch (comparisonType)
-            {
-                case StringComparison.OrdinalIgnoreCase:
-                case StringComparison.InvariantCultureIgnoreCase:
-                    return text.ToUpperInvariant().GetHashCode();
-                case StringComparison.CurrentCultureIgnoreCase:
-                    return text.ToUpper().GetHashCode();
-                default: return text.GetHashCode();
-            }
+            case StringComparison.OrdinalIgnoreCase:
+            case StringComparison.InvariantCultureIgnoreCase:
+                return text.ToUpperInvariant().GetHashCode();
+            case StringComparison.CurrentCultureIgnoreCase:
+                return text.ToUpper().GetHashCode();
+            default: return text.GetHashCode();
         }
+    }
 
-        #pragma warning restore CA1304 // Specify CultureInfo
-        #pragma warning restore CA1307 // Specify StringComparison for clarity
+#pragma warning restore CA1304 // Specify CultureInfo
+#pragma warning restore CA1307 // Specify StringComparison for clarity
 #endif
 
     internal static int GetContentHashCode<T>(this IEnumerable<T> collection, int count = int.MaxValue)
@@ -371,10 +371,7 @@ internal static class _Extensions
 
     internal static void Fill<T>(this IList<T> collection, T value)
     {
-        for (var i = 0; i < collection.Count; ++i)
-        {
-            collection[i] = value;
-        }
+        for (var i = 0; i < collection.Count; ++i) collection[i] = value;
     }
 
     internal static void Fill<T>(this T[] array, T value)
@@ -401,9 +398,8 @@ internal static class _Extensions
         var l = collection.Count;
 
         for (var i = 0; i < l; ++i)
-        {
-            if (Equals(collection[i], value)) return i;
-        }
+            if (Equals(collection[i], value))
+                return i;
 
         return -1;
     }
@@ -413,9 +409,8 @@ internal static class _Extensions
         var l = collection.Count;
 
         for (var i = 0; i < l; ++i)
-        {
-            if (predicate(collection[i])) return i;
-        }
+            if (predicate(collection[i]))
+                return i;
 
         return -1;
     }
@@ -456,18 +451,12 @@ internal static class _Extensions
             return;
         }
 
-        for (var i = 0; i < count; ++i)
-        {
-            dst[dstOffset + i] = src.Array[src.Offset + srcOffset + i];
-        }
+        for (var i = 0; i < count; ++i) dst[dstOffset + i] = src.Array[src.Offset + srcOffset + i];
     }
 
     internal static void AddRange<Tin, Tout>(this IList<Tout> dst, IEnumerable<Tin> src, Converter<Tin, Tout> cvt)
     {
-        foreach (var item in src)
-        {
-            dst.Add(cvt(item));
-        }
+        foreach (var item in src) dst.Add(cvt(item));
     }
 
     internal static IEnumerable<T> ConcatElements<T>(this IEnumerable<T> collection, params T[] elements)
@@ -478,17 +467,15 @@ internal static class _Extensions
     public static void SanitizeNormals(this IList<Vector3> normals)
     {
         for (var i = 0; i < normals.Count; ++i)
-        {
-            if (!normals[i].IsNormalized()) normals[i] = normals[i].SanitizeNormal();
-        }
+            if (!normals[i].IsNormalized())
+                normals[i] = normals[i].SanitizeNormal();
     }
 
     public static void SanitizeTangents(this IList<Vector4> tangents)
     {
         for (var i = 0; i < tangents.Count; ++i)
-        {
-            if (!tangents[i].IsValidTangent()) tangents[i] = tangents[i].SanitizeTangent();
-        }
+            if (!tangents[i].IsValidTangent())
+                tangents[i] = tangents[i].SanitizeTangent();
     }
 
     public static IReadOnlyList<TResult> SelectList<TSource, TResult>(this IReadOnlyList<TSource> collection,

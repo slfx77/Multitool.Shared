@@ -105,63 +105,53 @@ public partial class Material
     {
         var channels = _pbrMetallicRoughness?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialPBRSpecularGlossiness>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialClearCoat>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialTransmission>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialDiffuseTransmission>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialSheen>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialSpecular>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialVolume>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialIridescence>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         channels = GetExtension<MaterialAnisotropy>()?.GetChannels(this);
         if (channels != null)
-        {
-            foreach (var c in channels) yield return c;
-        }
+            foreach (var c in channels)
+                yield return c;
 
         var normalParam = new _MaterialParameter<float>(
             _MaterialParameterKey.NormalScale,

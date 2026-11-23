@@ -44,16 +44,12 @@ internal sealed partial class MaterialIridescence
         base.OnValidateContent(validate);
 
         if (_iridescenceFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_iridescenceFactor.Value, _iridescenceFactorMinimum, _iridescenceFactorMaximum,
                 nameof(_iridescenceFactor));
-        }
 
         if (_iridescenceIor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_iridescenceIor.Value, _iridescenceIorMinimum, double.MaxValue,
                 nameof(_iridescenceIor));
-        }
 
         var thickMin = _iridescenceThicknessMinimum ?? _iridescenceThicknessMinimumDefault;
         var thickMax = _iridescenceThicknessMaximum ?? _iridescenceThicknessMaximumDefault;

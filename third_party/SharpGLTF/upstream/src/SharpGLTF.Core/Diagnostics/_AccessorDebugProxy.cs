@@ -28,10 +28,7 @@ internal sealed class _AccessorDebugProxy
 
             if (!_Value.TryGetBufferView(out var bv)) return null;
 
-            if (bv.IsIndexBuffer)
-            {
-                return _Value.AsIndicesArray().Cast<object>().ToArray();
-            }
+            if (bv.IsIndexBuffer) return _Value.AsIndicesArray().Cast<object>().ToArray();
 
             if (bv.IsVertexBuffer)
             {
@@ -54,10 +51,7 @@ internal sealed class _AccessorDebugProxy
 
                 var buffer = bufferView.Content.Slice(_Value.ByteOffset, _Value.Count * byteStride);
 
-                for (var i = 0; i < items.Length; ++i)
-                {
-                    items[i] = buffer.Slice(i * byteStride, itemByteSz);
-                }
+                for (var i = 0; i < items.Length; ++i) items[i] = buffer.Slice(i * byteStride, itemByteSz);
             }
 
             return items.Cast<object>().ToArray();

@@ -97,20 +97,11 @@ public sealed partial class Texture
         Guard.IsTrue(fallbackImage.Content.IsJpg || fallbackImage.Content.IsPng, nameof(fallbackImage),
             "Fallback image must be PNG or JPEG");
 
-        if (primaryImage.Content.IsDds)
-        {
-            _UseDDSTexture().Image = primaryImage;
-        }
+        if (primaryImage.Content.IsDds) _UseDDSTexture().Image = primaryImage;
 
-        if (primaryImage.Content.IsWebp)
-        {
-            _UseWEBPTexture().Image = primaryImage;
-        }
+        if (primaryImage.Content.IsWebp) _UseWEBPTexture().Image = primaryImage;
 
-        if (primaryImage.Content.IsKtx2)
-        {
-            _UseKTX2Texture().Image = primaryImage;
-        }
+        if (primaryImage.Content.IsKtx2) _UseKTX2Texture().Image = primaryImage;
 
         _source = fallbackImage.LogicalIndex;
     }

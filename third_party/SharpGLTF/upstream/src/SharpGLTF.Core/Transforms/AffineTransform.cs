@@ -632,23 +632,17 @@ public readonly struct AffineTransform : IEquatable<AffineTransform>
         Guard.IsFalse(b._Representation == DATA_UNDEFINED, nameof(b));
 
         if (a.IsMatrix || b.IsMatrix)
-        {
             // if any of the two operators is a matrix,
             // do a matrix multiplication.
-
             return new AffineTransform(a.Matrix * b.Matrix);
-        }
 
         var sb = b.Scale;
 
         if (sb.X != sb.Y || sb.X != sb.Z)
-        {
             // If the B operator has an uneven scale,                
             // do a matrix multiplication which produces
             // a sheared matrix that cannot be decomposed.
-
             return new AffineTransform(a.Matrix * b.Matrix);
-        }
 
         var s = sb * a.Scale;
 
@@ -697,9 +691,7 @@ public readonly struct AffineTransform : IEquatable<AffineTransform>
             {
                 // SRTs with uneven scaling cannot be inverted, so we need to handle them as matrices
                 if (xform.Scale.X != xform.Scale.Y || xform.Scale.Y != xform.Scale.Z)
-                {
                     return TryInvert(xform.Matrix, out inverse);
-                }
 
                 var si = 1f / xform.Scale.X;
                 var ri = Quaternion.Normalize(Quaternion.Conjugate(xform.Rotation));
@@ -723,10 +715,7 @@ public readonly struct AffineTransform : IEquatable<AffineTransform>
     /// <returns>The transformed vector.</returns>
     private static Vector3 Transform(Vector3 vector, in AffineTransform xform)
     {
-        if (xform.IsMatrix)
-        {
-            return Vector3.Transform(vector, xform.Matrix);
-        }
+        if (xform.IsMatrix) return Vector3.Transform(vector, xform.Matrix);
 
         if (xform.IsSRT)
         {
@@ -747,10 +736,7 @@ public readonly struct AffineTransform : IEquatable<AffineTransform>
     /// <returns>The transformed vector.</returns>
     public static Vector3 TransformNormal(Vector3 vector, in AffineTransform xform)
     {
-        if (xform.IsMatrix)
-        {
-            return Vector3.TransformNormal(vector, xform.Matrix);
-        }
+        if (xform.IsMatrix) return Vector3.TransformNormal(vector, xform.Matrix);
 
         if (xform.IsSRT)
         {
@@ -774,7 +760,6 @@ public readonly struct AffineTransform : IEquatable<AffineTransform>
     private Matrix4x4 _GetMatrix()
     {
         if (IsMatrix)
-        {
             return new Matrix4x4
             (
                 _M11, _M12, _M13, 0,
@@ -784,7 +769,6 @@ public readonly struct AffineTransform : IEquatable<AffineTransform>
                 _Translation.Y,
                 _Translation.Z, 1
             );
-        }
 
         if (IsSRT)
         {

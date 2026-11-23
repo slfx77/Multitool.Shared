@@ -53,14 +53,12 @@ public sealed partial class Camera
     internal ICamera GetCamera()
     {
         if (_orthographic != null && _perspective != null)
-        {
             switch (_type)
             {
                 case CameraType.orthographic: return _orthographic;
                 case CameraType.perspective: return _perspective;
                 default: throw new NotImplementedException();
             }
-        }
 
         if (_orthographic != null) return _orthographic;
         if (_perspective != null) return _perspective;

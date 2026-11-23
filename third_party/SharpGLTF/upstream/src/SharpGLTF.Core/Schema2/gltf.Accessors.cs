@@ -42,7 +42,7 @@ public sealed partial class Accessor
 
     internal string _GetDebuggerDisplay()
     {
-        return DebuggerDisplay.ToReportLong(this);
+        return this.ToReportLong();
     }
 
     #endregion
@@ -195,10 +195,7 @@ public sealed partial class Accessor
         {
             _ResetBounds();
             var array = AsScalarArray();
-            for (var i = 0; i < array.Count; ++i)
-            {
-                _AppendToBounds(array[i]);
-            }
+            for (var i = 0; i < array.Count; ++i) _AppendToBounds(array[i]);
 
             return;
         }
@@ -207,10 +204,7 @@ public sealed partial class Accessor
         {
             _ResetBounds();
             var array = AsVector2Array();
-            for (var i = 0; i < array.Count; ++i)
-            {
-                _AppendToBounds(array[i]);
-            }
+            for (var i = 0; i < array.Count; ++i) _AppendToBounds(array[i]);
 
             return;
         }
@@ -219,10 +213,7 @@ public sealed partial class Accessor
         {
             _ResetBounds();
             var array = AsVector3Array();
-            for (var i = 0; i < array.Count; ++i)
-            {
-                _AppendToBounds(array[i]);
-            }
+            for (var i = 0; i < array.Count; ++i) _AppendToBounds(array[i]);
         }
 
         /*
@@ -380,9 +371,7 @@ public sealed partial class Accessor
         where T : unmanaged
     {
         if (!Enum.IsDefined(typeof(EncodingType), Encoding))
-        {
             throw new InvalidOperationException("The Accessor's Format must be set before setting sparse data");
-        }
 
         var indicesEncoding =
             new MemoryAccessInfo("Indices", 0, data.Count, 0, DimensionType.SCALAR, EncodingType.UNSIGNED_INT);
@@ -527,11 +516,9 @@ public sealed partial class Accessor
         base.OnValidateReferences(validate);
 
         if (_byteOffset.HasValue)
-        {
             validate
                 .IsDefined(nameof(_bufferView), _bufferView)
                 .IsNullOrIndex(nameof(_bufferView), _bufferView, LogicalParent.LogicalBufferViews);
-        }
     }
 
     protected override void OnValidateContent(VALIDATIONCTX validate)
@@ -540,24 +527,16 @@ public sealed partial class Accessor
 
         validate.IsGreaterOrEqual(nameof(_count), _count, _countMinimum);
 
-        if (_byteOffset.HasValue)
-        {
-            validate.NonNegative(nameof(_byteOffset), _byteOffset);
-        }
+        if (_byteOffset.HasValue) validate.NonNegative(nameof(_byteOffset), _byteOffset);
 
         // if Accessor.Type uses a custom dimension,
         // we cannot check the rest of the accessor.
         if (Dimensions == DimensionType.CUSTOM) return;
 
-        if (TryGetBufferView(out var bv))
-        {
-            BufferView.VerifyAccess(validate, bv, ByteOffset, Format, Count);
-        }
+        if (TryGetBufferView(out var bv)) BufferView.VerifyAccess(validate, bv, ByteOffset, Format, Count);
 
         if (_TryGetMemoryAccessor(out var mem))
-        {
             validate.That(() => MemoryAccessor.VerifyAccessorBounds(mem, _min, _max));
-        }
 
         if (_normalized == true)
         {
@@ -589,23 +568,19 @@ public sealed partial class Accessor
         }
 
         if (_TryGetMemoryAccessor(out var mem))
-        {
             validate.That(() => MemoryAccessor.VerifyVertexIndices(mem, vertexCount));
-        }
     }
 
     internal static void ValidateVertexAttributes(VALIDATIONCTX validate,
         IReadOnlyDictionary<string, Accessor> attributes, int skinsMaxJointCount)
     {
         if (validate.TryFix)
-        {
             foreach (var kvp in attributes.Where(item => item.Key != "POSITION"))
             {
                 // remove unnecessary bounds
                 kvp.Value._min.Clear();
                 kvp.Value._max.Clear();
             }
-        }
 
         if (attributes.TryGetValue("POSITION", out var positions)) positions._ValidatePositions(validate);
 
@@ -638,13 +613,9 @@ public sealed partial class Accessor
         if (TryGetBufferView(out var bufferView)) bufferView.ValidateBufferUsageGPU(validate, BufferMode.ARRAY_BUFFER);
 
         if (!LogicalParent.MeshQuantizationAllowed)
-        {
             validate.IsAnyOf(nameof(Format), Format, DimensionType.VEC3);
-        }
         else
-        {
             validate.IsAnyOf(nameof(Dimensions), Dimensions, DimensionType.VEC3);
-        }
 
         validate.ArePositions("POSITION", AsVector3Array());
     }
@@ -656,13 +627,9 @@ public sealed partial class Accessor
         if (TryGetBufferView(out var bufferView)) bufferView.ValidateBufferUsageGPU(validate, BufferMode.ARRAY_BUFFER);
 
         if (!LogicalParent.MeshQuantizationAllowed)
-        {
             validate.IsAnyOf(nameof(Format), Format, DimensionType.VEC3);
-        }
         else
-        {
             validate.IsAnyOf(nameof(Dimensions), Dimensions, DimensionType.VEC3);
-        }
 
         if (validate.TryFix) AsVector3Array().SanitizeNormals();
 
@@ -676,13 +643,9 @@ public sealed partial class Accessor
         if (TryGetBufferView(out var bufferView)) bufferView.ValidateBufferUsageGPU(validate, BufferMode.ARRAY_BUFFER);
 
         if (!LogicalParent.MeshQuantizationAllowed)
-        {
             validate.IsAnyOf(nameof(Format), Format, DimensionType.VEC3, DimensionType.VEC4);
-        }
         else
-        {
             validate.IsAnyOf(nameof(Dimensions), Dimensions, DimensionType.VEC3, DimensionType.VEC4);
-        }
 
         if (validate.TryFix)
         {
@@ -740,10 +703,7 @@ public sealed partial class Accessor
     {
         validate = validate.GetContext(this);
 
-        if (TryGetBufferView(out var bv))
-        {
-            bv.ValidateBufferUsagePlainData(validate);
-        }
+        if (TryGetBufferView(out var bv)) bv.ValidateBufferUsagePlainData(validate);
 
         validate.IsAnyOf(nameof(Format), Format, (DimensionType.MAT4, EncodingType.BYTE, true),
             (DimensionType.MAT4, EncodingType.SHORT, true), DimensionType.MAT4);
@@ -751,18 +711,14 @@ public sealed partial class Accessor
         IReadOnlyList<Matrix4x4> matrices = AsMatrix4x4Array();
 
         for (var i = 0; i < matrices.Count; ++i)
-        {
             validate.IsNullOrMatrix4x3("Matrices", matrices[i], mustInvert, mustDecompose);
-        }
     }
 
     internal void ValidateAnimationInput(VALIDATIONCTX validate)
     {
         if (TryGetBufferView(out var bv))
-        {
             bv.ValidateBufferUsagePlainData(validate,
                 false); // as per glTF specification, animation accessors must not have ByteStride
-        }
 
         validate.IsAnyOf(nameof(Dimensions), Dimensions, DimensionType.SCALAR);
     }
@@ -770,10 +726,8 @@ public sealed partial class Accessor
     internal void ValidateAnimationOutput(VALIDATIONCTX validate)
     {
         if (TryGetBufferView(out var bv))
-        {
             bv.ValidateBufferUsagePlainData(validate,
                 false); // as per glTF specification, animation accessors must not have ByteStride
-        }
 
         validate.IsAnyOf(nameof(Dimensions), Dimensions, DimensionType.SCALAR, DimensionType.VEC2, DimensionType.VEC3,
             DimensionType.VEC4);

@@ -44,10 +44,8 @@ internal sealed partial class MaterialVolume
         }
 
         if (_thicknessFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_thicknessFactor.Value, _thicknessFactorMinimum, float.MaxValue,
                 nameof(_thicknessFactor));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

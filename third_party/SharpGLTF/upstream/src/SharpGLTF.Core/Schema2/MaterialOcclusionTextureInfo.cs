@@ -5,10 +5,6 @@ namespace SharpGLTF.Schema2;
 [DebuggerDisplay("Occlusion LogicalTexture[{_LogicalTextureIndex}] x {Strength}")]
 internal sealed partial class MaterialOcclusionTextureInfo
 {
-    #region lifecycle
-
-    #endregion
-
     #region properties
 
     public static float StrengthDefault => (float)_strengthDefault;

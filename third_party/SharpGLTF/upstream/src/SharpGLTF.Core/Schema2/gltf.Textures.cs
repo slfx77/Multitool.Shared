@@ -22,9 +22,8 @@ public partial class ModelRoot
         if (TextureSampler.IsDefault(min, mag, ws, wt)) return null;
 
         foreach (var s in _samplers)
-        {
-            if (s.IsEqualTo(min, mag, ws, wt)) return s;
-        }
+            if (s.IsEqualTo(min, mag, ws, wt))
+                return s;
 
         var ss = new TextureSampler(min, mag, ws, wt);
 

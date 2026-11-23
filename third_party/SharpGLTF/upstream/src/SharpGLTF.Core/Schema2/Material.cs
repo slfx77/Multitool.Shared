@@ -38,9 +38,8 @@ public sealed partial class Material
     public MaterialChannel? FindChannel(string channelKey)
     {
         foreach (var ch in Channels)
-        {
-            if (ch.Key.Equals(channelKey, StringComparison.OrdinalIgnoreCase)) return ch;
-        }
+            if (ch.Key.Equals(channelKey, StringComparison.OrdinalIgnoreCase))
+                return ch;
 
         return null;
     }

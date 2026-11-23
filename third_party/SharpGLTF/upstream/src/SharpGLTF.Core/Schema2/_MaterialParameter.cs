@@ -61,10 +61,7 @@ internal readonly struct _MaterialParameter<T> : IMaterialParameter
 
         foreach (var p in parameters)
         {
-            if (p is _MaterialParameter<float> v1)
-            {
-                tmp[idx++] = v1.Value;
-            }
+            if (p is _MaterialParameter<float> v1) tmp[idx++] = v1.Value;
 
             if (p is _MaterialParameter<Vector2> v2)
             {
@@ -103,10 +100,7 @@ internal readonly struct _MaterialParameter<T> : IMaterialParameter
 
         foreach (var p in parameters)
         {
-            if (p is _MaterialParameter<float> v1)
-            {
-                v1.Value = tmp[idx++];
-            }
+            if (p is _MaterialParameter<float> v1) v1.Value = tmp[idx++];
 
             if (p is _MaterialParameter<Vector2> v2)
             {

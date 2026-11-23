@@ -28,16 +28,12 @@ internal sealed partial class MaterialClearCoat
         base.OnValidateContent(validate);
 
         if (_clearcoatFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_clearcoatFactor.Value, _clearcoatFactorMinimum, _clearcoatFactorMaximum,
                 nameof(_clearcoatFactor));
-        }
 
         if (_clearcoatRoughnessFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_clearcoatRoughnessFactor.Value, _clearcoatRoughnessFactorMinimum,
                 _clearcoatRoughnessFactorMaximum, nameof(_clearcoatRoughnessFactor));
-        }
     }
 
     private TextureInfo _GetClearCoatTexture(bool create)

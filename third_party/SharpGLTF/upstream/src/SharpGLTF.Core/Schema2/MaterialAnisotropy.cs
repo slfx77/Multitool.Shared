@@ -29,10 +29,8 @@ internal sealed partial class MaterialAnisotropy
         base.OnValidateContent(validate);
 
         if (_anisotropyStrength.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_anisotropyStrength.Value, _anisotropyStrengthMinimum,
                 _anisotropyStrengthMaximum, nameof(_anisotropyStrength));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

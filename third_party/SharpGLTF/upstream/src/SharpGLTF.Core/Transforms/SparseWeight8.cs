@@ -308,52 +308,28 @@ public readonly struct SparseWeight8 : IEquatable<SparseWeight8>
         float h = 0, w;
 
         w = Math.Abs(Weight0);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         w = Math.Abs(Weight1);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         w = Math.Abs(Weight2);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         w = Math.Abs(Weight3);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         w = Math.Abs(Weight4);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         w = Math.Abs(Weight5);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         w = Math.Abs(Weight6);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         w = Math.Abs(Weight7);
-        if (w > h)
-        {
-            h = w;
-        }
+        if (w > h) h = w;
 
         return h.GetHashCode();
     }
@@ -419,9 +395,8 @@ public readonly struct SparseWeight8 : IEquatable<SparseWeight8>
         }
 
         for (var i = 0; i < STACKSIZE; ++i)
-        {
-            if (yWeights[i].Weight != 0) return false;
-        }
+            if (yWeights[i].Weight != 0)
+                return false;
 
         return true;
     }
@@ -578,10 +553,7 @@ public readonly struct SparseWeight8 : IEquatable<SparseWeight8>
 
     public IEnumerable<float> Expand(int count)
     {
-        for (var i = 0; i < count; ++i)
-        {
-            yield return GetExpandedAt(i);
-        }
+        for (var i = 0; i < count; ++i) yield return GetExpandedAt(i);
     }
 
     public IEnumerable<(int Index, float Weight)> GetIndexedWeights()

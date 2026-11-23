@@ -39,9 +39,8 @@ public abstract class JsonReflectable : JsonSerializable, IReflectionObject
     IEnumerable<FieldInfo> IReflectionObject.GetFields()
     {
         foreach (var name in ReflectFieldsNames())
-        {
-            if (TryReflectField(name, out var finfo)) yield return finfo;
-        }
+            if (TryReflectField(name, out var finfo))
+                yield return finfo;
     }
 
     bool IReflectionObject.TryGetField(string name, out FieldInfo value)

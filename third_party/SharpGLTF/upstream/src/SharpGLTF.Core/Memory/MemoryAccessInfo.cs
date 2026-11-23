@@ -19,7 +19,7 @@ public struct MemoryAccessInfo
 
     internal readonly string _GetDebuggerDisplay()
     {
-        return DebuggerDisplay.ToReport(this);
+        return this.ToReport();
     }
 
     #endregion
@@ -255,10 +255,7 @@ public struct MemoryAccessInfo
 
         var dst = new MemoryAccessInfo[attributes.Length];
 
-        for (var i = 0; i < dst.Length; ++i)
-        {
-            dst[i] = attributes[i].Slice(start, count);
-        }
+        for (var i = 0; i < dst.Length; ++i) dst[i] = attributes[i].Slice(start, count);
 
         return dst;
     }

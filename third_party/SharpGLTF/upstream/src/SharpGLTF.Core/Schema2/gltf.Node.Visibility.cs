@@ -18,12 +18,8 @@ partial class Node
     public void SetVisibility(bool? isVisible)
     {
         if (isVisible == null)
-        {
             RemoveExtensions<_NodeVisibility>();
-        }
         else
-        {
             UseExtension<_NodeVisibility>().IsVisible = isVisible == true;
-        }
     }
 }

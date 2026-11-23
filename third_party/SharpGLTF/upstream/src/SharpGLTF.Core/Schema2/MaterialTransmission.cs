@@ -22,10 +22,8 @@ internal sealed partial class MaterialTransmission
         base.OnValidateContent(validate);
 
         if (_transmissionFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_transmissionFactor.Value, _transmissionFactorMinimum,
                 _transmissionFactorMaximum, nameof(_transmissionFactor));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

@@ -79,10 +79,7 @@ partial class ModelRoot
         }
 
         // search for unknown extensions
-        foreach (var unk in allObjects.SelectMany(item => item.Extensions).OfType<UnknownNode>())
-        {
-            used.Add(unk.Name);
-        }
+        foreach (var unk in allObjects.SelectMany(item => item.Extensions).OfType<UnknownNode>()) used.Add(unk.Name);
 
         // search for special cases
 
@@ -107,15 +104,11 @@ partial class ModelRoot
 
     internal void _ValidateExtensions(ValidationContext validate)
     {
-        foreach (var iex in IncompatibleExtensions)
-        {
-            validate._LinkThrow("Extensions", iex);
-        }
+        foreach (var iex in IncompatibleExtensions) validate._LinkThrow("Extensions", iex);
 
         foreach (var ext in GatherUsedExtensions())
-        {
-            if (!_extensionsUsed.Contains(ext)) validate._LinkThrow("Extensions", ext);
-        }
+            if (!_extensionsUsed.Contains(ext))
+                validate._LinkThrow("Extensions", ext);
     }
 
     #endregion

@@ -8,7 +8,8 @@ namespace SharpGLTF.Schema2;
 /// <param name="context">The current model writing context.</param>
 /// <param name="assetName">The default gltf URI used to reference the image.</param>
 /// <param name="image">The image to write.</param>
-/// <returns>The final glTF URI. If it didn't change, return the value of
+/// <returns>
+///     The final glTF URI. If it didn't change, return the value of
 ///     <para name="assetName" />
 ///     .
 /// </returns>

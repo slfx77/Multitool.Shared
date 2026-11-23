@@ -7,10 +7,6 @@ namespace SharpGLTF.Schema2;
 [DebuggerDisplay("Buffer[{LogicalIndex}] {Name} Bytes:{_Content?.Length ?? 0}")]
 public sealed partial class Buffer
 {
-    #region non serializable data
-
-    #endregion
-
     #region properties
 
 #pragma warning disable CA1819 // Properties should not return arrays
@@ -122,16 +118,12 @@ public sealed partial class Buffer
         validate = validate.GetContext(this);
 
         if (_uri == null)
-        {
             validate
                 .NotNull(nameof(binaryChunk), binaryChunk)
                 .IsLessOrEqual("ByteLength", _byteLength, binaryChunk.Length);
-        }
         else
-        {
             validate
                 .IsValidURI(nameof(_uri), _uri, EMBEDDEDGLTFBUFFER, EMBEDDEDOCTETSTREAM);
-        }
     }
 
     protected override void OnValidateReferences(ValidationContext validate)

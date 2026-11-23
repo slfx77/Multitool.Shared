@@ -228,20 +228,16 @@ public class WriteContext : WriteSettings
         var finalName = Path.HasExtension(name) ? name : $"{name}.gltf";
 
         if (_StreamWriter != null) // write directly to a stream
-        {
             using (var f = _StreamWriter.Invoke(finalName))
             {
                 model._WriteJSON(f, JsonOptions, JsonPostprocessor);
             }
-        }
         else // write to bytes
-        {
             using (var m = new MemoryStream())
             {
                 model._WriteJSON(m, JsonOptions, JsonPostprocessor);
                 WriteAllBytesToEnd(finalName, m.ToArraySegment());
             }
-        }
 
         model._AfterWriting();
     }
@@ -282,7 +278,6 @@ public class WriteContext : WriteSettings
         var finalName = Path.HasExtension(name) ? name : $"{name}.glb";
 
         if (_StreamWriter != null) // write to stream
-        {
             using (var s = _StreamWriter.Invoke(finalName))
             {
                 using (var w = new BinaryWriter(s))
@@ -290,9 +285,7 @@ public class WriteContext : WriteSettings
                     w.WriteBinaryModel(model);
                 }
             }
-        }
         else // write to bytes
-        {
             using (var m = new MemoryStream())
             {
                 using (var w = new BinaryWriter(m))
@@ -302,7 +295,6 @@ public class WriteContext : WriteSettings
 
                 WriteAllBytesToEnd(finalName, m.ToArraySegment());
             }
-        }
 
         model._AfterWriting();
     }

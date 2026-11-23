@@ -112,9 +112,9 @@ public sealed partial class Image
     }
 
     /// <summary>
-    ///     Initializes this <see cref="Image" /> with an image stored in a <see cref="Byte" /> array.
+    ///     Initializes this <see cref="Image" /> with an image stored in a <see cref="byte" /> array.
     /// </summary>
-    /// <param name="content">A <see cref="Byte" /> array containing a PNG or JPEG image.</param>
+    /// <param name="content">A <see cref="byte" /> array containing a PNG or JPEG image.</param>
     private void SetSatelliteContent(MemoryImage content)
     {
         MemoryImage._Verify(content, nameof(content));
@@ -236,10 +236,7 @@ public sealed partial class Image
         else // using a custom user-provided alternate file path
         {
             satelliteUri = AlternateWriteFileName;
-            if (satelliteUri.EndsWith(".*"))
-            {
-                satelliteUri = Path.ChangeExtension(satelliteUri, imimg.FileExtension);
-            }
+            if (satelliteUri.EndsWith(".*")) satelliteUri = Path.ChangeExtension(satelliteUri, imimg.FileExtension);
 
             if (Path.IsPathRooted(satelliteUri))
                 throw new InvalidOperationException(nameof(AlternateWriteFileName) + " must be a relative path");

@@ -40,10 +40,7 @@ public sealed partial class Animation
         if (string.IsNullOrWhiteSpace(rootPath)) throw new ArgumentNullException(nameof(rootPath));
         if (rootPath[0] != '/') throw new ArgumentException($"invalid path: {rootPath}", nameof(rootPath));
 
-        if (rootPath.EndsWith("/"))
-        {
-            return Channels.Where(item => item.TargetPointerPath.StartsWith(rootPath));
-        }
+        if (rootPath.EndsWith("/")) return Channels.Where(item => item.TargetPointerPath.StartsWith(rootPath));
 
         return Channels.Where(item => item.TargetPointerPath == rootPath);
     }

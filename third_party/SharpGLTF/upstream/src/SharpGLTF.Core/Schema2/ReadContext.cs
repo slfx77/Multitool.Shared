@@ -132,9 +132,8 @@ public class ReadContext : ReadSettings
     public BYTES ReadAllBytesToEnd(string resourceName)
     {
         if (_BinaryChunk != null)
-        {
-            if (string.IsNullOrEmpty(resourceName)) return new BYTES(_BinaryChunk);
-        }
+            if (string.IsNullOrEmpty(resourceName))
+                return new BYTES(_BinaryChunk);
 
         return _FileReader(resourceName);
     }
@@ -150,10 +149,7 @@ public class ReadContext : ReadSettings
 
         var root = ReadAllBytesToEnd(resourceName);
 
-        if (!_BinarySerialization.IsBinaryHeader(root))
-        {
-            return _Read(root).Validation;
-        }
+        if (!_BinarySerialization.IsBinaryHeader(root)) return _Read(root).Validation;
 
         using (var stream = new MemoryStream(root.Array, root.Offset, root.Count, false))
         {

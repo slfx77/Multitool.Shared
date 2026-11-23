@@ -61,10 +61,7 @@ public static class CurveSampler
 
         var r = new float[fromValue.Length];
 
-        for (var i = 0; i < r.Length; ++i)
-        {
-            r[i] = (toValue[i] - fromValue[i]) * scale;
-        }
+        for (var i = 0; i < r.Length; ++i) r[i] = (toValue[i] - fromValue[i]) * scale;
 
         return r;
     }
@@ -341,10 +338,7 @@ public static class CurveSampler
 
         var dst = new float[left.Count];
 
-        for (var i = 0; i < dst.Length; ++i)
-        {
-            dst[i] = left[i] - right[i];
-        }
+        for (var i = 0; i < dst.Length; ++i) dst[i] = left[i] - right[i];
 
         return dst;
     }
@@ -359,10 +353,7 @@ public static class CurveSampler
 
         var result = new float[start.Count];
 
-        for (var i = 0; i < result.Length; ++i)
-        {
-            result[i] = start[i] * startW + end[i] * endW;
-        }
+        for (var i = 0; i < result.Length; ++i) result[i] = start[i] * startW + end[i] * endW;
 
         return result;
     }
@@ -425,10 +416,8 @@ public static class CurveSampler
         var result = new float[start.Count];
 
         for (var i = 0; i < result.Length; ++i)
-        {
             result[i] = start[i] * hermite.StartPosition + end[i] * hermite.EndPosition +
                         outgoingTangent[i] * hermite.StartTangent + incomingTangent[i] * hermite.EndTangent;
-        }
 
         return result;
     }

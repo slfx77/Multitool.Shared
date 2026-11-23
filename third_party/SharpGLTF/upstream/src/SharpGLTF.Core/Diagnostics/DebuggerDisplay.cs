@@ -163,10 +163,7 @@ internal static class DebuggerDisplay
 
         // gather morph attributes information
 
-        if (prim.MorphTargetsCount > 0)
-        {
-            txt += $" MorphTargets[{prim.MorphTargetsCount}]";
-        }
+        if (prim.MorphTargetsCount > 0) txt += $" MorphTargets[{prim.MorphTargetsCount}]";
 
         // materials
 

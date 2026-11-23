@@ -326,10 +326,7 @@ partial struct ValidationContext
     {
         Guard.NotNull(positions, nameof(positions));
 
-        for (var i = 0; i < positions.Count; ++i)
-        {
-            IsPosition((pname, i), positions[i]);
-        }
+        for (var i = 0; i < positions.Count; ++i) IsPosition((pname, i), positions[i]);
 
         return this;
     }
@@ -338,10 +335,7 @@ partial struct ValidationContext
     {
         Guard.NotNull(normals, nameof(normals));
 
-        for (var i = 0; i < normals.Count; ++i)
-        {
-            IsNormal((pname, i), normals[i]);
-        }
+        for (var i = 0; i < normals.Count; ++i) IsNormal((pname, i), normals[i]);
 
         return this;
     }
@@ -351,9 +345,8 @@ partial struct ValidationContext
         Guard.NotNull(tangents, nameof(tangents));
 
         for (var i = 0; i < tangents.Count; ++i)
-        {
-            if (!tangents[i].IsValidTangent()) _DataThrow((pname, i), "Invalid Tangent");
-        }
+            if (!tangents[i].IsValidTangent())
+                _DataThrow((pname, i), "Invalid Tangent");
 
         return this;
     }
@@ -363,9 +356,8 @@ partial struct ValidationContext
         Guard.NotNull(rotations, nameof(rotations));
 
         for (var i = 0; i < rotations.Count; ++i)
-        {
-            if (!rotations[i].IsNormalized()) _DataThrow((pname, i), "Invalid Rotation");
-        }
+            if (!rotations[i].IsNormalized())
+                _DataThrow((pname, i), "Invalid Rotation");
 
         return this;
     }
@@ -407,10 +399,7 @@ partial struct ValidationContext
 
     public OUTTYPE That(bool result, string paramName, string msg)
     {
-        if (!result)
-        {
-            _DataThrow(paramName, msg);
-        }
+        if (!result) _DataThrow(paramName, msg);
 
         return this;
     }

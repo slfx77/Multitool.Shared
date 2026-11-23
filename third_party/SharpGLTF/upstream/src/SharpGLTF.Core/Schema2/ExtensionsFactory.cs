@@ -181,9 +181,8 @@ public static class ExtensionsFactory
     internal static string Identify(Type parentType, Type extensionType)
     {
         foreach (var ext in _Extensions)
-        {
-            if (ext.IsMatch(parentType, extensionType)) return ext.Name;
-        }
+            if (ext.IsMatch(parentType, extensionType))
+                return ext.Name;
 
         return null;
     }

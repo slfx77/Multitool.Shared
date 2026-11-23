@@ -33,10 +33,7 @@ public sealed class SparseArray<T> : IAccessorArray<T>
         {
             var key = (int)sparseKeys[val];
 
-            if (key >= denseValues.Count)
-            {
-                throw new ArgumentOutOfRangeException(nameof(sparseKeys));
-            }
+            if (key >= denseValues.Count) throw new ArgumentOutOfRangeException(nameof(sparseKeys));
 
             _SparseIndices[key] = val;
         }

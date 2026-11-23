@@ -24,17 +24,12 @@ public sealed partial class Scene : IVisualNodeContainer
         base.OnValidateReferences(validate);
 
         // check out of range indices
-        foreach (var idx in _nodes)
-        {
-            validate.IsNullOrIndex(nameof(VisualChildren), idx, LogicalParent.LogicalNodes);
-        }
+        foreach (var idx in _nodes) validate.IsNullOrIndex(nameof(VisualChildren), idx, LogicalParent.LogicalNodes);
 
         // checks if a root node is being used as a child.
         foreach (var node in LogicalParent.LogicalNodes)
-        {
             if (_nodes.Any(ridx => node._HasVisualChild(ridx)))
                 validate.GetContext(node)._LinkThrow("Children", "Root nodes cannot be children.");
-        }
 
         // check duplicated indices
         // if (this._nodes.Distinct().Count() != this._nodes.Count) result.AddError(this, "has duplicated node references");

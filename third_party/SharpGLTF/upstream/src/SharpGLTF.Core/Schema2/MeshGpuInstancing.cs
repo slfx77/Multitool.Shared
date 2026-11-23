@@ -10,10 +10,6 @@ namespace SharpGLTF.Schema2;
 [DebuggerDisplay("{Count}")]
 public partial class MeshGpuInstancing
 {
-    #region data (not serializable)
-
-    #endregion
-
     #region lifecycle
 
     internal MeshGpuInstancing(Node node)

@@ -142,12 +142,9 @@ partial class MemoryAccessor
         var items = abc.ToList();
 
         for (var i = 0; i < items.Count - 1; ++i)
-        {
-            for (var j = i + 1; j < items.Count; ++j)
-            {
-                if (HaveOverlappingBuffers(items[i], items[j])) return true;
-            }
-        }
+        for (var j = i + 1; j < items.Count; ++j)
+            if (HaveOverlappingBuffers(items[i], items[j]))
+                return true;
 
         return false;
     }
@@ -162,10 +159,7 @@ partial class MemoryAccessor
         {
             if (weights0 == null) return;
 
-            foreach (var item in weights0.GetItemsAsRawBytes())
-            {
-                _SanitizeWeightSum(item, weights0.Attribute.Encoding);
-            }
+            foreach (var item in weights0.GetItemsAsRawBytes()) _SanitizeWeightSum(item, weights0.Attribute.Encoding);
 
             return;
         }
@@ -244,10 +238,7 @@ partial class MemoryAccessor
 
             if (Math.Abs(sum - 1) <= err) return false;
 
-            for (var j = 0; j < weights.Length; ++j)
-            {
-                weights[j] /= sum;
-            }
+            for (var j = 0; j < weights.Length; ++j) weights[j] /= sum;
 
             return true;
         }
@@ -270,9 +261,7 @@ partial class MemoryAccessor
             foreach (var item in weights0.GetItemsAsRawBytes())
             {
                 if (!_CheckWeightSum(item, weights0.Attribute.Encoding))
-                {
                     throw new ArgumentException($"Weight Sum invalid at Index {idx}", nameof(weights0));
-                }
 
                 ++idx;
             }
@@ -299,9 +288,7 @@ partial class MemoryAccessor
             b.AsSpan().CopyTo(dst.Slice(len));
 
             if (!_CheckWeightSum(dst, weights0.Attribute.Encoding))
-            {
                 throw new ArgumentException($"Weight Sum invalid at Index {idx}", nameof(weights1));
-            }
 
             ++idx;
         }

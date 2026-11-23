@@ -27,10 +27,6 @@ public class RigidTransform : MorphTransform, IGeometryTransform
 
     #endregion
 
-    #region data
-
-    #endregion
-
     #region properties
 
     public bool Visible { get; private set; }

@@ -31,9 +31,8 @@ public partial class ModelRoot
 
         // If we find an image with the same content, let's reuse it.
         foreach (var img in LogicalImages)
-        {
-            if (img.Content.Equals(imageContent)) return img;
-        }
+            if (img.Content.Equals(imageContent))
+                return img;
 
         var image = CreateImage();
         image.Content = imageContent;

@@ -111,10 +111,7 @@ public sealed partial class Mesh
             validate.GetContext(p).AreEqual("MorphTargets.Count", p.MorphTargetsCount, morphsCount);
         }
 
-        if (_weights.Count > 0)
-        {
-            validate.AreEqual("Weights", morphsCount, _weights.Count);
-        }
+        if (_weights.Count > 0) validate.AreEqual("Weights", morphsCount, _weights.Count);
 
         base.OnValidateContent(validate);
     }

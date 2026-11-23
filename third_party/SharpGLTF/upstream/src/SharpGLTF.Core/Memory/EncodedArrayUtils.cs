@@ -8,10 +8,7 @@ internal static class EncodedArrayUtils
     {
         using (var ptr = src.GetEnumerator())
         {
-            while (dstOffset < dst.Count && ptr.MoveNext())
-            {
-                dst[dstOffset++] = (uint)ptr.Current;
-            }
+            while (dstOffset < dst.Count && ptr.MoveNext()) dst[dstOffset++] = (uint)ptr.Current;
         }
     }
 
@@ -19,10 +16,7 @@ internal static class EncodedArrayUtils
     {
         using (var ptr = src.GetEnumerator())
         {
-            while (dstOffset < dst.Count && ptr.MoveNext())
-            {
-                dst[dstOffset++] = (byte)(ptr.Current ? 1 : 0);
-            }
+            while (dstOffset < dst.Count && ptr.MoveNext()) dst[dstOffset++] = (byte)(ptr.Current ? 1 : 0);
         }
     }
 
@@ -30,10 +24,7 @@ internal static class EncodedArrayUtils
     {
         using (var ptr = src.GetEnumerator())
         {
-            while (dstOffset < dst.Count && ptr.MoveNext())
-            {
-                dst[dstOffset++] = ptr.Current;
-            }
+            while (dstOffset < dst.Count && ptr.MoveNext()) dst[dstOffset++] = ptr.Current;
         }
     }
 
@@ -44,9 +35,8 @@ internal static class EncodedArrayUtils
         var c = src.Count;
 
         for (var i = 0; i < c; ++i)
-        {
-            if (comparer.Equals(src[i], value)) return i;
-        }
+            if (comparer.Equals(src[i], value))
+                return i;
 
         return -1;
     }

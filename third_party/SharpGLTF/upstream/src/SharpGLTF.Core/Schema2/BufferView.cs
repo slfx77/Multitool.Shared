@@ -16,7 +16,7 @@ public sealed partial class BufferView
 
     internal string _GetDebuggerDisplay()
     {
-        return DebuggerDisplay.ToReport(this);
+        return this.ToReport();
     }
 
     #endregion
@@ -195,15 +195,12 @@ public sealed partial class BufferView
         AttributeFormat format, int count)
     {
         if (format.Normalized)
-        {
             validate.IsAnyOf("Encoding", format.Encoding, EncodingType.UNSIGNED_BYTE, EncodingType.UNSIGNED_SHORT,
                 EncodingType.BYTE, EncodingType.SHORT);
-        }
 
         if (bv.IsVertexBuffer)
-        {
-            if (bv.ByteStride == 0) validate.IsMultipleOf("ElementByteSize", format.ByteSize, 4);
-        }
+            if (bv.ByteStride == 0)
+                validate.IsMultipleOf("ElementByteSize", format.ByteSize, 4);
 
         if (bv.IsIndexBuffer)
         {
@@ -260,10 +257,7 @@ public sealed partial class BufferView
     {
         if (_byteStride.HasValue && !supportsStride)
         {
-            if (validate.TryFix)
-            {
-                _byteStride = null;
-            }
+            if (validate.TryFix) _byteStride = null;
 
             validate.IsUndefined(nameof(_byteStride), _byteStride);
         }

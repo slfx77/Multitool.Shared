@@ -223,10 +223,7 @@ public sealed class ChildrenList<T, TParent>
 
     IEnumerable<FIELDINFO> IReflectionObject.GetFields()
     {
-        for (var i = 0; i < Count; ++i)
-        {
-            yield return ((IReflectionArray)this).GetField(i);
-        }
+        for (var i = 0; i < Count; ++i) yield return ((IReflectionArray)this).GetField(i);
     }
 
     FIELDINFO IReflectionArray.GetField(int index)

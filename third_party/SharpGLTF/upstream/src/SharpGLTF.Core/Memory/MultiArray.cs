@@ -60,10 +60,7 @@ public readonly struct MultiArray : IAccessorArray<float[]>
             Guard.NotNull(value, nameof(value));
             Guard.IsTrue(value.Length == Dimensions, nameof(value));
 
-            for (var i = 0; i < Dimensions; ++i)
-            {
-                _Accessor[index, i] = value[i];
-            }
+            for (var i = 0; i < Dimensions; ++i) _Accessor[index, i] = value[i];
         }
     }
 

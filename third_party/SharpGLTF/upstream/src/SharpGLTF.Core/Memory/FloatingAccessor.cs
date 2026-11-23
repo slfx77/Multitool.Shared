@@ -40,7 +40,6 @@ internal readonly struct FloatingAccessor
         }
 
         if (normalized)
-        {
             switch (encoding)
             {
                 case ENCODING.BYTE:
@@ -73,9 +72,7 @@ internal readonly struct FloatingAccessor
 
                 default: throw new ArgumentException(ERR_UNSUPPORTEDENCODING, nameof(encoding));
             }
-        }
         else
-        {
             switch (encoding)
             {
                 case ENCODING.BYTE:
@@ -118,7 +115,6 @@ internal readonly struct FloatingAccessor
 
                 default: throw new ArgumentException("Unsupported encoding.", nameof(encoding));
             }
-        }
     }
 
     #endregion
@@ -231,7 +227,7 @@ internal readonly struct FloatingAccessor
 #if NET8_0_OR_GREATER
         MemoryMarshal.Write(dst, value);
 #else
-            System.Runtime.InteropServices.MemoryMarshal.Write<T>(dst, ref value);
+        System.Runtime.InteropServices.MemoryMarshal.Write<T>(dst, ref value);
 #endif
     }
 

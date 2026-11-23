@@ -80,9 +80,8 @@ public abstract partial class LogicalChildOfRoot : IChildOfList<ModelRoot>
 
             // if the current name is already valid, keep it.
             if (!string.IsNullOrWhiteSpace(item.Name))
-            {
-                if (item.RenameIfAvailable(item.Name, names)) continue;
-            }
+                if (item.RenameIfAvailable(item.Name, names))
+                    continue;
 
             // try with a default name
             var newName = $"{namePrefix}{index}";

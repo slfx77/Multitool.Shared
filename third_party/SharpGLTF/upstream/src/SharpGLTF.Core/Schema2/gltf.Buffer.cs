@@ -32,9 +32,8 @@ public partial class ModelRoot
         Guard.NotNull(content, nameof(content));
 
         foreach (var b in LogicalBuffers)
-        {
-            if (b.Content == content) return b;
-        }
+            if (b.Content == content)
+                return b;
 
         var buffer = new Buffer(content);
 
@@ -153,9 +152,6 @@ public partial class ModelRoot
     /// </remarks>
     public void IsolateMemory()
     {
-        foreach (var b in LogicalBuffers)
-        {
-            b._IsolateMemory();
-        }
+        foreach (var b in LogicalBuffers) b._IsolateMemory();
     }
 }

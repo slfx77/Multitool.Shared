@@ -32,9 +32,7 @@ internal readonly struct FastCurveSampler<T> : ICurveSampler<T>
 
 #pragma warning disable CA1851
         if (!sequence.Skip(3).Any()) // not enough keys, or not worth optimizing it, use a standard sampler
-        {
             return chunkFactory.Invoke(sequence.ToArray());
-        }
 #pragma warning restore CA1851
 
         var split = sequence

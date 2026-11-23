@@ -82,21 +82,17 @@ public abstract class MorphTransform : IMaterialTransform
         var p = V2.Zero;
 
         if (_AbsoluteMorphTargets)
-        {
             foreach (var (index, weight) in _Weights.GetNonZeroWeights())
             {
                 var val = index == COMPLEMENT_INDEX ? value : morphTargets[index];
                 p += val * weight;
             }
-        }
         else
-        {
             foreach (var (index, weight) in _Weights.GetNonZeroWeights())
             {
                 var val = index == COMPLEMENT_INDEX ? value : value + morphTargets[index];
                 p += val * weight;
             }
-        }
 
         return p;
     }
@@ -110,21 +106,17 @@ public abstract class MorphTransform : IMaterialTransform
         var p = V3.Zero;
 
         if (_AbsoluteMorphTargets)
-        {
             foreach (var (index, weight) in _Weights.GetNonZeroWeights())
             {
                 var val = index == COMPLEMENT_INDEX ? value : morphTargets[index];
                 p += val * weight;
             }
-        }
         else
-        {
             foreach (var (index, weight) in _Weights.GetNonZeroWeights())
             {
                 var val = index == COMPLEMENT_INDEX ? value : value + morphTargets[index];
                 p += val * weight;
             }
-        }
 
         return p;
     }
@@ -138,21 +130,17 @@ public abstract class MorphTransform : IMaterialTransform
         var p = V4.Zero;
 
         if (_AbsoluteMorphTargets)
-        {
             foreach (var (index, weight) in _Weights.GetNonZeroWeights())
             {
                 var val = index == COMPLEMENT_INDEX ? value : morphTargets[index];
                 p += val * weight;
             }
-        }
         else
-        {
             foreach (var (index, weight) in _Weights.GetNonZeroWeights())
             {
                 var val = index == COMPLEMENT_INDEX ? value : value + morphTargets[index];
                 p += val * weight;
             }
-        }
 
         return p;
     }

@@ -113,23 +113,15 @@ internal static class _BinarySerialization
                 remaining -= 4;
                 if (!binaryReader._TryReadUInt32(out var chunkLength)) break;
 
-                if (chunkLength == 0)
-                {
-                    throw new SchemaException(null, "The chunk must non zero size.");
-                }
+                if (chunkLength == 0) throw new SchemaException(null, "The chunk must non zero size.");
 
                 if ((chunkLength & 3) != 0)
-                {
                     throw new SchemaException(null, $"The chunk must be padded to 4 bytes: {chunkLength}");
-                }
 
                 _checkCanRead(4);
                 var chunkId = binaryReader.ReadUInt32();
 
-                if (chunks.ContainsKey(chunkId))
-                {
-                    throw new SchemaException(null, $"Duplicated chunk found {chunkId}");
-                }
+                if (chunks.ContainsKey(chunkId)) throw new SchemaException(null, $"Duplicated chunk found {chunkId}");
 
                 _checkCanRead(chunkLength);
                 var data = binaryReader.ReadBytes((int)chunkLength);
@@ -169,10 +161,8 @@ internal static class _BinarySerialization
                 var fileLength = (uint)binaryReader.BaseStream.Length;
 
                 if (bodyLength > fileLength)
-                {
                     throw new SchemaException(null,
                         $"The specified length of the file ({bodyLength}) is not equal to the actual length of the file ({fileLength}).");
-                }
             }
         }
         catch (NotSupportedException)

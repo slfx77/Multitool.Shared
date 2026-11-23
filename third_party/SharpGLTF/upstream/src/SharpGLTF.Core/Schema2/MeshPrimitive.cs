@@ -28,7 +28,7 @@ public sealed partial class MeshPrimitive : IChildOfList<Mesh>
     {
         var txt = $"Primitive[{LogicalIndex}]";
 
-        return DebuggerDisplay.ToReport(this, txt);
+        return this.ToReport(txt);
     }
 
     #endregion
@@ -96,26 +96,18 @@ public sealed partial class MeshPrimitive : IChildOfList<Mesh>
         var attributes = _attributes.Keys.ToArray();
 
         if (includeIndices)
-        {
-            if (IndexAccessor != null) accessors.Add(IndexAccessor);
-        }
+            if (IndexAccessor != null)
+                accessors.Add(IndexAccessor);
 
-        if (includeVertices)
-        {
-            accessors.AddRange(attributes.Select(k => VertexAccessors[k]));
-        }
+        if (includeVertices) accessors.AddRange(attributes.Select(k => VertexAccessors[k]));
 
         if (includeMorphs)
-        {
             for (var i = 0; i < MorphTargetsCount; ++i)
-            {
                 foreach (var key in attributes)
                 {
                     var morpthAccessors = GetMorphTargetAccessors(i);
                     if (morpthAccessors.TryGetValue(key, out var accessor)) accessors.Add(accessor);
                 }
-            }
-        }
 
         var indices = accessors
             .Select(item => item._SourceBufferViewIndex)
@@ -266,10 +258,7 @@ public sealed partial class MeshPrimitive : IChildOfList<Mesh>
         // See https://github.com/KhronosGroup/glTF/issues/2154
         Guard.MustBeGreaterThan(accessors.Count, 0, nameof(accessors));
 
-        foreach (var kvp in accessors)
-        {
-            Guard.MustShareLogicalParent(LogicalParent, kvp.Value, nameof(accessors));
-        }
+        foreach (var kvp in accessors) Guard.MustShareLogicalParent(LogicalParent, kvp.Value, nameof(accessors));
 
         while (_targets.Count <= targetIdx) _targets.Add(new Dictionary<string, int>());
 
@@ -277,10 +266,7 @@ public sealed partial class MeshPrimitive : IChildOfList<Mesh>
 
         target.Clear();
 
-        foreach (var kvp in accessors)
-        {
-            target[kvp.Key] = kvp.Value.LogicalIndex;
-        }
+        foreach (var kvp in accessors) target[kvp.Key] = kvp.Value.LogicalIndex;
     }
 
     #endregion
@@ -338,15 +324,10 @@ public sealed partial class MeshPrimitive : IChildOfList<Mesh>
             .IsNullOrIndex("Material", _material, root.LogicalMaterials)
             .IsNullOrIndex("Indices", _indices, root.LogicalAccessors);
 
-        foreach (var idx in _attributes.Values)
-        {
-            validate.IsNullOrIndex("Attributes", idx, root.LogicalAccessors);
-        }
+        foreach (var idx in _attributes.Values) validate.IsNullOrIndex("Attributes", idx, root.LogicalAccessors);
 
         foreach (var idx in _targets.SelectMany(item => item.Values))
-        {
             validate.IsNullOrIndex("Targets", idx, root.LogicalAccessors);
-        }
     }
 
     protected override void OnValidateContent(ValidationContext validate)
@@ -425,13 +406,9 @@ public sealed partial class MeshPrimitive : IChildOfList<Mesh>
             if (group.Key.ByteStride > 0)
             {
                 foreach (var item in group)
-                {
                     if (item.Format.ByteSizePadded > group.Key.ByteStride)
-                    {
                         validate._LinkThrow("Attributes",
                             $"Attribute element size {item.Format.ByteSizePadded} exceeds ByteStride {group.Key.ByteStride}");
-                    }
-                }
             }
             else
             {
@@ -441,10 +418,8 @@ public sealed partial class MeshPrimitive : IChildOfList<Mesh>
 
                 var overlap = MemoryAccessor.HaveOverlappingBuffers(memories);
                 if (overlap)
-                {
                     validate._LinkThrow("Attributes",
                         "BufferView access is expected to be sequential, but some buffers overlap.");
-                }
             }
         }
 

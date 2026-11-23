@@ -59,10 +59,8 @@ internal sealed partial class MaterialPBRMetallicRoughness : IChildOf<Material>
         }
 
         if (_metallicFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_metallicFactor.Value, _metallicFactorMinimum, _metallicFactorMaximum,
                 nameof(_metallicFactor));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

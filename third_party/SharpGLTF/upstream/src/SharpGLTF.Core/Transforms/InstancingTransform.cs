@@ -14,10 +14,7 @@ public class InstancingTransform : RigidTransform, IGeometryInstancing
 
         _LocalMatrices = new Matrix4x4[instances.Length];
 
-        for (var i = 0; i < _LocalMatrices.Length; ++i)
-        {
-            _LocalMatrices[i] = instances[i].Matrix;
-        }
+        for (var i = 0; i < _LocalMatrices.Length; ++i) _LocalMatrices[i] = instances[i].Matrix;
 
         _WorldTransforms = new Lazy<RigidTransform[]>(_CreateTransforms);
     }
@@ -53,10 +50,7 @@ public class InstancingTransform : RigidTransform, IGeometryInstancing
     {
         var xforms = new RigidTransform[_LocalMatrices.Length];
 
-        for (var i = 0; i < xforms.Length; ++i)
-        {
-            xforms[i] = new RigidTransform();
-        }
+        for (var i = 0; i < xforms.Length; ++i) xforms[i] = new RigidTransform();
 
         return xforms;
     }

@@ -23,10 +23,6 @@ namespace SharpGLTF.Transforms;
 [SuppressMessage("Usage", "CA2225:Operator overloads have named alternates", Justification = "External code")]
 public struct Matrix4x4Double : IEquatable<Matrix4x4Double>
 {
-    #region constants
-
-    #endregion
-
     #region constructors
 
     /// <summary>

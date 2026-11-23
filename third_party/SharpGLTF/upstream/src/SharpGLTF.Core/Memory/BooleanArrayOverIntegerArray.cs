@@ -36,10 +36,7 @@ internal readonly struct BooleanArrayOverIntegerArray : IAccessorArray<bool>
 
     public void CopyTo(bool[] array, int arrayIndex)
     {
-        for (var i = 0; i < Count; ++i)
-        {
-            array[i + arrayIndex] = this[i];
-        }
+        for (var i = 0; i < Count; ++i) array[i + arrayIndex] = this[i];
     }
 
     public IEnumerator<bool> GetEnumerator()

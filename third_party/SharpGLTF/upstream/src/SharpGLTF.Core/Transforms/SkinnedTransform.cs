@@ -61,10 +61,7 @@ public class SkinnedTransform : MorphTransform, IGeometryTransform
         if (_SkinTransforms == null || _SkinTransforms.Length != invBindMatrix.Length)
             _SkinTransforms = new Matrix4x4[invBindMatrix.Length];
 
-        for (var i = 0; i < _SkinTransforms.Length; ++i)
-        {
-            _SkinTransforms[i] = invBindMatrix[i] * currWorldMatrix[i];
-        }
+        for (var i = 0; i < _SkinTransforms.Length; ++i) _SkinTransforms[i] = invBindMatrix[i] * currWorldMatrix[i];
     }
 
     public void Update(int count, Func<int, Matrix4x4> invBindMatrix, Func<int, Matrix4x4> currWorldMatrix)
@@ -74,10 +71,7 @@ public class SkinnedTransform : MorphTransform, IGeometryTransform
 
         if (_SkinTransforms == null || _SkinTransforms.Length != count) _SkinTransforms = new Matrix4x4[count];
 
-        for (var i = 0; i < _SkinTransforms.Length; ++i)
-        {
-            _SkinTransforms[i] = invBindMatrix(i) * currWorldMatrix(i);
-        }
+        for (var i = 0; i < _SkinTransforms.Length; ++i) _SkinTransforms[i] = invBindMatrix(i) * currWorldMatrix(i);
     }
 
     public Vector3 TransformPosition(Vector3 localPosition, IReadOnlyList<Vector3> positionDeltas,
@@ -90,9 +84,7 @@ public class SkinnedTransform : MorphTransform, IGeometryTransform
         var wnrm = 1.0f / skinWeights.WeightSum;
 
         foreach (var (jidx, jweight) in skinWeights.GetNonZeroWeights())
-        {
             worldPosition += Vector3.Transform(localPosition, _SkinTransforms[jidx]) * jweight * wnrm;
-        }
 
         return worldPosition;
     }
@@ -105,9 +97,7 @@ public class SkinnedTransform : MorphTransform, IGeometryTransform
         var worldNormal = Vector3.Zero;
 
         foreach (var (jidx, jweight) in skinWeights.GetNonZeroWeights())
-        {
             worldNormal += Vector3.TransformNormal(localNormal, _SkinTransforms[jidx]) * jweight;
-        }
 
         return Vector3.Normalize(localNormal);
     }
@@ -119,9 +109,7 @@ public class SkinnedTransform : MorphTransform, IGeometryTransform
         var worldTangent = Vector3.Zero;
 
         foreach (var (jidx, jweight) in skinWeights.GetNonZeroWeights())
-        {
             worldTangent += Vector3.TransformNormal(localTangentV, _SkinTransforms[jidx]) * jweight;
-        }
 
         worldTangent = Vector3.Normalize(worldTangent);
 

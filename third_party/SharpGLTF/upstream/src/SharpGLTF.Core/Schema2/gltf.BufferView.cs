@@ -67,9 +67,8 @@ public partial class ModelRoot
         var content = new BYTES(buffer.Content, byteOffset, byteLength.AsValue(buffer.Content.Length - byteOffset));
 
         foreach (var bv in LogicalBufferViews)
-        {
-            if (BufferView.AreEqual(bv, content, byteStride, target)) return bv;
-        }
+            if (BufferView.AreEqual(bv, content, byteStride, target))
+                return bv;
 
         var newbv = new BufferView(buffer, byteOffset, byteLength, byteStride, target);
 

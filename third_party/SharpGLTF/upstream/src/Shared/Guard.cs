@@ -34,7 +34,6 @@ internal static class Guard
         bool hasFields, string parameterName)
     {
 #if NET6_0_OR_GREATER
-
         DynamicallyAccessedMemberTypes flags = default;
 
         if (hasConstructors)
@@ -217,10 +216,8 @@ internal static class Guard
         where TValue : IComparable<TValue>
     {
         if (value.CompareTo(max) > 0)
-        {
             throw new ArgumentOutOfRangeException(parameterName,
                 $"{parameterName} {value} must be less than or equal to {max}.");
-        }
     }
 
     public static void MustBeGreaterThan<TValue>(TValue value, TValue min, string parameterName)
@@ -282,7 +279,6 @@ internal static class Guard
         if (string.IsNullOrEmpty(gltfURI)) return;
 
         foreach (var hdr in validHeaders)
-        {
             if (gltfURI.StartsWith(hdr, StringComparison.OrdinalIgnoreCase))
             {
                 var value = hdr + ",";
@@ -291,7 +287,6 @@ internal static class Guard
 
                 throw new ArgumentException($"{parameterName} has invalid URI '{gltfURI}'.");
             }
-        }
 
         if (gltfURI.Any(c => _InvalidRelativePathChars.Contains(c)))
             throw new ArgumentException($"Invalid URI '{gltfURI}'.");

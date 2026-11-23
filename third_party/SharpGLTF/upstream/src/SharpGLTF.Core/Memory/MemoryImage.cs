@@ -382,10 +382,8 @@ public readonly struct MemoryImage : IEquatable<MemoryImage>
         if (path == null) return null;
 
         foreach (var ext in new[] { ".jpg", ".jpeg", ".png", ".dds", ".webp", ".ktx2" })
-        {
             if (path.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
                 return path.Substring(0, path.Length - ext.Length);
-        }
 
         return path;
     }

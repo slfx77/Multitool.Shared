@@ -42,10 +42,7 @@ public readonly struct ZeroAccessorArray<T> : IAccessorArray<T>
 
     public void CopyTo(T[] array, int arrayIndex)
     {
-        for (var i = 0; i < Count; ++i)
-        {
-            array[i + arrayIndex] = default;
-        }
+        for (var i = 0; i < Count; ++i) array[i + arrayIndex] = default;
     }
 
     public IEnumerator<T> GetEnumerator()

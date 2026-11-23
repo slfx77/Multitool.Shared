@@ -142,20 +142,14 @@ partial class ModelRoot
         using (var dom = JsonDocument.Parse(json))
         {
             if (dom.RootElement.TryGetProperty("buffers", out var buffers))
-            {
                 foreach (var buffer in buffers.EnumerateArray())
-                {
-                    if (buffer.TryGetProperty("uri", out var uri)) _addUri(uri);
-                }
-            }
+                    if (buffer.TryGetProperty("uri", out var uri))
+                        _addUri(uri);
 
             if (dom.RootElement.TryGetProperty("images", out var images))
-            {
                 foreach (var image in images.EnumerateArray())
-                {
-                    if (image.TryGetProperty("uri", out var uri)) _addUri(uri);
-                }
-            }
+                    if (image.TryGetProperty("uri", out var uri))
+                        _addUri(uri);
         }
 
         return uris.ToArray();
@@ -173,10 +167,7 @@ partial class ModelRoot
     {
         // resolve satellite buffers
 
-        foreach (var buffer in _buffers)
-        {
-            buffer._ResolveUri(context);
-        }
+        foreach (var buffer in _buffers) buffer._ResolveUri(context);
 
         // resolve satellite images
 
@@ -187,12 +178,8 @@ partial class ModelRoot
 
             // if we have a decoder hook, call the decoder, and free the memory.
             if (context.ImageDecoder != null)
-            {
                 if (!context.ImageDecoder(image))
-                {
                     image._DiscardContent();
-                }
-            }
         }
     }
 

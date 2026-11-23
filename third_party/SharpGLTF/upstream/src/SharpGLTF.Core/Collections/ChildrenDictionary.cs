@@ -171,10 +171,7 @@ public sealed class ChildrenDictionary<T, TParent>
     public void CopyTo(KeyValuePair<string, T>[] array, int arrayIndex)
     {
         if (_Collection == null) return;
-        foreach (var kvp in _Collection)
-        {
-            array[arrayIndex++] = kvp;
-        }
+        foreach (var kvp in _Collection) array[arrayIndex++] = kvp;
     }
 
     #endregion

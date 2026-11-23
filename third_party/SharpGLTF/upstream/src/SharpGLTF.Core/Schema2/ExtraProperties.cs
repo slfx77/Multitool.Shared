@@ -49,9 +49,7 @@ public abstract class ExtraProperties
         public IEnumerable<FieldInfo> GetFields()
         {
             foreach (var extension in _Extensions)
-            {
                 yield return FieldInfo.From(extension._SchemaName, extension, ext => ext);
-            }
         }
     }
 
@@ -134,10 +132,7 @@ public abstract class ExtraProperties
     /// </remarks>
     protected IEnumerable<ExtraProperties> GetLogicalChildren()
     {
-        foreach (var ext in _extensions.OfType<ExtraProperties>())
-        {
-            yield return ext;
-        }
+        foreach (var ext in _extensions.OfType<ExtraProperties>()) yield return ext;
 
         if (!(this is IReflectionObject robj)) yield break;
 
@@ -146,13 +141,11 @@ public abstract class ExtraProperties
             var value = field.Value;
 
             if (value is IReflectionArray array)
-            {
                 for (var i = 0; i < array.Count; ++i)
                 {
                     var item = array.GetField(i);
                     if (item.Value is ExtraProperties itemExtra) yield return itemExtra;
                 }
-            }
             else if (value is ExtraProperties extra) yield return extra;
         }
     }
@@ -247,10 +240,7 @@ public abstract class ExtraProperties
     {
         base.OnValidateReferences(validate);
 
-        foreach (var lc in GetLogicalChildren())
-        {
-            lc.ValidateReferences(validate);
-        }
+        foreach (var lc in GetLogicalChildren()) lc.ValidateReferences(validate);
 
         foreach (var ext in Extensions) ext.ValidateReferences(validate);
 
@@ -261,10 +251,7 @@ public abstract class ExtraProperties
     {
         base.OnValidateContent(validate);
 
-        foreach (var lc in GetLogicalChildren())
-        {
-            lc.ValidateContent(validate);
-        }
+        foreach (var lc in GetLogicalChildren()) lc.ValidateContent(validate);
 
         // if (this._extras.Content is JsonSerializable js) js.ValidateContent(validate);
 
@@ -346,7 +333,6 @@ public abstract class ExtraProperties
         reader.Read();
 
         if (reader.TokenType == JSONTOKEN.StartObject)
-        {
             while (reader.Read() && reader.TokenType != JSONTOKEN.EndObject)
             {
                 var key = reader.GetString();
@@ -358,7 +344,6 @@ public abstract class ExtraProperties
                 val.Deserialize(ref reader);
                 extensions.Add(val);
             }
-        }
 
         reader.Skip();
     }

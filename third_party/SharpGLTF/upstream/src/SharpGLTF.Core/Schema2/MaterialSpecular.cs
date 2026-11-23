@@ -37,10 +37,8 @@ internal sealed partial class MaterialSpecular
         }
 
         if (_specularFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_specularFactor.Value, _specularFactorMinimum, _specularFactorMaximum,
                 nameof(_specularFactor));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

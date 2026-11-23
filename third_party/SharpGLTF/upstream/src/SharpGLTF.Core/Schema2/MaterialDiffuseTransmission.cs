@@ -30,10 +30,8 @@ internal sealed partial class MaterialDiffuseTransmission
         base.OnValidateContent(validate);
 
         if (_diffuseTransmissionFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_diffuseTransmissionFactor.Value, _diffuseTransmissionFactorMinimum,
                 _diffuseTransmissionFactorMaximum, nameof(_diffuseTransmissionFactor));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

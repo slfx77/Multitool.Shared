@@ -82,65 +82,29 @@ internal static class _JSonSerializationExtensions
 
         if (reader.TokenType == JsonTokenType.Null) return null;
 
-        if (vtype == typeof(string))
-        {
-            return reader.AsString();
-        }
+        if (vtype == typeof(string)) return reader.AsString();
 
-        if (vtype == typeof(Uri))
-        {
-            return reader.AsStringUri();
-        }
+        if (vtype == typeof(Uri)) return reader.AsStringUri();
 
-        if (vtype == typeof(bool))
-        {
-            return reader.AsBoolean();
-        }
+        if (vtype == typeof(bool)) return reader.AsBoolean();
 
-        if (vtype == typeof(short))
-        {
-            return reader.GetInt16();
-        }
+        if (vtype == typeof(short)) return reader.GetInt16();
 
-        if (vtype == typeof(int))
-        {
-            return reader.GetInt32();
-        }
+        if (vtype == typeof(int)) return reader.GetInt32();
 
-        if (vtype == typeof(long))
-        {
-            return reader.GetInt64();
-        }
+        if (vtype == typeof(long)) return reader.GetInt64();
 
-        if (vtype == typeof(ushort))
-        {
-            return reader.GetUInt16();
-        }
+        if (vtype == typeof(ushort)) return reader.GetUInt16();
 
-        if (vtype == typeof(uint))
-        {
-            return reader.GetUInt32();
-        }
+        if (vtype == typeof(uint)) return reader.GetUInt32();
 
-        if (vtype == typeof(ulong))
-        {
-            return reader.GetUInt64();
-        }
+        if (vtype == typeof(ulong)) return reader.GetUInt64();
 
-        if (vtype == typeof(float))
-        {
-            return reader.GetSingle();
-        }
+        if (vtype == typeof(float)) return reader.GetSingle();
 
-        if (vtype == typeof(double))
-        {
-            return reader.GetDouble();
-        }
+        if (vtype == typeof(double)) return reader.GetDouble();
 
-        if (vtype == typeof(decimal))
-        {
-            return reader.GetDecimal();
-        }
+        if (vtype == typeof(decimal)) return reader.GetDecimal();
 
         return Convert.ChangeType(reader.GetString(), vtype, CultureInfo.InvariantCulture);
     }
@@ -353,9 +317,7 @@ internal static class _JSonSerializationExtensions
         var uriString = reader.GetString();
 
         if (!Uri.TryCreate(uriString, UriKind.RelativeOrAbsolute, out var value))
-        {
             value = new Uri(uriString, UriKind.RelativeOrAbsolute);
-        }
 
         return value;
     }

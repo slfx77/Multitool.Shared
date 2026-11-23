@@ -20,15 +20,6 @@ namespace SharpGLTF.IO;
 [DebuggerDisplay("Unknown {Name}")]
 internal class UnknownNode : JsonSerializable
 {
-    #region lifecycle
-
-    public UnknownNode(string name)
-    {
-        Name = name;
-    }
-
-    #endregion
-
     #region data
 
 #if NET6_0_OR_GREATER
@@ -37,6 +28,15 @@ internal class UnknownNode : JsonSerializable
     [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(JsonObject))]
 #endif
     private readonly Dictionary<string, JSONCONTENT> _Properties = new();
+
+    #endregion
+
+    #region lifecycle
+
+    public UnknownNode(string name)
+    {
+        Name = name;
+    }
 
     #endregion
 
@@ -63,10 +63,7 @@ internal class UnknownNode : JsonSerializable
 
     protected override void SerializeProperties(Utf8JsonWriter writer)
     {
-        foreach (var kvp in _Properties)
-        {
-            SerializeProperty(writer, kvp.Key, kvp.Value);
-        }
+        foreach (var kvp in _Properties) SerializeProperty(writer, kvp.Key, kvp.Value);
     }
 
     #endregion

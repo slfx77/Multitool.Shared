@@ -111,10 +111,7 @@ public static class Matrix4x4Factory
     {
         var result = _Validate(matrix, check, tolerance);
 
-        if (result != MatrixCheck.None)
-        {
-            throw new ArgumentException($"Invalid Matrix. Fail: {result}", argName);
-        }
+        if (result != MatrixCheck.None) throw new ArgumentException($"Invalid Matrix. Fail: {result}", argName);
     }
 
     #endregion
@@ -154,10 +151,8 @@ public static class Matrix4x4Factory
     public static Matrix4x4 CreateFrom(Matrix4x4? transform, Vector3? scale, Quaternion? rotation, Vector3? translation)
     {
         if (transform.HasValue)
-        {
             // scale, rotation and translation should be null at this point.
             return transform.Value;
-        }
 
         return new AffineTransform(scale, rotation, translation).Matrix;
     }

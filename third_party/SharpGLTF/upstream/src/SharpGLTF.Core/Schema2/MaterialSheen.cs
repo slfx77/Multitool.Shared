@@ -36,10 +36,8 @@ internal sealed partial class MaterialSheen
         }
 
         if (_sheenRoughnessFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_sheenRoughnessFactor.Value, _sheenRoughnessFactorMinimum,
                 _sheenRoughnessFactorMaximum, nameof(_sheenRoughnessFactor));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

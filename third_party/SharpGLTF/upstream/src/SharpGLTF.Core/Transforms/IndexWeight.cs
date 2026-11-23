@@ -164,7 +164,6 @@ internal readonly struct IndexWeight : IEquatable<IndexWeight>
         // check if the index already exist
 
         for (var i = 0; i < length; ++i)
-        {
             if (buffer[i].Index == item.Index)
             {
                 // add weight to existing item
@@ -173,7 +172,6 @@ internal readonly struct IndexWeight : IEquatable<IndexWeight>
                 // since we've altered the weight, we might
                 // need to move this value up to keep the
                 // collection sorted by weight.
-
                 while (i > 1)
                 {
                     var r = Math.Abs(buffer[i - 1].Weight).CompareTo(buffer[i].Weight);
@@ -181,7 +179,6 @@ internal readonly struct IndexWeight : IEquatable<IndexWeight>
                     if (r == 0 && buffer[i - 1].Index < item.Index) break;
 
                     // swap values
-
                     var tmp = buffer[i - 1];
                     buffer[i - 1] = buffer[i];
                     buffer[i] = tmp;
@@ -191,7 +188,6 @@ internal readonly struct IndexWeight : IEquatable<IndexWeight>
 
                 return length;
             }
-        }
 
         // find insertion index
 
@@ -216,10 +212,7 @@ internal readonly struct IndexWeight : IEquatable<IndexWeight>
         length = Math.Min(length + 1, buffer.Length);
 
         // shift tail of collection
-        for (var i = length - 1; i > idx; --i)
-        {
-            buffer[i] = buffer[i - 1];
-        }
+        for (var i = length - 1; i > idx; --i) buffer[i] = buffer[i - 1];
 
         buffer[idx] = item;
 
@@ -240,51 +233,33 @@ internal readonly struct IndexWeight : IEquatable<IndexWeight>
         {
             var y = (int)idx0123.Y;
             if (idx == 1 && sparse[0].Index == y)
-            {
                 sparse[0] += (y, wgt0123.Y);
-            }
             else
-            {
                 sparse[idx++] = (y, wgt0123.Y);
-            }
         }
 
         if (wgt0123.Z != 0)
         {
             var z = (int)idx0123.Z;
             if (idx > 0 && sparse[0].Index == z)
-            {
                 sparse[0] += (z, wgt0123.Z);
-            }
             else if (idx > 1 && sparse[1].Index == z)
-            {
                 sparse[1] += (z, wgt0123.Z);
-            }
             else
-            {
                 sparse[idx++] = (z, wgt0123.Z);
-            }
         }
 
         if (wgt0123.W != 0)
         {
             var w = (int)idx0123.W;
             if (idx > 0 && sparse[0].Index == w)
-            {
                 sparse[0] += (w, wgt0123.W);
-            }
             else if (idx > 1 && sparse[1].Index == w)
-            {
                 sparse[1] += (w, wgt0123.W);
-            }
             else if (idx > 2 && sparse[2].Index == w)
-            {
                 sparse[2] += (w, wgt0123.W);
-            }
             else
-            {
                 sparse[idx++] = (w, wgt0123.W);
-            }
         }
 
         return idx;
@@ -307,21 +282,17 @@ internal readonly struct IndexWeight : IEquatable<IndexWeight>
         // check if the index already exist
 
         for (var i = 0; i < length; ++i)
-        {
             if (buffer[i].Index == item.Index)
             {
                 // add weight to existing item and exit
-
                 // TODO: adding a positive and a negative weight can lead to a weightless item;
                 // in which case it should be removed from the collection.
-
                 var w = buffer[i].Weight + item.Weight;
 
                 buffer[i] = w == 0 ? default : new IndexWeight(item.Index, w);
 
                 return length;
             }
-        }
 
         // try to append at the end
 

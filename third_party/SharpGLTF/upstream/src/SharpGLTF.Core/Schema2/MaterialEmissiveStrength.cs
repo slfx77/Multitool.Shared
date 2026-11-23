@@ -42,13 +42,9 @@ internal sealed partial class MaterialEmissiveStrength
             value = Math.Max((float)_emissiveStrengthMinimum, value);
 
             if (value == DefaultEmissiveStrength)
-            {
                 material.RemoveExtensions<MaterialEmissiveStrength>();
-            }
             else
-            {
                 material.UseExtension<MaterialEmissiveStrength>().EmissiveStrength = value;
-            }
         }
 
         return new _MaterialParameter<float>(_MaterialParameterKey.EmissiveStrength, DefaultEmissiveStrength, _getter,

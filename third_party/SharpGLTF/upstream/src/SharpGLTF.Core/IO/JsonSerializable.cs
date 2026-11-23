@@ -320,10 +320,7 @@ public abstract class JsonSerializable
 
             writer.WriteStartArray();
 
-            foreach (var item in list)
-            {
-                _SerializeValue(writer, item);
-            }
+            foreach (var item in list) _SerializeValue(writer, item);
 
             writer.WriteEndArray();
 
@@ -344,7 +341,6 @@ public abstract class JsonSerializable
         if (reader.TokenType == JSONTOKEN.StartObject)
         {
             while (reader.Read() && reader.TokenType != JSONTOKEN.EndObject)
-            {
                 if (reader.TokenType == JSONTOKEN.PropertyName)
                 {
                     var key = reader.GetString();
@@ -355,7 +351,6 @@ public abstract class JsonSerializable
                 {
                     throw new NotImplementedException();
                 }
-            }
 
             return;
         }
@@ -372,9 +367,7 @@ public abstract class JsonSerializable
             var list = new List<object>();
 
             while (reader.Read() && reader.TokenType != JSONTOKEN.EndArray)
-            {
                 list.Add(DeserializeUnknownObject(ref reader));
-            }
 
             return list;
         }
@@ -384,7 +377,6 @@ public abstract class JsonSerializable
             var dict = new Dictionary<string, object>();
 
             while (reader.Read() && reader.TokenType != JSONTOKEN.EndObject)
-            {
                 if (reader.TokenType == JSONTOKEN.PropertyName)
                 {
                     var key = reader.GetString();
@@ -395,7 +387,6 @@ public abstract class JsonSerializable
                 {
                     throw new JSONEXCEPTION();
                 }
-            }
 
             return dict;
         }
@@ -444,10 +435,7 @@ public abstract class JsonSerializable
 
         property = (T)v;
 
-        if (property is IChildOf<TParent> child)
-        {
-            child.SetLogicalParent(owner);
-        }
+        if (property is IChildOf<TParent> child) child.SetLogicalParent(owner);
     }
 
     protected static void DeserializePropertyList<TParent,
@@ -478,10 +466,7 @@ public abstract class JsonSerializable
 
         while (reader.Read() && reader.TokenType != JSONTOKEN.EndArray)
         {
-            if (_TryCastValue<T>(ref reader, out var item))
-            {
-                list.Add((T)item);
-            }
+            if (_TryCastValue<T>(ref reader, out var item)) list.Add((T)item);
 
             Debug.Assert(reader.TokenType != JSONTOKEN.StartArray);
             Debug.Assert(reader.TokenType != JSONTOKEN.StartObject);
@@ -520,22 +505,17 @@ public abstract class JsonSerializable
         if (reader.TokenType != JSONTOKEN.StartObject) throw new JSONEXCEPTION();
 
         while (reader.Read() && reader.TokenType != JSONTOKEN.EndObject)
-        {
             if (reader.TokenType == JSONTOKEN.PropertyName)
             {
                 var key = reader.GetString();
 
-                if (_TryCastValue<T>(ref reader, out var val))
-                {
-                    dict[key] = (T)val;
-                }
+                if (_TryCastValue<T>(ref reader, out var val)) dict[key] = (T)val;
 
                 Debug.Assert(reader.TokenType != JSONTOKEN.StartArray);
                 Debug.Assert(reader.TokenType != JSONTOKEN.StartObject);
                 Debug.Assert(reader.TokenType != JSONTOKEN.PropertyName);
                 // System.Diagnostics.Debug.Assert(reader.TokenType != JsonToken.StartConstructor);
             }
-        }
 
         if (dict.Count == 0) throw new JSONEXCEPTION("Empty dictionary found.");
     }

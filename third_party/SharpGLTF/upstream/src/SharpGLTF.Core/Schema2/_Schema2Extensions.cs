@@ -17,15 +17,9 @@ internal static partial class _Schema2Extensions
 
         if (list.Count > 0)
         {
-            for (var i = 0; i < list.Count; ++i)
-            {
-                list[i] = 0;
-            }
+            for (var i = 0; i < list.Count; ++i) list[i] = 0;
 
-            foreach (var (index, weight) in weights.GetNonZeroWeights())
-            {
-                list[index] = weight;
-            }
+            foreach (var (index, weight) in weights.GetNonZeroWeights()) list[index] = weight;
         }
     }
 
@@ -41,12 +35,8 @@ internal static partial class _Schema2Extensions
         while (list.Count < weights.Count) list.Add(0);
 
         if (list.Count > 0)
-        {
             for (var i = 0; i < list.Count; ++i)
-            {
                 list[i] = weights[i];
-            }
-        }
     }
 
     #endregion

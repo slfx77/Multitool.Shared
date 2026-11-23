@@ -14,10 +14,7 @@ public partial class ModelRoot
     {
         Guard.MustBeGreaterThanOrEqualTo(index, 0, nameof(index));
 
-        while (index >= _scenes.Count)
-        {
-            _scenes.Add(new Scene());
-        }
+        while (index >= _scenes.Count) _scenes.Add(new Scene());
 
         return _scenes[index];
     }

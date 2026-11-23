@@ -47,10 +47,8 @@ internal sealed partial class MaterialPBRSpecularGlossiness
         }
 
         if (_glossinessFactor.HasValue)
-        {
             Guard.MustBeBetweenOrEqualTo(_glossinessFactor.Value, _glossinessFactorMinimum, _glossinessFactorMaximum,
                 nameof(_glossinessFactor));
-        }
     }
 
     public IEnumerable<MaterialChannel> GetChannels(Material material)

@@ -84,10 +84,7 @@ public sealed partial class MemoryAccessor
 
         // TODO: we should create the equivalent of AsColorArray for Matrices
 
-        if (typeof(T) == typeof(Matrix3x2))
-        {
-            return AsMatrix2x2Array() as IAccessorArray<T>;
-        }
+        if (typeof(T) == typeof(Matrix3x2)) return AsMatrix2x2Array() as IAccessorArray<T>;
 
         if (typeof(T) == typeof(Matrix4x4))
         {
@@ -211,10 +208,7 @@ public sealed partial class MemoryAccessor
         var rowStride = Attribute.StepByteLength;
         var rowOffset = Attribute.ByteOffset;
 
-        for (var i = 0; i < Attribute.ItemsCount; ++i)
-        {
-            yield return Data.Slice(i * rowStride + rowOffset, itemSize);
-        }
+        for (var i = 0; i < Attribute.ItemsCount; ++i) yield return Data.Slice(i * rowStride + rowOffset, itemSize);
     }
 
     #endregion
@@ -241,9 +235,7 @@ public sealed partial class MemoryAccessor
 
         var indicesBuffer = new byte[indices.Count * 4];
         for (var i = 0; i < indices.Count; ++i)
-        {
             BinaryPrimitives.WriteUInt32LittleEndian(indicesBuffer.Slice(i * 4), indices[i]);
-        }
 
         var blen = Attribute.ByteLength;
 
@@ -271,9 +263,8 @@ public sealed partial class MemoryAccessor
         {
             var floats = MemoryMarshal.Cast<byte, float>(bytes);
             foreach (var f in floats)
-            {
-                if (f != 0) return false;
-            }
+                if (f != 0)
+                    return false;
 
             return true;
         }

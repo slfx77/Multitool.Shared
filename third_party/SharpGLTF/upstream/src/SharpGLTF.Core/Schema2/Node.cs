@@ -62,10 +62,7 @@ public sealed partial class Node : IVisualNodeContainer
             }
         }
 
-        if (!LocalTransform.IsIdentity)
-        {
-            txt += " At " + LocalTransform.ToDebuggerDisplayString();
-        }
+        if (!LocalTransform.IsIdentity) txt += " At " + LocalTransform.ToDebuggerDisplayString();
 
         return txt;
     }
@@ -488,10 +485,7 @@ public sealed partial class Node : IVisualNodeContainer
         Guard.IsFalse(_ContainsVisualNode(parentNode, true), nameof(parentNode));
 
         // remove from all the scenes
-        foreach (var s in LogicalParent.LogicalScenes)
-        {
-            s._RemoveVisualNode(this);
-        }
+        foreach (var s in LogicalParent.LogicalScenes) s._RemoveVisualNode(this);
 
         // remove from current parent
         _RemoveFromVisualParent();
@@ -526,9 +520,7 @@ public sealed partial class Node : IVisualNodeContainer
         Guard.IsTrue(value.IsValid, nameof(value));
 
         if (value.IsMatrix && IsTransformAnimated)
-        {
             value = value.GetDecomposed(); // animated nodes require a decomposed transform.
-        }
 
         if (value.IsMatrix)
         {
@@ -559,10 +551,7 @@ public sealed partial class Node : IVisualNodeContainer
         base.OnValidateReferences(validate);
 
         // check out of range indices
-        foreach (var idx in _children)
-        {
-            validate.IsNullOrIndex(nameof(VisualChildren), idx, LogicalParent.LogicalNodes);
-        }
+        foreach (var idx in _children) validate.IsNullOrIndex(nameof(VisualChildren), idx, LogicalParent.LogicalNodes);
 
         validate
             .IsNullOrIndex(nameof(Mesh), _mesh, LogicalParent.LogicalMeshes)
@@ -577,10 +566,7 @@ public sealed partial class Node : IVisualNodeContainer
         // in order to check if one node has more than two parents we simply need to check if its
         // index is repeated among the combined list of children indices.
 
-        foreach (var n in nodes)
-        {
-            childRefs.AddRange(n._children);
-        }
+        foreach (var n in nodes) childRefs.AddRange(n._children);
 
         var uniqueCount = childRefs.Distinct().Count();
 
@@ -590,10 +576,7 @@ public sealed partial class Node : IVisualNodeContainer
             .GroupBy(item => item)
             .Where(group => group.Count() > 1);
 
-        foreach (var dupe in dupes)
-        {
-            validate._LinkThrow($"LogicalNode[{dupe.Key}]", "has more than one parent.");
-        }
+        foreach (var dupe in dupes) validate._LinkThrow($"LogicalNode[{dupe.Key}]", "has more than one parent.");
     }
 
     protected override void OnValidateContent(ValidationContext validate)
@@ -630,13 +613,11 @@ public sealed partial class Node : IVisualNodeContainer
     private void _ValidateTransforms(ValidationContext validate)
     {
         if (_matrix.HasValue)
-        {
             validate
                 .IsUndefined(nameof(_scale), _scale)
                 .IsUndefined(nameof(_rotation), _rotation)
                 .IsUndefined(nameof(_translation), _translation)
                 .IsNullOrMatrix4x3("Matrix", _matrix);
-        }
 
         validate
             .IsPosition("Scale", _scale.AsValue(Vector3.One))
@@ -657,10 +638,7 @@ public sealed partial class Node : IVisualNodeContainer
                 "Node has skin defined, but mesh has no joints data.");
         }
 
-        if (mesh == null)
-        {
-            validate.AreEqual("weights", wcount, 0); // , "Morph weights require a mesh."
-        }
+        if (mesh == null) validate.AreEqual("weights", wcount, 0); // , "Morph weights require a mesh."
     }
 
     #endregion

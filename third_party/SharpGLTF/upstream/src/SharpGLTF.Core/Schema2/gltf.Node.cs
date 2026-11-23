@@ -73,10 +73,7 @@ public partial class ModelRoot
             .ToList();
 
         // apply the transform to the nodes that are safe to change.
-        foreach (var n in intrinsicNodes)
-        {
-            n.LocalMatrix *= basisTransform;
-        }
+        foreach (var n in intrinsicNodes) n.LocalMatrix *= basisTransform;
 
         if (sensibleNodes.Count == 0) return;
 
@@ -86,15 +83,9 @@ public partial class ModelRoot
         basisNode.LocalMatrix = basisTransform;
 
         // add the basis node to all scenes
-        foreach (var scene in LogicalScenes)
-        {
-            scene._UseVisualNode(basisNode);
-        }
+        foreach (var scene in LogicalScenes) scene._UseVisualNode(basisNode);
 
         // assign all the sensible nodes to the basis node.
-        foreach (var n in sensibleNodes)
-        {
-            n._SetVisualParent(basisNode);
-        }
+        foreach (var n in sensibleNodes) n._SetVisualParent(basisNode);
     }
 }

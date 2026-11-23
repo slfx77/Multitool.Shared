@@ -112,10 +112,7 @@ public readonly struct AttributeFormat : IEquatable<AttributeFormat>
 
     public AttributeFormat(DIMENSIONS dim, ENCODING enc, bool nrm)
     {
-        if (nrm)
-        {
-            Guard.IsFalse(enc == ENCODING.FLOAT, nameof(nrm), "Float encoding must not be normalized");
-        }
+        if (nrm) Guard.IsFalse(enc == ENCODING.FLOAT, nameof(nrm), "Float encoding must not be normalized");
 
         Dimensions = dim;
         Encoding = enc;

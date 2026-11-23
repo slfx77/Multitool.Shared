@@ -7,6 +7,15 @@ namespace SharpGLTF.Schema2;
 /// </summary>
 internal sealed class _StaticBufferBuilder
 {
+    #region data
+
+    // target buffer LogicalIndex
+
+    // accumulated data
+    private readonly List<byte> _Data;
+
+    #endregion
+
     #region lifecycle
 
     public _StaticBufferBuilder(int bufferIndex, int initialCapacity = 0)
@@ -14,15 +23,6 @@ internal sealed class _StaticBufferBuilder
         BufferIndex = bufferIndex;
         _Data = new List<byte>(initialCapacity);
     }
-
-    #endregion
-
-    #region data
-
-    // target buffer LogicalIndex
-
-    // accumulated data
-    private readonly List<byte> _Data;
 
     #endregion
 

@@ -51,6 +51,10 @@ public sealed class ScenePaletteLightEnvironment
     /// <param name="placements">Placement records with distinct (instance id, ordinal) identities.</param>
     /// <param name="images">Decoded index images, keyed by their PNG's SHA-256.</param>
     /// <param name="revision">The consumer's nonblank revision of the mapping that built this environment.</param>
+    /// <param name="depthScale">
+    ///     The optional view-space depth scale the vertex stage applies, or null for none; its art map, when it has
+    ///     one, names an image of <paramref name="images" />.
+    /// </param>
     /// <exception cref="ArgumentException">An id repeats, a reference does not resolve or a bound is exceeded.</exception>
     /// <exception cref="ArgumentNullException">A collection is null.</exception>
     public ScenePaletteLightEnvironment(string id, Matrix4x4 engineFromWorld,
@@ -58,7 +62,8 @@ public sealed class ScenePaletteLightEnvironment
         IEnumerable<ScenePaletteLightPalette>? palettes = null, IEnumerable<ScenePaletteLightSet>? lightSets = null,
         IReadOnlyDictionary<string, long>? scalars = null, ScenePaletteLightStateSelector? stateSelector = null,
         IEnumerable<ScenePaletteLightPlacement>? placements = null,
-        IEnumerable<ScenePaletteIndexImage>? images = null, string revision = "1")
+        IEnumerable<ScenePaletteIndexImage>? images = null, string revision = "1",
+        ScenePaletteLightDepthScale? depthScale = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(states);
@@ -123,8 +128,16 @@ public sealed class ScenePaletteLightEnvironment
         StateSelector = stateSelector;
         Placements = Array.AsReadOnly(_placements.Values.OrderBy(static placement => placement.InstanceId)
             .ThenBy(static placement => placement.Ordinal).ToArray());
+        if (depthScale?.ArtMap is { } artMap && !imageCopy.ContainsKey(artMap.ImageDigest))
+        {
+            throw new ArgumentException(
+                $"The depth scale's art map names image {artMap.ImageDigest}, which the environment does not hold.",
+                nameof(depthScale));
+        }
+
         Images = new ReadOnlyDictionary<string, ScenePaletteIndexImage>(imageCopy);
         Revision = revision;
+        DepthScale = depthScale;
         Digest = ComputeDigest();
     }
 
@@ -163,6 +176,11 @@ public sealed class ScenePaletteLightEnvironment
 
     /// <summary>The consumer's revision of the mapping.</summary>
     public string Revision { get; }
+
+    /// <summary>
+    ///     The optional view-space depth scale (see <see cref="ScenePaletteLightDepthScale" />), or null.
+    /// </summary>
+    public ScenePaletteLightDepthScale? DepthScale { get; }
 
     /// <summary>The lowercase hexadecimal SHA-256 of the canonical serialization.</summary>
     public string Digest { get; }
@@ -356,6 +374,13 @@ public sealed class ScenePaletteLightEnvironment
         foreach (var placement in Placements) placement.Write(writer);
         writer.WriteInt32(Images.Count);
         foreach (var digest in Images.Keys) writer.WriteString(digest);
+        // Written only when present, so an environment without one keeps the digest it had before the member existed.
+        if (DepthScale is not null)
+        {
+            writer.Section(ScenePaletteLightProgram.Revision + "/depth-scale");
+            DepthScale.Write(writer);
+        }
+
         return writer.Finish();
     }
 }

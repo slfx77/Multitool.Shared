@@ -397,6 +397,13 @@ public static class ScenePaletteLightBake
             return new ScenePaletteLightSet(set.Id,
                 set.Lights.Where(static light => light.Attachment == ScenePaletteLightAttachment.Fixed));
         }).ToArray();
+
+        // A depth scale moves vertices by the camera's depth: a camera-dependent stage, so it is dropped and said.
+        if (environment.DepthScale is not null)
+        {
+            dropped.Add("depth scale");
+        }
+
         var staticEnvironment = new ScenePaletteLightEnvironment(environment.Id, environment.EngineFromWorld,
             environment.States, environment.Tables, environment.Palettes, sets, environment.Scalars, null,
             environment.Placements, environment.Images.Values, environment.Revision);

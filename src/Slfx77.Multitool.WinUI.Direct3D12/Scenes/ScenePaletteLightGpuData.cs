@@ -11,11 +11,16 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         The arena is one little-endian byte image read by ScenePaletteLight.hlsl as a ByteAddressBuffer; every offset
 ///         is a byte offset, every record a sequence of 32-bit words. Header words: 0 magic, 1 states, 2 scalar slots,
 ///         3 table slots, 4 light-set slots, 5 palette slots, 6 scalar table, 7 table slots, 8 light-set slots, 9 palette
-///         slots, 10 the sRGB-to-linear table (256 float32), 11 the engine scale (float32). Per state: scalars (int32 per
-///         slot), tables (uint4 offset, rows, columns, layout | column shift &lt;&lt; 4 | code format &lt;&lt; 8), light
-///         sets (uint4 light offset or none, count, eye range or -1, 0) and palettes (the offset of 256 RGBA8 words with
-///         that state's overrides applied). Lights are 8 words (x, y, z, radius, r^2, intensity, slope as float32, the
-///         attachment). Images and tables are stored once per content digest. Material records are
+///         slots, 10 the sRGB-to-linear table (256 float32), 11 the engine scale (float32), 12 the offset of the
+///         environment's depth scale or 0 for none, 13 to 15 reserved (0). A depth scale is its
+///         ScenePaletteLightDepthScale.WordCount float32 words (ScenePaletteLightDepthScale.Words), then a flag word,
+///         1 when its art map's ScenePaletteLightArtMap.WordCount float32 words follow, else 0; an image's info record
+///         is 4 words (its data offset, width, height, and 1 when the art map applies to it, else 0). Per state:
+///         scalars (int32 per slot), tables (uint4 offset, rows, columns, layout | column shift &lt;&lt; 4 | code
+///         format &lt;&lt; 8), light sets (uint4 light offset or none, count, eye range or -1, 0) and palettes (the
+///         offset of 256 RGBA8 words with that state's overrides applied). Lights are 8 words (x, y, z, radius, r^2,
+///         intensity, slope as float32, the attachment). Images and tables are stored once per content digest.
+///         Material records are
 ///         <see cref="MaterialWords" /> words (the layout ScenePaletteLight.hlsl names); face tables hold a count, then
 ///         per stream its data offset and component count, then the int32 tuples.
 ///     </para>
@@ -175,6 +180,26 @@ internal sealed class ScenePaletteLightGpuData
         words[10] = data.Offset;
         for (var value = 0; value < 256; value++) words.Add(BitConverter.SingleToUInt32Bits(SrgbToLinear(value)));
         words[11] = BitConverter.SingleToUInt32Bits((float)environment.EngineScale);
+        if (environment.DepthScale is { } depthScale)
+        {
+            // Header word 12: the depth scale's words (ScenePaletteLightDepthScale.Words), 0 for none.
+            words[12] = data.Offset;
+            foreach (var value in depthScale.Words())
+            {
+                words.Add(BitConverter.SingleToUInt32Bits(value));
+            }
+
+            // The flag word after the scale: 1 when the art map's words follow (ScenePaletteLightArtMap.Words).
+            words.Add(depthScale.ArtMap is null ? 0u : 1u);
+            if (depthScale.ArtMap is { } artMap)
+            {
+                foreach (var value in artMap.Words())
+                {
+                    words.Add(BitConverter.SingleToUInt32Bits(value));
+                }
+            }
+        }
+
         var record = 0;
         for (var state = 0; state < states; state++)
         {
@@ -384,7 +409,10 @@ internal sealed class ScenePaletteLightGpuData
         var image = environment.Images[program.BaseImageDigest];
         var imageData = Content("image:" + image.PngSha256, image.Indices);
         var imageInfo = Offset;
-        _words.AddRange([imageData, (uint)image.Width, (uint)image.Height, 0u]);
+        // Image info word 3: 1 when the environment's depth scale carries an art map for this image, else 0.
+        var artMapped = string.Equals(environment.DepthScale?.ArtMap?.ImageDigest, program.BaseImageDigest,
+            StringComparison.Ordinal);
+        _words.AddRange([imageData, (uint)image.Width, (uint)image.Height, artMapped ? 1u : 0u]);
         var sampler = document.Samplers[material.Texture!.Value.SamplerIndex];
         var record = new uint[MaterialWords];
         record[0] = (uint)row.Evaluation | ((uint)row.Interpolation << 2) |

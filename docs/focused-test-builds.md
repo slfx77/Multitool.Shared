@@ -30,7 +30,19 @@ pwsh -NoProfile -File tools/scripts/Invoke-FocusedTestBuild.ps1 -Build
 `focused-import.targets` in canonical Shared. The wrapper's default verifies those
 inputs and prints the build plan without acquiring locks, invoking the SDK, or
 creating build output. `-Build` acquires the normal coordinator admission and
-**compiles only**. Run the exact class separately, then dispose of its output:
+**compiles only**.
+
+Implementation-only changes to selected tests, helpers, global support and linked
+first-party C# files or the application's own-pinned `Multitool.Build.psm1`
+coordinator do not require a new plan. The coordinator must still be an existing
+file at its fixed checkout path. Verification reads the current C#
+source to validate membership and supported compiler features, but does not hash
+those bodies or the coordinator body. Existing plans containing their old hashes
+remain usable without being rewritten; hashes for unknown paths are still refused.
+Project, restore, package, SDK/import and external compiler-support inputs remain
+checked, as do the exact selected paths and class names.
+
+Run the exact class separately, then dispose of its output:
 
 ```powershell
 dotnet ../NeversoftMultitool/TestOutput/focused-test-compilation/bin/Release/net10.0/NeversoftMultitool.Tests.dll --filter-method 'NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests.*' --max-threads 1 --minimum-expected-tests 15
@@ -78,6 +90,7 @@ The maintained source checks are separate explicit operations:
 
 ```powershell
 python -m unittest discover -s tools/tests -p test_focused_test_build.py
+python -m unittest discover -s tools/tests -p test_focused_plan_inputs.py
 pwsh -NoProfile -File tools/tests/test_focused_workspace_boundary.ps1
 pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1
 pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1 -Run

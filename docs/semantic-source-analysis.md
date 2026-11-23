@@ -1,5 +1,11 @@
 # Source-backed dependency analysis
 
+The source fingerprints and review-ledger checks described here belong to
+DevTools' optional exact-body ledger mode and the historical runs recorded below.
+Ordinary M6 review uses current symbols and Git changes; it does not require
+refreshing these fingerprints for each edit. See the
+[current verification workflow](verification.md#current-source-change-workflow).
+
 DevTools now connects supported project references to captured current source
 compilations. Cross-project method and type edges identify the owning project
 and framework. Previously unresolved signatures such as `IAudioSource` and

@@ -35,6 +35,13 @@ tests whose requirement is exact asset or output bytes. Keep those checks. The
 optional source/PDB verifier is available to diagnose a suspected stale binary;
 it is not a routine prerequisite for running a freshly completed build.
 
+For an incremental WSL build, reuse the Linux checkout and its restored packages.
+Sync the working files used by the target project, its project references, imports
+and declared assets. Include new source files and deletions in each repo and
+submodule. A root-level sync of BMT also picks up ignored Ghidra databases and
+game samples. On the November 19 portable build, the changes to the actual inputs
+totaled 6.97 MiB. Build that project with one MSBuild node when host RAM is limited.
+
 ## Repository relocation and substrate repair (2026-09-12)
 
 The five repositories were relocated from `C:\Users\mmc99\source\repos` to

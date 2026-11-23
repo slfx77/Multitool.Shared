@@ -10,7 +10,17 @@ save/reopen evidence are recorded in
 [typed billboard presentation](blender-typed-billboard-presentation.md).
 
 The independent Blender writer now packages fully supported native numeric clips
-as version 4 and creates native editable actions. Supported channels are local
+as version 4 and creates Blender actions on the objects that own the animated
+properties. Normal Granny 2 skin writes first attempt the version-20 editable
+armature representation: source-time location, quaternion and scale channels on
+the actual pose bones, plus inspectable static source helpers. This route requires
+complete true-rest and every-clip position, normal and actual-node world bounds.
+Bone world observations explicitly include changed edit-bone rest axes and are
+separate from skin displacement. Ordinary unsupported candidates retain the
+existing matrix-controller route; resource failures and cancellation propagate.
+Both attempts share the write deadline, while each retains its own bounded work
+accounting. The fallback uses Copy Transforms constraints and actions on all 16
+local-matrix components. GLB admission and output are independent. Supported channels are local
 translation/scale, ordinary quaternion rotation, independent XYZ Euler angles,
 complete morph weights, individual morph targets, full local matrices and affine
 post-transform bases. STEP, LINEAR and CUBICSPLINE use native F-curves;

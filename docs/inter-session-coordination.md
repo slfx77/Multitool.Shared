@@ -174,8 +174,11 @@ make an arbitrary external editor participate in the atomic publication protocol
 Notifications do not interrupt an in-flight tool. Codex may deliver a queued
 message at a session boundary or when the session resumes. The helper does not
 invoke `codex exec`/`resume` or create sessions. Codex controls prompt consumption;
-processing a queued notification can use normal session tokens. Read the file before changing shared
-contracts even if a notification has not appeared yet. Do not automatically edit
+processing a queued notification can use normal session tokens. Read the canonical file between
+source/build work batches and before changing shared contracts, even if no notification has appeared
+in the active turn. During long builds, use ordinary progress-check boundaries to check for peer
+updates. Acknowledge the current canonical SHA after reading; do not depend on the owner promoting
+queued messages. Do not automatically edit
 the mailbox to acknowledge every notification; that creates a message loop.
 
 Codex's native hooks run at conversation lifecycle events, as described in the

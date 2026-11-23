@@ -10,15 +10,32 @@ the dispatch tier. Shared has no game-adapter implementation in this scope; thos
 belong to the consumer policies. Scope and mandatory classification are unchanged,
 and no allowance was added.
 
-The retained current inventory now judges 14,265 dependencies across 1,430 files,
-with no unclassified files or policy issues. The gate still fails on 13 records
-across five file pairs: `ImageAlphaAnalyzer` mixes generic pixel analysis with
-encoded-image dispatch, and `ImageFrameCensus` / `Png/NativePngTransform` depend on
-generic dimension helpers located on `ImageFrameDecoder`. These require code
-changes; they are not excused by the policy correction. The earlier 31 peer
-violations and 103 unclassified files describe the superseded policy, not 134
-demonstrated implementation defects. See WORKING-STATE for the exact source and
-qualification checkpoint. Static analysis limits below still apply.
+The October 29 repair (`bbdde5d5`) closed the 13 dependency records across five
+file pairs. `ImageAlphaAnalyzer`, `ImageFrameCensus` and `Png/NativePngTransform`
+now call the format-neutral dimension and allocation helpers on `ImageFramePolicy`.
+`ImageFrameDecoder` retains forwarding entry points for compatibility. Alpha analysis
+still preserves its static-PNG path and complete-image fallback; no duplicate scanner
+or additional acceptance limit was introduced. The recorded post-repair gate judged
+14,265 dependencies across 1,430 files with zero violations, issues, unclassified
+files or allowances. The earlier 31 peer violations and 103 unclassified files
+describe a superseded policy, not 134 demonstrated implementation defects.
+
+The November 19 source check confirms that those three files no longer depend on
+decoder dispatch. Recent DDS and image-header extractions now have exact format-tier
+entries in the [policy](../src/Slfx77.Multitool.DevTools/policies/shared-layering.json),
+matching the implementations they were extracted from. `DdsStreamReader` and
+`ImageHeaderStream` remain lower-level borrowed-stream helpers. No broad pattern or
+allowance hides future crossings. The focused `SharedImageLayeringTests` check uses
+current DDS source and the actual policy, including a negative control that removes
+the header classification. November 19 qualification passed that gate case and 97
+production image cases, with no skips: `ImageAlphaAnalyzerTests`,
+`ImageFrameDecoderTests`, `ImageFrameSelectionTests`, `PngNativeColorTransformTests`
+and `PngStreamNormalizationTests`. Both affected test projects built under the
+Development profile; no image production implementation was changed for this refresh.
+
+The historical inventory referenced by WORKING-STATE is absent from this restored
+checkout. The focused checks are not a refreshed whole-repository gate: a new complete
+inventory and judgement remain outstanding, with the static-analysis limits below.
 
 ## Current Bethesda policy
 

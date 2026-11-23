@@ -1,6 +1,6 @@
 # Architecture planning and one-application-at-a-time migration
 
-**Current execution authority (October 23, 2026):** [WORKING-STATE.md](../WORKING-STATE.md) contains the single finite checklist, November 1 target and November 14 hard deadline. Historical status and sequencing below retain their recorded evidence; they are not the current backlog. Windows GUI/CLI and Linux CLI are in scope; macOS support and validation are excluded. Original requirement IDs and TB1-TB6 remain required.
+The current plan targets December 31, 2026 for Windows GUI/CLI and Linux CLI and covers all original requirements and TB1-TB6. Dates and checkpoints below record the earlier schedule. [December delivery plan](../WORKING-STATE.md#december-31-delivery-plan)
 
 This September 14 sequencing refinement, updated October 7, belongs to the
 existing Shared Multitool Foundation program. It preserves all six milestones, the original requirement

@@ -31,7 +31,9 @@ An asset-listing CLI needs only Core. The existing apps declare
 `https://github.com/slfx77/Multitool.Shared.git` as their submodule origin. For a locally developed
 revision, use a checkout or team mirror containing that commit. From the new app's Git repository,
 run `git submodule add <accessible-Shared-origin> shared/Multitool.Shared`, check out the intended
-revision in that directory, and commit the gitlink with the app.
+revision in that directory, and commit the gitlink with the app. Use project references
+while the apps migrate. The planned switch to versioned NuGet packages follows stable
+consumer adoption. [Distribution plan](docs/program.md#modernization-coverage)
 Use the .NET 10 SDK selected by Shared's `global.json`.
 Keep the console project in its own directory so its default compile glob covers only its own source.
 
@@ -65,7 +67,11 @@ The browser enumerates metadata. To read a selected asset, call `source.OpenRead
 and dispose the returned stream while the source is still open.
 
 A game-specific archive can implement the same [asset source interface](src/Slfx77.Multitool.Core/Assets/IAssetSource.cs).
-For a model reader, start with [IModelSourceReader](src/Slfx77.Multitool.Core/Models/Sources/IModelSourceReader.cs).
+For a game model format, implement `IModelSourceReader` in the app and register the instance
+in its `ModelSourceRegistry`. AWE's `ModelWorkflow.CreateReaders()`, for example, registers
+ASE, OMT and both Granny readers once for its GUI and CLI. An app can list the registered
+formats before opening a file with `ModelFormatCatalog.Capture(readers, writers)`.
+[Reader contract](src/Slfx77.Multitool.Core/Models/Sources/IModelSourceReader.cs) · [Format catalog](src/Slfx77.Multitool.Core/Models/Catalog/README.md)
 For a Windows desktop host, follow [Start a desktop consumer](docs/new-desktop-app.md)
 for project setup, shell registration, source ownership and a focused build command.
 The [renderer sample](tools/Slfx77.Multitool.NativeRendering.Sample/README.md) demonstrates an external renderer.

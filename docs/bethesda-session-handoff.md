@@ -1,5 +1,12 @@
 # Bethesda session handoff
 
+**September 22 continuation:** use the newer
+[BMT goal and UI handoff](C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/session-handoff-20260922.md)
+and canonical mailbox for current state. BMT is at `e38d0e30`, Shared `20e4e2c`,
+with preserved uncommitted caption/asset-crash repairs. Their validation timed out
+before compilation. The older checkout table and active-work descriptions below
+are historical; preservation, ownership and the full program scope remain active.
+
 Originally recorded September 20, 2026 from read-only checkout inspection; continuation status updated after the first implementation batch. Resume BMT in a separate session while the existing session continues Shared/AWE. **The user explicitly authorized this parallel BMT work as an exception to the serial application sequence.** It changes ownership and scheduling, not scope: retain M1–M6, original requirement IDs, TB1–TB6, unfinished workflows and independent release acceptance.
 
 The new **root session's first actions** are to read the canonical `C:/dev/Multitool/Multitool.Shared/INTER-SESSION.md`, then register itself and start notifications:

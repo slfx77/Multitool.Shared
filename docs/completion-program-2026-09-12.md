@@ -1,6 +1,6 @@
 # Approved completion sequence
 
-**Current execution authority (October 23, 2026):** [WORKING-STATE.md](../WORKING-STATE.md) contains the single finite checklist, November 1 target and November 14 hard deadline. Historical status and sequencing below retain their recorded evidence; they are not the current backlog. Windows GUI/CLI and Linux CLI are in scope; macOS support and validation are excluded. Original requirement IDs and TB1-TB6 remain required.
+The current plan targets December 31, 2026 for Windows GUI/CLI and Linux CLI and covers all original requirements and TB1-TB6. Dates and checkpoints below record the earlier schedule. [December delivery plan](../WORKING-STATE.md#december-31-delivery-plan)
 
 This records the accepted September 12 continuation of the existing Shared
 Multitool Foundation program. The requirement ledger remains [program.md](program.md);
@@ -57,7 +57,15 @@ all remaining M1–M6/TB1–TB6 work remain active. No publication is included.
 | 3. Browsing, media and operations | Consolidate actual browser/filter/gallery controllers; finish List/Thumbnail/search and bounded persistent cache, artwork/posters and waveforms; adopt shared executable operations, bounded decoding and single exporters. Finish Bethesda material preparation and adapter coverage. |
 | 4. Native viewers | Refresh current native readiness; implement AWT's parity route and native ASE adoption, then richer scenes and the other viewers. Complete material rendering, camera/inspection, native 2D maps, coordinate-aware focus, offscreen capture and idle portraits before retiring their old callers. |
 | 5. Domain presentation | Share records/text/scripts/characters/dialogue; preserve Bethesda's domain workflows and inventory rules; integrate immersive FO3/FNV playback, Skyrim FUZ/audio/lip and DialogueViews sidecars; finish applicable OTV and other dialogue paths. |
-| 6. Quality and rollout | Remove superseded copies after parity, fix actionable diagnostics/layering, refresh graphs and source-hashed callable reviews, complete documentation/provenance/licensing and measured performance work, and validate final platform publishes. Apply these checks throughout earlier milestones. |
+| 6. Quality and rollout | Remove superseded copies after parity, fix actionable diagnostics/layering, maintain affected graphs and symbol/cost reviews using current source and Git changes, complete documentation/provenance/licensing and measured performance work, and validate final platform publishes. Apply these checks throughout earlier milestones. |
+
+M6 reviewers inspect changed symbols, behavior and affected dependency costs;
+they do not need to generate new file or callable fingerprints for routine C#
+edits. DevTools' optional exact-body ledger mode can detect stale entries when
+that particular retained inventory is being maintained. It is not an additional
+acceptance gate, and matching hashes do not replace examining a change. Historical
+hash receipts below retain their original scope. See the
+[current verification workflow](verification.md#current-source-change-workflow).
 
 Build correctness and durable source checkpoints remain prerequisites. The
 all-application static architecture/layout review is complete; maintain its

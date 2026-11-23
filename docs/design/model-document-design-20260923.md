@@ -3,6 +3,13 @@
 Date: 2026-09-23, revision 3 (revision 2 plus the owner's round-4 answers R21-R24 and the DDX measurement). Status: design only, approved by the owner on 2026-09-23. Nothing has been implemented, and no repository was edited.
 Audience: the owner and the foundation session.
 
+**November 19 clarification.** `ModelDocument` is the only intermediate model for
+ordinary export. GLB and editable Blender files are independent destinations.
+The Blender worker should consume the serialized document as its source scene.
+Blender-specific operations may reference its bones, meshes and clips by document
+identity. The versioned Blender scene manifest in the September design describes
+the existing implementation that needs migration.
+
 Inputs:
 - The revised design, its surveys and the first adversarial review: `model-document-design.json`.
 - `size-accuracy-research.json`, and `mesh-command-design.json` (superseded).

@@ -856,7 +856,7 @@ expectations in `Ps2TexSwizzleTests`. This inspection identifies no remaining
 imported conversion/page/block kernel in these three application adapter files;
 it does not assign independent authorship or a new grant to their retained glue.
 
-Eight hardware maps remain in `Ps2GsVramTables`: `Block32`, `ColumnOffset32`,
+At this November 15 checkpoint, eight hardware maps remained in `Ps2GsVramTables`: `Block32`, `ColumnOffset32`,
 `Block16`, `Block16S`, `Block4`, `ColumnOffset4`, `Block8` and `ColumnOffset8`.
 Their consumers are the address/read/write methods in `Ps2GsVram.PixelFormats`.
 These are a separate implementation already covered by the committed ten-file
@@ -875,6 +875,17 @@ additional permission; bind the selected current application/Shared source,
 build inputs, notices and native materials to any new delivery. The selected Linux
 binding is now qualified below. Reuse the recorded native materials and replacement
 checks where unchanged. No legal clearance or release acceptance is asserted.
+
+#### NMT GS hardware tables – November 19, 2026
+
+NMT replaced the literals for all eight maps in `Ps2GsVramTables.cs` with address-bit
+generation based on the reviewed Shared page and 16-bit mappings and the CT16S
+diagram in the GS User's Manual. An isolated build compiled the current source
+and its VRAM callers against NMT's pinned Shared binaries. All 86 cases passed
+(6 hardware-map, 25 VRAM, 2 odd-pixel and 53 texture-swizzle). The replacement
+awaits its provenance decision and inclusion in the normal NMT build used for
+delivery. The ten-file exclusion remains in effect. The nine other VRAM and GIF
+interpreter files still require their own provenance or replacement disposition.
 
 #### Current Linux source delivery - November 15, 2026
 

@@ -29,13 +29,29 @@ for a reader or CLI that does not need Windows presentation.
    nullable reference types and implicit usings for the snippets below.
    The source-built Win2D dependency needs the [NuGet source and
    mapping](../NuGet.Config): from the app root its local feed is
-   `shared/Multitool.Shared/third_party/Win2D/packages`. Keep the pinned package
-   available at that path. [Win2D acquisition instructions](../third_party/Win2D/ACQUISITION.md)
+   `shared/Multitool.Shared/third_party/Win2D/packages`. The checkout already
+   includes the pinned x64 package in that feed. [Win2D package](../third_party/Win2D/packages/)
 4. Merge `ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml` into the app's
    resources, as shown in [Gallery App.xaml](../tools/Slfx77.Multitool.ControlGallery/App.xaml).
    Change its `x:Class` to `MyTool.App` and omit the Gallery-specific resource dictionary.
    Keep the window's `LocalizationController` alive and call
    `ApplicationShell.BindLocalization` with it. Put application labels in the app's string catalog.
+
+If you build through a Visual Studio solution, add the Shared projects to that
+solution as well as keeping the app's project reference. AWE and NMT encountered
+`PRI252` on clean solution builds when the WinUI project was missing from the solution.
+For the basic host above, add these entries inside the app's `.slnx` file.
+[Clean solution build results](phase4-prerequisites.md)
+
+```xml
+<Folder Name="/Shared/">
+  <Project Path="shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj" />
+  <Project Path="shared/Multitool.Shared/src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+  <Project Path="shared/Multitool.Shared/src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />
+  <Project Path="shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj" />
+  <Project Path="shared/Multitool.Shared/third_party/SharpGLTF/SharpGLTF.Core.csproj" />
+</Folder>
+```
 
 The minimal project needs `MyTool.csproj`, `app.manifest`, `App.xaml`,
 `App.xaml.cs` and `MainWindow.cs`. Give the manifest your app's identity. For the

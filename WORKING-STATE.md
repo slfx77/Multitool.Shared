@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated November 21, 2026 (America/Chicago). **Current milestone completion target:
+Updated November 23, 2026 (America/Chicago). **Current milestone completion target:
 December 31, 2026. Whole milestones accepted: 1 of 6 (M1, October 24).** The
 owner set the December target after the November 14 deadline passed. This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
@@ -14,6 +14,26 @@ validated local source and release-ready outputs. Public pushes, hosting changes
 packages and releases remain separately authorized.
 
 ## December 31 delivery plan
+
+November 23. Foundation is now a Claude session (thread `727e817c`); the Codex thread stopped at its usage limit on November 21. The owner approved the updated plan this morning. The full plan is `C:/Users/mmc99/.claude/plans/powertoys-is-on-now-shimmering-jellyfish-of-727e817c-d700-4481-a8ea-a332f976dac7.md`. This section is its summary; the checklist below remains the record of what is accepted.
+
+**State.** Milestone 1 of 6 is accepted and rows 1, 4 and 7 are closed; no row has closed since October 25. Shared main holds the working tree of November 18 to 21, committed as it stood on November 23 in six commits ending at `695e41f1` (the owner's cleanup, the vendored SharpGLTF files alone, three feature sets, documents); that tip has not been built. Canonical BMT `92d4b7f3d` pins Shared `8a74bc10` and holds 497 uncommitted paths, about 350 of them Foundation's; the whole tree compiled on November 23 with 0 errors and no test has run on it. NMT `97c86c1d` and OTV `9990255` pin `735aa991`; AWE `d44940c` pins `29d62e5d`. The working copy in AWE's Shared checkout is saved as branch `foundation/awe-draft-20261120`; the export proof work, with four edits rescued from its deleted worktree, is on `foundation/blender-direct-actions`.
+
+**Forecast.** Full completion by December 31 is not achievable on today's evidence. Three independent forecasts put the year-end at 5 to 10 of 24 rows closed and one milestone of six, two only if row 3 closes. Rows that can close: 2, 10, 13, 16, 17, 20, 23. With the owner's time: 3 and 5. Partly done: 8, 9, 15, 18, 19. Staying open: 6, 11, 12, 14, 21, 22, 24. Scope and fidelity are unchanged; a row that misses is reported open with its blocker. The forecast is restated on November 25, December 9 and December 16.
+
+**Order of work.**
+
+1. Protect and converge. Commit every tree. Shared's first built and tested tip, T, by November 26. T pinned by all four applications by November 30, in the order AWE, OTV, NMT, BMT. Linux and publish rehearsal on it December 1 to 5.
+2. Verdicts before more code. Each batch runs commit, public command, look, card, verdict. No new feature starts in a lane while more than eight Foundation items are committed and unseen.
+3. Lanes to the December 16 cutoff: A, the 3D viewer at 60 FPS; B, actors, thumbnails, speech and installers; C, ordinary animated exports; D, the one-renderer design v3 with the DXC shader compiler, to the owner by December 5; E, rows 17, 20, 16 and 10. The quality and release track runs alongside.
+
+**Decisions of November 23 (owner).** Animated exports are accepted by dense sampling at the unchanged 0.5 mm tolerance. Foundation has standing permission for self-closing profiler runs when the owner has not touched the machine for 15 minutes, the display is on and memory is free; each run is announced in the mailbox. NMT's PlayStation 2 files are rewritten clean from Sony's documentation. The one-renderer design restarts now, with the shader compiler upgraded inside the merge.
+
+**Dates.** November 25: reforecast. December 9: Balmora at 60 FPS or the measured gap, the Reporter exports, one accepted dialogue with face and voice, likely misses named per row. December 16, cutoff: every unfinished requirement listed with its blocker. December 17 to 23: integrated Windows and Linux checks, the owner's two sittings, the delivery set. December 24 to 31: release-blocking fixes with their retests.
+
+**How we work.** Finish a feature before building; one grouped build per batch; then one result line here and a commit. Count verdicts, not commits. No acceptance bundles and no hashing of our own code. Local commits only, never pushed. Git never rewrites an uncommitted working file: commits are made from the files as they are, or by the index.
+
+### Plan of November 21 (superseded on November 23)
 
 November 21. NMT's public `mesh info` and `mesh dump --native` ran on the same three originals on Windows and Ubuntu. THPS1 items.psx has 215 points, 209 polygons and six indexed textures. The untextured skburn_o.psx has 65 points and 64 polygons. The THPS2X globe has 347 points, 540 triangles and a 1024 × 512 BC1 texture. All six dumps retained the source bytes. For the two textured models, inspection completed and each writer reported the material preparation it still needs. The first Windows test run passed 149 of 157. The eight exit-code assertions have been updated to check those writer reports.
 

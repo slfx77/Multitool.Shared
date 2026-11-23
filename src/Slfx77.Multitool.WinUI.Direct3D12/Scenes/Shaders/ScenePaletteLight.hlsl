@@ -71,6 +71,14 @@ struct PixelInput
     centroid float LightPerspective : TEXCOORD3;
     noperspective centroid float LightLinear : TEXCOORD4;
     centroid float3 MeshPosition : TEXCOORD5;
+    // Depth scale only (header word 12; zero otherwise), all screen-linear: the texture coordinate itself, then each
+    // coordinate times the horizontal and the vertical scale, then the two scales and the level depth (LensUv).
+    noperspective float2 LensAffine : TEXCOORD6;
+    noperspective float4 LensWeighted : TEXCOORD7;
+    noperspective float3 LensScales : TEXCOORD8;
+    // Art map only (the scale's word 14 is 1): the full-strength screen column and row in view pixels, and the
+    // point's right coordinate (its sign picks the wall), read by LensArtUv.
+    noperspective float3 LensGame : TEXCOORD9;
 };
 
 uint Word(uint offset)
@@ -715,13 +723,178 @@ float ToOutput(uint value)
     return (DrawFlags & 16u) != 0u ? (float)value / 255.0 : asfloat(Word(Word(40u) + value * 4u));
 }
 
+// The environment's depth scale (ScenePaletteLightDepthScale, header word 12): 14 float32 words at the offset.
+float LensWord(uint lens, uint index)
+{
+    return asfloat(Word(lens + index * 4u));
+}
+
+// The blended scales s_h,t and s_v,t in view pixels a unit at the level depth d (ScenePaletteLightDepthScale.Scales).
+// The full-strength scales s_h and s_v at the level depth d (the game's own, past the end a real lens from the eye).
+float2 LensGameScales(uint lens, float d)
+{
+    float clearance = LensWord(lens, 2u);
+    float endDepth = LensWord(lens, 7u);
+    float depth = max(d, LensWord(lens, 8u));
+    float full = depth + clearance;
+    float2 alpha = float2(LensWord(lens, 3u), LensWord(lens, 5u));
+    float2 beta = float2(LensWord(lens, 4u), LensWord(lens, 6u));
+    return full <= endDepth ? alpha - beta * full : (alpha - beta * endDepth) * ((endDepth - clearance) / depth);
+}
+
+float2 LensScales(uint lens, float d)
+{
+    float strength = LensWord(lens, 0u);
+    float focal = LensWord(lens, 1u);
+    float depth = max(d, LensWord(lens, 8u));
+    return (1.0 - strength) * (focal / depth) + strength * LensGameScales(lens, d);
+}
+
+// Whether the scale carries an art map (word 14 is 1; its 12 float32 words follow from word 15).
+bool LensHasArt(uint lens)
+{
+    return Word(lens + 56u) == 1u;
+}
+
+// Moves a world point about the eye so that a level camera of the scale's focal length draws it at the scale: the
+// point drawn, the program's view depth (before the engine scale), and the scales and level depth the pixel stage's
+// texture placement reads (LensUv); a camera looking along the up axis is left alone (scales 1, depth 0).
+void LensMove(uint lens, float3 world, out float3 drawn, out float viewDepth, out float3 scales, out float3 game)
+{
+    float3 up = float3(LensWord(lens, 11u), LensWord(lens, 12u), LensWord(lens, 13u));
+    float3 flat = ForwardWorld - up * dot(ForwardWorld, up);
+    drawn = world;
+    viewDepth = dot(world - EyeWorld, ForwardWorld);
+    scales = float3(1.0, 1.0, 0.0);
+    game = float3(0.0, 0.0, 0.0);
+    if (dot(flat, flat) > 1.0e-8)
+    {
+        float3 ahead = normalize(flat);
+        float3 right = cross(ahead, up);
+        float3 p = world - EyeWorld;
+        float d = dot(p, ahead);
+        float x = dot(p, right);
+        float y = dot(p, up);
+        float strength = LensWord(lens, 0u);
+        float focal = LensWord(lens, 1u);
+        float2 s = LensScales(lens, d);
+        // Nearer than the near depth the bend is held (k = s(n) n / F), so a point behind the eye stays on its side
+        // and a triangle across the eye plane clips between sane vertices.
+        float held = max(d, LensWord(lens, 8u)) / focal;
+        float across = (x * s.x + strength * LensWord(lens, 9u)) * held;
+        float upward = (y * s.y - strength * LensWord(lens, 10u)) * held;
+        drawn = EyeWorld + ahead * d + right * across + up * upward;
+        viewDepth = focal / s.x;
+        scales = float3(s.x, s.y, d);
+        if (LensHasArt(lens))
+        {
+            // Where the full-strength scale draws the point, in view pixels from the view's corner.
+            float2 g = LensGameScales(lens, d);
+            game = float3(LensWord(lens, 15u) + LensWord(lens, 9u) + x * g.x,
+                LensWord(lens, 16u) + LensWord(lens, 10u) - y * g.y, x);
+        }
+    }
+}
+
+// The art map's coordinate for a side wall pixel (ScenePaletteLightArtMap.Coordinate): u in tile repeats, v repeated
+// to the tile; valid is false where the distance from the point is not positive.
+float2 LensArtUv(uint lens, float3 game, out bool valid)
+{
+    float sheetA = LensWord(lens, 17u);
+    float sheetB = LensWord(lens, 18u);
+    float pointX = LensWord(lens, 19u);
+    float pointY = LensWord(lens, 20u);
+    float direction = LensWord(lens, 21u);
+    float distanceNear = LensWord(lens, 22u);
+    float periodLog = LensWord(lens, 23u);
+    float slopeLow = LensWord(lens, 24u);
+    float slopeHigh = LensWord(lens, 25u);
+    float mirrorX = LensWord(lens, 26u);
+    float x = game.z < 0.0 ? 2.0 * mirrorX - game.x : game.x;
+    float e = sheetA + sheetB * x - pointX;
+    float d = direction * e;
+    valid = d > 1.0e-3;
+    float u = valid ? log(distanceNear / d) / periodLog : 0.0;
+    float v = valid ? ((game.y - pointY) / e - slopeLow) / (slopeHigh - slopeLow) : 0.0;
+    // The tile covers the slopes every cut column reaches; a taller near wall reads it again above and below.
+    return float2(u, frac(v));
+}
+
+// The texture coordinate under the depth scale. On a face along a world axis seen along an axis, the scale is linear
+// in depth and depth is linear on the screen: a coordinate that runs with depth (a side wall's length, a floor's
+// forward axis) is then linear on the screen (LensAffine), and one that runs across or up is the screen-linear
+// coordinate times the scale over the screen-linear scale (LensWeighted / LensScales), by the horizontal scale on a
+// floor or ceiling (depth changing down the screen) and the vertical scale on a side wall (depth changing across). A
+// coordinate is taken to run with depth when its screen gradient is parallel to the depth's; a face at one depth (a
+// front face) has one scale, so both readings agree. Exact at full strength for the level, unturned camera; between,
+// and turned, an approximation.
+float2 LensUv(PixelInput input)
+{
+    float2 uv = input.Uv;
+    if (Word(48u) != 0u)
+    {
+        float2 depth = float2(ddx(input.LensScales.z), ddy(input.LensScales.z));
+        float depthLength = length(depth);
+        bool alongX = abs(depth.x) > abs(depth.y);
+        float scale = alongX ? input.LensScales.y : input.LensScales.x;
+        float2 weighted = alongX ? input.LensWeighted.zw : input.LensWeighted.xy;
+        float2 lateral = weighted / max(scale, 1.0e-6);
+        uv = input.LensAffine;
+        // The derivatives are taken before the branch: inside one that can diverge within a pixel quad they would be
+        // undefined at its edges.
+        float2 gu = float2(ddx(input.LensAffine.x), ddy(input.LensAffine.x));
+        float2 gv = float2(ddx(input.LensAffine.y), ddy(input.LensAffine.y));
+        if (depthLength > 1.0e-6)
+        {
+            float crossU = abs(depth.x * gu.y - depth.y * gu.x);
+            float crossV = abs(depth.x * gv.y - depth.y * gv.x);
+            uv.x = crossU <= 0.05 * depthLength * length(gu) ? input.LensAffine.x : lateral.x;
+            uv.y = crossV <= 0.05 * depthLength * length(gv) ? input.LensAffine.y : lateral.y;
+        }
+
+        // A side wall of the art-mapped image reads the original art's place for its screen position, t of the way
+        // (u by its nearest repeat, so the blend never runs through the tile backwards).
+        uint lens = Word(48u);
+        uint info = Word(MaterialOffset + 16u);
+        if (alongX && depthLength > 1.0e-6 && LensHasArt(lens) && Word(info + 12u) == 1u)
+        {
+            bool valid;
+            float2 art = LensArtUv(lens, input.LensGame, valid);
+            if (valid)
+            {
+                float strength = LensWord(lens, 0u);
+                float du = art.x - uv.x;
+                du -= round(du);
+                uv.x += strength * du;
+                float dv = art.y - uv.y;
+                dv -= round(dv);
+                uv.y = frac(uv.y + strength * dv);
+            }
+        }
+    }
+
+    return uv;
+}
+
 PixelInput VSPaletteLight(VertexInput input)
 {
     PixelInput output;
-    output.Position = mul(float4(input.Position, 1.0), ViewProjection);
+    uint lens = Word(48u);
+    float3 drawn = input.Position;
+    float viewDepth = dot(input.Position - EyeWorld, ForwardWorld);
+    float3 scales = float3(1.0, 1.0, 0.0);
+    float3 game = float3(0.0, 0.0, 0.0);
+    if (lens != 0u)
+        LensMove(lens, input.Position, drawn, viewDepth, scales, game);
+    output.LensGame = game;
+    output.LensAffine = input.Uv;
+    output.LensWeighted = float4(input.Uv * scales.x, input.Uv * scales.y);
+    output.LensScales = scales;
+
+    output.Position = mul(float4(drawn, 1.0), ViewProjection);
     output.Uv = input.Uv;
     output.Engine = ToEngine(input.Position);
-    output.Depth = dot(input.Position - EyeWorld, ForwardWorld) * asfloat(Word(44u));
+    output.Depth = viewDepth * asfloat(Word(44u));
     Inputs inputs;
     inputs.Triangle = 0u;
 #if PL_INT0
@@ -767,7 +940,7 @@ Shaded Evaluate(PixelInput input, uint primitiveId)
     uint flags = Word(material);
     uint evaluation = flags & 3u;
     Shaded shaded;
-    shaded.Texel = TexelAt(input.Uv);
+    shaded.Texel = TexelAt(LensUv(input));
     shaded.Light = 0.0;
     int row;
     if (evaluation == 1u && (InstanceFlags & 1u) != 0u)
@@ -820,7 +993,9 @@ uint4 PSPaletteLightInspection(PixelInput input, uint primitiveId : SV_Primitive
     uint faces = (DrawFlags >> 1) & 3u;
     if ((faces == 1u && !front) || (faces == 2u && front)) discard;
     uint flags = Word(MaterialOffset);
-    if (((flags >> 4) & 1u) != 0u && TexelAt(input.Uv) == Word(MaterialOffset + 4u)) discard;
+    // The color key read where the color pass reads it (LensUv returns input.Uv without a depth scale), so picking
+    // agrees with the picture under the scale.
+    if (((flags >> 4) & 1u) != 0u && TexelAt(LensUv(input)) == Word(MaterialOffset + 4u)) discard;
     uint depth = asuint(input.Position.z);
     return uint4(InstanceWord, primitiveId + 1u, depth, depth);
 }

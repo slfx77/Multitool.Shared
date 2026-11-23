@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Runtime.ExceptionServices;
+
 namespace Slfx77.Multitool.WinUI.Maps;
 
 /// <summary>A least-recently-used cache of tile handles capped in bytes, with pinned entries and one content generation.</summary>
@@ -10,7 +12,8 @@ namespace Slfx77.Multitool.WinUI.Maps;
 ///         Every entry carries its handle's byte count, and <see cref="Bytes" /> is their sum. An entry may hold no handle
 ///         (a tile known to be empty) with zero bytes, so the view need not request it again. After an addition, entries
 ///         are evicted least recently used first, never a pinned entry and never the entry just added, while the bytes
-///         exceed <see cref="CapacityBytes" /> or the entries exceed <see cref="MaximumEntries" />; the cache may therefore
+///         exceed <see cref="CapacityBytes" /> or the entries exceed <see cref="MaximumEntries" />; the cache may
+///         therefore
 ///         exceed its capacity only by the newest entry and the pins. Lowering the capacity evicts at once.
 ///         <see cref="TryGet" /> and <see cref="Touch" /> make an entry the most recent; <see cref="Contains" /> does not,
 ///         so a stand-in search can test coverage without reordering the cache.
@@ -88,30 +91,64 @@ internal sealed class MapTileCache<TKey, THandle> where TKey : notnull where THa
         return true;
     }
 
-    /// <summary>Adds or replaces an entry as the most recent, then evicts while over a limit.</summary>
+    /// <summary>Consumes a handle, adds or replaces its entry as the most recent, then evicts while over a limit.</summary>
     /// <param name="key">The tile key.</param>
-    /// <param name="handle">The handle, or null for a tile known to be empty.</param>
+    /// <param name="handle">The transferred handle, or null for a tile known to be empty.</param>
     /// <param name="bytes">The handle's non-negative byte count; zero without a handle.</param>
     /// <param name="pinned">Whether the entry is never evicted.</param>
+    /// <remarks>
+    ///     Every path consumes the handle, including invalid arguments. Failure before insertion releases it;
+    ///     failure during later eviction leaves it owned by the cache. Callers must not release it after an exception.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The byte count is negative, or positive without a handle.</exception>
-    internal void Add(TKey key, THandle? handle, long bytes, bool pinned)
+    /// <exception cref="AggregateException">Admission and release of the rejected handle both failed.</exception>
+    internal void AddOwned(TKey key, THandle? handle, long bytes, bool pinned)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(bytes);
-        if (handle is null && bytes != 0)
+        var accepted = false;
+        try
         {
-            throw new ArgumentOutOfRangeException(nameof(bytes), "An empty tile holds no bytes.");
-        }
+            ArgumentOutOfRangeException.ThrowIfNegative(bytes);
+            if (handle is null && bytes != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(bytes), "An empty tile holds no bytes.");
+            }
 
-        Remove(key);
-        var entry = new Entry(handle, bytes, pinned ? null : _order.AddLast(key));
-        _entries.Add(key, entry);
-        Bytes += bytes;
-        if (pinned)
+            Remove(key);
+            // Keep the node detached until dictionary insertion succeeds, so a rejected entry leaves no LRU node.
+            var node = pinned ? null : new LinkedListNode<TKey>(key);
+            var entry = new Entry(handle, bytes, node);
+            _entries.Add(key, entry);
+            accepted = true;
+            if (node is not null)
+            {
+                _order.AddLast(node);
+            }
+
+            Bytes += bytes;
+            if (pinned)
+            {
+                PinnedBytes += bytes;
+            }
+
+            Evict(node);
+        }
+        catch (Exception admissionFailure) when (!accepted)
         {
-            PinnedBytes += bytes;
-        }
+            try
+            {
+                if (handle is not null)
+                {
+                    _release(handle);
+                }
+            }
+            catch (Exception releaseFailure)
+            {
+                throw new AggregateException("Tile admission and release of its rejected handle failed.",
+                    admissionFailure, releaseFailure);
+            }
 
-        Evict(entry.Node);
+            throw;
+        }
     }
 
     /// <summary>Finds an entry and makes it the most recent.</summary>
@@ -167,6 +204,8 @@ internal sealed class MapTileCache<TKey, THandle> where TKey : notnull where THa
     }
 
     /// <summary>Releases every entry, pins included.</summary>
+    /// <remarks>Attempts every release before reporting failures; removed handles are never retried by the cache.</remarks>
+    /// <exception cref="AggregateException">More than one handle failed to release.</exception>
     internal void Clear()
     {
         var handles = _entries.Values.Select(static entry => entry.Handle).OfType<THandle>().ToArray();
@@ -174,9 +213,27 @@ internal sealed class MapTileCache<TKey, THandle> where TKey : notnull where THa
         _order.Clear();
         Bytes = 0;
         PinnedBytes = 0;
+        List<Exception>? failures = null;
         foreach (var handle in handles)
         {
-            _release(handle);
+            try
+            {
+                _release(handle);
+            }
+            catch (Exception exception)
+            {
+                (failures ??= []).Add(exception);
+            }
+        }
+
+        if (failures is { Count: 1 })
+        {
+            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+
+        if (failures is { Count: > 1 })
+        {
+            throw new AggregateException("Multiple cached tile handles failed to release.", failures);
         }
     }
 

@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Worlds;
+using Slfx77.Multitool.WinUI.Browsing;
 using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Worlds;
@@ -25,6 +26,7 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 internal sealed partial class WorldCatalogPane : UserControl, IDisposable
 {
     private const int AutoExpandLimit = 500;
+    private readonly WorldCatalogThumbnails _thumbnails;
     private readonly TextBlock _count = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly DispatcherQueueTimer _debounce;
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
@@ -57,6 +59,7 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
         layout.Children.Add(Tree);
         layout.Children.Add(_empty);
         Content = layout;
+        _thumbnails = new WorldCatalogThumbnails(this, layout, _heading, _empty);
         _debounce = DispatcherQueue.CreateTimer();
         _debounce.Interval = TimeSpan.FromMilliseconds(200);
         _debounce.IsRepeating = false;
@@ -84,17 +87,48 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <summary>Gets the current filter, or null without a catalog.</summary>
     internal WorldCatalogFilter? Filter { get; private set; }
 
+    /// <summary>Shares the current catalog state with the owned thumbnail presentation.</summary>
+    internal WorldCatalog? Catalog => _catalog;
+    internal IStringCatalog Strings => _strings;
+    internal bool IsDisposed => _disposed;
+    internal string? SelectedEntryId { get => _selectedEntryId; set => _selectedEntryId = value; }
+    internal WorldEntry? SelectedTreeEntry => Tree.SelectedNode is { } node &&
+        _items.TryGetValue(node, out var value) ? value as WorldEntry : null;
+
+    /// <summary>The optional retained gallery, for the existing native world probe.</summary>
+    internal ThumbnailGallery? ThumbnailGallery => _thumbnails.Gallery;
+
+    /// <summary>Stops publication while retaining source owners until asynchronous retirement succeeds.</summary>
+    internal void CancelThumbnails() => _thumbnails.Cancel();
+
+    /// <summary>Drains borrowers before releasing their provider; failed owners remain available for retry.</summary>
+    internal Task RetireThumbnailsAsync() => _thumbnails.RetireAsync();
+
+    /// <summary>Drains source and selector ownership before final synchronous UI cleanup.</summary>
+    internal Task RetireForDisposalAsync() => _thumbnails.RetireForDisposalAsync();
+
+    /// <summary>Adopts the provider after its predecessor retired.</summary>
+    internal void SetThumbnailProvider(IWorldCatalogThumbnailProvider provider, WorldCatalog catalog,
+        CancellationToken token) => _thumbnails.SetProvider(provider, catalog, token);
+
+    /// <summary>Activates the exact current entry after the thumbnail presenter validates its occurrence.</summary>
+    internal void RequestEntry(WorldEntry entry) => _requestEntry(entry);
+
     /// <summary>Stops the search timer and detaches every handler; the tree is emptied.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         _debounce.Stop();
         _debounce.Tick -= OnDebounceTick;
         SearchBox.TextChanged -= OnSearchChanged;
         Tree.Expanding -= OnExpanding;
         Tree.ItemInvoked -= OnItemInvoked;
-        DisposeThumbnailControls();
+        _thumbnails.Dispose();
         ClearNodes();
         _catalog = null;
         Filter = null;
@@ -104,7 +138,11 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <param name="catalog">The catalog, or null.</param>
     internal void SetCatalog(WorldCatalog? catalog)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _catalog = catalog;
         _selectedEntryId = null;
         Rebuild();
@@ -116,8 +154,12 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     {
         _strings = strings;
         RefreshText();
-        foreach (var (node, item) in _items) node.Content = Label(item);
-        RefreshThumbnailStrings();
+        foreach (var (node, item) in _items)
+        {
+            node.Content = Label(item);
+        }
+
+        _thumbnails.RefreshStrings();
         UpdateSummary();
     }
 
@@ -126,9 +168,13 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <returns>False when the entry is not in the catalog or is hidden by the search.</returns>
     internal bool SelectEntry(string? entryId)
     {
-        if (_disposed) return false;
+        if (_disposed)
+        {
+            return false;
+        }
+
         _selectedEntryId = entryId;
-        SelectThumbnail(entryId);
+        _thumbnails.Select(entryId);
         if (entryId is null || _catalog is null || Filter is null ||
             !_catalog.TryGetEntry(entryId, out var entry) || !Filter.IsVisible(entry))
         {
@@ -139,7 +185,11 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
         IList<TreeViewNode> level = Tree.RootNodes;
         foreach (var group in _catalog.GetGroupPath(entryId))
         {
-            if (Find(level, group) is not { } groupNode) return false;
+            if (Find(level, group) is not { } groupNode)
+            {
+                return false;
+            }
+
             Expand(groupNode);
             level = groupNode.Children;
         }
@@ -155,7 +205,11 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
 
         while (chain.TryPop(out var current))
         {
-            if (Find(level, current) is not { } node) return false;
+            if (Find(level, current) is not { } node)
+            {
+                return false;
+            }
+
             if (chain.Count == 0)
             {
                 Tree.SelectedNode = node;
@@ -177,15 +231,26 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
         Filter = _catalog is null ? null : new WorldCatalogFilter(_catalog, SearchBox.Text);
         if (Filter is not null)
         {
-            foreach (var group in Filter.GetVisibleSubgroups(null)) Tree.RootNodes.Add(GroupNode(group));
+            foreach (var group in Filter.GetVisibleSubgroups(null))
+            {
+                Tree.RootNodes.Add(GroupNode(group));
+            }
+
             if (Filter.IsActive && Filter.MatchCount <= AutoExpandLimit)
+            {
                 foreach (var node in Tree.RootNodes)
+                {
                     ExpandAll(node);
+                }
+            }
+
             if (_selectedEntryId is { } selected && _entryNodes.TryGetValue(selected, out var selectedNode))
+            {
                 Tree.SelectedNode = selectedNode;
+            }
         }
 
-        RefreshThumbnailItems();
+        _thumbnails.RefreshItems();
         UpdateSummary();
     }
 
@@ -219,7 +284,8 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     {
         var node = new TreeViewNode
         {
-            Content = Label(entry), HasUnrealizedChildren = Filter!.GetVisibleChildren(entry.Id).Count > 0
+            Content = Label(entry),
+            HasUnrealizedChildren = Filter!.GetVisibleChildren(entry.Id).Count > 0
         };
         _items[node] = entry;
         _entryNodes[entry.Id] = node;
@@ -230,16 +296,32 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <param name="node">A group or entry node.</param>
     private void Populate(TreeViewNode node)
     {
-        if (!node.HasUnrealizedChildren || Filter is not { } filter) return;
+        if (!node.HasUnrealizedChildren || Filter is not { } filter)
+        {
+            return;
+        }
+
         node.HasUnrealizedChildren = false;
         switch (_items.GetValueOrDefault(node))
         {
             case WorldCatalogGroup group:
-                foreach (var subgroup in filter.GetVisibleSubgroups(group.Id)) node.Children.Add(GroupNode(subgroup));
-                foreach (var entry in filter.GetVisibleEntries(group.Id)) node.Children.Add(EntryNode(entry));
+                foreach (var subgroup in filter.GetVisibleSubgroups(group.Id))
+                {
+                    node.Children.Add(GroupNode(subgroup));
+                }
+
+                foreach (var entry in filter.GetVisibleEntries(group.Id))
+                {
+                    node.Children.Add(EntryNode(entry));
+                }
+
                 break;
             case WorldEntry parent:
-                foreach (var child in filter.GetVisibleChildren(parent.Id)) node.Children.Add(EntryNode(child));
+                foreach (var child in filter.GetVisibleChildren(parent.Id))
+                {
+                    node.Children.Add(EntryNode(child));
+                }
+
                 break;
         }
     }
@@ -257,7 +339,10 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     private void ExpandAll(TreeViewNode node)
     {
         Expand(node);
-        foreach (var child in node.Children) ExpandAll(child);
+        foreach (var child in node.Children)
+        {
+            ExpandAll(child);
+        }
     }
 
     /// <summary>Finds the node of a group or entry among siblings.</summary>
@@ -284,7 +369,10 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <param name="args">The expanding node.</param>
     private void OnExpanding(TreeView sender, TreeViewExpandingEventArgs args)
     {
-        if (!_disposed && args.Node is { } node) Populate(node);
+        if (!_disposed && args.Node is { } node)
+        {
+            Populate(node);
+        }
     }
 
     /// <summary>Asks the host to open an activated entry.</summary>
@@ -293,7 +381,11 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     private void OnItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
     {
         if (_disposed || args.InvokedItem is not TreeViewNode node ||
-            !_items.TryGetValue(node, out var item) || item is not WorldEntry entry) return;
+            !_items.TryGetValue(node, out var item) || item is not WorldEntry entry)
+        {
+            return;
+        }
+
         _selectedEntryId = entry.Id;
         _requestEntry(entry);
     }
@@ -303,7 +395,11 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <param name="args">The change.</param>
     private void OnSearchChanged(object sender, TextChangedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _debounce.Stop();
         _debounce.Start();
     }
@@ -313,7 +409,10 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <param name="args">Unused.</param>
     private void OnDebounceTick(DispatcherQueueTimer sender, object args)
     {
-        if (!_disposed) Rebuild();
+        if (!_disposed)
+        {
+            Rebuild();
+        }
     }
 
     /// <summary>Refreshes the heading, search captions and accessible names.</summary>
@@ -342,8 +441,15 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
             ? _strings.Format("World.Catalog.Matches", Filter.MatchCount, total)
             : _strings.Format("World.Catalog.Count", total);
         string? emptyKey = null;
-        if (total == 0) emptyKey = "World.Catalog.Empty";
-        else if (Filter.MatchCount == 0) emptyKey = "World.Catalog.NoMatches";
+        if (total == 0)
+        {
+            emptyKey = "World.Catalog.Empty";
+        }
+        else if (Filter.MatchCount == 0)
+        {
+            emptyKey = "World.Catalog.NoMatches";
+        }
+
         _empty.Text = emptyKey is null ? "" : _strings.GetString(emptyKey);
         _empty.Visibility = emptyKey is null ? Visibility.Collapsed : Visibility.Visible;
     }

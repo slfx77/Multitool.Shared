@@ -27,7 +27,7 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var translation = new SceneGrannyCurve(0, 3, [0, 1, 1, 2, 3],
             [0, 0, 0, 1, 0, 0, 3, 0, 0, 4, 0, 0, 5, 0, 0]);
         var rotation = new SceneGrannyCurve(0, 4, [0], [0, 0, .95f, 0]);
-        var raw = Source(translation, rotation, precision: precision);
+        var raw = Source(translation, rotation, precision);
         var track = new SceneMatrixTrack(0, raw);
         var clip = new SceneAnimation("repeated", [], matrixTracks: [track], durationSeconds: 3);
         float[] refinements = [2.5f, .5f, .5f, 0, 3];
@@ -45,6 +45,31 @@ public sealed class ModelGltfGranny2AnimationInputTests
         AssertSamples(input, clip, track);
     }
 
+    /// <summary>Refining native candidates preserves old key bits and matches a fresh pass over repeated selectors.</summary>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void IncrementalNativeChordsMatchFreshSampling(SceneGranny2Precision precision)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var translation = new SceneGrannyCurve(0, 3, [0, 1, 1, 2],
+            [0, 0, 0, 1, 0, 0, 3, 0, 0, 4, 0, 0]);
+        var track = new SceneMatrixTrack(0, Source(translation, null, precision));
+        var clip = new SceneAnimation("idle", [], matrixTracks: [track], durationSeconds: 2);
+        var initial = ModelGltfGranny2AnimationInput.Prepare(clip, track, null, token);
+        var owner = Assert.IsType<Slfx77.Multitool.Core.Models.Export.SceneGranny2AnimationSamples>(initial.NativeSamples);
+        Assert.Same(owner.Times, initial.Times);
+        Assert.Same(owner.Values, initial.Values);
+        var union = initial.Times.Append(.25f).Append(1.5f).Distinct().Order().ToArray();
+        var fresh = ModelGltfGranny2AnimationInput.Prepare(clip, track, union, token);
+        var refined = ModelGltfGranny2AnimationInput.Refine(clip, track, initial, union, owner.RetainedBytes, null, token);
+
+        Assert.Equal(fresh.Times, refined.Times);
+        Assert.Equal(fresh.Values.Select(BitConverter.SingleToInt32Bits), refined.Values.Select(BitConverter.SingleToInt32Bits));
+        Assert.DoesNotContain(.25f, initial.Times);
+        Assert.Same(clip, refined.NativeSamples!.Clip);
+    }
+
     /// <summary>Missing channels supply identity defaults and retained presence bits, independent of nonidentity bind values.</summary>
     /// <param name="components">The authored native dispatch components.</param>
     [Theory]
@@ -56,9 +81,14 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var bind = new SceneGrannySrt(new Vector3(9, 8, 7), new Quaternion(.1f, 0, 0, .9f),
             Matrix4x4.CreateScale(4));
         var translation = components == SceneGranny2TransformComponents.Translation
-            ? new SceneGrannyCurve(0, 3, [-9], [0, 2, 3]) : null;
+            ? new SceneGrannyCurve(0, 3, [-9], [0, 2, 3])
+            : null;
         SceneGrannyCurve[]? rows = components == SceneGranny2TransformComponents.ScaleShear
-            ? [new(0, 3, [-9], [2, .25f, 0]), new(0, 3, [-9], [0, 3, 0]), new(0, 3, [-9], [0, 0, -1])]
+            ?
+            [
+                new SceneGrannyCurve(0, 3, [-9], [2, .25f, 0]), new SceneGrannyCurve(0, 3, [-9], [0, 3, 0]),
+                new SceneGrannyCurve(0, 3, [-9], [0, 0, -1])
+            ]
             : null;
         var raw = new SceneGranny2SrtCurve(bind, translation, null, rows,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
@@ -83,7 +113,8 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var trackClock = new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp);
         var track = new SceneMatrixTrack(0, raw, trackClock);
         var clip = new SceneAnimation("rounded", [], matrixTracks: [track], clock: clipClock);
-        var input = ModelGltfGranny2AnimationInput.Prepare(clip, track, TwoSecondRefinement, TestContext.Current.CancellationToken);
+        var input = ModelGltfGranny2AnimationInput.Prepare(clip, track, TwoSecondRefinement,
+            TestContext.Current.CancellationToken);
         float[] expected = [0, 1, MathF.BitIncrement(1), 2, MathF.BitDecrement(3), 3, 4];
         Assert.Equal(expected, input.Times);
         Assert.Equal(0, trackClock.Map(clipClock.Map(1)));
@@ -106,7 +137,8 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var clock = new SceneAnimationClock(frequency, 0, 0, 2, cycle);
         var track = new SceneMatrixTrack(0, raw, clock);
         var clip = new SceneAnimation("cycle", [], matrixTracks: [track]);
-        var input = ModelGltfGranny2AnimationInput.Prepare(clip, track, HalfSecondRefinement, TestContext.Current.CancellationToken);
+        var input = ModelGltfGranny2AnimationInput.Prepare(clip, track, HalfSecondRefinement,
+            TestContext.Current.CancellationToken);
         Assert.Equal(0, input.Times[0]);
         Assert.Equal(stop, input.Times[^1]);
         Assert.Equal(0, clock.Map(stop));
@@ -123,7 +155,8 @@ public sealed class ModelGltfGranny2AnimationInputTests
             new SceneGrannyCurve(0, 4, [0, 1], [0, 0, 0, 1, 0, 0, 0, 1]));
         var track = new SceneMatrixTrack(0, raw);
         var inferred = new SceneAnimation("inferred", [], matrixTracks: [track]);
-        var error = Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(inferred, track, null, token));
+        var error = Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(inferred, track, null, token));
         Assert.IsType<ArgumentOutOfRangeException>(error.InnerException);
         var authored = new SceneAnimation("authored", [], matrixTracks: [track], durationSeconds: 1);
         var input = ModelGltfGranny2AnimationInput.Prepare(authored, track, null, token);
@@ -133,7 +166,8 @@ public sealed class ModelGltfGranny2AnimationInputTests
         Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(longer, track, null, token));
         var clockedTrack = new SceneMatrixTrack(0, raw, new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp));
         var conflicting = new SceneAnimation("conflicting", [], matrixTracks: [clockedTrack], durationSeconds: 1);
-        Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(conflicting, clockedTrack, null, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(conflicting, clockedTrack, null, token));
     }
 
     /// <summary>Absent and signed-knot singleton channels have an exact zero inferred window without invented duration.</summary>
@@ -146,13 +180,17 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var raw = Source(singleton ? new SceneGrannyCurve(0, 3, [-9], [1, 2, 3]) : null);
         var track = new SceneMatrixTrack(0, raw);
         var clip = new SceneAnimation("constant", [], matrixTracks: [track]);
-        var input = ModelGltfGranny2AnimationInput.Prepare(clip, track, DuplicateZeroRefinements, TestContext.Current.CancellationToken);
+        var input = ModelGltfGranny2AnimationInput.Prepare(clip, track, DuplicateZeroRefinements,
+            TestContext.Current.CancellationToken);
         Assert.Equal(0, Assert.Single(input.Times));
         Assert.Empty(input.Segments);
         AssertSamples(input, clip, track);
     }
 
-    /// <summary>Every caller refinement is checked even when duplicates would coalesce; sign-bit-set output zero stays unsupported.</summary>
+    /// <summary>
+    ///     Every caller refinement is checked even when duplicates would coalesce; sign-bit-set output zero stays
+    ///     unsupported.
+    /// </summary>
     [Fact]
     public void InvalidRefinementsAndUnreachableStartsRefuseTheWholeCandidate()
     {
@@ -160,13 +198,21 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var track = new SceneMatrixTrack(0, Source());
         var clip = new SceneAnimation("refinements", [], matrixTracks: [track], durationSeconds: 2);
         var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
-        foreach (var invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1, negativeZero, 3 })
-            Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, track, [0, invalid, 0], token));
-        var negativeWindow = new SceneAnimation("negative zero", [], matrixTracks: [track], durationSeconds: negativeZero);
-        Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(negativeWindow, track, null, token));
+        foreach (var invalid in new[]
+                     { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1, negativeZero, 3 })
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                ModelGltfGranny2AnimationInput.Prepare(clip, track, [0, invalid, 0], token));
+        }
+
+        var negativeWindow =
+            new SceneAnimation("negative zero", [], matrixTracks: [track], durationSeconds: negativeZero);
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(negativeWindow, track, null, token));
         var lateTrack = new SceneMatrixTrack(0, Source(new SceneGrannyCurve(1, 3, [1, 2], [1, 0, 0, 2, 0, 0])));
         var late = new SceneAnimation("late", [], matrixTracks: [lateTrack]);
-        Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(late, lateTrack, null, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(late, lateTrack, null, token));
     }
 
     /// <summary>Source identity, visit limits, native arithmetic failure and cancellation all precede candidate publication.</summary>
@@ -178,20 +224,28 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var clip = new SceneAnimation("validation", [], matrixTracks: [track], durationSeconds: 2);
         var ordinary = new SceneMatrixTrack(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.LinearClamped);
         Assert.Throws<ArgumentException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, ordinary, null, token));
-        Assert.Throws<ArgumentException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, new SceneMatrixTrack(0, track.Granny2Srt!), null, token));
+        Assert.Throws<ArgumentException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(clip, new SceneMatrixTrack(0, track.Granny2Srt!), null, token));
         Assert.Throws<ArgumentNullException>(() => ModelGltfGranny2AnimationInput.Prepare(null!, track, null, token));
         Assert.Throws<ArgumentNullException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, null!, null, token));
         var excessive = new float[ModelGltfAnimatedAffineConversion.MaximumKeys + 1];
-        Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, track, excessive, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(clip, track, excessive, token));
         var fullUnion = new float[ModelGltfAnimatedAffineConversion.MaximumKeys];
-        for (var index = 0; index < fullUnion.Length; index++) fullUnion[index] = (index + 1) / 32769f;
-        Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, track, fullUnion, token));
+        for (var index = 0; index < fullUnion.Length; index++)
+        {
+            fullUnion[index] = (index + 1) / 32769f;
+        }
+
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(clip, track, fullUnion, token));
         var zeroTrack = new SceneMatrixTrack(0, Source(rotation: new SceneGrannyCurve(0, 4, [0], [0, 0, 0, 0])));
         var zero = new SceneAnimation("zero norm", [], matrixTracks: [zeroTrack], durationSeconds: 1);
         Assert.Throws<ArithmeticException>(() => ModelGltfGranny2AnimationInput.Prepare(zero, zeroTrack, null, token));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var canceled = Assert.Throws<OperationCanceledException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, track, null, cancellation.Token));
+        var canceled = Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfGranny2AnimationInput.Prepare(clip, track, null, cancellation.Token));
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
     }
 
@@ -201,8 +255,11 @@ public sealed class ModelGltfGranny2AnimationInputTests
     /// <param name="precision">Native binding, sampling and matrix arithmetic policy.</param>
     /// <returns>A qualified native SRT source; no conversion is performed.</returns>
     private static SceneGranny2SrtCurve Source(SceneGrannyCurve? translation = null, SceneGrannyCurve? rotation = null,
-        SceneGranny2Precision precision = SceneGranny2Precision.Pc53) => new(SceneGrannySrt.Identity,
-        translation, rotation, null, precision, precision, TestContext.Current.CancellationToken);
+        SceneGranny2Precision precision = SceneGranny2Precision.Pc53)
+    {
+        return new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            translation, rotation, null, precision, precision, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Compares stored candidate bits against explicitly nested native clocks and native world dispatch at identity.</summary>
     /// <param name="input">The prepared output chord candidate.</param>
@@ -224,10 +281,17 @@ public sealed class ModelGltfGranny2AnimationInputTests
             var expected = track.Granny2Srt!.SampleFrame(mapped, TestContext.Current.CancellationToken)
                 .ComposeWorld(Matrix4x4.Identity, TestContext.Current.CancellationToken);
             for (var lane = 0; lane < 16; lane++)
+            {
                 Assert.Equal(BitConverter.SingleToInt32Bits(expected[lane / 4, lane % 4]),
                     BitConverter.SingleToInt32Bits(input.Values[key * 16 + lane]));
-            if (key > 0) Assert.True(seconds > input.Times[key - 1]);
+            }
+
+            if (key > 0)
+            {
+                Assert.True(seconds > input.Times[key - 1]);
+            }
         }
+
         foreach (var segment in input.Segments)
         {
             Assert.Equal(SceneInterpolation.Linear, segment.Interpolation);

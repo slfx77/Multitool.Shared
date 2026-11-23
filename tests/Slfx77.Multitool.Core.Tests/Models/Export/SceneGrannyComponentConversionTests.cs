@@ -3,6 +3,7 @@
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
+
 using LoweredCurve = (int ComponentCount, float[] Times, float[] Values,
     Slfx77.Multitool.Core.Models.SceneInterpolation Interpolation,
     Slfx77.Multitool.Core.Models.SceneInterpolation[]? SegmentInterpolations,
@@ -48,8 +49,11 @@ public sealed class SceneGrannyComponentConversionTests
         for (var key = 0; key < times.Length; key++)
         {
             for (var component = 0; component < width; component++)
+            {
                 controls[key * width + component] = (component + 1) * (key * key + 2) * (component % 2 == 0 ? 1 : -1);
+            }
         }
+
         var curve = new SceneGrannyCurve(degree, width, times, controls, degree == 2 ? 3.5f : 0);
         var result = Lower(curve, -.5f, 2.5f);
         Assert.Equal(width, result.ComponentCount);
@@ -67,8 +71,12 @@ public sealed class SceneGrannyComponentConversionTests
         for (var key = 0; key < result.Times.Length; key++)
         {
             for (var component = 0; component < width; component++)
-                magnitude = Math.Max(magnitude, Math.Abs((double)result.Values[key * valueStride + valueOffset + component]));
+            {
+                magnitude = Math.Max(magnitude,
+                    Math.Abs((double)result.Values[key * valueStride + valueOffset + component]));
+            }
         }
+
         Assert.Equal(magnitude, result.Magnitude);
         // Export owns its derived arrays; modifying them never changes the retained source.
         result.Times[0] = 99;
@@ -107,7 +115,10 @@ public sealed class SceneGrannyComponentConversionTests
                      (-3, 10), (-2, 10), (MathF.BitIncrement(-2), 20), (-1, 20),
                      (MathF.BitIncrement(-1), 40), (1, 40), (MathF.BitIncrement(1), 50), (2, 50)
                  })
+        {
             Assert.Equal(new[] { expected, -expected }, Sample(result, time));
+        }
+
         Assert.DoesNotContain(-1, result.Times);
         Assert.Contains(MathF.BitIncrement(-1), result.Times);
         Assert.Contains(MathF.BitIncrement(1), result.Times);
@@ -120,7 +131,10 @@ public sealed class SceneGrannyComponentConversionTests
         Assert.Equal(values, curve.ControlPoints);
     }
 
-    /// <summary>All represented subnormal samples around signed zero retain first-equal ownership without losing raw knot bits.</summary>
+    /// <summary>
+    ///     All represented subnormal samples around signed zero retain first-equal ownership without losing raw knot
+    ///     bits.
+    /// </summary>
     [Fact]
     public void InclusiveSubnormalAndSignedZeroKnotsRemainExact()
     {
@@ -130,10 +144,13 @@ public sealed class SceneGrannyComponentConversionTests
         var result = Lower(curve, -4 * float.Epsilon, 4 * float.Epsilon);
         double[] expected = [10, 10, 20, 20, 30, 50, 60, 60, 60];
         for (var sample = -4; sample <= 4; sample++)
+        {
             Assert.Equal(expected[sample + 4], Sample(result, sample * float.Epsilon)[0]);
+        }
+
         Assert.Equal(30, Sample(result, -0f)[0]);
         Assert.Equal(30, Sample(result, 0f)[0]);
-        Assert.Equal(Math.BitIncrement((double)float.Epsilon), result.MaximumBoundaryShiftSeconds);
+        Assert.Equal(Math.BitIncrement(float.Epsilon), result.MaximumBoundaryShiftSeconds);
         Assert.Equal(times.Select(BitConverter.SingleToInt32Bits), curve.Times.Select(BitConverter.SingleToInt32Bits));
     }
 
@@ -183,7 +200,10 @@ public sealed class SceneGrannyComponentConversionTests
         Assert.Equal(0, tail.MaximumBoundaryShiftSeconds);
     }
 
-    /// <summary>A repeated terminal linear pair selects its preceding control rather than dividing by zero or holding the last.</summary>
+    /// <summary>
+    ///     A repeated terminal linear pair selects its preceding control rather than dividing by zero or holding the
+    ///     last.
+    /// </summary>
     [Fact]
     public void LinearRepeatedTerminalPairAndPrerollRemainExplicit()
     {
@@ -197,7 +217,10 @@ public sealed class SceneGrannyComponentConversionTests
         Assert.Equal(40, Sample(extrapolated, 5)[0]);
     }
 
-    /// <summary>The reported bound encloses errors from exact source polynomials, rather than errors inferred from sample spacing.</summary>
+    /// <summary>
+    ///     The reported bound encloses errors from exact source polynomials, rather than errors inferred from sample
+    ///     spacing.
+    /// </summary>
     [Fact]
     public void QuadraticCertificateCoversIndependentPolynomialsAndTerminalDuration()
     {
@@ -205,7 +228,8 @@ public sealed class SceneGrannyComponentConversionTests
         var result = Lower(curve, -3, 4);
         Assert.Equal(SceneInterpolation.CubicSpline, result.Interpolation);
         Assert.True(result.MaximumAbsoluteComponentError > 0);
-        foreach (var seconds in new[] { -3f, -2, -1.875f, -1.125f, -.25f, 0, .125f, .875f, 1.625f, 2, 2.75f, 3.875f, 4 })
+        foreach (var seconds in new[]
+                     { -3f, -2, -1.875f, -1.125f, -.25f, 0, .125f, .875f, 1.625f, 2, 2.75f, 3.875f, 4 })
         {
             double time = seconds;
             var exact = time switch
@@ -214,7 +238,8 @@ public sealed class SceneGrannyComponentConversionTests
                 < 0 => 10 + 2.5 * (time + 2) * (time + 2),
                 _ => 20 + 10 * time + 2.5 * time * time
             };
-            Assert.InRange(Math.Abs(Sample(result, seconds)[0] - exact), 0, result.MaximumAbsoluteComponentError + 1e-11);
+            Assert.InRange(Math.Abs(Sample(result, seconds)[0] - exact), 0,
+                result.MaximumAbsoluteComponentError + 1e-11);
         }
 
         Assert.Equal(100, Sample(result, 4)[0]);
@@ -290,7 +315,10 @@ public sealed class SceneGrannyComponentConversionTests
             new CancellationToken(true)));
     }
 
-    /// <summary>Oversized source and expanded schedules, overflowing samples and unrepresentable derivatives refuse completely.</summary>
+    /// <summary>
+    ///     Oversized source and expanded schedules, overflowing samples and unrepresentable derivatives refuse
+    ///     completely.
+    /// </summary>
     [Fact]
     public void SourceAndOutputBudgetsAndPrecisionAreNotWeakened()
     {
@@ -307,7 +335,7 @@ public sealed class SceneGrannyComponentConversionTests
         Assert.Throws<NotSupportedException>(() => Lower(huge, 0, 10));
         var steep = new SceneGrannyCurve(2, 1, [0, 1e-30f, 2e-30f], [0, 1e20f, 2e20f], 4e-30f);
         Assert.Throws<NotSupportedException>(() => Lower(steep, 0, 2e-30f));
-        Assert.Equal(new float[] { 0, 0, float.MaxValue }, huge.ControlPoints);
+        Assert.Equal(new[] { 0, 0, float.MaxValue }, huge.ControlPoints);
     }
 
     /// <summary>Invokes production conversion with the current test's cancellation token.</summary>
@@ -315,8 +343,10 @@ public sealed class SceneGrannyComponentConversionTests
     /// <param name="start">The inclusive source-time start.</param>
     /// <param name="stop">The inclusive source-time stop.</param>
     /// <returns>The complete admitted keys and certificate.</returns>
-    private static LoweredCurve Lower(SceneGrannyCurve curve, float start, float stop) =>
-        SceneGrannyComponentConversion.LowerWindow(curve, start, stop, TestContext.Current.CancellationToken);
+    private static LoweredCurve Lower(SceneGrannyCurve curve, float start, float stop)
+    {
+        return SceneGrannyComponentConversion.LowerWindow(curve, start, stop, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Compares source playback while allowing Float32 sampler arithmetic outside the polynomial-storage certificate.</summary>
     /// <param name="curve">The original sampler, unchanged by lowering.</param>
@@ -330,8 +360,10 @@ public sealed class SceneGrannyComponentConversionTests
             curve.Sample(time, expected, TestContext.Current.CancellationToken);
             var actual = Sample(result, time);
             for (var component = 0; component < curve.ComponentCount; component++)
+            {
                 Assert.InRange(Math.Abs(actual[component] - expected[component]), 0,
                     1e-5 * Math.Max(1, Math.Abs((double)expected[component])));
+            }
         }
     }
 
@@ -349,23 +381,38 @@ public sealed class SceneGrannyComponentConversionTests
         var offset = cubic ? width : 0;
         var result = new double[width];
         for (var component = 0; component < width; component++)
+        {
             result[component] = curve.Values[lower * stride + offset + component];
-        if (upper <= 0) return result;
+        }
+
+        if (upper <= 0)
+        {
+            return result;
+        }
+
         var policy = curve.SegmentInterpolations?[lower] ?? curve.Interpolation;
-        if (policy == SceneInterpolation.Step) return result;
+        if (policy == SceneInterpolation.Step)
+        {
+            return result;
+        }
+
         var duration = (double)curve.Times[upper] - curve.Times[lower];
         var amount = (time - curve.Times[lower]) / duration;
         for (var component = 0; component < width; component++)
         {
             var first = result[component];
             var last = curve.Values[upper * stride + offset + component];
-            if (policy == SceneInterpolation.Linear) result[component] = first + (last - first) * amount;
+            if (policy == SceneInterpolation.Linear)
+            {
+                result[component] = first + (last - first) * amount;
+            }
             else
             {
                 var squared = amount * amount;
                 var cubed = squared * amount;
                 result[component] = (2 * cubed - 3 * squared + 1) * first + (-2 * cubed + 3 * squared) * last +
-                                    (cubed - 2 * squared + amount) * duration * curve.Values[lower * stride + width * 2 + component] +
+                                    (cubed - 2 * squared + amount) * duration *
+                                    curve.Values[lower * stride + width * 2 + component] +
                                     (cubed - squared) * duration * curve.Values[upper * stride + component];
             }
         }

@@ -48,7 +48,13 @@ public static class ModelInfoTextFormatter
                 cancellationToken.ThrowIfCancellationRequested();
                 destination.Write("  ");
                 destination.Write(Name(texture.Name));
-                if (texture.MissingReason is not null)
+                // An inspected base mip can have authored data even when its encoded bytes were omitted.
+                var authoredBase = texture.MipLevels.Count > 0 &&
+                                   texture.MipLevels[0] is { Level: 0, Presence: SceneTextureMipPresence.Authored };
+                var missing = texture.MissingReason is not null && !authoredBase;
+                if (missing && texture.Width is null && texture.Height is null &&
+                    texture.BitsPerPixel is null && texture.Channels == SceneTextureChannels.Unknown &&
+                    texture.Compression is null)
                 {
                     destination.WriteLine(" missing");
                     continue;
@@ -63,7 +69,9 @@ public static class ModelInfoTextFormatter
                 destination.Write(' ');
                 destination.Write(Channels(texture.Channels));
                 destination.Write(' ');
-                destination.WriteLine(Name(texture.Compression ?? "?"));
+                destination.Write(Name(texture.Compression ?? "?"));
+                if (missing) destination.Write(" missing");
+                destination.WriteLine();
             }
 
             foreach (var preparation in document.MaterialPreparationRequirements)
@@ -89,13 +97,32 @@ public static class ModelInfoTextFormatter
                 });
             }
 
-            if (verbose) WriteDetails(destination, result, document, cancellationToken);
+            if (verbose)
+            {
+                WriteDetails(destination, result, document, cancellationToken);
+            }
         }
 
-        if (result.Status != ModelInfoStatus.Completed) Line(destination, "status", result.Status.ToString());
-        if (result.Reason is not null) Line(destination, "reason", result.Reason);
-        if (result.CleanupFailure is not null) Line(destination, "cleanupFailure", result.CleanupFailure);
-        if (result.ExitCode != 0) Line(destination, "exitCode", Number(result.ExitCode));
+        if (result.Status != ModelInfoStatus.Completed)
+        {
+            Line(destination, "status", result.Status.ToString());
+        }
+
+        if (result.Reason is not null)
+        {
+            Line(destination, "reason", result.Reason);
+        }
+
+        if (result.CleanupFailure is not null)
+        {
+            Line(destination, "cleanupFailure", result.CleanupFailure);
+        }
+
+        if (result.ExitCode != 0)
+        {
+            Line(destination, "exitCode", Number(result.ExitCode));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -141,14 +168,20 @@ public static class ModelInfoTextFormatter
             Line(destination, key + ".layout", texture.Layout);
             Line(destination, key + ".declaredMipLevels", Number(texture.MipLevels.Count));
             foreach (var mip in texture.MipLevels)
+            {
                 Line(destination, key + ".mip[" + Number(mip.Level) + "]",
                     $"{mip.Presence} | {Number(mip.Width)}x{Number(mip.Height)}x{Number(mip.Depth)}");
+            }
+
             Line(destination, key + ".colorSpace", (texture.ColorSpace?.ToString() ?? "?") + " | " +
                                                    (texture.ColorSpaceProvenance?.ToString() ?? "?") + " | " +
                                                    (texture.ColorSpaceEvidence ?? "?"));
             Line(destination, key + ".palette", texture.Palette);
             Line(destination, key + ".sha256", texture.Sha256 is { } hash ? hash[..Math.Min(16, hash.Length)] : null);
-            if (texture.MissingReason is not null) Line(destination, key + ".missingReason", texture.MissingReason);
+            if (texture.MissingReason is not null)
+            {
+                Line(destination, key + ".missingReason", texture.MissingReason);
+            }
         }
 
         foreach (var writer in result.Writers)
@@ -160,7 +193,11 @@ public static class ModelInfoTextFormatter
                 Line(destination, writer.Format + ".version", writer.ExecutableVersion?.ToString());
             }
 
-            if (writer.Fidelity is not { } fidelity) continue;
+            if (writer.Fidelity is not { } fidelity)
+            {
+                continue;
+            }
+
             ModelFidelityTextFormatter.Write(destination, fidelity, writer.Format + ".", cancellationToken);
         }
     }

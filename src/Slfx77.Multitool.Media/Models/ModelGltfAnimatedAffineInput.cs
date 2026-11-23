@@ -10,6 +10,7 @@ internal sealed class ModelGltfAnimatedAffineInput
 {
     private readonly double _clockError;
     private readonly double _clockTimeErrorUlp;
+
     /// <summary>Retains immutable source evidence and privately prepared numeric output without relabeling the source.</summary>
     /// <param name="source">Qualified original Granny 1 local conversion.</param>
     /// <param name="times">Immutable prepared output-time keys.</param>
@@ -50,13 +51,20 @@ internal sealed class ModelGltfAnimatedAffineInput
         {
             var value = source.Matrices[0][lane / 4, lane % 4];
             magnitude = Math.Max(magnitude, Math.Abs((double)value));
-            for (var key = 0; key < times.Length; key++) values[key * 16 + lane] = value;
+            for (var key = 0; key < times.Length; key++)
+            {
+                values[key * 16 + lane] = value;
+            }
         }
+
         Times = Array.AsReadOnly(times);
         Values = Array.AsReadOnly(values);
         Segments = duration > 0
-            ? Array.AsReadOnly(new[] { new ModelGltfAnimatedAffineInputSegment(0, SceneInterpolation.Step,
-                0, 0, 0, magnitude, false) })
+            ? Array.AsReadOnly(new[]
+            {
+                new ModelGltfAnimatedAffineInputSegment(0, SceneInterpolation.Step,
+                    0, 0, 0, magnitude, false)
+            })
             : Array.Empty<ModelGltfAnimatedAffineInputSegment>();
         Magnitude = magnitude;
     }
@@ -70,82 +78,137 @@ internal sealed class ModelGltfAnimatedAffineInput
     /// <exception cref="NotSupportedException">Input allocation would exceed existing key or working-memory limits.</exception>
     internal ModelGltfAnimatedAffineInput(SceneMatrixTrack source, IReadOnlyList<float> times,
         IReadOnlyList<float> values, CancellationToken token)
+        : this(source, times, values, null, token)
+    {
+    }
+
+    /// <summary>Shares Core's completed, immutable native sample buffers for this original clip and track.</summary>
+    internal ModelGltfAnimatedAffineInput(SceneGranny2AnimationSamples samples, CancellationToken token)
+        : this(samples.Track, samples.Times, samples.Values, samples, token)
+    {
+    }
+
+    private ModelGltfAnimatedAffineInput(SceneMatrixTrack source, IReadOnlyList<float> times,
+        IReadOnlyList<float> values, SceneGranny2AnimationSamples? samples, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(times);
         ArgumentNullException.ThrowIfNull(values);
         if (source.Granny2Srt is null)
+        {
             throw new ArgumentException("A candidate requires its original raw Granny 2 track.", nameof(source));
+        }
+
         if (times.Count is < 1 or > ModelGltfAnimatedAffineConversion.MaximumKeys ||
-            checked(4096L + times.Count * (sizeof(float) * 34L + 256)) > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
-            throw new NotSupportedException("Native affine candidate keys exceed the existing bounded allocation domain.");
+            checked(4096L + times.Count * (sizeof(float) * 34L + 256)) >
+            ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
+        {
+            throw new NotSupportedException(
+                "Native affine candidate keys exceed the existing bounded allocation domain.");
+        }
+
         if (values.Count != checked(16 * times.Count))
+        {
             throw new ArgumentException("A candidate requires sixteen components per output key.", nameof(values));
-        var ownedTimes = new float[times.Count];
-        var ownedValues = new float[values.Count];
+        }
+
+        var ownedTimes = samples is null ? new float[times.Count] : null;
+        var ownedValues = samples is null ? new float[values.Count] : null;
         var magnitude = 1d;
-        for (var key = 0; key < ownedTimes.Length; key++)
+        var previousTime = -1f;
+        for (var key = 0; key < times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
             var seconds = times[key];
             if (!float.IsFinite(seconds) || BitConverter.SingleToInt32Bits(seconds) < 0 ||
-                key > 0 && seconds <= ownedTimes[key - 1])
-                throw new ArgumentException("Candidate times must be finite, nonnegative and strictly increasing.", nameof(times));
-            ownedTimes[key] = seconds;
+                seconds <= previousTime)
+            {
+                throw new ArgumentException("Candidate times must be finite, nonnegative and strictly increasing.",
+                    nameof(times));
+            }
+
+            previousTime = seconds;
+            if (ownedTimes is not null) ownedTimes[key] = seconds;
             for (var lane = 0; lane < 16; lane++)
             {
                 var value = values[key * 16 + lane];
-                if (!float.IsFinite(value)) throw new ArgumentException("Candidate components must be finite.", nameof(values));
-                ownedValues[key * 16 + lane] = value;
+                if (!float.IsFinite(value))
+                {
+                    throw new ArgumentException("Candidate components must be finite.", nameof(values));
+                }
+
+                if (ownedValues is not null) ownedValues[key * 16 + lane] = value;
                 magnitude = Math.Max(magnitude, Math.Abs((double)value));
             }
         }
-        var segments = new ModelGltfAnimatedAffineInputSegment[ownedTimes.Length - 1];
+
+        var segments = new ModelGltfAnimatedAffineInputSegment[times.Count - 1];
         for (var index = 0; index < segments.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             segments[index] = new ModelGltfAnimatedAffineInputSegment(-1, SceneInterpolation.Linear,
-                0, 0, 0, magnitude, false, hasSourceEvidence: false);
+                0, 0, 0, magnitude, false, false);
         }
+
         token.ThrowIfCancellationRequested();
         Origin = ModelGltfAnimatedAffineOrigin.Granny2Candidate;
         CandidateSource = source;
-        Times = Array.AsReadOnly(ownedTimes);
-        Values = Array.AsReadOnly(ownedValues);
+        NativeSamples = samples;
+        Times = samples?.Times ?? Array.AsReadOnly(ownedTimes!);
+        Values = samples?.Values ?? Array.AsReadOnly(ownedValues!);
         Segments = Array.AsReadOnly(segments);
         Magnitude = magnitude;
     }
 
     /// <summary>The explicit source/evidence kind; absence of a Granny 1 source never implies an exact singleton.</summary>
     internal ModelGltfAnimatedAffineOrigin Origin { get; }
+
     /// <summary>Whether source-local conversion and clock bounds exist before helper factorization.</summary>
     internal bool HasSourceEvidence => Origin != ModelGltfAnimatedAffineOrigin.Granny2Candidate;
+
     /// <summary>The exact original local converter result and complete raw source owner.</summary>
     internal SceneGranny1SrtComponentConversionResult Source => GrannySource ??
-        throw new InvalidOperationException("This affine input has no qualified Granny 1 local source conversion.");
+                                                                throw new InvalidOperationException(
+                                                                    "This affine input has no qualified Granny 1 local source conversion.");
+
     /// <summary>The qualified Granny 1 result, absent for an ordinary singleton or raw sampled candidate.</summary>
     internal SceneGranny1SrtComponentConversionResult? GrannySource { get; }
+
     /// <summary>The original ordinary matrix, present only for an authored singleton input.</summary>
     internal SceneMatrixTrack? OrdinaryMatrix { get; }
+
     /// <summary>The unchanged original raw Granny 2 track, present only for sampled candidates.</summary>
     internal SceneMatrixTrack? CandidateSource { get; }
+
+    /// <summary>The sampler-owned original clip, track and key values available for incremental refinement.</summary>
+    internal SceneGranny2AnimationSamples? NativeSamples { get; }
+
     /// <summary>Source times for the unchanged input, or independently owned output times after retiming.</summary>
     internal IReadOnlyList<float> Times { get; }
-    /// <summary>Sixteen matrix components per key in the same time domain as <see cref="Times"/>.</summary>
+
+    /// <summary>Sixteen matrix components per key in the same time domain as <see cref="Times" />.</summary>
     internal IReadOnlyList<float> Values { get; }
+
     /// <summary>Per-chord interpolation and optional prior evidence; sampled candidates have no source error certificate.</summary>
     internal IReadOnlyList<ModelGltfAnimatedAffineInputSegment> Segments { get; }
+
     /// <summary>Qualified source magnitude, or candidate chord magnitude used only to bound factor reconstruction.</summary>
     internal double Magnitude { get; }
+
     /// <summary>The ordinary source bound plus its clock bound; unavailable for an unqualified candidate.</summary>
     internal double MaximumAbsoluteComponentError =>
-        RequireSourceEvidence(GrannySource is null ? 0 :
-            (SceneClockInterval.Exact(GrannySource.MaximumAbsoluteComponentError) + SceneClockInterval.Exact(_clockError)).High);
+        RequireSourceEvidence(GrannySource is null
+            ? 0
+            : (SceneClockInterval.Exact(GrannySource.MaximumAbsoluteComponentError) +
+               SceneClockInterval.Exact(_clockError)).High);
+
     /// <summary>Additional certified retiming error; unavailable for a candidate sampled through the native clock.</summary>
     internal double MaximumAbsoluteClockError => RequireSourceEvidence(_clockError);
+
     /// <summary>Certified output key-time displacement in Float32 ULP; unavailable for a raw candidate.</summary>
     internal double MaximumClockKeyErrorUlp => RequireSourceEvidence(_clockTimeErrorUlp);
+
     /// <summary>Optional existing clock visual-time evidence, retained without reinterpreting its units.</summary>
     internal SceneClockTimeTier? ClockTimeTier { get; }
 
@@ -153,8 +216,13 @@ internal sealed class ModelGltfAnimatedAffineInput
     /// <param name="value">The stored bound for qualified input kinds.</param>
     /// <returns>The qualified bound unchanged.</returns>
     /// <exception cref="InvalidOperationException">This input is an unqualified sampled candidate.</exception>
-    private double RequireSourceEvidence(double value) => HasSourceEvidence ? value :
-        throw new InvalidOperationException("Sampled native matrix chords require independent source-world evidence.");
+    private double RequireSourceEvidence(double value)
+    {
+        return HasSourceEvidence
+            ? value
+            : throw new InvalidOperationException(
+                "Sampled native matrix chords require independent source-world evidence.");
+    }
 
     /// <summary>Borrows the complete immutable source-time payload without allocating or replacing numeric controls.</summary>
     internal static ModelGltfAnimatedAffineInput Unchanged(SceneGranny1SrtComponentConversionResult source)
@@ -167,6 +235,7 @@ internal sealed class ModelGltfAnimatedAffineInput
                 segment.MaximumAbsoluteComponentError, segment.MaximumAbsoluteBridgeError,
                 segment.MaximumBoundaryShiftSeconds, segment.ReferenceMagnitude, false);
         }
+
         return new ModelGltfAnimatedAffineInput(source, source.Times, source.Values, Array.AsReadOnly(segments));
     }
 }

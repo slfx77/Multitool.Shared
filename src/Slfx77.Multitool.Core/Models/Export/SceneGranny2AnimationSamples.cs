@@ -3,8 +3,11 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Owns native Granny 2 matrix samples at exact output instants, retaining the original source owners.</summary>
-/// <remarks>These samples carry no bound on interpolation, interior arithmetic definedness or output fidelity.
-/// Matrices use native frame composition against identity; hierarchical native composition requires separate evaluation.</remarks>
+/// <remarks>
+///     These samples carry no bound on interpolation, interior arithmetic definedness or output fidelity.
+///     Matrices use native frame composition against identity; hierarchical native composition requires separate
+///     evaluation.
+/// </remarks>
 public sealed class SceneGranny2AnimationSamples
 {
     /// <summary>Publishes completed private sample buffers without copying or rewriting original sources.</summary>
@@ -26,7 +29,7 @@ public sealed class SceneGranny2AnimationSamples
     /// <summary>The exact original clip, including its clock and unchanged channel owners.</summary>
     public SceneAnimation Clip { get; }
 
-    /// <summary>The exact raw source track retained by <see cref="Clip"/>, including original controls and its clock.</summary>
+    /// <summary>The exact raw source track retained by <see cref="Clip" />, including original controls and its clock.</summary>
     public SceneMatrixTrack Track { get; }
 
     /// <summary>The explicitly selected output end in seconds; Core does not infer or change the writer's extent.</summary>
@@ -37,4 +40,7 @@ public sealed class SceneGranny2AnimationSamples
 
     /// <summary>Sixteen owned row-major native matrix components per key, with no decomposition or extra normalization.</summary>
     public IReadOnlyList<float> Values { get; }
+
+    /// <summary>Bytes reserved for this owner by incremental sampling, including its fixed storage allowance.</summary>
+    public long RetainedBytes => 4096L + ((long)Times.Count + Values.Count) * sizeof(float);
 }

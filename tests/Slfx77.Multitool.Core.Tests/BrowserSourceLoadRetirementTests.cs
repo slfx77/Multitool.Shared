@@ -80,7 +80,9 @@ public sealed class BrowserSourceLoadRetirementTests
             {
                 Assert.Same(retryFailure, await Assert.ThrowsAsync<IOException>(() => WaitAsync(retry)));
             }
-            Assert.Same(current, owner.EnsureAsync(currentSnapshot, _ => throw new InvalidOperationException("reload")));
+
+            Assert.Same(current,
+                owner.EnsureAsync(currentSnapshot, _ => throw new InvalidOperationException("reload")));
 
             var disposal = StartDisposal(owner);
             await WaitAsync(finalAttempt.Entered);
@@ -114,7 +116,10 @@ public sealed class BrowserSourceLoadRetirementTests
         }
     }
 
-    /// <summary>Closing waits for obsolete callbacks and their complete lease cleanup, then retries only current cleanup errors.</summary>
+    /// <summary>
+    ///     Closing waits for obsolete callbacks and their complete lease cleanup, then retries only current cleanup
+    ///     errors.
+    /// </summary>
     [Fact]
     public async Task DisposalDrainsSupersededOuterLoadsAndRetriesLateFailures()
     {
@@ -194,8 +199,10 @@ public sealed class BrowserSourceLoadRetirementTests
         var secondInitialFailure = new IOException("second initial cleanup");
         var firstRetry = new BrowserSessionRetirementTestAttempt();
         var secondRetry = new BrowserSessionRetirementTestAttempt();
-        var firstSource = new BrowserSessionRetirementTestSource("first", FailedAttempt(firstInitialFailure), firstRetry);
-        var secondSource = new BrowserSessionRetirementTestSource("second", FailedAttempt(secondInitialFailure), secondRetry);
+        var firstSource =
+            new BrowserSessionRetirementTestSource("first", FailedAttempt(firstInitialFailure), firstRetry);
+        var secondSource =
+            new BrowserSessionRetirementTestSource("second", FailedAttempt(secondInitialFailure), secondRetry);
         await using var session = new BrowserSession();
         var owner = new BrowserSourceLoad();
         var firstWork = NewCompletion();
@@ -263,7 +270,8 @@ public sealed class BrowserSourceLoadRetirementTests
         try
         {
             var old = owner.EnsureAsync(session.Current!, _ => oldWork.Task);
-            await WaitAsync(session.ReplaceAsync(new BrowserSessionRetirementTestSource("current"), TestContext.Current.CancellationToken));
+            await WaitAsync(session.ReplaceAsync(new BrowserSessionRetirementTestSource("current"),
+                TestContext.Current.CancellationToken));
             var currentSnapshot = session.Current!;
             var current = owner.EnsureAsync(currentSnapshot, _ => Task.CompletedTask);
             await WaitAsync(current);
@@ -273,7 +281,8 @@ public sealed class BrowserSourceLoadRetirementTests
             oldWork.SetException(new InvalidDataException("old catalog"));
             await Assert.ThrowsAsync<AggregateException>(() => WaitAsync(old));
             await WaitAsync(owner.RetryCleanupAsync());
-            Assert.Same(current, owner.EnsureAsync(currentSnapshot, _ => throw new InvalidOperationException("reload")));
+            Assert.Same(current,
+                owner.EnsureAsync(currentSnapshot, _ => throw new InvalidOperationException("reload")));
             Assert.False(owner.IsRetired);
             await WaitAsync(owner.DisposeAsync());
             Assert.True(owner.IsRetired);
@@ -310,10 +319,7 @@ public sealed class BrowserSourceLoadRetirementTests
             });
             Assert.NotNull(disposal);
             Assert.False(owner.IsRetired);
-            Assert.Throws<ObjectDisposedException>(() =>
-            {
-                _ = owner.EnsureAsync(snapshot, _ => Task.CompletedTask);
-            });
+            Assert.Throws<ObjectDisposedException>(() => { _ = owner.EnsureAsync(snapshot, _ => Task.CompletedTask); });
             work.SetResult();
             await WaitAsync(Task.WhenAll(load, disposal));
             Assert.True(owner.IsRetired);
@@ -334,7 +340,8 @@ public sealed class BrowserSourceLoadRetirementTests
     public async Task DisposalDoesNotReplayHistoricalLoadFailure()
     {
         await using var session = new BrowserSession();
-        await WaitAsync(session.ReplaceAsync(new BrowserSessionRetirementTestSource("source"), TestContext.Current.CancellationToken));
+        await WaitAsync(session.ReplaceAsync(new BrowserSessionRetirementTestSource("source"),
+            TestContext.Current.CancellationToken));
         var owner = new BrowserSourceLoad();
         var work = NewCompletion();
         try
@@ -389,8 +396,14 @@ public sealed class BrowserSourceLoadRetirementTests
     private static void FinishFailure(BrowserSessionRetirementTestAttempt attempt, bool cancel, Exception failure,
         CancellationToken token)
     {
-        if (cancel) attempt.Cancel(token);
-        else attempt.Fail(failure);
+        if (cancel)
+        {
+            attempt.Cancel(token);
+        }
+        else
+        {
+            attempt.Fail(failure);
+        }
     }
 
     /// <summary>Bounds an asynchronous ownership transition by the test's lifetime.</summary>

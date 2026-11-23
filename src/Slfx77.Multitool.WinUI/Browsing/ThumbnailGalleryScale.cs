@@ -2,41 +2,45 @@ using Microsoft.UI.Xaml;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
-public sealed partial class ThumbnailGallery
+/// <summary>Observes the mounted root while retaining its last valid thumbnail scale.</summary>
+internal sealed class ThumbnailGalleryScale : IDisposable
 {
+    private readonly ThumbnailGallery _gallery;
+
     private readonly ThumbnailScaleState _thumbnailScale = new();
     private XamlRoot? _thumbnailRoot;
 
-    /// <summary>Gets the current valid display scale, or the last known scale before attachment or while unmounted.</summary>
-    /// <remarks>Read on the owning UI thread. An unattached gallery starts at one. Reading the actual root before
-    /// Loaded does not suppress the subsequent change notification. This property does not resize or retire artwork.</remarks>
-    public double ThumbnailScale => _thumbnailScale.Read(XamlRoot?.RasterizationScale);
+    internal ThumbnailGalleryScale(ThumbnailGallery gallery) => _gallery = gallery;
 
-    /// <summary>Reports an actual display-scale change while mounted, including a changed scale on remount.</summary>
-    /// <remarks>Raised on the owning UI thread after the value changes. Consumers retain responsibility for serial
-    /// thumbnail retirement and replacement; source identity, containers, selection and scrolling are unchanged.</remarks>
-    public event EventHandler? ThumbnailScaleChanged;
+    /// <summary>Gets the current valid display scale, or the last known scale before attachment or while unmounted.</summary>
+    /// <remarks>
+    ///     Read on the owning UI thread. An unattached gallery starts at one. Reading the actual root before
+    ///     Loaded does not suppress the subsequent change notification. This property does not resize or retire artwork.
+    /// </remarks>
+    internal double Value => _thumbnailScale.Read(_gallery.XamlRoot?.RasterizationScale);
 
     /// <summary>Observes the current root and publishes only a changed valid scale.</summary>
-    private void ObserveThumbnailRoot()
+    internal void Observe()
     {
-        if (_disposed)
+        if (_gallery.IsDisposed)
         {
             return;
         }
-        var root = XamlRoot;
+
+        var root = _gallery.XamlRoot;
         if (!ReferenceEquals(_thumbnailRoot, root))
         {
-            DetachThumbnailRoot();
+            Detach();
             _thumbnailRoot = root;
             if (root is not null)
             {
                 root.Changed += OnThumbnailRootChanged;
             }
         }
+
         if (_thumbnailScale.Observe(root?.RasterizationScale))
         {
-            ThumbnailScaleChanged?.Invoke(this, EventArgs.Empty);
+            _gallery.RaiseThumbnailScaleChanged();
         }
     }
 
@@ -45,14 +49,14 @@ public sealed partial class ThumbnailGallery
     /// <param name="args">The native root-change notification.</param>
     private void OnThumbnailRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
     {
-        if (!_disposed && ReferenceEquals(sender, _thumbnailRoot))
+        if (!_gallery.IsDisposed && ReferenceEquals(sender, _thumbnailRoot))
         {
-            ObserveThumbnailRoot();
+            Observe();
         }
     }
 
     /// <summary>Detaches native notifications without resetting the last valid scale or changing tile state.</summary>
-    private void DetachThumbnailRoot()
+    internal void Detach()
     {
         if (_thumbnailRoot is not null)
         {
@@ -60,4 +64,6 @@ public sealed partial class ThumbnailGallery
             _thumbnailRoot = null;
         }
     }
+
+    public void Dispose() => Detach();
 }

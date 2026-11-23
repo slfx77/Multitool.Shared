@@ -44,7 +44,10 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     {
         var layout = new StackPanel { Spacing = 8 };
         foreach (var child in new UIElement[] { _heading, _layers, _groups, _grid, _categories, _disabled })
+        {
             layout.Children.Add(child);
+        }
+
         Content = layout;
         AutomationProperties.SetHeadingLevel(_heading, AutomationHeadingLevel.Level2);
         AutomationProperties.SetAutomationId(this, "Map.Settings");
@@ -77,7 +80,11 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     /// <summary>Detaches from the bound map and the window's localization.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         Unbind();
         _disposed = true;
         _grid.Checked -= GridChanged;
@@ -85,7 +92,11 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
         _disabled.Checked -= DisabledChanged;
         _disabled.Unchecked -= DisabledChanged;
         Loaded -= OnLoaded;
-        if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= LanguageChanged;
+        }
+
         _localization = null;
     }
 
@@ -97,7 +108,11 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(map);
-        if (ReferenceEquals(map, _map)) return;
+        if (ReferenceEquals(map, _map))
+        {
+            return;
+        }
+
         Unbind();
         _map = map;
         map.DocumentChanged += MapDocumentChanged;
@@ -108,7 +123,11 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     /// <summary>Detaches from the bound map and removes the document's controls.</summary>
     public void Unbind()
     {
-        if (_map is not { } map) return;
+        if (_map is not { } map)
+        {
+            return;
+        }
+
         map.DocumentChanged -= MapDocumentChanged;
         map.VisibilityChanged -= MapVisibilityChanged;
         _map = null;
@@ -119,8 +138,16 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (_disposed || Localization.Localization.GetContext(this) is not { } owner ||
-            ReferenceEquals(owner, _localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
+            ReferenceEquals(owner, _localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= LanguageChanged;
+        }
+
         _localization = owner;
         owner.Language.Changed += LanguageChanged;
         RefreshText();
@@ -145,7 +172,10 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
         var document = _map?.Document;
         var layers = document?.Layers ?? Array.Empty<MapLayer>();
         foreach (var layer in layers.Where(static candidate => candidate.ExclusiveGroupId is null))
+        {
             _layers.Children.Add(Toggle(new CheckBox(), "Map.Settings.Layer." + layer.Id, layer));
+        }
+
         foreach (var group in layers.Select(static candidate => candidate.ExclusiveGroupId).OfType<string>()
                      .Distinct(StringComparer.Ordinal))
         {
@@ -154,7 +184,10 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
             var buttons = new StackPanel { Spacing = 4 };
             foreach (var layer in layers.Where(candidate =>
                          string.Equals(candidate.ExclusiveGroupId, group, StringComparison.Ordinal)))
+            {
                 buttons.Children.Add(Toggle(new RadioButton(), "Map.Settings.Layer." + layer.Id, layer));
+            }
+
             _groups.Children.Add(heading);
             _groups.Children.Add(buttons);
         }
@@ -162,8 +195,10 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
         foreach (var id in _categoryIds)
         {
             if (document is not null && document.Legend.TryGetIndex(id, out var index))
+            {
                 _categories.Children.Add(Toggle(new CheckBox(), "Map.Settings.Category." + id,
                     document.Legend.Categories[index]));
+            }
         }
 
         _heading.Visibility = _layers.Children.Count + _groups.Children.Count > 0
@@ -246,7 +281,11 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     /// <summary>Applies a user's layer or category toggle to the map.</summary>
     private void ToggleChanged(object sender, RoutedEventArgs args)
     {
-        if (_updating || _map is not { Document: not null } map || sender is not ToggleButton toggle) return;
+        if (_updating || _map is not { Document: not null } map || sender is not ToggleButton toggle)
+        {
+            return;
+        }
+
         var visible = toggle.IsChecked == true;
         switch (toggle.Tag)
         {
@@ -262,13 +301,19 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
     /// <summary>Applies the user's grid choice to the map.</summary>
     private void GridChanged(object sender, RoutedEventArgs args)
     {
-        if (!_updating && _map is { } map) map.ShowGrid = _grid.IsChecked == true;
+        if (!_updating && _map is { } map)
+        {
+            map.ShowGrid = _grid.IsChecked == true;
+        }
     }
 
     /// <summary>Applies the user's disabled-marker choice to the map.</summary>
     private void DisabledChanged(object sender, RoutedEventArgs args)
     {
-        if (!_updating && _map is { } map) map.IncludeDisabled = _disabled.IsChecked == true;
+        if (!_updating && _map is { } map)
+        {
+            map.IncludeDisabled = _disabled.IsChecked == true;
+        }
     }
 
     /// <summary>Updates the shared catalog from the window's language.</summary>
@@ -287,7 +332,10 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
         Label(_grid, _strings.GetString("Map.Grid"));
         Label(_disabled, _strings.GetString("Map.ShowDisabled"));
         foreach (var heading in _groups.Children.OfType<TextBlock>())
+        {
             heading.Text = _strings.GetString("Map.Layers.Background");
+        }
+
         foreach (var toggle in Toggles())
         {
             switch (toggle.Tag)

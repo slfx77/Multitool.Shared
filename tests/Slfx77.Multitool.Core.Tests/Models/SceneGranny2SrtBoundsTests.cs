@@ -11,6 +11,38 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks stored-pose enclosures against native fixture bits and independent direct source evaluations.</summary>
 public sealed class SceneGranny2SrtBoundsTests
 {
+    [Fact]
+    public void SingleControlTrackReusesTheSameDefinedFrameAcrossTimes()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Create(SceneGranny2Precision.Pc24,
+            translation: new SceneGrannyCurve(0, 3, [7], [1, 2, 3]),
+            rotation: new SceneGrannyCurve(0, 4, [9], [0, 0, 0, .95f]));
+        var window = SceneGranny2SrtBounds.EncloseDefined(source, -3, 2, token);
+        var point = SceneGranny2SrtBounds.EncloseDefined(source, -1, -1, token);
+        Assert.Same(window, SceneGranny2SrtBounds.EncloseDefined(source, 18, 19, token));
+        Assert.Same(point, SceneGranny2SrtBounds.EncloseDefined(source, 20, 20, token));
+        Assert.NotSame(window, point);
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SrtBounds.EncloseDefined(source, 1, float.NaN, token));
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGranny2SrtBounds.EncloseDefined(source, 18, 19, canceled.Token));
+    }
+
+    [Fact]
+    public void HeldInterpolationWithMultipleControlsStillFollowsTheSelectedKnot()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Create(SceneGranny2Precision.Pc24,
+            translation: new SceneGrannyCurve(0, 3, [0, 1, 2], [0, 0, 0, 1, 2, 3, 5, 6, 7]));
+        var before = SceneGranny2SrtBounds.EncloseDefined(source, .25f, .75f, token);
+        var after = SceneGranny2SrtBounds.EncloseDefined(source, 1.25f, 1.75f, token);
+        Assert.Equal(1d, before.Lanes[0].High);
+        Assert.Equal(5d, after.Lanes[0].Low);
+    }
+
     /// <summary>Both point and nonzero windows retain native polynomial-finalizer bits and contribution zero signs.</summary>
     /// <param name="precision">The source operation precision.</param>
     /// <param name="restW">The original bind alignment sign.</param>
@@ -27,7 +59,11 @@ public sealed class SceneGranny2SrtBoundsTests
         foreach (var stop in new[] { 0f, 17f })
         {
             var result = SceneGranny2SrtBounds.Enclose(source, 0, stop, TestContext.Current.CancellationToken);
-            for (var lane = 0; lane < 3; lane++) AssertBits(restW < 0 ? int.MinValue : 0, result.Rotation[lane]);
+            for (var lane = 0; lane < 3; lane++)
+            {
+                AssertBits(restW < 0 ? int.MinValue : 0, result.Rotation[lane]);
+            }
+
             AssertBits(restW < 0 ? -1082130774 : 1065352874, result.Rotation[3]);
             Assert.Equal(SceneGranny2TransformComponents.Rotation, result.Components);
             Assert.Equal(precision, result.Precision);
@@ -104,7 +140,8 @@ public sealed class SceneGranny2SrtBoundsTests
             var translation = (flags & 1) != 0 ? new SceneGrannyCurve(0, 3, [0], [0, 0, 0]) : null;
             var rotation = (flags & 2) != 0 ? new SceneGrannyCurve(0, 4, [0], [0, 0, 0, 1]) : null;
             SceneGrannyCurve[]? rows = (flags & 4) != 0
-                ? [Row(1, 0, 0), Row(0, 1, 0), Row(0, 0, 1)] : null;
+                ? [Row(1, 0, 0), Row(0, 1, 0), Row(0, 0, 1)]
+                : null;
             var source = Create(SceneGranny2Precision.Pc24, translation, rotation, rows, bind);
             var result = CheckWindow(source, -10, 10);
             Assert.Equal((SceneGranny2TransformComponents)flags, result.Components);
@@ -113,6 +150,7 @@ public sealed class SceneGranny2SrtBoundsTests
             AssertBits(BitConverter.SingleToInt32Bits(1), result.ScaleShear[4]);
             Assert.Equal(bind, source.BindFrame);
         }
+
         var copy = rest.Lanes.ToArray();
         var owned = new SceneGranny2FrameBounds(copy, rest.Components, rest.Precision);
         copy[0] = Bound.Exact(100);
@@ -167,12 +205,14 @@ public sealed class SceneGranny2SrtBoundsTests
         var zero = Create(SceneGranny2Precision.Pc53, rotation: new SceneGrannyCurve(0, 4, [0], [0, 0, 0, 0]));
         Assert.Throws<NotSupportedException>(() => SceneGranny2SrtBounds.Enclose(zero, 0, 1, token));
         var source = Create(SceneGranny2Precision.Pc53,
-            translation: new SceneGrannyCurve(0, 3, [0, 1, 2], [1, 2, 3, 4, 5, 6, 7, 8, 9]));
-        Assert.Throws<NotSupportedException>(() => SceneGranny2SrtBounds.Enclose(source, 1, MathF.BitIncrement(1), token));
+            new SceneGrannyCurve(0, 3, [0, 1, 2], [1, 2, 3, 4, 5, 6, 7, 8, 9]));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneGranny2SrtBounds.Enclose(source, 1, MathF.BitIncrement(1), token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SrtBounds.Enclose(source, -1, 1, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SrtBounds.Enclose(source, 1, 0, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SrtBounds.Enclose(source, float.NaN, 1, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SrtBounds.Enclose(source, 0, float.PositiveInfinity, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneGranny2SrtBounds.Enclose(source, 0, float.PositiveInfinity, token));
         Assert.Throws<ArgumentNullException>(() => SceneGranny2SrtBounds.Enclose(null!, 0, 1, token));
         Assert.Throws<ArgumentException>(() => SceneGranny2FrameBounds.FromFrame(default, token));
     }
@@ -183,9 +223,14 @@ public sealed class SceneGranny2SrtBoundsTests
     {
         var source = Create(SceneGranny2Precision.Pc53);
         var token = new CancellationToken(true);
-        Assert.Equal(token, Assert.Throws<OperationCanceledException>(() => SceneGranny2SrtBounds.Enclose(source, 0, 1, token)).CancellationToken);
-        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
-        Assert.Equal(token, Assert.Throws<OperationCanceledException>(() => SceneGranny2FrameBounds.FromFrame(frame, token)).CancellationToken);
+        Assert.Equal(token,
+            Assert.Throws<OperationCanceledException>(() => SceneGranny2SrtBounds.Enclose(source, 0, 1, token))
+                .CancellationToken);
+        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
+            SceneGranny2Precision.Pc24);
+        Assert.Equal(token,
+            Assert.Throws<OperationCanceledException>(() => SceneGranny2FrameBounds.FromFrame(frame, token))
+                .CancellationToken);
     }
 
     /// <summary>Samples finite source times independently and checks every stored lane against the returned interval.</summary>
@@ -197,10 +242,15 @@ public sealed class SceneGranny2SrtBoundsTests
         {
             var time = (float)(start + ((double)stop - start) * sample / 64);
             var actual = SceneGranny2FrameBounds.FromFrame(source.SampleFrame(time, token), token);
-            for (var lane = 0; lane < 16; lane++) Assert.InRange(actual.Lanes[lane].Low, bounds.Lanes[lane].Low, bounds.Lanes[lane].High);
+            for (var lane = 0; lane < 16; lane++)
+            {
+                Assert.InRange(actual.Lanes[lane].Low, bounds.Lanes[lane].Low, bounds.Lanes[lane].High);
+            }
+
             Assert.Equal(actual.Components, bounds.Components);
             Assert.Equal(actual.Precision, bounds.Precision);
         }
+
         return bounds;
     }
 
@@ -214,12 +264,17 @@ public sealed class SceneGranny2SrtBoundsTests
 
     /// <summary>Creates a qualified source with optional unchanged domains and deliberately independent binding precision.</summary>
     private static SceneGranny2SrtCurve Create(SceneGranny2Precision precision, SceneGrannyCurve? translation = null,
-        SceneGrannyCurve? rotation = null, IEnumerable<SceneGrannyCurve>? scaleRows = null, SceneGrannySrt? bind = null) =>
-        new(bind ?? SceneGrannySrt.Identity, translation, rotation, scaleRows,
+        SceneGrannyCurve? rotation = null, IEnumerable<SceneGrannyCurve>? scaleRows = null, SceneGrannySrt? bind = null)
+    {
+        return new SceneGranny2SrtCurve(bind ?? SceneGrannySrt.Identity, translation, rotation, scaleRows,
             SceneGranny2Precision.Pc53, precision, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates one stored singleton scale/shear row without matrix decomposition.</summary>
-    private static SceneGrannyCurve Row(float x, float y, float z) => new(0, 3, [0], [x, y, z]);
+    private static SceneGrannyCurve Row(float x, float y, float z)
+    {
+        return new SceneGrannyCurve(0, 3, [0], [x, y, z]);
+    }
 
     /// <summary>Checks both exact endpoint encodings, retaining native residual amplitudes and signed zeros.</summary>
     private static void AssertBits(int expected, Bound actual)

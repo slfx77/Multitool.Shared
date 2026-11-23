@@ -1,6 +1,7 @@
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Vortice.Direct3D12;
+using Vortice.Mathematics;
 using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
@@ -31,6 +32,7 @@ public sealed class SceneDisplaySamplerTests
             Assert.Equal(0, plan.Components[index]);
             Assert.Equal(0, plan.Materials[index]);
         }
+
         Assert.All(plan.Tables[0], ordinal => Assert.Equal(0, ordinal));
     }
 
@@ -90,10 +92,11 @@ public sealed class SceneDisplaySamplerTests
             case 4: changed.MipLODBias = 1; break;
             case 5: changed.MaxAnisotropy = 2; break;
             case 6: changed.ComparisonFunction = ComparisonFunction.Always; break;
-            case 7: changed.BorderColor = new(1, 0, 0, 1); break;
+            case 7: changed.BorderColor = new Color4(1, 0, 0); break;
             case 8: changed.MinLOD = 1; break;
             case 9: changed.MaxLOD = 2; break;
         }
+
         var plan = SceneDisplaySampler.DescriptorPlan.Create(
             [(0, original, original), (1, changed, changed)], [], TestContext.Current.CancellationToken);
         Assert.Equal(2, plan.DescriptorCount);
@@ -109,12 +112,15 @@ public sealed class SceneDisplaySamplerTests
     [InlineData(SceneTextureFilter.Automatic, SceneTextureFilter.Automatic, Filter.MinMagLinearMipPoint, false)]
     [InlineData(SceneTextureFilter.NearestMipmapNearest, SceneTextureFilter.Nearest, Filter.MinMagMipPoint, true)]
     [InlineData(SceneTextureFilter.NearestMipmapLinear, SceneTextureFilter.Nearest, Filter.MinMagPointMipLinear, true)]
-    [InlineData(SceneTextureFilter.NearestMipmapNearest, SceneTextureFilter.Linear, Filter.MinPointMagLinearMipPoint, true)]
+    [InlineData(SceneTextureFilter.NearestMipmapNearest, SceneTextureFilter.Linear, Filter.MinPointMagLinearMipPoint,
+        true)]
     [InlineData(SceneTextureFilter.NearestMipmapLinear, SceneTextureFilter.Linear, Filter.MinPointMagMipLinear, true)]
     [InlineData(SceneTextureFilter.LinearMipmapNearest, SceneTextureFilter.Nearest, Filter.MinLinearMagMipPoint, true)]
-    [InlineData(SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest, Filter.MinLinearMagPointMipLinear, true)]
+    [InlineData(SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest, Filter.MinLinearMagPointMipLinear,
+        true)]
     [InlineData(SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear, Filter.MinMagMipLinear, true)]
-    public void DeclaredKeepsIndependentFilters(SceneTextureFilter min, SceneTextureFilter mag, Filter expected, bool mip)
+    public void DeclaredKeepsIndependentFilters(SceneTextureFilter min, SceneTextureFilter mag, Filter expected,
+        bool mip)
     {
         var source = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat, min, mag);
         var sampler = SceneDisplaySampler.Create(source, NativeSceneDisplayFiltering.Declared);
@@ -157,7 +163,8 @@ public sealed class SceneDisplaySamplerTests
         int expected)
     {
         var source = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, min, SceneTextureFilter.Linear);
-        var effective = filtered ? NativeSceneDisplayFiltering.FilteredDistance(1) : NativeSceneDisplayFiltering.Declared;
+        var effective =
+            filtered ? NativeSceneDisplayFiltering.FilteredDistance(1) : NativeSceneDisplayFiltering.Declared;
         Assert.Equal(expected, SceneDisplaySampler.VisibleMipCount(source, effective, 4));
         Assert.Equal(1, SceneDisplaySampler.VisibleMipCount(source, effective, 1));
     }
@@ -184,6 +191,7 @@ public sealed class SceneDisplaySamplerTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => NativeSceneDisplayFiltering.FilteredDistance(anisotropy));
     }
+
     /// <summary>Hardware anisotropy changes minification while the explicit shader mask preserves nearest magnification.</summary>
     [Theory]
     [InlineData(2)]
@@ -202,7 +210,9 @@ public sealed class SceneDisplaySamplerTests
         Assert.Equal(TextureAddressMode.Mirror, description.AddressV);
         Assert.Equal(float.MaxValue, description.MaxLOD);
         Assert.True(SceneDisplaySampler.RequiresPointMagnification(source, policy));
-        Assert.False(SceneDisplaySampler.RequiresPointMagnification(source with { MagFilter = SceneTextureFilter.Linear }, policy));
+        Assert.False(
+            SceneDisplaySampler.RequiresPointMagnification(source with { MagFilter = SceneTextureFilter.Linear },
+                policy));
     }
 
     /// <summary>Unspecified source intent resolves natively without overwriting or fabricating its authored maximum.</summary>
@@ -210,7 +220,7 @@ public sealed class SceneDisplaySamplerTests
     public void DeclaredAnisotropyRetainsNullableSourceAndIndependentViews()
     {
         var source = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
-            SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)
+                SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)
             { Anisotropy = new SceneTextureAnisotropy() };
         Assert.Equal(16, SceneDisplaySampler.ResolveMaximumAnisotropy(source, NativeSceneDisplayFiltering.Declared));
         Assert.Null(source.Anisotropy.Value.Maximum);
@@ -236,7 +246,8 @@ public sealed class SceneDisplaySamplerTests
         Assert.Throws<NotSupportedException>(() => SceneDisplaySampler.AdmitPointMagnification(
             source with { Anisotropy = new SceneTextureAnisotropy(4) }, requested, false));
         Assert.Throws<NotSupportedException>(() => SceneDisplaySampler.AdmitPointMagnification(
-            source with { Anisotropy = new SceneTextureAnisotropy(16) }, NativeSceneDisplayFiltering.Recommended, false));
+            source with { Anisotropy = new SceneTextureAnisotropy(16) }, NativeSceneDisplayFiltering.Recommended,
+            false));
         Assert.Same(NativeSceneDisplayFiltering.Declared, SceneDisplaySampler.AdmitPointMagnification(
             source, NativeSceneDisplayFiltering.Declared, false));
         Assert.Equal(1, NativeSceneDisplayFiltering.Recommended.MaximumAnisotropy);

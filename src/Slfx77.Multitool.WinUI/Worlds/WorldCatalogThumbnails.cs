@@ -11,53 +11,87 @@ using Slfx77.Multitool.WinUI.Images;
 
 namespace Slfx77.Multitool.WinUI.Worlds;
 
-internal sealed partial class WorldCatalogPane
+/// <summary>Owns optional catalog artwork, its native gallery and retryable provider retirement.</summary>
+internal sealed class WorldCatalogThumbnails : IDisposable
 {
+    private readonly WorldCatalogPane _pane;
+    private readonly Grid _layout;
+    private readonly TextBlock _heading;
+    private readonly TextBlock _empty;
+
     private readonly Dictionary<string, WorldCatalogThumbnailItem> _thumbnailItems = new(StringComparer.Ordinal);
     private readonly ObservableCollection<WorldCatalogThumbnailItem> _visibleThumbnails = [];
-    private ThumbnailGallery? _thumbnailGallery;
-    private BrowserViewSelector? _thumbnailSelector;
-    private ThumbnailLoader<WorldEntry>? _thumbnailLoader;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213",
-        Justification = "WorldViewerHost awaits RetireThumbnailsAsync before pane disposal; that method drains the current borrower before releasing this original provider owner and retains either owner on failure.")]
-    private ThumbnailLoader<WorldEntry>? _thumbnailSourceOwner;
-    private Task? _thumbnailScaleRefresh;
-    private long _thumbnailRevision;
-    private double _thumbnailScale = 1;
     private CancellationToken _thumbnailCancellation;
     private WorldCatalog? _thumbnailCatalog;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213",
+        Justification = "RetireAsync awaits its captured borrower before the provider owner and clears only the matching field; final host close awaits that barrier before Dispose.")]
+    private ThumbnailLoader<WorldEntry>? _thumbnailLoader;
     private IWorldCatalogThumbnailProvider? _thumbnailProvider;
+    private long _thumbnailRevision;
+    private double _thumbnailScale = 1;
+    private Task? _thumbnailScaleRefresh;
+    private Task _thumbnailDrain = Task.CompletedTask;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213",
+        Justification = "RetireForDisposalAsync awaits selector retirement before the host calls Dispose; source changes intentionally retain the selector, and failed final retirement retains this owner.")]
+    private WorldCatalogSelector? _thumbnailSelector;
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213",
+        Justification =
+            "RetireAsync drains the current borrower before this original provider owner; the host awaits RetireForDisposalAsync before synchronous pane disposal, and failure retains every unfinished owner.")]
+    private ThumbnailLoader<WorldEntry>? _thumbnailSourceOwner;
+
     private IWorldCatalogThumbnailProvider? _unadoptedThumbnailProvider;
 
+    internal WorldCatalogThumbnails(WorldCatalogPane pane, Grid layout, TextBlock heading, TextBlock empty)
+    {
+        _pane = pane;
+        _layout = layout;
+        _heading = heading;
+        _empty = empty;
+    }
+
     /// <summary>The optional retained gallery, for the existing native world probe.</summary>
-    internal ThumbnailGallery? ThumbnailGallery => _thumbnailGallery;
+    internal ThumbnailGallery? Gallery { get; private set; }
 
     /// <summary>Stops publication immediately; the retained loader remains reachable until asynchronous retirement succeeds.</summary>
-    internal void CancelThumbnails()
+    internal void Cancel()
     {
         ++_thumbnailRevision;
         _thumbnailCatalog = null;
         _thumbnailProvider = null;
-        _thumbnailGallery?.ClearPreviewFocus();
+        Gallery?.ClearPreviewFocus();
         _visibleThumbnails.Clear();
-        foreach (var item in _thumbnailItems.Values) item.Reset();
+        foreach (var item in _thumbnailItems.Values)
+        {
+            item.Reset();
+        }
+
         _thumbnailItems.Clear();
-        if (_thumbnailLoader is { } loader) _ = loader.ClearSessionAsync();
+        if (_thumbnailLoader is { } loader)
+        {
+            _thumbnailDrain = loader.ClearSessionAsync().AsTask();
+        }
+
         UpdateThumbnailVisibility();
     }
 
     /// <summary>Drains the current worker before the original provider owner; failures retain each unfinished owner for retry.</summary>
-    internal async Task RetireThumbnailsAsync()
+    internal async Task RetireAsync()
     {
-        CancelThumbnails();
+        Cancel();
         var refresh = _thumbnailScaleRefresh;
         var loader = _thumbnailLoader;
         var owner = _thumbnailSourceOwner;
         var unadopted = _unadoptedThumbnailProvider;
         if (refresh is not null)
         {
-            await refresh.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            await refresh.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext |
+                                         ConfigureAwaitOptions.SuppressThrowing);
         }
+
+        // ClearSessionAsync already tails all overlapping detached workers, including their failures.
+        await _thumbnailDrain;
+
         if (loader is not null && !ReferenceEquals(loader, owner))
         {
             await loader.DisposeAsync();
@@ -66,6 +100,7 @@ internal sealed partial class WorldCatalogPane
                 _thumbnailLoader = null;
             }
         }
+
         if (owner is null)
         {
             if (unadopted is not null)
@@ -76,35 +111,48 @@ internal sealed partial class WorldCatalogPane
                     _unadoptedThumbnailProvider = null;
                 }
             }
+
             return;
         }
+
         await owner.DisposeAsync();
         if (ReferenceEquals(owner, _thumbnailLoader))
         {
             _thumbnailLoader = null;
         }
+
         if (ReferenceEquals(owner, _thumbnailSourceOwner))
         {
             _thumbnailSourceOwner = null;
         }
     }
 
+    /// <summary>Drains final UI ownership after source borrowers; source switches do not retire the selector.</summary>
+    internal async Task RetireForDisposalAsync()
+    {
+        await RetireAsync();
+        if (_thumbnailSelector is not null)
+        {
+            await _thumbnailSelector.DisposeAsync();
+            _thumbnailSelector = null;
+        }
+    }
+
     /// <summary>Adopts a provider only after its predecessor retired; no source data is read on the UI thread.</summary>
-    /// <param name="provider">The newly created exclusive owner; ownership transfers on entry.</param>
-    /// <param name="catalog">The exact catalog the source just returned.</param>
-    /// <param name="token">The source lifetime.</param>
-    internal void SetThumbnailProvider(IWorldCatalogThumbnailProvider provider, WorldCatalog catalog,
+    internal void SetProvider(IWorldCatalogThumbnailProvider provider, WorldCatalog catalog,
         CancellationToken token)
     {
-        if (_thumbnailLoader is not null || _thumbnailSourceOwner is not null || _unadoptedThumbnailProvider is not null)
+        if (_thumbnailLoader is not null || _thumbnailSourceOwner is not null ||
+            _unadoptedThumbnailProvider is not null)
         {
             throw new InvalidOperationException("The previous catalog thumbnail owner has not retired.");
         }
+
         // Assign the loader before any native event or decoder registration can fail. The host retains it for retry.
         _unadoptedThumbnailProvider = provider;
-        var scale = _thumbnailGallery?.ThumbnailScale ?? XamlRoot?.RasterizationScale ?? 1;
+        var scale = Gallery?.ThumbnailScale ?? _pane.XamlRoot?.RasterizationScale ?? 1;
         var pixels = Math.Clamp((int)Math.Ceiling(96 * scale), 16, 512);
-        _thumbnailLoader = new ThumbnailLoader<WorldEntry>(DispatcherQueue, pixels, scale,
+        _thumbnailLoader = new ThumbnailLoader<WorldEntry>(_pane.DispatcherQueue, pixels, scale,
             maximumCacheEntries: 256, maximumCacheBytes: 16L * 1024 * 1024, decoderOwner: provider);
         _thumbnailSourceOwner = _thumbnailLoader;
         _unadoptedThumbnailProvider = null;
@@ -116,15 +164,11 @@ internal sealed partial class WorldCatalogPane
         BeginThumbnailSession(_thumbnailLoader, provider, catalog, token);
         _thumbnailScale = scale;
         EnsureThumbnailControls();
-        RefreshThumbnailItems();
+        RefreshItems();
         UpdateThumbnailVisibility();
     }
 
     /// <summary>Binds a worker to the original provider and exact catalog without transferring their ownership.</summary>
-    /// <param name="loader">The worker retained by this pane.</param>
-    /// <param name="provider">The provider retained by the original source-owning loader.</param>
-    /// <param name="catalog">The exact source catalog.</param>
-    /// <param name="token">The source lifetime.</param>
     private static void BeginThumbnailSession(ThumbnailLoader<WorldEntry> loader,
         IWorldCatalogThumbnailProvider provider, WorldCatalog catalog, CancellationToken token)
     {
@@ -132,28 +176,34 @@ internal sealed partial class WorldCatalogPane
         {
             cancellation.ThrowIfCancellationRequested();
             if (entry.SourceGeneration != catalog.SourceGeneration ||
-                !catalog.TryGetEntry(entry.Id, out var current) || !ReferenceEquals(current, entry)) return null;
+                !catalog.TryGetEntry(entry.Id, out var current) || !ReferenceEquals(current, entry))
+            {
+                return null;
+            }
+
             // This callback runs only on ThumbnailLoader's worker. Providers may not depend on UI dispatch.
             return provider.RenderAsync(entry, extent, cancellation).AsTask().GetAwaiter().GetResult();
         }, token);
     }
 
     /// <summary>Observes one coalesced artwork refresh without resetting the selected world or catalog rows.</summary>
-    /// <param name="sender">The retained gallery.</param>
-    /// <param name="args">The changed display scale.</param>
     private async void OnThumbnailScaleChanged(object? sender, EventArgs args)
     {
-        if (_disposed || _thumbnailProvider is not { } provider || _thumbnailCatalog is not { } catalog ||
-            _thumbnailGallery is not { } gallery || _thumbnailCancellation.IsCancellationRequested ||
+        if (_pane.IsDisposed || _thumbnailProvider is not { } provider || _thumbnailCatalog is not { } catalog ||
+            Gallery is not { } gallery || _thumbnailCancellation.IsCancellationRequested ||
             (_thumbnailLoader is not null && _thumbnailScale == gallery.ThumbnailScale) ||
             _thumbnailScaleRefresh is { IsCompleted: false })
         {
             return;
         }
+
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _thumbnailScaleRefresh = completion.Task;
         _ = RefreshThumbnailScaleAsync(provider, catalog, _thumbnailRevision, completion, _thumbnailCancellation);
-        try { await completion.Task; }
+        try
+        {
+            await completion.Task;
+        }
         catch (Exception failure)
         {
             // The failed worker and original provider remain owned for source-close retry.
@@ -162,20 +212,19 @@ internal sealed partial class WorldCatalogPane
     }
 
     /// <summary>Drains only artwork workers; the first loader retains the same provider until source retirement.</summary>
-    /// <param name="provider">The provider borrowed by every replacement worker.</param>
-    /// <param name="catalog">The original source catalog.</param>
-    /// <param name="revision">The source generation admitted before retirement callbacks run.</param>
-    /// <param name="completion">The refresh registered before any asynchronous work begins.</param>
-    /// <param name="token">The original source lifetime.</param>
     /// <returns>Completion after the registered outcome is settled.</returns>
     private async Task RefreshThumbnailScaleAsync(IWorldCatalogThumbnailProvider provider, WorldCatalog catalog,
         long revision, TaskCompletionSource completion, CancellationToken token)
     {
-        bool IsCurrent() => !_disposed && revision == _thumbnailRevision && !token.IsCancellationRequested &&
-            ReferenceEquals(provider, _thumbnailProvider) && ReferenceEquals(catalog, _thumbnailCatalog);
+        bool IsCurrent()
+        {
+            return !_pane.IsDisposed && revision == _thumbnailRevision && !token.IsCancellationRequested &&
+                   ReferenceEquals(provider, _thumbnailProvider) && ReferenceEquals(catalog, _thumbnailCatalog);
+        }
+
         try
         {
-            while (IsCurrent() && _thumbnailGallery is { } gallery &&
+            while (IsCurrent() && Gallery is { } gallery &&
                    (_thumbnailLoader is null || _thumbnailScale != gallery.ThumbnailScale))
             {
                 if (_thumbnailLoader is { } previous)
@@ -188,15 +237,18 @@ internal sealed partial class WorldCatalogPane
                     {
                         await previous.DisposeAsync();
                     }
+
                     if (ReferenceEquals(previous, _thumbnailLoader))
                     {
                         _thumbnailLoader = null;
                     }
                 }
+
                 if (!IsCurrent())
                 {
                     break;
                 }
+
                 foreach (var tile in _thumbnailItems.Values.ToArray())
                 {
                     tile.Reset();
@@ -205,16 +257,18 @@ internal sealed partial class WorldCatalogPane
                         break;
                     }
                 }
+
                 if (!IsCurrent())
                 {
                     break;
                 }
+
                 var scale = gallery.ThumbnailScale;
                 var pixels = Math.Clamp((int)Math.Ceiling(96 * scale), 16, 512);
                 // Only the first loader owns the provider. Source teardown drains this borrower first.
                 _thumbnailScale = double.NaN;
-                _thumbnailLoader = new ThumbnailLoader<WorldEntry>(DispatcherQueue, pixels, scale,
-                    maximumCacheEntries: 256, maximumCacheBytes: 16L * 1024 * 1024);
+                _thumbnailLoader = new ThumbnailLoader<WorldEntry>(_pane.DispatcherQueue, pixels, scale,
+                    256, 16L * 1024 * 1024);
                 BeginThumbnailSession(_thumbnailLoader, provider, catalog, token);
                 _thumbnailScale = scale;
                 foreach (var tile in _visibleThumbnails.ToArray())
@@ -223,28 +277,37 @@ internal sealed partial class WorldCatalogPane
                     {
                         break;
                     }
+
                     if (tile.IsRealized && IsCurrentThumbnail(tile))
                     {
                         _thumbnailLoader.Request(tile);
                     }
                 }
             }
+
             completion.TrySetResult();
         }
-        catch (Exception failure) { completion.TrySetException(failure); }
+        catch (Exception failure)
+        {
+            completion.TrySetException(failure);
+        }
     }
 
     /// <summary>Creates optional gallery controls once; catalogs without a provider retain their original lazy tree.</summary>
     private void EnsureThumbnailControls()
     {
-        if (_thumbnailGallery is not null) return;
-        var layout = (Grid)Content;
+        if (Gallery is not null)
+        {
+            return;
+        }
+
+        var layout = _layout;
         var gallery = new ThumbnailGallery { ViewMode = BrowserViewMode.List };
-        _thumbnailGallery = gallery;
+        Gallery = gallery;
         gallery.ItemsView.ItemsSource = _visibleThumbnails;
         gallery.ItemsView.SelectionMode = ListViewSelectionMode.Single;
         gallery.ItemsView.IsItemClickEnabled = true;
-        gallery.ConfigurePreviewFocus(() => _disposed || _thumbnailProvider is null,
+        gallery.ConfigurePreviewFocus(() => _pane.IsDisposed || _thumbnailProvider is null,
             tile => tile is WorldCatalogThumbnailItem item && IsCurrentThumbnail(item));
         gallery.ThumbnailRequested += OnThumbnailRequested;
         gallery.ThumbnailScaleChanged += OnThumbnailScaleChanged;
@@ -253,12 +316,12 @@ internal sealed partial class WorldCatalogPane
         gallery.ItemsView.ItemClick += OnThumbnailInvoked;
         AutomationProperties.SetAutomationId(gallery, "World.Catalog.Thumbnails");
         AutomationProperties.SetAutomationId(gallery.ItemsView, "World.Catalog.ThumbnailItems");
-        AutomationProperties.SetName(gallery.ItemsView, _strings.GetString("World.Catalog"));
+        AutomationProperties.SetName(gallery.ItemsView, _pane.Strings.GetString("World.Catalog"));
         Grid.SetRow(gallery, 3);
         layout.Children.Insert(layout.Children.IndexOf(_empty), gallery);
-        var selector = new BrowserViewSelector();
-        _thumbnailSelector = selector;
-        selector.Initialize(gallery, _strings);
+        _thumbnailSelector = new WorldCatalogSelector();
+        var selector = _thumbnailSelector.View;
+        selector.Initialize(gallery, _pane.Strings);
         var header = new Grid { ColumnSpacing = 8 };
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -270,14 +333,22 @@ internal sealed partial class WorldCatalogPane
     }
 
     /// <summary>Projects matching catalog entries only after thumbnail mode is requested; never opens a map.</summary>
-    private void RefreshThumbnailItems()
+    internal void RefreshItems()
     {
-        if (_thumbnailGallery?.ViewMode != BrowserViewMode.Thumbnails || _thumbnailProvider is not { } provider ||
-            _catalog is not { } catalog || Filter is not { } filter) return;
+        if (Gallery?.ViewMode != BrowserViewMode.Thumbnails || _thumbnailProvider is not { } provider ||
+            _pane.Catalog is not { } catalog || _pane.Filter is not { } filter)
+        {
+            return;
+        }
+
         _visibleThumbnails.Clear();
         foreach (var entry in catalog.Entries)
         {
-            if (!filter.IsVisible(entry)) continue;
+            if (!filter.IsVisible(entry))
+            {
+                continue;
+            }
+
             if (!_thumbnailItems.TryGetValue(entry.Id, out var item))
             {
                 item = new WorldCatalogThumbnailItem
@@ -286,106 +357,142 @@ internal sealed partial class WorldCatalogPane
                     DisplayName = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label,
                     SupportsArtwork = provider.CanRender(entry)
                 };
-                item.SetStrings(_strings);
+                item.SetStrings(_pane.Strings);
                 _thumbnailItems.Add(entry.Id, item);
             }
+
             _visibleThumbnails.Add(item);
         }
-        SelectThumbnail(_selectedEntryId);
+
+        Select(_pane.SelectedEntryId);
     }
 
     /// <summary>Shows the original tree for List and unsupported sources.</summary>
     private void UpdateThumbnailVisibility()
     {
-        var enabled = !_disposed && _thumbnailProvider is not null;
-        var showTiles = enabled && _thumbnailGallery?.ViewMode == BrowserViewMode.Thumbnails;
-        Tree.Visibility = showTiles ? Visibility.Collapsed : Visibility.Visible;
-        if (_thumbnailGallery is { } gallery) gallery.Visibility = showTiles ? Visibility.Visible : Visibility.Collapsed;
-        if (_thumbnailSelector is { } selector) selector.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        var enabled = !_pane.IsDisposed && _thumbnailProvider is not null;
+        var showTiles = enabled && Gallery?.ViewMode == BrowserViewMode.Thumbnails;
+        _pane.Tree.Visibility = showTiles ? Visibility.Collapsed : Visibility.Visible;
+        if (Gallery is { } gallery)
+        {
+            gallery.Visibility = showTiles ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        if (_thumbnailSelector is { } selector)
+        {
+            selector.View.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     /// <summary>Reflects opened or focused identity without activating it again.</summary>
-    private void SelectThumbnail(string? entryId)
+    internal void Select(string? entryId)
     {
-        if (_thumbnailGallery is { } gallery)
-            gallery.ItemsView.SelectedItem = entryId is not null && _thumbnailItems.TryGetValue(entryId, out var item) &&
-                                             _visibleThumbnails.Contains(item) ? item : null;
+        if (Gallery is { } gallery)
+        {
+            gallery.ItemsView.SelectedItem = entryId is not null &&
+                                             _thumbnailItems.TryGetValue(entryId, out var item) &&
+                                             _visibleThumbnails.Contains(item)
+                ? item
+                : null;
+        }
     }
 
     /// <summary>Checks that a visible thumbnail still belongs to this live provider and the exact current catalog occurrence.</summary>
-    /// <param name="item">The retained thumbnail item to validate without transferring ownership.</param>
     /// <returns>True only when the pane, source generation, entry reference and visible membership still match.</returns>
-    private bool IsCurrentThumbnail(WorldCatalogThumbnailItem item) => !_disposed && _thumbnailProvider is not null &&
-        _catalog is { } catalog && item.Reference.SourceGeneration == catalog.SourceGeneration &&
-        catalog.TryGetEntry(item.Reference.Id, out var entry) && ReferenceEquals(entry, item.Reference) &&
-        _visibleThumbnails.Contains(item);
+    private bool IsCurrentThumbnail(WorldCatalogThumbnailItem item)
+    {
+        return !_pane.IsDisposed && _thumbnailProvider is not null &&
+               _pane.Catalog is { } catalog && item.Reference.SourceGeneration == catalog.SourceGeneration &&
+               catalog.TryGetEntry(item.Reference.Id, out var entry) && ReferenceEquals(entry, item.Reference) &&
+               _visibleThumbnails.Contains(item);
+    }
 
     /// <summary>Submits a current visible catalog thumbnail to the existing loader when one is available.</summary>
-    /// <param name="sender">The gallery event source; unused.</param>
-    /// <param name="tile">The requested tile, ignored when it is not a current world-catalog item.</param>
     private void OnThumbnailRequested(object? sender, ThumbnailTile tile)
     {
-        if (tile is WorldCatalogThumbnailItem item && IsCurrentThumbnail(item)) _thumbnailLoader?.Request(item);
+        if (tile is WorldCatalogThumbnailItem item && IsCurrentThumbnail(item))
+        {
+            _thumbnailLoader?.Request(item);
+        }
     }
 
     /// <summary>Records the focused current catalog identity without requesting that entry to open.</summary>
-    /// <param name="sender">The gallery event source; unused.</param>
-    /// <param name="tile">The focused tile, ignored when its catalog occurrence is no longer current.</param>
     private void OnThumbnailFocused(object? sender, ThumbnailTile tile)
     {
-        if (tile is WorldCatalogThumbnailItem item && IsCurrentThumbnail(item)) _selectedEntryId = item.Reference.Id;
+        if (tile is WorldCatalogThumbnailItem item && IsCurrentThumbnail(item))
+        {
+            _pane.SelectedEntryId = item.Reference.Id;
+        }
     }
 
     /// <summary>Routes a clicked world thumbnail through the current-occurrence activation guard.</summary>
-    /// <param name="sender">The item-view event source; unused.</param>
-    /// <param name="args">The click whose item is activated only when it is a world-catalog thumbnail.</param>
     private void OnThumbnailInvoked(object sender, ItemClickEventArgs args)
     {
-        if (args.ClickedItem is WorldCatalogThumbnailItem item) ActivateThumbnail(item);
+        if (args.ClickedItem is WorldCatalogThumbnailItem item)
+        {
+            ActivateThumbnail(item);
+        }
     }
 
     /// <summary>Records a current visible entry and requests it through the host's existing activation callback.</summary>
-    /// <param name="item">The borrowed catalog thumbnail; stale occurrences are ignored.</param>
     /// <remarks>Updates the selected identity before invoking the host callback; callback failures propagate.</remarks>
     private void ActivateThumbnail(WorldCatalogThumbnailItem item)
     {
-        if (!IsCurrentThumbnail(item)) return;
-        _selectedEntryId = item.Reference.Id;
-        _requestEntry(item.Reference);
+        if (!IsCurrentThumbnail(item))
+        {
+            return;
+        }
+
+        _pane.SelectedEntryId = item.Reference.Id;
+        _pane.RequestEntry(item.Reference);
     }
 
     /// <summary>Carries the selected entry between tree and thumbnail modes, refreshes items and updates visible controls.</summary>
-    /// <param name="sender">The gallery event source; unused.</param>
-    /// <param name="args">The mode-change event data; unused.</param>
     private void OnThumbnailModeChanged(object? sender, EventArgs args)
     {
-        if (_thumbnailGallery?.ViewMode == BrowserViewMode.Thumbnails && Tree.SelectedNode is { } node &&
-            _items.TryGetValue(node, out var value) && value is WorldEntry entry) _selectedEntryId = entry.Id;
-        RefreshThumbnailItems();
-        if (_thumbnailGallery?.ViewMode == BrowserViewMode.List) SelectEntry(_selectedEntryId);
+        if (Gallery?.ViewMode == BrowserViewMode.Thumbnails && _pane.SelectedTreeEntry is { } entry)
+        {
+            _pane.SelectedEntryId = entry.Id;
+        }
+
+        RefreshItems();
+        if (Gallery?.ViewMode == BrowserViewMode.List)
+        {
+            _pane.SelectEntry(_pane.SelectedEntryId);
+        }
+
         UpdateThumbnailVisibility();
     }
 
     /// <summary>Refreshes display text only; native pixels and the selected occurrence remain intact.</summary>
-    private void RefreshThumbnailStrings()
+    internal void RefreshStrings()
     {
-        _thumbnailSelector?.SetStrings(_strings);
-        foreach (var item in _thumbnailItems.Values) item.SetStrings(_strings);
-        if (_thumbnailGallery is { } gallery)
-            AutomationProperties.SetName(gallery.ItemsView, _strings.GetString("World.Catalog"));
+        _thumbnailSelector?.View.SetStrings(_pane.Strings);
+        foreach (var item in _thumbnailItems.Values)
+        {
+            item.SetStrings(_pane.Strings);
+        }
+
+        if (Gallery is { } gallery)
+        {
+            AutomationProperties.SetName(gallery.ItemsView, _pane.Strings.GetString("World.Catalog"));
+        }
     }
 
     /// <summary>Detaches optional UI after the host has awaited thumbnail retirement.</summary>
-    private void DisposeThumbnailControls()
+    public void Dispose()
     {
-        if (_thumbnailGallery is not { } gallery) return;
+        if (Gallery is not { } gallery)
+        {
+            return;
+        }
+
         gallery.ThumbnailRequested -= OnThumbnailRequested;
         gallery.ThumbnailScaleChanged -= OnThumbnailScaleChanged;
         gallery.PreviewFocusChanged -= OnThumbnailFocused;
         gallery.ViewModeChanged -= OnThumbnailModeChanged;
         gallery.ItemsView.ItemClick -= OnThumbnailInvoked;
         gallery.Dispose();
-        if (_thumbnailSelector is { } selector) _ = selector.DisposeAsync(); // No settings owner was supplied.
         _visibleThumbnails.Clear();
         _thumbnailItems.Clear();
     }

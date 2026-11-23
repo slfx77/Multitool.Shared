@@ -34,7 +34,8 @@ namespace Slfx77.Multitool.WinUI.Maps;
 ///         control owns. A new document, <see cref="Clear" />, an unmount, a new device and a draw error reset it, as they
 ///         reset the renderer; a DPI change replaces the renderer but keeps the streamer, whose tiles stay valid on the
 ///         same device and whose failed tiles are not retried. <see cref="SetPresentationActive" /> with false cancels its
-///         loads, drops its queued tiles, stops its upload timer and releases every tile but the pins. A tile that fails to
+///         loads, drops its queued tiles, stops its upload timer and releases every tile but the pins. A tile that fails
+///         to
 ///         load never sets the control's error.
 ///         A tile source that also implements <see cref="IMapTileSourceStatus" /> puts "label: building" or
 ///         "label: failed: reason" at the start of the status line while its layer is visible and not ready.
@@ -57,8 +58,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     };
 
     private readonly Flyout _layerFlyout = new();
-    private readonly DropDownButton _layers = new() { MinWidth = 0 };
     private readonly LayerSelection _layerSelection = new();
+    private readonly DropDownButton _layers = new() { MinWidth = 0 };
     private readonly Border _legendHost = new() { Visibility = Visibility.Collapsed };
     private readonly ProgressRing _loading = new() { Width = 32, Height = 32, Visibility = Visibility.Collapsed };
 
@@ -115,7 +116,6 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private bool _updatingChoices;
     private MapViewOptions _viewOptions = MapViewOptions.Default;
     private FrozenSet<string> _visibleCategories = FrozenSet<string>.Empty;
-    private IReadOnlySet<string> _visibleLayers = FrozenSet<string>.Empty;
 
     /// <summary>Creates shared native controls; the device surface is mounted only while loaded.</summary>
     public MapPreviewControl()
@@ -127,7 +127,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _inspection = new MapInspectionPanel(Back, ClearSelection);
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         foreach (var control in new UIElement[] { _fit, _actualSize, _zoomOut, _zoomIn, _zoom, _layers, _filtering })
+        {
             toolbar.Children.Add(control);
+        }
+
         // Horizontal overflow remains keyboard accessible at narrow widths and under pseudo-localization.
         var toolbarScroll = new ScrollViewer
         {
@@ -199,12 +202,31 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         {
             ArgumentNullException.ThrowIfNull(value);
             if (value.MinimumScale > value.MaximumScale)
+            {
                 throw new ArgumentException("The minimum map scale exceeds the maximum map scale.", nameof(value));
-            if (ReferenceEquals(value, _viewOptions)) return;
+            }
+
+            if (ReferenceEquals(value, _viewOptions))
+            {
+                return;
+            }
+
             _viewOptions = value;
-            if (_input is not null) _input.Options = value;
-            if (ViewState is { } view) SetView(ClampView(view));
-            if (!value.QueryOnHover) SetHover(null, null);
+            if (_input is not null)
+            {
+                _input.Options = value;
+            }
+
+            if (ViewState is { } view)
+            {
+                SetView(ClampView(view));
+            }
+
+            if (!value.QueryOnHover)
+            {
+                SetHover(null, null);
+            }
+
             UpdateLegendOverlay();
             Invalidate();
         }
@@ -214,7 +236,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     public MapDocument? Document => IsCurrent ? _document : null;
 
     /// <summary>Gets the identities of the layers currently drawn and hit-tested.</summary>
-    public IReadOnlySet<string> VisibleLayers => _visibleLayers;
+    public IReadOnlySet<string> VisibleLayers { get; private set; } = FrozenSet<string>.Empty;
 
     /// <summary>Gets the identities of the legend categories currently drawn and hit-tested.</summary>
     public IReadOnlySet<string> VisibleCategories => _visibleCategories;
@@ -225,7 +247,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         get => _includeDisabled;
         set
         {
-            if (_includeDisabled == value) return;
+            if (_includeDisabled == value)
+            {
+                return;
+            }
+
             _includeDisabled = value;
             VisibilityUpdated();
         }
@@ -237,7 +263,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         get => _showGrid;
         set
         {
-            if (_showGrid == value) return;
+            if (_showGrid == value)
+            {
+                return;
+            }
+
             _showGrid = value;
             Invalidate();
             VisibilityChanged?.Invoke(this, EventArgs.Empty);
@@ -268,7 +298,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Retires the canvas and source binding and detaches the window's localization subscription.</summary>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         // Host subscriptions end first, so retiring the source raises no events into a disposing owner.
         DocumentChanged = null;
         VisibilityChanged = null;
@@ -291,7 +325,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
         _surface.SizeChanged -= SurfaceSizeChanged;
-        if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= LanguageChanged;
+        }
+
         _localization = null;
     }
 
@@ -326,8 +364,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(document);
         if (provider is not null && !ReferenceEquals(provider.Domain, document.Domain))
+        {
             throw new ArgumentException("The map provider must use the document's exact inspection domain.",
                 nameof(provider));
+        }
+
         sourceCancellation.ThrowIfCancellationRequested();
         var retain = preserveView && _document is { } previous && ReferenceEquals(previous.Domain, document.Domain)
                      && previous.Coordinates.HasSameFrame(document.Coordinates);
@@ -368,7 +409,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         Invalidate();
         _sourceRegistration = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_disposed && generation == _generation) Clear();
+            if (!_disposed && generation == _generation)
+            {
+                Clear();
+            }
         }));
         DocumentChanged?.Invoke(this, EventArgs.Empty);
         PublishSelection(MapSelectionOrigin.Reset, false);
@@ -403,7 +447,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         RebuildExclusiveChoices();
         _categoryIds = FrozenSet<string>.Empty;
         _visibleCategories = FrozenSet<string>.Empty;
-        _visibleLayers = FrozenSet<string>.Empty;
+        VisibleLayers = FrozenSet<string>.Empty;
         SetHover(null, null);
         SetLoading(false);
         RefreshSelection();
@@ -437,7 +481,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// </remarks>
     public void SetPresentationActive(bool active)
     {
-        if (_disposed || _active == active) return;
+        if (_disposed || _active == active)
+        {
+            return;
+        }
+
         _active = active;
         if (active)
         {
@@ -451,11 +499,22 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _input?.Reset();
         _layerFlyout.Hide();
         InvalidateInspection();
-        if (!active) SetHover(null, null);
-        if (_canvas is { } canvas) canvas.IsEnabled = active;
+        if (!active)
+        {
+            SetHover(null, null);
+        }
+
+        if (_canvas is { } canvas)
+        {
+            canvas.IsEnabled = active;
+        }
+
         _inspection.SetPresentationActive(active);
         UpdateVisibility();
-        if (active) Invalidate();
+        if (active)
+        {
+            Invalidate();
+        }
     }
 
     /// <summary>Captures the center and selection in their explicit source/world/cell coordinate frame.</summary>
@@ -471,7 +530,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     public bool TryRestoreFocus(MapFocus focus)
     {
         ArgumentNullException.ThrowIfNull(focus);
-        if (!IsCurrent || _document is null || !focus.IsCompatibleWith(_document)) return false;
+        if (!IsCurrent || _document is null || !focus.IsCompatibleWith(_document))
+        {
+            return false;
+        }
+
         if (ViewState is null)
         {
             _pendingFocus = focus;
@@ -506,20 +569,35 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
                 string.Equals(candidate.Id, layerId, StringComparison.Ordinal))
             : null;
         if (layer is null)
+        {
             throw new ArgumentException("The layer is not in the current map document.", nameof(layerId));
+        }
+
         if (layer.ExclusiveGroupId is { } group)
         {
             var current = _exclusiveSelection.GetValueOrDefault(group);
             var hidesCurrent = !visible && string.Equals(current, layerId, StringComparison.Ordinal);
             var next = visible ? layerId : current;
-            if (hidesCurrent) next = null;
-            if (string.Equals(next, current, StringComparison.Ordinal)) return;
+            if (hidesCurrent)
+            {
+                next = null;
+            }
+
+            if (string.Equals(next, current, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             _exclusiveSelection[group] = next;
             SyncExclusiveChoices();
         }
         else
         {
-            if (_layerSelection.IsSelected(layerId) == visible) return;
+            if (_layerSelection.IsSelected(layerId) == visible)
+            {
+                return;
+            }
+
             _layerSelection.SetSelected(layerId, visible);
         }
 
@@ -535,11 +613,25 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentException.ThrowIfNullOrWhiteSpace(categoryId);
         if (!IsCurrent || !_document!.Legend.TryGetIndex(categoryId, out _))
+        {
             throw new ArgumentException("The category is not in the current map legend.", nameof(categoryId));
-        if (_visibleCategories.Contains(categoryId) == visible) return;
+        }
+
+        if (_visibleCategories.Contains(categoryId) == visible)
+        {
+            return;
+        }
+
         var next = new HashSet<string>(_visibleCategories, StringComparer.Ordinal);
-        if (visible) next.Add(categoryId);
-        else next.Remove(categoryId);
+        if (visible)
+        {
+            next.Add(categoryId);
+        }
+        else
+        {
+            next.Remove(categoryId);
+        }
+
         _visibleCategories = next.ToFrozenSet(StringComparer.Ordinal);
         VisibilityUpdated();
     }
@@ -554,7 +646,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     public bool Select(InspectionTarget? target)
     {
         if (_publishingSelection || !IsCurrent ||
-            (target is not null && !ReferenceEquals(target.Domain, _document!.Domain))) return false;
+            (target is not null && !ReferenceEquals(target.Domain, _document!.Domain)))
+        {
+            return false;
+        }
+
         _selection.Select(target);
         RefreshSelection();
         Invalidate();
@@ -578,11 +674,22 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <returns>False when no current document is installed or the area is uninitialized.</returns>
     public bool FrameArea(MapRectangle area)
     {
-        if (!IsCurrent || area.Width <= 0 || area.Height <= 0) return false;
+        if (!IsCurrent || area.Width <= 0 || area.Height <= 0)
+        {
+            return false;
+        }
+
         _fitToView = false;
         _pendingFocus = null;
-        if (ViewState is null) _pendingView = (area, default(MapPoint), 0d);
-        else SetView(FitArea(area, ViewState.ViewportWidth, ViewState.ViewportHeight));
+        if (ViewState is null)
+        {
+            _pendingView = (area, default, 0d);
+        }
+        else
+        {
+            SetView(FitArea(area, ViewState.ViewportWidth, ViewState.ViewportHeight));
+        }
+
         InvalidateInspection();
         Invalidate();
         return true;
@@ -595,12 +702,23 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     public bool TrySetView(MapPoint center, double scale)
     {
         if (!IsCurrent || !double.IsFinite(center.X) || !double.IsFinite(center.Y) || !double.IsFinite(scale) ||
-            scale <= 0) return false;
+            scale <= 0)
+        {
+            return false;
+        }
+
         var clamped = _viewOptions.ClampScale(scale);
         _fitToView = false;
         _pendingFocus = null;
-        if (ViewState is null) _pendingView = ((MapRectangle?)null, center, clamped);
-        else SetView(new MapViewportState(center, clamped, ViewState.ViewportWidth, ViewState.ViewportHeight));
+        if (ViewState is null)
+        {
+            _pendingView = (null, center, clamped);
+        }
+        else
+        {
+            SetView(new MapViewportState(center, clamped, ViewState.ViewportWidth, ViewState.ViewportHeight));
+        }
+
         InvalidateInspection();
         Invalidate();
         return true;
@@ -610,7 +728,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <remarks>The selection is kept; hosts that frame an entry's default area call <see cref="FrameArea" /> next.</remarks>
     public void ResetView()
     {
-        if (!IsCurrent) return;
+        if (!IsCurrent)
+        {
+            return;
+        }
+
         BuildLayerChoices(false);
         BuildCategories(false);
         _includeDisabled = false;
@@ -625,10 +747,18 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Mounts one fresh native surface while reusing the source and viewport retained by this control.</summary>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         if (Localization.Localization.GetContext(this) is { } owner && !ReferenceEquals(owner, _localization))
         {
-            if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
+            if (_localization is not null)
+            {
+                _localization.Language.Changed -= LanguageChanged;
+            }
+
             _localization = owner;
             owner.Language.Changed += LanguageChanged;
             _layerChoices.SetLocalization(owner);
@@ -664,7 +794,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _input?.Dispose();
         _input = null;
         ResetRenderer();
-        if (_canvas is not { } canvas) return;
+        if (_canvas is not { } canvas)
+        {
+            return;
+        }
+
         _canvas = null;
         canvas.CreateResources -= CreateResources;
         canvas.Draw -= Draw;
@@ -689,12 +823,16 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private void Draw(CanvasControl sender, CanvasDrawEventArgs args)
     {
         if (!ReferenceEquals(sender, _canvas) || !_active || !IsCurrent || ViewState is null ||
-            _error is not null) return;
+            _error is not null)
+        {
+            return;
+        }
+
         try
         {
             var frame = new NativeMapRenderer.Frame
             {
-                VisibleLayers = _visibleLayers, VisibleCategories = _visibleCategories,
+                VisibleLayers = VisibleLayers, VisibleCategories = _visibleCategories,
                 IncludeDisabled = _includeDisabled, ShowGrid = _showGrid, Filtering = _filtering.IsChecked == true,
                 Options = _viewOptions, SelectionItem = ResolveMarkerItem(_selection.SelectedTarget),
                 SelectionBounds = _details?.Bounds,
@@ -736,14 +874,21 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Requests a single native draw after a presentation change.</summary>
     private void Invalidate()
     {
-        if (!_disposed && _active) _canvas?.Invalidate();
+        if (!_disposed && _active)
+        {
+            _canvas?.Invalidate();
+        }
+
         UpdateStatus();
     }
 
     /// <summary>Requests one native draw after uploaded tiles changed what the map shows.</summary>
     private void InvalidateTiles()
     {
-        if (!_disposed && _active) _canvas?.Invalidate();
+        if (!_disposed && _active)
+        {
+            _canvas?.Invalidate();
+        }
     }
 
     /// <summary>Follows the build status of every tiled layer whose source reports one.</summary>
@@ -804,8 +949,9 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _tileStatusEntries.Clear();
         foreach (var (layer, status) in _tileStatusLayers)
         {
-            var drawn = _visibleLayers.Contains(layer.Id) && !document.Layers.Any(other =>
-                _visibleLayers.Contains(other.Id) && other.SupersedesLayerIds.Contains(layer.Id, StringComparer.Ordinal));
+            var drawn = VisibleLayers.Contains(layer.Id) && !document.Layers.Any(other =>
+                VisibleLayers.Contains(other.Id) &&
+                other.SupersedesLayerIds.Contains(layer.Id, StringComparer.Ordinal));
             var state = status.State switch
             {
                 MapTileSourceState.Building => MapTileStatusText.LayerStatus.Building,
@@ -824,7 +970,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Fits the initial document or preserves the manual camera center when the available area changes.</summary>
     private void UpdateSize()
     {
-        if (_document is null || _surface.ActualWidth <= 0 || _surface.ActualHeight <= 0) return;
+        if (_document is null || _surface.ActualWidth <= 0 || _surface.ActualHeight <= 0)
+        {
+            return;
+        }
+
         var width = _surface.ActualWidth;
         var height = _surface.ActualHeight;
         var next = _fitToView || ViewState is null
@@ -879,7 +1029,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <param name="view">The new transform, or null before layout or after clearing.</param>
     private void SetView(MapViewportState? view)
     {
-        if (ReferenceEquals(view, ViewState)) return;
+        if (ReferenceEquals(view, ViewState))
+        {
+            return;
+        }
+
         ViewState = view;
         ViewChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -894,7 +1048,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Centers all document bounds without changing the inspected source occurrence.</summary>
     private void Fit()
     {
-        if (!IsCurrent || !_active) return;
+        if (!IsCurrent || !_active)
+        {
+            return;
+        }
+
         _fitToView = true;
         UpdateSize();
         Invalidate();
@@ -909,7 +1067,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Selects one DIP per map unit while retaining the current center.</summary>
     private void ActualSizeClicked(object sender, RoutedEventArgs args)
     {
-        if (ViewState is { } view) ZoomCenter(1 / view.Scale);
+        if (ViewState is { } view)
+        {
+            ZoomCenter(1 / view.Scale);
+        }
     }
 
     /// <summary>Zooms inward around the current center.</summary>
@@ -927,13 +1088,20 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Applies a center-based toolbar zoom through the same cursor-anchored operation.</summary>
     private void ZoomCenter(double factor)
     {
-        if (ViewState is { } view) ZoomAt(new MapPoint(view.ViewportWidth / 2, view.ViewportHeight / 2), factor);
+        if (ViewState is { } view)
+        {
+            ZoomAt(new MapPoint(view.ViewportWidth / 2, view.ViewportHeight / 2), factor);
+        }
     }
 
     /// <summary>Moves content in DIPs, preserving selected identities while expiring previous hit evidence.</summary>
     private void Pan(double dx, double dy)
     {
-        if (!IsCurrent || !_active || ViewState is null) return;
+        if (!IsCurrent || !_active || ViewState is null)
+        {
+            return;
+        }
+
         SetView(ViewState.Pan(dx, dy));
         _fitToView = false;
         InvalidateInspection();
@@ -943,7 +1111,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Keeps the map point beneath a screen position fixed during zoom, within the options' scale limits.</summary>
     private void ZoomAt(MapPoint screen, double factor)
     {
-        if (!IsCurrent || !_active || ViewState is not { } view) return;
+        if (!IsCurrent || !_active || ViewState is not { } view)
+        {
+            return;
+        }
+
         var target = view.Scale * factor;
         if (target >= _viewOptions.MinimumScale && target <= _viewOptions.MaximumScale)
         {
@@ -955,7 +1127,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             var anchor = view.ToMap(screen);
             var scale = Math.Clamp(target, _viewOptions.MinimumScale, _viewOptions.MaximumScale);
             SetView(new MapViewportState(new MapPoint(anchor.X - (screen.X - view.ViewportWidth * .5) / scale,
-                anchor.Y - (screen.Y - view.ViewportHeight * .5) / scale), scale, view.ViewportWidth,
+                    anchor.Y - (screen.Y - view.ViewportHeight * .5) / scale), scale, view.ViewportWidth,
                 view.ViewportHeight));
         }
 
@@ -969,7 +1141,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <param name="dragging">Whether a drag is panning, which suspends hover queries.</param>
     private void Hover(MapPoint? screen, bool dragging)
     {
-        if (!IsCurrent) return;
+        if (!IsCurrent)
+        {
+            return;
+        }
+
         if (screen is not { } point)
         {
             SetHover(null, null);
@@ -978,7 +1154,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         }
 
         _cursor = point;
-        if (!dragging && _active && _viewOptions.QueryOnHover) QueryHover(point);
+        if (!dragging && _active && _viewOptions.QueryOnHover)
+        {
+            QueryHover(point);
+        }
+
         UpdateStatus();
     }
 
@@ -986,13 +1166,21 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <param name="screen">The pointer position.</param>
     private void QueryHover(MapPoint screen)
     {
-        if (_provider is null || ViewState is null) return;
+        if (_provider is null || ViewState is null)
+        {
+            return;
+        }
+
         var generation = _generation;
         var token = _sourceCancellation;
         try
         {
             var hits = _provider.Query(CreateContext(screen), token);
-            if (generation != _generation || !IsCurrent) return;
+            if (generation != _generation || !IsCurrent)
+            {
+                return;
+            }
+
             SetHover(hits.Count > 0 ? hits[0] : null, ViewState.ToMap(screen));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -1001,7 +1189,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         }
         catch (Exception exception)
         {
-            if (generation != _generation) return;
+            if (generation != _generation)
+            {
+                return;
+            }
+
             _inspectionError = exception.Message;
             SetHover(null, null);
         }
@@ -1018,8 +1210,15 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _hover = hit;
         _hoverText = text;
         SetHandCursor(hit is not null);
-        if (targetChanged && !_disposed && _active) _canvas?.Invalidate();
-        if (changed) HoverChanged?.Invoke(this, new MapHoverChangedEventArgs(hit, text));
+        if (targetChanged && !_disposed && _active)
+        {
+            _canvas?.Invalidate();
+        }
+
+        if (changed)
+        {
+            HoverChanged?.Invoke(this, new MapHoverChangedEventArgs(hit, text));
+        }
     }
 
     /// <summary>Resolves the status-line hover text: the host's lookup, else a marker label or the cell numbers.</summary>
@@ -1032,7 +1231,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         {
             try
             {
-                if (describe(hit.Target) is { } text) return text;
+                if (describe(hit.Target) is { } text)
+                {
+                    return text;
+                }
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
@@ -1042,7 +1244,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
 
         if (hit is { Kind: InspectionHitKind.MapMarker } && TryResolveMarker(hit.Target, out _, out var marker) &&
             marker.Label.Length > 0)
+        {
             return _strings.Format("Map.Hover.Marker", marker.Label);
+        }
+
         return _document?.Grid is { } grid && grid.TryGetCell(point, out var cell)
             ? _strings.Format("Map.Hover.Cell", cell.Column, cell.Row)
             : null;
@@ -1052,9 +1257,13 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <param name="hand">Whether a click would select something.</param>
     private void SetHandCursor(bool hand)
     {
-        if (hand == _handShown) return;
+        if (hand == _handShown)
+        {
+            return;
+        }
+
         _handShown = hand;
-        ProtectedCursor = hand ? (_handCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Hand)) : null;
+        ProtectedCursor = hand ? _handCursor ??= InputSystemCursor.Create(InputSystemCursorShape.Hand) : null;
     }
 
     /// <summary>Builds the query context shared by clicks and hovers from the current view and visibility.</summary>
@@ -1063,7 +1272,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private MapInspectionContext CreateContext(MapPoint screen)
     {
         var view = ViewState!;
-        return new MapInspectionContext(view.ToMap(screen), _viewOptions.HitTolerance / view.Scale, _visibleLayers)
+        return new MapInspectionContext(view.ToMap(screen), _viewOptions.HitTolerance / view.Scale, VisibleLayers)
         {
             Scale = view.Scale, VisibleCategories = _visibleCategories, IncludeDisabled = _includeDisabled
         };
@@ -1072,7 +1281,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Applies a bounded provider query through existing source-bound cycling and history.</summary>
     private void Inspect(MapPoint screen)
     {
-        if (!IsCurrent || !_active || _provider is null || ViewState is null) return;
+        if (!IsCurrent || !_active || _provider is null || ViewState is null)
+        {
+            return;
+        }
+
         var generation = _generation;
         var token = _sourceCancellation;
         try
@@ -1081,7 +1294,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             _inspectionError = null;
             var query = _selection.BeginQuery();
             var hits = _provider.Query(CreateContext(screen), token);
-            if (generation != _generation || !IsCurrent) return;
+            if (generation != _generation || !IsCurrent)
+            {
+                return;
+            }
+
             if (_selection.TryApply(query, hits, InspectionMissBehavior.ClearSelection, token))
             {
                 RefreshSelection();
@@ -1105,7 +1322,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Restores the previous source occurrence using the existing bounded history.</summary>
     private void Back()
     {
-        if (!IsCurrent || !_active) return;
+        if (!IsCurrent || !_active)
+        {
+            return;
+        }
+
         _selection.Back();
         RefreshSelection();
         Invalidate();
@@ -1115,7 +1336,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Clears source selection and history without changing camera or export checks.</summary>
     private void ClearSelection()
     {
-        if (_disposed || !_active) return;
+        if (_disposed || !_active)
+        {
+            return;
+        }
+
         _selection.Clear();
         RefreshSelection();
         Invalidate();
@@ -1128,9 +1353,17 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private void PublishSelection(MapSelectionOrigin origin, bool always)
     {
         var target = IsCurrent ? _selection.SelectedTarget : null;
-        if (!always && Equals(target, _publishedSelection)) return;
+        if (!always && Equals(target, _publishedSelection))
+        {
+            return;
+        }
+
         _publishedSelection = target;
-        if (SelectionChanged is null) return;
+        if (SelectionChanged is null)
+        {
+            return;
+        }
+
         _publishingSelection = true;
         try
         {
@@ -1150,13 +1383,21 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         try
         {
             var details = IsCurrent && _selection.SelectedTarget is { } target ? _describe?.Invoke(target) : null;
-            if (generation != _generation) return;
+            if (generation != _generation)
+            {
+                return;
+            }
+
             _details = details;
             _inspectionError = null;
         }
         catch (Exception exception)
         {
-            if (generation != _generation) return;
+            if (generation != _generation)
+            {
+                return;
+            }
+
             _details = null;
             _inspectionError = exception.Message;
         }
@@ -1183,9 +1424,17 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         marker = default;
         if (target is null || _document is not { } document ||
             _provider is not MapMarkerInspectionProvider provider ||
-            !provider.Targets.TryGetElementId(target, out var id)) return false;
+            !provider.Targets.TryGetElementId(target, out var id))
+        {
+            return false;
+        }
+
         _markers ??= IndexMarkers(document);
-        if (!_markers.TryGetValue(id, out var entry)) return false;
+        if (!_markers.TryGetValue(id, out var entry))
+        {
+            return false;
+        }
+
         (layerIndex, marker) = entry;
         return true;
     }
@@ -1208,8 +1457,13 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     {
         var index = new Dictionary<ulong, (int LayerIndex, MapMarker Marker)>();
         for (var layerIndex = 0; layerIndex < document.Layers.Count; layerIndex++)
+        {
             foreach (var marker in document.Layers[layerIndex].Markers)
+            {
                 index[marker.Id] = (layerIndex, marker);
+            }
+        }
+
         return index;
     }
 
@@ -1218,7 +1472,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <remarks>Layers of an exclusive group are offered as radio buttons above the checklist instead.</remarks>
     private void BuildLayerChoices(bool retain)
     {
-        if (_document is null) return;
+        if (_document is null)
+        {
+            return;
+        }
+
         _layerSelection.ReplaceOptions(_document.Layers.Where(static layer => layer.ExclusiveGroupId is null)
             .Select(layer => new LayerSelectionOption(layer.Id,
                 layer.LabelResourceKey is { } key ? DocumentText.Resource(key) : DocumentText.Raw(layer.Label),
@@ -1238,21 +1496,28 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
 
         RebuildExclusiveChoices();
         _layers.Visibility = _document.Layers.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-        _visibleLayers = ComputeVisibleLayers();
+        VisibleLayers = ComputeVisibleLayers();
     }
 
     /// <summary>Sets the visible categories to the legend defaults, or keeps known decisions within one domain.</summary>
     /// <param name="retain">Whether existing category decisions belong to the same source domain and coordinate frame.</param>
     private void BuildCategories(bool retain)
     {
-        if (_document is null) return;
+        if (_document is null)
+        {
+            return;
+        }
+
         var visible = new HashSet<string>(StringComparer.Ordinal);
         foreach (var category in _document.Legend.Categories)
         {
             var shown = retain && _categoryIds.Contains(category.Id)
                 ? _visibleCategories.Contains(category.Id)
                 : category.VisibleByDefault;
-            if (shown) visible.Add(category.Id);
+            if (shown)
+            {
+                visible.Add(category.Id);
+            }
         }
 
         _categoryIds = _document.Legend.Categories.Select(static category => category.Id)
@@ -1265,7 +1530,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private IReadOnlySet<string> ComputeVisibleLayers()
     {
         var chosen = _exclusiveSelection.Values.OfType<string>().ToArray();
-        if (chosen.Length == 0) return _layerSelection.SelectedIds;
+        if (chosen.Length == 0)
+        {
+            return _layerSelection.SelectedIds;
+        }
+
         return _layerSelection.SelectedIds.Concat(chosen).ToFrozenSet(StringComparer.Ordinal);
     }
 
@@ -1305,7 +1574,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Detaches and removes the radio buttons of the exclusive layer groups.</summary>
     private void RetireExclusiveChoices()
     {
-        foreach (var radio in ExclusiveRadios()) radio.Checked -= ExclusiveChoiceChecked;
+        foreach (var radio in ExclusiveRadios())
+        {
+            radio.Checked -= ExclusiveChoiceChecked;
+        }
+
         _exclusiveChoices.Children.Clear();
     }
 
@@ -1339,7 +1612,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Applies a user's choice of background layer from the Layers flyout.</summary>
     private void ExclusiveChoiceChecked(object sender, RoutedEventArgs args)
     {
-        if (_updatingChoices || !IsCurrent || sender is not RadioButton { Tag: MapLayer layer }) return;
+        if (_updatingChoices || !IsCurrent || sender is not RadioButton { Tag: MapLayer layer })
+        {
+            return;
+        }
+
         SetLayerVisibility(layer.Id, true);
     }
 
@@ -1347,7 +1624,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private void RefreshExclusiveText()
     {
         foreach (var heading in _exclusiveChoices.Children.OfType<TextBlock>())
+        {
             heading.Text = _strings.GetString("Map.Layers.Background");
+        }
+
         foreach (var radio in ExclusiveRadios())
         {
             var layer = (MapLayer)radio.Tag;
@@ -1360,7 +1640,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Applies a programmatic or panel visibility change: drawing, hit testing and hover all follow it.</summary>
     private void VisibilityUpdated()
     {
-        _visibleLayers = ComputeVisibleLayers();
+        VisibleLayers = ComputeVisibleLayers();
         InvalidateInspection();
         SetHover(null, null);
         Invalidate();
@@ -1370,8 +1650,12 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Invalidates map visibility and inspection only after a committed user checklist gesture.</summary>
     private void LayerChanged(object? sender, EventArgs args)
     {
-        if (!IsCurrent) return;
-        _visibleLayers = ComputeVisibleLayers();
+        if (!IsCurrent)
+        {
+            return;
+        }
+
+        VisibleLayers = ComputeVisibleLayers();
         _selection.Clear();
         SetHover(null, null);
         RefreshSelection();
@@ -1426,7 +1710,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         ToolTipService.SetToolTip(_filtering, _strings.GetString("Map.FilteringHelp"));
         AutomationProperties.SetName(_zoomIn, _strings.GetString("Map.ZoomIn"));
         AutomationProperties.SetName(_zoomOut, _strings.GetString("Map.ZoomOut"));
-        if (_canvas is { } canvas) AutomationProperties.SetName(canvas, _strings.GetString("Map.NavigationHelp"));
+        if (_canvas is { } canvas)
+        {
+            AutomationProperties.SetName(canvas, _strings.GetString("Map.NavigationHelp"));
+        }
+
         _placeholder.Text = _error is { } error ? _strings.Format("Map.RenderFailed", error)
             : _placeholderKey is { } key && _localization is { } owner ? owner.Language.GetString(key)
             : _strings.GetString("Map.Empty");
@@ -1458,8 +1746,15 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         var point = _cursor is { } cursor ? ViewState.ToMap(cursor) : ViewState.Center;
         var text = _strings.Format("Map.Coordinates", point.X, point.Y, _document.Coordinates.Units);
         if (_document.Coordinates.TryToWorld(point, out var world))
+        {
             text += "  ·  " + _strings.Format("Map.WorldCoordinates", world.X, world.Y, world.Z);
-        if (_hoverText is { } hover) text = hover + "  ·  " + text;
+        }
+
+        if (_hoverText is { } hover)
+        {
+            text = hover + "  ·  " + text;
+        }
+
         _status.Text = MapTileStatusText.Compose(tileStatus, text);
         ToolTipService.SetToolTip(_status, _status.Text);
     }
@@ -1468,7 +1763,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private void UpdateVisibility()
     {
         var usable = IsCurrent && _error is null;
-        if (_canvas is { } canvas) canvas.Visibility = usable ? Visibility.Visible : Visibility.Collapsed;
+        if (_canvas is { } canvas)
+        {
+            canvas.Visibility = usable ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         _placeholder.Visibility = _error is not null || (!usable && !_loading.IsActive)
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -1477,7 +1776,14 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             _zoomIn.IsEnabled = _zoomOut.IsEnabled = _filtering.IsEnabled = usable && _active;
         _layers.IsEnabled = usable && _active;
         _layerChoices.IsEnabled = usable && _active;
-        foreach (var radio in ExclusiveRadios()) radio.IsEnabled = usable && _active;
-        if (_document is null) _layers.Visibility = Visibility.Collapsed;
+        foreach (var radio in ExclusiveRadios())
+        {
+            radio.IsEnabled = usable && _active;
+        }
+
+        if (_document is null)
+        {
+            _layers.Visibility = Visibility.Collapsed;
+        }
     }
 }

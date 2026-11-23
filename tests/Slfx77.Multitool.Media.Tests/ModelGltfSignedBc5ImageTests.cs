@@ -69,11 +69,13 @@ public sealed class ModelGltfSignedBc5ImageTests
         var token = TestContext.Current.CancellationToken;
         var plan = ModelGltfImages.Plan(image, 0, token);
         Assert.Throws<InvalidDataException>(() => ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes - 1, token));
-        Assert.Throws<NotSupportedException>(() => ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, token));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => ModelGltfImages.Plan(image, 0, canceled.Token));
-        Assert.Throws<OperationCanceledException>(() => ModelGltfImages.PreparePixels16(plan, plan.RequiredWorkingBytes, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfImages.PreparePixels16(plan, plan.RequiredWorkingBytes, canceled.Token));
         Assert.NotNull(ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, token).Image);
     }
 
@@ -94,14 +96,16 @@ public sealed class ModelGltfSignedBc5ImageTests
                 displayTransforms: [new SceneNormalZReconstruction(true)]))
         ];
         foreach (var image in rejected)
+        {
             Assert.False(ModelGltfImages.Plan(image, 0, TestContext.Current.CancellationToken).IsSupported);
+        }
     }
 
     /// <summary>A signed normal interpretation cannot silently remap the same signed data into unsigned scalar alpha.</summary>
     [Fact]
     public void SignedNormalReusedAsScalarIsRefused()
     {
-        var source = Document(signedAsScalar: true);
+        var source = Document(true);
         var original = source.Images[0].Source!.Original!.CopyContent();
         var plan = ModelGltfAdmission.Plan(source,
             new ModelGlbEnvironment(new ModelGlbWriter(ImageBudget), ImageBudget), new ModelConvertOptions(),
@@ -148,16 +152,19 @@ public sealed class ModelGltfSignedBc5ImageTests
         using var decoded = Image.Load<Rgba64>(image.CopyContent());
         Assert.Equal((4, 4), (decoded.Width, decoded.Height));
         AssertNormal(decoded[0, 0], true, true, ushort.MaxValue);
-        using var scalar = Image.Load<Rgba32>(result.Document.Images[material.SpecularTexture.Value.ImageIndex].CopyContent());
+        using var scalar =
+            Image.Load<Rgba32>(result.Document.Images[material.SpecularTexture.Value.ImageIndex].CopyContent());
         Assert.Equal((2, 1), (scalar.Width, scalar.Height));
         Assert.Equal(new Rgba32(19, 53, 107, 53), scalar[0, 0]);
         Assert.Equal(new Rgba32(71, 89, 131, 89), scalar[1, 0]);
         Assert.Equal(0, result.Fidelity.PendingCount);
         Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels/signed-store" &&
                                                      row.ReasonCode == "image.signed-normal-png16-quantized" &&
-                                                     row.Outcome == ModelFidelityOutcome.Approximated && row.Bounds!.IsWithinLimit);
+                                                     row.Outcome == ModelFidelityOutcome.Approximated &&
+                                                     row.Bounds!.IsWithinLimit);
         Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels/signed-decode" &&
-                                                     row.Outcome == ModelFidelityOutcome.Approximated && row.Bounds!.IsWithinLimit);
+                                                     row.Outcome == ModelFidelityOutcome.Approximated &&
+                                                     row.Bounds!.IsWithinLimit);
         Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels" &&
                                                      row.ReasonCode == "image.only-derived-output");
         Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "specular-map.channel-to-alpha" &&
@@ -178,6 +185,13 @@ public sealed class ModelGltfSignedBc5ImageTests
         var plan = writer.Plan(source, environment, new ModelConvertOptions(), token);
         Assert.True(Assert.IsType<ModelGlbPlan>(plan).IsSupported);
         var directory = Directory.CreateTempSubdirectory("mt-signed-bc5-").FullName;
+        var tempRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
+        if (!string.Equals(Path.GetDirectoryName(directory), tempRoot, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(directory).StartsWith("mt-signed-bc5-", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("The signed BC5 test directory must be inside the temporary directory.");
+        }
+
         try
         {
             var output = Path.Combine(directory, "normal.glb");
@@ -199,18 +213,16 @@ public sealed class ModelGltfSignedBc5ImageTests
             Assert.Equal(new Rgba32(19, 53, 107, 53), scalarPixels[0, 0]);
             Assert.Equal(new Rgba32(71, 89, 131, 89), scalarPixels[1, 0]);
             Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels/signed-store" &&
-                                                         row.Outcome == ModelFidelityOutcome.Approximated && row.Bounds!.IsWithinLimit);
+                                                         row.Outcome == ModelFidelityOutcome.Approximated &&
+                                                         row.Bounds!.IsWithinLimit);
             Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels/signed-decode" &&
-                                                         row.Outcome == ModelFidelityOutcome.Approximated && row.Bounds!.IsWithinLimit);
+                                                         row.Outcome == ModelFidelityOutcome.Approximated &&
+                                                         row.Bounds!.IsWithinLimit);
             Assert.DoesNotContain("MSFT_texture_dds", graph.ExtensionsUsed);
         }
         finally
         {
-            var resolved = Path.GetFullPath(directory);
-            if (!string.Equals(Path.GetDirectoryName(resolved), Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())), StringComparison.OrdinalIgnoreCase) ||
-                !Path.GetFileName(resolved).StartsWith("mt-signed-bc5-", StringComparison.Ordinal))
-                throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
-            Directory.Delete(resolved, true);
+            Directory.Delete(directory, true);
         }
     }
 
@@ -247,8 +259,12 @@ public sealed class ModelGltfSignedBc5ImageTests
     {
         var bytes = new byte[144];
         "DDS "u8.CopyTo(bytes);
-        foreach (var (offset, value) in new (int, uint)[] { (4, 124), (8, 0x1007), (12, 4), (16, 4), (76, 32), (80, 4), (108, 0x1000) })
+        foreach (var (offset, value) in new (int, uint)[]
+                     { (4, 124), (8, 0x1007), (12, 4), (16, 4), (76, 32), (80, 4), (108, 0x1000) })
+        {
             BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+        }
+
         "BC5S"u8.CopyTo(bytes.AsSpan(84));
         bytes[128] = bytes[129] = 192;
         bytes[136] = bytes[137] = 32;
@@ -262,7 +278,10 @@ public sealed class ModelGltfSignedBc5ImageTests
     {
         var bytes = new byte[values.Length * 2];
         for (var index = 0; index < values.Length; index++)
+        {
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(index * 2), values[index]);
+        }
+
         return bytes;
     }
 
@@ -271,13 +290,16 @@ public sealed class ModelGltfSignedBc5ImageTests
     /// <returns>A complete source-material document for real lowering and GLB publication.</returns>
     private static ModelDocument Document(bool signedAsScalar = false)
     {
-        var multiply = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero);
+        var multiply =
+            new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+                SceneBlendTerm.Zero);
         var layers = new[]
         {
             new SceneTextureLayer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0),
                 SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One),
             new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(signedAsScalar ? 0 : 1, 0),
-                new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green, SceneTextureChannel.Blue, SceneTextureChannel.Green),
+                new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green, SceneTextureChannel.Blue,
+                    SceneTextureChannel.Green),
                 multiply, multiply, Vector4.One, Vector4.One)
         };
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
@@ -289,11 +311,22 @@ public sealed class ModelGltfSignedBc5ImageTests
         byte[] scalar = [19, 53, 107, 197, 71, 89, 131, 211];
         return new ModelDocument("fixture", "signed BC5 normal", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                    new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                    new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0)])],
-            [material], [SignedImage(true), new SceneImage("scalar", PngExporter.Encode(new DecodedImage(2, 1, scalar), TestContext.Current.CancellationToken))],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2], 0)
+                ])
+            ],
+            [material],
+            [
+                SignedImage(true),
+                new SceneImage("scalar",
+                    PngExporter.Encode(new DecodedImage(2, 1, scalar), TestContext.Current.CancellationToken))
+            ],
             [new SceneSampler()], units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));

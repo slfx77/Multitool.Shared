@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.WinUI.Maps;
 using Xunit;
-using Mailbox = Slfx77.Multitool.WinUI.Maps.MapTileUploadMailbox<int, Slfx77.Multitool.WinUI.Tests.MapTileUploadMailboxTests.Arrival>;
+using Mailbox = Slfx77.Multitool.WinUI.Maps.MapTileUploadMailbox<int,
+    Slfx77.Multitool.WinUI.Tests.MapTileUploadMailboxTests.Arrival>;
 
 namespace Slfx77.Multitool.WinUI.Tests;
 
 /// <summary>Exercises the actual helper used by every EndFrame dispatch, without a fake ownership model.</summary>
 public sealed class MapTileUploadMailboxTests
 {
-    /// <summary>Checks accepted but undelivered completions retain all admission reservations across repeated ticks until explicit retirement.</summary>
+    /// <summary>
+    ///     Checks accepted but undelivered completions retain all admission reservations across repeated ticks until
+    ///     explicit retirement.
+    /// </summary>
     [Fact]
     public void AcceptedButUndeliveredCompletionsKeepAdmissionBoundAcrossRepeatedTicks()
     {
@@ -20,19 +25,28 @@ public sealed class MapTileUploadMailboxTests
             Assert.True(box.Register(request, new Arrival(), null, false));
             box.WorkerFinished(request);
         }
+
         Assert.Equal(0, box.Workers);
         Assert.Equal(3, box.Reservations);
         Assert.Equal(3, box.Pending);
         // EndFrame/worker wake-ups use this same admission, even when the dispatcher accepted and never delivers.
-        for (var tick = 0; tick < 100; tick++) Assert.False(box.TryStart(context, tick + 100, tick + 100, 3, out _));
+        for (var tick = 0; tick < 100; tick++)
+        {
+            Assert.False(box.TryStart(context, tick + 100, tick + 100, 3, out _));
+        }
+
         box.RetireAll();
         Assert.Equal(0, box.Pending);
         Assert.Equal(0, box.Reservations);
         var replacement = Start(box, context, 0, 3);
-        box.Retire(replacement); box.WorkerFinished(replacement);
+        box.Retire(replacement);
+        box.WorkerFinished(replacement);
     }
 
-    /// <summary>Checks retiring a still-running producer cancels it but retains permits and leaves rejected arrival ownership with that producer until it finishes.</summary>
+    /// <summary>
+    ///     Checks retiring a still-running producer cancels it but retains permits and leaves rejected arrival ownership
+    ///     with that producer until it finishes.
+    /// </summary>
     [Fact]
     public void RetiredStillPaintingWorkerHoldsBothPermitsAndItsOwnMemory()
     {
@@ -63,13 +77,17 @@ public sealed class MapTileUploadMailboxTests
         Assert.True(box.Register(request, arrival, null, false));
         Assert.True(box.TryClaim(request, out var result));
         Assert.Same(arrival, result!.Arrival);
-        arrival.Dispose(); box.Complete(request);
+        arrival.Dispose();
+        box.Complete(request);
         Assert.Equal(1, box.Reservations);
         box.WorkerFinished(request);
         Assert.Equal(0, box.Reservations);
     }
 
-    /// <summary>Checks either registration/retirement order leaves exactly one arrival release and no reservation after worker completion.</summary>
+    /// <summary>
+    ///     Checks either registration/retirement order leaves exactly one arrival release and no reservation after worker
+    ///     completion.
+    /// </summary>
     /// <param name="registerFirst">Whether the arrival registers before the request is retired.</param>
     [Theory]
     [InlineData(true)]
@@ -79,13 +97,18 @@ public sealed class MapTileUploadMailboxTests
         var box = new Mailbox();
         var request = Start(box, new object(), 1, 1);
         var arrival = new Arrival();
-        if (registerFirst) Assert.True(box.Register(request, arrival, null, false));
+        if (registerFirst)
+        {
+            Assert.True(box.Register(request, arrival, null, false));
+        }
+
         box.Retire(request);
         if (!registerFirst)
         {
             Assert.False(box.Register(request, arrival, null, true));
             arrival.Dispose();
         }
+
         box.WorkerFinished(request);
         Assert.False(box.TryClaim(request, out _));
         Assert.Equal(1, arrival.Releases);
@@ -103,14 +126,20 @@ public sealed class MapTileUploadMailboxTests
         var current = Start(box, context, 7, 2);
         var pixels = new Arrival();
         Assert.True(box.Register(current, pixels, null, false));
-        box.Retire(old); box.WorkerFinished(old);
+        box.Retire(old);
+        box.WorkerFinished(old);
         Assert.Equal(0, pixels.Releases);
         Assert.True(box.TryClaim(current, out _));
-        pixels.Dispose(); box.Complete(current); box.WorkerFinished(current);
+        pixels.Dispose();
+        box.Complete(current);
+        box.WorkerFinished(current);
         Assert.Equal(0, box.Reservations);
     }
 
-    /// <summary>Checks all tickets are retired before release callbacks run and a throwing reentrant callback cannot prevent the other arrival from being released.</summary>
+    /// <summary>
+    ///     Checks all tickets are retired before release callbacks run and a throwing reentrant callback cannot prevent
+    ///     the other arrival from being released.
+    /// </summary>
     [Fact]
     public void ReentrantThrowingReleaseSeesAllRetiredTicketsAndDoesNotStopCleanup()
     {
@@ -118,11 +147,17 @@ public sealed class MapTileUploadMailboxTests
         var context = new object();
         var first = Start(box, context, 1, 2);
         var second = Start(box, context, 2, 2);
-        var a = new Arrival(() => { Assert.False(box.Register(second, null, null, false)); box.RetireAll(); throw new InvalidOperationException(); });
+        var a = new Arrival(() =>
+        {
+            Assert.False(box.Register(second, null, null, false));
+            box.RetireAll();
+            throw new InvalidOperationException();
+        });
         var b = new Arrival();
         Assert.True(box.Register(first, a, null, false));
         Assert.True(box.Register(second, b, null, false));
-        box.WorkerFinished(first); box.WorkerFinished(second);
+        box.WorkerFinished(first);
+        box.WorkerFinished(second);
         box.RetireAll();
         Assert.Equal(1, a.Releases);
         Assert.Equal(1, b.Releases);
@@ -132,7 +167,10 @@ public sealed class MapTileUploadMailboxTests
         Assert.Equal(1, box.ReleaseFailures);
     }
 
-    /// <summary>Checks a cancellation callback can reenter worker completion without causing cancellation failure or leaking a reservation.</summary>
+    /// <summary>
+    ///     Checks a cancellation callback can reenter worker completion without causing cancellation failure or leaking a
+    ///     reservation.
+    /// </summary>
     [Fact]
     public void CancellationMayReenterWorkerFinishWithoutDisposingCtsDuringCancel()
     {
@@ -145,7 +183,10 @@ public sealed class MapTileUploadMailboxTests
         Assert.Equal(0, box.CancellationFailures);
     }
 
-    /// <summary>Holds a cancellation callback open while worker completion verifies its token and reservation remain live until cancellation finishes.</summary>
+    /// <summary>
+    ///     Holds a cancellation callback open while worker completion verifies its token and reservation remain live
+    ///     until cancellation finishes.
+    /// </summary>
     /// <returns>Completion after the callback barrier is released and retirement has finished.</returns>
     [Fact]
     public async Task HeldCancellationCallbackDefersCtsDisposalAndReservationRelease()
@@ -157,7 +198,10 @@ public sealed class MapTileUploadMailboxTests
         using var callback = request.Token.Register(() =>
         {
             entered.Set();
-            if (!release.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)) throw new TimeoutException();
+            if (!release.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken))
+            {
+                throw new TimeoutException();
+            }
         });
         var retire = Task.Run(() => box.Retire(request), TestContext.Current.CancellationToken);
         try
@@ -168,13 +212,20 @@ public sealed class MapTileUploadMailboxTests
             Assert.Equal(1, box.Reservations);
             Assert.True(request.Token.IsCancellationRequested); // CTS not disposed during its callback.
         }
-        finally { release.Set(); }
+        finally
+        {
+            release.Set();
+        }
+
         await retire;
         Assert.Equal(0, box.Reservations);
         Assert.Equal(0, box.CancellationFailures);
     }
 
-    /// <summary>Exercises the refused-dispatch retirement path and checks it releases the registered arrival without waiting for a callback.</summary>
+    /// <summary>
+    ///     Exercises the refused-dispatch retirement path and checks it releases the registered arrival without waiting
+    ///     for a callback.
+    /// </summary>
     [Fact]
     public void RefusedDispatcherDropsEnvelopeWithoutWaitingForCallback()
     {
@@ -189,7 +240,10 @@ public sealed class MapTileUploadMailboxTests
         Assert.Equal(0, box.Reservations);
     }
 
-    /// <summary>Checks a claimed arrival remains callback-owned across mailbox reset until that callback disposes it and completes its reservation.</summary>
+    /// <summary>
+    ///     Checks a claimed arrival remains callback-owned across mailbox reset until that callback disposes it and
+    ///     completes its reservation.
+    /// </summary>
     [Fact]
     public void ClaimedArrivalRemainsCallbackOwnedAcrossReset()
     {
@@ -202,11 +256,15 @@ public sealed class MapTileUploadMailboxTests
         box.RetireAll();
         Assert.Equal(0, arrival.Releases);
         Assert.Equal(1, box.Reservations);
-        arrival.Dispose(); box.Complete(request);
+        arrival.Dispose();
+        box.Complete(request);
         Assert.Equal(0, box.Reservations);
     }
 
-    /// <summary>Checks a source failure without pixels preserves the original exception and releases its reservation only after worker and callback completion.</summary>
+    /// <summary>
+    ///     Checks a source failure without pixels preserves the original exception and releases its reservation only
+    ///     after worker and callback completion.
+    /// </summary>
     [Fact]
     public void SourceFailureHasNoPixelsAndStillRequiresUiAndWorkerCompletion()
     {
@@ -238,7 +296,12 @@ public sealed class MapTileUploadMailboxTests
     public sealed class Arrival(Action? release = null) : IDisposable
     {
         public int Releases { get; private set; }
+
         /// <summary>Counts each arrival release before invoking the optional reentrant or failing callback.</summary>
-        public void Dispose() { Releases++; release?.Invoke(); }
+        public void Dispose()
+        {
+            Releases++;
+            release?.Invoke();
+        }
     }
 }

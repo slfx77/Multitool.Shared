@@ -6,6 +6,12 @@ explicit repository root or artifact. Inventory does not restore, build, format,
 or modify application source. Run it after a normal locked restore for resolved
 package edges and better semantic resolution.
 
+Use Git diffs and the affected tests during feature development. At the M6
+checkpoint, review methods by symbol and revisit behavior or dependency costs
+that changed. The optional inventory command fingerprints declarations and files
+whenever it runs. Its exact-text ledger is available for reproducing a historical
+review. Formatting and documentation edits alone can flag that ledger as stale.
+
 ```powershell
 multitool-dev inventory --root C:\repos\Application --out TestOutput\application
 multitool-dev graph --inventory TestOutput\application\inventory.json --out TestOutput\application\graphs

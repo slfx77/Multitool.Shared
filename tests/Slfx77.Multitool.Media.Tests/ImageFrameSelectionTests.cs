@@ -50,7 +50,7 @@ public sealed class ImageFrameSelectionTests
         Assert.Equal(redBlue, second.Pixels.ToArray());
     }
 
-    /// <summary>The pinned WebP metadata traversal limitation is explicit while preceding ordinary frames remain inspectable.</summary>
+    /// <summary>Inter-frame metadata limits indexed WebP decoding to the preceding frame prefix.</summary>
     [Fact]
     public void WebpMetadataLayoutRetainsSafeEarlierPrefix()
     {
@@ -60,7 +60,7 @@ public sealed class ImageFrameSelectionTests
         var info = ImageFrameDecoder.InspectFrames(input, policy, token);
         Assert.Equal(1, info.FrameCount);
         Assert.Equal(ImageFrameInspectionStatus.UnsupportedLayout, info.Status);
-        Assert.Contains("ImageSharp 3.1.12", info.Diagnostic);
+        Assert.Contains("inter-frame metadata", info.Diagnostic);
         var first = ImageFrameDecoder.DecodeFrame(input, 0, policy, token);
         byte[] expected = [255, 0, 0, 255, 255, 0, 0, 255];
         Assert.Equal(expected, first.Pixels.ToArray());
@@ -82,8 +82,15 @@ public sealed class ImageFrameSelectionTests
     {
         using var image = new Image<Rgba32>(1, 1, new Rgba32(255, 0, 0, 255));
         using var encoded = new MemoryStream();
-        if (operation == "inspect-static") image.SaveAsBmp(encoded);
-        else image.SaveAsPng(encoded);
+        if (operation == "inspect-static")
+        {
+            image.SaveAsBmp(encoded);
+        }
+        else
+        {
+            image.SaveAsPng(encoded);
+        }
+
         using var input = new ImageFrameReadCountStream(encoded.ToArray(), 1024 * 1024);
         var token = TestContext.Current.CancellationToken;
         var policy = new ImageFramePolicy(1, 1, 2, 16);
@@ -234,11 +241,16 @@ public sealed class ImageFrameSelectionTests
         using var input = new ThumbnailCancelAfterReadStream(Animation("gif"), canceled);
         var policy = new ImageFramePolicy(2, 2, 4, 64);
         if (inspect)
+        {
             Assert.ThrowsAny<OperationCanceledException>(() =>
                 ImageFrameDecoder.InspectFrames(input, policy, canceled.Token));
+        }
         else
+        {
             Assert.ThrowsAny<OperationCanceledException>(() =>
                 ImageFrameDecoder.DecodeFrame(input, 1, policy, canceled.Token));
+        }
+
         Assert.True(input.ReadCount > 0);
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);
@@ -259,7 +271,11 @@ public sealed class ImageFrameSelectionTests
             case "png":
             case "png-default":
                 image.Metadata.GetPngMetadata().AnimateRootFrame = format == "png";
-                foreach (var frame in image.Frames) frame.Metadata.GetPngMetadata().BlendMethod = PngBlendMethod.Source;
+                foreach (var frame in image.Frames)
+                {
+                    frame.Metadata.GetPngMetadata().BlendMethod = PngBlendMethod.Source;
+                }
+
                 image.SaveAsPng(encoded);
                 break;
             case "webp":
@@ -330,8 +346,14 @@ public sealed class ImageFrameSelectionTests
             Write16(field, tags[i], littleEndian);
             Write16(field[2..], isOffset ? (ushort)4 : (ushort)3, littleEndian);
             Write32(field[4..], 1, littleEndian);
-            if (isOffset) Write32(field[8..], values[i], littleEndian);
-            else Write16(field[8..], (ushort)values[i], littleEndian);
+            if (isOffset)
+            {
+                Write32(field[8..], values[i], littleEndian);
+            }
+            else
+            {
+                Write16(field[8..], (ushort)values[i], littleEndian);
+            }
         }
 
         Write32(bytes.AsSpan(offset + 110), next, littleEndian);
@@ -340,14 +362,26 @@ public sealed class ImageFrameSelectionTests
     /// <summary>Writes one fixture scalar in the chosen TIFF byte order.</summary>
     private static void Write16(Span<byte> target, ushort value, bool littleEndian)
     {
-        if (littleEndian) BinaryPrimitives.WriteUInt16LittleEndian(target, value);
-        else BinaryPrimitives.WriteUInt16BigEndian(target, value);
+        if (littleEndian)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(target, value);
+        }
+        else
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(target, value);
+        }
     }
 
     /// <summary>Writes one fixture offset in the chosen TIFF byte order.</summary>
     private static void Write32(Span<byte> target, uint value, bool littleEndian)
     {
-        if (littleEndian) BinaryPrimitives.WriteUInt32LittleEndian(target, value);
-        else BinaryPrimitives.WriteUInt32BigEndian(target, value);
+        if (littleEndian)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(target, value);
+        }
+        else
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(target, value);
+        }
     }
 }

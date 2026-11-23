@@ -125,7 +125,15 @@ public sealed class ModelInfoFormatterTests
             Image("same.dds", new SceneTextureDescriptor()),
             Image("partial.dds", new SceneTextureDescriptor(16)),
             new SceneImage("missing.dds",
-                new SceneImageSource("DDS", descriptor, null, missingReason: "companion absent"))
+                new SceneImageSource("DDS", descriptor, null, missingReason: "companion absent")),
+            new SceneImage("header.dds", new SceneImageSource("DDS", new SceneTextureDescriptor(16, 8,
+                mipLevels: [new SceneTextureMip(0, SceneTextureMipPresence.Authored, 16, 8)],
+                bitsPerPixel: 8, channels: SceneTextureChannels.Rg, compression: "BC5"), null,
+                missingReason: "encoded payload omitted")),
+            new SceneImage("partial-missing.dds",
+                new SceneImageSource("DDS", new SceneTextureDescriptor(16), null, missingReason: "companion absent")),
+            new SceneImage("unresolved.dds",
+                new SceneImageSource("DDS", new SceneTextureDescriptor(), null, missingReason: "companion absent"))
         ]));
 
         var text = Text(result);
@@ -134,9 +142,13 @@ public sealed class ModelInfoFormatterTests
         Assert.Contains("  same.dds 16x8 8bpp RG BC5\n", text, StringComparison.Ordinal);
         Assert.Contains("  same.dds ? ? ? ?\n", text, StringComparison.Ordinal);
         Assert.Contains("  partial.dds 16x? ? ? ?\n", text, StringComparison.Ordinal);
-        Assert.Contains("  missing.dds missing\n", text, StringComparison.Ordinal);
+        Assert.Contains("  missing.dds 16x8 8bpp RG BC5 missing\n", text, StringComparison.Ordinal);
+        Assert.Contains("  header.dds 16x8 8bpp RG BC5\n", text, StringComparison.Ordinal);
+        Assert.Contains("  partial-missing.dds 16x? ? ? ? missing\n", text, StringComparison.Ordinal);
+        Assert.Contains("  unresolved.dds missing\n", text, StringComparison.Ordinal);
+        Assert.Contains("texture[4].missingReason: encoded payload omitted\n", Text(result, true), StringComparison.Ordinal);
         var textures = json.RootElement.GetProperty("textures");
-        Assert.Equal(4, textures.GetArrayLength());
+        Assert.Equal(7, textures.GetArrayLength());
         Assert.Equal(0, textures[0].GetProperty("index").GetInt32());
         Assert.Equal(1, textures[1].GetProperty("index").GetInt32());
         Assert.Equal(textures[0].GetProperty("name").GetString(), textures[1].GetProperty("name").GetString());

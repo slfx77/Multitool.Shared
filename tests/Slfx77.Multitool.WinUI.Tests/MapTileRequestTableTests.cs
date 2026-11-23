@@ -215,7 +215,10 @@ public sealed class MapTileRequestTableTests
         Assert.False(table.Request(B));
     }
 
-    /// <summary>Checks every queued-drop route releases the table-owned arrival exactly once even when followed by another cancellation.</summary>
+    /// <summary>
+    ///     Checks every queued-drop route releases the table-owned arrival exactly once even when followed by another
+    ///     cancellation.
+    /// </summary>
     /// <param name="action">The retain, cancellation, generation-change or failure route to exercise.</param>
     [Theory]
     [InlineData("retain")]
@@ -236,6 +239,7 @@ public sealed class MapTileRequestTableTests
             case "generation": table.SetGeneration(7, []); break;
             case "failed": table.MarkFailed(A); break;
         }
+
         table.CancelAll([]);
         Assert.Equal(42, Assert.Single(releases));
         Assert.Equal(0, table.QueuedCount);
@@ -251,7 +255,10 @@ public sealed class MapTileRequestTableTests
         Assert.Empty(releases);
     }
 
-    /// <summary>Checks partial dequeue transfers only the selected arrival and later cancellation releases only the entry still owned by the table.</summary>
+    /// <summary>
+    ///     Checks partial dequeue transfers only the selected arrival and later cancellation releases only the entry
+    ///     still owned by the table.
+    /// </summary>
     [Fact]
     public void PartialDequeueTransfersExactlyThoseEntriesBeforeLaterQueueCancellation()
     {
@@ -263,6 +270,7 @@ public sealed class MapTileRequestTableTests
             Assert.True(table.TryStart(out _, out var ticket));
             Assert.True(table.Arrive(key, ticket, key == A ? 11 : 22));
         }
+
         var uploads = new List<KeyValuePair<MapTileKey, int>>();
         Assert.Equal(1, table.Dequeue(1, uploads));
         table.CancelAll([]); // Upload of the first item may fail; table must never release it again.
@@ -286,7 +294,10 @@ public sealed class MapTileRequestTableTests
         Assert.Equal(State.Queued, state);
     }
 
-    /// <summary>Checks release callbacks observe the committed generation and detached queue, and a reentrant throwing release is counted without interrupting remaining cleanup.</summary>
+    /// <summary>
+    ///     Checks release callbacks observe the committed generation and detached queue, and a reentrant throwing release
+    ///     is counted without interrupting remaining cleanup.
+    /// </summary>
     [Fact]
     public void ThrowingReentrantReleaseSeesCommittedGenerationAndAllDetachedArrivals()
     {
@@ -298,7 +309,10 @@ public sealed class MapTileRequestTableTests
             Assert.Empty(table.Queued);
             released.Add(value);
             table.CancelAll([]);
-            if (value == 22) throw new InvalidOperationException("release");
+            if (value == 22)
+            {
+                throw new InvalidOperationException("release");
+            }
         });
         foreach (var key in new[] { A, B })
         {
@@ -306,8 +320,9 @@ public sealed class MapTileRequestTableTests
             Assert.True(table.TryStart(out _, out var ticket));
             Assert.True(table.Arrive(key, ticket, key == A ? 11 : 22));
         }
+
         table.SetGeneration(7, []);
-        Assert.Equal<int>([11, 22], released.Order());
+        Assert.Equal([11, 22], released.Order());
         Assert.Equal(1, table.ReleaseFailures);
         table.SetGeneration(8, []);
         Assert.Equal(1, table.ReleaseFailures);

@@ -3,9 +3,12 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Retains complete stored source normal ranges and amplitude separately from destination directional loss.</summary>
-/// <remarks>The source box encloses completed stores over the caller's entire domain, before ideal output conversion.
-/// It does not reconstruct source-map arithmetic or imply that independent source and destination components are correlated.
-/// Only direction is compared with the qualified normalized destination; raw amplitude remains separately disclosed.</remarks>
+/// <remarks>
+///     The source box encloses completed stores over the caller's entire domain, before ideal output conversion.
+///     It does not reconstruct source-map arithmetic or imply that independent source and destination components are
+///     correlated.
+///     Only direction is compared with the qualified normalized destination; raw amplitude remains separately disclosed.
+/// </remarks>
 public sealed class SceneStoredNormalRangeError
 {
     /// <summary>Publishes the privately copied read-only source box and completed finite comparison evidence.</summary>
@@ -22,23 +25,29 @@ public sealed class SceneStoredNormalRangeError
         SourceDocumentLength = sourceLength;
         IdealDirectionErrorDegrees = idealDegrees;
         DestinationArithmeticErrorDegrees = destinationDegrees;
-        MaximumErrorDegrees = Math.Min(180, SceneDirectionTransportArithmetic.Sum(idealDegrees, destinationDegrees));
+        MaximumErrorDegrees = Math.Min(180, SceneDirectionBounds.Sum(idealDegrees, destinationDegrees));
         MinimumDestinationReciprocalCondition = condition;
         DestinationDeterminantSign = sign;
     }
 
     /// <summary>Immutable bounds on the original stored X, Y and Z components, retaining their original amplitude.</summary>
     public IReadOnlyList<SceneClockInterval> SourceDocumentNormal { get; }
+
     /// <summary>Outward original document-space length bounds, before ideal output conversion.</summary>
     public SceneClockInterval SourceDocumentLength { get; }
+
     /// <summary>Maximum difference of ideal output-converted source and ideal destination directions, in degrees.</summary>
     public double IdealDirectionErrorDegrees { get; }
+
     /// <summary>Destination map-error and qualified normal-arithmetic radius, in comparison-space degrees.</summary>
     public double DestinationArithmeticErrorDegrees { get; }
+
     /// <summary>Outward combined angular difference, capped only by the geometric maximum of 180 degrees.</summary>
     public double MaximumErrorDegrees { get; }
+
     /// <summary>Proved destination reciprocal infinity-condition floor, including supplied map errors.</summary>
     public double MinimumDestinationReciprocalCondition { get; }
+
     /// <summary>Proved invariant destination determinant sign, positive or negative one.</summary>
     public int DestinationDeterminantSign { get; }
 }

@@ -77,11 +77,15 @@ public sealed class SceneStoredNormalRangeCertificateTests
             Matrix4x4[] palette =
             [
                 Matrix4x4.Lerp(starts[0], stops[0], sample / 32f),
-                Matrix4x4.Lerp(starts[1], stops[1], ((sample * 7) % 33) / 32f)
+                Matrix4x4.Lerp(starts[1], stops[1], sample * 7 % 33 / 32f)
             ];
             var actualSource = SceneGranny2SkinMath.TransformDirection(authored, indices, weights, palette, token);
             for (var lane = 0; lane < 3; lane++)
-                Assert.InRange((double)actualSource[lane], proof.SourceDocumentNormal[lane].Low, proof.SourceDocumentNormal[lane].High);
+            {
+                Assert.InRange(actualSource[lane], proof.SourceDocumentNormal[lane].Low,
+                    proof.SourceDocumentNormal[lane].High);
+            }
+
             Assert.InRange(Length(actualSource), proof.SourceDocumentLength.Low, proof.SourceDocumentLength.High);
             Assert.InRange(Angle(actualSource, idealDestination), 0, proof.IdealDirectionErrorDegrees);
             var actualDestination = destination with { M12 = (sample % 9 - 4) * 2e-6f };
@@ -131,6 +135,34 @@ public sealed class SceneStoredNormalRangeCertificateTests
             cancellationToken: token));
     }
 
+    /// <summary>Sharing a completed map must still enforce each vertex's input, threshold and current map errors.</summary>
+    [Fact]
+    public void ReusedMapChecksTheCurrentNormalAndErrorDomain()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var reference = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(-2, 3, 4));
+        var errors = new double[16];
+        Bound[] source = [Bound.Exact(0), Bound.Exact(1), Bound.Exact(0)];
+        var aligned = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, errors,
+            Vector3.UnitY, cancellationToken: token);
+        var opposed = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, errors,
+            -Vector3.UnitY, cancellationToken: token);
+        Assert.InRange(aligned.MaximumErrorDegrees, 0, .01);
+        Assert.Equal(180, opposed.MaximumErrorDegrees);
+        Assert.Equal(-1, aligned.DestinationDeterminantSign);
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
+            source, reference, errors, Vector3.UnitY, minimumReciprocalCondition: aligned.MinimumDestinationReciprocalCondition,
+            cancellationToken: token));
+
+        errors[0] = 3;
+        Assert.Throws<NotSupportedException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
+            source, reference, errors, Vector3.UnitY, cancellationToken: token));
+        errors[0] = 0;
+        var restored = SceneDirectionTransportCertificate.EncloseStoredNormalRange(source, reference, errors,
+            Vector3.UnitY, cancellationToken: token);
+        Assert.Equal(aligned.MaximumErrorDegrees, restored.MaximumErrorDegrees);
+    }
+
     /// <summary>Malformed source bounds and destination declarations fail before producing a range certificate.</summary>
     [Fact]
     public void InvalidRangesAndDestinationInputsRemainExplicit()
@@ -141,17 +173,25 @@ public sealed class SceneStoredNormalRangeCertificateTests
         Assert.Throws<ArgumentNullException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
             null!, identity, new double[16], Vector3.UnitX, cancellationToken: token));
         for (var count = 2; count <= 4; count += 2)
+        {
             Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
                 new Bound[count], identity, new double[16], Vector3.UnitX, cancellationToken: token));
+        }
+
         Bound[] malformed =
         [
             Bound.Exact(double.NaN), Bound.Exact(double.PositiveInfinity),
-            Bound.Exact(Math.BitIncrement((double)float.MaxValue)),
+            Bound.Exact(Math.BitIncrement(float.MaxValue)),
             Bound.Exact(Math.BitDecrement(-(double)float.MaxValue)), Bound.Around(0, -1)
         ];
         foreach (var invalid in malformed)
-            Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-                [invalid, Bound.Exact(0), Bound.Exact(1)], identity, new double[16], Vector3.UnitX, cancellationToken: token));
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SceneDirectionTransportCertificate.EncloseStoredNormalRange(
+                    [invalid, Bound.Exact(0), Bound.Exact(1)], identity, new double[16], Vector3.UnitX,
+                    cancellationToken: token));
+        }
+
         Assert.Throws<ArgumentNullException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
             valid, null!, new double[16], Vector3.UnitX, cancellationToken: token));
         Assert.Throws<ArgumentException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
@@ -159,7 +199,8 @@ public sealed class SceneStoredNormalRangeCertificateTests
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
             valid, identity, new double[16], Vector3.Zero, cancellationToken: token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-            valid, identity, new double[16], Vector3.UnitX, minimumReciprocalCondition: double.NaN, cancellationToken: token));
+            valid, identity, new double[16], Vector3.UnitX, minimumReciprocalCondition: double.NaN,
+            cancellationToken: token));
     }
 
     /// <summary>Retained source bounds survive caller mutation and cannot be replaced through a mutable collection interface.</summary>
@@ -172,7 +213,10 @@ public sealed class SceneStoredNormalRangeCertificateTests
             cancellationToken: TestContext.Current.CancellationToken);
         source[0] = Bound.Exact(-9);
         if (proof.SourceDocumentNormal is IList<Bound> mutableView)
+        {
             Assert.Throws<NotSupportedException>(() => mutableView[0] = Bound.Exact(50));
+        }
+
         Assert.Equal(2, proof.SourceDocumentNormal[0].Low);
         Assert.Equal(3, proof.SourceDocumentNormal[0].High);
         Assert.InRange(2d, proof.SourceDocumentLength.Low, proof.SourceDocumentLength.High);
@@ -185,15 +229,17 @@ public sealed class SceneStoredNormalRangeCertificateTests
     {
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         canceled.Cancel();
-        var failure = Assert.Throws<OperationCanceledException>(() => SceneDirectionTransportCertificate.EncloseStoredNormalRange(
-            [Bound.FromBounds(1, 2), Bound.Exact(0), Bound.Exact(0)],
-            SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), new double[16], Vector3.UnitX,
-            cancellationToken: canceled.Token));
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            SceneDirectionTransportCertificate.EncloseStoredNormalRange(
+                [Bound.FromBounds(1, 2), Bound.Exact(0), Bound.Exact(0)],
+                SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), new double[16], Vector3.UnitX,
+                cancellationToken: canceled.Token));
         Assert.Equal(canceled.Token, failure.CancellationToken);
     }
 
     /// <summary>Forms complete component hulls for linearly varying stored palette matrices.</summary>
-    /// <param name="first">First stored palette matrix.</param><param name="last">Last stored palette matrix.</param>
+    /// <param name="first">First stored palette matrix.</param>
+    /// <param name="last">Last stored palette matrix.</param>
     /// <returns>An affine envelope containing every component between its endpoints.</returns>
     private static SceneAffineMatrixEnvelope Hull(Matrix4x4 first, Matrix4x4 last)
     {
@@ -201,24 +247,39 @@ public sealed class SceneStoredNormalRangeCertificateTests
         var b = SceneAffineMatrixEnvelope.FromMatrix(last).Components;
         var lanes = new Bound[16];
         for (var lane = 0; lane < lanes.Length; lane++)
+        {
             lanes[lane] = Bound.FromBounds(Math.Min(a[lane].Low, b[lane].Low), Math.Max(a[lane].High, b[lane].High));
+        }
+
         return new SceneAffineMatrixEnvelope(lanes);
     }
 
     /// <summary>Measures a sampled document-space amplitude without Float32 length overflow or underflow.</summary>
-    /// <param name="value">A finite stored source vector.</param><returns>The binary64 Euclidean length.</returns>
-    private static double Length(Vector3 value) => Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y + (double)value.Z * value.Z);
+    /// <param name="value">A finite stored source vector.</param>
+    /// <returns>The binary64 Euclidean length.</returns>
+    private static double Length(Vector3 value)
+    {
+        return Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y + (double)value.Z * value.Z);
+    }
 
-    /// <summary>Executes the qualified destination Float32 cofactor, reflection and normalization profile using vector operations.</summary>
-    /// <param name="map">Actual finite invertible destination map.</param><param name="normal">Written local normal.</param>
+    /// <summary>
+    ///     Executes the qualified destination Float32 cofactor, reflection and normalization profile using vector
+    ///     operations.
+    /// </summary>
+    /// <param name="map">Actual finite invertible destination map.</param>
+    /// <param name="normal">Written local normal.</param>
     /// <returns>The executed destination direction.</returns>
     private static Vector3 TargetNormal(Matrix4x4 map, Vector3 normal)
     {
         float maximum = 0;
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) maximum = Math.Max(maximum, Math.Abs(map[row, column]));
+            for (var column = 0; column < 3; column++)
+            {
+                maximum = Math.Max(maximum, Math.Abs(map[row, column]));
+            }
         }
+
         var a = new Vector3(map.M11, map.M12, map.M13) / maximum;
         var b = new Vector3(map.M21, map.M22, map.M23) / maximum;
         var c = new Vector3(map.M31, map.M32, map.M33) / maximum;
@@ -231,7 +292,8 @@ public sealed class SceneStoredNormalRangeCertificateTests
     }
 
     /// <summary>Measures sample angles without assuming that Float32 normalization produced an exact unit length.</summary>
-    /// <param name="first">First finite nonzero vector.</param><param name="last">Second finite nonzero vector.</param>
+    /// <param name="first">First finite nonzero vector.</param>
+    /// <param name="last">Second finite nonzero vector.</param>
     /// <returns>The observed angle in degrees.</returns>
     private static double Angle(Vector3 first, Vector3 last)
     {

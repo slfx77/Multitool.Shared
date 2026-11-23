@@ -18,17 +18,19 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 
 /// <summary>
 ///     A world viewer for every game: a searchable catalog of worlds, the 2D map and the 3D scene of the open entry with a
-///     switch between them, and a Settings, Inspection and Export side panel.
+///     split or focused layout, and a Settings, Inspection and Export side panel.
 /// </summary>
 /// <remarks>
 ///     This is the shared host of Bethesda Multitool's World tab (2D <c>WorldMapControl</c>, 3D
 ///     <c>WorldView3DControl</c>), driven by an <see cref="IWorldDocumentSource" /> adapter. Three columns: the catalog
-///     (300 DIPs, at least 200, hideable), the viewer (at least 400) and the side panel (520, at least 380 when expanded), with
+///     (300 DIPs, at least 200, hideable), the viewer (at least 400) and the side panel (520, at least 380 when expanded),
+///     with
 ///     splitters between them. The side panel starts collapsed to its accessible 36-DIP strip, retains its content and
 ///     expanded width across toggles, and never persists its layout. Opening an entry cancels the previous load, loads its
-///     map first and its scene only when the 3D view is first shown, and keeps both for as long as the entry stays open; every result is checked against
+///     map first and its scene when the 3D pane is shown (immediately in a preferred split), and keeps both while the entry stays open;
+///     every result is checked against
 ///     the request and the source's current generation before it is shown. The 2D/3D choice appears only for entries
-///     that offer both. Switching captures the place from the view still on screen and applies it to the other (the
+///     that offer both. Solo switching captures the place from the view still on screen and applies it to the other (the
 ///     map center, clamped, moves the 3D eye; the 3D eye centers the map), waiting for the 3D view to be ready when
 ///     needed, and the selection follows by element identity. A pick in either view raises
 ///     <see cref="SelectionChanged" /> and brings the Inspection tab forward. The adapter is called on the thread pool;
@@ -36,7 +38,8 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 ///     factory the host is 2D only. The 3D view's status line shows the presenter's first warning note
 ///     (<see cref="IWorldScenePresenter.Notes" />), such as models that could not be loaded, while no load failure or
 ///     panel
-///     error of the host owns the line; information notes are never shown. Only an explicit consumer cover supplied through
+///     error of the host owns the line; information notes are never shown. Only an explicit consumer cover supplied
+///     through
 ///     <see cref="SetSceneCover" /> is drawn over the scene. Dispose
 ///     with <see cref="DisposeAsync" /> before the window's graphics retire.
 /// </remarks>
@@ -53,12 +56,12 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly Border _catalogCard = new() { Padding = new Thickness(8) };
 
     private readonly ColumnDefinition _catalogColumn = new()
-    { Width = new GridLength(CatalogWidth), MinWidth = CatalogMinimumWidth };
+        { Width = new GridLength(CatalogWidth), MinWidth = CatalogMinimumWidth };
 
     private readonly ColumnDefinition _catalogGap = new() { Width = new GridLength(8) };
     private readonly GridSplitter _catalogSplitter = new();
     private readonly PanelWidthClamp _clamp;
-    private readonly Grid _columns = new();
+
     private readonly Button _collapsePanelButton = new()
     {
         MinWidth = 28,
@@ -68,6 +71,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         VerticalAlignment = VerticalAlignment.Top,
         Content = new FontIcon { Glyph = "\uE76C", FontSize = 12 }
     };
+
+    private readonly Grid _columns = new();
+    private readonly ContentControl _consumerSettings = Slot();
+    private readonly ContentControl _defaultSettings = Slot();
+
     private readonly Button _expandPanelButton = new()
     {
         MinWidth = 28,
@@ -77,8 +85,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         VerticalAlignment = VerticalAlignment.Top,
         Content = new FontIcon { Glyph = "\uE76B", FontSize = 12 }
     };
-    private readonly ContentControl _consumerSettings = Slot();
-    private readonly ContentControl _defaultSettings = Slot();
+
     private readonly ContentControl _exportHost = Slot();
     private readonly SelectorBarItem _exportItem = new();
 
@@ -93,17 +100,18 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly MapLayerSettingsPanel _mapSettings = new();
     private readonly HashSet<Task> _operations = [];
 
-    private readonly ColumnDefinition _panelColumn = new()
-    { Width = new GridLength(PanelWidth), MinWidth = PanelMinimumWidth };
-
     private readonly Border _panelCard = new();
     private readonly PanelCollapseController _panelCollapse;
+
+    private readonly ColumnDefinition _panelColumn = new()
+        { Width = new GridLength(PanelWidth), MinWidth = PanelMinimumWidth };
+
     private readonly ContentControl _panelContent = Slot();
-    private readonly Border _panelStrip = new() { Padding = new Thickness(2), Visibility = Visibility.Collapsed };
-    private readonly Dictionary<(WorldViewerPanelSlot Slot, WorldViewerMode Mode), FrameworkElement?> _panels = [];
     private readonly SelectorBar _panelSelector = new();
 
     private readonly GridSplitter _panelSplitter = new();
+    private readonly Border _panelStrip = new() { Padding = new Thickness(2), Visibility = Visibility.Collapsed };
+    private readonly Dictionary<(WorldViewerPanelSlot Slot, WorldViewerMode Mode), FrameworkElement?> _panels = [];
 
     private readonly TextBlock _placeholder = new()
     {
@@ -116,8 +124,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly List<CancellationTokenSource> _retiredCancellations = [];
     private readonly ComboBoxItem _scene3DItem = new() { Tag = WorldViewerMode.Scene3D };
     private readonly ComboBoxItem _splitItem = new();
-    private readonly ContentControl _sceneHost = Slot();
     private readonly WorldSceneCoverPanel _sceneCover;
+    private readonly ContentControl _sceneHost = Slot();
     private readonly MapInspectionPanel _sceneInspection;
     private readonly WorldViewerSession _session = new();
     private readonly WorldViewerSplitPane _viewPanes;
@@ -131,26 +139,26 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         TextWrapping = TextWrapping.NoWrap
     };
 
-    private readonly ColumnDefinition _viewerColumn = new()
-    { Width = new GridLength(1, GridUnitType.Star), MinWidth = ViewerMinimumWidth };
-
     private readonly ComboBox _viewMode = new() { MinWidth = 120, Visibility = Visibility.Collapsed };
     private readonly Dictionary<WorldCapabilities, (string Key, object?[] Arguments)> _viewStatuses = [];
+
+    private readonly ColumnDefinition _viewerColumn = new()
+        { Width = new GridLength(1, GridUnitType.Star), MinWidth = ViewerMinimumWidth };
+
     private bool _active = true;
+    private Func<IWorldDocumentSource, IWorldCatalogThumbnailProvider?>? _catalogThumbnailFactory;
     private Task? _disposal;
     private bool _disposed;
     private CancellationTokenSource? _entryCancellation;
     private Task<bool>? _entryLoad;
     private FrameworkElement? _inspectionContent;
     private LocalizationController? _localization;
-    private Func<IWorldDocumentSource, IWorldCatalogThumbnailProvider?>? _catalogThumbnailFactory;
-    private bool _retryThumbnailDisposal;
-    private long _sourceChange;
     private MapViewOptions _mapOptions = MapViewOptions.WorldMap;
     private Dictionary<ulong, MapMarker>? _markers;
     private IWorldViewerPanelProvider? _panelProvider;
     private bool _reloading;
     private bool _retiring;
+    private bool _retryThumbnailDisposal;
     private Func<WorldScenePresentation, IWorldScenePresenter?>? _sceneFactory;
     private bool _sceneRequested;
     private Task<bool>? _sceneLoad;
@@ -158,6 +166,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private bool _showCatalog = true;
     private IWorldDocumentSource? _source;
     private CancellationTokenSource? _sourceCancellation;
+    private long _sourceChange;
     private object?[] _statusArguments = [];
     private string? _statusKey;
     private IStringCatalog _strings = SharedStrings.Create();
@@ -256,7 +265,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             ArgumentNullException.ThrowIfNull(value);
             _mapOptions = value;
-            if (MapPresentation is null || MapPresentation.ViewOptions is null) Map.ViewOptions = value;
+            if (MapPresentation is null || MapPresentation.ViewOptions is null)
+            {
+                Map.ViewOptions = value;
+            }
         }
     }
 
@@ -266,7 +278,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         get => _showCatalog;
         set
         {
-            if (_showCatalog == value) return;
+            if (_showCatalog == value)
+            {
+                return;
+            }
+
             _showCatalog = value;
             _catalogCard.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
             _catalogSplitter.Visibility = _catalogCard.Visibility;
@@ -281,7 +297,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         if (_disposal is not null && (!_disposal.IsFaulted || !_retryThumbnailDisposal))
+        {
             return new ValueTask(_disposal);
+        }
+
         _disposed = true;
         _sceneCover.SetCover(null);
         _sceneCover.SetCoverVisible(false);
@@ -321,7 +340,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <summary>Forgets the source, its catalog and the open entry.</summary>
     public void ClearSource()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         ++_sourceChange;
         RetireSource();
         _source = null;
@@ -381,18 +404,22 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             throw new InvalidOperationException("Scene covers must be changed on the owning UI thread.");
         }
+
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (ReferenceEquals(cover, _sceneCover.Cover))
         {
             return;
         }
+
         if (cover is not null)
         {
             if (GetElementParent(cover) is not null)
             {
                 throw new ArgumentException("A scene cover must not already have a parent.", nameof(cover));
             }
-            for (DependencyObject? ancestor = this; ancestor is not null;
+
+            for (DependencyObject? ancestor = this;
+                 ancestor is not null;
                  ancestor = GetElementParent(ancestor))
             {
                 if (ReferenceEquals(cover, ancestor))
@@ -401,6 +428,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
                 }
             }
         }
+
         _sceneCover.SetCover(cover);
         UpdateSceneCover();
     }
@@ -427,7 +455,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     public void SetPanelProvider(IWorldViewerPanelProvider? provider)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (ReferenceEquals(provider, _panelProvider)) return;
+        if (ReferenceEquals(provider, _panelProvider))
+        {
+            return;
+        }
+
         _panelProvider = provider;
         _panels.Clear();
         _inspectionContent = null;
@@ -589,10 +621,18 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// </returns>
     public bool SelectElement(ulong? elementId)
     {
-        if (_disposed || _session.Entry is null) return false;
+        if (_disposed || _session.Entry is null)
+        {
+            return false;
+        }
+
         if (_session.View == WorldCapabilities.Map2D)
         {
-            if (elementId is not { } id) return Map.Select(null);
+            if (elementId is not { } id)
+            {
+                return Map.Select(null);
+            }
+
             return MapPresentation?.ResolveElements() is { } elements && elements.TryGetTarget(id, out var target) &&
                    Map.Select(target);
         }
@@ -603,7 +643,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             return true;
         }
 
-        if (!scene.SelectElement(elementId)) return false;
+        if (!scene.SelectElement(elementId))
+        {
+            return false;
+        }
+
         _session.Select(elementId);
         PublishSceneSelection(elementId is null ? MapSelectionOrigin.Clear : MapSelectionOrigin.Programmatic);
         return true;
@@ -618,9 +662,21 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// </remarks>
     public bool NavigateToElement(ulong elementId)
     {
-        if (!SelectElement(elementId)) return false;
-        if (_session.View == WorldCapabilities.Scene3D) return Scene?.NavigateToElement(elementId) ?? false;
-        if (MapPresentation is not { } presentation) return false;
+        if (!SelectElement(elementId))
+        {
+            return false;
+        }
+
+        if (_session.View == WorldCapabilities.Scene3D)
+        {
+            return Scene?.NavigateToElement(elementId) ?? false;
+        }
+
+        if (MapPresentation is not { } presentation)
+        {
+            return false;
+        }
+
         _markers ??= IndexMarkers(presentation.Document);
         return _markers.TryGetValue(elementId, out var marker) &&
                Map.FrameArea(WorldFocusTransfer.FrameElement(presentation.Document, marker));
@@ -630,7 +686,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <param name="active">Whether the pane is shown.</param>
     public void SetPresentationActive(bool active)
     {
-        if (_disposed || _active == active) return;
+        if (_disposed || _active == active)
+        {
+            return;
+        }
+
         _active = active;
         UpdateView();
     }
@@ -730,7 +790,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private async Task<bool> AdoptSourceAsync(IWorldDocumentSource source, long revision, CancellationToken token)
     {
         await _catalog.RetireThumbnailsAsync();
-        if (_disposed || revision != _sourceChange || token.IsCancellationRequested) return false;
+        if (_disposed || revision != _sourceChange || token.IsCancellationRequested)
+        {
+            return false;
+        }
+
         _source = source;
         return await LoadSourceAsync(source, token);
     }
@@ -747,16 +811,31 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         try
         {
             await _catalog.RetireThumbnailsAsync();
-            if (!IsSourceCurrent(source, request, token)) return false;
+            if (!IsSourceCurrent(source, request, token))
+            {
+                return false;
+            }
+
             for (var attempt = 0; attempt < 2; attempt++)
             {
                 var catalog = await Task.Run(() => source.LoadCatalogAsync(token).AsTask(), token);
-                if (!IsSourceCurrent(source, request, token)) return false;
-                if (catalog.SourceGeneration != source.CurrentGeneration) continue;
+                if (!IsSourceCurrent(source, request, token))
+                {
+                    return false;
+                }
+
+                if (catalog.SourceGeneration != source.CurrentGeneration)
+                {
+                    continue;
+                }
+
                 request = _session.Reset(catalog);
                 _catalog.SetCatalog(catalog);
                 if (_catalogThumbnailFactory?.Invoke(source) is { } thumbnails)
+                {
                     _catalog.SetThumbnailProvider(thumbnails, catalog, token);
+                }
+
                 SetLoading(false);
                 SetStatus(null);
                 UpdateView();
@@ -764,7 +843,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
                     is not { } first || await StartEntryAsync(first, null, token);
             }
 
-            if (IsSourceCurrent(source, request, token)) SetStatus("World.SourceChanged");
+            if (IsSourceCurrent(source, request, token))
+            {
+                SetStatus("World.SourceChanged");
+            }
+
             return false;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested ||
@@ -774,13 +857,20 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
         catch (Exception failure) when (!_disposed)
         {
-            if (!IsSourceCurrent(source, request, CancellationToken.None)) return false;
+            if (!IsSourceCurrent(source, request, CancellationToken.None))
+            {
+                return false;
+            }
+
             SetStatus("World.SourceFailed", failure.Message);
             return false;
         }
         finally
         {
-            if (IsSourceCurrent(source, request, CancellationToken.None) && _session.Entry is null) SetLoading(false);
+            if (IsSourceCurrent(source, request, CancellationToken.None) && _session.Entry is null)
+            {
+                SetLoading(false);
+            }
         }
     }
 
@@ -909,13 +999,20 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         if (!string.Equals(presentation.Entry.Id, entry.Id, StringComparison.Ordinal) ||
             presentation.Entry.SourceGeneration != entry.SourceGeneration)
+        {
             throw new InvalidDataException("The world source returned the map of another entry.");
+        }
+
         MapPresentation = presentation;
         _markers = null;
         Map.ViewOptions = presentation.ViewOptions ?? _mapOptions;
         Map.SetDocument(presentation.Document, presentation.ResolveInspection(), presentation.Describe, false, token);
         Map.SetHoverDescriber(presentation.DescribeHover);
-        if (entry.DefaultFrame is { } frame) Map.FrameArea(frame);
+        if (entry.DefaultFrame is { } frame)
+        {
+            Map.FrameArea(frame);
+        }
+
         ApplyMapFocus();
         ApplyMapSelection();
     }
@@ -926,7 +1023,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <returns>Whether the scene is shown.</returns>
     private async Task<bool> LoadSceneAsync(long request, CancellationToken token)
     {
-        if (_session.Entry is not { } entry || _source is not { } source || _sceneRequested) return false;
+        if (_session.Entry is not { } entry || _source is not { } source || _sceneRequested)
+        {
+            return false;
+        }
+
         _sceneRequested = true;
         var label = WorldCatalogFilter.FormatEntryCaption(entry, _strings);
         try
@@ -934,7 +1035,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             SetViewStatus(WorldCapabilities.Scene3D, "World.SceneLoading", label);
             SetLoading(true);
             var presentation = await Task.Run(() => source.LoadSceneAsync(entry, token).AsTask(), token);
-            if (!IsEntryCurrent(request, token)) return false;
+            if (!IsEntryCurrent(request, token))
+            {
+                return false;
+            }
+
             if (presentation is null)
             {
                 _sceneRequested = false;
@@ -945,7 +1050,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
             if (!string.Equals(presentation.Entry.Id, entry.Id, StringComparison.Ordinal) ||
                 presentation.Entry.SourceGeneration != entry.SourceGeneration)
+            {
                 throw new InvalidDataException("The world source returned the scene of another entry.");
+            }
+
             ScenePresentation = presentation;
             if (AdoptPresenter(presentation) is not { } presenter)
             {
@@ -956,7 +1064,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             }
 
             var shown = await presenter.SetPresentationAsync(presentation, token);
-            if (!IsEntryCurrent(request, token)) return false;
+            if (!IsEntryCurrent(request, token))
+            {
+                return false;
+            }
+
             SetLoading(false);
             if (!shown)
             {
@@ -978,7 +1090,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
         catch (Exception failure) when (!_disposed)
         {
-            if (!IsEntryCurrent(request, CancellationToken.None)) return false;
+            if (!IsEntryCurrent(request, CancellationToken.None))
+            {
+                return false;
+            }
+
             _sceneRequested = false;
             SetLoading(false);
             SetViewStatus(WorldCapabilities.Scene3D, "World.SceneUnavailable", label, failure.Message);
@@ -992,7 +1108,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private IWorldScenePresenter? AdoptPresenter(WorldScenePresentation presentation)
     {
         var presenter = _sceneFactory?.Invoke(presentation);
-        if (presenter is null || ReferenceEquals(presenter, Scene)) return presenter;
+        if (presenter is null || ReferenceEquals(presenter, Scene))
+        {
+            return presenter;
+        }
+
         if (Scene is { } previous)
         {
             previous.SelectionChanged -= OnSceneSelectionChanged;
@@ -1016,7 +1136,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private WorldFocusTransfer? CaptureFocus(WorldEntry entry, WorldCapabilities destination)
     {
         var selected = _session.SelectedElementId;
-        if (MapPresentation is not { } map) return null;
+        if (MapPresentation is not { } map)
+        {
+            return null;
+        }
+
         if (destination == WorldCapabilities.Scene3D)
         {
             // The authored default frame, not an intermediate document fit, leaves the scene's start pose intact.
@@ -1033,8 +1157,15 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private void ApplyMapFocus()
     {
         if (_session.View != WorldCapabilities.Map2D || _session.PendingFocus is not { } focus ||
-            MapPresentation is not { } map || !focus.TryApplyToMap(map.Document, out var center)) return;
-        if (Map.ViewState is { } view) Map.TrySetView(center, view.Scale);
+            MapPresentation is not { } map || !focus.TryApplyToMap(map.Document, out var center))
+        {
+            return;
+        }
+
+        if (Map.ViewState is { } view)
+        {
+            Map.TrySetView(center, view.Scale);
+        }
         else
         {
             var frame = WorldFocusTransfer.ResolveClampArea(map.Entry, map.Document);
@@ -1049,29 +1180,49 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private void ApplyMapSelection()
     {
         if (_session.View != WorldCapabilities.Map2D || MapPresentation?.ResolveElements() is not { } elements)
+        {
             return;
+        }
+
         if (_session.SelectedElementId is { } id)
         {
-            if (elements.TryGetTarget(id, out var target) && !Equals(target, Map.SelectedTarget)) Map.Select(target);
+            if (elements.TryGetTarget(id, out var target) && !Equals(target, Map.SelectedTarget))
+            {
+                Map.Select(target);
+            }
         }
-        else if (elements.TryGetElementId(Map.SelectedTarget, out _)) Map.Select(null);
+        else if (elements.TryGetElementId(Map.SelectedTarget, out _))
+        {
+            Map.Select(null);
+        }
     }
 
     /// <summary>Moves the 3D camera onto the pending focus and selects the carried element once the presenter is ready.</summary>
     private void ApplySceneFocus()
     {
-        if (_session.View != WorldCapabilities.Scene3D || Scene is not { IsReady: true } scene) return;
+        if (_session.View != WorldCapabilities.Scene3D || Scene is not { IsReady: true } scene)
+        {
+            return;
+        }
+
         if (_session.PendingFocus is { } focus && scene.CaptureCamera() is { } camera)
         {
             // A focus the scene's frame cannot take is dropped; one the camera input cannot take yet is retried.
             if (MapPresentation is not { } map || ScenePresentation is not { } presentation ||
                 !focus.TryApplyToScene(map.Document, presentation.Document, camera, out var next))
+            {
                 _session.CompleteFocus(focus);
-            else if (scene.TryApplyCamera(next)) _session.CompleteFocus(focus);
+            }
+            else if (scene.TryApplyCamera(next))
+            {
+                _session.CompleteFocus(focus);
+            }
         }
 
         if (scene.SelectedElementId != _session.SelectedElementId && scene.SelectElement(_session.SelectedElementId))
+        {
             PublishSceneSelection(MapSelectionOrigin.Programmatic);
+        }
     }
 
     /// <summary>Publishes a 2D selection by element identity.</summary>
@@ -1124,17 +1275,32 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <param name="args">Unused.</param>
     private void OnSceneStateChanged(object? sender, EventArgs args)
     {
-        if (_disposed || !ReferenceEquals(sender, Scene) || Scene is not { } scene) return;
-        if (scene.IsReady) ApplySceneFocus();
+        if (_disposed || !ReferenceEquals(sender, Scene) || Scene is not { } scene)
+        {
+            return;
+        }
+
+        if (scene.IsReady)
+        {
+            ApplySceneFocus();
+        }
+
         // Not while a scene is being prepared or recomposed, so the line does not flicker.
-        if (!scene.IsPreparing) ShowSceneWarnings(scene);
+        if (!scene.IsPreparing)
+        {
+            ShowSceneWarnings(scene);
+        }
     }
 
     /// <summary>Presents the 3D selection in the inspection card and publishes it.</summary>
     /// <param name="origin">What changed the selection.</param>
     private void PublishSceneSelection(MapSelectionOrigin origin)
     {
-        if (_session.Entry is not { } entry || Scene is not { } scene) return;
+        if (_session.Entry is not { } entry || Scene is not { } scene)
+        {
+            return;
+        }
+
         var id = scene.SelectedElementId;
         var details = id is { } selected && ScenePresentation?.DescribeElement is { } describe
             ? Describe(() => describe(selected))
@@ -1165,6 +1331,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _panelCollapse.SetCollapsed(false);
             _panelSelector.SelectedItem = _inspectionItem;
         }
+
         SelectionChanged?.Invoke(this, selection);
     }
 
@@ -1188,7 +1355,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <param name="entry">The entry.</param>
     private void OnEntryRequested(WorldEntry entry)
     {
-        if (_disposed || ReferenceEquals(entry, _session.Entry)) return;
+        if (_disposed || ReferenceEquals(entry, _session.Entry))
+        {
+            return;
+        }
+
         _ = SelectEntryAsync(entry.Id, cancellationToken: CancellationToken.None);
     }
 
@@ -1216,7 +1387,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <param name="args">The change.</param>
     private void OnPanelSelected(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
     {
-        if (!_disposed) UpdatePanels();
+        if (!_disposed)
+        {
+            UpdatePanels();
+        }
     }
 
     /// <summary>Releases the inspector's expanded minimum when the retained columns cannot fit the window.</summary>
@@ -1237,8 +1411,16 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (_disposed || Localization.Localization.GetContext(this) is not { } owner ||
-            ReferenceEquals(owner, _localization)) return;
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            ReferenceEquals(owner, _localization))
+        {
+            return;
+        }
+
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = owner;
         owner.Language.Changed += OnLanguageChanged;
         RefreshText();
@@ -1291,14 +1473,30 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         var mode = Mode;
         var scene = _session.View == WorldCapabilities.Scene3D;
-        if (scene) _defaultSettings.Content = Scene?.SettingsPanel;
-        else _defaultSettings.Content = _session.Entry is null ? null : _mapSettings;
+        if (scene)
+        {
+            _defaultSettings.Content = Scene?.SettingsPanel;
+        }
+        else
+        {
+            _defaultSettings.Content = _session.Entry is null ? null : _mapSettings;
+        }
+
         _consumerSettings.Content = Panel(WorldViewerPanelSlot.Settings, mode);
         _exportHost.Content = Panel(WorldViewerPanelSlot.Export, mode) ?? _exportPlaceholder;
         _inspectionPresenter.Content = _inspectionContent ?? (scene ? _sceneInspection : Map.InspectionPanel);
-        if (ReferenceEquals(_panelSelector.SelectedItem, _inspectionItem)) _panelContent.Content = _inspectionPresenter;
-        else if (ReferenceEquals(_panelSelector.SelectedItem, _exportItem)) _panelContent.Content = _exportPresenter;
-        else _panelContent.Content = _settingsPresenter;
+        if (ReferenceEquals(_panelSelector.SelectedItem, _inspectionItem))
+        {
+            _panelContent.Content = _inspectionPresenter;
+        }
+        else if (ReferenceEquals(_panelSelector.SelectedItem, _exportItem))
+        {
+            _panelContent.Content = _exportPresenter;
+        }
+        else
+        {
+            _panelContent.Content = _settingsPresenter;
+        }
     }
 
     /// <summary>Gets the consumer's content for a slot and view, asking the provider once per entry.</summary>
@@ -1307,8 +1505,16 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <returns>The content, or null.</returns>
     private FrameworkElement? Panel(WorldViewerPanelSlot slot, WorldViewerMode mode)
     {
-        if (_panelProvider is null || _session.Entry is null) return null;
-        if (_panels.TryGetValue((slot, mode), out var cached)) return cached;
+        if (_panelProvider is null || _session.Entry is null)
+        {
+            return null;
+        }
+
+        if (_panels.TryGetValue((slot, mode), out var cached))
+        {
+            return cached;
+        }
+
         FrameworkElement? panel;
         try
         {
@@ -1362,18 +1568,30 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         if (_viewStatuses.TryGetValue(WorldCapabilities.Scene3D, out var current) &&
             (_sceneWarning is not { } shown || !string.Equals(current.Key, shown.Key, StringComparison.Ordinal) ||
-             !ReferenceEquals(current.Arguments, shown.Arguments))) return;
+             !ReferenceEquals(current.Arguments, shown.Arguments)))
+        {
+            return;
+        }
+
         var warning = scene.Notes.FirstOrDefault(static note => note.Kind == WorldSceneNoteKind.Warning);
         if (warning is null)
         {
-            if (_sceneWarning is null) return;
+            if (_sceneWarning is null)
+            {
+                return;
+            }
+
             _sceneWarning = null;
             SetViewStatus(WorldCapabilities.Scene3D, null);
             return;
         }
 
         if (_sceneWarning is { } previous && string.Equals(previous.Key, warning.Key, StringComparison.Ordinal) &&
-            previous.Arguments.SequenceEqual(warning.Arguments)) return;
+            previous.Arguments.SequenceEqual(warning.Arguments))
+        {
+            return;
+        }
+
         object?[] arguments = [.. warning.Arguments];
         _sceneWarning = (warning.Key, arguments);
         SetViewStatus(WorldCapabilities.Scene3D, warning.Key, arguments);
@@ -1492,8 +1710,16 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <returns>True while the entry is open and its generation is the source's.</returns>
     private bool IsEntryCurrent(long request, CancellationToken token)
     {
-        if (_disposed || token.IsCancellationRequested || _source is not { } source) return false;
-        if (_session.IsCurrent(request, source.CurrentGeneration)) return true;
+        if (_disposed || token.IsCancellationRequested || _source is not { } source)
+        {
+            return false;
+        }
+
+        if (_session.IsCurrent(request, source.CurrentGeneration))
+        {
+            return true;
+        }
+
         if (request == _session.Request && !_reloading && _sourceCancellation is { } cancellation)
         {
             // The adapter reloaded under the open entry: show its new catalog once, as the World tab retries a build.
@@ -1544,7 +1770,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _panels.Clear();
             Map.Clear();
             _sceneInspection.Present(null, null, null, false, _strings, CancellationToken.None);
-            if (Scene is { } scene) _ = Track(scene.ClearAsync());
+            if (Scene is { } scene)
+            {
+                _ = Track(scene.ClearAsync());
+            }
         }
         finally
         {
@@ -1568,7 +1797,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <param name="cancellation">The lifetime field; cleared.</param>
     private void Retire(ref CancellationTokenSource? cancellation)
     {
-        if (cancellation is not { } retired) return;
+        if (cancellation is not { } retired)
+        {
+            return;
+        }
+
         cancellation = null;
         _retiredCancellations.Add(retired);
         retired.Cancel();
@@ -1580,7 +1813,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     /// <returns>The same operation.</returns>
     private T Track<T>(T operation) where T : Task
     {
-        if (operation.IsCompleted) return operation;
+        if (operation.IsCompleted)
+        {
+            return operation;
+        }
+
         _operations.Add(operation);
         _ = ObserveAsync(operation);
         return operation;
@@ -1601,14 +1838,21 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         finally
         {
             _operations.Remove(operation);
-            if (_operations.Count == 0) DisposeRetiredCancellations();
+            if (_operations.Count == 0)
+            {
+                DisposeRetiredCancellations();
+            }
         }
     }
 
     /// <summary>Disposes retired lifetimes.</summary>
     private void DisposeRetiredCancellations()
     {
-        foreach (var cancellation in _retiredCancellations) cancellation.Dispose();
+        foreach (var cancellation in _retiredCancellations)
+        {
+            cancellation.Dispose();
+        }
+
         _retiredCancellations.Clear();
     }
 
@@ -1618,7 +1862,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private static Dictionary<ulong, MapMarker> IndexMarkers(MapDocument document)
     {
         var index = new Dictionary<ulong, MapMarker>();
-        foreach (var marker in document.Layers.SelectMany(static layer => layer.Markers)) index[marker.Id] = marker;
+        foreach (var marker in document.Layers.SelectMany(static layer => layer.Markers))
+        {
+            index[marker.Id] = marker;
+        }
+
         return index;
     }
 
@@ -1637,7 +1885,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         // Fail before releasing any source-dependent owner. A failed thumbnail disposal is explicitly retryable.
         try
         {
-            await _catalog.RetireThumbnailsAsync();
+            await _catalog.RetireForDisposalAsync();
             _retryThumbnailDisposal = false;
         }
         catch
@@ -1645,6 +1893,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _retryThumbnailDisposal = true;
             throw;
         }
+
         List<Exception> failures = [];
         Loaded -= OnLoaded;
         Map.SelectionChanged -= OnMapSelectionChanged;
@@ -1652,7 +1901,11 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _panelSelector.SelectionChanged -= OnPanelSelected;
         _clamp.MinimumWidthExceeded -= OnMinimumWidthExceeded;
         _viewPanes.Dispose();
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        if (_localization is not null)
+        {
+            _localization.Language.Changed -= OnLanguageChanged;
+        }
+
         _localization = null;
         try
         {
@@ -1690,9 +1943,18 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             failures.Add(failure);
         }
 
+        try
+        {
+            _catalog.Dispose();
+        }
+        catch (Exception failure)
+        {
+            failures.Add(failure);
+        }
+
         foreach (var retire in new[]
                  {
-                     () => _catalog.Dispose(), () => _mapSettings.Dispose(), () => _sceneInspection.Dispose(),
+                     () => _mapSettings.Dispose(), () => _sceneInspection.Dispose(),
                      () => _clamp.Dispose(), () => Map.Dispose()
                  })
         {
@@ -1722,6 +1984,9 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
         DisposeRetiredCancellations();
         _source = null;
-        if (failures.Count != 0) throw new AggregateException("World viewer retirement failed.", failures);
+        if (failures.Count != 0)
+        {
+            throw new AggregateException("World viewer retirement failed.", failures);
+        }
     }
 }

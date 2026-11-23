@@ -75,7 +75,10 @@ public sealed class SceneGamebryoSquadTests
         SceneValidation.ValidateStructure(source, token);
         var expected = new Quaternion(.25f, .5f, -.75f, 1.25f);
         foreach (var time in new float[] { 0, 5, 10 })
+        {
             Assert.Equal(expected, SceneGamebryoSquad.Sample(track, time, token));
+        }
+
         var retargeted = track.WithNodeIndex(4);
         Assert.Same(track.Values, retargeted.Values);
         Assert.Equal(SceneGamebryoSquadPolicy.PcFloat32, retargeted.GamebryoSquadPolicy);

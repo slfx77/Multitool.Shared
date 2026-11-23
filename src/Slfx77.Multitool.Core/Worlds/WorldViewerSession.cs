@@ -52,10 +52,17 @@ public sealed class WorldViewerSession
         if (requested is { } view)
         {
             RequireView(view, nameof(requested));
-            if ((entry.Capabilities & view) != 0) return view;
+            if ((entry.Capabilities & view) != 0)
+            {
+                return view;
+            }
         }
 
-        if (entry.HasMap2D) return WorldCapabilities.Map2D;
+        if (entry.HasMap2D)
+        {
+            return WorldCapabilities.Map2D;
+        }
+
         return entry.HasScene3D ? WorldCapabilities.Scene3D : WorldCapabilities.None;
     }
 
@@ -84,10 +91,16 @@ public sealed class WorldViewerSession
     {
         ArgumentNullException.ThrowIfNull(entry);
         if (Catalog is null || !Catalog.TryGetEntry(entry.Id, out var known) || !ReferenceEquals(known, entry))
+        {
             throw new ArgumentException("The entry is not part of the current world catalog.", nameof(entry));
+        }
+
         var view = ResolveView(entry, requestedView);
         if (view == WorldCapabilities.None)
+        {
             throw new ArgumentException("The entry offers neither a map nor a scene.", nameof(entry));
+        }
+
         Entry = entry;
         View = view;
         IsSplitView = false;
@@ -105,7 +118,11 @@ public sealed class WorldViewerSession
     /// </returns>
     public bool IsCurrent(long request, long sourceGeneration)
     {
-        if (request != Request) return false;
+        if (request != Request)
+        {
+            return false;
+        }
+
         var generation = Entry?.SourceGeneration ?? Catalog?.SourceGeneration;
         return generation == sourceGeneration;
     }
@@ -144,7 +161,11 @@ public sealed class WorldViewerSession
     /// <exception cref="ArgumentOutOfRangeException">The view is not exactly one view flag.</exception>
     public bool TrySwitch(WorldCapabilities view, WorldFocusTransfer? focus)
     {
-        if (!CanShow(view)) return false;
+        if (!CanShow(view))
+        {
+            return false;
+        }
+
         View = view;
         PendingFocus = focus is not null && focus.IsFor(Entry!) ? focus : null;
         return true;
@@ -155,7 +176,11 @@ public sealed class WorldViewerSession
     /// <returns>True when it was the pending focus, which is now cleared; false when a newer focus is waiting.</returns>
     public bool CompleteFocus(WorldFocusTransfer focus)
     {
-        if (!ReferenceEquals(focus, PendingFocus)) return false;
+        if (!ReferenceEquals(focus, PendingFocus))
+        {
+            return false;
+        }
+
         PendingFocus = null;
         return true;
     }
@@ -165,7 +190,11 @@ public sealed class WorldViewerSession
     /// <returns>True when the selection changed.</returns>
     public bool Select(ulong? elementId)
     {
-        if (SelectedElementId == elementId) return false;
+        if (SelectedElementId == elementId)
+        {
+            return false;
+        }
+
         SelectedElementId = elementId;
         return true;
     }
@@ -176,6 +205,8 @@ public sealed class WorldViewerSession
     private static void RequireView(WorldCapabilities view, string parameter)
     {
         if (view is not (WorldCapabilities.Map2D or WorldCapabilities.Scene3D))
+        {
             throw new ArgumentOutOfRangeException(parameter);
+        }
     }
 }

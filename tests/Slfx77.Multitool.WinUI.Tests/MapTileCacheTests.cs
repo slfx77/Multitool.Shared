@@ -26,11 +26,11 @@ public sealed class MapTileCacheTests
     {
         var released = new List<string>();
         var cache = Create(10, released);
-        cache.Add(Key(0), "a", 4, false);
-        cache.Add(Key(1), "b", 4, false);
+        cache.AddOwned(Key(0), "a", 4, false);
+        cache.AddOwned(Key(1), "b", 4, false);
         Assert.True(cache.TryGet(Key(0), out var handle));
         Assert.Equal("a", handle);
-        cache.Add(Key(2), "c", 4, false);
+        cache.AddOwned(Key(2), "c", 4, false);
         Assert.Equal("b", Assert.Single(released));
         Assert.True(cache.Contains(Key(0)));
         Assert.True(cache.Contains(Key(2)));
@@ -43,10 +43,10 @@ public sealed class MapTileCacheTests
     {
         var released = new List<string>();
         var cache = Create(10, released);
-        cache.Add(Key(0), "a", 4, false);
-        cache.Add(Key(1), "b", 4, false);
+        cache.AddOwned(Key(0), "a", 4, false);
+        cache.AddOwned(Key(1), "b", 4, false);
         Assert.True(cache.Contains(Key(0)));
-        cache.Add(Key(2), "c", 4, false);
+        cache.AddOwned(Key(2), "c", 4, false);
         Assert.Equal("a", Assert.Single(released));
     }
 
@@ -59,11 +59,11 @@ public sealed class MapTileCacheTests
     {
         var released = new List<string>();
         var cache = Create(4, released);
-        cache.Add(Key(0), "pin", 4, true);
-        cache.Add(Key(1), "a", 4, false);
+        cache.AddOwned(Key(0), "pin", 4, true);
+        cache.AddOwned(Key(1), "a", 4, false);
         Assert.Empty(released);
         Assert.Equal(8, cache.Bytes);
-        cache.Add(Key(2), "b", 4, false);
+        cache.AddOwned(Key(2), "b", 4, false);
         Assert.Equal("a", Assert.Single(released));
         Assert.True(cache.IsPinned(Key(0)));
         cache.CapacityBytes = 0;
@@ -79,10 +79,10 @@ public sealed class MapTileCacheTests
     {
         var released = new List<string>();
         var cache = Create(100, released);
-        cache.Add(Key(0), "pin", 4, true);
-        cache.Add(Key(1), "a", 4, false);
-        cache.Add(Key(2), null, 0, false);
-        cache.Add(Key(3), "b", 4, false);
+        cache.AddOwned(Key(0), "pin", 4, true);
+        cache.AddOwned(Key(1), "a", 4, false);
+        cache.AddOwned(Key(2), null, 0, false);
+        cache.AddOwned(Key(3), "b", 4, false);
         cache.TrimToPins();
         Assert.Equal(AThenB, released);
         Assert.Equal(1, cache.Count);
@@ -98,8 +98,8 @@ public sealed class MapTileCacheTests
         var released = new List<string>();
         var cache = Create(100, released);
         Assert.True(cache.SetGeneration(1));
-        cache.Add(Key(0), "pin", 4, true);
-        cache.Add(Key(1), "a", 4, false);
+        cache.AddOwned(Key(0), "pin", 4, true);
+        cache.AddOwned(Key(1), "a", 4, false);
         Assert.False(cache.SetGeneration(1));
         Assert.Empty(released);
         Assert.True(cache.SetGeneration(2));
@@ -121,6 +121,7 @@ public sealed class MapTileCacheTests
         var released = new List<string>();
         var cache = Create(20, released);
         var expected = new Dictionary<MapTileKey, (long Bytes, bool Pinned)>();
+
         // <summary>Adds or replaces a tile in the cache and records the same byte charge and pin flag in the expected-entry dictionary.</summary>
         // <param name="index">The index used to construct the fixture tile key.</param>
         // <param name="handle">The tile handle, or null for an empty-tile fixture.</param>
@@ -128,7 +129,7 @@ public sealed class MapTileCacheTests
         // <param name="pinned">Whether the inserted cache entry is pinned against budget eviction.</param>
         void Add(int index, string? handle, long bytes, bool pinned)
         {
-            cache.Add(Key(index), handle, bytes, pinned);
+            cache.AddOwned(Key(index), handle, bytes, pinned);
             expected[Key(index)] = (bytes, pinned);
         }
 
@@ -159,12 +160,12 @@ public sealed class MapTileCacheTests
     public void AnEmptyTileIsCachedWithoutBytes()
     {
         var cache = Create(10, []);
-        cache.Add(Key(0), null, 0, false);
+        cache.AddOwned(Key(0), null, 0, false);
         Assert.True(cache.TryGet(Key(0), out var handle));
         Assert.Null(handle);
         Assert.Equal(0, cache.Bytes);
-        Assert.Throws<ArgumentOutOfRangeException>(() => cache.Add(Key(1), null, 4, false));
-        Assert.Throws<ArgumentOutOfRangeException>(() => cache.Add(Key(1), "a", -1, false));
+        Assert.Throws<ArgumentOutOfRangeException>(() => cache.AddOwned(Key(1), null, 4, false));
+        Assert.Throws<ArgumentOutOfRangeException>(() => cache.AddOwned(Key(1), "a", -1, false));
     }
 
     /// <summary>The entry count is bounded too, empty entries included.</summary>
@@ -173,9 +174,9 @@ public sealed class MapTileCacheTests
     {
         var released = new List<string>();
         var cache = new MapTileCache<MapTileKey, string>(100, 2, released.Add);
-        cache.Add(Key(0), "a", 1, false);
-        cache.Add(Key(1), null, 0, false);
-        cache.Add(Key(2), "b", 1, false);
+        cache.AddOwned(Key(0), "a", 1, false);
+        cache.AddOwned(Key(1), null, 0, false);
+        cache.AddOwned(Key(2), "b", 1, false);
         Assert.Equal(2, cache.Count);
         Assert.Equal("a", Assert.Single(released));
     }

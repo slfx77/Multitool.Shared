@@ -7,66 +7,40 @@ using Slfx77.Multitool.Media.Processing.Images;
 
 namespace Slfx77.Multitool.Media.Images;
 
-public static partial class DdsImageDecoder
+/// <summary>Inspects and decodes explicit signed BC5 DDS storage without unsigned remapping.</summary>
+internal static class DdsBc5SnormDecoder
 {
     /// <summary>Inspects only an explicitly signed BC5S or DXGI84 level-zero surface without decoding pixels.</summary>
-    /// <param name="content">Borrowed complete header and top payload; declared lower payloads need not be present.</param>
-    /// <param name="cancellationToken">Cancels before validation and before metadata publication.</param>
-    /// <returns>Signed RG metadata with its original format identity, dimensions and admitted top extent.</returns>
-    /// <exception cref="InvalidDataException">Header, dimensions or the top extent are malformed.</exception>
-    /// <exception cref="NotSupportedException">The surface is not signed BC5 or has unsupported alpha metadata.</exception>
-    /// <exception cref="OperationCanceledException">Inspection was canceled.</exception>
-    public static DdsImageInfo InspectBc5Snorm(ReadOnlySpan<byte> content,
+    internal static DdsImageInfo InspectBc5Snorm(ReadOnlySpan<byte> content,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var header = ReadHeader(content, content.Length, true);
+        var header = DdsHeaderReader.ReadHeader(content, content.Length, true);
         RequireBc5Snorm(header);
         var level = header.Levels[0];
         cancellationToken.ThrowIfCancellationRequested();
         return new DdsImageInfo(header.Width, header.Height, header.DeclaredMipCount, header.HasMipCountFlag,
-            (int)level.EncodedOffset, (int)level.EncodedLength, (int)level.RowPitch, header.Layout, "RG", header.AlphaMode);
+            (int)level.EncodedOffset, (int)level.EncodedLength, (int)level.RowPitch, header.Layout, "RG",
+            header.AlphaMode);
     }
 
     /// <summary>Validates every authored signed-BC5 mip extent using the ordinary bounded DDS header parser.</summary>
-    /// <param name="input">Borrowed readable, seekable source at DDS magic; it stays open and its position is restored.</param>
-    /// <param name="cancellationToken">Cancels header reads, each mip extent and publication.</param>
-    /// <returns>Complete authored extent metadata for BC5S or DXGI84; no pixel payload is read.</returns>
-    /// <exception cref="ArgumentNullException">The source is null.</exception>
-    /// <exception cref="InvalidDataException">A header or declared extent is invalid or truncated.</exception>
-    /// <exception cref="NotSupportedException">Stream access, surface, format or alpha interpretation is unsupported.</exception>
-    /// <exception cref="OperationCanceledException">Inspection was canceled.</exception>
-    /// <exception cref="IOException">The source reports a read or positioning failure.</exception>
-    public static DdsMipChainInfo InspectBc5SnormMipChain(Stream input,
+    internal static DdsMipChainInfo InspectBc5SnormMipChain(Stream input,
         CancellationToken cancellationToken = default)
     {
-        var chain = InspectMipChainCore(input, true, cancellationToken);
+        var chain = DdsImageInspection.InspectMipChainCore(input, true, cancellationToken);
         RequireBc5Snorm(chain);
         cancellationToken.ThrowIfCancellationRequested();
         return chain;
     }
 
     /// <summary>Decodes signed BC5 level zero to Float32 RG data without unsigned remapping or normal reconstruction.</summary>
-    /// <param name="content">Stable borrowed BC5S or DXGI84 DDS bytes containing the complete top payload.</param>
-    /// <param name="maximumDecodedBytes">Positive inclusive sixteen-byte-per-pixel output budget, defaulting to 512 MiB.</param>
-    /// <param name="cancellationToken">Cancels before allocation, per encoded block and before publication.</param>
-    /// <returns>Owned Float32 RGBA: signed R/G in [-1,1], absent blue zero and absent alpha one.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The decoded byte budget is not positive.</exception>
-    /// <exception cref="InvalidDataException">Header/top payload is malformed or output exceeds its budget or array limit.</exception>
-    /// <exception cref="NotSupportedException">The surface is not signed BC5 or has unsupported alpha metadata.</exception>
-    /// <exception cref="OperationCanceledException">No partial image is returned after cancellation.</exception>
-    /// <remarks>
-    ///     The two stored signed endpoints select the palette branch before the value -128 is clamped to -127.
-    ///     Interpolated integer numerators are divided by 127 times five or seven in binary64, then stored as Float32.
-    ///     This is a defined numerical decoding, not lossless rational storage or a claim of GPU bit identity.
-    ///     No transfer function, channel clipping, Z reconstruction, generated mip or source mutation is performed.
-    /// </remarks>
-    public static LinearRgbaImage DecodeRgbaFloat(ReadOnlySpan<byte> content,
+    internal static LinearRgbaImage DecodeRgbaFloat(ReadOnlySpan<byte> content,
         long maximumDecodedBytes = 512L * 1024 * 1024, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
-        var header = ReadHeader(content, content.Length, true);
+        var header = DdsHeaderReader.ReadHeader(content, content.Length, true);
         var selected = header.Levels[0];
         var rgba = AllocateBc5Snorm(header, selected, maximumDecodedBytes, cancellationToken);
         for (var y = 0; y < selected.Height; y += 4)
@@ -82,25 +56,14 @@ public static partial class DdsImageDecoder
     }
 
     /// <summary>Reads signed BC5 level zero as Float32 samples without reading or requiring lower mip payloads.</summary>
-    /// <param name="input">Borrowed readable, seekable source at DDS magic; it stays open and its position is restored.</param>
-    /// <param name="maximumDecodedBytes">Positive inclusive Float32 RGBA output budget, defaulting to 512 MiB.</param>
-    /// <param name="cancellationToken">Cancels header/tile reads, allocation, per-block work and publication.</param>
-    /// <returns>Owned signed R/G, blue zero and alpha one; no unsigned intermediate is used.</returns>
-    /// <exception cref="ArgumentNullException">The source is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The decoded byte budget is not positive.</exception>
-    /// <exception cref="InvalidDataException">Header/top payload is malformed or output exceeds budget/array limits.</exception>
-    /// <exception cref="NotSupportedException">Stream access, surface, format or alpha interpretation is unsupported.</exception>
-    /// <exception cref="OperationCanceledException">No partial image is returned; the source remains open and restored.</exception>
-    /// <exception cref="IOException">The source reports a read or positioning failure.</exception>
-    /// <remarks>Uses at most 16 KiB of encoded tile storage beside the admitted output and scalar palette workspace.</remarks>
-    public static LinearRgbaImage DecodeRgbaFloat(Stream input,
+    internal static LinearRgbaImage DecodeRgbaFloat(Stream input,
         long maximumDecodedBytes = 512L * 1024 * 1024, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
-        var start = RequireStream(input, cancellationToken);
+        var start = DdsStreamReader.RequireStream(input, cancellationToken);
         try
         {
-            var header = ReadStreamHeader(input, input.Length - start, cancellationToken, true);
+            var header = DdsHeaderReader.ReadStreamHeader(input, input.Length - start, cancellationToken, true);
             return DecodeBc5SnormSelected(input, start, header, header.Levels[0], maximumDecodedBytes,
                 cancellationToken);
         }
@@ -111,23 +74,12 @@ public static partial class DdsImageDecoder
     }
 
     /// <summary>Decodes one authored signed-BC5 mip to Float32 after validating the complete declared chain.</summary>
-    /// <param name="input">Borrowed readable, seekable source at DDS magic; it stays open and its position is restored.</param>
-    /// <param name="level">Zero-based authored level; no missing level is generated.</param>
-    /// <param name="maximumDecodedBytes">Positive inclusive selected-level Float32 RGBA output budget.</param>
-    /// <param name="cancellationToken">Cancels header/extent validation, bounded reads, block work and publication.</param>
-    /// <returns>Owned signed R/G, zero blue and alpha one, with unrelated payloads sought over.</returns>
-    /// <exception cref="ArgumentNullException">The source is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The level is negative/absent or the decoded byte budget is not positive.</exception>
-    /// <exception cref="InvalidDataException">A declared extent is malformed or output exceeds budget/array limits.</exception>
-    /// <exception cref="NotSupportedException">Stream access, surface, format or alpha interpretation is unsupported.</exception>
-    /// <exception cref="OperationCanceledException">No partial image is returned; the source remains open and restored.</exception>
-    /// <exception cref="IOException">The source reports a read or positioning failure.</exception>
-    public static LinearRgbaImage DecodeRgbaFloatLevel(Stream input, int level,
+    internal static LinearRgbaImage DecodeRgbaFloatLevel(Stream input, int level,
         long maximumDecodedBytes = 512L * 1024 * 1024, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(level);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
-        var start = RequireStream(input, cancellationToken);
+        var start = DdsStreamReader.RequireStream(input, cancellationToken);
         try
         {
             var chain = InspectBc5SnormMipChain(input, cancellationToken);
@@ -148,7 +100,10 @@ public static partial class DdsImageDecoder
     {
         if (chain.FormatId is not (DdsImageFormatIds.Bc5S or DdsImageFormatIds.Bc5Snorm) ||
             chain.AlphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
-            throw new NotSupportedException("Float32 DDS decoding requires BC5S or DXGI BC5_SNORM with no premultiplied/custom alpha.");
+        {
+            throw new NotSupportedException(
+                "Float32 DDS decoding requires BC5S or DXGI BC5_SNORM with no premultiplied/custom alpha.");
+        }
     }
 
     /// <summary>Admits signed metadata and the entire Float32 output before allocating any image-sized storage.</summary>
@@ -164,7 +119,11 @@ public static partial class DdsImageDecoder
         RequireBc5Snorm(chain);
         var pixels = (long)selected.Width * selected.Height;
         if (pixels > Array.MaxLength / 16 || pixels > maximumDecodedBytes / 16)
-            throw new InvalidDataException("The selected DDS level exceeds its Float32 pixel budget or managed array limit.");
+        {
+            throw new InvalidDataException(
+                "The selected DDS level exceeds its Float32 pixel budget or managed array limit.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new byte[(int)(pixels * 16)];
     }
@@ -190,7 +149,7 @@ public static partial class DdsImageDecoder
                 var width = Math.Min(4096, selected.Width - x);
                 var length = (width + 3) / 4 * 16;
                 input.Position = start + selected.EncodedOffset + y / 4 * selected.RowPitch + (long)(x / 4) * 16;
-                ReadExactly(input, encoded.AsSpan(0, length), cancellationToken);
+                DdsStreamReader.ReadExactly(input, encoded.AsSpan(0, length), cancellationToken);
                 DecodeBc5SnormRow(encoded.AsSpan(0, length), x, y, selected.Width, selected.Height,
                     rgba, cancellationToken);
             }

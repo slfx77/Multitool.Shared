@@ -180,7 +180,7 @@ internal static class BlendDirectRigClockProbe
     /// <summary>Requires the launch path, held image and measured runtime entry to describe one executable.</summary>
     private static void RequireExecutable(BlendWriterEnvironment environment, BlendExecutableLease executable)
     {
-        if (!executable.Profile.IsQualified || executable.Runtime.Version != "5.1.1" ||
+        if (!executable.Profile.IsQualified || executable.Runtime.Version != BlendRuntimeQualification.MeasuredVersion ||
             executable.Runtime.Sha256 != executable.Profile.ExecutableSha256 ||
             !executable.MatchesExecutablePath(environment.ExecutablePath))
         {

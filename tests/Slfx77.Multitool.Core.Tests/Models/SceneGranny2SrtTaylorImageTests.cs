@@ -79,9 +79,25 @@ public sealed class SceneGranny2SrtTaylorImageTests
         var start = upper ? .53f : .44f;
         var stop = upper ? .56f : .46f;
         var source = Create(precision, new SceneGrannyCurve(1, 4, [0, 1], [0, 0, 0, a, 0, 0, 0, b]));
-        var original = SceneGranny2SrtBounds.Enclose(source, start, stop, TestContext.Current.CancellationToken);
+        var token = TestContext.Current.CancellationToken;
+        var original = SceneGranny2SrtBounds.Enclose(source, start, stop, token);
         var refined = AssertWindow(source, start, stop);
-        AssertSame(original, refined);
+        // The smooth pose image declines across the stored-norm branch and keeps every original endpoint bit.
+        var lanes = original.Lanes.ToArray();
+        SceneGranny2SrtImages.TryContract(source, start, stop, SceneGranny2FrameBounds.KeepRotationSign, lanes,
+            token);
+        AssertSame(original.Lanes, lanes);
+        // Since a02b9201 the defined PC24 sampler can contract its own normalization before the pose branch.
+        // Only an unchanged sampler image requires the whole defined frame to equal the original bit for bit;
+        // otherwise AssertWindow has already required containment in the original and every sampled frame.
+        var sampled = new Bound[4];
+        var defined = new Bound[4];
+        SceneGranny2CurveBounds.EncloseQuaternion(source.Rotation!, start, stop, precision, sampled, token);
+        SceneGranny2CurveBounds.EncloseQuaternionDefined(source.Rotation!, start, stop, precision, defined, token);
+        if (sampled.SequenceEqual(defined))
+        {
+            AssertSame(original, refined);
+        }
     }
 
     /// <summary>An ambiguous rest-relative sign cannot become one smooth quaternion reference.</summary>
@@ -187,12 +203,20 @@ public sealed class SceneGranny2SrtTaylorImageTests
     /// <param name="actual">The defined source result.</param>
     private static void AssertSame(SceneGranny2FrameBounds expected, SceneGranny2FrameBounds actual)
     {
+        AssertSame(expected.Lanes, actual.Lanes);
+    }
+
+    /// <summary>Requires sixteen lanes to retain every original endpoint encoding.</summary>
+    /// <param name="expected">The original lanes.</param>
+    /// <param name="actual">The lanes after an optional refinement attempt.</param>
+    private static void AssertSame(IReadOnlyList<Bound> expected, IReadOnlyList<Bound> actual)
+    {
         for (var lane = 0; lane < 16; lane++)
         {
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected.Lanes[lane].Low),
-                BitConverter.DoubleToInt64Bits(actual.Lanes[lane].Low));
-            Assert.Equal(BitConverter.DoubleToInt64Bits(expected.Lanes[lane].High),
-                BitConverter.DoubleToInt64Bits(actual.Lanes[lane].High));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].Low),
+                BitConverter.DoubleToInt64Bits(actual[lane].Low));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(expected[lane].High),
+                BitConverter.DoubleToInt64Bits(actual[lane].High));
         }
     }
 

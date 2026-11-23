@@ -17,7 +17,8 @@ public sealed class ModelGltfPrimaryColorReportingTests
 
     /// <summary>
     ///     A padded selected stream supplies real FLOAT COLOR_0 while its native layout and a misleadingly named decoy
-    ///     stay omitted.
+    ///     stay omitted. The decoy uses UInt32 storage, which has no custom-accessor representation, so it stays an
+    ///     omission rather than auxiliary data.
     /// </summary>
     [Fact]
     public void ConvertedPrimaryValuesAreNotReportedAsDropped()
@@ -30,7 +31,7 @@ public sealed class ModelGltfPrimaryColorReportingTests
         var selected = new SceneAttributeStream("unrelated", "opaque", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.UInt8, 4, 3, encoded, true, SceneColorSpace.Srgb, byteStride: 8);
         var decoy = new SceneAttributeStream("COLOR_0", "color", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], true, SceneColorSpace.Srgb);
+            SceneAttributeComponentType.UInt32, 4, 3, new byte[48], true, SceneColorSpace.Srgb);
         var source = Primitive([decoy, selected], 1);
         var token = TestContext.Current.CancellationToken;
         var planned = ModelGltfPrimitives.Plan(source, Target, 1, token);
@@ -123,12 +124,15 @@ public sealed class ModelGltfPrimaryColorReportingTests
         Assert.Throws<NotSupportedException>(() => ModelGltfPrimitives.Apply(source, Target, 1, token));
     }
 
-    /// <summary>An attribute name alone never consumes a source stream or changes the legacy vertex-color path.</summary>
+    /// <summary>
+    ///     An attribute name alone never consumes a source stream or changes the legacy vertex-color path. UInt32
+    ///     storage has no custom-accessor representation, so the stream is omitted rather than kept as auxiliary data.
+    /// </summary>
     [Fact]
     public void UnselectedColorNameRemainsAnExplicitOmission()
     {
         var named = new SceneAttributeStream("COLOR_0", "color", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], true, SceneColorSpace.Linear);
+            SceneAttributeComponentType.UInt32, 4, 3, new byte[48], true, SceneColorSpace.Linear);
         var result =
             ModelGltfPrimitives.Apply(Primitive([named], null), Target, 1, TestContext.Current.CancellationToken);
         Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/0").Outcome);

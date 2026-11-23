@@ -29,7 +29,11 @@ public sealed class SceneGranny1SrtTraceTests
         Assert.Equal(original.Value, proof.Value);
         Assert.Equal(original.First, proof.First);
         Assert.Equal(original.Second, proof.Second);
-        Assert.InRange(proof.Error, double.Epsilon, original.Error / 2);
+        // Since e0538d87 the generic store already reaches the unique-image radius; another strict gain is
+        // impossible, as in SceneGranny1SrtCertificateStoreTests. The nonzero attained radius stays required.
+        var attained = Math.Abs(reference) > 1 ? Math.ScaleB(1d, -30) : Math.Abs(reference);
+        Assert.InRange(proof.Error, attained, Math.BitIncrement(attained));
+        Assert.InRange(proof.Error, 0, original.Error);
         var expected = (float)reference;
         Assert.InRange(Math.Abs(expected - reference), 0, proof.Error);
         for (var sample = 0; sample <= 16; sample++)

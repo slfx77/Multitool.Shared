@@ -446,7 +446,7 @@ public sealed class SceneGamebryoSquadCertificateTests
     {
         var dot = first[3] * second[3] + first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
         var attenuation = 1 - DotWeight * dot;
-        var correction = CorrectionScale * attenuation * attenuation;
+        var correction = CorrectionScale * (attenuation * attenuation);
         foreach (var warp in WarpCandidates(amount, correction))
         {
             var value = new double[4];
@@ -811,7 +811,7 @@ public sealed class SceneGamebryoSquadCertificateTests
     {
         var dot = first[3] * second[3] + first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
         var attenuation = 1 - DotWeight * dot;
-        var correction = CorrectionScale * attenuation * attenuation;
+        var correction = CorrectionScale * (attenuation * attenuation);
         var warp = amount <= 0.5 ? CounterWarp(amount, correction) : 1 - CounterWarp(1 - amount, correction);
         var value = new double[4];
         for (var c = 0; c < 4; c++)

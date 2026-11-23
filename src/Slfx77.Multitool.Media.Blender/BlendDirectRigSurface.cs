@@ -152,7 +152,8 @@ internal sealed class BlendDirectRigSurface
         BlendExecutableLease? executable, int? clip, float first, float last)
     {
         // The retained worker owns preparation throughout; its cancellation token also retires the native process.
-        var clocks = executable?.Runtime.Version == "5.1.1" && set.NativeEnvironment is { } environment
+        var clocks = executable?.Runtime.Version == BlendRuntimeQualification.MeasuredVersion &&
+                     set.NativeEnvironment is { } environment
             ? BlendDirectRigClockBounds.MeasureAsync(set, environment, executable, clip, first, last, batches.Token)
                 .GetAwaiter().GetResult()
             : null;

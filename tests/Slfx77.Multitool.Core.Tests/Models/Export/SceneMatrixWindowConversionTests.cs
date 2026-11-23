@@ -28,6 +28,19 @@ public sealed class SceneMatrixWindowConversionTests
                 continue;
             }
 
+            if (policy == SceneMatrixInterpolation.Granny2Srt)
+            {
+                // Since 612a5ede a Granny 2 source requires explicit native lowering; both entry points refuse it.
+                var token = TestContext.Current.CancellationToken;
+                var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+                    new SceneGrannyCurve(0, 3, [0], [1, 2, 3]), null, null, SceneGranny2Precision.Pc53,
+                    SceneGranny2Precision.Pc53, token);
+                var typed = new SceneMatrixTrack(0, source);
+                Assert.Throws<NotSupportedException>(() => SceneMatrixComponentConversion.Lower(typed, 3, token));
+                Assert.Throws<NotSupportedException>(() => Lower(typed, 0, 3));
+                continue;
+            }
+
             var track = Track([0, 1, 2], [10, 20, 50], policy,
                 policy == SceneMatrixInterpolation.QuadraticGranny2 ? 4 : 0);
             var old = SceneMatrixComponentConversion.Lower(track, 3, TestContext.Current.CancellationToken);

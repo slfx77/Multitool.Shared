@@ -9,6 +9,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal static class BlendRuntimeQualification
 {
+    /// <summary>The bpy.app version string of every measured executable and of the direct-rig native clock route.</summary>
+    internal const string MeasuredVersion = "5.1.1";
+
     /// <summary>Measured executables.</summary>
     /// <remarks>
     ///     The official Windows x64 Blender 5.1.1 release (build b70da489d7f4) was measured on 2026-10-03.
@@ -21,11 +24,11 @@ internal static class BlendRuntimeQualification
     /// </remarks>
     internal static IReadOnlyList<Entry> Measured { get; } = Array.AsReadOnly(new[]
     {
-        new Entry("5.1.1", "b70da489d7f4", 108_686_296,
+        new Entry(MeasuredVersion, "b70da489d7f4", 108_686_296,
             "b952b58cafe44050ae016bda94c91de0968b028b1c7082a824d7087985619642",
             BlendInverseReciprocalSchedule.Division,
             "docs/foundation-handoff-2026-10-02.md#blender-inverse-qualification"),
-        new Entry("5.1.1", "b70da489d7f4", 108_686_296,
+        new Entry(MeasuredVersion, "b70da489d7f4", 108_686_296,
             "1a74baefdff10661368a2a544a90a8a41273fea268baccbc7e86c02423501abb",
             BlendInverseReciprocalSchedule.Division,
             "docs/foundation-handoff-2026-10-02.md#blender-inverse-requalification-2026-11-11")

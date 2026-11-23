@@ -19,7 +19,9 @@ public sealed class SceneGranny2NormalizationImageBoundsTests
     {
         var source = ScalarSource(precision, 1, 1.1f);
         var raw = new Bound[4];
-        SceneGranny2CurveBounds.EncloseQuaternionDefined(source.Rotation!, 0, .01f, precision, raw,
+        // The repeated-norm baseline is the sampler's independent hull. Since a02b9201 the defined PC24 sampler
+        // retains its own normalization correlation, so its near-unit W image no longer serves as that baseline.
+        SceneGranny2CurveBounds.EncloseQuaternion(source.Rotation!, 0, .01f, precision, raw,
             TestContext.Current.CancellationToken);
         Assert.InRange(raw[3].Low, .99, 1);
         Assert.InRange(raw[3].High, 1, 1.01);

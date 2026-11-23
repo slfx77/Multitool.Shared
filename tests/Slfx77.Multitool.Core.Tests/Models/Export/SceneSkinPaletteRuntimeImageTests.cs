@@ -172,9 +172,10 @@ public sealed class SceneSkinPaletteRuntimeImageTests
         Matrix4x4[] binds =
             [Matrix4x4.CreateTranslation(-127.5f, 63.25f, -31.125f), Matrix4x4.CreateTranslation(.25f, -.5f, .75f)];
         var palette = SceneSkinPositionCertificate.Prepare([hierarchy[1], hierarchy[2]], binds, output, token);
-        Matrix4x4[] sources = [binds[0] * first * parent, binds[1] * second * parent];
+        // Float32 matrix products are not associative: keep the runtime order, world = local * parent first.
+        Matrix4x4[] sources = [binds[0] * (first * parent), binds[1] * (second * parent)];
         Matrix4x4[] destinations =
-            [binds[0] * changedFirst * parent * root, binds[1] * changedSecond * parent * root];
+            [binds[0] * (changedFirst * (parent * root)), binds[1] * (changedSecond * (parent * root))];
         return (palette, sources, destinations, root);
     }
 

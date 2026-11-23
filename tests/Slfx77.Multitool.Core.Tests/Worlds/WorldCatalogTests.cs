@@ -176,7 +176,7 @@ public sealed class WorldCatalogTests
     private static WorldEntry[] Chain(int length)
     {
         return Enumerable.Range(0, length)
-            .Select(index => Entry("e" + index, "g", index == length - 1 ? null : "e" + index + 1))
+            .Select(index => Entry("e" + index, "g", index == length - 1 ? null : "e" + (index + 1)))
             .ToArray();
     }
 

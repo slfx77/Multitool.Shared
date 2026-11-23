@@ -188,7 +188,9 @@ internal static class BlendAnimationAdmission
         {
             token.ThrowIfCancellationRequested();
             var replaces = replaced?.Contains(node) == true;
-            if (replaces == scaled?.Contains(node) == true)
+            // Both flags are plain bools: a lifted comparison against a null set would treat "neither" as a mismatch.
+            var scales = scaled?.Contains(node) == true;
+            if (replaces == scales)
             {
                 continue;
             }

@@ -295,7 +295,10 @@ public sealed class NativeDecodedPresentationTests
         Assert.Equal(0, session.DisposeCalls);
     }
 
-    /// <summary>Failed input cleanup before adoption remains visible through the registered disposal observer.</summary>
+    /// <summary>
+    ///     Failed input cleanup before adoption remains visible through the registered disposal observer, and the
+    ///     preparation keeps the stale input for its own explicit shutdown retry.
+    /// </summary>
     [Fact]
     public async Task FailedStaleInputDisposalPreservesDecodedSession()
     {
@@ -310,7 +313,7 @@ public sealed class NativeDecodedPresentationTests
         var presentation = Create(session);
         presentation.TrackRetirement(() => inputRetirement);
         using var lifetime = new CancellationTokenSource();
-        await using var preparation = new OwnedPreparation<NativeMediaRetirementTestResource>();
+        var preparation = new OwnedPreparation<NativeMediaRetirementTestResource>();
         var prepared =
             new TaskCompletionSource<NativeMediaRetirementTestResource>(TaskCreationOptions
                 .RunContinuationsAsynchronously);
@@ -325,6 +328,11 @@ public sealed class NativeDecodedPresentationTests
         Assert.Same(failure,
             await Assert.ThrowsAsync<IOException>(() => disposal.WaitAsync(TestContext.Current.CancellationToken)));
         Assert.Equal(1, input.DisposeCalls);
+        Assert.Equal(0, session.DisposeCalls);
+
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() =>
+            preparation.DisposeAsync().AsTask().WaitAsync(TestContext.Current.CancellationToken)));
+        Assert.Equal(2, input.DisposeCalls);
         Assert.Equal(0, session.DisposeCalls);
     }
 

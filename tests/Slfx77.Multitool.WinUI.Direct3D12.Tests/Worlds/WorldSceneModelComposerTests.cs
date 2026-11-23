@@ -138,7 +138,7 @@ public sealed class WorldSceneModelComposerTests
     {
         var token = TestContext.Current.CancellationToken;
         var content = new TestContent();
-        var (presentation, plan) = Plan();
+        var (presentation, plan) = Plan(SourcedKey);
         var composition = await WorldSceneModelComposer.ComposeAsync(presentation, plan, content, token);
 
         var map = Assert.IsType<WorldSceneCompositionMap>(composition.Map);
@@ -228,7 +228,7 @@ public sealed class WorldSceneModelComposerTests
     public async Task FaithfulFilteringPointSamplesTheComposedScene()
     {
         var token = TestContext.Current.CancellationToken;
-        var (presentation, plan) = Plan();
+        var (presentation, plan) = Plan(SourcedKey);
 
         var faithful = await WorldSceneModelComposer.ComposeAsync(presentation, plan, new TestContent(), null, true,
             null, token);

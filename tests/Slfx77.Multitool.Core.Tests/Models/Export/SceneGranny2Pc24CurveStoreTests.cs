@@ -29,7 +29,9 @@ public sealed class SceneGranny2Pc24CurveStoreTests
         }
         else
         {
-            Assert.InRange(nodes[0].Error, 2.9e-8, 3e-8);
+            // Since 40489b0a the store charges the attained 2^-25 spacing below .5 (half: 2^-26), not the
+            // unattained larger spacing above it; the remainder is the carried binary64 operation allowance.
+            Assert.InRange(nodes[0].Error, Math.ScaleB(1d, -26), Math.ScaleB(1d, -26) + 1e-15);
         }
 
         Assert.InRange(1d, nodes[0].First.Low, nodes[0].First.High);

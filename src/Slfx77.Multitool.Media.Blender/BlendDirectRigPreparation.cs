@@ -58,7 +58,7 @@ internal sealed class BlendDirectRigPreparation
                 }
                 remainingQueries -= count;
             }
-            return await PrepareCandidatesAsync(set, executable?.Runtime.Version == "5.1.1",
+            return await PrepareCandidatesAsync(set, executable?.Runtime.Version == BlendRuntimeQualification.MeasuredVersion,
                 (candidate, cancellation) => CompleteAsync(plan, candidate, executable, ChargeQuery, cancellation), token)
                 .ConfigureAwait(false);
         }

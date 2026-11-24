@@ -283,6 +283,81 @@ public sealed class ModelGlbSavedPoseAcceptanceTests : IDisposable
     }
 
     /// <summary>
+    ///     A saved clip with 32 equal LINEAR pieces inside one source span, right at its keys and wrong between them,
+    ///     is measured at its true size. The source translation is one CUBICSPLINE span that bulges by c (u - u^2),
+    ///     with c = 40.96. The saved channel holds the source at 33 equal times, exactly the times of the source
+    ///     schedule, where it is right; only the saved keys taken into the schedule put samples between them, where
+    ///     each piece sags by c / (4 x 32^2) = 0.01.
+    /// </summary>
+    [Fact]
+    public async Task SavedKeysInsideASourceSpanAreMeasuredBetweenThem()
+    {
+        var token = TestContext.Current.CancellationToken;
+        const float bulge = 40.96f;
+        var clip = new SceneAnimation("same name", [], transformTracks:
+            [
+                new SceneTransformTrack(OrdinaryNode, SceneTransformProperty.Translation, [0, 1],
+                    [0, 0, 0, 0, 0, 0, 0, 0, bulge, 0, 0, -bulge, 0, 0, 0, 0, 0, 0], SceneInterpolation.CubicSpline)
+            ],
+            durationSeconds: 1);
+        var (acceptance, saved) =
+            await WriteAndPrepareAsync(ModelGlbGranny2AnimationTests.CreateSource(token, clip), token);
+        var times = Enumerable.Range(0, 33).Select(static key => key / 32f).ToArray();
+        var values = times.SelectMany(static seconds =>
+            new[] { 0f, 0f, (float)(bulge * ((double)seconds - (double)seconds * seconds)) }).ToArray();
+        var altered = Rewrite(saved, (root, binary) => ReplaceSampler(root, binary,
+            Sampler(root, OutputAnimation(acceptance), OrdinaryNode, "translation"), times, values));
+
+        var untouched = acceptance.Acceptance.MeasuredRow(saved, token);
+        var scan = acceptance.Acceptance.Sample(altered, token);
+        var row = acceptance.Acceptance.MeasuredRow(altered, token);
+
+        // The source key times alone schedule exactly the saved keys, where the saved channel is right.
+        var alone = new SceneDenseSampleSchedule(ModelGlbSavedPoseSelection.KeyTimes(clip), 1);
+        Assert.Equal(times, alone.Times.ToArray());
+        Assert.Equal(ModelFidelityOutcome.Approximated, untouched.Outcome);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.InRange(scan.WorstDistance, .0099, .0101);
+        Assert.Equal(CheckedClip, scan.WorstClipIndex);
+        // The worst sample lies midway between two saved keys, at an odd multiple of 1/64 s.
+        Assert.Equal(1, (int)Math.Round(scan.WorstTimeSeconds * 64) % 2);
+        Assert.Contains("beyond the limit of 0.5 mm, in clip 1 'same name'", row.Description,
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     A clip whose Granny 2 track is written as exact knot spans, beside ordinary tracks that keep their keys, has
+    ///     saved keys at its source key times only, so taking them into the schedule adds no time: each sampled clip
+    ///     keeps the 33 times of its one-second span, and the scan compares the six emitted vertices at each.
+    /// </summary>
+    [Fact]
+    public async Task SavedKeysOfAnExactClipAddNoScheduledTime()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = ModelGlbGranny2AnimationTests.CreateSource(token);
+        var (prepared, saved) = await WriteAndPrepareAsync(source, token);
+        var document = SceneGlbImporter.Read(saved, "standard channels", null, null, true, token);
+        var total = 0;
+        foreach (var clip in new[] { 1, 2 })
+        {
+            var animation = source.Animations[clip];
+            var alone = new SceneDenseSampleSchedule(ModelGlbSavedPoseSelection.KeyTimes(animation),
+                animation.DurationSeconds);
+            var (schedule, note) = prepared.Acceptance.Schedule(animation,
+                document.Animations[prepared.Map.OutputIndex(clip)!.Value], clip);
+            Assert.Null(note);
+            Assert.Equal(alone.Times.ToArray(), schedule.Times.ToArray());
+            Assert.Equal(33, schedule.Count);
+            total += schedule.Count;
+        }
+
+        var vertices = source.Meshes.Sum(static mesh =>
+            mesh.Primitives.Sum(static primitive => primitive.Vertices.Count));
+        Assert.Equal(6, vertices);
+        Assert.Equal((long)vertices * total, prepared.Acceptance.Sample(saved, token).PairCount);
+    }
+
+    /// <summary>
     ///     A saved file that lost an emitted skinned draw is refused as a correspondence failure, not measured on its
     ///     other draws and not published as degraded.
     /// </summary>
@@ -364,9 +439,15 @@ public sealed class ModelGlbSavedPoseAcceptanceTests : IDisposable
     }
 
     /// <summary>Writes the fixture through the public writer and prepares the same check for its bytes.</summary>
-    private async Task<(Prepared Acceptance, byte[] Saved)> WriteAndPrepareAsync(CancellationToken token)
+    private Task<(Prepared Acceptance, byte[] Saved)> WriteAndPrepareAsync(CancellationToken token)
     {
-        var source = ModelGlbGranny2AnimationTests.CreateSource(token);
+        return WriteAndPrepareAsync(ModelGlbGranny2AnimationTests.CreateSource(token), token);
+    }
+
+    /// <summary>Writes one source through the public writer and prepares the same check for its bytes.</summary>
+    private async Task<(Prepared Acceptance, byte[] Saved)> WriteAndPrepareAsync(ModelDocument source,
+        CancellationToken token)
+    {
         var (writer, plan) = await PlanAsync(source, false, token);
         var path = Path.Combine(_directory, "written.glb");
         var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
@@ -491,6 +572,57 @@ public sealed class ModelGlbSavedPoseAcceptanceTests : IDisposable
 
         Assert.False(rootExtras.ContainsKey("multitoolMatrixAnimations"));
         rootExtras["multitoolMatrixAnimations"] = new JsonObject { ["version"] = 1, ["clips"] = new JsonArray(clip) };
+        return grown;
+    }
+
+    /// <summary>
+    ///     Points a sampler at new LINEAR keys, stored in one new buffer view at the end of the binary chunk; the old
+    ///     accessors, which other samplers may share, are left as they are.
+    /// </summary>
+    /// <param name="root">The saved JSON.</param>
+    /// <param name="binary">The saved binary chunk.</param>
+    /// <param name="sampler">The sampler to repoint.</param>
+    /// <param name="times">The new key times.</param>
+    /// <param name="values">The new key values, three per key.</param>
+    /// <returns>The binary chunk with the new times and values appended.</returns>
+    private static byte[] ReplaceSampler(JsonObject root, byte[] binary, JsonObject sampler, float[] times,
+        float[] values)
+    {
+        Assert.Equal(times.Length * 3, values.Length);
+        var offset = binary.Length;
+        var length = sizeof(float) * (times.Length + values.Length);
+        var grown = new byte[offset + length];
+        binary.CopyTo(grown, 0);
+        for (var index = 0; index < times.Length; index++)
+        {
+            BinaryPrimitives.WriteSingleLittleEndian(grown.AsSpan(offset + sizeof(float) * index), times[index]);
+        }
+
+        for (var index = 0; index < values.Length; index++)
+        {
+            BinaryPrimitives.WriteSingleLittleEndian(
+                grown.AsSpan(offset + sizeof(float) * (times.Length + index)), values[index]);
+        }
+
+        var views = root["bufferViews"]!.AsArray();
+        var view = views.Count;
+        views.Add(new JsonObject { ["buffer"] = 0, ["byteOffset"] = offset, ["byteLength"] = length });
+        root["buffers"]![0]!["byteLength"] = grown.Length;
+        var accessors = root["accessors"]!.AsArray();
+        var input = accessors.Count;
+        accessors.Add(new JsonObject
+        {
+            ["bufferView"] = view, ["componentType"] = FloatComponent, ["count"] = times.Length, ["type"] = "SCALAR",
+            ["min"] = new JsonArray(times[0]), ["max"] = new JsonArray(times[^1])
+        });
+        accessors.Add(new JsonObject
+        {
+            ["bufferView"] = view, ["byteOffset"] = sizeof(float) * times.Length, ["componentType"] = FloatComponent,
+            ["count"] = times.Length, ["type"] = "VEC3"
+        });
+        sampler["input"] = input;
+        sampler["output"] = input + 1;
+        sampler["interpolation"] = "LINEAR";
         return grown;
     }
 

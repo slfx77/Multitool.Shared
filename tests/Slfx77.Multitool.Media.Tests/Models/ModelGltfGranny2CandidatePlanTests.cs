@@ -32,8 +32,8 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var (original, candidate) = Documents(token);
         var limitations = new List<string>();
         var charged = 0;
-        var plan = ModelGltfGrannySrtAnimation.Plan(candidate, new Dictionary<int, ModelGltfAffineNode>(), limitations,
-            token, count => charged += count);
+        var plan = ModelGltfGrannySrtAnimation.Plan(candidate, new Dictionary<int, ModelGltfAffineNode>(),
+            ModelGltfGranny2SpanFixture.Limit(), limitations, token, count => charged += count);
         Assert.Empty(limitations);
         Assert.InRange(charged, 1, 1000);
         Assert.Equal(3, plan.Tracks.Count);
@@ -182,7 +182,8 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var refused = new NotSupportedException("Persistent fixture allowance exhausted.");
         var charges = 0;
         Assert.Same(refused, Assert.Throws<NotSupportedException>(() => ModelGltfGrannySrtAnimation.Plan(candidate,
-            new Dictionary<int, ModelGltfAffineNode>(), new List<string>(), token, count =>
+            new Dictionary<int, ModelGltfAffineNode>(), ModelGltfGranny2SpanFixture.Limit(), new List<string>(),
+            token, count =>
             {
                 charges += count;
                 throw refused;
@@ -259,8 +260,8 @@ public sealed class ModelGltfGranny2CandidatePlanTests
     private static ModelGltfGrannySrtPlan Plan(ModelDocument candidate, CancellationToken token)
     {
         var limitations = new List<string>();
-        var result =
-            ModelGltfGrannySrtAnimation.Plan(candidate, new Dictionary<int, ModelGltfAffineNode>(), limitations, token);
+        var result = ModelGltfGrannySrtAnimation.Plan(candidate, new Dictionary<int, ModelGltfAffineNode>(),
+            ModelGltfGranny2SpanFixture.Limit(), limitations, token);
         Assert.Empty(limitations);
         return result;
     }

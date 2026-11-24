@@ -135,13 +135,19 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
     {
         var token = TestContext.Current.CancellationToken;
         // One linear span whose blended quaternion passes within 0.26 of zero: the source turns the long way, 300
-        // degrees about z, while the exact span conversion refuses it and the written channel keeps the two native
-        // keys and turns the short way, 60 degrees back. Halfway they are half a turn apart at this one-metre fixture.
-        // No refinement adds keys yet. (A linear quarter turn, the former source of this miss, is now written exactly.)
+        // degrees about z, and the exact span conversion refuses it, so its LINEAR keys are refined by sampled error.
+        // The refinement holds the root's local deviation to the limit at the root's rest reach, about one unit. The
+        // clip also carries the ordinary descendant's triangle 100 units out, so the refined keys still leave its
+        // vertices millimetres from the source between keys (about 17 mm at the probes of the refined intervals,
+        // s12 python/blend_refinement.py), and the saved-pose row measures that miss. (A linear quarter turn and then
+        // this blend with no lever, the former sources of this miss, are now written within the limit.)
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
             new SceneGrannyCurve(1, 4, Times, [0, 0, 0, 1, 0, 0, .5f, -.8660254f]), null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
-        var source = CreateSource(token, new SceneAnimation("same name", [],
+        var source = CreateSource(token, new SceneAnimation("same name", [], transformTracks:
+            [
+                new SceneTransformTrack(5, SceneTransformProperty.Translation, Times, [100, 0, 0, 100, 0, 0])
+            ],
             matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1));
         var registry = new ModelWriterRegistry([new ModelGlbWriter()]);
         var options = new ModelConvertOptions(overwrite: true);

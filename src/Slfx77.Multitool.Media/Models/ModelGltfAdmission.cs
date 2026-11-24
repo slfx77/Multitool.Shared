@@ -88,8 +88,13 @@ internal static class ModelGltfAdmission
         animatedNodes.UnionWith(linearTargets);
         var staticAffine = ModelGltfAffineLowering.Plan(representation, limitations, cancellationToken, animatedNodes);
         var preparationBudget = new ModelGltfHierarchyWorkBudget(0, 0, 0, 0);
-        var grannySrt = ModelGltfGrannySrtAnimation.Plan(representation, staticAffine, limitations, cancellationToken,
-            granny2Static is null ? null : preparationBudget.ChargeSourceWork);
+        // The same selection the write makes, so the planned row and the write agree; a written clip the check cannot
+        // sample is named in the row, never refused here. Its source pose also gives the rest reach that the sampled
+        // refinement of Granny 2 tracks without an exact TRS form uses.
+        var savedPose = ModelGlbSavedPoseSelection.Select(source, layers, draw, cancellationToken);
+        var sampling = ModelGltfGranny2SampledLimit.Plan(coordinates, options.Scale, savedPose, draw);
+        var grannySrt = ModelGltfGrannySrtAnimation.Plan(representation, staticAffine, sampling, limitations,
+            cancellationToken, granny2Static is null ? null : preparationBudget.ChargeSourceWork);
         var affineNodes = grannySrt.Recipes;
         ModelGltfHierarchyProof? hierarchy = null;
         string? hierarchyFailure = null;
@@ -128,9 +133,6 @@ internal static class ModelGltfAdmission
                 source.Units is null ? null : coordinates.RoundedFactor, cancellationToken)
             .Concat(ReflectedScaleRows(storedScales, negatedScales, cancellationToken));
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
-        // The same selection the write makes, so the planned row and the write agree; a written clip the check cannot
-        // sample is named in the row, never refused here.
-        var savedPose = ModelGlbSavedPoseSelection.Select(source, layers, draw, cancellationToken);
         var featureRows = Rows(source, coordinates, layers, draw, materials, images,
             affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, representation,
             linearTargetSet, linearRest, cancellationToken);
@@ -710,7 +712,7 @@ internal static class ModelGltfAdmission
                         : selectionChanged
                             ? "Only the reported unselected exclusive-layer morph tracks are omitted. Surviving tracks retain original node identities and the original clip's clock window. If selection would shorten that window, one retained channel holds its last value to the original endpoint without changing earlier curve values. Source declarations remain metadata; other required curve and clock conversions retain separate fidelity rows."
                             : declaredChannels
-                                ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, transform B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, admitted per-target morph curves are packed by node, and Euler XYZ axes use continuously bounded quaternion conversion. Declared clocks follow their clock rows. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
+                                ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, transform B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, admitted per-target morph curves are packed by node, and Euler XYZ axes use continuously bounded quaternion conversion. Granny 2 matrix tracks become channels of an appended helper node: polynomial knot spans as CUBICSPLINE segments, whose tangents a reader must apply, and other tracks as LINEAR keys refined by sampled error. Declared clocks follow their clock rows. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
                                 : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             // A clocked clip's interval is the clock's; the clock stage refuses a competing authored duration.
             if (animation.DurationSeconds is { } duration && (!clocked || metadataOnly))

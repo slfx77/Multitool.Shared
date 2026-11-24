@@ -57,8 +57,8 @@ public sealed class ModelGlbGrannySrtIntegrationTests
         var token = TestContext.Current.CancellationToken;
         var source = Document(token);
         var failures = new List<string>();
-        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), failures,
-            token);
+        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(),
+            ModelGltfGranny2SpanFixture.Limit(), failures, token);
         Assert.Empty(failures);
         var recipe = plan.Recipes[0];
         var clips = new List<SceneAnimation>();
@@ -111,7 +111,8 @@ public sealed class ModelGlbGrannySrtIntegrationTests
     {
         var token = TestContext.Current.CancellationToken;
         var source = Document(token);
-        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), [], token);
+        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(),
+            ModelGltfGranny2SpanFixture.Limit(), [], token);
         var channels = ModelGltfGrannySrtAnimation.Channels(source, 1, plan,
             source.Animations[1].TransformTracks, token).ToArray();
         Assert.Same(source.Animations[1].TransformTracks[0], channels[0]);

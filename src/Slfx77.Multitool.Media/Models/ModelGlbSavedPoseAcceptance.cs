@@ -29,8 +29,12 @@ namespace Slfx77.Multitool.Media.Models;
 ///         scales CUBICSPLINE tangents by the key interval as glTF requires, which SharpGLTF's own sampler omits.
 ///     </para>
 ///     <para>
-///         Each clip is sampled at the times of a <see cref="SceneDenseSampleSchedule" /> built from the source clip's
-///         key times. <see cref="ModelGlbSavedPoseSelection" /> selects the sampled clips and names every written clip
+///         Each clip is sampled at the times of a <see cref="SceneDenseSampleSchedule" /> built from the union of the
+///         source clip's key times and the saved clip's own key times. A saved key inside a source span is then a span
+///         end, so the steps fall between saved keys rather than on them; for a clip whose saved keys are the source
+///         knots the union adds no time. When the union would exceed the schedule's bound, the clip is sampled at its
+///         source key times alone and the measured row says so.
+///         <see cref="ModelGlbSavedPoseSelection" /> selects the sampled clips and names every written clip
 ///         it does not sample; admission calls it too, so the saved-pose row is planned, measured or stated unmeasured
 ///         for exactly the clips this check samples. Rigid, skinned and native Granny 2 clips are sampled alike: a
 ///         rigid vertex moves with its node's world matrix, a skinned one with its palette.
@@ -154,8 +158,8 @@ internal sealed class ModelGlbSavedPoseAcceptance
         ArgumentException.ThrowIfNullOrWhiteSpace(stagedPath);
         ArgumentNullException.ThrowIfNull(planned);
         cancellationToken.ThrowIfCancellationRequested();
-        var (scan, worst) = Measure(File.ReadAllBytes(stagedPath), cancellationToken);
-        var row = Row(scan, worst);
+        var (scan, worst, note) = Measure(File.ReadAllBytes(stagedPath), cancellationToken);
+        var row = Row(scan, worst, note);
         var degradation = scan.ExceedsLimit
             ? scan.ExceedanceMessage(ClipName) + ". The file is published with a Degraded saved-pose row."
             : null;
@@ -176,6 +180,39 @@ internal sealed class ModelGlbSavedPoseAcceptance
         return Measure(saved, cancellationToken).Scan;
     }
 
+    /// <summary>Builds the times at which one clip of a saved file is compared with its source.</summary>
+    /// <param name="source">The comparison source's clip.</param>
+    /// <param name="saved">The saved file's clip, read through its standard channels.</param>
+    /// <param name="clip">The source clip index, for the statement.</param>
+    /// <returns>
+    ///     The schedule of the union of both clips' key times, or of the source key times alone with a statement when
+    ///     the union exceeds the schedule's bound.
+    /// </returns>
+    internal (SceneDenseSampleSchedule Schedule, string? Note) Schedule(SceneAnimation source, SceneAnimation saved,
+        int clip)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(saved);
+        var keys = ModelGlbSavedPoseSelection.KeyTimes(source);
+        var sourceChannels = keys.Count;
+        keys.AddRange(ModelGlbSavedPoseSelection.KeyTimes(saved));
+        try
+        {
+            return (new SceneDenseSampleSchedule(keys, source.DurationSeconds), null);
+        }
+        catch (NotSupportedException)
+        {
+            // The selection admitted the source key times alone, so their schedule is within the bound.
+            keys.RemoveRange(sourceChannels, keys.Count - sourceChannels);
+            return (new SceneDenseSampleSchedule(keys, source.DurationSeconds), string.Format(
+                CultureInfo.InvariantCulture,
+                "Clip {0} '{1}' is sampled at its source key times and the steps between them only: with the saved " +
+                "file's own key times its schedule would exceed the dense-sampling bound of {2}, so saved keys that " +
+                "lie inside source spans are not all span ends.", clip, ClipName(clip),
+                SceneDenseSampleSchedule.MaximumTimes));
+        }
+    }
+
     /// <summary>Reads saved GLB bytes and returns the saved-pose row the writer would report for them.</summary>
     /// <param name="saved">The complete saved GLB, borrowed for this call.</param>
     /// <param name="cancellationToken">Cancels reading and sampling.</param>
@@ -186,18 +223,27 @@ internal sealed class ModelGlbSavedPoseAcceptance
     /// <exception cref="InvalidDataException">The file cannot be read back or its draws do not correspond.</exception>
     internal ModelFidelityRow MeasuredRow(ReadOnlyMemory<byte> saved, CancellationToken cancellationToken)
     {
-        var (scan, worst) = Measure(saved, cancellationToken);
-        return Row(scan, worst);
+        var (scan, worst, note) = Measure(saved, cancellationToken);
+        return Row(scan, worst, note);
     }
 
     /// <summary>Builds the measured saved-pose row of a scan that measured the file.</summary>
     /// <param name="scan">The measured scan.</param>
     /// <param name="worst">The source draw of its worst vertex.</param>
+    /// <param name="note">
+    ///     The statement naming the clips sampled at their source key times alone, or null when there is none.
+    /// </param>
     /// <returns>The measured row, naming any written clip that was not sampled.</returns>
-    private ModelFidelityRow Row(SceneVertexDeviationScan scan, ScenePoseInstance worst)
+    private ModelFidelityRow Row(SceneVertexDeviationScan scan, ScenePoseInstance worst, string? note)
     {
+        var statement = _unsampled;
+        if (note is not null)
+        {
+            statement = statement is null ? note : statement + " " + note;
+        }
+
         return ModelGlbSavedPoseFidelity.Measured(scan, worst, _clips.Length, ClipName(scan.WorstClipIndex),
-            _plan.Options.Scale, _unsampled);
+            _plan.Options.Scale, statement);
     }
 
     /// <summary>Names a source clip for a message or row, bounded in length.</summary>
@@ -212,16 +258,16 @@ internal sealed class ModelGlbSavedPoseAcceptance
     /// <param name="saved">The complete saved GLB, borrowed for this call.</param>
     /// <param name="cancellationToken">Cancels reading and sampling.</param>
     /// <returns>
-    ///     The measured scan, within the limit or not, and the source draw (node, mesh and primitive) of its worst
-    ///     vertex.
+    ///     The measured scan, within the limit or not, the source draw (node, mesh and primitive) of its worst vertex,
+    ///     and the statement naming the clips sampled at their source key times alone, or null.
     /// </returns>
     /// <exception cref="InvalidOperationException">
     ///     A sampled position is not finite, naming its side, clip, time, instance and vertex; or no vertex was
     ///     compared.
     /// </exception>
     /// <exception cref="InvalidDataException">The file cannot be read back or its draws do not correspond.</exception>
-    private (SceneVertexDeviationScan Scan, ScenePoseInstance Worst) Measure(ReadOnlyMemory<byte> saved,
-        CancellationToken cancellationToken)
+    private (SceneVertexDeviationScan Scan, ScenePoseInstance Worst, string? Note) Measure(
+        ReadOnlyMemory<byte> saved, CancellationToken cancellationToken)
     {
         // The comparison keeps the source's node, mesh, primitive and clip indices, so its draws and clips are the
         // source's own.
@@ -248,13 +294,17 @@ internal sealed class ModelGlbSavedPoseAcceptance
         var scan = new SceneVertexDeviationScan(LimitMetres * scale, scale);
         var converted = new Vector3[largest];
         var root = _plan.Coordinates.RootTransform;
+        string? note = null;
         foreach (var clip in _clips)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var output = _map.OutputIndex(clip)!.Value;
-            var animation = source.Animations[clip];
-            var schedule = new SceneDenseSampleSchedule(ModelGlbSavedPoseSelection.KeyTimes(animation),
-                animation.DurationSeconds);
+            var (schedule, clipNote) = Schedule(source.Animations[clip], document.Animations[output], clip);
+            if (clipNote is not null)
+            {
+                note = note is null ? clipNote : note + " " + clipNote;
+            }
+
             var times = schedule.Times;
             for (var sample = 0; sample < times.Length; sample++)
             {
@@ -286,7 +336,7 @@ internal sealed class ModelGlbSavedPoseAcceptance
 
         scan.ThrowIfUnmeasured(ClipName);
         // A measured scan compared at least one finite pair, so its worst instance is a valid source instance.
-        return (scan, sourcePose.Instances[scan.WorstInstanceIndex]);
+        return (scan, sourcePose.Instances[scan.WorstInstanceIndex], note);
     }
 
     /// <summary>Sizes the reread's admission limits to the staged file and the writer's image budget.</summary>

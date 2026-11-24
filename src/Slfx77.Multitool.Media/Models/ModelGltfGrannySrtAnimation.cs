@@ -16,6 +16,7 @@ internal static class ModelGltfGrannySrtAnimation
     /// <summary>Retains original rest matrices, source identities and bounded factors before output graph creation.</summary>
     /// <param name="source">The same-index ordinary rest candidate with exact original animation and track owners.</param>
     /// <param name="staticRecipes">Existing ordinary rest helper recipes.</param>
+    /// <param name="sampling">The saved-pose limit in source units and the rest reach for sampled refinement.</param>
     /// <param name="limitations">Receives explicit unsupported reasons.</param>
     /// <param name="token">Cancels source traversal and factor preparation.</param>
     /// <param name="chargeWork">Optional persistent work accounting for native candidate preparation and factor attempts.</param>
@@ -24,12 +25,15 @@ internal static class ModelGltfGrannySrtAnimation
     ///     A raw Granny 2 track is first factored at its native keys, the ends of its knot windows. When its knot spans
     ///     convert exactly (<see cref="ModelGltfGranny2SpanLowering" />), the track also retains those span channels,
     ///     charged to the same working allowance, and they are written instead of the factor keys. A constant track
-    ///     and a track the conversion cannot take keep their factor keys unchanged.
+    ///     keeps its factor keys unchanged. The tracks of one clip that the conversion cannot take keep LINEAR factor
+    ///     keys refined together by sampled error (<see cref="ModelGltfGranny2SampledRefinement" />), with one row
+    ///     per clip.
     /// </remarks>
     internal static ModelGltfGrannySrtPlan Plan(ModelDocument source,
-        IReadOnlyDictionary<int, ModelGltfAffineNode> staticRecipes, ICollection<string> limitations,
-        CancellationToken token, Action<int>? chargeWork = null)
+        IReadOnlyDictionary<int, ModelGltfAffineNode> staticRecipes, ModelGltfGranny2SampledLimit sampling,
+        ICollection<string> limitations, CancellationToken token, Action<int>? chargeWork = null)
     {
+        ArgumentNullException.ThrowIfNull(sampling);
         var retainedBytes = BaseBytes(source, token);
         var workRejected = false;
         Action<int>? charge = chargeWork is null
@@ -100,6 +104,7 @@ internal static class ModelGltfGrannySrtAnimation
         for (var clipIndex = 0; clipIndex < source.Animations.Count; clipIndex++)
         {
             var clip = source.Animations[clipIndex];
+            var sampled = new List<(int Position, string Reason)>();
             for (var trackIndex = 0; trackIndex < clip.MatrixTracks.Count; trackIndex++)
             {
                 token.ThrowIfCancellationRequested();
@@ -141,9 +146,10 @@ internal static class ModelGltfGrannySrtAnimation
                     if (nativeCandidate)
                     {
                         // The native keys are the knot-window ends. An animated track whose knot spans convert
-                        // exactly is written as those spans; any other track keeps its native-key factors.
+                        // exactly is written as those spans. A track they cannot take is refined after the clip's
+                        // other tracks, together with the clip's other such tracks; a constant one keeps its keys.
                         var spans = ModelGltfGranny2SpanLowering.TryLower(clip, track, factors, factors.Times[^1],
-                            charge, token, out _);
+                            charge, token, out var refusal);
                         if (spans is not null &&
                             checked(nextBytes + spans.Bytes) <= ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
                         {
@@ -152,6 +158,16 @@ internal static class ModelGltfGrannySrtAnimation
                         }
                         else
                         {
+                            if (spans is null && refusal is not null)
+                            {
+                                if (sampling.SourceUnits is null)
+                                {
+                                    throw new NotSupportedException(ModelGltfGranny2SampledLimit.UnavailableReason);
+                                }
+
+                                sampled.Add((tracks.Count, refusal));
+                            }
+
                             tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, trackIndex, track, factors));
                         }
 
@@ -170,6 +186,12 @@ internal static class ModelGltfGrannySrtAnimation
                     rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, clipIndex), feature,
                         ModelFidelityOutcome.Degraded, "animation." + kind + "-unsupported", exception.Message));
                 }
+            }
+
+            if (sampled.Count != 0)
+            {
+                retainedBytes = ModelGltfGranny2SampledRefinement.Apply(source, clipIndex, sampled, tracks, rows,
+                    sampling, retainedBytes, charge, token);
             }
         }
 

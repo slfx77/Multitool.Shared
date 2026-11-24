@@ -30,8 +30,8 @@ internal sealed class ModelGltfGranny2SpanFixture
         var source = new ModelDocument("granny2", "knot spans", [new SceneDefinition("scene", [0])],
             [new SceneNode("original", Matrix4x4.Identity)], [], animations: [Clip]);
         var limitations = new List<string>();
-        Plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), limitations,
-            token);
+        Plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), Limit(),
+            limitations, token);
         Assert.Empty(limitations);
         Factors = Assert.Single(Plan.Tracks).Factors;
         Channels = ModelGltfGrannySrtAnimation.Channels(source, 0, Plan, [], token).ToArray();
@@ -47,13 +47,23 @@ internal sealed class ModelGltfGranny2SpanFixture
     /// <summary>The raw source track, on node 0.</summary>
     internal SceneMatrixTrack Track { get; }
 
+    /// <summary>
+    ///     The sampled-refinement limit of a plan made outside admission: the saved-pose limit of a one-metre unit at
+    ///     scale one, and no rest pose, so every reach is one source unit.
+    /// </summary>
+    /// <returns>A new limit.</returns>
+    internal static ModelGltfGranny2SampledLimit Limit()
+    {
+        return new ModelGltfGranny2SampledLimit(ModelGlbSavedPoseAcceptance.LimitMetres, null, null);
+    }
+
     /// <summary>The source clip that holds the track.</summary>
     internal SceneAnimation Clip { get; }
 
     /// <summary>The plan of the source document.</summary>
     internal ModelGltfGrannySrtPlan Plan { get; }
 
-    /// <summary>The native-key factors of the track.</summary>
+    /// <summary>The planned factors of the track: its native-key factors, refined when it has no exact form.</summary>
     internal ModelGltfAnimatedAffineResult Factors { get; }
 
     /// <summary>The emitted channels: the original node's rotation and the helper's channels.</summary>

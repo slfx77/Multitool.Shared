@@ -174,8 +174,8 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
                 new SceneAnimation("motion", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1)
             ]);
         var limitations = new List<string>();
-        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), limitations,
-            token);
+        var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(),
+            ModelGltfGranny2SpanFixture.Limit(), limitations, token);
         Assert.Empty(limitations);
         // The plan writes this moving track as exact knot spans (ModelGltfGranny2SpanLoweringTests). This class checks
         // the factor-key channels that constant tracks and tracks the span conversion cannot take still use, so the

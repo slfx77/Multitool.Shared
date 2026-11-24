@@ -87,7 +87,10 @@ public sealed class ModelGltfLinearRestTests : IDisposable
         var result = await writer.WriteAsync(new ModelWriteRequest(plan, output), token);
 
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
-        Assert.Equal(ModelGlbWriter.ResolvePlan(plan, environment, token).Rows, result.Fidelity.Rows);
+        // The rigid rotation clip is now sampled in the saved file, so its saved-pose row is the one row the write
+        // measures; every other row is written as resolved. This pinned the former skin-only selection.
+        Assert.NotNull(ModelGlbSavedPoseRows.AssertWrittenMatchesResolved(
+            ModelGlbWriter.ResolvePlan(plan, environment, token), result.Fidelity));
         var graph = ModelRoot.Load(output);
         var expected = new SceneTrs(SlotTranslation, Rotation(WrittenPolarWords), Vector3.One);
         AssertStoredTrs(Nodes(graph)[1]!, expected);

@@ -122,11 +122,13 @@ public sealed class ModelGlbSavedPoseAcceptanceTests : IDisposable
     }
 
     /// <summary>
-    ///     A clocked clip of a skinned model is refused at planning with the check's own message, so resolution does
-    ///     not report a file that the write would then refuse, and nothing is written.
+    ///     A clip whose clock is not an identity clamp is no longer refused at planning. Its key times are not clip
+    ///     times, so it is written without being sampled, and the planned saved-pose row names it beside the clip that
+    ///     is sampled. This replaces ClockedClipIsRefusedAtPlanning, which pinned the former refusal; the write of a
+    ///     clip like this is covered with ordinary fixtures in ModelGlbSavedPoseCoverageTests.
     /// </summary>
     [Fact]
-    public async Task ClockedClipIsRefusedAtPlanning()
+    public async Task ClockedClipIsNamedUnsampledInsteadOfRefused()
     {
         var token = TestContext.Current.CancellationToken;
         var clocked = new SceneAnimation("same name", [], transformTracks:
@@ -134,21 +136,21 @@ public sealed class ModelGlbSavedPoseAcceptanceTests : IDisposable
                 new SceneTransformTrack(OrdinaryNode, SceneTransformProperty.Translation, [0, 1],
                     [0, 0, 0, 0, .002f, 0])
             ],
-            clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp));
+            clock: new SceneAnimationClock(2, 0, 0, 1, SceneAnimationCycle.Clamp));
         var source = ModelGlbGranny2AnimationTests.CreateSource(token, clocked);
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions();
         var environment = await writer.PreflightAsync(options.WriterOptions, token);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
 
-        Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Limitations, static limitation => limitation.StartsWith(
-            "Clip 1 'same name' has a clip or track clock.", StringComparison.Ordinal));
-        Assert.DoesNotContain(plan.Fidelity.Rows,
+        Assert.DoesNotContain(plan.Limitations, static limitation => limitation.Contains(
+            "has a clip or track clock", StringComparison.Ordinal));
+        var planned = Assert.Single(plan.Fidelity.Rows,
             static row => row.FeatureId == ModelGlbSavedPoseFidelity.FeatureId);
-        Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
-        await Assert.ThrowsAsync<NotSupportedException>(() =>
-            writer.WriteAsync(new ModelWriteRequest(plan, Path.Combine(_directory, "clocked.glb")), token));
+        Assert.Equal(ModelGlbSavedPoseFidelity.PlannedReason, planned.ReasonCode);
+        Assert.Contains("Not sampled: clip 1 'same name', because each maps clip time through a clip or track clock",
+            planned.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("clip 2 'same name'", planned.Description, StringComparison.Ordinal);
         Assert.False(Directory.Exists(_directory));
     }
 

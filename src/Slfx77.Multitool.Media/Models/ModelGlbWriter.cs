@@ -200,8 +200,8 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             fidelity = ModelGltfTimelineMetadata.AddFidelity(fidelity, cancellationToken);
         }
 
-        // Null exactly when admission planned no saved-pose row, so a static model costs nothing. Admission already
-        // refused a clocked checked clip, so the plan is unsupported and this point is not reached for one.
+        // Null exactly when admission sampled no clip, so a static model costs nothing: then the plan holds no
+        // saved-pose row, or an unmeasured row that names the written clips and why, which the result keeps as is.
         var acceptance = ModelGlbSavedPoseAcceptance.Create(plan, prepared.AnimationMap, cancellationToken);
         var pointers = prepared.PropertyChannels.Count != 0 || prepared.VisibilityChannels.Count != 0;
         var instances = ModelGltfLayerInstances.Create(plan.Layers, prepared, cancellationToken);

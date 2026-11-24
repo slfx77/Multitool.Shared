@@ -15,12 +15,15 @@ internal static class ModelGlbSavedPoseRows
     /// <summary>
     ///     Requires the same identities in the same order, equal rows except the saved-pose row, and that row
     ///     planned in the resolved report and measured in the written one: Approximated within the limit, or
-    ///     Degraded beyond it when the caller expects a miss.
+    ///     Degraded beyond it when the caller expects a miss. An unmeasured saved-pose row must be written unchanged.
     /// </summary>
     /// <param name="resolved">The report from ResolveFidelity or ResolvePlan.</param>
     /// <param name="written">The report of the completed write.</param>
     /// <param name="degraded">Whether the saved file is expected to exceed the limit.</param>
-    /// <returns>The measured saved-pose row, or null when the document was not sampled.</returns>
+    /// <returns>
+    ///     The measured saved-pose row, or null when the document was not sampled: it has no saved-pose row, or its
+    ///     unmeasured row is written as resolved.
+    /// </returns>
     internal static ModelFidelityRow? AssertWrittenMatchesResolved(ModelFidelityReport resolved,
         ModelFidelityReport written, bool degraded = false)
     {
@@ -31,7 +34,8 @@ internal static class ModelGlbSavedPoseRows
         {
             var before = resolved.Rows[index];
             var after = written.Rows[index];
-            if (before.FeatureId != ModelGlbSavedPoseFidelity.FeatureId)
+            if (before.FeatureId != ModelGlbSavedPoseFidelity.FeatureId ||
+                before.ReasonCode == ModelGlbSavedPoseFidelity.UnmeasuredReason)
             {
                 Assert.Equal(before, after);
                 continue;

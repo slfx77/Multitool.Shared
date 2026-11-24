@@ -170,19 +170,33 @@ internal static class ModelGltfGranny2StaticLowering
 
     /// <summary>Reserves source-indexed evidence keys before numerical preparation.</summary>
     /// <param name="source">The original native source.</param>
+    /// <param name="savedPose">The saved-pose clip selection admission made for this source.</param>
     /// <param name="token">Cancels feature enumeration.</param>
     /// <returns>Explicit pending rest geometry bounds and nonexecuting source retention rows.</returns>
     /// <remarks>
     ///     No per-clip geometry row is reserved: clip positions are measured in the saved file and reported in the
-    ///     document's saved-pose row (<see cref="ModelGlbSavedPoseFidelity" />), which admission plans separately.
+    ///     document's saved-pose row (<see cref="ModelGlbSavedPoseFidelity" />), which admission plans separately. The
+    ///     retention text claims that measurement only when the selection samples a clip, and says that clip positions
+    ///     are not measured when clips are written and none is sampled.
     /// </remarks>
-    internal static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, CancellationToken token)
+    internal static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGlbSavedPoseSelection savedPose,
+        CancellationToken token)
     {
+        var clips = savedPose.WrittenClips.Count == 0
+            ? string.Empty
+            : savedPose.IsUnmeasured
+                ? " Clip positions are not measured in the saved file; the saved-pose row states why."
+                : " Clip positions of the sampled clips are measured in the saved file and reported in the " +
+                  "saved-pose row, which names any written clip that is not sampled.";
         foreach (var row in ModelGltfGranny2Admission.Rows(source, token))
         {
             yield return new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Metadata,
                 source.Animations.Count == 0 ? "granny2.static-source-retained" : "granny2.animated-source-retained",
-                "Original Granny 2 flags, precision, frame bits, curves, clocks, palette bindings, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. Separate rest position and normal rows qualify ordinary rest output, and clip positions are measured in the saved file and reported in the saved-pose row; no clip normal, native lighting or pixel equivalence is implied, and a clip normal that becomes undefined where a clip's transform is singular is not detected.");
+                "Original Granny 2 flags, precision, frame bits, curves, clocks, palette bindings, ordered byte " +
+                "influences and unnormalized local normals are retained as nonexecuting source metadata. Separate " +
+                "rest position and normal rows qualify ordinary rest output." + clips + " No clip normal, native " +
+                "lighting or pixel equivalence is implied, and a clip normal that becomes undefined where a clip's " +
+                "transform is singular is not detected.");
         }
 
         foreach (var feature in new[] { "position", "normal", "normal-length" })

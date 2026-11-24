@@ -128,18 +128,21 @@ internal static class ModelGltfAdmission
                 source.Units is null ? null : coordinates.RoundedFactor, cancellationToken)
             .Concat(ReflectedScaleRows(storedScales, negatedScales, cancellationToken));
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
-        var savedPose = SavedPoseChecked(source, layers, granny2Static is not null, limitations, cancellationToken);
+        // The same selection the write makes, so the planned row and the write agree; a written clip the check cannot
+        // sample is named in the row, never refused here.
+        var savedPose = ModelGlbSavedPoseSelection.Select(source, layers, draw, cancellationToken);
         var featureRows = Rows(source, coordinates, layers, draw, materials, images,
             affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, representation,
             linearTargetSet, linearRest, cancellationToken);
         if (granny2Static is not null)
         {
-            featureRows = featureRows.Concat(ModelGltfGranny2StaticLowering.Rows(source, cancellationToken));
+            featureRows = featureRows.Concat(ModelGltfGranny2StaticLowering.Rows(source, savedPose,
+                cancellationToken));
         }
 
-        if (savedPose)
+        if (ModelGlbSavedPoseFidelity.Plan(savedPose, options.Scale) is { } savedPoseRow)
         {
-            featureRows = featureRows.Append(ModelGlbSavedPoseFidelity.Planned(options.Scale));
+            featureRows = featureRows.Append(savedPoseRow);
         }
 
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
@@ -153,35 +156,6 @@ internal static class ModelGltfAdmission
             LinearRestTargets = linearTargets, LinearRestStoredScales = storedScales,
             LinearRestNegatedScales = negatedScales
         };
-    }
-
-    /// <summary>
-    ///     Decides at planning whether the writer will sample the saved file, with the same clip selection that
-    ///     <see cref="ModelGlbSavedPoseAcceptance.Create" /> uses at write time, so the saved-pose row is planned for
-    ///     exactly the documents that the check measures.
-    /// </summary>
-    /// <param name="source">The validated original document.</param>
-    /// <param name="layers">The planned layer selection.</param>
-    /// <param name="nativeGranny2">Whether the plan has a native Granny 2 destination.</param>
-    /// <param name="limitations">Receives the refusal of a clocked checked clip.</param>
-    /// <param name="token">Cancels the clip traversal.</param>
-    /// <returns>True when a clip will be sampled; false when none will or a clock refuses the plan.</returns>
-    /// <remarks>
-    ///     A clock is refused here as a limitation with the same message that Create throws, so the plan reports the
-    ///     refusal instead of resolving a report that the write would then refuse.
-    /// </remarks>
-    private static bool SavedPoseChecked(ModelDocument source, ModelGltfLayerPlan layers, bool nativeGranny2,
-        List<string> limitations, CancellationToken token)
-    {
-        try
-        {
-            return ModelGlbSavedPoseAcceptance.CheckedClips(source, layers, nativeGranny2, token).Length != 0;
-        }
-        catch (NotSupportedException error)
-        {
-            limitations.Add(error.Message);
-            return false;
-        }
     }
 
     /// <summary>

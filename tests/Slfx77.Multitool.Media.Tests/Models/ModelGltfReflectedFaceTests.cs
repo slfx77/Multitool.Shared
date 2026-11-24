@@ -313,8 +313,8 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
 
     /// <summary>
     ///     Resolves the complete writer plan, publishes it and compares fidelity with the independently requested
-    ///     resolution. A skinned animated fixture's saved-pose row is the one row that differs, planned in the
-    ///     resolution and measured in the written report.
+    ///     resolution. An animated fixture's saved-pose row, skinned or rigid, is the one row that differs, planned in
+    ///     the resolution and measured in the written report.
     /// </summary>
     /// <param name="source">The immutable fixture to publish.</param>
     /// <returns>The decoded GLB and its final source-indexed evidence.</returns>
@@ -332,7 +332,8 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(0, result.Fidelity.PendingCount);
         var measured = ModelGlbSavedPoseRows.AssertWrittenMatchesResolved(resolved, result.Fidelity);
-        Assert.Equal(source.Skins.Count != 0 && source.Animations.Count != 0, measured is not null);
+        // Rigid clips are sampled as skinned ones are; this pinned the former skin-only selection.
+        Assert.Equal(source.Animations.Count != 0, measured is not null);
         return (ModelRoot.Load(path), result.Fidelity);
     }
 

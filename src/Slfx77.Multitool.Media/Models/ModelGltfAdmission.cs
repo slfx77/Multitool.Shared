@@ -147,6 +147,12 @@ internal static class ModelGltfAdmission
             featureRows = featureRows.Append(savedPoseRow);
         }
 
+        // The normal row is planned by the same selection, so the check measures both rows for the same clips.
+        if (ModelGlbSavedNormalFidelity.Plan(savedPose) is { } savedNormalRow)
+        {
+            featureRows = featureRows.Append(savedNormalRow);
+        }
+
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,

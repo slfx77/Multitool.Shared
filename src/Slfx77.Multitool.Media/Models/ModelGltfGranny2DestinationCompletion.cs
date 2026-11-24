@@ -7,7 +7,8 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>
 ///     Completes a native Granny 2 destination after its clips were lowered to standard channels: it adds the generated
-///     normal-only morphs and certifies the rest pose. It proves, refines and refuses no clip.
+///     normal-only morphs and certifies the rest pose. It proves and refuses no clip and keeps every transform key;
+///     only the generated normal weights are refined.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -19,7 +20,9 @@ namespace Slfx77.Multitool.Media.Models;
 ///     </para>
 ///     <para>
 ///         The generated normal morphs move no vertex, since their position deltas are zero. Their weight channels are
-///         sampled at the clip's own transform key times and at both ends of the clip. The rest certificate and its
+///         sampled at the clip's own transform key times and at both ends of the clip, then at the times
+///         <see cref="ModelGltfGranny2NormalRefinement" /> adds inside spans where LINEAR weights leave the corrected
+///         normal beyond its allowance; the saved-pose normal row measures the result. The rest certificate and its
 ///         work budget are unchanged, so a native model keeps its proven rest rows.
 ///     </para>
 /// </remarks>

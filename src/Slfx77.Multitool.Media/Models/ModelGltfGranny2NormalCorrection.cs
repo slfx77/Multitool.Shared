@@ -10,8 +10,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>
 ///     Candidate samples are not fidelity evidence. The unchanged source must still pass the complete rest
 ///     geometry certificate against the actual emitted morph arithmetic; the GLB writer no longer certifies clip
-///     normals, and clip positions are measured in the saved file. Other skin profiles retain their existing
-///     destination and admission; this owner never drops a placement or source clip.
+///     normals: clip positions and normal directions are measured in the saved file. A clip's weights are sampled at
+///     its transform key times and ends, then at the times <see cref="ModelGltfGranny2NormalRefinement" /> adds where
+///     LINEAR weights leave the corrected normal beyond its allowance inside a span. Other skin profiles retain their
+///     existing destination and admission; this owner never drops a placement or source clip.
 /// </remarks>
 internal sealed class ModelGltfGranny2NormalCorrection
 {
@@ -178,7 +180,10 @@ internal sealed class ModelGltfGranny2NormalCorrection
         return derived;
     }
 
-    /// <summary>Samples one clip's correction weights at its key times and clip ends; other clips are kept.</summary>
+    /// <summary>
+    ///     Samples one clip's correction weights at its key times and clip ends, refines them by sampled angular
+    ///     deviation, and keeps other clips.
+    /// </summary>
     internal ModelDocument WithClip(ModelDocument derived, ModelGltfAnimationMap map, int clip,
         IReadOnlyList<float> additional, CancellationToken token)
     {
@@ -217,24 +222,15 @@ internal sealed class ModelGltfGranny2NormalCorrection
             AddTime(times, stop, time, token);
         }
 
-        var keys = times.ToArray();
-        ChargeBytes(checked((long)_joints.Count * keys.Length * 9 * sizeof(float) * 3));
-        var values = _joints.Keys.ToDictionary(static node => node, _ => new float[keys.Length * 9]);
         var target = ScenePoseEvaluator.CreateSourceSpace(SamplingDocument(derived), token);
         var pose = Workspace(target, token);
         var samplingWork = checked(SamplingWork(_plan.Document, token) + SamplingWork(derived, token));
-        for (var key = 0; key < keys.Length; key++)
-        {
-            token.ThrowIfCancellationRequested();
-            _chargeWork(samplingWork);
-            _source!.EvaluateClip(_sourcePose!, clip, keys[key], token);
-            target.EvaluateClip(pose, index, keys[key], token);
-            foreach (var (node, joint) in _joints)
-            {
-                Weights(derived, pose, node, joint).CopyTo(values[node], key * 9);
-            }
-        }
-
+        var keys = times.ToArray();
+        var values = Sample(derived, (clip, index), keys, (target, pose), samplingWork, token);
+        var refinement = new ModelGltfGranny2NormalRefinement(_outputNormal, _chargeWork, ChargeBytes);
+        (keys, values) = refinement.Refine(keys, values,
+            added => Sample(derived, (clip, index), added, (target, pose), samplingWork, token),
+            seconds => Palettes(derived, (clip, index), seconds, (target, pose), samplingWork, token), token);
         var tracks = animation.MorphTracks.Where(track => !_joints.ContainsKey(track.NodeIndex)).ToList();
         foreach (var node in _joints.Keys)
         {
@@ -254,6 +250,61 @@ internal sealed class ModelGltfGranny2NormalCorrection
         _window = null;
         _windowWeights.Clear();
         return _document;
+    }
+
+    /// <summary>Samples the nine correction weights of every corrected node at the given times.</summary>
+    /// <param name="derived">The destination whose palettes the weights correct.</param>
+    /// <param name="clips">The original clip index and its prepared index.</param>
+    /// <param name="keys">Strictly increasing times within the clip.</param>
+    /// <param name="destination">The destination evaluator and its workspace.</param>
+    /// <param name="samplingWork">The work charged per sampled time.</param>
+    /// <param name="token">Cancels sampling.</param>
+    /// <returns>Nine weights per time for every corrected node.</returns>
+    private Dictionary<int, float[]> Sample(ModelDocument derived, (int Original, int Prepared) clips,
+        IReadOnlyList<float> keys, (ScenePoseEvaluator Evaluator, ScenePoseWorkspace Pose) destination,
+        int samplingWork, CancellationToken token)
+    {
+        ChargeBytes(checked((long)_joints.Count * keys.Count * 9 * sizeof(float) * 3));
+        var values = _joints.Keys.ToDictionary(static node => node, _ => new float[keys.Count * 9]);
+        for (var key = 0; key < keys.Count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            _chargeWork(samplingWork);
+            _source!.EvaluateClip(_sourcePose!, clips.Original, keys[key], token);
+            destination.Evaluator.EvaluateClip(destination.Pose, clips.Prepared, keys[key], token);
+            foreach (var (node, joint) in _joints)
+            {
+                Weights(derived, destination.Pose, node, joint).CopyTo(values[node], key * 9);
+            }
+        }
+
+        return values;
+    }
+
+    /// <summary>Evaluates the source forward and written destination joint matrix of every corrected node.</summary>
+    /// <param name="derived">The destination whose palettes the weights correct.</param>
+    /// <param name="clips">The original clip index and its prepared index.</param>
+    /// <param name="seconds">One probe time within the clip.</param>
+    /// <param name="destination">The destination evaluator and its workspace.</param>
+    /// <param name="samplingWork">The work charged for the evaluation.</param>
+    /// <param name="token">Cancels the evaluation.</param>
+    /// <returns>The two matrices per corrected node, copied out of the borrowed palettes.</returns>
+    private Dictionary<int, (Matrix4x4 Source, Matrix4x4 Destination)> Palettes(ModelDocument derived,
+        (int Original, int Prepared) clips, float seconds,
+        (ScenePoseEvaluator Evaluator, ScenePoseWorkspace Pose) destination, int samplingWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        _chargeWork(samplingWork);
+        _source!.EvaluateClip(_sourcePose!, clips.Original, seconds, token);
+        destination.Evaluator.EvaluateClip(destination.Pose, clips.Prepared, seconds, token);
+        var result = new Dictionary<int, (Matrix4x4 Source, Matrix4x4 Destination)>(_joints.Count);
+        foreach (var (node, joint) in _joints)
+        {
+            result.Add(node, (_sourcePose!.GetSkinMatrices(_plan.Document.Nodes[node].SkinIndex!.Value).Span[joint],
+                destination.Pose.GetSkinMatrices(derived.Nodes[node].SkinIndex!.Value).Span[joint]));
+        }
+
+        return result;
     }
 
     /// <summary>Charges every visit and reserves a distinct tree node and completed array entry before insertion.</summary>

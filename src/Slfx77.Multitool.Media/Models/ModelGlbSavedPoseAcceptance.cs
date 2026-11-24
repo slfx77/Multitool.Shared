@@ -50,13 +50,20 @@ namespace Slfx77.Multitool.Media.Models;
 ///         default scene is compared. The limit is 0.5 mm times the export scale, in output-coordinate units.
 ///     </para>
 ///     <para>
+///         At the same times and for the same pairs, the vertex normals are compared by
+///         <see cref="ModelGlbSavedPoseNormals" /> and reported in their own row
+///         (<see cref="ModelGlbSavedNormalFidelity" />), against 0.1 degree: Approximated within, Degraded beyond, and
+///         Metadata when no emitted draw has a defined vertex normal. A normal miss is published like a position miss.
+///     </para>
+///     <para>
 ///         The reread limits are sized to the staged file and the writer's image budget, not to the importer's
 ///         defaults, so a correct large export is not refused by the reread itself.
 ///     </para>
 ///     <para>
 ///         Memory: one clip is scheduled and sampled at a time, one pose workspace per side is reused across all times
-///         and clips, one scratch array holds the converted source positions of the largest draw, and only the scan's
-///         running worst case is carried from one clip to the next. A miss does not stop the sampling, so the reported
+///         and clips, one scratch array holds the converted source positions of the largest draw, the normal transport
+///         keeps one map per palette joint of each sampled skin for the current time, and only the scans' running
+///         worst cases are carried from one clip to the next. A miss does not stop the sampling, so the reported
 ///         worst case covers every checked clip; a non-finite position stops it at the end of its clip.
 ///     </para>
 /// </remarks>
@@ -135,22 +142,22 @@ internal sealed class ModelGlbSavedPoseAcceptance
     }
 
     /// <summary>
-    ///     Measures the staged file and returns the report with the saved-pose row replaced by the measured worst
-    ///     case: Approximated within the limit, Degraded beyond it. It runs before the move, so a refusal here
-    ///     publishes nothing.
+    ///     Measures the staged file and returns the report with the saved-pose position and normal rows replaced by
+    ///     their measured worst cases: Approximated within their limits, Degraded beyond them. It runs before the move,
+    ///     so a refusal here publishes nothing.
     /// </summary>
     /// <param name="stagedPath">The complete, closed staged GLB.</param>
-    /// <param name="planned">The report the writer will return, holding the planned saved-pose row.</param>
+    /// <param name="planned">The report the writer will return, holding both planned saved-pose rows.</param>
     /// <param name="cancellationToken">Cancels reading and sampling.</param>
     /// <returns>
-    ///     The same rows in the same order with only the saved-pose row measured, and the miss stated as one sentence
-    ///     for the write result's reason, or null when every vertex is within the limit.
+    ///     The same rows in the same order with only the two saved-pose rows measured, and each miss stated as one
+    ///     sentence for the write result's reason (positions first), or null when both are within their limits.
     /// </returns>
     /// <exception cref="InvalidOperationException">
     ///     Nothing was compared, or a position is not finite in the source or the saved file.
     /// </exception>
     /// <exception cref="InvalidDataException">
-    ///     The file cannot be read back, its draws do not correspond, or the report has no planned saved-pose row.
+    ///     The file cannot be read back, its draws do not correspond, or the report lacks a planned saved-pose row.
     /// </exception>
     internal (ModelFidelityReport Fidelity, string? Degradation) Report(string stagedPath,
         ModelFidelityReport planned, CancellationToken cancellationToken)
@@ -158,12 +165,24 @@ internal sealed class ModelGlbSavedPoseAcceptance
         ArgumentException.ThrowIfNullOrWhiteSpace(stagedPath);
         ArgumentNullException.ThrowIfNull(planned);
         cancellationToken.ThrowIfCancellationRequested();
-        var (scan, worst, note) = Measure(File.ReadAllBytes(stagedPath), cancellationToken);
-        var row = Row(scan, worst, note);
-        var degradation = scan.ExceedsLimit
-            ? scan.ExceedanceMessage(ClipName) + ". The file is published with a Degraded saved-pose row."
-            : null;
-        return (ModelGlbSavedPoseFidelity.Replace(planned, row, cancellationToken), degradation);
+        var measurement = Measure(File.ReadAllBytes(stagedPath), cancellationToken);
+        var (position, normal) = Rows(measurement);
+        string? degradation = null;
+        if (measurement.Scan.ExceedsLimit)
+        {
+            degradation = measurement.Scan.ExceedanceMessage(ClipName) +
+                          ". The file is published with a Degraded saved-pose row.";
+        }
+
+        if (measurement.Normals.ExceedsLimit)
+        {
+            var sentence = measurement.Normals.ExceedanceMessage(ClipName) +
+                           ". The file is published with a Degraded saved-pose normal row.";
+            degradation = degradation is null ? sentence : degradation + " " + sentence;
+        }
+
+        var fidelity = ModelGlbSavedPoseFidelity.Replace(planned, position, cancellationToken);
+        return (ModelGlbSavedNormalFidelity.Replace(fidelity, normal, cancellationToken), degradation);
     }
 
     /// <summary>Reads saved GLB bytes through their glTF channels and compares paired vertices.</summary>
@@ -178,6 +197,17 @@ internal sealed class ModelGlbSavedPoseAcceptance
     internal SceneVertexDeviationScan Sample(ReadOnlyMemory<byte> saved, CancellationToken cancellationToken)
     {
         return Measure(saved, cancellationToken).Scan;
+    }
+
+    /// <summary>Reads saved GLB bytes and returns the normal scan of the same samples as the position scan.</summary>
+    /// <param name="saved">The complete saved GLB, borrowed for this call.</param>
+    /// <param name="cancellationToken">Cancels reading and sampling.</param>
+    /// <returns>The measured normal scan, within the limit or not.</returns>
+    /// <exception cref="InvalidOperationException">A position is not finite, or no vertex was compared.</exception>
+    /// <exception cref="InvalidDataException">The file cannot be read back or its draws do not correspond.</exception>
+    internal ModelGlbSavedNormalScan SampleNormals(ReadOnlyMemory<byte> saved, CancellationToken cancellationToken)
+    {
+        return Measure(saved, cancellationToken).Normals;
     }
 
     /// <summary>Builds the times at which one clip of a saved file is compared with its source.</summary>
@@ -223,27 +253,38 @@ internal sealed class ModelGlbSavedPoseAcceptance
     /// <exception cref="InvalidDataException">The file cannot be read back or its draws do not correspond.</exception>
     internal ModelFidelityRow MeasuredRow(ReadOnlyMemory<byte> saved, CancellationToken cancellationToken)
     {
-        var (scan, worst, note) = Measure(saved, cancellationToken);
-        return Row(scan, worst, note);
+        return Rows(Measure(saved, cancellationToken)).Position;
     }
 
-    /// <summary>Builds the measured saved-pose row of a scan that measured the file.</summary>
-    /// <param name="scan">The measured scan.</param>
-    /// <param name="worst">The source draw of its worst vertex.</param>
-    /// <param name="note">
-    ///     The statement naming the clips sampled at their source key times alone, or null when there is none.
-    /// </param>
-    /// <returns>The measured row, naming any written clip that was not sampled.</returns>
-    private ModelFidelityRow Row(SceneVertexDeviationScan scan, ScenePoseInstance worst, string? note)
+    /// <summary>Reads saved GLB bytes and returns both saved-pose rows the writer would report for them.</summary>
+    /// <param name="saved">The complete saved GLB, borrowed for this call.</param>
+    /// <param name="cancellationToken">Cancels reading and sampling.</param>
+    /// <returns>The measured position row and the measured normal row.</returns>
+    /// <exception cref="InvalidOperationException">A position is not finite, or no vertex was compared.</exception>
+    /// <exception cref="InvalidDataException">The file cannot be read back or its draws do not correspond.</exception>
+    internal (ModelFidelityRow Position, ModelFidelityRow Normal) MeasuredRows(ReadOnlyMemory<byte> saved,
+        CancellationToken cancellationToken)
+    {
+        return Rows(Measure(saved, cancellationToken));
+    }
+
+    /// <summary>Builds the measured saved-pose position and normal rows of a measurement of the file.</summary>
+    /// <param name="measurement">The measurement, whose position scan measured the file.</param>
+    /// <returns>Both rows, each naming any written clip that was not sampled.</returns>
+    private (ModelFidelityRow Position, ModelFidelityRow Normal) Rows(Measurement measurement)
     {
         var statement = _unsampled;
-        if (note is not null)
+        if (measurement.Note is not null)
         {
-            statement = statement is null ? note : statement + " " + note;
+            statement = statement is null ? measurement.Note : statement + " " + measurement.Note;
         }
 
-        return ModelGlbSavedPoseFidelity.Measured(scan, worst, _clips.Length, ClipName(scan.WorstClipIndex),
-            _plan.Options.Scale, statement);
+        var scan = measurement.Scan;
+        var position = ModelGlbSavedPoseFidelity.Measured(scan, measurement.Worst, _clips.Length,
+            ClipName(scan.WorstClipIndex), _plan.Options.Scale, statement);
+        var normal = ModelGlbSavedNormalFidelity.Measured(measurement.Normals, measurement.WorstNormal,
+            _clips.Length, ClipName, statement);
+        return (position, normal);
     }
 
     /// <summary>Names a source clip for a message or row, bounded in length.</summary>
@@ -258,16 +299,16 @@ internal sealed class ModelGlbSavedPoseAcceptance
     /// <param name="saved">The complete saved GLB, borrowed for this call.</param>
     /// <param name="cancellationToken">Cancels reading and sampling.</param>
     /// <returns>
-    ///     The measured scan, within the limit or not, the source draw (node, mesh and primitive) of its worst vertex,
-    ///     and the statement naming the clips sampled at their source key times alone, or null.
+    ///     The measured position scan, within the limit or not, the source draw (node, mesh and primitive) of its worst
+    ///     vertex, the normal scan of the same samples with the source draw of its worst vertex, and the statement
+    ///     naming the clips sampled at their source key times alone, or null.
     /// </returns>
     /// <exception cref="InvalidOperationException">
     ///     A sampled position is not finite, naming its side, clip, time, instance and vertex; or no vertex was
     ///     compared.
     /// </exception>
     /// <exception cref="InvalidDataException">The file cannot be read back or its draws do not correspond.</exception>
-    private (SceneVertexDeviationScan Scan, ScenePoseInstance Worst, string? Note) Measure(
-        ReadOnlyMemory<byte> saved, CancellationToken cancellationToken)
+    private Measurement Measure(ReadOnlyMemory<byte> saved, CancellationToken cancellationToken)
     {
         // The comparison keeps the source's node, mesh, primitive and clip indices, so its draws and clips are the
         // source's own.
@@ -276,8 +317,9 @@ internal sealed class ModelGlbSavedPoseAcceptance
             Limits(saved.Length, _imageWorkingBytes), true, cancellationToken);
         RequireStandard(document, cancellationToken);
         _map.RequireCounts(source.Animations.Count, _map.PreparedCount, document.Animations.Count);
-        // The standard reread carries no node roles, layer sets or billboards, and only positions are compared, so the
-        // saved side is evaluated with its geometry retained rather than through the legacy interpretation.
+        // The standard reread carries no node roles, layer sets or billboards, and positions and normals are compared
+        // from its stored vertices, so the saved side is evaluated with its geometry retained rather than through the
+        // legacy interpretation.
         var savedEvaluator = ScenePoseEvaluator.CreateRetainingSourceGeometry(document, true, cancellationToken);
         var sourcePose = _source.CreateWorkspace(source.DefaultSceneIndex, cancellationToken);
         var savedPose = savedEvaluator.CreateWorkspace(document.DefaultSceneIndex, cancellationToken);
@@ -294,6 +336,10 @@ internal sealed class ModelGlbSavedPoseAcceptance
         var scan = new SceneVertexDeviationScan(LimitMetres * scale, scale);
         var converted = new Vector3[largest];
         var root = _plan.Coordinates.RootTransform;
+        // The comparison keeps the original's node, mesh and primitive indices, so the authored normals, raw byte
+        // weights and morph normal deltas are read from the original document.
+        var normals = new ModelGlbSavedPoseNormals(_plan.Document, root, pairs);
+        var normalScan = new ModelGlbSavedNormalScan(ModelGlbSavedNormalFidelity.LimitDegrees);
         string? note = null;
         foreach (var clip in _clips)
         {
@@ -324,6 +370,8 @@ internal sealed class ModelGlbSavedPoseAcceptance
 
                     _ = scan.Observe(clip, seconds, from, target, savedPose.GetWorldPositions(to).Span);
                 }
+
+                normals.Observe(normalScan, clip, seconds, sourcePose, savedPose, cancellationToken);
             }
 
             // A non-finite position is a failure to measure: refuse at the end of its clip. A miss is a measurement,
@@ -335,8 +383,12 @@ internal sealed class ModelGlbSavedPoseAcceptance
         }
 
         scan.ThrowIfUnmeasured(ClipName);
-        // A measured scan compared at least one finite pair, so its worst instance is a valid source instance.
-        return (scan, sourcePose.Instances[scan.WorstInstanceIndex], note);
+        // A measured scan compared at least one finite pair, so its worst instance is a valid source instance. A normal
+        // scan that compared nothing has no worst instance; its row is then unmeasured and ignores this one.
+        var worstNormal = normalScan.HasWorst
+            ? sourcePose.Instances[normalScan.WorstInstanceIndex]
+            : sourcePose.Instances[scan.WorstInstanceIndex];
+        return new Measurement(scan, sourcePose.Instances[scan.WorstInstanceIndex], normalScan, worstNormal, note);
     }
 
     /// <summary>Sizes the reread's admission limits to the staged file and the writer's image budget.</summary>
@@ -476,4 +528,17 @@ internal sealed class ModelGlbSavedPoseAcceptance
 
         return -1;
     }
+
+    /// <summary>One measurement of the saved file: both scans, their worst draws and the schedule statement.</summary>
+    /// <param name="Scan">The position scan, which measured the file.</param>
+    /// <param name="Worst">The source draw of the worst position.</param>
+    /// <param name="Normals">The normal scan of the same samples.</param>
+    /// <param name="WorstNormal">The source draw of the worst normal, else of the worst position.</param>
+    /// <param name="Note">The statement naming the clips sampled at their source key times alone, or null.</param>
+    private sealed record Measurement(
+        SceneVertexDeviationScan Scan,
+        ScenePoseInstance Worst,
+        ModelGlbSavedNormalScan Normals,
+        ScenePoseInstance WorstNormal,
+        string? Note);
 }

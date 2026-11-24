@@ -59,9 +59,8 @@ internal static class ModelGlbSavedPoseFidelity
         "presentation, which the file does not store. A file with a vertex farther than the limit is still " +
         "published, with this row Degraded and naming the worst vertex, clip and time. A file is refused only when " +
         "it cannot be measured: the reread or the draw correspondence fails, no vertex is compared, or a position " +
-        "is not finite in the source or the saved file. Only positions are compared: clip normals are not checked, " +
-        "so a clip whose transform becomes singular between keys, leaving its normals undefined there, is " +
-        "published when its positions match.";
+        "is not finite in the source or the saved file. This row compares positions only; the vertex normals of " +
+        "the same samples are compared in the separate row animation/saved-pose-normal.";
 
     /// <summary>The element the row describes: the whole document.</summary>
     internal static SceneElementRef Target => new(SceneElementKind.Document);

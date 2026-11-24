@@ -174,29 +174,34 @@ internal static class ModelGltfGranny2StaticLowering
     /// <param name="token">Cancels feature enumeration.</param>
     /// <returns>Explicit pending rest geometry bounds and nonexecuting source retention rows.</returns>
     /// <remarks>
-    ///     No per-clip geometry row is reserved: clip positions are measured in the saved file and reported in the
-    ///     document's saved-pose row (<see cref="ModelGlbSavedPoseFidelity" />), which admission plans separately. The
-    ///     retention text claims that measurement only when the selection samples a clip, and says that clip positions
-    ///     are not measured when clips are written and none is sampled.
+    ///     No per-clip geometry row is reserved: clip positions and normals are measured in the saved file and reported
+    ///     in the document's saved-pose rows (<see cref="ModelGlbSavedPoseFidelity" /> and
+    ///     <see cref="ModelGlbSavedNormalFidelity" />), which admission plans separately. The retention text claims
+    ///     that measurement only when the selection samples a clip, and says that clip positions and normals are not
+    ///     measured when clips are written and none is sampled.
     /// </remarks>
     internal static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGlbSavedPoseSelection savedPose,
         CancellationToken token)
     {
         var clips = savedPose.WrittenClips.Count == 0
-            ? string.Empty
+            ? " No clip normal, native lighting or pixel equivalence is implied, and a clip normal that becomes " +
+              "undefined where a clip's transform is singular is not detected."
             : savedPose.IsUnmeasured
-                ? " Clip positions are not measured in the saved file; the saved-pose row states why."
+                ? " Clip positions are not measured in the saved file; the saved-pose row states why. Clip normals " +
+                  "are not measured either, as the saved-pose normal row states. No native lighting or pixel " +
+                  "equivalence is implied."
                 : " Clip positions of the sampled clips are measured in the saved file and reported in the " +
-                  "saved-pose row, which names any written clip that is not sampled.";
+                  "saved-pose row, which names any written clip that is not sampled; their normal directions are " +
+                  "measured at the same times and reported in the saved-pose normal row, where a source normal " +
+                  "that is undefined at a sampled time is counted, not compared. No native lighting or pixel " +
+                  "equivalence is implied.";
         foreach (var row in ModelGltfGranny2Admission.Rows(source, token))
         {
             yield return new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Metadata,
                 source.Animations.Count == 0 ? "granny2.static-source-retained" : "granny2.animated-source-retained",
                 "Original Granny 2 flags, precision, frame bits, curves, clocks, palette bindings, ordered byte " +
                 "influences and unnormalized local normals are retained as nonexecuting source metadata. Separate " +
-                "rest position and normal rows qualify ordinary rest output." + clips + " No clip normal, native " +
-                "lighting or pixel equivalence is implied, and a clip normal that becomes undefined where a clip's " +
-                "transform is singular is not detected.");
+                "rest position and normal rows qualify ordinary rest output." + clips);
         }
 
         foreach (var feature in new[] { "position", "normal", "normal-length" })

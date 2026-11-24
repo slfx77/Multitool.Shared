@@ -46,8 +46,9 @@ public sealed class BlendChannelStateTests
             animations: [baseline.Animations[0], new SceneAnimation("clip", [], transformTracks: [track])],
             units: baseline.Units, sourceBasis: baseline.SourceBasis);
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.Equal("clip", Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation())).FeatureId);
-        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1));
+        Assert.Equal("clip", Assert.Single(BlendOrdinaryClipRows.Animation(plan)).FeatureId);
+        BlendOrdinaryClipRows.ExpectPlanned(plan);
+        var rows = BlendOrdinaryClipRows.Animation(plan, 1);
         Assert.Equal(kind == "spline" ? 3 : 2, rows.Count);
         var suffix = kind is "constant" or "not-driven" or "constant-bspline-label" or "not-driven-bspline-label"
             ? "state"
@@ -59,11 +60,13 @@ public sealed class BlendChannelStateTests
             BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == "clip"),
                 ModelFidelityOutcome.Converted, "animation-native-curves");
             BlendFidelityRows.Expect(declaration, ModelFidelityOutcome.Metadata, "animation-source-metadata");
+            BlendOrdinaryClipRows.ExpectPlanned(plan, 1);
         }
         else
         {
             Assert.All(rows,
                 row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+            BlendOrdinaryClipRows.ExpectNone(plan, 1);
         }
 
         Assert.Same(track, source.Animations[1].TransformTracks[0]);

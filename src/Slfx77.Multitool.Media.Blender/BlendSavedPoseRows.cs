@@ -32,8 +32,9 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         reason code are kept, so the feature census does not change.
 ///     </para>
 ///     <para>
-///         Reason codes carry the route's prefix (direct- or native-), so the importer of each route checks only its
-///         own form.
+///         Reason codes carry the route's prefix (direct-, native- or ordinary-), so the importer of each route checks
+///         only its own form. The ordinary route plans its own rows (<see cref="BlendOrdinarySampling" />) with the
+///         same reason composition; this class only names them for it.
 ///     </para>
 /// </remarks>
 internal static class BlendSavedPoseRows
@@ -92,17 +93,18 @@ internal static class BlendSavedPoseRows
         "its world placement, so the saved-file sampling does not reach it. This row states no bound and none is " +
         "implied. The node is still written by this route." + NotMeasured;
 
-    /// <summary>Returns the reason-code prefix of a native route.</summary>
-    /// <param name="route">The direct or matrix-controller route.</param>
-    /// <returns>direct- or native-.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The route is the ordinary route.</exception>
+    /// <summary>Returns the reason-code prefix of a sampled route.</summary>
+    /// <param name="route">The direct, matrix-controller or ordinary route.</param>
+    /// <returns>direct-, native- or ordinary-.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The route is not a known route.</exception>
     internal static string Prefix(BlendExportRoute route)
     {
         return route switch
         {
             BlendExportRoute.DirectActions => "direct-",
             BlendExportRoute.MatrixControllers => "native-",
-            _ => throw new ArgumentOutOfRangeException(nameof(route), route, "The ordinary route is not sampled.")
+            BlendExportRoute.Ordinary => "ordinary-",
+            _ => throw new ArgumentOutOfRangeException(nameof(route), route, "The route is not known.")
         };
     }
 
@@ -114,6 +116,24 @@ internal static class BlendSavedPoseRows
 
     /// <summary>The reason of a sampled clip position row beyond the limit.</summary>
     internal static string ExceededPositionReason(string prefix) => prefix + "geometry-saved-position-exceeded";
+
+    /// <summary>The reason of a clip position row that is not measured.</summary>
+    internal static string UnmeasuredPositionReason(string prefix) => prefix + "geometry-position-unmeasured";
+
+    /// <summary>The reason of a clip normal row pending its sample.</summary>
+    internal static string PendingNormalReason(string prefix) => prefix + "geometry-normal-sample-pending";
+
+    /// <summary>The reason of a sampled clip normal row within the limit.</summary>
+    internal static string SampledNormalReason(string prefix) => prefix + "geometry-normal-sampled";
+
+    /// <summary>The reason of a sampled clip normal row beyond the limit.</summary>
+    internal static string ExceededNormalReason(string prefix) => prefix + "geometry-saved-normal-exceeded";
+
+    /// <summary>The reason of a rest or clip normal row that is not measured.</summary>
+    internal static string UnmeasuredNormalReason(string prefix) => prefix + "geometry-normal-unmeasured";
+
+    /// <summary>The reason of a rest position row that is not measured.</summary>
+    internal static string UnmeasuredRestReason(string prefix) => prefix + "geometry-rest-position-unmeasured";
 
     /// <summary>The reason of a node world row pending its sample.</summary>
     internal static string PendingWorldReason(string prefix) => prefix + "world-composition-sample-pending";
@@ -147,8 +167,8 @@ internal static class BlendSavedPoseRows
         {
             PositionFeature when clip => Row(pending, ModelFidelityOutcome.Degraded, PendingPositionReason(prefix),
                 PendingPositionText, BlendFidelityBounds.Position(optionScale)),
-            PositionFeature => Unmeasured(pending, prefix + "geometry-rest-position-unmeasured", RestText),
-            NormalFeature => Unmeasured(pending, prefix + "geometry-normal-unmeasured", NormalText),
+            PositionFeature => Unmeasured(pending, UnmeasuredRestReason(prefix), RestText),
+            NormalFeature => Unmeasured(pending, UnmeasuredNormalReason(prefix), NormalText),
             AmplitudeFeature => Unmeasured(pending, prefix + "geometry-normal-amplitude-unmeasured", AmplitudeText),
             ZeroFeature => Unmeasured(pending, prefix + "geometry-zero-normals-unmeasured", ZeroText),
             _ => throw new InvalidOperationException("A native geometry row names an unknown phase feature.")

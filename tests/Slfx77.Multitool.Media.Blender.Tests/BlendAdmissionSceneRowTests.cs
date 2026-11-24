@@ -212,8 +212,11 @@ public sealed class BlendAdmissionSceneRowTests
     {
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Animated());
-        var row = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()));
+        var row = Assert.Single(BlendOrdinaryClipRows.Animation(plan));
+        Assert.Equal("clip", row.FeatureId);
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Converted, "animation-native-curves");
+        BlendOrdinaryClipRows.ExpectPlanned(plan);
+        BlendOrdinaryClipRows.ExpectRestNotMeasured(plan);
         Assert.Equal(0, plan.Fidelity.Count(ModelFidelityOutcome.Dropped));
         Assert.Equal(0,
             (await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal())).Fidelity.Count(ModelFidelityOutcome

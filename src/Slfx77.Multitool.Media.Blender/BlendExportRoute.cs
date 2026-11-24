@@ -10,7 +10,11 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal enum BlendExportRoute
 {
-    /// <summary>No native layout: ordinary objects, armatures and actions, fully admitted at planning.</summary>
+    /// <summary>
+    ///     No native layout: ordinary objects, armatures and actions, admitted at planning; an animated file whose
+    ///     clips can be measured has its saved file sampled before it is published
+    ///     (<see cref="BlendOrdinarySampling" />).
+    /// </summary>
     Ordinary,
 
     /// <summary>

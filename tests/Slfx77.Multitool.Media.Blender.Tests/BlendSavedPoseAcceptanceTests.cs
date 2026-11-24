@@ -304,7 +304,7 @@ public sealed class BlendSavedPoseAcceptanceTests
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteNumber("version", 1);
+            writer.WriteNumber("version", BlendSavedPoseReceipt.Version);
             writer.WriteString("requestHash", request.Hash);
             writer.WriteNumber("framesPerSecond", 32);
             writer.WriteStartObject("structure");
@@ -359,6 +359,9 @@ public sealed class BlendSavedPoseAcceptanceTests
             writer.WriteNumber("vertexCount", vertices);
             writer.WriteBoolean("welded", welded);
             writer.WriteBoolean("pointsRead", welded);
+            // The direct route reads no corner normals; the script reports the stored corner count either way.
+            writer.WriteBoolean("normalsRead", false);
+            writer.WriteNumber("cornerCount", 6);
             writer.WriteEndObject();
             writer.WriteEndArray();
             writer.WriteStartArray("clips");

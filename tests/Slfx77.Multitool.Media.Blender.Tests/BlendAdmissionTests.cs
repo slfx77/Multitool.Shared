@@ -111,9 +111,12 @@ public sealed class BlendAdmissionTests
                             [0f, 0f, 0f, 1f, 0f, 0f])
                     ], durationSeconds: 1)
             ]));
-        var row = Assert.Single(plan.Fidelity.Rows, r => r.Target.Kind == SceneElementKind.Animation);
+        var row = Assert.Single(BlendOrdinaryClipRows.Animation(plan));
+        Assert.Equal("clip", row.FeatureId);
         Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
         Assert.Equal("animation-native-curves", row.ReasonCode);
+        Assert.Equal(3, plan.Fidelity.Rows.Count(static r => r.Target.Kind == SceneElementKind.Animation));
+        BlendOrdinaryClipRows.ExpectPlanned(plan);
         Assert.DoesNotContain(plan.Fidelity.Rows, r => r.Outcome == ModelFidelityOutcome.Dropped);
     }
 

@@ -56,6 +56,12 @@ internal sealed class BlendWritePlan : ModelWritePlan
     /// <summary>The route chosen at planning; the write follows it and never substitutes another.</summary>
     internal BlendExportRoute Route { get; }
 
+    /// <summary>
+    ///     The ordinary route's saved-file sampling decided at planning: the request the write samples or the reason
+    ///     it samples nothing; null for a native route or a document without clips.
+    /// </summary>
+    internal BlendOrdinarySampling? OrdinarySampling { get; init; }
+
     /// <summary>The exact preflight environment with its job limits.</summary>
     public BlendWriterEnvironment BlendEnvironment { get; }
 }

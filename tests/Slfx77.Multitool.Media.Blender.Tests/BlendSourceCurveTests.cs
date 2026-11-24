@@ -46,9 +46,11 @@ public sealed class BlendSourceCurveTests
             animations: [baseline.Animations[0], new SceneAnimation("clip", [morph], transformTracks: [transform])],
             units: baseline.Units, sourceBasis: baseline.SourceBasis);
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.Equal("clip", Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation())).FeatureId);
-        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1));
+        Assert.Equal("clip", Assert.Single(BlendOrdinaryClipRows.Animation(plan)).FeatureId);
+        BlendOrdinaryClipRows.ExpectPlanned(plan);
+        var rows = BlendOrdinaryClipRows.Animation(plan, 1);
         Assert.Equal(3, rows.Count);
+        BlendOrdinaryClipRows.ExpectPlanned(plan, 1);
         Assert.Contains(rows, row => row.FeatureId == "animation/morph-tracks/0/interpolation");
         Assert.Contains(rows, row => row.FeatureId == "animation/transform-tracks/0/interpolation");
         BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == "clip"),

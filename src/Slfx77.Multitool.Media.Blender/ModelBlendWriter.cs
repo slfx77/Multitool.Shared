@@ -26,14 +26,17 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         matrix-controller route.
 ///     </para>
 ///     <para>
-///         Neither native route proves its geometry before the file is written. Each samples its own staged .blend in
-///         a further Blender process (<see cref="BlendSavedPoseAcceptance" />) before committing it, comparing every
-///         vertex with its source at every key time and at 32 equal steps between adjacent key times. Each clip's
+///         No route proves its animated geometry before the file is written. Both native routes, and the ordinary
+///         route when planning scheduled its clips (<see cref="BlendOrdinarySampling" />), sample their own staged
+///         .blend in further Blender processes (<see cref="BlendSavedPoseAcceptance" />) before committing it,
+///         comparing every vertex with its source at every key time and at 32 equal steps between adjacent key times;
+///         the ordinary route also compares every corner normal of its unwelded Vertex-normal draws. Each clip's
 ///         position row then states the measured worst distance: Approximated within 0.5 mm times the option scale,
 ///         Degraded beyond it with the worst vertex, time and distance, in which case the result's reason states the
-///         miss and the file is still published. A failure to measure (a refused structure, a failed sampling run, no
-///         correspondence, nothing compared or a non-finite position) commits nothing, removes the staged file and
-///         leaves any previous output untouched.
+///         miss and the file is still published; a normal row does the same against 0.1 degree. A failure to measure
+///         (a refused structure, a failed sampling run, no correspondence, nothing compared or a non-finite position)
+///         commits nothing, removes the staged file and leaves any previous output untouched. An ordinary file whose
+///         clips cannot be measured is published as before, its rows stating "Not measured" and why.
 ///     </para>
 /// </remarks>
 public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
@@ -298,11 +301,16 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
 
             default:
             {
-                // The ordinary route has no native layout and writes the plan's own recipe.
+                // The ordinary route has no native layout and writes the plan's own recipe. An animated file whose
+                // clips can be measured was scheduled at planning and is sampled like the native routes'.
                 plan.Recipe.RequireNativeSource(plan.Document, plan.Options.Scale, cancellationToken);
                 recipe = plan.Recipe;
                 resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
                 BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
+                savedPoseCheck = plan.OrdinarySampling?.Request is { } ordinary
+                    ? BlendSavedPoseAcceptance.CreateForOrdinary(plan.Document, plan.Options.Scale, ordinary,
+                        cancellationToken)
+                    : null;
                 break;
             }
         }
@@ -347,6 +355,12 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                     : await savedPoseCheck.MeasureAsync(environment, lease, stagedPath, temporaryDirectory,
                         cancellationToken).ConfigureAwait(false);
                 resolved = savedPose.Resolve(resolved, cancellationToken);
+                if (plan.Route == BlendExportRoute.Ordinary)
+                {
+                    // The measured clips now decide playback; the planning-time world certificate becomes a statement.
+                    resolved = BlendOrdinarySampling.Restate(resolved, cancellationToken);
+                }
+
                 degradation = savedPose.Degradation;
             }
 

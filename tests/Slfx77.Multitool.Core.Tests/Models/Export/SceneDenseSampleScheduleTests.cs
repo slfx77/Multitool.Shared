@@ -176,6 +176,70 @@ public sealed class SceneDenseSampleScheduleTests
         Assert.Equal(0, BitConverter.SingleToInt32Bits(schedule.EndSeconds));
     }
 
+    /// <summary>
+    ///     A source of two quadratic spans (knots 0, 1 and 2) with 4,096 linear written keys at the odd multiples of
+    ///     1/4096 s: 4,099 span points, every span low-degree, so 4,099 + 4,098 x 3 = 16,393 times, every key and knot
+    ///     among them. Declared cubic, the written keys give their 4,096 inner spans 31 steps each, while the two end
+    ///     spans, outside the written keys where that channel holds its value, stay low-degree: 4,099 + 4,096 x 31 +
+    ///     2 x 3 = 131,081. Undeclared (the original rule), every span has 31 steps: 4,099 + 4,098 x 31 = 131,137.
+    /// </summary>
+    [Fact]
+    public void LinearWrittenKeysOverQuadraticSourceSpansTakeFourStepsEach()
+    {
+        float[] source = [0f, 1f, 2f];
+        var written = Enumerable.Range(0, 4096).Select(static key => (2 * key + 1) / 4096f).ToArray();
+        var schedule = new SceneDenseSampleSchedule([source, written], [true, true], 2f);
+        Assert.Equal(4, SceneDenseSampleSchedule.LowDegreeStepsPerSpan);
+        Assert.Equal(16_393, schedule.Count);
+        Assert.Equal(4_098, schedule.LowDegreeSpanCount);
+        Assert.Equal(4_099, schedule.DistinctKeyCount);
+        var bits = schedule.Times.ToArray().Select(BitConverter.SingleToInt32Bits).ToHashSet();
+        Assert.All(source.Concat(written), key => Assert.Contains(BitConverter.SingleToInt32Bits(key), bits));
+        for (var index = 1; index < schedule.Count; index++)
+        {
+            Assert.True(schedule.Times[index] > schedule.Times[index - 1], $"time {index} does not ascend");
+        }
+
+        var cubic = new SceneDenseSampleSchedule([source, written], [true, false], 2f);
+        Assert.Equal(131_081, cubic.Count);
+        Assert.Equal(2, cubic.LowDegreeSpanCount);
+        Assert.Equal(131_137, Build(2f, source, written).Count);
+        Assert.Equal(0, Build(2f, source, written).LowDegreeSpanCount);
+    }
+
+    /// <summary>
+    ///     A channel that is not low-degree keeps the full count on every span its keys bracket, and a span no
+    ///     channel's keys bracket keeps it too; declaring no channel low-degree is the original rule exactly.
+    /// </summary>
+    [Fact]
+    public void SpansACurvedChannelOrNoChannelBracketsKeepTheFullCount()
+    {
+        // Points 0, 0.5, 1, 2: [0, 0.5] and [1, 2] low-degree (3 steps each), [0.5, 1] under the cubic channel (31).
+        var mixed = new SceneDenseSampleSchedule([[0f, 1f, 2f], [.5f, 1f]], [true, false], null);
+        Assert.Equal(4 + 3 + 31 + 3, mixed.Count);
+        Assert.Equal(2, mixed.LowDegreeSpanCount);
+
+        // A low-degree channel ending at 1 in a clip of 2 s: [1, 2] is bracketed by no channel's keys.
+        var open = new SceneDenseSampleSchedule([[0f, 1f]], [true], 2f);
+        Assert.Equal(3 + 3 + 31, open.Count);
+        Assert.Equal(1, open.LowDegreeSpanCount);
+
+        float[][] keys = [[0f, .1f, .3f, 1f, MathF.BitIncrement(1f), 2.7f]];
+        Assert.Equal(Build(3f, keys).Times.ToArray(),
+            new SceneDenseSampleSchedule(keys, [false], 3f).Times.ToArray());
+        Assert.Equal(7 + 5 * 31, new SceneDenseSampleSchedule(keys, [false], 3f).Count);
+        Assert.Throws<ArgumentException>(() => new SceneDenseSampleSchedule(keys, [true, false], 3f));
+    }
+
+    /// <summary>The 2^18-time bound still refuses a low-degree schedule beyond it, counted after the steps.</summary>
+    [Fact]
+    public void LowDegreeSchedulesKeepTheHardBound()
+    {
+        // 65,536 keys need 65,536 + 65,535 x 3 = 262,141 times; one more key needs 262,145.
+        Assert.Equal(65_536 + 65_535 * 3, new SceneDenseSampleSchedule([Grid(65_536)], [true], null).Count);
+        Assert.Throws<NotSupportedException>(() => new SceneDenseSampleSchedule([Grid(65_537)], [true], null));
+    }
+
     /// <summary>Builds a schedule from per-channel key times.</summary>
     private static SceneDenseSampleSchedule Build(float? duration, params float[][] channels)
     {

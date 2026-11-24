@@ -24,14 +24,29 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         (<see cref="BlendAnimationAdmission.Duration" />).
 ///     </para>
 ///     <para>
+///         Ordinary route: the same key times as the matrix-controller route, with the source key times of every
+///         unclocked Euler axis and morph weight curve added; curves of property tracks (material, layer and visibility
+///         values) move no vertex and no normal, so their keys do not join the schedule. Each channel's degree is
+///         declared (<see cref="BlendOrdinarySchedule" />), so a span that only low-degree channels bracket gets
+///         <see cref="SceneDenseSampleSchedule.LowDegreeStepsPerSpan" /> steps instead of
+///         <see cref="SceneDenseSampleSchedule.StepsPerSpan" />. The ordinary request also asks the script for corner
+///         normals (<see cref="Normals" />).
+///     </para>
+///     <para>
 ///         The source knots are where a convention fault between the source and Blender shows; the Blender knots
 ///         bound the cubic spans of the saved curves when construction moved or added keys.
 ///     </para>
 ///     <para>
 ///         The request carries every time as its Float32 bit pattern, so the script evaluates exactly these instants
-///         and never builds a schedule of its own. It also carries the route, the frame rate the importer keyed the
-///         actions at (<see cref="BlendAnimationAdmission.FramesPerSecond" />, the same 32 as ANIMATION_FPS in the
-///         Python contract) and the receipt bounds, which the script enforces before writing a byte.
+///         and never builds a schedule of its own. It also carries the route, whether corner normals are read, the
+///         frame rate the importer keyed the actions at (<see cref="BlendAnimationAdmission.FramesPerSecond" />, the
+///         same 32 as ANIMATION_FPS in the Python contract) and the receipt bounds, which the script enforces before
+///         writing a byte.
+///     </para>
+///     <para>
+///         A request whose receipt would exceed one run's bound is sampled as consecutive runs
+///         (<see cref="BlendSavedPoseRuns" />), each a request of its own over a slice of the same clips and times, in
+///         the same order.
 ///     </para>
 ///     <para>
 ///         The serialized bytes are built once; <see cref="Hash" /> is their SHA-256, which the receipt must echo so
@@ -41,7 +56,7 @@ namespace Slfx77.Multitool.Media.Blender;
 internal sealed class BlendSavedPoseRequest
 {
     /// <summary>The request protocol version the script accepts.</summary>
-    internal const int Version = 2;
+    internal const int Version = 3;
 
     /// <summary>The largest serialized request, the same allowance as the other native requests.</summary>
     internal const int MaximumRequestBytes = 64 * 1024 * 1024;
@@ -51,6 +66,9 @@ internal sealed class BlendSavedPoseRequest
 
     /// <summary>The script's name for the matrix-controller route.</summary>
     internal const string MatrixRouteName = "matrixControllers";
+
+    /// <summary>The script's name for the ordinary route.</summary>
+    internal const string OrdinaryRouteName = "ordinary";
 
     /// <summary>The largest frame Blender's scene accepts, as ANIMATION_MAXIMUM_FRAME in the Python contract.</summary>
     private const double MaximumFrame = 1_048_574;
@@ -67,23 +85,38 @@ internal sealed class BlendSavedPoseRequest
     {
     }
 
-    /// <summary>Validates and copies the clips, then serializes and hashes the request.</summary>
+    /// <summary>Validates and copies the clips of a request that reads positions only.</summary>
     /// <param name="route">The route that built the saved file.</param>
     /// <param name="clips">The clips to sample, in ascending distinct clip order, each with ascending times.</param>
     /// <param name="token">Cancels validation and serialization.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The route is the ordinary route.</exception>
     /// <exception cref="ArgumentException">A clip is out of order or a time is not a valid ascending time.</exception>
     /// <exception cref="NotSupportedException">The serialized request exceeds its byte allowance.</exception>
     internal BlendSavedPoseRequest(BlendExportRoute route, IReadOnlyList<Clip> clips, CancellationToken token)
+        : this(route, clips, false, token)
+    {
+    }
+
+    /// <summary>Validates and copies the clips, then serializes and hashes the request.</summary>
+    /// <param name="route">The route that built the saved file.</param>
+    /// <param name="clips">The clips to sample, in ascending distinct clip order, each with ascending times.</param>
+    /// <param name="normals">Whether the script also reads the evaluated corner normals.</param>
+    /// <param name="token">Cancels validation and serialization.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The route is not a known route.</exception>
+    /// <exception cref="ArgumentException">A clip is out of order or a time is not a valid ascending time.</exception>
+    /// <exception cref="NotSupportedException">The serialized request exceeds its byte allowance.</exception>
+    internal BlendSavedPoseRequest(BlendExportRoute route, IReadOnlyList<Clip> clips, bool normals,
+        CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(clips);
         RouteName = route switch
         {
             BlendExportRoute.DirectActions => DirectRouteName,
             BlendExportRoute.MatrixControllers => MatrixRouteName,
-            _ => throw new ArgumentOutOfRangeException(nameof(route), route, "The ordinary route is not sampled.")
+            BlendExportRoute.Ordinary => OrdinaryRouteName,
+            _ => throw new ArgumentOutOfRangeException(nameof(route), route, "The route is not known.")
         };
         Route = route;
+        Normals = normals;
         var copy = new Clip[clips.Count];
         long times = 0;
         var previous = -1;
@@ -117,12 +150,15 @@ internal sealed class BlendSavedPoseRequest
 
         Clips = Array.AsReadOnly(copy);
         TimeCount = times;
-        _bytes = Serialize(RouteName, copy, token);
+        _bytes = Serialize(RouteName, normals, copy, token);
         Hash = Convert.ToHexStringLower(SHA256.HashData(_bytes));
     }
 
     /// <summary>The route that built the saved file.</summary>
     internal BlendExportRoute Route { get; }
+
+    /// <summary>Whether the script also reads the evaluated corner normals of unwelded Vertex-normal objects.</summary>
+    internal bool Normals { get; }
 
     /// <summary>The script's name for <see cref="Route" />.</summary>
     internal string RouteName { get; }
@@ -181,28 +217,70 @@ internal sealed class BlendSavedPoseRequest
     internal static BlendSavedPoseRequest FromMatrixControllers(ModelDocument source,
         BlendGrannySrtPreparation preparation, CancellationToken token)
     {
+        return FromLoweredCurves(BlendExportRoute.MatrixControllers, source, preparation, null, token);
+    }
+
+    /// <summary>Builds the ordinary-route request, with corner normals, for the clips the package writes.</summary>
+    /// <param name="source">The exact document the writer exports.</param>
+    /// <param name="preparation">The plan's candidate owner, whose keys the package writes.</param>
+    /// <param name="written">The ascending indices of the clips the package writes (a dropped clip has none).</param>
+    /// <param name="token">Cancels the traversal and key lowering.</param>
+    /// <returns>A request sampling every written clip and reading corner normals.</returns>
+    /// <exception cref="NotSupportedException">A channel cannot be lowered or a schedule exceeds its bound.</exception>
+    internal static BlendSavedPoseRequest FromOrdinary(ModelDocument source, BlendGrannySrtPreparation preparation,
+        IReadOnlyList<int> written, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(written);
+        return FromLoweredCurves(BlendExportRoute.Ordinary, source, preparation, written, token);
+    }
+
+    /// <summary>Builds a request from the written keys of every driven curve and the unclocked source keys.</summary>
+    /// <param name="route">The matrix-controller or ordinary route.</param>
+    /// <param name="source">The exact document the writer exports.</param>
+    /// <param name="preparation">The plan's candidate owner.</param>
+    /// <param name="written">The ascending clip indices to sample, or null for every clip.</param>
+    /// <param name="token">Cancels the traversal and key lowering.</param>
+    /// <returns>A request sampling those clips; the ordinary route also reads corner normals.</returns>
+    private static BlendSavedPoseRequest FromLoweredCurves(BlendExportRoute route, ModelDocument source,
+        BlendGrannySrtPreparation preparation, IReadOnlyList<int>? written, CancellationToken token)
+    {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(preparation);
-        var clips = new Clip[source.Animations.Count];
-        for (var clip = 0; clip < clips.Length; clip++)
+        var ordinary = route == BlendExportRoute.Ordinary;
+        var selected = written ?? Enumerable.Range(0, source.Animations.Count).ToArray();
+        var clips = new Clip[selected.Count];
+        for (var position = 0; position < clips.Length; position++)
         {
             token.ThrowIfCancellationRequested();
+            var clip = selected[position];
             var animation = source.Animations[clip];
-            var keys = UnclockedKeyTimes(animation);
-            foreach (var curve in BlendAnimationCurves.Enumerate(animation))
-            {
-                token.ThrowIfCancellationRequested();
-                if (curve.State != SceneAnimationChannelState.NotDriven)
-                {
-                    keys.Add(BlendAnimationCurves.Lower(curve, token, preparation).Times);
-                }
-            }
-
-            var schedule = new SceneDenseSampleSchedule(keys, BlendAnimationAdmission.Duration(animation, token));
-            clips[clip] = new Clip(clip, schedule.Times.ToArray());
+            var schedule = ordinary
+                ? BlendOrdinarySchedule.Create(animation, preparation, token)
+                : MatrixControllerSchedule(animation, preparation, token);
+            clips[position] = new Clip(clip, schedule.Times.ToArray());
         }
 
-        return new BlendSavedPoseRequest(BlendExportRoute.MatrixControllers, clips, token);
+        return new BlendSavedPoseRequest(route, clips, ordinary, token);
+    }
+
+    /// <summary>
+    ///     Builds one clip's matrix-controller schedule: the unclocked source key times and the written keys of every
+    ///     driven curve, every span at the full step count.
+    /// </summary>
+    private static SceneDenseSampleSchedule MatrixControllerSchedule(SceneAnimation animation,
+        BlendGrannySrtPreparation preparation, CancellationToken token)
+    {
+        var keys = UnclockedKeyTimes(animation);
+        foreach (var curve in BlendAnimationCurves.Enumerate(animation))
+        {
+            token.ThrowIfCancellationRequested();
+            if (curve.State != SceneAnimationChannelState.NotDriven)
+            {
+                keys.Add(BlendAnimationCurves.Lower(curve, token, preparation).Times);
+            }
+        }
+
+        return new SceneDenseSampleSchedule(keys, BlendAnimationAdmission.Duration(animation, token));
     }
 
     /// <summary>Lists the source key times of one unclocked clip, one list per curve.</summary>
@@ -324,8 +402,8 @@ internal sealed class BlendSavedPoseRequest
         }
     }
 
-    /// <summary>Writes the request JSON with the route and every time as its Float32 bit pattern.</summary>
-    private static byte[] Serialize(string route, Clip[] clips, CancellationToken token)
+    /// <summary>Writes the request JSON: route, normal selection and every time as its Float32 bits.</summary>
+    private static byte[] Serialize(string route, bool normals, Clip[] clips, CancellationToken token)
     {
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))
@@ -333,6 +411,7 @@ internal sealed class BlendSavedPoseRequest
             writer.WriteStartObject();
             writer.WriteNumber("version", Version);
             writer.WriteString("route", route);
+            writer.WriteBoolean("normals", normals);
             writer.WriteNumber("framesPerSecond", BlendAnimationAdmission.FramesPerSecond);
             writer.WriteNumber("maximumReceiptBytes", BlendSavedPoseReceipt.MaximumReceiptBytes);
             writer.WriteNumber("maximumVertices", BlendSavedPoseReceipt.MaximumVertices);

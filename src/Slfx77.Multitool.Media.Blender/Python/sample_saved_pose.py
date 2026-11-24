@@ -9,6 +9,11 @@ schedule. The request names the route the writer used to build the file:
   matrixControllers  per-node object actions driving matrix controllers, one stashed action per
                      (animated object, clip) on muted NLA tracks. For each requested clip the script
                      makes that clip's stashed action the active action of every animated object.
+  ordinary           ordinary objects, armatures and actions: one stashed object action per
+                     (animated object, clip) and one stashed shape-key action per (shape-key
+                     datablock, clip), on muted NLA tracks. For each requested clip the script makes
+                     that clip's stashed action the active action of every such owner. Material
+                     node-tree actions move no vertex and no normal, so they are left as saved.
 
 It then sets each time with frame_set(frame, subframe=...) and writes the evaluated world-space
 vertex positions of every mesh object to a binary receipt, one object block after another. A
@@ -21,8 +26,24 @@ Binary receipt (little-endian, no header, no padding):
     point identities: vertexCount int32 of the evaluated mt_point_index attribute, only when pointsRead
   position section, clips in request order, then times in request order, then objects in index order:
     vertexCount x 3 float32 world positions (evaluated co moved by the evaluated matrix_world)
+    only when normalsRead: cornerCount int32 evaluated corner vertex indices, then cornerCount x 3
+    float32 world corner normals (evaluated corner_normals moved by the inverse transpose of the
+    evaluated matrix_world, not renormalized)
 
 Positions and point identities come from the same evaluated object, so they share its vertex order.
+
+Normals: when the request asks for them, every unwelded mesh object whose datablock records
+mt_normal_mode "Vertex" has its corner normals read. They are Blender's own evaluated corner
+normals, whatever modifiers produced them; this script applies no transport rule of its own. The
+corner vertex indices are read at every time, because a later modifier (the reflected-face Flip
+Faces graph) may reorder a face's corners while its normals follow their corners.
+
+Visibility: the view-layer depsgraph leaves out an object or collection whose hide_viewport is set,
+so its evaluated mesh would stay at its stored rest. The importer hides never-drawn primitives,
+unselected layer sets and, through drivers, animated-invisible geometry; none of these changes a
+position or a normal of the source pose. This process removes the hide_viewport drivers and clears
+hide_viewport on every object and collection before the first evaluation, reports how many it
+changed, and never saves.
 
 Depth bias: the importer gives every primitive of a depth-biased material an mt_depth_bias DISPLACE
 modifier that pushes it 0.5 mm x option scale along its normal, an approved offset the writer
@@ -40,8 +61,8 @@ import sys
 
 import numpy as np
 
-REQUEST_VERSION = 2
-RECEIPT_VERSION = 1
+REQUEST_VERSION = 3
+RECEIPT_VERSION = 2
 MAXIMUM_REQUEST_BYTES = 64 * 1024 * 1024
 MAXIMUM_INDEX_BYTES = 16 * 1024 * 1024
 MAXIMUM_CLIPS = 65536
@@ -54,6 +75,8 @@ DIRECT_BIND = "directPoseChannels"
 MATRIX_BINDS = ("inverseBind", "jointLocalIdentity")
 DIRECT_ROUTE = "directActions"
 MATRIX_ROUTE = "matrixControllers"
+ORDINARY_ROUTE = "ordinary"
+VERTEX_NORMALS = "Vertex"
 POSE_PATH = re.compile(r'pose\.bones\["(?:[^"\\]|\\.)+"\]\.(?:location|rotation_quaternion|scale)')
 _BITS = struct.Struct("<I")
 _FLOAT = struct.Struct("<f")
@@ -109,13 +132,16 @@ def frame_of(bits, fps):
 
 
 def _validate(request):
-    """Return (route, fps, receipt bound, vertex bound, [(clip index, bits, frames)]) before any scene work."""
+    """Return (route, normals, fps, receipt bound, vertex bound, [(clip index, bits, frames)]) before scene work."""
     if (not isinstance(request, dict) or type(request.get("version")) is not int
             or request["version"] != REQUEST_VERSION):
         raise ValueError("Unknown saved-pose request version.")
     route = request.get("route")
-    if route not in (DIRECT_ROUTE, MATRIX_ROUTE):
+    if route not in (DIRECT_ROUTE, MATRIX_ROUTE, ORDINARY_ROUTE):
         raise ValueError("Unknown saved-pose route.")
+    normals = request.get("normals")
+    if type(normals) is not bool:
+        raise ValueError("Invalid saved-pose normal selection.")
     fps = request.get("framesPerSecond")
     frame_of(0, fps)
     maximum_bytes = _integer(request.get("maximumReceiptBytes"), 1, 1 << 40, "receipt bound")
@@ -139,7 +165,7 @@ def _validate(request):
         if any(later <= earlier for earlier, later in zip(bits, bits[1:])):
             raise ValueError("Saved-pose times must be distinct and ascending.")
         plans.append((index, bits, frames))
-    return route, fps, maximum_bytes, maximum_vertices, plans
+    return route, normals, fps, maximum_bytes, maximum_vertices, plans
 
 
 def _int_property(owner, name):
@@ -263,28 +289,28 @@ def _direct_structure(bpy, scene, clip_indices):
     return report, assign
 
 
-def _matrix_structure(scene, clip_indices):
-    """Report one stashed action per (animated object, clip), every track muted; return (report, assign).
+def _stashed_structure(scene, clip_indices, owners):
+    """Report one stashed action per (animated owner, clip), every track muted; return (report, assign).
 
-    The matrix-controller importer keys each animated node's controller with one object action per
-    clip (mt_animation_index, mt_node_index), stashes every one on a muted NLA track and makes the
-    first clip active. An object whose tracks hold no such action is not animated and is left as
-    saved. A rig carries no action on this route: its pose bones follow the controllers through
-    constraints, so the rigs are only listed for the writer's skin correspondence.
+    ``owners`` yields (owner, label) pairs. Both stashing importers key each animated owner with one
+    action per clip (mt_animation_index, mt_node_index), stash every one on a muted NLA track and
+    make the first clip active. An owner whose tracks hold no such action is not animated and is
+    left as saved. A rig carries no action on these routes: its pose bones follow the node objects
+    through constraints, so the rigs are only listed for the writer's skin correspondence.
     """
     rigs, repeated = _rigs(scene, MATRIX_BINDS)
     wanted = set(clip_indices)
     report = _report(rigs, repeated)
-    owners = []
-    for obj in scene.objects:
-        data = getattr(obj, "animation_data", None)
+    animated = []
+    for owner, label in owners:
+        data = getattr(owner, "animation_data", None)
         tracks = data.nla_tracks if data is not None else ()
-        node = _int_property(obj, "mt_node_index")
+        node = _int_property(owner, "mt_node_index")
         found = {}
         for track in tracks:
             if not track.mute:
                 report["unmutedTrackCount"] += 1
-                _listed(report["unmutedTracks"], obj.name)
+                _listed(report["unmutedTracks"], label)
             for strip in track.strips:
                 action = strip.action
                 report["actionCount"] += 1
@@ -292,7 +318,7 @@ def _matrix_structure(scene, clip_indices):
                 if (action is None or clip not in wanted or node is None
                         or _int_property(action, "mt_node_index") != node):
                     report["extraActionCount"] += 1
-                    _listed(report["extraActions"], obj.name if action is None else action.name)
+                    _listed(report["extraActions"], label if action is None else action.name)
                     continue
                 if len(action.slots) != 1:
                     report["slotProblemCount"] += 1
@@ -301,21 +327,38 @@ def _matrix_structure(scene, clip_indices):
         if not found:
             continue
         _count(report, clip_indices, node, found)
-        owners.append((obj, {clip: values[0] for clip, values in found.items() if len(values) == 1}))
-    report["ownerCount"] = len(owners)
+        animated.append((owner, label, {clip: values[0] for clip, values in found.items() if len(values) == 1}))
+    report["ownerCount"] = len(animated)
     report["valid"] = not repeated and not any(report[name] for name in _COUNTS)
 
     def assign(clip_index):
-        """Make each animated object's stashed action for this clip its active action and slot."""
-        for obj, actions in owners:
+        """Make each animated owner's stashed action for this clip its active action and slot."""
+        for owner, label, actions in animated:
             action, slot = actions[clip_index]
-            data = obj.animation_data
+            data = owner.animation_data
             data.action = action
             data.action_slot = slot
             if data.action != action or data.action_slot != slot:
-                raise ValueError("Blender did not assign clip %d's action to object %r." % (clip_index, obj.name))
+                raise ValueError("Blender did not assign clip %d's action to %r." % (clip_index, label))
 
     return report, assign
+
+
+def _matrix_structure(scene, clip_indices):
+    """The matrix-controller structure: every animated owner is a scene object (a node controller)."""
+    return _stashed_structure(scene, clip_indices, ((obj, obj.name) for obj in scene.objects))
+
+
+def _ordinary_structure(bpy, scene, clip_indices):
+    """The ordinary structure: animated scene objects and animated shape-key datablocks.
+
+    actions._animation_morph_owners gives each animated primitive its own shape-key datablock with
+    the node's mt_node_index, and actions._make_animations stashes one KEY action per (node,
+    primitive, clip) on it, so a shape-key datablock is an owner like an object.
+    """
+    owners = [(obj, obj.name) for obj in scene.objects]
+    owners.extend((key, "shape keys %s" % key.name) for key in bpy.data.shape_keys)
+    return _stashed_structure(scene, clip_indices, owners)
 
 
 def _deforming_rig(obj, route):
@@ -327,11 +370,12 @@ def _deforming_rig(obj, route):
     return None if rig is None else _int_property(rig, "mt_skin_index")
 
 
-def _objects(scene, route):
+def _objects(scene, route, normals):
     """Every mesh object, ordered by name, with the identities the writer pairs to source draws."""
     result = []
     for obj in sorted((item for item in scene.objects if item.type == "MESH"), key=lambda item: item.name):
         data = obj.data
+        welded = data.attributes.get(POINT_ATTRIBUTE) is not None
         result.append((obj, {
             "name": obj.name,
             "nodeIndex": _int_property(obj, "mt_node_index"),
@@ -341,9 +385,16 @@ def _objects(scene, route):
             "dataPrimitiveIndex": _int_property(data, "mt_primitive_index"),
             "rigSkinIndex": _deforming_rig(obj, route),
             "vertexCount": len(data.vertices),
-            "welded": data.attributes.get(POINT_ATTRIBUTE) is not None,
-            "pointsRead": False}))
+            "welded": welded,
+            "pointsRead": False,
+            "cornerCount": len(data.loops),
+            "normalsRead": normals and not welded and data.get("mt_normal_mode") == VERTEX_NORMALS}))
     return result
+
+
+def _block_bytes(row):
+    """The bytes one object adds to a time block: its positions, and its corners and normals when read."""
+    return row["vertexCount"] * 12 + (row["cornerCount"] * 16 if row["normalsRead"] else 0)
 
 
 def _hide_depth_bias(objects):
@@ -360,6 +411,24 @@ def _hide_depth_bias(objects):
                 modifier.show_viewport = False
                 hidden += 1
     return hidden
+
+
+def _reveal(bpy, scene):
+    """Make every object evaluate in this unsaved session; return (hidden states cleared, drivers removed)."""
+    cleared = removed = 0
+    for collection in getattr(bpy.data, "collections", ()):
+        if collection.hide_viewport:
+            collection.hide_viewport = False
+            cleared += 1
+    for obj in scene.objects:
+        drivers = getattr(getattr(obj, "animation_data", None), "drivers", ())
+        if any(driver.data_path == "hide_viewport" for driver in drivers):
+            obj.driver_remove("hide_viewport")
+            removed += 1
+        if getattr(obj, "hide_viewport", False):
+            obj.hide_viewport = False
+            cleared += 1
+    return cleared, removed
 
 
 def _matrix(value):
@@ -397,59 +466,90 @@ def _write_identity(objects, graph, stream):
     return written
 
 
-def _write_positions(obj, row, graph, buffer, stream):
-    """Write one object's evaluated world positions at the current frame as one block, as bind_projection reads them."""
+def _buffers(row):
+    """Scratch arrays for one object: positions, and corner indices and normals when they are read."""
+    corners = row["cornerCount"] if row["normalsRead"] else 0
+    return (np.empty(row["vertexCount"] * 3, dtype=_F32), np.empty(corners, dtype=_I32),
+            np.empty(corners * 3, dtype=_F32))
+
+
+def _normal_matrix(linear):
+    """The inverse of a 3x3 linear part, so that rows of normals move as N @ M^-1 = (M^-T n)^T; NaN when singular."""
+    determinant = float(np.linalg.det(linear))
+    if not math.isfinite(determinant) or determinant == 0.0:
+        return np.full((3, 3), np.nan)
+    return np.linalg.inv(linear)
+
+
+def _write_object(obj, row, graph, buffers, stream):
+    """Write one object's evaluated world positions, then its corners and world normals when read, as one block."""
+    positions, corners, normals = buffers
     evaluated = obj.evaluated_get(graph)
     mesh = evaluated.to_mesh()
     try:
         if mesh is None or len(mesh.vertices) != row["vertexCount"]:
             raise ValueError("Mesh object %r changed its evaluated vertex count while sampling." % row["name"])
-        mesh.vertices.foreach_get("co", buffer)
+        mesh.vertices.foreach_get("co", positions)
+        if row["normalsRead"]:
+            if len(mesh.loops) != row["cornerCount"]:
+                raise ValueError("Mesh object %r changed its evaluated corner count while sampling." % row["name"])
+            mesh.loops.foreach_get("vertex_index", corners)
+            mesh.corner_normals.foreach_get("vector", normals)
         world = _matrix(evaluated.matrix_world)
     finally:
         evaluated.to_mesh_clear()
-    placed = buffer.reshape(-1, 3).astype(np.float64) @ world[:3, :3].T + world[:3, 3]
+    placed = positions.reshape(-1, 3).astype(np.float64) @ world[:3, :3].T + world[:3, 3]
     stream.write(np.ascontiguousarray(placed, dtype=_F32).tobytes())
+    if row["normalsRead"]:
+        stream.write(np.ascontiguousarray(corners, dtype=_I32).tobytes())
+        moved = normals.reshape(-1, 3).astype(np.float64) @ _normal_matrix(world[:3, :3])
+        stream.write(np.ascontiguousarray(moved, dtype=_F32).tobytes())
 
 
 def sample(request, raw, bpy, positions):
     """Check structure, then stream the identity section and every time block to ``positions``; return the index."""
-    route, fps, maximum_bytes, maximum_vertices, plans = _validate(request)
+    route, normals, fps, maximum_bytes, maximum_vertices, plans = _validate(request)
     scene = bpy.context.scene
     _require_timeline(scene, fps)
     clip_indices = [plan[0] for plan in plans]
     if route == DIRECT_ROUTE:
         structure, assign = _direct_structure(bpy, scene, clip_indices)
-    else:
+    elif route == MATRIX_ROUTE:
         structure, assign = _matrix_structure(scene, clip_indices)
+    else:
+        structure, assign = _ordinary_structure(bpy, scene, clip_indices)
     index = {"version": RECEIPT_VERSION, "requestHash": hashlib.sha256(raw).hexdigest(),
              "blenderVersion": list(bpy.app.version), "framesPerSecond": fps, "route": route,
-             "structure": structure, "sampled": False, "objects": [], "clips": [], "depthBiasHidden": 0,
+             "normals": normals, "structure": structure, "sampled": False, "objects": [], "clips": [],
+             "depthBiasHidden": 0, "hiddenCleared": 0, "visibilityDriversRemoved": 0,
              "identityBytes": 0, "blockBytes": 0, "length": 0}
     if not structure["valid"]:
         return index
-    objects = _objects(scene, route)
+    objects = _objects(scene, route, normals)
     vertices = sum(row["vertexCount"] for _, row in objects)
+    block = sum(_block_bytes(row) for _, row in objects)
     times = sum(len(plan[1]) for plan in plans)
     # The identity section is at most 16 bytes per vertex; the bound is checked before any byte is written.
-    if vertices > maximum_vertices or vertices * 16 + times * vertices * 12 > maximum_bytes:
-        raise ValueError("Sampling %d vertices at %d times exceeds the saved-pose receipt bound of %d bytes."
-                         % (vertices, times, maximum_bytes))
-    # Before the first evaluation, so no sampled position or identity carries the depth-bias offset.
+    if vertices > maximum_vertices or vertices * 16 + times * block > maximum_bytes:
+        raise ValueError("Sampling %d block bytes at %d times exceeds the saved-pose receipt bound of %d bytes."
+                         % (block, times, maximum_bytes))
+    # Before the first evaluation, so no sampled position or identity carries the depth-bias offset, and every
+    # object and collection is part of the evaluated graph.
     index["depthBiasHidden"] = _hide_depth_bias(objects)
+    index["hiddenCleared"], index["visibilityDriversRemoved"] = _reveal(bpy, scene)
     graph = bpy.context.evaluated_depsgraph_get()
     identity = _write_identity(objects, graph, positions)
-    buffers = [np.empty(row["vertexCount"] * 3, dtype=_F32) for _, row in objects]
+    buffers = [_buffers(row) for _, row in objects]
     for clip_index, bits, frames in plans:
         assign(clip_index)
         for frame, subframe in frames:
             scene.frame_set(frame, subframe=subframe)
             graph = bpy.context.evaluated_depsgraph_get()
-            for (obj, row), buffer in zip(objects, buffers):
-                _write_positions(obj, row, graph, buffer, positions)
+            for (obj, row), scratch in zip(objects, buffers):
+                _write_object(obj, row, graph, scratch, positions)
         index["clips"].append({"clipIndex": clip_index, "timeCount": len(bits)})
     index.update(sampled=True, objects=[row for _, row in objects], identityBytes=identity,
-                 blockBytes=vertices * 12, length=identity + times * vertices * 12)
+                 blockBytes=block, length=identity + times * block)
     return index
 
 

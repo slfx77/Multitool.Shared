@@ -10,7 +10,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>
 ///     Admission never decodes pixels, reads files or starts Blender. Rows are keyed by exact element index
 ///     and an ordinal feature id; display names never participate in identity. Every Approximated row carries an
-///     observed error established at plan time within its bound, as the shared row constructor requires.
+///     observed error established at plan time within its bound, as the shared row constructor requires, except the
+///     ordinary route's planned saved-pose clip rows, whose observed error is the limit the write-time measurement is
+///     held to until the write replaces them (<see cref="BlendOrdinarySampling" />).
 /// </remarks>
 internal static class BlendAdmission
 {
@@ -71,12 +73,20 @@ internal static class BlendAdmission
         rows.AddRange(SceneLinearRestFidelity.CreateRows(SceneLinearRestFidelity.Measure(document, cancellationToken),
             document.Units is null ? null : rootScale, cancellationToken));
         BlendAnimationFidelity.AddAnimationRows(document, rows, preparation, nativeLayout, cancellationToken);
+        BlendOrdinarySampling? sampling = null;
         if (nativeLayout is not null)
         {
             BlendNativeFidelity.AddPhases(document, rows, cancellationToken);
             // The planned route is stated once, so a plan and its write report the same construction.
             rows.Add(BlendExportRouteSelection.Row(
                 BlendExportRouteSelection.Select(document, nativeLayout, cancellationToken)));
+        }
+        else
+        {
+            // The ordinary route samples its saved file when its clips can be measured; the decision and its rows
+            // are made here once, so the plan and the write report the same rows.
+            sampling = BlendOrdinarySampling.Plan(document, preparation, cancellationToken);
+            sampling?.AddRows(document, options.Scale, rows);
         }
 
         BlendDocumentFidelity.AddPaletteRows(document, rows, cancellationToken);
@@ -100,7 +110,10 @@ internal static class BlendAdmission
 
         var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials, bindProjections,
             preparation);
-        return new BlendWritePlan(document, environment, options, report, recipe, nativeLayout, cancellationToken);
+        return new BlendWritePlan(document, environment, options, report, recipe, nativeLayout, cancellationToken)
+        {
+            OrdinarySampling = sampling
+        };
     }
 
     /// <summary>Returns an ordinary resolved report and refuses native work that requires write-time evidence.</summary>

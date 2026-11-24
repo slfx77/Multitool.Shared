@@ -35,8 +35,10 @@ class Bulk(list):
 
 
 class Mesh:
-    def __init__(self, rows, points=None, props=None):
+    def __init__(self, rows, points=None, props=None, corners=(), normals=()):
         self.vertices = Bulk(rows, 3)
+        self.loops = Bulk(corners, 1)
+        self.corner_normals = Bulk(normals, 3)
         self.attributes = {}
         self.props = dict(props or {})
         if points is not None:
@@ -50,7 +52,8 @@ class Evaluated:
     def __init__(self, owner):
         self.owner = owner
         x, y, z = owner.offset
-        self.matrix_world = [[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, z], [0, 0, 0, 1]]
+        (a, b, c), (d, e, f), (g, h, i) = owner.linear
+        self.matrix_world = [[a, b, c, x], [d, e, f, y], [g, h, i, z], [0, 0, 0, 1]]
 
     def to_mesh(self, preserve_all_data_layers=False, depsgraph=None):
         owner = self.owner
@@ -60,7 +63,8 @@ class Evaluated:
         # A shown depth-bias modifier pushes every vertex along +Y, standing in for its normal.
         lift = sum(item.strength for item in owner.modifiers if item.show_viewport)
         rows = [(x + shift, y + lift, z) for x, y, z in owner.rest]
-        return Mesh(rows, owner.points if preserve_all_data_layers else None)
+        return Mesh(rows, owner.points if preserve_all_data_layers else None, corners=owner.corners,
+                    normals=owner.normals)
 
     def to_mesh_clear(self):
         self.owner.cleared += 1
@@ -69,14 +73,26 @@ class Evaluated:
 class MeshObject:
     type = "MESH"
 
-    def __init__(self, scene, name, rest, rig, points=None, identity=(0, 0, 0), offset=(10., 0., 0.)):
+    def __init__(self, scene, name, rest, rig, points=None, identity=(0, 0, 0), offset=(10., 0., 0.),
+                 corners=(), normals=(), mode=None, linear=((1, 0, 0), (0, 1, 0), (0, 0, 1))):
         node, mesh, primitive = identity
         self.scene, self.name, self.rest, self.rig, self.points, self.offset = scene, name, rest, rig, points, offset
+        self.corners, self.normals, self.linear = list(corners), list(normals), linear
         self.props = {"mt_node_index": node, "mt_mesh_index": mesh, "mt_primitive_index": primitive,
                       "mt_source_rig": rig}
-        self.data = Mesh(rest, points, {"mt_mesh_index": mesh, "mt_primitive_index": primitive})
+        props = {"mt_mesh_index": mesh, "mt_primitive_index": primitive}
+        if mode is not None:
+            props["mt_normal_mode"] = mode
+        self.data = Mesh(rest, points, props, self.corners, self.normals)
         self.modifiers = []
         self.meshes = self.cleared = 0
+        self.hide_viewport = False
+        self.animation_data = None
+        self.removed = []
+
+    def driver_remove(self, path):
+        self.removed.append(path)
+        self.animation_data.drivers = [item for item in self.animation_data.drivers if item.data_path != path]
 
     def get(self, key):
         return self.props.get(key)
@@ -158,10 +174,10 @@ class Scene:
 class Native:
     """Only supplies native calls; validation, structure, assignment and layout are production code."""
 
-    def __init__(self, scene, actions):
+    def __init__(self, scene, actions, shape_keys=(), collections=()):
         self.app = NS(version=(5, 1, 1))
         self.context = NS(scene=scene, evaluated_depsgraph_get=lambda: "graph")
-        self.data = NS(actions=actions)
+        self.data = NS(actions=actions, shape_keys=list(shape_keys), collections=list(collections))
 
 
 class Recorder(io.BytesIO):
@@ -174,9 +190,9 @@ class Recorder(io.BytesIO):
         return super().write(data)
 
 
-def request(times=(0., .5), clips=(0,), maximum=1 << 30, route=SAMPLER.DIRECT_ROUTE):
-    payload = {"version": 2, "route": route, "framesPerSecond": 32, "maximumReceiptBytes": maximum,
-               "maximumVertices": 1 << 22,
+def request(times=(0., .5), clips=(0,), maximum=1 << 30, route=SAMPLER.DIRECT_ROUTE, normals=False):
+    payload = {"version": 3, "route": route, "normals": normals, "framesPerSecond": 32,
+               "maximumReceiptBytes": maximum, "maximumVertices": 1 << 22,
                "clips": [{"clipIndex": clip, "timeBits": [bits(time) for time in times]} for clip in clips]}
     raw = json.dumps(payload).encode("utf-8")
     return payload, raw
@@ -204,6 +220,117 @@ def matrix_scene(actions, skinned=True, muted=True):
         body.modifiers.append(NS(name="Armature", type="ARMATURE", object=rig, show_viewport=True, strength=0.))
     scene.objects.append(body)
     return scene, controller, Native(scene, [])
+
+
+class ShapeKeys:
+    """One primitive's shape-key datablock with one muted stashed track per clip action, the first clip active."""
+
+    def __init__(self, name, node, actions):
+        self.name = name
+        self.props = {"mt_node_index": node}
+        tracks = [NS(mute=True, strips=[NS(action=action, action_slot=action.slots[0])]) for action in actions]
+        self.animation_data = NS(action=actions[0], action_slot=actions[0].slots[0], nla_tracks=tracks)
+
+    def get(self, key):
+        return self.props.get(key)
+
+
+def ordinary_scene(actions, key_actions=(), mode="Vertex", points=None):
+    """An ordinary scene: one animated node object, an inverse-bind rig, and a deformed triangle with normals."""
+    scene, controller = Scene(), Controller("root", 0, actions)
+    scene.objects.append(controller)
+    rig = Rig("skin", 0, "inverseBind")
+    scene.objects.append(rig)
+    body = MeshObject(scene, "triangle.000", [(0., 0., 0.), (1., 0., 0.), (0., 1., 0.)], controller,
+                      points=points, identity=(1, 0, 0), corners=(0, 1, 2), mode=mode,
+                      normals=((0., 0., 1.), (1., 1., 0.), (0., 0., 2.)), linear=((2, 0, 0), (0, 1, 0), (0, 0, 1)))
+    del body.props["mt_source_rig"]
+    body.modifiers.append(NS(name="Armature", type="ARMATURE", object=rig, show_viewport=True, strength=0.))
+    scene.objects.append(body)
+    keys = [ShapeKeys("Key", 1, list(key_actions))] if key_actions else []
+    return scene, controller, body, keys, Native(scene, [], keys)
+
+
+class OrdinaryRouteTests(unittest.TestCase):
+    def test_each_clip_activates_its_object_and_shape_key_actions(self):
+        first, second = NodeAction(0, 0, speed=.125), NodeAction(0, 1, speed=.25)
+        key_first, key_second = NodeAction(1, 0), NodeAction(1, 1)
+        _scene, controller, _body, keys, native = ordinary_scene([first, second], [key_first, key_second])
+        payload, raw = request(clips=(0, 1), route=SAMPLER.ORDINARY_ROUTE, normals=True)
+        index = SAMPLER.sample(payload, raw, native, Recorder())
+        structure = index["structure"]
+        self.assertTrue(structure["valid"])
+        self.assertEqual((2, 4), (structure["ownerCount"], structure["actionCount"]))
+        self.assertIs(second, controller.animation_data.action)
+        self.assertIs(key_second, keys[0].animation_data.action)
+        self.assertIs(key_second.slots[0], keys[0].animation_data.action_slot)
+        self.assertEqual(SAMPLER.ORDINARY_ROUTE, index["route"])
+
+    def test_a_shape_key_action_of_another_node_is_reported_as_extra(self):
+        _scene, _controller, _body, _keys, native = ordinary_scene([NodeAction(0, 0)], [NodeAction(5, 0)])
+        payload, raw = request(route=SAMPLER.ORDINARY_ROUTE)
+        structure = SAMPLER.sample(payload, raw, native, Recorder())["structure"]
+        self.assertFalse(structure["valid"])
+        self.assertEqual(["mt_clip_0000_node_0005"], structure["extraActions"])
+
+    def test_vertex_normals_follow_positions_as_corner_indices_and_world_normals(self):
+        _scene, _controller, _body, _keys, native = ordinary_scene([NodeAction(0, 0, speed=.125)])
+        positions = Recorder()
+        payload, raw = request(times=(.5,), route=SAMPLER.ORDINARY_ROUTE, normals=True)
+        index = SAMPLER.sample(payload, raw, native, positions)
+        row, = index["objects"]
+        self.assertEqual((True, 3), (row["normalsRead"], row["cornerCount"]))
+        # Identity 36 bytes; one block: 36 position bytes, 12 corner bytes, 36 normal bytes.
+        self.assertEqual((36, 84, 120), (index["identityBytes"], index["blockBytes"], index["length"]))
+        data = positions.getvalue()
+        placed = np.frombuffer(data[36:72], dtype="<f4").tolist()
+        corners = np.frombuffer(data[72:84], dtype="<i4").tolist()
+        normals = np.frombuffer(data[84:120], dtype="<f4").tolist()
+        # The world doubles X: (x + 2) * 2 + 10 for the shifted rest; normals move by diag(1/2, 1, 1).
+        self.assertEqual([14, 0, 0, 16, 0, 0, 14, 1, 0], placed)
+        self.assertEqual([0, 1, 2], corners)
+        self.assertEqual([0, 0, 1, .5, 1, 0, 0, 0, 2], normals)
+        self.assertEqual(len(data), index["length"])
+
+    def test_flat_welded_and_unrequested_objects_read_no_normals(self):
+        for mode, points, normals in (("Flat", None, True), ("Vertex", [4, 5, 6], True), ("Vertex", None, False)):
+            with self.subTest(mode=mode, points=points, normals=normals):
+                _scene, _controller, _body, _keys, native = ordinary_scene([NodeAction(0, 0)], mode=mode,
+                                                                           points=points)
+                payload, raw = request(times=(0.,), route=SAMPLER.ORDINARY_ROUTE, normals=normals)
+                index = SAMPLER.sample(payload, raw, native, Recorder())
+                row, = index["objects"]
+                self.assertEqual((False, 3), (row["normalsRead"], row["cornerCount"]))
+                self.assertEqual(36, index["blockBytes"])
+
+    def test_hidden_objects_and_collections_are_revealed_before_evaluation(self):
+        _scene, _controller, body, _keys, native = ordinary_scene([NodeAction(0, 0)])
+        body.hide_viewport = True
+        body.animation_data = NS(drivers=[NS(data_path="hide_viewport"), NS(data_path="hide_render")],
+                                 nla_tracks=[])
+        layer = NS(hide_viewport=True)
+        native.data.collections.append(layer)
+        graphs = []
+        native.context.evaluated_depsgraph_get = lambda: graphs.append((body.hide_viewport, layer.hide_viewport)) \
+            or "graph"
+        payload, raw = request(times=(0.,), route=SAMPLER.ORDINARY_ROUTE)
+        index = SAMPLER.sample(payload, raw, native, Recorder())
+        self.assertEqual((2, 1), (index["hiddenCleared"], index["visibilityDriversRemoved"]))
+        self.assertEqual(["hide_viewport"], body.removed)
+        self.assertEqual(["hide_render"], [item.data_path for item in body.animation_data.drivers])
+        self.assertTrue(graphs and all(state == (False, False) for state in graphs))
+
+    def test_the_receipt_bound_counts_corner_normals(self):
+        _scene, _controller, _body, _keys, native = ordinary_scene([NodeAction(0, 0)])
+        # Identity bound 48 (16 per vertex) and one 84-byte block: 132 is enough and 131 is not.
+        payload, raw = request(times=(0.,), route=SAMPLER.ORDINARY_ROUTE, normals=True, maximum=132)
+        self.assertTrue(SAMPLER.sample(payload, raw, native, Recorder())["sampled"])
+        _scene, _controller, _body, _keys, native = ordinary_scene([NodeAction(0, 0)])
+        positions = Recorder()
+        payload, raw = request(times=(0.,), route=SAMPLER.ORDINARY_ROUTE, normals=True, maximum=131)
+        with self.assertRaises(ValueError):
+            SAMPLER.sample(payload, raw, native, positions)
+        self.assertEqual([], positions.sizes)
 
 
 class TimeToFrameTests(unittest.TestCase):
@@ -381,7 +508,8 @@ class LayoutTests(unittest.TestCase):
 
     def test_malformed_requests_are_refused(self):
         payload, _raw = request()
-        for change in ({"version": 1}, {"route": "other"}, {"route": None}, {"framesPerSecond": 30},
+        for change in ({"version": 2}, {"route": "other"}, {"route": None}, {"framesPerSecond": 30},
+                       {"normals": None}, {"normals": 1},
                        {"clips": []},
                        {"clips": [{"clipIndex": 0, "timeBits": [bits(.5), bits(.25)]}]},
                        {"clips": [{"clipIndex": 1, "timeBits": [0]}, {"clipIndex": 0, "timeBits": [0]}]}):

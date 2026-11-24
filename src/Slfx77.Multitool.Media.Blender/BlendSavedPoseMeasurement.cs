@@ -20,6 +20,12 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         distance over every clip the same way. The file is published in both cases.
 ///     </para>
 ///     <para>
+///         On the ordinary route each clip also has a normal row pending the sample: Approximated with the measured
+///         worst angle within 0.1 degree, Degraded beyond it with the worst corner, time and angle, or Metadata
+///         "Not measured" when no corner of the clip was compared, with the reason
+///         (<see cref="BlendSavedNormalScan" />). Positions and normals are separate rows of the same samples.
+///     </para>
+///     <para>
 ///         Only measured scans are held: a scan that compared nothing or saw a non-finite position is refused by
 ///         <see cref="BlendSavedPoseAcceptance" /> before this object exists.
 ///     </para>
@@ -38,8 +44,13 @@ internal sealed class BlendSavedPoseMeasurement
     /// <param name="clips">One measured clip per sampled clip, in request order.</param>
     /// <param name="optionScale">The finite positive output scale; distances are metres times this scale.</param>
     /// <param name="prefix">The route's reason prefix (<see cref="BlendSavedPoseRows.Prefix" />).</param>
+    /// <param name="normalCoverage">
+    ///     The statement of which draws' normals are compared and why the others are not, or null when the route does
+    ///     not compare normals.
+    /// </param>
     /// <exception cref="ArgumentException">A clip's scan did not measure the file.</exception>
-    internal BlendSavedPoseMeasurement(IReadOnlyList<Clip> clips, double optionScale, string prefix)
+    internal BlendSavedPoseMeasurement(IReadOnlyList<Clip> clips, double optionScale, string prefix,
+        string? normalCoverage = null)
     {
         ArgumentNullException.ThrowIfNull(clips);
         ArgumentException.ThrowIfNullOrWhiteSpace(prefix);
@@ -55,7 +66,14 @@ internal sealed class BlendSavedPoseMeasurement
         Clips = clips.ToArray();
         OptionScale = optionScale;
         _prefix = prefix;
+        NormalCoverage = normalCoverage;
     }
+
+    /// <summary>Which draws' normals are compared and why the others are not; null without normal comparison.</summary>
+    internal string? NormalCoverage { get; }
+
+    /// <summary>Whether any clip has a compared normal farther than 0.1 degree from its source.</summary>
+    internal bool NormalsExceedLimit => Clips.Any(static clip => clip.Normals is { ExceedsLimit: true });
 
     /// <summary>The measured clips in request order.</summary>
     internal IReadOnlyList<Clip> Clips { get; }
@@ -88,22 +106,43 @@ internal sealed class BlendSavedPoseMeasurement
     }
 
     /// <summary>
-    ///     States the miss for the write result's reason: the worst clip's place and distance, its Blender mesh
-    ///     object, and how many clips exceed the limit. Null when every clip is within the limit.
+    ///     States the misses for the write result's reason: the worst clip's place and distance, its Blender mesh
+    ///     object and how many clips exceed the limit, then the same for normals when they were compared. Null when
+    ///     every clip is within its limits.
     /// </summary>
     internal string? Degradation
     {
         get
         {
-            if (!ExceedsLimit || Worst is not { } worst)
+            string? positions = null;
+            if (ExceedsLimit && Worst is { } worst)
             {
-                return null;
+                positions = string.Format(CultureInfo.InvariantCulture,
+                    "{0} (Blender mesh object '{1}'). {2} of {3} clip(s) exceed the limit; the file is published " +
+                    "with their position rows Degraded.", Message(worst), worst.WorstObject,
+                    Clips.Count(static clip => clip.Scan.ExceedsLimit), Clips.Count);
             }
 
-            return string.Format(CultureInfo.InvariantCulture,
-                "{0} (Blender mesh object '{1}'). {2} of {3} clip(s) exceed the limit; the file is published with " +
-                "their position rows Degraded.", Message(worst), worst.WorstObject,
-                Clips.Count(static clip => clip.Scan.ExceedsLimit), Clips.Count);
+            if (!NormalsExceedLimit)
+            {
+                return positions;
+            }
+
+            Clip? normal = null;
+            foreach (var clip in Clips)
+            {
+                if (clip.Normals is { HasWorst: true } scan &&
+                    (normal is null || scan.WorstDegrees > normal.Normals!.WorstDegrees))
+                {
+                    normal = clip;
+                }
+            }
+
+            var sentence = string.Format(CultureInfo.InvariantCulture,
+                "{0} (Blender mesh object '{1}'). {2} of {3} clip(s) exceed the normal limit; the file is published " +
+                "with their normal rows Degraded.", normal!.Normals!.Message(normal.ClipIndex, normal.Name),
+                normal.NormalObject, Clips.Count(static clip => clip.Normals is { ExceedsLimit: true }), Clips.Count);
+            return positions is null ? sentence : positions + " " + sentence;
         }
     }
 
@@ -128,6 +167,7 @@ internal sealed class BlendSavedPoseMeasurement
         }
 
         var pendingPosition = BlendSavedPoseRows.PendingPositionReason(_prefix);
+        var pendingNormal = BlendSavedPoseRows.PendingNormalReason(_prefix);
         var pendingWorld = BlendSavedPoseRows.PendingWorldReason(_prefix);
         var rows = new ModelFidelityRow[report.Rows.Count];
         var replaced = 0;
@@ -146,6 +186,17 @@ internal sealed class BlendSavedPoseMeasurement
 
                 row = Position(row, clip);
                 replaced++;
+            }
+            else if (row.ReasonCode == pendingNormal)
+            {
+                if (row.Target.Kind != SceneElementKind.Animation || row.Target.Index is not { } animation ||
+                    !measured.TryGetValue(animation, out var clip) || clip.Normals is null)
+                {
+                    throw new InvalidDataException(
+                        "A clip normal row pending the saved-file sample names a clip whose normals were not sampled.");
+                }
+
+                row = Normal(row, clip);
             }
             else if (row.ReasonCode == pendingWorld)
             {
@@ -177,9 +228,12 @@ internal sealed class BlendSavedPoseMeasurement
         var description = string.Format(CultureInfo.InvariantCulture,
             "The saved .blend was opened in Blender before publication and every vertex was compared with its source " +
             "at every key time and at 32 equal steps between adjacent key times of this clip. {0} (Blender mesh " +
-            "object '{1}'; source node {2}, mesh {3}, primitive {4}).{5} Only positions were compared.",
+            "object '{1}'; source node {2}, mesh {3}, primitive {4}).{5} {6}",
             Message(clip), clip.WorstObject, worst.NodeIndex, worst.MeshIndex, worst.PrimitiveIndex,
-            exceeded ? " The file is published as degraded, not refused." : string.Empty);
+            exceeded ? " The file is published as degraded, not refused." : string.Empty,
+            clip.Normals is null
+                ? "Only positions were compared."
+                : "This row compares positions only; the normals of the same samples are this clip's normal row.");
         // A Degraded row may state an observed error above its maximum; only Approximated must lie within it.
         return new ModelFidelityRow(pending.Target, pending.FeatureId,
             exceeded ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Approximated,
@@ -187,6 +241,48 @@ internal sealed class BlendSavedPoseMeasurement
                 ? BlendSavedPoseRows.ExceededPositionReason(_prefix)
                 : BlendSavedPoseRows.SampledPositionReason(_prefix),
             description, BlendFidelityBounds.Position(OptionScale, clip.Scan.WorstDistance));
+    }
+
+    /// <summary>Builds the measured normal row of one clip.</summary>
+    /// <param name="pending">The clip's pending row, keeping its identity.</param>
+    /// <param name="clip">The measured clip, with its normal scan.</param>
+    /// <returns>
+    ///     Approximated with the measured worst angle, Degraded above the limit, or Metadata "Not measured" when the
+    ///     clip compared no corner normal.
+    /// </returns>
+    private ModelFidelityRow Normal(ModelFidelityRow pending, Clip clip)
+    {
+        var scan = clip.Normals!;
+        var skipped = scan.UndefinedSourceCount == 0
+            ? string.Empty
+            : string.Format(CultureInfo.InvariantCulture,
+                " {0} corner sample(s) were not compared because their source vertex had no direction.",
+                scan.UndefinedSourceCount);
+        if (!scan.HasWorst)
+        {
+            return new ModelFidelityRow(pending.Target, pending.FeatureId, ModelFidelityOutcome.Metadata,
+                BlendSavedPoseRows.UnmeasuredNormalReason(_prefix),
+                "Not measured: no saved corner normal of this clip was compared with its source. " + NormalCoverage +
+                skipped + " This row states no angular bound and none is implied; nothing here is known to be " +
+                "wrong.");
+        }
+
+        var exceeded = scan.ExceedsLimit;
+        var description = string.Format(CultureInfo.InvariantCulture,
+            "The saved .blend was opened in Blender before publication and the corner normals Blender evaluates were " +
+            "compared with the source normals at every key time and at 32 equal steps between adjacent key times of " +
+            "this clip, over {0} corner samples. {1} (Blender mesh object '{2}').{3} {4}{5} The source normal is " +
+            "carried by the inverse transposes of its joint matrices blended by the vertex weights (a rigid draw by " +
+            "its node's world inverse transpose); the saved normal is the one Blender evaluates.",
+            scan.ComparedCount, scan.Message(clip.ClipIndex, clip.Name), clip.NormalObject,
+            exceeded ? " The file is published as degraded, not refused." : string.Empty, NormalCoverage, skipped);
+        // A Degraded row may state an observed error above its maximum; only Approximated must lie within it.
+        return new ModelFidelityRow(pending.Target, pending.FeatureId,
+            exceeded ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Approximated,
+            exceeded
+                ? BlendSavedPoseRows.ExceededNormalReason(_prefix)
+                : BlendSavedPoseRows.SampledNormalReason(_prefix),
+            description, BlendFidelityBounds.Angle(scan.WorstDegrees));
     }
 
     /// <summary>Builds the measured world row of one node from the worst clip of the file.</summary>
@@ -228,6 +324,8 @@ internal sealed class BlendSavedPoseMeasurement
     /// <param name="Scan">The clip's measured scan, holding its worst distance and place.</param>
     /// <param name="Worst">The source draw (node, mesh and primitive) of the clip's worst vertex.</param>
     /// <param name="WorstObject">The Blender mesh object that holds the clip's worst vertex, bounded in length.</param>
+    /// <param name="Normals">The clip's normal scan, or null when the route does not compare normals.</param>
+    /// <param name="NormalObject">The Blender mesh object of the clip's worst normal, or null without one.</param>
     internal sealed record Clip(int ClipIndex, string Name, SceneVertexDeviationScan Scan, ScenePoseInstance Worst,
-        string WorstObject);
+        string WorstObject, BlendSavedNormalScan? Normals = null, string? NormalObject = null);
 }

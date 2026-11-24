@@ -67,11 +67,13 @@ public sealed class BlendAnimationDeclarationTests
         var clip = Clip(kind, BlendClockAnimationTests.UnrepresentableClock(), out var events);
         var source = Fixture(new SceneAnimation("same", [], transformTracks: [Translation()]), clip);
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        var legacy = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()));
+        var legacy = Assert.Single(BlendOrdinaryClipRows.Animation(plan));
         Assert.Equal("clip", legacy.FeatureId);
         BlendFidelityRows.Expect(legacy, ModelFidelityOutcome.Converted, "animation-native-curves");
+        BlendOrdinaryClipRows.ExpectPlanned(plan);
         var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1));
         Assert.Equal(4, rows.Count);
+        BlendOrdinaryClipRows.ExpectNone(plan, 1);
         var clockFeature = kind == "clip" ? "animation/clock" : $"animation/{kind}-tracks/0/clock";
         Assert.Equal(
             new[] { "clip", "animation/timing", "animation/events", clockFeature }.Order(StringComparer.Ordinal),

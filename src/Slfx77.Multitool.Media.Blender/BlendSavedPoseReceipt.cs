@@ -14,29 +14,38 @@ namespace Slfx77.Multitool.Media.Blender;
 ///         The JSON index carries the structure report and the mesh objects; the binary positions stream holds an
 ///         identity section (each object's stored rest co, then its evaluated mt_point_index values when they were
 ///         read) followed by one block per sampled time: for each clip in request order, for each of its times, every
-///         object's world positions in index order, three little-endian Float32 values per vertex.
+///         object in index order: its world positions, three little-endian Float32 values per vertex, then, for an
+///         object whose corner normals were read (normalsRead), its evaluated corner vertex indices as little-endian
+///         Int32 values and its world corner normals, three little-endian Float32 values per corner.
 ///     </para>
 ///     <para>
 ///         The layout is computed here from the request and the object counts and must equal the index's declared
 ///         sizes and the stream length. The whole receipt is bounded by <see cref="MaximumReceiptBytes" /> (times x
-///         vertices x 12 bytes plus at most 16 bytes per vertex of identity), and that bound is checked before the
-///         first byte of the positions stream is read. Only the identity section and one time block are ever held.
+///         block bytes plus at most 16 bytes per vertex of identity), and that bound is checked before the first byte
+///         of the positions stream is read. Only the identity section and one time block are ever held.
+///     </para>
+///     <para>
+///         Corner normals are read only when the request asks for them, and only for an unwelded mesh whose normal
+///         mode is Vertex; the script reports each object's corner count either way.
 ///     </para>
 /// </remarks>
 internal sealed class BlendSavedPoseReceipt
 {
     /// <summary>The receipt protocol version the script writes.</summary>
-    internal const int Version = 1;
+    internal const int Version = 2;
 
-    /// <summary>The largest positions stream accepted: identity plus times x vertices x 12 bytes.</summary>
+    /// <summary>The largest positions stream accepted: identity plus times x block bytes.</summary>
     /// <remarks>
     ///     One GiB is fifteen times the 68.6 MB a 4,097-time clip of 1,395 vertices needs (lane-c plan, section 3);
     ///     the stream is read one time block at a time, so this bounds disk use and sampling work, not memory.
     /// </remarks>
     internal const long MaximumReceiptBytes = 1L << 30;
 
-    /// <summary>The most mesh vertices sampled at one time, bounding one time block to 48 MiB.</summary>
+    /// <summary>The most mesh vertices sampled at one time, bounding their part of a time block to 48 MiB.</summary>
     internal const int MaximumVertices = 1 << 22;
+
+    /// <summary>The most corner normals read at one time, bounding their part of a time block to 128 MiB.</summary>
+    internal const int MaximumCorners = 1 << 23;
 
     /// <summary>The largest JSON index accepted.</summary>
     internal const int MaximumIndexBytes = 16 * 1024 * 1024;
@@ -48,14 +57,15 @@ internal sealed class BlendSavedPoseReceipt
     private long _blocksRead;
 
     private BlendSavedPoseReceipt(BlendSavedPoseRequest request, Stream positions, SavedObject[] objects,
-        int[] rigSkins, int vertexCount)
+        int[] rigSkins, int vertexCount, int cornerCount)
     {
         Request = request;
         _positions = positions;
         Objects = Array.AsReadOnly(objects);
         RigSkinIndices = Array.AsReadOnly(rigSkins);
         VertexCount = vertexCount;
-        _block = new byte[checked(vertexCount * 12)];
+        CornerCount = cornerCount;
+        _block = new byte[checked(vertexCount * 12 + cornerCount * 16)];
     }
 
     /// <summary>The request this receipt answers.</summary>
@@ -70,6 +80,9 @@ internal sealed class BlendSavedPoseReceipt
     /// <summary>The number of vertices in one time block.</summary>
     internal int VertexCount { get; }
 
+    /// <summary>The number of corner normals in one time block, over every object whose normals were read.</summary>
+    internal int CornerCount { get; }
+
     /// <summary>Returns the receipt size for a layout, or <see cref="long.MaxValue" /> when it overflows.</summary>
     /// <param name="times">The number of sampled times over all clips.</param>
     /// <param name="vertices">The number of mesh vertices sampled at each time.</param>
@@ -79,7 +92,24 @@ internal sealed class BlendSavedPoseReceipt
     {
         try
         {
-            return checked(identityBytes + times * vertices * 12);
+            return LayoutBytes(times, checked(vertices * 12), identityBytes);
+        }
+        catch (OverflowException)
+        {
+            return long.MaxValue;
+        }
+    }
+
+    /// <summary>Returns the receipt size for a block length, or <see cref="long.MaxValue" /> on overflow.</summary>
+    /// <param name="times">The number of sampled times.</param>
+    /// <param name="blockBytes">The length of one time block.</param>
+    /// <param name="identityBytes">The identity section's length.</param>
+    /// <returns>identityBytes + times x blockBytes.</returns>
+    internal static long LayoutBytes(long times, long blockBytes, long identityBytes)
+    {
+        try
+        {
+            return checked(identityBytes + times * blockBytes);
         }
         catch (OverflowException)
         {
@@ -115,6 +145,7 @@ internal sealed class BlendSavedPoseReceipt
         int[] rigs;
         string? problems;
         var vertices = 0;
+        var corners = 0;
         try
         {
             using var json = JsonDocument.Parse(index,
@@ -130,7 +161,7 @@ internal sealed class BlendSavedPoseReceipt
             (rigs, problems) = ReadStructure(root.GetProperty("structure"), request.Route, token);
             if (problems is null)
             {
-                (objects, vertices) = ReadLayout(root, positions, request, token);
+                (objects, vertices, corners) = ReadLayout(root, positions, request, token);
             }
         }
         catch (Exception error) when (error is JsonException or KeyNotFoundException or FormatException or
@@ -141,27 +172,56 @@ internal sealed class BlendSavedPoseReceipt
 
         if (problems is not null)
         {
-            throw new InvalidOperationException(request.Route == BlendExportRoute.DirectActions
-                ? "The saved file does not hold exactly one editable pose action per rig and clip:" + problems
-                : "The saved file does not hold exactly one stashed controller action per animated object and " +
-                  "clip:" + problems);
+            throw new InvalidOperationException(request.Route switch
+            {
+                BlendExportRoute.DirectActions =>
+                    "The saved file does not hold exactly one editable pose action per rig and clip:" + problems,
+                BlendExportRoute.MatrixControllers =>
+                    "The saved file does not hold exactly one stashed controller action per animated object and " +
+                    "clip:" + problems,
+                _ => "The saved file does not hold exactly one stashed action per animated object or shape-key " +
+                     "owner and clip:" + problems
+            });
         }
 
-        var receipt = new BlendSavedPoseReceipt(request, positions, objects, rigs, vertices);
+        var receipt = new BlendSavedPoseReceipt(request, positions, objects, rigs, vertices, corners);
         receipt.ReadIdentity(token);
         return receipt;
     }
 
-    /// <summary>Reads the next time block into a caller buffer of <see cref="VertexCount" /> positions.</summary>
+    /// <summary>Reads the next time block of a receipt without corner normals.</summary>
     /// <param name="destination">Receives the block's world positions in object order.</param>
     /// <param name="token">Cancels before reading.</param>
+    /// <exception cref="ArgumentException">The receipt holds normals, or the buffer is not one block.</exception>
     /// <exception cref="InvalidDataException">Every time block was already read, or the stream ends early.</exception>
     internal void ReadBlock(Span<Vector3> destination, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
-        if (destination.Length != VertexCount)
+        if (CornerCount != 0)
         {
-            throw new ArgumentException("The destination must hold one complete time block.", nameof(destination));
+            throw new ArgumentException("This receipt holds corner normals, which need their own buffers.",
+                nameof(destination));
+        }
+
+        ReadBlock(destination, [], [], token);
+    }
+
+    /// <summary>Reads the next time block into caller buffers.</summary>
+    /// <param name="positions">Receives the <see cref="VertexCount" /> world positions in object order.</param>
+    /// <param name="corners">
+    ///     Receives the <see cref="CornerCount" /> evaluated corner vertex indices, object by object, each within its
+    ///     object.
+    /// </param>
+    /// <param name="normals">Receives the <see cref="CornerCount" /> world corner normals in the same order.</param>
+    /// <param name="token">Cancels before reading.</param>
+    /// <exception cref="ArgumentException">A buffer does not hold one complete time block.</exception>
+    /// <exception cref="InvalidDataException">Every time block was already read, or the stream ends early.</exception>
+    internal void ReadBlock(Span<Vector3> positions, Span<int> corners, Span<Vector3> normals,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (positions.Length != VertexCount || corners.Length != CornerCount || normals.Length != CornerCount)
+        {
+            throw new ArgumentException("The buffers must hold one complete time block.", nameof(positions));
         }
 
         if (_blocksRead >= Request.TimeCount)
@@ -170,7 +230,27 @@ internal sealed class BlendSavedPoseReceipt
         }
 
         ReadExactly(_block);
-        Decode(_block, destination);
+        var at = 0;
+        foreach (var saved in Objects)
+        {
+            Decode(_block.AsSpan(at, saved.VertexCount * 12), positions.Slice(saved.Offset, saved.VertexCount));
+            at += saved.VertexCount * 12;
+            if (!saved.NormalsRead)
+            {
+                continue;
+            }
+
+            for (var corner = 0; corner < saved.CornerCount; corner++)
+            {
+                corners[saved.CornerOffset + corner] =
+                    BinaryPrimitives.ReadInt32LittleEndian(_block.AsSpan(at + corner * 4));
+            }
+
+            at += saved.CornerCount * 4;
+            Decode(_block.AsSpan(at, saved.CornerCount * 12), normals.Slice(saved.CornerOffset, saved.CornerCount));
+            at += saved.CornerCount * 12;
+        }
+
         _blocksRead++;
     }
 
@@ -185,9 +265,9 @@ internal sealed class BlendSavedPoseReceipt
     }
 
     /// <summary>Checks the object rows, clips, bound and declared sizes, all before the stream is read.</summary>
-    /// <returns>The object rows and the number of vertices in one time block.</returns>
+    /// <returns>The object rows and the numbers of vertices and corner normals in one time block.</returns>
     /// <exception cref="InvalidDataException">The layout exceeds the bound or differs from the stream.</exception>
-    private static (SavedObject[] Objects, int Vertices) ReadLayout(JsonElement root, Stream positions,
+    private static (SavedObject[] Objects, int Vertices, int Corners) ReadLayout(JsonElement root, Stream positions,
         BlendSavedPoseRequest request, CancellationToken token)
     {
         if (!root.GetProperty("sampled").GetBoolean())
@@ -195,24 +275,25 @@ internal sealed class BlendSavedPoseReceipt
             throw new InvalidDataException("The saved-pose script reported a valid structure but sampled nothing.");
         }
 
-        var (objects, vertices, identityBytes) = ReadObjects(root.GetProperty("objects"), token);
+        var (objects, vertices, corners, identityBytes) = ReadObjects(root.GetProperty("objects"), request, token);
         RequireClips(root.GetProperty("clips"), request, token);
-        var length = ReceiptBytes(request.TimeCount, vertices, identityBytes);
+        var block = vertices * 12L + corners * 16L;
+        var length = LayoutBytes(request.TimeCount, block, identityBytes);
         if (length > MaximumReceiptBytes)
         {
             throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture,
-                "The saved-pose receipt of {0} times x {1} vertices x 12 bytes exceeds its bound of {2} bytes.",
-                request.TimeCount, vertices, MaximumReceiptBytes));
+                "The saved-pose receipt of {0} times x {1} block bytes exceeds its bound of {2} bytes.",
+                request.TimeCount, block, MaximumReceiptBytes));
         }
 
         if (root.GetProperty("identityBytes").GetInt64() != identityBytes ||
-            root.GetProperty("blockBytes").GetInt64() != vertices * 12L ||
+            root.GetProperty("blockBytes").GetInt64() != block ||
             root.GetProperty("length").GetInt64() != length || positions.Length != length)
         {
             throw new InvalidDataException("The saved-pose receipt layout differs from its positions stream.");
         }
 
-        return (objects, vertices);
+        return (objects, vertices, corners);
     }
 
     /// <summary>Reads the structure report: the found rig skin indices and a problem text, null when valid.</summary>
@@ -269,11 +350,15 @@ internal sealed class BlendSavedPoseReceipt
     }
 
     /// <summary>Reads the object rows and computes the identity section's length.</summary>
-    private static (SavedObject[] Objects, int Vertices, long IdentityBytes) ReadObjects(JsonElement rows,
-        CancellationToken token)
+    /// <exception cref="InvalidDataException">
+    ///     A mesh is empty, a count exceeds its bound, or corner normals were read although the request did not ask.
+    /// </exception>
+    private static (SavedObject[] Objects, int Vertices, int Corners, long IdentityBytes) ReadObjects(JsonElement rows,
+        BlendSavedPoseRequest request, CancellationToken token)
     {
         var objects = new SavedObject[rows.GetArrayLength()];
         long vertices = 0;
+        long corners = 0;
         long identity = 0;
         var index = 0;
         foreach (var row in rows.EnumerateArray())
@@ -281,6 +366,8 @@ internal sealed class BlendSavedPoseReceipt
             token.ThrowIfCancellationRequested();
             var count = row.GetProperty("vertexCount").GetInt32();
             var pointsRead = row.GetProperty("pointsRead").GetBoolean();
+            var normalsRead = row.GetProperty("normalsRead").GetBoolean();
+            var cornerCount = row.GetProperty("cornerCount").GetInt32();
             vertices += count;
             if (count <= 0 || vertices > MaximumVertices)
             {
@@ -289,15 +376,37 @@ internal sealed class BlendSavedPoseReceipt
                     MaximumVertices));
             }
 
+            if (cornerCount < 0 || (normalsRead && !request.Normals))
+            {
+                throw new InvalidDataException(
+                    "The saved-pose receipt reports a negative corner count or normals the request did not ask for.");
+            }
+
+            var cornerOffset = (int)corners;
+            if (normalsRead)
+            {
+                corners += cornerCount;
+                if (corners > MaximumCorners)
+                {
+                    throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture,
+                        "The saved-pose receipt holds more than {0} corner normals per time.", MaximumCorners));
+                }
+            }
+
             objects[index] = new SavedObject(row.GetProperty("name").GetString() ?? string.Empty,
                 Optional(row, "nodeIndex"), Optional(row, "meshIndex"), Optional(row, "primitiveIndex"),
                 Optional(row, "dataMeshIndex"), Optional(row, "dataPrimitiveIndex"), Optional(row, "rigSkinIndex"),
-                count, row.GetProperty("welded").GetBoolean(), pointsRead, (int)(vertices - count));
+                count, row.GetProperty("welded").GetBoolean(), pointsRead, (int)(vertices - count))
+            {
+                NormalsRead = normalsRead,
+                CornerCount = cornerCount,
+                CornerOffset = cornerOffset
+            };
             identity += count * (pointsRead ? 16L : 12L);
             index++;
         }
 
-        return (objects, (int)vertices, identity);
+        return (objects, (int)vertices, (int)corners, identity);
     }
 
     /// <summary>Reads an integer or null.</summary>
@@ -428,6 +537,15 @@ internal sealed class BlendSavedPoseReceipt
 
         /// <summary>The object's first vertex within a time block.</summary>
         internal int Offset { get; }
+
+        /// <summary>Whether the script read the evaluated corner normals of this object at every time.</summary>
+        internal bool NormalsRead { get; init; }
+
+        /// <summary>The number of corners of the stored mesh, reported whether or not normals were read.</summary>
+        internal int CornerCount { get; init; }
+
+        /// <summary>The object's first corner within a time block's corner buffers, when normals were read.</summary>
+        internal int CornerOffset { get; init; }
 
         /// <summary>The stored rest co of every Blender vertex, in mesh space, once the identity is read.</summary>
         internal Vector3[] Rest { get; set; } = [];

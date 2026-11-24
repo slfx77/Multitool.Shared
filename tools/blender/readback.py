@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: 0BSD
-"""Deterministic readback of a .blend (or an imported GLB) for the Media.Blender hops D and F.
+"""Deterministic readback of a saved .blend for the Media.Blender hops D and F.
+
+Only a .blend the Blender writer saved from the model document is read. Each export format is written from the model
+document by its own writer, so no other format is imported into Blender here.
 
 Run inside Blender 5.0 or newer:
 
     blender --background --factory-startup --python-exit-code 1 --python tools/blender/readback.py -- \\
-        (--blend <file.blend> | --import-glb <file.glb>) --out <dump.json> [options]
+        --blend <file.blend> --out <dump.json> [options]
 
 or with the .blend on Blender's own command line::
 
@@ -1609,9 +1612,7 @@ def check_expectations(dump, args):
 def parse_arguments(argv):
     parser = argparse.ArgumentParser(prog="readback.py", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--blend", help="the .blend to open; omitted when Blender already loaded it")
-    source.add_argument("--import-glb", help="a GLB to import through io_scene_gltf2 into an empty scene")
+    parser.add_argument("--blend", help="the .blend to open; omitted when Blender already loaded it")
     parser.add_argument("--out", required=True, help="the JSON dump to write")
     parser.add_argument("--include-values", action="store_true", help="embed bulk arrays, not only their hashes")
     parser.add_argument("--expect-source-package", help="compare saved source carriers to every original package member")
@@ -1638,19 +1639,11 @@ def _script_arguments():
 
 
 def _load_source(bpy, args):
-    if args.import_glb is not None:
-        import addon_utils
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        if addon_utils.enable("io_scene_gltf2", default_set=False) is None:
-            sys.stderr.write("readback: the io_scene_gltf2 add-on could not be enabled\n")
-            return None
-        bpy.ops.import_scene.gltf(filepath=os.path.abspath(args.import_glb))
-        return "glb"
     if args.blend is not None:
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args.blend), load_ui=False)
         return "blend"
     if not bpy.data.filepath:
-        sys.stderr.write("readback: pass --blend, --import-glb, or a .blend on Blender's command line\n")
+        sys.stderr.write("readback: pass --blend, or a .blend on Blender's command line\n")
         return None
     return "blend"
 

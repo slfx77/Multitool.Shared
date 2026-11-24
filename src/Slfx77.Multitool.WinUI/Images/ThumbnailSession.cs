@@ -22,7 +22,7 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
             static content => content?.EstimatedCacheBytes ?? 1);
         Decode = decode;
         Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item),
-            512, item => item.EndRequest(Identity));
+            512, item => item.EndRequest(Identity), static item => item.ViewRank);
         _sourceCancellation = cancellationToken.Register(Worker.Cancel);
     }
 
@@ -36,7 +36,10 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     /// <summary>An independent source-generation marker that remains safe for a reused tile to retain.</summary>
     public object Identity { get; } = new();
 
-    /// <summary>The newest-first queue, shared across formats.</summary>
+    /// <summary>
+    ///     The queue shared across formats, served in view order: tiles in view from the top row, then the nearest
+    ///     tiles kept ready outside the view; equal places, and tiles no gallery has placed, are served newest first.
+    /// </summary>
     public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
 
     /// <summary>The session's byte-bounded cache of results without artwork, including negative and declined results.</summary>

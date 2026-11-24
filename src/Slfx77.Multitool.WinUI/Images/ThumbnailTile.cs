@@ -22,6 +22,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private Func<bool?>? _readExportCheck;
     private object? _requestIdentity;
     private object? _sessionIdentity;
+    private int _viewIndex = -1;
+    private ThumbnailViewRange? _viewRange;
     private Action<bool>? _writeExportCheck;
 
     /// <summary>
@@ -167,8 +169,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Whether the gallery currently has this tile on screen; recycling releases its native bitmap.</summary>
     /// <remarks>
     ///     Recycling also cancels this tile's decode while it runs, through that decode's own token; the decoder's
-    ///     cancellation callbacks run on the calling thread. A queued request stays queued, and the worker skips it while
-    ///     the tile is not realized.
+    ///     cancellation callbacks run on the calling thread. A queued request stays queued behind every realized tile's
+    ///     request, and the worker skips it while the tile is not realized.
     /// </remarks>
     public bool IsRealized
     {
@@ -218,6 +220,15 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
             SetMediaMetadata(null);
         }
     }
+
+    /// <summary>The rank of this tile's waiting thumbnail work; its worker serves lower ranks first.</summary>
+    /// <remarks>
+    ///     Read by the worker inside its queue lock on every turn, so a tile that scrolls into or out of view, or is
+    ///     recycled, while its request waits takes its new place at once. <see cref="ThumbnailViewRange" /> defines the
+    ///     order.
+    /// </remarks>
+    internal long ViewRank => ThumbnailViewRange.Rank(Volatile.Read(ref _viewRange), Volatile.Read(ref _viewIndex),
+        Volatile.Read(ref _isRealized));
 
     /// <summary>The thumbnail's device-correct width in DIPs.</summary>
     public double ThumbnailWidth { get; private set; }
@@ -377,6 +388,19 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 
         NotifyDeclineChanged();
         OnPropertyChanged(nameof(PresentationMetadata));
+    }
+
+    /// <summary>Records where a gallery shows this tile, which orders its waiting thumbnail work.</summary>
+    /// <param name="range">The showing gallery's live view range.</param>
+    /// <param name="index">The tile's item index in that gallery, or a negative value when it is unknown.</param>
+    /// <remarks>
+    ///     Call on the owning UI thread when the tile is realized, before its thumbnail is requested, and again after a
+    ///     structural change shifted its index. The index is written before the range, which a worker reads first.
+    /// </remarks>
+    internal void PlaceInView(ThumbnailViewRange range, int index)
+    {
+        Volatile.Write(ref _viewIndex, index);
+        Volatile.Write(ref _viewRange, range);
     }
 
     /// <summary>Claims an idle tile for one source generation without duplicating pending work.</summary>

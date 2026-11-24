@@ -173,6 +173,7 @@ internal sealed class ThumbnailGalleryGroups
 
         _groupMembers = CollectGroupMembers(_groups, _groupMembers);
         ObserveGroupLeaves();
+        _gallery.ViewOrder.InvalidatePlacements();
         _gallery.Realization.RetireAbsent(ContainsTile);
         _gallery.QueuePreviewFocusRestore();
     }
@@ -198,6 +199,7 @@ internal sealed class ThumbnailGalleryGroups
             _groupMembers[group] = new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance);
         }
 
+        _gallery.ViewOrder.InvalidatePlacements();
         _gallery.Realization.RetireAbsent(ContainsTile);
         _gallery.QueuePreviewFocusRestore();
     }

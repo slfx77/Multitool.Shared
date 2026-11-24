@@ -119,13 +119,14 @@ internal sealed class ThumbnailGalleryItems
                                            padding.Left - padding.Right);
         }
 
-        RealizeAndRequest(args.ItemContainer, item);
+        RealizeAndRequest(args.ItemContainer, item, args.ItemIndex);
     }
 
-    /// <summary>Realizes a container still bound to a current tile and requests its thumbnail.</summary>
+    /// <summary>Realizes a container still bound to a current tile, places it and requests its thumbnail.</summary>
     /// <param name="container">The native container after its normal template-binding phase.</param>
     /// <param name="item">The exact tile the container was bound to.</param>
-    private void RealizeAndRequest(FrameworkElement container, ThumbnailTile item)
+    /// <param name="index">The container's item index, which orders the tile's thumbnail work by the view.</param>
+    private void RealizeAndRequest(FrameworkElement container, ThumbnailTile item, int index)
     {
         if (!ReferenceEquals(_gallery.ItemsView.ItemFromContainer(container), item))
         {
@@ -138,6 +139,7 @@ internal sealed class ThumbnailGalleryItems
         }
 
         RealizeContainer(container, item);
+        item.PlaceInView(_gallery.ViewOrder.Range, index);
         if (item.CanRequestThumbnail)
         {
             _gallery.RaiseThumbnailRequested(item);
@@ -172,7 +174,21 @@ internal sealed class ThumbnailGalleryItems
                 continue;
             }
 
-            RealizeAndRequest(container, item);
+            RealizeAndRequest(container, item, index);
+        }
+    }
+
+    /// <summary>Records each realized tile's item index again after a structural change shifted positions.</summary>
+    /// <param name="range">The gallery's live view range.</param>
+    /// <remarks>
+    ///     Runs once in the layout pass after the change. A container the view no longer maps leaves its tile unplaced
+    ///     until the container is bound again.
+    /// </remarks>
+    internal void RefreshPlacements(ThumbnailViewRange range)
+    {
+        foreach (var (container, item) in _realizedContainers)
+        {
+            item.PlaceInView(range, _gallery.ItemsView.IndexFromContainer(container));
         }
     }
 
@@ -277,6 +293,12 @@ internal sealed class ThumbnailGalleryItems
         if (args.Action != NotifyCollectionChangedAction.Replace || !_gallery.Viewport.IsPublishing)
         {
             _gallery.Viewport.InvalidatePublicationScrollRestore();
+        }
+
+        if (args.Action != NotifyCollectionChangedAction.Replace)
+        {
+            // Added, removed or moved items shift the indices that order waiting thumbnail work.
+            _gallery.ViewOrder.InvalidatePlacements();
         }
 
         if (args.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) ||

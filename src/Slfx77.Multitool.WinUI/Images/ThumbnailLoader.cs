@@ -257,7 +257,12 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     }
 
     /// <summary>Queues one realized tile without duplicating an existing visual or pending request.</summary>
-    /// <remarks>A tile of an earlier source is reset first, which also cancels that source's decode for it.</remarks>
+    /// <remarks>
+    ///     A tile of an earlier source is reset first, which also cancels that source's decode for it. Waiting tiles
+    ///     are served in the order their gallery shows them: tiles in view from the top row down, then the nearest
+    ///     tiles kept ready outside the view. A tile that leaves the view while it waits loses its place to tiles in
+    ///     view.
+    /// </remarks>
     public void Request(ThumbnailItem<TReference> item)
     {
         ArgumentNullException.ThrowIfNull(item);

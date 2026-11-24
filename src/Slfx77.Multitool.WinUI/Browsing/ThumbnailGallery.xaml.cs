@@ -34,6 +34,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         Interaction = new ThumbnailGalleryInteraction(this);
         Table = new ThumbnailGalleryTable(this);
         Viewport = new ThumbnailGalleryViewport(this);
+        ViewOrder = new ThumbnailGalleryViewOrder(this);
         InitializeComponent();
         Table.Initialize();
         Groups.Initialize();
@@ -51,6 +52,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     internal ThumbnailGalleryInteraction Interaction { get; }
     internal ThumbnailGalleryTable Table { get; }
     internal ThumbnailGalleryViewport Viewport { get; }
+
+    /// <summary>Publishes the visible item range that orders this gallery's waiting thumbnail work.</summary>
+    internal ThumbnailGalleryViewOrder ViewOrder { get; }
+
     internal ContentControl HeaderHost => ListHeaderHost;
     internal Grid HeaderViewport => ListHeaderViewport;
     internal ColumnDefinition HeaderColumn => ListHeaderColumn;
@@ -365,6 +370,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         Viewport.DetachInput();
         Tiles.Loaded -= OnTilesLoaded;
         Tiles.Unloaded -= OnTilesUnloaded;
+        ViewOrder.Detach();
         Viewport.DetachScrollViewer();
         Table.DetachHeaderEvents();
         Realization.StopObservingSource();
@@ -390,6 +396,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         }
         _focus.Mount();
         Viewport.ObserveScrollViewer();
+        ViewOrder.Attach();
         Table.UpdateTableViewport();
         QueuePreviewFocusRestore();
     }
@@ -398,6 +405,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         _scale.Detach();
         _focus.Unmount();
+        ViewOrder.Detach();
         Viewport.CancelScrollRestore();
         Viewport.DetachScrollViewer();
     }

@@ -510,6 +510,19 @@ renderers/decoders, maintained tools and distributed dependencies remain in the
 program's licensing review. Their current notices must be reviewed individually;
 this result is not blanket permission to remove third-party attribution.
 
+November 23, 2026: that individual review was carried out for all five source
+roots at Shared `1a90681b`, BMT `444d2a188` (DDXConv `ef1ca649`), NMT `7911c0bd`,
+AWE `df1d218e` and OTV `c58a85f9`, from committed sources and project files. No
+build or publish output was inspected. The record is
+`TestOutput/ownership-audit-20261123/ownership-audit.md`, with one audit file per
+root beside it. It counts 108 third-party scopes: 50 accounted for, 24 with an
+incomplete notice, 10 of unclear origin and 24 that need the owner's decision.
+For each open scope it names the smallest settling action and who can take it;
+`owner-questions.md` in the same folder holds the questions only the owner can
+answer. The review reports origin, license text, notice and publish facts. It is
+not legal advice and clears no scope by itself. NMT's ten-file PS2 exclusion ended
+the same day; see "NMT PS2 GS rewrite - November 23, 2026" below.
+
 As of October 29, Media declares `0BSD AND MIT AND BSD-3-Clause`, retaining its
 imported-source exceptions. Its patched SharpGLTF restriction blocks NuGet
 packaging until explicit patched-dependency delivery is implemented; it does not
@@ -672,6 +685,8 @@ behavior. Newly authored implementation and documentation use root 0BSD under
 the owner's authorization. The notice records the review basis; this is not a
 clean-room assertion or relicensing of historical imports. Consumer pins still
 using those imports and the separate NMT PCSX2-influenced scope remain open.
+(That NMT scope was replaced on November 23, 2026; see "NMT PS2 GS rewrite -
+November 23, 2026" below.)
 
 November 13 bounded history follow-up: NMT's generalized `Ps2GsVram` and
 `Ps2GsVramTables` first appear in `3bb426f002ebfad03ed5d23363bf1f0494f1ab19`
@@ -692,6 +707,13 @@ relicensing is made by this follow-up.
 
 
 #### NMT GIF interpreter comparison - November 13, 2026
+
+Status on November 23, 2026: the six interpreter files compared in this section and
+the `Ps2GsVram` files named in its dispositions are no longer in current NMT source.
+NMT `0a71c71f` replaced them; see "NMT PS2 GS rewrite - November 23, 2026" below.
+The authors of the replacement did not open the files this section describes. The
+section is kept as the record of the earlier review and applies to NMT revisions up
+to `84c4fd4d`.
 
 A bounded source comparison covered the six current `GsGifInterpreter` files
 (`.cs`, `.State.cs`, `.Vertex.cs`, `.TextureResolve.cs`, `.PixelPipeline.cs`, and
@@ -785,23 +807,37 @@ ML, WebView2 or Win2D dependency. The inspected permissive, selected Apache-2.0 
 LGPL grant paths identify no additional portable GPLv3 compatibility conflict;
 this does not establish the PS2 inputs' grant or qualify a distribution.
 
-The remaining decisions are:
+The remaining decisions at that date were as follows; each has its status of
+November 23, 2026 appended:
 
 - Settle the applicable grant or replacement for the retained, conservatively
   excluded `Ps2GsVram`/`GsGifInterpreter` implementation. The current adapter
   inventory below distinguishes this scope from the completed `Ps2TexSwizzle`
-  transport/gate replacement. Unknown historical revision/copying extent remains
-  recorded; further transcript hunting is not the next acceptance action.
+  transport/gate replacement. Settled by replacement on November 23, 2026: NMT
+  `0a71c71f` replaced the ten files with a clean rewrite and removed the exclusion
+  (see "NMT PS2 GS rewrite - November 23, 2026" below). The historical revision
+  and copying extent of the replaced files stay unknown; they matter only for NMT
+  revisions up to `84c4fd4d` and binaries built from them.
 - Determine whether the actual linked Windows App SDK 2.4.0 and Windows ML 2.1.74
   components satisfy GPLv3's System Library criteria, or require additional
   permission. The packaged App SDK and separate ML agreements' sections 3(b),
   3(c)(ii) and 4(b) contain recipient-terms and modification restrictions. Their
   Microsoft origin, notice delivery and included open-source exceptions do not
   establish that determination for every component. This record assigns no
-  app-wide GPL grant and claims no legal clearance.
+  app-wide GPL grant and claims no legal clearance. Still open on November 23,
+  2026, with one changed fact: after the replacement, no tracked file under `src`
+  in the four applications or in BMT's DDXConv submodule identifies itself as
+  GPL-licensed. `GsRenderTargetCache.cs`, which states that it is modeled on PCSX2
+  and was outside the ten-file scope, is the one compiled NMT file whose origin
+  the November 23 review left unclear. The LGPL-2.1-or-later scopes (NMT's MDEC
+  inverse transform, AWE's Bink decoder), the Magick.NET native constituents and
+  the conditions of the Microsoft agreements are unchanged.
 - Preserve the selected Linux source/notice/native-material qualification below.
   The Windows binding passed for its exact checkpoint; future selected binaries
   still require their own application/Shared source, build-input and material binding.
+  Still open on November 23, 2026: the NMT selections of November 14 and 15
+  (`0cbd7fd8`, `9bdf3624`) were built before the replacement and contain the
+  earlier PS2 files, so a delivery from current source needs a new binding.
 
 November 14 current Windows binding: NMT
 `0cbd7fd85c3f2a90dc266f12af13613119068c3f` with Shared
@@ -859,10 +895,11 @@ it does not assign independent authorship or a new grant to their retained glue.
 At this November 15 checkpoint, eight hardware maps remained in `Ps2GsVramTables`: `Block32`, `ColumnOffset32`,
 `Block16`, `Block16S`, `Block4`, `ColumnOffset4`, `Block8` and `ColumnOffset8`.
 Their consumers are the address/read/write methods in `Ps2GsVram.PixelFormats`.
-These are a separate implementation already covered by the committed ten-file
-`Ps2GsVram`/`GsGifInterpreter` exclusion. Its applicable grant or qualified
-replacement remains open. Another adapter rewrite is not supported by an
-identified surviving kernel in this inventory.
+These were a separate implementation, covered at that date by the committed
+ten-file `Ps2GsVram`/`GsGifInterpreter` exclusion. Its applicable grant or qualified
+replacement was open then and was settled by replacement on November 23 (see
+"NMT PS2 GS rewrite - November 23, 2026" below). Another adapter rewrite is not
+supported by an identified surviving kernel in this inventory.
 
 The replacement and inventory establish neither a clean-room process nor
 distribution clearance. Historical imported revision and copying extent remain
@@ -882,10 +919,63 @@ NMT replaced the literals for all eight maps in `Ps2GsVramTables.cs` with addres
 generation based on the reviewed Shared page and 16-bit mappings and the CT16S
 diagram in the GS User's Manual. An isolated build compiled the current source
 and its VRAM callers against NMT's pinned Shared binaries. All 86 cases passed
-(6 hardware-map, 25 VRAM, 2 odd-pixel and 53 texture-swizzle). The replacement
-awaits its provenance decision and inclusion in the normal NMT build used for
-delivery. The ten-file exclusion remains in effect. The nine other VRAM and GIF
-interpreter files still require their own provenance or replacement disposition.
+(6 hardware-map, 25 VRAM, 2 odd-pixel and 53 texture-swizzle). At that date the
+replacement awaited its provenance decision and inclusion in the normal NMT build
+used for delivery, the ten-file exclusion was still in effect, and the nine other
+VRAM and GIF interpreter files still required their own provenance or replacement
+disposition. All three points were closed on November 23 (next section).
+
+#### NMT PS2 GS rewrite - November 23, 2026
+
+The owner decided on November 23, 2026 to replace, rather than settle the terms of,
+the ten NMT files that had been excluded from the 0BSD grant since November 14.
+NMT `0a71c71f0ec85571c5d1bcbf9347b97f0fc01f3c` commits the replacement together
+with its notices:
+
+- `Ps2GsVramTables.cs` had already been regenerated on November 19 (above).
+- `Ps2GsVram.cs`, `Ps2GsVram.PixelFormats.cs` and `Ps2GsVram.WritePixel.cs` are
+  replaced by `Ps2GsVram.cs`, `Ps2GsPixelAddress.cs` and `Ps2GsPixelPacking.cs`.
+- The six `GsGifInterpreter` files are replaced by twenty files under
+  `Core/Formats/GsDump/`, which NMT's notice lists by name.
+
+How it was written, as NMT's notice records it: a reader described the observable
+behaviour of the old files in prose, without code. Authors who never opened the old
+files wrote the new ones from those descriptions, from Sony's GS User's Manual v6.0
+and from the existing tests. One reviewer per part and an integrator read the
+result, also without the old files. One exposure is recorded: one line of the old
+interpreter, the one that formats the label of an unnamed register, was seen, and
+the new code uses a different label. The commit names
+`TestOutput/ps2-rewrite-20261123/RECORD.md` in NMT as the process record.
+
+No exclusion remains. NMT's `LICENSE.md` covers the replacement files by the 0BSD
+grant like the rest of the source. The notice of record is the section "PS2 GS
+source replaced in November 2026" of NMT's `THIRD-PARTY-NOTICES.md`. The earlier
+files remain in NMT's history up to `84c4fd4d`; the earlier notice applies to those
+revisions and to any binary built from them. That includes the Windows and Linux
+selections of November 14 and 15 (`0cbd7fd8`, `9bdf3624`), so a delivery from
+current source needs its own source, notice and material binding.
+
+Checks. The build of `0a71c71f` had 0 errors. On the Development build against
+Shared `13a8342c`, the GS dump and PS2 texture tests ran 350 cases: 317 passed,
+0 failed, 33 skipped (WORKING-STATE.md, results of November 23, which correct the
+"295 passed" of the commit message). The ownership review of November 23 read the
+headers of the current files: the twenty interpreter files and the four
+graphics-memory files (`Ps2GsVram.cs`, `Ps2GsPixelAddress.cs`,
+`Ps2GsPixelPacking.cs`, `Ps2GsVramTables.cs`) each begin with
+`SPDX-License-Identifier: 0BSD`, and none of them mentions PCSX2.
+
+Outside the ten-file scope and not rewritten:
+`Core/Formats/GsDump/GsRenderTargetCache.cs` (532 lines, compiled into NMT) states
+that it is modeled on PCSX2's render-target cache, and
+`tools/reverse-engineering/ps2/vu1_disasm.py` and `vu_disasm.py` (743 lines, tools
+only) state that their decode tables are ported from PCSX2
+`DebugTools/DisVUmicro.h`. The November 23 review lists both as open and puts them
+to the owner. The header of `Ps2GsVramTables.cs` still refers to "the excluded
+interpreter". NMT still reads PCSX2's `.gs` dump format; reading that format
+includes no PCSX2 code.
+
+This section records how the code was made and what the notices say. It is not
+legal advice and does not by itself qualify a distribution.
 
 #### Current Linux source delivery - November 15, 2026
 

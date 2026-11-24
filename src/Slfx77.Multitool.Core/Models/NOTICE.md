@@ -7,7 +7,12 @@ That implementation attributes CarbonEngineJS `format-gr2`, `src/core/curves.js`
 commit `c88e9c63016b30cb021e7f204ba7af6f6f58b2d7`. The original knots, terminal-duration
 rule and double-precision coefficient calculation are retained; Shared adds affine
 matrix and numeric sampling, immutable input validation and explicit interchange metadata.
-The following MIT notice applies to the adapted coefficients and matrix sampler. Other authored Models
+`Export/SceneMatrixComponentConversion.cs` states in its header that its Granny quadratic
+coefficient convention derives from `SceneGrannyQuadraticMatrixSampler.cs` and, through it, from
+the same CarbonEngineJS file and commit; it is marked `SPDX-License-Identifier: 0BSD AND MIT` and
+carries the same notice.
+The following MIT notice applies to the adapted coefficients, the matrix sampler and the adapted
+convention in `Export/SceneMatrixComponentConversion.cs`. Other authored Models
 code retains the repository's 0BSD terms. No game or fixture payload is distributed.
 
 MIT License

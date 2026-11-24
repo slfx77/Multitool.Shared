@@ -79,3 +79,23 @@ loops, bounds behavior and halfword masking differ from the reference offset
 helpers and pointer stores. This finding does not prove original authorship or
 resolve distribution terms. Keep the PCSX2 reference, license identification and
 historical import notices above; other interpreter code is outside this finding.
+
+## NMT replacement — November 23, 2026
+
+NMT commit `0a71c71f0ec85571c5d1bcbf9347b97f0fc01f3c` replaced the separate NMT
+addressing and interpreter code that the sections above describe. NMT had
+regenerated `Ps2GsVramTables.cs` on November 19 from the address bits in the GS
+manual and from the Shared `Ps2GsPageMappingBuilder.cs` and `Ps2Gs16Addressing.cs`.
+The commit replaces `Ps2GsVram.cs`, `Ps2GsVram.PixelFormats.cs` and
+`Ps2GsVram.WritePixel.cs` by `Ps2GsVram.cs`, `Ps2GsPixelAddress.cs` and
+`Ps2GsPixelPacking.cs`, and the six `GsGifInterpreter` files by twenty new files.
+Authors who did not open the old files wrote the new code from prose descriptions
+of the old behaviour, from Sony's GS User's Manual v6.0 and from the existing
+tests. NMT's 0BSD grant covers the new files, and NMT no longer excludes any PS2
+graphics file from that grant. The record is the section "PS2 GS source replaced
+in November 2026" of NMT's `THIRD-PARTY-NOTICES.md`.
+
+The statements above about NMT's PCSX2-influenced Z/address kernels, its VRAM
+interpreter and its `Ps2GsVram` files therefore describe NMT revisions up to
+`84c4fd4d`. The NMT replacement changes neither the Shared mapping code nor its
+historical provenance recorded in this notice.

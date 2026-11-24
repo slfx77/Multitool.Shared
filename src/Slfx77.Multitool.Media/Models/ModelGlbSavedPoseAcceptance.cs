@@ -56,6 +56,11 @@ namespace Slfx77.Multitool.Media.Models;
 ///         Metadata when no emitted draw has a defined vertex normal. A normal miss is published like a position miss.
 ///     </para>
 ///     <para>
+///         When the hierarchy proof leaves a node unproved at rest (<see cref="ModelGltfHierarchyProof.IsRestProved" />),
+///         the rest pose is compared first, by <see cref="ModelGlbSavedRestPose" /> with the same pairs and limits, and
+///         reported in its own two rows (<see cref="ModelGlbSavedRestFidelity" />); a miss there is published too.
+///     </para>
+///     <para>
 ///         The reread limits are sized to the staged file and the writer's image budget, not to the importer's
 ///         defaults, so a correct large export is not refused by the reread itself.
 ///     </para>
@@ -79,6 +84,7 @@ internal sealed class ModelGlbSavedPoseAcceptance
     private readonly long _imageWorkingBytes;
     private readonly ModelGltfAnimationMap _map;
     private readonly ModelGlbPlan _plan;
+    private readonly bool _rest;
     private readonly ScenePoseEvaluator _source;
     private readonly string? _unsampled;
 
@@ -96,6 +102,8 @@ internal sealed class ModelGlbSavedPoseAcceptance
         _clips = selection.SampledClips.ToArray();
         _source = selection.Source!;
         _unsampled = selection.Unsampled;
+        // Admission plans the rest rows by this same test, so the rows and the measurement agree.
+        _rest = plan.HierarchyProof is { IsRestProved: false };
     }
 
     /// <summary>Decides whether a plan needs the saved-pose check.</summary>
@@ -142,16 +150,16 @@ internal sealed class ModelGlbSavedPoseAcceptance
     }
 
     /// <summary>
-    ///     Measures the staged file and returns the report with the saved-pose position and normal rows replaced by
-    ///     their measured worst cases: Approximated within their limits, Degraded beyond them. It runs before the move,
-    ///     so a refusal here publishes nothing.
+    ///     Measures the staged file and returns the report with the saved-pose position and normal rows, and the two
+    ///     rest rows when the rest pose is measured, replaced by their measured worst cases: Approximated within their
+    ///     limits, Degraded beyond them. It runs before the move, so a refusal here publishes nothing.
     /// </summary>
     /// <param name="stagedPath">The complete, closed staged GLB.</param>
-    /// <param name="planned">The report the writer will return, holding both planned saved-pose rows.</param>
+    /// <param name="planned">The report the writer will return, holding every planned saved-pose row.</param>
     /// <param name="cancellationToken">Cancels reading and sampling.</param>
     /// <returns>
-    ///     The same rows in the same order with only the two saved-pose rows measured, and each miss stated as one
-    ///     sentence for the write result's reason (positions first), or null when both are within their limits.
+    ///     The same rows in the same order with only the saved-pose rows measured, and each miss stated as one
+    ///     sentence for the write result's reason (clip positions first), or null when all are within their limits.
     /// </returns>
     /// <exception cref="InvalidOperationException">
     ///     Nothing was compared, or a position is not finite in the source or the saved file.
@@ -182,7 +190,18 @@ internal sealed class ModelGlbSavedPoseAcceptance
         }
 
         var fidelity = ModelGlbSavedPoseFidelity.Replace(planned, position, cancellationToken);
-        return (ModelGlbSavedNormalFidelity.Replace(fidelity, normal, cancellationToken), degradation);
+        fidelity = ModelGlbSavedNormalFidelity.Replace(fidelity, normal, cancellationToken);
+        if (measurement.Rest is { } rest)
+        {
+            fidelity = ModelGlbSavedRestFidelity.Replace(fidelity, rest.PositionRow, rest.NormalRow,
+                cancellationToken);
+            if (rest.Degradation is { } sentence)
+            {
+                degradation = degradation is null ? sentence : degradation + " " + sentence;
+            }
+        }
+
+        return (fidelity, degradation);
     }
 
     /// <summary>Reads saved GLB bytes through their glTF channels and compares paired vertices.</summary>
@@ -340,6 +359,11 @@ internal sealed class ModelGlbSavedPoseAcceptance
         // weights and morph normal deltas are read from the original document.
         var normals = new ModelGlbSavedPoseNormals(_plan.Document, root, pairs);
         var normalScan = new ModelGlbSavedNormalScan(ModelGlbSavedNormalFidelity.LimitDegrees);
+        // The rest pose is compared before the clips, which pose both workspaces again.
+        var rest = _rest
+            ? ModelGlbSavedRestPose.Measure(_source, sourcePose, savedEvaluator, savedPose, pairs, root, normals,
+                scale, converted, cancellationToken)
+            : null;
         string? note = null;
         foreach (var clip in _clips)
         {
@@ -388,7 +412,8 @@ internal sealed class ModelGlbSavedPoseAcceptance
         var worstNormal = normalScan.HasWorst
             ? sourcePose.Instances[normalScan.WorstInstanceIndex]
             : sourcePose.Instances[scan.WorstInstanceIndex];
-        return new Measurement(scan, sourcePose.Instances[scan.WorstInstanceIndex], normalScan, worstNormal, note);
+        return new Measurement(scan, sourcePose.Instances[scan.WorstInstanceIndex], normalScan, worstNormal, note,
+            rest);
     }
 
     /// <summary>Sizes the reread's admission limits to the staged file and the writer's image budget.</summary>
@@ -535,10 +560,12 @@ internal sealed class ModelGlbSavedPoseAcceptance
     /// <param name="Normals">The normal scan of the same samples.</param>
     /// <param name="WorstNormal">The source draw of the worst normal, else of the worst position.</param>
     /// <param name="Note">The statement naming the clips sampled at their source key times alone, or null.</param>
+    /// <param name="Rest">The measured rest pose, or null when the hierarchy proof bounds it.</param>
     private sealed record Measurement(
         SceneVertexDeviationScan Scan,
         ScenePoseInstance Worst,
         ModelGlbSavedNormalScan Normals,
         ScenePoseInstance WorstNormal,
-        string? Note);
+        string? Note,
+        ModelGlbSavedRestPose? Rest);
 }

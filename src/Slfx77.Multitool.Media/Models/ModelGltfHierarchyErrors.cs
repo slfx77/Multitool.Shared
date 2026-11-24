@@ -8,6 +8,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Retains transactional per-node maxima so an abandoned broad proof cannot contaminate narrower evidence.</summary>
 internal sealed class ModelGltfHierarchyErrors(int count)
 {
+    /// <summary>The exception data key that marks a refusal as an exceeded allowance, not a structural failure.</summary>
+    internal const string AllowanceDataKey = "Slfx77.Multitool.Media.HierarchyAllowance";
+
     internal double[] Matrices { get; } = new double[count];
     internal double[] Rigid { get; } = new double[count];
     internal double[] Skin { get; } = new double[count];
@@ -94,6 +97,53 @@ internal sealed class ModelGltfHierarchyErrors(int count)
             "world-direction allowance (degrees)", animationIndex, window);
     }
 
+    /// <summary>Applies the unchanged early-stop check to one node, unless the rest phase left it unproved.</summary>
+    /// <param name="unproved">Per compact node, whether its rest bound already exceeded an allowance.</param>
+    /// <param name="index">Compact index into this attempt's error arrays.</param>
+    /// <param name="indices">Original node identities in compact order.</param>
+    /// <param name="options">Output scaling used by the unchanged displacement allowance.</param>
+    /// <param name="token">Cancels before examining the node.</param>
+    /// <param name="animationIndex">The original clip index.</param>
+    /// <param name="window">The retained source-time interval, or null for the complete phase.</param>
+    /// <exception cref="NotSupportedException">A proved node's bound is nonfinite or exceeds its allowance.</exception>
+    internal void RequireProvedWithinLimit(bool[] unproved, int index, int[] indices, ModelConvertOptions options,
+        CancellationToken token, int animationIndex, (float First, float Last)? window)
+    {
+        if (!unproved[index])
+        {
+            RequireNodeWithinLimit(index, indices[index], options, token, animationIndex, window);
+        }
+    }
+
+    /// <summary>Applies the unchanged completed-window check to every node the rest phase proved.</summary>
+    /// <param name="unproved">Per compact node, whether its rest bound already exceeded an allowance.</param>
+    /// <param name="indices">Original node identities in compact order.</param>
+    /// <param name="options">Output scaling used by the unchanged displacement allowance.</param>
+    /// <param name="token">Cancels between node checks.</param>
+    /// <param name="animationIndex">The original clip index.</param>
+    /// <param name="window">The retained source-time interval, or null for the complete phase.</param>
+    /// <exception cref="NotSupportedException">A proved node's bound is nonfinite or exceeds its allowance.</exception>
+    internal void RequireProvedWithinLimit(bool[] unproved, int[] indices, ModelConvertOptions options,
+        CancellationToken token, int animationIndex, (float First, float Last)? window)
+    {
+        for (var index = 0; index < indices.Length; index++)
+        {
+            RequireProvedWithinLimit(unproved, index, indices, options, token, animationIndex, window);
+        }
+    }
+
+    /// <summary>Whether one node's accumulated bound is not finite or exceeds an unchanged phase allowance.</summary>
+    /// <param name="index">Compact index into this attempt's error arrays.</param>
+    /// <param name="options">Output scaling used by the unchanged displacement allowance.</param>
+    /// <returns>True when no bound within the allowances is established for the node; nothing is thrown.</returns>
+    internal bool Exceeds(int index, ModelConvertOptions options)
+    {
+        var limit = .0005 * options.Scale;
+        // Written as negated comparisons so a NaN bound counts as exceeded.
+        return !double.IsFinite(Matrices[index]) || !(Rigid[index] <= limit) || !(Skin[index] <= limit) ||
+               !(Directions[index] <= ModelGltfHierarchyDirections.MaximumDegrees);
+    }
+
     /// <summary>Merges an admitted complete window, leaving the retained result independent of reusable scratch.</summary>
     internal void Merge(ModelGltfHierarchyErrors completed, CancellationToken token)
     {
@@ -128,8 +178,19 @@ internal sealed class ModelGltfHierarchyErrors(int count)
                     : string.Create(CultureInfo.InvariantCulture, $"animation {animationIndex}, complete clip");
             }
 
-            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+            var failure = new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                 $"Node {node} exceeds the complete {label}: {error:R} > {limit:R}. Phase: {phase}."));
+            failure.Data[AllowanceDataKey] = true;
+            throw failure;
         }
+    }
+
+    /// <summary>Whether a refusal came from an exceeded or nonfinite allowance check of this class.</summary>
+    /// <param name="failure">A refusal raised during a proof attempt.</param>
+    /// <returns>True for an allowance refusal; false for a structural one, such as a singular direction map.</returns>
+    internal static bool IsAllowance(Exception failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        return failure.Data[AllowanceDataKey] is true;
     }
 }

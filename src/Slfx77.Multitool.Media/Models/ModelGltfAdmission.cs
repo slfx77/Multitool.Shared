@@ -153,6 +153,13 @@ internal static class ModelGltfAdmission
             featureRows = featureRows.Append(savedNormalRow);
         }
 
+        // A node the proof cannot bound at rest is stated in its own rows, and the saved rest pose is measured instead,
+        // beside the clips the same selection samples.
+        if (hierarchy is { IsRestProved: false })
+        {
+            featureRows = featureRows.Concat(ModelGlbSavedRestFidelity.Plan(savedPose, options.Scale));
+        }
+
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,

@@ -131,13 +131,12 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         Assert.Equal(SceneWorldComposition.Granny1Pc53, source.Nodes[2].WorldComposition);
     }
 
-    /// <summary>Independent unsupported deformation, direction, component and magnitude scopes never publish a GLB.</summary>
+    /// <summary>Independent unsupported deformation, direction and component scopes never publish a GLB.</summary>
     /// <param name="unsupported">The one deliberately unsupported selected source feature.</param>
     [Theory]
     [InlineData("morph")]
     [InlineData("component")]
     [InlineData("flat")]
-    [InlineData("large-position")]
     public async Task UnsupportedSelectedWorkCannotBorrowTheRigidCertificate(string unsupported)
     {
         var token = TestContext.Current.CancellationToken;
@@ -153,8 +152,7 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         {
             "morph" => "deformation",
             "component" => "component",
-            "flat" => "surface-derived",
-            _ => "rigid output-position allowance"
+            _ => "surface-derived"
         };
         Assert.Contains(plan.Limitations, reason => reason.Contains(limitation, StringComparison.Ordinal));
         var output = Path.Combine(_directory, unsupported + ".glb");
@@ -163,6 +161,72 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         Assert.False(File.Exists(output));
         Assert.Empty(Directory.EnumerateFiles(_directory, "*", SearchOption.AllDirectories));
         Assert.Equal(-2f, source.Animations[0].MatrixTracks[0].GrannySrt!.Rotation!.ControlPoints[3]);
+    }
+
+    /// <summary>
+    ///     A rest bound beyond the 0.5 mm allowance (a parent one million units from the origin) refuses nothing: the
+    ///     nodes' position rows state the bound as Metadata without bounds, the file is written, and the saved rest pose
+    ///     is measured in its own rows, Approximated or Degraded by the measured distance.
+    /// </summary>
+    [Fact]
+    public async Task RestBoundBeyondItsAllowanceIsStatedAndTheSavedRestPoseIsMeasured()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Fixture(token, unsupported: "large-position");
+        var writer = new ModelGlbWriter();
+        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
+        var options = new ModelConvertOptions(scale: 1.5);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
+        Assert.True(plan.IsSupported, string.Join("\n", plan.Limitations));
+        var proof = Assert.IsType<ModelGltfHierarchyProof>(plan.HierarchyProof);
+        Assert.False(proof.IsRestProved);
+        // Each node's row is decided by its own bound: a node whose rigid bound exceeds the allowance is a statement, a
+        // node within it keeps its Approximated row. The far node must be among the statements.
+        var statements = 0;
+        foreach (var node in new[] { 0, 1 })
+        {
+            var target = new SceneElementRef(SceneElementKind.Node, node);
+            var row = Assert.Single(plan.Fidelity.Rows,
+                row => row.FeatureId == "transform/rigid-world-positions" && row.Target == target);
+            if (row.Outcome == ModelFidelityOutcome.Metadata)
+            {
+                statements++;
+                Assert.Equal("node.rigid-world-positions-unproved", row.ReasonCode);
+                Assert.Null(row.Bounds);
+                Assert.Contains(ModelGlbSavedRestFidelity.PositionFeatureId, row.Description, StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+                var rowBounds = Assert.IsType<ModelFidelityBounds>(row.Bounds);
+                Assert.True(rowBounds.IsWithinLimit);
+            }
+        }
+
+        Assert.True(statements > 0, "The node one million units from the origin must exceed its rigid allowance.");
+
+        Assert.Equal(ModelGlbSavedRestFidelity.PlannedReason, Assert.Single(plan.Fidelity.Rows,
+            static row => row.FeatureId == ModelGlbSavedRestFidelity.PositionFeatureId).ReasonCode);
+        Assert.Equal(ModelGlbSavedRestFidelity.NormalPlannedReason, Assert.Single(plan.Fidelity.Rows,
+            static row => row.FeatureId == ModelGlbSavedRestFidelity.NormalFeatureId).ReasonCode);
+        var output = Path.Combine(_directory, "large-position.glb");
+        var result = await writer.WriteAsync(new ModelWriteRequest(plan, output), token);
+        Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+        Assert.True(File.Exists(output));
+        var rest = Assert.Single(result.Fidelity.Rows,
+            static row => row.FeatureId == ModelGlbSavedRestFidelity.PositionFeatureId);
+        Assert.Equal(new SceneElementRef(SceneElementKind.Document), rest.Target);
+        var bounds = Assert.IsType<ModelFidelityBounds>(rest.Bounds);
+        Assert.Equal(.0005 * options.Scale, bounds.MaximumError);
+        var exceeded = Assert.IsType<double>(bounds.ObservedError) > bounds.MaximumError;
+        Assert.Equal(exceeded ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Approximated, rest.Outcome);
+        Assert.Equal(exceeded ? ModelGlbSavedRestFidelity.ExceededReason : ModelGlbSavedRestFidelity.MeasuredReason,
+            rest.ReasonCode);
+        var normal = Assert.Single(result.Fidelity.Rows,
+            static row => row.FeatureId == ModelGlbSavedRestFidelity.NormalFeatureId);
+        Assert.NotEqual(ModelGlbSavedRestFidelity.NormalPlannedReason, normal.ReasonCode);
+        Assert.DoesNotContain(result.Fidelity.Rows,
+            static row => row.ReasonCode == "node.world-composition-unsupported");
     }
 
     /// <summary>Canceled proof and late canceled publication do not expose a partial result or mutate retained controls.</summary>

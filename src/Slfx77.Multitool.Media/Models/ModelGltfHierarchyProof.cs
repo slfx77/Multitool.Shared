@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -16,6 +17,13 @@ namespace Slfx77.Multitool.Media.Models;
 ///     Morph deformation and surface-derived directions remain explicit refusals. A clip with a Granny 1 track that
 ///     was lowered by measured deviation has no local certificate; it is not proved here and not refused: the rows
 ///     say which clips they cover, and the saved-pose row measures that clip in the written file.
+///     A bound that exceeds its allowance refuses nothing either, because a bound is not a measurement of the file.
+///     At rest, a node whose complete bound is not finite or exceeds the 0.5 mm position or the direction allowance
+///     is not proved: its rows state the bound instead of claiming it, it is left out of the clip admission checks,
+///     and the writer measures the saved rest pose (<see cref="ModelGlbSavedRestFidelity" />). A clip whose proof
+///     still exceeds an allowance on a window that cannot be narrowed is left to the saved-pose measurement, as a
+///     sampled clip is. Refusals remain for unsupported selected work, for an arithmetic that cannot be enclosed at
+///     all (such as a singular direction map) and for an exhausted work budget.
 /// </remarks>
 internal sealed class ModelGltfHierarchyProof
 {
@@ -23,22 +31,26 @@ internal sealed class ModelGltfHierarchyProof
     internal const long MaximumVertexVisits = 32L * 1024 * 1024;
     private readonly ModelGltfHierarchyErrors _errors;
     private readonly bool[] _lit;
+    private readonly bool[] _restUnproved;
     private readonly bool[] _skinned;
     private readonly int[] _sourceIndices;
 
     /// <summary>Retains only completed per-source-node maxima across every required phase.</summary>
     private ModelGltfHierarchyProof(int[] sourceIndices, ModelGltfHierarchyErrors errors,
-        ModelGltfHierarchyGeometry geometry, int phaseCount, int windowCount, int proofAttemptCount,
-        int measuredClipCount)
+        ModelGltfHierarchyGeometry geometry, bool[] restUnproved, int phaseCount, int windowCount,
+        int proofAttemptCount, int measuredClipCount, int unprovedClipCount)
     {
         _sourceIndices = sourceIndices;
         _errors = errors;
+        _restUnproved = restUnproved;
         _skinned = Enumerable.Range(0, sourceIndices.Length).Select(geometry.HasSkin).ToArray();
         _lit = Enumerable.Range(0, sourceIndices.Length).Select(geometry.IsLit).ToArray();
         PhaseCount = phaseCount;
         WindowCount = windowCount;
         ProofAttemptCount = proofAttemptCount;
         MeasuredClipCount = measuredClipCount;
+        UnprovedClipCount = unprovedClipCount;
+        RestUnprovedNodeCount = restUnproved.Count(static unproved => unproved);
     }
 
     /// <summary>True rest plus every original clip, including clips without a transform on a particular node.</summary>
@@ -46,6 +58,18 @@ internal sealed class ModelGltfHierarchyProof
 
     /// <summary>The clips left to the saved-pose measurement because a track has no local certificate.</summary>
     internal int MeasuredClipCount { get; }
+
+    /// <summary>
+    ///     The clips left to the saved-pose measurement because a window that cannot be narrowed still exceeded an
+    ///     allowance.
+    /// </summary>
+    internal int UnprovedClipCount { get; }
+
+    /// <summary>The selected nodes whose rest bound is not finite or exceeds an allowance.</summary>
+    internal int RestUnprovedNodeCount { get; }
+
+    /// <summary>Whether every selected node is proved within its allowances at rest.</summary>
+    internal bool IsRestProved => RestUnprovedNodeCount == 0;
 
     /// <summary>Completed rest/clip windows whose maxima contribute to the published proof.</summary>
     internal int WindowCount { get; }
@@ -133,11 +157,19 @@ internal sealed class ModelGltfHierarchyProof
             progress.Begin(-1, null, 0);
             work.Charge();
             progress.SetStage("geometry");
-            errors.AccumulateChecked(geometry, rest, output,
-                index => errors.RequireNodeWithinLimit(index, indices[index], options, token), token);
-            errors.RequireWithinLimit(indices, options, token);
+            // The rest phase is accumulated without admission: a node over an allowance is recorded, stated in its
+            // rows and measured in the saved file, and the clip checks below leave it out.
+            errors.Accumulate(geometry, rest, output, token);
+            var unproved = new bool[indices.Length];
+            for (var index = 0; index < indices.Length; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                unproved[index] = errors.Exceeds(index, options);
+            }
+
             var windows = 1;
             var measured = 0;
+            var abandoned = 0;
             progress.Accepted();
             for (var clip = 0; clip < source.Animations.Count; clip++)
             {
@@ -163,8 +195,9 @@ internal sealed class ModelGltfHierarchyProof
                     var nodes = Nodes(rest, tracks, compact, ordinary, null, token);
                     progress.SetStage("geometry");
                     scratch.AccumulateChecked(geometry, nodes, output,
-                        index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip), token);
-                    scratch.RequireWithinLimit(indices, options, token, clip);
+                        index => scratch.RequireProvedWithinLimit(unproved, index, indices, options, token, clip,
+                            null), token);
+                    scratch.RequireProvedWithinLimit(unproved, indices, options, token, clip, null);
                 }
                 catch (NotSupportedException failure) when (tracks.Length > 0 || ordinary.HasTracks)
                 {
@@ -175,10 +208,11 @@ internal sealed class ModelGltfHierarchyProof
                     progress.Refined(failure);
                     progress.SetStage("partition");
                     var pending = new Stack<(float First, float Last)>();
+                    var proved = true;
                     foreach (var window in ModelGltfHierarchyWindows.Partition(tracks, ordinary, token))
                     {
                         pending.Push(window);
-                        while (pending.TryPop(out var current))
+                        while (proved && pending.TryPop(out var current))
                         {
                             progress.Begin(clip, current, pending.Count);
                             token.ThrowIfCancellationRequested();
@@ -191,9 +225,9 @@ internal sealed class ModelGltfHierarchyProof
                                 var nodes = Nodes(rest, tracks, compact, ordinary, current, token);
                                 progress.SetStage("geometry");
                                 scratch.AccumulateChecked(geometry, nodes, output,
-                                    index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip,
-                                        current), token);
-                                scratch.RequireWithinLimit(indices, options, token, clip, current);
+                                    index => scratch.RequireProvedWithinLimit(unproved, index, indices, options, token,
+                                        clip, current), token);
+                                scratch.RequireProvedWithinLimit(unproved, indices, options, token, clip, current);
                             }
                             catch (NotSupportedException refusal) when (ModelGltfHierarchyWindows.TryRefine(current,
                                                                             out var left, out var right))
@@ -204,12 +238,31 @@ internal sealed class ModelGltfHierarchyProof
                                 pending.Push(left);
                                 continue;
                             }
+                            catch (NotSupportedException refusal) when (ModelGltfHierarchyErrors.IsAllowance(refusal))
+                            {
+                                // The window cannot be narrowed and still exceeds an allowance, so no bound is
+                                // proved for this clip. It is left to the saved-pose measurement, not refused.
+                                // Windows already merged keep their maxima; they only enlarge the covered bounds.
+                                // Any other refusal, such as a singular direction map, still refuses the file.
+                                proved = false;
+                                continue;
+                            }
 
                             progress.SetStage("merge");
                             errors.Merge(scratch, token);
                             windows++;
                             progress.Accepted();
                         }
+
+                        if (!proved)
+                        {
+                            break;
+                        }
+                    }
+
+                    if (!proved)
+                    {
+                        abandoned++;
                     }
 
                     continue;
@@ -221,8 +274,8 @@ internal sealed class ModelGltfHierarchyProof
                 progress.Accepted();
             }
 
-            return new ModelGltfHierarchyProof(indices, errors, geometry, (int)phaseCount, windows, work.Attempts,
-                measured);
+            return new ModelGltfHierarchyProof(indices, errors, geometry, unproved, (int)phaseCount, windows,
+                work.Attempts, measured, abandoned);
         }
         catch (OperationCanceledException failure)
         {
@@ -235,58 +288,95 @@ internal sealed class ModelGltfHierarchyProof
     /// <param name="options">The scale used for the existing position limit.</param>
     /// <param name="token">Cancels row generation.</param>
     /// <returns>Original node identities and independently bounded feature rows.</returns>
+    /// <remarks>
+    ///     A bound that is not finite or exceeds its allowance keeps its feature identity and becomes a statement:
+    ///     Metadata with no bounds and an "-unproved" reason, naming the bound and the saved-file rows that measure the
+    ///     file.
+    /// </remarks>
     internal IEnumerable<ModelFidelityRow> Rows(ModelConvertOptions options, CancellationToken token)
     {
         // A partly proved hierarchy keeps the feature identities and changes the reason code, so no reader takes a
         // rest-and-certified-clips bound for one that covers every clip.
-        var partly = MeasuredClipCount != 0;
+        var left = MeasuredClipCount + UnprovedClipCount;
+        var partly = left != 0;
         var suffix = partly ? "-partly-bounded" : "-bounded";
         var clips = PhaseCount - 1;
-        var proved = clips - MeasuredClipCount;
-        var scope = partly
-            ? $"Rest and {proved} of {clips} clips are covered here; the other {MeasuredClipCount} clip(s) have Granny 1 tracks lowered by measured deviation, which carry no local bound, so their positions are measured in the saved file and stated in the saved-pose row. "
-            : string.Empty;
+        var proved = clips - left;
+        var scope = partly ? Scope(proved, clips, left) : string.Empty;
+        var limit = .0005 * options.Scale;
+        var positionAllowance = string.Create(CultureInfo.InvariantCulture, $"{limit:R} output-coordinate units");
+        var directionAllowance = string.Create(CultureInfo.InvariantCulture,
+            $"{ModelGltfHierarchyDirections.MaximumDegrees:R} degrees");
         for (var index = 0; index < _sourceIndices.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             var target = new SceneElementRef(SceneElementKind.Node, _sourceIndices[index]);
-            yield return new ModelFidelityRow(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
-                "node.world-composition" + suffix,
-                scope + (partly ? $"Rest and the {proved} covered clips use" : $"Rest and all {clips} clips use") +
-                $" {ModelGltfTrsDestinationCertificate.RuntimeProfile}, covering {WindowCount} completed windows in {ProofAttemptCount} bounded attempts. Complete source/local errors, actual helper multiplication, parent propagation and the output root are included. Matrix-only nodes without transform channels retain their stored matrices. Skin positions have a separate row; this matrix bound does not claim arbitrary-viewer, normal or pixel equivalence.",
-                new ModelFidelityBounds("complete output-space world matrix component error", "component units",
-                    _errors.Matrices[index], _errors.Matrices[index]));
-            yield return new ModelFidelityRow(target, "transform/rigid-world-positions",
-                ModelFidelityOutcome.Approximated,
-                "node.rigid-world-positions" + suffix,
-                scope + "Selected rigid vertices and node origins include complete hierarchy error and source/destination binary32 point arithmetic, with arbitrary association, fused subsets and optional FTZ/DAZ. Source points are transformed in document space before ideal output conversion. " +
-                (partly ? "The covered phases are bounded" : "All phases are covered") +
-                "; skinning, morphs, normals and arbitrary engine vertex kernels are excluded from this position row.",
-                new ModelFidelityBounds("complete rigid output-position displacement", "output-coordinate units",
-                    .0005 * options.Scale, _errors.Rigid[index]));
+            yield return double.IsFinite(_errors.Matrices[index])
+                ? new ModelFidelityRow(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
+                    "node.world-composition" + suffix,
+                    scope + (partly ? $"Rest and the {proved} covered clips use" : $"Rest and all {clips} clips use") +
+                    $" {ModelGltfTrsDestinationCertificate.RuntimeProfile}, covering {WindowCount} completed windows in {ProofAttemptCount} bounded attempts. Complete source/local errors, actual helper multiplication, parent propagation and the output root are included. Matrix-only nodes without transform channels retain their stored matrices. Skin positions have a separate row; this matrix bound does not claim arbitrary-viewer, normal or pixel equivalence.",
+                    new ModelFidelityBounds("complete output-space world matrix component error", "component units",
+                        _errors.Matrices[index], _errors.Matrices[index]))
+                : ModelGltfHierarchyStatement.Create(target, "transform/world-composition",
+                    "node.world-composition-unproved", "output-space world matrix component error",
+                    _errors.Matrices[index], "a finite value", _restUnproved[index],
+                    ModelGltfHierarchyStatement.PositionRows);
+            yield return _errors.Rigid[index] <= limit
+                ? new ModelFidelityRow(target, "transform/rigid-world-positions", ModelFidelityOutcome.Approximated,
+                    "node.rigid-world-positions" + suffix,
+                    scope + "Selected rigid vertices and node origins include complete hierarchy error and source/destination binary32 point arithmetic, with arbitrary association, fused subsets and optional FTZ/DAZ. Source points are transformed in document space before ideal output conversion. " +
+                    (partly ? "The covered phases are bounded" : "All phases are covered") +
+                    "; skinning, morphs, normals and arbitrary engine vertex kernels are excluded from this position row.",
+                    new ModelFidelityBounds("complete rigid output-position displacement", "output-coordinate units",
+                        limit, _errors.Rigid[index]))
+                : ModelGltfHierarchyStatement.Create(target, "transform/rigid-world-positions",
+                    "node.rigid-world-positions-unproved", "rigid output-position displacement",
+                    _errors.Rigid[index], positionAllowance, _restUnproved[index],
+                    ModelGltfHierarchyStatement.PositionRows);
             if (_skinned[index])
             {
-                yield return new ModelFidelityRow(target, "transform/skinned-world-positions",
-                    ModelFidelityOutcome.Approximated,
-                    "node.skinned-world-positions" + suffix,
-                    scope + (partly ? "All selected skinned vertices, the covered phases" : "All selected skinned vertices, original clips") +
-                    " and influence slots include inverse-bind palette rounding, complete joint hierarchy errors and the actual written weight changes. Source uses ordered binary64 point/weight accumulation then Float32 storage before ideal output conversion. Destination binary32 arithmetic covers weighted-point and weighted-matrix grouping, arbitrary association, fused subsets and FTZ/DAZ. No extra mesh-world transform is applied. Morphs, direction transport and arbitrary engine kernels remain outside this position bound.",
-                    new ModelFidelityBounds("complete skinned output-position displacement", "output-coordinate units",
-                        .0005 * options.Scale, _errors.Skin[index]));
+                yield return _errors.Skin[index] <= limit
+                    ? new ModelFidelityRow(target, "transform/skinned-world-positions",
+                        ModelFidelityOutcome.Approximated, "node.skinned-world-positions" + suffix,
+                        scope + (partly ? "All selected skinned vertices, the covered phases" : "All selected skinned vertices, original clips") +
+                        " and influence slots include inverse-bind palette rounding, complete joint hierarchy errors and the actual written weight changes. Source uses ordered binary64 point/weight accumulation then Float32 storage before ideal output conversion. Destination binary32 arithmetic covers weighted-point and weighted-matrix grouping, arbitrary association, fused subsets and FTZ/DAZ. No extra mesh-world transform is applied. Morphs, direction transport and arbitrary engine kernels remain outside this position bound.",
+                        new ModelFidelityBounds("complete skinned output-position displacement",
+                            "output-coordinate units", limit, _errors.Skin[index]))
+                    : ModelGltfHierarchyStatement.Create(target, "transform/skinned-world-positions",
+                        "node.skinned-world-positions-unproved", "skinned output-position displacement",
+                        _errors.Skin[index], positionAllowance, _restUnproved[index],
+                        ModelGltfHierarchyStatement.PositionRows);
             }
 
             if (_lit[index])
             {
-                yield return new ModelFidelityRow(target, "transform/world-directions",
-                    ModelFidelityOutcome.Approximated,
-                    "node.world-directions" + suffix,
-                    scope + "Every authored lit normal and available tangent/bitangent includes complete map errors, actual rounded output direction storage and " +
-                    (partly ? "every covered phase" : "every original phase") +
-                    ". Skin maps blend all lanes before inverse transpose. Source scaled binary64 cofactors and direction evaluation store Float32 before ideal output conversion. The named destination uses binary32 scaled cofactors, exact determinant sign and safe normalization with round-to-nearest gradual underflow. Arbitrary shader inverse/rsqrt approximations, normal-map sampling and pixel equivalence are not qualified.",
-                    new ModelFidelityBounds("complete normal/tangent/bitangent direction error", "degrees",
-                        ModelGltfHierarchyDirections.MaximumDegrees, _errors.Directions[index]));
+                yield return _errors.Directions[index] <= ModelGltfHierarchyDirections.MaximumDegrees
+                    ? new ModelFidelityRow(target, "transform/world-directions", ModelFidelityOutcome.Approximated,
+                        "node.world-directions" + suffix,
+                        scope + "Every authored lit normal and available tangent/bitangent includes complete map errors, actual rounded output direction storage and " +
+                        (partly ? "every covered phase" : "every original phase") +
+                        ". Skin maps blend all lanes before inverse transpose. Source scaled binary64 cofactors and direction evaluation store Float32 before ideal output conversion. The named destination uses binary32 scaled cofactors, exact determinant sign and safe normalization with round-to-nearest gradual underflow. Arbitrary shader inverse/rsqrt approximations, normal-map sampling and pixel equivalence are not qualified.",
+                        new ModelFidelityBounds("complete normal/tangent/bitangent direction error", "degrees",
+                            ModelGltfHierarchyDirections.MaximumDegrees, _errors.Directions[index]))
+                    : ModelGltfHierarchyStatement.Create(target, "transform/world-directions",
+                        "node.world-directions-unproved", "normal/tangent/bitangent direction error",
+                        _errors.Directions[index], directionAllowance, _restUnproved[index],
+                        ModelGltfHierarchyStatement.DirectionRows);
             }
         }
+    }
+
+    /// <summary>States the clips a partly proved hierarchy covers and why the others are measured instead.</summary>
+    /// <param name="proved">The clips covered here.</param>
+    /// <param name="clips">Every original clip.</param>
+    /// <param name="left">The clips left to the saved-pose measurement.</param>
+    /// <returns>The scope sentence, ending in a space.</returns>
+    private string Scope(int proved, int clips, int left)
+    {
+        return UnprovedClipCount == 0
+            ? $"Rest and {proved} of {clips} clips are covered here; the other {MeasuredClipCount} clip(s) have Granny 1 tracks lowered by measured deviation, which carry no local bound, so their positions are measured in the saved file and stated in the saved-pose row. "
+            : $"Rest and {proved} of {clips} clips are covered here; of the other {left} clip(s), {MeasuredClipCount} have Granny 1 tracks lowered by measured deviation, which carry no local bound, and {UnprovedClipCount} exceeded an allowance on a proof window that cannot be narrowed, so their positions are measured in the saved file and stated in the saved-pose row. ";
     }
 
     /// <summary>Collects precisely the nodes reachable through retained scene roots and child edges.</summary>

@@ -63,5 +63,7 @@
     <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapLimits.cs" Link="PooledTiles/MapLimits.cs" />
     <Compile Include="../../src/Slfx77.Multitool.Core/Media/DecodedImage.cs" Link="PooledTiles/DecodedImage.cs" />
     <Compile Include="../../src/Slfx77.Multitool.Media/Images/PixelBuffers.cs" Link="PooledTiles/PixelBuffers.cs" />
+    <!-- Parse the world catalog's row template markup without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Worlds/WorldCatalogRowMarkup.cs" Link="Worlds/WorldCatalogRowMarkup.cs" />
   </ItemGroup>
 </Project>

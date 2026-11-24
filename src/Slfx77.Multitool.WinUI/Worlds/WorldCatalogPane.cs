@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Worlds;
 using Slfx77.Multitool.WinUI.Browsing;
@@ -20,7 +21,8 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 ///     each match with its group path and parent entries through <see cref="WorldCatalogFilter" />, and expands the
 ///     result when it has at most 500 matches. Activating an entry (click or Enter) asks the host to open it; arrow keys
 ///     only move the focus, so browsing never loads a world. Labels show the name and count; entries that offer no view
-///     are marked as having no map. Use on the UI thread.
+///     are marked as having no map. A label is one line, trimmed with an ellipsis at the pane's edge, with the whole
+///     label as its tooltip (<see cref="WorldCatalogRowMarkup" />). Use on the UI thread.
 /// </remarks>
 [GeneratedWinRTExposedType]
 internal sealed partial class WorldCatalogPane : UserControl, IDisposable
@@ -81,8 +83,12 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <summary>Gets the search box, for hosts and probes that drive it through its automation peer.</summary>
     internal TextBox SearchBox { get; } = new();
 
-    /// <summary>Gets the tree, whose root nodes are the shown root groups.</summary>
-    internal TreeView Tree { get; } = new() { SelectionMode = TreeViewSelectionMode.Single };
+    /// <summary>Gets the tree, whose root nodes are the shown root groups; each row is one trimmed line.</summary>
+    internal TreeView Tree { get; } = new()
+    {
+        SelectionMode = TreeViewSelectionMode.Single,
+        ItemTemplate = (DataTemplate)XamlReader.Load(WorldCatalogRowMarkup.Text)
+    };
 
     /// <summary>Gets the current filter, or null without a catalog.</summary>
     internal WorldCatalogFilter? Filter { get; private set; }

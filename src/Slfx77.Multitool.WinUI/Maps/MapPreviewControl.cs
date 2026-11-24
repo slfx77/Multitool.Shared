@@ -27,7 +27,9 @@ namespace Slfx77.Multitool.WinUI.Maps;
 ///     <para>
 ///         World viewers additionally draw the document's markers, labels and cell grid, query hover feedback, and
 ///         drive visibility, selection and the view through the public members below. <see cref="ViewOptions" />
-///         defaults to <see cref="MapViewOptions.Default" />, which keeps the original behavior for existing hosts.
+///         defaults to <see cref="MapViewOptions.Default" />, which keeps the original behavior for existing hosts. An
+///         application may draw its own element over the drawing surface in viewport coordinates, such as a 3D camera's
+///         marker (<see cref="SetViewportCover" />).
 ///     </para>
 ///     <para>
 ///         Layers with a <see cref="MapLayer.TileSource" /> stream through one <see cref="MapTileStreamer" /> the
@@ -45,10 +47,21 @@ namespace Slfx77.Multitool.WinUI.Maps;
 public sealed partial class MapPreviewControl : UserControl, IDisposable
 {
     private readonly Button _actualSize = new() { MinWidth = 0 };
+
+    /// <summary>
+    ///     The clip of the application's viewport cover: the drawing surface (<see cref="SetViewportCover" />).
+    /// </summary>
+    private readonly Microsoft.UI.Xaml.Media.RectangleGeometry _coverClip = new();
+
+    private readonly Border _coverHost = new() { Visibility = Visibility.Collapsed };
     private readonly DispatcherQueue _dispatcher;
     private readonly StackPanel _exclusiveChoices = new() { Spacing = 4, Visibility = Visibility.Collapsed };
     private readonly CheckBox _filtering = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _fit = new() { MinWidth = 0 };
+
+    /// <summary>The bordered frame around the drawing surface, between the toolbar and the coordinates line.</summary>
+    private readonly Border _frame;
+
     private readonly MapInspectionPanel _inspection;
 
     private readonly LayerSelectionControl _layerChoices = new()
@@ -138,8 +151,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled,
             VerticalScrollMode = ScrollMode.Disabled
         };
-        var card = new Border
+        _frame = new Border
             { Style = (Style)Resources["MultitoolCardBorderStyle"], Child = _surface, Padding = new Thickness(1) };
+        // Over the canvas (mounted at index 0), under the placeholder, the loading ring and the legend.
+        _coverHost.Clip = _coverClip;
+        _surface.Children.Add(_coverHost);
         _surface.Children.Add(_placeholder);
         _surface.Children.Add(_loading);
         _legendHost.HorizontalAlignment = HorizontalAlignment.Left;
@@ -150,10 +166,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Grid.SetRow(card, 1);
+        Grid.SetRow(_frame, 1);
         Grid.SetRow(_status, 2);
         layout.Children.Add(toolbarScroll);
-        layout.Children.Add(card);
+        layout.Children.Add(_frame);
         layout.Children.Add(_status);
         Content = layout;
         var choices = new StackPanel { Spacing = 8 };
@@ -182,11 +198,18 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_filtering, "Map.Filtering");
         AutomationProperties.SetAutomationId(_status, "Map.Coordinates");
         AutomationProperties.SetAutomationId(_exclusiveChoices, "Map.LayerChoices.Exclusive");
+        AutomationProperties.SetAutomationId(_coverHost, "Map.ViewportCover");
         RefreshText();
     }
 
     /// <summary>Gets shared inspection content for the caller's existing native sidebar.</summary>
     public FrameworkElement InspectionPanel => _inspection;
+
+    /// <summary>
+    ///     Gets the bordered frame around the drawing surface, between the toolbar and the coordinates line, which the
+    ///     world viewer's side-by-side layout lines the 3D view up with.
+    /// </summary>
+    internal FrameworkElement ViewportFrame => _frame;
 
     /// <summary>Gets the retained map transform, or null before a document has been installed.</summary>
     public MapViewportState? ViewState { get; private set; }
@@ -316,6 +339,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _layerChoices.UserSelectionChanged -= LayerChanged;
         _layerChoices.Dispose();
         RetireExclusiveChoices();
+        _coverHost.Child = null;
         _legendHost.Child = null;
         _legend?.Dispose();
         _legend = null;
@@ -515,6 +539,42 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         {
             Invalidate();
         }
+    }
+
+    /// <summary>Shows a borrowed application element over the map's drawing surface, or detaches it.</summary>
+    /// <param name="cover">An unparented element, the already attached cover, or null to detach it.</param>
+    /// <remarks>
+    ///     Call on the owning UI thread. The cover is arranged over the drawing surface and clipped to it, so its
+    ///     coordinates are the viewport's: <see cref="MapViewportState.ToScreen" /> of <see cref="ViewState" />
+    ///     places a map point in it, and <see cref="ViewChanged" /> says when that changes. It is drawn over the map
+    ///     and under the legend, the loading ring and the placeholder, and never changes the surface's size. Its
+    ///     visibility, hit testing and content stay the application's (a cover that must not take pointer input sets
+    ///     <see cref="UIElement.IsHitTestVisible" /> false). Replacement, detachment and <see cref="Dispose" />
+    ///     release the element without disposing it.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The caller is not on the owning UI thread.</exception>
+    /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
+    /// <exception cref="ArgumentException">The element already has a parent.</exception>
+    public void SetViewportCover(FrameworkElement? cover)
+    {
+        if (!_dispatcher.HasThreadAccess)
+        {
+            throw new InvalidOperationException("Viewport covers must be changed on the owning UI thread.");
+        }
+
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (ReferenceEquals(cover, _coverHost.Child))
+        {
+            return;
+        }
+
+        if (cover is { Parent: not null })
+        {
+            throw new ArgumentException("A viewport cover must not already have a parent.", nameof(cover));
+        }
+
+        _coverHost.Child = cover;
+        _coverHost.Visibility = cover is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Captures the center and selection in their explicit source/world/cell coordinate frame.</summary>
@@ -1038,9 +1098,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Updates projection once after a real viewport resize.</summary>
+    /// <summary>Updates projection and the viewport cover's clip once after a real viewport resize.</summary>
     private void SurfaceSizeChanged(object sender, SizeChangedEventArgs args)
     {
+        _coverClip.Rect = new Windows.Foundation.Rect(0, 0, args.NewSize.Width, args.NewSize.Height);
         UpdateSize();
         Invalidate();
     }

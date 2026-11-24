@@ -20,6 +20,12 @@ internal static class ModelGltfGrannySrtAnimation
     /// <param name="token">Cancels source traversal and factor preparation.</param>
     /// <param name="chargeWork">Optional persistent work accounting for native candidate preparation and factor attempts.</param>
     /// <returns>A source-bound plan; raw Granny 2 factors still require independent whole-source comparison.</returns>
+    /// <remarks>
+    ///     A raw Granny 2 track is first factored at its native keys, the ends of its knot windows. When its knot spans
+    ///     convert exactly (<see cref="ModelGltfGranny2SpanLowering" />), the track also retains those span channels,
+    ///     charged to the same working allowance, and they are written instead of the factor keys. A constant track
+    ///     and a track the conversion cannot take keep their factor keys unchanged.
+    /// </remarks>
     internal static ModelGltfGrannySrtPlan Plan(ModelDocument source,
         IReadOnlyDictionary<int, ModelGltfAffineNode> staticRecipes, ICollection<string> limitations,
         CancellationToken token, Action<int>? chargeWork = null)
@@ -134,7 +140,21 @@ internal static class ModelGltfGrannySrtAnimation
                     RequireBudget(nextBytes);
                     if (nativeCandidate)
                     {
-                        tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, trackIndex, track, factors));
+                        // The native keys are the knot-window ends. An animated track whose knot spans convert
+                        // exactly is written as those spans; any other track keeps its native-key factors.
+                        var spans = ModelGltfGranny2SpanLowering.TryLower(clip, track, factors, factors.Times[^1],
+                            charge, token, out _);
+                        if (spans is not null &&
+                            checked(nextBytes + spans.Bytes) <= ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
+                        {
+                            nextBytes = checked(nextBytes + spans.Bytes);
+                            tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, trackIndex, track, factors, spans));
+                        }
+                        else
+                        {
+                            tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, trackIndex, track, factors));
+                        }
+
                         retainedBytes = nextBytes;
                         continue;
                     }
@@ -293,7 +313,10 @@ internal static class ModelGltfGrannySrtAnimation
         return result;
     }
 
-    /// <summary>Emits the exact stored helper keys and preserves other clips' original component-rest semantics.</summary>
+    /// <summary>
+    ///     Emits each track's exact knot-span channels when it has them, otherwise its stored helper keys, and
+    ///     preserves other clips' original component-rest semantics.
+    /// </summary>
     internal static IEnumerable<SceneTransformTrack> Channels(ModelDocument source, int clipIndex,
         ModelGltfGrannySrtPlan plan, IReadOnlyList<SceneTransformTrack> ordinary, CancellationToken token)
     {
@@ -313,6 +336,16 @@ internal static class ModelGltfGrannySrtAnimation
 
             active.Add(track.Source.NodeIndex);
             var helper = plan.Recipes[track.Source.NodeIndex].HelperNodeIndex;
+            if (track.Spans is { } spans)
+            {
+                foreach (var channel in spans.Tracks(track.Source.NodeIndex, helper))
+                {
+                    yield return channel;
+                }
+
+                continue;
+            }
+
             var factors = track.Factors;
             var interpolation =
                 factors.Input.Segments.All(static segment => segment.Interpolation == SceneInterpolation.Step)

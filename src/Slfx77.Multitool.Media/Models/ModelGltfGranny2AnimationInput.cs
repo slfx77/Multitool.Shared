@@ -9,7 +9,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>
 ///     Exact nested clocks and native flag dispatch determine the stored keys. Sampling does not establish
 ///     source interpolation error, complete interior arithmetic definedness, or native parent-composition equivalence.
-///     Final synchronized source-world and written-geometry comparison remains required before publication.
+///     Final synchronized source-world and written-geometry comparison remains required before publication. The keys
+///     are the ends of the native knot windows. A track whose knot spans convert exactly is written as those spans
+///     instead (<see cref="ModelGltfGranny2SpanLowering" />); its factors at these keys still fix its constant parts.
 /// </remarks>
 internal static class ModelGltfGranny2AnimationInput
 {

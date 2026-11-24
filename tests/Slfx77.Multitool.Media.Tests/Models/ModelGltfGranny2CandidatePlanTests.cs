@@ -65,10 +65,21 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         Assert.Equal(3, parents.Length);
         Assert.All(parents,
             channel => Assert.Equal(raw.Factors.Times, channel.Times));
+        // The raw track moves, so the plan writes its exact knot spans; the singleton keeps its factor keys.
+        Assert.NotNull(raw.Spans);
+        Assert.Null(singleton.Spans);
         AssertFactorPlayback(raw.Factors, plan.Recipes[0], child, parents, token);
     }
 
-    /// <summary>Compares emitted compact channels with independently expanded factor keys at endpoints and interior times.</summary>
+    /// <summary>
+    ///     Compares the compact child reset with the independently expanded child factor keys under the emitted helper
+    ///     channels at endpoints and interior times, and the emitted helper with the factor keys at the keys.
+    /// </summary>
+    /// <remarks>
+    ///     The raw track is written as exact knot spans, so between its keys the helper follows the source rather than
+    ///     the chord of the factor keys. At the keys the factors are the native samples, and both agree to Float32
+    ///     storage.
+    /// </remarks>
     /// <param name="factors">The unchanged unqualified factors; their playback does not establish native source fidelity.</param>
     /// <param name="recipe">The retained child and helper rest transforms.</param>
     /// <param name="child">The emitted identity reset on the original node.</param>
@@ -77,11 +88,11 @@ public sealed class ModelGltfGranny2CandidatePlanTests
     private static void AssertFactorPlayback(ModelGltfAnimatedAffineResult factors, ModelGltfAffineNode recipe,
         SceneTransformTrack child, IReadOnlyList<SceneTransformTrack> parents, CancellationToken token)
     {
-        SceneTransformTrack[] expanded =
+        SceneTransformTrack expandedChild = new(0, SceneTransformProperty.Rotation, factors.Times,
+            factors.Children.SelectMany(static factor => new[]
+                { factor.Rotation.X, factor.Rotation.Y, factor.Rotation.Z, factor.Rotation.W }));
+        SceneTransformTrack[] factorHelper =
         [
-            new(0, SceneTransformProperty.Rotation, factors.Times,
-                factors.Children.SelectMany(static factor => new[]
-                    { factor.Rotation.X, factor.Rotation.Y, factor.Rotation.Z, factor.Rotation.W })),
             new(1, SceneTransformProperty.Rotation, factors.Times,
                 factors.Parents.SelectMany(static factor => new[]
                     { factor.Rotation.X, factor.Rotation.Y, factor.Rotation.Z, factor.Rotation.W })),
@@ -91,26 +102,16 @@ public sealed class ModelGltfGranny2CandidatePlanTests
                 factors.Parents.SelectMany(static factor => new[]
                     { factor.Translation.X, factor.Translation.Y, factor.Translation.Z }))
         ];
-        var compact = new[] { child }.Concat(parents).Select(channel => new SceneTransformTrack(
-            channel.NodeIndex == child.NodeIndex ? 0 : 1, channel.Property,
-            channel.Times, channel.Values, channel.Interpolation)).ToArray();
+        var helper = parents.Select(static channel => new SceneTransformTrack(1, channel.Property, channel.Times,
+            channel.Values, channel.Interpolation)).ToArray();
+        var compactChild = new SceneTransformTrack(0, child.Property, child.Times, child.Values, child.Interpolation);
         SceneNode[] nodes = [new("child", recipe.Child), new("helper", recipe.Parent, [0])];
-        var expectedDocument = new ModelDocument("fixture", "expanded factors", [new SceneDefinition("scene", [1])],
-            nodes, [],
-            animations:
-            [
-                new SceneAnimation("factors", [], transformTracks: expanded, durationSeconds: SourceTimes[^1])
-            ]);
-        var actualDocument = new ModelDocument("fixture", "compact factors", expectedDocument.Scenes,
-            nodes, [],
-            animations:
-            [
-                new SceneAnimation("factors", [], transformTracks: compact, durationSeconds: SourceTimes[^1])
-            ]);
-        var expectedEvaluator = ScenePoseEvaluator.CreateSourceSpace(expectedDocument, token);
-        var actualEvaluator = ScenePoseEvaluator.CreateSourceSpace(actualDocument, token);
+        var expectedEvaluator = Evaluator(nodes, new[] { expandedChild }.Concat(helper), "expanded child", token);
+        var actualEvaluator = Evaluator(nodes, new[] { compactChild }.Concat(helper), "compact child", token);
+        var keyedEvaluator = Evaluator(nodes, new[] { expandedChild }.Concat(factorHelper), "factor keys", token);
         var expectedPose = expectedEvaluator.CreateWorkspace(0, token);
         var actualPose = actualEvaluator.CreateWorkspace(0, token);
+        var keyedPose = keyedEvaluator.CreateWorkspace(0, token);
         foreach (var seconds in factors.Times.Concat(AdditionalTimes).Concat(MoreTimes).Append(float.Epsilon).Distinct()
                      .Order())
         {
@@ -120,6 +121,38 @@ public sealed class ModelGltfGranny2CandidatePlanTests
             Assert.Equal(expectedPose.LocalMatrices.Span[1], actualPose.LocalMatrices.Span[1]);
             Assert.Equal(expectedPose.WorldMatrices.Span[0], actualPose.WorldMatrices.Span[0]);
         }
+
+        foreach (var seconds in factors.Times)
+        {
+            keyedEvaluator.EvaluateClip(keyedPose, 0, seconds, token);
+            actualEvaluator.EvaluateClip(actualPose, 0, seconds, token);
+            var keyed = keyedPose.WorldMatrices.Span[0];
+            var written = actualPose.WorldMatrices.Span[0];
+            for (var row = 0; row < 4; row++)
+            {
+                for (var column = 0; column < 4; column++)
+                {
+                    Assert.InRange(Math.Abs(keyed[row, column] - written[row, column]), 0, 1e-5f);
+                }
+            }
+        }
+    }
+
+    /// <summary>Plays the given child and helper channels back over the two-node factor topology.</summary>
+    /// <param name="nodes">The child and its helper parent.</param>
+    /// <param name="tracks">The channels, with the child on node 0 and the helper on node 1.</param>
+    /// <param name="name">The document name.</param>
+    /// <param name="token">Cancels scene preparation.</param>
+    /// <returns>A source-space evaluator of the one clip.</returns>
+    private static ScenePoseEvaluator Evaluator(SceneNode[] nodes, IEnumerable<SceneTransformTrack> tracks,
+        string name, CancellationToken token)
+    {
+        var document = new ModelDocument("fixture", name, [new SceneDefinition("scene", [1])], nodes, [],
+            animations:
+            [
+                new SceneAnimation("factors", [], transformTracks: tracks, durationSeconds: SourceTimes[^1])
+            ]);
+        return ScenePoseEvaluator.CreateSourceSpace(document, token);
     }
 
     /// <summary>Exhausted storage and a negative reservation refuse preparation and leave the plan unchanged.</summary>

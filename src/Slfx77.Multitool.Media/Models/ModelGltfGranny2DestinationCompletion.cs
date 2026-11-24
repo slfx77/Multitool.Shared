@@ -12,9 +12,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>
 ///     <para>
 ///         <see cref="ModelGltfLowering" /> has already written every clip with standard playback as translation,
-///         rotation and scale channels from the planned native-key factors, and this step keeps those keys. The clip
-///         positions are measured later in the saved file by <see cref="ModelGlbSavedPoseAcceptance" />, which reports
-///         the file as Degraded when a vertex is farther from its source than the limit.
+///         rotation and scale channels: exact knot spans for a Granny 2 track that converts exactly, and the planned
+///         native-key factors for every other track. This step keeps those keys. The clip positions are measured later
+///         in the saved file by <see cref="ModelGlbSavedPoseAcceptance" />, which reports the file as Degraded when a
+///         vertex is farther from its source than the limit.
 ///     </para>
 ///     <para>
 ///         The generated normal morphs move no vertex, since their position deltas are zero. Their weight channels are

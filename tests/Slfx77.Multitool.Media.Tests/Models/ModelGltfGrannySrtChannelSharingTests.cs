@@ -177,18 +177,24 @@ public sealed class ModelGltfGrannySrtChannelSharingTests
         var plan = ModelGltfGrannySrtAnimation.Plan(source, new Dictionary<int, ModelGltfAffineNode>(), limitations,
             token);
         Assert.Empty(limitations);
+        // The plan writes this moving track as exact knot spans (ModelGltfGranny2SpanLoweringTests). This class checks
+        // the factor-key channels that constant tracks and tracks the span conversion cannot take still use, so the
+        // track is rebuilt from its factors alone.
+        var clip = source.Animations[0];
+        var native = clip.MatrixTracks[0];
+        var planned = Assert.Single(plan.Tracks);
+        Assert.NotNull(planned.Spans);
+        var keyed = planned.Factors;
         if (keyCount > 2)
         {
             // The longer fixture samples its native track at the additional interior instants directly.
-            var clip = source.Animations[0];
-            var native = clip.MatrixTracks[0];
             var times = Enumerable.Range(1, keyCount - 2).Select(index => (float)index / (keyCount - 1)).ToArray();
-            var resampled = ModelGltfAnimatedAffineConversion.LowerNativeCandidate(
+            keyed = ModelGltfAnimatedAffineConversion.LowerNativeCandidate(
                 ModelGltfGranny2AnimationInput.Prepare(clip, native, times, token), token);
-            plan = new ModelGltfGrannySrtPlan(new Dictionary<int, ModelGltfAffineNode>(plan.Recipes),
-                [new ModelGltfGrannySrtTrack(0, 0, native, resampled)], [], new HashSet<int>(plan.Targets));
         }
 
+        plan = new ModelGltfGrannySrtPlan(new Dictionary<int, ModelGltfAffineNode>(plan.Recipes),
+            [new ModelGltfGrannySrtTrack(0, 0, native, keyed)], [], new HashSet<int>(plan.Targets));
         var factors = Assert.Single(plan.Tracks).Factors;
         var tracks = ModelGltfGrannySrtAnimation.Channels(source, 0, plan, [], token).ToArray();
         var recipe = plan.Recipes[0];

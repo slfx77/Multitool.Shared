@@ -86,7 +86,9 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var rest = CompareGeometry(source, pose, graph, null, 0, token);
         AssertRestBounds(result.Fidelity, rest);
 
-        // The fixture's knots are 0 and 1 s, so the writer's schedule samples these same 33 times per clip.
+        // The fixture's knots are 0 and 1 s, so the writer's schedule samples these same 33 times per clip. Its helper
+        // channels are CUBICSPLINE; SharpGLTF's sampler does not scale tangents by the key interval, which is right
+        // here only because that interval is one second.
         double worst = 0;
         for (var sourceClip = 1; sourceClip < source.Animations.Count; sourceClip++)
         {
@@ -132,12 +134,12 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
     public async Task MotionMissedBetweenKeysIsPublishedAsDegraded()
     {
         var token = TestContext.Current.CancellationToken;
-        // One linear span of a quarter turn: the source interpolates its quaternion controls component by component,
-        // while the written channel keeps only the two native keys and interpolates spherically between them, which
-        // differs by centimetres at this one-metre fixture. No refinement adds keys any more.
-        var quarter = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI / 2);
+        // One linear span whose blended quaternion passes within 0.26 of zero: the source turns the long way, 300
+        // degrees about z, while the exact span conversion refuses it and the written channel keeps the two native
+        // keys and turns the short way, 60 degrees back. Halfway they are half a turn apart at this one-metre fixture.
+        // No refinement adds keys yet. (A linear quarter turn, the former source of this miss, is now written exactly.)
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
-            new SceneGrannyCurve(1, 4, Times, [0, 0, 0, 1, quarter.X, quarter.Y, quarter.Z, quarter.W]), null,
+            new SceneGrannyCurve(1, 4, Times, [0, 0, 0, 1, 0, 0, .5f, -.8660254f]), null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var source = CreateSource(token, new SceneAnimation("same name", [],
             matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1));
@@ -176,6 +178,43 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var written = Assert.Single(carrier,
             static row => row!["featureId"]!.GetValue<string>() == ModelGlbSavedPoseFidelity.FeatureId)!;
         Assert.Equal(ModelGlbSavedPoseFidelity.PlannedReason, written["reasonCode"]!.GetValue<string>());
+    }
+
+    /// <summary>
+    ///     A quadratic rotation that turns fast inside one knot span, the design's miniature of the Reporter defect, is
+    ///     written within the limit: its helper rotation is CUBICSPLINE with keys at the knots, where one chord per
+    ///     span would leave it about 0.21 units from its source at this one-metre fixture.
+    /// </summary>
+    [Fact]
+    public async Task MotionInsideAKnotSpanIsWithinTheLimit()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var half = MathF.Sqrt(.5f);
+        var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, null,
+            new SceneGrannyCurve(2, 4, [0, 1, 2, 3], [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, half, half, 0, 0, half, half], 3),
+            null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+        var source = CreateSource(token, new SceneAnimation("same name", [],
+            matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 3));
+        var writer = new ModelGlbWriter();
+        var options = new ModelConvertOptions();
+        var environment = await writer.PreflightAsync(options.WriterOptions, token);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var resolved = writer.ResolveFidelity(plan, token);
+        var path = Path.Combine(_directory, "knot-span.glb");
+
+        var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
+
+        Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+        var measured = ModelGlbSavedPoseRows.AssertWrittenMatchesResolved(resolved, result.Fidelity);
+        Assert.NotNull(measured);
+        Assert.Equal(ModelGlbSavedPoseFidelity.MeasuredReason, measured.ReasonCode);
+        Assert.InRange(measured.Bounds!.ObservedError!.Value, 0, .0005);
+        var graph = ModelRoot.Load(path);
+        var helper = graph.LogicalNodes[0].VisualParent;
+        var sampler = graph.LogicalAnimations[0].FindRotationChannel(helper).GetRotationSampler();
+        Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, sampler.InterpolationMode);
+        Assert.Equal(new float[] { 0, 1, 2, 3 }, sampler.GetCubicKeys().Select(static key => key.Key));
     }
 
     /// <summary>

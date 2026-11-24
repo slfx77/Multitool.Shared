@@ -60,6 +60,21 @@ internal sealed record ModelGltfGrannySrtTrack
         Factors = factors;
     }
 
+    /// <summary>Retains raw Granny 2 candidate factors beside the exact knot-span channels written for them.</summary>
+    /// <param name="animationIndex">Original source clip ordinal.</param>
+    /// <param name="trackIndex">Original matrix track ordinal within that clip.</param>
+    /// <param name="source">The exact unchanged raw candidate source channel.</param>
+    /// <param name="factors">Candidate helper keys with the same raw source owner, kept for the plan.</param>
+    /// <param name="spans">The exact helper channels that are written instead of the factor keys.</param>
+    /// <exception cref="ArgumentException">The factor origin or source differs from the raw candidate.</exception>
+    internal ModelGltfGrannySrtTrack(int animationIndex, int trackIndex, SceneMatrixTrack source,
+        ModelGltfAnimatedAffineResult factors, ModelGltfGranny2SpanChannels spans)
+        : this(animationIndex, trackIndex, source, factors)
+    {
+        ArgumentNullException.ThrowIfNull(spans);
+        Spans = spans;
+    }
+
     /// <summary>Original source clip ordinal, independent of prepared and final output animation indices.</summary>
     internal int AnimationIndex { get; }
 
@@ -71,6 +86,12 @@ internal sealed record ModelGltfGrannySrtTrack
 
     /// <summary>The exact helper buffers, which may be unqualified raw candidates rather than source conversion evidence.</summary>
     internal ModelGltfAnimatedAffineResult Factors { get; }
+
+    /// <summary>
+    ///     The exact knot-span channels written for this track, or null when its factor keys are written: a constant
+    ///     track, a track the span conversion cannot take, and every source other than Granny 2.
+    /// </summary>
+    internal ModelGltfGranny2SpanChannels? Spans { get; }
 
     /// <summary>Whether a completed source-qualified destination certificate is available for these factors.</summary>
     internal bool HasSourceEvidence => _destination is not null && Factors.Input.HasSourceEvidence;
